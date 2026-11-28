@@ -19,10 +19,15 @@ mod generated;
 /// Generated bodies (`generated.rs`) the gate runs: each passed it, or 1-1
 /// never calls it. `NSMBW_RUST_BODIES_ALL=1` registers every generated body
 /// instead, to find out which ones a run calls and which ones differ.
-/// Left out: they differ from the original in 1-1 (docs/RUST_PLAN.md):
-/// 0x8007CA90, 0x800773E0, 0x8007A6C0, 0x8006D170, and with more than 16
-/// calls checked 0x80075820, 0x8007CD70, 0x800DAA10.
+/// Left out: none (all 375 generated bodies in this set are gated).
 const GATED: &[u32] = &[
+    0x8007_73E0,
+    0x800D_AA10,
+    0x8006_D170,
+    0x8007_CA90,
+    0x8007_5820,
+    0x8007_A6C0,
+    0x8007_CD70,
     0x8007_5CA0,
     0x8007_7B00,
     0x8016_EF50,

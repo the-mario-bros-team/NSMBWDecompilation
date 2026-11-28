@@ -446,6 +446,9 @@ struct PendingNative {
     sp: u32,
     /// `cpu.exceptions` when the call began.
     exceptions: u64,
+    /// `hw.ios_writes` when the call began (async IOS replies write to RAM
+    /// even when MSR_EE is clear).
+    ios_writes: u64,
     /// The OS thread that made the call, and whether another one ran before
     /// it returned (the RAM it left then includes that thread's work).
     thread: u32,
@@ -1114,6 +1117,7 @@ impl System {
             cpu: self.cpu.clone(),
             sp: self.cpu.gpr[1],
             exceptions: self.cpu.exceptions,
+            ios_writes: self.hw.borrow().ios_writes,
             thread: self.mem.read_u32(CURRENT_THREAD).unwrap_or(0),
             switched: false,
         });
@@ -1124,7 +1128,10 @@ impl System {
     /// r3 with what the original left in the live machine.
     fn finish_lockstep(&mut self) {
         let Some(pending) = self.native_pending.take() else { return };
-        if self.cpu.exceptions != pending.exceptions || pending.switched {
+        if self.cpu.exceptions != pending.exceptions
+            || self.hw.borrow().ios_writes != pending.ios_writes
+            || pending.switched
+        {
             self.native_inconclusive += 1;
             self.body_stats(pending.addr)[3] += 1;
             return;

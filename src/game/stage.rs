@@ -33151,7 +33151,8 @@ pub unsafe fn fn_800773e0(this: usize, flag: i32) -> usize {
             0x1c,
             2,
         );
-        platform::call2(CAMERA_BASE_DESTROY, this as u32, 0);
+        // observed 0x80077440: `bl 0x8006c490` (not CAMERA_BASE_DESTROY 0x80069060).
+        platform::call2(0x8006_C490, this as u32, 0);
         if flag > 0 {
             platform::call1(0x8016_2920, this as u32);
         }
@@ -55997,17 +55998,16 @@ pub unsafe fn fn_80077eb0(
 /// medium - the collect loop, the comparator call and all four arms are
 /// literal; the float slots hold actor pointers bit-for-bit, which is kept as
 /// `u32` in the local list.
-pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) -> u32 {
-    let camera = read_u32(G_CAMERA_OWNER) as usize;
-    let mut slots = crate::platform::GuestLocal::new( [0u32; 4]);
+pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) {
+    let mut slots = [0u32; 4];
     let mut kind_three = 0i32;
-    let mut collected = 0f32;
+    let mut collected = 0i32;
     let mut index = 0usize;
     while index < 4 {
-        let actor = platform::call1(W101_PLAYER_AT, index as u32) as usize;
-        slots[index] = actor as u32;
+        let actor = platform::call1(W101_PLAYER_AT, index as u32);
+        slots[index] = actor;
         if actor != 0 {
-            let kind = read_u8(actor + 0x153c);
+            let kind = read_u8(actor as usize + 0x153c);
             if kind == 1 {
                 slots[index] = 0;
             }
@@ -56016,15 +56016,17 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
             }
         }
         if slots[index] != 0 {
-            collected = (collected as i32 + 1) as f32;
+            collected += 1;
         }
-        if read_u8(this + 0x90079) == 1 && actor != 0 && read_u8(actor + 0x153c) == 3 {
+        if read_u8(this + 0x90079) == 1 && actor != 0 && read_u8(actor as usize + 0x153c) == 3 {
             slots[index] = 0;
         }
         index += 1;
     }
-    write_f32(table + 0x30, collected);
-    if kind_three < collected as i32 {
+    // observed 0x8007cb48: `stw r30,0x30(r25)` stores the integer count.
+    write_u32(table + 0x30, collected as u32);
+    if kind_three < collected {
+        let camera = read_u32(G_CAMERA_OWNER) as usize;
         write_u8(camera + 0x909ca, 0);
         let mut outer = 0usize;
         while outer < 3 {
@@ -56036,14 +56038,9 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
                     } else {
                         let compare = read_u32(W101_SELECT_TABLE + (selector & 0xff) as usize * 4)
                             as usize;
-                        // unknown: the export prints the comparator call with no
-                        // arguments; the two slot addresses are its `r3`/`r4`.
-                        let call = crate::platform::guest_fn!(compare, fn(u32, u32) -> u32);
-                        if call(
-                            slots.as_ptr().add(outer) as u32,
-                            slots.as_ptr().add(inner) as u32,
-                        ) != 0
-                        {
+                        // observed 0x8007cb9c..0x8007cbcc: comparator receives the
+                        // pointer values `(slots[inner], slots[outer])` in r3, r4.
+                        if platform::call2(compare, slots[inner], slots[outer]) != 0 {
                             slots.swap(outer, inner);
                         }
                     }
@@ -56053,23 +56050,24 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
             outer += 1;
         }
         let last = (count.wrapping_sub(1) & 3) as usize;
+        let head = slots[0];
         let tail = slots[last];
         match selector {
             0 => {
-                if slots[0] != 0 {
-                    write_f32(table + 0x14, slots[0] as f32);
+                if head != 0 {
+                    write_u32(table + 0x14, head);
                     write_f32(
                         table + 4,
                         call_f64_u32_f64(
                             W101_HEIGHT_RATIO,
-                            read_f32(slots[0] as usize + 0x152c) as f64,
+                            read_f32(head as usize + 0x152c) as f64,
                             this as u32,
                         ) as f32,
                     );
-                    write_f32(table + 0x24, read_f32(slots[0] as usize + 0x14d4));
+                    write_u32(table + 0x24, read_u32(head as usize + 0x14d4));
                 }
                 if tail != 0 {
-                    write_f32(table + 0x10, tail as f32);
+                    write_u32(table + 0x10, tail);
                     write_f32(
                         table,
                         call_f64_u32_f64(
@@ -56078,12 +56076,12 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
                             this as u32,
                         ) as f32,
                     );
-                    write_f32(table + 0x20, read_f32(tail as usize + 0x14d4));
+                    write_u32(table + 0x20, read_u32(tail as usize + 0x14d4));
                 }
             }
             2 => {
                 if tail != 0 {
-                    write_f32(table + 0x14, tail as f32);
+                    write_u32(table + 0x14, tail);
                     write_f32(
                         table + 4,
                         call_f64_u32_f64(
@@ -56092,50 +56090,51 @@ pub unsafe fn fn_8007ca90(this: usize, table: usize, selector: u32, count: u32) 
                             this as u32,
                         ) as f32,
                     );
-                    write_f32(table + 0x24, read_f32(tail as usize + 0x14d4));
+                    write_u32(table + 0x24, read_u32(tail as usize + 0x14d4));
                 }
-                if slots[0] != 0 {
-                    write_f32(table + 0x10, slots[0] as f32);
+                if head != 0 {
+                    write_u32(table + 0x10, head);
                     write_f32(
                         table,
                         call_f64_u32_f64(
                             W101_HEIGHT_RATIO,
-                            read_f32(slots[0] as usize + 0x152c) as f64,
+                            read_f32(head as usize + 0x152c) as f64,
                             this as u32,
                         ) as f32,
                     );
-                    write_f32(table + 0x20, read_f32(slots[0] as usize + 0x14d4));
+                    write_u32(table + 0x20, read_u32(head as usize + 0x14d4));
                 }
             }
             1 => {
-                if slots[0] != 0 {
-                    write_f32(table + 0x18, slots[0] as f32);
-                    write_f32(table + 8, read_f32(slots[0] as usize + 0x1530));
-                    write_f32(table + 0x28, read_f32(slots[0] as usize + 0x14d4));
+                if head != 0 {
+                    write_u32(table + 0x18, head);
+                    write_f32(table + 8, read_f32(head as usize + 0x1530));
+                    write_u32(table + 0x28, read_u32(head as usize + 0x14d4));
                 }
                 if tail != 0 {
-                    write_f32(table + 0x1c, tail as f32);
+                    write_u32(table + 0x1c, tail);
                     write_f32(table + 0x0c, read_f32(tail as usize + 0x1530));
-                    write_f32(table + 0x2c, read_f32(tail as usize + 0x14d4));
+                    write_u32(table + 0x2c, read_u32(tail as usize + 0x14d4));
                 }
             }
-            _ => {
+            3 => {
                 if tail != 0 {
-                    write_f32(table + 0x18, tail as f32);
+                    write_u32(table + 0x18, tail);
                     write_f32(table + 8, read_f32(tail as usize + 0x1530));
-                    write_f32(table + 0x28, read_f32(tail as usize + 0x14d4));
+                    write_u32(table + 0x28, read_u32(tail as usize + 0x14d4));
                 }
-                if slots[0] != 0 {
-                    write_f32(table + 0x1c, slots[0] as f32);
-                    write_f32(table + 0x0c, read_f32(slots[0] as usize + 0x1530));
-                    write_f32(table + 0x2c, read_f32(slots[0] as usize + 0x14d4));
+                if head != 0 {
+                    write_u32(table + 0x1c, head);
+                    write_f32(table + 0x0c, read_f32(head as usize + 0x1530));
+                    write_u32(table + 0x2c, read_u32(head as usize + 0x14d4));
                 }
             }
+            _ => {}
         }
     } else {
+        let camera = read_u32(G_CAMERA_OWNER) as usize;
         write_u8(camera + 0x909ca, 1);
     }
-    0
 }
 
 // ---------------------------------------------------------------------------
@@ -56400,9 +56399,8 @@ pub unsafe fn fn_80070530(param_1: f64, param_2: usize) -> i32 {
     let mut result = read_u8(param_2 + 0x98) as i8;
     let alternate = read_u8(param_2 + 0x99) as i8;
     if alternate != -1 {
-        // unknown: the export prints `FUN_8005f900()` with no argument, so the
-        // player index is not recoverable from the C text.
-        let player = call0_ret(W101_PLAYER_AT) as usize;
+        // observed 0x80070554..0x80070560: passes `extsb(alternate)` in r3 to 0x8005f900.
+        let player = platform::call1(W101_PLAYER_AT, alternate as i32 as u32) as usize;
         if player != 0 && param_1 > read_f32(player + 0xb0) as f64 {
             result = alternate;
         }
@@ -67058,46 +67056,50 @@ pub unsafe fn fn_8007fa40(
 /// camera x/z are inferred from the neighbouring draw bodies.
 pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
     let manager = read_u32(G_BG_SCENE) as usize;
-    let colour_a = read_f32(G_BG_COL_A) as f64;
-    let colour_b = read_f32(G_BG_COL_B) as f64;
-    if read_u8(read_u32(G_CAMERA_OWNER) as usize + 0x909ca) == 0 {
-        platform::call1(W109_CALL_800791D0, scene as u32);
-        let zoom = read_f32(scene + 0x90010) as f64;
-        if (read_f32(W91_F_ZERO_ALT) as f64) < zoom {
+    let camera_init = read_u32(G_CAMERA_OWNER) as usize;
+    let colour_a = read_f32(G_BG_COL_A);
+    let colour_b = read_f32(G_BG_COL_B);
+    if read_u8(camera_init + 0x909ca) == 0 {
+        // observed 0x8007a748: passes `camera` (`*(r13-0x58b0)`), not `scene`.
+        platform::call1(W109_CALL_800791D0, camera_init as u32);
+        let zoom = read_f32(scene + 0x90010);
+        if read_f32(W91_F_ZERO_ALT) < zoom {
+            let mgr = read_u32(G_BG_SCENE) as usize;
             let camera = read_u32(G_CAMERA_OWNER);
-            let extent = read_f32(manager + 0x34) as f64;
-            let scale = call1_f32(W109_CALL_80078EB0, camera) as f64;
-            let one = read_f32(W91_F_ONE_ALT) as f64;
-            let correction = ((one / zoom) - (one / scale)) * extent;
-            let scale2 = call1_f32(W109_CALL_80078EB0, camera) as f64;
-            write_f32(scene + 0x9000c, ((one / scale2) + correction) as f32);
+            let extent = read_f32(mgr + 0x34);
+            let scale = call1_f32(W109_CALL_80078EB0, camera);
+            let one = read_f32(W91_F_ONE_ALT);
+            let correction = extent * ((one / zoom) - (one / scale));
+            let scale2 = call1_f32(W109_CALL_80078EB0, camera);
+            write_f32(scene + 0x9000c, (one / scale2) + correction);
         }
         let zoom = read_f32(scene + 0x9000c);
-        let half = read_f32(W109_F_HALF) as f64;
-        let inverse = read_f32(W91_F_ONE_ALT) as f64 / zoom as f64;
+        let half = read_f32(W109_F_HALF);
+        let inverse = read_f32(W91_F_ONE_ALT) / zoom;
         write_f32(scene + 0x90088, zoom);
         write_f32(scene + 0x9009c, zoom);
-        let span_x = (colour_a * inverse) as f32;
-        let span_z = (colour_b * inverse) as f32;
+        let span_x = colour_a * inverse;
+        let span_z = colour_b * inverse;
         write_f32(scene + 0x8fe78, span_x);
+        let half_span_x = half * span_x;
         write_f32(scene + 0x8fe7c, span_z);
-        let half_span_x = (half * span_x as f64) as f32 as f64;
-        let widened = call1_f32(W109_CALL_80078A70, scene as u32) as f64;
-        let right = call1_f32(W109_CALL_80078C10, scene as u32) as f64;
-        let right_inner = (right - span_x as f64) as f32 as f64;
-        let ceiling = read_f32(scene + 0x90038) as f64;
+        let widened = call1_f32(W109_CALL_80078A70, scene as u32);
+        let right = call1_f32(W109_CALL_80078C10, scene as u32);
+        let right_inner = right - span_x;
+        let ceiling = read_f32(scene + 0x90038);
         let mut horizontal = true;
         let mut vertical = true;
-        let bottom = (span_z as f64 + read_f32(scene + 0x9003c) as f64) as f32 as f64;
-        let left = call1_f32(W109_CALL_800789A0, scene as u32) as f64;
+        let bottom = span_z + read_f32(scene + 0x9003c);
+        let left = call1_f32(W109_CALL_800789A0, scene as u32);
         write_u32(scene + 0x8fea8, read_u32(manager + 0x38));
-        let point_y = read_f32(point + 4) as f64;
-        let point_x = read_f32(point) as f64;
-        let camera_x = read_f32(scene + 0x8fe44) as f64;
+        let span_z_cur = read_f32(scene + 0x8fe7c);
+        let point_y = read_f32(point + 4);
+        let point_x = read_f32(point);
+        let camera_x = read_f32(scene + 0x8fe44);
         write_u32(scene + 0x8feac, read_u32(manager + 0x3c));
-        let camera_z = read_f32(scene + 0x8fe48) as f64;
-        write_f32(scene + 0x90060, point_y as f32);
-        let probe_z = (point_y + half * span_z as f64) - camera_z;
+        let camera_z = read_f32(scene + 0x8fe48);
+        write_f32(scene + 0x90060, point_y);
+        let probe_z = (point_y + half * span_z_cur) - camera_z;
         let probe_x = (point_x + camera_x) - half_span_x;
         let mut hit_x = probe_x;
         if read_u32(G_GAME_MODE) == 2 {
@@ -67105,27 +67107,23 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
             let special = read_u8(info + 0x120c) == 1
                 && read_u8(info + 0x120d) == 0x17
                 && read_u8(info + 0x120e) == 0;
-            if special && read_u16(scene + 0x909c8) == 0 && widened <= probe_x {
-                hit_x = probe_x;
-                if right_inner < probe_x {
+            if special && (read_u16(scene + 0x909c8) as i16) == 0 {
+                if probe_x < widened {
+                    hit_x = widened;
+                } else if right_inner < probe_x {
                     hit_x = right_inner;
                 }
             }
-        } else {
+        } else if probe_x < widened {
             hit_x = widened;
-            if widened <= probe_x {
-                hit_x = probe_x;
-                if right_inner < probe_x {
-                    hit_x = right_inner;
-                }
-            }
+        } else if right_inner < probe_x {
+            hit_x = right_inner;
         }
-        let mut hit_z = bottom;
-        if bottom <= probe_z {
-            hit_z = probe_z;
-            if ceiling < probe_z {
-                hit_z = ceiling;
-            }
+        let mut hit_z = probe_z;
+        if probe_z < bottom {
+            hit_z = bottom;
+        } else if ceiling < probe_z {
+            hit_z = ceiling;
         }
         if read_u8(scene + 0x900c6) != 0 {
             let kind = read_u8(scene + 0x900c4);
@@ -67141,34 +67139,35 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
             }
         }
         if horizontal {
-            write_f32(scene + 0x8fe88, hit_x as f32);
+            write_f32(scene + 0x8fe88, hit_x);
         }
         if vertical {
-            let corrected = call1_f32(W109_CALL_8007E0E0, scene as u32) as f64;
-            if (read_f32(W91_F_NO_LIMIT) as f64) < corrected {
-                let far = read_f32(manager + 0x3c) as f64;
-                let corrected2 = call1_f32(W109_CALL_8007E0E0, scene as u32) as f64;
+            let corrected = call1_f32(W109_CALL_8007E0E0, scene as u32);
+            if read_f32(W91_F_NO_LIMIT) < corrected {
+                let far = read_f32(read_u32(G_BG_SCENE) as usize + 0x3c);
+                let corrected2 = call1_f32(W109_CALL_8007E0E0, scene as u32);
                 if far <= corrected2 {
-                    let corrected3 = call1_f32(W109_CALL_8007E0E0, scene as u32) as f64;
+                    let corrected3 = call1_f32(W109_CALL_8007E0E0, scene as u32);
                     if corrected3 < hit_z
                         && platform::call1(W109_CALL_80078540, scene as u32) == 0
                     {
-                        hit_z = call1_f32(W109_CALL_8007E0E0, scene as u32) as f64;
+                        hit_z = call1_f32(W109_CALL_8007E0E0, scene as u32);
                     }
                 }
             }
             let limit = if param_3 != 0 {
                 true
             } else {
-                let corrected = call1_f32(W109_CALL_8007E0E0, scene as u32) as f64;
-                corrected <= read_f32(W91_F_NO_LIMIT) as f64
+                let corrected = call1_f32(W109_CALL_8007E0E0, scene as u32);
+                corrected <= read_f32(W91_F_NO_LIMIT)
             };
             if limit {
-                write_f32(scene + 0x8fe8c, hit_z as f32);
+                write_f32(scene + 0x8fe8c, hit_z);
             } else {
+                // observed 0x8007a9f0: `bl 0x8015f470` (not 0x8015f480).
                 call_f64x2_ptr(
-                    W109_CALL_8015F480,
-                    hit_z,
+                    0x8015_F470,
+                    hit_z as f64,
                     read_f32(W109_F_16) as f64,
                     (scene + 0x8fe8c) as u32,
                 );
@@ -67178,18 +67177,17 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
         if mode == 1 || mode == 4 {
             write_f32(
                 scene + 0x8fe88,
-                ((left + half * read_f32(scene + 0x8fea0) as f64)
-                    - half * span_x as f64) as f32,
+                (left + half * read_f32(scene + 0x8fea0)) - half * read_f32(scene + 0x8fe78),
             );
         }
-        if mode == 6 {
+        if read_u8(scene + 0x900fe) == 6 {
             write_f32(
                 scene + 0x8fe8c,
-                read_f32(scene + 0x8fe70) + span_z,
+                read_f32(scene + 0x8fe70) + read_f32(scene + 0x8fe7c),
             );
         }
-        write_f32(scene + 0x8fe44, camera_x as f32);
-        write_f32(scene + 0x8fe48, camera_z as f32);
+        write_f32(scene + 0x8fe44, camera_x);
+        write_f32(scene + 0x8fe48, camera_z);
         if read_u8(scene + 0x900c6) == 0 {
             write_u32(scene + 0x900ac, read_u32(scene + 0x8fe88));
             write_u32(scene + 0x900b0, read_u32(scene + 0x8fe8c));
@@ -67197,11 +67195,11 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
         if read_u8(scene + 0x90117) != 0 {
             write_f32(
                 scene + 0x8fe88,
-                read_f32(scene + 0x9011c) - half as f32 * span_x,
+                read_f32(scene + 0x9011c) - half * read_f32(scene + 0x8fe78),
             );
             write_f32(
                 scene + 0x8fe8c,
-                read_f32(scene + 0x90120) + span_z,
+                read_f32(scene + 0x90120) + read_f32(scene + 0x8fe7c),
             );
         }
     }
@@ -67494,27 +67492,32 @@ pub unsafe fn fn_80075820(
     mask: u32,
     mode: u8,
     kind: usize,
-    flag: u32,) -> u32 {
+    flag: u32,
+) -> u32 {
     let x = read_f32(origin);
     let y = read_f32(origin + 4);
     let z = read_f32(origin + 8);
     let zero = read_f32(W91_F_ZERO);
     let mut limit = y - read_f32(W109_F_256);
     let mut found = false;
-    let mut hit_kind = 0u32;
-    let mut hit_height = zero as f64;
+    let mut hit_height = zero;
     let mut tile_out = 0u16;
-    let mut point = crate::platform::GuestLocal::new( [x, y, z]);
-    let mut probe_height = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    let mut probe_tile = crate::platform::GuestLocal::<u16>::new( 0u16);
-    let seeded = platform::call3(
+    let mode_s8 = mode as i8 as i32;
+    let mut point = crate::platform::GuestLocal::new([x, y, z]);
+    let mut probe_height = crate::platform::GuestLocal::<f32>::new(0.0f32);
+    let mut probe_tile = crate::platform::GuestLocal::<u16>::new(0u16);
+    // observed 0x800758bc..0x800758e8: passes all 6 args (r3..r8) to 0x800DAA10.
+    let seeded = platform::call6(
         W109_CALL_800DAA10,
         point.as_mut_ptr() as u32,
-        (probe_height.as_mut_ptr() as *mut f32) as u32,
-        (probe_tile.as_mut_ptr() as *mut u16) as u32,
+        probe_height.as_mut_ptr() as u32,
+        probe_tile.as_mut_ptr() as u32,
+        layer,
+        mask,
+        mode_s8 as u32,
     );
     if seeded != 0 {
-        hit_height = *probe_height as f64;
+        hit_height = *probe_height;
         limit = *probe_height;
         if kind != 0 {
             write_u32(kind, 2);
@@ -67522,18 +67525,18 @@ pub unsafe fn fn_80075820(
         found = true;
         tile_out = *probe_tile;
     }
-    if mode == 0xff {
-        let mut block = crate::platform::GuestLocal::new( [x, y, zero, x, limit, zero]);
+    if mode_s8 == -1 {
+        let mut block = crate::platform::GuestLocal::new([x, y, zero, x, limit, zero]);
         let query = platform::call4(
             W109_CALL_800766F0,
             block.as_mut_ptr() as u32,
-            (probe_tile.as_mut_ptr() as *mut u16) as u32,
+            probe_tile.as_mut_ptr() as u32,
             mask,
             layer,
         );
         if query != 0 {
             limit = block[4];
-            hit_height = block[4] as f64;
+            hit_height = block[4];
             if kind != 0 {
                 write_u32(kind, 1);
             }
@@ -67541,99 +67544,94 @@ pub unsafe fn fn_80075820(
             tile_out = *probe_tile;
         }
     }
-    let x64 = x as f64;
-    let limit64 = limit as f64;
-    let mut scan_y = y;
-    'scan: loop {
-        if (scan_y as f64) < limit64 {
-            let cell_bits = call_f64_f64_u32(
-                W109_CALL_80070BA0,
-                x64,
-                scan_y as f64,
-                layer,
-            );
-            let depth_bits = call_f64_f64_u32(
-                W109_CALL_80070BF0,
-                x64,
-                scan_y as f64,
-                layer,
-            );
-            let blocked = flag == 1 && (cell_bits & 0x8000) != 0;
-            let neg_y = (-(scan_y as f64)) as u32;
-            let grid_word = neg_y & 0x0000_fff0;
-            if mode == 0xff || mode as u32 == (depth_bits >> 0x10) & 0xff {
-                if cell_bits & 0x20 != 0 {
-                    let scale = read_f32(W91_F_FIXED_ONE) as f64;
-                    let index = (depth_bits & 0xff) as usize * 8;
-                    let world_x = (scale * x64) as i32 as u32;
-                    let slope_x = (scale * read_f32(W109_TBL_SLOPE_A + index) as f64)
-                        as i32 as u32;
-                    let value = (w101_bias(slope_x)
-                        + w101_bias(world_x & 0xffff)
-                            * read_f32(W109_TBL_SLOPE_A + index + 4) as f64)
-                        as f32;
-                    let height = -((grid_word as f64)
-                        + w101_bias(value as u32) / scale);
-                    if !blocked || ((height - 4.0) as f32) <= y {
-                        tile_out = read_u16(
-                            W109_TBL_TILE + (depth_bits & 0xff) as usize * 2,
-                        );
+    let scan_x = read_f32(origin);
+    let x64 = scan_x as f64;
+    let mut scan_y = read_f32(origin + 4);
+    // observed 0x800759d0 / 0x80075c10: loops while `limit <= scan_y`, stepping down by 8.0.
+    while limit <= scan_y {
+        let cell_bits = call_f64_f64_u32(
+            W109_CALL_80070BA0,
+            x64,
+            scan_y as f64,
+            layer,
+        );
+        let depth_bits = call_f64_f64_u32(
+            W109_CALL_80070BF0,
+            x64,
+            scan_y as f64,
+            layer,
+        );
+        let blocked = flag == 1 && (cell_bits & 0x8000) != 0;
+        let grid_word = ((-scan_y) as i32 as u32) & 0x0000_fff0;
+        if mode_s8 == -1 || mode_s8 == ((depth_bits >> 0x10) & 0xff) as i32 {
+            if cell_bits & 0x20 != 0 {
+                let scale = read_f32(W91_F_FIXED_ONE);
+                let index = (depth_bits & 0xff) as usize * 8;
+                let world_x = (((scale * read_f32(origin)) as i32 as u32) & 0xffff) as i32;
+                let slope_x = (scale * read_f32(W109_TBL_SLOPE_A + index)) as i32;
+                let slope = read_f32(W109_TBL_SLOPE_A + index + 4);
+                let value = (slope_x as f32) + ((world_x as f32) * slope);
+                let height = -((grid_word as f32) + ((value as i32) as f32) / scale);
+                if !blocked || !(read_f32(origin + 4) < (height - 4.0f32)) {
+                    tile_out = read_u16(
+                        W109_TBL_TILE + (depth_bits & 0xff) as usize * 2,
+                    );
+                    if kind != 0 {
+                        write_u32(kind, 0);
+                    }
+                    found = true;
+                    hit_height = height;
+                }
+                break;
+            }
+            if cell_bits & 0x88899 != 0 {
+                let class = call_f64_f64_u32(
+                    W109_CALL_80070A40,
+                    x64,
+                    scan_y as f64,
+                    layer,
+                );
+                if class == 0 {
+                    let word = ((((-scan_y) as i32 as u32) & 0xfff8).wrapping_neg()) as i32;
+                    let height = word as f32;
+                    if !blocked || !(read_f32(origin + 4) < (height - 4.0f32)) {
+                        tile_out = 0;
                         if kind != 0 {
                             write_u32(kind, 0);
                         }
                         found = true;
                         hit_height = height;
                     }
-                    break 'scan;
+                } else if class == 2 {
+                    let word = (grid_word.wrapping_neg()) as i32;
+                    let height = word as f32;
+                    if !blocked || !(read_f32(origin + 4) < (height - 4.0f32)) {
+                        tile_out = 0;
+                        if kind != 0 {
+                            write_u32(kind, 0);
+                        }
+                        found = true;
+                        hit_height = height;
+                    }
                 }
-                if cell_bits & 0x88899 != 0 {
-                    let class = call_f64_f64_u32(
-                        W109_CALL_80070A40,
-                        x64,
-                        scan_y as f64,
-                        layer,
-                    );
-                    if class == 0 {
-                        let word = (((-scan_y) as i32) & 0xfff8).wrapping_neg() as u32;
-                        let height = w101_bias(word);
-                        if !blocked || ((height - 4.0) as f32) <= y {
-                            tile_out = 0;
-                            if kind != 0 {
-                                write_u32(kind, 0);
-                            }
-                            found = true;
-                            hit_height = height;
-                        }
-                    } else if class == 2 {
-                        let word = grid_word.wrapping_neg();
-                        let height = w101_bias(word);
-                        if !blocked || ((height - 4.0) as f32) <= y {
-                            tile_out = 0;
-                            if kind != 0 {
-                                write_u32(kind, 0);
-                            }
-                            found = true;
-                            hit_height = height;
-                        }
-                    }
-                    if found {
-                        break 'scan;
-                    }
+                if found {
+                    break;
                 }
             }
         }
-        scan_y -= 8.0;
+        scan_y -= 8.0f32;
     }
-    let result = if found { 1 } else { 0 };
     if found {
         if out_value != 0 {
-            write_f32(out_value, hit_height as f32);
+            write_f32(out_value, hit_height);
         }
         if out_tile != 0 {
             write_u16(out_tile, tile_out);
         }
+        1
+    } else {
+        0
     }
-    result
 }
 
 // ---------------------------------------------------------------------------
@@ -67973,116 +67971,101 @@ pub unsafe fn fn_80079e80(scene: usize) {
 /// the x and z weights in a way the export does not name, so the four `y`/`z`
 /// slots are traced by position rather than by meaning.
 pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
-    let manager = read_u32(G_BG_SCENE) as usize;
-    let extent_x = read_f32(manager + 0x40) as f64;
+    let manager_init = read_u32(G_BG_SCENE) as usize;
+    let extent_x = read_f32(manager_init + 0x40);
     let mut changed = false;
-    let left_bound = read_f32(manager + 0x38) as f64;
-    let right_bound = read_f32(manager + 0x3c) as f64;
-    let depth = read_f32(manager + 0x44) as f64;
+    let left_bound = read_f32(manager_init + 0x38);
+    let right_bound = read_f32(manager_init + 0x3c);
+    let depth = read_f32(manager_init + 0x44);
     if read_u8(W69_G_PAUSE_FLAGS) & 2 == 0 {
+        // observed 0x8007ce58..0x8007ce7c: copies all five words 0x20..=0x30.
         if mode != 0 || read_u32(W109_G_FRAME_COUNTER) < 10 {
-            let mut index = 8usize;
-            while index < 0xc {
-                write_f32(dst + index * 4, read_f32(src + index * 4));
-                index += 1;
+            for index in 8..=12usize {
+                write_u32(dst + index * 4, read_u32(src + index * 4));
             }
         }
-        if read_f32(dst + 0x30) != read_f32(src + 0x30)
-            && (read_f32(dst + 0x20) != read_f32(src + 0x20)
-                || read_f32(dst + 0x24) != read_f32(src + 0x24)
-                || read_f32(dst + 0x28) != read_f32(src + 0x28)
-                || read_f32(dst + 0x2c) != read_f32(src + 0x2c))
+        if read_u32(dst + 0x30) != read_u32(src + 0x30)
+            && (read_u32(dst + 0x20) != read_u32(src + 0x20)
+                || read_u32(dst + 0x24) != read_u32(src + 0x24)
+                || read_u32(dst + 0x28) != read_u32(src + 0x28)
+                || read_u32(dst + 0x2c) != read_u32(src + 0x2c))
         {
             changed = true;
         }
         let mut edge = false;
-        let mut index = 8usize;
-        while index < 0xc {
-            write_f32(dst + index * 4, read_f32(src + index * 4));
-            index += 1;
+        for index in 8..=12usize {
+            write_u32(dst + index * 4, read_u32(src + index * 4));
         }
-        let x0 = read_f32(dst) as f64;
-        let z0 = read_f32(dst + 4) as f64;
-        let half = read_f32(W109_F_HALF) as f64;
+        let manager = read_u32(G_BG_SCENE) as usize;
+        let x0 = read_f32(dst);
+        let z0 = read_f32(dst + 4);
+        let half = read_f32(W109_F_HALF);
         let centre_x = half * (x0 + z0);
-        let x1 = read_f32(dst + 8) as f64;
-        let z1 = read_f32(dst + 0xc) as f64;
+        let x1 = read_f32(dst + 8);
+        let z1 = read_f32(dst + 0xc);
         let centre_z = half * (x1 + z1);
-        let mut x_min = read_f32(src) as f64;
+        let mut x_min = read_f32(src);
         if x_min < left_bound {
             x_min = left_bound;
         }
-        let mut y_min = read_f32(src + 4) as f64;
+        let mut y_min = read_f32(src + 4);
         if (left_bound + extent_x) < y_min {
             y_min = left_bound + extent_x;
         }
-        let mut x_max = read_f32(src + 8) as f64;
+        let mut x_max = read_f32(src + 8);
         if right_bound < x_max {
             x_max = right_bound;
         }
-        let mut y_max = read_f32(src + 0xc) as f64;
+        let mut y_max = read_f32(src + 0xc);
         if y_max < (right_bound - depth) {
             y_max = right_bound - depth;
         }
         if read_u32(G_GAME_MODE) == 2 || mode == 1 {
-            let inset = read_f32(W109_F_8) as f64;
-            write_f32(dst + 4, y_min as f32);
-            write_f32(dst + 8, x_max as f32);
-            write_f32(dst, (inset + x_min) as f32);
-            write_f32(dst + 0xc, y_max as f32);
+            let inset = read_f32(W109_F_8);
+            write_f32(dst + 4, y_min);
+            write_f32(dst + 8, x_max);
+            write_f32(dst, inset + x_min);
+            write_f32(dst + 0xc, y_max);
         } else {
-            let mut margin = read_f32(W91_F_32) as f64;
+            let mut margin = read_f32(W91_F_32);
             if read_u8(scene + 0x90079) == 3 {
-                margin = read_f32(W109_F_80) as f64;
+                margin = read_f32(W109_F_80);
             }
             if (x1 < x_max && (right_bound - margin) < x_max)
                 || (y_max < z1 && y_max < (margin + (right_bound - depth)))
             {
                 edge = true;
             }
-            let factor = read_f32(W109_F_HALF) as f64;
-            let source_x = factor * (read_f32(dst) + read_f32(dst + 4)) as f64;
-            let source_z = factor * (read_f32(dst + 8) + read_f32(dst + 0xc)) as f64;
-            let target_x = factor * (read_f32(src) + read_f32(src + 4)) as f64;
-            let target_z = factor * (read_f32(src + 8) + read_f32(src + 0xc)) as f64;
-            let distance = call1_f64(
-                W109_CALL_802E8620,
-                (target_x - source_x) * (target_x - source_x)
-                    + (target_z - source_z) * (target_z - source_z),
-            );
-            let mut ratio_x;
-            let mut ratio_z;
-            if distance == 0.0 {
-                ratio_x = read_f32(W91_F_ONE_ALT) as f64;
-                ratio_z = ratio_x;
+            let source_x = half * (read_f32(dst + 4) + read_f32(dst));
+            let source_z = half * (read_f32(dst + 8) + read_f32(dst + 0xc));
+            let target_x = half * (read_f32(src + 4) + read_f32(src));
+            let target_z = half * (read_f32(src + 8) + read_f32(src + 0xc));
+            let dx = target_x - source_x;
+            let dz = target_z - source_z;
+            // observed 0x8007d060: `bl 0x802e8868` (sqrt) + `frsp`.
+            let distance = call1_f64(0x802E_8868, (dx * dx + dz * dz) as f64) as f32;
+            let (ratio_x, ratio_z) = if distance == 0.0f32 {
+                let one = read_f32(W91_F_ONE_ALT);
+                (one, one)
             } else {
-                ratio_x = (target_x - source_x) / distance;
-                ratio_z = (target_z - source_z) / distance;
-            }
+                (dx / distance, dz / distance)
+            };
             let abs_x = ratio_x.abs();
             let abs_z = ratio_z.abs();
-            let mut x_step = 6.0 * abs_x;
-            let z_step;
-            let mut y_weight;
-            let mut x_weight;
-            let mut z_weight;
-            if (read_u8(read_u32(G_STAGE_INFO) as usize + 0x120c) == 7
+            let f20 = half;
+            let f19 = read_f32(W91_F_6) * abs_x;
+            let f18 = read_f32(W109_F_12) * abs_z;
+            let (f24, f22, f23, f21) = if (read_u8(read_u32(G_STAGE_INFO) as usize + 0x120c) == 7
                 && read_u8(read_u32(G_STAGE_INFO) as usize + 0x120d) == 6)
                 || edge
             {
-                x_step = 6.0 * abs_x;
-                y_weight = 0.5;
-                x_weight = 6.0 * abs_x;
-                z_weight = 0.5;
-                z_step = 6.0 * abs_z;
+                let six = read_f32(W91_F_6);
+                (half, six * abs_x, half, six * abs_z)
             } else {
-                y_weight = 0.2;
-                x_weight = abs_x;
-                z_weight = 0.5;
-                z_step = 2.0 * abs_z;
-            }
-            let zero = read_f32(W91_F_ZERO_ALT) as f64;
-            let mut factor_value = zero;
+                (read_f32(W109_F_0_2), abs_x, half, read_f32(W91_F_2) * abs_z)
+            };
+            let zero = read_f32(W91_F_ZERO_ALT);
+            let mut start = zero;
             if changed {
                 write_u32(scene + 0x90064, 0x78);
                 write_u32(scene + 0x90068, read_u32(W91_F_ONE_ALT));
@@ -68092,142 +68075,123 @@ pub unsafe fn fn_8007cd70(scene: usize, dst: usize, src: usize, mode: u32) {
             }
             if read_u32(scene + 0x90064) != 0 {
                 write_u32(scene + 0x90064, read_u32(scene + 0x90064) - 1);
-                factor_value = read_f32(W91_F_ONE_ALT) as f64;
+                start = read_f32(W91_F_ONE_ALT);
             }
-            let start = factor_value;
-            let band = read_f32(W109_F_0_1_7408) as f64;
-            let step = read_f32(W109_F_0_005) as f64;
-            let step_slow = read_f32(W109_F_0_0001) as f64;
-            let mut slot = scene + 0x90068;
-            let mut gate = if x0 <= x_min {
-                x_min <= (left_bound + 0.5 * extent_x)
-            } else {
-                false
-            };
-            if gate {
-                call4_f64_ptr(W109_CALL_8015F140, start, band, step, step_slow, slot as u32);
-            } else {
-                call4_f64_ptr(
-                    W109_CALL_8015F140,
-                    zero,
-                    band,
-                    step,
-                    step_slow,
-                    slot as u32,
-                );
-            }
-            let f = read_f32(scene + 0x90068) as f64;
+            let band = read_f32(W96_F_SCENE_D);
+            let step = read_f32(W109_F_0_005);
+            let step_slow = read_f32(W109_F_0_0001);
+            let mut d0 = crate::platform::GuestLocal::new(x0);
+            let mut d1 = crate::platform::GuestLocal::new(z0);
+            let mut d2 = crate::platform::GuestLocal::new(x1);
+            let mut d3 = crate::platform::GuestLocal::new(z1);
+
+            let gate0 = x0 <= x_min
+                && x_min <= (read_f32(manager + 0x38) + half * read_f32(manager + 0x40));
             call4_f64_ptr(
                 W109_CALL_8015F140,
-                x_min,
-                y_weight + f * (0.5 - y_weight),
-                x_step + f * (x_weight - x_step),
-                read_f32(W96_F_SCENE_D) as f64,
-                dst as u32,
+                if gate0 { start } else { zero } as f64,
+                band as f64,
+                step as f64,
+                step_slow as f64,
+                (scene + 0x90068) as u32,
             );
-            slot = scene + 0x9006c;
-            gate = if y_min <= z0 {
-                (left_bound + 0.5 * extent_x) <= y_min
-            } else {
-                false
-            };
-            if gate {
-                call4_f64_ptr(W109_CALL_8015F140, start, band, step, step_slow, slot as u32);
-            } else {
-                call4_f64_ptr(
-                    W109_CALL_8015F140,
-                    zero,
-                    band,
-                    step,
-                    step_slow,
-                    slot as u32,
-                );
-            }
-            let f = read_f32(scene + 0x9006c) as f64;
+            let f = read_f32(scene + 0x90068);
             call4_f64_ptr(
                 W109_CALL_8015F140,
-                y_min,
-                y_weight + f * (0.5 - y_weight),
-                x_step + f * (x_weight - x_step),
-                read_f32(W96_F_SCENE_D) as f64,
-                (dst + 4) as u32,
+                x_min as f64,
+                (f20 + f * (f24 - f20)) as f64,
+                (f19 + f * (f22 - f19)) as f64,
+                band as f64,
+                d0.as_mut_ptr() as u32,
             );
-            slot = scene + 0x90070;
-            gate = if x_max <= x1 {
-                (right_bound - 0.5 * depth) <= x_max
-            } else {
-                false
-            };
-            if gate {
-                call4_f64_ptr(W109_CALL_8015F140, start, band, step, step_slow, slot as u32);
-            } else {
-                call4_f64_ptr(
-                    W109_CALL_8015F140,
-                    zero,
-                    band,
-                    step,
-                    step_slow,
-                    slot as u32,
-                );
-            }
-            let f = read_f32(scene + 0x90070) as f64;
+
+            let gate1 = y_min <= z0
+                && (read_f32(manager + 0x38) + half * read_f32(manager + 0x40)) <= y_min;
             call4_f64_ptr(
                 W109_CALL_8015F140,
-                x_max,
-                y_weight + f * (z_weight - y_weight),
-                z_step + f * (z_weight - z_step),
-                read_f32(W96_F_SCENE_D) as f64,
-                (dst + 8) as u32,
+                if gate1 { start } else { zero } as f64,
+                band as f64,
+                step as f64,
+                step_slow as f64,
+                (scene + 0x9006c) as u32,
             );
-            slot = scene + 0x90074;
-            gate = if z1 <= y_max {
-                y_max <= (right_bound - 0.5 * depth)
-            } else {
-                false
-            };
-            if gate {
-                call4_f64_ptr(W109_CALL_8015F140, start, band, step, step_slow, slot as u32);
-            } else {
-                call4_f64_ptr(
-                    W109_CALL_8015F140,
-                    zero,
-                    band,
-                    step,
-                    step_slow,
-                    slot as u32,
-                );
-            }
-            let f = read_f32(scene + 0x90074) as f64;
+            let f = read_f32(scene + 0x9006c);
             call4_f64_ptr(
                 W109_CALL_8015F140,
-                y_max,
-                y_weight + f * (z_weight - y_weight),
-                z_step + f * (z_weight - z_step),
-                read_f32(W96_F_SCENE_D) as f64,
-                (dst + 0xc) as u32,
+                y_min as f64,
+                (f20 + f * (f24 - f20)) as f64,
+                (f19 + f * (f22 - f19)) as f64,
+                band as f64,
+                d1.as_mut_ptr() as u32,
             );
+
+            let gate2 = x_max <= x1
+                && (read_f32(manager + 0x3c) - half * read_f32(manager + 0x44)) <= x_max;
+            call4_f64_ptr(
+                W109_CALL_8015F140,
+                if gate2 { start } else { zero } as f64,
+                band as f64,
+                step as f64,
+                step_slow as f64,
+                (scene + 0x90070) as u32,
+            );
+            let f = read_f32(scene + 0x90070);
+            call4_f64_ptr(
+                W109_CALL_8015F140,
+                x_max as f64,
+                (f20 + f * (f23 - f20)) as f64,
+                (f18 + f * (f21 - f18)) as f64,
+                band as f64,
+                d2.as_mut_ptr() as u32,
+            );
+
+            let gate3 = z1 <= y_max
+                && y_max <= (read_f32(manager + 0x3c) - half * read_f32(manager + 0x44));
+            call4_f64_ptr(
+                W109_CALL_8015F140,
+                if gate3 { start } else { zero } as f64,
+                band as f64,
+                step as f64,
+                step_slow as f64,
+                (scene + 0x90074) as u32,
+            );
+            let f = read_f32(scene + 0x90074);
+            call4_f64_ptr(
+                W109_CALL_8015F140,
+                y_max as f64,
+                (f20 + f * (f23 - f20)) as f64,
+                (f18 + f * (f21 - f18)) as f64,
+                band as f64,
+                d3.as_mut_ptr() as u32,
+            );
+
+            write_f32(dst, *d0);
+            write_f32(dst + 4, *d1);
+            write_f32(dst + 8, *d2);
+            write_f32(dst + 0xc, *d3);
         }
-        let camera = read_u32(G_CAMERA_OWNER) as usize;
-        let out_x = 0.5 * (read_f32(dst) + read_f32(dst + 4)) as f64;
-        let out_z = 0.5 * (read_f32(dst + 8) + read_f32(dst + 0xc)) as f64;
-        let left = call1_f32(W109_CALL_80078A70, camera as u32) as f64;
+        let out_x = half * (read_f32(dst) + read_f32(dst + 4));
+        let out_z = half * (read_f32(dst + 8) + read_f32(dst + 0xc));
+        let left = call1_f32(W109_CALL_80078A70, read_u32(G_CAMERA_OWNER));
         let left_ok = if left_bound <= left {
             true
         } else {
-            let right = call1_f32(W109_CALL_80078C10, camera as u32) as f64;
+            let right = call1_f32(W109_CALL_80078C10, read_u32(G_CAMERA_OWNER));
             right <= (left_bound + extent_x)
         };
+        let camera = read_u32(G_CAMERA_OWNER) as usize;
         if left_ok {
             write_u32(camera + 0x90128, read_u32(W91_F_ZERO_ALT));
         } else {
-            write_f32(camera + 0x90128, (out_x - centre_x) as f32);
+            write_f32(camera + 0x90128, out_x - centre_x);
         }
-        if (read_f32(camera + 0x90038) as f64) <= right_bound
-            || (right_bound - depth) <= (read_f32(camera + 0x9003c) as f64)
+        let camera = read_u32(G_CAMERA_OWNER) as usize;
+        if read_f32(camera + 0x90038) <= right_bound
+            || (right_bound - depth) <= read_f32(camera + 0x9003c)
         {
             write_u32(camera + 0x9012c, read_u32(W91_F_ZERO_ALT));
         } else {
-            write_f32(camera + 0x9012c, (out_z - centre_z) as f32);
+            write_f32(camera + 0x9012c, out_z - centre_z);
         }
     }
 }

@@ -88,6 +88,8 @@ pub struct Hw {
     pub gpu: gx::thread::GpuPort,
     // Hollywood registers (IPC and IRQ at 0x0D000000).
     ipc: Ipc,
+    /// Diagnostic counter (not in save states): IOS poll/execute writes to RAM.
+    pub ios_writes: u64,
     hw_irq_flag: u32,
     hw_irq_mask: u32,
     hollywood: HashMap<u32, u32>,
@@ -148,6 +150,7 @@ impl Hw {
             bursts: Vec::new(),
             gpu: gx::thread::GpuPort::default(),
             ipc: Ipc::default(),
+            ios_writes: 0,
             hw_irq_flag: 0,
             hw_irq_mask: 0,
             hollywood: HashMap::new(),
@@ -388,6 +391,9 @@ impl Hw {
 
     fn run_ipc(&mut self, mem: &mut Mem) {
         let done = self.ios.poll(mem, self.now);
+        if !done.is_empty() {
+            self.ios_writes += done.len() as u64;
+        }
         self.ipc.replies.extend(done);
         if self.ipc.y1 || self.ipc.y2 {
             return;
@@ -397,6 +403,7 @@ impl Hw {
             self.ipc.x1 = false;
             self.ipc.armmsg = req;
             self.ipc.y2 = true;
+            self.ios_writes += 1;
             if self.ios.execute(mem, req) {
                 self.ipc.replies.push_back(req);
             }

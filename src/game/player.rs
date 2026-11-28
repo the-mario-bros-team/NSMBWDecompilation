@@ -48147,7 +48147,7 @@ pub unsafe fn fn_8006d170(
     if fn_8006d160(param_2) == 0 {
         return 0;
     }
-    let slot = index as u32;
+    let slot = (index as i8 as i32) as u32;
 
     if param_4 & 0x0004_0000 != 0 {
         let kind = param_3 & 0xFF;
@@ -48157,29 +48157,37 @@ pub unsafe fn fn_8006d170(
 
         // observed: the point is copied to a 12-byte local before the two
         // sound calls and handed to the sparkle remover by address.
-        let mut copy = crate::platform::GuestLocal::new( [0u32; 3]);
-        copy[0] = read_f32(point).to_bits();
-        copy[1] = read_f32(point + 4).to_bits();
-        copy[2] = read_f32(point + 8).to_bits();
-        fn_80060250(slot);
-        fn_80060690(100, slot);
+        let mut copy = crate::platform::GuestLocal::new([
+            read_f32(point).to_bits(),
+            read_f32(point + 4).to_bits(),
+            read_f32(point + 8).to_bits(),
+        ]);
+        platform::call1(0x8006_0250, slot);
+        platform::call2(0x8006_0690, 100, slot);
         if kind == 4 {
-            crate::game::stage::stage_effect_bluecoinkira_remove(copy.as_mut_ptr() as u32);
+            platform::call1(0x8009_4390, copy.as_mut_ptr() as u32);
         } else {
-            crate::game::stage::stage_effect_coinkira_remove(copy.as_mut_ptr() as u32);
+            platform::call1(0x8009_4370, copy.as_mut_ptr() as u32);
         }
 
         // observed: the signed `fctiwz`/`extsh`/`0x43300000` pair converts the
         // masked cell coordinate; `fadds`/`fsubs` apply the half-cell offset.
-        let x = (((read_f32(point) as i32) & 0xFFF0) as i16) as f32;
-        let y = (((read_f32(point + 4) as i32) & 0xFFF0) as i16) as f32;
+        let x = (((read_f32(point) as i32 as u32) & 0xFFF0) as i16) as f32;
+        let y = (((read_f32(point + 4) as i32 as u32) & 0xFFF0) as i16) as f32;
         let eight = read_f32(W214C_F32_EIGHT_8042BC44);
-        let source = crate::platform::GuestLocal::new( [x + eight, y - eight, read_f32(W214C_F32_ZERO_8042BC40)]);
-        let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
-        fn_8006a4b0(projected.as_mut_ptr() as usize, source.as_ptr() as usize);
-        let effect = fn_80069530(index as usize);
-        crate::audio::ax::fn_80198c30(
-            platform::read_u32(W214C_SDA_SOUND_80429D60),
+        let source = crate::platform::GuestLocal::new([
+            eight + x,
+            y - eight,
+            read_f32(W214C_F32_ZERO_8042BC40),
+        ]);
+        // observed 0x8006d2b0..0x8006d2d8: 0x80069530 runs before 0x8006a4b0.
+        let effect = platform::call1(0x8006_9530, slot);
+        let sound = platform::read_u32(W214C_SDA_SOUND_80429D60);
+        let mut projected = crate::platform::GuestLocal::new([0u32; 2]);
+        platform::call2(0x8006_A4B0, projected.as_mut_ptr() as u32, source.as_ptr() as u32);
+        platform::call4(
+            0x8019_8C30,
+            sound,
             0x237,
             projected.as_mut_ptr() as u32,
             effect,
@@ -48189,8 +48197,9 @@ pub unsafe fn fn_8006d170(
             // observed: `fneg` then `fctiwz` then `rlwinm ...,0,16,27`.
             let x_cell = (read_f32(point) as i32 as u32) & 0xFFF0;
             let y_cell = ((-read_f32(point + 4)) as i32 as u32) & 0xFFF0;
-            crate::game::stage::fn_80077860(
-                platform::read_u32(W214C_SDA_TILE_80429DD0) as usize,
+            platform::call5(
+                0x8007_7860,
+                platform::read_u32(W214C_SDA_TILE_80429DD0),
                 x_cell,
                 y_cell,
                 platform::read_u8(this + 0xEC) as u32,
@@ -48205,15 +48214,15 @@ pub unsafe fn fn_8006d170(
         if kind == 2 {
             return 1;
         }
-        // observed: a 10-byte record at the frame's `+0x10` slot; the two
-        // trailing bytes are the kind and the layer index.
-        let mut record = crate::platform::GuestLocal::new( [0u8; 12]);
+        // observed 0x8006d344..0x8006d388: `r3 = *(r13 - 0x5868)` (0x80429E18),
+        // `r4 = &record`, then `bl 0x80088b30`.
+        let mut record = crate::platform::GuestLocal::new([0u8; 12]);
         let base = record.as_mut_ptr() as usize;
         platform::write_u32(base, (read_f32(point) as i32 as u32) & 0xFFF0);
         platform::write_u32(base + 4, ((-read_f32(point + 4)) as i32 as u32) & 0xFFF0);
         platform::write_u8(base + 8, kind as u8);
         platform::write_u8(base + 9, index as u8);
-        crate::game::stage::stage_actor_mirror_effect(base);
+        platform::call2(0x8008_8B30, platform::read_u32(0x8042_9E18), base as u32);
         return 1;
     }
 

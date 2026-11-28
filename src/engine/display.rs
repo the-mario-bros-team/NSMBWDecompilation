@@ -23459,13 +23459,15 @@ pub unsafe fn fn_800d6550(value: u64, this: usize) {
 /// incoming `r3:r4`; the body takes those two pointers explicitly. The
 /// `r2 - 0x6438` default height is read as a float by address.
 pub unsafe fn fn_800daa10(
-    out: *mut f32,
     point: usize,
+    out: *mut f32,
     angle_out: *mut u16,
     team: u32,
     mask: u32,
     mode: i32,
 ) -> u32 {
+    // observed 0x800daa38..0x800dab08: r3=point, r4=out, r5=angle_out; callees write into
+    // stack locals (r1+8, r1+0xc) so non-best hits do not clobber angle_out.
     let mut best = read_const_f32(W63_W_SDA2_6438);
     let mut best_angle = 0u16;
     platform::write_u16(angle_out as usize, 0);
@@ -23473,24 +23475,38 @@ pub unsafe fn fn_800daa10(
     let mut found = false;
     let mut result = point as u32;
     let mut node = read_global_word(W108_G_5664) as usize;
+    let mode_s8 = mode as i8 as i32;
+    let mut local_angle = crate::platform::GuestLocal::new(0u16);
+    let mut depth = crate::platform::GuestLocal::new(0.0f32);
     while node != 0 {
         let next = read_word(node, 0x08) as usize;
         if team == read_byte(node, 0x4A) as u32
             && mask & read_byte(node, 0x45) as u32 != 0
-            && (mode == -1 || mode as u32 == read_byte(node, 0x47) as u32)
+            && (mode_s8 == -1 || mode_s8 == read_byte(node, 0x47) as i32)
         {
-            let mut depth = crate::platform::GuestLocal::new( [0f32; 1]);
             let shape = read_byte(node, 0x42);
-            if shape < 4 {
-                result = fn_800dab40(node, point as *mut f32, angle_out, depth.as_mut_ptr());
+            if shape <= 3 {
+                result = platform::call4(
+                    0x800D_AB40,
+                    node as u32,
+                    point as u32,
+                    local_angle.as_mut_ptr() as u32,
+                    depth.as_mut_ptr() as u32,
+                );
             } else if shape == 4 {
-                result = fn_800dac40(node, point as *mut f32, angle_out as *mut i16, depth.as_mut_ptr());
+                result = platform::call4(
+                    0x800D_AC40,
+                    node as u32,
+                    point as u32,
+                    local_angle.as_mut_ptr() as u32,
+                    depth.as_mut_ptr() as u32,
+                );
             }
             if result != 0 {
                 found = true;
-                if best as f64 <= depth[0] as f64 {
-                    best = depth[0];
-                    best_angle = platform::read_u16(angle_out as usize);
+                if *depth >= best {
+                    best = *depth;
+                    best_angle = *local_angle;
                 }
             }
         }
