@@ -353,7 +353,8 @@ pub unsafe fn fn_800b2e70() {
 /// medium - the multiply and the single-float rounding are literal; the factor
 /// is read through a call whose return type is inferred from the use.
 pub unsafe fn fn_800b2f10(value: f64) -> f64 {
-    let factor = f32::from_bits(platform::call1(0x8016_1490, W50_F_SCALE_RECORD as u32));
+    // `0x80161490` returns its value in `f1`, not `r3`.
+    let factor = crate::resource::registry::fn_80161490(W50_F_SCALE_RECORD);
     ((value * factor as f64) as f32) as f64
 }
 
@@ -916,8 +917,9 @@ pub unsafe fn fn_800b3e50(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    // observed: local_50 = FUN_80168400(); the bound is re-read each pass.
-    write_u32(base + 8, platform::call1(0x8016_8400, 0));
+    // observed: local_50 = FUN_80168400(owner) (`r3` is still the model at
+    // 0x800B3E6C); the bound is re-read each pass.
+    write_u32(base + 8, platform::call1(0x8016_8400, owner));
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BC8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BC0) as u32, owner, token);
     let mut index = 0u32;

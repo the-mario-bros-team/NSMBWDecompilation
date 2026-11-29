@@ -56,9 +56,9 @@
 //! helpers, the two one-shot library colour setups, the node animation trio,
 //! the six `dWanKusari_c` state descriptors, and the sprite record reader and
 //! writer. Eight of the 26 new bodies needed call shapes that the module did
-//! not have yet, so the "Local helpers" section gained six small
-//! `extern "C"` wrappers (`call_f32_arg_ret`, `call_ptr_f32_ret`,
-//! `call_f64x3_ptr`, `call_f64x4_u32x2`, `call_f64_u32x2`, `call_f64_void`) and
+//! not have yet, so the "Local helpers" section gained small `extern "C"`
+//! wrappers (`call_f32_arg_ret`, `call_ptr_f32_ret`, `call_f64x3_ptr`,
+//! `call_f64x4_u32x2`, `call_f64_u32x2`) and
 //! one 64-bit-result wrapper (`call3_u64`).
 //!
 //! | address range | count | role |
@@ -757,16 +757,6 @@ unsafe fn call_f64_u32x2(addr: usize, a: f64, p: u32, q: u32) {
     f(a, p, q);
 }
 
-/// Calls a PowerPC function `(f64) -> ()`.
-///
-/// A single double in `f1` and no integer arguments.
-///
-/// # Safety
-/// `addr` must accept one double argument.
-unsafe fn call_f64_void(addr: usize, a: f64) {
-    let f = crate::platform::guest_fn!(addr, fn(f64));
-    f(a);
-}
 
 /// Calls a PowerPC function `(u32, u32, u32) -> u64`.
 ///
@@ -1100,19 +1090,18 @@ pub unsafe fn fn_800e4830(value: u8) {
     }
 }
 
-/// Writes four bytes to the `dSys` child at `+0x14`.
+/// Writes the four colour bytes at `color` to the `dSys` child at `+0x14`.
 ///
-/// The original takes a pointer, reads one `u32` and stores its four bytes in
-/// big-endian order. This reconstruction takes the value directly because the
-/// callee performs no other read; the resulting bytes are identical.
-/// `0x800E48D0` calls it with `0xFF`.
+/// The original takes the `nw4r::ut::Color` by reference (`r3` points at it),
+/// copies the word to its stack and stores the four bytes. `0x800E48D0` calls
+/// it with a stack word holding `0xFF`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800e4850` at `0x800E4850` (68 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800e4850_FUN_800e4850.c`
 ///
 /// # Arguments
-/// * `value` - word to store at `child + 0x14`; the original call uses `0xFF`.
+/// * `color` - address of the colour word to store at `child + 0x14`.
 ///
 /// # Returns
 /// Nothing.
@@ -1125,43 +1114,40 @@ pub unsafe fn fn_800e4830(value: u8) {
 ///
 /// # Confidence
 /// high - the byte order is explicit.
-pub unsafe fn fn_800e4850(value: u32) {
+pub unsafe fn fn_800e4850(color: usize) {
     let child = d_sys_child();
     if child != 0 {
-        platform::write_u32(child as usize + 0x14, value);
+        platform::write_u32(child as usize + 0x14, platform::read_u32(color));
     }
 }
 
-/// Reads the word at the `dSys` child's `+0x14`, or `0xFF` when the child is
-/// null.
+/// Writes the word at the `dSys` child's `+0x14`, or `0xFF` when the child is
+/// null, to `out`.
 ///
-/// The original writes through an out-pointer; returning the value is
-/// equivalent and keeps the function safe to read.
+/// The `nw4r::ut::Color` is returned through the hidden pointer in `r3`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800e48a0` at `0x800E48A0` (40 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800e48a0_FUN_800e48a0.c`
 ///
 /// # Arguments
-/// None.
+/// * `out` - the hidden return pointer.
 ///
 /// # Returns
-/// `child[0x14]`, or `0xFF` when the child pointer is null.
+/// Nothing (the colour is stored at `out`).
 ///
 /// # Side effects
-/// Only the reads described above; no store.
+/// One word store at `out`.
 ///
 /// # Safety
-/// A non-null child must be readable at `+0x14`.
+/// A non-null child must be readable at `+0x14`; `out` must be writable.
 ///
 /// # Confidence
 /// high - one branch and two reads.
-pub unsafe fn fn_800e48a0() -> u32 {
+pub unsafe fn fn_800e48a0(out: usize) {
     let child = d_sys_child();
-    if child != 0 {
-        return platform::read_u32(child as usize + 0x14);
-    }
-    0xFF
+    let color = if child != 0 { platform::read_u32(child as usize + 0x14) } else { 0xFF };
+    platform::write_u32(out, color);
 }
 
 // ---------------------------------------------------------------------------
@@ -1371,7 +1357,9 @@ pub unsafe fn fn_800e48d0() {
 
     platform::call0(FN_800E1DB0);
     fn_800e4830(1);
-    fn_800e4850(0xFF);
+    // observed 0x800E4B1C..0x800E4B28: the `0xFF` word goes through a stack slot.
+    let color = crate::platform::GuestLocal::new(0xFFu32);
+    fn_800e4850(color.as_ptr() as usize);
     platform::call0(FN_80006790);
 }
 
@@ -6115,26 +6103,35 @@ pub unsafe fn fn_800efb50(param_1: usize) {
     // observed: the slot is printed with no arguments.
     platform::call1(platform::read_u32(vtable + 0xC) as usize, (controller) as u32);
 
+    // observed 0x800EFB8C..0x800EFC10: each animation's frame goes through
+    // `0x80102DB0(controller, f1) -> f1`, and that `f1` is what the setter
+    // (`0x801680E0` and its two index forms) consumes.
+    let rate = crate::platform::guest_fn!(FN_80102DB0, fn(u32, f32) -> f32);
+    let frame = crate::platform::guest_fn!(FN_80166360, fn(u32, u32) -> f32);
+    let frame_b = crate::platform::guest_fn!(FN_80167B80, fn(u32, u32) -> f32);
+    let set = crate::platform::guest_fn!(FN_801680E0, fn(u32, f32));
+    let set_a = crate::platform::guest_fn!(FN_80166310, fn(u32, u32, f32));
+    let set_b = crate::platform::guest_fn!(FN_80167B40, fn(u32, u32, f32));
     if platform::read_u8(platform::read_u32(param_1 + 0xBF4) as usize + 0xC) != 0 {
         let first = platform::read_i32(param_1 + 0xBE8);
         if first >= 0 {
             let record = param_1 + (first as usize) * 0x48;
-            call_f64_void(FN_80102DB0, read_f32(record + 0x100) as f64);
-            platform::call1(FN_801680E0, (record + 0xD8) as u32);
+            let value = rate(platform::read_u32(param_1 + 0xBF4), read_f32(record + 0x100));
+            set((record + 0xD8) as u32, value);
         }
 
         let second = platform::read_i32(param_1 + 0xBEC);
         if second >= 0 {
-            platform::call2(FN_80166360, (param_1 + 0x70) as u32, second as u32);
-            platform::call1(FN_80102DB0, platform::read_u32(param_1 + 0xBF4));
-            platform::call2(FN_80166310, (param_1 + 0x70) as u32, second as u32);
+            let current = frame((param_1 + 0x70) as u32, second as u32);
+            let value = rate(platform::read_u32(param_1 + 0xBF4), current);
+            set_a((param_1 + 0x70) as u32, second as u32, value);
         }
 
         let third = platform::read_i32(param_1 + 0xBF0);
         if third >= 0 {
-            platform::call2(FN_80167B80, (param_1 + 0x9C) as u32, third as u32);
-            platform::call1(FN_80102DB0, platform::read_u32(param_1 + 0xBF4));
-            platform::call2(FN_80167B40, (param_1 + 0x9C) as u32, third as u32);
+            let current = frame_b((param_1 + 0x9C) as u32, third as u32);
+            let value = rate(platform::read_u32(param_1 + 0xBF4), current);
+            set_b((param_1 + 0x9C) as u32, third as u32, value);
         }
     }
 
@@ -6258,7 +6255,7 @@ pub unsafe fn fn_800eff30(param_1: f64, param_2: usize, param_3: u32) {
     );
     let target = platform::call2(FN_8025C470, object.as_ptr() as u32, 0) as usize;
     platform::write_u32(target, platform::read_u32(target) & 0xFFFF_FFF7);
-    platform::write_u32(target + 0x18, (param_1 as f32) as u32);
+    platform::write_u32(target + 0x18, (param_1 as f32).to_bits());
 }
 
 // ---------------------------------------------------------------------------
@@ -11560,10 +11557,12 @@ pub unsafe fn fn_800f0010(param_1: f64, param_2: u32, param_3: u32) -> bool {
     let current = fn_800efe60(param_2 as usize, param_3) as f32;
     let mut value = current + param_1 as f32;
     let cap = read_f32(F_CONST_619C_A);
-    if !(value > cap) {
+    // observed 0x800F0044..0x800F004C: `ble` skips the clamp, so the value is
+    // capped only when it goes above `cap`.
+    if value > cap {
         value = cap;
     }
-    fn_800eff30(value as f64, param_2 as usize, param_3);
+    platform::in_frame(0x800E_FF30, || fn_800eff30(value as f64, param_2 as usize, param_3));
     cap == value
 }
 
@@ -16384,7 +16383,7 @@ pub unsafe fn fn_800f5f10(_unused: u32, buffer: u32, index: u32) -> u32 {
 /// * `count` - `r6`, the integer divided into the span and forwarded to
 ///   `0x800F6320`.
 /// * `tail` - `r7`, pointer to the halfword stored at `+0x102`.
-/// * `_f1` - `f1`, unused by the body.
+/// * `speed` - `f1`, forwarded unchanged to `0x800F6320`.
 /// * `current` - `f2`, the start value.
 /// * `target` - `f3`, the end value.
 ///
@@ -16407,7 +16406,7 @@ pub unsafe fn fn_800f6940(
     countdown: u32,
     count: u32,
     tail: u32,
-    _f1: f64,
+    speed: f64,
     current: f64,
     target: f64,
 ) {
@@ -16428,22 +16427,18 @@ pub unsafe fn fn_800f6940(
     platform::write_f32((object as usize) + 0x17C, target as f32);
 
     // observed: `xoris r8,r6,0x8000`, the `0x43300000` pair, `lfd`, `fsubs`.
-    // `scaled` is the exact double the original builds in its stack slot; the
-    // two doubles are rounded to single precision *before* the subtraction,
-    // which is what the encoded `fsubs` does.
+    // `scaled` is the exact double the original builds in its stack slot;
+    // `fsubs` subtracts the two doubles and rounds only the result.
     let magic = read_f64(D_U32_MAGIC_CFA0_A);
     let scaled = f64::from_bits(
         (0x4330_0000u64 << 32) | u64::from(count ^ 0x8000_0000),
     );
-    let step = (target as f32 - current_f32) / (scaled as f32 - magic as f32);
+    let step = (target as f32 - current_f32) / ((scaled - magic) as f32);
     platform::write_f32((object as usize) + 0x178, step);
 
-    platform::call3(
-        FN_800F6320_A,
-        object,
-        local.as_mut_ptr() as u32,
-        count,
-    );
+    // observed 0x800F69C0: `f1` is still the caller's (`speed`).
+    let init_jump = crate::platform::guest_fn!(FN_800F6320_A, fn(u32, u32, u32, f32));
+    init_jump(object, local.as_mut_ptr() as u32, count, speed as f32);
 
     // observed: `lha r0,0(r31)` / `sth r0,0x102(r30)`.
     let halfword = platform::read_u16(tail as usize);
@@ -18567,17 +18562,6 @@ unsafe fn call0_f32_ret_d(addr: usize) -> f32 {
     f()
 }
 
-/// Calls a PowerPC function `(f32, u32, u32, u32, u32) -> ()`.
-///
-/// The float travels in `f1` and takes no integer slot; the four words follow in
-/// `r3..r6`. This is the shape of the `0x800F6110` call at `0x800F635C`.
-///
-/// # Safety
-/// `addr` must accept one float plus four integer arguments.
-unsafe fn call_f32_u32x4_d(addr: usize, f: f32, a: u32, b: u32, c: u32, d: u32) {
-    let g = crate::platform::guest_fn!(addr, fn(f32, u32, u32, u32, u32));
-    g(f, a, b, c, d);
-}
 
 // ---------------------------------------------------------------------------
 // 0x800F2F20 - grid-cell neighbour linker
@@ -19030,14 +19014,13 @@ pub unsafe fn fn_800f56b0(param_1: u32, param_2: u32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Copies three floats from `param_2` to `+0x168`, forwards them through
-/// `0x800F6110` with a fixed `-50.0f`, then stores the 16-bit result of
-/// `0x80160E80` in `+0x102` and `+0x108`.
+/// `0x800F6110` with the caller's `f1` and a fixed `-50.0f` in `f2`, then
+/// stores the 16-bit result of `0x80160E80` in `+0x102` and `+0x108`.
 ///
 /// `// observed:` the call shape at `0x800F635C` is `r3 = object`,
-/// `f1 = -50.0f`, `r4 = object + 0xAC`, `r5 = object + 0x168`,
-/// `r6 = param_3`; Ghidra prints six arguments because it folds `r3`/`r4` into
-/// one `undefined8` and `r5` into a separate parameter. The return value of
-/// `0x800F6110` is not used.
+/// `r4 = object + 0xAC`, `r5 = object + 0x168`, `r6 = param_3`, `f1` passed
+/// through unchanged and `f2 = -50.0f` (`lfs f2,-0x60D4(r2)`). The return
+/// value of `0x800F6110` is not used.
 ///
 /// # Original
 /// - Ghidra: `FUN_800f6320` at `0x800F6320` (104 bytes)
@@ -19049,6 +19032,7 @@ pub unsafe fn fn_800f56b0(param_1: u32, param_2: u32) -> u32 {
 /// * `param_1` - object; `+0xAC` and `+0x168` are the two vectors.
 /// * `param_2` - pointer to three readable floats.
 /// * `param_3` - forwarded as the fifth argument of `0x800F6110`.
+/// * `param_4` - the caller's `f1`, forwarded unchanged.
 ///
 /// # Returns
 /// Nothing.
@@ -19062,7 +19046,7 @@ pub unsafe fn fn_800f56b0(param_1: u32, param_2: u32) -> u32 {
 /// # Confidence
 /// high - every register move before the call is explicit; only the meaning of
 /// the two vectors and of `param_3` is `// inferred:`.
-pub unsafe fn fn_800f6320(param_1: u32, param_2: u32, param_3: u32) {
+pub unsafe fn fn_800f6320(param_1: u32, param_2: u32, param_3: u32, param_4: f32) {
     let obj = param_1 as usize;
     let src = param_2 as usize;
     let f = read_f32(F_ARC_SLOPE_D);
@@ -19071,14 +19055,8 @@ pub unsafe fn fn_800f6320(param_1: u32, param_2: u32, param_3: u32) {
     platform::write_f32(obj + 0x16C, read_f32(src + 4));
     platform::write_f32(obj + 0x170, read_f32(src + 8));
 
-    call_f32_u32x4_d(
-        FN_800F6110_D,
-        f,
-        param_1,
-        (obj + 0xAC) as u32,
-        (obj + 0x168) as u32,
-        param_3,
-    );
+    let jump = crate::platform::guest_fn!(FN_800F6110_D, fn(u32, u32, u32, u32, f32, f32));
+    jump(param_1, (obj + 0xAC) as u32, (obj + 0x168) as u32, param_3, param_4, f);
 
     let index = platform::call2(FN_80160E80_D, (obj + 0xAC) as u32, (obj + 0x168) as u32) as u16;
     platform::write_u16(obj + 0x102, index);

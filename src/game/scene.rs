@@ -218,8 +218,8 @@ pub(crate) const G_SAVE_MANAGER_STATE: usize = SDA_BASE - 0x59C0;
 /// Five 0x10-byte lookup tables filled by [`save_manager_init`].
 ///
 /// `// observed:` the loop writes four entries into each table; the first is a
-/// byte array indexed by the *record* index (`0x800CE070`), the other four are
-/// word arrays indexed by the loop counter.
+/// word array indexed by the *record* index (`0x800CE070`, `stwx` at
+/// `slot * 4`), the other four are word arrays indexed by the loop counter.
 pub(crate) const SAVE_TABLE_SLOT_ORDER: usize = 0x8035_4E60;
 pub(crate) const SAVE_TABLE_A: usize = 0x8035_4E70;
 pub(crate) const SAVE_TABLE_B: usize = 0x8035_4E80;

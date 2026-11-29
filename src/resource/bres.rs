@@ -419,23 +419,25 @@ use crate::game::bases::{interface_call_desc, Descriptor};
 const U8_MAGIC: u32 = 0x55AA_382D;
 /// U8 header: offset of the 12-byte node table (relative to the image base).
 const U8_HEADER_NODES: usize = 0x04;
-/// U8 header: header size; equal to the data offset in every shipped archive.
-const U8_HEADER_DATA: usize = 0x08;
-/// U8 header: offset of the NUL-terminated name string table.
-const U8_HEADER_STRINGS: usize = 0x0C;
+/// U8 header: size of the node and string tables (stored in the handle at
+/// [`ARC_FST_SIZE`]).
+const U8_HEADER_FST_SIZE: usize = 0x08;
+/// U8 header: offset of the file data.
+const U8_HEADER_FILE_DATA: usize = 0x0C;
 
 /// In-memory U8 handle (built by [`arc_init_handle`]): archive base.
 const ARC_BASE: usize = 0x00;
 /// U8 handle: node table pointer.
 const ARC_NODES: usize = 0x04;
-/// U8 handle: string table pointer.
-const ARC_STRINGS: usize = 0x08;
+/// U8 handle: file data pointer (`base + header[0x0C]`).
+const ARC_FILE_START: usize = 0x08;
 /// U8 handle: node count.
 const ARC_NODE_COUNT: usize = 0x0C;
-/// U8 handle: one past the node table.
-const ARC_NODES_END: usize = 0x10;
-/// U8 handle: data offset relative to [`ARC_BASE`].
-const ARC_DATA_OFFSET: usize = 0x14;
+/// U8 handle: name string table pointer, which starts right after the node
+/// table (`nodes + count * 12`). The original's lookups read names here.
+const ARC_STRINGS: usize = 0x10;
+/// U8 handle: size of the node and string tables (`header[0x08]`).
+const ARC_FST_SIZE: usize = 0x14;
 /// U8 handle: current directory node index (0 = root).
 const ARC_CURRENT_DIR: usize = 0x18;
 /// Size of the U8 handle written by [`arc_init_handle`].
@@ -1086,20 +1088,20 @@ pub unsafe fn arc_init_handle(data: usize, handle: usize) -> u32 {
     }
 
     let nodes = data + platform::read_u32(data + U8_HEADER_NODES) as usize;
-    let strings = data + platform::read_u32(data + U8_HEADER_STRINGS) as usize;
+    let file_start = data + platform::read_u32(data + U8_HEADER_FILE_DATA) as usize;
     let count = platform::read_u32(nodes + U8_NODE_SIZE_OR_NEXT);
 
     platform::write_u32(handle + ARC_BASE, data as u32);
     platform::write_u32(handle + ARC_NODES, nodes as u32);
-    platform::write_u32(handle + ARC_STRINGS, strings as u32);
+    platform::write_u32(handle + ARC_FILE_START, file_start as u32);
     platform::write_u32(handle + ARC_NODE_COUNT, count);
     platform::write_u32(
-        handle + ARC_NODES_END,
+        handle + ARC_STRINGS,
         (nodes + count as usize * U8_NODE_SIZE) as u32,
     );
     platform::write_u32(
-        handle + ARC_DATA_OFFSET,
-        platform::read_u32(data + U8_HEADER_DATA),
+        handle + ARC_FST_SIZE,
+        platform::read_u32(data + U8_HEADER_FST_SIZE),
     );
     platform::write_u32(handle + ARC_CURRENT_DIR, 0);
     1
@@ -1743,7 +1745,10 @@ pub unsafe fn arc_read_dir(iterator: usize, entry: usize) -> u32 {
 /// # Confidence
 /// high - two-word arithmetic only.
 pub unsafe fn arc_file_data(info: usize) -> u32 {
-    platform::read_u32(info) + platform::read_u32(info + 4)
+    // observed: `lwz r4,0(r3); lwz r3,0(r4)`: the handle's base, not the
+    // handle pointer itself.
+    let handle = platform::read_u32(info) as usize;
+    platform::read_u32(handle + ARC_BASE).wrapping_add(platform::read_u32(info + 4))
 }
 
 // ===========================================================================

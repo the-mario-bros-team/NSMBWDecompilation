@@ -358,13 +358,15 @@ pub unsafe fn fn_8001b620(this: usize) {
         }
 
         // observed: two source blocks are copied into the follow table once:
-        // 14 words, then 7 words, then that 7-word row is duplicated.
+        // 14 words, then 7 words, then that 7-word row is duplicated. The
+        // sources are separate SDA2 literals 8 bytes apart (`lfs` from
+        // `r2-0x6BE0`, `-0x6BD8`, ...).
         if platform::read_u8(G_SDA_5A4C) == 0 {
             let mut word = 0usize;
             while word < 14 {
                 platform::write_u32(
                     TABLE_WIPE_CIRCLE_FOLLOW + word * 4,
-                    platform::read_u32(WIPE_CIRCLE_FOLLOW_SRC_A + word * 4),
+                    platform::read_u32(WIPE_CIRCLE_FOLLOW_SRC_A + word * 8),
                 );
                 word += 1;
             }
@@ -372,7 +374,7 @@ pub unsafe fn fn_8001b620(this: usize) {
             while word < 7 {
                 platform::write_u32(
                     TABLE_WIPE_CIRCLE_FOLLOW + 0x38 + word * 4,
-                    platform::read_u32(WIPE_CIRCLE_FOLLOW_SRC_B + word * 4),
+                    platform::read_u32(WIPE_CIRCLE_FOLLOW_SRC_B + word * 8),
                 );
                 word += 1;
             }

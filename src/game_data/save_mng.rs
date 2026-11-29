@@ -41,8 +41,8 @@ use crate::game::scene::*;
 /// medium - every store and call is visible; the `arg` binding is recovered
 /// from `extraout_r4` and the table meanings are `// unknown:`.
 pub unsafe fn save_manager_init(manager: usize, arg: i32) {
-    // 0x800E1850: header reset on the sub-object at +0x20.
-    platform::call2(0x800C_E5F0, (manager + 0x20) as u32, arg as u32);
+    // 0x800E1850: header reset on the sub-object at +0x20 (`extsb r4`).
+    platform::call2(0x800C_E5F0, (manager + 0x20) as u32, arg as i8 as i32 as u32);
 
     // 0x800E1858: the record array (`0xFFFFFFFF` = "all records").
     let record = platform::call2(0x800E_0380, manager as u32, 0xFFFF_FFFF);
@@ -53,10 +53,10 @@ pub unsafe fn save_manager_init(manager: usize, arg: i32) {
 
     let mut i: u32 = 0;
     while i < 4 {
-        // Slot order: the first table is a byte array indexed by the value the
-        // record itself returns.
+        // Slot order: the first table is a word array indexed by the value
+        // the record itself returns (`stwx r24,r26,slot*4`).
         let slot = platform::call2(0x800C_E070, record, i);
-        platform::write_u8(SAVE_TABLE_SLOT_ORDER + slot as usize, i as u8);
+        platform::write_u32(SAVE_TABLE_SLOT_ORDER + slot as usize * 4, i);
 
         let a = platform::call2(0x800C_E090, record, i);
         platform::write_u32(SAVE_TABLE_A + i as usize * 4, a & 0xFF);
@@ -105,7 +105,7 @@ pub unsafe fn save_manager_init(manager: usize, arg: i32) {
 /// high - the copy direction and length are explicit; the meaning of `arg` is
 /// `// unknown:` but its position is observed.
 pub unsafe fn save_record_copy(manager: usize, arg: i32) {
-    platform::call2(0x800C_E5F0, (manager + 0x20) as u32, arg as u32);
+    platform::call2(0x800C_E5F0, (manager + 0x20) as u32, arg as i8 as i32 as u32);
     let src = platform::call2(0x800E_03B0, manager as u32, 0xFFFF_FFFF);
     let dst = platform::call2(0x800E_0380, manager as u32, 0xFFFF_FFFF);
     platform::call3(0x8000_4364, dst, src, 0x980);

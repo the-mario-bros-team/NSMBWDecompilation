@@ -352,8 +352,8 @@ pub unsafe fn fn_80041d40(actor: usize) {
     let brres = platform::call3(
         0x800D_F180,
         archive,
-        b"obj_dokan\0".as_ptr() as u32,
-        b"g3d/obj_dokan.brres\0".as_ptr() as u32,
+        0x8030_6D38 /* "obj_dokan" in main.dol */,
+        0x8030_6D24 /* "g3d/obj_dokan.brres" in main.dol */,
     );
     platform::write_u32(actor + 0x3B0, brres);
 
@@ -364,7 +364,7 @@ pub unsafe fn fn_80041d40(actor: usize) {
     // observed 0x80041D98..0x80041DDC: choose "obj_dokan_D" when kind < 2 and
     // the variant is not 1, otherwise table[mode].
     let main_model = if kind < 2 && mode != 1 {
-        b"obj_dokan_D\0".as_ptr()
+        0x8030_6D44 as *const u8 /* "obj_dokan_D" in main.dol */
     } else {
         platform::read_u32(0x8030_6CFC + mode * 4) as usize as *const u8
     };
@@ -394,7 +394,7 @@ pub unsafe fn fn_80041d40(actor: usize) {
         let mut part_name = crate::platform::GuestLocal::new( platform::call2(
             0x8023_9E30,
             (actor + 0x3B0) as u32,
-            b"obj_dokan_B\0".as_ptr() as u32,
+            0x8030_6D50 /* "obj_dokan_B" in main.dol */,
         ));
         call6(
             0x8016_A3A0,

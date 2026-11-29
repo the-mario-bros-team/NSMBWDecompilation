@@ -1819,7 +1819,7 @@ pub unsafe fn fn_80075090(this: usize) {
 pub unsafe fn fn_800705b0(this: usize) -> u32 {
     let mut value = read_u32(this + 4);
     if read_u8(this + 0x99) != 0xff {
-        let raw = platform::call_u64(W83_CALL_80070530) as u32 as u8;
+        let raw = crate::game::actor::call0_r(W83_CALL_80070530) as u8;
         value = platform::call1(W83_CALL_8005F900, raw as i8 as i32 as u32);
     }
     value
@@ -4678,7 +4678,7 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
                 result |= answer;
                 let mut player = read_u32(actor + 4);
                 if read_u8(actor + 0x99) != 0xff && hit == 2 {
-                    let index = platform::call_u64(0x8007_0530) as u32 as u8;
+                    let index = crate::game::actor::call0_r(0x8007_0530) as u8;
                     player = platform::call1(
                         W83_CALL_8005F900,
                         index as i8 as i32 as u32,

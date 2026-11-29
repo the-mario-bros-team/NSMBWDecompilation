@@ -8264,12 +8264,16 @@ pub unsafe fn fn_800d6f40(node: usize, position: usize, rotation: usize, scale: 
         read_half(rotation, 2),
         read_half(rotation, 4),
     ]);
-    fn_800d56f0(
-        owner,
-        position_copy.as_mut_ptr() as usize,
-        rotation_copy.as_mut_ptr() as usize,
-        scaled.as_mut_ptr() as usize,
-    );
+    // The callee's guest calls store stack addresses (`calcWorld`), so they
+    // run one original frame lower, as in the original's `bl`.
+    platform::in_frame(0x800D_56F0, || {
+        fn_800d56f0(
+            owner,
+            position_copy.as_mut_ptr() as usize,
+            rotation_copy.as_mut_ptr() as usize,
+            scaled.as_mut_ptr() as usize,
+        )
+    });
 }
 
 /// Constructs the small `0x80318A90` holder.
@@ -14483,13 +14487,14 @@ const W93_TAG_802F86C8: usize = 0x802F_86C8;
 /// Second interface tag printed by the replay helpers.
 const W93_TAG_802F8FF0: usize = 0x802F_8FF0;
 
-/// `0x80318D38`: 0x14-byte effect records used by [`fn_800d8850`].
+/// `0x80318D38`: pointers to the 0x14-byte effect records of [`fn_800d8850`].
 const W93_TABLE_80318D38: usize = 0x8031_8D38;
-/// `0x80318D58`: 0x14-byte effect records used by the same function.
+/// `0x80318D58`: pointers to the 8-byte rumble records of the same function.
 const W93_TABLE_80318D58: usize = 0x8031_8D58;
-/// `0x80318C78`: 0x14-byte effect records used by [`fn_800d8bb0`].
+/// `0x80318C78`: pointers to the 8-byte `{f32 strength, u32 length}` rumble
+/// records used by [`fn_800d8bb0`] (one per shock type).
 const W93_TABLE_80318C78: usize = 0x8031_8C78;
-/// `0x80318CD8`: 0x14-byte effect records used by [`fn_800d8e40`].
+/// `0x80318CD8`: pointers to the 0x14-byte effect records of [`fn_800d8e40`].
 const W93_TABLE_80318CD8: usize = 0x8031_8CD8;
 /// `0x80377C88`: per-slot view handles indexed by the slot's `+0x04` id.
 const W93_TABLE_SLOT_VIEWS: usize = 0x8037_7C88;
@@ -14533,26 +14538,20 @@ const W93_TABLE_80355EF8: usize = 0x8035_5EF8;
 
 /// An 8-byte-aligned 0x30-byte matrix scratch block.
 #[repr(C, align(8))]
-struct W93Matrix48([u8; 0x30]);
+struct W93Matrix48(crate::platform::GuestLocal<[u8; 0x30]>);
 
 /// An 8-byte-aligned 0x34-byte scratch block (`auStack_38` in the export).
 #[repr(C, align(8))]
-struct W93Matrix52([u8; 0x34]);
+struct W93Matrix52(crate::platform::GuestLocal<[u8; 0x34]>);
 
 /// An 8-byte-aligned 0x28-byte scratch block (`auStack_38` of `0x800D3EF0`).
 #[repr(C, align(8))]
-struct W93Buffer40([u8; 0x28]);
+struct W93Buffer40(crate::platform::GuestLocal<[u8; 0x28]>);
 
 #[inline]
 unsafe fn call_f64_f64_f64_ptr(addr: usize, a: f64, b: f64, c: f64, out: u32) {
     let f = crate::platform::guest_fn!(addr, fn(f64, f64, f64, u32));
     f(a, b, c, out);
-}
-
-#[inline]
-unsafe fn call_f64_u32_f32_u32(addr: usize, a: f64, b: u32, c: f32, d: u32) {
-    let f = crate::platform::guest_fn!(addr, fn(f64, u32, f32, u32));
-    f(a, b, c, d);
 }
 
 /// Calls the virtual method `slot` with two integer arguments.
@@ -15741,21 +15740,19 @@ pub unsafe fn fn_800d8850(
         let slots = read_global_word(G_PLAYER_SLOTS) as usize;
         let slot = read_word(slots, player as usize * 4 + 4) as usize;
         if slot != 0 && read_byte(slot, 0x55) != 0 {
-            let record = W93_TABLE_80318D58 + row as usize * 0x14;
+            // observed 0x800D88A8..0x800D88E0: as in [`fn_800d8bb0`], a
+            // pointer table; `f1` = record[0], `r4` = record[1], `r5` = `extra`.
+            let record = read_global_word(W93_TABLE_80318D58 + row as usize * 4) as usize;
             let view_index = read_word(slot, 0x04) as usize;
             let view = read_global_word(W93_TABLE_SLOT_VIEWS + view_index * 4);
-            call_f64_u32_f32_u32(
-                FN_802BC9A0,
-                read_const_f32(record) as f64,
-                view,
-                read_const_f32(record + 4),
-                extra,
-            );
+            let start = crate::platform::guest_fn!(FN_802BC9A0, fn(u32, u32, u32, f32));
+            start(view, read_word(record, 4), extra, read_const_f32(record));
         }
     }
 
     if (flags & 1) != 0 {
-        let record = W93_TABLE_80318D38 + row as usize * 0x14;
+        // observed 0x800D88FC: `lwzx r3` loads a record pointer.
+        let record = read_global_word(W93_TABLE_80318D38 + row as usize * 4) as usize;
         write_word(object, 0x14, read_const_f32(record).to_bits());
         let second = read_const_f32(record + 4);
         write_word(object, 0x18, second.to_bits());
@@ -15810,16 +15807,13 @@ pub unsafe fn fn_800d8bb0(
         let slots = read_global_word(G_PLAYER_SLOTS) as usize;
         let slot = read_word(slots, player as usize * 4 + 4) as usize;
         if slot != 0 && read_byte(slot, 0x55) != 0 {
-            let record = W93_TABLE_80318C78 + row as usize * 0x14;
+            // observed 0x800D8BF8..0x800D8C30: `lwzx r5` loads the record
+            // pointer; `f1` = record[0], `r4` = record[1], `r5` = `extra`.
+            let record = read_global_word(W93_TABLE_80318C78 + row as usize * 4) as usize;
             let view_index = read_word(slot, 0x04) as usize;
             let view = read_global_word(W93_TABLE_SLOT_VIEWS + view_index * 4);
-            call_f64_u32_f32_u32(
-                FN_802BC9A0,
-                read_const_f32(record) as f64,
-                view,
-                read_const_f32(record + 4),
-                extra,
-            );
+            let start = crate::platform::guest_fn!(FN_802BC9A0, fn(u32, u32, u32, f32));
+            start(view, read_word(record, 4), extra, read_const_f32(record));
         }
     }
     write_byte(object, 0x39, player);
@@ -15853,11 +15847,11 @@ pub unsafe fn fn_800d8bb0(
 /// `object + 0x00..+0x39` must be writable and `row` must index the table.
 ///
 /// # Confidence
-/// medium - every store is literal; the `0x14`-byte stride is `// inferred:`
-/// because Ghidra prints the record base as an indexed `undefined4*`, and the
-/// SDA2 factor's value is `// unknown:`.
+/// medium - every store is literal; the table holds record pointers (`lwzx`),
+/// and the SDA2 factor's value is `// unknown:`.
 pub unsafe fn fn_800d8e40(object: usize, player: u8, row: i32, flags: u32) {
-    let record = W93_TABLE_80318CD8 + row as usize * 0x14;
+    // observed 0x800D8E58: `lwzx r6` loads a record pointer.
+    let record = read_global_word(W93_TABLE_80318CD8 + row as usize * 4) as usize;
     write_word(object, 0x00, read_const_f32(record).to_bits());
     let second = read_const_f32(record + 4);
     write_word(object, 0x04, second.to_bits());
@@ -16960,15 +16954,15 @@ const W95_SDA2_5488: usize = SDA2_BASE - 0x5488;
 
 /// An 8-byte-aligned 16-byte scratch block (`auStack_78` of `0x80150540`).
 #[repr(C, align(8))]
-struct W95Buffer16([u8; 0x10]);
+struct W95Buffer16(crate::platform::GuestLocal<[u8; 0x10]>);
 
 /// An 8-byte-aligned pair of floats (`local_18`/`local_14` of `0x80151AD0`).
 #[repr(C, align(8))]
-struct W95Pair8([u8; 8]);
+struct W95Pair8(crate::platform::GuestLocal<[u8; 8]>);
 
 /// The sixteen-byte copy of the `0x802F5918` table (`0x80156820`).
 #[repr(C, align(8))]
-struct W95Table16([u8; 0x10]);
+struct W95Table16(crate::platform::GuestLocal<[u8; 0x10]>);
 
 /// Clears the sign bit of `value`, the `ABS()` of the PowerPC float helpers.
 #[inline]
@@ -17092,9 +17086,9 @@ pub unsafe fn fn_80150540(scene: usize) -> u32 {
     }
 
     let manager = read_word(scene, 0x14D8) as usize;
-    let mut matrix = W93Matrix52([0u8; 0x34]);
-    let mut offset = W93Matrix48([0u8; 0x30]);
-    let mut out = W95Buffer16([0u8; 0x10]);
+    let mut matrix = W93Matrix52(crate::platform::GuestLocal::new([0u8; 0x34]));
+    let mut offset = W93Matrix48(crate::platform::GuestLocal::new([0u8; 0x30]));
+    let mut out = W95Buffer16(crate::platform::GuestLocal::new([0u8; 0x10]));
 
     // observed: (**(code **)(**(int **)(param_1 + 0x14d8) + 0x50))(manager, buf, 8)
     let vtable = read_word(manager, 0) as usize;
@@ -17459,8 +17453,8 @@ pub unsafe fn fn_80151c20(scene: u32) {
 /// so their values are not recovered.
 pub unsafe fn fn_80151ad0(scene: usize) {
     let manager = read_word(scene, 0x14D8) as usize;
-    let mut low = W95Pair8([0u8; 8]); // local_18 / local_14
-    let mut high = W95Pair8([0u8; 8]); // local_24 / local_20
+    let mut low = W95Pair8(crate::platform::GuestLocal::new([0u8; 8])); // local_18 / local_14
+    let mut high = W95Pair8(crate::platform::GuestLocal::new([0u8; 8])); // local_24 / local_20
 
     let _ = platform::call3(
         W95_FN_800D5790,
@@ -17541,9 +17535,9 @@ pub unsafe fn fn_80151ad0(scene: usize) {
 /// read from their absolute addresses instead of being guessed.
 pub unsafe fn fn_80151c30(scene: usize) {
     let manager = read_word(scene, 0x14D8) as usize;
-    let mut matrix = W93Matrix52([0u8; 0x34]);
-    let mut offset = W93Matrix48([0u8; 0x30]);
-    let mut out = W95Pair8([0u8; 8]);
+    let mut matrix = W93Matrix52(crate::platform::GuestLocal::new([0u8; 0x34]));
+    let mut offset = W93Matrix48(crate::platform::GuestLocal::new([0u8; 0x30]));
+    let mut out = W95Pair8(crate::platform::GuestLocal::new([0u8; 8]));
 
     let vtable = read_word(manager, 0) as usize;
     let read = read_word(vtable, 0x50) as usize;
@@ -17927,7 +17921,7 @@ pub unsafe fn fn_80154300(object: usize, free: i32) -> usize {
 /// entry layout is `// unknown:` and is reproduced byte for byte.
 pub unsafe fn fn_80156820(_owner: u32, index: i32) -> u32 {
     let mask = call0_r(FN_8005FC70);
-    let mut table = W95Table16([0u8; 0x10]);
+    let mut table = W95Table16(crate::platform::GuestLocal::new([0u8; 0x10]));
     for offset in [0usize, 4, 8, 0xC] {
         write_word(
             table.0.as_mut_ptr() as usize,
@@ -18406,7 +18400,7 @@ struct W99Matrix48([u32; 12]);
 
 /// An 8-byte-aligned 0x80-byte command-packet buffer.
 #[repr(C, align(8))]
-struct W99Packet128([u8; 0x80]);
+struct W99Packet128(crate::platform::GuestLocal<[u8; 0x80]>);
 
 /// Calls `func() -> f32`.
 #[inline]
@@ -19544,7 +19538,7 @@ pub unsafe fn fn_800d69b0(first: u64, second: u64, third: u64, this: usize) {
 /// `// inferred:` from the enclosing loop, and `0x801B5F80`'s pair is stored as
 /// two words because the export types it `undefined8`.
 pub unsafe fn fn_800d9760() {
-    let mut packet = W99Packet128([0u8; 0x80]);
+    let mut packet = W99Packet128(crate::platform::GuestLocal::new([0u8; 0x80]));
     let base = packet.0.as_mut_ptr() as u32;
     let _ = platform::call3(W99_FN_800046B4, base, 0, 0x80);
 
@@ -22016,9 +22010,10 @@ pub unsafe fn fn_800d2cf0(
 /// * `object` - effect display object; the export keeps it in the incoming `r3`.
 /// * `player` - player slot `0..3`; the export keeps it in the incoming `r4`.
 /// * `row` - record index forwarded to both band writers.
-/// * `bands` - bit 0 selects [`fn_800d8e40`], bit 1 selects [`fn_800d8bb0`];
-///   the same word becomes their flag word.
-/// * `tails` - bit 1 arms `+0x3C`, bit 2 arms `+0x40`.
+/// * `bands` - bit 0 selects [`fn_800d8e40`], bit 1 selects [`fn_800d8bb0`].
+/// * `tails` - bit 1 arms `+0x3C`, bit 2 arms `+0x40`; also the flag word
+///   both writers OR in.
+/// * `motor` - `r8`, forwarded to [`fn_800d8bb0`] as its rumble argument.
 ///
 /// # Returns
 /// Nothing.
@@ -22031,21 +22026,21 @@ pub unsafe fn fn_800d2cf0(
 /// `0x80318C78`/`0x80318CD8` pointer tables.
 ///
 /// # Confidence
-/// medium - the bit tests, the stores and the two forwarded calls are literal.
-/// The object and player arrive through the `0x802DCD74` register-save helper,
-/// which leaves `r3`/`r4` untouched; every caller (`0x80060C10`, `0x80060DB0`,
-/// `0x8011DCF0`) passes the effect object and the player slot explicitly, and
-/// the four registers a five-argument [`fn_800d8bb0`] call needs are unchanged
-/// at that point, so the callee receives `(object, player, row, bands, tails)`.
+/// high - the bit tests, the stores and the two forwarded calls are literal:
+/// `shockMotor` gets `(object, player, row, tails, motor)` (`mr r6,r31;
+/// mr r7,r8`) and the other writer `(object, player, row, tails)`.
 pub unsafe fn fn_800d8b00(
     object: usize,
     player: u32,
     row: i32,
     bands: u32,
     tails: u32,
+    motor: u32,
 ) {
+    // observed 0x800D8B30..0x800D8B3C: `shockMotor` gets `r6 = tails` (this
+    // function's `r7`) and `r7 = motor` (its `r8`).
     if bands & 2 != 0 {
-        fn_800d8bb0(object, player as u8, row, bands, tails);
+        fn_800d8bb0(object, player as u8, row, tails, motor);
     }
     if bands & 1 != 0 {
         fn_800d8e40(object, player as u8, row, tails);

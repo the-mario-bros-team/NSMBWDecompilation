@@ -10076,7 +10076,7 @@ pub(crate) const W85_HEADER_ARG: usize = 0x8007_F800;
 /// medium - the three calls and their order are literal; the getter roles are
 /// inferred from the `(count, size)` pair they return.
 pub unsafe fn fn_800cacb0(texture: u32, strip: u32, flag: u32) {
-    let count = platform::call_u64(W85_CAVE_COUNT) as u32;
+    let count = crate::game::actor::call0_r(W85_CAVE_COUNT);
     let size = platform::call2(W85_CAVE_SIZE, texture, 0);
     platform::call4(W85_CAVE_STRIP, strip, size, count, flag);
 }
@@ -15822,13 +15822,13 @@ pub unsafe fn fn_800be690(
     platform::call1(J3D_FINISH, node as u32);
     if clip != 0 {
         let animation = platform::call2(W104_ANM_LOAD, archive as u32, clip);
-        let mut pair = [model, animation];
+        let mut pair = crate::platform::GuestLocal::new([model, animation]);
         let sub = node + 0x40;
         result = platform::call6(
             W104_ANM_BIND,
             sub as u32,
-            (&mut pair[0]) as *mut u32 as u32,
-            (&mut pair[1]) as *mut u32 as u32,
+            pair.as_mut_ptr() as u32,
+            pair.as_mut_ptr() as u32 + 4,
             owner as u32,
             0,
             1,
@@ -15837,7 +15837,7 @@ pub unsafe fn fn_800be690(
             W104_ANM_ATTACH,
             sub as u32,
             node as u32,
-            (&mut pair[1]) as *mut u32 as u32,
+            pair.as_mut_ptr() as u32 + 4,
             0,
             1,
         );
@@ -16256,15 +16256,34 @@ pub(crate) const W105_S_DAMAGE_S: usize = 0x8031_2654;
 /// `+8` slot in [`fn_8009b070`].
 pub(crate) const W105_T_MODEL_PARENT: usize = 0x802F_8FF0;
 
-/// Builds the 48-byte transform `0x802BE580` derives from eight colour floats.
+/// Builds the 48-byte transform `0x802BE580` derives from twelve colour floats.
 ///
-/// Used by [`fn_80093530`] and [`fn_80093a50`], which feed the same eight
+/// Used by [`fn_80093530`] and [`fn_80093a50`], which feed the same twelve
 /// floats (read once from the camera block) into sixteen effect instances.
+/// `observed:` the first eight go in `f1..f8` and the last four as singles at
+/// the outgoing `r1+0x08..0x14` (`stfs`), the stack slots past the float
+/// registers; `r3` is the output.
 ///
 /// # Safety
-/// The eight inputs are plain `f32` values; the helper only writes `matrix`.
-pub(crate) unsafe fn w105_effect_matrix(colours: &[f32; 8]) -> [u32; 12] {
+/// The inputs are plain `f32` values; the helper only writes `matrix`.
+pub(crate) unsafe fn w105_effect_matrix(colours: &[f32; 12]) -> [u32; 12] {
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    #[cfg(feature = "guest-memory")]
+    {
+        use crate::platform::GuestSlot;
+        // `r4..r10` are not read by the callee; they only fill the integer
+        // registers so the four stack words land at `r1+8`.
+        let mut slots = [GuestSlot::Word(0); 20];
+        slots[0] = GuestSlot::Word(matrix.as_mut_ptr() as u32);
+        for i in 0..8 {
+            slots[8 + i] = GuestSlot::Float(colours[i] as f64);
+        }
+        for i in 0..4 {
+            slots[16 + i] = GuestSlot::Word(colours[8 + i].to_bits());
+        }
+        crate::platform::guest_call::<()>(0x802B_E580, &slots);
+    }
+    #[cfg(not(feature = "guest-memory"))]
     call8_f64_ptr(
         0x802B_E580,
         colours[0] as f64,
@@ -19161,12 +19180,12 @@ pub unsafe fn fn_800bc2e0(
             archive as u32,
             read_u32(names + clip_index * 4),
         );
-        let mut pair = [model, clip];
+        let mut pair = crate::platform::GuestLocal::new([model, clip]);
         platform::call6(
             W104_ANM_BIND,
             sub as u32,
-            (&mut pair[0]) as *mut u32 as u32,
-            (&mut pair[1]) as *mut u32 as u32,
+            pair.as_mut_ptr() as u32,
+            pair.as_mut_ptr() as u32 + 4,
             owner as u32,
             0,
             1,
@@ -19175,7 +19194,7 @@ pub unsafe fn fn_800bc2e0(
             W104_ANM_ATTACH,
             sub as u32,
             node as u32,
-            (&mut pair[1]) as *mut u32 as u32,
+            pair.as_mut_ptr() as u32 + 4,
             0,
             1,
         );

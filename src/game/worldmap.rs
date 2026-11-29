@@ -4667,10 +4667,19 @@ pub(crate) unsafe fn read_f64(addr: usize) -> f64 {
 }
 
 /// Reproduces the PowerPC compiler idiom `(double)CONCAT44(0x43300000, x ^
-/// 0x80000000)` used for unsigned 32-bit to double conversion.
+/// 0x80000000)`. Despite the name this is the *signed* conversion: pair it
+/// with the `0x4330000080000000` bias. For the unsigned one (no `xoris`, bias
+/// `0x4330000000000000`) use [`zero_extended_to_double`].
 #[inline]
 pub(crate) fn unsigned_to_double(value: u32) -> f64 {
     f64::from_bits((0x4330_0000u64 << 32) | (value ^ 0x8000_0000) as u64)
+}
+
+/// `(double)CONCAT44(0x43300000, x)`: the unsigned 32-bit to double idiom
+/// (no `xoris`), paired with the `0x4330000000000000` bias.
+#[inline]
+pub(crate) fn zero_extended_to_double(value: u32) -> f64 {
+    f64::from_bits((0x4330_0000u64 << 32) | value as u64)
 }
 
 /// Calls a PowerPC function `(f64, f64, f64, f64, u32, u32, u32) -> u32`.
@@ -10552,8 +10561,8 @@ pub unsafe fn fn_80108f70(object: usize, colour: usize) {
     let inset = read_f32(W103_R2_5E00) as f64;
     let width = platform::read_u16(object + 4) as u32;
     let height = platform::read_u16(object + 6) as u32;
-    let right = (unsigned_to_double(width) - read_f64(W103_R2_5DF8)) as f32 as f64;
-    let bottom = (unsigned_to_double(height) - read_f64(W103_R2_5DF8)) as f32 as f64;
+    let right = (zero_extended_to_double(width) - read_f64(W103_R2_5DF8)) as f32 as f64;
+    let bottom = (zero_extended_to_double(height) - read_f64(W103_R2_5DF8)) as f32 as f64;
     w103_call_f64x6(
         W103_FUN_801C9C10,
         inset,

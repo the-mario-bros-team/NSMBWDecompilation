@@ -361,7 +361,8 @@ pub unsafe fn fn_80093530() {
         frame.as_ptr() as u32,
         origin.as_mut_ptr() as u32,
     );
-    let mut colours = crate::platform::GuestLocal::new( [0f32; 8]);
+    // observed: `0x802540B0` fills twelve floats (`r1+0x1E8..0x214`).
+    let mut colours = crate::platform::GuestLocal::new( [0f32; 12]);
     platform::call2(
         0x8025_40B0,
         frame.as_ptr() as u32,
@@ -538,7 +539,8 @@ pub unsafe fn fn_80093a50() {
         frame.as_ptr() as u32,
         origin.as_mut_ptr() as u32,
     );
-    let mut colours = crate::platform::GuestLocal::new( [0f32; 8]);
+    // observed: `0x802540B0` fills twelve floats (`r1+0x1E8..0x214`).
+    let mut colours = crate::platform::GuestLocal::new( [0f32; 12]);
     platform::call2(
         0x8025_40B0,
         frame.as_ptr() as u32,

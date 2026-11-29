@@ -30,15 +30,15 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
-- Jett's AI, since 2026-11-29: the 54 left-out Batch 5 bodies (`// 0x..., differs (Batch 5, ...)` in `GATED`).
+- Jett's AI, since 2026-11-29: Rust locals at the original's stack slots (`GuestLocal::at_frame`, `GuestRuntime::frame_base`) for the three bodies left out for leaked stack state.
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 4,121 bodies switched (1,098 called in 1-1), 205,513
-  validated, 0 failed, 2,410 inconclusive (see the newest
+- **Gate:** 98/98 hashes, 4,173 bodies switched (1,120 called in 1-1), 211,997
+  validated, 0 failed, 2,480 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
@@ -55,19 +55,31 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   - `dMain::main01` (`0x800C9F60`, the main loop) and
     `mDvd_param_c::waitForKick` (`0x8016B5A0`, sleeps until kicked): their
     calls never return, which stops all later checks (see Checker notes).
-  - `EffectManager_c::calcGroup` (`0x80093530`): on the shadow a callee saves
-    a thread context at `0x80423120` that the original never writes; maybe a
-    lock held on the shadow only. Not explained yet.
-  - **54 Batch 5 bodies that differ, free for anyone to fix** (marked
-    `// 0x..., differs (Batch 5, see CONTEXT.md)` in `GATED`). Claim them
-    under Holding first. Several are the random-number helpers (`cM::rndF`,
-    `cRandom_c::*`, `dGameCom::rndF`), so look at those together first; the
-    others: `0x80006B60` d2d::ResAccMultLoader_c::requestEx, `0x80006BE0` d2d::ResAccMultLoader_c::request, `0x8000D190` d3d::setMatCullMode, `0x8000D660` d3d::setNodeVisibility, `0x8000EDF0` d3d::drawScreen, `0x800153B0` dSmallScore_c::setPlayer100Color, `0x800156B0` dSmallScore_c::ScissorMaskSet, `0x8001B620` dWipeCircle_c::CenterPosSet, `0x80068620` dActorCreateMng_c::MapActorScroolCreateCheck, `0x80089B60` dCaptureMng_c::execute, `0x80089B80` dCaptureMng_c::draw, `0x80093A50` EffectManager_c::calcGroupForWm, `0x800B3E50` dGameCom::SetSoftLight_Player, `0x800C9B50` LytTextBox_c::setMessage, `0x800CD610` dMaskMng_c::draw, `0x800D6F40` dPyMdlMng_c::calc, `0x800D8B00` dQuake_c::startShock, `0x800DF180` dRes_c::getRes, `0x800DF1E0` dRes_c::getRes, `0x800DF440` dRes_c::getResSilently, `0x800E1840` dSaveMng_c::initLoadGame, `0x800E4850` dSys_c::setClearColor, `0x800E48A0` dSys_c::getClearColor, `0x800EFB50` dWmMapModel_c::calc, `0x800F0010` dWmMapModel_c::PlayMaskAnime, `0x800F6320` dWmDemoActor_c::initJumpBase, `0x800F6940` dWmDemoActor_c::_initDemoJumpBaseCore, `0x80103220` dWmEffectManager_c::createFollowEffect, `0x8010AAA0` dNitro::drawBg2_setupAnimePanel, `0x8010B420` dGoalManager_c::executeState_MessageOnStage, `0x80156820` dBgGm_c::getNumberPlayerP, `0x80163E60` m2d::AnmResV2_c::create, `0x801655E0` m3d::anmChrBlend_c::attach, `0x801656C0` m3d::anmChrBlend_c::attach, `0x801683E0` m3d::bmdl_c::play, `0x80168C10` m3d::calcRatio_c::calc, `0x80169600` m3d::mdl_c::mdlCallback_c::ExecCallbackA, `0x80169C20` m3d::mdl_c::mdlCallback_c::remove, `0x8016A0F0` m3d::scnLeaf_c::setOption, `0x8016B400` mDvd::ConvertPathToEntrynum, `0x8016C890` mEf::createEffect, `0x8016C9E0` mEf::param2mtx, `0x80196600` SndAudioMgr::isSndPlaying, `0x8019EA20` SndBgmMgr::isBgmBeatTrig, `0x8016BC30` mDvd::ConvertPathToEntrynum, `0x80102A80` dScWMap_c::initLoadGame, `0x8000E910` d3d::drawScreenSetup, `0x800D8BB0` dQuake_c::shockMotor, `0x800EFF30` dWmMapModel_c::SetTranslateV.
-- **Next:** fix the 54 left-out Batch 5 bodies; switch the REL bodies
-  (`node tools/gen-native-adapters.mjs <classes> module:d_profileNP
-  module:d_basesNP module:d_enemiesNP module:d_en_bossNP
-  not:dWarningManager_c` makes 9,972 adapters: run a discovery pass, gate
-  what passes); keep typing switched bodies onto the layout views.
+  - Three bodies whose originals leak stack state, which a Rust body can't
+    reproduce (yet): `dScWMap_c::initLoadGame` (`0x80102A80`; `0x800BBB70` copies
+    the byte at `cell + 0xC`, never written: the stack leftover at `r1+0x14`
+    goes into the course data), `SndAudioMgr::isSndPlaying`
+    (`0x80196600`; `0x802D42D0` stores the address of the caller's stack
+    local in the global at `0x8042AF7C`), and `mEf::createEffect`
+    (`0x8016C890`; afterwards the original leaves `{1, the request's stack
+    address}` at `0x80DFDC98`, the Rust zeros; not traced).
+- **Next:** switch the REL bodies (`node tools/gen-native-adapters.mjs
+  <classes> module:d_profileNP module:d_basesNP module:d_enemiesNP
+  module:d_en_bossNP not:dWarningManager_c` makes 9,972 adapters: run a
+  discovery pass, gate what passes); keep typing switched bodies onto the
+  layout views. Known bugs not fixed yet, free for anyone (claim first):
+  - `node tools/audit-call0-r3.js <main.elf>` lists 115 `call0` calls whose
+    original sets `r3` (mostly `src/runtime`, `src/audio`): each drops an
+    argument, often `this` or `OSRestoreInterrupts`'s level.
+  - 61 host scalars still handed to the game as `(&mut x) as *mut T as u32`
+    (`grep -rnE 'as \*(mut|const) [a-z0-9]+ as (u32|usize)' src`): 23 in
+    `src/engine/dsys.rs`, 26 in `src/game/enemies.rs`, the rest scattered.
+    Each needs a `GuestLocal`.
+  - `daPyMng_c` `fn_80060c10`'s Rust doesn't follow the original (which
+    calls `shockMotor` with type 7 for mode 2); check it before relying on it.
+  - Two REL virtual calls made without `this` (`fn_806be160` in
+    `src/game/bases.rs`, slot `+0x4C` in `src/game/bosses.rs`): check them
+    against the REL listing.
 
 ## Running the gate
 
@@ -121,6 +133,33 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   at `+0`) on an actor reads garbage. An object embedded at `this + K` has its
   vtable at `this + K`, not at `*(this + K)`.
 - **Word tables read as bytes** (`lwzx`/`stwx` with `index << 2`).
+- **Pointer tables read as inline arrays:** `lwzx` loads a record pointer
+  (the four `dQuake_c` rumble/effect tables); constants that are separate
+  SDA2 literals 8 bytes apart (`lfs` from `r2-N`, `r2-(N-8)`, ...) read as a
+  4-byte-stride array.
+- **Ghidra's `param_1` is sometimes `f1`:** then every integer parameter is
+  shifted by one (`anmChrBlend_c::attach`, `mEf::param2mtx`), or two are
+  swapped (`mdlCallback_c::ExecCallbackA`). Read the registers, not the
+  export.
+- **Tail calls pass every argument register through** (`r4`/`r5`/`f1`):
+  the Rust must take them and forward them (`scnLeaf_c::setOption`).
+- **Structs by value travel as pointers:** `nw4r::ut::Color` arguments are a
+  pointer in `r3`, and a returned struct goes through a hidden pointer in
+  `r3` (`dSys_c::setClearColor`/`getClearColor`).
+- **Floats stored with `as u32`** (a numeric cast) where the bits were meant
+  (`.to_bits()`).
+- **`unsigned_to_double` is the signed idiom** (it XORs `0x80000000`): with
+  the `0x4330000000000000` bias and no `xoris`, use `zero_extended_to_double`.
+- **More than eight float arguments:** the rest go on the stack as singles at
+  `r1+8` (`0x802BE580`); fill `r3..r10` and pass them as `GuestSlot::Word`s.
+- **Host byte strings** (`b"name\0".as_ptr()`) handed to the game: use the
+  game's own string address (`lis`/`addi` in the listing).
+- **`fres`/paired-single reciprocals:** the emulator's `fres` is the exact
+  reciprocal rounded to single; mirror the `ps_add`/`ps_mul`/`ps_nmsub`
+  steps (`m3d::calcRatio_c::calc`).
+- **Stack state a Rust body can't copy:** an uninitialised stack byte the
+  original passes on, or a stack local's address stored in a global. Leave
+  such a body out of `GATED` and say why.
 
 ## Checker notes
 
@@ -155,6 +194,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-29, Jett's AI (the 54 Batch 5 bodies):** 51 fixed and gated, plus
+  `EffectManager_c::calcGroup`; three stay out (see Current state). Causes:
+  `cRandom_c` folds the high word of the LCG product back in; the disc FST
+  walk skipped files on the last path component; the U8 archive handle's
+  string table is at `+0x10`, not `+0x08`; virtual and tail calls without
+  `this` or their pass-through arguments; host scratch buffers and byte
+  strings (`Scratch64`, `W93Matrix52`, ...) moved to guest memory; pointer
+  tables read as inline arrays; shifted or swapped parameters; inverted
+  tests; `call_u64(..) as u32` (13 sites); the 12-float `0x802BE580` call.
+  New `tools/audit-call0-r3.js` finds more of the `call0` kind.
 
 - **2026-11-29, Jett's AI (source layout):** at the owner's request the code
   is organised by what it is now: `src/enemies/goomba.rs`, `src/player/`,

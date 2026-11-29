@@ -381,7 +381,8 @@ pub unsafe fn fn_800c9b50(
     // observed: `lfd f1,0xA8(r1)` on the word pair `0x4330_0000 | units`, then
     // `fsubs f1,f1,f2` against `r2-0x6758`, then `fmuls f31,f0,f1`.
     let units_f = f64::from_bits(0x4330_0000_0000_0000 | units as u64) - read_f64(W116_D_2_52);
-    let mut width = unit_size * units_f as f32;
+    // `f31` keeps this unscaled width for the shrink test below.
+    let base_width = unit_size * units_f as f32;
 
     // observed: 0x800C9C5C..0x800C9C90 reads the font record and converts its
     // signed vtable `+0xC` width through `xoris` and the `2^52+2^31` word.
@@ -399,8 +400,7 @@ pub unsafe fn fn_800c9b50(
     let limit = read_f32(W116_F_MEASURE_LIMIT);
     let x = read_f32(this + 0x4c);
     let y = read_f32(this + 0x50);
-    width *= font_width;
-    write_f32(this + 0xe8, width);
+    write_f32(this + 0xe8, base_width * font_width);
     write_f32(this + 0x4c, limit);
     write_f32(this + 0x50, y);
 
@@ -436,21 +436,22 @@ pub unsafe fn fn_800c9b50(
     write_f32(this + 0x4c, x);
     write_f32(this + 0x50, y);
 
+    // observed 0x800C9D1C..0x800C9D60: the fit test compares against the
+    // first (unflagged) pass and divides by the flagged pass's width.
     let normal_width = normal[2] - normal[0];
     let measured_width = measured[2] - measured[0];
-    if x < measured_width && normal_width > read_f32(W116_F_ZERO) {
-        let ratio = (x - (measured_width - normal_width) - read_f32(W116_F_MARGIN)) / normal_width;
-        let shrunk = width * ratio;
+    if x < normal_width && measured_width > read_f32(W116_F_ZERO) {
+        let ratio = (x - (normal_width - measured_width) - read_f32(W116_F_MARGIN)) / measured_width;
+        let shrunk = base_width * ratio;
         // observed: the new width is only stored when it really shrank
         // (0x800C9D68 skips the re-read and the store when new >= old).
-        if shrunk < width {
+        if shrunk < base_width {
             let font_ptr = platform::call1(W116_CALL_802AF070, this as u32) as usize;
             let vtable = read_u32(font_ptr) as usize;
             let slot = read_u32(vtable + 0xc) as usize;
             let font_width = signed_to_f32(platform::call1(slot, font_ptr as u32));
             write_f32(this + 0xec, saved_height);
-            width = shrunk * font_width;
-            write_f32(this + 0xe8, width);
+            write_f32(this + 0xe8, shrunk * font_width);
         }
     }
 

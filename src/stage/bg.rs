@@ -704,7 +704,7 @@ pub unsafe fn fn_80079b60(this: usize) {
 /// high - the mask and the sentinel test are literal; the callee itself is
 /// translated elsewhere by address.
 pub unsafe fn fn_80077610() -> u32 {
-    let mut value = platform::call_u64(W83_CALL_800775A0) as u32;
+    let mut value = crate::game::actor::call0_r(W83_CALL_800775A0);
     if (value & 0xffff) != 0xffff {
         value &= 0x3ff;
     }
@@ -928,7 +928,7 @@ pub unsafe fn fn_80078520(this: usize, index: u32) -> usize {
 /// # Confidence
 /// high - the mask test, the loop bound and both state bytes are literal.
 pub unsafe fn fn_80078540() -> u32 {
-    let mask = platform::call_u64(W83_CALL_8005FC70) as u32;
+    let mask = crate::game::actor::call0_r(W83_CALL_8005FC70);
     let mut found = 0u32;
     for index in 0..4u32 {
         let player = platform::call1(W83_CALL_8005F900, index) as usize;
@@ -971,7 +971,7 @@ pub unsafe fn fn_80078540() -> u32 {
 /// # Confidence
 /// high - the mask test, the loop bound and the state byte are literal.
 pub unsafe fn fn_800785e0() -> u32 {
-    let mask = platform::call_u64(W83_CALL_8005FC70) as u32;
+    let mask = crate::game::actor::call0_r(W83_CALL_8005FC70);
     let mut found = 0u32;
     for index in 0..4u32 {
         let player = platform::call1(W83_CALL_8005F900, index) as usize;

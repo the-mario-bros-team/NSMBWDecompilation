@@ -5881,7 +5881,8 @@ const SB_LIST_3: usize = 0x8037_7A34;
 const SB_LIST_4: usize = 0x8037_7A48;
 /// `0x80377A5C`: bank list 5.
 const SB_LIST_5: usize = 0x8037_7A5C;
-/// `0x80377A70`: the eight-bucket hash table (`0x20` bytes per bucket).
+/// `0x80377A70`: the eight-bucket hash table (8 bytes per bucket, up to
+/// `0x80377AB0`).
 const SB_HASH_BUCKETS: usize = 0x8037_7A70;
 /// `0x80377AB0`: the `NW4R` `ut::List` walked by [`fn_80163280`].
 const SB_SORTED_LIST: usize = 0x8037_7AB0;
@@ -6258,7 +6259,7 @@ pub unsafe fn fn_80162cf0(this: usize) -> u32 {
 
 /// Looks a bank id up in the eight-bucket hash table.
 ///
-/// The bucket is `(id & 7) * 0x20` bytes into [`SB_HASH_BUCKETS`]; a hit returns
+/// The bucket is `(id & 7) * 8` bytes into [`SB_HASH_BUCKETS`]; a hit returns
 /// the node's `+0x08` descriptor payload word.
 ///
 /// # Original
@@ -6277,7 +6278,7 @@ pub unsafe fn fn_80162cf0(this: usize) -> u32 {
 /// medium - the bucket selection and payload read are literal; the `* 8`
 /// pointer scale is Ghidra's `undefined4` arithmetic, i.e. `0x20` bytes.
 pub unsafe fn fn_80162d00(id: u32) -> u32 {
-    let bucket = SB_HASH_BUCKETS + (id & 7) as usize * 0x20;
+    let bucket = SB_HASH_BUCKETS + (id & 7) as usize * 8;
     let node = fn_80162c30(bucket, id);
     if node == 0 {
         0
@@ -8562,11 +8563,13 @@ pub unsafe fn fn_8016a130(x: f64, y: f64, z: f64, this: usize) {
 /// # Confidence
 /// medium - the double indirection and literal slot are clear, but the vtable
 /// type is inferred.
-pub unsafe fn fn_801636a0(this: usize) {
+pub unsafe fn fn_801636a0(this: usize, a: u32, b: u32) {
     let object = platform::read_u32(this + 4) as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
-    platform::call0(method);
+    // observed: a tail call; `r3` is the object, `r4`/`r5` pass through and
+    // `r6` is cleared (`li r6,0`).
+    platform::call4(method, object as u32, a, b, 0);
 }
 
 /// Calls virtual slot `+0x20` of the object at `this + 4`.
@@ -8581,11 +8584,12 @@ pub unsafe fn fn_801636a0(this: usize) {
 /// # Confidence
 /// medium - the double indirection and literal slot are clear, but the vtable
 /// type is inferred.
-pub unsafe fn fn_8016a0f0(this: usize) {
+pub unsafe fn fn_8016a0f0(this: usize, option: u32, value: u32) {
     let object = platform::read_u32(this + 4) as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
-    platform::call0(method);
+    // observed: a tail call; `r4`/`r5` pass through and `r3` is the object.
+    platform::call3(method, object as u32, option, value);
 }
 
 /// Calls virtual slot `+0x24` of the object at `this + 4`.
@@ -8600,11 +8604,12 @@ pub unsafe fn fn_8016a0f0(this: usize) {
 /// # Confidence
 /// medium - the double indirection and literal slot are clear, but the vtable
 /// type is inferred.
-pub unsafe fn fn_8016a110(this: usize) {
+pub unsafe fn fn_8016a110(this: usize, a: u32, b: u32) -> u32 {
     let object = platform::read_u32(this + 4) as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0x24) as usize;
-    platform::call0(method);
+    // observed: a tail call; `r3` is the object and `r4`/`r5` pass through.
+    platform::call3(method, object as u32, a, b)
 }
 
 /// Calls virtual slot `+0xC` of the `r13-0x5220` object's `+0x10` field.
@@ -8753,7 +8758,8 @@ pub unsafe fn fn_801683e0(this: usize) {
     }
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0x14) as usize;
-    platform::call0(method);
+    // observed 0x801683E0: a tail call with `r3` = the object.
+    platform::call1(method, object as u32);
 }
 
 /// Copies three words from `source` to `[this+4] + 0xDC..0xE4`.
@@ -9132,11 +9138,12 @@ pub unsafe fn fn_80169ac0(this: usize, a: u32, src: usize) {
 pub unsafe fn fn_80169c20(this: usize) {
     platform::call1(0x8016_8B80, (this + 4) as u32);
     if platform::read_u32(this + 0x28) != 0 {
+        // observed 0x80169C48..0x80169C58: the vtable is the word at
+        // `owner + 0x10` itself, and `r3` is the owner.
         let owner = platform::read_u32(this + 0x30) as usize;
-        let object = platform::read_u32(owner + 0x10) as usize;
-        let vtable = platform::read_u32(object) as usize;
+        let vtable = platform::read_u32(owner + 0x10) as usize;
         let method = platform::read_u32(vtable + 0x10) as usize;
-        platform::call0(method);
+        platform::call1(method, owner as u32);
     }
     platform::write_u32(this + 0x28, 0);
     platform::write_u32(this + 0x30, 0);
@@ -12751,83 +12758,82 @@ pub unsafe fn fn_80165520(
     true
 }
 
-/// Casts the child at `this + 4` to the update type and runs two virtual slots.
+/// `m3d::anmChrBlend_c::attach(int, nw4r::g3d::AnmObjChrRes*, float)`: casts
+/// the blend object at `this + 4` and runs two of its virtual slots.
 ///
 /// # Original
 /// - Ghidra: `FUN_801655e0` at `0x801655e0` (216 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801655e0_FUN_801655e0.c`
-/// - observed: `piVar3 = *(int **)(param_2 + 4); ... local_28[0] = &DAT_802f86b4;
-///   iVar2 = (**(code **)(*piVar3 + 8))(piVar3,local_28); ...
-///   (**(code **)(*piVar3 + 0x48))(param_1,piVar3,param_3);
-///   (**(code **)(*piVar3 + 0x3c))(piVar3,param_3,param_4);`
+/// - observed: `r31 = *(this + 4)`, cast through its slot `+0x08` with
+///   `&DAT_802f86b4`; slot `+0x48` gets `(blend, index, f1 = weight)` and slot
+///   `+0x3C` gets `(blend, index, resource)`. Ghidra's `param_1` is the `f1`
+///   weight, so its integer parameters are shifted by one.
 ///
 /// # Arguments
-/// - `context`: forwarded as the first slot argument.
-/// - `this`: element entry whose `+0x04` holds the raw child.
-/// - `mode`: forwarded to both slots.
-/// - `value`: forwarded to the second slot.
+/// - `this`: the `anmChrBlend_c`; `+0x04` holds the blend object.
+/// - `index`: the blend slot.
+/// - `resource`: the animation object attached at `index`.
+/// - `weight`: the slot's weight (`f1`).
 ///
 /// # Side effects
-/// Two virtual calls on the cast child.
+/// Two virtual calls on the cast blend object.
 ///
 /// # Safety
-/// The cast must succeed: the export dereferences the result without a null
+/// The cast must succeed: the original dereferences the result without a null
 /// guard, so a failed cast crashes exactly as the original does.
 ///
 /// # Confidence
-/// medium - the cast, both slots and their argument lists are literal; the slot
+/// high - the cast, both slots and their register lists are explicit; the slot
 /// roles are unnamed in the image.
-pub unsafe fn fn_801655e0(context: u32, this: usize, mode: u32, value: usize) {
+pub unsafe fn fn_801655e0(this: usize, index: u32, resource: u32, weight: f32) {
     let child = w78_cast_to(
         platform::read_u32(this + 0x04) as usize,
         W78_TYPE_UPDATE,
     );
     let vtable = platform::read_u32(child) as usize;
-    platform::call3(
+    let set_weight = crate::platform::guest_fn!(
         platform::read_u32(vtable + 0x48) as usize,
-        context,
-        child as u32,
-        mode,
+        fn(u32, u32, f32)
     );
+    set_weight(child as u32, index, weight);
     platform::call3(
         platform::read_u32(vtable + 0x3C) as usize,
         child as u32,
-        mode,
-        value as u32,
+        index,
+        resource,
     );
 }
 
-/// Casts the child at `holder + 4` to the holder type and forwards to
-/// [`fn_801655e0`].
+/// `m3d::anmChrBlend_c::attach(int, m3d::anmChr_c*, float)`: casts the
+/// `anmChr_c`'s object at `+4` and forwards to [`fn_801655e0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_801656c0` at `0x801656c0` (180 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801656c0_FUN_801656c0.c`
-/// - observed: `piVar3 = *(int **)(param_4 + 4); ... local_28[0] = &DAT_802f86c8;
-///   ... FUN_801655e0(param_1,param_2,param_3,piVar3);`
+/// - observed: `r31 = *(anm + 4)`, cast with `&DAT_802f86c8`; then
+///   `FUN_801655e0(this, index, cast ? r31 : 0, f1)`.
 ///
 /// # Arguments
-/// - `context`: forwarded to [`fn_801655e0`].
-/// - `this`: element entry forwarded to [`fn_801655e0`].
-/// - `mode`: forwarded to [`fn_801655e0`].
-/// - `holder`: object whose `+0x04` child is cast.
+/// - `this`: the `anmChrBlend_c`, forwarded.
+/// - `index`: the blend slot, forwarded.
+/// - `anm`: the `anmChr_c` whose `+0x04` object is cast.
+/// - `weight`: `f1`, forwarded.
 ///
 /// # Side effects
 /// One cast plus the two virtual calls inside [`fn_801655e0`].
 ///
 /// # Safety
-/// `holder + 0x04` must be a null or live object; see [`fn_801655e0`] for the
+/// `anm + 0x04` must be a null or live object; see [`fn_801655e0`] for the
 /// unguarded cast result.
 ///
 /// # Confidence
-/// medium - the cast and the four-argument forward are literal; the type word
-/// role is inferred.
-pub unsafe fn fn_801656c0(context: u32, this: usize, mode: u32, holder: usize) {
-    let value = w78_cast_to(
-        platform::read_u32(holder + 0x04) as usize,
+/// high - the cast and the forward are literal; the type word role is inferred.
+pub unsafe fn fn_801656c0(this: usize, index: u32, anm: usize, weight: f32) {
+    let resource = w78_cast_to(
+        platform::read_u32(anm + 0x04) as usize,
         W78_TYPE_HOLDER,
     );
-    fn_801655e0(context, this, mode, value);
+    platform::in_frame(0x8016_55E0, || fn_801655e0(this, index, resource as u32, weight));
 }
 
 /// Class-A element teardown: releases every entry of the `+0x28` array and then
@@ -13699,15 +13705,17 @@ const W89_G_SERIAL: usize = SDA_BASE - 0x6230;
 
 /// Advances the shared 32-bit LCG and returns the new state.
 ///
-/// The original folds the 64-bit product back into 32 bits by adding the high
-/// half and the carry of the low half, which is exactly the low word of
-/// `state * 1664525 + 1013904223`.
+/// The original folds the 64-bit sum `state * 1664525 + 1013904223` back into
+/// 32 bits by adding its high word to its low word (`addc`, then `adde` of the
+/// `mulhwu` result). It is not a plain truncation.
 ///
 /// # Safety
 /// `state` must point at a writable `u32`.
 unsafe fn w89_lcg_step(state: usize) -> u32 {
-    let next = (platform::read_u32(state) as u64 * W89_LCG_MUL as u64
-        + W89_LCG_ADD as u64) as u32;
+    // The original keeps the high word: `mulhwu`/`mullw`, then `addc` the
+    // increment and `adde` the high word, so the carry is folded back in.
+    let sum = platform::read_u32(state) as u64 * W89_LCG_MUL as u64 + W89_LCG_ADD as u64;
+    let next = (sum as u32).wrapping_add((sum >> 32) as u32);
     platform::write_u32(state, next);
     next
 }
@@ -13825,8 +13833,8 @@ pub unsafe fn fn_801610b0(tag: u64, a: u32, b: u32, _c: u32) {
 /// `state` must point at a writable `u32`.
 ///
 /// # Confidence
-/// high - both LCG constants are literal in `main.elf`, and the carry folding
-/// is exactly a 32-bit truncation of the 64-bit sum.
+/// high - both LCG constants are literal in `main.elf`, and the high-word fold
+/// matches the `addc`/`adde` pair.
 pub unsafe fn fn_80161460(state: usize, range: u32) -> u32 {
     let next = w89_lcg_step(state);
     ((next as u64 * range as u64) >> 32) as u32
@@ -14701,12 +14709,21 @@ pub unsafe fn fn_80168c10(this: usize) {
     let base = rate - accumulator * rate * accumulator;
     platform::write_f32(this + 0x04, base);
     let rest = one - base;
-    let sum = base / rate + rest;
-    let inverse = 1.0f32 / sum;
-    let cubic = -(sum * inverse * inverse - (inverse + inverse));
-    platform::write_f32(this + 0x10, (base / rate) * cubic);
-    platform::write_f32(this + 0x14, rest * cubic);
-    platform::write_f32(this + 0x18, rest * -cubic);
+    let scaled = base / rate;
+    let sum = scaled + rest;
+    // observed 0x80168C68..0x80168C84: `fres` then one Newton step on paired
+    // singles (`ps_add`, `ps_mul`, fused `ps_nmsub`), twice in parallel. The
+    // estimate follows the emulator (`guest_cpu::fp::reciprocal_estimate`:
+    // the exact reciprocal rounded to single).
+    let estimate = (1.0f64 / sum as f64) as f32;
+    let twice = estimate + estimate;
+    let square = estimate * estimate;
+    // The product of two singles is exact in `f64`, so this is the fused
+    // `-(a * c - b)` with its one rounding.
+    let inverse = (-((sum as f64) * (square as f64) - twice as f64)) as f32;
+    platform::write_f32(this + 0x10, scaled * inverse);
+    platform::write_f32(this + 0x14, rest * inverse);
+    platform::write_f32(this + 0x18, rest * inverse);
 }
 
 /// Attaches a pane to its parent, or reports that the parent is attached.
@@ -14933,11 +14950,12 @@ pub unsafe fn fn_8016c5c0() {
 /// # Confidence
 /// medium - the constructor, the vtable store, the six-argument dispatch and
 /// the destructor are literal; the request words are untyped in the export.
-pub unsafe fn fn_8016c890(a: u32, b: u32, c: u32, d: u32, e: u32) {
+pub unsafe fn fn_8016c890(a: u32, b: u32, c: u32, d: u32, e: u32) -> u32 {
     let mut object = crate::platform::GuestLocal::new( [0u32; 0x138 / 4]);
     platform::call1(W89_FN_802D7AA0, object.as_mut_ptr() as usize as u32);
     object[0] = W89_VT_STACK_REQUEST as u32;
-    platform::call6(
+    // observed 0x8016C8E8/0x8016C8FC: the request's result is returned.
+    let created = platform::call6(
         W89_FN_8016CAB0,
         object.as_mut_ptr() as usize as u32,
         a,
@@ -14947,6 +14965,7 @@ pub unsafe fn fn_8016c890(a: u32, b: u32, c: u32, d: u32, e: u32) {
         e,
     );
     platform::call2(W89_FN_802D7B20, object.as_mut_ptr() as usize as u32, 0);
+    created
 }
 
 /// Runs one registered request through the object's dispatch slots.
@@ -15582,7 +15601,7 @@ pub unsafe fn fn_80163e60(
         while node != entry as usize + 0x10 {
             let found = fn_801641b0(this, platform::read_u32(node + 8) as usize, 0);
             if found != 0 {
-                child_value = platform::read_u32(found as usize + 8);
+                child_value = platform::read_u32(found as u32 as usize + 8);
                 break;
             }
             node = platform::read_u32(node) as usize;
@@ -19290,10 +19309,10 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
 ///   clears `0x7FFFFF97` from the flag word.
 ///
 /// # Arguments
-/// - `source`: nineteen-word matrix block (`r3`).
-/// - `state`: blend state object (`r4`): `+0x14`/`+0x18` scales, `+0x1C`
+/// - `state`: blend state object (`r3`): `+0x14`/`+0x18` scales, `+0x1C`
 ///   weight, `+0x20`/`+0x21` mode bytes, `+0x24`/`+0x28`/`+0x2C` entry count,
 ///   entry array and callback.
+/// - `source`: nineteen-word matrix block (`r4`).
 /// - `param_3`: pointer to the word handed to the callback.
 /// - `param_4`: record whose `+6` word selects the entry.
 ///
@@ -19312,7 +19331,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
 /// medium - all three paths, the flag bits and the callback slot are literal;
 /// the two matrix helpers' roles are `// inferred:` from their shapes, and the
 /// `f29..f31` saves at the head are the prologue's own spill, not arguments.
-pub unsafe fn fn_80169600(source: usize, state: usize, param_3: usize, param_4: usize) {
+pub unsafe fn fn_80169600(state: usize, source: usize, param_3: usize, param_4: usize) {
     let index = platform::read_u16(param_4 + 6) as usize;
     let entries = platform::read_u32(state + 0x28) as usize;
     let entry = entries + index * 0x4C;

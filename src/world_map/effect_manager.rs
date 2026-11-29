@@ -299,7 +299,14 @@ pub unsafe fn wm_effect_slot_spawn(base: usize, index: i32) {
         }
     } else {
         let mut transform = crate::platform::GuestLocal::new( [0u32; 3]);
-        platform::call1(FUN_800FC4F0, transform.as_mut_ptr() as u32);
+        // observed 0x8010324C..0x8010325C: `r4`/`r5` are the two words just
+        // tested.
+        platform::call3(
+            FUN_800FC4F0,
+            transform.as_mut_ptr() as u32,
+            platform::read_u32(slot + 0x08),
+            platform::read_u32(slot + 0x0C),
+        );
         platform::write_u32(slot + 0x1C, transform[0]);
         platform::write_u32(slot + 0x20, transform[1]);
         platform::write_u32(slot + 0x24, transform[2]);

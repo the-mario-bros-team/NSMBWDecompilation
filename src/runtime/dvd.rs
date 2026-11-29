@@ -811,7 +811,9 @@ pub unsafe fn dvd_convert_path_to_entrynum_801ca680(path: *const u8) -> i32 {
             let name_off = platform::read_u32(e);
             let kind = name_off & 0xFF00_0000;
 
-            if kind != 0 || segment_continues {
+            // observed: a file entry is only skipped while more components
+            // follow (`kind == 0 && r25 == 1` branches past the compare).
+            if kind != 0 || !segment_continues {
                 let strings = platform::read_u32(SDA_DVD_FST_STRINGS) as usize;
                 let mut s = strings + (name_off & 0x00FF_FFFF) as usize;
                 let mut t = p;

@@ -311,12 +311,12 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
             let parts =
                 platform::call2(0x8023_A190, (this + 0x7C) as u32, W31_BOSS_KAMECK_PARTS as u32);
             let extra = this + mesh_offset + 0x180;
-            let mut words = [mesh, parts];
+            let mut words = crate::platform::GuestLocal::new([mesh, parts]);
             platform::call6(
                 0x8016_5C30,
                 extra as u32,
-                (&mut words[0]) as *mut u32 as u32,
-                (&mut words[1]) as *mut u32 as u32,
+                words.as_mut_ptr() as u32,
+                words.as_mut_ptr() as u32 + 4,
                 (this + 0x60) as u32,
                 0,
                 1,

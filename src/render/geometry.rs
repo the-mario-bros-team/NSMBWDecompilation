@@ -1461,7 +1461,7 @@ pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
     }
 
     // observed 0x80006BB0: `addi r5,r13,-32768` -> 0x80427680 (SDA names).
-    platform::call2(FN_80163660, this as u32, handle);
+    platform::call3(FN_80163660, this as u32, handle, sda1(0x8000) as u32);
 
     1
 }
@@ -2370,10 +2370,10 @@ const F32_128_B148: usize = 0x8042_B148;
 /// The render object that owns the quad matrices, `r13-0x47B0`.
 const SDA_RENDER_OBJECT: usize = 0x47B0;
 
-/// Lazy-init flag/word pairs. `0x5AA8` is shared between the `0x80351690`
-/// fill block of [`fn_8000e910`] and the `r13-0x5AA0` pair of
-/// [`fn_8000edf0`]; both initialise it to `1.0`, so the shared flag is benign.
-const SDA_FILL_FLAG: usize = 0x5AA8;
+/// Lazy-init flag/word pairs: `0x5AB8` guards the `0x80351690` fill block of
+/// [`fn_8000e910`], `0x5AA8` the `r13-0x5AA0` pair of [`fn_8000edf0`].
+const SDA_FILL_FLAG: usize = 0x5AB8;
+const SDA_EDF0_FIRST_FLAG: usize = 0x5AA8;
 const SDA_E910_PAIR_FLAG: usize = 0x5AB7;
 const SDA_E910_PAIR: usize = 0x5AB0;
 const SDA_EDF0_PAIR_FLAG: usize = 0x5A98;
@@ -2769,7 +2769,7 @@ pub unsafe fn fn_8000e910(
 ///
 /// The two pairs are `r13-0x5AA0`/`-0x5A9C` and `r13-0x5A90`/`-0x5A8C`; their
 /// one-byte "done" flags are `r13-0x5AA8` and `r13-0x5A98`. The first pair is
-/// set to `1.0` and the second to `0.0` on first use.
+/// set from `0x8042B11C` and the second from `0x8042B118` (`1.0`) on first use.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000EDF0` at `0x8000EDF0` (192 bytes)
@@ -2794,16 +2794,19 @@ pub unsafe fn fn_8000e910(
 /// high - the two lazy-init blocks and the three calls are literal; `f1` is
 /// never written before the call, which is why Ghidra prints no float argument.
 pub unsafe fn fn_8000edf0(a: usize, b: usize, translate: f32) {
-    if platform::read_u8(sda1(SDA_FILL_FLAG)) == 0 {
-        let one = read_f32(F32_ONE_B118);
-        write_f32(sda1(SDA_EDF0_FIRST), one);
-        write_f32(sda1(SDA_EDF0_FIRST) + 4, one);
-        platform::write_u8(sda1(SDA_FILL_FLAG), 1);
+    // observed 0x8000EE0C..0x8000EE50: the `r13-0x5AA0` pair takes
+    // `r2-0x7F64` (0x8042B11C), the `r13-0x5A90` pair `r2-0x7F68`
+    // (0x8042B118).
+    if platform::read_u8(sda1(SDA_EDF0_FIRST_FLAG)) == 0 {
+        let zero = read_f32(F32_ZERO_B11C);
+        write_f32(sda1(SDA_EDF0_FIRST), zero);
+        write_f32(sda1(SDA_EDF0_FIRST) + 4, zero);
+        platform::write_u8(sda1(SDA_EDF0_FIRST_FLAG), 1);
     }
     if platform::read_u8(sda1(SDA_EDF0_PAIR_FLAG)) == 0 {
-        let zero = read_f32(F32_ZERO_B11C);
-        write_f32(sda1(SDA_EDF0_PAIR), zero);
-        write_f32(sda1(SDA_EDF0_PAIR) + 4, zero);
+        let one = read_f32(F32_ONE_B118);
+        write_f32(sda1(SDA_EDF0_PAIR), one);
+        write_f32(sda1(SDA_EDF0_PAIR) + 4, one);
         platform::write_u8(sda1(SDA_EDF0_PAIR_FLAG), 1);
     }
 

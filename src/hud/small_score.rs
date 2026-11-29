@@ -54,8 +54,9 @@ pub unsafe fn fn_800156b0(this: usize) {
     let mut local_1c = zero;
     let mut flag = 0u8;
 
-    // observed 0x800156E8: `beq` skips the block when the poll byte is zero.
-    if active {
+    // observed 0x800156E8: `bne` skips the block when the poll byte is
+    // non-zero, so the scissor values are only computed when it is zero.
+    if !active {
         let counter_object = platform::read_u32(SDA_FRAME_COUNTER_PTR) as usize;
         let counter = platform::read_u16(counter_object + 0x06) as f32;
         local_1c = read_f32(this + 0x1C8);
@@ -551,7 +552,8 @@ pub unsafe fn fn_800153b0(this: usize, index: u32) {
     }
 
     let owner = platform::read_u32(this + 0x1D8) as usize;
-    let record = call0_r(vtable_method(owner, 0, 0x68)) as usize;
+    // observed 0x80015454..0x80015464: `r3` is still `owner` at the `bctrl`.
+    let record = platform::call1(vtable_method(owner, 0, 0x68), owner as u32) as usize;
     let entry = DAT_80351ED0 + index as usize * 4;
 
     platform::write_u16(record + 0x18, platform::read_u8(entry) as u16);

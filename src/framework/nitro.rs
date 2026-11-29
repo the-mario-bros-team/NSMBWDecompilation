@@ -480,7 +480,7 @@ pub unsafe fn fn_8010ad00(object: usize, tile: u32, x: i32, y: i32) {
     platform::call3(W103_FUN_801C5570, 0x80, 0, 4);
     let left = (f64::from_bits(0x4330_0000_0000_0000) - read_f64(W103_R2_5DA0)) as u32;
     platform::write_u32(0xCC00_8000, platform::read_u32(W103_R2_5DB0));
-    let right = (unsigned_to_double(rows) - read_f64(W103_R2_5DA0)) as u32;
+    let right = (zero_extended_to_double(rows) - read_f64(W103_R2_5DA0)) as u32;
     platform::call4(
         W103_FUN_801C5960,
         left & 0xFFFF,
@@ -526,8 +526,8 @@ pub unsafe fn fn_8010aaa0() {
     let bias = read_f64(W103_R2_5DA0);
     let scale = read_f32(W103_R2_5DB4) as f64;
     let edge = read_f32(W103_R2_5DB0) as f64;
-    let left = (unsigned_to_double(rows) - bias) as f32 as f64;
-    let right = (unsigned_to_double(rows.wrapping_add(0x20)) - bias) as f32 as f64;
+    let left = (zero_extended_to_double(rows) - bias) as f32 as f64;
+    let right = (zero_extended_to_double(rows.wrapping_add(0x20)) - bias) as f32 as f64;
     let top = (f64::from_bits(0x4330_0000_0000_0000) - bias) as f32 as f64;
     let bottom = (f64::from_bits(0x4330_0000_0000_0020) - bias) as f32 as f64;
     let mut first = crate::platform::GuestLocal::new( [0u8; 0x40]);
@@ -545,7 +545,7 @@ pub unsafe fn fn_8010aaa0() {
     w103_call_f64x6(
         W103_FUN_801C9C10,
         top,
-        (unsigned_to_double(rows) - bias) as f32 as f64,
+        (zero_extended_to_double(rows) - bias) as f32 as f64,
         bottom,
         (f64::from_bits(0x4330_0000_0000_0020) - bias) as f32 as f64,
         scale,

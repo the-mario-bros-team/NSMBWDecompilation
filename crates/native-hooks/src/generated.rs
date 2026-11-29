@@ -3274,7 +3274,7 @@ unsafe fn n_800d8b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::display::fn_800d8b00(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::engine::display::fn_800d8b00(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -5679,7 +5679,7 @@ unsafe fn n_800e4850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::dsys::fn_800e4850(gprs[3] as u32);
+        nsmbw::engine::dsys::fn_800e4850(gprs[3] as usize);
         0
     })
 }
@@ -5692,7 +5692,8 @@ unsafe fn n_800e48a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::dsys::fn_800e48a0() as u32
+        nsmbw::engine::dsys::fn_800e48a0(gprs[3] as usize);
+        0
     })
 }
 
@@ -7467,7 +7468,7 @@ unsafe fn n_800f6320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::dsys::fn_800f6320(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::engine::dsys::fn_800f6320(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -42467,7 +42468,7 @@ unsafe fn n_801636a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::registry::fn_801636a0(gprs[3] as usize);
+        nsmbw::resource::registry::fn_801636a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -43081,7 +43082,7 @@ unsafe fn n_801655e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::registry::fn_801655e0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as usize);
+        nsmbw::resource::registry::fn_801655e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -43094,7 +43095,7 @@ unsafe fn n_801656c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::registry::fn_801656c0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as usize);
+        nsmbw::resource::registry::fn_801656c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -44526,7 +44527,7 @@ unsafe fn n_8016a0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::registry::fn_8016a0f0(gprs[3] as usize);
+        nsmbw::resource::registry::fn_8016a0f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -44539,8 +44540,7 @@ unsafe fn n_8016a110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::registry::fn_8016a110(gprs[3] as usize);
-        0
+        nsmbw::resource::registry::fn_8016a110(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -45459,8 +45459,7 @@ unsafe fn n_8016c890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::registry::fn_8016c890(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
-        0
+        nsmbw::resource::registry::fn_8016c890(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -52817,7 +52816,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x800E_4820, n_800e4820, Kind::Void),
     (0x800E_4830, n_800e4830, Kind::Void),
     (0x800E_4850, n_800e4850, Kind::Void),
-    (0x800E_48A0, n_800e48a0, Kind::Word),
+    (0x800E_48A0, n_800e48a0, Kind::Void),
     (0x800E_48D0, n_800e48d0, Kind::Void),
     (0x800E_5060, n_800e5060, Kind::Word),
     (0x800E_5110, n_800e5110, Kind::Word),
@@ -55903,7 +55902,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8016_A030, n_8016a030, Kind::Word),
     (0x8016_A090, n_8016a090, Kind::Void),
     (0x8016_A0F0, n_8016a0f0, Kind::Void),
-    (0x8016_A110, n_8016a110, Kind::Void),
+    (0x8016_A110, n_8016a110, Kind::Word),
     (0x8016_A130, n_8016a130, Kind::Void),
     (0x8016_A150, n_8016a150, Kind::Void),
     (0x8016_A170, n_8016a170, Kind::Void),
@@ -55977,7 +55976,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8016_C820, n_8016c820, Kind::Void),
     (0x8016_C830, n_8016c830, Kind::Void),
     (0x8016_C850, n_8016c850, Kind::Void),
-    (0x8016_C890, n_8016c890, Kind::Void),
+    (0x8016_C890, n_8016c890, Kind::Word),
     (0x8016_CAB0, n_8016cab0, Kind::Word),
     (0x8016_CD40, n_8016cd40, Kind::Void),
     (0x8016_CEA0, n_8016cea0, Kind::Word),

@@ -44,7 +44,7 @@ pub unsafe fn fn_80048c40(actor: usize) {
     call6(
         0x8008_FB60,
         player,
-        b"Wm_mr_misshit\0".as_ptr() as u32,
+        0x8030_7C38 /* "Wm_mr_misshit" in main.dol */,
         0,
         (actor + ACTOR_POS) as u32,
         0,
@@ -306,7 +306,7 @@ pub unsafe fn fn_8004cd20(player: usize) -> bool {
         call6(
             0x8008_FB60,
             owner,
-            b"Wm_mr_spsmoke\0".as_ptr() as u32,
+            0x8030_7E50 /* "Wm_mr_spsmoke" in main.dol */,
             0,
             (player + ACTOR_POS) as u32,
             0,
@@ -992,7 +992,7 @@ pub unsafe fn fn_8004ce70(player: usize, owner: u32) {
         0x8008_FBA0,
         owner_index,
         owner,
-        b"Wm_mr_foot_water\0".as_ptr() as u32,
+        0x8030_7E60 /* "Wm_mr_foot_water" in main.dol */,
         0,
         position.as_ptr() as u32,
         0,
@@ -1628,7 +1628,7 @@ pub unsafe fn fn_8004cc10(player: usize) {
         call6(
             0x8008_FB60,
             owner,
-            b"Wm_mr_cmnlandsmoke\0".as_ptr() as u32,
+            0x8030_7E3C /* "Wm_mr_cmnlandsmoke" in main.dol */,
             0,
             position.as_ptr() as u32,
             0,
@@ -1640,7 +1640,7 @@ pub unsafe fn fn_8004cc10(player: usize) {
         call6(
             0x8008_FB60,
             owner,
-            b"Wm_mr_cmnsndlandsmk\0".as_ptr() as u32,
+            0x8030_7E28 /* "Wm_mr_cmnsndlandsmk" in main.dol */,
             0,
             position.as_ptr() as u32,
             0,
@@ -1949,7 +1949,7 @@ pub unsafe fn fn_8004d350(player: usize) {
             0x8008_FBA0,
             owner,
             (player + 0xB98) as u32,
-            b"Wm_mr_sandsplash\0".as_ptr() as u32,
+            0x8030_82C0 /* "Wm_mr_sandsplash" in main.dol */,
             0,
             position.as_mut_ptr() as u32,
             0,
@@ -1968,7 +1968,7 @@ pub unsafe fn fn_8004d350(player: usize) {
             0x8008_FBA0,
             owner,
             (player + 0xCC0) as u32,
-            b"Wm_mr_quicksand\0".as_ptr() as u32,
+            0x8030_82D8 /* "Wm_mr_quicksand" in main.dol */,
             0,
             position.as_mut_ptr() as u32,
             0,
@@ -2060,7 +2060,7 @@ pub unsafe fn fn_8004d510(player: usize) -> u32 {
     call6(
         0x8008_FB60,
         owner,
-        b"Wm_mr_sanddive_s\0".as_ptr() as u32,
+        0x8030_82E8 /* "Wm_mr_sanddive_s" in main.dol */,
         0,
         position.as_ptr() as u32,
         0,
@@ -4795,7 +4795,7 @@ pub unsafe fn fn_80048d70(player: usize) {
         0x8008_FBA0,
         owner,
         (player + 0x5B0) as u32,
-        b"Wm_mr_drop\0".as_ptr() as u32,
+        0x8030_7C48 /* "Wm_mr_drop" in main.dol */,
         0,
         position.as_mut_ptr() as u32,
         0,
@@ -8391,7 +8391,8 @@ pub unsafe fn fn_800540f0(player: usize) {
     } else if state == 2 {
         let vtable = platform::read_u32(player + ACTOR_CLASS_VTABLE) as usize;
         let method = platform::read_u32(vtable + 0x114) as usize;
-        platform::call0(method);
+        // observed 0x80054130: `r3` is still the player.
+        platform::call1(method, player as u32);
     } else if state == 3 {
         let count = platform::read_i32(player + 0x398);
         if count != 0 {

@@ -19,9 +19,9 @@ mod generated;
 /// Generated bodies (`generated.rs`) the gate runs: each passed it, or 1-1
 /// never calls it. `NSMBW_RUST_BODIES_ALL=1` registers every generated body
 /// instead, to find out which ones a run calls and which ones differ.
-/// Left out: `dMain::main01` (0x800C9F60), which never returns, and
+/// Left out: `dMain::main01` (0x800C9F60), which never returns,
 /// `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked, and
-/// `EffectManager_c::calcGroup` (0x80093530), see its entry below.
+/// three bodies whose originals leak stack state (see their entries below).
 const GATED: &[u32] = &[
     // Passed once the shadow ran guest calls on the original's stack
     // (`setChange` with `platform::in_frame` around its Rust callee).
@@ -1777,8 +1777,8 @@ const GATED: &[u32] = &[
     0x8000_6A40,
     0x8000_6AA0,
     0x8000_6AF0,
-    // 0x8000_6B60, differs (Batch 5, see CONTEXT.md)
-    // 0x8000_6BE0, differs (Batch 5, see CONTEXT.md)
+    0x8000_6B60,
+    0x8000_6BE0,
     0x8000_6BF0,
     0x8000_6C50,
     0x8000_6CD0,
@@ -1808,11 +1808,11 @@ const GATED: &[u32] = &[
     0x8000_CA50,
     0x8000_D0A0,
     0x8000_D0D0,
-    // 0x8000_D190, differs (Batch 5, see CONTEXT.md)
+    0x8000_D190,
     0x8000_D260,
     0x8000_D3B0,
     0x8000_D5B0,
-    // 0x8000_D660, differs (Batch 5, see CONTEXT.md)
+    0x8000_D660,
     0x8000_D740,
     0x8000_D7E0,
     0x8000_D820,
@@ -1820,10 +1820,10 @@ const GATED: &[u32] = &[
     0x8000_E030,
     0x8000_E060,
     0x8000_E840,
-    // 0x8000_E910, differs (Batch 5, see CONTEXT.md)
+    0x8000_E910,
     0x8000_EBF0,
     0x8000_EDD0,
-    // 0x8000_EDF0, differs (Batch 5, see CONTEXT.md)
+    0x8000_EDF0,
     0x8000_EEB0,
     0x8000_EF20,
     0x8000_F0F0,
@@ -1916,10 +1916,10 @@ const GATED: &[u32] = &[
     0x8001_51F0,
     0x8001_5200,
     0x8001_5210,
-    // 0x8001_53B0, differs (Batch 5, see CONTEXT.md)
+    0x8001_53B0,
     0x8001_54E0,
     0x8001_5580,
-    // 0x8001_56B0, differs (Batch 5, see CONTEXT.md)
+    0x8001_56B0,
     0x8001_5780,
     0x8001_5C10,
     0x8001_5CE0,
@@ -2019,7 +2019,7 @@ const GATED: &[u32] = &[
     0x8001_B3A0,
     0x8001_B470,
     0x8001_B580,
-    // 0x8001_B620, differs (Batch 5, see CONTEXT.md)
+    0x8001_B620,
     0x8001_B920,
     0x8001_BA20,
     0x8001_BB90,
@@ -2276,7 +2276,7 @@ const GATED: &[u32] = &[
     0x8006_8070,
     0x8006_80A0,
     0x8006_8310,
-    // 0x8006_8620, differs (Batch 5, see CONTEXT.md)
+    0x8006_8620,
     0x8006_8BA0,
     0x8006_8BC0,
     0x8006_8C30,
@@ -2417,8 +2417,8 @@ const GATED: &[u32] = &[
     0x8008_9150,
     0x8008_9210,
     0x8008_92F0,
-    // 0x8008_9B60, differs (Batch 5, see CONTEXT.md)
-    // 0x8008_9B80, differs (Batch 5, see CONTEXT.md)
+    0x8008_9B60,
+    0x8008_9B80,
     0x8008_A230,
     0x8008_A280,
     0x8008_A2E0,
@@ -2508,8 +2508,8 @@ const GATED: &[u32] = &[
     0x8009_2D50,
     0x8009_31F0,
     0x8009_33C0,
-    // 0x8009_3530 `EffectManager_c::calcGroup` left out: on the shadow a callee saves a thread context (back chain 0x8043FB80, LR 0x801AB964) at 0x80423120 that the original never writes; not yet explained.
-    // 0x8009_3A50, differs (Batch 5, see CONTEXT.md)
+    0x8009_3530,
+    0x8009_3A50,
     0x8009_3F10,
     0x8009_4370,
     0x8009_4390,
@@ -2601,7 +2601,7 @@ const GATED: &[u32] = &[
     0x800B_2ED0,
     0x800B_2EE0,
     0x800B_2F00,
-    // 0x800B_2F10, differs (Batch 5, see CONTEXT.md)
+    0x800B_2F10,
     0x800B_2FB0,
     0x800B_3000,
     0x800B_30C0,
@@ -2621,7 +2621,7 @@ const GATED: &[u32] = &[
     0x800B_3B50,
     0x800B_3B60,
     0x800B_3C50,
-    // 0x800B_3E50, differs (Batch 5, see CONTEXT.md)
+    0x800B_3E50,
     0x800B_3F50,
     0x800B_4050,
     0x800B_4170,
@@ -2769,7 +2769,7 @@ const GATED: &[u32] = &[
     0x800C_91F0,
     0x800C_9230,
     0x800C_9B00,
-    // 0x800C_9B50, differs (Batch 5, see CONTEXT.md)
+    0x800C_9B50,
     0x800C_9E80,
     0x800C_9F10,
     // 0x800C_9F60 `dMain::main01` left out: the main loop never returns (see `native_waiting`).
@@ -2815,7 +2815,7 @@ const GATED: &[u32] = &[
     0x800C_D520,
     0x800C_D580,
     0x800C_D600,
-    // 0x800C_D610, differs (Batch 5, see CONTEXT.md)
+    0x800C_D610,
     0x800C_D770,
     0x800C_DA70,
     0x800C_DAB0,
@@ -2907,7 +2907,7 @@ const GATED: &[u32] = &[
     0x800D_6E00,
     0x800D_6E90,
     0x800D_6EB0,
-    // 0x800D_6F40, differs (Batch 5, see CONTEXT.md)
+    0x800D_6F40,
     0x800D_7000,
     0x800D_7020,
     0x800D_70A0,
@@ -2942,8 +2942,8 @@ const GATED: &[u32] = &[
     0x800D_8820,
     0x800D_8840,
     0x800D_8850,
-    // 0x800D_8B00, differs (Batch 5, see CONTEXT.md)
-    // 0x800D_8BB0, differs (Batch 5, see CONTEXT.md)
+    0x800D_8B00,
+    0x800D_8BB0,
     0x800D_8C60,
     0x800D_8E40,
     0x800D_8EA0,
@@ -3015,13 +3015,13 @@ const GATED: &[u32] = &[
     0x800D_EF70,
     0x800D_EFF0,
     0x800D_F080,
-    // 0x800D_F180, differs (Batch 5, see CONTEXT.md)
-    // 0x800D_F1E0, differs (Batch 5, see CONTEXT.md)
+    0x800D_F180,
+    0x800D_F1E0,
     0x800D_F270,
     0x800D_F3A0,
     0x800D_F3B0,
     0x800D_F3C0,
-    // 0x800D_F440, differs (Batch 5, see CONTEXT.md)
+    0x800D_F440,
     0x800D_F4E0,
     0x800D_F570,
     0x800D_F600,
@@ -3052,7 +3052,7 @@ const GATED: &[u32] = &[
     0x800E_0470,
     0x800E_04B0,
     0x800E_0540,
-    // 0x800E_1840, differs (Batch 5, see CONTEXT.md)
+    0x800E_1840,
     0x800E_1940,
     0x800E_19B0,
     0x800E_1A20,
@@ -3096,8 +3096,8 @@ const GATED: &[u32] = &[
     0x800E_47A0,
     0x800E_4820,
     0x800E_4830,
-    // 0x800E_4850, differs (Batch 5, see CONTEXT.md)
-    // 0x800E_48A0, differs (Batch 5, see CONTEXT.md)
+    0x800E_4850,
+    0x800E_48A0,
     0x800E_48D0,
     0x800E_4E40,
     0x800E_5060,
@@ -3169,10 +3169,10 @@ const GATED: &[u32] = &[
     0x800E_F770,
     0x800E_F9F0,
     0x800E_FAA0,
-    // 0x800E_FB50, differs (Batch 5, see CONTEXT.md)
+    0x800E_FB50,
     0x800E_FE60,
-    // 0x800E_FF30, differs (Batch 5, see CONTEXT.md)
-    // 0x800F_0010, differs (Batch 5, see CONTEXT.md)
+    0x800E_FF30,
+    0x800F_0010,
     0x800F_0090,
     0x800F_0170,
     0x800F_0510,
@@ -3239,13 +3239,13 @@ const GATED: &[u32] = &[
     0x800F_3330,
     0x800F_33C0,
     0x800F_6110,
-    // 0x800F_6320, differs (Batch 5, see CONTEXT.md)
+    0x800F_6320,
     0x800F_6390,
     0x800F_64E0,
     0x800F_6500,
     0x800F_6810,
     0x800F_6910,
-    // 0x800F_6940, differs (Batch 5, see CONTEXT.md)
+    0x800F_6940,
     0x800F_6AB0,
     0x800F_6B50,
     0x800F_6C40,
@@ -3384,12 +3384,12 @@ const GATED: &[u32] = &[
     0x8010_2790,
     0x8010_27C0,
     0x8010_2A60,
-    // 0x8010_2A80, differs (Batch 5, see CONTEXT.md)
+    // 0x8010_2A80 `dScWMap_c::initLoadGame` left out: `0x800BBB70` copies the byte at `cell + 0xC`, which the original never writes (stack leftover at `r1+0x14`), into the course data.
     0x8010_2DB0,
     0x8010_2F90,
     0x8010_3000,
     0x8010_3150,
-    // 0x8010_3220, differs (Batch 5, see CONTEXT.md)
+    0x8010_3220,
     0x8010_3390,
     0x8010_34E0,
     0x8010_3500,
@@ -3488,7 +3488,7 @@ const GATED: &[u32] = &[
     0x8010_AA70,
     0x8010_AA80,
     0x8010_AA90,
-    // 0x8010_AAA0, differs (Batch 5, see CONTEXT.md)
+    0x8010_AAA0,
     0x8010_ACC0,
     0x8010_AD00,
     0x8010_AF70,
@@ -3497,7 +3497,7 @@ const GATED: &[u32] = &[
     0x8010_B1F0,
     0x8010_B2C0,
     0x8010_B370,
-    // 0x8010_B420, differs (Batch 5, see CONTEXT.md)
+    0x8010_B420,
     0x8010_B570,
     0x8010_B5F0,
     0x8010_B830,
@@ -3624,7 +3624,7 @@ const GATED: &[u32] = &[
     0x8015_48A0,
     0x8015_4A70,
     0x8015_4E50,
-    // 0x8015_6820, differs (Batch 5, see CONTEXT.md)
+    0x8015_6820,
     0x8015_68D0,
     0x8015_6C30,
     0x8015_6D70,
@@ -3690,10 +3690,10 @@ const GATED: &[u32] = &[
     0x8016_1380,
     0x8016_1390,
     0x8016_13A0,
-    // 0x8016_1400, differs (Batch 5, see CONTEXT.md)
-    // 0x8016_1460, differs (Batch 5, see CONTEXT.md)
-    // 0x8016_1490, differs (Batch 5, see CONTEXT.md)
-    // 0x8016_14E0, differs (Batch 5, see CONTEXT.md)
+    0x8016_1400,
+    0x8016_1460,
+    0x8016_1490,
+    0x8016_14E0,
     0x8016_1530,
     0x8016_1560,
     0x8016_1580,
@@ -3739,7 +3739,7 @@ const GATED: &[u32] = &[
     0x8016_3C70,
     0x8016_3D40,
     0x8016_3E10,
-    // 0x8016_3E60, differs (Batch 5, see CONTEXT.md)
+    0x8016_3E60,
     0x8016_3FB0,
     0x8016_3FF0,
     0x8016_4080,
@@ -3775,8 +3775,8 @@ const GATED: &[u32] = &[
     0x8016_5280,
     0x8016_54B0,
     0x8016_5520,
-    // 0x8016_55E0, differs (Batch 5, see CONTEXT.md)
-    // 0x8016_56C0, differs (Batch 5, see CONTEXT.md)
+    0x8016_55E0,
+    0x8016_56C0,
     0x8016_5820,
     0x8016_58A0,
     0x8016_59C0,
@@ -3849,7 +3849,7 @@ const GATED: &[u32] = &[
     0x8016_8180,
     0x8016_8230,
     0x8016_8280,
-    // 0x8016_83E0, differs (Batch 5, see CONTEXT.md)
+    0x8016_83E0,
     0x8016_8400,
     0x8016_8480,
     0x8016_8520,
@@ -3863,7 +3863,7 @@ const GATED: &[u32] = &[
     0x8016_8B90,
     0x8016_8BB0,
     0x8016_8BD0,
-    // 0x8016_8C10, differs (Batch 5, see CONTEXT.md)
+    0x8016_8C10,
     0x8016_8CB0,
     0x8016_8D10,
     0x8016_8D80,
@@ -3876,10 +3876,10 @@ const GATED: &[u32] = &[
     0x8016_93F0,
     0x8016_9560,
     0x8016_95C0,
-    // 0x8016_9600, differs (Batch 5, see CONTEXT.md)
+    0x8016_9600,
     0x8016_9AC0,
     0x8016_9B20,
-    // 0x8016_9C20, differs (Batch 5, see CONTEXT.md)
+    0x8016_9C20,
     0x8016_9C80,
     0x8016_9C90,
     0x8016_9CD0,
@@ -3889,7 +3889,7 @@ const GATED: &[u32] = &[
     0x8016_A010,
     0x8016_A030,
     0x8016_A090,
-    // 0x8016_A0F0, differs (Batch 5, see CONTEXT.md)
+    0x8016_A0F0,
     0x8016_A110,
     0x8016_A130,
     0x8016_A150,
@@ -3924,7 +3924,7 @@ const GATED: &[u32] = &[
     0x8016_B1C0,
     0x8016_B220,
     0x8016_B2A0,
-    // 0x8016_B400, differs (Batch 5, see CONTEXT.md)
+    0x8016_B400,
     0x8016_B440,
     0x8016_B4A0,
     0x8016_B4B0,
@@ -3948,7 +3948,7 @@ const GATED: &[u32] = &[
     0x8016_BAA0,
     0x8016_BC10,
     0x8016_BC20,
-    // 0x8016_BC30, differs (Batch 5, see CONTEXT.md)
+    0x8016_BC30,
     0x8016_BCB0,
     0x8016_BCC0,
     0x8016_BD60,
@@ -3965,9 +3965,9 @@ const GATED: &[u32] = &[
     0x8016_C820,
     0x8016_C830,
     0x8016_C850,
-    // 0x8016_C890, differs (Batch 5, see CONTEXT.md)
+    // 0x8016_C890 `mEf::createEffect` left out: afterwards the original leaves `{1, the request's stack address (r1+8)}` at 0x80DFDC98, the Rust body zeros; not traced yet.
     0x8016_C960,
-    // 0x8016_C9E0, differs (Batch 5, see CONTEXT.md)
+    0x8016_C9E0,
     0x8016_CAB0,
     0x8016_CB60,
     0x8016_CD40,
@@ -4105,7 +4105,7 @@ const GATED: &[u32] = &[
     0x8019_6550,
     0x8019_6580,
     0x8019_65B0,
-    // 0x8019_6600, differs (Batch 5, see CONTEXT.md)
+    // 0x8019_6600 `SndAudioMgr::isSndPlaying` left out: `0x802D42D0` stores the address of the caller's stack local (`r1+8`) in the global at 0x8042AF7C; a Rust local has another address.
     0x8019_6660,
     0x8019_6690,
     0x8019_6820,
@@ -4184,7 +4184,7 @@ const GATED: &[u32] = &[
     0x8019_E8E0,
     0x8019_E940,
     0x8019_E9A0,
-    // 0x8019_EA20, differs (Batch 5, see CONTEXT.md)
+    0x8019_EA20,
     0x8019_EC90,
     0x8019_ECA0,
     0x8019_ECE0,

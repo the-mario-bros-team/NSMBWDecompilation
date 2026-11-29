@@ -1147,7 +1147,7 @@ unsafe fn write_u64(addr: usize, value: u64) {
 /// The original handler reserves `auStack_2d8`; the extra alignment matches the
 /// ABI expectation of the context helpers and is not part of the size.
 #[repr(align(8))]
-struct AlignedContext([u8; 0x2D4]);
+struct AlignedContext(crate::platform::GuestLocal<[u8; 0x2D4]>);
 
 /// Reads a big-endian 64-bit value stored as a high word followed by a low
 /// word, the inverse of [`write_u64`].
@@ -1419,7 +1419,7 @@ pub unsafe fn fn_8019f370(_param_1: u32, interrupted_context: u32) {
         (read_u16(DSP_CONTROL_STATUS) & 0xFF5F) | 0x0008,
     );
 
-    let mut context = AlignedContext([0u8; 0x2D4]);
+    let mut context = AlignedContext(crate::platform::GuestLocal::new([0u8; 0x2D4]));
     let context_ptr = context.0.as_mut_ptr() as u32;
     platform::call1(FN_801ACF80, context_ptr);
     platform::call1(FN_801ACD40, context_ptr);
@@ -23963,7 +23963,9 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
 
     let use_low = low[0] != 0;
     let handle = if use_low { low[0] } else { high[0] };
-    let mut status = crate::platform::GuestLocal::new( [0u32; 2]);
+    // observed 0x8019EA7C: a 16-byte block at `r1+0x10`; the two words used
+    // are `+0x08` (`lwz r7,0x18(r1)`) and `+0x0C` (`lwz r6,0x1C(r1)`).
+    let mut status = crate::platform::GuestLocal::new( [0u32; 4]);
     if handle != 0 {
         platform::call2(
             FN_8027D3A0,
@@ -24010,28 +24012,28 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
     let mut low_end = base;
     let mut high_end = current_id;
 
-    if status[1] < limit {
+    if status[3] < limit {
         loop {
             limit = low_end;
-            if status[0] <= limit {
+            if status[2] <= limit {
                 break;
             }
             low_end = limit.wrapping_add(step);
-            if limit.wrapping_add(step) <= status[0] {
+            if limit.wrapping_add(step) <= status[2] {
                 continue;
             }
             break;
         }
         limit = limit.wrapping_add(step);
         if (sign as i32) < 0 {
-            let delta = status[1].wrapping_sub(cursor);
+            let delta = status[3].wrapping_sub(cursor);
             write_u32(
                 p + 0x4C,
-                status[0].wrapping_sub(delta) & if delta < status[0] { 0xFFFF_FFFF } else { 0 },
+                status[2].wrapping_sub(delta) & if delta < status[2] { 0xFFFF_FFFF } else { 0 },
             );
         }
-    } else if status[1].wrapping_sub(step) < limit && (sign as i32) < 0 {
-        high_end = status[1].wrapping_add(current_id.wrapping_sub(status[0]));
+    } else if status[3].wrapping_sub(step) < limit && (sign as i32) < 0 {
+        high_end = status[3].wrapping_add(current_id.wrapping_sub(status[2]));
     }
 
     let stored = read_u32(p + 0x4C);
@@ -24039,17 +24041,17 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
         matched = 1;
     }
     if matched == 0 {
-        if status[1].wrapping_add(step) < stored {
+        if status[3].wrapping_add(step) < stored {
             write_u32(p + 0x4C, current_id);
         } else if stored < read_u32(p + 0x50) || limit < stored {
             while base < stored {
                 base = base.wrapping_add(step);
-                if stored < base || status[1] < base {
+                if stored < base || status[3] < base {
                     break;
                 }
             }
-            if status[1] < base {
-                base = status[0].wrapping_add(base.wrapping_sub(status[1]));
+            if status[3] < base {
+                base = status[2].wrapping_add(base.wrapping_sub(status[3]));
             }
             write_u32(p + 0x50, base);
         }
@@ -24057,7 +24059,7 @@ pub unsafe fn fn_8019ea20(param_1: u32) -> i32 {
     write_u32(p + 0x4C, current_id);
     if matched != 0 {
         if (sign as i32) < 0 {
-            limit = status[0];
+            limit = status[2];
         }
         write_u32(p + 0x50, limit);
     }

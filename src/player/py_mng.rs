@@ -2499,6 +2499,7 @@ pub unsafe fn fn_80060c10(mode: i32, index: u32) {
                 3,
                 3,
                 0,
+                0,
             );
         } else {
             crate::engine::display::fn_800d8bb0(
@@ -2591,7 +2592,7 @@ pub unsafe fn fn_80060db0() {
                     ]);
                     let _ = platform::call5(
                         FN_8016C890_B,
-                        b"Wm_mr_vshipattack\0".as_ptr() as u32,
+                        0x8030_9728 /* "Wm_mr_vshipattack" in main.dol */,
                         0,
                         position.as_ptr() as u32,
                         0,
@@ -2600,18 +2601,20 @@ pub unsafe fn fn_80060db0() {
                     position[2] = height;
                     let _ = platform::call5(
                         FN_8016C890_B,
-                        b"Wm_mr_vshipattack_ind\0".as_ptr() as u32,
+                        0x8030_973C /* "Wm_mr_vshipattack_ind" in main.dol */,
                         0,
                         position.as_ptr() as u32,
                         0,
                         0,
                     );
+                    // observed 0x80060EAC: `li r8,0`.
                     crate::engine::display::fn_800d8b00(
                         platform::read_u32(OWNER_TABLE_8042A008) as usize,
                         (slot as u8 as i8) as i32 as u32,
                         3,
                         3,
                         0x12,
+                        0,
                     );
                 }
             }

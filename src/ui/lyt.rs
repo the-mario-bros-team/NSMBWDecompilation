@@ -1577,10 +1577,10 @@ unsafe fn call_f64x3_u32(addr: usize, a: f64, b: f64, c: f64, d: u32) -> u32 {
 /// - Staged in `src/subsystems/r80140_80180.rs` before this move.
 ///
 /// # Arguments
-/// * `layout` - layout/3-D object to modify.
-/// * `position` - pointer to three `f32` (X, Y, Z), or `0` to reset.
+/// * `position` - pointer to three `f32` (X, Y, Z), or `0` to reset (`r3`).
 /// * `rotation` - pointer to three `u16` angles at `+0`, `+2`, `+4`, or `0`.
 /// * `scale` - pointer to three `f32` (X, Y, Z), or `0`.
+/// * `layout` - the matrix to build (`r6`; `mEf::param2mtx`'s `mMtx_c&`).
 ///
 /// # Returns
 /// Nothing.
@@ -1596,7 +1596,7 @@ unsafe fn call_f64x3_u32(addr: usize, a: f64, b: f64, c: f64, d: u32) -> u32 {
 /// # Confidence
 /// medium-high - control flow is exact; the axis order inside `0x8016EF50` is
 /// not proven, so it is described by call order rather than by axis name.
-pub unsafe fn layout_set_transform(layout: usize, position: usize, rotation: usize, scale: usize) {
+pub unsafe fn layout_set_transform(position: usize, rotation: usize, scale: usize, layout: usize) {
     if position == 0 {
         platform::call1(LAYOUT_RESET_POSITION, layout as u32);
     } else {
@@ -2490,10 +2490,10 @@ pub unsafe fn fn_8016d8e0(
     // observed: `FUN_8016c9e0(param_3,param_4,param_5,auStack_38)` - the
     // scratch buffer is the transform destination, not the scale pointer.
     layout_set_transform(
-        matrix.as_mut_ptr() as usize,
         c1 as usize,
         c2 as usize,
         c3 as usize,
+        matrix.as_mut_ptr() as usize,
     );
 
     // observed: `undefined1 auStack_68[48]` scoped helper.

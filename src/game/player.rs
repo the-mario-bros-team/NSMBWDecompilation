@@ -15764,7 +15764,7 @@ pub unsafe fn fn_8004a510(player: usize) {
             0x8008_FBA0,
             platform::read_u32(OWNER_TABLE_8042A008),
             (player + 0x6F8) as u32,
-            b"Wm_mr_sprisesmoke\0".as_ptr() as u32,
+            0x8030_7CA8 /* "Wm_mr_sprisesmoke" in main.dol */,
             0,
             (player + ACTOR_POS) as u32,
             0,

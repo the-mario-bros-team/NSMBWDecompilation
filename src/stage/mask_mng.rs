@@ -466,7 +466,7 @@ pub unsafe fn fn_800cd580(manager: usize) -> u32 {
 /// without arguments, so the receiver is restored from `r3` as the object
 /// pointer.
 pub unsafe fn fn_800cd610(this: usize) {
-    let ready = platform::call_u64(W85_MASK_REFRESH_TEST) as u32;
+    let ready = crate::game::actor::call0_r(W85_MASK_REFRESH_TEST);
     if ready == 0 {
         return;
     }
@@ -478,7 +478,7 @@ pub unsafe fn fn_800cd610(this: usize) {
     write_u32(first + 0x10, far);
     let vtable = read_u32(first) as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, first as u32);
-    let byte = platform::call_u64(W85_MASK_CELL_BYTE) as u32 as u8;
+    let byte = crate::game::actor::call0_r(W85_MASK_CELL_BYTE) as u8;
     let second = read_u32(this + 0x28) as usize;
     write_u8(second + 0x14, byte);
     write_u32(second + 8, zero);

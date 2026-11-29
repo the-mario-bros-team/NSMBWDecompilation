@@ -1412,8 +1412,8 @@ pub unsafe fn fn_802dd3c4(block: usize) {
         // observed 0x802DD40C..0x802DD428: base, size, then arena create with
         // 32 bins (the literal `li r5,1` is the arena generation/class count
         // the callee stores, not a bin count).
-        let base = platform::call_u64(0x801A_BEB0) as u32;
-        let size = platform::call_u64(0x801A_BE80) as u32;
+        let base = crate::game::actor::call0_r(0x801A_BEB0);
+        let size = crate::game::actor::call0_r(0x801A_BE80);
         let arena = platform::call3(0x801A_BD80, base, size, 1) as u32;
         // observed 0x802DD42C..0x802DD450.
         platform::call1(0x801A_BF10, arena);

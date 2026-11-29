@@ -44,7 +44,7 @@ use crate::game::stage::*;
 /// medium - every call and literal is observed; the `+2`/`+0xC` fields are used
 /// as the iterator's count/source pair without a printed role.
 pub unsafe fn fn_800c0ae0() -> u32 {
-    let table = platform::call_u64(W85_CELL_TABLE) as u32 as usize;
+    let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
     let mut iterator = crate::platform::GuestLocal::new( [0u32;
  2]);
     iterator[0] = table as u32;
@@ -117,7 +117,7 @@ pub unsafe fn fn_800c0ae0() -> u32 {
 /// products with `r2-0x684C` are computed into stack locals that the C never
 /// reads again, so they are not reproduced.
 pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
-    let table = platform::call_u64(W85_CELL_TABLE) as u32 as usize;
+    let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
     if index < 0 || read_u16(table) as i32 <= index {
         return 0;
     }
@@ -175,7 +175,7 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the stride and the four byte stores are literal.
 pub unsafe fn fn_800c0cf0(index: i32, colour: usize) -> u32 {
-    let table = platform::call_u64(W85_CELL_TABLE) as u32 as usize;
+    let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
     if index < 0 || read_u16(table) as i32 <= index {
         return 0;
     }

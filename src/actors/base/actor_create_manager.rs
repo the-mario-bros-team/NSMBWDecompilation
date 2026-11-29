@@ -198,7 +198,8 @@ pub unsafe fn fn_80068620(player: usize) {
     let last_x: i32;
     let last_y: i32;
     if platform::read_f32(world + 0x9000C) == platform::read_f32(world + 0x90014) {
-        let face_x = platform::read_u8(player + 0x80);
+        // observed 0x80068778: both direction bytes are the scene's (`r7`).
+        let face_x = platform::read_u8(scene + 0x80);
         let (dir_x, pin_x) = if face_x == 0 {
             (1, platform::read_i32(player + 0xBD8))
         } else if face_x == 2 {
@@ -206,7 +207,7 @@ pub unsafe fn fn_80068620(player: usize) {
         } else {
             (0, x_min)
         };
-        let face_y = platform::read_u8(player + 0x81);
+        let face_y = platform::read_u8(scene + 0x81);
         let (dir_y, pin_y) = if face_y == 0 {
             (1, platform::read_i32(player + 0xBD8))
         } else if face_y == 1 {

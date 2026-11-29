@@ -2926,12 +2926,12 @@ pub unsafe fn fn_8001dac0() -> u32 {
 /// [`fn_8001b620`] from two SDA2 source blocks.
 pub(crate) const TABLE_WIPE_CIRCLE_FOLLOW: usize = 0x8035_25E8;
 /// `SDA2_BASE - 0x6BE0`: first 14 source words (rows 0 and 1) of
-/// [`TABLE_WIPE_CIRCLE_FOLLOW`].
+/// [`TABLE_WIPE_CIRCLE_FOLLOW`], 8 bytes apart.
 ///
 /// unknown: the individual values; they are copied unchanged.
 pub(crate) const WIPE_CIRCLE_FOLLOW_SRC_A: usize = SDA2_BASE - 0x6BE0;
 /// `SDA2_BASE - 0x6B70`: 7 source words (row 2) of
-/// [`TABLE_WIPE_CIRCLE_FOLLOW`]; row 3 is a copy of row 2.
+/// [`TABLE_WIPE_CIRCLE_FOLLOW`], 8 bytes apart; row 3 is a copy of row 2.
 ///
 /// unknown: the individual values; they are copied unchanged.
 pub(crate) const WIPE_CIRCLE_FOLLOW_SRC_B: usize = SDA2_BASE - 0x6B70;

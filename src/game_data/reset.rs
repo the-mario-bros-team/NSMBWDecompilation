@@ -912,7 +912,7 @@ pub unsafe fn fn_80107f20(this: usize, owner: u32) -> usize {
 /// # Confidence
 /// medium - the allocation, calls and stores are literal; the two `r2`
 /// constants are read at runtime and the `0x43300000` halves are the compiler's
-/// unsigned-to-double idiom, reproduced by [`unsigned_to_double`].
+/// unsigned-to-double idiom, reproduced by [`zero_extended_to_double`].
 pub unsafe fn fn_80107fc0(this: usize) {
     let count = platform::read_u32(this);
     let buffer = platform::call3(FUN_802B9240, 0x24, count, 4) as usize;
@@ -930,8 +930,8 @@ pub unsafe fn fn_80107fc0(this: usize) {
             FUN_802BB030,
             margin as f64,
             margin as f64,
-            ((unsigned_to_double(width) - bias) as f32) as f64,
-            ((unsigned_to_double(height) - bias) as f32) as f64,
+            ((zero_extended_to_double(width) - bias) as f32) as f64,
+            ((zero_extended_to_double(height) - bias) as f32) as f64,
             buffer as u32,
             params.as_ptr() as u32,
             1,

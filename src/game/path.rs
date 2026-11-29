@@ -368,13 +368,15 @@ pub(crate) unsafe fn write_f32(addr: usize, value: f32) {
 /// A 64-byte, 8-byte-aligned scratch block. The original functions build
 /// callee-owned iterators/temporaries on the stack (52-64 bytes); the layout
 /// inside is private to those callees, so only the size and alignment matter.
-#[repr(C, align(8))]
-pub(crate) struct Scratch64(pub(crate) [u8; 64]);
+///
+/// The block is a [`platform::GuestLocal`], so with `guest-memory` the
+/// callees get a guest address (a host one would point nowhere they can see).
+pub(crate) struct Scratch64(crate::platform::GuestLocal<[u8; 64]>);
 
 impl Scratch64 {
     #[inline]
     pub(crate) fn new() -> Self {
-        Self([0u8; 64])
+        Self(crate::platform::GuestLocal::new([0u8; 64]))
     }
 
     /// Address of the block, as passed in `r3`/`r4`.

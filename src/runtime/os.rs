@@ -5131,12 +5131,13 @@ pub unsafe fn fn_80242bf0(object: usize) -> usize {
 /// The vtable and slot `+0x14` must be readable and callable.
 ///
 /// # Confidence
-/// medium - the slot and the `+4` are explicit, but the C drops the argument
-/// registers of the virtual call; the Rust therefore calls it with no arguments.
+/// high - the slot and the `+4` are explicit; the C drops the argument
+/// registers of the virtual call, but `r3` is still the object.
 pub unsafe fn fn_80243210(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
-    (call0_ret(method) as i32).wrapping_add(4)
+    // observed: `r3` is still the object at the `bctrl`.
+    (call1(method, object as u32) as i32).wrapping_add(4)
 }
 
 /// Decodes the two high bits of a table slot with a count-leading-zeros test.
@@ -7610,7 +7611,8 @@ pub unsafe fn fn_8025c600(holder: usize) -> u32 {
 pub unsafe fn fn_8025ec30(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
-    (call0_ret(method) as i32).wrapping_add(4)
+    // observed: `r3` is still the object at the `bctrl`.
+    (call1(method, object as u32) as i32).wrapping_add(4)
 }
 
 /// Dispatches one numbered slot, unless the object's `+0xCC` mask already has it.
@@ -10426,7 +10428,8 @@ pub unsafe fn fn_80258780(this: usize) -> usize {
 pub unsafe fn fn_802588d0(this: usize) -> i32 {
     let vtable = read_u32(this) as usize;
     let method = read_u32(vtable + 0x14) as usize;
-    (call0_ret(method) as i32).wrapping_add(4)
+    // observed: `r3` is still the object at the `bctrl`.
+    (call1(method, this as u32) as i32).wrapping_add(4)
 }
 
 /// Runs the node's refresh pass, then reports event `1` on its vtable.
@@ -11177,7 +11180,8 @@ unsafe fn wave83_destroy_cell_table(object: usize, vtable: u32) -> usize {
 pub unsafe fn fn_80244800(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
-    (call0_ret(method) as i32).wrapping_add(4)
+    // observed: `r3` is still the object at the `bctrl`.
+    (call1(method, object as u32) as i32).wrapping_add(4)
 }
 
 /// Reports whether cell `index` is free.

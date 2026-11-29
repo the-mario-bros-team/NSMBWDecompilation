@@ -164,12 +164,13 @@ pub unsafe fn stage_env_release_children(this: usize) {
             call_vtable_slot1(child, 0x14);
         }
     }
+    // observed 0x80089CA8/0x80089CCC: `r3` is the `+0x70`/`+0x74` object.
     if read_u32(this + 0x70) != 0 {
-        platform::call0(STAGE_ENV_ANIM_RELEASE);
+        platform::call1(STAGE_ENV_ANIM_RELEASE, read_u32(this + 0x70));
     }
     if platform::call2(STAGE_ENV_CAMERA_LOOKUP, camera, 2) != 0 {
         if read_u32(this + 0x74) != 0 {
-            platform::call0(STAGE_ENV_ANIM_RELEASE);
+            platform::call1(STAGE_ENV_ANIM_RELEASE, read_u32(this + 0x74));
         }
         if call0_ret(CAMERA_MODE) != 0 && read_u32(this + 0x7c) != 0 {
             call_vtable_slot1(read_u32(this + 0x7c) as usize, 0x14);
@@ -198,10 +199,12 @@ pub unsafe fn stage_env_release_children(this: usize) {
 /// # Confidence
 /// high - one branch and one call.
 pub unsafe fn stage_block_release_check(this: usize) {
-    if read_u32(this + 0x3c) == 0 {
+    let model = read_u32(this + 0x3c);
+    if model == 0 {
         return;
     }
-    platform::call0(0x802C_38E0);
+    // observed 0x80089B60: tail call with `r3` = the `+0x3C` object.
+    platform::call1(0x802C_38E0, model);
 }
 
 // ---------------------------------------------------------------------------

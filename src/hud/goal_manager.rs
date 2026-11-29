@@ -261,7 +261,8 @@ pub unsafe fn fn_8010b420(this: usize) {
     let mut finished = true;
     loop {
         if slot != 1
-            && platform::call2(W97_FUN_800CE940, (owner + 0x70) as u32, slot as u32) != 0
+            // observed 0x8010B454: `bl 0x800C9610` (animation still playing).
+            && platform::call2(0x800C_9610, (owner + 0x70) as u32, slot as u32) != 0
         {
             break;
         }
