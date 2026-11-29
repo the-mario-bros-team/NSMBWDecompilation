@@ -28,6 +28,7 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-28: `dAcPy_c::calcModel` (`0x80145650`) and `setChange` (`0x80141460`).
+- Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
 
 ## Current state (keep this true)
 
