@@ -25,7 +25,9 @@ or change gameplay.
 
 ## Holding
 
-Nobody right now. Format: `- <who>, since <date>: <classes / addresses>`.
+Format: `- <who>, since <date>: <classes / addresses>`.
+
+- Jett's AI, since 2026-11-28: `dAcPy_c` (adapters, fixes, gating).
 
 ## Current state (keep this true)
 
