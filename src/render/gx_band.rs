@@ -15825,8 +15825,12 @@ pub unsafe fn fn_80286ca0(x: f32, y: f32, this: usize, plane: usize, matrix: usi
 /// walk is the same set as [`fn_80281af0`] with the loops transposed.
 pub unsafe fn fn_80281c90(this: usize) {
     let batch = read_f32(this + 0xe8) * 1.0;
-    call0(FN_80260860);
-    let scale = batch * call_f32_0(FN_80260A80);
+    // observed: `0x80260A80` reads the singleton `0x80260860` returns.
+    let instance = call0_u32(FN_80260860);
+    let scale = batch * {
+        let f = crate::platform::guest_fn!(FN_80260A80, fn(u32) -> f32);
+        f(instance)
+    };
 
     let mut row = 0u32;
     let mut row_ctx = this;
@@ -23189,8 +23193,10 @@ pub unsafe fn fn_802821e0(object: usize, row: u32, col: u32, positions: usize, u
                 edge = one as f64;
             }
         }
-        call0(FN_80260860);
-        let bake = call0_u32(FN_802610B0);
+        // observed: `0x80260860` returns the singleton and `0x802610B0` loads
+        // its first word.
+        let instance = call0_u32(FN_80260860);
+        let bake = crate::platform::call1(FN_802610B0, instance);
         if bake == 2 {
             fn_80282040(
                 (read_f32(object + 0xac) as f64 + edge) as f32 + read_f32(cell + 0x34),
@@ -23230,7 +23236,9 @@ pub unsafe fn fn_802821e0(object: usize, row: u32, col: u32, positions: usize, u
     let squeeze = curve_at(minus_three as f64);
     let average = half * (sin_x + sin_neg_x);
 
-    let bake = call0_u32(FN_802610B0);
+    // observed: the same singleton pair at `0x80282668`.
+    let instance = call0_u32(FN_80260860);
+    let bake = crate::platform::call1(FN_802610B0, instance);
     let mut corners = [zero; 12];
     match bake {
         0 => {

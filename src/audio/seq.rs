@@ -18922,8 +18922,10 @@ pub unsafe fn fn_80274320(
     let high = platform::read_f32(floats + 8) as f64;
     let offset = platform::read_f32(floats + 12) as f64;
 
-    platform::call0(FUN_80260860);
-    let mode = call0_r(FUN_802610B0);
+    // observed: `0x80260860` returns the singleton in `r3` and `0x802610B0`
+    // loads its first word.
+    let instance = call0_r(FUN_80260860);
+    let mode = platform::call1(FUN_802610B0, instance);
 
     if mode.wrapping_sub(1) < 2 {
         fn_802746d0(

@@ -2,18 +2,19 @@
 # the switched Rust bodies running in lockstep, compared hash by hash with scripts/rust-gate-baseline.txt.
 #
 #   scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <save folder> [-Set 0x800643F0,...]
-#                         [-Mode 1|accounted] [-Budget 256] [-Out <runs folder>] [-NoBuild]
+#                         [-Mode 1|accounted] [-Budget 256] [-Out <runs folder>] [-NoBuild] [-Instructions <n>]
 #
 # -Seed is a folder holding wiimj2d.sav and banner.bin. Make it once: run the replay below with no seed
 # and no NSMBW_RUST_* variables, then copy saves\nand\title\00010000\534d4e45\data from its folder. The
 # save comes from your own game, so it never goes in the repo.
-# Passing means: all 98 hashes equal, 13,194,609,027 instructions, and no failed body. Each body's own
+# Passing means: all 98 hashes equal, the unswitched run's instruction count (it depends on the seed save:
+# 13,194,609,027 with the owner's, the default; pass yours with -Instructions), and no failed body. Each body's own
 # counts are printed: a body with validated=0 was never called, so the run proves nothing about it.
 param(
     [Parameter(Mandatory)][string]$Game,
     [Parameter(Mandatory)][string]$Seed,
     [string]$Set = '', [string]$Mode = '1', [int]$Budget = 256,
-    [string]$Out = (Join-Path $env:TEMP 'nsmbw-rust-gate'), [switch]$NoBuild
+    [string]$Out = (Join-Path $env:TEMP 'nsmbw-rust-gate'), [switch]$NoBuild, [string]$Instructions = '13194609027'
 )
 $ErrorActionPreference = 'Continue'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -44,7 +45,7 @@ $same = 0; $first = -1
 for ($i = 0; $i -lt $want.Count; $i++) { if ($i -lt $got.Count -and $got[$i] -eq $want[$i]) { $same++ } elseif ($first -lt 0) { $first = $i } }
 $ins = Select-String -Path "$run\run.log" -Pattern 'guest: (\d+) instructions' | ForEach-Object { $_.Matches[0].Groups[1].Value }
 $bodies = (Select-String -Path "$run\run.log" -Pattern '^native bodies:' | Select-Object -Last 1).Line
-$pass = ($same -eq $want.Count -and $got.Count -eq $want.Count -and $ins -eq '13194609027' -and $bodies -match 'failed=0')
+$pass = ($same -eq $want.Count -and $got.Count -eq $want.Count -and $ins -eq $Instructions -and $bodies -match 'failed=0')
 '{0}: hashes {1}/{2}{3}, instructions {4}, {5}' -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $same, $want.Count, $(if ($first -ge 0) { " (first difference at field $($first * 100))" } else { '' }), $ins, $bodies
 Select-String -Path "$run\run.log" -Pattern '^native body ' | ForEach-Object { "  $($_.Line)" }
 Select-String -Path "$run\run.err" -Pattern 'mismatch' | Select-Object -First 3 | ForEach-Object { "  $($_.Line)" }

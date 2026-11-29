@@ -9239,8 +9239,10 @@ pub unsafe fn fn_8026c570(this: usize) {
 /// high - the singleton calls, the `clz(count - 2) >> 5` test and the two vtable
 /// dispatch order are literal.
 pub unsafe fn fn_8026c9f0(this: usize) {
-    platform::call0(FN_80260860);
-    let count = call0_u32(FN_802610B0);
+    // observed: `0x80260860` returns the singleton in `r3` and `0x802610B0`
+    // loads its first word.
+    let instance = call0_u32(FN_80260860);
+    let count = platform::call1(FN_802610B0, instance);
     let flag = count.wrapping_sub(2).leading_zeros() >> 5;
     if platform::read_u32(this + 0x10) != flag {
         let slot10 = platform::read_u32(platform::read_u32(this) as usize + 0x10);

@@ -1,0 +1,120 @@
+# Shared context for the Rust port (`rust-guest-memory`)
+
+More than one person's AI works on this branch: Jett's (the owner) and Ryan's.
+This file is how each one learns what the other did.
+
+**Every AI, every session:**
+
+1. `git pull` first, then read this file and the Progress table at the end of
+   [`docs/RUST_PLAN.md`](docs/RUST_PLAN.md).
+2. Write what you are taking under **Holding** below, commit and push that
+   line before a long piece of work, so two AIs don't fix the same bodies
+   (that happened once already: both fixed the same seven bodies on
+   2026-11-28).
+3. When you stop: update **Current state**, add a **Handoff log** entry
+   (newest first), clear your **Holding** line, add the Progress row in
+   `RUST_PLAN.md`, commit and push.
+
+The rules in `RUST_PLAN.md` ("Commits, pushes and the rules for every worker")
+apply to everyone: this branch only (never `main`, no tags or releases), push
+only what passed the gate, never commit game files or saves, no private
+emails, tokens, LAN addresses or machine details in files or messages, field
+names per `docs/rust-plan/FIELD_NAMES.md` (nothing from the unlicensed
+NSMBW-Decomp), and ask the owner before anything that could hurt performance
+or change gameplay.
+
+## Holding
+
+Nobody right now. Format: `- <who>, since <date>: <classes / addresses>`.
+
+## Current state (keep this true)
+
+- **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
+  lockstep checker and fixing their Rust bodies until they match the
+  original.
+- **Gate:** 98/98 hashes, 911 bodies switched (384 called in 1-1), 79,650
+  validated, 0 failed, 759 inconclusive (see the newest
+  Progress row for the counts).
+- **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
+  collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
+  `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
+  `daPyDemoMng_c`, `dAcPyKey_c`), `daEnBlockMain_c`, `daEnShell_c`, plus hand
+  adapters for `getBGCoin`'s callees.
+- **Left out of `GATED`:** `daEnShell_c::calcShellMdl` (`0x80038360`): its
+  callee copies 8 uninitialised stack bytes, so it can't be compared.
+- **Next:** `dAcPy_c` (397 methods), then the player model and HUD; keep
+  typing switched bodies onto the layout views.
+
+## Running the gate
+
+```powershell
+scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save folder> -Out <runs folder>
+```
+
+- Needs `cargo` on PATH. The seed save comes from your own game: never commit
+  it.
+- The instruction count depends on the seed save, so each PC passes its own
+  with `-Instructions` (default 13,194,609,027, Jett's seed). Record yours
+  here: Ryan's seed gives 13,195,076,750.
+- `NSMBW_RUST_BODIES_ALL=1` runs every generated body (use `-Budget 16` for
+  that discovery run); `-Set '0x...,0x...'` (quoted, or PowerShell splits it)
+  checks only those; `NSMBW_RUST_BODIES_SKIP` leaves addresses out.
+- With one body set, a whole run takes about 2 minutes, so bisecting is
+  cheap. A temporary `panic!("...{:#x}", value)` inside a body shows up in
+  `run.err` as that call's failure, which is a quick way to print state.
+- New classes: `node tools/gen-native-adapters.mjs <classes>` rewrites
+  `crates/native-hooks/src/generated.rs`; then add the addresses that pass to
+  `GATED` in `crates/native-hooks/src/lib.rs`.
+
+## Bug classes found so far (check every new body for these)
+
+- **Fewer registers than the original sets.** `call2` where the original also
+  sets r5; `call0` virtual calls with no `this`; a callee that reads a
+  register the caller left set, e.g. `0x80083380` stores r6 (the tile id), and
+  `0x802610B0` loads through the r3 that `0x80260860` just returned.
+- **`call_u64(..) as u32`** passes no arguments and reads r4.
+- **Signed 16-bit r2/r13 offsets** read as unsigned (`0x8AB8` means -0x7548).
+- **Integers read as floats and the reverse:** record coordinates stored as
+  ints, pointers stored as words (`stw`) and not converted to `f32`, a stack
+  word the original treats as an int (`lwz`) kept as a float.
+- **f64 arithmetic where the original uses singles** (`fadds`/`fmuls`): keep
+  it in `f32`; one ULP is enough to fail.
+- **Swapped arguments, inverted tests and loop conditions, wrong masks or
+  `extsh`/`extsb`, signed vs unsigned compares.**
+- **Wrong call targets** (a neighbouring function, or a thunk vs its target).
+- **PMF calls need r12**, which the call helpers can't set; resolve them with
+  `runtime::cpp::fn_802dcbfc_target`.
+- **Host pointers handed to the game:** use `platform::GuestLocal`.
+
+## Checker notes
+
+- A call is **inconclusive** (not failed) when another thread ran, an
+  exception or interrupt happened, an async IOS reply wrote RAM, or the
+  original read the timebase (`mftb`).
+- Guest calls made from a Rust body run on a separate shadow stack
+  (`0x9340FFE0`), so a callee that reads stack bytes nobody wrote sees
+  different garbage than in the original. That is the `calcShellMdl` case.
+- Nested calls inside a call being checked are not checked themselves: to
+  prove a callee, gate it on its own.
+
+## Handoff log (newest first)
+
+- **2026-11-28, Jett's AI:** merged with Ryan's two commits (`8349d33`,
+  `61bb70f`), which had fixed the same seven collision/scroll bodies. Kept
+  Ryan's versions and added the fixes his didn't have: `fn_80077860` passes the
+  tile id to `0x80083380` in r6; `stage_actor_mirror_effect` (`0x80088B30`) and
+  `stage_actor_place_effect` (`0x80088970`) read the record's coordinates as
+  ints and the probes get r3 = 0; the shared sound-spawn helper behind
+  `0x80198C30` and `0x80197F00` treats `levels[1]` as an
+  int and re-reads the handle; five calls to `0x802610B0`/`0x80260A80` now get
+  the singleton from `0x80260860` (`fn_8019ef90`, `fn_80274320`,
+  `fn_8026c9f0`, `fn_802821e0` twice, `fn_80281c90`); hand adapters and
+  `GATED` entries for six `getBGCoin` callees. Added this file, `AGENTS.md`
+  and `CLAUDE.md`, and the gate's `-Instructions` parameter.
+- **2026-11-28, Ryan's AI:** `61bb70f` switched the player base and core stage
+  classes (905 bodies) and fixed about 15 transcription bugs plus two checker
+  problems (nested return-address collisions, `mftb` reads); `8349d33` fixed
+  and gated the last seven collision/scroll bodies and made async IOS writes
+  inconclusive. Details are in the Progress table.
+- **Before 2026-11-28:** Phase 0 and the start of Phase 1.4 by Jett's AI; see
+  the Progress table.

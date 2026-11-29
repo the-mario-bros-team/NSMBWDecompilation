@@ -7,6 +7,10 @@
 !/README.md
 !/HANDOFF.md
 !/PLAN.md
+# Shared context for the AIs that work on this repo.
+!/CONTEXT.md
+!/AGENTS.md
+!/CLAUDE.md
 !/Cargo.toml
 !/Cargo.lock
 !/src/

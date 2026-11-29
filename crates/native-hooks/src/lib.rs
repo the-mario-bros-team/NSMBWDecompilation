@@ -24,6 +24,13 @@ mod generated;
 /// stack bytes from ChrAnmResult::s.{x,y} when FLAG_SCALE_ONE is set,
 /// which differs between the live thread stack and SHADOW_STACK_TOP).
 const GATED: &[u32] = &[
+    // Hand adapters (`HAND_GATED`): `getBGCoin`'s callees.
+    0x8006_A4B0,
+    0x8006_9530,
+    0x8009_4370,
+    0x8009_4390,
+    0x8008_8970,
+    0x8008_8B30,
     0x8007_73E0,
     0x800D_AA10,
     0x8006_D170,
@@ -1047,6 +1054,51 @@ two_words! {
         |a, b| { nsmbw::game::player::fn_8006a5e0(a, b); 0 };
 }
 
+/// `dBaseActor_c::getBGCoin` (`0x8006D170`)'s callees, so a difference in
+/// one of them is caught on its own. Registered like the generated bodies.
+macro_rules! words_void {
+    ($($name:ident, |$g:ident| $call:expr;)*) => {$(
+        unsafe fn $name(
+            runtime: &mut (dyn GuestRuntime + 'static),
+            gprs: &[u32; 32],
+            _fprs: &[[f64; 2]; 32],
+        ) -> u32 {
+            let $g = gprs;
+            nsmbw::platform::with_guest_runtime(runtime, || $call);
+            0
+        }
+    )*};
+}
+
+words_void! {
+    coin_project, |g| nsmbw::game::player::fn_8006a4b0(g[3] as usize, g[4] as usize);
+    coin_kira_remove, |g| nsmbw::game::stage::stage_effect_coinkira_remove(g[3]);
+    bluecoin_kira_remove, |g| nsmbw::game::stage::stage_effect_bluecoinkira_remove(g[3]);
+    actor_place_effect, |g| nsmbw::game::stage::stage_actor_place_effect(g[3], g[4] as usize);
+    // `0x80088B30` ignores `r3`; the record is `r4`.
+    actor_mirror_effect, |g| nsmbw::game::stage::stage_actor_mirror_effect(g[4] as usize);
+}
+
+/// `0x80069530`: the player slot's effect word.
+unsafe fn coin_effect_word(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let slot = gprs[3] as usize;
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_80069530(slot))
+}
+
+/// The hand adapters above that are gated like the generated bodies.
+const HAND_GATED: &[(u32, hle_os::NativeBody, bool)] = &[
+    (0x8006_A4B0, coin_project, true),
+    (0x8009_4370, coin_kira_remove, true),
+    (0x8009_4390, bluecoin_kira_remove, true),
+    (0x8008_8970, actor_place_effect, true),
+    (0x8008_8B30, actor_mirror_effect, true),
+    (0x8006_9530, coin_effect_word, false),
+];
+
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
 /// the original runs, the body is validated against it), `accounted` (the body
 /// runs, cycles come from the shadow original) or `direct` (the body runs with
@@ -1100,6 +1152,15 @@ pub fn install(system: &mut System) {
                 generated::Kind::Word => system.register_native(addr, body),
                 generated::Kind::Void => system.register_native_void(addr, body),
                 generated::Kind::Float => system.register_native_float(addr, body),
+            }
+        }
+    }
+    for &(addr, body, void) in HAND_GATED {
+        if (all || GATED.contains(&addr)) && !skipped(addr) {
+            if void {
+                system.register_native_void(addr, body);
+            } else {
+                system.register_native(addr, body);
             }
         }
     }

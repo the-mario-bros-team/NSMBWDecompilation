@@ -15726,7 +15726,9 @@ pub unsafe fn bg_unit_priority_check(_this: u32, record: usize) -> u32 {
 /// medium - the record layout is observed from the two spawners; the selector
 /// meanings are inferred.
 pub unsafe fn stage_actor_place_effect(_this: u32, record: usize) {
-    let rounded = call1_f64(0x8010_1AA0, read_f32(record) as f64);
+    // observed: `lwz r0,0(r4)` and the signed int-to-float idiom: the
+    // record's x is an integer, converted to a single before rounding.
+    let rounded = call1_f64(0x8010_1AA0, ((read_u32(record) as i32) as f32) as f64);
     let x = rounded as i32 as u32;
     let y = read_u32(record + 4);
     let selector = read_u32(record + 0x0C);
@@ -15764,8 +15766,9 @@ pub unsafe fn stage_actor_place_effect(_this: u32, record: usize) {
     let mut effect = crate::platform::GuestLocal::new( [0u32;
  4]);
     let base = effect.as_mut_ptr() as usize;
-    write_f32(base, x as f32);
-    write_f32(base + 4, y as f32);
+    // observed: both coordinates go through the signed conversion.
+    write_f32(base, x as i32 as f32);
+    write_f32(base + 4, y as i32 as f32);
     if read_u8(record + 0x10) == 2 && read_u32(record + 8) != 1 {
         write_u8(base + 8, read_u8(record + 0x10));
         write_u8(base + 9, 1);
@@ -15813,24 +15816,25 @@ pub unsafe fn stage_actor_place_effect(_this: u32, record: usize) {
 /// medium - the probe result words are read from `r3` although Ghidra types
 /// the two probes as `void`; the bit tests are literal.
 pub unsafe fn stage_actor_mirror_effect(record: usize) {
-    let rounded = call1_f64(0x8010_1AA0, read_f32(record) as f64);
-    let x = rounded as i32 as u32;
+    // observed: `lwz r3,0(r4)` then the signed int-to-float idiom and
+    // `fsubs`: the record's x is an integer, rounded as a single.
+    let x_in = (read_u32(record) as i32) as f32;
+    let rounded = call1_f64(0x8010_1AA0, x_in as f64);
     let y = read_u32(record + 4);
     let mut variant = read_u8(record + 9) as i8 as i32;
     if variant == -1 {
         variant = 3;
     }
-    let neg_y = (y as i32).wrapping_neg() as f64;
-    let probe_a = call2_f64_i32(0x8007_0BA0, x as f64, neg_y);
-    let probe_b = call2_f64_i32(0x8007_0BF0, x as f64, neg_y);
-    let mut place = false;
-    if probe_a == 0 || (probe_a & 0x1C) != 0 {
-        if probe_b != 0 {
-            place = true;
-        }
-    } else {
-        place = true;
-    }
+    let neg_y = ((y as i32).wrapping_neg() as f32) as f64;
+    // observed: both probes get `li r3,0`, f1 = the rounded x, f2 = -y.
+    let probe = |addr: usize| {
+        let f = crate::platform::guest_fn!(addr, fn(u32, f64, f64) -> u32);
+        f(0, rounded, neg_y)
+    };
+    let probe_a = probe(0x8007_0BA0);
+    let probe_b = probe(0x8007_0BF0) & 0xFF;
+    let place = (probe_a != 0 && (probe_a & 0x1C) == 0) || probe_b != 0;
+    let x = rounded as i32 as u32;
     if place {
         platform::call5(
             0x8007_7860,
@@ -15843,7 +15847,7 @@ pub unsafe fn stage_actor_mirror_effect(record: usize) {
     }
     let mut position = crate::platform::GuestLocal::new( [0u32;
  3]);
-    position[0] = (x as f32).to_bits();
+    position[0] = (rounded as f32).to_bits();
     position[1] = ((y as i32).wrapping_neg() as f32).to_bits();
     position[2] = read_u32(W31_F_EFFECT_Z);
     let shape = ((variant as u32) & 0xF) << 0x0C;
@@ -56892,11 +56896,14 @@ pub unsafe fn fn_80077860(this: usize, token: u32, param_3: u32, param_4: u32, k
         }
     } else {
         write_u16(cell, id);
-        platform::call3(
+        // observed: `r6` still holds the id (`rlwinm r6,r3,0,16,31`) and
+        // `0x80083380` stores it (`sthx r6`).
+        platform::call4(
             W101_TILE_STORE,
             read_u32(this + param_4 as usize * 4 + 0x90a40),
             token >> 4 & 0xfff,
             param_3 >> 4 & 0xfff,
+            id as u32,
         );
     }
 }

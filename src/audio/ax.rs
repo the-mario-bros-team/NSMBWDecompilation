@@ -17532,8 +17532,10 @@ pub unsafe fn fn_8019ec90() {}
 /// the fallback are unnamed `sdata2` words, and the first argument of the
 /// export is unused.
 pub unsafe fn fn_8019ef90(_mode: u32, out: usize, value: usize) {
-    platform::call0(FN_80260860);
-    let mode = call0_u32(FN_802610B0);
+    // observed: `0x80260860` returns the singleton in `r3` and `0x802610B0`
+    // loads its first word.
+    let instance = call0_u32(FN_80260860);
+    let mode = platform::call1(FN_802610B0, instance);
     if mode < 3 {
         let input = read_f32(value);
         let high = read_f32(SDA2_CLAMP_HIGH_518C);
@@ -23130,7 +23132,8 @@ unsafe fn wave104_spawn_player_se(
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     let raw = platform::call2(FN_80275760, owner, id);
     let mut limit = raw & 0xF;
-    let mut status = crate::platform::GuestLocal::new( [0u32; 4]);
+    // observed: a 0x20-byte status block at `sp+0x18`.
+    let mut status = crate::platform::GuestLocal::new([0u32; 8]);
     platform::call3(FN_80275780, owner, id, status.as_mut_ptr() as u32);
     if limit == 0 {
         limit = 2;
@@ -23185,64 +23188,62 @@ unsafe fn wave104_spawn_player_se(
         write_u32(base as usize + 0x74, status[3]);
     }
 
-    let mut record_ptr = 0u32;
-    if slot >= 0 {
-        record_ptr = table + slot as u32 * 0x14 + 0x64;
-        platform::call4(FN_8027B160, table, record_ptr, id, 0);
-        let handle = read_u32(record_ptr as usize);
-        if handle == 0 {
-            record_ptr = 0;
-        } else {
-            let mut levels = crate::platform::GuestLocal::new( [0f32; 4]);
-            levels[0] = read_f32(default_level);
-            levels[1] = 0.0;
-            levels[2] = levels[0];
-            levels[3] = read_f32(second_level);
-            fn_8019ece0(read_u32(table as usize + 0x5C), levels.as_mut_ptr(), param_3, 0);
-
-            let mut flags = fn_80196660(
-                read_u32(SDA_SOUND_SYSTEM),
-                read_u32(handle as usize + 0x9C),
+    if slot < 0 {
+        return;
+    }
+    let record_ptr = table + slot as u32 * 0x14 + 0x64;
+    platform::call4(FN_8027B160, table, record_ptr, id, 0);
+    if read_u32(record_ptr as usize) == 0 {
+        return;
+    }
+    // observed: `sp+0x8` level, `sp+0xC` an integer word (`stw 0`, read
+    // back with `lwz`), `sp+0x10` level, `sp+0x14` the second level.
+    let mut levels = crate::platform::GuestLocal::new([0u32; 4]);
+    levels[0] = read_u32(default_level);
+    levels[1] = 0;
+    levels[2] = levels[0];
+    levels[3] = read_u32(second_level);
+    fn_8019ece0(read_u32(table as usize + 0x5C), levels.as_mut_ptr() as *mut f32, param_3, 0);
+    // observed: every use below re-reads the row's handle.
+    let handle = || read_u32(record_ptr as usize);
+    if handle() != 0 {
+        let id_of = |h: u32| if h == 0 { 0xFFFF_FFFF } else { read_u32(h as usize + 0x9C) };
+        let flags = !fn_80196660(read_u32(SDA_SOUND_SYSTEM), id_of(handle()));
+        let base = table + slot as u32 * 0x14;
+        let apply_level = flags & 1 != 0 || {
+            let sound = read_u32(SDA_SOUND_OBJECT);
+            let state = read_u32(sound as usize + 0x14);
+            state == 3 || (state == 2 && read_u32(sound as usize + 0x10) == 3)
+        };
+        if apply_level {
+            write_u32(base as usize + 0x6C, levels[0]);
+            if handle() != 0 {
+                call_f32_2(FN_80267420, f32::from_bits(levels[0]), handle(), 0);
+            }
+        }
+        if flags & 8 != 0 {
+            let mut stream_status = crate::platform::GuestLocal::new([0u32; 8]);
+            platform::call3(
+                FN_80275780,
+                read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
+                id_of(handle()),
+                stream_status.as_mut_ptr() as u32,
             );
-            flags = !flags;
-            let base = table + slot as u32 * 0x14;
-            if flags & 1 == 0 {
-                let sound = read_u32(SDA_SOUND_OBJECT);
-                let state = read_u32(sound as usize + 0x14);
-                if state == 3 || (state == 2 && read_u32(sound as usize + 0x10) == 3) {
-                    write_f32(base as usize + 0x6C, levels[0]);
-                    call_f32_2(FN_80267420, levels[0], handle, 0);
-                }
+            let offset = levels[1] as i32;
+            let delta = if offset < 0 {
+                stream_status[3].wrapping_add(offset as u32)
             } else {
-                write_f32(base as usize + 0x6C, levels[0]);
-                call_f32_2(FN_80267420, levels[0], handle, 0);
+                stream_status[3]
+            };
+            if handle() != 0 {
+                platform::call2(FN_80267390, handle(), delta);
             }
-            if flags & 8 != 0 {
-                let stream_id = if handle == 0 {
-                    0xFFFF_FFFF
-                } else {
-                    read_u32(handle as usize + 0x9C)
-                };
-                let mut stream_status = crate::platform::GuestLocal::new( [0u32; 4]);
-                platform::call3(
-                    FN_80275780,
-                    read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
-                    stream_id,
-                    stream_status.as_mut_ptr() as u32,
-                );
-                let delta = if levels[1] < 0.0 {
-                    stream_status[3].wrapping_add(levels[1] as i32 as u32)
-                } else {
-                    stream_status[3]
-                };
-                platform::call2(FN_80267390, handle, delta);
-            }
-            if flags & 2 != 0 && handle != 0 {
-                call_f32_1(FN_802674C0, levels[3], handle);
-            }
-            fn_80197400(table, record_ptr, id, param_4);
+        }
+        if flags & 2 != 0 && handle() != 0 {
+            call_f32_1(FN_802674C0, f32::from_bits(levels[3]), handle());
         }
     }
+    fn_80197400(table, record_ptr, id, param_4);
 }
 
 /// Spawns a player-SE row using the `0x52B8`/`0x52B4` level pair.
