@@ -28,6 +28,7 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
+- Jett's AI, since 2026-11-29: the main-program enemy classes `dEnTorideKokoopa_c`, `dEnBossKoopaJrBase_c`, `dEnJrClownBase_c`, `daEnTogezoBase_c`, `daEnObjCoinBlock_c`, `daEnDoor_c`, `daEnLkuriboBase_c`, `daEnDpakkunBase_c`, `daEnJimenPakkunBase_c`, `daEnBrosBase_c`, `dEnBoss_c`, `daEnBigPile_c`, `daEnDfpakkun_c`, `dEnCombo_c`, `daEnKuriboBase_c`, `daEnNetNoko_c`, `dEnFumiProc_c`, `dEnFumiCheck_c`, `daEnCarry_c`, `dEnemyCarry_c`, `daEnCoinMain_c`, `daEnSuperBigPile_c`, `daEnDpakkun_c`, `daEnEatCoin_c`, `dWmEnemy_c`; then REL (`d_enemiesNP`) support in `tools/gen-native-adapters.mjs`.
 
 ## Current state (keep this true)
 
