@@ -30,6 +30,7 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-29: the 54 left-out Batch 5 bodies (`// 0x..., differs (Batch 5, ...)` in `GATED`).
+- Ryan's AI, since 2026-11-29: REL module `d_basesNP`.
 
 ## Current state (keep this true)
 
