@@ -1,0 +1,655 @@
+//! `dPointResultDateFileFree_c`: 13 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs a `dPointResultDateFile_c` screen in place.
+///
+/// Runs the actor base constructor `0x8006C420`, installs the class vtable
+/// `0x807DFF60` at `+0x60`, builds the NW4R layout at `+0x70`, and wraps the
+/// interface group at `+0x208..+0x214` with context `0x80826EA0`. `+0x33C` is
+/// cleared and the final interface vtable is `0x807DFFB0`.
+///
+/// # Original
+/// `FUN_8063a120`, `0x8063A120`, 176 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8063a120_FUN_8063a120.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - storage for the new object, already allocated by the caller.
+///
+/// # Returns
+/// `actor` unchanged.
+///
+/// # Side effects
+/// Calls `0x8006C420`, `0x800C8950` and `0x8015FC90`; writes `+0x60`,
+/// `+0x208..+0x220` and `+0x33C`.
+///
+/// # Safety
+/// `actor` must point to at least `0x33D` writable bytes and the base/NW4R
+/// constructors must be initialised.
+///
+/// # Confidence
+/// medium - the body is explicit; the class attribution is `// inferred:` from
+/// the adjacent `dPointResultDateFile_c` table and vtable family.
+pub unsafe fn fn_8063a120(actor: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of the base constructor.
+    abi_call1!(0x8006_C420, actor);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_FF60));
+    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_FFE0));
+    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x210, crate::platform::rel(0x807E_0010));
+    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_0028));
+    platform::write_u32(actor + 0x218, actor as u32);
+    platform::write_u32(actor + 0x21C, 0);
+    // unknown: 0x8015FC90 builds the NW4R interface wrapper.
+    abi_call4!(
+        0x8015_FC90,
+        actor + 0x220,
+        actor + 0x20C,
+        actor + 0x210,
+        crate::platform::rel(0x8082_6EA0u32)
+    );
+    platform::write_u8(actor + 0x33C, 0);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_FFB0));
+    actor
+}
+
+/// Releases `this` through `0x802B9280` at a third registration site.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a1d0` at `0x8063A1D0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a1d0_FUN_8063a1d0.c`
+///
+/// # Arguments
+/// * `this` - object to release; `0` is accepted and skipped.
+/// * `free` - signed flag; the release runs only when it is positive.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live heap object.
+///
+/// # Confidence
+/// high - identical shape to [`fn_806369d0`]; the two `bl` words differ.
+pub unsafe fn fn_8063a1d0(this: usize, free: i32) -> usize {
+    // observed: 0x807B7970 and 0x807E0030 both hold this address.
+    if this != 0 && free > 0 {
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Releases `this` through `0x802B9280` at a fourth registration site.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a210` at `0x8063A210` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a210_FUN_8063a210.c`
+///
+/// # Arguments
+/// * `this` - object to release; `0` is accepted and skipped.
+/// * `free` - signed flag; the release runs only when it is positive.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live heap object.
+///
+/// # Confidence
+/// high - identical shape to [`fn_806369d0`]; only the `bl` word differs.
+pub unsafe fn fn_8063a210(this: usize, free: i32) -> usize {
+    // observed: 0x807E0018 holds this address, one slot above fn_8063a1d0.
+    if this != 0 && free > 0 {
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Clears the `+0x18` sub-object, then releases `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a250` at `0x8063A250` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a250_FUN_8063a250.c`
+///
+/// # Arguments
+/// * `this` - object to tear down; `0` is accepted and skipped.
+/// * `free` - signed flag; the release runs only when it is positive.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this+0x18, 0)` and `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live heap object of at least `0x1C` bytes.
+///
+/// # Confidence
+/// high - identical shape to [`fn_80636a50`]; only the two call words differ.
+pub unsafe fn fn_8063a250(this: usize, free: i32) -> usize {
+    // observed: 0x807DFFE8 holds this address in the same vtable block.
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Clears the `+0x18` sub-object, then releases `this` (deeper variant).
+///
+/// # Original
+/// - Ghidra: `FUN_8063a2b0` at `0x8063A2B0` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a2b0_FUN_8063a2b0.c`
+///
+/// # Arguments
+/// * `this` - object to tear down; `0` is accepted and skipped.
+/// * `free` - signed flag; the release runs only when it is positive.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this+0x18, 0)` and `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live heap object of at least `0x1C` bytes.
+///
+/// # Confidence
+/// high - the body is [`fn_8063a250`] plus the same redundant duplicate `beq`
+/// that [`fn_80636ab0`] carries.
+pub unsafe fn fn_8063a2b0(this: usize, free: i32) -> usize {
+    // observed: 0x807DFFB8 holds this address.
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Builds the four per-player records at `+0x2CC` and reorders them to
+/// controller order `{0,1,3,2}`.
+///
+/// Reads the order table `0x80354E60` written by [`fn_807b2050`], fills each
+/// record from the player base cell `0x80429FB0` (or clears it when
+/// `0x800B4710(i)` reports the player absent), then sorts the four records into
+/// `{0,1,3,2}` through a `0x70`-byte stack buffer. It finishes by running the two
+/// record finalisers, setting the `+0x33D`/`+0x33E`/`+0x340` bytes and sending
+/// the `0x80826EE0` descriptor to virtual `+0x18` of `this + 0x208`.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a960` at `0x8063A960` (604 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a960_FUN_8063a960.c`
+///
+/// # Arguments
+/// * `this` - the owner (entry `r3`, preserved by the `0x802DCD64` prologue, so
+///   Ghidra prints no parameter); records `+0x2CC`, interface object `+0x208`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `this` must be live, `0x80354E60` must hold a permutation of `0..3`, and the
+/// player base cell must expose `+0x58` and `+0x08..+0x38`.
+///
+/// # Confidence
+/// medium - every field, constant and callee is literal; the `0x1C`-byte record
+/// is copied as `0x1A` bytes with `+0x1A`/`+0x1B` left from the stack in the
+/// original (zero-filled here), and three callees stay address-only.
+pub unsafe fn fn_8063a960(this: usize) {
+    let base = platform::read_u32(0x8042_9FB0) as usize;
+
+    for i in 0..4usize {
+        let id = platform::read_u32(0x8035_4E60 + i * 4) as usize;
+        let record = this + 0x2CC + id * 0x1C;
+        platform::write_u32(record + 0x14, id as u32);
+        let present = abi_call1!(0x800B_4710, i as u32);
+        if present == 0 {
+            platform::write_u8(record + 0x00, 0);
+            platform::write_u32(record + 0x04, 0);
+            platform::write_u8(record + 0x19, 0);
+            platform::write_u32(record + 0x08, 0);
+            platform::write_u32(record + 0x0C, 0);
+            platform::write_u32(record + 0x10, 0);
+        } else {
+            platform::write_u8(record + 0x19, 1);
+            platform::write_u32(record + 0x04, platform::read_u32(base + i * 4 + 0x18));
+            platform::write_u8(record + 0x00, platform::read_u8(base + id + 0x58));
+            platform::write_u32(record + 0x08, platform::read_u32(base + i * 4 + 0x28));
+            platform::write_u32(record + 0x10, platform::read_u32(base + i * 4 + 0x38));
+            platform::write_u32(record + 0x0C, platform::read_u32(base + i * 4 + 0x08));
+        }
+        platform::write_u8(record + 0x18, 0);
+        abi_call2!(crate::platform::rel(0x8063_A8C0), this, id as u32);
+    }
+
+    let mut staging = crate::platform::GuestLocal::new( [0u8; 0x70]);
+    let staging_base = staging.as_mut_ptr() as usize;
+    for k in 0..4usize {
+        let want = platform::read_u32(crate::platform::rel(0x807C_7F70) + k * 4); // {0, 1, 3, 2}
+        for i in 0..4usize {
+            let record = this + 0x2CC + i * 0x1C;
+            if platform::read_u32(record + 0x14) == want {
+                // observed: the original leaves `+0x1A`/`+0x1B` from the stack;
+                // they are never copied back, so zero-filled staging is exact.
+                copy_player_record_short(staging_base + k * 0x1C, record);
+                break;
+            }
+        }
+    }
+    for k in 0..4usize {
+        copy_player_record_short(this + 0x2CC + k * 0x1C, staging_base + k * 0x1C);
+    }
+
+    abi_call1!(crate::platform::rel(0x8063_A680), this);
+    abi_call1!(crate::platform::rel(0x8063_A850), this);
+    platform::write_u8(this + 0x33E, 0);
+    platform::write_u8(this + 0x33D, 1);
+    platform::write_u8(this + 0x340, 0);
+    let object = this + 0x208;
+    vmethod1(object, 0x18, crate::platform::rel(0x8082_6EE0));
+}
+
+/// Reports whether the pad query for this screen is idle.
+///
+/// Three probes in sequence: the scene query must succeed, the controller scan
+/// for every pad (`-1`) must return `0`, and the screen probe at `0x80600510`
+/// must also return `0`. The final answer is the `countLeadingZeros >> 5` fold
+/// of that last probe, i.e. `1` exactly when it returned zero.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a560` at `0x8063A560` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a560_FUN_8063a560.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `1` when the scene query succeeds, the pad scan returns `0` and the
+/// `0x80600510` probe returns `0`; `0` otherwise.
+///
+/// # Side effects
+/// Reads the scene, controller and screen-probe state only.
+///
+/// # Safety
+/// The main.dol scene and controller managers must be live.
+///
+/// # Confidence
+/// high - the two guards, the `-1` scan argument and the
+/// `cntlzw`/`rlwinm r3,r0,27,5,31` fold are literal; the fold is `1` only for a
+/// zero probe value (identical in shape to `fn_80623260`).
+pub unsafe fn fn_8063a560() -> u32 {
+    if call0_ret(0x8006_C5C0) == 0 {
+        return 0;
+    }
+    // unknown: 0x800B3B50 queries a controller record; -1 scans every pad.
+    if abi_call1!(0x800B_3B50, 0xFFFF_FFFF) != 0 {
+        return 0;
+    }
+    // unknown: 0x80600510 is the screen-side probe whose zero result is the
+    // answer this routine reports.
+    let value = call0_ret(crate::platform::rel(0x8060_0510));
+    // observed: countLeadingZeros(value) >> 5 is 1 only when value == 0.
+    if value == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+/// Uploads the four-row, three-column record block.
+///
+/// The shipped double loop runs the outer counter four times and the inner
+/// counter three times, but only the inner counter reaches the callee: the
+/// outer register is never used in the body, so `0x8063A740(this, 0..3)` is
+/// issued four times in a row. `0x8063A740` itself cascades the 28-byte record
+/// at `this + column * 0x1C` through the higher columns.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a850` at `0x8063A850` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a850_FUN_8063a850.c`
+///
+/// # Arguments
+/// * `this` - owner of the 28-byte record block at `+0x2CC`; forwarded as `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Twelve calls to `0x8063A740`, three for each outer iteration.
+///
+/// # Safety
+/// `this + 0x2CC + column * 0x1C` must be readable/writable for `column` in
+/// `0..3`; `0x8063A740` also touches the flags at `+0x2E5` and `+0x301`.
+///
+/// # Confidence
+/// high - the two loop bounds (`cmpi 3`/`cmpi 4`) and the single forwarded
+/// column register are literal; the outer counter is provably dead in the raw
+/// words (`r31` is only incremented and compared).
+pub unsafe fn fn_8063a850(this: usize) {
+    for _row in 0..4usize {
+        for column in 0..3usize {
+            // unknown: 0x8063A740 is the per-column record upload; its body is
+            // outside this lane and has no Rust body yet.
+            abi_call2!(crate::platform::rel(0x8063_A740), this, column);
+        }
+    }
+}
+
+/// Rebinds the twelve player-pane animations from the four player records.
+///
+/// For each of the four `0x1C`-byte records at `this + 0x2CC`, the record's
+/// player id at `+0x14` (absolute `+0x2E0`) selects one of the twelve pane
+/// pointers at `this + 0x25C..+0x29C`. The four words read per record are poked
+/// into the animation objects at `+0x2D0/+0x2D4/+0x2D8/+0x2DC` with blend
+/// flags `1, 0, 0, 1` through `0x800B_3BE0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a680` at `0x8063A680` (180 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a680_FUN_8063a680.c`
+///
+/// # Arguments
+/// * `this` - the owner (entry `r3`, preserved by the `0x802DCD68` `_savegpr_24`
+///   prologue, so Ghidra prints no parameter and reports the helper's return
+///   value as the base).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Twenty-four `0x800B_3BE0` calls on the four animation objects.
+///
+/// # Safety
+/// `this` must expose the four records at `+0x2CC`, the twelve pane words at
+/// `+0x25C` and four constructed animation objects at `+0x2D0`.
+///
+/// # Confidence
+/// high - the stride arithmetic (`rlwinm ...,2` on the id, `0x1C` targets),
+/// the four offsets `0x25C/0x26C/0x27C/0x28C`, and the flags `1,0,0,1` are
+/// literal; the `_savegpr_24`/`_restgpr_24` calls are compiler helpers and are
+/// not emitted.
+pub unsafe fn fn_8063a680(this: usize) {
+    for index in 0..4usize {
+        let id = platform::read_u32(this + index * 0x1C + 0x2E0) as usize;
+        let source = this + id * 4;
+        let target = this + 0x2D0 + index * 0x1C;
+        abi_call3!(0x800B_3BE0, target, platform::read_u32(source + 0x25C), 1);
+        abi_call3!(
+            0x800B_3BE0,
+            target + 4,
+            platform::read_u32(source + 0x26C),
+            0
+        );
+        abi_call3!(
+            0x800B_3BE0,
+            target + 8,
+            platform::read_u32(source + 0x27C),
+            0
+        );
+        abi_call3!(
+            0x800B_3BE0,
+            target + 0x0C,
+            platform::read_u32(source + 0x28C),
+            1
+        );
+    }
+}
+
+/// Copies one record's three player bits onto its three pane objects.
+///
+/// The record `this + index * 0x1C` supplies the flag byte at `+0x2CC` and the
+/// player id at `+0x2E0`. The id picks one column of the three literal grouping
+/// tables (`0x807C_7FC0` = `{0,3,6,9}`, `0x807C_7FD0` = `{1,4,7,10}`,
+/// `0x807C_7FE0` = `{2,5,8,11}`), yielding three of the twelve pane pointers at
+/// `this + 0x29C`. Bit `n` of the flag byte is written into bit 0 of the
+/// corresponding object's `+0xBB` byte.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a8c0` at `0x8063A8C0` (140 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a8c0_FUN_8063a8c0.c`
+///
+/// # Arguments
+/// * `this` - screen/owner; records `+0x2CC`, pane pointers `+0x29C`.
+/// * `index` - record slot `0..3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears and rewrites bit 0 of `+0xBB` on three pane objects.
+///
+/// # Safety
+/// `this` must be live, `index` below 4, and the three pane pointers non-null.
+///
+/// # Confidence
+/// medium - the three tables and every displacement are literal and the table
+/// shape (`id` selects a group of three consecutive objects) pins the bit order
+/// to `0,1,2`; the three `rlwimi` inserts are encoded with `SH` values `0,31,30`,
+/// which Ghidra folds to `>> 0/1/2 & 1` and are spelled that way here.
+pub unsafe fn fn_8063a8c0(this: usize, index: u32) {
+    let entry = this + index as usize * 0x1C;
+    let flags = platform::read_u8(entry + 0x2CC);
+    let id = platform::read_u32(entry + 0x2E0) as usize;
+
+    for member in 0..3usize {
+        let table = [crate::platform::rel(0x807C_7FC0usize), crate::platform::rel(0x807C_7FD0), crate::platform::rel(0x807C_7FE0)][member];
+        let slot = platform::read_u32(table + id * 4) as usize;
+        let object = platform::read_u32(this + slot * 4 + 0x29C) as usize;
+        let bit = (flags >> member) & 1;
+        platform::write_u8(
+            object + 0xBB,
+            (platform::read_u8(object + 0xBB) & 0xFE) | bit,
+        );
+    }
+}
+
+/// Registers the four player panes and clears their shared visibility bit.
+///
+/// Bit 0 of the `+0xBB` byte of the object at `[this + 0x244]` is forced to 1.
+/// The four words at `this + 0x24C..+0x258` are then added to the manager at
+/// `[this + 0x248]` with `0x802A_B810`, and each record's id word
+/// (`+0x2E0`) selects one of those words for the per-slot `0x802A_B7C0` call.
+///
+/// # Original
+/// - Ghidra: `FUN_8063abe0` at `0x8063ABE0` (172 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063abe0_FUN_8063abe0.c`
+///
+/// # Arguments
+/// * `this` - screen/owner; object `+0x244`, manager `+0x248`, four handles
+///   `+0x24C..+0x258`, records `+0x2CC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One byte write and five manager calls.
+///
+/// # Safety
+/// `this`, the object at `+0x244` and the manager at `+0x248` must be live.
+///
+/// # Confidence
+/// high - the `rlwinm`/`ori` pair is `& 0xFE | 1`, the four unrolled `stw`
+/// slots and the `rlwinm ...,2` id scaling are literal.
+pub unsafe fn fn_8063abe0(this: usize) {
+    let pane = platform::read_u32(this + 0x244) as usize;
+    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+
+    let manager = platform::read_u32(this + 0x248);
+    for offset in [0x24Cusize, 0x250, 0x254, 0x258] {
+        abi_call2!(0x802A_B810, manager, platform::read_u32(this + offset));
+    }
+
+    for index in 0..4usize {
+        let id = platform::read_u32(this + index * 0x1C + 0x2E0) as usize;
+        abi_call2!(
+            0x802A_B7C0,
+            platform::read_u32(this + 0x248),
+            platform::read_u32(this + id * 4 + 0x24C)
+        );
+    }
+}
+
+/// Loads the free-result arc and binds the five result panes.
+///
+/// Runs only while the `+0x33C` latch byte is clear. It first probes
+/// `pointResultDateFileFree.arc` through `0x800C8CB0`; on failure it returns
+/// `0`. On success it swaps the layout to
+/// `pointResultDateFileFree_00.brlyt` through the `+0x78` vtable slot `+0x14`,
+/// stores the `0x80007220` handle at `+0x244`, and binds five pane fields.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a470` at `0x8063A470` (240 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063a470_FUN_8063a470.c`
+///
+/// # Arguments
+/// * `this` - `dPointResult*` screen; the layout object is at `+0x70`, its
+///   vtable word at `+0x78`, the pane handles at `+0x244`/`+0x248`/`+0x25C`/
+///   `+0x29C`, and the "already loaded" latch at `+0x33C`.
+///
+/// # Returns
+/// `1` when the screen is ready (already latched or just initialised), `0`
+/// when the arc load failed.
+///
+/// # Side effects
+/// Loads the arc, swaps the layout, stores the layout handle `+0x244`, binds
+/// the `N_PRDateFile_00` (5 panes), `T_scoreTitle_00`, `T_score_00` (16) and
+/// `P_cCoion_02` (12) records, and leaves `+0x33C` untouched.
+///
+/// # Safety
+/// `this` must be a live screen whose `+0x70` layout object has the `+0x78`
+/// vtable word; all listed fields must be writable.
+///
+/// # Confidence
+/// high - the `lbz 0x33c` gate, the `bl`/`beq` to the zero return, the two
+/// inline strings at `0x807DFF08`/`0x807DFF3C`, the indirect `+0x14` call, and
+/// the four binder calls with the literal counts `5`/`0x65,0x10`/`0x10`/`0xC`
+/// are all explicit in `0x8063A470..0x8063A55C`.
+pub unsafe fn fn_8063a470(this: usize) -> u32 {
+    if platform::read_u8(this + 0x33C) != 0 {
+        return 1;
+    }
+    if abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807D_FF08u32), 0) == 0 {
+        return 0;
+    }
+    // observed: the vtable word sits at this+0x78 and the slot at +0x14; the
+    // receiver is the layout object at this+0x70.
+    let vtable = platform::read_u32(this + 0x78) as usize;
+    let swap_layout = platform::read_u32(vtable + 0x14) as usize;
+    abi_call3!(swap_layout, this + 0x70, crate::platform::rel(0x807D_FF3Cu32), 0);
+    let handle = abi_call1!(0x8000_7220, this + 0x70);
+    platform::write_u32(this + 0x244, handle);
+    abi_call4!(0x800C_8D60, this + 0x70, crate::platform::rel(0x807D_FBC0u32), this + 0x248, 5);
+    abi_call5!(
+        0x800C_8F20,
+        this + 0x70,
+        crate::platform::rel(0x807D_FCE8u32),
+        crate::platform::rel(0x807C_7F80u32),
+        0x65,
+        0x10
+    );
+    abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x807D_FE08u32), this + 0x25C, 0x10);
+    abi_call4!(0x800C_8E40, this + 0x70, crate::platform::rel(0x807D_FED8u32), this + 0x29C, 0x0C);
+    1
+}
+
+/// Cascades one 28-byte result record through the higher columns.
+///
+/// # Original
+/// - Ghidra: `FUN_8063a740` at `0x8063A740` (260 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesPN/export/8063a740_FUN_8063a740.c`
+/// - Raw words: `mulli r6,r4,28` + `add r11,r3,r6`; `subfic r0,r4,3` +
+///   `mtspr ctr`; `cmpi ...,4,r4,3` + `bc 4,0`; the seven `lwz` captures, the
+///   twelve `stb`/`stw` shuffles, `lbz 0x8(r1)` (top byte of old `+0x2CC`),
+///   `lbz 0x20(r1)` / `lbz 0x21(r1)` (top two bytes of old `+0x2E4`), and
+///   `addi r11,r11,28` + `bdnz`.
+///
+/// # Arguments
+/// * `this` - record owner; records start at `+0x2CC`.
+/// * `column` - first column to touch, `0..3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each column `column..3`, when the record's `+0x2E5` byte is clear and
+/// its `+0x301` byte is set it copies the next record's fields down (with the
+/// two packed-byte extracts) and sets `+0x2E4 = 1`, `+0x300 = 1`; otherwise it
+/// only sets `+0x300 = 1` when `+0x2D0` already equals `+0x2EC`.
+///
+/// # Safety
+/// `this + column * 0x1C` must be writable through `+0x301`.
+///
+/// # Confidence
+/// high - all captures happen before the stores in the raw words, the shift
+/// sources (`+0x2CC >> 24`, `+0x2E4 >> 24`, `+0x2E4 >> 16`) are explicit, and
+/// the final `+0x300 = 1` overwrites the earlier extract as shipped.
+pub unsafe fn fn_8063a740(this: usize, column: i32) {
+    if column >= 3 {
+        return;
+    }
+    let mut record = (this as isize + column as isize * 0x1C) as usize;
+    for _ in column..3 {
+        if platform::read_u8(record + 0x2E5) == 0 && platform::read_u8(record + 0x301) != 0 {
+            let old_2cc = platform::read_u32(record + 0x2CC);
+            let old_2d0 = platform::read_u32(record + 0x2D0);
+            let old_2d4 = platform::read_u32(record + 0x2D4);
+            let old_2d8 = platform::read_u32(record + 0x2D8);
+            let old_2dc = platform::read_u32(record + 0x2DC);
+            let old_2e0 = platform::read_u32(record + 0x2E0);
+            let old_2e4 = platform::read_u32(record + 0x2E4);
+            platform::write_u8(record + 0x2CC, platform::read_u8(record + 0x2E8));
+            platform::write_u32(record + 0x2D0, platform::read_u32(record + 0x2EC));
+            platform::write_u32(record + 0x2D4, platform::read_u32(record + 0x2F0));
+            platform::write_u32(record + 0x2D8, platform::read_u32(record + 0x2F4));
+            platform::write_u32(record + 0x2DC, platform::read_u32(record + 0x2F8));
+            platform::write_u32(record + 0x2E0, platform::read_u32(record + 0x2FC));
+            platform::write_u8(record + 0x2E5, platform::read_u8(record + 0x301));
+            platform::write_u8(record + 0x2E4, 1);
+            platform::write_u8(record + 0x2E8, (old_2cc >> 24) as u8);
+            platform::write_u32(record + 0x2EC, old_2d0);
+            platform::write_u32(record + 0x2F0, old_2d4);
+            platform::write_u32(record + 0x2F4, old_2d8);
+            platform::write_u32(record + 0x2F8, old_2dc);
+            platform::write_u32(record + 0x2FC, old_2e0);
+            platform::write_u8(record + 0x300, (old_2e4 >> 24) as u8);
+            platform::write_u8(record + 0x301, (old_2e4 >> 16) as u8);
+            platform::write_u8(record + 0x300, 1);
+        } else if platform::read_u32(record + 0x2D0) == platform::read_u32(record + 0x2EC) {
+            platform::write_u8(record + 0x300, 1);
+        }
+        record += 0x1C;
+    }
+}

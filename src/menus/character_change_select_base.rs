@@ -1,0 +1,1926 @@
+//! `dCharacterChangeSelectBase_c`: 39 functions.
+//!
+//! Moved from `src/game/bases.rs`, `src/game/player.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+pub use from_bases::*;
+
+/// The functions that came from `src/game/bases.rs`.
+mod from_bases {
+    use crate::game::bases::*;
+
+
+/// Constructs the character-change select screen object.
+///
+/// Installs the primary vtable at `+0x60`, constructs the NW4R layout at
+/// `+0x90`, installs the interface vtables at `+0x228..+0x234`, stores the
+/// self pointer, and builds the two embedded helper objects at `+0x240` and
+/// `+0x2A4`.
+///
+/// # Original
+/// `FUN_80601D80`, `0x80601D80`, 220 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80601d80_FUN_80601d80.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `object` - newly allocated `0x2F4`-byte object (see [`fn_80601d50`]).
+///
+/// # Returns
+/// The same `object` pointer.
+///
+/// # Side effects
+/// Writes vtables and fields, calls the base constructor `0x8006C420`, the
+/// NW4R layout constructor `0x800C8950`, the helper constructor `0x8015FC90`,
+/// and the array constructor `0x802DC9A0`.
+///
+/// # Safety
+/// `object` must be writable for `0x2F4` bytes and zero-initialised enough for
+/// the constructors.
+///
+/// # Confidence
+/// high - all stores and calls are visible; vtable addresses are raw data
+/// pointers.
+pub unsafe fn fn_80601d80(object: usize) -> usize {
+    platform::call0(0x8006_C420);
+    platform::write_u32(object + 0x60, crate::platform::rel(0x807D_1430));
+
+    abi_call1!(0x800C_8950, object + 0x90);
+
+    platform::write_u32(object + 0x228, crate::platform::rel(0x807D_14B0));
+    platform::write_u32(object + 0x22C, crate::platform::rel(0x807D_1018));
+    platform::write_u32(object + 0x230, crate::platform::rel(0x807D_14E0));
+    platform::write_u32(object + 0x234, crate::platform::rel(0x807D_14F8));
+    platform::write_u32(object + 0x238, object as u32);
+    platform::write_u32(object + 0x23C, 0);
+
+    // unknown: 0x8015FC90 constructs a helper object from two interface
+    // pointers and the shared context at 0x80822A58.
+    abi_call4!(
+        0x8015_FC90,
+        object + 0x240,
+        object + 0x22C,
+        object + 0x230,
+        crate::platform::rel(0x8082_2A58u32),
+    );
+
+    platform::write_u32(object + 0x228, crate::platform::rel(0x807D_1480));
+    platform::write_u8(object + 0x294, 0);
+
+    // unknown: 0x802DC9A0 constructs a 12-element array of 4-byte elements;
+    // the callbacks are 0x80601E60 and 0x80601CD0.
+    abi_call5!(
+        0x802D_C9A0,
+        object + 0x2A4,
+        crate::platform::rel(0x8060_1E60u32),
+        crate::platform::rel(0x8060_1CD0u32),
+        0x0C,
+        4,
+    );
+
+    let flags = platform::read_u32(object + 4) & 0xF;
+    platform::write_u32(object + 0x2DC, flags);
+    object
+}
+
+/// Loads the character-change select layout and binds its widgets.
+///
+/// # Original
+/// `FUN_80602160`, `0x80602160`, 180 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602160_FUN_80602160.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// `true` when the load flag at `+0x114` is set, `false` otherwise.
+///
+/// # Side effects
+/// Calls a virtual function on `screen + 0x90` (vtable reached through
+/// `+0x98`), then `0x800C8FB0`, `0x800C90F0`, `0x800C8D60`, and `0x80007220`
+/// to install the layout, bind button animations/widgets, and fetch the
+/// animation id into `+0x264`.
+///
+/// # Safety
+/// `screen` must be a live select-screen with an initialised interface object.
+///
+/// # Confidence
+/// high - the call sequence and field offsets are explicit.
+pub unsafe fn fn_80602160(screen: usize) -> bool {
+    let active = platform::read_u32(screen + 0x114) != 0;
+    if active {
+        // observed: vtable lives at [screen+0x98] but `this` is screen+0x90.
+        let function = ptr_at(ptr_at(screen + 0x98) + 0x14);
+        abi_call3!(function, screen + 0x90, crate::platform::rel(0x807D_1408u32), 0);
+
+        // unknown: 0x800C8FB0 binds/replaces an NW4R layout resource.
+        abi_call3!(0x800C_8FB0, screen + 0x90, crate::platform::rel(0x807D_1354u32), 5);
+        // unknown: 0x800C90F0 binds an animation to a pane; 0x807C6658 is a
+        // shared animation table.
+        abi_call4!(0x800C_90F0, screen + 0x90, crate::platform::rel(0x807D_1380u32), crate::platform::rel(0x807C_6658u32), 5);
+
+        // unknown: 0x80007220 reads the current animation id.
+        let animation = abi_call1!(0x8000_7220, screen + 0x90);
+        platform::write_u32(screen + 0x264, animation);
+
+        // unknown: 0x800C8D60 binds a widget and writes its handle to +0x268.
+        abi_call4!(
+            0x800C_8D60,
+            screen + 0x90,
+            crate::platform::rel(0x807D_13F0u32),
+            screen + 0x268,
+            6,
+        );
+    }
+    active
+}
+
+// ---------------------------------------------------------------------------
+// Character-change select: slot choice (0x806023C0..0x80602A10)
+// ---------------------------------------------------------------------------
+
+/// Clears the currently selected player slot.
+///
+/// The slot id at `+0x2D8` is searched in the four-entry chosen-slot array at
+/// `[+0x284]`; the matching entry is replaced by `0xFFFFFFFF`. If the slot id is
+/// non-negative, the corresponding actor is hidden (`+0xBB` bit 0) and the
+/// player manager's fields `+0x24C` and `+0x234` are reset from `+0x2EC`.
+/// Finally `+0x2D8` becomes `0xFFFFFFFF`, unless the global game-mode word
+/// `0x80428732` equals 3.
+///
+/// # Original
+/// `FUN_806023C0`, `0x806023C0`, 152 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806023c0_FUN_806023c0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the chosen-slot array, an actor visibility byte, and player-manager
+/// fields; may leave `+0x2D8` unchanged in game mode 3.
+///
+/// # Safety
+/// `screen` and the pointers at `+0x7C`/`+0x284` must be valid.
+///
+/// # Confidence
+/// high - every branch and store is visible.
+pub unsafe fn fn_806023c0(screen: usize) {
+    let selected = platform::read_i32(screen + 0x2D8);
+    let chosen = platform::read_u32(screen + 0x284) as usize;
+
+    let mut index = 0usize;
+    let mut offset = 0usize;
+    let mut remaining = 4;
+    while remaining != 0 {
+        if selected == platform::read_i32(chosen + offset) {
+            platform::write_u32(chosen + index * 4, 0xFFFF_FFFF);
+            break;
+        }
+        offset += 4;
+        index += 1;
+        remaining -= 1;
+    }
+
+    if selected >= 0 {
+        let manager = platform::read_u32(screen + 0x7C) as usize;
+        let actor = platform::read_u32(manager + selected as usize * 4 + 0x20C) as usize;
+        let flags = platform::read_u8(actor + 0xBB);
+        platform::write_u8(actor + 0xBB, flags & 0xFE);
+
+        let saved = platform::read_u32(screen + 0x2EC);
+        platform::write_u32(manager + 0x24C, 0);
+        platform::write_u32(manager + 0x234, saved);
+    }
+
+    // observed: game mode 3 keeps the selection index for the caller.
+    if platform::read_u32(0x8042_8732) == 3 {
+        return;
+    }
+    platform::write_u32(screen + 0x2D8, 0xFFFF_FFFF);
+}
+
+/// Picks the first free player slot, or validates the current one.
+///
+/// When no slot is selected (`+0x2D8 < 0`) it scans the four players in the
+/// main.dol table `0x8042A028`; each player must be present (virtual `+0x10`
+/// against class `0x80371870`) and not already chosen. The first free slot is
+/// recorded in the chosen array and selected. If a slot is already selected it
+/// is validated and, when its player disappeared, removed from the array and
+/// cleared via [`fn_806023c0`].
+///
+/// # Original
+/// `FUN_80602460`, `0x80602460`, 404 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602460_FUN_80602460.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object. Ghidra lost this argument after the
+///   `0x802DCD70` register-save thunk; it is the incoming `r3`.
+///
+/// # Returns
+/// `1` when a slot was chosen or cleared, `0` otherwise.
+///
+/// # Side effects
+/// Reads the player table, calls virtual methods, writes the chosen-slot array
+/// and the selection index.
+///
+/// # Safety
+/// The main.dol player table must be initialised; `screen` must be valid.
+///
+/// # Confidence
+/// medium - slot-array semantics are inferred; the control flow is explicit.
+pub unsafe fn fn_80602460(screen: usize) -> u32 {
+    // observed: 0x802DCD70 is a compiler save-register thunk, not a getter.
+    let selected = platform::read_i32(screen + 0x2D8);
+
+    if selected < 0 {
+        let mut index = 0usize;
+        while index < 4 {
+            let player = player_actor(index);
+            if vmethod1(player, 0x10, 0x8037_1870) != 0 {
+                let chosen = platform::read_u32(screen + 0x284) as usize;
+
+                // observed: the unrolled C compares `index` with all four
+                // chosen entries; 4 means "not present".
+                let mut position = 4u32;
+                for slot in 0..4 {
+                    if index as i32 == platform::read_i32(chosen + slot * 4) {
+                        position = slot as u32;
+                        break;
+                    }
+                }
+
+                if position > 3 {
+                    let mut free_offset = 0usize;
+                    let mut free_index = 0usize;
+                    let mut remaining = 4;
+                    loop {
+                        if platform::read_i32(
+                            platform::read_u32(screen + 0x284) as usize + free_offset,
+                        ) < 0
+                        {
+                            platform::write_u32(
+                                platform::read_u32(screen + 0x284) as usize + free_index * 4,
+                                index as u32,
+                            );
+                            platform::write_u32(screen + 0x2D8, index as u32);
+                            return 1;
+                        }
+                        free_offset += 4;
+                        free_index += 1;
+                        remaining -= 1;
+                        if remaining == 0 {
+                            break;
+                        }
+                    }
+                }
+            }
+            index += 1;
+        }
+        return 0;
+    }
+
+    let slot_index = selected as usize;
+    let player = player_actor(slot_index);
+    if vmethod1(player, 0x10, 0x8037_1870) == 0 {
+        let slots = platform::read_u32(screen + 0x280) as usize;
+        platform::write_u32(slots + slot_index * 4, 0);
+        fn_806023c0(screen);
+        return 1;
+    }
+    0
+}
+
+/// Tests whether another player already uses the same character id in a
+/// "ready" slot.
+///
+/// # Original
+/// `FUN_80602600`, `0x80602600`, 232 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602600_FUN_80602600.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+/// * `character` - character id to search for.
+///
+/// # Returns
+/// `true` when a slot other than `+0x2D8` has state 3 at `[+0x280]` and the
+/// same character id at `[+0x28C]`.
+///
+/// # Side effects
+/// None (reads only).
+///
+/// # Safety
+/// The four-entry arrays at `+0x280` and `+0x28C` must be readable.
+///
+/// # Confidence
+/// high - the four comparisons are fully explicit.
+pub unsafe fn fn_80602600(screen: usize, character: i32) -> bool {
+    let states = platform::read_u32(screen + 0x280) as usize;
+    let characters = platform::read_u32(screen + 0x28C) as usize;
+    let selected = platform::read_i32(screen + 0x2D8);
+
+    for slot in 0..4 {
+        if selected != slot as i32
+            && platform::read_i32(states + slot * 4) == 3
+            && platform::read_i32(characters + slot * 4) == character
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Maps a character id to a preview slot and stores the resulting state.
+///
+/// The table at `0x807C6670` maps the requested character id to a small index;
+/// 0/1/2 become preview characters 2/3/1. If that character is already used by
+/// another player, the stored value advances from 3/4/5 to the corresponding
+/// "taken" state. The result goes to the owner at `+0x74`, field `+0x290`
+/// (`side == 0`) or `+0x298`.
+///
+/// # Original
+/// `FUN_806026F0`, `0x806026F0`, 204 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806026f0_FUN_806026f0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+/// * `side` - 0 for the left cursor, non-zero for the right cursor.
+/// * `character` - index into the mapping table at `0x807C6670`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes one word in the owner object at `[screen+0x74]`.
+///
+/// # Safety
+/// `screen` and `character` must select a valid table entry.
+///
+/// # Confidence
+/// medium - table contents are read from REL data; the state numbering is
+/// inferred from the surrounding screen code.
+pub unsafe fn fn_806026f0(screen: usize, side: i32, character: i32) {
+    let mut mapped = platform::read_u32(crate::platform::rel(0x807C_6670) + character as usize * 4);
+
+    let preview = match mapped {
+        2 => 1,
+        1 => 3,
+        0 => 2,
+        _ => side,
+    };
+
+    if fn_80602600(screen, preview) {
+        mapped = match mapped {
+            0 => 3,
+            1 => 4,
+            2 => 5,
+            other => other,
+        };
+    }
+
+    let owner = platform::read_u32(screen + 0x74) as usize;
+    if side == 0 {
+        platform::write_u32(owner + 0x290, mapped);
+    } else {
+        platform::write_u32(owner + 0x298, mapped);
+    }
+}
+
+/// Copies the preview id for the selected slot into `+0x2D4`.
+///
+/// # Original
+/// `FUN_806027C0`, `0x806027C0`, 28 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806027c0_FUN_806027c0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Reads `0x807C6680[+0x2E0]` and writes it to `+0x2D4`.
+///
+/// # Safety
+/// `+0x2E0` must be a valid index into the REL table.
+///
+/// # Confidence
+/// high - one table read and one store.
+pub unsafe fn fn_806027c0(screen: usize) {
+    let index = platform::read_i32(screen + 0x2E0) as usize;
+    platform::write_u32(screen + 0x2D4, platform::read_u32(crate::platform::rel(0x807C_6680) + index * 4));
+}
+
+/// Derives the preview id `+0x2E0` from the selected slot.
+///
+/// # Original
+/// `FUN_806027E0`, `0x806027E0`, 44 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806027e0_FUN_806027e0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Reads the current slot at `+0x2D8`, indexes the main.dol table
+/// `0x80354E60`, then the REL table `0x807C6690`, and stores the result at
+/// `+0x2E0`.
+///
+/// # Safety
+/// Both tables and the selected index must be valid.
+///
+/// # Confidence
+/// medium - the main.dol table's meaning is unknown.
+pub unsafe fn fn_806027e0(screen: usize) {
+    let slot = platform::read_i32(screen + 0x2D8) as usize;
+    let main_index = platform::read_i32(0x8035_4E60 + slot * 4) as usize;
+    platform::write_u32(
+        screen + 0x2E0,
+        platform::read_u32(crate::platform::rel(0x807C_6690) + main_index * 4),
+    );
+}
+
+/// Hides all four character preview actors.
+///
+/// Clears bit 0 of the visibility byte `+0xBB` for the four actors at
+/// `[screen + 0x7C].+0x20C, +0x210, +0x214, +0x218`.
+///
+/// # Original
+/// `FUN_80602810`, `0x80602810`, 72 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602810_FUN_80602810.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Four actor visibility bytes.
+///
+/// # Safety
+/// The four actor pointers must be valid.
+///
+/// # Confidence
+/// high - four identical stores.
+pub unsafe fn fn_80602810(screen: usize) {
+    let view = platform::read_u32(screen + 0x7C) as usize;
+    for offset in [0x20Cusize, 0x210, 0x214, 0x218] {
+        let actor = platform::read_u32(view + offset) as usize;
+        let flags = platform::read_u8(actor + 0xBB);
+        platform::write_u8(actor + 0xBB, flags & 0xFE);
+    }
+}
+
+/// Commits the selected slot as the active preview.
+///
+/// Reads the preview id for the slot, toggles the two preview cursors, calls
+/// [`fn_806026f0`] for the left side, marks the owner dirty, and tells the
+/// player manager to enter state 2.
+///
+/// # Original
+/// `FUN_80602860`, `0x80602860`, 156 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602860_FUN_80602860.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes preview ids, cursor visibility, owner flags, and player-manager
+/// fields `+0x24C`/`+0x234`.
+///
+/// # Safety
+/// `screen` must be a live select-screen.
+///
+/// # Confidence
+/// high - every store is visible.
+pub unsafe fn fn_80602860(screen: usize) {
+    let slot = platform::read_i32(screen + 0x2D8) as usize;
+    let preview = platform::read_u32(crate::platform::rel(0x807C_66A0) + slot * 4);
+    platform::write_u32(screen + 0x2E0, preview);
+
+    let left = platform::read_u32(screen + 0x278) as usize;
+    let right = platform::read_u32(screen + 0x27C) as usize;
+    platform::write_u8(left + 0xBB, platform::read_u8(left + 0xBB) & 0xFE | 1);
+    platform::write_u8(right + 0xBB, platform::read_u8(right + 0xBB) & 0xFE);
+
+    fn_806026f0(screen, 0, preview as i32);
+
+    let owner = platform::read_u32(screen + 0x74) as usize;
+    platform::write_u8(owner + 0x29D, 1);
+    platform::write_u32(owner + 0x284, platform::read_u32(screen + 0x2D8));
+
+    let saved = platform::read_u32(screen + 0x2EC);
+    let manager = platform::read_u32(screen + 0x7C) as usize;
+    platform::write_u32(manager + 0x24C, 2);
+    platform::write_u32(manager + 0x234, saved);
+}
+
+/// Copies the selected layout widget transform to the player manager.
+///
+/// # Original
+/// `FUN_80602900`, `0x80602900`, 100 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602900_FUN_80602900.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// `0x800C9680` fills a 17-byte transform at the stack temporary; the words and
+/// trailing byte are then copied to `[screen+0x74] + 0x100..+0x110`.
+///
+/// # Safety
+/// `screen` must be valid and the widget at `+0x274` must exist.
+///
+/// # Confidence
+/// high - call and copy sequence are explicit.
+pub unsafe fn fn_80602900(screen: usize) {
+    let mut transform = crate::platform::GuestLocal::new( LayoutTransform {
+        words: [0; 4],
+        tail: 0,
+    });
+    // unknown: 0x800C9680 reads an NW4R pane transform into a caller buffer.
+    abi_call3!(
+        0x800C_9680,
+        screen + 0x90,
+        platform::read_u32(screen + 0x274),
+        (transform.as_mut_ptr() as *mut LayoutTransform) as u32,
+    );
+
+    let owner = platform::read_u32(screen + 0x74) as usize;
+    platform::write_u32(owner + 0x100, transform.words[0]);
+    platform::write_u32(owner + 0x104, transform.words[1]);
+    platform::write_u32(owner + 0x108, transform.words[2]);
+    platform::write_u32(owner + 0x10C, transform.words[3]);
+    platform::write_u8(owner + 0x110, transform.tail);
+}
+
+/// Confirms the highlighted player slot.
+///
+/// In game mode 3 the already-selected slot must be in state 3; its actor is
+/// shown and the player manager enters state 3. Otherwise the current
+/// selection is cleared and [`fn_80602460`] tries to choose a free slot; on
+/// success the slot is marked state 1 then 2, [`fn_80602860`] runs, and the
+/// owner/preview fields are updated.
+///
+/// # Original
+/// `FUN_80602A10`, `0x80602A10`, 352 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602a10_FUN_80602a10.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Many stores into the screen, owner, player manager, and actor visibility
+/// bytes; calls [`fn_80602810`], [`fn_80602460`], and [`fn_80602860`].
+///
+/// # Safety
+/// `screen` and all cached pointers must be valid.
+///
+/// # Confidence
+/// high - both game-mode branches are explicit; only the semantic names of the
+/// manager fields are inferred.
+pub unsafe fn fn_80602a10(screen: usize) {
+    // observed: Ghidra lost the argument of FUN_80602810; it is `screen`.
+    fn_80602810(screen);
+
+    let left = platform::read_u32(screen + 0x278) as usize;
+    let right = platform::read_u32(screen + 0x27C) as usize;
+    platform::write_u8(left + 0xBB, platform::read_u8(left + 0xBB) & 0xFE);
+    platform::write_u8(right + 0xBB, platform::read_u8(right + 0xBB) & 0xFE | 1);
+
+    if platform::read_u32(0x8042_8732) == 3 {
+        let slot = platform::read_i32(screen + 0x2D8) as usize;
+        let states = platform::read_u32(screen + 0x280) as usize;
+        if platform::read_i32(states + slot * 4) == 3 {
+            let manager = platform::read_u32(screen + 0x7C) as usize;
+            platform::write_u32(manager + 0x23C, slot as u32);
+            platform::write_u32(manager + 0x248, 3);
+
+            let actor = platform::read_u32(manager + slot * 4 + 0x20C) as usize;
+            let flags = platform::read_u8(actor + 0xBB);
+            platform::write_u8(actor + 0xBB, flags & 0xFE | 1);
+
+            let saved = platform::read_u32(screen + 0x2EC);
+            platform::write_u32(manager + 0x24C, 1);
+            platform::write_u32(manager + 0x234, saved);
+        }
+        return;
+    }
+
+    platform::write_u32(screen + 0x2D8, 0xFFFF_FFFF);
+    if fn_80602460(screen) != 0 {
+        let manager = platform::read_u32(screen + 0x7C) as usize;
+        let slot = platform::read_u32(screen + 0x2D8);
+        platform::write_u32(manager + 0x23C, slot);
+        platform::write_u32(manager + 0x248, 3);
+
+        let actor = platform::read_u32(manager + slot as usize * 4 + 0x20C) as usize;
+        let flags = platform::read_u8(actor + 0xBB);
+        platform::write_u8(actor + 0xBB, flags & 0xFE | 1);
+
+        let saved = platform::read_u32(screen + 0x2EC);
+        platform::write_u32(manager + 0x24C, 0);
+        platform::write_u32(manager + 0x234, saved);
+
+        let states = platform::read_u32(screen + 0x280) as usize;
+        platform::write_u32(states + slot as usize * 4, 1);
+
+        fn_80602860(screen);
+
+        let owner = platform::read_u32(screen + 0x78) as usize;
+        platform::write_u32(owner + 0x264, platform::read_u32(screen + 0x2E0));
+        platform::write_u8(owner + 0x269, 1);
+
+        let states = platform::read_u32(screen + 0x280) as usize;
+        platform::write_u32(states + slot as usize * 4, 2);
+    }
+}
+
+/// Starts the transition out of the select screen.
+///
+/// Plays layout animation 2, or animation 0 in game mode 3 when the selected
+/// slot is in state 3; otherwise plays animation 4. The cursor actor is shown
+/// and the screen becomes dirty.
+///
+/// # Original
+/// `FUN_80602B70`, `0x80602B70`, 168 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602b70_FUN_80602b70.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C93D0`, writes the cursor visibility byte, `+0x296`, and
+/// `+0x2A0`.
+///
+/// # Safety
+/// `screen` must be a live select-screen.
+///
+/// # Confidence
+/// high - the branch and three stores are explicit.
+pub unsafe fn fn_80602b70(screen: usize) {
+    abi_call3!(0x800C_93D0, screen + 0x90, 2, 0);
+
+    let slot = platform::read_i32(screen + 0x2D8) as usize;
+    let states = platform::read_u32(screen + 0x280) as usize;
+    if platform::read_u32(0x8042_8732) == 3
+        && platform::read_i32(states + slot * 4) == 3
+    {
+        abi_call3!(0x800C_93D0, screen + 0x90, 0, 0);
+    } else {
+        abi_call3!(0x800C_93D0, screen + 0x90, 4, 0);
+    }
+
+    let cursor = platform::read_u32(screen + 0x264) as usize;
+    platform::write_u8(
+        cursor + 0xBB,
+        platform::read_u8(cursor + 0xBB) & 0xFE | 1,
+    );
+    platform::write_u8(screen + 0x296, 1);
+    platform::write_u32(screen + 0x2A0, 0);
+}
+
+/// Handles the "decide" input by playing a confirmation sound and, in
+/// multiplayer, trying to choose a slot.
+///
+/// # Original
+/// `FUN_80602DB0`, `0x80602DB0`, 260 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80602db0_FUN_80602db0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80602460`], sound `0x80195380` with ids `0x79`/`0x7F`, and the
+/// interface at `+0x228` with state object `0x80822B98` on success.
+///
+/// # Safety
+/// `screen` and the player table must be valid.
+///
+/// # Confidence
+/// medium - the sound ids and "decide" role are inferred from the call shape.
+pub unsafe fn fn_80602db0(screen: usize) {
+    let mut accepted = false;
+
+    if platform::read_u32(0x8042_8732) == 3 {
+        let slot = platform::read_i32(screen + 0x2D8) as usize;
+        let player = player_actor(slot);
+        if vmethod1(player, 0x10, 0x8037_1870) == 0 {
+            return;
+        }
+        // unknown: 0x80195380 queues a sound effect; 0x79 is a UI id.
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
+        accepted = true;
+    } else if fn_80602460(screen) != 0 {
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7F, 1);
+        accepted = true;
+    }
+
+    if accepted {
+        let slot = platform::read_i32(screen + 0x2D8) as usize;
+        let states = platform::read_u32(screen + 0x280) as usize;
+        platform::write_u32(states + slot * 4, 1);
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B98));
+    }
+}
+
+/// Cancels the pending change or commits it when a slot is already prepared.
+///
+/// If no slot is selected, or its state is 0, the selection is cleared and the
+/// owner is marked for cancel; otherwise [`fn_80602860`] re-applies the
+/// selected preview. In both cases the second layout plays animation 0 and the
+/// screen is marked dirty.
+///
+/// # Original
+/// `FUN_80603060`, `0x80603060`, 168 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80603060_FUN_80603060.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - select-screen object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_806023c0`] or [`fn_80602860`], writes cursor flags and owner
+/// dirty bytes, then `0x800C92F0(layout, 0, 0)`.
+///
+/// # Safety
+/// `screen` must be a live select-screen.
+///
+/// # Confidence
+/// high - both branches and all stores are explicit.
+pub unsafe fn fn_80603060(screen: usize) {
+    let selected = platform::read_i32(screen + 0x2D8);
+    let slot_state = if selected >= 0 {
+        let states = platform::read_u32(screen + 0x280) as usize;
+        platform::read_i32(states + selected as usize * 4)
+    } else {
+        0
+    };
+
+    if selected < 0 || slot_state == 0 {
+        fn_806023c0(screen);
+
+        let left = platform::read_u32(screen + 0x278) as usize;
+        let right = platform::read_u32(screen + 0x27C) as usize;
+        platform::write_u8(left + 0xBB, platform::read_u8(left + 0xBB) & 0xFE);
+        platform::write_u8(right + 0xBB, platform::read_u8(right + 0xBB) & 0xFE | 1);
+
+        platform::write_u8(platform::read_u32(screen + 0x74) as usize + 0x29F, 1);
+        platform::write_u8(platform::read_u32(screen + 0x78) as usize + 0x26B, 1);
+    } else {
+        // observed: Ghidra lost the argument of FUN_80602860; it is `screen`.
+        fn_80602860(screen);
+    }
+
+    abi_call3!(0x800C_92F0, screen + 0x90, 0, 0);
+    platform::write_u8(screen + 0x296, 1);
+}
+
+// ---------------------------------------------------------------------------
+// Character-change select: remaining tail handlers (0x80603110..0x80603700)
+// ---------------------------------------------------------------------------
+
+/// Plays the "leave preview" sound and marks the screen dirty.
+///
+/// # Original
+/// `FUN_806034D0`, `0x806034D0`, 68 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806034d0_FUN_806034d0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Queues sound id `0x78` through `0x80195380` and sets `+0x296`.
+///
+/// # Safety
+/// The sound manager pointer at `0x8042A488` must be valid.
+///
+/// # Confidence
+/// high - one call and one store.
+pub unsafe fn fn_806034d0(screen: usize) {
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+    platform::write_u8(screen + 0x296, 1);
+}
+
+/// Applies the side preview after the direction animation.
+///
+/// Plays sound id `0x78`. When the direction word at `+0x2A0` is 4 it starts
+/// layout animation 3; when it is 5 it starts animation 2. It then applies the
+/// right-side preview (`side = 1`), copies the preview id to the owner's
+/// `+0x264`, and marks the screen dirty.
+///
+/// # Original
+/// `FUN_80603570`, `0x80603570`, 152 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80603570_FUN_80603570.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x80195380`, `0x800C92F0`, and [`fn_806026f0`]; writes the owner's
+/// `+0x264` and `screen + 0x296`.
+///
+/// # Safety
+/// `screen`, its owner pointer at `+0x78`, and the sound manager must be valid.
+///
+/// # Confidence
+/// high - both direction branches, the preview call, and the stores are
+/// explicit.
+pub unsafe fn fn_80603570(screen: usize) {
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+
+    // observed: the C reloads +0x2A0 for the second test; keep both loads.
+    if platform::read_i32(screen + 0x2A0) == 4 {
+        // unknown: 0x800C92F0 starts an NW4R layout animation by index.
+        abi_call3!(0x800C_92F0, screen + 0x90, 3, 0);
+    }
+    if platform::read_i32(screen + 0x2A0) == 5 {
+        abi_call3!(0x800C_92F0, screen + 0x90, 2, 0);
+    }
+
+    fn_806026f0(screen, 1, platform::read_u32(screen + 0x2E0) as i32);
+
+    let owner = platform::read_u32(screen + 0x78) as usize;
+    platform::write_u32(owner + 0x264, platform::read_u32(screen + 0x2E0));
+    platform::write_u8(screen + 0x296, 1);
+}
+
+/// Waits for the layout and the parent's dirty byte, then dispatches.
+///
+/// # Original
+/// `FUN_80603610`, `0x80603610`, 104 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80603610_FUN_80603610.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C9610(screen + 0x90, 0xFFFFFFFF)`; when the owner's `+0x26A`
+/// byte is clear and the animation query returns 0, dispatches `0x80822C58`.
+///
+/// # Safety
+/// `screen` and the owner pointer at `+0x78` must be valid.
+///
+/// # Confidence
+/// high - the two guards and the dispatch are explicit.
+pub unsafe fn fn_80603610(screen: usize) {
+    let owner = platform::read_u32(screen + 0x78) as usize;
+    if platform::read_u8(owner + 0x26A) == 0
+        && abi_call2!(0x800C_9610, screen + 0x90, 0xFFFF_FFFF) == 0
+    {
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2C58));
+    }
+}
+
+/// Undoes the side preview after the direction animation.
+///
+/// This is the inverse of [`fn_80603570`]: direction 4 plays layout animation 3,
+/// direction 5 plays animation 2, then it applies the left-side preview
+/// (`side = 0`) and clears `+0x296`.
+///
+/// # Original
+/// `FUN_80603680`, `0x80603680`, 120 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80603680_FUN_80603680.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C93D0` and [`fn_806026f0`]; writes `screen + 0x296`.
+///
+/// # Safety
+/// `screen` must be a live select-screen object.
+///
+/// # Confidence
+/// high - both direction branches and the preview call are explicit.
+pub unsafe fn fn_80603680(screen: usize) {
+    // observed: the C reloads +0x2A0 for the second test; keep both loads.
+    if platform::read_i32(screen + 0x2A0) == 4 {
+        // unknown: 0x800C93D0 starts an NW4R layout animation by index.
+        abi_call3!(0x800C_93D0, screen + 0x90, 3, 0);
+    }
+    if platform::read_i32(screen + 0x2A0) == 5 {
+        abi_call3!(0x800C_93D0, screen + 0x90, 2, 0);
+    }
+
+    fn_806026f0(screen, 0, platform::read_u32(screen + 0x2E0) as i32);
+    platform::write_u8(screen + 0x296, 0);
+}
+
+/// Re-applies the selected preview and waits for the layout, then dispatches.
+///
+/// # Original
+/// `FUN_80603110`, `0x80603110`, 144 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80603110_FUN_80603110.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_806026f0`] with the preview id at `+0x2E0`, queries the layout
+/// animation, then dispatches `0x80822B18` when no slot is selected or
+/// `0x80822C18` otherwise.
+///
+/// # Safety
+/// `screen` must be a live select-screen object.
+///
+/// # Confidence
+/// high - the branch and both state addresses are explicit.
+pub unsafe fn fn_80603110(screen: usize) {
+    fn_806026f0(
+        screen,
+        0,
+        platform::read_u32(screen + 0x2E0) as i32,
+    );
+
+    if abi_call2!(0x800C_9610, screen + 0x90, 0xFFFF_FFFF) == 0 {
+        if platform::read_i32(screen + 0x2D8) < 0 {
+            vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B18));
+        } else {
+            vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2C18));
+        }
+    }
+}
+
+/// Re-applies the selected preview and waits for the parent's dirty byte.
+///
+/// # Original
+/// `FUN_806031D0`, `0x806031D0`, 96 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806031d0_FUN_806031d0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_806026f0`] with the preview id, then dispatches `0x80822C58` when
+/// the owner at `[+0x78]` has a clear `+0x26A` byte.
+///
+/// # Safety
+/// `screen` and the owner pointer at `+0x78` must be valid.
+///
+/// # Confidence
+/// high - the two operations are explicit.
+pub unsafe fn fn_806031d0(screen: usize) {
+    fn_806026f0(
+        screen,
+        0,
+        platform::read_u32(screen + 0x2E0) as i32,
+    );
+
+    let owner = platform::read_u32(screen + 0x78) as usize;
+    if platform::read_u8(owner + 0x26A) == 0 {
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2C58));
+    }
+}
+
+/// Cycles the character preview, or accepts the current slot.
+///
+/// The function first calls [`fn_80602460`]. A non-zero result clears the
+/// selection (`+0x2D8 = -1`) and dispatches `0x80822B98`. Otherwise it
+/// re-applies the preview and asks the player actor's virtual `+0x20` with
+/// `0x900`. When that answer is zero it treats the record at
+/// `0x80429F50[selected + 1]` as the input source: bit 3 advances the preview
+/// (2 -> 3), bit 2 rewinds it (3 -> 2), and the dispatch state is
+/// `0x80822CD8`. When the virtual answer is non-zero it maps the preview id
+/// through table `0x807C66B0`, rejects duplicates with [`fn_80602600`],
+/// advances the counter at `[+0x288]`, clamps it to `+0x2E8`, plays sound id 3
+/// in non-mode-3 games, and dispatches `0x80822D18`.
+///
+/// # Original
+/// `FUN_80603260`, `0x80603260`, 608 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80603260_FUN_80603260.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object. Ghidra lost the argument to the
+///   first `FUN_80602460` call; it is the incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x2A0` (direction), `+0x2D8`, `+0x2E0`, the owner's `+0x258`
+/// (600), and the counter at `[+0x288]`; dispatches three different state
+/// objects and may queue sound id `0x78` or `3`.
+///
+/// # Safety
+/// `screen`, the player table, the four-pointer array at `0x80429F50`, and the
+/// counter pointer at `+0x288` must be valid. A negative selected slot is
+/// preserved, but the C would then index before the table.
+///
+/// # Confidence
+/// medium - the flow is explicit; the exact meaning of the input bits and the
+/// `0x900` virtual argument is inferred.
+pub unsafe fn fn_80603260(screen: usize) {
+    if fn_80602460(screen) != 0 {
+        platform::write_u32(screen + 0x2D8, 0xFFFF_FFFF);
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B98));
+        return;
+    }
+
+    let preview = platform::read_i32(screen + 0x2E0);
+    fn_806026f0(screen, 0, preview);
+
+    let selected = platform::read_i32(screen + 0x2D8);
+    let player =
+        platform::read_u32(elem(0x8037_7C88, selected, 4)) as usize;
+
+    if vmethod1(player, 0x20, 0x900) == 0 {
+        // observed: _DAT_80429F50 is the four-pointer array documented in
+        // src/engine/frame.rs; entry +4 is the per-player record.
+        let frame_array = platform::read_u32(0x8042_9F50) as usize;
+        let record =
+            platform::read_u32(elem(frame_array, selected, 4) + 4) as usize;
+        let flags = platform::read_u32(record + 0x1C);
+
+        // observed: bit 3 advances the preview when it is below 3.
+        if flags & 8 != 0 && preview < 3 {
+            platform::write_u32(screen + 0x2A0, 5);
+            platform::write_u32(screen + 0x2E0, (preview + 1) as u32);
+            let owner = platform::read_u32(screen + 0x78) as usize;
+            platform::write_u32(owner + 600, 1);
+            vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2CD8));
+            return;
+        }
+
+        // observed: bit 2 rewinds the preview when it is above 2.
+        if flags & 4 == 0 {
+            return;
+        }
+        if preview < 2 {
+            return;
+        }
+        platform::write_u32(screen + 0x2A0, 4);
+        platform::write_u32(screen + 0x2E0, (preview - 1) as u32);
+        let owner = platform::read_u32(screen + 0x78) as usize;
+        platform::write_u32(owner + 600, 2);
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2CD8));
+        return;
+    }
+
+    // observed: 0x807C66B0 maps the preview id to a character id; 0x80602600
+    // rejects a character already used by another ready slot.
+    let mapped = platform::read_i32(elem(crate::platform::rel(0x807C_66B0), preview, 4));
+    let duplicate = match mapped {
+        3 => fn_80602600(screen, 1),
+        2 => fn_80602600(screen, 3),
+        1 => fn_80602600(screen, 2),
+        _ => false,
+    };
+    if duplicate {
+        return;
+    }
+
+    let counter = platform::read_u32(screen + 0x288) as usize;
+    platform::write_u32(counter, platform::read_u32(counter).wrapping_add(1));
+    if platform::read_i32(screen + 0x2E8) <= platform::read_i32(counter) {
+        platform::write_u32(counter, platform::read_u32(screen + 0x2E8));
+        if platform::read_u32(0x8042_8732) != 3 {
+            // unknown: 0x8019BA20 is not present in the main.dol export; the
+            // first argument is the pointer stored at 0x8042A4A8.
+            abi_call2!(0x8019_BA20, platform::read_u32(0x8042_A4A8), 3);
+        }
+    }
+
+    platform::write_u32(
+        screen + 0x2A0,
+        platform::read_u32(elem(crate::platform::rel(0x807C_66B0), preview, 4)),
+    );
+    vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2D18));
+}
+
+/// Commits the current preview as the selected character.
+///
+/// Copies the preview id through [`fn_806027c0`], sets the owner/select dirty
+/// bytes, plays confirmation sound `0x79`, and records state 3 plus the preview
+/// id in the three four-entry arrays at `+0x280`, `+0x28C`, and `+0x290`.
+///
+/// # Original
+/// `FUN_80603700`, `0x80603700`, 148 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80603700_FUN_80603700.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object. Ghidra lost the argument to
+///   `FUN_806027c0`; it is the incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes two dirty bytes in the owner objects, the state arrays, `+0x296`, and
+/// queues a sound through `0x80195380`.
+///
+/// # Safety
+/// `screen`, the owner pointers at `+0x74`/`+0x78`, and the three arrays must be
+/// valid; the selected slot and `+0x2DC` must be in range for their arrays.
+///
+/// # Confidence
+/// high - every store and the sound call are explicit.
+pub unsafe fn fn_80603700(screen: usize) {
+    fn_806027c0(screen);
+
+    let owner = platform::read_u32(screen + 0x78) as usize;
+    platform::write_u8(owner + 0x26B, 1);
+
+    let preview_owner = platform::read_u32(screen + 0x74) as usize;
+    platform::write_u8(preview_owner + 0x29E, 1);
+    platform::write_u8(screen + 0x296, 1);
+
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
+
+    let selected = platform::read_i32(screen + 0x2D8);
+    let preview = platform::read_u32(screen + 0x2D4);
+
+    let states = platform::read_u32(screen + 0x280) as usize;
+    platform::write_u32(elem(states, selected, 4), 3);
+
+    let characters = platform::read_u32(screen + 0x28C) as usize;
+    platform::write_u32(elem(characters, selected, 4), preview);
+
+    let owners = platform::read_u32(screen + 0x290) as usize;
+    let slot = platform::read_i32(screen + 0x2DC);
+    platform::write_u32(elem(owners, slot, 4), preview);
+}
+
+// ---------------------------------------------------------------------------
+// Wave 116, group 1: character-change select tail (0x80603860..0x80604170)
+//
+// These ten bodies complete the select screen whose state table, preview
+// picker and commit handler were translated in waves 62 and 115. The layout is
+// at `+0x90`, the embedded interface object at `+0x228`, the four per-player
+// pane records at `+0x80` (one pointer each), the preview id at `+0x2D4`, the
+// chosen player slot at `+0x2D8`, the owner slot at `+0x2DC`, the preview id
+// source at `+0x2E0`, the counter pointer at `+0x288` and the dirty byte at
+// `+0x296`. `0x80354E60` is the shared four-word chosen-slot array.
+// Start with [`fn_80603860`] (placement) and [`fn_80603a10`] (sound + state).
+// ---------------------------------------------------------------------------
+
+/// Places the previewed character's model in the selected player slot.
+///
+/// # Original
+/// - Ghidra: `FUN_80603860` at `0x80603860` (292 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80603860_FUN_80603860.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; preview `+0x2D4`, owner slot
+///   `+0x2DC`, position triple `+0x2A4/+0x2A8/+0x2AC` per owner.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies the preview position into the player record's `+0x22C..+0x234` and
+/// `+0xAC..+0xB4`, replaces the X component with the scaled value read through
+/// `0x8042A480`, sets the record's `+0x267`/`+0x261` flags, starts layout
+/// animation `4` and marks the screen dirty.
+///
+/// # Safety
+/// `screen`, the selected player record and the pointer at `0x8042A480` must
+/// be live; the preview/owner slots must be in range.
+///
+/// # Confidence
+/// medium - every load, store and call is literal; the `+0x2A4` triple is
+/// `// inferred:` as the owner's position from its destination `+0xAC`.
+pub unsafe fn fn_80603860(screen: usize) {
+    let preview = platform::read_i32(screen + 0x2D4);
+    let owner = platform::read_i32(screen + 0x2DC);
+    let record = elem(screen, owner, 0x0C);
+    let position_x = platform::read_u32(record + 0x2A4);
+    let position_y = platform::read_u32(record + 0x2A8);
+    let position_z = platform::read_u32(record + 0x2AC);
+
+    let player = ptr_at(elem(screen + 0x80, preview, 4));
+    platform::write_u32(player + 0x22C, position_x);
+    platform::write_u32(player + 0x230, position_y);
+    platform::write_u32(player + 0x234, position_z);
+
+    // observed: the C re-reads the player record before the second store block.
+    let player = ptr_at(elem(screen + 0x80, preview, 4));
+    // observed: the folded 2^52 sequence converts the u16 at
+    // `*(0x8042A480) + 4` to a float; `0x807C66C8` is the subtrahend.
+    let raw = platform::read_u16(ptr_at(0x8042_A480) + 4) as u64;
+    let converted =
+        f64::from_bits(0x4330_0000_0000_0000 | raw) - read_f64(crate::platform::rel(0x807C_66C8));
+    let scaled = converted as f32 / platform::read_f32(screen + 0x104)
+        + platform::read_f32(crate::platform::rel(0x807C_66C0)) * platform::read_f32(crate::platform::rel(0x807C_7C30));
+    platform::write_f32(player + 0xAC, scaled);
+    platform::write_u32(player + 0xB0, position_y);
+    platform::write_u32(player + 0xB4, position_z);
+
+    let player = ptr_at(elem(screen + 0x80, preview, 4));
+    platform::write_u8(player + 0x267, 1);
+    platform::write_u8(player + 0x261, 1);
+
+    abi_call3!(0x800C_92F0, screen + 0x90, 4, 0);
+    platform::write_u8(screen + 0x296, 1);
+}
+
+/// Dispatches the next state once layout animation `-1` has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_80603990` at `0x80603990` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80603990_FUN_80603990.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; layout `+0x90`, interface
+///   `+0x228`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Queues state object `0x80822DD8` through the interface's virtual `+0x18`.
+///
+/// # Safety
+/// `screen` must be live and the layout queryable.
+///
+/// # Confidence
+/// high - the query, the guard and the dispatch are literal.
+pub unsafe fn fn_80603990(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x90, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2DD8));
+    }
+}
+
+/// Plays the preview-selection sound and applies the chosen slot.
+///
+/// The sound id depends on the preview id and on whether the corresponding
+/// player record is in state `3`: preview `1` uses `0x366`/`0x365`, preview `2`
+/// uses `0x3AD`/`0x3AC` and the remaining previews use `0x3F3`/`0x3F2`. The
+/// preview id is then written to the shared chosen-slot array, the record's
+/// default animation is seeded (`+0x23C = 2`, `+0x240 = 1`, `+0x250`, `+0x265`)
+/// and the screen is marked dirty.
+///
+/// # Original
+/// - Ghidra: `FUN_80603A10` at `0x80603A10` (400 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80603a10_FUN_80603a10.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; preview `+0x2D4`, selected slot
+///   `+0x2D8`, owner setting `+0x2F0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Queues one of six sound ids through `0x80195380`, writes
+/// `0x80354E60 + selected * 4`, seeds the player record's animation fields and
+/// sets `+0x296`.
+///
+/// # Safety
+/// `screen`, the player records at `+0x80`, the sound manager `0x8042A488` and
+/// the chosen-slot array must be valid; the preview id indexes the records.
+///
+/// # Confidence
+/// high - all six sound ids, the two guards and every store are literal.
+pub unsafe fn fn_80603a10(screen: usize) {
+    let preview = platform::read_i32(screen + 0x2D4);
+
+    if preview == 1 {
+        if platform::read_i32(ptr_at(screen + 0x84) + 0x238) == 3 {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x366, 1);
+        } else {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x365, 1);
+        }
+    } else if preview == 2 {
+        if platform::read_i32(ptr_at(screen + 0x88) + 0x238) == 3 {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x3AD, 1);
+        } else {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x3AC, 1);
+        }
+    } else if platform::read_i32(ptr_at(elem(screen + 0x80, preview, 4)) + 0x238) == 3 {
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x3F3, 1);
+    } else {
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x3F2, 1);
+    }
+
+    let selected = platform::read_i32(screen + 0x2D8);
+    platform::write_u32(elem(0x8035_4E60, selected, 4), preview as u32);
+
+    let player = ptr_at(elem(screen + 0x80, preview, 4));
+    if platform::read_u8(player + 0x262) == 0 && platform::read_u8(player + 0x263) == 0 {
+        platform::write_u8(player + 0x263, 1);
+        platform::write_u32(player + 0x23C, 2);
+        platform::write_u32(player + 0x240, 1);
+        platform::write_u32(player + 0x250, platform::read_u32(crate::platform::rel(0x807C_66D0)));
+        platform::write_u8(player + 0x265, 1);
+    }
+
+    let player = ptr_at(elem(
+        screen + 0x80,
+        platform::read_i32(screen + 0x2D4),
+        4,
+    ));
+    platform::write_u32(player + 0x25C, platform::read_u32(screen + 0x2F0));
+    platform::write_u8(screen + 0x296, 1);
+}
+
+/// Cancels or accepts the current player slot after the slot scan.
+///
+/// When [`fn_80602460`] reports no change, the function checks player slot
+/// `+0x2D8` through `0x800B53A0`; a live player plays sound `0x7A`, decrements
+/// the counter behind `+0x288` (clamped at zero) and queues `0x80822E58`.
+/// Otherwise the function marks `+0x299`, the preview record's `+0x269`, the
+/// preview owner's `+0x29F`, clears the selected slot to `-1` and queues
+/// `0x80822ED8`.
+///
+/// # Original
+/// - Ghidra: `FUN_80603C60` at `0x80603C60` (232 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80603c60_FUN_80603c60.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; preview `+0x2D4`, selected slot
+///   `+0x2D8`, counter pointer `+0x288`, owners `+0x74`/`+0x78`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May queue a sound, decrement the counter, write three flags and dispatch one
+/// of two state objects.
+///
+/// # Safety
+/// `screen`, the counter pointer, the owners and the player table must be
+/// valid.
+///
+/// # Confidence
+/// medium - the calls and stores are literal; the counter's unit and the two
+/// state objects' meaning are inferred from the surrounding handlers.
+pub unsafe fn fn_80603c60(screen: usize) {
+    if fn_80602460(screen) == 0 {
+        let slot = platform::read_u32(screen + 0x2D8);
+        if abi_call1!(0x800B_53A0, slot) != 0 {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
+            let counter = ptr_at(screen + 0x288);
+            let value = platform::read_i32(counter) - 1;
+            platform::write_i32(counter, value);
+            if value < 0 {
+                platform::write_i32(counter, 0);
+            }
+            vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2E58));
+        }
+    } else {
+        platform::write_u8(screen + 0x299, 1);
+        let preview = platform::read_i32(screen + 0x2D4);
+        platform::write_u8(ptr_at(elem(screen + 0x80, preview, 4)) + 0x269, 1);
+        platform::write_u8(ptr_at(screen + 0x74) + 0x29F, 1);
+        platform::write_u32(screen + 0x2D8, 0xFFFF_FFFF);
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2ED8));
+    }
+}
+
+/// Switches the centre panes to the empty selection and restarts animation `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80603EB0` at `0x80603EB0` (120 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80603eb0_FUN_80603eb0.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; panes `+0x278`/`+0x27C`,
+///   interface record `+0x7C`, setting `+0x2EC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears the `+0x278` pane's visible bit, sets the `+0x27C` pane's, starts
+/// layout animation `0`, sets `+0x296`, and writes `+0x24C = 0` and
+/// `+0x234 = +0x2EC` in the interface record.
+///
+/// # Safety
+/// `screen` and both panes must be live.
+///
+/// # Confidence
+/// high - both visibility updates, the animation and the two stores are
+/// literal.
+pub unsafe fn fn_80603eb0(screen: usize) {
+    let pane = ptr_at(screen + 0x278);
+    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    let pane = ptr_at(screen + 0x27C);
+    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+
+    abi_call3!(0x800C_92F0, screen + 0x90, 0, 0);
+
+    let setting = platform::read_u32(screen + 0x2EC);
+    platform::write_u8(screen + 0x296, 1);
+    let record = ptr_at(screen + 0x7C);
+    platform::write_u32(record + 0x24C, 0);
+    platform::write_u32(record + 0x234, setting);
+}
+
+/// Dispatches the empty-selection state once animation `-1` has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_80603F30` at `0x80603F30` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80603f30_FUN_80603f30.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; layout `+0x90`, interface
+///   `+0x228`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Queues state object `0x80822B58` through the interface's virtual `+0x18`.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the query, guard and dispatch are literal.
+pub unsafe fn fn_80603f30(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x90, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B58));
+    }
+}
+
+/// Restores the selected player row after the preview animation.
+///
+/// # Original
+/// - Ghidra: `FUN_80603FA0` at `0x80603FA0` (232 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80603fa0_FUN_80603fa0.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; selected slot `+0x2D8`,
+///   interface record `+0x7C`, setting `+0x2EC`, owners `+0x74`/`+0x78`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets the `+0x264` pane visible, clears `+0x278` and sets `+0x27C`, calls
+/// [`fn_80602810`], and when a slot is selected marks its row in the interface
+/// record (`+0x23C`, `+0x248 = 3`, pane visibility, `+0x24C = 2`,
+/// `+0x234 = +0x2EC`). It then sets `+0x296`, clears `+0x2A0`, starts animation
+/// `0` and sets the two owner dirty bytes.
+///
+/// # Safety
+/// `screen`, the two owners and the interface record must be live; `+0x2D8`
+/// must index the four row pointers when non-negative.
+///
+/// # Confidence
+/// high - the guard and every store are explicit; the "selected row" reading
+/// follows the identical store pattern in [`fn_806060a0`].
+pub unsafe fn fn_80603fa0(screen: usize) {
+    let pane = ptr_at(screen + 0x264);
+    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    let pane = ptr_at(screen + 0x278);
+    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    let pane = ptr_at(screen + 0x27C);
+    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+
+    fn_80602810(screen);
+
+    let selected = platform::read_i32(screen + 0x2D8);
+    if selected >= 0 {
+        let record = ptr_at(screen + 0x7C);
+        platform::write_u32(record + 0x23C, selected as u32);
+        platform::write_u32(record + 0x248, 3);
+        let pane = ptr_at(record + selected as usize * 4 + 0x20C);
+        platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+
+        let setting = platform::read_u32(screen + 0x2EC);
+        let record = ptr_at(screen + 0x7C);
+        platform::write_u32(record + 0x24C, 2);
+        platform::write_u32(record + 0x234, setting);
+    }
+
+    platform::write_u8(screen + 0x296, 1);
+    platform::write_u32(screen + 0x2A0, 0);
+    abi_call3!(0x800C_92F0, screen + 0x90, 0, 0);
+    platform::write_u8(ptr_at(screen + 0x74) + 0x29F, 1);
+    platform::write_u8(ptr_at(screen + 0x78) + 0x26B, 1);
+}
+
+/// Dispatches the "no slot selected" or "slot selected" state after the layout
+/// finishes.
+///
+/// # Original
+/// - Ghidra: `FUN_80604090` at `0x80604090` (132 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80604090_FUN_80604090.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; selected slot `+0x2D8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Queues `0x80822B18` when `+0x2D8 < 0`, otherwise `0x80822B58`.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the query and both branches are literal.
+pub unsafe fn fn_80604090(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x90, 0xFFFF_FFFF) == 0 {
+        if platform::read_i32(screen + 0x2D8) < 0 {
+            vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B18));
+        } else {
+            vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B58));
+        }
+    }
+}
+
+/// Starts layout animation `4` and marks the screen dirty.
+///
+/// # Original
+/// - Ghidra: `FUN_80604130` at `0x80604130` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80604130_FUN_80604130.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; layout `+0x90`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Starts animation `4` and sets `+0x296`.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - two literal operations.
+pub unsafe fn fn_80604130(screen: usize) {
+    abi_call3!(0x800C_92F0, screen + 0x90, 4, 0);
+    platform::write_u8(screen + 0x296, 1);
+}
+
+/// Dispatches the empty-selection prompt after animation `-1` has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_80604170` at `0x80604170` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80604170_FUN_80604170.c`
+///
+/// # Arguments
+/// - `screen`: character-change select object; layout `+0x90`, interface
+///   `+0x228`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Queues state object `0x80822A58` through the interface's virtual `+0x18`.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the query, guard and dispatch are literal.
+pub unsafe fn fn_80604170(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x90, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2A58));
+    }
+}
+
+/// Sixth release-only wrapper of the same family.
+///
+/// # Original
+/// - Ghidra: `FUN_80601eb0` at `0x80601EB0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80601eb0_FUN_80601eb0.c`
+///
+/// # Arguments
+/// * `this` - state object, or null.
+/// * `free` - positive when the storage must be released.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` when `this != 0 && free > 0`.
+///
+/// # Safety
+/// `this` must be null or a live allocation owned by the calling allocator.
+///
+/// # Confidence
+/// high - identical to [`fn_80600a90`] except the `bl` displacement
+/// (`0x4BCB73AD`).
+pub unsafe fn fn_80601eb0(this: usize, free: i32) -> usize {
+    if this != 0 && free > 0 {
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Third copy of [`fn_80600b10`], with the redundant outer null test.
+///
+/// Same 100-byte body as [`fn_80600b70`] for the registration site next to
+/// [`fn_80601eb0`]; only the `bl` displacements differ.
+///
+/// # Original
+/// - Ghidra: `FUN_80601f50` at `0x80601F50` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80601f50_FUN_80601f50.c`
+///
+/// # Arguments
+/// * `this` - registered state object, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this + 0x18, 0)` and, when `free > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object with a constructed member at `+0x18`.
+///
+/// # Confidence
+/// high - instruction-for-instruction the same as [`fn_80600b70`] (displaced
+/// `bl 0x8015F9F0` and `bl 0x802B9280` words only).
+pub unsafe fn fn_80601f50(this: usize, free: i32) -> usize {
+    if this != 0 {
+        // unknown: 0x8015F9F0 destroys the embedded object at `+0x18`.
+        abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+}
+
+pub use from_player::*;
+
+/// The functions that came from `src/game/player.rs`.
+mod from_player {
+    use crate::game::player::*;
+
+
+// ---------------------------------------------------------------------------
+// 0x80602C20 - selected-preview application
+// ---------------------------------------------------------------------------
+
+/// Applies the selected character preview to the player actor, or dispatches
+/// one of the two "cannot apply" state objects.
+///
+/// The body runs only when the `+0x299` dirty byte is set. In game mode `3`
+/// with a selected slot whose state is `3`, it:
+/// 1. refreshes the preview tables through [`crate::game::bases::fn_806027e0`]
+///    and [`crate::game::bases::fn_806027c0`];
+/// 2. reads three words at `+0x2A4 + preview_slot * 0xC` (a per-player color
+///    or transform block);
+/// 3. copies `+0x2F0`, those three words into the actor's `+0x25C`,
+///    `+0x22C..+0x234`, and `+0xAC..+0xB4`;
+/// 4. dispatches state object `0x80822E18` through the `+0x228` interface.
+///
+/// Otherwise it dispatches `0x80822B18` when the game is in mode `3` or no
+/// slot is selected, and `0x80822C58` for a valid slot in another mode.
+///
+/// # Original
+/// - Ghidra: `FUN_80602C20` at `0x80602C20` (328 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80602c20_FUN_80602c20.c`
+/// - Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// - `screen`: character-change select screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes actor transform/visibility fields and dispatches interface state
+/// objects. Calls two functions already translated in `game::bases`.
+///
+/// # Safety
+/// `screen`, its `+0x280` state array, its `+0x80` actor array, and the
+/// selected actor must all be live.
+///
+/// # Confidence
+/// medium - the flow is explicit; the exact meaning of the color/transform
+/// block at `+0x2A4` and the `+0x25C` field is inferred from the copies.
+pub unsafe fn fn_80602c20(screen: usize) {
+    if platform::read_u8(screen + 0x299) == 0 {
+        return;
+    }
+
+    let mode = platform::read_i32(0x8042_8732);
+    let slot = platform::read_i32(screen + 0x2D8);
+    let states = platform::read_u32(screen + 0x280) as isize;
+    // observed: the slot index is a signed int (-1 means "none"), so the
+    // element address is formed with signed arithmetic exactly as in the C.
+    let state_entry = states.wrapping_add((slot as isize).wrapping_mul(4)) as usize;
+    if mode == 3 && platform::read_i32(state_entry) == 3 {
+        crate::game::bases::fn_806027e0(screen);
+        crate::game::bases::fn_806027c0(screen);
+
+        let block_offset = (platform::read_i32(screen + 0x2DC) as isize).wrapping_mul(0x0C);
+        let block = (screen as isize).wrapping_add(block_offset) as usize;
+        let x = platform::read_u32(block + 0x2A4);
+        let y = platform::read_u32(block + 0x2A8);
+        let z = platform::read_u32(block + 0x2AC);
+
+        let preview = platform::read_i32(screen + 0x2D4) as isize;
+        let actor_address = (screen as isize)
+            .wrapping_add(preview.wrapping_mul(4))
+            .wrapping_add(0x80) as usize;
+        let actor = platform::read_u32(actor_address) as usize;
+        platform::write_u32(actor + 0x25C, platform::read_u32(screen + 0x2F0));
+        platform::write_u32(actor + 0x22C, x);
+        platform::write_u32(actor + 0x230, y);
+        platform::write_u32(actor + 0x234, z);
+        platform::write_u32(actor + 0xAC, x);
+        platform::write_u32(actor + 0xB0, y);
+        platform::write_u32(actor + 0xB4, z);
+
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2E18));
+    } else if mode == 3 || slot < 0 {
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B18));
+    } else {
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2C58));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80602EE0 - final slot confirmation
+// ---------------------------------------------------------------------------
+
+/// Confirms the selected player slot, plays the confirmation sound, and
+/// dispatches the success or failure state object.
+///
+/// The function first calls [`crate::game::bases::fn_80602460`] (first-free /
+/// validate slot). If that succeeds it resolves the player object from the
+/// global pointer array at `0x80377C88`, calls its vtable slot `+0x20` with
+/// `0x900`, and on a non-zero result plays sound `0x79` and dispatches
+/// `0x80822B98`. If the slot helper fails, it dispatches `0x80822B18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80602EE0` at `0x80602EE0` (180 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80602ee0_FUN_80602ee0.c`
+/// - Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// - `screen`: character-change select screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One virtual call on the player object, one sound call, and one interface
+/// dispatch.
+///
+/// # Safety
+/// `screen` must be live; the selected slot must index the `0x80377C88`
+/// pointer array; the player object must have a vtable.
+///
+/// # Confidence
+/// medium - the call sequence is explicit; the vtable slot `+0x20` and sound
+/// id `0x79` are observed but their semantic roles are inferred.
+pub unsafe fn fn_80602ee0(screen: usize) {
+    if crate::game::bases::fn_80602460(screen) == 0 {
+        let slot = platform::read_i32(screen + 0x2D8) as isize;
+        let player_entry = (0x8037_7C88usize as isize)
+            .wrapping_add(slot.wrapping_mul(4)) as usize;
+        let player = platform::read_u32(player_entry) as usize;
+        let vtable = platform::read_u32(player) as usize;
+        let method = platform::read_u32(vtable + 0x20) as usize;
+        if platform::call2(method, player as u32, 0x900) != 0 {
+            // unknown: 0x80195380 queues a sound; 0x79 is an observed UI id.
+            platform::call3(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
+            call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B98));
+        }
+    } else {
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B18));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80602FB0 - start the confirm animation
+// ---------------------------------------------------------------------------
+
+/// Plays layout animation `4` on the select screen's secondary layout and
+/// marks the `+0x296` dirty byte.
+///
+/// # Original
+/// - Ghidra: `FUN_80602FB0` at `0x80602FB0` (64 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80602fb0_FUN_80602fb0.c`
+/// - Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// - `screen`: character-change select screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C92F0(screen + 0x90, 4, 0)` and sets `+0x296`.
+///
+/// # Safety
+/// `screen + 0x90` must hold a live layout.
+///
+/// # Confidence
+/// high - two explicit operations.
+pub unsafe fn fn_80602fb0(screen: usize) {
+    platform::call3(0x800C_92F0, (screen + 0x90) as u32, 4, 0);
+    platform::write_u8(screen + 0x296, 1);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80602FF0 - notify when the layout animation finished
+// ---------------------------------------------------------------------------
+
+/// Dispatches the state object `0x80822BD8` when the layout animation at
+/// `screen + 0x90` has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_80602FF0` at `0x80602FF0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80602ff0_FUN_80602ff0.c`
+/// - Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// - `screen`: character-change select screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C9610(screen + 0x90, -1)` and possibly the `+0x228` interface.
+///
+/// # Safety
+/// `screen + 0x90` must be a live layout and `+0x228` a live interface.
+///
+/// # Confidence
+/// high - the query, branch, and dispatch are explicit.
+pub unsafe fn fn_80602ff0(screen: usize) {
+    if platform::call2(0x800C_9610, (screen + 0x90) as u32, 0xFFFF_FFFF) == 0 {
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2BD8));
+    }
+}
+}
+

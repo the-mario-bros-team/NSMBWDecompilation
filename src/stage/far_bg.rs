@@ -1,0 +1,2614 @@
+//! `daFarBG_c`: 35 functions.
+//!
+//! Moved from `src/game/worldmap.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::worldmap::*;
+
+
+/// Applies the volcano effect to one of the actor's embedded sub-objects.
+///
+/// The sub-object is selected as `actor + index * 0x114 + 0x18`. Its virtual
+/// slot `+0xA0` is called with `(object, "Wm_bg_volcano", 0, arg, 0, 0)`; the
+/// byte result is stored at `actor + index + 0x12` and returned.
+///
+/// # Original
+/// - Ghidra: `FUN_80119180` at `0x80119180` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80119180_FUN_80119180.c`
+///
+/// # Arguments
+/// * `actor` - WorldMap actor owning the sub-object array.
+/// * `arg` - fourth argument forwarded to the virtual method.
+/// * `index` - sub-object index; stride `0x114`.
+///
+/// # Returns
+/// The virtual method's low byte.
+///
+/// # Side effects
+/// One virtual call and one byte store.
+///
+/// # Safety
+/// `actor + index*0x114 + 0x18` must be a live object with a readable vtable
+/// and a callable `+0xA0` slot.
+///
+/// # Confidence
+/// high - the index arithmetic, call arguments, and store are explicit.
+pub unsafe fn wm_volcano_effect_apply(actor: usize, arg: u32, index: usize) -> u8 {
+    let object = actor + index * 0x114 + 0x18;
+    let result = vcall6(
+        object,
+        0xA0,
+        WM_NAME_BG_VOLCANO as u32,
+        0,
+        arg,
+        0,
+        0,
+    ) as u8;
+    platform::write_u8(actor + index + 0x12, result);
+    result
+}
+
+/// Publishes the screen globals and enters the background init chain.
+///
+/// Writes the `720x768` screen extents and their halves into the `r13` block,
+/// then asks `0x80116110` for the grid configuration. On success it starts
+/// the `0x8016A960` transition and runs the four `0x80117DC0`/`0x801183B0`
+//// `0x80118450` init steps.
+///
+/// # Original
+/// - Ghidra: `FUN_80115D10` at `0x80115D10` (172 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80115d10_FUN_80115d10.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// `1` on success, `2` when the grid configuration fails.
+///
+/// # Side effects
+/// Writes four `r13` floats, the `+0x38E` byte and starts the transition.
+///
+/// # Safety
+/// `object` must be live and its `+0x39C` component initialized.
+///
+/// # Confidence
+/// medium - all calls and stores are literal; the `r13` block role as screen
+/// extents is inferred from the `720`/`768` values and their halving.
+pub unsafe fn fn_80115d10(object: usize) -> u32 {
+    let width = read_f32(W89_R2_5C18_720);
+    let height = read_f32(W89_R2_5C14_768);
+    let half = read_f32(W89_R2_5C10_HALF);
+    write_f32(W89_SDA_5388_WIDTH, width);
+    write_f32(W89_SDA_5380_HEIGHT, height);
+    write_f32(W89_SDA_5384_HALF_WIDTH, width * half);
+    write_f32(W89_SDA_537C_HALF_HEIGHT, height * half);
+    if platform::call1(W89_FUN_80116110, object as u32) == 0 {
+        return 2;
+    }
+    platform::call6(
+        W89_FUN_8016A960,
+        (object + 0x39C) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(W89_DATA_80377C48),
+        0,
+        0x20,
+        0,
+    );
+    platform::call1(W89_FUN_80117DC0, object as u32);
+    platform::call1(W89_FUN_8016A9B0, (object + 0x39C) as u32);
+    platform::call1(W89_FUN_801183B0, object as u32);
+    platform::call1(W89_FUN_80118450, object as u32);
+    platform::write_u8(object + 0x38E, 0);
+    1
+}
+
+/// Sets up one tile record, optionally initialising its child object.
+///
+/// # Original
+/// - Ghidra: `FUN_80116050` at `0x80116050` (184 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116050_FUN_80116050.c`
+///
+/// # Arguments
+/// * `object` - course-background owner.
+/// * `source` - record whose first word is the tile object and whose
+///   `+0x14` byte is the "present" flag.
+///
+/// # Returns
+/// `0` when the present flag is clear, `1` after setup.
+///
+/// # Side effects
+/// Builds a 48-byte scratch record, may call `0x80118860` and may call the
+/// tile object's vtable slot `+0x14`.
+///
+/// # Safety
+/// `source` and `object + 0x4E4` must be readable; the tile object must be
+/// live when the present flag is set.
+///
+/// # Confidence
+/// medium - the record layout is literal, but the vtable receiver and the
+/// stack record's consumer are inferred from the call shape.
+pub unsafe fn fn_80116050(object: usize, source: usize) -> u32 {
+    if platform::read_u8(source + 0x14) == 0 {
+        return 0;
+    }
+    let mut scratch = crate::platform::GuestLocal::new( [0u8; 48]);
+    platform::call2(
+        W89_FUN_8016A180,
+        platform::read_u32(source),
+        scratch.as_mut_ptr() as u32,
+    );
+    let index = platform::read_u32(object + 0x4E4) as usize;
+    if platform::read_u8(W89_DATA_80375462 + index * 0x80) == 0 {
+        platform::call2(W89_FUN_80118860, object as u32, platform::read_u32(source));
+    }
+    if platform::read_u8(W89_DATA_8037545F + index * 0x80) == 0 {
+        let tile = platform::read_u32(source) as usize;
+        let _ = vcall0(tile, 0x14);
+    }
+    1
+}
+
+/// Builds the `bgA`/`bgB` resource names for one course id.
+///
+/// Uses the incoming `r3` as the object whose `+0x4E4` selects the `bgA` or
+/// `bgB` name family and the incoming `r4` as the format argument.
+///
+/// # Original
+/// - Ghidra: `FUN_80116340` at `0x80116340` (232 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116340_FUN_80116340.c`
+/// - Removed: the `0x802DCD70`/`0x802DCDBC` prologue and epilogue pair
+///   (`_savegpr_26`/`_restgpr_26`); the incoming `r3`/`r4` are the object and
+///   format argument the export printed as that helper's "return", and the
+///   trailing `bl` at `+0xD4` is the epilogue.
+///
+/// # Arguments
+/// * `owner` - object whose `+0x4E4` selects the name family (incoming `r3`).
+/// * `format_arg` - format argument passed to `0x802E17DC` (incoming `r4`).
+/// * `layout` - receives the `bgX_%04X` name.
+/// * `model` - receives the `g3d_bgX_%04X.brres` name.
+/// * `archive` - receives the second `bgX_%04X` name.
+///
+/// # Returns
+/// The result of `0x800DF180` left in `r3` by the final call.
+///
+/// # Side effects
+/// Calls `0x802E17DC` three times, then `0x800DF180(loader + 4, ...)`.
+///
+/// # Safety
+/// The three output buffers must be writable; the loader record must be live.
+///
+/// # Confidence
+/// medium - the register roles are literal; only the semantics of the two
+/// forwarding words (object pointer vs. format argument) are inferred from use.
+pub unsafe fn fn_80116340(
+    owner: usize,
+    format_arg: u32,
+    layout: u32,
+    model: u32,
+    archive: u32,
+) -> u32 {
+    let mode = platform::read_u32(owner + 0x4E4);
+    let loader = platform::read_u32(W89_SDA_5648) as usize;
+    if mode == 0 {
+        platform::call3(W89_FUN_802E17DC, layout, W89_STR_BGA as u32, format_arg);
+        platform::call3(W89_FUN_802E17DC, model, W89_STR_BGA_BRRES as u32, format_arg);
+        platform::call3(W89_FUN_802E17DC, archive, W89_STR_BGA as u32, format_arg);
+    } else if mode == 1 {
+        platform::call3(W89_FUN_802E17DC, layout, W89_STR_BGB as u32, format_arg);
+        platform::call3(W89_FUN_802E17DC, model, W89_STR_BGB_BRRES as u32, format_arg);
+        platform::call3(W89_FUN_802E17DC, archive, W89_STR_BGB as u32, format_arg);
+    }
+    platform::call3(
+        W89_FUN_800DF180,
+        (loader + 4) as u32,
+        layout,
+        model,
+    )
+}
+
+/// Classifies how three grid ids agree.
+///
+/// Returns `0` for any missing id (except the `0,0,0` case, which also yields
+/// `0`), `5` when all three agree, `1..4`/`6` for the partial agreement cases
+/// and `7` when all three differ but are non-zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80116930` at `0x80116930` (256 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116930_FUN_80116930.c`
+///
+/// # Arguments
+/// * `_object` - unused by the export.
+/// * `a`, `b`, `c` - the three grid ids.
+///
+/// # Returns
+/// One of `0..=7`, as enumerated above.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Pure integer function.
+///
+/// # Confidence
+/// high - the whole decision tree is literal.
+pub unsafe fn fn_80116930(_object: usize, a: i32, b: i32, c: i32) -> u32 {
+    if (a == 0 && c == 0) || b == 0 {
+        return 0;
+    }
+    if a == b && b == c {
+        return 5;
+    }
+    if a == b && (b != c && c != 0) {
+        return 1;
+    }
+    if b == c && (a != b && a != 0) {
+        return 2;
+    }
+    if c == 0 && (a != b && a != 0) {
+        return 3;
+    }
+    if a == 0 && (c != b && c != 0) {
+        return 4;
+    }
+    if a == c && (a != 0 && c != 0) {
+        return 6;
+    }
+    if a != 0 && (b != 0 && c != 0) {
+        return 7;
+    }
+    0
+}
+
+/// Stores the two grid records returned by `0x80081C40(0/1)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80116A30` at `0x80116A30` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116a30_FUN_80116a30.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x80081C40(0)` and `0x80081C40(1)` and stores both results.
+///
+/// # Safety
+/// `object + 0x3BC .. +0x3C4` must be writable.
+///
+/// # Confidence
+/// high - the two calls, the arguments and the stores are literal.
+pub unsafe fn fn_80116a30(object: usize) {
+    let first = platform::call1(W89_FUN_80081C40, 0);
+    platform::write_u32(object + 0x3BC, first);
+    let second = platform::call1(W89_FUN_80081C40, 1);
+    platform::write_u32(object + 0x3C0, second);
+}
+
+/// Returns the float selected by the halfword at `grid + 2`.
+///
+/// # Original
+/// - Ghidra: `FUN_80116A70` at `0x80116A70` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116a70_FUN_80116a70.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+/// * `variant` - `0` selects the current-player grid, non-zero the other one.
+///
+/// # Returns
+/// The table float promoted to `f64`; index `0xFFFF` collapses to entry `0`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The selected grid record must be live and readable through `+2`.
+///
+/// # Confidence
+/// high - the selector, the `0xFFFF` guard and the table read are literal.
+pub unsafe fn fn_80116a70(object: usize, variant: i32) -> f64 {
+    let grid = if variant == 0 {
+        platform::call1(W89_FUN_80118D80, object as u32)
+    } else {
+        platform::call1(W89_FUN_80118DA0, object as u32)
+    } as usize;
+    let mut index = platform::read_u16(grid + 2) as usize;
+    if index == 0xFFFF {
+        index = 0;
+    }
+    read_f32(W89_TBL_802F4BB8 + index * 4) as f64
+}
+
+/// Returns the float selected by the halfword at `grid + 4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80116AC0` at `0x80116AC0` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116ac0_FUN_80116ac0.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+/// * `variant` - `0` selects the current-player grid, non-zero the other one.
+///
+/// # Returns
+/// The table float promoted to `f64`; index `0xFFFF` collapses to entry `0`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The selected grid record must be live and readable through `+4`.
+///
+/// # Confidence
+/// high - identical to [`fn_80116a70`] with the `+4` halfword.
+pub unsafe fn fn_80116ac0(object: usize, variant: i32) -> f64 {
+    let grid = if variant == 0 {
+        platform::call1(W89_FUN_80118D80, object as u32)
+    } else {
+        platform::call1(W89_FUN_80118DA0, object as u32)
+    } as usize;
+    let mut index = platform::read_u16(grid + 4) as usize;
+    if index == 0xFFFF {
+        index = 0;
+    }
+    read_f32(W89_TBL_802F4BB8 + index * 4) as f64
+}
+
+/// Returns the world field selected by configuration `+0x4E0`.
+///
+/// Configurations `2`/`3` return the `0x8FE6C` field, configurations
+/// `1`/`4`/`5`/`6`/`7` return `0x8FE70`, and anything else returns zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80116B10` at `0x80116B10` (156 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116b10_FUN_80116b10.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// The selected world field promoted to `f64`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The `r13 - 0x58B0` world pointer must be live.
+///
+/// # Confidence
+/// high - the eight-way state dispatch and each field read are literal.
+pub unsafe fn fn_80116b10(object: usize) -> f64 {
+    let state = platform::read_u32(object + 0x4E0);
+    let world = platform::read_u32(W89_SDA_58B0) as usize;
+    let value = match state {
+        2 | 3 => read_f32(world + 0x8FE6C),
+        1 | 4 | 5 | 6 | 7 => read_f32(world + 0x8FE70),
+        _ => read_f32(W89_R2_5C1C_ZERO),
+    };
+    value as f64
+}
+
+/// Maps configuration `+0x4E0` to a small size class.
+///
+/// The export tests `2 < state - 4` with unsigned arithmetic, so states `4..7`
+/// fall through to `0`; states `2`/`3` return `1` and state `7` returns `2`.
+///
+/// # Original
+/// - Ghidra: `FUN_80116BB0` at `0x80116BB0` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116bb0_FUN_80116bb0.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// `0`, `1` or `2`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `object + 0x4E0` must be readable.
+///
+/// # Confidence
+/// high - the unsigned range test was reduced to the equivalent state match.
+pub unsafe fn fn_80116bb0(object: usize) -> u32 {
+    match platform::read_u32(object + 0x4E0) {
+        2 | 3 => 1,
+        7 => 2,
+        _ => 0,
+    }
+}
+
+/// Places one grid cell from the configuration and the cell index.
+///
+/// # Original
+/// - Ghidra: `FUN_80116C00` at `0x80116C00` (276 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116c00_FUN_80116c00.c`
+///
+/// # Arguments
+/// * `speed` - per-cell step as `f64`.
+/// * `object` - course-background object.
+/// * `cell` - cell index along the axis.
+/// * `count` - number of cells on that axis.
+///
+/// # Returns
+/// The new coordinate promoted to `f64`.
+///
+/// # Side effects
+/// Writes the `+0x5F8` halfword cursor.
+///
+/// # Safety
+/// `object + 0x5EC .. +0x5FA` must be readable/writable.
+///
+/// # Confidence
+/// medium - the three formulas are literal; the `short` narrowing at `+0x5F8`
+/// and the unsigned form of `cell - 1` are compiler-idiom reconstructions.
+pub unsafe fn fn_80116c00(speed: f64, object: usize, cell: i32, count: i32) -> f64 {
+    let mode = platform::read_u32(object + 0x5F0);
+    let base = read_f32(object + 0x5EC);
+    let mut result = read_f32(W89_R2_5C1C_ZERO) as f64;
+    if mode == 0 {
+        let step = signed_to_double(cell - count / 2, W89_R2_5C08_BIAS) as f32;
+        result = (base + (speed * step as f64) as f32) as f64;
+    } else if mode == 1 {
+        let step = signed_to_double((count - 1) - cell, W89_R2_5C08_BIAS) as f32;
+        result = (base - (speed * step as f64) as f32) as f64;
+    } else if mode == 2 {
+        let step = signed_to_double(cell - 1, W89_R2_5C08_BIAS) as f32;
+        result = (base + (step as f64 * speed) as f32) as f64;
+    }
+    if mode == 0 {
+        platform::write_u16(object + 0x5F8, (count / 2) as u16);
+    } else if mode == 1 {
+        platform::write_u16(object + 0x5F8, (count - 1) as u16);
+    } else if mode == 2 {
+        platform::write_u16(object + 0x5F8, 0);
+    }
+    result
+}
+
+/// Computes the two layer counts from the world extents.
+///
+/// Divides the world width/depth by the current screen extents, rounds each
+/// quotient up to the next odd number, then adds the two border cells.
+///
+/// # Original
+/// - Ghidra: `FUN_80117A10` at `0x80117A10` (176 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80117a10_FUN_80117a10.c`
+///
+/// # Arguments
+/// * `_object` - unused by the export.
+/// * `columns` - receives `width_cells + 2`.
+/// * `rows` - receives `depth_cells + 2`.
+///
+/// # Returns
+/// `1` - the success convention.
+///
+/// # Side effects
+/// Writes both output words.
+///
+/// # Safety
+/// Both output pointers must be writable and the world state live.
+///
+/// # Confidence
+/// medium - the float-to-unsigned truncation and the odd rounding are literal
+/// but the extents' role as screen coverage is inferred.
+pub unsafe fn fn_80117a10(_object: usize, columns: usize, rows: usize) -> u32 {
+    let world = platform::read_u32(W89_SDA_58B0) as usize;
+    let mut width = ((read_f32(world + 0x8FE68) - read_f32(world + 0x8FE64))
+        / read_f32(W89_SDA_5388_WIDTH)) as u32;
+    let mut depth = ((read_f32(world + 0x8FE6C) - read_f32(world + 0x8FE70))
+        / read_f32(W89_SDA_5380_HEIGHT)) as u32;
+    if width == 0 {
+        width = 1;
+    }
+    if depth == 0 {
+        depth = 1;
+    }
+    if width & 1 == 0 {
+        width += 1;
+    }
+    if depth & 1 == 0 {
+        depth += 1;
+    }
+    platform::write_u32(columns, width + 2);
+    platform::write_u32(rows, depth + 2);
+    1
+}
+
+/// Releases a background object and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_80117C10` at `0x80117C10` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80117c10_FUN_80117c10.c`
+///
+/// # Arguments
+/// * `object` - object to release; `0` is allowed.
+/// * `free` - when positive, the allocator free runs.
+///
+/// # Returns
+/// `object`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(object, 0)` and optionally `0x802B9280`.
+///
+/// # Safety
+/// `object` must be null or live.
+///
+/// # Confidence
+/// high - the guard and both calls are literal.
+pub unsafe fn fn_80117c10(object: usize, free: i32) -> usize {
+    if object != 0 {
+        platform::call2(FUN_8015F800, object as u32, 0);
+        if free > 0 {
+            platform::call1(FUN_802B9280, object as u32);
+        }
+    }
+    object
+}
+
+/// Returns the grid record for `object + 0x4E4 * 4 + 0x3BC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80118D80` at `0x80118D80` (20 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80118d80_FUN_80118d80.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// The word at `+0x3BC` (index `0`) or `+0x3C0` (index `1`).
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `object + 0x3BC .. +0x4E8` must be readable.
+///
+/// # Confidence
+/// high - the index expression and the load are literal.
+pub unsafe fn fn_80118d80(object: usize) -> u32 {
+    let index = platform::read_u32(object + 0x4E4) as usize;
+    platform::read_u32(object + index * 4 + 0x3BC)
+}
+
+/// Returns the opposite player's grid record.
+///
+/// # Original
+/// - Ghidra: `FUN_80118DA0` at `0x80118DA0` (28 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80118da0_FUN_80118da0.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// `+0x3C0` when `+0x4E4` is `0`, otherwise `+0x3BC`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `object + 0x3BC .. +0x4E8` must be readable.
+///
+/// # Confidence
+/// high - the two-way branch and both loads are literal.
+pub unsafe fn fn_80118da0(object: usize) -> u32 {
+    if platform::read_u32(object + 0x4E4) == 0 {
+        platform::read_u32(object + 0x3C0)
+    } else {
+        platform::read_u32(object + 0x3BC)
+    }
+}
+
+/// Dispatches one indexed tile object's vtable slot `+0xB0`.
+///
+/// # Original
+/// - Ghidra: `FUN_801191E0` at `0x801191E0` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/801191e0_FUN_801191e0.c`
+///
+/// # Arguments
+/// * `base` - array base; entries are `0x114` bytes apart.
+/// * `arg` - second argument of the virtual method.
+/// * `index` - tile index.
+///
+/// # Returns
+/// The virtual method's byte result, also stored at `base + index + 0x12`.
+///
+/// # Side effects
+/// Calls vtable slot `+0xB0` and writes one byte.
+///
+/// # Safety
+/// The selected entry and its vtable must be live; the byte destination must
+/// be writable.
+///
+/// # Confidence
+/// medium - the vtable slot and receiver are inferred from the indirect call;
+/// the address arithmetic and the byte store are literal.
+pub unsafe fn fn_801191e0(base: usize, arg: u32, index: i32) -> u8 {
+    let object = base + (index as usize) * 0x114 + 0x18;
+    let vtable = platform::read_u32(object) as usize;
+    let entry = platform::read_u32(vtable + 0xB0) as usize;
+    let result = platform::call4(entry, object as u32, arg, 0, 0) as u8;
+    platform::write_u8(base + index as usize + 0x12, result);
+    result
+}
+
+/// Returns the float for the grid's `+0x12` size class.
+///
+/// # Original
+/// - Ghidra: `FUN_8011A1A0` at `0x8011A1A0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8011a1a0_FUN_8011a1a0.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// Table entry `min(+0x12, 3)`, promoted to `f64`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The selected grid record must be live.
+///
+/// # Confidence
+/// high - the `3 < index` guard and the table read are literal.
+pub unsafe fn fn_8011a1a0(object: usize) -> f64 {
+    let grid = platform::call1(W89_FUN_80118D80, object as u32) as usize;
+    let mut index = platform::read_u16(grid + 0x12) as usize;
+    if index > 3 {
+        index = 0;
+    }
+    read_f32(W89_TBL_802F4BF8 + index * 4) as f64
+}
+
+/// Configures the course-background grid for the current variant.
+///
+/// Splits the `+0x04` nibble into `+0x4E4`, copies both player grid records,
+/// classifies the three id halfwords into `+0x4E0`, records the `+0x480`
+//// `+0x484` course dimensions, resolves the `0xD3` event object into
+/// `+0x5EC`/`+0x5F0`, runs [`fn_80119060`] and seeds the 100-entry `+0x658`
+/// halfword table.
+///
+/// # Original
+/// - Ghidra: `FUN_80116110` at `0x80116110` (548 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116110_FUN_80116110.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// `1` on success, `0` when a grid class or the `0x80119060` step fails.
+///
+/// # Side effects
+/// Calls `0x80116A30` (argument dropped by the export), `0x80118D80`,
+/// `0x80118DA0`, `0x80116930`, `0x80162D50`, `0x80119060` and
+/// `0x801613A0` one hundred times; writes many fields.
+///
+/// # Safety
+/// `object + 0x4E0..+0x658 + 200` must be writable and the scene/player state
+/// read by the callees must be live.
+///
+/// # Confidence
+/// medium - the whole ladder is literal; `0x80116A30` is printed without its
+/// argument, so `object` is passed explicitly, and the `0x80119060` return is
+/// read although Ghidra declares that callee `void`.
+pub unsafe fn fn_80116110(object: usize) -> u32 {
+    platform::write_u32(object + 0x4E4, platform::read_u32(object + 4) & 0xF);
+    platform::call1(W94_FUN_80116A30, object as u32);
+    // observed: the export repeats the same getter three times; it is pure.
+    let grid = fn_80118d80(object);
+    let class = platform::call4(
+        W94_FUN_80116930,
+        object as u32,
+        platform::read_u16(grid as usize + 0xA) as u32,
+        platform::read_u16(grid as usize + 0xC) as u32,
+        platform::read_u16(grid as usize + 0xE) as u32,
+    );
+    platform::write_u32(object + 0x4E0, class);
+    if class == 0 {
+        return 0;
+    }
+    let other = fn_80118da0(object);
+    let second = platform::call4(
+        W94_FUN_80116930,
+        object as u32,
+        platform::read_u16(other as usize + 0xA) as u32,
+        platform::read_u16(other as usize + 0xC) as u32,
+        platform::read_u16(other as usize + 0xE) as u32,
+    );
+    if second == 0 {
+        if platform::read_u32(object + 0x4E4) == 0 {
+            platform::write_u32(object + 0x3C0, 0);
+        } else {
+            platform::write_u32(object + 0x3BC, 0);
+        }
+    }
+    let grid = fn_80118d80(object) as usize;
+    write_f32(
+        object + 0x480,
+        signed_to_double(read_i16(grid + 8) as i32, W89_R2_5C08_BIAS) as f32,
+    );
+    let grid = fn_80118d80(object) as usize;
+    write_f32(
+        object + 0x484,
+        signed_to_double(read_i16(grid + 6) as i32, W89_R2_5C08_BIAS) as f32,
+    );
+    let event = platform::call2(W94_FUN_80162D50, 0xD3, 0) as usize;
+    if event == 0 {
+        platform::write_u32(object + 0x5F0, 2);
+        platform::write_u32(object + 0x5EC, platform::read_u32(W89_R2_5C1C_ZERO));
+    } else {
+        platform::write_u32(object + 0x5EC, platform::read_u32(event + 0xAC));
+        let variant = platform::read_u32(event + 4) & 0xF;
+        if variant == 0 {
+            platform::write_u32(object + 0x5F0, 0);
+        } else if variant == 1 {
+            platform::write_u32(object + 0x5F0, 1);
+        } else if variant == 2 {
+            platform::write_u32(object + 0x5F0, 2);
+        }
+    }
+    if fn_80119060(object) == 0 {
+        return 0;
+    }
+    platform::write_u32(object + 0xDC, platform::read_u32(W89_R2_5C20_ONE));
+    platform::write_u32(object + 0xE0, platform::read_u32(W89_R2_5C20_ONE));
+    platform::write_u32(object + 0xE4, platform::read_u32(W89_R2_5C20_ONE));
+    platform::write_u32(object + 0x4E8, platform::read_u32(W89_R2_5C1C_ZERO));
+    platform::write_u32(object + 0x4EC, platform::read_u32(W89_R2_5C1C_ZERO));
+    platform::write_u32(object + 0x4F0, platform::read_u32(W89_R2_5C1C_ZERO));
+    platform::write_u8(object + 0x62C, 0);
+    platform::write_u16(object + 0x5F4, 0xFFFF);
+    platform::write_u16(object + 0x5F6, 0xFFFF);
+    for index in 0..100usize {
+        let value = platform::call1(W94_FUN_801613A0, 0x1_0000) as u16;
+        platform::write_u16(object + 0x658 + index * 2, value);
+    }
+    1
+}
+
+/// Allocates the `0x8C50`-byte tile-record array and fills every slot.
+///
+/// Creates the array through `0x802B9250`/`0x802DC7E0` with the
+/// `0x80117C10` release hook, stores it at `+0x3B8`, then fills 34 by 22
+/// records of `0x30` bytes: each record has three zero/limit triples separated
+/// by a `9` marker. The height limit is `-7000.0f` for variant `0` and
+/// `-8000.0f` for variant `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80117AC0` at `0x80117AC0` (312 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80117ac0_FUN_80117ac0.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates `0x8C50` bytes, writes `+0x3B8`, fills the array, then calls
+/// [`fn_8011a1e0`].
+///
+/// # Safety
+/// `object` must be live and the allocator must succeed before the fill runs.
+///
+/// # Confidence
+/// high - the allocation, the two constants and the two nested loops are
+/// literal.
+pub unsafe fn fn_80117ac0(object: usize) {
+    let raw = platform::call1(FUN_802B9250, 0x8C50);
+    let base = platform::call5(
+        W94_FUN_802DC7E0,
+        raw,
+        W94_CODE_80117C00 as u32,
+        W94_FUN_80117C10 as u32,
+        0x10,
+        0x8C4,
+    ) as usize;
+    platform::write_u32(object + 0x3B8, base as u32);
+    let zero = platform::read_u32(W89_R2_5C1C_ZERO);
+    let high = platform::read_u32(W94_R2_5BFC_NEG7000);
+    let low = platform::read_u32(W94_R2_5BF8_NEG8000);
+    let variant = platform::read_u32(object + 0x4E4);
+    let mut record = base;
+    for _ in 0..0x22 {
+        for _ in 0..0x16 {
+            if variant == 0 {
+                platform::write_u32(record, zero);
+                platform::write_u32(record + 4, zero);
+                platform::write_u32(record + 8, high);
+            } else if variant == 1 {
+                platform::write_u32(record, zero);
+                platform::write_u32(record + 4, zero);
+                platform::write_u32(record + 8, low);
+            }
+            platform::write_u32(record + 0xC, 9);
+            if variant == 0 {
+                platform::write_u32(record + 0x10, zero);
+                platform::write_u32(record + 0x14, zero);
+                platform::write_u32(record + 0x18, high);
+            } else if variant == 1 {
+                platform::write_u32(record + 0x10, zero);
+                platform::write_u32(record + 0x14, zero);
+                platform::write_u32(record + 0x18, low);
+            }
+            platform::write_u32(record + 0x1C, 9);
+            if variant == 0 {
+                platform::write_u32(record + 0x20, zero);
+                platform::write_u32(record + 0x24, zero);
+                platform::write_u32(record + 0x28, high);
+            } else if variant == 1 {
+                platform::write_u32(record + 0x20, zero);
+                platform::write_u32(record + 0x24, zero);
+                platform::write_u32(record + 0x28, low);
+            }
+            platform::write_u32(record + 0x2C, 9);
+            record += 0x30;
+        }
+    }
+    fn_8011a1e0(object);
+}
+
+/// Marks the `A..F` tile flags of both players from the archive name list.
+///
+/// Walks every child of the layout archive, resolves its name through
+/// `0x802DF098` and, for the single-letter names `A..F`, sets the matching bit
+/// in two byte fields.
+///
+/// # Original
+/// - Ghidra: `FUN_80117C50` at `0x80117C50` (368 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80117c50_FUN_80117c50.c`
+/// - Removed: the `0x802DCD74`/`0x802DCDC0` prologue and epilogue pair
+///   (`_savegpr_27`/`_restgpr_27`); the incoming `r3`/`r4` are the record and
+///   index the export printed as that helper's "return".
+///
+/// # Arguments
+/// * `owner` - first record (incoming `r3`), carrying the `+0x5EB` byte field.
+/// * `index` - second word (incoming `r4`), added to `owner` for `+0x5E8`.
+/// * `archive` - layout archive whose children carry the `A..F` names.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x8023B360`, `0x8023B2A0`, `0x802DF098` and writes the bit fields at
+/// `owner + index + 0x5E8` and `owner + 0x5EB`.
+///
+/// # Safety
+/// The two records must be live and `archive` must be a live layout archive.
+///
+/// # Confidence
+/// medium - the loop, names and masks are literal; the `owner + index` sum is
+/// emitted literally as `add r31,r3,r4`.
+pub unsafe fn fn_80117c50(owner: u32, index: u32, archive: usize) {
+    let owner = owner as usize;
+    let index = index as usize;
+    let combined = owner.wrapping_add(index);
+    let count = platform::call1(W94_FUN_8023B360, archive as u32);
+    for child in 0..count {
+        let node = platform::call2(W94_FUN_8023B2A0, archive as u32, child) as usize;
+        let name = if platform::read_u32(node + 8) == 0 {
+            0
+        } else {
+            node + platform::read_u32(node + 8) as usize
+        };
+        if platform::call3(W94_FUN_802DF098, name as u32, W94_SDA_636C as u32, 6) != 0 {
+            continue;
+        }
+        let letter = platform::read_u8(name + 6);
+        let bit = match letter {
+            b'A' => 1u8,
+            b'B' => 2,
+            b'C' => 4,
+            b'D' => 8,
+            b'E' => 0x10,
+            b'F' => 0x20,
+            _ => continue,
+        };
+        platform::write_u8(combined + 0x5E8, platform::read_u8(combined + 0x5E8) | bit);
+        platform::write_u8(owner + 0x5EB, platform::read_u8(owner + 0x5EB) | bit);
+    }
+}
+
+/// Recomputes the `+0x48C`/`+0x490` tile scale from a six-float record.
+///
+/// Reads a six-float extent record through `0x80164B20`/`0x80254110`, divides
+/// the `1.0f` reference by its first and sixth entries, then eases `+0xDC` and
+/// `+0xE0` toward `1.0f` with the [`fn_8011a1a0`] interpolation factor.
+///
+/// # Original
+/// - Ghidra: `FUN_801183B0` at `0x801183B0` (160 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/801183b0_FUN_801183b0.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x48C`, `+0x490`, `+0xDC` and `+0xE0`; calls `0x8011A1A0`.
+///
+/// # Safety
+/// `object` must be live and the extent record must be readable.
+///
+/// # Confidence
+/// medium - the arithmetic is literal; the six-float record comes from
+/// `0x80254110`, whose prototype is inferred from the stack layout.
+pub unsafe fn fn_801183b0(object: usize) {
+    let mut source = crate::platform::GuestLocal::new( [0u32; 2]);
+    source[0] = platform::call1(W94_FUN_80164B20, 0);
+    let mut extents = crate::platform::GuestLocal::new( [0f32; 6]);
+    platform::call2(
+        W94_FUN_80254110,
+        source.as_ptr() as u32,
+        extents.as_mut_ptr() as u32,
+    );
+    let one = read_f32(W89_R2_5C20_ONE);
+    write_f32(object + 0x48C, read_f32(W94_R2_5BF4_INV204) * (one / extents[0]));
+    write_f32(object + 0x490, read_f32(W94_R2_5BF0_INV112) * (one / extents[5]));
+    let factor = fn_8011a1a0(object);
+    let x = read_f32(object + 0x48C);
+    write_f32(object + 0xDC, x - ((x - one) as f64 * factor) as f32);
+    let y = read_f32(object + 0x490);
+    write_f32(object + 0xE0, y - ((y - one) as f64 * factor) as f32);
+}
+
+/// Matches a six-float tile span against the `0x802F8FF0` record.
+///
+/// For every child handle of the `0x80168400` list, compares the two
+/// three-float spans at `+0x44` and `+0x50`; when they differ, builds a
+/// `0x30`-byte record through `0x80238750` and marks the child present or
+/// absent with `0x8000D660`.
+///
+/// # Original
+/// - Ghidra: `FUN_80118860` at `0x80118860` (376 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80118860_FUN_80118860.c`
+/// - Removed: the `0x802DCD6C`/`0x802DCDB8` prologue and epilogue pair
+///   (`_savegpr_25`/`_restgpr_25`); the incoming `r3` is the owner and `r4` the
+///   object the export printed as that helper's "return".
+///
+/// # Arguments
+/// * `owner` - record whose `+0x4F4` is passed to `0x8016E3A0` (incoming `r3`).
+/// * `object` - child list object (incoming `r4`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x80168400`, `0x8023B360`, `0x8023B300`, a `+0x08` vtable slot on the
+/// `+0x04` child, `0x80238750`, `0x8016E3A0` and `0x8000D660`.
+///
+/// # Safety
+/// Both records must be live and every child handle must be usable.
+///
+/// # Confidence
+/// medium - the comparison, masks, calls and register roles are literal; the
+/// `+0xEC` table and `+0x10` index of the child are inferred from their use as
+/// an address and an entry stride.
+pub unsafe fn fn_80118860(owner: usize, object: usize) {
+    let mut key = crate::platform::GuestLocal::new( [0u32; 1]);
+    key[0] = platform::call1(W94_FUN_80168400, object as u32);
+    let count = platform::call1(W94_FUN_8023B360, key.as_ptr() as u32);
+    for index in 0..count {
+        let item = platform::call2(W94_FUN_8023B300, key.as_ptr() as u32, index) as usize;
+        let mut spans = crate::platform::GuestLocal::new( [0f32; 6]);
+        for (slot, word) in spans.iter_mut().enumerate() {
+            *word = read_f32(item + 0x44 + slot * 4);
+        }
+        if spans[0] == spans[3] && spans[1] == spans[4] && spans[2] == spans[5] {
+            continue;
+        }
+        let mut node = platform::read_u32(object + 4) as usize;
+        let mut accepted = false;
+        if node != 0 {
+            let mut filter = crate::platform::GuestLocal::new( [W94_DATA_802F8FF0 as u32]);
+            if vcall1(node, 8, filter.as_mut_ptr() as u32) != 0 {
+                accepted = true;
+            }
+        }
+        if !accepted {
+            node = 0;
+        }
+        let offset = if item == 0 {
+            0
+        } else {
+            platform::read_u32(item + 0x10) as usize
+        };
+        let destination = (platform::read_u32(node + 0xEC) as usize).wrapping_add(offset * 0x30);
+        let mut scratch = crate::platform::GuestLocal::new( [0u8; 56]);
+        platform::call3(
+            W94_FUN_80238750,
+            scratch.as_mut_ptr() as u32,
+            spans.as_ptr() as u32,
+            destination as u32,
+        );
+        let found = platform::call2(
+            W94_FUN_8016E3A0,
+            (owner + 0x4F4) as u32,
+            scratch.as_ptr() as u32,
+        );
+        platform::call3(
+            W94_FUN_8000D660,
+            object as u32,
+            index,
+            (found != 0) as u32,
+        );
+    }
+}
+
+/// Subtracts one indexed tile position from another.
+///
+/// Writes `base + 0x498/0x49C/0x4A0` minus the same triple at
+/// `base + index * 0xC`, in `x/y/z` order.
+///
+/// # Original
+/// - Ghidra: `FUN_801189E0` at `0x801189E0` (60 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/801189e0_FUN_801189e0.c`
+///
+/// # Arguments
+/// * `out` - receives the three differences.
+/// * `base` - record base.
+/// * `index` - entry index; entries are `0xC` bytes apart.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes three floats.
+///
+/// # Safety
+/// Both source records and `out..out+0xC` must be readable/writable.
+///
+/// # Confidence
+/// high - the three loads, three stores and the `0xC` stride are literal.
+pub unsafe fn fn_801189e0(out: usize, base: usize, index: i32) {
+    let other = base + index as usize * 0xC;
+    write_f32(out, read_f32(base + 0x498) - read_f32(other + 0x498));
+    write_f32(out + 4, read_f32(base + 0x49C) - read_f32(other + 0x49C));
+    write_f32(out + 8, read_f32(base + 0x4A0) - read_f32(other + 0x4A0));
+}
+
+/// Loads the three course layout strings and reports whether all succeeded.
+///
+/// Fetches the grid record through `0x80118D80`, asks `0x80116340` to build the
+/// `0x20`/`0x24`/`0x2E` layout, model and archive names, and returns `1` only
+/// when every non-zero id produced a name.
+///
+/// # Original
+/// - Ghidra: `FUN_80119060` at `0x80119060` (216 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80119060_FUN_80119060.c`
+/// - Removed: the `0x802DCD74`/`0x802DCDC0` prologue and epilogue pair
+///   (`_savegpr_27`/`_restgpr_27`); the incoming `r3` is the background object
+///   the export printed as that helper's "return", and `r3` is set explicitly
+///   to `ok` before the epilogue `bl` at `+0xC4`.
+///
+/// # Arguments
+/// * `object` - background object, the incoming `r3`.
+///
+/// # Returns
+/// `1` when all requested names were built, otherwise `0`.
+///
+/// # Side effects
+/// Calls `0x80118D80` and `0x80116340` three times; fills five `64`-byte stack
+/// buffers.
+///
+/// # Safety
+/// `object` must be a live background object.
+///
+/// # Confidence
+/// medium - the ladder and buffers are literal; the export prints the return
+/// type as `void` and drops the `0x80118D80` argument, but its callers read the
+/// result and `r3` is explicitly published before the epilogue.
+pub unsafe fn fn_80119060(object: usize) -> u32 {
+    let grid = fn_80118d80(object) as usize;
+    let mut layout_a = crate::platform::GuestLocal::new( [0u8; 64]);
+    let mut layout_b = crate::platform::GuestLocal::new( [0u8; 64]);
+    let mut layout_c = crate::platform::GuestLocal::new( [0u8; 64]);
+    let mut model = crate::platform::GuestLocal::new( [0u8; 64]);
+    let mut archive = crate::platform::GuestLocal::new( [0u8; 88]);
+    let a = platform::call5(
+        W94_FUN_80116340,
+        object as u32,
+        platform::read_u16(grid + 0xA) as u32,
+        layout_a.as_mut_ptr() as u32,
+        model.as_mut_ptr() as u32,
+        archive.as_mut_ptr() as u32,
+    );
+    let b = platform::call5(
+        W94_FUN_80116340,
+        object as u32,
+        platform::read_u16(grid + 0xC) as u32,
+        layout_b.as_mut_ptr() as u32,
+        model.as_mut_ptr() as u32,
+        archive.as_mut_ptr() as u32,
+    );
+    let c = platform::call5(
+        W94_FUN_80116340,
+        object as u32,
+        platform::read_u16(grid + 0xE) as u32,
+        layout_c.as_mut_ptr() as u32,
+        model.as_mut_ptr() as u32,
+        archive.as_mut_ptr() as u32,
+    );
+    let mut ok = 1u32;
+    if platform::read_u16(grid + 0xA) != 0 && a == 0 {
+        ok = 0;
+    }
+    if platform::read_u16(grid + 0xC) != 0 && b == 0 {
+        ok = 0;
+    }
+    if platform::read_u16(grid + 0xE) != 0 && c == 0 {
+        ok = 0;
+    }
+    ok
+}
+
+/// Projects the scene's half-extents into two output floats.
+///
+/// Reads the scene pointer at `r13 - 0x5880`, then stores
+/// `+0x38 + +0x40 * 0.5f` and `+0x3C - +0x44 * 0.5f`.
+///
+/// # Original
+/// - Ghidra: `FUN_80119140` at `0x80119140` (52 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80119140_FUN_80119140.c`
+///
+/// # Arguments
+/// * `out` - receives two floats.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes two floats.
+///
+/// # Safety
+/// `out` must be writable and `r13 - 0x5880` must hold the live scene.
+///
+/// # Confidence
+/// high - the scene pointer, the `0.5f` constant and the two formulas are
+/// literal.
+pub unsafe fn fn_80119140(out: usize) {
+    let scene = platform::read_u32(SDA_5880_PTR) as usize;
+    let half = read_f32(W89_R2_5C10_HALF);
+    write_f32(out, read_f32(scene + 0x38) + read_f32(scene + 0x40) * half);
+    write_f32(out + 4, read_f32(scene + 0x3C) - read_f32(scene + 0x44) * half);
+}
+
+/// Chooses between the `0x80101950` position and the scene-floor fallback.
+///
+/// Evaluates [`fn_8011a1a0`] for `param`; when its absolute value exceeds float
+/// epsilon the helper copies the three words at `0x80101950(0) + 0x378` to the
+/// output, otherwise it copies the scene floor `+0x38` and `+0x3C - 0x44`.
+///
+/// # Original
+/// - Ghidra: `FUN_8011A100` at `0x8011A100` (160 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8011a100_FUN_8011a100.c`
+///
+/// # Arguments
+/// * `out` - receives three position words.
+/// * `param` - selector forwarded to [`fn_8011a1a0`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes three words and may call `0x80101950(0)`.
+///
+/// # Safety
+/// `out` must be writable, the scene pointer must be live, and `0x80101950`
+/// must return a readable object.
+///
+/// # Confidence
+/// medium - the branch and stores are literal; the `0x80101950` argument is
+/// taken from the export and its role is unknown.
+pub unsafe fn fn_8011a100(out: usize, param: u32) {
+    let scene = platform::read_u32(SDA_5880_PTR) as usize;
+    let value = fn_8011a1a0(param as usize);
+    if read_f32(W94_R2_5BE8_EPS) < value.abs() as f32 {
+        let object = platform::call1(W94_FUN_80101950, 0) as usize;
+        platform::write_u32(out, platform::read_u32(object + 0x378));
+        platform::write_u32(out + 4, platform::read_u32(object + 0x37C));
+        platform::write_u32(out + 8, platform::read_u32(object + 0x380));
+    } else {
+        platform::write_u32(out, platform::read_u32(scene + 0x38));
+        let depth = read_f32(scene + 0x44);
+        let floor = read_f32(scene + 0x3C);
+        platform::write_u32(out + 8, platform::read_u32(W89_R2_5C1C_ZERO));
+        write_f32(out + 4, floor - depth);
+    }
+}
+
+/// Dispatches the tile-placement step selected by `+0x4E0`.
+///
+/// Asks `0x80117A10` for the layer counts, then calls the matching
+/// `0x80116D20..0x801177B0` placement routine for classes `1..=7`. Class `0`
+/// and values above `7` do nothing.
+///
+/// # Original
+/// - Ghidra: `FUN_8011A1E0` at `0x8011A1E0` (252 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8011a1e0_FUN_8011a1e0.c`
+///
+/// # Arguments
+/// * `object` - course-background object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x80117A10` and one placement routine.
+///
+/// # Safety
+/// `object` must be live and the class must match the initialised grid.
+///
+/// # Confidence
+/// high - the seven-way ladder and the two output pointers are literal.
+pub unsafe fn fn_8011a1e0(object: usize) {
+    let mut columns = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let mut rows = crate::platform::GuestLocal::<u32>::new( 0u32);
+    fn_80117a10(
+        object,
+        ((columns.as_mut_ptr() as *mut u32)) as usize,
+        ((rows.as_mut_ptr() as *mut u32)) as usize,
+    );
+    let routine = match platform::read_u32(object + 0x4E0) {
+        1 => W94_FUN_80116D20,
+        2 => W94_FUN_80116EF0,
+        3 => W94_FUN_801170B0,
+        4 => W94_FUN_80117260,
+        5 => W94_FUN_80117410,
+        6 => W94_FUN_801175D0,
+        7 => W94_FUN_801177B0,
+        _ => return,
+    };
+    platform::call3(routine, object as u32, *columns, *rows);
+}
+
+/// Rebuilds the eight road quads of the background actor.
+///
+/// Reads the scene centre into a local pair through `0x80119140`, then derives
+/// the X (`local_30`) from the camera/scene height when the game mode is below
+/// two, or from the accumulated `+0x4E8` offset in mode two. The Y
+/// (`local_2c`) comes from the same centre minus the `0x80116B10` lift and a
+/// half-width offset chosen by the `0x80116BB0` side. Three records of two
+/// quads each are then written: X scaled by `+0xDC`, Y by `+0xE0`, and in mode
+/// two each X is folded back inside `720 + 100`.
+///
+/// # Original
+/// - Ghidra: `FUN_80118450` at `0x80118450` (768 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80118450_FUN_80118450.c`
+///
+/// # Arguments
+/// * `this` - course-background controller.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// 18 float writes across the six quads, plus the `+0x4E8` accumulation.
+///
+/// # Safety
+/// `this` must be live and the camera/scene globals must hold live objects.
+///
+/// # Confidence
+/// medium - every branch, scale and store is literal; the quad role and the
+/// `+0x438..+0x448` weights are inferred from their use as per-quad scale.
+pub unsafe fn fn_80118450(this: usize) {
+    let scene = platform::read_u32(SDA_5880_PTR) as usize;
+    let camera = platform::read_u32(SDA_58B0_OBJECT) as usize;
+    let mut centre = crate::platform::GuestLocal::new( [0f32; 2]);
+    fn_80119140(centre.as_mut_ptr() as usize);
+    let mut x = read_f32(INIT_WORD_80377DC8);
+    let mut y = read_f32(INIT_WORD_80377DC8 + 4);
+    let _tail = read_f32(INIT_WORD_80377DC8 + 8);
+    let mode = platform::read_u32(W100_SDA_5478_MODE);
+    if mode < 2 {
+        if read_f32(W100_R2_5BE8_EPS) < read_f32(this + 0x5EC).abs() {
+            x = centre[0] - read_f32(this + 0x5EC);
+        } else {
+            x = centre[0] - read_f32(camera + 0x8FE64);
+        }
+    } else if mode == 2 {
+        let spacing = read_f32(camera + 0x8FEA0) as f64;
+        let mut offset =
+            (read_f32(scene + 0x38) - read_f32(camera + 0x8FEA8)) as f64;
+        let tolerance =
+            (read_f32(W100_R2_5BEC_0_9) as f64 * -spacing) as f32 as f64;
+        if tolerance <= offset {
+            if (read_f32(W100_R2_5BEC_0_9) as f64 * spacing) < offset {
+                offset = (offset - spacing) as f32 as f64;
+            }
+        } else {
+            offset = (offset + spacing) as f32 as f64;
+        }
+        if platform::call1(W100_FUN_800B3B50, 0xFFFF_FFFF) == 0
+            && (platform::read_u8(W100_SDA_5986_INPUT) & 0xF) == 0
+        {
+            write_f32(this + 0x4E8, read_f32(this + 0x4E8) + offset as f32);
+        }
+        x = read_f32(this + 0x4E8);
+    }
+    match fn_80116bb0(this) {
+        0 => {
+            let half = read_f32(scene + 0x44) * read_f32(W100_R2_5C10_HALF);
+            y = ((centre[1] - half) as f64 - fn_80116b10(this)) as f32;
+        }
+        1 => {
+            let half = read_f32(scene + 0x44) * read_f32(W100_R2_5C10_HALF);
+            y = ((centre[1] + half) as f64 - fn_80116b10(this)) as f32;
+        }
+        2 => {
+            y = (centre[1] as f64 - fn_80116b10(this)) as f32;
+        }
+        _ => {}
+    }
+    let zero = read_f32(W100_R2_5C1C_ZERO);
+    let limit = read_f32(W100_R2_5BE4_HUNDRED);
+    let mut quad = 0;
+    while quad < 3 {
+        let record = this + quad * 0x18;
+        write_f32(
+            record + 0x498,
+            x * read_f32(this + 0xDC) * read_f32(record + 0x438),
+        );
+        write_f32(
+            record + 0x49C,
+            y * read_f32(this + 0xE0) * read_f32(record + 0x43C),
+        );
+        write_f32(record + 0x4A0, zero);
+        if mode == 2 {
+            while limit + read_f32(W89_SDA_5388_WIDTH) < read_f32(record + 0x498).abs() {
+                let value = read_f32(record + 0x498);
+                let step = read_f32(W89_SDA_5388_WIDTH);
+                write_f32(record + 0x498, if value <= zero { value + step } else { value - step });
+            }
+        }
+        write_f32(
+            record + 0x4A4,
+            x * read_f32(this + 0xDC) * read_f32(record + 0x444),
+        );
+        write_f32(
+            record + 0x4A8,
+            y * read_f32(this + 0xE0) * read_f32(record + 0x448),
+        );
+        write_f32(record + 0x4AC, zero);
+        if mode == 2 {
+            while limit + read_f32(W89_SDA_5388_WIDTH) < read_f32(record + 0x4A4).abs() {
+                let value = read_f32(record + 0x4A4);
+                let step = read_f32(W89_SDA_5388_WIDTH);
+                write_f32(record + 0x4A4, if value <= zero { value + step } else { value - step });
+            }
+        }
+        quad += 1;
+    }
+}
+
+/// Advances every tile animation of the background actor by one frame.
+///
+/// Runs only while the game is not paused, the low input nibble is clear and
+/// the `0x80375460` variant byte is zero. For each of the 3 x 9 records at
+/// `+0x3C4`, the first clip is advanced against its parent collider and, when
+/// `+0x62C` is set, the second clip is time-scaled from `+0x634` and clamped to
+/// `0x80167B80`'s end time. Two `+0x14` virtuals close each record, then the
+/// `+0x430` record gets the same treatment.
+///
+/// # Original
+/// - Ghidra: `FUN_80118DC0` at `0x80118DC0` (664 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80118dc0_FUN_80118dc0.c`
+///
+/// # Arguments
+/// * `this` - course-background controller owning the tile records.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Advances animation frame counters (`+0x638`) and issues several virtual
+/// calls; no direct field writes outside the animation objects.
+///
+/// # Safety
+/// The collider global must be live and every non-null `+0x3C4` record must
+/// expose its vtable at offset `0`.
+///
+/// # Confidence
+/// medium - the loop bounds and time clamps are literal; `0x80167B80` is
+/// declared `double` and its result is used as a frame limit.
+pub unsafe fn fn_80118dc0(this: usize) {
+    if platform::call1(W100_FUN_800B3B50, 0xFFFF_FFFF) != 0
+        || (platform::read_u8(W100_SDA_5986_INPUT) & 0xF) != 0
+    {
+        return;
+    }
+    let collider = platform::read_u32(SDA_5940_OBJECT) as usize;
+    let parent = platform::read_u32(collider + 0x30) as usize;
+    let reset = platform::read_u8(this + 0x62D) != 0;
+    if reset {
+        platform::write_u8(this + 0x62D, 0);
+    }
+    let variant = platform::read_u32(this + 0x4E4) as usize;
+    if platform::read_u8(W100_DATA_80375460 + variant * 0x80) == 0 {
+        let zero = read_f32(W100_R2_5C1C_ZERO);
+        let mut group = 0;
+        while group < 3 {
+            let mut slot = 0;
+            while slot < 9 {
+                let record = platform::read_u32(this + group * 0x24 + slot * 4 + 0x3C4) as usize;
+                if record != 0 {
+                    let first = platform::read_u32(record) as usize;
+                    if parent != 0 && platform::read_u32(record + 4) != 0 {
+                        w100_call_f64(W100_FUN_80168FE0, zero as f64);
+                        call_f64_u32(
+                            FUN_801680E0,
+                            read_f32(W100_R2_5C20_ONE) as f64,
+                            platform::read_u32(record + 4),
+                        );
+                    }
+                    if platform::read_u8(this + 0x62C) != 0 {
+                        let clip = platform::read_u32(record + 0xC) as usize;
+                        if clip != 0 {
+                            if reset {
+                                platform::write_u32(this + 0x638, platform::read_u32(this + 0x630));
+                            }
+                            let speed = read_f32(this + 0x634);
+                            let mut time = read_f32(this + 0x638);
+                            if (speed as f64) < zero as f64 {
+                                let next = time + speed;
+                                if (next as f64) < zero as f64 {
+                                    time = zero;
+                                } else {
+                                    time = next;
+                                }
+                            } else {
+                                let end = {
+                                    let f = crate::platform::guest_fn!(W100_FUN_80167B80, fn(usize, u32) -> f64);
+                                    f(clip, 0)
+                                };
+                                let next = time + speed;
+                                if (next as f64) < end {
+                                    time = next;
+                                } else {
+                                    let end = {
+                                        let f = crate::platform::guest_fn!(W100_FUN_80167B80, fn(usize, u32) -> f64);
+                                        f(clip, 0)
+                                    };
+                                    time = end as f32;
+                                }
+                            }
+                            write_f32(this + 0x638, time);
+                            call_f64_u32_u32(
+                                W100_FUN_80167B20,
+                                time as f64,
+                                clip as u32,
+                                0,
+                            );
+                        }
+                    }
+                    vcall0(first, 0x1C);
+                }
+                if platform::read_u8(this + 0x62C) == 0 {
+                    let extra = platform::read_u32(record + 0xC) as usize;
+                    if extra != 0 {
+                        vcall0(extra, 0x14);
+                    }
+                }
+                let second = platform::read_u32(record + 8) as usize;
+                if second != 0 {
+                    vcall0(second, 0x14);
+                }
+                slot += 1;
+            }
+            group += 1;
+        }
+    }
+    let owner = platform::read_u32(this + 0x430) as usize;
+    if owner != 0 {
+        let head = platform::read_u32(owner) as usize;
+        if head != 0 {
+            vcall0(head, 0x1C);
+        }
+        let extra = platform::read_u32(owner + 0xC) as usize;
+        if extra != 0 {
+            vcall0(extra, 0x14);
+        }
+        let second = platform::read_u32(owner + 8) as usize;
+        if second != 0 {
+            vcall0(second, 0x14);
+        }
+    }
+}
+
+/// Rebuilds the balloon quad from the scene's half extents.
+///
+/// The quad's four corners are `(-0.5 * scene[+0x40], +0.5 * -scene[+0x40],
+/// +0.5 * scene[+0x44], -0.5 * scene[+0x44])` with scale `1.0` and far plane
+/// `20000.0`. A `0x80164B20(0.5, scene[+0x44], 0)` handle and a 60-byte
+/// matrix buffer built by `0x802540B0` are passed to the six-double emitter.
+///
+/// # Original
+/// - Ghidra: `FUN_80118760` at `0x80118760` (244 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80118760_FUN_80118760.c`
+///
+/// # Arguments
+/// - `this`: balloon actor; `+0x4F4` receives the emitter output.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x80164B20`, `0x802540B0` and `0x8016DEC0`; writes the `+0x4F4`
+/// record through the emitter.
+///
+/// # Safety
+/// `this` and the `r13 - 0x5880` scene must be live.
+///
+/// # Confidence
+/// medium - the two half extents, the constants and the buffer are literal; the
+/// export prints the six emitter operands in a different order from the raw
+/// `fmr` sequence, so this body follows the instruction order
+/// `(f31, f30, f29, f28, f27, f26)` with `f31 = 0.5 * -scene[+0x40]`.
+pub unsafe fn fn_80118760(this: usize) {
+    let half = read_f32(W89_R2_5C10_HALF);
+    let one = read_f32(W89_R2_5C20_ONE);
+    let far = read_f32(W100_R2_5BE0_20000);
+    let scene = platform::read_u32(SDA_5880_PTR) as usize;
+    let depth = read_f32(scene + 0x44);
+    let inner = half * -read_f32(scene + 0x40);
+    let outer = half * depth;
+    let mut handle = crate::platform::GuestLocal::new( call_f64_f64_u32_ret(
+        W94_FUN_80164B20,
+        half as f64,
+        depth as f64,
+        0,
+    ));
+    let mut scratch = crate::platform::GuestLocal::new( [0u32; 15]);
+    platform::call2(
+        W106_FUN_802540B0,
+        ((handle.as_mut_ptr() as *mut u32)) as u32,
+        scratch.as_mut_ptr() as u32,
+    );
+    w106_call_f64x6_u32_u32_u32(
+        W106_FUN_8016DEC0,
+        outer as f64,
+        (-outer) as f64,
+        inner as f64,
+        (-inner) as f64,
+        one as f64,
+        far as f64,
+        (this + 0x4F4) as u32,
+        scratch.as_mut_ptr() as u32,
+        1,
+    );
+}
+
+/// Builds one grid cell's model, layout and quad records.
+///
+/// The function first formats the course background names with
+/// `0x80116340(controller, variant, ...)`, resolves the archive name with
+/// `0x80239E30`, optionally binds the two per-course words from
+/// `0x80375474`/`0x80375478` (through `0x8000F0F0`), then allocates a `0x40`
+/// byte model holder, binds it with `0x80169D90`, and walks the model's entry
+/// list looking for a name that does not start with `"Trans_"` (compared by
+/// `0x802DF098`), which sets the `+0x10` flag on the record.
+///
+/// The main body then allocates a `0x38` byte effect model, binds and commits
+/// it (`0x801650D0`), and when the model's `+0x24` word is zero writes the
+/// `Effect0_d` index matches into the controller's `+0x5F4` short array. When
+/// `extra` is non-zero it also builds the two `0x2C` byte layout records
+/// (`0x80167420` / `0x80165C30`) and applies the `+0x62C` color branch. Finally
+/// it selects the `0x15`/`0x13` or `0xF`/`0xE` animation, and binds `+0xDC`,
+/// `+0x394` to the main record.
+///
+/// # Original
+/// - Ghidra: `FUN_80116430` at `0x80116430` (1,280 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80116430_FUN_80116430.c`
+///
+/// # Arguments
+/// - `controller`: course-background controller; `+0x4E4` selects the mode and
+///   `+0x39C`/`+0x3`/`+0x62C`/`+0xDC`/`+0x394` are used.
+/// - `variant`: halfword forwarded to `0x80116340` (its second argument).
+/// - `records`: 0x240-byte tile record; receives the four child pointers, the
+///   `+0x10`/`+0x11` flags and the `+0x34` byte of the effect model.
+/// - `extra`: non-zero to build the two extra layout records.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates four child objects, binds them, fills the controller's `+0x5F4`
+/// short list and writes `+0x5F4..+0x5FA` through the model entry count.
+///
+/// # Safety
+/// `controller` and `records` must be live; the `r13 - 0x5648` loader must hold
+/// the course archive and the `r13 - 0x6374` string table must be readable.
+///
+/// # Confidence
+/// medium - every call, offset and constant is literal; `0x80116340` is invoked
+/// by address because its archive-handle result is not part of its translated
+/// signature, and `0x80169CD0`/`0x80168D10` receive the freshly allocated
+/// pointer as their dropped argument.
+pub unsafe fn fn_80116430(
+    controller: usize,
+    variant: u32,
+    records: usize,
+    extra: u32,
+) {
+    let mut layout = crate::platform::GuestLocal::new( [0u32; 16]);
+    let mut model = crate::platform::GuestLocal::new( [0u32; 16]);
+    let mut archive = crate::platform::GuestLocal::new( [0u32; 16]);
+    let mut id = crate::platform::GuestLocal::new( platform::call5(
+        W94_FUN_80116340,
+        controller as u32,
+        variant,
+        layout.as_mut_ptr() as u32,
+        model.as_mut_ptr() as u32,
+        archive.as_mut_ptr() as u32,
+    ));
+    let model_id = platform::call2(
+        W94_FUN_80239E30,
+        ((id.as_mut_ptr() as *mut u32)) as u32,
+        archive.as_mut_ptr() as u32,
+    );
+    if platform::call3(W106_FUN_80081BE0, 1, 0x2A, 1) != 0 {
+        let index = platform::read_i32(controller + 0x4E4) as usize;
+        let mut value = crate::platform::GuestLocal::new( model_id);
+        let mut first = crate::platform::GuestLocal::new( platform::read_u32(W106_TBL_80375474 + index * 0x80));
+        platform::call3(
+            W106_FUN_8000F0F0,
+            ((value.as_mut_ptr() as *mut u32)) as u32,
+            1,
+            ((first.as_mut_ptr() as *mut u32)) as u32,
+        );
+        let mut value = crate::platform::GuestLocal::new( model_id);
+        let mut second = crate::platform::GuestLocal::new( platform::read_u32(W106_TBL_80375478 + index * 0x80));
+        platform::call3(
+            W106_FUN_8000F0F0,
+            ((value.as_mut_ptr() as *mut u32)) as u32,
+            2,
+            ((second.as_mut_ptr() as *mut u32)) as u32,
+        );
+    }
+    let _ = platform::call2(FUN_8023A0B0, ((id.as_mut_ptr() as *mut u32)) as u32, model.as_mut_ptr() as u32);
+    let _ = platform::call2(W106_FUN_8023A190, ((id.as_mut_ptr() as *mut u32)) as u32, model.as_mut_ptr() as u32);
+    let holder = platform::call1(FUN_802B9210, 0x40) as usize;
+    let mut main = 0u32;
+    if holder != 0 {
+        main = platform::call1(FUN_80169CD0, holder as u32);
+    }
+    platform::write_u32(records, main);
+    let mut id_word = crate::platform::GuestLocal::new( model_id);
+    platform::call6(
+        W94_FUN_80169D90,
+        main,
+        ((id_word.as_mut_ptr() as *mut u32)) as u32,
+        (controller + 0x39C) as u32,
+        0x60,
+        1,
+        0,
+    );
+    // Walk the model's entry list until a non-`Trans_` name is found.
+    let mut index = 0usize;
+    loop {
+        let count = platform::call1(
+            W94_FUN_8023B360,
+            ((id.as_mut_ptr() as *mut u32)) as u32,
+        ) as usize;
+        if count <= index {
+            break;
+        }
+        let node = platform::call2(
+            W94_FUN_8023B2A0,
+            ((id.as_mut_ptr() as *mut u32)) as u32,
+            index as u32,
+        ) as usize;
+        let node = if platform::read_u32(node + 8) == 0 {
+            0
+        } else {
+            node + platform::read_u32(node + 8) as usize
+        };
+        if platform::call3(
+            W94_FUN_802DF098,
+            node as u32,
+            W106_SDA_6374_TRANS as u32,
+            6,
+        ) == 0
+        {
+            platform::write_u8(records + 0x10, 1);
+            break;
+        }
+        index += 1;
+    }
+    let cell = platform::call2(FUN_8023A0B0, ((id.as_mut_ptr() as *mut u32)) as u32, model.as_mut_ptr() as u32);
+    if cell != 0 {
+        let effect = platform::call1(FUN_802B9210, 0x38) as usize;
+        if effect != 0 {
+            let _ = platform::call1(FUN_80168D10, effect as u32);
+            platform::write_u32(effect, W106_VTABLE_80303408 as u32);
+        }
+        platform::write_u32(records + 4, effect as u32);
+        let mut model_word = crate::platform::GuestLocal::new( model_id);
+        let mut cell_word = crate::platform::GuestLocal::new( cell);
+        platform::call5(
+            W106_FUN_801650D0,
+            effect as u32,
+            ((model_word.as_mut_ptr() as *mut u32)) as u32,
+            ((cell_word.as_mut_ptr() as *mut u32)) as u32,
+            (controller + 0x39C) as u32,
+            0,
+        );
+        let _ = vcall1(
+            platform::read_u32(records) as usize,
+            0x18,
+            platform::read_u32(records + 4),
+        );
+        if platform::read_i32(cell as usize + 0x24) == 0 {
+            let _ = call_f64_u32(
+                FUN_801680E0,
+                read_f32(W89_R2_5C1C_ZERO) as f64,
+                platform::read_u32(records + 4),
+            );
+            platform::write_u8(platform::read_u32(records + 4) as usize + 0x34, 1);
+            platform::write_u8(records + 0x11, 1);
+            let mut cursor = controller;
+            let mut matched = 0usize;
+            let mut entry = 0usize;
+            loop {
+                let count = platform::call1(
+                    W106_FUN_8023B8C0,
+                    ((id.as_mut_ptr() as *mut u32)) as u32,
+                ) as usize;
+                if entry >= count {
+                    break;
+                }
+                let node = platform::call2(
+                    W94_FUN_8023B300,
+                    ((id.as_mut_ptr() as *mut u32)) as u32,
+                    entry as u32,
+                ) as usize;
+                let node = if platform::read_u32(node + 8) == 0 {
+                    0
+                } else {
+                    node + platform::read_u32(node + 8) as usize
+                };
+                let mut name = crate::platform::GuestLocal::new( [0u8; 16]);
+                platform::call4(
+                    FUN_802E16E8,
+                    name.as_mut_ptr() as u32,
+                    0x10,
+                    W106_STR_EFFECT0 as u32,
+                    (matched + 1) as u32,
+                );
+                if platform::call2(
+                    W106_FUN_802E1C88,
+                    node as u32,
+                    name.as_mut_ptr() as u32,
+                ) != 0
+                {
+                    platform::write_u16(cursor + 0x5F4, entry as u16);
+                    cursor += 2;
+                    matched += 1;
+                }
+                entry += 1;
+            }
+        } else {
+            let _ = call_f64_u32(
+                FUN_801680E0,
+                read_f32(W89_R2_5C20_ONE) as f64,
+                platform::read_u32(records + 4),
+            );
+            platform::write_u8(platform::read_u32(records + 4) as usize + 0x34, 0);
+        }
+    }
+    if extra != 0 {
+        let third = platform::call2(
+            W94_FUN_8023A270,
+            ((id.as_mut_ptr() as *mut u32)) as u32,
+            model.as_mut_ptr() as u32,
+        );
+        if third != 0 {
+            let object = platform::call1(FUN_802B9210, 0x2C) as usize;
+            if object != 0 {
+                platform::write_u32(object, W106_VTABLE_803295D8 as u32);
+                platform::write_u32(object + 4, 0);
+                platform::write_u32(object + 8, 0);
+                platform::call1(FUN_8016A5E0, (object + 0xC) as u32);
+                platform::write_u32(object, W106_VTABLE_80329578 as u32);
+                platform::write_u32(object + 0x28, 0);
+            }
+            platform::write_u32(records + 0xC, object as u32);
+            let mut model_word = crate::platform::GuestLocal::new( model_id);
+            let mut third_word = crate::platform::GuestLocal::new( third);
+            platform::call7(
+                W94_FUN_80167420,
+                object as u32,
+                ((model_word.as_mut_ptr() as *mut u32)) as u32,
+                ((third_word.as_mut_ptr() as *mut u32)) as u32,
+                (controller + 0x39C) as u32,
+                0,
+                1,
+                0,
+            );
+            if platform::read_u8(controller + 0x62C) as i8 == 0 {
+                let _ = platform::call3(W89_FUN_80167B60, object as u32, 0, 0);
+            } else {
+                let zero = read_f32(W89_R2_5C1C_ZERO) as f64;
+                w106_call_f64_u32_u32(W106_FUN_80167BA0, zero, object as u32, 0);
+                w106_call_f64_u32_u32(W106_FUN_80167B40, zero, object as u32, 0);
+                let _ = platform::call3(W89_FUN_80167B60, object as u32, 1, 0);
+            }
+            let _ = vcall1(
+                platform::read_u32(records) as usize,
+                0x18,
+                platform::read_u32(records + 0xC),
+            );
+        }
+        let second = platform::call2(
+            W106_FUN_8023A190,
+            ((id.as_mut_ptr() as *mut u32)) as u32,
+            model.as_mut_ptr() as u32,
+        );
+        if second != 0 {
+            let object = platform::call1(FUN_802B9210, 0x2C) as usize;
+            if object != 0 {
+                platform::write_u32(object, W106_VTABLE_803295D8 as u32);
+                platform::write_u32(object + 4, 0);
+                platform::write_u32(object + 8, 0);
+                platform::call1(FUN_8016A5E0, (object + 0xC) as u32);
+                platform::write_u32(object, W106_VTABLE_80329518 as u32);
+                platform::write_u32(object + 0x28, 0);
+            }
+            platform::write_u32(records + 8, object as u32);
+            let mut model_word = crate::platform::GuestLocal::new( model_id);
+            let mut second_word = crate::platform::GuestLocal::new( second);
+            platform::call6(
+                W106_FUN_80165C30,
+                object as u32,
+                ((model_word.as_mut_ptr() as *mut u32)) as u32,
+                ((second_word.as_mut_ptr() as *mut u32)) as u32,
+                (controller + 0x39C) as u32,
+                0,
+                1,
+            );
+            let _ = platform::call3(W106_FUN_80166340, object as u32, 0, 0);
+            let _ = vcall1(
+                platform::read_u32(records) as usize,
+                0x18,
+                platform::read_u32(records + 8),
+            );
+        }
+    }
+    let head = platform::read_u32(records);
+    if call0_u32(W106_FUN_80089030) == 0 {
+        if platform::read_i32(controller + 0x4E4) == 0 {
+            let _ = platform::call3(W94_FUN_8016A2A0, head, 0x15, 1);
+        } else {
+            let _ = platform::call3(W94_FUN_8016A2A0, head, 0x13, 0);
+        }
+    } else if platform::read_i32(controller + 0x4E4) == 0 {
+        let _ = platform::call3(W94_FUN_8016A2A0, head, 0xF, 0xFFFF_FFFF);
+    } else {
+        let _ = platform::call3(W94_FUN_8016A2A0, head, 0xE, 0xFFFF_FFFF);
+    }
+    platform::call2(FUN_8016A150, head, (controller + 0xDC) as u32);
+    platform::call1(W106_FUN_80064BE0, head);
+    platform::call2(W106_FUN_8016A000, head, (controller + 0x394) as u32);
+}
+
+/// Rebuilds the whole `3 x 9` background grid.
+///
+/// [`fn_80117ac0`] resets the grid, then 27 `0x240`-byte tile records are
+/// allocated from `0x802B9210` and built with [`fn_80116430`]; the row variant
+/// halfword comes from `0x80118D80` (`+0xA`, `+0xC`, `+0xE`) and the `+0x5E4`
+/// count is bumped once per set bit of `+0x5EB`. The optional tenth tile
+/// (`+0x104`, always row `1`) exists only when `0x80081BE0(1,1,1)` is non-zero.
+/// The tail seeds the per-row `+0x438`/`+0x43C` and `+0x444`/`+0x448` pairs from
+/// `0x80116A70`/`0x80116AC0` and, when `0x80118D80` selects a second grid,
+/// divides the difference by the tile count through the signed-to-double bias
+/// idiom.
+///
+/// # Original
+/// - Ghidra: `FUN_80117DC0` at `0x80117DC0` (1,512 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80117dc0_FUN_80117dc0.c`
+///
+/// # Arguments
+/// - `controller`: course-background controller; writes `+0x3C4..+0x42C`,
+///   `+0x430`, `+0x434`, `+0x5E4` and `+0x438..+0x478`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates up to 28 records, fills 27 grid slots and one optional slot.
+///
+/// # Safety
+/// `controller` must be live and its grid records writable for `0x240` bytes.
+///
+/// # Confidence
+/// medium - the allocation, the 27-record walk, the bit ladder and the two
+/// interpolation formulas are literal; the export's initial `GQR0` block only
+/// spills unused incoming paired-single registers and is not reproduced.
+pub unsafe fn fn_80117dc0(controller: usize) {
+    fn_80117ac0(controller);
+    platform::write_u32(controller + 0x5E4, 0);
+    for row in 0..3usize {
+        for column in 0..9usize {
+            let record = platform::call1(FUN_802B9210, 0x240) as usize;
+            if record != 0 {
+                platform::call5(
+                    FUN_802DC9A0,
+                    (record + 0x18) as u32,
+                    W106_FUN_8009AEC0 as u32,
+                    W106_FUN_80046410 as u32,
+                    0x114,
+                    2,
+                );
+            }
+            platform::write_u32(controller + 0x3C4 + row * 0x24 + column * 4, record as u32);
+            let first = (column == 0) as u32;
+            platform::write_u32(record, 0);
+            platform::write_u32(record + 4, 0);
+            platform::write_u32(record + 8, 0);
+            platform::write_u32(record + 0xC, 0);
+            platform::write_u8(record + 0x10, 0);
+            platform::write_u8(record + 0x11, 0);
+            platform::write_u8(record + 0x12, 0);
+            platform::write_u8(record + 0x13, 0);
+            platform::write_u8(record + 0x14, 0);
+            let grid = fn_80118d80(controller) as usize;
+            let variant = match row {
+                0 => platform::read_u16(grid + 0xA),
+                1 => platform::read_u16(grid + 0xC),
+                2 => platform::read_u16(grid + 0xE),
+                _ => 0,
+            };
+            fn_80116430(controller, variant as u32, record, first);
+        }
+        let slot = platform::read_u32(controller + row * 0x24 + 0x3C4) as usize;
+        let mut key = crate::platform::GuestLocal::new( platform::call1(W94_FUN_80168400, platform::read_u32(slot)));
+        fn_80117c50(controller as u32, row as u32, ((key.as_mut_ptr() as *mut u32)) as usize);
+    }
+    let mode = platform::call3(W106_FUN_80081BE0, 1, 1, 1);
+    platform::write_u32(controller + 0x434, if mode == 0 { 3 } else { 1 });
+    if platform::read_i32(controller + 0x434) == 3 {
+        platform::write_u32(controller + 0x430, 0);
+    } else {
+        let record = platform::call1(FUN_802B9210, 0x240) as usize;
+        if record != 0 {
+            platform::call5(
+                FUN_802DC9A0,
+                (record + 0x18) as u32,
+                W106_FUN_8009AEC0 as u32,
+                W106_FUN_80046410 as u32,
+                0x114,
+                2,
+            );
+        }
+        platform::write_u32(controller + 0x430, record as u32);
+        platform::write_u32(record, 0);
+        platform::write_u32(record + 4, 0);
+        platform::write_u32(record + 8, 0);
+        platform::write_u32(record + 0xC, 0);
+        platform::write_u8(record + 0x10, 0);
+        platform::write_u8(record + 0x11, 0);
+        platform::write_u8(record + 0x12, 0);
+        platform::write_u8(record + 0x13, 0);
+        platform::write_u8(record + 0x14, 0);
+        fn_80116430(controller, 0x104, record, 1);
+    }
+    if platform::read_u32(controller + 0x430) != 0 {
+        let slot = platform::read_u32(controller + 0x430) as usize;
+        let mut key = crate::platform::GuestLocal::new( platform::call1(W94_FUN_80168400, platform::read_u32(slot)));
+        fn_80117c50(
+            controller as u32,
+            platform::read_u32(controller + 0x434),
+            ((key.as_mut_ptr() as *mut u32)) as usize,
+        );
+    }
+    let flags = platform::read_u8(controller + 0x5EB);
+    for bit in [1u8, 2, 4, 8, 0x10, 0x20] {
+        if flags & bit != 0 {
+            let count = platform::read_i32(controller + 0x5E4);
+            platform::write_u32(controller + 0x5E4, (count + 1) as u32);
+        }
+    }
+    let zero = read_f32(W89_R2_5C1C_ZERO);
+    for offset in [
+        0x43Cu16, 0x438, 0x448, 0x444, 0x454, 0x450, 0x460, 0x45C, 0x46C, 0x468, 0x478, 0x474,
+    ] {
+        write_f32(controller + offset as usize, zero);
+    }
+    let first_a = fn_80116a70(controller, 0);
+    let first_b = fn_80116ac0(controller, 0);
+    write_f32(controller + 0x438, first_a as f32);
+    write_f32(controller + 0x43C, first_b as f32);
+    if fn_80118da0(controller) == 0 {
+        let mut cursor = controller;
+        let count = platform::read_i32(controller + 0x5E4);
+        let mut row = 1;
+        while row < count {
+            write_f32(cursor + 0x444, first_a as f32);
+            write_f32(cursor + 0x448, first_b as f32);
+            cursor += 0xC;
+            row += 1;
+        }
+        return;
+    }
+    let bias = W89_R2_5C08_BIAS;
+    let count = platform::read_u32(controller + 0x5E4);
+    let delta = signed_to_double(count as i32, bias);
+    let second_a = fn_80116a70(controller, 1);
+    let mut step_a = (((first_a - second_a) as f32) / (delta as f32)).abs() as f64;
+    let second_b = fn_80116ac0(controller, 1);
+    let mut step_b = (((first_b - second_b) as f32) / (delta as f32)).abs();
+    if (read_f32(controller + 0x438) - (step_a * (delta as f32 as f64)) as f32) <= 0.0
+        || (read_f32(controller + 0x43C) - (step_b * (delta as f32)) as f64 as f32) <= 0.0
+    {
+        let count = platform::read_u32(controller + 0x5E4);
+        let delta = signed_to_double(count as i32, bias);
+        let half = read_f32(W89_R2_5C10_HALF);
+        step_a = ((half * read_f32(controller + 0x438)) / (delta as f32)) as f64;
+        step_b = (half * read_f32(controller + 0x43C)) / (delta as f32);
+    }
+    let mut used = 0u32;
+    let mut cursor = controller;
+    for pair in 0..3usize {
+        if platform::read_u8(controller + 0x5EB) & (1 << (pair * 2)) as u8 == 0 {
+            write_f32(cursor + 0x43C, zero);
+            write_f32(cursor + 0x438, zero);
+        } else {
+            let offset = signed_to_double(used as i32, bias) as f32;
+            write_f32(
+                cursor + 0x438,
+                (first_a - (step_a * offset as f64) as f32 as f64) as f32,
+            );
+            write_f32(
+                cursor + 0x43C,
+                (first_b - (step_b * offset) as f64) as f32,
+            );
+            used += 1;
+        }
+        if platform::read_u8(controller + 0x5EB) & (1 << (pair * 2 + 1)) as u8 == 0 {
+            write_f32(cursor + 0x448, zero);
+            write_f32(cursor + 0x444, zero);
+        } else {
+            let offset = signed_to_double(used as i32, bias) as f32;
+            write_f32(
+                cursor + 0x444,
+                (first_a - (step_a * offset as f64) as f32 as f64) as f32,
+            );
+            write_f32(
+                cursor + 0x448,
+                (first_b - (step_b * offset) as f64) as f32,
+            );
+            used += 1;
+        }
+        cursor += 0x18;
+    }
+}
+
+/// Re-binds every visible tile record and posts the closest one as a sound.
+///
+/// In plain English: one frame after the background becomes active, walk the
+/// three visible grid groups, ask every tile record's model for the screen
+/// position of both of its clips, apply the volcano effect to each clip while
+/// remembering the clip closest to the projected scene centre, and post sound
+/// event `0x2CD` at that closest position. On every later frame the same walk
+/// only refreshes the per-clip bind byte through vtable slot `+0xB0`.
+///
+/// The collider object at `r13 - 0x5940` carries a "already armed" word at
+/// `+0x30`: the body clears it and takes the first-frame path when it was
+/// non-zero, and the refresh-only path when it was already zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80119240` at `0x80119240` (608 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80119240_FUN_80119240.c`
+///
+/// # Arguments
+/// - `this`: course-background controller; reads `+0x4E4`, `+0x3C4..+0x430`
+///   and `+0x5F4`/`+0x5F6`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to 54 virtual calls through [`fn_801191e0`] or
+/// [`wm_volcano_effect_apply`], one collider word clear, and one
+/// `0x8006A4B0` + `0x80198C30` sound post on the first frame.
+///
+/// # Safety
+/// `this` must be live; the collider, the scene object read by
+/// [`fn_80119140`] and the sound object at `r13 - 0x5920` must be non-null;
+/// every non-null tile record must expose a readable vtable.
+///
+/// # Confidence
+/// medium - the gate, the three loop bounds, the two vtable helpers, the
+/// distance test and the sound post are literal. The exported record has no
+/// declared argument and starts with `iVar9 = FUN_802dcd60()`; that address is
+/// `__savegprlr_22`, which does not write `r3`, so the object is the incoming
+/// `r3` and is modelled as `this`. The bytes at `+0x11` and `+0x14` are read as
+/// the record's "exists"/"hit" flags because `0x80119C50` writes `+0x14`, and
+/// `+0x5F4`/`+0x5F6` are the per-clip selector halfwords forwarded to
+/// `0x80168230` (role inferred from the call shape).
+pub unsafe fn fn_80119240(this: usize) {
+    // observed: `(FUN_800b3b50(0xffffffff) == 0 && (r13-0x5986 & 0xF) == 0)
+    // && *(int *)(this + 0x4E4) != 1` guards the whole body.
+    if platform::call1(W100_FUN_800B3B50, 0xFFFF_FFFF) != 0
+        || (platform::read_u8(W100_SDA_5986_INPUT) & 0xF) != 0
+        || platform::read_u32(this + 0x4E4) == 1
+    {
+        return;
+    }
+
+    let collider = platform::read_u32(SDA_5940_OBJECT) as usize;
+    let refreshing = platform::read_u32(collider + 0x30) == 0;
+    if !refreshing {
+        platform::write_u32(collider + 0x30, 0);
+    }
+
+    let mut centre = crate::platform::GuestLocal::new( [0f32; 2]);
+    fn_80119140(centre.as_mut_ptr() as usize);
+
+    // observed: the best position starts at the scene centre projected by
+    // `0x80119140`, with `0.0` for Z, and the best distance at `1e6`.
+    let mut best = crate::platform::GuestLocal::new( [0f32; 3]);
+    best[0] = centre[0];
+    best[1] = centre[1];
+    best[2] = read_f32(W89_R2_5C1C_ZERO);
+    let mut nearest = read_f32(W100_R2_5BB4_1E6) as f64;
+
+    let mut group = 0;
+    while group < 3 {
+        let mut slot = 0;
+        while slot < 9 {
+            let record =
+                platform::read_u32(this + group * 0x24 + slot * 4 + 0x3C4) as usize;
+            if record != 0 {
+                let head = platform::read_u32(record) as usize;
+                if head != 0
+                    && platform::read_u8(record + 0x11) != 0
+                    && platform::read_u8(record + 0x14) != 0
+                {
+                    let mut clip: i32 = 0;
+                    while clip < 2 {
+                        let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+                        // observed: both branches ask `0x80168230` for the clip
+                        // position with the per-clip halfword at `+0x5F4`.
+                        fn_80119230(
+                            this as u32,
+                            head as u32,
+                            platform::read_u16(this + 0x5F4 + clip as usize * 2) as u32,
+                            position.as_mut_ptr() as u32,
+                        );
+                        if refreshing {
+                            if platform::read_u8(record + clip as usize + 0x12) != 0 {
+                                // observed: `FUN_801191e0` (slot `+0xB0`).
+                                fn_801191e0(record, position.as_mut_ptr() as u32, clip);
+                            }
+                        } else {
+                            // observed: `FUN_80119180` (slot `+0xA0`, volcano).
+                            wm_volcano_effect_apply(
+                                record,
+                                position.as_mut_ptr() as u32,
+                                clip as usize,
+                            );
+                            let dx = (position[0] - centre[0]) as f64;
+                            let dy = (position[1] - centre[1]) as f64;
+                            let distance = dx * dx + dy * dy;
+                            if distance < nearest {
+                                best = position;
+                                nearest = distance;
+                            }
+                        }
+                        clip += 1;
+                    }
+                }
+            }
+            slot += 1;
+        }
+        group += 1;
+    }
+
+    if !refreshing {
+        let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
+        platform::call2(
+            FUN_8006A4B0,
+            record.as_mut_ptr() as u32,
+            best.as_ptr() as u32,
+        );
+        platform::call4(
+            FUN_80198C30,
+            platform::read_u32(SDA_5920_WORD),
+            0x2CD,
+            record.as_ptr() as u32,
+            0,
+        );
+    }
+}
+
+/// Rebuilds the rail matrix at `+0x5FC` from the first non-empty grid cell of
+/// the current column.
+///
+/// In plain English: look up the row of the current column in the grid at
+/// `+0x3B8` (the class word `9` marks an empty cell, so it is the first cell
+/// whose class is not `9`), store that row in `+0x5FA`, take the cell's X/Y
+/// plus the `+0x480`/`+0x484` offsets and the `0x8011A100` base position, and
+/// compose the rail matrix from the lift (`0x80116B10`), the depth
+/// (`scene + 0x44`), the two rotation sources (`+0x498`/`+0x49C`) and the
+/// `+0xDC`/`+0xE0` scale. `+0x5F0` selects the variant that drops the
+/// horizontal cell term; a zero size class (`0x8011A1A0`) selects the short
+/// fallback chain.
+///
+/// # Original
+/// - Ghidra: `FUN_801194A0` at `0x801194A0` (1960 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/801194a0_FUN_801194a0.c`
+///
+/// # Arguments
+/// - `this`: course-background controller; writes `+0x5FA` and the twelve
+///   words of `+0x5FC`, reads `+0x3B8`, `+0x480`, `+0x484`, `+0x498`,
+///   `+0x49C`, `+0x5EC`, `+0x5F0`, `+0x5F8` and `+0xDC`/`+0xE0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One halfword store, one `0x8011A100` base read, one `0x8011A1A0` size
+/// query, and eight to eleven matrix builds/concatenations.
+///
+/// # Safety
+/// `this + 0x3B8` must point at the full 66 x 34 grid and `+0x5FC` must be
+/// writable for twelve floats.
+///
+/// # Confidence
+/// low - the scan (including the `9` class test), the cell arithmetic, the
+/// branch on `+0x5F0`, the size-class guard and every printed operand are
+/// literal. Four `0x801C0BD0` sites drop all three float arguments in the
+/// export (`FUN_801c0bd0(param_1 + 0x5fc)` and the two `auStack_*` sites);
+/// they are reconstructed as the all-zero translation used for identity
+/// builds elsewhere in this module (for example [`fn_8011f1d0`]), but the
+/// export alone cannot confirm the dropped operands. The four calls are
+/// therefore the only unverified part of the body.
+pub unsafe fn fn_801194a0(this: usize) {
+    let scene = platform::read_u32(SDA_5880_PTR) as usize;
+    let grid = platform::read_u32(this + 0x3B8) as usize;
+    let column = platform::read_u16(this + 0x5F8) as u32;
+
+    // observed: `iVar7 = 0x231` four-cell steps = 561 * 4 = 2244 = 66 * 34
+    // cells; `pfVar4[3] != 1.26117e-44` is the class word compared as a float,
+    // and that constant is bit pattern `9` (the empty-cell marker).
+    let mut cell = grid;
+    let mut index = 0u32;
+    while index < 0x8C4 {
+        if platform::read_u32(cell + 0xC) != 9 && index % 0x42 == column {
+            platform::write_u16(this + 0x5FA, (index / 0x42) as u16);
+            break;
+        }
+        index += 1;
+        cell += 0x10;
+    }
+
+    // observed: both terms are narrowed to `float` before use.
+    let cell_x = (read_f32(cell) as f64 + read_f32(this + 0x480) as f64) as f32;
+    let cell_y = (read_f32(cell + 4) as f64 + read_f32(this + 0x484) as f64) as f32;
+    let size = fn_8011a1a0(this);
+
+    let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
+    fn_8011a100(probe.as_mut_ptr() as usize, this as u32);
+    let depth = read_f32(scene + 0x44) as f64;
+
+    let mut buffer = crate::platform::GuestLocal::new( [0f32; 12]);
+    if (size.abs() as f32) <= read_f32(W94_R2_5BE8_EPS) {
+        w114_translate(
+            this + 0x5FC,
+            probe[0] as f64,
+            probe[1] as f64,
+            probe[2] as f64,
+        );
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            -(read_f32(this + 0x498) as f64),
+            -(read_f32(this + 0x49C) as f64),
+            0.0,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        call_f64_f64_f64_u32(
+            W107_FUN_801C0C60,
+            read_f32(this + 0xDC) as f64,
+            read_f32(this + 0xE0) as f64,
+            read_f32(W89_R2_5C20_ONE) as f64,
+            buffer.as_mut_ptr() as u32,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        if fn_80116bb0(this) == 1 {
+            w114_translate(buffer.as_mut_ptr() as usize, 0.0, depth, 0.0);
+            w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        }
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            -(probe[0] as f64),
+            -(probe[1] as f64),
+            -(probe[2] as f64),
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            0.0,
+            probe[1] as f64,
+            probe[2] as f64,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            cell_x as f64,
+            cell_y as f64,
+            0.0,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+    } else {
+        probe[2] = read_f32(W89_R2_5C1C_ZERO);
+        probe[0] -= read_f32(this + 0x5EC);
+        probe[1] -= read_f32(W89_R2_5C10_HALF) * read_f32(scene + 0x44);
+
+        w114_translate(
+            this + 0x5FC,
+            probe[0] as f64,
+            probe[1] as f64,
+            probe[2] as f64,
+        );
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        if fn_80116bb0(this) == 1 {
+            w114_translate(buffer.as_mut_ptr() as usize, 0.0, depth, 0.0);
+            w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        }
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            -(read_f32(this + 0x498) as f64),
+            -(read_f32(this + 0x49C) as f64),
+            0.0,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+
+        if platform::read_u32(this + 0x5F0) == 0 {
+            w114_translate(buffer.as_mut_ptr() as usize, cell_x as f64, 0.0, 0.0);
+            w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        }
+
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, fn_80116b10(this), 0.0);
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        call_f64_f64_f64_u32(
+            W107_FUN_801C0C60,
+            read_f32(this + 0xDC) as f64,
+            read_f32(this + 0xE0) as f64,
+            read_f32(W89_R2_5C20_ONE) as f64,
+            buffer.as_mut_ptr() as u32,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            -(probe[0] as f64),
+            -(probe[1] as f64),
+            -(probe[2] as f64),
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            probe[0] as f64,
+            probe[1] as f64,
+            probe[2] as f64,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+
+        if platform::read_u32(this + 0x5F0) == 0 {
+            w114_translate(buffer.as_mut_ptr() as usize, 0.0, cell_y as f64, 0.0);
+        } else {
+            w114_translate(
+                buffer.as_mut_ptr() as usize,
+                cell_x as f64,
+                cell_y as f64,
+                0.0,
+            );
+        }
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+    }
+}
+
+/// Marks every tile record that projects onto the screen and binds its
+/// transform.
+///
+/// In plain English: clear the "on screen" byte at `+0x14` of all 27 class
+/// records plus the extra `+0x430` record, then walk the whole 66 x 34 grid.
+/// For each cell whose class is not `9`, build its matrix from `+0x5FC` with
+/// the translation moved by the cell's distance from the current column
+/// (`+0x5F8`) and row (`+0x5FA`), project each of the six clip slots enabled
+/// by the per-class mask byte at `+0x5E8` into the screen rectangle, and on a
+/// hit mark the next free record of that class and bind the matrix into it.
+/// The extra record is used for column `1` of the class named by `+0x434`.
+///
+/// # Original
+/// - Ghidra: `FUN_80119C50` at `0x80119C50` (1200 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80119c50_FUN_80119c50.c`
+///
+/// # Arguments
+/// - `this`: course-background controller; reads `+0x3B8`, `+0x3C4..+0x434`,
+///   `+0x5E8 + class`, `+0x5F8`, `+0x5FA` and `+0x5FC..+0x628`, writes the
+///   `+0x14` byte of every tile record.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// 28 byte clears, up to 2244 grid-cell visits, up to 13464 rectangle tests,
+/// and one matrix bind (three calls) per hit record.
+///
+/// # Safety
+/// `this` must be live, every non-null record pointer in `+0x3C4..+0x430`
+/// must be a writable tile record, the grid at `+0x3B8` must hold 2244 cells,
+/// and the scene object at `r13 - 0x5880` must be live.
+///
+/// # Confidence
+/// medium - every guard, offset, rectangle term and matrix call is literal.
+/// The class word is read as an integer and `9` is the empty marker (the same
+/// value the export prints as `1.26117e-44` in [`fn_801194a0`]); the bytes at
+/// `+0x11`, `+0x14` and `+0x10` are read as the record's "exists", "on screen"
+/// and "inset" flags from their use here and in [`fn_80119240`]. The two
+/// null-guards on the record pointers are host-safety additions: the export
+/// dereferences `+0x3C4..+0x430` unconditionally because the constructor
+/// always fills them.
+pub unsafe fn fn_80119c50(this: usize) {
+    // observed: 27 record pointers at `+0x3C4 + n * 4`, then `+0x430`.
+    let mut index = 0;
+    while index < 27 {
+        let record = platform::read_u32(this + 0x3C4 + index * 4) as usize;
+        if record != 0 {
+            platform::write_u8(record + 0x14, 0);
+        }
+        index += 1;
+    }
+    let extra = platform::read_u32(this + 0x430) as usize;
+    if extra != 0 {
+        platform::write_u8(extra + 0x14, 0);
+    }
+
+    let scene = platform::read_u32(SDA_5880_PTR) as usize;
+    // observed: rectangle B is `(scene+0x38, scene+0x3C - scene+0x44)` and
+    // `(scene+0x38 + scene+0x40, scene+0x3C)`.
+    let mut screen = crate::platform::GuestLocal::new( [0f32; 4]);
+    screen[0] = read_f32(scene + 0x38);
+    screen[1] = read_f32(scene + 0x3C) - read_f32(scene + 0x44);
+    screen[2] = read_f32(scene + 0x38) + read_f32(scene + 0x40);
+    screen[3] = read_f32(scene + 0x3C);
+
+    let scale_x = read_f32(this + 0xDC);
+    let column_pitch = read_f32(W89_SDA_5388_WIDTH);
+    let row_pitch = read_f32(W89_SDA_5380_HEIGHT);
+    let half_cell_x = scale_x * read_f32(W89_SDA_5384_HALF_WIDTH);
+    let half_cell_y = scale_x * read_f32(W89_SDA_537C_HALF_HEIGHT);
+    let column = platform::read_u16(this + 0x5F8) as i32;
+    let row_base = platform::read_u16(this + 0x5FA) as i32;
+    let special = platform::read_u32(this + 0x434) as i32;
+    let grid = platform::read_u32(this + 0x3B8) as usize;
+    let mut next = [0i32; 3];
+
+    let mut cell = grid;
+    let mut row = 0i32;
+    loop {
+        let mut column_index = 0u32;
+        while column_index < 0x42 {
+            let class = platform::read_u32(cell + 0xC) as i32;
+            if class != 9 {
+                let group = this + class as usize * 0x24;
+                let mut record = platform::read_u32(group + 0x3C4) as usize;
+                if class == special && column_index == 1 {
+                    record = platform::read_u32(this + 0x430) as usize;
+                }
+
+                // observed: the twelve words of `+0x5FC` with the translation
+                // X/Y replaced from the cell's column/row distance.
+                let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
+                let mut word = 0;
+                while word < 12 {
+                    matrix[word] = read_f32(this + 0x5FC + word * 4);
+                    word += 1;
+                }
+                matrix[3] = read_f32(this + 0x608)
+                    + scale_x * (column_pitch * (column_index as i32 - column) as f32);
+                matrix[7] = read_f32(this + 0x618)
+                    - read_f32(this + 0xE0) * (row_pitch * (row - row_base) as f32);
+
+                let mask = platform::read_u8(this + class as usize + 0x5E8);
+                let mut hit = false;
+                let mut clip = 0;
+                while clip < 6 {
+                    if (1u32 << clip) & mask as u32 != 0 {
+                        let mut corner = crate::platform::GuestLocal::new( [0f32; 3]);
+                        fn_801189e0(corner.as_mut_ptr() as usize, this, clip);
+                        let centre_x = matrix[3] + corner[0];
+                        let centre_y = matrix[7] + corner[1];
+                        let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+                        rect[0] = centre_x - half_cell_x;
+                        rect[1] = centre_y - half_cell_y;
+                        rect[2] = centre_x + half_cell_x;
+                        rect[3] = centre_y + half_cell_y;
+                        if platform::read_u32(record + 4) != 0 {
+                            rect[0] -= scale_x * column_pitch;
+                        }
+                        if platform::read_u8(record + 0x10) != 0 {
+                            rect[0] -= read_f32(W89_R2_5C10_HALF) * (scale_x * column_pitch);
+                        }
+                        // observed: `0x800B3100` is passed a first `f64`
+                        // (`8.0`) that its body ignores, then four corner
+                        // pointers; the translated callee takes four pointers.
+                        if platform::call4(
+                            W106_FUN_800B3100,
+                            rect.as_ptr() as u32,
+                            (rect.as_ptr() as usize + 8) as u32,
+                            screen.as_ptr() as u32,
+                            (screen.as_ptr() as usize + 8) as u32,
+                        ) != 0
+                        {
+                            hit = true;
+                            break;
+                        }
+                    }
+                    clip += 1;
+                }
+
+                if hit {
+                    if extra != 0 && record == extra {
+                        platform::write_u8(extra + 0x14, 1);
+                    } else if (class as usize) < 3 {
+                        let filled = next[class as usize];
+                        if filled < 9 {
+                            next[class as usize] = filled + 1;
+                            let next_record = platform::read_u32(
+                                group + filled as usize * 4 + 0x3C4,
+                            ) as usize;
+                            platform::write_u8(next_record + 0x14, 1);
+                            record = next_record;
+                        } else {
+                            hit = false;
+                        }
+                    } else {
+                        hit = false;
+                    }
+                }
+
+                if hit {
+                    // observed: the cell's Z word replaces the matrix Z
+                    // translation, then the matrix is scaled by `1.0000012`
+                    // and bound to the record.
+                    matrix[11] = read_f32(cell + 8);
+                    let mut scaling = crate::platform::GuestLocal::new( [0f32; 12]);
+                    let growth = read_f32(W100_R2_5BAC_EPS) as f64;
+                    call_f64_f64_f64_u32(
+                        W107_FUN_801C0C60,
+                        growth,
+                        growth,
+                        read_f32(W89_R2_5C20_ONE) as f64,
+                        scaling.as_mut_ptr() as u32,
+                    );
+                    w114_concat(matrix.as_ptr() as usize, scaling.as_ptr() as usize);
+                    let model = platform::read_u32(record);
+                    platform::call2(FUN_8016A170, model, matrix.as_ptr() as u32);
+                    let unit = (read_f32(W106_SDA_6380_ONE)
+                        * read_f32(W106_SDA_6378_ONE)) as f64;
+                    call_f64_f64_f64_u32(W114_FUN_8016A130, unit, unit, unit, model);
+                    platform::call2(FUN_8016A1A0, model, 0);
+                }
+            }
+            column_index += 1;
+            cell += 0x10;
+        }
+        row += 1;
+        if row > 0x21 {
+            break;
+        }
+    }
+}

@@ -1,0 +1,594 @@
+//! `daYoganIntermittent_c`: 10 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Enters the firepillar's rising phase.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2530` at `0x807A2530` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2530_FUN_807a2530.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; velocity `+0x148`, rotation `+0x16C`,
+///   size `+0x170`, vertical speed `+0xE0`, timer `+0x49C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Applies `0x8008C380` to the velocity block, writes `0x807D03AC`/`0x807D0388`
+/// into the rotation/size pair, zeroes `+0xE0` and arms a `0x3C`-frame timer.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - every offset and both constants are literal.
+pub unsafe fn fn_807a2530(actor: usize) {
+    abi_call1!(0x8008_C380, actor + 0x148);
+    platform::write_u32(actor + 0x16C, platform::read_u32(crate::platform::rel(0x807D_03AC)));
+    let zero = platform::read_u32(crate::platform::rel(0x807D_0388));
+    platform::write_u32(actor + 0x170, zero);
+    platform::write_u32(actor + 0xE0, zero);
+    platform::write_u32(actor + 0x49C, 0x3C);
+}
+
+/// Counts the firepillar's rising timer down and switches state at zero.
+///
+/// # Original
+/// - Ghidra: `FUN_807a25a0` at `0x807A25A0` (132 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a25a0_FUN_807a25a0.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; timer `+0x49C`, position `+0xAC`, state
+///   object `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Decrements the timer. At zero it queues sound `0x309` through `0x80198C30`
+/// and dispatches state `0x80832FA0` on the `+0x394` object.
+///
+/// # Safety
+/// `actor` must be live and `+0x394` initialised when the timer expires.
+///
+/// # Confidence
+/// high - the timer, the sound id and the state pointer are literal.
+pub unsafe fn fn_807a25a0(actor: usize) {
+    let timer = platform::read_i32(actor + 0x49C) - 1;
+    platform::write_i32(actor + 0x49C, timer);
+    if timer == 0 {
+        let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call4!(
+            0x8019_8C30,
+            platform::read_u32(0x8042_9D60),
+            0x309,
+            position.as_mut_ptr() as u32,
+            0
+        );
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2FA0));
+    }
+}
+
+/// Enters the firepillar's long falling phase.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2630` at `0x807A2630` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2630_FUN_807a2630.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; velocity `+0x148`, rotation `+0x16C`,
+///   size `+0x170`, vertical speed `+0xE0`, timer `+0x49C`, counter
+///   `+0x4B8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Same as [`fn_807a2530`] but arms `0x96` frames and clears the halfword
+/// counter at `+0x4B8`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - every offset and both constants are literal.
+pub unsafe fn fn_807a2630(actor: usize) {
+    abi_call1!(0x8008_C380, actor + 0x148);
+    platform::write_u32(actor + 0x16C, platform::read_u32(crate::platform::rel(0x807D_03AC)));
+    let zero = platform::read_u32(crate::platform::rel(0x807D_0388));
+    platform::write_u32(actor + 0x170, zero);
+    platform::write_u32(actor + 0xE0, zero);
+    platform::write_u32(actor + 0x49C, 0x96);
+    platform::write_u16(actor + 0x4B8, 0);
+}
+
+/// Counts the firepillar's falling timer down and switches state at zero.
+///
+/// # Original
+/// - Ghidra: `FUN_807a26a0` at `0x807A26A0` (132 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a26a0_FUN_807a26a0.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; timer `+0x49C`, position `+0xAC`, state
+///   object `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Decrements the timer. At zero it queues sound `0x309` and dispatches state
+/// `0x80832FA0` on the `+0x394` object.
+///
+/// # Safety
+/// `actor` must be live and `+0x394` initialised when the timer expires.
+///
+/// # Confidence
+/// high - the body is byte-for-byte the same shape as [`fn_807a25a0`].
+pub unsafe fn fn_807a26a0(actor: usize) {
+    let timer = platform::read_i32(actor + 0x49C) - 1;
+    platform::write_i32(actor + 0x49C, timer);
+    if timer == 0 {
+        let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call4!(
+            0x8019_8C30,
+            platform::read_u32(0x8042_9D60),
+            0x309,
+            position.as_mut_ptr() as u32,
+            0
+        );
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2FA0));
+    }
+}
+
+/// Re-arms the firepillar loop clip and resets its height fields.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2730` at `0x807A2730` (140 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2730_FUN_807a2730.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; resource `+0x3EC`, model `+0x3F0`, clip
+///   `+0x46C`, clip handle `+0x468`, height `+0x4A0`, target `+0x4A8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Binds `firepillar_loop`, sets the clip time `0x807D037C`, and copies
+/// `0x807D0300` into the height pair plus `0x807D0388` into `+0xE0`.
+///
+/// # Safety
+/// `actor` must be live and the `+0x3F0` model initialised.
+///
+/// # Confidence
+/// high - the clip name and every constant are literal.
+pub unsafe fn fn_807a2730(actor: usize) {
+    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8081_C2B0u32));
+    platform::write_u32(actor + 0x468, clip);
+    let mut clip_arg = crate::platform::GuestLocal::new( [clip]);
+    abi_call5!(
+        0x8016_7800,
+        actor + 0x46C,
+        actor + 0x3F0,
+        clip_arg.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807D_037C)),
+        (actor + 0x3F0) as u32,
+        (actor + 0x46C) as u32,
+    );
+    let start = platform::read_u32(crate::platform::rel(0x807D_0300));
+    platform::write_u32(actor + 0x4A8, start);
+    platform::write_u32(actor + 0x4A0, start);
+    platform::write_u32(actor + 0xE0, platform::read_u32(crate::platform::rel(0x807D_0388)));
+}
+
+/// Raises the firepillar until it reaches the ceiling constant.
+///
+/// # Original
+/// - Ghidra: `FUN_807a27d0` at `0x807A27D0` (116 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a27d0_FUN_807a27d0.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; vertical speed `+0xE0`, height step `+0x4A0`,
+///   state object `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Advances `+0xE0`, clamps it to `0x807D0324` and dispatches state
+/// `0x80832FE0` on `+0x394`, then calls [`fn_807a2410`].
+///
+/// # Safety
+/// `actor` must be live and `+0x394` initialised.
+///
+/// # Confidence
+/// high - the constant, the clamp and the state pointer are literal.
+pub unsafe fn fn_807a27d0(actor: usize) {
+    let value = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x4A0);
+    platform::write_f32(actor + 0xE0, value);
+    if platform::read_f32(crate::platform::rel(0x807D_0324)) <= value {
+        let ceiling = platform::read_f32(crate::platform::rel(0x807D_0324));
+        platform::write_f32(actor + 0xE0, ceiling);
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2FE0));
+    }
+    fn_807a2410(actor);
+}
+
+/// Runs the firepillar's two-part burst phase.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2ac0` at `0x807A2AC0` (396 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2ac0_FUN_807a2ac0.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; model `+0x3F0`, effect objects `+0x4C4` and
+///   `+0x5EC`, height `+0xE0`, step `+0x4A0`, phase `+0x360`, state object
+///   `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs the model virtual, queues sound `0x30A`, triggers the
+/// `Wm_ob_firespillar01/02` panes, advances/clamps the height and switches to
+/// state `0x80833060` when the phase limit is reached.
+///
+/// # Safety
+/// `actor` must be live and both effect objects initialised.
+///
+/// # Confidence
+/// high - both effect strings, the phase bytes and every constant are literal.
+pub unsafe fn fn_807a2ac0(actor: usize) {
+    vmethod0(actor + 0x3F0, 0x1C);
+
+    let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call5!(
+        0x8019_9390,
+        platform::read_u32(0x8042_9D60),
+        0x30A,
+        platform::read_u32(actor),
+        position.as_mut_ptr() as u32,
+        0
+    );
+
+    let first_method = ptr_at(ptr_at(actor + 0x4C4) + 0xA0);
+    abi_call6!(
+        first_method,
+        actor + 0x4C4,
+        crate::platform::rel(0x8081_C630u32), // observed: "Wm_ob_firespillar01"
+        0,
+        actor + 0x4AC,
+        0,
+        0
+    );
+    let second_method = ptr_at(ptr_at(actor + 0x5EC) + 0xA0);
+    abi_call6!(
+        second_method,
+        actor + 0x5EC,
+        crate::platform::rel(0x8081_C61Cu32), // observed: "Wm_ob_firespillar02"
+        0,
+        actor + 0x4AC,
+        0,
+        0
+    );
+
+    fn_807a24e0(actor);
+    let height = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x4A0);
+    platform::write_f32(actor + 0xE0, height);
+
+    let limit = platform::read_f32(
+        crate::platform::rel(0x807D_0338) + ((platform::read_u32(actor + 4) >> 10) & 0x1C) as usize,
+    );
+    if platform::read_u32(actor + 0x360) == 1 {
+        if limit - platform::read_f32(crate::platform::rel(0x807D_03B4)) <= height {
+            platform::write_u32(actor + 0x360, 2);
+            platform::write_f32(
+                actor + 0x4A8,
+                platform::read_f32(crate::platform::rel(0x807D_0318)) * platform::read_f32(crate::platform::rel(0x807D_0308)),
+            );
+        }
+    } else if platform::read_u32(actor + 0x360) == 2 && limit <= height {
+        platform::write_f32(actor + 0xE0, limit);
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_3060));
+    }
+    fn_807a2410(actor);
+}
+
+/// Runs the firepillar's single-part burst phase.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2ee0` at `0x807A2EE0` (280 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2ee0_FUN_807a2ee0.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; effect objects `+0x4C4`/`+0x5EC`, position
+///   `+0xAC`, height `+0xE0`, step `+0x4A0`, state object `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Triggers both firespillar panes, queues sound `0x30A`, advances/clamps the
+/// height at `0x807D0388`, dispatches state `0x80832F60` and calls
+/// [`fn_807a2410`].
+///
+/// # Safety
+/// `actor` must be live and both effect objects initialised.
+///
+/// # Confidence
+/// high - the two effect names, the sound id and the clamp are literal.
+pub unsafe fn fn_807a2ee0(actor: usize) {
+    let first_method = ptr_at(ptr_at(actor + 0x4C4) + 0xA0);
+    abi_call6!(
+        first_method,
+        actor + 0x4C4,
+        crate::platform::rel(0x8081_C630u32),
+        0,
+        actor + 0x4AC,
+        0,
+        0
+    );
+    let second_method = ptr_at(ptr_at(actor + 0x5EC) + 0xA0);
+    abi_call6!(
+        second_method,
+        actor + 0x5EC,
+        crate::platform::rel(0x8081_C61Cu32),
+        0,
+        actor + 0x4AC,
+        0,
+        0
+    );
+
+    let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call5!(
+        0x8019_9390,
+        platform::read_u32(0x8042_9D60),
+        0x30A,
+        platform::read_u32(actor),
+        position.as_mut_ptr() as u32,
+        0
+    );
+
+    fn_807a24e0(actor);
+    let height = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x4A0);
+    platform::write_f32(actor + 0xE0, height);
+    fn_807a2410(actor);
+
+    if height <= platform::read_f32(crate::platform::rel(0x807D_0388)) {
+        platform::write_u32(actor + 0xE0, platform::read_u32(crate::platform::rel(0x807D_0388)));
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2F60));
+    }
+}
+
+/// Counts the firepillar burst, bounces the height step and dispatches the end
+/// state.
+///
+/// # Original
+/// - Ghidra: `FUN_807a28b0` at `0x807A28B0` (440 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a28b0_FUN_807a28b0.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; effect objects `+0x4C4`/`+0x5EC`, effect
+///   matrix `+0x4AC`, height `+0xE0`, step `+0x4A0`, step target `+0x4A8`,
+///   burst counter `+0x4BC`, state object `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Triggers the `Wm_ob_firespillar01`/`02` panes, advances the step through
+/// [`fn_807a24e0`] and adds it to `+0xE0`. When the step has just reached zero
+/// it bounces the target to `-0.0075` (`+0x4A0 > 0`) or, for a negative step,
+/// decrements `+0x4BC`, queues sound `0x309` and reverses to `+0.0075`.
+/// Crossing the `0.18` height window in either direction zeroes the target.
+/// With `+0x4BC < 1` it dispatches state `0x80833020` on `+0x394`.
+///
+/// # Safety
+/// `actor` must be live and both effect objects initialised.
+///
+/// # Confidence
+/// high - the effect names, the `0x309` sound, the `0.0075`/`0.18`/`0.0`
+/// constants and the `0x80833020` state pointer are literal. The Ghidra
+/// comparison directions were re-checked against the raw `bc` BO/BI fields
+/// (`4,1` = `ble`, `4,0` = `bge`).
+pub unsafe fn fn_807a28b0(actor: usize) {
+    let first_method = ptr_at(ptr_at(actor + 0x4C4) + 0xA0);
+    abi_call6!(
+        first_method,
+        actor + 0x4C4,
+        crate::platform::rel(0x8081_C630u32), // observed: "Wm_ob_firespillar01"
+        0,
+        actor + 0x4AC,
+        0,
+        0
+    );
+    let second_method = ptr_at(ptr_at(actor + 0x5EC) + 0xA0);
+    abi_call6!(
+        second_method,
+        actor + 0x5EC,
+        crate::platform::rel(0x8081_C61Cu32), // observed: "Wm_ob_firespillar02"
+        0,
+        actor + 0x4AC,
+        0,
+        0
+    );
+
+    // observed: f31 and f30 hold the pre-call height and step; the gate below
+    // tests the step that 0x807A24E0 produced.
+    let old_height = platform::read_f32(actor + 0xE0);
+    let old_step = platform::read_f32(actor + 0x4A0);
+    fn_807a24e0(actor);
+    let step = platform::read_f32(actor + 0x4A0);
+    let height = platform::read_f32(actor + 0xE0) + step;
+    platform::write_f32(actor + 0xE0, height);
+
+    if step == platform::read_f32(crate::platform::rel(0x807D_0388)) {
+        if old_step > platform::read_f32(crate::platform::rel(0x807D_0388)) {
+            platform::write_f32(actor + 0x4A8, -platform::read_f32(crate::platform::rel(0x807D_0300)));
+        } else if old_step < platform::read_f32(crate::platform::rel(0x807D_0388)) {
+            let counter = platform::read_i32(actor + 0x4BC) - 1;
+            platform::write_i32(actor + 0x4BC, counter);
+            let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call4!(
+                0x8019_8C30,
+                platform::read_u32(0x8042_9D60),
+                0x309,
+                position.as_mut_ptr() as u32,
+                0
+            );
+            platform::write_f32(actor + 0x4A8, platform::read_f32(crate::platform::rel(0x807D_0300)));
+        }
+    }
+
+    let threshold = platform::read_f32(crate::platform::rel(0x807D_0324));
+    if threshold <= old_height || height < threshold {
+        if threshold < old_height && height <= threshold {
+            platform::write_f32(actor + 0x4A8, platform::read_f32(crate::platform::rel(0x807D_0388)));
+        }
+    } else {
+        platform::write_f32(actor + 0x4A8, platform::read_f32(crate::platform::rel(0x807D_0388)));
+    }
+
+    if platform::read_i32(actor + 0x4BC) < 1 {
+        let method = ptr_at(ptr_at(actor + 0x394) + 0x18);
+        abi_call2!(method, actor + 0x394, crate::platform::rel(0x8083_3020u32));
+    }
+}
+
+/// Runs the firepillar's two-emitter burst phase and clamps the column height.
+///
+/// Sibling of [`fn_807a2ac0`] with the emitter and sound order swapped and the
+/// apex/limit pair from `fn_807a24e0`/`0x807D0338` instead of the `+0x360`
+/// phase bytes: it drives the `+0x3F0` model virtual, re-triggers the
+/// `Wm_ob_firespillar01`/`02` panes on `+0x4C4`/`+0x5EC`, queues sound `0x30A`
+/// at the `+0xAC` position, advances the height `+0xE0` by the step `+0x4A0`,
+/// and swaps the step sign at `0.0` (decrementing the `+0x4BC` burst counter)
+/// or when the height crosses the per-size limit taken from the eight-entry
+/// table at `0x807D0338` selected by `(word at +0x04 >> 10) & 0x1C`. When the
+/// counter drops below one the `+0x394` state object switches to `0x808330A0`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2ca0` at `0x807A2CA0` (500 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d-basesNP/export/807a2ca0_FUN_807a2ca0.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; model object `+0x3F0`, effect objects `+0x4C4`
+///   and `+0x5EC`, effect record `+0x4AC`, position `+0xAC`, height `+0xE0`,
+///   step `+0x4A0`, step scale `+0x4A8`, burst counter `+0x4BC`, state object
+///   `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Three virtual calls (model slot `+0x1C`, two effect slots `+0xA0`, state slot
+/// `+0x18`), one `0x80199390` sound request and the `+0xE0`/`+0x4A8`/`+0x4BC`
+/// stores, followed by [`fn_807a2410`].
+///
+/// # Safety
+/// `actor` and both effect objects must be live, and `0x807D0338` must be a
+/// readable eight-float table.
+///
+/// # Confidence
+/// high - the two effect names, the sound id, both clamps, the upper-bound
+/// switch and the state id are literal. The `(word >> 10) & 0x1C` index is the
+/// same expression already used by [`fn_807a2ac0`] for the same table; the
+/// export's `unaff_GQR0`/`ldexpf` text is only the compiler's `psq_l` bracket.
+pub unsafe fn fn_807a2ca0(actor: usize) {
+    vmethod0(actor + 0x3F0, 0x1C);
+
+    let first_method = ptr_at(ptr_at(actor + 0x4C4) + 0xA0);
+    abi_call6!(
+        first_method,
+        actor + 0x4C4,
+        crate::platform::rel(0x8081_C630u32), // observed: "Wm_ob_firespillar01"
+        0,
+        actor + 0x4AC,
+        0,
+        0
+    );
+    let second_method = ptr_at(ptr_at(actor + 0x5EC) + 0xA0);
+    abi_call6!(
+        second_method,
+        actor + 0x5EC,
+        crate::platform::rel(0x8081_C61Cu32), // observed: "Wm_ob_firespillar02"
+        0,
+        actor + 0x4AC,
+        0,
+        0
+    );
+
+    let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call5!(
+        0x8019_9390,
+        platform::read_u32(0x8042_9D60),
+        0x30A,
+        platform::read_u32(actor),
+        position.as_mut_ptr() as u32,
+        0
+    );
+
+    // observed: the two heights and the two steps are sampled across the
+    // `0x807A24E0` call, so the pre-call copies stay in f31/f30.
+    let previous_height = platform::read_f32(actor + 0xE0);
+    let previous_step = platform::read_f32(actor + 0x4A0);
+    fn_807a24e0(actor);
+    let height = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x4A0);
+    platform::write_f32(actor + 0xE0, height);
+
+    let zero = platform::read_f32(crate::platform::rel(0x807D_0388));
+    let step_unit = platform::read_f32(crate::platform::rel(0x807D_0318)) * platform::read_f32(crate::platform::rel(0x807D_0308));
+    if zero == platform::read_f32(actor + 0x4A0) {
+        if previous_step > zero {
+            platform::write_f32(actor + 0x4A8, -step_unit);
+            let count = platform::read_i32(actor + 0x4BC);
+            platform::write_i32(actor + 0x4BC, count - 1);
+        } else if previous_step < zero {
+            platform::write_f32(actor + 0x4A8, step_unit);
+        }
+    }
+
+    let limit = platform::read_f32(
+        crate::platform::rel(0x807D_0338) + ((platform::read_u32(actor + 4) >> 10) & 0x1C) as usize,
+    );
+    if previous_height < limit && height >= limit {
+        platform::write_f32(actor + 0x4A8, zero);
+    }
+    if previous_height > limit && height <= limit {
+        platform::write_f32(actor + 0x4A8, zero);
+    }
+
+    if platform::read_i32(actor + 0x4BC) < 1 {
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_30A0));
+    }
+    fn_807a2410(actor);
+}

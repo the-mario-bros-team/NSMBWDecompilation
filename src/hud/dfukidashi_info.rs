@@ -1,0 +1,1068 @@
+//! `dfukidashiInfo_c`: 23 functions.
+//!
+//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::stage::*;
+
+
+// ---------------------------------------------------------------------------
+// 0x800B14E0
+// ---------------------------------------------------------------------------
+
+/// Constructs the fukidashi (speech-balloon) object.
+///
+/// Installs the four interfaces the balloon exposes: the layout wrapper at `+4`
+/// (built by `0x800C8950`), the `+0x19C` state-machine interface and the
+/// `+0x1A0`/`+0x1A4` value objects, then hands the triplet to the shared
+/// `0x8015FC90` state binder with the `StateID_StartWait` descriptor. The
+/// `+0x238` "created" byte starts at zero and the interface is finally switched
+/// to its runtime vtable `0x80315368`.
+///
+/// # Original
+/// - Ghidra: `FUN_800b14e0` at `0x800B14E0` (172 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b14e0_FUN_800b14e0.c`
+/// - observed: `*param_1 = &DAT_80315358; FUN_800c8950(param_1 + 1);` and the
+///   nine interface stores followed by `FUN_8015fc90(...)`.
+///
+/// # Arguments
+/// - `this`: start of the fukidashi object (at least `0x23C` bytes).
+///
+/// # Returns
+/// `this`, so the constructor can be chained.
+///
+/// # Side effects
+/// Writes the vtable and the interface words `+0x19C..+0x1B0`, builds the
+/// layout at `+4`, binds the state triplet at `+0x1B4`, and clears the byte at
+/// `+0x238`.
+///
+/// # Safety
+/// `this..this+0x23C` must be writable and `0x800C8950` / `0x8015FC90` must be
+/// callable with the listed pointers.
+///
+/// # Confidence
+/// high - every store and both calls are literal; the interface roles follow
+/// the sibling fukidashi bodies in this batch.
+pub unsafe fn fn_800b14e0(this: usize) -> usize {
+    write_u32(this, 0x8031_5358);
+ // layout-wrapper vtable
+    platform::call1(0x800C_8950, (this + 4) as u32);
+    write_u32(this + 0x19c, 0x8031_5398);
+ // state interface vtable
+    write_u32(this + 0x1a0, 0x802F_EAF8);
+ // value object / descriptor
+    write_u32(this + 0x1a4, 0x8031_53C8);
+ // output value object
+    write_u32(this + 0x1a8, 0x8031_53E0);
+ // event descriptor
+    write_u32(this + 0x1ac, this as u32);
+ // back-pointer
+    write_u32(this + 0x1b0, 0);
+    platform::call4(
+        0x8015_FC90,
+        (this + 0x1b4) as u32,
+        (this + 0x1a0) as u32,
+        (this + 0x1a4) as u32,
+        W45_STATE_START as u32,
+    );
+    write_u8(this + 0x238, 0);
+    write_u32(this + 0x19c, 0x8031_5368);
+ // runtime state vtable
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B15D0
+// ---------------------------------------------------------------------------
+
+/// Releases a fukidashi-related object when the release count is positive.
+///
+/// The export prints `FUN_802b9280()` without operands; the sibling release
+/// bodies (`0x800B0440`, `0x800B1610`, `0x800B2C30`) pass the object, so the
+/// same argument is restored here.
+///
+/// # Original
+/// - Ghidra: `FUN_800b15d0` at `0x800B15D0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b15d0_FUN_800b15d0.c`
+/// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }`
+///
+/// # Arguments
+/// - `this`: object to release.
+/// - `release`: release depth; only a positive value frees.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// A positive `release` hands `this` to the allocator, so it must not be used
+/// afterwards.
+///
+/// # Confidence
+/// medium - the guard is literal; the free argument is dropped by the export and
+/// restored from the sibling release helpers.
+pub unsafe fn fn_800b15d0(this: usize, release: i32) -> usize {
+    if this != 0 && release > 0 {
+        // inferred: Ghidra dropped the argument to the allocator function.
+        platform::call1(0x802B_9280, this as u32);
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B16E0
+// ---------------------------------------------------------------------------
+
+/// Destroys the fukidashi object and optionally frees it.
+///
+/// Clears the `r13-0x5748` global, releases the `+0x1B4` state triplet, then
+/// tears the `+4` layout wrapper down through `0x800C89A0(..., -1)`.
+///
+/// # Original
+/// - Ghidra: `FUN_800b16e0` at `0x800B16E0` (128 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b16e0_FUN_800b16e0.c`
+/// - observed: `*(unaff_r13 + -0x5748) = 0;` and
+///   `FUN_800c89a0(param_1 + 4,0xffffffff);`
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+/// - `release`: release depth; only a positive value frees.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// `this` must be a live fukidashi object; a positive `release` frees it.
+///
+/// # Confidence
+/// high - the guard, the state teardown and the layout teardown are literal.
+pub unsafe fn fn_800b16e0(this: usize, release: i32) -> usize {
+    if this != 0 {
+        write_u32(W45_G_FUKIDASHI_RELEASE, 0);
+        if (this as isize) != -0x19c && this + 0x1b4 != 0 {
+            platform::call2(0x8015_F9F0, (this + 0x1b4) as u32, 0);
+        }
+        platform::call2(0x800C_89A0, (this + 4) as u32, 0xffff_ffff);
+        if release > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1760
+// ---------------------------------------------------------------------------
+
+/// Builds the fukidashi layout on first use.
+///
+/// Stores the owner id at `+0x88`, loads `fukidashiInfo_16.brlyt`, binds the
+/// `inFukidashi` animation, the `A00_fukidashi` material animation, the
+/// `P_afterImageUD1` pane (`+0x1FC`), and a second pane table at `+0x214`.
+/// It then caches the root pane at `+0x1F4`, forces its `+0xBB` bit 0 on,
+/// stops animation channels 0 and 1, resets the timer/kind fields, and marks
+/// `+0x238` created. A second call is a no-op returning `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_800b1760` at `0x800B1760` (428 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1760_FUN_800b1760.c`
+/// - observed: the `+0x238` guard, the `0x800C8FB0` / `0x800C90F0` /
+///   `0x80007220` / `0x800C8E40` / `0x800C8EB0` sequence and the final block of
+///   `+0x1D8..+0x23A` stores.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+/// - `owner`: owner id stored at `+0x88`.
+///
+/// # Returns
+/// `1` in every path (the original never returns `0`).
+///
+/// # Side effects
+/// Allocates the NW4R layout subtree and writes the balloon's default timing,
+/// animation and colour fields.
+///
+/// # Safety
+/// `this` must be a constructed fukidashi object; the NW4R layout and
+/// animation services must be initialised.
+///
+/// # Confidence
+/// medium - the call order and stores are literal; the meaning of `+0x1F4`,
+/// `+0x1FC`, `+0x208`, `+0x214` and the `0x208` triple is inferred from the
+/// sibling bodies.
+pub unsafe fn fn_800b1760(this: usize, owner: u32) -> u32 {
+    if read_u8(this + 0x238) == 0 {
+        write_u32(this + 0x88, owner);
+        // +0xC holds the layout vtable; slot +0x14 mounts the brlyt resource.
+        let layout_vtable = read_u32(this + 0xc) as usize;
+        let mount = read_u32(layout_vtable + 0x14) as usize;
+        platform::call3(mount, (this + 4) as u32, W45_LAYOUT_NAME as u32, 0);
+        platform::call3(
+            0x800C_8FB0,
+            (this + 4) as u32,
+            W45_ANIM_NAME as u32,
+            7,
+        );
+        platform::call4(
+            0x800C_90F0,
+            (this + 4) as u32,
+            W45_MATERIAL_ANIM_NAME as u32,
+            W45_MATERIAL_PATTERN as u32,
+            7,
+        );
+        let root = platform::call1(0x8000_7220, (this + 4) as u32);
+        write_u32(this + 0x1f4, root);
+ // inferred: root pane of the layout
+        platform::call4(
+            0x800C_8E40,
+            (this + 4) as u32,
+            W45_PANE_AFTERIMAGE as u32,
+            (this + 0x1fc) as u32,
+            6,
+        );
+        platform::call4(
+            0x800C_8EB0,
+            (this + 4) as u32,
+            W45_PANE_NAME_ARRAY as u32,
+            (this + 0x214) as u32,
+            2,
+        );
+        let root = read_u32(this + 0x1f4) as usize;
+        // root pane +0xBB bit 0 = visible
+        write_u8(root + 0xbb, (read_u8(root + 0xbb) & 0xfe) | 1);
+        platform::call3(0x800C_93D0, (this + 4) as u32, 0, 0);
+        platform::call3(0x800C_93D0, (this + 4) as u32, 1, 0);
+        platform::call1(0x800C_9560, (this + 4) as u32);
+        // inferred: +0x208 is the text pane whose translation is reset here.
+        let text = read_u32(this + 0x208) as usize;
+        write_u32(text + 0x2c, read_u32(W45_SDA2_ZERO));
+        // observed: the export self-assigns the y and z words.
+        write_u32(text + 0x30, read_u32(text + 0x30));
+        write_u32(text + 0x34, read_u32(text + 0x34));
+        // Layout vtable slot +0x10 lays the subtree out.
+        let layout_vtable = read_u32(this + 0xc) as usize;
+        let layout = read_u32(layout_vtable + 0x10) as usize;
+        platform::call1(layout, (this + 4) as u32);
+        let zero = read_u32(W45_SDA2_ZERO);
+        let root = read_u32(this + 0x1f4) as usize;
+        write_u8(root + 0xbb, read_u8(root + 0xbb) & 0xfe);
+        write_u32(this + 0x1d8, 0);
+        write_u32(this + 0x1dc, zero);
+        write_u32(this + 0x1e0, zero);
+        write_u32(this + 0x1e4, zero);
+        write_u32(this + 0x224, 0);
+        write_u32(this + 0x228, 0x1e0);
+        write_u32(this + 0x22c, 0);
+        write_u8(this + 0x238, 1);
+        write_u8(this + 0x239, 0);
+        write_u8(this + 0x23a, 0);
+        write_u32(this + 0x1f0, 3);
+        write_u32(this + 0x230, 0xffff_ffff);
+        write_u32(this + 0x1e8, read_u32(W45_SDA2_WORD_5D50));
+        write_u32(this + 0x1ec, read_u32(W45_SDA2_WORD_5D4C));
+    }
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1910
+// ---------------------------------------------------------------------------
+
+/// Releases every fukidashi sub-object when the `+0x239` flag is set.
+///
+/// # Original
+/// - Ghidra: `FUN_800b1910` at `0x800B1910` (112 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1910_FUN_800b1910.c`
+/// - observed: `if (*(char *)(param_1 + 0x239) != '\0')` followed by the
+///   `+0x19C` slot `+0x10`, `FUN_800b1a90`, `FUN_800b19c0`, `0x800C9560` and
+///   the `+0xC` slot `+0x10`.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Side effects
+/// Tears down the state interface, the pane binding and the layout wrapper.
+///
+/// # Safety
+/// `+0x19C` and `+0x0C` must hold live interfaces.
+///
+/// # Confidence
+/// medium - the first virtual call prints no operands; it is translated as a
+/// zero-argument call exactly as printed.
+pub unsafe fn fn_800b1910(this: usize) {
+    if read_u8(this + 0x239) != 0 {
+        let state_vtable = read_u32(this + 0x19c) as usize;
+        let first = read_u32(state_vtable + 0x10) as usize;
+        platform::call0(first);
+        fn_800b1a90(this);
+        fn_800b19c0(this);
+        platform::call1(0x800C_9560, (this + 4) as u32);
+        let layout_vtable = read_u32(this + 0xc) as usize;
+        let second = read_u32(layout_vtable + 0x10) as usize;
+        platform::call1(second, (this + 4) as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1990
+// ---------------------------------------------------------------------------
+
+/// Unlinks the fukidashi layout node when the balloon is active.
+///
+/// # Original
+/// - Ghidra: `FUN_800b1990` at `0x800B1990` (20 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1990_FUN_800b1990.c`
+/// - observed: `if (*(char *)(param_1 + 0x239) == '\0') return;
+///   thunk_FUN_80163850(param_1 + 4);`
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Safety
+/// `this+4` must be a linked list node while `+0x239` is set.
+///
+/// # Confidence
+/// high - one guard and one call.
+pub unsafe fn fn_800b1990(this: usize) {
+    if read_u8(this + 0x239) == 0 {
+        return;
+    }
+    platform::call1(0x8016_3850, (this + 4) as u32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B19C0
+// ---------------------------------------------------------------------------
+
+/// Tracks the global fukidashi owner id and notifies the pane when it changes.
+///
+/// Compares the word found through `r13-0x5730` with `+0x1F0`; on a change it
+/// stores the new id, mirrors `id != 0` into the course-manager byte `+0x3D9`
+/// and sends the new id to pane `+0x218` through `0x800C9A60`.
+///
+/// # Original
+/// - Ghidra: `FUN_800b19c0` at `0x800B19C0` (132 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b19c0_FUN_800b19c0.c`
+/// - observed: the `+0x1F0` compare, the `0x3D9` byte write and the
+///   `FUN_800c9a60(*(param_1 + 0x218), uVar1, 0, 0x5a, 0)` call.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Side effects
+/// Writes `+0x1F0`, the course-manager `+0x3D9` byte and drives the text pane.
+///
+/// # Safety
+/// The `r13-0x5730` chain and `+0x218` must be live objects.
+///
+/// # Confidence
+/// medium - the chain and the pane role are inferred from the sole writer of
+/// `+0x1F0` and the course-manager byte.
+pub unsafe fn fn_800b19c0(this: usize) {
+    let link = read_u32(W45_G_FUKIDASHI_GLOBAL) as usize;
+    let owner = read_u32(link + 4) as usize;
+    let source = read_i32(owner + 8);
+    if source != read_i32(this + 0x1f0) {
+        write_u32(this + 0x1f0, source as u32);
+        let frame = call0_ret(0x800C_DC60);
+        let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
+        write_u8(manager + 0x3d9, (source != 0) as u8);
+        platform::call5(0x800C_9A60, read_u32(this + 0x218), frame, 0, 0x5a, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1A50
+// ---------------------------------------------------------------------------
+
+/// Writes the balloon's collision/motion triple from a two-level index table.
+///
+/// The table address is `base + row * 0x1C + column * 4`; the produced x/y
+/// offsets go to `+0x1DC`/`+0x1E0` and `+0x1E4` is reset to zero.
+///
+/// # Original
+/// - Ghidra: `FUN_800b1a50` at `0x800B1A50` (56 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1a50_FUN_800b1a50.c`
+/// - observed: `iVar2 = param_3 * 4 + param_2 * 0x1c;` and the two table reads
+///   from `DAT_802f09c0` / `DAT_802f0a30`.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+/// - `row`: outer table index (`param_2`).
+/// - `column`: inner table index (`param_3`).
+///
+/// # Side effects
+/// Writes `+0x1DC`, `+0x1E0` and `+0x1E4`.
+///
+/// # Safety
+/// The table index must stay inside the shipped 0x1C-byte rows.
+///
+/// # Confidence
+/// high - the two loads and three stores are literal.
+pub unsafe fn fn_800b1a50(this: usize, row: i32, column: i32) {
+    write_u32(this + 0x1e4, read_u32(W45_SDA2_ZERO));
+    let offset = column.wrapping_mul(4).wrapping_add(row.wrapping_mul(0x1c)) as usize;
+    write_u32(this + 0x1dc, read_u32(0x802F_09C0 + offset));
+    write_u32(this + 0x1e0, read_u32(0x802F_0A30 + offset));
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1A90
+// ---------------------------------------------------------------------------
+
+/// Positions the balloon over its current subject.
+///
+/// Resolves the subject actor from `+0x21C` via `0x8005F900`, asks
+/// `0x8012DBE0` for a higher-priority actor, copies the actor position (or the
+/// override vector at `+0x1D8`) and adds the `+0x1DC..+0x1E4` offsets. The
+/// resulting vector is transformed by `0x800B33D0` and written into the text
+/// pane at `+0x2C..+0x34` (y = `+0x30`, z = `+0x34`).
+///
+/// # Original
+/// - Ghidra: `FUN_800b1a90` at `0x800B1A90` (320 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1a90_FUN_800b1a90.c`
+/// - observed: the `0x8005f900` lookup, the `0x8012dbe0` fallback, the three
+///   float adds and the `FUN_800b33d0(&local_24)` transform.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Side effects
+/// Writes the text pane translation and the `+0x1D8`-selected source position.
+///
+/// # Safety
+/// The subject lookup must succeed and `this+0x1D8` must be either null or a
+/// three-float vector.
+///
+/// # Confidence
+/// medium - the actor fields `+0xAC..+0xB4`, `+0x1090`, `+0x14D4` and the
+/// transform callee are inferred from the sibling code.
+pub unsafe fn fn_800b1a90(this: usize) {
+    let subject = platform::call1(0x8005_F900, read_u32(this + 0x21c)) as usize;
+    if subject == 0 {
+        return;
+    }
+    let other = call0_ret(0x8012_DBE0) as usize;
+    let mut position = crate::platform::GuestLocal::new( [0.0_f32;
+ 3]);
+    if other == 0 {
+        fn_800b1a50(
+            this,
+            read_u32(subject + 0x14d4) as i32,
+            read_u32(subject + 0x1090) as i32,
+        );
+        let override_pos = read_u32(this + 0x1d8) as usize;
+        if override_pos == 0 {
+            position[2] = read_f32(subject + 0xb4);
+            position[1] = read_f32(subject + 0xb0);
+            position[0] = read_f32(subject + 0xac);
+        } else {
+            position[2] = read_f32(override_pos + 8);
+            position[1] = read_f32(override_pos + 4);
+            position[0] = read_f32(override_pos);
+        }
+    } else {
+        fn_800b1a50(
+            this,
+            read_u32(other + 0x14d4) as i32,
+            read_u32(other + 0x1090) as i32,
+        );
+        position[2] = read_f32(other + 0xb4);
+        position[1] = read_f32(other + 0xb0);
+        position[0] = read_f32(other + 0xac);
+    }
+    position[0] += read_f32(this + 0x1dc);
+    position[1] += read_f32(this + 0x1e0);
+    position[2] += read_f32(this + 0x1e4);
+    platform::call1(0x800B_33D0, position.as_mut_ptr() as u32);
+    let pane = read_u32(this + 500) as usize;
+    write_f32(pane + 0x2c, position[0]);
+    write_f32(pane + 0x30, position[1]);
+    write_u32(pane + 0x34, read_u32(W45_SDA2_ZERO));
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1BD0
+// ---------------------------------------------------------------------------
+
+/// Refreshes the balloon's four text-colour panes.
+///
+/// Lazily fills the three `RGBA8` tables at `0x80358918` / `0x80358928` /
+/// `0x80358938`, selects a colour row from the character id through
+/// `0x80354E60` (row 0 when kind `8` and `r13-0x569E` is clear), and pushes two
+/// colours into each of the four panes at `+0x1FC..+0x208`. It finishes by
+/// copying the third table's bytes into the text pane's `+0x18..+0x1E`
+/// halfwords.
+///
+/// # Original
+/// - Ghidra: `FUN_800b1bd0` at `0x800B1BD0` (724 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1bd0_FUN_800b1bd0.c`
+/// - Removed: the modelled `0x802DCD6C`/`0x802DCDB8` calls. They are the
+///   `_savegpr_25`/`_restgpr_25` compiler helpers (register spill/restore
+///   only) at `0x800B1BE0`/`0x800B1E90`; the balloon is the incoming `r3`.
+/// - observed: the three guarded colour-table initialisers, the
+///   `DAT_80354e60` row lookup, the four-iteration `+0x1FC` loop and the
+///   `0x80358938 + iVar4` byte reads.
+///
+/// # Arguments
+/// - `param_1`: balloon object (`r3`).
+///
+/// # Side effects
+/// Writes three global colour tables, all four pane colour slots and the text
+/// pane's four channel halfwords.
+///
+/// # Safety
+/// `param_1` must be a live balloon and the pane vtables must expose a
+/// callable `+0x28` colour setter and `+0x68` text-pane getter.
+///
+/// # Confidence
+/// medium - the byte tables and stores are literal; the pane getter call prints
+/// no operands and the `+0x18..+0x1E` halfwords are inferred channel order.
+pub unsafe fn fn_800b1bd0(param_1: usize) {
+    let balloon = param_1;
+    if read_u8(W45_G_COLOR_FLAG_0) == 0 {
+        write_u32(W45_COLOR_TABLE_0, 0xFAE6_E6FF);
+        write_u32(W45_COLOR_TABLE_0 + 4, 0xF0FF_F0FF);
+        write_u32(W45_COLOR_TABLE_0 + 8, 0xF0FA_FAFF);
+        write_u32(W45_COLOR_TABLE_0 + 0xc, 0xFAFA_E6FF);
+        write_u8(W45_G_COLOR_FLAG_0, 1);
+    }
+    if read_u8(W45_G_COLOR_FLAG_1) == 0 {
+        write_u32(W45_COLOR_TABLE_1, 0xF06E_6EFF);
+        write_u32(W45_COLOR_TABLE_1 + 4, 0x64C8_64FF);
+        write_u32(W45_COLOR_TABLE_1 + 8, 0x648C_DCFF);
+        write_u32(W45_COLOR_TABLE_1 + 0xc, 0xFFDC_50FF);
+        write_u8(W45_G_COLOR_FLAG_1, 1);
+    }
+    let mut row = read_u32(W45_COLOR_INDEX + (read_i32(balloon + 0x21c) as usize) * 4) as i32;
+    if read_i32(balloon + 0x220) == 8 && read_u8(W45_G_COLOR_SUPPRESS) == 0 {
+        row = 0;
+    }
+    let offset = row.wrapping_mul(4) as usize;
+    let primary = read_u32(W45_COLOR_TABLE_0 + offset);
+    let outline = read_u32(W45_COLOR_TABLE_1 + offset);
+    let mut index = 0usize;
+    while index < 4 {
+        let pane = read_u32(balloon + 0x1fc + index * 4) as usize;
+        let vtable = read_u32(pane) as usize;
+        let setter = read_u32(vtable + 0x28) as usize;
+        let mut slot0 = crate::platform::GuestLocal::new( primary);
+        platform::call3(setter, pane as u32, 0, (slot0.as_mut_ptr() as *mut u32) as u32);
+        let mut slot1 = crate::platform::GuestLocal::new( primary);
+        platform::call3(setter, pane as u32, 1, (slot1.as_mut_ptr() as *mut u32) as u32);
+        let mut slot2 = crate::platform::GuestLocal::new( outline);
+        platform::call3(setter, pane as u32, 2, (slot2.as_mut_ptr() as *mut u32) as u32);
+        let mut slot3 = crate::platform::GuestLocal::new( outline);
+        platform::call3(setter, pane as u32, 3, (slot3.as_mut_ptr() as *mut u32) as u32);
+        index += 1;
+    }
+    if read_u8(W45_G_COLOR_FLAG_2) == 0 {
+        write_u32(W45_COLOR_TABLE_2, 0xFFB4_B4FF);
+        write_u32(W45_COLOR_TABLE_2 + 4, 0x64FF_64FF);
+        write_u32(W45_COLOR_TABLE_2 + 8, 0x8CFA_FFFF);
+        write_u32(W45_COLOR_TABLE_2 + 0xc, 0xFFF0_6EFF);
+        write_u8(W45_G_COLOR_FLAG_2, 1);
+    }
+    // observed: the export prints this getter without operands.
+    let holder = read_u32(balloon + 0x20c) as usize;
+    let vtable = read_u32(holder) as usize;
+    let getter = read_u32(vtable + 0x68) as usize;
+    let pane = call0_ret(getter) as usize;
+    let colour = W45_COLOR_TABLE_2 + offset;
+    write_u16(pane + 0x18, read_u8(colour) as u16);
+    write_u16(pane + 0x1a, read_u8(colour + 1) as u16);
+    write_u16(pane + 0x1c, read_u8(colour + 2) as u16);
+    write_u16(pane + 0x1e, read_u8(colour + 3) as u16);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1EB0
+// ---------------------------------------------------------------------------
+
+/// Computes the balloon's alpha/scale animation values.
+///
+/// When the motion query `0x801DD1D0` returns zero, the balloon's `+0x1E8` and
+/// `+0x1EC` are copied and the x value is scaled from the `u16` at
+/// `[[r13-0x5200]]+6` using the `0x43300000` `f64` conversion trick. The
+/// results go to `+0x94..+0xA0` and the query result selects the `+0xA4` byte.
+///
+/// # Original
+/// - Ghidra: `FUN_800b1eb0` at `0x800B1EB0` (200 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1eb0_FUN_800b1eb0.c`
+/// - observed: `CONCAT44(0x43300000,(uint)*(ushort *)(**(int **)(unaff_r13 +
+///   -0x5200) + 6))` minus `DAT_...6b30`, then `DAT_...6b38 * (...)`, and the
+///   five stores at `+0x94..+0xA4`.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Side effects
+/// Writes `+0x94` (zero), `+0x98..+0xA0` (computed values) and `+0xA4`.
+///
+/// # Safety
+/// The `r13-0x5200` chain must be readable and the `u16` at `+6` must be the
+/// intended motion value.
+///
+/// # Confidence
+/// medium - the integer-to-float sequence is literal; the `+0x94..+0xA4` roles
+/// are inferred from the stores.
+pub unsafe fn fn_800b1eb0(this: usize) {
+    let zero = read_f32(W45_SDA2_ZERO);
+    let moving = call0_ret(0x801D_D1D0) as u8;
+    let mut x = zero;
+    let mut y = zero;
+    let mut z = zero;
+    if moving == 0 {
+        z = read_f32(this + 0x1ec);
+        y = read_f32(this + 0x1e8);
+        // observed: `**(int **)(r13-0x5200)` is two loads, then the u16 at +6.
+        let motion_owner = read_u32(W45_G_MOTION_STATE) as usize;
+        let motion_state = read_u32(motion_owner) as usize;
+        let raw = f64::from_bits(0x4330_0000_0000_0000 | read_u16(motion_state + 6) as u64);
+        let value = (raw - read_f64(W45_SDA2_2P52)) as f32;
+        x = read_f32(W45_SDA2_MOTION_SCALE) * (value - read_f32(this + 0x1ec));
+    }
+    write_f32(this + 0x94, zero);
+    write_f32(this + 0x98, x);
+    write_f32(this + 0x9c, y);
+    write_f32(this + 0xa0, z);
+    write_u8(this + 0xa4, (moving == 0) as u8);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1F80
+// ---------------------------------------------------------------------------
+
+/// Stops both balloon animation channels and clears the timer.
+///
+/// # Original
+/// - Ghidra: `FUN_800b1f80` at `0x800B1F80` (72 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1f80_FUN_800b1f80.c`
+/// - observed: `FUN_800c9500(param_1 + 4);` then `+0x224 = 0` and
+///   `FUN_800c93d0(param_1 + 4,0,0);`
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Safety
+/// `this+4` must be a live layout wrapper.
+///
+/// # Confidence
+/// high - three literal operations.
+pub unsafe fn fn_800b1f80(this: usize) {
+    platform::call1(0x800C_9500, (this + 4) as u32);
+    write_u32(this + 0x224, 0);
+    platform::call3(0x800C_93D0, (this + 4) as u32, 0, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B1FD0
+// ---------------------------------------------------------------------------
+
+/// Refreshes the colour panes and sends the `StartWait` state event.
+///
+/// # Original
+/// - Ghidra: `FUN_800b1fd0` at `0x800B1FD0` (72 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b1fd0_FUN_800b1fd0.c`
+/// - observed: `FUN_800b1bd0();` and the `+0x19C` slot `+0x18` call with
+///   `&DAT_80358998`.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Side effects
+/// Rewrites the balloon colours and queues the state event.
+///
+/// # Safety
+/// `this+0x19C` must hold a live state interface.
+///
+/// # Confidence
+/// high - the two calls and the descriptor address are literal.
+pub unsafe fn fn_800b1fd0(this: usize) {
+    fn_800b1bd0(this);
+    let state = this + 0x19c;
+    let vtable = read_u32(state) as usize;
+    let slot = read_u32(vtable + 0x18) as usize;
+    platform::call2(slot, state as u32, W45_STATE_ON_STAGE as u32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B2070
+// ---------------------------------------------------------------------------
+
+/// Shows or hides the balloon's secondary pane for the current kind.
+///
+/// Saves the `+0x210` object's x/y/z, forces the root pane's `+0xBB` bit 0 on,
+/// and then selects "visible" for kinds `3..8` and `0x13..0x15`, "hidden" for
+/// `0..2` and `9..0x12`, and leaves the value untouched for negative kinds and
+/// kinds above `0x15`. The x word is replaced by the `-0x6B28` or `-0x6B3C`
+/// small-data float and the triple is stored back.
+///
+/// # Original
+/// - Ghidra: `FUN_800b2070` at `0x800B2070` (272 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b2070_FUN_800b2070.c`
+/// - observed: the `+0x220` range tests, the `+0xBB` bit updates, the two
+///   `FUN_800c92f0` calls and the restored `+0x210` triple.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Side effects
+/// Writes the `+0x214` pane visibility and the `+0x210` object's `+0x2C` word;
+/// then calls [`fn_800b1eb0`].
+///
+/// # Safety
+/// `+0x210`, `+0x214` and `+0x1F4` must hold live panes/objects.
+///
+/// # Confidence
+/// medium - the control flow is literal; the `+0x210` triple is inferred as a
+/// translation vector.
+pub unsafe fn fn_800b2070(this: usize) {
+    let target = read_u32(this + 0x210) as usize;
+    let z = read_u32(target + 0x34);
+    let y = read_u32(target + 0x30);
+    let mut x = read_u32(target + 0x2c);
+    let root = read_u32(this + 0x1f4) as usize;
+    write_u8(root + 0xbb, (read_u8(root + 0xbb) & 0xfe) | 1);
+    let kind = read_i32(this + 0x220);
+    if (kind >= 3 && kind <= 8) || (kind >= 0x13 && kind <= 0x15) {
+        let pane = read_u32(this + 0x214) as usize;
+        write_u8(pane + 0xbb, (read_u8(pane + 0xbb) & 0xfe) | 1);
+        platform::call3(0x800C_92F0, (this + 4) as u32, 1, 0);
+        x = read_u32(W45_SDA2_VISIBLE_X);
+    } else if kind >= 0 && kind <= 0x15 {
+        let pane = read_u32(this + 0x214) as usize;
+        write_u8(pane + 0xbb, read_u8(pane + 0xbb) & 0xfe);
+        platform::call3(0x800C_92F0, (this + 4) as u32, 0, 0);
+        x = read_u32(W45_SDA2_ZERO);
+    }
+    let target = read_u32(this + 0x210) as usize;
+    write_u32(target + 0x2c, x);
+    write_u32(target + 0x30, y);
+    write_u32(target + 0x34, z);
+    fn_800b1eb0(this);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B2180
+// ---------------------------------------------------------------------------
+
+/// Sends the `Move` state event when the balloon animation has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_800b2180` at `0x800B2180` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b2180_FUN_800b2180.c`
+/// - observed: `FUN_800c9610(param_1 + 4,0xffffffff)` then the `+0x19C` slot
+///   `+0x18` call with `&DAT_803589d8`.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Safety
+/// `this+4` must be a live layout wrapper.
+///
+/// # Confidence
+/// high - one query, one call.
+pub unsafe fn fn_800b2180(this: usize) {
+    if platform::call2(0x800C_9610, (this + 4) as u32, 0xffff_ffff) == 0 {
+        let state = this + 0x19c;
+        let vtable = read_u32(state) as usize;
+        let slot = read_u32(vtable + 0x18) as usize;
+        platform::call2(slot, state as u32, W45_STATE_MOVE as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B2230
+// ---------------------------------------------------------------------------
+
+/// Advances the balloon timer and sends the exit event when it reaches zero.
+///
+/// The `+0x224` timer advances by `+0x234` until a forced value at `+0x230`
+/// wins; the `+0x23A` flag resets it. For kind `1`, when both stage-slot bytes
+/// are clear, a negative forced value leaves the timer alone. Reaching zero
+/// marks the course-manager byte `+0xB56` and sends `StateID_Exit`.
+///
+/// # Original
+/// - Ghidra: `FUN_800b2230` at `0x800B2230` (280 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b2230_FUN_800b2230.c`
+/// - observed: the `+0x224`/`+0x230`/`+0x234`/`+0x23A` sequence, the
+///   `FUN_800b2350`/`FUN_800b2360` pair and the `+0xB56` byte write.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Side effects
+/// Writes the timer fields and possibly the course-manager byte; queues the
+/// exit event.
+///
+/// # Safety
+/// The course manager (`r13-0x5704`) and the state interface must be live.
+///
+/// # Confidence
+/// high - every branch and store is literal.
+pub unsafe fn fn_800b2230(this: usize) {
+    let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
+    if read_i32(this + 0x224) != 0 {
+        let timer = read_i32(this + 0x224).wrapping_add(read_i32(this + 0x234));
+        write_u32(this + 0x224, timer as u32);
+    }
+    if read_i32(this + 0x230) >= 0 {
+        write_u32(this + 0x224, read_u32(this + 0x230));
+        write_u32(this + 0x234, 0xffff_ffff);
+    }
+    if read_u8(this + 0x23a) != 0 {
+        write_u32(this + 0x224, 0);
+    }
+    if read_i32(this + 0x220) == 1 && fn_800b2350() == 0 && fn_800b2360() == 0 {
+        if read_i32(this + 0x230) < 0 {
+            return;
+        }
+        write_u32(this + 0x224, 0);
+    }
+    if read_i32(this + 0x230) >= 0 {
+        write_u32(this + 0x230, 0xffff_ffff);
+    }
+    if read_i32(this + 0x224) == 0 {
+        if read_i32(this + 0x220) == 1 && read_u8(this + 0x23a) == 0 {
+            let id = read_i32(this + 0x21c) as usize;
+            write_u8(manager + id + 0xb56, 1);
+        }
+        let state = this + 0x19c;
+        let vtable = read_u32(state) as usize;
+        let slot = read_u32(vtable + 0x18) as usize;
+        platform::call2(slot, state as u32, W45_STATE_EXIT as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B2370
+// ---------------------------------------------------------------------------
+
+/// Marks the balloon's course-manager visibility cells for the current id.
+///
+/// When `+0x23A` is set and either stage-slot byte is non-zero, it sets the
+/// cell at `manager + id*0x16 + kind + 0xAFE`. Kind `8` additionally sets the
+/// `+0xB06` byte and the three cells `+0x16`, `+0x2C`, `+0x42` past that base,
+/// then clears `+0x23A`.
+///
+/// # Original
+/// - Ghidra: `FUN_800b2370` at `0x800B2370` (196 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b2370_FUN_800b2370.c`
+/// - observed: the `0x80315B9C` / `0x80315B9D` test, the `id*0x16 + kind +
+///   0xAFE` write and the kind-`8` block.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Side effects
+/// Writes up to five course-manager bytes and clears `+0x23A`.
+///
+/// # Safety
+/// The course manager must be live and `id`/`kind` must be in table range.
+///
+/// # Confidence
+/// high - all offsets are literal; the table is inferred to be the balloon's
+/// per-character visibility grid.
+pub unsafe fn fn_800b2370(this: usize) {
+    platform::call2(0x800C_9490, (this + 4) as u32, read_u32(this + 0x22c));
+    if read_u8(this + 0x23a) != 0 {
+        let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
+        let id = read_i32(this + 0x21c) as usize;
+        let kind = read_i32(this + 0x220) as usize;
+        if read_u8(STAGE_SLOT_ID) != 0 || read_u8(STAGE_SLOT_MODE) != 0 {
+            write_u8(manager + id * 0x16 + kind + 0xafe, 1);
+        }
+        if read_i32(this + 0x220) == 8 {
+            let base = manager + 0xafe;
+            write_u8(manager + 0xb06, 1);
+            write_u8(base + kind + 0x16, 1);
+            write_u8(base + kind + 0x2c, 1);
+            write_u8(base + kind + 0x42, 1);
+        }
+        write_u8(this + 0x23a, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B2450
+// ---------------------------------------------------------------------------
+
+/// Clears the override position and sends `StartWait` when the layout is idle.
+///
+/// # Original
+/// - Ghidra: `FUN_800b2450` at `0x800B2450` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b2450_FUN_800b2450.c`
+/// - observed: the `0x800C9610` query, the `+0x1D8` clear and the `+0x19C`
+///   slot `+0x18` call with `&DAT_80358958`.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Safety
+/// `this+4` and `this+0x19C` must be live objects.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800b2450(this: usize) {
+    if platform::call2(0x800C_9610, (this + 4) as u32, 0xffff_ffff) == 0 {
+        write_u32(this + 0x1d8, 0);
+        let state = this + 0x19c;
+        let vtable = read_u32(state) as usize;
+        let slot = read_u32(vtable + 0x18) as usize;
+        platform::call2(slot, state as u32, W45_STATE_START as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B24B0
+// ---------------------------------------------------------------------------
+
+/// Clears the balloon's stage visibility cell and stops it.
+///
+/// The cell is cleared when both stage-slot bytes are zero, or when no forced
+/// timer is pending; the timer step and the `+0x239` flag are cleared, the
+/// layout is stopped and the root pane loses its visible bit.
+///
+/// # Original
+/// - Ghidra: `FUN_800b24b0` at `0x800B24B0` (156 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b24b0_FUN_800b24b0.c`
+/// - observed: the `FUN_800b2350`/`FUN_800b2360` test, the `+0xB56` clear,
+///   `+0x234 = 0`, `+0x239 = 0`, `0x800C9500` and the `+0xBB` bit clear.
+///
+/// # Arguments
+/// - `this`: fukidashi object.
+///
+/// # Safety
+/// The course manager and the layout wrapper must be live.
+///
+/// # Confidence
+/// high - every store and call is literal.
+pub unsafe fn fn_800b24b0(this: usize) {
+    let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
+    let id = read_i32(this + 0x21c) as usize;
+    if fn_800b2350() == 0 && fn_800b2360() == 0 {
+        write_u8(manager + id + 0xb56, 0);
+    } else if read_i32(this + 0x230) >= 0 {
+        write_u8(manager + id + 0xb56, 0);
+    }
+    write_u32(this + 0x234, 0);
+    write_u8(this + 0x239, 0);
+    platform::call1(0x800C_9500, (this + 4) as u32);
+    let root = read_u32(this + 0x1f4) as usize;
+    write_u8(root + 0xbb, read_u8(root + 0xbb) & 0xfe);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B2890
+// ---------------------------------------------------------------------------
+
+/// Forwards a two-argument value pair to the shared dispatcher `0x802DCBFC`.
+///
+/// # Original
+/// - Ghidra: `FUN_800b2890` at `0x800B2890` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b2890_FUN_800b2890.c`
+/// - observed: `FUN_802dcbfc(param_2,param_2,param_1);`
+///
+/// # Arguments
+/// - `first`: value passed as the third dispatcher argument.
+/// - `second`: value used for both the first and second arguments.
+///
+/// # Safety
+/// `0x802DCBFC` must accept this three-word call shape.
+///
+/// # Confidence
+/// high - the argument duplication is literal.
+pub unsafe fn fn_800b2890(first: u32, second: u32) {
+    interface_call3::<u32>(first as usize, second, 0x18, second, first);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B28C0
+// ---------------------------------------------------------------------------
+
+/// Second copy of the `0x802DCBFC` forwarding wrapper at `0x800B2890`.
+///
+/// # Original
+/// - Ghidra: `FUN_800b28c0` at `0x800B28C0` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b28c0_FUN_800b28c0.c`
+/// - observed: `FUN_802dcbfc(param_2,param_2,param_1);`
+///
+/// # Arguments
+/// - `first`: value passed as the third dispatcher argument.
+/// - `second`: value used for both the first and second arguments.
+///
+/// # Safety
+/// Same as [`fn_800b2890`].
+///
+/// # Confidence
+/// high - literal duplicate.
+pub unsafe fn fn_800b28c0(first: u32, second: u32) {
+    interface_call3::<u32>(first as usize, second, 0xc, second, first);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B2C30
+// ---------------------------------------------------------------------------
+
+/// Releases the embedded `+0` value object and optionally frees `this`.
+///
+/// This is the destroy helper registered for every `dfukidashiInfo_c` state
+/// record by [`fn_800b28f0`].
+///
+/// # Original
+/// - Ghidra: `FUN_800b2c30` at `0x800B2C30` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b2c30_FUN_800b2c30.c`
+/// - observed: `FUN_8015f800(param_1,0);` then a guarded
+///   `FUN_802b9280(param_1)`.
+///
+/// # Arguments
+/// - `this`: state record to release.
+/// - `release`: release depth; only a positive value frees.
+///
+/// # Returns
+/// `this`.
+///
+/// # Safety
+/// `this` must be a registered state record; a positive `release` frees it.
+///
+/// # Confidence
+/// high - both calls and their arguments are literal.
+pub unsafe fn fn_800b2c30(this: usize, release: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if release > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x800B19B0
+// ---------------------------------------------------------------------------
+
+/// Runs the `0x800C9930` destructor on the `+0x04` sub-object.
+///
+/// # Original
+/// - Ghidra: `FUN_800b19b0` at `0x800B19B0` (8 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800b19b0_FUN_800b19b0.c`
+/// - observed: `FUN_800c9930(param_1 + 4);`.
+///
+/// # Arguments
+/// - `this`: owner of the sub-object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One destructor call on `this+0x04`.
+///
+/// # Safety
+/// `this+0x04` must be a live `0x800C9930` object.
+///
+/// # Confidence
+/// high - the single call and its argument are literal.
+pub unsafe fn fn_800b19b0(this: usize) {
+    platform::call1(0x800C_9930, (this + 4) as u32);
+}

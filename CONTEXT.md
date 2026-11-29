@@ -6,7 +6,9 @@ This file is how each one learns what the other did.
 **Every AI, every session:**
 
 1. `git pull` first, then read this file and the Progress table at the end of
-   [`docs/RUST_PLAN.md`](docs/RUST_PLAN.md).
+   [`docs/RUST_PLAN.md`](docs/RUST_PLAN.md). To find code, start at
+   [`MAP.md`](MAP.md) (every class file) and [`docs/LAYOUT.md`](docs/LAYOUT.md)
+   (the folders and how the layout works).
 2. Write what you are taking under **Holding** below, commit and push that
    line before a long piece of work, so two AIs don't fix the same bodies
    (that happened once already: both fixed the same seven bodies on
@@ -28,8 +30,6 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
-- Jett's AI, since 2026-11-29: the main-program enemy classes `dEnTorideKokoopa_c`, `dEnBossKoopaJrBase_c`, `dEnJrClownBase_c`, `daEnTogezoBase_c`, `daEnObjCoinBlock_c`, `daEnDoor_c`, `daEnLkuriboBase_c`, `daEnDpakkunBase_c`, `daEnJimenPakkunBase_c`, `daEnBrosBase_c`, `dEnBoss_c`, `daEnBigPile_c`, `daEnDfpakkun_c`, `dEnCombo_c`, `daEnKuriboBase_c`, `daEnNetNoko_c`, `dEnFumiProc_c`, `dEnFumiCheck_c`, `daEnCarry_c`, `dEnemyCarry_c`, `daEnCoinMain_c`, `daEnSuperBigPile_c`, `daEnDpakkun_c`, `daEnEatCoin_c`, `dWmEnemy_c`; then every other main-program game class nobody holds (Batch 5: 497 classes, the `d*`/`da*`/`m*`/`f*`/`Snd*` ones; not the `nw4r`, `EGG` or home-button engine code, which is Phase 3).
-- **Jett's AI, since 2026-11-29: the whole `src/` layout.** The owner asked for the code to be reorganised into one folder per part of the game and one file per class (`src/enemies/goomba.rs`, `src/player/...`; see `docs/LAYOUT.md` once it lands). It moves about 6,700 functions out of `src/game/*.rs` and `src/ui/hud.rs`. **Don't edit those files until the move is pushed**; after it, pull, and use `docs/rust-plan/MOVED.tsv` (address, function, old file, new file) to carry any work in progress over.
 
 ## Current state (keep this true)
 
@@ -154,6 +154,21 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-29, Jett's AI (source layout):** at the owner's request the code
+  is organised by what it is now: `src/enemies/goomba.rs`, `src/player/`,
+  `src/bosses/`, `src/objects/blocks/`, `src/stage/`, `src/world_map/`,
+  `src/menus/`, `src/hud/`, ... (`docs/LAYOUT.md`, `MAP.md`).
+  `tools/reorganize.mjs` moved 6,720 functions (1,096 unnamed REL ones
+  placed by their neighbours) into 680 files. Constants and helpers stay in
+  the old files (`src/game/*.rs`), which re-export what moved, so old paths
+  still work. **If you had edits in progress in `src/game/*.rs` or
+  `src/ui/hud.rs`, use `docs/rust-plan/MOVED.tsv` to find where each
+  function went.** New code goes in the class's file; a new class gets a line
+  in `tools/layout-map.mjs` (rules and English names live there). Next:
+  function names from the name table instead of `fn_<address>`, the ~6,500
+  unowned REL functions (need vtables), and moving each constant to its only
+  user.
 
 - **2026-11-29, Jett's AI (Batch 5 and REL groundwork):**
   - Switched Batch 5: 2,426 bodies of 497 main-program classes. 1,098 bodies

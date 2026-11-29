@@ -1,0 +1,324 @@
+//! `dEnemyCarry_c`: 8 functions.
+//!
+//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::stage::*;
+
+
+// ---------------------------------------------------------------------------
+// 0x8009EC30
+// ---------------------------------------------------------------------------
+
+/// Publishes the `+0x414..+0x432` variant record and its two kind bytes.
+///
+/// The seven words are copied from `0x802F04E8..0x802F0500`; `+0x430` receives
+/// the actor's `+0x348` variant byte and `+0x431` the kind byte returned by the
+/// other object's `+0x60` vtable `+0x6C` slot.
+///
+/// # Original
+/// - Ghidra: `FUN_8009ec30` at `0x8009EC30` (224 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8009ec30_FUN_8009ec30.c`
+/// - observed: the seven `DAT_802f04e8`..`DAT_802f0500` loads, the
+///   `+0x348` byte read before them, `(**(code **)(*(int *)(param_2 + 0x60) +
+///   0x6c))(param_2)`, and the ten stores from `+0x414` to `+0x432`.
+///
+/// # Arguments
+/// - `this`: actor receiving the record.
+/// - `other`: object whose kind byte is copied.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Nine stores at `+0x414..+0x432` and one virtual query.
+///
+/// # Safety
+/// `this + 0x348` and `this + 0x414 .. this + 0x433` must be writable;
+/// `other + 0x60` must be a live vtable.
+///
+/// # Confidence
+/// high - the seven source words, the two bytes and all ten stores are literal.
+pub unsafe fn fn_8009ec30(this: usize, other: usize) {
+    let variant = read_u8(this + 0x348);
+    let vtable = read_u32(other + 0x60) as usize;
+    let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let kind = read_u8(kind_ptr);
+    write_u8(this + 0x432, 1);
+    write_u32(this + 0x414, read_u32(W92_W_RECORD_414));
+    write_u32(this + 0x418, read_u32(W92_W_RECORD_414 + 4));
+    write_u32(this + 0x41C, read_u32(W92_W_RECORD_414 + 8));
+    write_u32(this + 0x420, read_u32(W92_W_RECORD_414 + 0xC));
+    write_u32(this + 0x424, read_u32(W92_W_RECORD_414 + 0x10));
+    write_u32(this + 0x428, read_u32(W92_W_RECORD_414 + 0x14));
+    write_u32(this + 0x42C, read_u32(W92_W_RECORD_414 + 0x18));
+    write_u8(this + 0x430, variant);
+    write_u8(this + 0x431, kind);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8009ED10
+// ---------------------------------------------------------------------------
+
+/// Re-selects the `+0x391` mode from the player state and republishes it.
+///
+/// # Original
+/// - Ghidra: `FUN_8009ed10` at `0x8009ED10` (148 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8009ed10_FUN_8009ed10.c`
+/// - observed: `iVar2 = FUN_8005f900((int)*(char *)(param_1 + 0x38d));`, the
+///   `+0x1035 == 1` test that sets `+0x391` to `0` or `1`, the
+///   `(&DAT_8042bb18)[...]` byte copied to `+0x1E7`/`+0x2D1`, the
+///   `+0x178 |= 0x80` flag, `+0x175 = 9`, `FUN_800d98f0(param_1 + 0x2dc,0)` and
+///   `+0x524 = 0`.
+///
+/// # Arguments
+/// - `this`: actor whose player slot is `+0x38D`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One player lookup, three byte stores, one flag word, one `0x800D98F0` call
+/// on the `+0x2DC` block and the `+0x524` clear.
+///
+/// # Safety
+/// `this + 0x38D` must be a valid player slot and the returned player must have
+/// a readable `+0x1035` byte (the original does not null-check).
+///
+/// # Confidence
+/// medium - every statement is literal; the meaning of the `0x8042BB18` bytes
+/// is unknown.
+pub unsafe fn fn_8009ed10(this: usize) {
+    let slot = read_u8(this + 0x38D) as i8 as i32 as u32;
+    let player = platform::call1(0x8005_F900, slot) as usize;
+    let mode = if read_u8(player + 0x1035) == 1 { 0 } else { 1 };
+    write_u8(this + 0x391, mode);
+    let value = read_u8(W92_B_MODE_TABLE + mode as usize);
+    write_u8(this + 0x1E7, value);
+    write_u8(this + 0x2D1, value);
+    write_u32(this + 0x178, read_u32(this + 0x178) | 0x80);
+    write_u8(this + 0x175, 9);
+    platform::call2(0x800D_98F0, (this + 0x2DC) as u32, 0);
+    write_u8(this + 0x524, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8009F250
+// ---------------------------------------------------------------------------
+
+/// Releases one actor node and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_8009f250` at `0x8009F250` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8009f250_FUN_8009f250.c`
+/// - observed: `if ((param_1 != 0) && (FUN_8015f800(param_1,0), 0 < param_2))`
+///   then `FUN_802b9280(param_1); return param_1;`.
+///
+/// # Arguments
+/// - `this`: node to release, or `0`.
+/// - `size`: allocation size; the free only runs when it is positive.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// One `0x8015F800` release and, for a positive size, one `0x802B9280` free.
+///
+/// # Safety
+/// `this` must be a live object whose destructor is `0x8015F800`.
+///
+/// # Confidence
+/// high - the null guard, the call and the free condition are literal; this is
+/// the same body as [`fn_8009a960`].
+pub unsafe fn fn_8009f250(this: usize, size: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if size > 0 {
+            platform::call2(0x802B_9280, this as u32, size as u32);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x8009F2B0
+// ---------------------------------------------------------------------------
+
+/// Identical sibling of [`fn_8009f250`].
+///
+/// # Original
+/// - Ghidra: `FUN_8009f2b0` at `0x8009F2B0` (92 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8009f2b0_FUN_8009f2b0.c`
+/// - observed: the same null guard, `FUN_8015f800(param_1,0)`, the
+///   `0 < param_2` free and `return param_1;`.
+///
+/// # Arguments
+/// - `this`: node to release, or `0`.
+/// - `size`: allocation size; the free only runs when it is positive.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// One release and, for a positive size, one free.
+///
+/// # Safety
+/// Same contract as [`fn_8009f250`].
+///
+/// # Confidence
+/// high - the export is byte-for-byte the same body.
+pub unsafe fn fn_8009f2b0(this: usize, size: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if size > 0 {
+            platform::call2(0x802B_9280, this as u32, size as u32);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x8009F3F0
+// ---------------------------------------------------------------------------
+
+/// Walks up to five `+0x30` links looking for a positive child query.
+///
+/// # Original
+/// - Ghidra: `FUN_8009f3f0` at `0x8009F3F0` (224 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8009f3f0_FUN_8009f3f0.c`
+/// - observed: five copies of
+///   `iVar1 = (**(code **)(**(int **)(param_1 + 0x30) + 0xc))();` each followed
+///   by `param_1 = *(int *)(param_1 + 0x30);` when the result is zero, then
+///   `param_1 = FUN_8009f3f0(*(undefined4 *)(param_1 + 0x30));`
+///
+/// # Arguments
+/// - `this`: node whose parent chain is scanned.
+///
+/// # Returns
+/// The last node whose parent's `+0x0C` slot returned non-zero, or the
+/// recursive continuation after five links.
+///
+/// # Side effects
+/// Calls vtable slot `+0x0C` on each visited parent.
+///
+/// # Safety
+/// Every `+0x30` link must be null-or-readable with a readable vtable.
+///
+/// # Confidence
+/// high - the five unrolled levels and the recursive tail are literal; this is
+/// the same body as [`fn_8009aaa0`].
+pub unsafe fn fn_8009f3f0(this: usize) -> usize {
+    let mut node = this;
+    for _ in 0..5 {
+        let parent = read_u32(node + 0x30) as usize;
+        let vtable = read_u32(parent) as usize;
+        if platform::call1(read_u32(vtable + 0x0C) as usize, parent as u32) != 0 {
+            return node;
+        }
+        node = parent;
+    }
+    fn_8009f3f0(read_u32(node + 0x30) as usize)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8009F4D0
+// ---------------------------------------------------------------------------
+
+/// Compares the tail of one path against the object's own path.
+///
+/// # Original
+/// - Ghidra: `FUN_8009f4d0` at `0x8009F4D0` (136 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8009f4d0_FUN_8009f4d0.c`
+/// - observed: `FUN_802e1c40(param_2,0x3a)`, the virtual
+///   `(**(code **)(*param_1 + 0x20))(param_1)`, a second `FUN_802e1c40`, then
+///   `FUN_802e1ab4(iVar1 + 1,param_2)` and `return iVar1 == 0;`.
+///
+/// # Arguments
+/// - `this`: object whose vtable `+0x20` slot returns its path string.
+/// - `path`: candidate path.
+///
+/// # Returns
+/// `true` when both tails are equal.
+///
+/// # Side effects
+/// Calls the virtual path getter and the two string helpers.
+///
+/// # Safety
+/// `this` must carry a readable vtable and `path` must be a NUL-terminated
+/// string.
+///
+/// # Confidence
+/// high - the same body as [`fn_8009ab80`] at a different address.
+pub unsafe fn fn_8009f4d0(this: usize, path: usize) -> bool {
+    let mut rhs = path;
+    let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
+    if colon != 0 {
+        rhs = colon as usize + 1;
+    }
+    let vtable = read_u32(this) as usize;
+    let object_path = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let object_colon = platform::call2(0x802E_1C40, object_path, 0x3A);
+    platform::call2(0x802E_1AB4, object_colon + 1, rhs as u32) == 0
+}
+
+// ---------------------------------------------------------------------------
+// 0x8009F590
+// ---------------------------------------------------------------------------
+
+/// Forwards `(second, second, first)` to `0x802DCBFC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8009f590` at `0x8009F590` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8009f590_FUN_8009f590.c`
+/// - observed: `FUN_802dcbfc(param_2,param_2,param_1);`.
+///
+/// # Arguments
+/// - `first`: value passed in the third callee slot.
+/// - `second`: value passed in the first and second callee slots.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Whatever `0x802DCBFC` does.
+///
+/// # Safety
+/// The callee must accept the three integer arguments.
+///
+/// # Confidence
+/// high - the single call and its argument order are literal.
+pub unsafe fn fn_8009f590(first: u32, second: u32) {
+    interface_call3::<u32>(first as usize, second, 0x18, second, first);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8009F5C0
+// ---------------------------------------------------------------------------
+
+/// Identical sibling of [`fn_8009f590`].
+///
+/// # Original
+/// - Ghidra: `FUN_8009f5c0` at `0x8009F5C0` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8009f5c0_FUN_8009f5c0.c`
+/// - observed: `FUN_802dcbfc(param_2,param_2,param_1);`.
+///
+/// # Arguments
+/// - `first`: value passed in the third callee slot.
+/// - `second`: value passed in the first and second callee slots.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Whatever `0x802DCBFC` does.
+///
+/// # Safety
+/// Same contract as [`fn_8009f590`].
+///
+/// # Confidence
+/// high - the export is byte-for-byte the same call.
+pub unsafe fn fn_8009f5c0(first: u32, second: u32) {
+    interface_call3::<u32>(first as usize, second, 0x24, second, first);
+}

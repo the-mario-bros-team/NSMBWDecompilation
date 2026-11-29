@@ -1,0 +1,400 @@
+//! `dTheEnd_c`: 11 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs the screen whose interface context is `0x80827B10` in place.
+///
+/// Runs the actor base constructor, installs class vtable `0x807E2E38`, builds
+/// the layout at `+0x70`, the interface group at `+0x208..+0x21C`, and the NW4R
+/// interface wrapper at `+0x220`. The class vtable is replaced by the derived
+/// `0x807E2E88`. The context `0x80827B10` is the first `dTheEnd_c` state
+/// descriptor, so the class is adjacent to that family.
+///
+/// # Original
+/// `FUN_80644EF0`, `0x80644EF0`, 176 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80644ef0_FUN_80644ef0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - storage for the new object, already allocated by the caller.
+///
+/// # Returns
+/// `actor` unchanged.
+///
+/// # Side effects
+/// Calls `0x8006C420`, `0x800C8950` and `0x8015FC90`; writes `+0x60`,
+/// `+0x70`, `+0x208..+0x220` and `+0x248`.
+///
+/// # Safety
+/// `actor` must point to at least `0x249` writable bytes and the base/NW4R
+/// constructors must be initialised.
+///
+/// # Confidence
+/// medium - the body is explicit; the class name is `// unknown:` and only the
+/// shared descriptor context is inferred.
+pub unsafe fn fn_80644ef0(actor: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of the base constructor.
+    abi_call1!(0x8006_C420, actor);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_2E38));
+    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_2EB8));
+    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x210, crate::platform::rel(0x807E_2EE8));
+    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_2F00));
+    platform::write_u32(actor + 0x218, actor as u32);
+    platform::write_u32(actor + 0x21C, 0);
+    // unknown: 0x8015FC90 builds the NW4R interface wrapper.
+    abi_call4!(
+        0x8015_FC90,
+        actor + 0x220,
+        actor + 0x20C,
+        actor + 0x210,
+        crate::platform::rel(0x8082_7B10u32)
+    );
+    platform::write_u8(actor + 0x248, 0);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_2E88));
+    actor
+}
+
+// ---------------------------------------------------------------------------
+// `dTheEnd_c` member bodies (0x80645200..0x806455E0)
+// ---------------------------------------------------------------------------
+
+/// Loads `TheEnd/TheEnd.arc` and binds the ending-screen panes.
+///
+/// Mounts the archive, loads `TheEnd_00.brlyt`, the two
+/// `TheEnd_00_inDraw`/`outDraw` animations, the two `A00_draw` pane values from
+/// `0x807C8418` (the pair `0, 1`), and publishes the root pane at `+0x244`.
+/// Finally it starts `T_TheEnd_00` with the parameters `0x807C8420` (`0`) and
+/// message id `0x12F`, loop flag `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80645200` at `0x80645200` (204 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645200_FUN_80645200.c`
+///
+/// # Arguments
+/// * `this` - live `dTheEnd_c` screen; layout context at `+0x70`.
+///
+/// # Returns
+/// `true` when the archive opened, matching the C's `iVar1 != 0`.
+///
+/// # Side effects
+/// Opens and loads layout resources, writes `+0x244`, and starts one animation.
+///
+/// # Safety
+/// The NW4R layout manager must be initialised and `this` must be a live
+/// screen.
+///
+/// # Confidence
+/// medium - every string, count and store is literal; the roles of the
+/// unprototyped layout calls are `// inferred:` from [`fn_80640890`], the other
+/// loader in this file with the same shape.
+pub unsafe fn fn_80645200(this: usize) -> bool {
+    // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
+    // context, the second the archive name, the third a load-mode word.
+    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807E_2E10u32), 0);
+    if loaded != 0 {
+        // observed: the layout vtable lives at `+0x78`, eight bytes past the
+        // context, so the receiver stays `this + 0x70`.
+        let vtable = platform::read_u32(this + 0x78) as usize;
+        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807E_2E28u32), 0);
+        abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807E_2DE0u32), 2);
+        abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807E_2DF8u32), crate::platform::rel(0x807C_8418u32), 2);
+        platform::write_u32(this + 0x244, abi_call1!(0x8000_7220, this + 0x70));
+        // unknown: 0x800CDC60 returns the text-encoding object; this call is
+        // the only one in the file that discards it.
+        call0_ret(0x800C_DC60);
+        abi_call5!(
+            0x800C_8F20,
+            this + 0x70,
+            crate::platform::rel(0x807E_2E0Cu32),
+            crate::platform::rel(0x807C_8420u32),
+            0x12F,
+            1
+        );
+    }
+    loaded != 0
+}
+
+/// Resets the ending screen before its out animation.
+///
+/// Clears the layout animation state through `0x800C9500`, hides the root pane
+/// at `+0x244` and clears the two state bytes `+0x249`/`+0x24B`.
+///
+/// # Original
+/// - Ghidra: `FUN_806453E0` at `0x806453E0` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806453e0_FUN_806453e0.c`
+///
+/// # Arguments
+/// * `this` - live `dTheEnd_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls one layout routine and writes three bytes.
+///
+/// # Safety
+/// `+0x244` must hold the live root pane.
+///
+/// # Confidence
+/// high - the pane-bit merge and both byte stores are literal.
+pub unsafe fn fn_806453e0(this: usize) {
+    // unknown: 0x800C9500 resets the NW4R layout animation state.
+    abi_call1!(0x800C_9500, this + 0x70);
+    let root = platform::read_u32(this + 0x244) as usize;
+    platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE);
+    platform::write_u8(this + 0x24B, 0);
+    platform::write_u8(this + 0x249, 0);
+}
+
+/// Shows the ending screen and starts its draw animation.
+///
+/// Starts layout animation `0`, shows the root pane and sets `+0x24B`.
+///
+/// # Original
+/// - Ghidra: `FUN_80645480` at `0x80645480` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645480_FUN_80645480.c`
+///
+/// # Arguments
+/// * `this` - live `dTheEnd_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Starts one layout animation and writes the pane visibility bit and one byte.
+///
+/// # Safety
+/// `+0x244` must hold the live root pane.
+///
+/// # Confidence
+/// high - the animation index, the bit set and the store are literal.
+pub unsafe fn fn_80645480(this: usize) {
+    abi_call3!(0x800C_92F0, this + 0x70, 0, 0);
+    let root = platform::read_u32(this + 0x244) as usize;
+    platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE | 1);
+    platform::write_u8(this + 0x24B, 1);
+}
+
+/// Raises the "draw finished" transition once the animation has stopped.
+///
+/// # Original
+/// - Ghidra: `FUN_806454E0` at `0x806454E0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806454e0_FUN_806454e0.c`
+///
+/// # Arguments
+/// * `this` - live `dTheEnd_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Dispatches state descriptor `0x80827B90` through interface slot `+0x18`.
+///
+/// # Safety
+/// `+0x208` must hold the live state interface.
+///
+/// # Confidence
+/// high - the gate, the slot and the descriptor pointer are literal.
+pub unsafe fn fn_806454e0(this: usize) {
+    // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
+    // "any animation" and a zero result means it has finished.
+    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7B90));
+    }
+}
+
+/// Starts the layout's second draw animation.
+///
+/// # Original
+/// - Ghidra: `FUN_806455A0` at `0x806455A0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806455a0_FUN_806455a0.c`
+///
+/// # Arguments
+/// * `this` - live `dTheEnd_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Starts animation `1` and sets `+0x24B`.
+///
+/// # Safety
+/// `this` must be a live screen.
+///
+/// # Confidence
+/// high - the animation index and the store are literal.
+pub unsafe fn fn_806455a0(this: usize) {
+    abi_call3!(0x800C_92F0, this + 0x70, 1, 0);
+    platform::write_u8(this + 0x24B, 1);
+}
+
+/// Raises the "exit animation finished" transition.
+///
+/// # Original
+/// - Ghidra: `FUN_806455E0` at `0x806455E0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806455e0_FUN_806455e0.c`
+///
+/// # Arguments
+/// * `this` - live `dTheEnd_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Dispatches state descriptor `0x80827B10` through interface slot `+0x18`.
+///
+/// # Safety
+/// `+0x208` must hold the live state interface.
+///
+/// # Confidence
+/// high - the gate, the slot and the descriptor pointer are literal.
+pub unsafe fn fn_806455e0(this: usize) {
+    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7B10));
+    }
+}
+
+/// Releases a plain object and returns it.
+///
+/// # Original
+/// - Ghidra: `FUN_80644fa0` at `0x80644FA0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80644fa0_FUN_80644fa0.c`
+///
+/// # Arguments
+/// * `this` - object to destroy.
+/// * `free` - positive when the storage must be released.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` when both conditions hold; no other write.
+///
+/// # Safety
+/// `this` must be null or a live allocation.
+///
+/// # Confidence
+/// high - the guard and the release call are explicit.
+pub unsafe fn fn_80644fa0(this: usize, free: i32) -> usize {
+    if this != 0 && free > 0 {
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Destroys the `+0x18` member, then releases the object.
+///
+/// # Original
+/// - Ghidra: `FUN_80645020` at `0x80645020` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645020_FUN_80645020.c`
+///
+/// # Arguments
+/// * `this` - object to destroy.
+/// * `free` - positive when the storage must be released.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this + 0x18, 0)` and optionally `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object whose `+0x18` member is destructible.
+///
+/// # Confidence
+/// high - the guard and both calls are explicit.
+pub unsafe fn fn_80645020(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Releases the `+0x18` sub-object and optionally frees the record.
+///
+/// # Original
+/// - Ghidra: `FUN_80645080` at `0x80645080` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645080_FUN_80645080.c`
+///
+/// # Arguments
+/// * `this` - record base; `this + 0x18` is the owned sub-object.
+/// * `free` - when greater than zero, release the record itself.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Frees the `+0x18` sub-object through `0x8015F9F0` and, for `free > 0`, the
+/// record through `0x802B9280`.
+///
+/// # Safety
+/// `this` must be null or point to a live record with a valid `+0x18` word.
+///
+/// # Confidence
+/// high - byte-for-byte the same body as [`fn_80645e10`]; the class is
+/// `// unknown:`, only the ownership word at `+0x18` is proven.
+pub unsafe fn fn_80645080(this: usize, free: i32) -> usize {
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0u32);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// A-type destructor: releases `this` through `0x802B9280` when both
+/// `this` and `count` are non-zero, then returns `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_80644fe0` at `0x80644FE0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80644fe0_FUN_80644fe0.c`
+///
+/// # Arguments
+/// * `this` - candidate object pointer.
+/// * `count` - release count; the call is skipped when it is `0`.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+///
+/// # Safety
+/// `this` must be null or a live allocation owned by the `0x802B9280`
+/// allocator.
+///
+/// # Confidence
+/// high - the body is byte-identical to the other twenty members of this
+/// family: the two `cmpi` guards, the frame save/restore, the single
+/// `bl 0x802B9280` and the `mr r3,r31` return.
+pub unsafe fn fn_80644fe0(this: usize, count: u32) -> usize {
+    if this != 0 && count > 0 {
+        abi_call2!(0x802B_9280, this, count);
+    }
+    this
+}

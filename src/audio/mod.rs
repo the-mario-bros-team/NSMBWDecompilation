@@ -8,3 +8,4 @@
 
 pub mod ax;
 pub mod seq;
+pub mod audio;

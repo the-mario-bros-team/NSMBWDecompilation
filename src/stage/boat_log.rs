@@ -1,0 +1,115 @@
+//! `dBoatLog_c`: 2 functions.
+//!
+//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::stage::*;
+
+
+/// Adds the per-frame delta to the float at `+0x2C`.
+///
+/// The original widens both operands to `double`, adds, then narrows back to
+/// `float` for the store; the widening is reproduced to keep the rounding the
+/// same.
+///
+/// # Original
+/// - Ghidra: `FUN_80088d90` at `0x80088D90` (56 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80088d90_FUN_80088d90.c`
+/// - observed: `d = (double)FUN_800d80d0();`
+///   `*(float*)(this+0x2C) = (float)((double)*(float*)(this+0x2C) + d);`
+///
+/// # Arguments
+/// - `this`: object whose `+0x2C` float accumulator is advanced.
+///
+/// # Side effects
+/// Writes `this+0x2C`.
+///
+/// # Safety
+/// `this+0x2C` must be readable and writable.
+///
+/// # Confidence
+/// high - the add and the two conversions are explicit; only the callee's
+/// meaning is unknown.
+pub unsafe fn stage_timer_advance(this: usize) {
+    let delta = call0_f32(FRAME_DELTA);
+    let sum = read_f32(this + 0x2c) as f64 + delta as f64;
+    write_f32(this + 0x2c, sum as f32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80088E80
+// ---------------------------------------------------------------------------
+
+/// Advances one animated stage auxiliary object by one frame.
+///
+/// The object stores a count at `+0x3A`, a current index at `+0x3B`, two
+/// `s16` animation phases at `+0x18`/`+0x38` and their per-frame steps at
+/// `+0x26`/`+0x56`. The function updates the first phase, smooths the float at
+/// `+0x30`, derives `+0x2C` from the first sine, steps the second phase,
+/// commits the index, and stores the second sine angle at `+0x34`.
+///
+/// # Original
+/// - Ghidra: `FUN_80088e80` at `0x80088E80` (328 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80088e80_FUN_80088e80.c`
+/// - observed: `0x800DF890` advances the phase vector at `+0x18`;
+///   `0x8015F140` smooths `+0x30`; `0x80237BD0` is the angle sine; the final
+///   angle is truncated into the `s16` at `+0x34`.
+///
+/// # Arguments
+/// - `delta`: frame delta forwarded to `0x800DF890`.
+/// - `state`: animated object.
+///
+/// # Side effects
+/// Writes `+0x18`, `+0x2C`, `+0x30`, `+0x34`, `+0x36`, `+0x38` and `+0x3B`.
+///
+/// # Safety
+/// `state+0x18..+0x58` must be readable/writable.
+///
+/// # Confidence
+/// medium - the field arithmetic is literal; the paired-single guards are
+/// treated as single-precision loads.
+pub unsafe fn stage_aux_object_animate(delta: f64, state: usize) {
+    let mut value = read_f32(W31_F_ZERO) as f64;
+    let count = read_u8(state + 0x3A) as u32;
+    if count != 0 {
+        value = read_f32(state + 0x44) as f64;
+        if count > 1 {
+            let step = (count - 1) as f32;
+            value = (value + (read_f32(W31_F_TWO) * step) as f64) as f32 as f64;
+        }
+    }
+    if (read_u8(state + 0x3B) as u32) < count {
+        let phase = read_u16(state + 0x18) as i16;
+        let step = read_u16(state + 0x26) as i16;
+        write_u16(state + 0x18, phase.wrapping_add(step) as u16);
+    }
+    call1_f64_ptr(0x800D_F890, delta, (state + 0x18) as u32);
+    call4_f64_ptr(
+        0x8015_F140,
+        value,
+        read_f32(state + 0x4C) as f64,
+        read_f32(state + 0x48) as f64,
+        read_f32(state + 0x50) as f64,
+        (state + 0x30) as u32,
+    );
+    let phase = (read_u16(state + 0x36) as i16).wrapping_add(read_u16(state + 0x54) as i16);
+    write_u16(state + 0x36, phase as u16);
+    let angle = (phase as f64 * read_f32(W31_F_TURN_SCALE) as f64) as f32;
+    let sine = call1_f64(0x8023_7BD0, angle as f64);
+    write_f32(
+        state + 0x2C,
+        (sine * read_f32(state + 0x3C) as f64) as f32 - read_f32(state + 0x30),
+    );
+    stage_timer_advance(state);
+    let phase2 = (read_u16(state + 0x38) as i16).wrapping_add(read_u16(state + 0x56) as i16);
+    write_u16(state + 0x38, phase2 as u16);
+    let angle2 = (phase2 as f64 * read_f32(W31_F_TURN_SCALE) as f64) as f32;
+    let sine2 = call1_f64(0x8023_7BD0, angle2 as f64);
+    write_u8(state + 0x3B, read_u8(state + 0x3A));
+    write_u16(
+        state + 0x34,
+        (sine2 * read_f32(state + 0x40) as f64) as i32 as u16,
+    );
+}

@@ -1,0 +1,868 @@
+//! `daEnDoor_c`: 19 functions.
+//!
+//! Moved from `src/ui/hud.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::ui::hud::*;
+
+
+/// Finds the actor of profile `0x1A3` whose byte at `+0x39C` equals `key`.
+///
+/// # Original
+/// - Ghidra: `FUN_8002ab40` at `0x8002AB40` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002ab40_FUN_8002ab40.c`
+///
+/// # Arguments
+/// - `key`: value matched against the record's `+0x39C` byte.
+///
+/// # Returns
+/// The matching actor record, or `0` when the profile list is exhausted.
+///
+/// # Side effects
+/// One `0x80162D50` list probe per candidate; no writes.
+///
+/// # Safety
+/// Each returned record must have a readable `+0x39C` byte.
+///
+/// # Confidence
+/// high - `li r3,419` (`0x1A3`) / `mr r4,r3` / `bl 0x80162d50` /
+/// `cmpi cr0,3,r3,0` / `lbz r0,0x39c(r3)` / `cmpl cr0,r31,r0` reproduce the
+/// loop exactly, including the unsigned compare against the zero-extended
+/// byte.
+///
+/// # Note
+/// The cursor starts at `0`, which is the iterator's "restart at the head"
+/// sentinel, not a record address.
+pub unsafe fn fn_8002ab40(key: u32) -> usize {
+    let mut previous = 0usize;
+    loop {
+        let record = platform::call2(FN_80162D50, 0x1A3, previous as u32) as usize;
+        if record == 0 {
+            return 0;
+        }
+        if platform::read_u8(record + 0x39C) as u32 == key {
+            return record;
+        }
+        previous = record;
+    }
+}
+
+/// Finds the actor of profile `0x1A4` whose byte at `+0x3E2` equals `key`.
+///
+/// # Original
+/// - Ghidra: `FUN_8002aba0` at `0x8002ABA0` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002aba0_FUN_8002aba0.c`
+///
+/// # Arguments
+/// - `key`: value matched against the record's `+0x3E2` byte.
+///
+/// # Returns
+/// The matching actor record, or `0` when the profile list is exhausted.
+///
+/// # Side effects
+/// One `0x80162D50` list probe per candidate; no writes.
+///
+/// # Safety
+/// Each returned record must have a readable `+0x3E2` byte.
+///
+/// # Confidence
+/// high - identical to [`fn_8002ab40`] with `li r3,420` (`0x1A4`) and
+/// `lbz r0,0x3e2(r3)`.
+pub unsafe fn fn_8002aba0(key: u32) -> usize {
+    let mut previous = 0usize;
+    loop {
+        let record = platform::call2(FN_80162D50, 0x1A4, previous as u32) as usize;
+        if record == 0 {
+            return 0;
+        }
+        if platform::read_u8(record + 0x3E2) as u32 == key {
+            return record;
+        }
+        previous = record;
+    }
+}
+
+/// Applies `key` to the `0x1A4` list only when the `0x1A3` list has no match.
+///
+/// # Original
+/// - Ghidra: `FUN_8002ac00` at `0x8002AC00` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002ac00_FUN_8002ac00.c`
+///
+/// # Arguments
+/// - `key`: value forwarded to [`fn_8002aba0`].
+///
+/// # Returns
+/// Nothing; both lookups' results are discarded.
+///
+/// # Side effects
+/// Up to two list walks through `0x80162D50`; no writes.
+///
+/// # Safety
+/// Each visited record must have a readable `+0x39C` and `+0x3E2` byte.
+///
+/// # Confidence
+/// high - `bl 0x8002ab40` / `cmpi cr0,3,r3,0` / `beq` / `b` / `mr r3,r31` /
+/// `bl 0x8002aba0` map one-to-one.
+///
+/// # Note
+/// Ghidra prints `FUN_8002ab40()` with no argument; `r3` still holds the
+/// incoming parameter at `0x8002AC14`, so `key` is passed through.
+pub unsafe fn fn_8002ac00(key: u32) {
+    if fn_8002ab40(key) == 0 {
+        fn_8002aba0(key);
+    }
+}
+
+/// Stores `source`'s record word and the offset from `source` to `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_8002ac40` at `0x8002AC40` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002ac40_FUN_8002ac40.c`
+///
+/// # Arguments
+/// - `this`: destination actor; writes `+0x5BC` and the vector at
+///   `+0x5C0..+0x5C8`.
+/// - `source`: reference actor; reads `+0x00` and the position at
+///   `+0xAC..+0xB4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Four word writes into `this`, no reads outside the two records.
+///
+/// # Safety
+/// Both records must be readable at the offsets above and `this` writable.
+///
+/// # Confidence
+/// high - the disassembly is `lwz r0,0x0(r4)` / `stw r0,0x5bc(r3)` followed by
+/// three `lfs` / `fsubs` / `stfs` triples.
+///
+/// # Note
+/// Ghidra renders the three differences as integer casts (`(float)param_2[0x2b]`
+/// and so on); the shipped instructions are `lfs`/`fsubs`/`stfs`, so the
+/// reconstruction keeps them as `f32` throughout. The stored vector is
+/// `this.pos - source.pos`, i.e. the direction *to* the reference actor.
+/// `This`'s `+0x5BC` is a plain word copy of `source[+0x00]`, not a float.
+pub unsafe fn fn_8002ac40(this: usize, source: usize) {
+    platform::write_u32(this + 0x5BC, platform::read_u32(source));
+    let x = read_f32(this + 0xAC) - read_f32(source + 0xAC);
+    let y = read_f32(this + 0xB0) - read_f32(source + 0xB0);
+    let z = read_f32(this + 0xB4) - read_f32(source + 0xB4);
+    write_f32(this + 0x5C0, x);
+    write_f32(this + 0x5C4, y);
+    write_f32(this + 0x5C8, z);
+}
+
+/// Advances the orbit angle and rotates the stored offset onto the position.
+///
+/// `reference`'s 16-bit angle at `+0x104` is advanced by a quarter turn
+/// (`0x4000`) and that sum is stored into this record's `+0x104` plus the
+/// per-instance bias `+0x5D8`. The same pre-bias sum is converted to an 8-bit
+/// phase (`* 1/256`) and evaluated by the sine and cosine wrappers; the offset
+/// vector `+0x5C0..+0x5C4` is rotated by it and added to the position
+/// `+0xAC..+0xB0`:
+///
+/// ```text
+/// x' = x + (dx * cos - dy * sin)
+/// y' = y + (dx * sin + dy * cos)
+/// ```
+///
+/// # Original
+/// - Ghidra: `FUN_8002ac90` at `0x8002AC90` (216 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002ac90_FUN_8002ac90.c`
+/// - observed: the whole prologue is stack scaffolding - `psq_st f31` at
+///   `0x8002ACA4` and `stfd f31` at `0x8002ACA0` are the only FPR saves.
+///
+/// # Arguments
+/// - `this`: record to move; writes `+0x104`, `+0xAC` and `+0xB0`.
+/// - `reference`: record the angle is taken from; reads `+0x104`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two trigonometric calls, one halfword write, two `f32` writes.
+///
+/// # Safety
+/// Both records must be readable at the offsets above and `this` writable;
+/// `+0x5C0..+0x5C8` must hold the vector stored by [`fn_8002ac40`].
+///
+/// # Confidence
+/// high - every load, store and arithmetic opcode is literal
+/// (`lha`/`addi`/`add`/`sth`, `psq_l`/`fmuls`/`bl`, then `fmuls`/`fsubs`/
+/// `fadds`/`stfs`).
+///
+/// # Note
+/// Ghidra renders the two `psq_l ...,1,3` conversions as `ldexpf`/`GQR3`
+/// garbage. They are the compiler's `u16 -> f32` idiom: `sth` the halfword on
+/// the stack and load it back through the paired-single quantiser, exactly as
+/// documented for `0x8000D75C` in `crate::render::geometry`, so the
+/// reconstruction converts the halfword with `as f32`. The `psq_l` at
+/// `0x8002ACE4` reads the *pre-bias* sum and the `sth` at `0x8002ACD8` stores
+/// it for that read; the biased sum only goes to `+0x104`.
+pub unsafe fn fn_8002ac90(this: usize, reference: usize) {
+    // observed: `lha`/`sth` pair, so the angle stays a 16-bit quantity.
+    let phase = platform::read_u16(reference + 0x104).wrapping_add(0x4000);
+    let bias = platform::read_u16(this + 0x5D8);
+    platform::write_u16(this + 0x104, phase.wrapping_add(bias));
+
+    let argument = phase as f32 * platform::read_f32(F32_SDA2_7CB8_A);
+    let cosine = call_f32_f32_a(FN_80237C40_A, argument);
+    let sine = call_f32_f32_a(FN_80237BD0_A, argument);
+
+    let dx = read_f32(this + 0x5C0);
+    let dy = read_f32(this + 0x5C4);
+    let x = read_f32(this + 0xAC);
+    let y = read_f32(this + 0xB0);
+    write_f32(this + 0xAC, x + (dx * cosine - dy * sine));
+    write_f32(this + 0xB0, y + (dx * sine + dy * cosine));
+}
+
+/// Resolves the reference actor and orbits around it.
+///
+/// # Original
+/// - Ghidra: `FUN_8002ad70` at `0x8002AD70` (84 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002ad70_FUN_8002ad70.c`
+///
+/// # Arguments
+/// - `this`: record whose `+0x5BC` handle names the reference actor.
+///
+/// # Returns
+/// The resolved actor record, or `0` when the handle is dead.
+///
+/// # Side effects
+/// One registry lookup and, when it succeeds, one [`fn_8002ac90`] orbit.
+///
+/// # Safety
+/// A non-null result must be a live actor record; `this` must be writable at
+/// `+0x104`/`+0xAC`/`+0xB0`.
+///
+/// # Confidence
+/// high - `lwz r3,0x5bc(r3)` / `bl 0x80162d00` / `cmpi` / `beq` /
+/// `mr r3,r30` / `mr r4,r31` / `bl 0x8002ac90` / `mr r3,r31` are literal, and
+/// the result register is returned unchanged on both arms.
+pub unsafe fn fn_8002ad70(this: usize) -> usize {
+    let reference = platform::call1(FN_80162D00_A, platform::read_u32(this + 0x5BC)) as usize;
+    if reference != 0 {
+        fn_8002ac90(this, reference);
+    }
+    reference
+}
+
+/// Attaches `key`'s actor to this record: snapshot, orbit, then notify.
+///
+/// The lookup order is the one the neighbouring `0x8002AC00` wrapper performs
+/// (the `0x1A3` list first, then the `0x1A4` list). When an actor is found its
+/// handle and offset are snapshotted by [`fn_8002ac40`], the orbit of
+/// [`fn_8002ac90`] runs once, and virtual slot `+0xD4` receives
+/// `&DAT_80353090`.
+///
+/// # Original
+/// - Ghidra: `FUN_8002add0` at `0x8002ADD0` (124 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002add0_FUN_8002add0.c`
+/// - observed: the body ends in `bcctr` at `0x8002AE2C` (the `+0xD4` virtual
+///   call is the last instruction sequence); the epilogue at `0x8002AE30`
+///   returns `r31`, i.e. the found actor.
+///
+/// # Arguments
+/// - `this`: record to attach the actor to.
+/// - `key`: selector forwarded to the two registry lists.
+///
+/// # Returns
+/// The resolved actor record, or `0` when neither list matches.
+///
+/// # Side effects
+/// Up to two list walks, four word/vector writes, one orbit and one indirect
+/// call.
+///
+/// # Safety
+/// `this` must be writable at `+0x5BC`/`+0x5C0..+0x5C8`/`+0x104`/`+0xAC` and
+/// its `+0x60` word must point at a live vtable with a `+0xD4` slot.
+///
+/// # Confidence
+/// high - three direct `bl`s, the null guard and the `bcctr` are literal.
+///
+/// # Note
+/// `0x8002AC00` is typed `void` in [`fn_8002ac00`], but this caller consumes
+/// `r3` after it returns (`cmpi cr0,3,r3,0` at `0x8002ADF0`). The two lookup
+/// calls are therefore repeated inline here in the same order with the same
+/// "first list, else second list" contract, which is byte-for-byte what
+/// `0x8002AC00` does; calling the void body would silently drop the result.
+pub unsafe fn fn_8002add0(this: usize, key: u32) -> usize {
+    let mut record = fn_8002ab40(key);
+    if record == 0 {
+        record = fn_8002aba0(key);
+    }
+    if record != 0 {
+        fn_8002ac40(this, record);
+        fn_8002ac90(this, record);
+        platform::call2(
+            vtable_method(this, 0x60, 0xD4),
+            p32(this),
+            p32(DAT_80353090_A),
+        );
+    }
+    record
+}
+
+/// Runs the `+0x524` model context around the owner's virtual slot `+0x288`.
+///
+/// # Original
+/// - Ghidra: `FUN_8002afd0` at `0x8002AFD0` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002afd0_FUN_8002afd0.c`
+///
+/// # Arguments
+/// - `this`: record with the model context at `+0x524` and the owner at
+///   `+0x60`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets up and later releases the `+0x524` buffer around one virtual call.
+///
+/// # Safety
+/// `+0x524` must be a model-context buffer and `+0x60` a live vtable with a
+/// `+0x288` slot.
+///
+/// # Confidence
+/// high - the five operands (`+0x524`, `-1`, `DAT_80377C48`, `0`, `0x20`), the
+/// `bcctr` and the two `bl`s (`0x800690c0`, `0x800690e0`) are literal; the same
+/// pair brackets [`fn_8001fa70`].
+///
+/// # Note
+/// The third call targets the one-instruction thunk `0x800690E0`
+/// (`b 0x8016A8E0`), not the detach body directly.
+pub unsafe fn fn_8002afd0(this: usize) {
+    platform::call5(
+        FN_800690C0,
+        p32(this + 0x524),
+        0xFFFF_FFFF,
+        DAT_80377C48,
+        0,
+        0x20,
+    );
+    platform::call1(vtable_method(this, 0x60, 0x288), p32(this));
+    platform::call1(FN_800690E0, p32(this + 0x524));
+}
+
+/// Releases the two sub-objects when the cached singleton has changed.
+///
+/// `+0x538` caches the value of `0x8016A5D0()`; whenever the two disagree the
+/// virtual `+0x10` slot of the embedded `+0x584` and `+0x544` records is run
+/// (their release path). The cache word itself is never rewritten here.
+///
+/// # Original
+/// - Ghidra: `FUN_8002b110` at `0x8002B110` (100 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002b110_FUN_8002b110.c`
+///
+/// # Arguments
+/// - `this`: record with the cache at `+0x538` and the two sub-objects.
+///
+/// # Returns
+/// `1`, always (`li r3,1` at `0x8002B160`).
+///
+/// # Side effects
+/// Up to two indirect calls; no writes.
+///
+/// # Safety
+/// `+0x584` and `+0x544` must hold live objects whose vtable has a `+0x10`
+/// slot.
+///
+/// # Confidence
+/// high - `bl 0x8016a5d0` / `lwz r0,0x538(r31)` / `cmpl` / `beq` / the two
+/// `lwz r12`+`addi r3`+`bcctr` sequences are literal.
+pub unsafe fn fn_8002b110(this: usize) -> u32 {
+    let current = call0_r(FN_8016A5D0_A);
+    if platform::read_u32(this + 0x538) != current {
+        platform::call1(vtable_method(this, 0x584, 0x10), p32(this + 0x584));
+        platform::call1(vtable_method(this, 0x544, 0x10), p32(this + 0x544));
+    }
+    1
+}
+
+/// Copies the scene position and angle triple into the sprite record.
+///
+/// The `f32` triple at `+0xAC..+0xB4` and the three `u16` angles at
+/// `+0x100..+0x104` are copied to the stack, normalised in place by
+/// `0x80064af0`, emitted through `0x801c0bd0`, then written into the sprite
+/// record at `+0x7C` one angle at a time - second (`+0x102`), first (`+0x100`),
+/// third (`+0x104`). The `+0x544` emitter finally receives the sprite record
+/// and the `+0xDC` source.
+///
+/// # Original
+/// - Ghidra: `FUN_8002b180` at `0x8002B180` (220 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002b180_FUN_8002b180.c`
+///
+/// # Arguments
+/// - `this`: record with the position at `+0xAC`, the angles at `+0x100`, the
+///   sprite record at `+0x7C`, the emitter at `+0x544` and `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the three angles of the sprite record and rebinds `+0x544` three
+/// times.
+///
+/// # Safety
+/// `+0x544` must be a live sprite-emitter record.
+///
+/// # Confidence
+/// high - every operand is literal and the body is [`fn_8001fd40`] without its
+/// virtual `+0x298` pre-step and with the write order `+0x102`, `+0x100`,
+/// `+0x104` instead of `+0x104`, `+0x102`, `+0x100`.
+///
+/// # Note
+/// The angles are loaded with `lha` and stored with `sth`; the round trip keeps
+/// the same 16 bits, so the reconstruction reads them as `u16` like the sibling
+/// bodies. The position is re-read from the stack *after* `0x80064af0`, i.e.
+/// the normaliser's in-place result is what reaches `0x801c0bd0`.
+pub unsafe fn fn_8002b180(this: usize) {
+    let mut position = crate::platform::GuestLocal::new([
+        read_f32(this + 0xAC),
+        read_f32(this + 0xB0),
+        read_f32(this + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
+        platform::read_u16(this + 0x100),
+        platform::read_u16(this + 0x102),
+        platform::read_u16(this + 0x104),
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
+    let angles_ptr = angles.as_mut_ptr() as usize;
+
+    platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
+    call_3f_1u(
+        FN_801C0BD0,
+        position[0],
+        position[1],
+        position[2],
+        p32(this + 0x7C),
+    );
+
+    // observed: the second angle is written first, then the first, then the
+    // third; each call takes the address of a fresh one-halfword buffer.
+    let mut second = crate::platform::GuestLocal::new([angles[1]]);
+    platform::call2(
+        FN_8016EDD0,
+        p32(this + 0x7C),
+        p32(second.as_mut_ptr() as usize),
+    );
+    let mut first = crate::platform::GuestLocal::new([angles[0]]);
+    platform::call2(
+        FN_8016ECB0,
+        p32(this + 0x7C),
+        p32(first.as_mut_ptr() as usize),
+    );
+    let mut third = crate::platform::GuestLocal::new([angles[2]]);
+    platform::call2(
+        FN_8016EEF0,
+        p32(this + 0x7C),
+        p32(third.as_mut_ptr() as usize),
+    );
+
+    platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
+    platform::call2(FN_8016A150, p32(this + 0x544), p32(this + 0xDC));
+    platform::call2(FN_8016A1A0, p32(this + 0x544), 0);
+}
+
+/// Reports whether the record is busy with the answer flow.
+///
+/// When virtual `+0x280` answers zero, the embedded owner at `+0x394` is asked
+/// for its answer record through virtual `+0x28`, and that record's virtual
+/// `+0x14` is tested against `&DAT_80353010`. A non-zero answer *and* mode
+/// `+0x5CC == 1` make this record busy.
+///
+/// # Original
+/// - Ghidra: `FUN_8002b3c0` at `0x8002B3C0` (156 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002b3c0_FUN_8002b3c0.c`
+///
+/// # Arguments
+/// - `this`: record with the owner table at `+0x60` and `+0x394`.
+///
+/// # Returns
+/// `1` when virtual `+0x280` is non-zero, or when the owner test is non-zero
+/// and `+0x5CC == 1`; otherwise `0`.
+///
+/// # Side effects
+/// Two or three indirect calls; no writes.
+///
+/// # Safety
+/// Both vtables and the returned answer record must be live.
+///
+/// # Confidence
+/// high - the `neg`/`or`/`srwi 31` triple at `0x8002B420..0x8002B428` is the
+/// canonical "is `r3` non-zero" test, and `cmpi cr0,0,r0,1` compares `+0x5CC`
+/// with `1`.
+///
+/// # Note
+/// Ghidra prints the first call with no operand; `r3` still holds `this` at
+/// `0x8002B3D4`, so `this` is passed. The second call's receiver is
+/// `this + 0x394`, not `this`, exactly as written.
+pub unsafe fn fn_8002b3c0(this: usize) -> u32 {
+    if platform::call1(vtable_method(this, 0x60, 0x280), p32(this)) != 0 {
+        return 1;
+    }
+    let owner = platform::call1(vtable_method(this, 0x394, 0x28), p32(this + 0x394)) as usize;
+    let answer = platform::call2(
+        vtable_method(owner, 0, 0x14),
+        p32(owner),
+        p32(DAT_80353010_A),
+    );
+    if answer != 0 && platform::read_u32(this + 0x5CC) == 1 {
+        1
+    } else {
+        0
+    }
+}
+
+/// Forwards `this` to the owner's virtual slots `+0x29C` and `+0x2A0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8002b490` at `0x8002B490` (76 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002b490_FUN_8002b490.c`
+///
+/// # Arguments
+/// - `this`: record whose `+0x60` word holds the owner vtable.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two indirect calls on the same receiver.
+///
+/// # Safety
+/// `+0x60` must point at a live vtable with both slots.
+///
+/// # Confidence
+/// high - two `lwz r12,0x60(rX)` / `lwz r12,off(r12)` / `bcctr` sequences; both
+/// calls keep `r3 = this`, the second one through an explicit `mr r3,r31`.
+pub unsafe fn fn_8002b490(this: usize) {
+    platform::call1(vtable_method(this, 0x60, 0x29C), p32(this));
+    platform::call1(vtable_method(this, 0x60, 0x2A0), p32(this));
+}
+
+/// Advances the `+0x544` emitter and latches the animation-finished word.
+///
+/// # Original
+/// - Ghidra: `FUN_8002b510` at `0x8002B510` (124 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002b510_FUN_8002b510.c`
+///
+/// # Arguments
+/// - `this`: record with the emitter at `+0x544`, the animation at `+0x584`,
+///   the latch at `+0x5D0` and the mode at `+0x5CC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One virtual call, one `0x80169020` probe, one latch write and - in mode `3`
+/// only - one virtual `+0xD4` notification.
+///
+/// # Safety
+/// The `+0x544` vtable and the `+0x584` animation record must be live.
+///
+/// # Confidence
+/// high - `lwz r12,0x544(r3)` / `lwz r12,0x1c(r12)` / `addi r3,r3,0x544` /
+/// `bcctr`, `bl 0x80169020`, `li r3,1` / `stw r3,0x5d0(r31)`,
+/// `cmpi cr0,0,r0,3` and the `+0xD4` tail are literal.
+///
+/// # Note
+/// The original loads `+0x5CC` before writing the latch and compares it after,
+/// because the latch store targets a different word; the reconstruction writes
+/// the latch first and then compares, with the same result.
+pub unsafe fn fn_8002b510(this: usize) {
+    platform::call1(vtable_method(this, 0x544, 0x1C), p32(this + 0x544));
+    if platform::call1(FN_80169020, p32(this + 0x584)) != 0 {
+        platform::write_u32(this + 0x5D0, 1);
+        if platform::read_u32(this + 0x5CC) == 3 {
+            platform::call2(
+                vtable_method(this, 0x60, 0xD4),
+                p32(this),
+                p32(DAT_80353050_A),
+            );
+        }
+    }
+}
+
+/// Fires the open-door burst at the record position.
+///
+/// The raw position `+0xAC..+0xB4` is projected twice: once for sound `0x295`,
+/// and once - through `0x8006CED0`, which adds the `+0xD0..+0xD8` offset - for
+/// both the `"Wm_en_obakedoor"` effect and the `0x80066630` emitter. The effect
+/// vector's height is then pinned to `F32_SDA2_7CA0_A` (2800.0).
+///
+/// # Original
+/// - Ghidra: `FUN_8002b590` at `0x8002B590` (168 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002b590_FUN_8002b590.c`
+///
+/// # Arguments
+/// - `this`: record with the position at `+0xAC..+0xB4` and the offset at
+///   `+0xD0..+0xD8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One sound event, one effect spawn and one five-operand emitter submission.
+///
+/// # Safety
+/// `this` must be live and both managers (`SDA_BASE - 0x5920`,
+/// `SDA_BASE - 0x5940`) initialised.
+///
+/// # Confidence
+/// high - the call graph, operands and the `stfs` of `0x452F0000` are literal;
+/// the effect name at `0x80303648` is the same string the open-door twin in
+/// `crate::game::bases` spawns. The `2800.0` height is an unnamed constant.
+///
+/// # Note
+/// `0x8006A4B0` writes exactly two floats, so its buffer is modelled as a
+/// two-element vector; the two `0x8006CED0` buffers are full three-float
+/// vectors, and only the first one is overridden in `z`.
+pub unsafe fn fn_8002b590(this: usize) {
+    let mut sound_position = crate::platform::GuestLocal::new([0f32; 2]);
+    platform::call2(
+        FN_8006A4B0,
+        p32(sound_position.as_mut_ptr() as usize),
+        p32(this + 0xAC),
+    );
+    platform::call4(
+        FN_80198C30,
+        platform::read_u32(SDA_BASE - 0x5920),
+        0x295,
+        p32(sound_position.as_mut_ptr() as usize),
+        0,
+    );
+
+    let mut effect_position = crate::platform::GuestLocal::new([0f32; 3]);
+    platform::call2(
+        FN_8006CED0,
+        p32(effect_position.as_mut_ptr() as usize),
+        p32(this),
+    );
+    effect_position[2] = platform::read_f32(F32_SDA2_7CA0_A);
+    platform::call5(
+        FN_8016C890,
+        p32(S_WM_EN_OBAKEDOOR_A),
+        0,
+        p32(effect_position.as_mut_ptr() as usize),
+        0,
+        0,
+    );
+
+    let mut emitter_position = crate::platform::GuestLocal::new([0f32; 3]);
+    platform::call2(
+        FN_8006CED0,
+        p32(emitter_position.as_mut_ptr() as usize),
+        p32(this),
+    );
+    platform::call5(
+        FN_80066630_A,
+        platform::read_u32(G_SDA_5940_A),
+        p32(emitter_position.as_mut_ptr() as usize),
+        0,
+        1,
+        0,
+    );
+}
+
+/// Per-frame tick of the leaf/door state machine: reset, update, notify.
+///
+/// The body is three literal steps:
+/// 1. virtual slot `+0x1C` on the record at `+0x544`, with the record address
+///    as its only argument (a per-frame reset/advance);
+/// 2. virtual slot `+0x2AC` on the owner at `+0x60`, with `this`;
+/// 3. when `0x80169020(this + 0x584)` answers non-zero (the animation-player
+///    "finished" test), virtual slot `+0x2A8` on the owner with `this`, then
+///    virtual slot `+0xD4` with `this` and the BSS record `0x80353090`.
+///
+/// # Original
+/// - Ghidra: `FUN_8002b690` at `0x8002B690` (144 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002b690_FUN_8002b690.c`
+///
+/// # Arguments
+/// - `this`: the actor; owner vtable at `+0x60`, record at `+0x544`,
+///   animation at `+0x584`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two or four indirect calls; the notification pair only runs after the
+/// `+0x584` animation has finished.
+///
+/// # Safety
+/// `this` must be a live actor; `*(this + 0x60)` and `*(this + 0x544)` must be
+/// readable vtables, and `this + 0x584` must be a live animation record.
+///
+/// # Confidence
+/// high - the three vtable slots (`0x1C`, `0x2AC`, `0x2A8`, `0xD4`), the
+/// `cmpi`-against-zero test and the `0x80353090` operand are literal.
+pub unsafe fn fn_8002b690(this: usize) {
+    // Virtual +0x1C on the +0x544 record, with the record as argument.
+    let reset = vtable_method(this, 0x544, 0x1C);
+    platform::call1(reset, p32(this + 0x544));
+
+    // Virtual +0x2AC on the owner at +0x60.
+    let update = vtable_method(this, 0x60, 0x2AC);
+    platform::call1(update, p32(this));
+
+    // 0x80169020(this + 0x584) != 0: the animation has finished.
+    if platform::call1(FN_80169020, p32(this + 0x584)) != 0 {
+        // Virtual +0x2A8 on the owner at +0x60.
+        let finish = vtable_method(this, 0x60, 0x2A8);
+        platform::call1(finish, p32(this));
+
+        // Virtual +0xD4 on the owner at +0x60 with the state record.
+        let notify = vtable_method(this, 0x60, 0xD4);
+        platform::call2(notify, p32(this), p32(DAT_80353090_B));
+    }
+}
+
+/// Per-frame tick without the animation-finished arm.
+///
+/// Same two leading steps as [`fn_8002b690`] (virtual `+0x1C` on the `+0x544`
+/// record, then virtual `+0x298` on the owner at `+0x60`), but the notification
+/// is gated by the state pair instead of the animation test: it fires only when
+/// `+0x5D4` is non-zero **and** `+0x5CC` is `1` or `2`. The second test is
+/// `addi r0,r3,-1` / `cmpli cr0,0,r0,0x1`, i.e. an unsigned `x - 1 < 2`, so
+/// `0` and values above `2` both skip the notify.
+///
+/// # Original
+/// - Ghidra: `FUN_8002b780` at `0x8002B780` (136 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002b780_FUN_8002b780.c`
+///
+/// # Arguments
+/// - `this`: the actor; owner vtable at `+0x60`, record at `+0x544`, state at
+///   `+0x5CC`/`+0x5D4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two indirect calls, plus the `+0xD4` notification with the BSS record
+/// `0x80353010` when the state pair matches.
+///
+/// # Safety
+/// `this` must be a live actor and both vtables readable; `+0x5CC`/`+0x5D4`
+/// must be readable words.
+///
+/// # Confidence
+/// high - both guards and the `0x80353010` operand are literal, and the
+/// unsigned `-1`/`cmpli 1` ladder is explicit in the disassembly.
+pub unsafe fn fn_8002b780(this: usize) {
+    // Virtual +0x1C on the +0x544 record.
+    let reset = vtable_method(this, 0x544, 0x1C);
+    platform::call1(reset, p32(this + 0x544));
+
+    // Virtual +0x298 on the owner at +0x60.
+    let update = vtable_method(this, 0x60, 0x298);
+    platform::call1(update, p32(this));
+
+    // (*(this + 0x5D4) != 0) && (*(this + 0x5CC) - 1U < 2)
+    if platform::read_u32(this + 0x5D4) != 0
+        && platform::read_u32(this + 0x5CC).wrapping_sub(1) < 2
+    {
+        let notify = vtable_method(this, 0x60, 0xD4);
+        platform::call2(notify, p32(this), p32(DAT_80353010_B));
+    }
+}
+
+/// Deleting-destructor wrapper: destroy the record, then free it when asked.
+///
+/// Byte-for-byte the same body as [`fn_8002a740`]: `0x8015F800(this, 0)` for a
+/// non-null record, then `0x802B9280(this)` only when `free > 0`. The first
+/// argument is always returned unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_8002bcc0` at `0x8002BCC0` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002bcc0_FUN_8002bcc0.c`
+///
+/// # Arguments
+/// * `this` - record to destroy; may be null.
+/// * `free` - release flag; only values above zero free the record.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Runs the record destructor and, for `free > 0`, the deallocator.
+///
+/// # Safety
+/// `this` must be null or a live record of this class.
+///
+/// # Confidence
+/// high - the guard, the `cmpi cr0,31` (`> 0`) test and both call targets are
+/// literal.
+pub unsafe fn fn_8002bcc0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        platform::call2(FN_8015F800, p32(this), 0);
+        if free > 0 {
+            platform::call1(FN_802B9280, p32(this));
+        }
+    }
+    this
+}
+
+/// `0x802DCBFC` forward: `interface_call` reads the descriptor at the first operand's
+/// second is passed twice.
+///
+/// The raw words are `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` /
+/// `bl 0x802dcbfc`, so the descriptor at `a + 0x18` travels in `r12` and the
+/// object itself in `r5`, while `r3`/`r4` both receive `b`. This is the same
+/// shape and the same descriptor offset as [`fn_80026b50`].
+///
+/// # Original
+/// - Ghidra: `FUN_8002bde0` at `0x8002BDE0` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002bde0_FUN_8002bde0.c`
+/// - observed: the decompiled body prints `FUN_802dcbfc(b, b, a)` because the
+///   export drops the `r12` operand.
+///
+/// # Arguments
+/// - `a`: object whose descriptor lives at `+0x18`.
+/// - `b`: receiver forwarded to the dispatched method.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Whatever `0x802DCBFC` does; its jump table is not recovered.
+///
+/// # Safety
+/// `a + 0x18` must address a live three-word descriptor.
+///
+/// # Confidence
+/// high - five literal instructions; the `r12` selector matches the trampoline
+/// documented at `0x802DCBFC`.
+pub unsafe fn fn_8002bde0(a: u32, b: u32) {
+    interface_call(a as usize, b, 0x18);
+}
+
+/// Twin of [`fn_8002bde0`] with the descriptor at `a + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8002be10` at `0x8002BE10` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8002be10_FUN_8002be10.c`
+///
+/// # Arguments
+/// - `a`: object whose descriptor lives at `+0x24`.
+/// - `b`: receiver forwarded to the dispatched method.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Whatever `0x802DCBFC` does; its jump table is not recovered.
+///
+/// # Safety
+/// `a + 0x24` must address a live three-word descriptor.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_8002bde0`] apart from `addi r12,r5,0x24`.
+pub unsafe fn fn_8002be10(a: u32, b: u32) {
+    interface_call(a as usize, b, 0x24);
+}

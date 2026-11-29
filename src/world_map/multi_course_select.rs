@@ -1,0 +1,2625 @@
+//! `dMultiCourseSelect_c`: 48 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs a `dModelPlayManager_c` screen in place.
+///
+/// Runs the actor base constructor `0x8006C420`, installs the class vtable
+/// `0x807DC550` at `+0x60`, builds the NW4R layout at `+0x70`, and builds
+/// a helper object at `+0x208` with `0x80006AA0`. The interface group at
+/// `+0x32C..+0x340` uses context `0x80825F88` (the first
+/// `dMultiCourseSelect_c` descriptor), then `+0x32C` is replaced by the
+/// derived interface vtable `0x807DC5A0`. `+0x50C` and `+0x512` are
+/// cleared, as are the words `+0x2DC..+0x328`.
+///
+/// # Original
+/// `FUN_8062b2d0`, `0x8062B2D0`, 268 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8062b2d0_FUN_8062b2d0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - storage for the new object, already allocated by the caller.
+///
+/// # Returns
+/// `actor` unchanged.
+///
+/// # Side effects
+/// Calls `0x8006C420`, `0x800C8950`, `0x80006AA0` and `0x8015FC90`; writes `+0x60`, `+0x208`, `+0x2DC..+0x344`, `+0x50C` and `+0x512`.
+///
+/// # Safety
+/// `actor` must point to at least 0x514 writable bytes and the
+/// base/NW4R constructors must be initialised.
+///
+/// # Confidence
+/// medium - the body is explicit; the class attribution is `// inferred:`
+/// from the adjacent `dModelPlayManager_c` table and vtable family.
+pub unsafe fn fn_8062b2d0(actor: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of the base constructor.
+    abi_call1!(0x8006_C420, actor);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_C550));
+    abi_call1!(0x800C_8950, actor + 0x70);
+    // unknown: 0x80006AA0 initialises a small helper/array object.
+    abi_call1!(0x8000_6AA0, actor + 0x208);
+    platform::write_u32(actor + 0x32C, crate::platform::rel(0x807D_C5D0));
+    platform::write_u32(actor + 0x330, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x334, crate::platform::rel(0x807D_C600));
+    platform::write_u32(actor + 0x338, crate::platform::rel(0x807D_C618));
+    platform::write_u32(actor + 0x33C, actor as u32);
+    platform::write_u32(actor + 0x340, 0);
+    // unknown: 0x8015FC90 builds the NW4R interface wrapper.
+    abi_call4!(
+        0x8015_FC90,
+        actor + 0x344,
+        actor + 0x330,
+        actor + 0x334,
+        crate::platform::rel(0x8082_5F88u32)
+    );
+    platform::write_u8(actor + 0x50C, 0);
+    platform::write_u32(actor + 0x32C, crate::platform::rel(0x807D_C5A0));
+    platform::write_u8(actor + 0x512, 0);
+    platform::write_u32(actor + 0x2DC, 0);
+    platform::write_u32(actor + 0x2E0, 0);
+    platform::write_u32(actor + 0x2E4, 0);
+    platform::write_u32(actor + 0x2E8, 0);
+    platform::write_u32(actor + 0x2EC, 0);
+    platform::write_u32(actor + 0x2F0, 0);
+    platform::write_u32(actor + 0x2F4, 0);
+    platform::write_u32(actor + 0x2F8, 0);
+    platform::write_u32(actor + 0x2FC, 0);
+    platform::write_u32(actor + 0x300, 0);
+    platform::write_u32(actor + 0x304, 0);
+    platform::write_u32(actor + 0x308, 0);
+    platform::write_u32(actor + 0x30C, 0);
+    platform::write_u32(actor + 0x310, 0);
+    platform::write_u32(actor + 0x314, 0);
+    platform::write_u32(actor + 0x318, 0);
+    platform::write_u32(actor + 0x31C, 0);
+    platform::write_u32(actor + 0x320, 0);
+    platform::write_u32(actor + 0x324, 0);
+    platform::write_u32(actor + 0x328, 0);
+    actor
+}
+
+/// Copies the eleven save-slot availability bytes into the screen and counts
+/// them.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c5f0` at `0x8062c5f0` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c5f0_FUN_8062c5f0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; the per-course flag bytes are
+///   `+0x515..+0x51F`, the counter is `+0x504`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Zeroes the counter, then for each of the eleven slots reads the save byte
+/// at `save + 0xAE0 + i` (`save` is the object at `0x80429F7C`), stores `1` in
+/// `screen + 0x515 + i` when it is set and `0` otherwise, and increments
+/// `+0x504` for each set byte.
+///
+/// # Safety
+/// `screen` and the save object must be live.
+///
+/// # Confidence
+/// high - the loop bound, the two stores and the counter are literal.
+pub unsafe fn fn_8062c5f0(screen: usize) {
+    let save = platform::read_u32(0x8042_9F7C) as usize;
+    platform::write_i32(screen + 0x504, 0);
+    for i in 0..11 {
+        if platform::read_u8(save + i + 0xAE0) == 0 {
+            platform::write_u8(screen + i + 0x515, 0);
+        } else {
+            platform::write_u8(screen + i + 0x515, 1);
+            platform::write_i32(screen + 0x504, platform::read_i32(screen + 0x504) + 1);
+        }
+    }
+}
+
+/// Reports whether any course slot at or after an index is available.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c650` at `0x8062c650` (56 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c650_FUN_8062c650.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object.
+/// * `start` - first slot to test; values `>= 11` return "none".
+///
+/// # Returns
+/// `1` when any `screen + 0x515 + i` byte is non-zero for `i >= start`, else
+/// `0`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the descending counter and the early return are literal.
+pub unsafe fn fn_8062c650(screen: usize, start: i32) -> u32 {
+    let mut index = start;
+    let mut left = 11 - start;
+    if start < 11 {
+        loop {
+            if platform::read_u8(screen + index as usize + 0x515) != 0 {
+                return 1;
+            }
+            index += 1;
+            left -= 1;
+            if left == 0 {
+                break;
+            }
+        }
+    }
+    0
+}
+
+/// Moves the ten ranking records up by one slot to open a gap at `index`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c690` at `0x8062c690` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c690_FUN_8062c690.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; the ten records start at
+///   `+0x440` and are `0x10` bytes apart (`+0x00` word, `+0x04` word, `+0x08`
+///   halfword, `+0x0C` word).
+/// * `index` - lowest record to move; `> 8` returns immediately.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies records `index..8` to `index+1..9` from the highest address down, so
+/// the caller can overwrite record `index`.
+///
+/// # Safety
+/// `screen` must be live and `index` in `0..=8`.
+///
+/// # Confidence
+/// medium - the copy order and the `9 - index` count are literal, but the
+/// exported body is a four-record block unroll and the record layout is
+/// inferred from `0x8062C770`/`0x8062D8F0`.
+pub unsafe fn fn_8062c690(screen: usize, index: i32) {
+    let mut base = screen + 0x80;
+    let mut left = 9 - index;
+    if index > 8 {
+        return;
+    }
+    let mut blocks = left >> 2;
+    while blocks != 0 {
+        // observed: the export unrolls four record copies per block, highest
+        // address first.
+        for j in 0..4usize {
+            let dst = base + 0x450 - j * 0x10;
+            let src = base + 0x440 - j * 0x10;
+            platform::write_u32(dst, platform::read_u32(src));
+            platform::write_u32(dst + 4, platform::read_u32(src + 4));
+            platform::write_u16(dst + 8, platform::read_u16(src + 8));
+            platform::write_u32(dst + 0xC, platform::read_u32(src + 0xC));
+        }
+        base -= 0x40;
+        blocks -= 1;
+    }
+    left &= 3;
+    while left != 0 {
+        platform::write_u32(base + 0x450, platform::read_u32(base + 0x440));
+        platform::write_u32(base + 0x454, platform::read_u32(base + 0x444));
+        platform::write_u16(base + 0x458, platform::read_u16(base + 0x448));
+        platform::write_u32(base + 0x45C, platform::read_u32(base + 0x44C));
+        base -= 0x10;
+        left -= 1;
+    }
+}
+
+/// Switches the screen to pane variant `1` and restarts animation `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062d1c0` at `0x8062d1c0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062d1c0_FUN_8062d1c0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; NW4R layout at `+0x70`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x8062C4B0(screen, 1)` and then starts layout animation `0` through
+/// `0x800C92F0`.
+///
+/// # Safety
+/// `screen` must be a live screen object.
+///
+/// # Confidence
+/// high - both calls and their arguments are literal; the pane helper's role
+/// is `// unknown:`.
+pub unsafe fn fn_8062d1c0(screen: usize) {
+    // unknown: 0x8062C4B0 applies one screen variant to the pane set.
+    abi_call2!(crate::platform::rel(0x8062_C4B0), screen, 1);
+    // unknown: 0x800C92F0 starts an NW4R layout animation by index.
+    abi_call3!(0x800C_92F0, screen + 0x70, 0, 0);
+}
+
+/// Chooses the clear or arrow-exit state from the saved course progress.
+///
+/// # Original
+/// - Ghidra: `FUN_8062d200` at `0x8062d200` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062d200_FUN_8062d200.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; page `+0x500`, cursor `+0x4F4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs only once the layout is idle. Clears `+0x4F8` to `-1` and `+0x50E`,
+/// reads the saved word for slot `page * 10 + cursor` from the save object at
+/// `0x80429F7C` (normal block `+0x774`, mirrored block `+0x404`), and
+/// dispatches `StateID_ClearWaKuAnimeEndWait` (`0x80826008`) when that word is
+/// `1` or `3`, otherwise `StateID_ArrowOnStageExitAnimeEndWait` (`0x80826048`).
+///
+/// # Safety
+/// `screen`, its interface object at `+0x32C` and the save object must be
+/// live.
+///
+/// # Confidence
+/// medium - the two state descriptors and the value test are literal; the
+/// meaning of the saved word and the `0x40` option bit is inferred.
+pub unsafe fn fn_8062d200(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0) != 0 {
+        return;
+    }
+    platform::write_i32(screen + 0x4F8, -1);
+    platform::write_u8(screen + 0x50E, 0);
+    let slot = (platform::read_i32(screen + 0x500) * 10
+        + platform::read_i32(screen + 0x4F4)) as usize;
+    let save = platform::read_u32(0x8042_9F7C) as usize;
+    // observed: option word 0x80429F80 bit 0x40 selects the second save block.
+    let progress = if (platform::read_u32(0x8042_9F80) & 0x40) == 0 {
+        platform::read_u32(save + slot * 8 + 0x774)
+    } else {
+        platform::read_u32(save + slot * 8 + 0x404)
+    };
+    if progress == 1 || progress == 3 {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6008)); // StateID_ClearWaKuAnimeEndWait
+    } else {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6048)); // StateID_ArrowOnStageExitAnimeEndWait
+    }
+}
+
+/// Drives the left and right page arrows from the page position and count.
+///
+/// # Original
+/// - Ghidra: `FUN_8062d370` at `0x8062d370` (452 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062d370_FUN_8062d370.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; page `+0x500`, available count
+///   `+0x504`, left/right latches `+0x513`/`+0x514`, mirrored flag `+0x520`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Shows the left arrow (clips `0x0F`/`0x17`, or `0x11`/`0x19` when mirrored)
+/// while the page is not the first or the count is at least two, and hides it
+/// otherwise; the right arrow uses `0x10`/`0x18`, `0x12`/`0x1A`, or
+/// `0x04`/`0x06` and the `0x8062C650` forward scan. In mirrored mode the hidden
+/// arrow also clears `pane + 0xB8`.
+///
+/// # Safety
+/// `screen`, its layout and the arrow panes at `+0x370`/`+0x374` must be live.
+///
+/// # Confidence
+/// medium - every clip index and latch is literal; the `0x8062C650` role is
+/// inferred from its body ("any course from this index on").
+pub unsafe fn fn_8062d370(screen: usize) {
+    let page = platform::read_i32(screen + 0x500);
+    let count = platform::read_i32(screen + 0x504);
+    let mirrored = platform::read_u8(screen + 0x520) != 0;
+
+    if page == 0 && count < 2 {
+        if platform::read_u8(screen + 0x513) != 0 {
+            if !mirrored {
+                abi_call2!(0x800C_9490, screen + 0x70, 0xF);
+                abi_call3!(0x800C_92F0, screen + 0x70, 0x17, 0);
+            } else {
+                abi_call2!(0x800C_9490, screen + 0x70, 0x11);
+                abi_call3!(0x800C_92F0, screen + 0x70, 0x19, 0);
+            }
+            platform::write_u8(screen + 0x513, 0);
+        }
+    } else if platform::read_u8(screen + 0x513) == 0 {
+        if !mirrored {
+            abi_call3!(0x800C_92F0, screen + 0x70, 3, 0);
+        } else {
+            abi_call3!(0x800C_92F0, screen + 0x70, 5, 0);
+            let pane = platform::read_u32(screen + 0x370) as usize;
+            platform::write_u8(pane + 0xB8, 0xFF);
+        }
+        platform::write_u8(screen + 0x513, 1);
+    }
+
+    let more = abi_call2!(crate::platform::rel(0x8062_C650), screen, (page + 1) as u32);
+    if more == 0 && count < 2 {
+        if platform::read_u8(screen + 0x514) != 0 {
+            if !mirrored {
+                abi_call2!(0x800C_9490, screen + 0x70, 0x10);
+                abi_call3!(0x800C_92F0, screen + 0x70, 0x18, 0);
+            } else {
+                abi_call2!(0x800C_9490, screen + 0x70, 0x12);
+                abi_call3!(0x800C_92F0, screen + 0x70, 0x1A, 0);
+            }
+            platform::write_u8(screen + 0x514, 0);
+        }
+    } else if platform::read_u8(screen + 0x514) == 0 {
+        if !mirrored {
+            abi_call3!(0x800C_92F0, screen + 0x70, 4, 0);
+        } else {
+            abi_call3!(0x800C_92F0, screen + 0x70, 6, 0);
+            let pane = platform::read_u32(screen + 0x374) as usize;
+            platform::write_u8(pane + 0xB8, 0xFF);
+        }
+        platform::write_u8(screen + 0x514, 1);
+    }
+}
+
+/// Waits for all eight page-change clips to go idle, then dispatches.
+///
+/// # Original
+/// - Ghidra: `FUN_8062d540` at `0x8062d540` (276 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062d540_FUN_8062d540.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; mirrored flag at `+0x520`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When clips `3`, `5`, `0x17`, `0x19`, `4`, `6`, `0x18` and `0x1A` all report
+/// idle, switches to `StateID_ChangeAnimeEndWait` (`0x80826088`) or, when
+/// mirrored, `StateID_SuccessionWorldSelect` (`0x808261C8`).
+///
+/// # Safety
+/// `screen` and its interface object must be live.
+///
+/// # Confidence
+/// high - the eight clip indices, the short-circuit order and both descriptors
+/// are literal.
+pub unsafe fn fn_8062d540(screen: usize) {
+    let idle = abi_call2!(0x800C_9610, screen + 0x70, 3) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 5) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0x17) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0x19) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 4) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 6) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0x18) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0x1A) == 0;
+    if idle {
+        if platform::read_u8(screen + 0x520) == 0 {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6088)); // StateID_ChangeAnimeEndWait
+        } else {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_61C8)); // StateID_SuccessionWorldSelect
+        }
+    }
+}
+
+/// Hides the previous cursor pane and shows the current one.
+///
+/// # Original
+/// - Ghidra: `FUN_8062d7e0` at `0x8062d7e0` (116 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062d7e0_FUN_8062d7e0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; previous index `+0x4F8`,
+///   current index `+0x4F4`, pane array at `+0x2DC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When `+0x4F8` is non-negative, writes mode `3` to the previous pane's
+/// `+0x28C` and plays sound `0x78`; always writes mode `1` to the current
+/// pane's `+0x28C`.
+///
+/// # Safety
+/// Both pane pointers and the sound object at `0x8042A488` must be live.
+///
+/// # Confidence
+/// high - the guard, both modes and the sound id are literal.
+pub unsafe fn fn_8062d7e0(screen: usize) {
+    let previous = platform::read_i32(screen + 0x4F8);
+    if previous >= 0 {
+        let pane = platform::read_u32(screen + previous as usize * 4 + 0x2DC) as usize;
+        platform::write_u32(pane + 0x28C, 3);
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+    }
+    let cursor = platform::read_i32(screen + 0x4F4);
+    let pane = platform::read_u32(screen + cursor as usize * 4 + 0x2DC) as usize;
+    platform::write_u32(pane + 0x28C, 1);
+}
+
+/// Runs the world-select key handler: repeat, page change, hit or pause.
+///
+/// # Original
+/// - Ghidra: `FUN_8062d8f0` at `0x8062d8f0` (544 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062d8f0_FUN_8062d8f0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; cursor `+0x4F4`, previous
+///   cursor `+0x4F8`, page `+0x500`, repeat delay `+0x4FC`, last pad sample
+///   `+0x508`, record table `+0x440`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Samples pad buttons `& 0x0F` into `+0x508`. In the first five slots with
+/// the right button held it asks `0x8062BCF0` for a page flip and, when one is
+/// possible, dispatches `StateID_WorldSelectBeforeButtonReturn`. Otherwise it
+/// asks `0x8062BE20` for a new cursor: a move updates the two cursor words and
+/// dispatches `StateID_ChangeAnimeEndWait` (same page) or
+/// `StateID_NextPageBeforeButtonReturn`; a non-move either plays `0x7B` (last
+/// course of the last page), or plays `0x639` and dispatches
+/// `StateID_HitAnimeEndWait`, or dispatches `StateID_PauseWait` when
+/// `0x800B53A0`/the `0x10` button bit report pause.
+///
+/// # Safety
+/// `screen`, the pad table at `0x80429F50`, the scene object at `0x8042A468`
+/// and the sound object must be live.
+///
+/// # Confidence
+/// medium - the stores, descriptors, sound ids and masks are literal; the
+/// roles of `0x8062BCF0`, `0x8062BE20`, `0x800B53A0` and the scene query are
+/// inferred from their call sites.
+pub unsafe fn fn_8062d8f0(screen: usize) {
+    let pad = platform::read_u32(0x8042_9F50) as usize;
+    let page = platform::read_i32(screen + 0x500);
+    let pad0 = platform::read_u32(pad + 4) as usize;
+    platform::write_u32(screen + 0x508, platform::read_u32(pad0 + 0x1C) & 0xF);
+
+    let cursor = platform::read_i32(screen + 0x4F4);
+    let player = platform::read_u32(0x8042_A464) as usize;
+    let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
+    if cursor >= 0
+        && cursor < 5
+        && (platform::read_u32(per_player + 0x1C) & 2) != 0
+    {
+        // inferred: 0x8062BCF0 reports whether the cursor may move by -1/+1.
+        let back = abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF);
+        let forward = if back == 0 {
+            abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 1)
+        } else {
+            back
+        };
+        if back != 0 || forward != 0 {
+            platform::write_i32(screen + 0x500, page);
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6148)); // StateID_WorldSelectBeforeButtonReturn
+            return;
+        }
+        platform::write_i32(screen + 0x500, page);
+    }
+
+    // inferred: 0x8062BE20 maps the cursor through the available slots and
+    // returns the slot it actually lands on.
+    let moved = abi_call2!(crate::platform::rel(0x8062_BE20), screen, cursor as u32) as i32;
+    if moved == cursor {
+        let scene = platform::read_u32(0x8042_A468) as usize;
+        let hit = vmethod1(scene, 0x20, 0x900);
+        if hit == 0 {
+            let paused = abi_call1!(0x800B_53A0, 0);
+            if paused != 0 || (platform::read_u32(per_player + 0x1C) & 0x10) != 0 {
+                vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_63C8)); // StateID_PauseWait
+            }
+        } else if platform::read_i32(screen + 0x500) == 10
+            && platform::read_i32(screen + cursor as usize * 0x10 + 0x440) == 10
+        {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
+        } else {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x639, 1);
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6308)); // StateID_HitAnimeEndWait
+        }
+    } else {
+        platform::write_i32(screen + 0x4F8, cursor);
+        platform::write_i32(screen + 0x4F4, moved);
+        if page == platform::read_i32(screen + 0x500) {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6088)); // StateID_ChangeAnimeEndWait
+        } else {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6288)); // StateID_NextPageBeforeButtonReturn
+        }
+    }
+}
+
+/// Repeats the last cursor move while the d-pad sample is unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_8062db40` at `0x8062db40` (352 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062db40_FUN_8062db40.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; last pad sample `+0x508`,
+///   repeat delay `+0x4FC`, cursor `+0x4F4`, page `+0x500`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// While the newly pressed buttons (`pad + 0x14` of player 0) equal the last
+/// sample, a zero delay asks `0x8062BE20` for the next cursor and dispatches
+/// `StateID_keyWait` or the page-change pair; a non-zero delay is decremented.
+/// Any other input dispatches `StateID_keyWait`, and pause dispatches
+/// `StateID_PauseWait`.
+///
+/// # Safety
+/// `screen`, the pad table and the interface object must be live.
+///
+/// # Confidence
+/// medium - all stores and descriptors are literal; the pad fields and
+/// `0x8062BE20` are inferred.
+pub unsafe fn fn_8062db40(screen: usize) {
+    let pad = platform::read_u32(0x8042_9F50) as usize;
+    let paused = abi_call1!(0x800B_53A0, 0);
+    let player = platform::read_u32(0x8042_A464) as usize;
+    let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
+    if paused == 0 && (platform::read_u32(per_player + 0x1C) & 0x10) == 0 {
+        let pad0 = platform::read_u32(pad + 4) as usize;
+        if (platform::read_u32(pad0 + 0x14) & 0xF) == platform::read_u32(screen + 0x508) {
+            if platform::read_i32(screen + 0x4FC) == 0 {
+                let page = platform::read_i32(screen + 0x500);
+                let cursor = platform::read_i32(screen + 0x4F4);
+                let moved = abi_call2!(crate::platform::rel(0x8062_BE20), screen, cursor as u32) as i32;
+                if moved == cursor {
+                    vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_60C8)); // StateID_keyWait
+                } else {
+                    platform::write_i32(screen + 0x4F8, cursor);
+                    platform::write_i32(screen + 0x4F4, moved);
+                    if page == platform::read_i32(screen + 0x500) {
+                        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6088)); // StateID_ChangeAnimeEndWait
+                    } else {
+                        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6288)); // StateID_NextPageBeforeButtonReturn
+                    }
+                }
+            } else {
+                let delay = platform::read_i32(screen + 0x4FC);
+                platform::write_i32(screen + 0x4FC, delay - 1);
+            }
+        } else {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_60C8)); // StateID_keyWait
+        }
+    } else {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_63C8)); // StateID_PauseWait
+    }
+}
+
+/// Saves the arrow pane offsets and switches to the mirrored pane set.
+///
+/// # Original
+/// - Ghidra: `FUN_8062dcc0` at `0x8062dcc0` (272 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062dcc0_FUN_8062dcc0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; mirrored flag `+0x520`, cursor
+///   `+0x4F4`, arrow group at `+0x1F4`, saved float `+0x4F0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets `+0x520`, hides the current pane (`mode 3`), stops the four arrow
+/// clips (`7`/`9` and `8`/`0xA`) when their latches are set, seeds `+0x4F0`
+/// from `0x807C7AD8`, replaces it with the active arrow pane's `+0x8` word
+/// when clip `0x0F` or `0x10` is running, then starts clips `0x0F` and `0x10`.
+///
+/// # Safety
+/// `screen`, its layout, the arrow panes and the current pane must be live.
+///
+/// # Confidence
+/// high - every clip index, guard and store is literal.
+pub unsafe fn fn_8062dcc0(screen: usize) {
+    platform::write_u8(screen + 0x520, 1);
+    let cursor = platform::read_i32(screen + 0x4F4) as usize;
+    let pane = platform::read_u32(screen + cursor * 4 + 0x2DC) as usize;
+    platform::write_u32(pane + 0x28C, 3);
+
+    if platform::read_u8(screen + 0x513) != 0 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 7, 0);
+        abi_call3!(0x800C_92F0, screen + 0x70, 9, 0);
+    }
+    if platform::read_u8(screen + 0x514) != 0 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 8, 0);
+        abi_call3!(0x800C_92F0, screen + 0x70, 0xA, 0);
+    }
+
+    platform::write_u32(screen + 0x4F0, platform::read_u32(crate::platform::rel(0x807C_7AD8)));
+    let arrows = platform::read_u32(screen + 0x1F4) as usize;
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xF) != 0 {
+        let arrow = platform::read_u32(arrows + 0x258) as usize;
+        platform::write_u32(screen + 0x4F0, platform::read_u32(arrow + 8));
+    } else if abi_call2!(0x800C_9610, screen + 0x70, 0x10) != 0 {
+        let arrow = platform::read_u32(arrows + 0x280) as usize;
+        platform::write_u32(screen + 0x4F0, platform::read_u32(arrow + 8));
+    }
+    abi_call2!(0x800C_9490, screen + 0x70, 0xF);
+    abi_call2!(0x800C_9490, screen + 0x70, 0x10);
+}
+
+/// Returns to the world-select state once the four arrow clips are idle.
+///
+/// # Original
+/// - Ghidra: `FUN_8062ddd0` at `0x8062ddd0` (180 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062ddd0_FUN_8062ddd0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; cursor `+0x4F4`, pane array
+///   `+0x2DC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When the current pane's `+0x293` byte is clear and clips `7`, `9`, `8`,
+/// `0xA` are all idle, dispatches `StateID_WorldSelect` (`0x80826188`).
+///
+/// # Safety
+/// `screen`, the current pane and the interface object must be live.
+///
+/// # Confidence
+/// high - the guard, the four clip indices and the descriptor are literal.
+pub unsafe fn fn_8062ddd0(screen: usize) {
+    let cursor = platform::read_i32(screen + 0x4F4) as usize;
+    let pane = platform::read_u32(screen + cursor * 4 + 0x2DC) as usize;
+    if platform::read_u8(pane + 0x293) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 7) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 9) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 8) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0xA) == 0
+    {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6188)); // StateID_WorldSelect
+    }
+}
+
+/// Pushes the saved arrow offset into both active arrow channels.
+///
+/// # Original
+/// - Ghidra: `FUN_8062de90` at `0x8062de90` (172 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062de90_FUN_8062de90.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; saved float `+0x4F0`, arrow
+///   group at `+0x1F4`, latches `+0x513`/`+0x514`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x4F8` to `-1` and plays sound `0x78`. For each set latch it starts
+/// clip `0x11`/`0x12`, copies `+0x4F0` into the arrow channel at
+/// `arrows + 0x2A8`/`+0x2D0` through `0x801637D0`, and commits the channel
+/// address through `0x801644D0`.
+///
+/// # Safety
+/// `screen`, the arrow group and the sound object must be live.
+///
+/// # Confidence
+/// medium - the offsets, clips and sound id are literal; the two channel
+/// helpers are called by address and their roles are inferred.
+pub unsafe fn fn_8062de90(screen: usize) {
+    platform::write_i32(screen + 0x4F8, -1);
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+    let arrows = platform::read_u32(screen + 0x1F4) as usize;
+    // unknown: 0x801637D0 writes one float into an arrow animation channel and
+    // 0x801644D0 commits the channel that owns it.
+    let set_float = crate::platform::guest_fn!(0x8016_37D0usize, fn(f32, u32));
+    if platform::read_u8(screen + 0x513) != 0 {
+        abi_call2!(0x800C_9380, screen + 0x70, 0x11);
+        let channel = platform::read_u32(arrows + 0x2A8);
+        set_float(platform::read_f32(screen + 0x4F0), channel);
+        abi_call1!(0x8016_44D0, (arrows + 0x2A8) as u32);
+    }
+    if platform::read_u8(screen + 0x514) != 0 {
+        abi_call2!(0x800C_9380, screen + 0x70, 0x12);
+        let channel = platform::read_u32(arrows + 0x2D0);
+        set_float(platform::read_f32(screen + 0x4F0), channel);
+        abi_call1!(0x8016_44D0, (arrows + 0x2D0) as u32);
+    }
+}
+
+/// Translates the first arrow press into a page or cross-mark action.
+///
+/// # Original
+/// - Ghidra: `FUN_8062df50` at `0x8062df50` (348 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062df50_FUN_8062df50.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; last pad sample `+0x508`,
+///   cursor `+0x4F4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Refreshes `+0x508` from the pad word. Unless paused or the `0x10` bit is
+/// held: sample `8` with a possible backward flip dispatches
+/// `StateID_WorldSelectArrowAnimeEndWait`, sample `4` with a forward flip does
+/// the same, and sample `1` resets the cursor, plays `0x78` and dispatches
+/// `StateID_CrossMarkToReturnArrow`. Pause dispatches `StateID_PauseWait`.
+///
+/// # Safety
+/// `screen`, the pad table and the interface object must be live.
+///
+/// # Confidence
+/// medium - the samples, descriptors and sound id are literal; the pad field
+/// roles and `0x8062BCF0` are inferred.
+pub unsafe fn fn_8062df50(screen: usize) {
+    let pad = platform::read_u32(0x8042_9F50) as usize;
+    let pad0 = platform::read_u32(pad + 4) as usize;
+    platform::write_u32(screen + 0x508, platform::read_u32(pad0 + 0x1C) & 0xF);
+    let paused = abi_call1!(0x800B_53A0, 0);
+    let player = platform::read_u32(0x8042_A464) as usize;
+    let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
+    if paused == 0 && (platform::read_u32(per_player + 0x1C) & 0x10) == 0 {
+        let sample = platform::read_i32(screen + 0x508);
+        if sample == 8 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF) != 0 {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6248)); // StateID_WorldSelectArrowAnimeEndWait
+        } else if sample == 4 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 1) != 0 {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6248)); // StateID_WorldSelectArrowAnimeEndWait
+        } else if sample == 1 {
+            platform::write_i32(screen + 0x4F4, 0);
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6208)); // StateID_CrossMarkToReturnArrow
+        }
+    } else {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_63C8)); // StateID_PauseWait
+    }
+}
+
+/// Runs the held-arrow repeat loop with a five-frame delay.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e0e0` at `0x8062e0e0` (440 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e0e0_FUN_8062e0e0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; last sample `+0x508`, repeat
+///   delay `+0x4FC`, cursor `+0x4F4`, page `+0x500`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// While the held buttons equal `+0x508`: sample `1` resets to the cross-mark
+/// state, sample `8`/`4` with a possible flip fires
+/// `StateID_WorldSelectArrowAnimeEndWait` and sets the delay to five, any other
+/// sample waits or decrements the delay; a changed sample or pause returns to
+/// `StateID_WorldSelect`/`StateID_PauseWait`.
+///
+/// # Safety
+/// `screen`, the pad table and the interface object must be live.
+///
+/// # Confidence
+/// medium - the stores, descriptors and delay value are literal; the pad
+/// field roles and `0x8062BCF0` are inferred.
+pub unsafe fn fn_8062e0e0(screen: usize) {
+    let pad = platform::read_u32(0x8042_9F50) as usize;
+    let paused = abi_call1!(0x800B_53A0, 0);
+    let player = platform::read_u32(0x8042_A464) as usize;
+    let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
+    if paused == 0 && (platform::read_u32(per_player + 0x1C) & 0x10) == 0 {
+        let pad0 = platform::read_u32(pad + 4) as usize;
+        let sample = platform::read_u32(pad0 + 0x14) & 0xF;
+        if sample == platform::read_u32(screen + 0x508) {
+            if sample == 1 {
+                platform::write_i32(screen + 0x4F4, 0);
+                abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+                vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6208)); // StateID_CrossMarkToReturnArrow
+            } else if platform::read_i32(screen + 0x4FC) == 0 {
+                if sample == 8 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF) != 0 {
+                    platform::write_i32(screen + 0x4FC, 5);
+                    vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6248)); // StateID_WorldSelectArrowAnimeEndWait
+                } else if sample == 4 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 1) != 0 {
+                    platform::write_i32(screen + 0x4FC, 5);
+                    vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6248)); // StateID_WorldSelectArrowAnimeEndWait
+                } else {
+                    vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6188)); // StateID_WorldSelect
+                }
+            } else {
+                let delay = platform::read_i32(screen + 0x4FC);
+                platform::write_i32(screen + 0x4FC, delay - 1);
+            }
+        } else {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6188)); // StateID_WorldSelect
+        }
+    } else {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_63C8)); // StateID_PauseWait
+    }
+}
+
+/// Saves the second arrow offset and starts the next-page clips.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e2b0` at `0x8062e2b0` (240 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e2b0_FUN_8062e2b0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; saved float `+0x4F0`, arrow
+///   group `+0x1F4`, latches `+0x513`/`+0x514`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Seeds `+0x4F0` from `0x807C7AD8`, replaces it with the arrow pane's `+0x8`
+/// word when clip `0x11`/`0x12` is running, then for each latch starts clip
+/// `0x11`/`0x12` and the two direction clips (`0x0B`/`0x0D` or
+/// `0x0C`/`0x0E`).
+///
+/// # Safety
+/// `screen`, its layout and the arrow panes must be live.
+///
+/// # Confidence
+/// high - every clip index, guard and store is literal.
+pub unsafe fn fn_8062e2b0(screen: usize) {
+    platform::write_u32(screen + 0x4F0, platform::read_u32(crate::platform::rel(0x807C_7AD8)));
+    let arrows = platform::read_u32(screen + 0x1F4) as usize;
+    if abi_call2!(0x800C_9610, screen + 0x70, 0x11) != 0 {
+        let arrow = platform::read_u32(arrows + 0x2A8) as usize;
+        platform::write_u32(screen + 0x4F0, platform::read_u32(arrow + 8));
+    } else if abi_call2!(0x800C_9610, screen + 0x70, 0x12) != 0 {
+        let arrow = platform::read_u32(arrows + 0x2D0) as usize;
+        platform::write_u32(screen + 0x4F0, platform::read_u32(arrow + 8));
+    }
+    if platform::read_u8(screen + 0x513) != 0 {
+        abi_call2!(0x800C_9490, screen + 0x70, 0x11);
+        abi_call3!(0x800C_92F0, screen + 0x70, 0xB, 0);
+        abi_call3!(0x800C_92F0, screen + 0x70, 0xD, 0);
+    }
+    if platform::read_u8(screen + 0x514) != 0 {
+        abi_call2!(0x800C_9490, screen + 0x70, 0x12);
+        abi_call3!(0x800C_92F0, screen + 0x70, 0xC, 0);
+        abi_call3!(0x800C_92F0, screen + 0x70, 0xE, 0);
+    }
+}
+
+/// Returns to the change state once the four next-page clips are idle.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e3a0` at `0x8062e3a0` (152 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e3a0_FUN_8062e3a0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When clips `0x0B`, `0x0D`, `0x0C` and `0x0E` are idle, dispatches
+/// `StateID_ChangeAnimeEndWait` (`0x80826088`).
+///
+/// # Safety
+/// `screen` and its interface object must be live.
+///
+/// # Confidence
+/// high - the four clip indices and the descriptor are literal.
+pub unsafe fn fn_8062e3a0(screen: usize) {
+    let idle = abi_call2!(0x800C_9610, screen + 0x70, 0xB) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0xD) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0xC) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0xE) == 0;
+    if idle {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6088)); // StateID_ChangeAnimeEndWait
+    }
+}
+
+/// Pushes the saved arrow offset into the left/right arrow channels.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e440` at `0x8062e440` (144 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e440_FUN_8062e440.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; saved float `+0x4F0`, arrow
+///   group `+0x1F4`, latches `+0x513`/`+0x514`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each set latch, starts clip `0x0F`/`0x10` and writes `+0x4F0` into the
+/// channel at `arrows + 0x258`/`+0x280` through `0x801637D0`, then commits the
+/// channel address through `0x801644D0`.
+///
+/// # Safety
+/// `screen` and the arrow group must be live.
+///
+/// # Confidence
+/// medium - the offsets and clips are literal; the channel helpers are called
+/// by address and their roles are inferred.
+pub unsafe fn fn_8062e440(screen: usize) {
+    let arrows = platform::read_u32(screen + 0x1F4) as usize;
+    let set_float = crate::platform::guest_fn!(0x8016_37D0usize, fn(f32, u32));
+    if platform::read_u8(screen + 0x513) != 0 {
+        abi_call2!(0x800C_9380, screen + 0x70, 0xF);
+        let channel = platform::read_u32(arrows + 0x258);
+        set_float(platform::read_f32(screen + 0x4F0), channel);
+        abi_call1!(0x8016_44D0, (arrows + 0x258) as u32);
+    }
+    if platform::read_u8(screen + 0x514) != 0 {
+        abi_call2!(0x800C_9380, screen + 0x70, 0x10);
+        let channel = platform::read_u32(arrows + 0x280);
+        set_float(platform::read_f32(screen + 0x4F0), channel);
+        abi_call1!(0x8016_44D0, (arrows + 0x280) as u32);
+    }
+}
+
+/// Starts the page scroll once the two scroll clips are idle.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e500` at `0x8062e500` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e500_FUN_8062e500.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When clips `0x16` and `0x15` are idle, dispatches `StateID_NextPageScroll`
+/// (`0x808262C8`).
+///
+/// # Safety
+/// `screen` and its interface object must be live.
+///
+/// # Confidence
+/// high - both clip indices and the descriptor are literal.
+pub unsafe fn fn_8062e500(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0x16) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0x15) == 0
+    {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_62C8)); // StateID_NextPageScroll
+    }
+}
+
+/// Plays the scroll clip for the current direction and dims the leaving pane.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e580` at `0x8062e580` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e580_FUN_8062e580.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; direction `+0x43C` (`1` is the
+///   forward page), previous cursor `+0x4F8`, pane array `+0x2DC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Starts clip `0x14` when moving forward or `0x13` otherwise, then sets the
+/// previous pane's `+0x28C` mode to `3`.
+///
+/// # Safety
+/// `screen`, its layout and the previous pane must be live.
+///
+/// # Confidence
+/// high - both branches and the mode store are literal.
+pub unsafe fn fn_8062e580(screen: usize) {
+    if platform::read_i32(screen + 0x43C) == 1 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 0x14, 0);
+    } else {
+        abi_call3!(0x800C_92F0, screen + 0x70, 0x13, 0);
+    }
+    let previous = platform::read_i32(screen + 0x4F8) as usize;
+    let pane = platform::read_u32(screen + previous * 4 + 0x2DC) as usize;
+    platform::write_u32(pane + 0x28C, 3);
+}
+
+/// Ends the scroll when the target pane is ready and both scroll clips idle.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e5f0` at `0x8062e5f0` (160 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e5f0_FUN_8062e5f0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; cursor `+0x4F4`, direction
+///   `+0x43C`, pane array `+0x2DC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Picks the pane four slots before or after the cursor (direction `1` is
+/// forward) and, when its `+0x293` byte is clear and clips `0x14`/`0x13` are
+/// idle, dispatches `StateID_NextPageScroll` (`0x808262C8`).
+///
+/// # Safety
+/// `screen`, the target pane and the interface object must be live.
+///
+/// # Confidence
+/// high - the offset arithmetic, the guard and the descriptor are literal.
+pub unsafe fn fn_8062e5f0(screen: usize) {
+    let cursor = platform::read_i32(screen + 0x4F4);
+    let target = if platform::read_i32(screen + 0x43C) == 1 {
+        cursor + 4
+    } else {
+        cursor - 4
+    };
+    let pane = platform::read_u32(screen + target as usize * 4 + 0x2DC) as usize;
+    if platform::read_u8(pane + 0x293) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0x14) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0x13) == 0
+    {
+        vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_62C8)); // StateID_NextPageScroll
+    }
+}
+
+/// Plays the page-turn-away clips and flushes the pane motion queue.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e6a0` at `0x8062e6a0` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e6a0_FUN_8062e6a0.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; direction `+0x43C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For direction `1` starts clip `0x1C` and calls `0x8062C4B0(screen, 2)`; for
+/// direction `2` starts clip `0x1B` and calls `0x8062C4B0(screen, 0)`. Then
+/// runs `0x8062C800(screen, 10, 0x14)` and plays sound `0x7D`.
+///
+/// # Safety
+/// `screen`, its layout and the sound object must be live.
+///
+/// # Confidence
+/// medium - the clips, constants and sound id are literal; the two helper
+/// roles are `// unknown:`.
+pub unsafe fn fn_8062e6a0(screen: usize) {
+    if platform::read_i32(screen + 0x43C) == 1 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 0x1C, 0);
+        abi_call2!(crate::platform::rel(0x8062_C4B0), screen, 2);
+    }
+    if platform::read_i32(screen + 0x43C) == 2 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 0x1B, 0);
+        abi_call2!(crate::platform::rel(0x8062_C4B0), screen, 0);
+    }
+    // unknown: 0x8062C800 runs a timed pane action (two counts plus a limit).
+    fn_8062c800(screen, 0xA, 0x14);
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7D, 1);
+}
+
+/// Chooses the exit-after-page state from the arrow latches and page.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e740` at `0x8062e740` (236 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e740_FUN_8062e740.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; latches `+0x513`/`+0x514`,
+///   page `+0x500`, mirrored flag `+0x520`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When clips `0x1C` and `0x1B` are idle: dispatches
+/// `StateID_ArrowOnStageExitAnimeEndWait` (`0x80826048`) if either latch is
+/// clear or the page is `0`/`10`, otherwise
+/// `StateID_ChangeAnimeEndWait`/`StateID_SuccessionWorldSelect`.
+///
+/// # Safety
+/// `screen` and its interface object must be live.
+///
+/// # Confidence
+/// high - the guard, the page tests and all three descriptors are literal.
+pub unsafe fn fn_8062e740(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0x1C) == 0
+        && abi_call2!(0x800C_9610, screen + 0x70, 0x1B) == 0
+    {
+        if platform::read_u8(screen + 0x513) == 0
+            || platform::read_u8(screen + 0x514) == 0
+            || platform::read_i32(screen + 0x500) == 0
+            || platform::read_i32(screen + 0x500) == 10
+        {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6048)); // StateID_ArrowOnStageExitAnimeEndWait
+        } else if platform::read_u8(screen + 0x520) == 0 {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6088)); // StateID_ChangeAnimeEndWait
+        } else {
+            vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_61C8)); // StateID_SuccessionWorldSelect
+        }
+    }
+}
+
+/// Restores the pane set and backs the cursor up to a visible course.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e830` at `0x8062e830` (196 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e830_FUN_8062e830.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; direction `+0x43C`, cursor
+///   `+0x4F4`, pane array `+0x2DC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Stops the direction clip (`0x1C`/`0x1B`), clears `+0x43C`, calls
+/// `0x8062C4B0(screen, 1)` and `0x8062C800(screen, 0, 10)`, then walks the pane
+/// array downwards while both sub-panes at `pane + 0x248`/`+0x24C` report their
+/// `+0xBB` bit 0 clear, and stores the resulting index in `+0x4F4`.
+///
+/// # Safety
+/// `screen`, its layout, every pane and the two sub-panes must be live; the
+/// loop relies on a visible pane existing, exactly like the export.
+///
+/// # Confidence
+/// medium - the walk and the stores are literal; the pane/sub-pane roles and
+/// the two helper bodies are inferred.
+pub unsafe fn fn_8062e830(screen: usize) {
+    if platform::read_i32(screen + 0x43C) == 1 {
+        abi_call3!(0x800C_93D0, screen + 0x70, 0x1C, 0);
+    }
+    if platform::read_i32(screen + 0x43C) == 2 {
+        abi_call3!(0x800C_93D0, screen + 0x70, 0x1B, 0);
+    }
+    platform::write_i32(screen + 0x43C, 0);
+    abi_call2!(crate::platform::rel(0x8062_C4B0), screen, 1);
+    abi_call3!(crate::platform::rel(0x8062_C800), screen, 0, 0xA);
+
+    let mut index = platform::read_i32(screen + 0x4F4);
+    let mut entry = screen + index as usize * 4;
+    loop {
+        let pane = platform::read_u32(entry + 0x304) as usize;
+        let first = platform::read_u32(pane + 0x248) as usize;
+        let second = platform::read_u32(pane + 0x24C) as usize;
+        if (platform::read_u8(first + 0xBB) & 1) != 0
+            || (platform::read_u8(second + 0xBB) & 1) != 0
+        {
+            break;
+        }
+        entry -= 4;
+        index -= 1;
+    }
+    platform::write_i32(screen + 0x4F4, index);
+}
+
+/// Clears the selection flag on all twenty course panes once idle.
+///
+/// # Original
+/// - Ghidra: `FUN_8062e990` at `0x8062e990` (228 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062e990_FUN_8062e990.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; pane pointers at
+///   `+0x2DC..+0x328`, flag byte `+0x50D`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When any layout clip query reports idle, clears `+0x50D` and the `+0x291`
+/// byte of each of the twenty panes.
+///
+/// # Safety
+/// `screen` and all twenty panes must be live.
+///
+/// # Confidence
+/// high - the twenty-entry array, the guard and the cleared byte are literal.
+pub unsafe fn fn_8062e990(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) != 0 {
+        return;
+    }
+    platform::write_u8(screen + 0x50D, 0);
+    for i in 0..20usize {
+        let pane = platform::read_u32(screen + 0x2DC + i * 4) as usize;
+        platform::write_u8(pane + 0x291, 0);
+    }
+}
+
+/// Returns one byte from the per-page course table.
+///
+/// # Original
+/// - Ghidra: `FUN_8062ed60` at `0x8062ed60` (16 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062ed60_FUN_8062ed60.c`
+///
+/// # Arguments
+/// * `_screen` - unused screen object (the export ignores it).
+/// * `index` - table index (`0..10`).
+///
+/// # Returns
+/// The byte at `0x807C7AF0 + index`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `index` must be in range for the table.
+///
+/// # Confidence
+/// high - the body is a single table read.
+pub unsafe fn fn_8062ed60(_screen: usize, index: i32) -> u8 {
+    platform::read_u8(crate::platform::rel(0x807C_7AF0) + index as usize)
+}
+
+/// Returns one byte from the two-dimensional course table.
+///
+/// # Original
+/// - Ghidra: `FUN_8062ed70` at `0x8062ed70` (24 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062ed70_FUN_8062ed70.c`
+///
+/// # Arguments
+/// * `_screen` - unused screen object (the export ignores it).
+/// * `row` - page/row index; the row stride is ten bytes.
+/// * `column` - byte inside the row.
+///
+/// # Returns
+/// The byte at `0x807C7AFC + column + row * 10`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The computed index must be in range for the table.
+///
+/// # Confidence
+/// high - the body is a single indexed table read.
+pub unsafe fn fn_8062ed70(_screen: usize, row: i32, column: i32) -> u8 {
+    platform::read_u8(crate::platform::rel(0x807C_7AFC) + (column + row * 10) as usize)
+}
+
+/// Returns one word of the `0x807C7A18` board-descriptor table.
+///
+/// # Original
+/// - Ghidra: `FUN_8062ba30` at `0x8062BA30` (20 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062ba30_FUN_8062ba30.c`
+///
+/// # Arguments
+/// * `index` - table index (the export's unused `param_1` is `r3`, which the body
+///   overwrites with the table base).
+///
+/// # Returns
+/// The `u32` at `0x807C7A18 + 4 * index`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `0x807C7A18 + 4 * index` must be readable in the REL image.
+///
+/// # Confidence
+/// high - one `lwzx` and a return.
+pub unsafe fn fn_8062ba30(index: i32) -> u32 {
+    platform::read_u32(crate::platform::rel(0x807C_7A18) + index as usize * 4)
+}
+
+/// Destroys one `0x8062b` screen object.
+///
+/// # Original
+/// - Ghidra: `FUN_8062b420` at `0x8062B420` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062b420_FUN_8062b420.c`
+///
+/// # Arguments
+/// * `this` - object to destroy, or `0`.
+/// * `free` - release flag; the heap release runs only when it is positive.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` when `this != 0 && free > 0`.
+///
+/// # Safety
+/// `this` must be null or a live heap object.
+///
+/// # Confidence
+/// high - identical in shape to [`fn_80624150`]; the class is `// unknown:`.
+pub unsafe fn fn_8062b420(this: usize, free: i32) -> usize {
+    if this != 0 && free > 0 {
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Releases the `+0x18` sub-object and optionally frees the record.
+///
+/// # Original
+/// - Ghidra: `FUN_8062b460` at `0x8062B460` (96 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062b460_FUN_8062b460.c`
+/// - Synthetic base: 0x80600000; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: record base; `this + 0x18` is the owned sub-object.
+/// - `free`: when greater than zero, release the record itself.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Frees the `+0x18` sub-object through `0x8015F9F0` and, for `free > 0`,
+/// frees the record through `0x802B9280`.
+///
+/// # Safety
+/// `this` must be null or point to a live record with a valid `+0x18` word.
+///
+/// # Confidence
+/// high - identical in shape to [`fn_806241d0`]; the class is `// unknown:`.
+pub unsafe fn fn_8062b460(this: usize, free: i32) -> usize {
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// World select: grid/cell initialiser (0x8062C8E0)
+// ---------------------------------------------------------------------------
+
+/// Rebuilds the selected world-map cell bank for one screen object.
+///
+/// The routine initialises the `+0x70` sub-object, stages the scene through
+/// `0x800E0380`/`0x800CDED0`/`0x800E1840`, fills ten slot records at `+0x440`,
+/// seeds the selection from the course object, scans the 9 x 38 grid, snapshots
+/// the ten live bank cells at `+0x400`/`+0x770`, re-resolves their values from
+/// the snapshot, and writes the live bank back at `+0x720`/`+0xA90` before
+/// calling the packer `0x8062C800(this, 0, 20)`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c8e0` at `0x8062C8E0` (1,804 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c8e0_FUN_8062c8e0.c`
+///
+/// # Arguments
+/// - `this`: screen object; `+0x70` owned sub-object, `+0x440` ten slot records
+///   of 0x10 bytes, `+0x4F4` column seed, `+0x500` row seed.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Constructs the `+0x70` NW4R sub-object (ids 3,4,5,6,1,0,28 then 30), saves
+/// and restores the four words at `0x80354E60..0x80354E6C`, writes the ten slot
+/// records, mutates the **course** object's cell banks
+/// (`*(void**)0x80429F7C + 0x400/0x770/0x720/0xA90`) and calls the packer
+/// `0x8062C800`.
+///
+/// # Safety
+/// `this` must be a live screen object, `*(void**)0x8042A040` the scene master
+/// and `*(void**)0x80429F7C` the live course object.
+///
+/// # Confidence
+/// medium - every store, stride, loop bound, constant and callee shape comes
+/// from the raw body; the four scene callees and the grid queries are
+/// main.dol addresses documented only by their argument shapes, and the bank
+/// base is the course object rather than `this` (the wave-141 prose had it as
+/// `this+0x400`, the raw `add r3,r30,r0` at `0x8062CAFC` proves otherwise).
+pub unsafe fn fn_8062c8e0(this: usize) {
+    let master = platform::read_u32(0x8042_A040) as usize;
+    let course = platform::read_u32(0x8042_9F7C) as usize;
+
+    // Step 1: the `+0x70` event/slot sub-object.
+    abi_call1!(0x800C_9500, this + 0x70);
+    for id in [3u32, 4, 5, 6, 1, 0, 0x1C] {
+        abi_call3!(0x800C_93D0, this + 0x70, id, 0);
+    }
+    abi_call2!(0x800C_9380, this + 0x70, 0x1E);
+
+    // Step 2: scene hand-off; the four staged words are restored afterwards.
+    let saved = [
+        platform::read_u32(0x8035_4E60),
+        platform::read_u32(0x8035_4E64),
+        platform::read_u32(0x8035_4E68),
+        platform::read_u32(0x8035_4E6C),
+    ];
+    let mode = platform::read_u8(master + 0x26) as i8 as i32 as u32;
+    abi_call2!(0x800E_0380, master, mode);
+    platform::call0(0x800C_DED0);
+    abi_call2!(0x800E_1840, master, mode);
+    platform::write_u32(0x8035_4E60, saved[0]);
+    platform::write_u32(0x8035_4E64, saved[1]);
+    platform::write_u32(0x8035_4E68, saved[2]);
+    platform::write_u32(0x8035_4E6C, saved[3]);
+
+    // Step 3: ten slot records `{ s32 a = 10, s32 b = 42, u16 c = 0 }`.
+    for slot in 0..10usize {
+        let record = this + 0x440 + slot * 0x10;
+        platform::write_i32(record, 10);
+        platform::write_i32(record + 4, 0x2A);
+        platform::write_u16(record + 8, 0);
+    }
+
+    // Step 4: selection seed from the course object (`+0x3E4` / `+0x3E8`).
+    platform::write_i32(this + 0x500, platform::read_i32(course + 0x3E4));
+    platform::write_i32(this + 0x4F4, platform::read_i32(course + 0x3E8));
+
+    // Step 5: 9 x 38 grid scan, row 8..0 and column 37..0.
+    let flags = platform::read_u32(0x8042_9F80);
+    let grid = master + 0x20;
+    for row in (0..=8u32).rev() {
+        for column in (0..=37u32).rev() {
+            let hit = if flags & 0x20 != 0 {
+                abi_call3!(0x800C_E600, grid, row, column)
+            } else {
+                abi_call3!(0x800C_E640, grid, row, column)
+            };
+            let cell = hit & 0xFFFF;
+            if cell != 0 {
+                abi_call4!(crate::platform::rel(0x8062_C770), this, row, column, cell);
+            }
+        }
+    }
+
+    // Step 6: bank selection. `A` is `+0x400`, `B` is `+0x770`; both live in
+    // the course object, indexed by `row * 10 + column`.
+    let index = (platform::read_i32(this + 0x500) * 10 + platform::read_i32(this + 0x4F4)) as usize;
+    let bank_offset = if flags & 0x40 != 0 { 0x400 } else { 0x770 };
+    let bank = course + bank_offset;
+    let selected = bank + index * 8;
+    let selected_x = platform::read_u8(selected);
+    let selected_y = platform::read_u8(selected + 1);
+
+    // Step 7: snapshot the ten source cells at `+100..+109` and clear them.
+    let mut snapshot = [(0u8, 0u8, 0u32); 10];
+    for (entry_index, entry) in snapshot.iter_mut().enumerate() {
+        let source = bank + (100 + entry_index) * 8;
+        *entry = (
+            platform::read_u8(source),
+            platform::read_u8(source + 1),
+            platform::read_u32(source + 4),
+        );
+        platform::write_u8(source, 10);
+        platform::write_u8(source + 1, 0x2A);
+        platform::write_u32(source + 4, 0);
+    }
+
+    // Step 8a: when the row seed is 10, re-resolve the column seed from the
+    // slot records whose `(a & 0xFF, b & 0xFF)` match the selected cell.
+    if platform::read_i32(this + 0x500) == 10 {
+        for slot in 0..10usize {
+            let record = this + 0x440 + slot * 0x10;
+            if platform::read_u32(record) & 0xFF == selected_x as u32
+                && platform::read_u32(record + 4) & 0xFF == selected_y as u32
+            {
+                platform::write_i32(this + 0x4F4, slot as i32);
+            }
+        }
+    }
+
+    // Step 8b: each slot record takes the value of the first (last written)
+    // matching snapshot entry.
+    for slot in 0..10usize {
+        let record = this + 0x440 + slot * 0x10;
+        let x = platform::read_u32(record) & 0xFF;
+        let y = platform::read_u32(record + 4) & 0xFF;
+        platform::write_i32(record + 0x0C, 0);
+        for &(snapshot_x, snapshot_y, value) in snapshot.iter() {
+            if x == snapshot_x as u32 && y == snapshot_y as u32 {
+                platform::write_u32(record + 0x0C, value);
+            }
+        }
+    }
+
+    // Step 9: write the live bank back at `course + 0x320 + bank_offset`.
+    let destination = course + 0x320 + bank_offset;
+    for slot in 0..10usize {
+        let record = this + 0x440 + slot * 0x10;
+        let cell = destination + slot * 8;
+        platform::write_u8(cell, platform::read_u32(record) as u8);
+        platform::write_u8(cell + 1, platform::read_u32(record + 4) as u8);
+        platform::write_u32(cell + 4, platform::read_u32(record + 0x0C));
+    }
+
+    // Step 10: packer; only `r3`, `r4` and `r5` are read.
+    abi_call3!(crate::platform::rel(0x8062_C800), this, 0, 0x14);
+}
+
+/// Binds the twenty-pane `dMultiCourseSelectContents_c` layout once, then shows
+/// it with one of two visibility patterns.
+///
+/// The twenty pane pointers at `+0x2DC..+0x328` must all be live before the
+/// layout named `Layout_MultiCourseSelectContents` is resolved through
+/// `0x80006BE0`. The bind publishes `screen + 0x208` as every pane's parent,
+/// applies the `0x80429F80` bit-5 pattern, copies four pane heights and calls
+/// `0x8062C4B0(screen, 1)`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062b5c0` at `0x8062B5C0` (1,136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062b5c0_FUN_8062b5c0.c`
+///
+/// # Arguments
+/// * `screen` - contents screen; panes `+0x2DC`, parent `+0x208`, latches
+///   `+0x50C`/`+0x512`.
+///
+/// # Returns
+/// `1` when bound and shown, `0` while a pane or the layout name is missing.
+///
+/// # Side effects
+/// Writes the twenty `+0xF4` parent links, the pane `+0xBB` visibility bits, the
+/// four heights `+0x4E0..+0x4EC` and the `+0x7C`/`+0x50C`/`+0x50D`/`+0x510`
+/// latches.
+///
+/// # Safety
+/// `screen` must be live and `0x80429F80` must be readable.
+///
+/// # Confidence
+/// medium - all twenty slots, both patterns and the four copies are literal. The
+/// layout name is `Layout_MultiCourseSelectContents` and `0x80006BE0` also takes
+/// the length `18`, not the `_ef_attack` name of the wave-142 prose; the raw
+/// words confirm the export.
+pub unsafe fn fn_8062b5c0(screen: usize) -> u32 {
+    for index in 0..20usize {
+        if platform::read_u32(screen + 0x2DC + index * 4) == 0 {
+            return 0;
+        }
+    }
+
+    if platform::read_u8(screen + 0x512) == 0 {
+        // observed: the peeled validation loop leaves `18` in r5, which the
+        // layout lookup receives as the third argument.
+        let layout = abi_call3!(
+            0x8000_6BE0,
+            screen + 0x208,
+            crate::platform::rel(0x807D_BDD8u32),
+            18
+        ) as usize;
+        if layout == 0 {
+            return 0;
+        }
+        let parent = screen + 0x208;
+        for index in 0..20usize {
+            let pane = platform::read_u32(screen + 0x2DC + index * 4) as usize;
+            platform::write_u32(pane + 0xF4, parent as u32);
+        }
+        platform::write_u8(screen + 0x512, 1);
+    }
+
+    if platform::read_u8(screen + 0x50C) != 0 {
+        return 1;
+    }
+    if abi_call1!(crate::platform::rel(0x8062_BA50), screen) == 0 {
+        return 0;
+    }
+
+    let selector = platform::read_u32(0x8042_9F80);
+    let bit_clear = selector & 0x20 == 0;
+    let show = |offset: usize, visible: bool| {
+        let pane = platform::read_u32(screen + offset) as usize;
+        let flags = platform::read_u8(pane + 0xBB);
+        platform::write_u8(pane + 0xBB, (flags & 0xFE) | visible as u8);
+    };
+
+    if bit_clear {
+        show(0x3A8, false);
+        show(0x3AC, true);
+        show(0x378, false);
+        show(0x37C, true);
+        show(0x42C, false);
+        show(0x430, true);
+        show(0x434, false);
+        show(0x438, true);
+    } else {
+        show(0x3A8, true);
+        show(0x3AC, false);
+        show(0x378, true);
+        show(0x37C, false);
+        show(0x42C, true);
+        show(0x430, false);
+        show(0x434, true);
+        show(0x438, false);
+    }
+    show(0x380, bit_clear);
+    show(0x384, bit_clear);
+    show(0x388, bit_clear);
+    show(0x38C, bit_clear);
+    show(0x368, true);
+
+    platform::write_u8(screen + 0x7C, 11);
+    platform::write_u8(screen + 0x50C, 1);
+    platform::write_u8(screen + 0x50D, 0);
+    platform::write_u8(screen + 0x510, 0);
+    for (index, offset) in [0x380usize, 0x384, 0x388, 0x38C].iter().enumerate() {
+        let pane = platform::read_u32(screen + offset) as usize;
+        platform::write_u32(
+            screen + 0x4E0 + index * 4,
+            platform::read_u32(pane + 0x2C),
+        );
+    }
+    abi_call2!(crate::platform::rel(0x8062_C4B0), screen, 1);
+    1
+}
+
+/// Steps the cursor of the multi-course-select screen for one D-pad sample.
+///
+/// The screen is a 2 x 5 grid of course cells (`+0x2DC` holds twenty pointers,
+/// entries `0..9` are used) plus the off-grid sentinel `10`. `dir` is the raw
+/// Wii-remote D-pad word and only the exact values `1` (left), `2` (right), `4`
+/// (down) and `8` (up) move the cursor; any other sample (including a diagonal)
+/// returns the cursor unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_8062be20` at `0x8062BE20` (644 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062be20_FUN_8062be20.c`
+///
+/// # Arguments
+/// * `this` - the `dMultiCourseSelect_c` screen.
+/// * `index` - current cursor, `0..10` (the body uses signed compares).
+/// * `dir` - D-pad mask; only `1`, `2`, `4` and `8` are handled.
+///
+/// # Returns
+/// The new cursor, `0..10`.
+///
+/// # Side effects
+/// Writes `+0x4F8` (previous cursor) whenever a page crossing keeps the cursor on
+/// the grid, and lets `0x8062BCF0` update `+0x500` and `+0x43C`.
+///
+/// # Safety
+/// `this` must be live and every cell pointer in `+0x2DC..+0x300` must reach two
+/// readable sub-objects at `+0x248`/`+0x24C`.
+///
+/// # Confidence
+/// high - all four arms, both availability tests and the five early returns are
+/// literal in the export and in the raw words.
+pub unsafe fn fn_8062be20(this: usize, index: u32, dir: u32) -> u32 {
+    let mut cursor = index as i32;
+
+    if dir == 2 {
+        // Right: page-2 cells step back onto the same column, no flag test.
+        if cursor > 4 {
+            cursor -= 5;
+        }
+    } else if dir == 1 {
+        // Left: only cross onto page 2 when that cell exists.
+        if cursor < 5 {
+            let cell = platform::read_u32(this + (cursor as usize + 5) * 4 + 0x2DC);
+            if course_cell_present(cell) {
+                cursor += 5;
+            }
+        }
+    } else if dir == 8 {
+        // Up.
+        if cursor < 5 {
+            cursor -= 1;
+            if cursor < 0 {
+                if abi_call2!(crate::platform::rel(0x8062_BCF0), this, 0xFFFF_FFFF) == 0 {
+                    cursor = 0;
+                } else {
+                    cursor = 4;
+                    platform::write_u32(this + 0x4F8, platform::read_u32(this + 0x4F4));
+                }
+            }
+        } else {
+            cursor -= 1;
+            if cursor < 5 {
+                if abi_call2!(crate::platform::rel(0x8062_BCF0), this, 0xFFFF_FFFF) == 0 {
+                    cursor = 5;
+                } else {
+                    cursor = 9;
+                    platform::write_u32(this + 0x4F8, platform::read_u32(this + 0x4F4));
+                }
+            }
+        }
+    } else if dir == 4 {
+        // Down.
+        if cursor < 5 {
+            cursor += 1;
+            if cursor > 4 {
+                if abi_call2!(crate::platform::rel(0x8062_BCF0), this, 1) == 0 {
+                    cursor = 4;
+                } else {
+                    cursor = 0;
+                    platform::write_u32(this + 0x4F8, platform::read_u32(this + 0x4F4));
+                }
+            }
+        } else {
+            cursor += 1;
+            if cursor < 10 {
+                let cell = platform::read_u32(this + cursor as usize * 4 + 0x2DC);
+                if !course_cell_present(cell) {
+                    cursor = 10;
+                }
+            }
+            if cursor >= 10 {
+                if abi_call2!(crate::platform::rel(0x8062_BCF0), this, 1) == 0 {
+                    // observed: these five returns skip the +0x4F8 write by
+                    // branching straight to the epilogue at 0x8062C090.
+                    if course_cell_present(platform::read_u32(this + 0x300)) {
+                        return 9;
+                    }
+                    if course_cell_present(platform::read_u32(this + 0x2FC)) {
+                        return 8;
+                    }
+                    if course_cell_present(platform::read_u32(this + 0x2F8)) {
+                        return 7;
+                    }
+                    if course_cell_present(platform::read_u32(this + 0x2F4)) {
+                        return 6;
+                    }
+                    if course_cell_present(platform::read_u32(this + 0x2F0)) {
+                        return 5;
+                    }
+                }
+                cursor = 5;
+                platform::write_u32(this + 0x4F8, platform::read_u32(this + 0x4F4));
+            }
+        }
+    }
+
+    cursor as u32
+}
+
+/// Initialises the two 12-byte colour tables and pushes one entry to the
+/// `+0x40C` renderer.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c360` at `0x8062C360` (328 bytes)
+/// - Extent: `0x8062C360..0x8062C4A8` (328 bytes), closing `blr` at `0x8062C4A4`.
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c360_FUN_8062c360.c`
+///
+/// # Arguments
+/// * `this` - owner of the `+0x40C` renderer slots.
+/// * `player` - selects the `+0x40C + player * 4` renderer.
+/// * `entry` - row index `0..2` into both colour tables.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Lazily fills the tables at `0x80825F5C` and `0x80825F6C`, then runs two
+/// `+0x28` virtual writes with selectors `0` and `2`.
+///
+/// # Safety
+/// `this + 0x40C + player * 4` must hold a live renderer.
+///
+/// # Confidence
+/// high - the two init blocks and both table indices are literal; the byte
+/// tables are `.bss`, so their initial contents come from this code.
+pub unsafe fn fn_8062c360(this: usize, player: u32, entry: u32) {
+    const TABLE_A: usize = 0x8082_5F58;
+    const TABLE_B: usize = 0x8082_5F68;
+    if platform::read_u8(crate::platform::rel(TABLE_A)) == 0 {
+        let values = [0xFFu8, 0xFF, 0xFF, 0xFF, 0xFF, 0x4B, 0x4B, 0xFF, 0x14, 0xCD, 0xD2, 0xFF];
+        for (index, value) in values.iter().enumerate() {
+            platform::write_u8(crate::platform::rel(TABLE_A) + 4 + index, *value);
+        }
+        platform::write_u8(crate::platform::rel(TABLE_A), 1);
+    }
+    if platform::read_u8(crate::platform::rel(TABLE_B)) == 0 {
+        let values = [0xFFu8, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0xFF, 0xFF, 0xFF, 0x28, 0xFF];
+        for (index, value) in values.iter().enumerate() {
+            platform::write_u8(crate::platform::rel(TABLE_B) + 4 + index, *value);
+        }
+        platform::write_u8(crate::platform::rel(TABLE_B), 1);
+    }
+
+    let mut first = crate::platform::GuestLocal::new( platform::read_u32(crate::platform::rel(TABLE_A) + 4 + entry as usize * 4));
+    let renderer = platform::read_u32(this + player as usize * 4 + 0x40C) as usize;
+    vmethod2(renderer, 0x28, 0, (first.as_mut_ptr() as *mut u32) as u32);
+    let mut second = crate::platform::GuestLocal::new( platform::read_u32(crate::platform::rel(TABLE_B) + 4 + entry as usize * 4));
+    let renderer = platform::read_u32(this + player as usize * 4 + 0x40C) as usize;
+    vmethod2(renderer, 0x28, 2, (second.as_mut_ptr() as *mut u32) as u32);
+}
+
+/// Selects the sound id and colour row for the current player, then calls
+/// [`fn_8062c360`].
+///
+/// # Original
+/// - Ghidra: `FUN_8062c4b0` at `0x8062C4B0` (312 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c4b0_FUN_8062c4b0.c`
+///
+/// # Arguments
+/// * `this` - owner of the `+0x404`, `+0xA0`, `+0x40C` and `+0x500` fields.
+/// * `player` - `1` selects the first arm, anything else the second.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Fills the `0x80429F7C` context (`+0x3DC`, `+0x3E0`, `+0x3C8`, and maybe
+/// `+0x3B4`), calls `0x800C9A60` once and seeds the colour row.
+///
+/// # Safety
+/// The `0x80429F7C` context and the selected renderer must be live.
+///
+/// # Confidence
+/// high - the context stores, the `0x32`/`0x1B`/`0x1C`/`0x1D` ids, the
+/// selector inversion and the `0x1`/`0x2`/`0` row arguments are literal.
+pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
+    let context = platform::read_u32(0x8042_9F7C) as usize;
+    let sound = call0_ret(0x800C_DC60);
+    platform::write_u32(context + 0x3DC, platform::read_u32(this + 0x404));
+    platform::write_u32(context + 0x3E0, (this + 0xA0) as u32);
+    let selector = u32::from(player != 1);
+    if player == 1 {
+        platform::write_u32(context + 0x3C8, 1);
+    } else {
+        platform::write_u32(context + 0x3C8, 2);
+    }
+    let mode = platform::read_u32(this + 0x500);
+    let renderer = platform::read_u32(this + selector as usize * 4 + 0x40C);
+    match mode {
+        10 => {
+            abi_call5!(0x800C_9A60, renderer, sound, 0x32, 0x1B, 0);
+            fn_8062c360(this, selector, 2);
+        }
+        0 => {
+            abi_call5!(0x800C_9A60, renderer, sound, 0x32, 0x1C, 0);
+            fn_8062c360(this, selector, 1);
+        }
+        other => {
+            platform::write_u32(context + 0x3B4, other);
+            abi_call5!(0x800C_9A60, renderer, sound, 0x32, 0x1D, 0);
+            fn_8062c360(this, selector, 0);
+        }
+    }
+}
+
+/// Loads the multi-course-select layout and caches its node handles.
+///
+/// # Original
+/// - Ghidra: `FUN_8062ba50` at `0x8062BA50` (328 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062ba50_FUN_8062ba50.c`
+///
+/// # Arguments
+/// * `this` - layout owner with the `+0x70` archive and `+0x78` vtable.
+///
+/// # Returns
+/// `1` when the archive loaded, otherwise `0`.
+///
+/// # Side effects
+/// Runs the `0x800C8CB0`..`0x800C8DD0` layout calls and stores the
+/// `+0x368`/`+0x36C`/`+0x380`/`+0x40C`/`+0x428` handles.
+///
+/// # Safety
+/// The `0x807DC508` archive names and the `+0x70` context must be valid.
+///
+/// # Confidence
+/// high - the archive name, the `0x3D`/`0x3C` sound pair selected by
+/// `0x80429F80 & 0x20`, and the handle destinations are literal.
+pub unsafe fn fn_8062ba50(this: usize) -> u32 {
+    if abi_call3!(0x800C_8CB0, (this + 0x70) as u32, crate::platform::rel(0x807D_C508u32), 0) == 0 {
+        return 0;
+    }
+    let vtable = platform::read_u32(this + 0x78) as usize;
+    let function = platform::read_u32(vtable + 0x14) as usize;
+    abi_call3!(function, (this + 0x70) as u32, crate::platform::rel(0x807D_C530u32), 0);
+    abi_call3!(0x800C_8FB0, (this + 0x70) as u32, crate::platform::rel(0x807D_BFF4u32), 0xD);
+    abi_call4!(0x800C_90F0, (this + 0x70) as u32, crate::platform::rel(0x807D_C084u32), crate::platform::rel(0x807C_7A28u32), 0x1F);
+    platform::write_u32(this + 0x368, abi_call1!(0x8000_7220, (this + 0x70) as u32));
+    abi_call4!(0x800C_8E40, (this + 0x70) as u32, crate::platform::rel(0x807D_C144u32), (this + 0x36C) as u32, 5);
+    abi_call4!(0x800C_8D60, (this + 0x70) as u32, crate::platform::rel(0x807D_C390u32), (this + 0x380) as u32, 0x23);
+    abi_call4!(0x800C_8EB0, (this + 0x70) as u32, crate::platform::rel(0x807D_C490u32), (this + 0x40C) as u32, 7);
+    let sound = call0_ret(0x800C_DC60);
+    let row = if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
+        0x3D
+    } else {
+        0x3C
+    };
+    abi_call5!(
+        0x800C_9A60,
+        platform::read_u32(this + 0x424),
+        sound,
+        0x32,
+        row,
+        0
+    );
+    abi_call4!(0x800C_8DD0, (this + 0x70) as u32, crate::platform::rel(0x807D_C4F0u32), (this + 0x428) as u32, 5);
+    1
+}
+
+/// Pushes the running arrow clip's stored position into the page-arrow channels.
+///
+/// Probes clips `0x0F`, `0x10`, `0x11` through `0x800C9610(screen + 0x70, id)`
+/// and reads `f32` word `+0x08` of the channel that won the probe
+/// (`+0x258`, `+0x280`, `+0x2A8`); when no clip is running it reads `+0x2D0`.
+/// While the left latch `+0x513` is set it starts clip `0x0F` (or `0x11` when the
+/// mirrored flag `+0x520` is set) and writes the value into the matching channel
+/// with `0x801637D0`, committing the channel with `0x801644D0`; the right latch
+/// `+0x514` does the same with clip `0x10`/`0x12` and channels
+/// `+0x280`/`+0x2D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062d660` at `0x8062D660` (384 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062d660_FUN_8062d660.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; layout `+0x70`, arrow group
+///   `+0x1F4`, left/right latches `+0x513`/`+0x514`, mirrored flag `+0x520`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Starts one clip per set latch with `0x800C9380`, writes one channel float and
+/// commits it with `0x801644D0`.
+///
+/// # Safety
+/// `screen`, its layout and the arrow group must be live.
+///
+/// # Confidence
+/// high - all four clip ids, the four channel offsets and both latch arms are
+/// literal; the layout of `+0x1F4` (channel word at `+offset`, value at `+0x08`)
+/// and the mirrored role of `+0x520` match the already-translated
+/// [`fn_8062d370`]/[`fn_8062de90`] bodies of the same class.
+pub unsafe fn fn_8062d660(screen: usize) {
+    let arrows = platform::read_u32(screen + 0x1F4) as usize;
+
+    let value = if abi_call2!(0x800C_9610, screen + 0x70, 0xF) != 0 {
+        platform::read_f32(platform::read_u32(arrows + 0x258) as usize + 8)
+    } else if abi_call2!(0x800C_9610, screen + 0x70, 0x10) != 0 {
+        platform::read_f32(platform::read_u32(arrows + 0x280) as usize + 8)
+    } else if abi_call2!(0x800C_9610, screen + 0x70, 0x11) != 0 {
+        platform::read_f32(platform::read_u32(arrows + 0x2A8) as usize + 8)
+    } else {
+        platform::read_f32(platform::read_u32(arrows + 0x2D0) as usize + 8)
+    };
+
+    let mirrored = platform::read_u8(screen + 0x520) != 0;
+
+    if platform::read_u8(screen + 0x513) != 0 {
+        // unknown: 0x801637D0 writes one float into an arrow animation channel
+        // and 0x801644D0 commits the channel that owns it.
+        let slot = if mirrored {
+            abi_call2!(0x800C_9380, screen + 0x70, 0x11);
+            arrows + 0x2A8
+        } else {
+            abi_call2!(0x800C_9380, screen + 0x70, 0xF);
+            arrows + 0x258
+        };
+        call_f32_u32(0x8016_37D0, value, platform::read_u32(slot));
+        abi_call1!(0x8016_44D0, slot as u32);
+    }
+
+    if platform::read_u8(screen + 0x514) != 0 {
+        let slot = if mirrored {
+            abi_call2!(0x800C_9380, screen + 0x70, 0x12);
+            arrows + 0x2D0
+        } else {
+            abi_call2!(0x800C_9380, screen + 0x70, 0x10);
+            arrows + 0x280
+        };
+        call_f32_u32(0x8016_37D0, value, platform::read_u32(slot));
+        abi_call1!(0x8016_44D0, slot as u32);
+    }
+}
+
+/// Arranges the four player panes of the multi-course-select layout.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c0b0` at `0x8062C0B0` (448 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c0b0_FUN_8062c0b0.c`
+///
+/// # Arguments
+/// * `this` - layout owner; pane pointers `+0x380` (35 entries, built by
+///   [`fn_8062ba50`]), per-player x values `+0x4E0 + i*4`. The pane and class
+///   meaning is `// inferred:` from the adjacent layout loader.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets bit 0 of each present player's pane `+0xBB` (and clears it otherwise),
+/// counting the present players. With fewer than four it copies the row
+/// `0x807C7AA8 + (present - 1) * 16` entry positions into each present pane;
+/// with all four it rebuilds each pane from `+0x4E0` and the
+/// [`fn_8062ba30`] slot table.
+///
+/// # Safety
+/// `this` must be live and the 35 pane pointers initialised.
+///
+/// # Confidence
+/// high - the two tables, the `0x23` sentinel, the `& 0xFE` bit edit and the
+/// `0xFFFFFFF0` row mask are literal.
+pub unsafe fn fn_8062c0b0(this: usize) {
+    let mut present = 0u32;
+    for player in 0..4 {
+        let slot = platform::read_u32(crate::platform::rel(0x807C_7A00) + player * 4);
+        abi_call1!(0x8006_0110, slot);
+        let pane = ptr_at(this + slot as usize * 4 + 0x380);
+        if call0_ret(0x800B_4710) == 0 {
+            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        } else {
+            present += 1;
+            platform::write_u8(
+                pane + 0xBB,
+                (platform::read_u8(pane + 0xBB) & 0xFE) | 1,
+            );
+        }
+    }
+
+    if present < 4 {
+        // observed: the C masks `(present - 1) * 16` with `0xFFFFFFF0`, so a
+        // zero count wraps (32-bit) to the 0x807C7A98 row.
+        let row = crate::platform::rel(0x807C_7AA8u32)
+            .wrapping_add(present.wrapping_sub(1).wrapping_mul(16)) as usize;
+        let mut entry = 0usize;
+        for player in 0..4 {
+            let slot = platform::read_u32(crate::platform::rel(0x807C_7A00) + player * 4);
+            abi_call1!(0x8006_0110, slot);
+            if call0_ret(0x800B_4710) != 0 {
+                let source_index = platform::read_u32(row + entry * 4) as usize;
+                if source_index != 0x23 {
+                    let source = ptr_at(this + source_index * 4 + 0x380);
+                    let target = ptr_at(this + slot as usize * 4 + 0x380);
+                    platform::write_u32(target + 0x2C, platform::read_u32(source + 0x2C));
+                    platform::write_u32(target + 0x30, platform::read_u32(source + 0x30));
+                    platform::write_u32(target + 0x34, platform::read_u32(source + 0x34));
+                }
+                entry += 1;
+            }
+        }
+    } else {
+        for player in 0..4 {
+            let pane_index = fn_8062ba30(player as i32) as usize;
+            let source = ptr_at(this + pane_index * 4 + 0x380);
+            let target = ptr_at(this + pane_index * 4 + 0x380);
+            platform::write_f32(
+                target + 0x2C,
+                platform::read_f32(this + 0x4E0 + player * 4),
+            );
+            platform::write_f32(target + 0x30, platform::read_f32(source + 0x30));
+            platform::write_f32(target + 0x34, platform::read_f32(source + 0x34));
+        }
+    }
+}
+
+/// Deleting destructor twin closing the `0x8062B4xx` block.
+///
+/// Byte-identical to its neighbour [`fn_8062b460`]; the `+0x70` interface is
+/// not touched here, only the `+0x18` sub-object and the optional heap release.
+///
+/// # Original
+/// - Ghidra: `FUN_8062b4c0` at `0x8062B4C0` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062b4c0_FUN_8062b4c0.c`
+///
+/// # Arguments
+/// * `this` - object to destroy, or `0`.
+/// * `free` - release flag; the heap release runs only when it is positive.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this + 0x18, 0)` and, for a positive `free`,
+/// `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live heap object with a `0x18`-byte sub-object.
+///
+/// # Confidence
+/// high - identical to [`fn_806269a0`]; the class is `// unknown:`.
+pub unsafe fn fn_8062b4c0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Inserts one ranking record into the ten-slot table at `+0x440`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c770` at `0x8062c770` (132 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c770_FUN_8062c770.c`
+///
+/// # Arguments
+/// * `screen` - `dMultiCourseSelect_c` object; records start at `+0x440`.
+/// * `record_word` - stored at record `+0x00`.
+/// * `record_payload` - stored at record `+0x04`.
+/// * `key` - 16-bit sort key stored at record `+0x08`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Walks up to ten `0x10`-byte records and takes the first whose current `+0x08`
+/// key (zero-extended) is `<= key`. It opens the slot with [`fn_8062c690`],
+/// then writes the three fields. No record is touched when every key is larger.
+///
+/// # Safety
+/// `screen` must be a live select screen with the ten-slot table, and the
+/// shifted index must stay in `0..=8` for [`fn_8062c690`].
+///
+/// # Confidence
+/// high - the `0x10` stride, the ten-iteration `mtspr ctr` loop, the unsigned
+/// `cmpl` against the `lhz` key, the `0x440`/`0x444`/`0x448` stores and the
+/// halfword truncation of `key` are literal; the record layout matches
+/// [`fn_8062c690`]. The `0x802DCD74`/`0x802DCDC0` prologue/epilogue are the
+/// compiler save/restore thunks and are omitted.
+pub unsafe fn fn_8062c770(screen: usize, record_word: u32, record_payload: u32, key: u32) {
+    let mut record = screen;
+    let mut index = 0i32;
+    while index < 10 {
+        if platform::read_u16(record + 0x448) as u32 <= key {
+            fn_8062c690(screen, index);
+            let slot = screen + index as usize * 0x10;
+            platform::write_u32(slot + 0x440, record_word);
+            platform::write_u32(slot + 0x444, record_payload);
+            platform::write_u16(slot + 0x448, key as u16);
+            return;
+        }
+        record += 0x10;
+        index += 1;
+    }
+}
+
+/// Refreshes the four course-select entries from the saved progress words.
+///
+/// # Original
+/// - Ghidra: `FUN_8062d120` at `0x8062d120` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062d120_FUN_8062d120.c`
+///
+/// # Arguments
+/// * `screen` - select-screen object; per-entry fields at `+0x40C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each of four entries, reads save word
+/// `[0x80429F7C] + selector*4 + 0x3EC` (selectors `0,1,3,2` from
+/// `0x807C7A00`) and writes it into the pane field selected by
+/// `screen + index*4 + 0x40C` (indices `2,3,4,5` from `0x807C7AE0`) through
+/// `0x800B3BE0(ptr, field, 0)`. Then runs the four-entry refresh
+/// `0x8062C800(screen, 0, 0x14)`.
+///
+/// # Safety
+/// The save singleton, `screen + 0x40C` and the `+0x2DC` entry objects consumed
+/// by `0x8062C800` must be live.
+///
+/// # Confidence
+/// medium - every offset, table address and the `0, 0x14` call arguments are
+/// literal, and the two tables were read from the ELF (`[0,1,3,2]` and
+/// `[2,3,4,5]`). Ghidra protects this function as `(void)` although `r3` is
+/// consumed (`mr r27,r3`), so the single argument is recovered from the raw
+/// words rather than from the export prototype.
+pub unsafe fn fn_8062d120(screen: usize) {
+    let save = platform::read_u32(0x8042_9F7C) as usize;
+    let mut index = 0usize;
+    while index < 4 {
+        let selector = platform::read_i32(crate::platform::rel(0x807C_7A00) + index * 4) as usize;
+        let pane = platform::read_i32(crate::platform::rel(0x807C_7AE0) + index * 4) as usize;
+        let mut value = crate::platform::GuestLocal::new( platform::read_u32(save + selector * 4 + 0x3EC));
+        let field = platform::read_u32(screen + pane * 4 + 0x40C);
+        // unknown: 0x800B3BE0 binds the progress word to the entry field.
+        crate::game::stage::fn_800b3be0((value.as_mut_ptr() as *mut u32) as usize, field, 0);
+        index += 1;
+    }
+    // unknown: 0x8062C800 re-reads the four entries; it has no Rust body yet.
+    abi_call3!(crate::platform::rel(0x8062_C800), screen, 0, 0x14);
+}
+
+/// Copies five floats from each active row's pane into its transform slot.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c270` at `0x8062C270` (236 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c270_FUN_8062c270.c`
+/// - Raw words: `li r0,20` + `mtspr ctr,r0`; `addi r3,r3,4` at the loop tail;
+///   per iteration `lwz r4,0x2dc(r3)`, `lbz r0,0x291(r4)`, `lwz r30,0x3b0(r3)`,
+///   `lwz r29,0x244(r4)`; the live `stfs` are `f(src+0x90)->dst+0x2c`,
+///   `f(src+0xa0)->dst+0x30`, `f(0x807C7AD8)->dst+0x34`, `f(src+0x84)->dst+0x44`,
+///   `f(src+0x98)->dst+0x48` (the other stack spills are dead).
+///
+/// # Arguments
+/// * `this` - select screen; twenty pane pointers at `+0x2DC` (stride `4`),
+///   source slot `+0x3B0` per iteration and pane `+0x244` destination.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each of the twenty entries whose pane `+0x291` byte is set, writes five
+/// floats into the pane's `+0x244` object.
+///
+/// # Safety
+/// All twenty entries and the referenced panes must be live.
+///
+/// # Confidence
+/// high - the `0x14` counter, the `+4` stride, the `+0x291` guard and all live
+/// `stfs` destinations are literal; `0x807C7AD8` is `0.0f32` in the REL.
+pub unsafe fn fn_8062c270(this: usize) {
+    let mut base = this;
+    for _ in 0..20usize {
+        let pane = platform::read_u32(base + 0x2DC) as usize;
+        if platform::read_u8(pane + 0x291) != 0 {
+            let source = platform::read_u32(base + 0x3B0) as usize;
+            let target = platform::read_u32(pane + 0x244) as usize;
+            platform::write_f32(target + 0x2C, platform::read_f32(source + 0x90));
+            platform::write_f32(target + 0x30, platform::read_f32(source + 0xA0));
+            platform::write_f32(target + 0x34, platform::read_f32(crate::platform::rel(0x807C_7AD8)));
+            platform::write_f32(target + 0x44, platform::read_f32(source + 0x84));
+            platform::write_f32(target + 0x48, platform::read_f32(source + 0x98));
+        }
+        base += 4;
+    }
+}
+
+/// Refreshes the per-row course labels between two row indices.
+///
+/// # Original
+/// - Ghidra: `FUN_8062c800` at `0x8062C800` (216 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062c800_FUN_8062c800.c`
+/// - Raw words: `mr r26,r3` / `mr r29,r4` / `mr r27,r5`;
+///   `rlwinm r0,r4,2,0,29` + `add r31,r3,r0`; `cmp r29,r27` + `bc 12,0` is the
+///   `while position < end` test; `stw r0,0x2a0(r4)` with `lwz r0,0x500(r26)`;
+///   `bl 0x8062ED90(this,&b,&c,slot)`; `cmpli r0,0xa` on the first byte;
+///   the ten-try loop `bl 0x8062ED70(this,b,j)` compared with `cmpl` against the
+///   second byte; `stw r0,0x2ac` / `stw r0,0x2b0`.
+///
+/// # Arguments
+/// * `this` - select screen; per-row `+0x2DC` pointers and the mode word `+0x500`.
+/// * `start` - first row index; the pointer array is indexed from it.
+/// * `end` - exclusive stop row index.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For every row in `start..end` it writes the mode word into the row's `+0x2A0`,
+/// resolves the pair `(page, column)` through [`fn_8062ed90`] and, unless the
+/// page is `10`, maps the column through [`fn_8062ed70`]; both bytes are then
+/// stored as words at `+0x2AC`/`+0x2B0`.
+///
+/// # Safety
+/// `this`, the `+0x2DC` entries and the `+0x500` mode must be live.
+///
+/// # Confidence
+/// high - the `(row*4)` pointer stride, the signed `blt` loop test, the
+/// `10`/`0xA` comparisons and both word stores are literal; the two locals are
+/// the `r1+9`/`r1+8` byte outputs of `0x8062ED90`.
+pub unsafe fn fn_8062c800(this: usize, start: i32, end: i32) {
+    let mut base = this.wrapping_add((start as u32).wrapping_mul(4) as usize);
+    let mut position = start;
+    let mut slot = 0u32;
+    while position < end {
+        let entry = platform::read_u32(base + 0x2DC) as usize;
+        platform::write_u32(entry + 0x2A0, platform::read_u32(this + 0x500));
+
+        let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);
+        let mut column = crate::platform::GuestLocal::<u8>::new( 0u8);
+        fn_8062ed90(
+            this,
+            (page.as_mut_ptr() as *mut u8) as usize,
+            (column.as_mut_ptr() as *mut u8) as usize,
+            slot,
+        );
+        if *page != 10 {
+            let mut candidate = 0i32;
+            while candidate < 10 {
+                let value = fn_8062ed70(this, *page as i32, candidate);
+                if value as u32 == *column as u32 {
+                    *column = candidate as u8;
+                    break;
+                }
+                candidate += 1;
+            }
+        }
+
+        slot += 1;
+        position += 1;
+        platform::write_u32(entry + 0x2AC, *page as u32);
+        platform::write_u32(entry + 0x2B0, *column as u32);
+        base += 4;
+    }
+}
+
+/// Records the current course page and stores its resolved label bytes.
+///
+/// # Original
+/// - Ghidra: `FUN_8062ea90` at `0x8062EA90` (196 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062ea90_FUN_8062ea90.c`
+/// - Raw words: `lwz r5,0xFFFF9F7C(r4)` then `stw r0,0x3e4(r5)` /
+///   `stw r0,0x3e8(r5)` from `+0x500`/`+0x4F4`; `cmpi r0,0xa`; the pair
+///   `bl 0x8062ED90(r3,r1+9,r1+8,r6)`; `mulli r3,r4,10` + `add` + `rlwinm
+///   r3,r0,3,0,28`; `rlwinm. r0,r0,0,25,25` (mask `0x40`) selects `+0x770` vs
+///   `+0x400`; `li r0,1` + `stb r0,0x50f(r31)`.
+///
+/// # Arguments
+/// * `this` - select screen; page `+0x500`, row `+0x4F4` and latch `+0x50F`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Mirrors page/row into the `0x80429F7C` singleton (`+0x3E4`/`+0x3E8`) and,
+/// when the page is `10`, stores the resolved pair into the `+0x770`/`+0x400`
+/// table of that singleton, selected by bit `0x40` of `0x80429F80`. Finally
+/// sets the `+0x50F` latch.
+///
+/// # Safety
+/// `this` and the singleton must be live.
+///
+/// # Confidence
+/// high - the two field loads, the `10` test, the `row*10` index, the `*8` stride
+/// and the `0x40` mask are literal.
+pub unsafe fn fn_8062ea90(this: usize) {
+    let save = platform::read_u32(0x8042_9F7C) as usize;
+    platform::write_u32(save + 0x3E4, platform::read_u32(this + 0x500));
+    platform::write_u32(save + 0x3E8, platform::read_u32(this + 0x4F4));
+
+    if platform::read_i32(this + 0x500) == 10 {
+        let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);
+        let mut column = crate::platform::GuestLocal::<u8>::new( 0u8);
+        fn_8062ed90(
+            this,
+            (page.as_mut_ptr() as *mut u8) as usize,
+            (column.as_mut_ptr() as *mut u8) as usize,
+            platform::read_u32(this + 0x4F4),
+        );
+        let index = platform::read_i32(this + 0x4F4) + platform::read_i32(this + 0x500) * 10;
+        let offset = (index as u32).wrapping_mul(8) as usize;
+        if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
+            platform::write_u8(save + offset + 0x770, *page);
+            platform::write_u8(save + offset + 0x771, *column);
+        } else {
+            platform::write_u8(save + offset + 0x400, *page);
+            platform::write_u8(save + offset + 0x401, *column);
+        }
+    }
+
+    platform::write_u8(this + 0x50F, 1);
+}
+
+/// Resolves the two label bytes for one course row.
+///
+/// # Original
+/// - Ghidra: `FUN_8062ed90` at `0x8062ED90` (240 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062ed90_FUN_8062ed90.c`
+/// - Raw words: `lwz r31,0x500(r3)`; `cmpi r6,10` + `bc 12,0` subtracts `10`
+///   from indices `>= 10`; mode `0` doubles the index (`rlwinm r30,r30,1,0,30`)
+///   and picks `0x807C7B6C`/`0x807C7B58` on bit `0x20` of `0x80429F80`
+///   (`rlwinm. r0,r0,0,26,26`); mode `10` reads `lwz +0x440/+0x444` of
+///   `this + index*0x10` and stores the low byte; otherwise
+///   `bl 0x8062ED60(this,mode-1)` and `bl 0x8062ED70(this,mode-1,index)`.
+///
+/// # Arguments
+/// * `this` - select screen, mode word at `+0x500`.
+/// * `page` - destination address for the first byte.
+/// * `column` - destination address for the second byte.
+/// * `index` - row/course index, folded back into `0..10`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes one byte through each destination pointer; no global is modified.
+///
+/// # Safety
+/// Both destinations must be writable and `this` live.
+///
+/// # Confidence
+/// high - the three mode arms, the `10` fold, the `*2`/`*0x10` strides, the two
+/// table bases and the `0x20` bit test are all literal.
+pub unsafe fn fn_8062ed90(this: usize, page: usize, column: usize, index: u32) {
+    let mode = platform::read_i32(this + 0x500);
+    let mut index = index;
+    if index >= 10 {
+        index -= 10;
+    }
+    if mode == 0 {
+        let offset = index.wrapping_mul(2) as usize;
+        if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
+            platform::write_u8(page, platform::read_u8(crate::platform::rel(0x807C_7B6C) + offset));
+            platform::write_u8(column, platform::read_u8(crate::platform::rel(0x807C_7B6D) + offset));
+        } else {
+            platform::write_u8(page, platform::read_u8(crate::platform::rel(0x807C_7B58) + offset));
+            platform::write_u8(column, platform::read_u8(crate::platform::rel(0x807C_7B59) + offset));
+        }
+    } else if mode == 10 {
+        let record = this + index as usize * 0x10;
+        platform::write_u8(page, platform::read_u32(record + 0x440) as u8);
+        platform::write_u8(column, platform::read_u32(record + 0x444) as u8);
+    } else {
+        platform::write_u8(page, fn_8062ed60(this, mode - 1));
+        platform::write_u8(column, fn_8062ed70(this, mode - 1, index as i32));
+    }
+}
+
+/// Steps the current selection through the eleven coin slots of the save board.
+///
+/// # Original
+/// - Ghidra: `FUN_8062bcf0` at `0x8062BCF0` (296 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesPN/export/8062bcf0_FUN_8062bcf0.c`
+/// - Raw words: signed `cmpi ...,4,r4,0` dispatch; the `mtspr ctr` search loops
+///   over `this + index + 0x515`; `subfic r0,r5,11` for the forward pass; the
+///   two terminal stores `stw ...,0x43C` and `stw ...,0x500`.
+///
+/// # Arguments
+/// * `this` - coin/date owner; selected index at `+0x500`, slot count at
+///   `+0x504`, slot-occupied bytes at `+0x516..+0x520`, state word at `+0x43C`.
+/// * `direction` - negative scans backwards, non-negative forwards.
+///
+/// # Returns
+/// `1` when the selection moved (or wrapped), `0` when it did not and the
+/// direction word was not set.
+///
+/// # Side effects
+/// May write `+0x500` and `+0x43C` (`1` forward, `2` backward).
+///
+/// # Safety
+/// `this + 0x515` must be readable for eleven bytes and the two word fields
+/// writable.
+///
+/// # Confidence
+/// high - both search loops, the `10`/`11` sentinels, the `subfic` count and
+/// every branch polarity were checked against the raw words (`bc 4,0` is
+/// "branch if not less").
+pub unsafe fn fn_8062bcf0(this: usize, direction: i32) -> bool {
+    let mut index = platform::read_i32(this + 0x500);
+    if direction < 0 {
+        let mut remaining = index;
+        if index == 0 {
+            if platform::read_i32(this + 0x504) < 2 {
+                return false;
+            }
+            platform::write_i32(this + 0x500, 10);
+            platform::write_i32(this + 0x43C, 2);
+            return true;
+        }
+        loop {
+            index -= 1;
+            if platform::read_u8(this + index as usize + 0x515) != 0 {
+                break;
+            }
+            remaining -= 1;
+            if remaining == 0 {
+                break;
+            }
+        }
+        if index < 0 {
+            if platform::read_i32(this + 0x504) < 2 {
+                return false;
+            }
+            index = 10;
+        }
+        platform::write_i32(this + 0x43C, 2);
+    } else {
+        if index == 10 {
+            if platform::read_i32(this + 0x504) < 2 {
+                return false;
+            }
+            platform::write_i32(this + 0x500, 0);
+            platform::write_i32(this + 0x43C, 1);
+            return true;
+        }
+        let mut remaining = 11 - index;
+        if index < 11 {
+            loop {
+                index += 1;
+                if platform::read_u8(this + index as usize + 0x515) != 0 {
+                    break;
+                }
+                remaining -= 1;
+                if remaining == 0 {
+                    break;
+                }
+            }
+        }
+        if index > 10 {
+            if platform::read_i32(this + 0x504) < 2 {
+                return false;
+            }
+            index = 0;
+        }
+        platform::write_i32(this + 0x43C, 1);
+    }
+    platform::write_i32(this + 0x500, index);
+    true
+}
+
+/// Marks all twenty coin panes hidden and enters the layout's idle state.
+///
+/// # Original
+/// - Ghidra: `FUN_8062cff0` at `0x8062CFF0` (288 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesPN/export/8062cff0_FUN_8062cff0.c`
+/// - Raw words: `lbz r0,0x50d(r3)` gate; twenty `lwz r5,0x2DC..0x328` +
+///   `stb 1,0x291` pairs; `lwz r0,-0x6080(r4)` with `rlwinm rc,0,25,25`
+///   (`& 0x40`); `lwz r12,0x32C(r31)` + `lwz r12,0x18(r12)`.
+///
+/// # Arguments
+/// * `this` - owner; active flag `+0x50D`, pane pointer array at
+///   `+0x2DC..+0x328`, state flag bytes `+0x50F..+0x511`, interface object at
+///   `+0x32C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets `+0x291 = 1` on each of the twenty panes, optionally calls
+/// `0x8062C0B0`, runs [`fn_8062c5f0`], clears the three flag bytes and
+/// dispatches `0x80825FC8` through the `+0x32C` vtable slot `+0x18`.
+///
+/// # Safety
+/// Every `+0x2DC..+0x328` word must point at a writable pane and the `+0x32C`
+/// object must have a valid vtable.
+///
+/// # Confidence
+/// high - the twenty unrolled pane pointers, the global `0x80429F80` bit `6`
+/// test and the slot `+0x18` call target are all literal; `+0x50D` is the only
+/// gate.
+pub unsafe fn fn_8062cff0(this: usize) {
+    if platform::read_u8(this + 0x50D) == 0 {
+        return;
+    }
+    for slot in 0..20usize {
+        let pane = platform::read_u32(this + 0x2DC + slot * 4) as usize;
+        platform::write_u8(pane + 0x291, 1);
+    }
+    if platform::read_u32(0x8042_9F80) & 0x40 != 0 {
+        platform::call0(crate::platform::rel(0x8062_C0B0));
+    }
+    fn_8062c5f0(this);
+    platform::write_u8(this + 0x50F, 0);
+    platform::write_u8(this + 0x510, 0);
+    platform::write_u8(this + 0x511, 0);
+    let set_state = ptr_at(ptr_at(this + 0x32C) + 0x18);
+    abi_call2!(set_state, this + 0x32C, crate::platform::rel(0x8082_5FC8u32));
+}

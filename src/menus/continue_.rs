@@ -1,0 +1,1061 @@
+//! `dContinue_c`: 25 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs the screen whose interface context is `0x808232C0` in place.
+///
+/// Runs the actor base constructor, installs class vtable `0x807D30F0`, builds
+/// the layout at `+0x70`, the interface group at `+0x208..+0x21C`, and the NW4R
+/// interface wrapper at `+0x220`. The context `0x808232C0` is the first
+/// `dContinue_c` state descriptor, so the class is adjacent to that family but
+/// its own name is `// unknown:`.
+///
+/// # Original
+/// `FUN_80609F90`, `0x80609F90`, 176 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80609f90_FUN_80609f90.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - storage for the new object, already allocated by the caller.
+///
+/// # Returns
+/// `actor` unchanged.
+///
+/// # Side effects
+/// Calls `0x8006C420`, `0x800C8950` and `0x8015FC90`; writes `+0x60`,
+/// `+0x70`, `+0x208..+0x220`, `+0x2D4` and the derived vtable at `+0x208`.
+///
+/// # Safety
+/// `actor` must point to at least `0x2D5` writable bytes and the base/NW4R
+/// constructors must be initialised.
+///
+/// # Confidence
+/// medium - the body is explicit; the class name is `// unknown:` and only the
+/// shared descriptor context is inferred.
+pub unsafe fn fn_80609f90(actor: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of the base constructor.
+    abi_call1!(0x8006_C420, actor);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_30F0));
+    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_3170));
+    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_31A0));
+    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_31B8));
+    platform::write_u32(actor + 0x218, actor as u32);
+    platform::write_u32(actor + 0x21C, 0);
+    // unknown: 0x8015FC90 builds the NW4R interface wrapper.
+    abi_call4!(
+        0x8015_FC90,
+        actor + 0x220,
+        actor + 0x20C,
+        actor + 0x210,
+        crate::platform::rel(0x8082_32C0u32)
+    );
+    platform::write_u8(actor + 0x2D4, 0);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_3140));
+    actor
+}
+
+// ---------------------------------------------------------------------------
+// Wave 86, group 2: the `dContinue_c` member bodies (0x8060A350..0x8060B440)
+//
+// Wave 14 recorded the state table (`0x8060B680`) and the registered destructor
+// (`0x8060BEE0`) of `dContinue_c`; this pass adds the bodies those descriptors
+// dispatch: the `continue.arc` layout loader, the four per-player availability
+// records, the counter and coin-count fields, and the state gates that forward
+// to the `+0x208` interface. The layout object is at `+0x70`, its two inner
+// panes at `+0x248`, the per-player pane handles at `+0x24C`, the four counts
+// at `+0x2A8`, the second counts at `+0x2B8`, the "can continue" flags at
+// `+0x2D8`, the cursor at `+0x2CC`, the timer at `+0x2D0` and the "has save"
+// flag at `+0x2E0`. Start with [`fn_8060a350`] (the layout) and
+// [`fn_8060b1e0`] (the per-frame timer).
+// ---------------------------------------------------------------------------
+
+/// Loads the `continue.arc` layout and binds the continue-screen panes.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a350` at `0x8060A350` (260 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a350_FUN_8060a350.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen; layout object at `+0x70`.
+///
+/// # Returns
+/// `true` when the archive and `continue_05.brlyt` load succeeded.
+///
+/// # Side effects
+/// Mounts `continue.arc`, binds `continue_05_inWindow` as a seven-pane
+/// animation, the `A00_window` animation, caches the animation id at `+0x244`,
+/// and binds `T_conTitle_00` (6 x 8), `P_bg_PContinue` (`+0x248`),
+/// `N_4P_Pos_00` (`+0x24C`, 14 handles) and `T_conTime_00` (`+0x284`, 8
+/// handles).
+///
+/// # Safety
+/// `screen` must be live and its layout object writable.
+///
+/// # Confidence
+/// high - all eight calls, their counts and every offset are literal.
+pub unsafe fn fn_8060a350(screen: usize) -> bool {
+    // observed: 0x800C8CB0 mounts "continue_continue.arc" (0x807D30B0).
+    let loaded = abi_call3!(0x800C_8CB0, screen + 0x70, crate::platform::rel(0x807D_30B0u32), 0);
+    if loaded != 0 {
+        // observed: the layout vtable is at +0x78 while `this` is +0x70.
+        let function = ptr_at(ptr_at(screen + 0x78) + 0x14);
+        abi_call3!(function, screen + 0x70, crate::platform::rel(0x807D_30C8u32), 0); // "continue_05.brlyt"
+
+        // observed: "continue_05_inWindow.brlan", seven panes.
+        abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807D_2DE0u32), 7);
+        // observed: "A00_window" pane animation, seven panes.
+        abi_call4!(0x800C_90F0, screen + 0x70, crate::platform::rel(0x807D_2E48u32), crate::platform::rel(0x807C_6840u32), 7);
+
+        let animation = abi_call1!(0x8000_7220, screen + 0x70);
+        platform::write_u32(screen + 0x244, animation);
+
+        // observed: "T_conTitle_00", 6 columns by 8 rows.
+        abi_call5!(0x800C_8F20, screen + 0x70, crate::platform::rel(0x807D_2ED8u32), crate::platform::rel(0x807C_6860u32), 6, 8);
+        // observed: "P_bg_PContinue" picture pane at +0x248.
+        abi_call4!(0x800C_8E40, screen + 0x70, crate::platform::rel(0x807D_2F08u32), screen + 0x248, 1);
+        // observed: fourteen "N_4P_Pos_00" handles starting at +0x24C.
+        abi_call4!(0x800C_8D60, screen + 0x70, crate::platform::rel(0x807D_2FC8u32), screen + 0x24C, 0xE);
+        // observed: eight "T_conTime_00" handles starting at +0x284.
+        abi_call4!(0x800C_8EB0, screen + 0x70, crate::platform::rel(0x807D_3090u32), screen + 0x284, 8);
+    }
+    loaded != 0
+}
+
+/// Reads one word of the per-player count table.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a5a0` at `0x8060A5A0` (36 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a5a0_FUN_8060a5a0.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen; player count at `+0x2A4`.
+/// * `slot` - word inside the selected `0x10`-byte record.
+///
+/// # Returns
+/// The word at `0x807C6880 + (count - 1) * 0x10 + slot * 4`.
+///
+/// # Side effects
+/// Reads only.
+///
+/// # Safety
+/// `screen` must be live and `+0x2A4` non-zero.
+///
+/// # Confidence
+/// medium - the arithmetic is literal; the table's role as the per-player
+/// layout record is `// inferred:` from its use in [`fn_8060ad60`].
+pub unsafe fn fn_8060a5a0(screen: usize, slot: usize) -> u32 {
+    // observed: `-0x7F839780` is the 32-bit address 0x807C6880. The PowerPC
+    // arithmetic wraps at 32 bits, so the index is applied with wrapping ops.
+    let address = crate::platform::rel(0x807C_6880u32)
+        .wrapping_add(((platform::read_i32(screen + 0x2A4) - 1) as u32).wrapping_mul(0x10))
+        .wrapping_add((slot as u32).wrapping_mul(4));
+    platform::read_u32(address as usize)
+}
+
+/// Binds the four count panes' animations from the player-count table.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a720` at `0x8060A720` (144 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a720_FUN_8060a720.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each active player `i` (`+0x2D8 + i`) it binds the animation
+/// `*(+0x284 + table[0x807C68D8][i] * 4)` to the `+0x2A8 + i*4` handler.
+///
+/// # Safety
+/// `screen` must be live and the player pane handles bound.
+///
+/// # Confidence
+/// medium - the loop is literal; the `+0x2A8` slots are `// inferred:` as the
+/// animation handlers that [`fn_8060af20`] advances.
+pub unsafe fn fn_8060a720(screen: usize) {
+    for index in 0..4 {
+        if platform::read_u8(screen + index + 0x2D8) != 0 {
+            let pane = platform::read_u32(crate::platform::rel(0x807C_68D8) + index * 4) as usize;
+            abi_call3!(
+                0x800B_3BE0,
+                screen + 0x2A8 + index * 4,
+                platform::read_u32(screen + pane * 4 + 0x284),
+                1
+            );
+        }
+    }
+}
+
+/// Binds the four coin-count panes' animations.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a7b0` at `0x8060A7B0` (144 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a7b0_FUN_8060a7b0.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Same as [`fn_8060a720`] but for the `+0x2B8` handlers and the
+/// `0x807C68E8` pane table.
+///
+/// # Safety
+/// `screen` must be live and the coin pane handles bound.
+///
+/// # Confidence
+/// medium - identical to [`fn_8060a720`] except for the offsets and table.
+pub unsafe fn fn_8060a7b0(screen: usize) {
+    for index in 0..4 {
+        if platform::read_u8(screen + index + 0x2D8) != 0 {
+            let pane = platform::read_u32(crate::platform::rel(0x807C_68E8) + index * 4) as usize;
+            abi_call3!(
+                0x800B_3BE0,
+                screen + 0x2B8 + index * 4,
+                platform::read_u32(screen + pane * 4 + 0x284),
+                1
+            );
+        }
+    }
+}
+
+/// Recomputes which of the four players may continue.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a840` at `0x8060A840` (268 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a840_FUN_8060a840.c`
+/// - Removed: the modelled `_savegpr_23` prologue call (`0x802DCD64`) and the
+///   `_restgpr_23` epilogue call (`0x802DCDB0`). The prologue `bl` returns no
+///   value; `mr r24,r3` right after it is the screen, so `r3` is the incoming
+///   argument rather than a getter result.
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x2A4`, then for each of the four players looks up the coin count
+/// through the main.dol tables `0x80354E60`/`0x80354E90` into `+0x2B8 + i*4`,
+/// sets the pane's `+0xBB` bit 0 and the `+0x2D8 + i` flag, and counts the
+/// enabled players in `+0x2A4`.
+///
+/// # Safety
+/// The screen must be live; the main.dol tables must be readable.
+///
+/// # Confidence
+/// medium - every load and store is literal; the meaning of the two main.dol
+/// tables is `// inferred:` from the matching reset in [`fn_8060b020`].
+pub unsafe fn fn_8060a840(screen: usize) {
+    platform::write_u32(screen + 0x2A4, 0);
+    for index in 0..4 {
+        let player = abi_call1!(0x8006_0110, platform::read_u32(crate::platform::rel(0x807C_6820) + index * 4));
+        let slot = platform::read_u32(0x8035_4E60 + player as usize * 4) as usize;
+        let coins = platform::read_u32(0x8035_4E90 + slot * 4);
+        platform::write_u32(screen + 0x2B8 + index * 4, coins);
+
+        let present = call0_ret(0x800B_4710);
+        let pane_index = platform::read_u32(crate::platform::rel(0x807C_68F8) + index * 4) as usize;
+        let pane = ptr_at(screen + pane_index * 4 + 0x24C);
+        if present == 0 || coins as i32 > 0 {
+            let flags = platform::read_u8(pane + 0xBB);
+            platform::write_u8(pane + 0xBB, flags & 0xFE);
+            platform::write_u8(screen + index + 0x2D8, 0);
+        } else {
+            let flags = platform::read_u8(pane + 0xBB);
+            platform::write_u8(pane + 0xBB, (flags & 0xFE) | 1);
+            platform::write_u8(screen + index + 0x2D8, 1);
+            let count = platform::read_i32(screen + 0x2A4);
+            platform::write_u32(screen + 0x2A4, (count + 1) as u32);
+        }
+    }
+}
+
+/// Applies the "all players ready" transition of the continue screen.
+///
+/// # Original
+/// - Ghidra: `FUN_8060aae0` at `0x8060AAE0` (176 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060aae0_FUN_8060aae0.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen; pending flag at `+0x2D6`.
+///
+/// # Returns
+/// Nothing; returns immediately when the pending flag is clear.
+///
+/// # Side effects
+/// Clears `+0x2D6`/`+0x2D7`, re-runs [`fn_8060a840`], sets the `+0x248` pane's
+/// `+0xBB` bit 0 from `+0x2E0` and dispatches either `0x80823300` or
+/// `0x80823340` through the `+0x208` interface.
+///
+/// # Safety
+/// `screen` must be live and the `+0x248` pane bound.
+///
+/// # Confidence
+/// high - both branches and the interface dispatch are literal.
+pub unsafe fn fn_8060aae0(screen: usize) {
+    if platform::read_u8(screen + 0x2D6) == 0 {
+        return;
+    }
+    platform::write_u8(screen + 0x2D6, 0);
+    platform::write_u8(screen + 0x2D7, 0);
+    fn_8060a840(screen);
+
+    let pane = ptr_at(screen + 0x248);
+    let flags = platform::read_u8(pane + 0xBB);
+    if platform::read_u8(screen + 0x2E0) == 0 {
+        platform::write_u8(pane + 0xBB, (flags & 0xFE) | 1);
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3300));
+    } else {
+        platform::write_u8(pane + 0xBB, flags & 0xFE);
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3340));
+    }
+}
+
+/// Advances the continue screen once its window animation has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_8060abc0` at `0x8060ABC0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060abc0_FUN_8060abc0.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When `0x800C9610(+0x70, -1)` reports the last frame, dispatches the
+/// `0x80823340` descriptor through `+0x208`.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the single gate and call are literal.
+pub unsafe fn fn_8060abc0(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3340));
+    }
+}
+
+/// Replays the count panes and restarts the window animation.
+///
+/// # Original
+/// - Ghidra: `FUN_8060ac30` at `0x8060AC30` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060ac30_FUN_8060ac30.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rebinds both count-pane sets, restarts animation `0` and plays sound cue
+/// `0x7F`.
+///
+/// # Safety
+/// `screen` must be live and the sound manager at `0x8042A488` valid.
+///
+/// # Confidence
+/// medium - the calls are literal; the first call's argument is dropped by the
+/// export and `// inferred:` to be `screen`, which is still in `r3`.
+pub unsafe fn fn_8060ac30(screen: usize) {
+    fn_8060a720(screen);
+    fn_8060a7b0(screen);
+    abi_call3!(0x800C_92F0, screen + 0x70, 0, 0);
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7F, 1);
+}
+
+/// Advances the continue screen after the "add player" animation.
+///
+/// # Original
+/// - Ghidra: `FUN_8060ac90` at `0x8060AC90` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060ac90_FUN_8060ac90.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Dispatches the `0x80823380` descriptor when the animation ends.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - identical shape to [`fn_8060abc0`] with a different descriptor.
+pub unsafe fn fn_8060ac90(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3380));
+    }
+}
+
+/// Increments the four player coin counters by one digit.
+///
+/// # Original
+/// - Ghidra: `FUN_8060ad60` at `0x8060AD60` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060ad60_FUN_8060ad60.c`
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`). The prologue `bl` returns no
+///   value; `mr r27,r3` right after it is the screen, so `r3` is the incoming
+///   argument rather than a getter result.
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each active player clamps `+0x2A8 + i*4` at 99, counts its decimal
+/// digits and calls `0x8060A950(screen, i, digits)`, then rebinds the count
+/// panes and plays cue `0xA5`.
+///
+/// # Safety
+/// The screen must be live and the sound manager at `0x8042A488` valid.
+///
+/// # Confidence
+/// high - the clamp, the digit loop and the cue are literal; `0x8060A950` is
+/// called by address because its own body is deferred (see the coverage doc).
+pub unsafe fn fn_8060ad60(screen: usize) {
+    for index in 0..4 {
+        if platform::read_u8(screen + index + 0x2D8) != 0 {
+            let slot = screen + index * 4 + 0x2A8;
+            let mut value = platform::read_i32(slot) + 1;
+            platform::write_i32(slot, value);
+            if value > 99 {
+                value = 99;
+                platform::write_i32(slot, 99);
+            }
+            let mut digits = 1u32;
+            while value > 9 {
+                digits += 1;
+                value /= 10;
+            }
+            abi_call3!(crate::platform::rel(0x8060_A950), screen, index, digits);
+        }
+    }
+    fn_8060a720(screen);
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA5, 1);
+    abi_call3!(0x800C_92F0, screen + 0x70, 1, 0);
+}
+
+/// Advances the "count up" animation of the continue screen.
+///
+/// # Original
+/// - Ghidra: `FUN_8060ae40` at `0x8060AE40` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060ae40_FUN_8060ae40.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Dispatches the `0x80823400` descriptor when the animation ends.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the gate and dispatch are literal.
+pub unsafe fn fn_8060ae40(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3400));
+    }
+}
+
+/// Advances one step of the coin-count count-up animation.
+///
+/// # Original
+/// - Ghidra: `FUN_8060af20` at `0x8060AF20` (256 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060af20_FUN_8060af20.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen; progress at `+0x2C8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// While `+0x2C8 < 5` and animation `2` has ended, plays cue `0xA4`, bumps each
+/// enabled player's `+0x2B8`/`+0x2BC`/`+0x2C0`/`+0x2C4` count, rebinds the
+/// coin panes and advances `+0x2C8`; at the fifth step it dispatches
+/// `0x80823480`.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the five-step gate and the four guarded increments are literal.
+pub unsafe fn fn_8060af20(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 2) != 0 {
+        return;
+    }
+    if platform::read_i32(screen + 0x2C8) < 5 {
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA4, 1);
+        if platform::read_u8(screen + 0x2D8) != 0 {
+            let value = platform::read_i32(screen + 0x2B8);
+            platform::write_u32(screen + 0x2B8, (value + 1) as u32);
+        }
+        if platform::read_u8(screen + 0x2D9) != 0 {
+            let value = platform::read_i32(screen + 0x2BC);
+            platform::write_u32(screen + 0x2BC, (value + 1) as u32);
+        }
+        if platform::read_u8(screen + 0x2DA) != 0 {
+            let value = platform::read_i32(screen + 0x2C0);
+            platform::write_u32(screen + 0x2C0, (value + 1) as u32);
+        }
+        if platform::read_u8(screen + 0x2DB) != 0 {
+            let value = platform::read_i32(screen + 0x2C4);
+            platform::write_u32(screen + 0x2C4, (value + 1) as u32);
+        }
+        fn_8060a7b0(screen);
+        let progress = platform::read_i32(screen + 0x2C8);
+        platform::write_u32(screen + 0x2C8, (progress + 1) as u32);
+        abi_call3!(0x800C_92F0, screen + 0x70, 2, 0);
+    } else {
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3480));
+    }
+}
+
+/// Resets the four per-player save counters and their sound cues.
+///
+/// # Original
+/// - Ghidra: `FUN_8060b020` at `0x8060B020` (288 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060b020_FUN_8060b020.c`
+/// - Removed: the modelled `_savegpr_23` prologue call (`0x802DCD64`) and the
+///   `_restgpr_23` epilogue call (`0x802DCDB0`). The body never reads the
+///   incoming `r3`, so the stub carried no value in either direction.
+///
+/// # Arguments
+/// * none - the body only touches main.dol tables and the sound manager.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each of the four player ids whose record at `0x80354E90 + id*4` is
+/// zero, plays that player's cue (`0x331`, `0x378`, `0x405`, `0x3BF`) and sets
+/// the record to `5` with its two companion words cleared.
+///
+/// # Safety
+/// The main.dol record array and the sound manager must be live.
+///
+/// # Confidence
+/// medium - the dispatch and stores are literal; the record stride and field
+/// roles are `// inferred:` from [`fn_8060a840`], which reads the same base.
+pub unsafe fn fn_8060b020() {
+    for index in 0..4 {
+        let player = platform::read_u32(crate::platform::rel(0x807C_6820) + index * 4) as usize;
+        if platform::read_u32(0x8035_4E90 + player * 4) != 0 {
+            continue;
+        }
+        let (cue, record) = if player == 0 {
+            (0x331, 0x8035_4E90)
+        } else if player == 1 {
+            (0x378, 0x8035_4E94)
+        } else if player == 3 {
+            (0x405, 0x8035_4E9C)
+        } else if player == 2 {
+            (0x3BF, 0x8035_4E98)
+        } else {
+            continue;
+        };
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), cue, 1);
+        platform::write_u32(record, 5);
+        platform::write_u32(record - 0x10, 0);
+        platform::write_u32(record - 0x20, 0);
+    }
+}
+
+/// Advances the "player joined" gate of the continue screen.
+///
+/// # Original
+/// - Ghidra: `FUN_8060b150` at `0x8060B150` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060b150_FUN_8060b150.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Dispatches the `0x808234C0` descriptor when the animation ends.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the gate and dispatch are literal.
+pub unsafe fn fn_8060b150(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_34C0));
+    }
+}
+
+/// Waits for the four continue cues before starting the screen.
+///
+/// # Original
+/// - Ghidra: `FUN_8060b1e0` at `0x8060B1E0` (332 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060b1e0_FUN_8060b1e0.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen; timer at `+0x2D0`, delay at `+0x2CC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Counts down `+0x2D0`/`+0x2CC`, consumes input bit `0x900` from the manager at
+/// `0x8042A468`, and once all four cues (`0x331`, `0x378`, `0x405`, `0x3BF`)
+/// have finished dispatches `0x80823500` or, when `+0x2E0` is set, sets
+/// `+0x2D7` and dispatches `0x808232C0`.
+///
+/// # Safety
+/// `screen` must be live and the input manager pointer valid.
+///
+/// # Confidence
+/// medium - the timer arithmetic and the four-cue chain are literal; the
+/// `0x900` input bit and the manager's slot `0x20` are `// inferred:` from the
+/// surrounding input code.
+pub unsafe fn fn_8060b1e0(screen: usize) {
+    if platform::read_i32(screen + 0x2D0) != 0 {
+        let timer = platform::read_i32(screen + 0x2D0);
+        platform::write_u32(screen + 0x2D0, (timer - 1) as u32);
+        let delay = platform::read_i32(screen + 0x2CC);
+        platform::write_u32(screen + 0x2CC, (delay - 1) as u32);
+        return;
+    }
+
+    let manager = platform::read_u32(0x8042_A468) as usize;
+    let pressed = vmethod1(manager, 0x20, 0x900);
+    if pressed != 0 && platform::read_i32(screen + 0x2CC) != 0 {
+        platform::write_u32(screen + 0x2CC, 0);
+    }
+
+    if platform::read_i32(screen + 0x2CC) != 0 {
+        let delay = platform::read_i32(screen + 0x2CC);
+        platform::write_u32(screen + 0x2CC, (delay - 1) as u32);
+        return;
+    }
+
+    let sound = platform::read_u32(0x8042_A488);
+    let mut remaining = abi_call2!(0x8019_6600, sound, 0x331);
+    if remaining == 0 {
+        remaining = abi_call2!(0x8019_6600, sound, 0x378);
+    }
+    if remaining == 0 {
+        remaining = abi_call2!(0x8019_6600, sound, 0x405);
+    }
+    if remaining == 0 {
+        remaining = abi_call2!(0x8019_6600, sound, 0x3BF);
+    }
+    if remaining == 0 {
+        if platform::read_u8(screen + 0x2E0) == 0 {
+            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3500));
+        } else {
+            platform::write_u8(screen + 0x2D7, 1);
+            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_32C0));
+        }
+    }
+}
+
+/// Publishes the four player counts into the save data.
+///
+/// # Original
+/// - Ghidra: `FUN_8060b330` at `0x8060B330` (116 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060b330_FUN_8060b330.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen; counts at `+0x2A8..+0x2B4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes each count's low byte, sign-extended, through
+/// `0x800CE310(save, player, value)`.
+///
+/// # Safety
+/// `screen` must be live and the save handle at `0x8042A040` valid.
+///
+/// # Confidence
+/// medium - the loop is literal; the `(char)` cast is preserved as
+/// `as u8 as i8`, and the callee's role is `// unknown:` beyond a save write.
+pub unsafe fn fn_8060b330(screen: usize) {
+    let save = abi_call2!(
+        0x800E_0380,
+        platform::read_u32(0x8042_A040),
+        0xFFFF_FFFF
+    );
+    for player in 0..4 {
+        let value = platform::read_u32(screen + player * 4 + 0x2A8);
+        abi_call3!(0x800C_E310, save, player, (value as u8 as i8) as u32);
+    }
+}
+
+/// Starts the final continue-screen transition.
+///
+/// # Original
+/// - Ghidra: `FUN_8060b3c0` at `0x8060B3C0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060b3c0_FUN_8060b3c0.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Dispatches the `0x80823540` descriptor when the animation ends.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the gate and dispatch are literal.
+pub unsafe fn fn_8060b3c0(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3540));
+    }
+}
+
+/// Leaves the continue screen once the close animation has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_8060b440` at `0x8060B440` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060b440_FUN_8060b440.c`
+///
+/// # Arguments
+/// * `screen` - the `dContinue_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets `+0x2D7` and dispatches the `0x808232C0` descriptor (the screen's
+/// registered exit callback) through `+0x208`.
+///
+/// # Safety
+/// `screen` must be live.
+///
+/// # Confidence
+/// high - the store and dispatch are literal.
+pub unsafe fn fn_8060b440(screen: usize) {
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) == 0 {
+        platform::write_u8(screen + 0x2D7, 1);
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_32C0));
+    }
+}
+
+/// Releases a resource owner when it is non-null and the count is positive.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a040` at `0x8060A040` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a040_FUN_8060a040.c`
+///
+/// # Arguments
+/// * `this` - the resource owner, or `0`.
+/// * `amount` - element count; the release call runs only when it is above
+///   zero.
+///
+/// # Returns
+/// `this`, so callers can chain the null test.
+///
+/// # Safety
+/// A non-null `this` must be a live owner accepted by `0x802B9280`.
+///
+/// # Confidence
+/// high - the null test, the signed `amount > 0` test and the single callee are
+/// literal.
+pub unsafe fn fn_8060a040(this: usize, amount: i32) -> usize {
+    if this != 0 && amount > 0 {
+        // unknown: 0x802B9280 is the heap release entry used by this family.
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Destructor wrapper: optionally frees `this` and returns it.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a080` at `0x8060A080` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a080_FUN_8060a080.c`
+///
+/// # Arguments
+/// * `this` - object to release; `0` is accepted.
+/// * `count` - `> 0` frees the storage.
+///
+/// # Returns
+/// `this`, always.
+///
+/// # Side effects
+/// May free through `0x802B9280`.
+///
+/// # Safety
+/// A non-null `this` must be a live allocation of this class.
+///
+/// # Confidence
+/// high - the two guards, the free and the return are literal.
+pub unsafe fn fn_8060a080(this: usize, count: i32) -> usize {
+    if this != 0 && count > 0 {
+        platform::call1(0x802B_9280, this as u32);
+    }
+    this
+}
+
+/// Destructor: destroys `+0x18` when present, optionally frees, returns `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a0c0` at `0x8060A0C0` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a0c0_FUN_8060a0c0.c`
+///
+/// # Arguments
+/// * `this` - object to tear down; `0` is accepted.
+/// * `count` - `> 0` frees the storage.
+///
+/// # Returns
+/// `this`, always.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this + 0x18, 0)` and may free.
+///
+/// # Safety
+/// A non-null `this` must hold a live `+0x18` member.
+///
+/// # Confidence
+/// high - the `addic.` guard, the call and the free are literal.
+pub unsafe fn fn_8060a0c0(this: usize, count: i32) -> usize {
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
+        if count > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Destructor: destroys `+0x18` when present, optionally frees, returns `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a120` at `0x8060A120` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a120_FUN_8060a120.c`
+///
+/// # Arguments
+/// * `this` - object to tear down; `0` is accepted.
+/// * `count` - `> 0` frees the storage.
+///
+/// # Returns
+/// `this`, always.
+///
+/// # Side effects
+/// Same as `0x80606AF0`.
+///
+/// # Safety
+/// A non-null `this` must be a live allocation of this class.
+///
+/// # Confidence
+/// high - byte-identical body to `0x80606AF0`.
+pub unsafe fn fn_8060a120(this: usize, count: i32) -> usize {
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
+        if count > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Copies the four active lane poses into their `0x807C68C0` destination
+/// records.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a5d0` at `0x8060A5D0` (324 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a5d0_FUN_8060a5d0.c`
+///
+/// # Arguments
+/// * `this` - lane context with the `+0x2D8` active flags and the `+0x24C`
+///   record table.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x2C`/`+0x30`/`+0x34` and `+0x44`/`+0x48` on the destination
+/// records.
+///
+/// # Safety
+/// The `0x802DCD6C` context and both `+0x24C` record tables must be live.
+///
+/// # Confidence
+/// high - the four-entry `0x807C68C0` table (`10, 11, 13, 12`), the `0xE`
+/// sentinel and the source/destination offsets are literal.
+pub unsafe fn fn_8060a5d0(this: usize) {
+    let context = this;
+    let mut successes = 0u32;
+    for index in 0..4u32 {
+        if platform::read_u8(context + 0x2D8 + index as usize) == 0 {
+            continue;
+        }
+        let lane = abi_call2!(crate::platform::rel(0x8060_A5A0), context, successes) as i32;
+        if lane == 0xE {
+            continue;
+        }
+        let source_slot = context + lane as usize * 4 + 0x24C;
+        let source = platform::read_u32(source_slot) as usize;
+        let table_index = platform::read_u32(crate::platform::rel(0x807C_68C0) + index as usize * 4) as usize;
+        let target_slot = context + table_index * 4 + 0x24C;
+        let target = platform::read_u32(target_slot) as usize;
+        successes += 1;
+        platform::write_u32(target + 0x2C, platform::read_u32(source + 0x90));
+        platform::write_u32(target + 0x30, platform::read_u32(source + 0xA0));
+        platform::write_f32(target + 0x34, 0.0);
+        let source = platform::read_u32(source_slot) as usize;
+        let target = platform::read_u32(target_slot) as usize;
+        platform::write_u32(target + 0x44, platform::read_u32(source + 0x44));
+        platform::write_u32(target + 0x48, platform::read_u32(source + 0x48));
+    }
+}
+
+/// Spawns the `Wm_2d_continue` 2-D effect for one player slot.
+///
+/// The effect record is a 15-word block: a three-word offset vector followed by
+/// a straight copy of the player object's twelve-word transform at
+/// `+0x84..+0xB0`. The X offset subtracts `0.5 * 0.16 * node[+0x4C] * count`
+/// from `node[+0x90]`; the Y offset is `node[+0xA0]` and Z is `0.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060a950` at `0x8060A950` (372 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060a950_FUN_8060a950.c`
+///
+/// # Arguments
+/// * `owner` - the `dContinue_c` screen; the four-way pointer table sits at
+///   `owner + 0x284`.
+/// * `index` - player slot, indexing the permutation table at `0x807C6908`
+///   (`[0, 1, 3, 2]`).
+/// * `count` - unsigned count passed to the effect as its animation time.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the stack record and either submits a 3-D effect through `0x8008FB60`
+/// (when the main.dol mode word at `0x80428732` is `3`) or `0x8016C890`.
+///
+/// # Safety
+/// `owner` must own four live player nodes at `+0x284`, and the effect system
+/// must be initialised.
+///
+/// # Confidence
+/// high - the raw words give the slot mapping directly: `+0x14` = computed,
+/// `+0x18` = `+0xA0`, `+0x1C` = `0.0`, `+0x20..+0x4C` = `+0x84..+0xB0`. The
+/// earlier wave-86 deferral ("stack slots assigned out of address order") is
+/// resolved by that mapping. The product order `0.5 * 0.16 * node[+0x4C] *
+/// count` is Ghidra's, and `0x807C6918`/`0x807C691C` are `0.5`/`0.16`.
+pub unsafe fn fn_8060a950(owner: usize, index: u32, count: u32) {
+    let slot = platform::read_u32(crate::platform::rel(0x807C_6908) + index as usize * 4);
+    let node = platform::read_u32(owner + slot as usize * 4 + 0x284) as usize;
+
+    let scale = platform::read_f32(crate::platform::rel(0x807C_6918))
+        * platform::read_f32(crate::platform::rel(0x807C_691C))
+        * platform::read_f32(node + 0x4C)
+        * (count as f32);
+
+    let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
+    record[0] = (platform::read_f32(node + 0x90) - scale).to_bits();
+    record[1] = platform::read_u32(node + 0xA0);
+    record[2] = platform::read_u32(crate::platform::rel(0x807C_68D0)); // 0.0
+    record[3] = platform::read_u32(node + 0x84);
+    record[4] = platform::read_u32(node + 0x88);
+    record[5] = platform::read_u32(node + 0x8C);
+    record[6] = platform::read_u32(node + 0x90);
+    record[7] = platform::read_u32(node + 0x94);
+    record[8] = platform::read_u32(node + 0x98);
+    record[9] = platform::read_u32(node + 0x9C);
+    record[10] = platform::read_u32(node + 0xA0);
+    record[11] = platform::read_u32(node + 0xA4);
+    record[12] = platform::read_u32(node + 0xA8);
+    record[13] = platform::read_u32(node + 0xAC);
+    record[14] = platform::read_u32(node + 0xB0);
+
+    if platform::read_u16(0x8042_8732) == 3 {
+        // observed: 0x800B32E0 writes three floats to r1+8 which are then copied
+        // back over the record's first three words.
+        let mut projected = crate::platform::GuestLocal::new( [0.0f32; 3]);
+        abi_call2!(
+            0x800B_32E0,
+            projected.as_mut_ptr() as u32,
+            record.as_ptr() as u32,
+        );
+        record[0] = projected[0].to_bits();
+        record[1] = projected[1].to_bits();
+        record[2] = projected[2].to_bits();
+        abi_call6!(
+            0x8008_FB60,
+            0,
+            crate::platform::rel(0x807D_30DCu32),
+            0,
+            record.as_ptr() as u32,
+            0,
+            0,
+        );
+    } else {
+        abi_call2!(0x800B_37E0, record.as_mut_ptr() as u32, 0);
+        abi_call5!(
+            0x8016_C890,
+            crate::platform::rel(0x807D_30DCu32),
+            0,
+            record.as_ptr() as u32,
+            0,
+            0,
+        );
+    }
+}

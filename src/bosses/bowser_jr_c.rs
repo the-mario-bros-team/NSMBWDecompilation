@@ -1,0 +1,1258 @@
+//! `daEnBossKoopaJrC_c`: 14 functions.
+//!
+//! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bosses::*;
+
+
+/// Initializes the W8 flying-boss actor's vtable and model-name fields.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c32380`, address `0x80C32380`, size 92 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c32380_FUN_80c32380.c`.
+///
+/// # Arguments
+/// `this` - actor object.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Base constructor `0x8009AD30`; vtable `0x80C64A58`; stores
+/// `g3d/W8_Fly_Boss.brres` at `+0x6A8` and `W8_Fly_Boss` at `+0x6AC`,
+/// `+0x6B0`, `+0x6B4`.
+///
+/// # Safety
+/// `this` must be a valid actor with the fields through `+0x6B4`.
+///
+/// # Confidence
+/// high - exact constructor, strings and four stores.
+pub unsafe fn fn_80c32380(this: usize) -> usize {
+    platform::call0(0x8009_AD30);
+    platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_4A58));
+    platform::write_u32(this + 0x6A8, crate::platform::rel(0x80C6_4964));
+    platform::write_u32(this + 0x6AC, crate::platform::rel(0x80C6_497C));
+    platform::write_u32(this + 0x6B0, crate::platform::rel(0x80C6_497C));
+    platform::write_u32(this + 0x6B4, crate::platform::rel(0x80C6_497C));
+    this
+}
+
+/// Seven-state action runner with an initial upward velocity and a landing
+/// check against the actor's own `+0xC84/+0xC88` motion fields.
+///
+/// The jump-arc state (3) integrates until the actor's height at `+0xC88`
+/// passes the current height; state 4 then snaps the position to the target
+/// returned by vtable slot `+0x3F0` of the actor class.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c331c0`, address `0x80C331C0`, size 1,324 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c331c0_FUN_80c331c0.c`.
+///
+/// # Arguments
+/// * `actor` - actor instance with the action-runner layout.
+///
+/// # Side effects
+/// Model update through vtable slot `+0x1C`; position/velocity stores; clip
+/// bindings; mesh flag updates on the `apron` model node at `+0x14`.
+///
+/// # Safety
+/// `actor` must be a live actor; its `+0x544`, `+0x600`, `+0x604` and `+0x644`
+/// objects must be initialized.
+///
+/// # Confidence
+/// medium - the state machine, offsets and constants are exact. The export
+/// prints an unused `double` argument on three `0x8006CDE0` calls; that is a
+/// decompiler artifact and the calls are modelled with the one argument used by
+/// every other call site.
+pub unsafe fn fn_80c331c0(actor: usize) {
+    let a = actor as u32;
+    let model = actor + ACTOR_MODEL;
+    let anim = actor + ACTOR_ANIM;
+    let root = actor + ACTOR_MODEL_ROOT;
+
+    vcall1(model, 0x1C, model as u32);
+
+    // observed: three jump-family constants; inferred roles from the math.
+    let floor = platform::read_f32(crate::platform::rel(0x80C5_81D8));
+    let step = platform::read_f32(crate::platform::rel(0x80C5_81FC));
+
+    match platform::read_i32(actor + ACTOR_STATE) {
+        1 => {
+            // unknown: the export passes a hoisted double to 0x8006CDE0 here.
+            platform::call1(0x8006_CDE0, a);
+            platform::call1(0x8009_55F0, a);
+            if platform::call1(0x8007_2BC0, a + 0x1EC) != 0
+                && platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor
+            {
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+            }
+            if platform::call1(0x8016_9020, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_4998)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    0,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u8(actor + ACTOR_FLAG_348, 0);
+                platform::write_u32(actor + ACTOR_STATE, 2);
+            }
+        }
+        2 => {
+            platform::call1(0x8006_CDE0, a);
+            platform::call1(0x8009_55F0, a);
+            if platform::call1(0x8007_2BC0, a + 0x1EC) != 0
+                && platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor
+            {
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+            }
+            let index = platform::read_u8(actor + ACTOR_FLAG_348) as usize;
+            // unknown: signed-halfword table at 0x8042C1A4, selected by +0x348.
+            let angle = read_i16(0x8042_C1A4 + index * 2) as i32;
+            if platform::call3(0x8015_F4F0, a + 0x102, angle as u32, 0xA00) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49A0)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u32(actor + ACTOR_STATE, 3);
+            }
+        }
+        3 => {
+            if platform::call1(0x8016_9020, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49A8)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+
+                let initial = platform::read_f32(crate::platform::rel(0x80C5_8194));
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, initial);
+                let mut elapsed = floor;
+                let mut velocity = initial;
+                let mut y = platform::read_f32(actor + ACTOR_POS_Y);
+                while platform::read_f32(actor + 0xC88) <= y || floor <= velocity {
+                    elapsed += step;
+                    velocity += platform::read_f32(actor + ACTOR_ACCEL_Y);
+                    y += velocity;
+                }
+                platform::write_f32(
+                    actor + ACTOR_SPEED_X,
+                    (platform::read_f32(actor + 0xC84) - platform::read_f32(actor + ACTOR_POS_X))
+                        / elapsed,
+                );
+
+                platform::call1(0x8009_C810, a);
+                vcall3(actor + 0x544, 0x24, a + 0x544, 0x4E6, 0);
+                platform::write_u32(actor + ACTOR_STATE, 4);
+            }
+        }
+        4 => {
+            platform::call1(0x8006_CDE0, a);
+            platform::call1(0x8009_55F0, a);
+            platform::call1(0x8009_C860, a);
+
+            if platform::read_f32(actor + ACTOR_POS_Y) < platform::read_f32(actor + 0xC88)
+                && platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor
+            {
+                platform::write_f32(actor + ACTOR_SPEED_X, floor);
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+
+                let holder = vcall1(actor + 0x60, 0x3F0, a);
+                let mut target = crate::platform::GuestLocal::new( [0f32; 3]);
+                platform::call2(0x800A_4270, target.as_mut_ptr() as u32, holder);
+                platform::write_u32(actor + ACTOR_POS_X, target[0].to_bits());
+                platform::write_u32(actor + ACTOR_POS_Y, target[1].to_bits());
+                platform::write_u32(actor + ACTOR_POS_Z, target[2].to_bits());
+                platform::write_u32(actor + 0x7AC, 1);
+                platform::call3(0x8016_A0F0, model as u32, 1, 1);
+
+                let mut mesh = crate::platform::GuestLocal::new( platform::call1(0x8016_8400, model as u32));
+                let node =
+                    platform::call2(0x8023_B200, (mesh.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x80C6_4988))
+                        as usize;
+                if node != 0 {
+                    platform::write_u32(node + 0x14, platform::read_u32(node + 0x14) | 0x100);
+                }
+                let node =
+                    platform::call2(0x8023_B200, (mesh.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x80C6_49D0))
+                        as usize;
+                if node != 0 {
+                    platform::write_u32(
+                        node + 0x14,
+                        platform::read_u32(node + 0x14) & 0xFFFF_FEFF,
+                    );
+                }
+
+                let holder = vcall1(actor + 0x60, 0x3F0, a);
+                vcall2((holder as usize) + 0x60, 0xD4, holder, 0x8035_7E1C);
+                platform::write_u32(actor + ACTOR_STATE, 5);
+            }
+        }
+        5 => {
+            let holder = vcall1(actor + 0x60, 0x3F0, a);
+            if platform::call1(0x8016_9020, holder + 0x584) != 0 {
+                platform::call3(0x8016_A0F0, model as u32, 1, 0);
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49D8)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81D8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u8(actor + ACTOR_FLAG_348, 1);
+                platform::write_u16(actor + 0x102, platform::read_u16(0x8042_C1A6));
+                platform::write_u32(actor + ACTOR_STATE, 6);
+            }
+        }
+        6 => {
+            if platform::call1(0x8016_9020, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49E8)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    0,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u32(actor + ACTOR_STATE, 7);
+                vcall2(actor + 0x60, 0xD4, a, crate::platform::rel(0x80C6_F6EC));
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Twelve-state action runner: awake/demo flight, jump arc, airship demo
+/// transitions, damage reaction and wait.
+///
+/// This is the longest of the `+0x360` runners. It combines the jump-arc
+/// integration used by [`fn_80c331c0`] with two extra airship demo states
+/// (`demo_airshipA1`, `demo_airshipA2`) and a small effect trigger via
+/// `0x80C33A20`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c32800`, address `0x80C32800`, size 2,492 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c32800_FUN_80c32800.c`.
+///
+/// # Arguments
+/// * `actor` - actor instance with the action-runner layout.
+///
+/// # Side effects
+/// Position/velocity stores, clip bindings, animation-controller clip ids,
+/// model-node flag updates, one call to the deferred `0x80C33A20` effect
+/// trigger, and state-counter increments.
+///
+/// # Safety
+/// `actor` must be a live actor with initialized model and animation objects;
+/// the object at `+0xC74` must be valid in state 7.
+///
+/// # Confidence
+/// medium - every case and store is exact; object roles remain inferred.
+pub unsafe fn fn_80c32800(actor: usize) {
+    let a = actor as u32;
+    let model = actor + ACTOR_MODEL;
+    let anim = actor + ACTOR_ANIM;
+    let root = actor + ACTOR_MODEL_ROOT;
+    let floor = platform::read_f32(crate::platform::rel(0x80C5_81D8));
+    let step = platform::read_f32(crate::platform::rel(0x80C5_81FC));
+
+    match platform::read_i32(actor + ACTOR_STATE) {
+        1 => {
+            platform::call1(0x8006_CDE0, a);
+            platform::call1(0x8009_55F0, a);
+            if platform::call1(0x8007_2BC0, a + 0x1EC) != 0
+                && platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor
+            {
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+            }
+            if platform::call1(0x8016_9020, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_4998)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    0,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u8(actor + ACTOR_FLAG_348, 0);
+                platform::write_u32(actor + ACTOR_STATE, 2);
+            }
+        }
+        2 => {
+            platform::call1(0x8006_CDE0, a);
+            platform::call1(0x8009_55F0, a);
+            if platform::call1(0x8007_2BC0, a + 0x1EC) != 0
+                && platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor
+            {
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+            }
+            let index = platform::read_u8(actor + ACTOR_FLAG_348) as usize;
+            // unknown: signed-halfword table at 0x8042C1A4, selected by +0x348.
+            let angle = read_i16(0x8042_C1A4 + index * 2) as i32;
+            if platform::call3(0x8015_F4F0, a + 0x102, angle as u32, 0xA00) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49A0)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u32(actor + ACTOR_STATE, 3);
+            }
+        }
+        3 => {
+            platform::call1(0x8006_CDE0, a);
+            platform::call1(0x8009_55F0, a);
+            if platform::call1(0x8007_2BC0, a + 0x1EC) != 0
+                && platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor
+            {
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+            }
+            if platform::call1(0x8016_9020, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49A8)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+
+                let initial = platform::read_f32(crate::platform::rel(0x80C5_8190));
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, initial);
+                let mut elapsed = floor;
+                let mut velocity = initial;
+                let mut y = platform::read_f32(actor + ACTOR_POS_Y);
+                while platform::read_f32(actor + 0xC7C) <= y || floor <= velocity {
+                    elapsed += step;
+                    velocity += platform::read_f32(actor + ACTOR_ACCEL_Y);
+                    y += velocity;
+                }
+                platform::write_f32(
+                    actor + ACTOR_SPEED_X,
+                    (platform::read_f32(actor + 0xC78) - platform::read_f32(actor + ACTOR_POS_X))
+                        / elapsed,
+                );
+
+                platform::call1(0x8009_C810, a);
+                vcall3(actor + 0x544, 0x24, a + 0x544, 0x59E, 0);
+                vcall3(actor + 0x544, 0x24, a + 0x544, 0x4E5, 0);
+                platform::write_u32(actor + ACTOR_STATE, 4);
+            }
+        }
+        4 => {
+            platform::call1(0x8006_CDE0, a);
+            platform::call1(0x8009_55F0, a);
+            platform::call1(0x8009_C860, a);
+            if platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor {
+                let contact = platform::call1(0x8007_2BC0, a + 0x1EC);
+                if contact != 0 {
+                    if platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor {
+                        platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+                    }
+                    let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49B0)));
+                    platform::call4(
+                        0x8016_51F0,
+                        anim as u32,
+                        model as u32,
+                        (clip.as_mut_ptr() as *mut u32) as u32,
+                        1,
+                    );
+                    call_f64_2(
+                        0x8016_9F80,
+                        platform::read_f32(crate::platform::rel(0x80C5_8204)) as f64,
+                        model as u32,
+                        anim as u32,
+                    );
+                    call_f64_1(
+                        0x8016_80E0,
+                        platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                        anim as u32,
+                    );
+
+                    platform::write_f32(actor + ACTOR_SPEED_X, floor);
+                    platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+                    platform::write_u32(actor + ACTOR_POS_X, platform::read_u32(actor + 0xC78));
+                    platform::write_u32(actor + ACTOR_POS_Y, platform::read_u32(actor + 0xC7C));
+                    platform::write_u32(actor + ACTOR_POS_Z, platform::read_u32(actor + 0xC80));
+                    platform::call1(0x8009_C810, a);
+                    vcall3(actor + 0x544, 0x24, a + 0x544, 0x5A4, 0);
+                    platform::write_u32(actor + ACTOR_STATE, 5);
+                }
+            }
+        }
+        5 => {
+            if call_f64_1(
+                0x8016_90E0,
+                platform::read_f32(crate::platform::rel(0x80C5_8208)) as f64,
+                anim as u32,
+            ) != 0
+            {
+                vcall3(actor + 0x544, 0x24, a + 0x544, 0x4E9, 0);
+                vcall3(actor + 0x544, 0x24, a + 0x544, 0x5A7, 0);
+            }
+            if platform::call1(0x8016_9020, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_4998)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u8(actor + ACTOR_FLAG_348, 1);
+                platform::write_u32(actor + ACTOR_STATE, 6);
+            }
+        }
+        6 => {
+            // observed: the vtable slot returns a signed halfword selector.
+            let selector = vcall1(actor + 0x60, 0x40C, a) as u16 as i16;
+            if platform::call2(0x8009_B980, a, selector as i32 as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49C0)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u32(actor + ACTOR_STATE, 7);
+            }
+        }
+        7 => {
+            if call_f64_1(
+                0x8016_90E0,
+                platform::read_f32(crate::platform::rel(0x80C5_81A4)) as f64,
+                anim as u32,
+            ) != 0
+            {
+                let target = platform::read_u32(actor + 0xC74) as usize;
+                vcall2(target + 0x60, 0xD4, target as u32, 0x8035_7F9C);
+                // [`fn_80c33a20`] spawns the small Wm_jr_kickhit effect.
+                platform::call1(crate::platform::rel(0x80C3_3A20), a);
+                vcall3(actor + 0x544, 0x24, a + 0x544, 0x5A8, 0);
+            }
+            if platform::call1(0x8016_9020, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_4998)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u8(actor + ACTOR_FLAG_348, 0);
+                platform::write_u32(actor + ACTOR_STATE, 8);
+            }
+        }
+        8 => {
+            let selector = vcall1(actor + 0x60, 0x40C, a) as u16 as i16;
+            if platform::call2(0x8009_B980, a, selector as i32 as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49A0)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u32(actor + ACTOR_STATE, 9);
+            }
+        }
+        9 => {
+            let wait = platform::read_f32(crate::platform::rel(0x80C5_81AC)) - platform::read_f32(crate::platform::rel(0x80C5_81A8));
+            if call_f64_1(0x8016_9020, wait as f64, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49A8)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+
+                let initial = platform::read_f32(crate::platform::rel(0x80C5_8194));
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, initial);
+                let mut elapsed = floor;
+                let mut velocity = initial;
+                let mut y = platform::read_f32(actor + ACTOR_POS_Y);
+                while platform::read_f32(actor + 0xC88) <= y || floor <= velocity {
+                    elapsed += step;
+                    velocity += platform::read_f32(actor + ACTOR_ACCEL_Y);
+                    y += velocity;
+                }
+                platform::write_f32(
+                    actor + ACTOR_SPEED_X,
+                    (platform::read_f32(actor + 0xC84) - platform::read_f32(actor + ACTOR_POS_X))
+                        / elapsed,
+                );
+
+                platform::call1(0x8009_C810, a);
+                vcall3(actor + 0x544, 0x24, a + 0x544, 0x4E6, 0);
+                platform::write_u32(actor + ACTOR_STATE, 10);
+            }
+        }
+        10 => {
+            platform::call1(0x8006_CDE0, a);
+            platform::call1(0x8009_55F0, a);
+            platform::call1(0x8009_C860, a);
+
+            if platform::read_f32(actor + ACTOR_POS_Y) < platform::read_f32(actor + 0xC88)
+                && platform::read_f32(actor + ACTOR_VELOCITY_Y) < floor
+            {
+                platform::write_f32(actor + ACTOR_SPEED_X, floor);
+                platform::write_f32(actor + ACTOR_VELOCITY_Y, floor);
+
+                let holder = vcall1(actor + 0x60, 0x3F0, a);
+                let mut target = crate::platform::GuestLocal::new( [0f32; 3]);
+                platform::call2(0x800A_4270, target.as_mut_ptr() as u32, holder);
+                platform::write_u32(actor + ACTOR_POS_X, target[0].to_bits());
+                platform::write_u32(actor + ACTOR_POS_Y, target[1].to_bits());
+                platform::write_u32(actor + ACTOR_POS_Z, target[2].to_bits());
+                platform::write_u32(actor + 0x7AC, 1);
+                platform::call3(0x8016_A0F0, model as u32, 1, 1);
+
+                let mut mesh = crate::platform::GuestLocal::new( platform::call1(0x8016_8400, model as u32));
+                let node =
+                    platform::call2(0x8023_B200, (mesh.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x80C6_4988))
+                        as usize;
+                if node != 0 {
+                    platform::write_u32(node + 0x14, platform::read_u32(node + 0x14) | 0x100);
+                }
+                let node =
+                    platform::call2(0x8023_B200, (mesh.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x80C6_49D0))
+                        as usize;
+                if node != 0 {
+                    platform::write_u32(
+                        node + 0x14,
+                        platform::read_u32(node + 0x14) & 0xFFFF_FEFF,
+                    );
+                }
+
+                let holder = vcall1(actor + 0x60, 0x3F0, a);
+                vcall2((holder as usize) + 0x60, 0xD4, holder, 0x8035_7E1C);
+                platform::write_u32(actor + ACTOR_STATE, 11);
+            }
+        }
+        11 => {
+            let holder = vcall1(actor + 0x60, 0x3F0, a);
+            if platform::call1(0x8016_9020, holder + 0x584) != 0 {
+                platform::call3(0x8016_A0F0, model as u32, 1, 0);
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49D8)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    1,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81D8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u8(actor + ACTOR_FLAG_348, 1);
+                platform::write_u16(actor + 0x102, platform::read_u16(0x8042_C1A6));
+                platform::write_u32(actor + ACTOR_STATE, 12);
+            }
+        }
+        12 => {
+            let wait = platform::read_f32(crate::platform::rel(0x80C5_81AC)) - platform::read_f32(crate::platform::rel(0x80C5_81A8));
+            if call_f64_1(0x8016_9020, wait as f64, anim as u32) != 0 {
+                let mut clip = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, root as u32, crate::platform::rel(0x80C6_49E8)));
+                platform::call4(
+                    0x8016_51F0,
+                    anim as u32,
+                    model as u32,
+                    (clip.as_mut_ptr() as *mut u32) as u32,
+                    0,
+                );
+                call_f64_2(
+                    0x8016_9F80,
+                    platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+                    model as u32,
+                    anim as u32,
+                );
+                call_f64_1(
+                    0x8016_80E0,
+                    platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+                    anim as u32,
+                );
+                platform::write_u32(actor + ACTOR_STATE, 13);
+                vcall2(actor + 0x60, 0xD4, a, crate::platform::rel(0x80C6_F6EC));
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Spawns the `Wm_jr_kickhit` effect just above the actor.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c33a20`, address `0x80C33A20`, size 112 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c33a20_FUN_80c33a20.c`.
+///
+/// # Arguments
+/// * `actor` - actor whose x/y are offset by `0x80C581B0`/`0x80C581B4`.
+///
+/// # Side effects
+/// Calls `0x8016C890(0x80C64A28, 0, &pos, 0, 0)`; the third word of the
+/// position comes from `0x80C58220`.
+///
+/// # Safety
+/// `actor` must be valid.
+///
+/// # Confidence
+/// high - the effect name address, offsets and zero arguments are literal.
+pub unsafe fn fn_80c33a20(actor: usize) {
+    let mut pos = crate::platform::GuestLocal::new( [0u32; 3]);
+    pos[0] = (platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x80C5_81B0))).to_bits();
+    pos[1] = (platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x80C5_81B4))).to_bits();
+    pos[2] = platform::read_u32(crate::platform::rel(0x80C5_8220));
+    platform::call5(
+        0x8016_C890,
+        crate::platform::rel(0x80C6_4A28),
+        0,
+        pos.as_mut_ptr() as u32,
+        0,
+        0,
+    );
+}
+
+/// State entry that binds the `prov` clip, sets the downward acceleration and
+/// advances to state 1.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c34130`, address `0x80C34130`, size 216 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c34130_FUN_80c34130.c`.
+///
+/// # Arguments
+/// * `actor` - boss actor with model `+0x604`, animation `+0x644`, facing byte
+///   `+0x348`, acceleration `+0x114` and controller `+0x544`.
+///
+/// # Side effects
+/// Binds `prov` (`0x80C64990`) with blend `0x80C581F8` and rate `0x80C581FC`,
+/// derives the facing, writes vertical speed `0x8042C230`, plays controller
+/// clip `0x4E3`, writes acceleration `0x80C58200` and advances to state 1.
+///
+/// # Safety
+/// The model/animation objects must be valid.
+///
+/// # Confidence
+/// high - every constant, table lookup and store is literal.
+pub unsafe fn fn_80c34130(actor: usize) {
+    let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
+        0x8023_A0B0,
+        (actor + 0x600) as u32,
+        crate::platform::rel(0x80C6_4990), // observed: "prov"
+    )]);
+    platform::call4(
+        0x8016_51F0,
+        (actor + 0x644) as u32,
+        (actor + 0x604) as u32,
+        clip_word.as_mut_ptr() as u32,
+        1,
+    );
+    call_f64_2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x80C5_81F8)) as f64,
+        (actor + 0x604) as u32,
+        (actor + 0x644) as u32,
+    );
+    call_f64_1(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x80C5_81FC)) as f64,
+        (actor + 0x644) as u32,
+    );
+
+    let side = platform::call2(0x8009_6240, actor as u32, (actor + 0xAC) as u32) as u8;
+    platform::write_u8(actor + 0x348, side);
+    platform::write_u16(
+        actor + 0x102,
+        platform::read_u16(0x8042_C1A4 + side as usize * 2),
+    );
+    platform::write_u32(actor + 0xB4, platform::read_u32(0x8042_C230));
+    vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x4E3, 0);
+    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x80C5_8200)));
+    platform::write_u32(actor + 0x360, 1);
+}
+
+/// Rebuilds the model matrix from the rig at `+0x604` and refreshes the two
+/// cached world positions.
+///
+/// When `+0x7AC` is zero the body only calls `0x8009B5A0`. Otherwise it copies
+/// the 12-word matrix from `0x800A42B0` into `+0x7C`, applies the rig heading
+/// `+0xD80 + 0x4000` and the actor selector `+0x102`, pushes the matrix and
+/// `+0xDC` into the model at `+0x604`, and calls `0x8009BEB0(actor)`.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c33a90`, address `0x80C33A90`, size 292 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c33a90_FUN_80c33a90.c`.
+///
+/// # Arguments
+/// * `actor` - actor with the model at `+0x604` and cached matrix at `+0x7C`.
+///
+/// # Side effects
+/// Writes the 12-word matrix at `+0x7C..+0xA8`, calls three model setters and
+/// one actor update.
+///
+/// # Safety
+/// The rig object returned by class slot `+0x3F0` must be live.
+///
+/// # Confidence
+/// high - the local matrix copy and every call are literal; the exact meaning
+/// of `+0x7AC` is unknown and kept as a raw gate.
+pub unsafe fn fn_80c33a90(actor: usize) {
+    if platform::read_i32(actor + 0x7AC) == 0 {
+        platform::call0(0x8009_B5A0);
+        return;
+    }
+
+    // `[u64; 6]` keeps the 8-byte alignment the original stack buffer had.
+    let mut matrix = crate::platform::GuestLocal::new( [0u64; 6]);
+    let source = vcall0(actor + 0x60, 0x3F0);
+    platform::call2(0x800A_42B0, matrix.as_mut_ptr() as u32, source);
+    for index in 0..12 {
+        platform::write_u32(
+            actor + 0x7C + index * 4,
+            platform::read_u32(matrix.as_ptr() as usize + index * 4),
+        );
+    }
+
+    let rig = vcall1(actor + 0x60, 0x3F0, actor as u32) as usize;
+    let mut heading = crate::platform::GuestLocal::new( [0u16; 2]);
+    heading[0] = (read_i16(rig + 0xD80) as i32 + 0x4000) as u16;
+    platform::call2(0x8016_EDD0, (actor + 0x7C) as u32, heading.as_mut_ptr() as u32);
+
+    let mut selector = crate::platform::GuestLocal::new( [0u16; 2]);
+    selector[0] = platform::read_u16(actor + 0x102);
+    platform::call2(0x8016_EDD0, (actor + 0x7C) as u32, selector.as_mut_ptr() as u32);
+
+    platform::call2(0x8016_A170, (actor + 0x604) as u32, (actor + 0x7C) as u32);
+    platform::call2(0x8016_A150, (actor + 0x604) as u32, (actor + 0xDC) as u32);
+    platform::call2(0x8016_A1A0, (actor + 0x604) as u32, 0);
+    platform::call1(0x8009_BEB0, actor as u32);
+}
+
+/// Second model-space projection helper, writing the `+0xC9C` cache group.
+///
+/// Identical in shape to [`fn_80c2edc0`] but with the mirrored cache offsets
+/// (`+0xC9C/+0xCA0/+0xCA4` for the transformed point and
+/// `+0xCA8/+0xCAC/+0xCB0` for the far marker) and its own constant block.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c33880`, address `0x80C33880`, size 288 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c33880_FUN_80c33880.c`.
+///
+/// # Arguments
+/// * `point` - pointer to three `f32` values, updated in place.
+/// * `actor` - actor with model `+0x604`.
+///
+/// # Side effects
+/// Same three helpers and six fields as [`fn_80c2edc0`], at different offsets.
+///
+/// # Safety
+/// `point` must point to three writable floats and the model must be live.
+///
+/// # Confidence
+/// high - the displacements and constants are literal.
+pub unsafe fn fn_80c33880(point: usize, actor: usize) {
+    // `[u64; 6]` keeps the 8-byte alignment of the original stack buffer.
+    let mut transform = crate::platform::GuestLocal::new( [0u64; 6]);
+    platform::call3(
+        0x8016_8180,
+        (actor + 0x604) as u32,
+        0x1E,
+        transform.as_mut_ptr() as u32,
+    );
+    platform::call2(0x8016_F130, transform.as_mut_ptr() as u32, point as u32);
+
+    let x = platform::read_f32(transform.as_ptr() as usize);
+    let y = platform::read_f32(transform.as_ptr() as usize + 0x10);
+    let z = platform::read_f32(transform.as_ptr() as usize + 0x20);
+    platform::write_f32(actor + 0xC9C, x);
+    platform::write_f32(actor + 0xCA0, y);
+    platform::write_f32(actor + 0xCA4, z);
+    platform::call1(0x8017_0980, (actor + 0xC9C) as u32);
+
+    let near = platform::read_f32(crate::platform::rel(0x80C5_821C));
+    let far = platform::read_f32(crate::platform::rel(0x80C5_8224));
+    let base_z = platform::read_f32(crate::platform::rel(0x80C5_8220));
+    let near_x = platform::read_f32(point) + x * near;
+    let near_y = platform::read_f32(point + 4) + y * near;
+    platform::write_f32(point, near_x);
+    platform::write_f32(point + 4, near_y);
+    platform::write_f32(point + 8, base_z);
+    platform::write_f32(actor + 0xCA8, near_x + x * far);
+    platform::write_f32(actor + 0xCAC, near_y + y * far);
+    platform::write_f32(actor + 0xCB0, base_z + z * far);
+}
+
+/// Spawns the `0x137`/`0x12A` pair used by the second flying boss.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c32680`, address `0x80C32680`, size 324 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c32680_FUN_80c32680.c`.
+///
+/// # Arguments
+/// * `actor` - second flying boss with reference position `+0x788`/`+0x78C`
+///   and height `+0x7A0`.
+///
+/// # Side effects
+/// When the import thunk `0x80663290` returns zero, spawns `0x137` at
+/// `(x, z, 3064)`, stores it at `+0xC74`, links the owner at `+0x738`, and
+/// offsets it by `40` on x and `0.7` times class slot `+0x314` on y. Then
+/// always spawns `0x12A` at the same point into `+0x7A8` with offset `136`
+/// and `0.8` times the height returned by slot `+0x3F0`/`+0x314`.
+///
+/// # Safety
+/// `actor` must be live; the class slots must return valid objects.
+///
+/// # Confidence
+/// medium - the `0x80663290` thunk's meaning is unknown, and the export drops
+/// the receiver argument of slot `+0x314`.
+pub unsafe fn fn_80c32680(actor: usize) {
+    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+    point[0] = platform::read_u32(actor + 0x788);
+    point[1] = platform::read_u32(actor + 0x78C);
+    point[2] = platform::read_u32(crate::platform::rel(0x80C5_81E4)); // 3064.0
+
+    if call0_ret(crate::platform::rel(0x8066_3290)) == 0 {
+        let guard = platform::call5(0x8006_4610, 0x137, 0, point.as_ptr() as u32, 0, 0) as usize;
+        platform::write_u32(actor + 0xC74, guard as u32);
+        platform::write_u32(guard + 0x738, actor as u32);
+        platform::write_f32(
+            guard + 0xAC,
+            platform::read_f32(crate::platform::rel(0x80C5_81E8)) + platform::read_f32(actor + 0x788),
+        );
+        let value = vcall_f32_arg1(guard + 0x60, 0x314, guard as u32) as f64;
+        let scale = platform::read_f32(crate::platform::rel(0x80C5_81EC)) as f64;
+        platform::write_f32(
+            guard + 0xB0,
+            platform::read_f32(actor + 0x7A0) + (scale * value) as f32,
+        );
+    }
+
+    let partner = platform::call5(0x8006_4610, 0x12A, 0, point.as_ptr() as u32, 0, 0) as usize;
+    platform::write_u32(actor + 0x7A8, partner as u32);
+    platform::write_u32(partner + 0x738, actor as u32);
+    platform::write_f32(
+        partner + 0xAC,
+        platform::read_f32(crate::platform::rel(0x80C5_81F0)) + platform::read_f32(actor + 0x788),
+    );
+
+    let owner = class_call1(actor, 0x3F0, actor as u32) as usize;
+    let value = vcall_f32_arg1(owner + 0x60, 0x314, owner as u32) as f64;
+    let scale = platform::read_f32(crate::platform::rel(0x80C5_81F4)) as f64;
+    platform::write_f32(
+        partner + 0xB0,
+        platform::read_f32(actor + 0x7A0) + (scale * value) as f32,
+    );
+}
+
+/// Binds the `clown_wait` clip to the `+0x644` animation object.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c34280`, address `0x80C34280`, size 116 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c34280_FUN_80c34280.c`.
+///
+/// # Arguments
+/// * `actor` - actor with the resource `+0x600`, model `+0x604` and animation
+///   `+0x644`.
+///
+/// # Side effects
+/// Looks up `clown_wait`, installs it on `+0x644`, and sets the rate `3.0` and
+/// the weight `1.0`.
+///
+/// # Safety
+/// The three objects must be live.
+///
+/// # Confidence
+/// high - the clip name and both constants are literal.
+pub unsafe fn fn_80c34280(actor: usize) {
+    let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
+    handle[0] = platform::call2(0x8023_A0B0, (actor + 0x600) as u32, crate::platform::rel(0x80C6_49E8));
+    platform::call4(
+        0x8016_51F0,
+        (actor + 0x644) as u32,
+        (actor + 0x604) as u32,
+        handle.as_ptr() as u32,
+        0,
+    );
+    call_f64_2(0x8016_9F80, 3.0, (actor + 0x604) as u32, (actor + 0x644) as u32);
+    call_f64_1(0x8016_80E0, 1.0, (actor + 0x644) as u32);
+}
+
+/// Per-frame dispatch between the two Castle Iggy action runners.
+///
+/// Slot `+0x1C` of the `+0x604` model updates first, then `0x80663290(actor)`
+/// selects [`fn_80c32800`] when it returns zero and [`fn_80c331c0`] otherwise.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c34220`, address `0x80C34220`, size 96 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c34220_FUN_80c34220.c`.
+///
+/// # Arguments
+/// * `actor` - actor with the `+0x604` model.
+///
+/// # Side effects
+/// One model-slot call and one of the two action runners.
+///
+/// # Safety
+/// The model and the actor must be live.
+///
+/// # Confidence
+/// high - the slot, the test and the two translated callees are literal.
+pub unsafe fn fn_80c34220(actor: usize) {
+    vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
+    if platform::call1(crate::platform::rel(0x8066_3290), actor as u32) == 0 {
+        fn_80c32800(actor);
+    } else {
+        fn_80c331c0(actor);
+    }
+}
+
+/// Copies the render scale from class slot `+0x418` into the three `+0xDC`
+/// scale fields and resets the `+0x770` block.
+///
+/// Slot `+0x418` returns one `f32` that is stored at `+0xDC`, `+0xE0` and
+/// `+0xE4`; slot `+0x424` then applies it. The three words at `+0x770`,
+/// `+0x774` and `+0x778` are reset to the `0x80C581D8` constant (`0.0`).
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c34360`, address `0x80C34360`, size 116 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c34360_FUN_80c34360.c`.
+///
+/// # Arguments
+/// * `actor` - actor with the `+0x60` class and the scale/field block.
+///
+/// # Side effects
+/// Calls `0x8009CC20`, two virtual slots and writes six fields.
+///
+/// # Safety
+/// The class vtable and the actor storage must be live.
+///
+/// # Confidence
+/// medium - the slot numbers and the field writes are literal; the two slot
+/// roles are inferred from the `f32` return and the following apply call.
+pub unsafe fn fn_80c34360(actor: usize) {
+    platform::call0(0x8009_CC20);
+    let scale = vcall_f32_arg1(actor + 0x60, 0x418, actor as u32) as f64;
+    platform::write_f32(actor + 0xDC, scale as f32);
+    platform::write_f32(actor + 0xE0, scale as f32);
+    platform::write_f32(actor + 0xE4, scale as f32);
+    vcall1(actor + 0x60, 0x424, actor as u32);
+
+    let zero = platform::read_u32(crate::platform::rel(0x80C5_81D8));
+    platform::write_u32(actor + 0x770, zero);
+    platform::write_u32(actor + 0x774, zero);
+    platform::write_u32(actor + 0x778, zero);
+}
+
+/// Forwards a point to the current partner's `+0x128` handler.
+///
+/// The partner is resolved with `0x80162D00()` when the selector at `+0x7B0`
+/// is nonzero. The three floats are copied to a local block and passed to
+/// class slot `+0x128` of the partner.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c339a0`, address `0x80C339A0`, size 116 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c339a0_FUN_80c339a0.c`.
+///
+/// # Arguments
+/// * `actor` - actor with the `+0x7B0` partner selector.
+/// * `point` - pointer to three readable words.
+///
+/// # Side effects
+/// One partner lookup and one virtual call.
+///
+/// # Safety
+/// `point + 12` must be readable and the selected partner must be live.
+///
+/// # Confidence
+/// medium - the guard, the copy and the call are literal; the partner lookup
+/// is printed without arguments, following [`fn_80c2ef60`].
+pub unsafe fn fn_80c339a0(actor: usize, point: usize) {
+    let partner = if platform::read_u32(actor + 0x7B0) == 0 {
+        0
+    } else {
+        call0_ret(0x8016_2D00) as usize
+    };
+    if partner != 0 {
+        let local = crate::platform::GuestLocal::new( [
+            platform::read_u32(point),
+            platform::read_u32(point + 4),
+            platform::read_u32(point + 8),
+        ]);
+        vcall2(
+            partner + 0x60,
+            0x128,
+            partner as u32,
+            local.as_ptr() as u32,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Wave 107: the eight truncated exports, recovered from the raw REL text
+// ---------------------------------------------------------------------------
+//
+// Ghidra's C export for these eight entries stops at `halt_baddata()`. For the
+// three four-byte thunks and the 28-byte helper the export recovers no
+// statement at all, and the four 72-byte bodies lose their tail call. The raw
+// REL text is intact, so every body below was decoded from
+// `work/rels/d_en_bossNP.rel` (text section 1; file offset `address -
+// 0x80C00000`) and every branch target was read from the relocated branch
+// field in `work/rels/elf/d_en_bossNP.elf` (REL24 entries in the module-0
+// import stream, verified against the `main.dol` exports).
+//
+// The eight entries are exactly the bucket `0x80C30000` leftovers recorded in
+// `docs/COVERAGE_WAVE34_BOSSES.md`; their sizes sum to 328 bytes, matching
+// `GAP_REPORT.md`.
+
+/// Spawns actor type `0x12F` with this actor's `+0x788` output record.
+///
+/// `// observed:` the raw text is `mr r4,r3; li r3,0x12F; addi r5,r4,0x788;
+/// li r6,0; li r4,0; li r7,0; b 0x80064610`. The `main.dol` factory
+/// `0x80064610` takes five arguments and forwards the first four to
+/// `0x8006CA80`, so this is the usual `(id, resource, out, 0, 0)` spawn shape
+/// already used by [`crate::game::bases::fn_806514d0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80c32660` at `0x80C32660` (28 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c32660_FUN_80c32660.c`
+///
+/// # Arguments
+/// * `this` - owner actor; only `+0x788` is used.
+///
+/// # Returns
+/// Nothing. The tail branch leaves the callee's `r3` in place.
+///
+/// # Side effects
+/// Calls `0x80064610(0x12F, 0, this + 0x788, 0, 0)`, which builds the actor
+/// and writes its output record at `this + 0x788`.
+///
+/// # Safety
+/// `this + 0x788` must be a writable output record accepted by `0x8006CA80`.
+///
+/// # Confidence
+/// high - all seven instructions are literal, and the five-argument callee
+/// signature is printed by the `main.dol` export `80064610_FUN_80064610.c`.
+pub unsafe fn fn_80c32660(this: usize) {
+    // observed: `li r4,0` overwrites the copied `this` after `r5` is formed,
+    // so only `r5` carries the actor-relative record.
+    platform::call5(
+        0x8006_4610,
+        0x12F,
+        0,
+        (this + 0x788) as u32,
+        0,
+        0,
+    );
+}
+
+/// Tail-branches to the `main.dol` memory predicate `0x80663290`.
+///
+/// The raw text is one instruction, `b 0x80663290`, so all argument registers
+/// are inherited from the caller. The target is the already translated
+/// [`crate::game::bases::fn_80663290`], which reads no argument register and
+/// returns either `0x8042A180` or zero.
+///
+/// # Original
+/// - Ghidra: `thunk_EXT_FUN_80663290` at `0x80C336F0` (4 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c336f0_thunk_EXT_FUN_80663290.c`
+///
+/// # Arguments
+/// None; the target takes no arguments.
+///
+/// # Returns
+/// `0x8042A180` when `0x80315B98` holds zero, otherwise `0`.
+///
+/// # Side effects
+/// Two reads, both in the target; the thunk itself writes nothing.
+///
+/// # Safety
+/// `0x80315B98` and `0x8042A180` must be readable.
+///
+/// # Confidence
+/// high - the single branch target is exact and the translated target has no
+/// parameters, so nothing is lost by calling it directly.
+pub unsafe fn fn_80c336f0() -> u32 {
+    crate::game::bases::fn_80663290()
+}

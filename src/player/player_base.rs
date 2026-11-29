@@ -1,0 +1,14386 @@
+//! `daPlBase_c`: 266 functions.
+//!
+//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::player::*;
+
+
+// ---------------------------------------------------------------------------
+// 0x80048C40 - spawn the "miss" hit effect
+// ---------------------------------------------------------------------------
+
+/// Spawns the player's `Wm_mr_misshit` effect at the actor position.
+///
+/// # Original
+/// - Ghidra: `FUN_80048C40` at `0x80048C40` (40 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048c40_FUN_80048c40.c`
+///
+/// # Arguments
+/// - `actor`: player object. `+0x38D` is the owning-player index; `+0xAC` is
+///   the position passed to the effect system.
+///
+/// # Returns
+/// Nothing (the original tail-calls the effect spawner, so its result is the
+/// caller's result but is not used).
+///
+/// # Side effects
+/// `0x8008FB60(player, "Wm_mr_misshit", 0, position, 0, 0)`. The callee stores
+/// the player index in an SDA global, calls the effect system `0x8016C890`,
+/// and restores the global to `-1`.
+///
+/// # Safety
+/// `actor` must be live; the string must remain NUL-terminated.
+///
+/// # Confidence
+/// medium - the call and string are observed; "miss hit effect" is inferred
+/// from the string name.
+pub unsafe fn fn_80048c40(actor: usize) {
+    // observed 0x80048C44: `lbz` then 0x80048C50 `extsb`; the index is
+    // sign-extended before being passed.
+    let player = read_i8(actor + ACTOR_OWNER) as i32 as u32;
+    call6(
+        0x8008_FB60,
+        player,
+        b"Wm_mr_misshit\0".as_ptr() as u32,
+        0,
+        (actor + ACTOR_POS) as u32,
+        0,
+        0,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B160 - "nearly stopped" predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether the player's horizontal speed is below `0.5` units and the
+/// "on ground" flag is set.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B160` at `0x8004B160` (52 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b160_FUN_8004b160.c`
+///
+/// # Arguments
+/// - `player`: player object. `+0x10C` is a float, `+0x2A8` a byte of flags.
+///
+/// # Returns
+/// `1` when `|speed| < 0.5` and bit 2 of `+0x2A8` is set; `0` otherwise.
+///
+/// # Side effects
+/// None; two reads.
+///
+/// # Safety
+/// `player` must point to a readable player object.
+///
+/// # Confidence
+/// high - `lfs`, `fabs`, `fcmpu`, `bge`, `lbz` and the `0x04` mask are all
+/// visible. The threshold comes from `0x8042B8C4` = `0.5f` (`r2-0x77BC`).
+/// The "on ground" reading of bit 2 is inferred.
+pub unsafe fn fn_8004b160(player: usize) -> u32 {
+    // observed 0x8004B160: f1 = [player+0x10C]; 0x8004B164: f0 = [0x8042B8C4]
+    // = 0.5f; fabs(f1); `fcmpu` + `bge` skips the body when |speed| >= 0.5.
+    // `fcmpu` is unordered on NaN and `bge` is not taken there, so the original
+    // takes the "slow" path for NaN; `!(speed >= threshold)` preserves that.
+    let speed = read_f32(player + 0x10C).abs();
+    let threshold = 0.5; // observed: 0x8042B8C4 (r2-0x77BC)
+    if !(speed >= threshold) && (platform::read_u8(player + 0x2A8) & 0x04) != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B1A0 - flag-0x80 predicate
+// ---------------------------------------------------------------------------
+
+/// Returns bit 7 of the player's `+0x10D8` flag word.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B1A0` at `0x8004B1A0` (28 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b1a0_FUN_8004b1a0.c`
+///
+/// # Arguments
+/// - `player`: player object.
+///
+/// # Returns
+/// `1` when `(*(u32 *)(player + 0x10D8) & 0x80) != 0`, else `0`.
+///
+/// # Side effects
+/// None; one read.
+///
+/// # Safety
+/// `player` must point to a readable player object.
+///
+/// # Confidence
+/// high - the mask and branch are directly observed.
+pub unsafe fn fn_8004b1a0(player: usize) -> u32 {
+    // observed 0x8004B1A0..0x8004B1B8: `lwz r0,0x10D8(r3)`; test `0x80`.
+    if (platform::read_u32(player + 0x10D8) & 0x80) != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B1C0 - flag plus animation-state predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether [`fn_8004b1a0`] is set and the animation byte at `+0x1EC`
+/// is not `10`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B1C0` at `0x8004B1C0` (84 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b1c0_FUN_8004b1c0.c`
+///
+/// # Arguments
+/// - `player`: player object.
+///
+/// # Returns
+/// `1` when the flag is set **and** the low 16 bits returned by `0x80070720`
+/// are not `10`; otherwise `0`.
+///
+/// # Side effects
+/// None; two calls that only read animation state.
+///
+/// # Safety
+/// `player` must be live; `+0x1EC` must be a valid animation controller.
+///
+/// # Confidence
+/// high - `0x8004B1A0` is called with `player` in `r3` (Ghidra omits the
+/// argument), and the second call is `0x80070720(player + 0x1EC)`, whose
+/// result is masked to 16 bits and compared with `10`.
+pub unsafe fn fn_8004b1c0(player: usize) -> u32 {
+    // observed 0x8004B1D0/0x8004B1D4: r3 = player; bl 0x8004B1A0.
+    if fn_8004b1a0(player) == 0 {
+        return 0;
+    }
+
+    // observed 0x8004B1E0..0x8004B1F0: 0x80070720(player + 0x1EC), low 16 bits
+    // compared with 10.
+    let anim = platform::call1(0x8007_0720, (player + ACTOR_ANIM) as u32) as u16;
+    if anim != 10 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B520 - animation rate table lookup
+// ---------------------------------------------------------------------------
+
+/// Looks up a float in the animation-rate table using the player's current
+/// animation row and a caller-supplied direction flag.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B520` at `0x8004B520` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b520_FUN_8004b520.c`
+///
+/// # Arguments
+/// - `player`: player object; `+0x1EC` is the animation controller.
+/// - `direction`: forwarded to `0x80070820`, which flips its result when this
+///   equals `1`. Callers pass a byte (`0` or `1`); see `0x8004BAC0`.
+///
+/// # Returns
+/// `table[direction][row]` where the table base is `0x802EE9B4`, the
+/// direction stride is 4 bytes and the row stride is 0xC bytes. The values are
+/// stored as `f32`; Ghidra renders the return as `double` because the caller
+/// converts it, but the machine returns the float in `f1`.
+///
+/// # Side effects
+/// None beyond two animation-controller calls.
+///
+/// # Safety
+/// `player + 0x1EC` must be a valid animation controller; the computed row
+/// must stay inside the table (the original does no bounds check).
+///
+/// # Confidence
+/// high - the address arithmetic (`lis 0x802F`, `addi -0x164C`, `mulli 0xC`,
+/// `slwi 2`, `lfsx`) is observed.
+///
+/// # Ghidra disagreement
+/// Ghidra's signature has one argument and drops `direction`. The raw code
+/// forwards `r4` into `0x80070820` at `0x8004B53C`, and caller `0x8004BAC0`
+/// passes a second argument. The two-argument form below is the correct one.
+pub unsafe fn fn_8004b520(player: usize, direction: u32) -> f32 {
+    // observed 0x8004B538/0x8004B53C: 0x80070820(player + 0x1EC, direction).
+    let column = platform::call2(0x8007_0820, (player + ACTOR_ANIM) as u32, direction);
+    // observed 0x8004B544/0x8004B548: 0x80070760(player + 0x1EC).
+    let row = platform::call1(0x8007_0760, (player + ACTOR_ANIM) as u32);
+
+    // observed 0x8004B54C..0x8004B560:
+    //   base = 0x802EE9B4; offset = column * 4 + row * 0xC; `lfsx`.
+    read_f32(0x802E_E9B4 + (column as usize) * 4 + (row as usize) * 0x0C)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004BF00 - player pose state from flag bits
+// ---------------------------------------------------------------------------
+
+/// Classifies the player's current pose from three bits of `+0x10D4`, with an
+/// early "no pose" result while an event flag is set.
+///
+/// # Original
+/// - Ghidra: `FUN_8004BF00` at `0x8004BF00` (128 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004bf00_FUN_8004bf00.c`
+///
+/// # Arguments
+/// - `player`: player object.
+/// - `ignore_event`: when `0`, the function first tests event flag `0xAD`
+///   through `0x80056CF0` and returns `0` if it is set. Any non-zero value
+///   skips that test.
+///
+/// # Returns
+/// - `0` - event flag set, or none of the pose bits;
+/// - `1` - bit `0x00800000` set (highest priority);
+/// - `2` - bit `0x01000000` or `0x00400000` set.
+///
+/// # Side effects
+/// One event-flag query when `ignore_event == 0`.
+///
+/// # Safety
+/// `player` must be readable; `0x80056CF0` indexes the flag bitmap at
+/// `+0x1014`.
+///
+/// # Confidence
+/// high - branch order and masks are observed; the "pose" reading is inferred
+/// from the three-way result and the animation consumers.
+pub unsafe fn fn_8004bf00(player: usize, ignore_event: u32) -> u32 {
+    // observed 0x8004BF08..0x8004BF30: if the second argument is zero, test
+    // event flag 0xAD and return 0 when set.
+    if ignore_event == 0 && platform::call2(0x8005_6CF0, player as u32, 0xAD) != 0 {
+        return 0;
+    }
+
+    let flags = platform::read_u32(player + 0x10D4);
+    if (flags & 0x0080_0000) != 0 {
+        1
+    } else if (flags & 0x0100_0000) != 0 {
+        2
+    } else if (flags & 0x0040_0000) != 0 {
+        2
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004CD20 - state-7 smoke effect
+// ---------------------------------------------------------------------------
+
+/// When the player's state word is `7`, spawns the `Wm_mr_spsmoke` effect and
+/// reports whether that state matched.
+///
+/// # Original
+/// - Ghidra: `FUN_8004CD20` at `0x8004CD20` (92 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004cd20_FUN_8004cd20.c`
+///
+/// # Arguments
+/// - `player`: player object. `+0x111C` is an `int` state; `+0x38D` the
+///   owning-player index; `+0xAC` the position.
+///
+/// # Returns
+/// `true` when `*(int *)(player + 0x111C) == 7`.
+///
+/// # Side effects
+/// On a match, `0x8008FB60(player, "Wm_mr_spsmoke", 0, position, 0, 0)`.
+///
+/// # Safety
+/// `player` must be live; the effect system must be initialised.
+///
+/// # Confidence
+/// high for the comparison and call; the effect name is observed, the
+/// "smoke when in state 7" reading is inferred.
+pub unsafe fn fn_8004cd20(player: usize) -> bool {
+    // observed 0x8004CD30/0x8004CD34: `lwz` + `cmpwi 7`.
+    let matched = platform::read_u32(player + 0x111C) == 7;
+    if matched {
+        // observed 0x8004CD3C: `lbz` + `extsb` (signed player index);
+        // 0x8004CD44: position = player + 0xAC.
+        let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+        call6(
+            0x8008_FB60,
+            owner,
+            b"Wm_mr_spsmoke\0".as_ptr() as u32,
+            0,
+            (player + ACTOR_POS) as u32,
+            0,
+            0,
+        );
+    }
+    matched
+}
+
+// ---------------------------------------------------------------------------
+// Cluster: motion and animation-rate helpers (0x8004B290..0x8004C4F0)
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 0x8004B290 - "can play the fast animation" predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether the actor may enter the fast animation path, and calls the
+/// class slot that starts it when so.
+///
+/// The result is `0` when either
+/// * the horizontal speed `+0x10C` is `<= 0.0` **and** bit `0x00080000` of
+///   `+0x10D4` is set, or
+/// * bit `0x08` of `+0x10D8` is clear.
+///
+/// Otherwise the actor's vtable slot `+0x398` is called with the actor and the
+/// result is `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B290` at `0x8004B290` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b290_FUN_8004b290.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object. `+0x10C` is `f32` speed; `+0x10D4`
+///   and `+0x10D8` are `u32` flag words; `+0x60` is the class vtable.
+///
+/// # Returns
+/// `0` when the path is refused, `1` after the vtable call.
+///
+/// # Side effects
+/// Calls vtable slot `+0x398(actor)` on the `1` path.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable and the slot must accept one
+/// argument.
+///
+/// # Confidence
+/// medium - the predicate is fully explicit; Ghidra drops the argument of the
+/// vtable call, so `player` is passed based on the live `r3` at the call site.
+pub unsafe fn fn_8004b290(player: usize) -> u32 {
+    let slow_and_flagged = platform::read_f32(player + 0x10C) <= 0.0
+        && (platform::read_u32(player + 0x10D4) & 0x0008_0000) != 0;
+    if slow_and_flagged || (platform::read_u32(player + 0x10D8) & 0x08) == 0 {
+        return 0;
+    }
+
+    // observed: the C's vtable call has no printed argument; `player` is still
+    // in r3 at the call site.
+    call_actor_slot(player, 0x398, player as u32);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B2F0 - gated variant of the fast-animation predicate
+// ---------------------------------------------------------------------------
+
+/// Same decision as [`fn_8004b290`], with an extra `+0x10D4 & 0x4000` gate and
+/// an animation-state test through [`fn_8004b1c0`].
+///
+/// Returns `0` when:
+/// * bit `0x4000` of `+0x10D4` is set;
+/// * speed is `<= 0.0` and bit `0x00080000` is set; or
+/// * bit `0x08` of `+0x10D8` is clear **and** [`fn_8004b1c0`] returns `0`.
+///
+/// Otherwise calls vtable slot `+0x398(actor)` and returns `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B2F0` at `0x8004B2F0` (144 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b2f0_FUN_8004b2f0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `0` or `1` as described above.
+///
+/// # Side effects
+/// Calls [`fn_8004b1c0`] and possibly vtable slot `+0x398`.
+///
+/// # Safety
+/// As [`fn_8004b290`].
+///
+/// # Confidence
+/// high - every condition and the vtable call are explicit.
+pub unsafe fn fn_8004b2f0(player: usize) -> u32 {
+    if (platform::read_u32(player + 0x10D4) & 0x4000) != 0 {
+        return 0;
+    }
+
+    let slow_and_flagged = platform::read_f32(player + 0x10C) <= 0.0
+        && (platform::read_u32(player + 0x10D4) & 0x0008_0000) != 0;
+    let no_flag_and_idle = (platform::read_u32(player + 0x10D8) & 0x08) == 0
+        && fn_8004b1c0(player) == 0;
+    if slow_and_flagged || no_flag_and_idle {
+        return 0;
+    }
+
+    call_actor_slot(player, 0x398, player as u32);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B380 - movement-state / animation composite predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether the actor is in one of the "busy" movement states.
+///
+/// The function only runs when bit `0x01` of `+0x10D4` is set. It reads the
+/// movement-state object at `+0xEA4` through four bit-test helpers and pairs
+/// some of them with the animation id from `0x80070760` and the direction from
+/// `0x800707E0`:
+///
+/// | condition | result |
+/// |---|---|
+/// | `+0x10D4 & 0x01 == 0` | `0` (early return) |
+/// | `0x8005E500 != 0` | skip to the `0x8005E4F0` test |
+/// | animation id `0` and `0x8005E4D0 != 0` | `1` |
+/// | animation id non-zero, not `4`, `0x8005E510 != 0` and direction `0` | `1` |
+/// | animation id non-zero, not `4`, `0x8005E520 != 0` and direction `1` | `1` |
+/// | `0x8005E4F0 != 0` | `1` |
+/// | otherwise | `0` |
+///
+/// # Original
+/// - Ghidra: `FUN_8004B380` at `0x8004B380` (224 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b380_FUN_8004b380.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when one of the movement-state combinations matches, else `0`.
+///
+/// # Side effects
+/// None beyond the state-object and animation-controller queries.
+///
+/// # Safety
+/// `player + 0xEA4` and `player + 0x1EC` must be live.
+///
+/// # Confidence
+/// high - the branch order and masks are visible; the flag names are inferred
+/// from the four mask helpers.
+pub unsafe fn fn_8004b380(player: usize) -> u32 {
+    if (platform::read_u32(player + 0x10D4) & 0x01) == 0 {
+        return 0;
+    }
+
+    let state = (player + ACTOR_MOVE_STATE) as u32;
+    if platform::call1(0x8005_E500, state) == 0 {
+        let anim = platform::call1(0x8007_0760, (player + ACTOR_ANIM) as u32);
+        if anim == 0 {
+            if platform::call1(0x8005_E4D0, state) != 0 {
+                return 1;
+            }
+        } else if anim != 4 {
+            let direction_0 = platform::call1(0x8005_E510, state) != 0
+                && platform::call1(0x8007_07E0, (player + ACTOR_ANIM) as u32) == 0;
+            let direction_1 = platform::call1(0x8005_E520, state) != 0
+                && platform::call1(0x8007_07E0, (player + ACTOR_ANIM) as u32) == 1;
+            if direction_0 || direction_1 {
+                return 1;
+            }
+        }
+    }
+
+    if platform::call1(0x8005_E4F0, state) != 0 {
+        return 1;
+    }
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B460 - signed animation rate
+// ---------------------------------------------------------------------------
+
+/// Returns the actor's animation rate as `Â±4.0`, or `0.0` when the `+0x80`
+/// flag is clear.
+///
+/// When [`fn_8004b1a0`] is set, the direction byte from `0x800707E0` selects
+/// `+1.0` (direction `0`) or `-1.0` (direction `1`) from `0x8042B840`; the
+/// result is multiplied by `4.0f`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B460` at `0x8004B460` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b460_FUN_8004b460.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `4.0`, `-4.0`, or `0.0`.
+///
+/// # Side effects
+/// None; one animation-controller query.
+///
+/// # Safety
+/// `player + 0x1EC` must be a live animation controller.
+///
+/// # Confidence
+/// high - the constants were verified in `main.elf`; the table index is only
+/// `0` or `1` because `0x800707E0` returns a boolean.
+pub unsafe fn fn_8004b460(player: usize) -> f32 {
+    // observed: Ghidra drops the argument of FUN_8004b1a0; it is `player`.
+    if fn_8004b1a0(player) == 0 {
+        return 0.0;
+    }
+
+    let direction =
+        platform::call1(0x8007_07E0, (player + ACTOR_ANIM) as u32) as usize;
+    ANIM_RATE_MULTIPLIER * platform::read_f32(ANIM_DIR_SCALE + direction * 4)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B4C0 - animation-rate table 0x802EE978
+// ---------------------------------------------------------------------------
+
+/// Looks up the first animation-rate table entry for the current animation row
+/// and direction.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B4C0` at `0x8004B4C0` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b4c0_FUN_8004b4c0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `direction`: forwarded to `0x80070820`; `1` flips the returned column.
+///
+/// # Returns
+/// `*(f32 *)(0x802EE978 + column * 4 + row * 0xC)`.
+///
+/// # Side effects
+/// None; two animation-controller queries.
+///
+/// # Safety
+/// `player + 0x1EC` must be live; the computed index is unchecked.
+///
+/// # Confidence
+/// high - same shape as [`fn_8004b520`]; the base table is verified.
+///
+/// # Ghidra disagreement
+/// Ghidra prints one argument and drops `direction`. The sibling
+/// [`fn_8004b520`] and `0x8004BAC0` show that `0x80070820` takes the direction
+/// in `r4`; the second argument is preserved here.
+pub unsafe fn fn_8004b4c0(player: usize, direction: u32) -> f32 {
+    let column = platform::call2(
+        0x8007_0820,
+        (player + ACTOR_ANIM) as u32,
+        direction,
+    );
+    let row = platform::call1(0x8007_0760, (player + ACTOR_ANIM) as u32);
+    platform::read_f32(0x802E_E978 + (column as usize) * 4 + (row as usize) * 0x0C)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B580 - animation-rate table 0x802EE9F0
+// ---------------------------------------------------------------------------
+
+/// Looks up the second animation-rate table entry for the current animation
+/// row and direction.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B580` at `0x8004B580` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b580_FUN_8004b580.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `direction`: forwarded to `0x80070820`.
+///
+/// # Returns
+/// `*(f32 *)(0x802EE9F0 + column * 4 + row * 0xC)`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// As [`fn_8004b4c0`].
+///
+/// # Confidence
+/// high - same shape as [`fn_8004b4c0`], different table.
+///
+/// # Ghidra disagreement
+/// As [`fn_8004b4c0`]: `direction` is dropped by Ghidra but present in `r4`.
+pub unsafe fn fn_8004b580(player: usize, direction: u32) -> f32 {
+    let column = platform::call2(
+        0x8007_0820,
+        (player + ACTOR_ANIM) as u32,
+        direction,
+    );
+    let row = platform::call1(0x8007_0760, (player + ACTOR_ANIM) as u32);
+    platform::read_f32(0x802E_E9F0 + (column as usize) * 4 + (row as usize) * 0x0C)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B5E0 - animation-rate table 0x802EEA2C
+// ---------------------------------------------------------------------------
+
+/// Looks up the third animation-rate table entry, using the boolean direction
+/// from `0x800707E0` instead of `0x80070820`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B5E0` at `0x8004B5E0` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b5e0_FUN_8004b5e0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `*(f32 *)(0x802EEA2C + column * 4 + row * 0xC)`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `player + 0x1EC` must be live; the table index is unchecked.
+///
+/// # Confidence
+/// high - the three address components are explicit.
+pub unsafe fn fn_8004b5e0(player: usize) -> f32 {
+    let column = platform::call1(0x8007_07E0, (player + ACTOR_ANIM) as u32);
+    let row = platform::call1(0x8007_0760, (player + ACTOR_ANIM) as u32);
+    platform::read_f32(0x802E_EA2C + (column as usize) * 4 + (row as usize) * 0x0C)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B640 - clamp horizontal speed from the movement state
+// ---------------------------------------------------------------------------
+
+/// Derives a target horizontal speed from the movement state and clamps
+/// `+0x10C` toward it.
+///
+/// The function returns immediately unless `+0x10D4` has bit `0x10000000` or
+/// `0x08000000` set. It then:
+/// 1. asks `0x8005E7A0(+0xEA4, &entry)` for a state index;
+/// 2. if there is no state, stores `0.0` in `+0x110`;
+/// 3. otherwise scales `entry[0]` by `0.5` when event flag `0x2B` is clear,
+///    or takes the table value unchanged when it is set;
+/// 4. writes that value to `+0x110`;
+/// 5. if `speed * target < 0.0`, stores `0.0` in `+0x10C`;
+/// 6. else if `|target| < |speed|`, stores `target` in `+0x10C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B640` at `0x8004B640` (232 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b640_FUN_8004b640.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when the flag gate passed and `+0x110`/`+0x10C` were updated, else `0`.
+///
+/// # Side effects
+/// Writes `+0x110` and possibly `+0x10C`; queries event flag `0x2B`.
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object; the stack entry is
+/// written by the callee.
+///
+/// # Confidence
+/// high - branches and clamp order are explicit; table and half constant were
+/// verified in `main.elf`.
+pub unsafe fn fn_8004b640(player: usize) -> u32 {
+    if (platform::read_u32(player + 0x10D4) & 0x1800_0000) == 0 {
+        return 0;
+    }
+
+    let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
+    let has_state = platform::call2(
+        0x8005_E7A0,
+        (player + ACTOR_MOVE_STATE) as u32,
+        entry.as_mut_ptr() as u32,
+    ) != 0;
+
+    let target = if !has_state {
+        0.0
+    } else {
+        let scale = platform::read_f32(ANIM_DIR_SCALE + (entry[0] as usize) * 4);
+        // observed: event flag 0x2B halves the target when clear.
+        if platform::call2(0x8005_6CF0, player as u32, 0x2B) == 0 {
+            SPEED_HALF * scale
+        } else {
+            scale
+        }
+    };
+    platform::write_f32(player + 0x110, target);
+
+    let speed = platform::read_f32(player + 0x10C);
+    if speed * target < 0.0 {
+        platform::write_f32(player + 0x10C, 0.0);
+    } else if target.abs() < speed.abs() {
+        platform::write_f32(player + 0x10C, target);
+    }
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B9A0 - apply the movement scale to the vertical speed
+// ---------------------------------------------------------------------------
+
+/// Updates the vertical speed `+0x110` from the movement state and the model
+/// scale when [`fn_8004b640`] did not already handle it.
+///
+/// If the flag gate in [`fn_8004b640`] fails, this function asks
+/// `0x8005E7A0(+0xEA4, &entry)` again. With no state it stores `0.0`;
+/// otherwise it multiplies the direction scale by the model's first float, or
+/// by the model's `+0x08` float when `0x8005E610` reports the alternate model.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B9A0` at `0x8004B9A0` (176 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b9a0_FUN_8004b9a0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x110`; two movement-state queries and one model getter.
+///
+/// # Safety
+/// `player + 0xEA4` and the model returned by `0x80057650` must be live.
+///
+/// # Confidence
+/// medium - the branches are explicit; the meaning of the two model floats is
+/// inferred from their use as a scale.
+pub unsafe fn fn_8004b9a0(player: usize) {
+    // observed: Ghidra drops the argument of FUN_8004B640; it is `player`.
+    if fn_8004b640(player) != 0 {
+        return;
+    }
+
+    let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
+    let has_state = platform::call2(
+        0x8005_E7A0,
+        (player + ACTOR_MOVE_STATE) as u32,
+        entry.as_mut_ptr() as u32,
+    ) != 0;
+    if !has_state {
+        platform::write_f32(player + 0x110, 0.0);
+        return;
+    }
+
+    let scale = platform::read_f32(ANIM_DIR_SCALE + (entry[0] as usize) * 4);
+    // observed: the model getter is called *inside* each branch, after the
+    // 0x8005E610 query; the call order is preserved.
+    if platform::call1(0x8005_E610, (player + ACTOR_MOVE_STATE) as u32) == 0 {
+        let model = platform::call1(0x8005_7650, player as u32) as usize;
+        platform::write_f32(player + 0x110, scale * platform::read_f32(model));
+    } else {
+        let model = platform::call1(0x8005_7650, player as u32) as usize;
+        platform::write_f32(
+            player + 0x110,
+            scale * platform::read_f32(model + 0x08),
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004BA50 - choose the horizontal-speed branch
+// ---------------------------------------------------------------------------
+
+/// Chooses between the normal horizontal-speed update and a direct copy from
+/// the model transform.
+///
+/// When `+0x10D4` has neither bit `0x10000000` nor `0x08000000`, the function
+/// queries event flag `0x30` and calls `0x8004BAC0(player, flag)`. Otherwise it
+/// copies the model's `+0x1C` word into the actor's `+0x11C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004BA50` at `0x8004BA50` (112 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004ba50_FUN_8004ba50.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls the untranslated `0x8004BAC0` or writes `+0x11C`.
+///
+/// # Safety
+/// `player` must be live; the model getter must return a transform object
+/// with a readable `+0x1C` word.
+///
+/// # Confidence
+/// medium - the branch is explicit; the role of model `+0x1C` is inferred
+/// from the speed field it feeds.
+pub unsafe fn fn_8004ba50(player: usize) {
+    if (platform::read_u32(player + 0x10D4) & 0x1800_0000) == 0 {
+        let flag = platform::call2(0x8005_6CF0, player as u32, 0x30) != 0;
+        // unknown: 0x8004BAC0 is the untranslated horizontal-speed dispatcher.
+        platform::call2(0x8004_BAC0, player as u32, flag as u32);
+    } else {
+        let model = platform::call1(0x8005_7650, player as u32) as usize;
+        platform::write_u32(player + 0x11C, platform::read_u32(model + 0x1C));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004C4F0 - choose the landing-speed branch
+// ---------------------------------------------------------------------------
+
+/// Chooses the landing/ground-speed branch based on `+0x106C` and a movement
+/// query.
+///
+/// With `+0x106C == 0`, `0x8005E740(+0xEA4)` selects `0x8004C620` when it
+/// returns `0`, and `0x8004C560` otherwise. A non-zero `+0x106C` simply clears
+/// the speed field `+0x114` to `0.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004C4F0` at `0x8004C4F0` (100 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004c4f0_FUN_8004c4f0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls one of two untranslated speed helpers or writes `+0x114 = 0.0`.
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object.
+///
+/// # Confidence
+/// high - one branch and two calls are explicit.
+pub unsafe fn fn_8004c4f0(player: usize) {
+    if platform::read_i32(player + 0x106C) == 0 {
+        if platform::call1(0x8005_E740, (player + ACTOR_MOVE_STATE) as u32) == 0 {
+            platform::call1(0x8004_C620, player as u32);
+        } else {
+            platform::call1(0x8004_C560, player as u32);
+        }
+    } else {
+        platform::write_f32(player + 0x114, 0.0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Cluster: landing and effect helpers (0x8004CD80..0x8004D210)
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 0x8004CD80 - landing effect dispatch
+// ---------------------------------------------------------------------------
+
+/// Dispatches the landing/smoke effect after the actor's `+0x01` state bit is
+/// set.
+///
+/// If `+0x10D4` has neither `0x10000000` nor `0x08000000`, the function first
+/// calls [`fn_8004cd20`] (the state-7 smoke path); when that returns `0` and
+/// `param_2 == 1`, it calls `0x8004CC10(player)`. In the flag-set case it calls
+/// `0x8004D510(player)` and sets event flag `0x0E` through `0x80056C70`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004CD80` at `0x8004CD80` (120 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004cd80_FUN_8004cd80.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: `1` enables the extra `0x8004CC10` landing effect.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May spawn effects and sets event flag `0x0E`.
+///
+/// # Safety
+/// `player` must be live; the effect system must be initialised.
+///
+/// # Confidence
+/// medium - the flow is explicit; `0x8004D510` has no printed argument, so
+/// `player` is supplied from the live `r3`.
+pub unsafe fn fn_8004cd80(player: usize, param_2: u32) {
+    if (platform::read_u32(player + 0x10D4) & 0x01) == 0 {
+        return;
+    }
+
+    if (platform::read_u32(player + 0x10D4) & 0x1800_0000) == 0 {
+        if !fn_8004cd20(player) && param_2 == 1 {
+            platform::call1(0x8004_CC10, player as u32);
+        }
+    } else {
+        // observed: Ghidra prints FUN_8004D510() with no argument; r3 still
+        // holds `player` at the call.
+        platform::call1(0x8004_D510, player as u32);
+        platform::call2(0x8005_6C70, player as u32, 0x0E);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004CE00 - alternate landing effect dispatch
+// ---------------------------------------------------------------------------
+
+/// Alternate landing path: calls vtable slot `+0x414` first, then the same
+/// state-7/`0x8004CC10` decision as [`fn_8004cd80`].
+///
+/// # Original
+/// - Ghidra: `FUN_8004CE00` at `0x8004CE00` (100 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004ce00_FUN_8004ce00.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: `1` enables the extra `0x8004CC10` landing effect.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls the actor's vtable slot `+0x414` and may spawn effects.
+///
+/// # Safety
+/// `player` must be live and its vtable must provide slot `+0x414`.
+///
+/// # Confidence
+/// medium - the vtable call has no printed argument; `player` is passed from
+/// the live `r3`, as in the sibling functions.
+pub unsafe fn fn_8004ce00(player: usize, param_2: u32) {
+    call_actor_slot(player, 0x414, player as u32);
+    if !fn_8004cd20(player) && param_2 == 1 {
+        platform::call1(0x8004_CC10, player as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004CE70 - foot-water effect
+// ---------------------------------------------------------------------------
+
+/// Spawns the `Wm_mr_foot_water` effect at the actor's position, with a scale
+/// selected by the actor's `+0xE8` virtual slot.
+///
+/// The slot is called as `slot(actor, -1)`; its low byte indexes the nine-entry
+/// scale table at `0x802EEACC`. The effect position is the actor position
+/// `(+0xAC, +0xB0, +0xB4)` with the Y component raised by `10.0 * scale`; the
+/// scale vector passed to `0x8008FBA0` is `(scale, scale, scale)`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004CE70` at `0x8004CE70` (176 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004ce70_FUN_8004ce70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `owner`: second argument of `0x8008FBA0`; callers pass a manager/scene
+///   pointer (`player + 0x820` or `player + 0x948` from the siblings).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One vtable call and one effect-system call (`0x8008FBA0`, seven arguments).
+///
+/// # Safety
+/// `player` must be live; the effect system must be initialised; `owner` must
+/// be the object expected by `0x8008FBA0`.
+///
+/// # Confidence
+/// medium - the call shape and string are observed; the scale table's role is
+/// inferred from its use as the effect size.
+pub unsafe fn fn_8004ce70(player: usize, owner: u32) {
+    let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
+    let scale = platform::read_f32(FOOT_WATER_SCALE + (raw_scale as u8 as usize) * 4);
+
+    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    position[0] = platform::read_u32(player + 0xAC);
+    position[1] = (platform::read_f32(player + 0xB0) + FOOT_WATER_Y * scale).to_bits();
+    position[2] = platform::read_u32(player + 0xB4);
+    let scale_vector = crate::platform::GuestLocal::new( [scale.to_bits(); 3]);
+
+    let owner_index = read_i8(player + ACTOR_OWNER) as i32 as u32;
+    call7(
+        0x8008_FBA0,
+        owner_index,
+        owner,
+        b"Wm_mr_foot_water\0".as_ptr() as u32,
+        0,
+        position.as_ptr() as u32,
+        0,
+        scale_vector.as_ptr() as u32,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004CFD0 - brake-smoke effect
+// ---------------------------------------------------------------------------
+
+/// Spawns the brake-smoke effect, or delegates to [`fn_8004ce70`] in state `5`.
+///
+/// The effect name is selected from the pointer table at `0x80308030` with
+/// index `state * 2 + (stage != 3)`, where `state` is `+0x111C` and `stage` is
+/// `+0x1090`. The effect position block is at `player + 0x948`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004CFD0` at `0x8004CFD0` (100 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004cfd0_FUN_8004cfd0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: forwarded as the fifth argument of `0x8008FC80`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call [`fn_8004ce70`] or `0x8008FC80` (seven arguments).
+///
+/// # Safety
+/// `player` must be live; the selected table entry must be a readable string
+/// pointer; the effect system must be initialised.
+///
+/// # Confidence
+/// medium - the table indexing and call shape are explicit; the meaning of
+/// `param_2` and the string contents are inferred from the sibling effects.
+pub unsafe fn fn_8004cfd0(player: usize, param_2: u32) {
+    let state = platform::read_i32(player + 0x111C);
+    if state == 5 {
+        fn_8004ce70(player, (player + 0x948) as u32);
+        return;
+    }
+
+    let stage_is_three = (platform::read_i32(player + 0x1090) != 3) as i32;
+    // observed: the C multiplies a signed `int` and adds the unsigned flag;
+    // the signed index is preserved so a negative state reads before the table
+    // exactly as the original would (no bounds check).
+    let index = (state as isize)
+        .wrapping_mul(2)
+        .wrapping_add(stage_is_three as isize);
+    let name = platform::read_u32(
+        (BRAKE_SMOKE_TABLE as isize).wrapping_add(index * 4) as usize,
+    );
+    let owner_index = read_i8(player + ACTOR_OWNER) as i32 as u32;
+    call7(
+        0x8008_FC80,
+        owner_index,
+        (player + 0x948) as u32,
+        name,
+        0,
+        param_2,
+        0,
+        0,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004D210 - one-shot interface teardown
+// ---------------------------------------------------------------------------
+
+/// Calls the interface object's vtable slot `+0x14` and clears the `+0x5AC`
+/// latch when it was `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004D210` at `0x8004D210` (76 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004d210_FUN_8004d210.c`
+///
+/// # Arguments
+/// - `player`: object owning the interface at `+0x494`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One virtual call and `player + 0x5AC = 0`.
+///
+/// # Safety
+/// `player + 0x494` must hold a live interface whose vtable has slot `+0x14`.
+///
+/// # Confidence
+/// medium - the latch and vtable slot are explicit; the argument of the
+/// argument-less virtual call is supplied as the interface object itself.
+pub unsafe fn fn_8004d210(player: usize) {
+    if platform::read_u8(player + 0x5AC) == 1 {
+        let interface = player + 0x494;
+        call_interface_slot(interface, 0x14, interface as u32);
+        platform::write_u8(player + 0x5AC, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Cluster: player state lookup (0x8004D5A0)
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// 0x8004D5A0 - preview-id lookup
+// ---------------------------------------------------------------------------
+
+/// Copies the preview id for the current player state from the int table at
+/// `0x802EEAF0` into `+0xE9C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004D5A0` at `0x8004D5A0` (28 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004d5a0_FUN_8004d5a0.c`
+///
+/// # Arguments
+/// - `player`: object with a state index at `+0x1090`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xE9C`.
+///
+/// # Safety
+/// The state index must stay inside the eight-entry table; the original does
+/// no bounds check.
+///
+/// # Confidence
+/// high - the table values were verified in `main.elf`.
+pub unsafe fn fn_8004d5a0(player: usize) {
+    let index = platform::read_i32(player + 0x1090) as isize;
+    let entry = (PREVIEW_ID_TABLE as isize).wrapping_add(index * 4) as usize;
+    platform::write_u32(player + 0xE9C, platform::read_u32(entry));
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004BAC0 - horizontal-speed dispatcher
+// ---------------------------------------------------------------------------
+
+/// Chooses the horizontal animation/speed branch from the actor's fast-animation
+/// predicate, movement state and event flags.
+///
+/// The function is the shared dispatcher used by the player state machine:
+/// * when [`fn_8004b1a0`] is clear, it either writes a small `0.05`/`0.09`
+///   animation rate and calls [`fn_8004c1e0`], or hands off to `0x8004BC80`;
+/// * otherwise it takes the signed direction from the speed sign, reads
+///   [`fn_8004b580`], refines the rate through `0x80070820` and the
+///   `0x802EEAC0` table, and finally consults the movement entry from
+///   `0x8005E7A0` to choose [`fn_8004b520`], the model's `+0x18` float, or the
+///   normal rate.
+///
+/// # Original
+/// - Ghidra: `FUN_8004BAC0` at `0x8004BAC0` (440 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004bac0_FUN_8004bac0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: `1` selects the short animation-rate branch, `0` the full
+///   movement-state branch. The value is also forwarded to [`fn_8004c1e0`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x11C` (animation rate) many times; calls the movement query
+/// `0x8005E7A0`, the animation controller `0x80070820`, the model getter
+/// `0x80057650`, and the event-flag test `0x80056CF0`.
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object, and `player + 0x1EC`
+/// a live animation controller.
+///
+/// # Confidence
+/// medium - the control flow and constants were verified against `main.elf`;
+/// the individual state meanings are inferred from their use.
+pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
+    if fn_8004b1a0(player) == 0 {
+        if param_2 == 1 {
+            // observed 0x8004BB24: event flag 0x31 picks 0.09, clear picks 0.05.
+            let rate = if platform::call2(0x8005_6CF0, player as u32, 0x31) == 0 {
+                ANIM_RATE_SLOW
+            } else {
+                ANIM_RATE_FAST
+            };
+            platform::write_f32(player + ACTOR_ANIM_RATE, rate);
+            fn_8004c1e0(player, 1);
+        } else {
+            // observed: 0x8004BC80 is the full animation-rate selection path;
+            // it reads the same pose state and is called only here.
+            fn_8004bc80(player);
+        }
+        return;
+    }
+
+    // observed 0x8004BAF8: `fcmpu` / `bge` skips the assignment, so the byte
+    // is 1 only when `speed < 0.0`; it is reused by the 0x8004B520 lookup.
+    let mut entry = crate::platform::GuestLocal::new( [0u32; 3]);
+    entry[0] = (platform::read_f32(player + ACTOR_SPEED) < 0.0) as u32;
+    platform::write_f32(
+        player + ACTOR_ANIM_RATE,
+        fn_8004b580(player, entry[0]),
+    );
+
+    if platform::call2(
+        0x8005_E7A0,
+        (player + ACTOR_MOVE_STATE) as u32,
+        entry.as_mut_ptr() as u32,
+    ) != 0
+    {
+        // observed 0x8004BB2C..0x8004BB50: the animation controller returns a
+        // column that indexes the 1.1/0.9/1.0 table.
+        let column = platform::call2(
+            0x8007_0820,
+            (player + ACTOR_ANIM) as u32,
+            entry[0] & 0xFF,
+        );
+        let factor = platform::read_f32(ANIM_RATE_TABLE_B + (column as usize) * 4);
+        platform::write_f32(
+            player + ACTOR_ANIM_RATE,
+            platform::read_f32(player + ACTOR_ANIM_RATE) * factor,
+        );
+    }
+
+    if param_2 == 0 {
+        if platform::call2(
+            0x8005_E7A0,
+            (player + ACTOR_MOVE_STATE) as u32,
+            entry.as_mut_ptr() as u32,
+        ) == 0
+        {
+            platform::write_f32(
+                player + ACTOR_ANIM_RATE,
+                fn_8004b520(player, entry[0] & 0xFF),
+            );
+            if platform::call2(0x8005_6CF0, player as u32, 0x89) != 0 {
+                platform::write_f32(
+                    player + ACTOR_ANIM_RATE,
+                    ANIM_RATE_BOOST * platform::read_f32(player + ACTOR_ANIM_RATE),
+                );
+            }
+        } else {
+            // observed 0x8004BBB0: terrain byte at +0x348 indexes the
+            // 16-entry direction/scale table at 0x8042B840.
+            let terrain = platform::read_u8(player + 0x348) as usize;
+            let scaled = platform::read_f32(player + ACTOR_SPEED)
+                * platform::read_f32(ANIM_DIR_SCALE + terrain * 4);
+            if scaled < 0.0 {
+                let model = platform::call1(0x8005_7650, player as u32) as usize;
+                platform::write_f32(
+                    player + ACTOR_ANIM_RATE,
+                    platform::read_f32(model + 0x18),
+                );
+                if platform::call2(0x8005_6CF0, player as u32, 0x89) == 0 {
+                    return;
+                }
+                platform::write_f32(
+                    player + ACTOR_ANIM_RATE,
+                    ANIM_RATE_BOOST * platform::read_f32(player + ACTOR_ANIM_RATE),
+                );
+                return;
+            }
+        }
+    }
+
+    fn_8004c1e0(player, param_2);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004C1E0 - scale the animation rate from the pose state
+// ---------------------------------------------------------------------------
+
+/// Scales `+0x11C` (animation rate) by one of `0.375`, `0.25` or `0.004`
+/// according to the three-way pose state and the movement entry.
+///
+/// It only acts when [`fn_8004bf00`] returns `1`, or `2` with `param_2 == 1`.
+/// With a zero target speed `+0x110`, a fast-animation or `0.5 <= |speed|`
+/// gate chooses `0.375`, otherwise the rate becomes `0.004`. With a non-zero
+/// target, a negative `speed * target` still applies `0.375`; otherwise the
+/// low-speed (`|speed| < 0.5`) case applies `0.25`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004C1E0` at `0x8004C1E0` (292 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004c1e0_FUN_8004c1e0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: forwarded from [`fn_8004bac0`]; `1` treats pose state `2` as
+///   active.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x11C`; calls [`fn_8004bf00`] and [`fn_8004b1a0`].
+///
+/// # Safety
+/// `player` must point to a readable/writable player object.
+///
+/// # Confidence
+/// high - every constant and branch was checked against the instruction
+/// stream at `0x8004C1E0..0x8004C304`.
+pub unsafe fn fn_8004c1e0(player: usize, param_2: u32) {
+    let pose = fn_8004bf00(player, 0);
+    if pose != 1 && !(pose == 2 && param_2 == 1) {
+        return;
+    }
+
+    let target = platform::read_f32(player + ACTOR_SPEED_TARGET);
+    if target == 0.0 {
+        // observed 0x8004C2A8: fast animation or |speed| >= 0.5 keeps 0.375.
+        if fn_8004b1a0(player) != 0
+            || 0.5 <= platform::read_f32(player + ACTOR_SPEED).abs()
+        {
+            platform::write_f32(
+                player + ACTOR_ANIM_RATE,
+                ANIM_RATE_DAMP * platform::read_f32(player + ACTOR_ANIM_RATE),
+            );
+        } else {
+            platform::write_f32(player + ACTOR_ANIM_RATE, ANIM_RATE_STOP);
+        }
+        return;
+    }
+
+    if 0.0 <= platform::read_f32(player + ACTOR_SPEED) * target {
+        if param_2 != 0 {
+            return;
+        }
+        if fn_8004b1a0(player) == 0 {
+            if platform::read_f32(player + ACTOR_SPEED).abs() < 0.5 {
+                platform::write_f32(
+                    player + ACTOR_ANIM_RATE,
+                    ANIM_RATE_DAMP_LOW * platform::read_f32(player + ACTOR_ANIM_RATE),
+                );
+            }
+        } else {
+            platform::write_f32(
+                player + ACTOR_ANIM_RATE,
+                ANIM_RATE_DAMP * platform::read_f32(player + ACTOR_ANIM_RATE),
+            );
+        }
+    } else {
+        platform::write_f32(
+            player + ACTOR_ANIM_RATE,
+            ANIM_RATE_DAMP * platform::read_f32(player + ACTOR_ANIM_RATE),
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004C480 - choose the ground/air speed source
+// ---------------------------------------------------------------------------
+
+/// Updates the target speed `+0x114` from the model or the landing helper.
+///
+/// When event flag `0x98` is clear, the ground flag bit `0x00000001` of
+/// `+0x10D4` selects between [`fn_8004c4f0`] (flag clear) and the actor's
+/// vtable `+0x3C4` first float (flag set).
+///
+/// # Original
+/// - Ghidra: `FUN_8004C480` at `0x8004C480` (108 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004c480_FUN_8004c480.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x114`; may call [`fn_8004c4f0`] or the vtable `+0x3C4` method.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable when the flag is set.
+///
+/// # Confidence
+/// high - the branch and the `lfs 0(r3)` copy were verified in `main.elf`.
+pub unsafe fn fn_8004c480(player: usize) {
+    if platform::call2(0x8005_6CF0, player as u32, 0x98) != 0 {
+        return;
+    }
+    if (platform::read_u32(player + ACTOR_FLAGS) & 1) == 0 {
+        fn_8004c4f0(player);
+    } else {
+        let model = call_actor_slot1(player, 0x3C4) as usize;
+        platform::write_f32(player + 0x114, platform::read_f32(model));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004C560 - landing-speed table (stride 0x14)
+// ---------------------------------------------------------------------------
+
+/// Picks the landing-speed entry whose threshold is below `+0xEC`.
+///
+/// The actor's vtable `+0x3C4` returns a structure: `+0x44` is the default
+/// speed, `+0x04 + i*4` are five thresholds, and `+0x30 + i*4` the matching
+/// speeds. The function copies the first threshold that is strictly below
+/// `+0xEC`; when none matches it leaves the default in place.
+///
+/// # Original
+/// - Ghidra: `FUN_8004C560` at `0x8004C560` (184 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004c560_FUN_8004c560.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x114`; calls vtable `+0x3C4` up to eleven times.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable whose `+0x3C4` method returns a
+/// readable structure.
+///
+/// # Confidence
+/// high - the loop bound, strides and stores were verified in `main.elf`.
+pub unsafe fn fn_8004c560(player: usize) {
+    let table = call_actor_slot1(player, 0x3C4) as usize;
+    platform::write_f32(player + 0x114, platform::read_f32(table + 0x44));
+
+    let mut i = 0usize;
+    while i < 5 {
+        // The original re-invokes the virtual getter for every probe.
+        let table = call_actor_slot1(player, 0x3C4) as usize;
+        if platform::read_f32(table + 4 + i * 4) < platform::read_f32(player + 0xEC) {
+            let table = call_actor_slot1(player, 0x3C4) as usize;
+            platform::write_f32(
+                player + 0x114,
+                platform::read_f32(table + 0x30 + i * 4),
+            );
+            return;
+        }
+        i += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004C620 - landing-speed table (stride 0x18)
+// ---------------------------------------------------------------------------
+
+/// Picks the landing-speed entry from the alternate table layout.
+///
+/// This is the sibling of [`fn_8004c560`]: it first requests movement mode `4`
+/// from `0x8005E460` when `+0xEC <= 1.5`, then copies the default `+0x2C` and
+/// probes five thresholds at `+0x04 + i*4`, storing `+0x18 + i*4` on a match.
+///
+/// # Original
+/// - Ghidra: `FUN_8004C620` at `0x8004C620` (220 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004c620_FUN_8004c620.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call `0x8005E460(+0xEA4, 4)`; writes `+0x114`; calls vtable `+0x3C4`.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable and `+0xEA4` a live movement state.
+///
+/// # Confidence
+/// high - the `1.5` threshold (`0x8042B89C`), offsets and loop were verified.
+pub unsafe fn fn_8004c620(player: usize) {
+    if platform::read_f32(player + 0xEC) <= 1.5 {
+        platform::call2(0x8005_E460, (player + ACTOR_MOVE_STATE) as u32, 4);
+    }
+
+    let table = call_actor_slot1(player, 0x3C4) as usize;
+    platform::write_f32(player + 0x114, platform::read_f32(table + 0x2C));
+
+    let mut i = 0usize;
+    while i < 5 {
+        let table = call_actor_slot1(player, 0x3C4) as usize;
+        if platform::read_f32(table + 4 + i * 4) < platform::read_f32(player + 0xEC) {
+            let table = call_actor_slot1(player, 0x3C4) as usize;
+            platform::write_f32(
+                player + 0x114,
+                platform::read_f32(table + 0x18 + i * 4),
+            );
+            return;
+        }
+        i += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004CB30 - landing-smoke dispatcher
+// ---------------------------------------------------------------------------
+
+/// Spawns the landing smoke/sound variant for the current player state.
+///
+/// State `7` delegates to [`fn_8004cd20`] (the state-7 smoke path). State `5`
+/// builds a scale vector (`1.0`, or `0.6` in water, or `0.8` on ground) and
+/// calls `0x8008FB60`; every other state calls `0x8008FC40` with the same
+/// effect-name table but no scale vector.
+///
+/// # Original
+/// - Ghidra: `FUN_8004CB30` at `0x8004CB30` (220 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004cb30_FUN_8004cb30.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: variant index into the `state * 3 + variant` name table
+///   (usually `0`, `1` or `2`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May spawn an effect and set no actor fields.
+///
+/// # Safety
+/// The table index is unchecked; `state * 3 + param_2` must stay inside the
+/// 30-entry table at `0x80307D8C`.
+///
+/// # Confidence
+/// medium - the branch, scales and name table were verified; the trigger roles
+/// are inferred from the `Wm_mr_landsmoke*` strings.
+pub unsafe fn fn_8004cb30(player: usize, param_2: u32) {
+    let state = platform::read_i32(player + ACTOR_STATE);
+    if state == 7 {
+        // observed: Ghidra prints 0x8004CD20() without an argument; `r3` is
+        // still `player` at the call.
+        let _ = fn_8004cd20(player);
+        return;
+    }
+
+    let index = (state as usize) * 3 + param_2 as usize;
+    let name = platform::read_u32(LAND_SMOKE_TABLE + index * 4);
+    let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+
+    if state == 5 {
+        let mut scale = 1.0f32;
+        let stage = platform::read_i32(player + ACTOR_STAGE);
+        if stage == 3 {
+            scale = LAND_SMOKE_SCALE_WATER;
+        } else if stage == 0 {
+            scale = LAND_SMOKE_SCALE_GROUND;
+        }
+        let mut scale3 = crate::platform::GuestLocal::new( [0u32; 3]);
+        for slot in scale3.iter_mut() {
+            *slot = scale.to_bits();
+        }
+        call6(
+            0x8008_FB60,
+            owner,
+            name,
+            0,
+            (player + ACTOR_POS) as u32,
+            0,
+            scale3.as_ptr() as u32,
+        );
+    } else {
+        call6(
+            0x8008_FC40,
+            owner,
+            name,
+            0,
+            (player + ACTOR_POS) as u32,
+            0,
+            0,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004CC10 - landing-smoke effect with terrain scale
+// ---------------------------------------------------------------------------
+
+/// Spawns `Wm_mr_cmnlandsmoke` (or the sound-only variant) at the actor
+/// position, using a terrain-dependent scale.
+///
+/// The position is `(+0xAC, +0xB0, +0xB4)`; when the scene query
+/// `0x800CD2C0(player)` is non-zero, `+0x38F` is zero and `+0x1035 == 1`, the
+/// Z coordinate is replaced by `3700.0`. The scale is one word from the BSS
+/// table `0x80370DA8`, indexed by a terrain byte reached through
+/// `+0xDE8 -> +0x04 -> +0x152`.
+///
+/// If flag `0x04000000` of `+0x10D4` is clear, `Wm_mr_cmnlandsmoke` is spawned.
+/// Otherwise state `7` delegates to [`fn_8004cd20`], and when the
+/// `0x18000000` mask is clear `Wm_mr_cmnsndlandsmk` is spawned instead.
+///
+/// # Original
+/// - Ghidra: `FUN_8004CC10` at `0x8004CC10` (272 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004cc10_FUN_8004cc10.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One scene query (`0x800CD2C0`) and at most one effect call
+/// (`0x8008FB60`, six arguments); may call [`fn_8004cd20`].
+///
+/// # Safety
+/// `player + 0xDE8` and its `+0x04` object must be readable; the terrain index
+/// is unchecked against the table size.
+///
+/// # Confidence
+/// medium - the branches, flags and string names are observed; the terrain
+/// table's exact length is unknown.
+pub unsafe fn fn_8004cc10(player: usize) {
+    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    position[0] = platform::read_u32(player + ACTOR_POS);
+    position[1] = platform::read_u32(player + ACTOR_POS + 4);
+    position[2] = platform::read_u32(player + ACTOR_POS + 8);
+
+    // observed 0x8004CC3C: `r3` is still `player`; Ghidra drops the argument.
+    if platform::call1(0x800C_D2C0, player as u32) != 0
+        && platform::read_u8(player + 0x38F) == 0
+        && platform::read_u8(player + 0x1035) == 1
+    {
+        position[2] = LAND_SMOKE_Z.to_bits();
+    }
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let terrain_object = platform::read_u32(sub + 4) as usize;
+    let terrain = platform::read_u8(terrain_object + 0x152) as usize;
+    let scale = platform::read_u32(TERRAIN_SCALE_TABLE + terrain * 4);
+    let scale3 = crate::platform::GuestLocal::new( [scale; 3]);
+    let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+
+    if (platform::read_u32(player + ACTOR_FLAGS) & 0x0400_0000) == 0 {
+        call6(
+            0x8008_FB60,
+            owner,
+            b"Wm_mr_cmnlandsmoke\0".as_ptr() as u32,
+            0,
+            position.as_ptr() as u32,
+            0,
+            scale3.as_ptr() as u32,
+        );
+    } else if platform::read_i32(player + ACTOR_STATE) == 7 {
+        let _ = fn_8004cd20(player);
+    } else if (platform::read_u32(player + ACTOR_FLAGS) & 0x1800_0000) == 0 {
+        call6(
+            0x8008_FB60,
+            owner,
+            b"Wm_mr_cmnsndlandsmk\0".as_ptr() as u32,
+            0,
+            position.as_ptr() as u32,
+            0,
+            scale3.as_ptr() as u32,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004CF20 - slip-smoke effect
+// ---------------------------------------------------------------------------
+
+/// Spawns the slip smoke for the current state, or foot-water when state is 5.
+///
+/// State `5` delegates to [`fn_8004ce70`] with the owner object at `+0x820`.
+/// Every other state asks `0x800D5790` for the actor sub-object's position
+/// (one float) and calls `0x8008FC80` with the `Wm_mr_slipsmoke*` name selected
+/// by `state * 2 + (stage != 3)`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004CF20` at `0x8004CF20` (164 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004cf20_FUN_8004cf20.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800D5790` and the effect spawner `0x8008FC80`; may call
+/// [`fn_8004ce70`].
+///
+/// # Safety
+/// `player + 0xDE8` must lead to a live actor sub-object.
+///
+/// # Confidence
+/// medium - the index expression and table base `0x80307F18` are observed; the
+/// `state * 2` grouping is inferred from the string pairs.
+pub unsafe fn fn_8004cf20(player: usize) {
+    if platform::read_i32(player + ACTOR_STATE) == 5 {
+        fn_8004ce70(player, (player + 0x820) as u32);
+        return;
+    }
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let owner_object = platform::read_u32(sub + 4);
+    let mut position = crate::platform::GuestLocal::new( [0u32; 5]);
+    platform::call3(0x800D_5790, owner_object, position.as_mut_ptr() as u32, 1);
+
+    let state = platform::read_i32(player + ACTOR_STATE);
+    let stage_is_not_water = (platform::read_i32(player + ACTOR_STAGE) != 3) as isize;
+    let index = (state as isize) * 2 + stage_is_not_water;
+    let name = platform::read_u32((SLIP_SMOKE_TABLE as isize + index * 4) as usize);
+    let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+
+    call7(
+        0x8008_FC80,
+        owner,
+        (player + 0x820) as u32,
+        name,
+        0,
+        position.as_mut_ptr() as u32,
+        0,
+        0,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004D040 - turn effect and turn-sound table
+// ---------------------------------------------------------------------------
+
+/// Plays the turn sound/effect for the current state and refreshes the turn
+/// smoke when the actor is moving.
+///
+/// While `+0x10C` is non-zero the function lazily fills the 13-byte sound-id
+/// table at `0x803546F8` and calls `0x80057F60(player, table[state], 0)`.
+/// It then asks `0x800D5790` for the scene position. Unless state is `5` and
+/// the actor is still above `+0x1138 - 4.0`, it either reuses the active
+/// interface at `+0x494` (when `+0x5AC == 1` and `+0x5A8 == state`) or spawns
+/// the `Wm_mr_turn_*` effect and records that state.
+///
+/// # Original
+/// - Ghidra: `FUN_8004D040` at `0x8004D040` (456 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004d040_FUN_8004d040.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the BSS table `0x803546F8`, the BSS flag `0x80429C8A`, `+0x5A8` and
+/// `+0x5AC`; calls the interface's `+0xB0` slot or `0x8008FBF0`.
+///
+/// # Safety
+/// The state index into `0x803546F8` and `0x80308188` is unchecked; the
+/// interface at `+0x494` must be live when `+0x5AC == 1`.
+///
+/// # Confidence
+/// medium - the table contents, state fields and branches were read from the
+/// image; the semantic meaning of state `5` is inferred.
+pub unsafe fn fn_8004d040(player: usize) {
+    let initial_state = platform::read_i32(player + ACTOR_STATE);
+
+    if platform::read_f32(player + ACTOR_SPEED) != 0.0 {
+        if platform::read_u8(TURN_SOUND_TABLE_READY) == 0 {
+            // observed 0x8004D068..0x8004D0AC: 13 sound ids, first-use init.
+            const IDS: [u8; 13] = [
+                0xEC, 0xEE, 0xEF, 0xED, 0xEC, 0xF0, 0xEC, 0xEF, 0xEC, 0xEF, 0xEC, 0xEC, 0xEC,
+            ];
+            for (i, id) in IDS.iter().enumerate() {
+                platform::write_u8(TURN_SOUND_TABLE + i, *id);
+            }
+            platform::write_u8(TURN_SOUND_TABLE_READY, 1);
+        }
+        let sound = platform::read_u8(TURN_SOUND_TABLE + initial_state as usize) as u32;
+        platform::call3(0x8005_7F60, player as u32, sound, 0);
+    }
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let owner_object = platform::read_u32(sub + 4);
+    let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+    platform::call3(0x800D_5790, owner_object, position.as_mut_ptr() as u32, 1);
+
+    // observed 0x8004D0A8: the state is re-read after the scene query.
+    let state = platform::read_i32(player + ACTOR_STATE);
+    if state == 5
+        && !(platform::read_f32(player + 0x1138) - 4.0
+            <= platform::read_f32(player + ACTOR_POS + 4))
+    {
+        fn_8004d210(player);
+        return;
+    }
+
+    let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
+    let scale = platform::read_u32(ANIM_RATE_TABLE_C + (raw_scale as u8 as usize) * 4);
+    let scale3 = crate::platform::GuestLocal::new( [scale; 3]);
+
+    if platform::read_u8(player + 0x5AC) == 1
+        && platform::read_i32(player + 0x5A8) == state
+    {
+        // observed 0x8004D0C4: four-argument call through the interface's
+        // `+0xB0` slot; `r3` is the interface at `player + 0x494`.
+        let interface = player + 0x494;
+        let vtable = platform::read_u32(interface) as usize;
+        let method = platform::read_u32(vtable + 0xB0) as usize;
+        platform::call4(
+            method,
+            interface as u32,
+            position.as_mut_ptr() as u32,
+            0,
+            0,
+        );
+    } else {
+        let terrain = platform::read_u8(player + 0x348) as usize;
+        let index = (state as usize) * 2 + terrain;
+        let name = platform::read_u32(TURN_EFFECT_TABLE + index * 4);
+        let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+        call7(
+            0x8008_FBF0,
+            owner,
+            (player + 0x494) as u32,
+            name,
+            0,
+            position.as_mut_ptr() as u32,
+            0,
+            scale3.as_ptr() as u32,
+        );
+        record_turn_state(player);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004D260 - foot-effect spawner
+// ---------------------------------------------------------------------------
+
+/// Spawns the terrain foot effect for states `1..3`, `5`, `7` and `9`.
+///
+/// The gate requires the `0x18000000` mask to be clear and event flag `0x62`
+/// to be set, followed by one of the listed states. The effect name comes from
+/// the `Wm_mr_foot_*` pointer table at `0x80308248`, the position from
+/// `0x800D5790`, and the scale from the low byte of the actor's `+0xE8` slot
+/// through `0x802EEAE4`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004D260` at `0x8004D260` (236 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004d260_FUN_8004d260.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One scene query and one `0x8008FBA0` effect call (seven arguments).
+///
+/// # Safety
+/// `player + 0xDE8` must lead to a live scene object; the state index is
+/// unchecked against the six meaningful table entries.
+///
+/// # Confidence
+/// medium - the gates, state list, table and string family are observed.
+pub unsafe fn fn_8004d260(player: usize) {
+    if (platform::read_u32(player + ACTOR_FLAGS) & 0x1800_0000) != 0 {
+        return;
+    }
+    if platform::call2(0x8005_6CF0, player as u32, 0x62) == 0 {
+        return;
+    }
+
+    let state = platform::read_i32(player + ACTOR_STATE);
+    let allowed = (state > 0 && state < 4) || state == 5 || state == 7 || state == 9;
+    if !allowed {
+        return;
+    }
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let owner_object = platform::read_u32(sub + 4);
+    let mut position = crate::platform::GuestLocal::new( [0u32; 6]);
+    platform::call3(
+        0x800D_5790,
+        owner_object,
+        position.as_mut_ptr() as u32,
+        1,
+    );
+
+    let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
+    let scale = platform::read_u32(ANIM_RATE_TABLE_D + (raw_scale as u8 as usize) * 4);
+    let scale3 = crate::platform::GuestLocal::new( [scale; 3]);
+    let name = platform::read_u32(FOOT_EFFECT_TABLE + (state as usize) * 4);
+    let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+
+    call7(
+        0x8008_FBA0,
+        owner,
+        (player + 0xA70) as u32,
+        name,
+        0,
+        position.as_mut_ptr() as u32,
+        0,
+        scale3.as_ptr() as u32,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004D350 - sand splash, quicksand and sand-dive effects
+// ---------------------------------------------------------------------------
+
+/// Emits the three sand/water effects around the actor.
+///
+/// Event flags `0x4E` and `0x4B` disable the whole function. The first effect
+/// (`Wm_mr_sandsplash`) appears when the `0x18000000` mask is set without
+/// `0x20000000`, or when event flag `0x0E` is set. `Wm_mr_quicksand` appears
+/// when bit `0x10000000` is set. The final sand-dive effect requires the mask,
+/// a clear second flag word, the actor below `+0x1144 - 8.0` and `+0x1054`
+/// negative; its variant and speed reset come from `+0x1090`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004D350` at `0x8004D350` (444 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004d350_FUN_8004d350.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to three `0x8008FBA0` / `0x8008FB60` calls, one `0x8006CED0` position
+/// query, and a possible `+0x10C = 0.0` reset.
+///
+/// # Safety
+/// `player + 0xDE8` must lead to a live scene object; the sand-dive table
+/// index is unchecked.
+///
+/// # Confidence
+/// medium - the flags, constants and table are observed; "quicksand" and
+/// "sand dive" roles come from the effect strings.
+pub unsafe fn fn_8004d350(player: usize) {
+    if platform::call2(0x8005_6CF0, player as u32, 0x4E) != 0 {
+        return;
+    }
+    if platform::call2(0x8005_6CF0, player as u32, 0x4B) != 0 {
+        return;
+    }
+
+    let flags = platform::read_u32(player + ACTOR_FLAGS);
+    let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let owner_object = platform::read_u32(sub + 4);
+
+    if ((flags & 0x1800_0000) != 0 && (flags & 0x2000_0000) == 0)
+        || platform::call2(0x8005_6CF0, player as u32, 0x0E) != 0
+    {
+        let mut position = crate::platform::GuestLocal::new( [0u32; 6]);
+        platform::call3(
+            0x800D_5790,
+            owner_object,
+            position.as_mut_ptr() as u32,
+            8,
+        );
+        call7(
+            0x8008_FBA0,
+            owner,
+            (player + 0xB98) as u32,
+            b"Wm_mr_sandsplash\0".as_ptr() as u32,
+            0,
+            position.as_mut_ptr() as u32,
+            0,
+            0,
+        );
+    }
+
+    if (flags & 0x1000_0000) != 0 {
+        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        platform::call2(
+            0x8006_CED0,
+            position.as_mut_ptr() as u32,
+            player as u32,
+        );
+        call7(
+            0x8008_FBA0,
+            owner,
+            (player + 0xCC0) as u32,
+            b"Wm_mr_quicksand\0".as_ptr() as u32,
+            0,
+            position.as_mut_ptr() as u32,
+            0,
+            0,
+        );
+    }
+
+    if (flags & 0x1800_0000) != 0
+        && (platform::read_u32(player + 0x10DC) & 0x1800_0000) == 0
+        && platform::read_f32(player + 0x1144) - 8.0 < platform::read_f32(player + ACTOR_POS + 4)
+        && platform::read_f32(player + 0x1054) < 0.0
+    {
+        let mut variant = 2u32;
+        let stage = platform::read_i32(player + ACTOR_STAGE);
+        if (platform::read_f32(player + 0x1054) < -4.0
+            || 58.0 + platform::read_f32(player + 0x1144)
+                < platform::read_f32(player + 0x105C))
+            && stage != 3
+        {
+            // observed 0x8004D420: `cntlzw(stage) >> 5` is 1 only for stage 0.
+            variant = (stage == 0) as u32;
+            platform::write_f32(player + ACTOR_SPEED, 0.0);
+        }
+
+        let position = crate::platform::GuestLocal::new( [
+            platform::read_u32(player + ACTOR_POS),
+            platform::read_u32(player + 0x1144),
+            platform::read_u32(player + ACTOR_POS + 8),
+        ]);
+        let name = platform::read_u32(SAND_DIVE_TABLE + (variant as usize) * 4);
+        call6(
+            0x8008_FB60,
+            owner,
+            name,
+            0,
+            position.as_ptr() as u32,
+            0,
+            0,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004D510 - sand-dive position guard
+// ---------------------------------------------------------------------------
+
+/// Spawns `Wm_mr_sanddive_s` when the actor is below the sand surface.
+///
+/// With the `0x18000000` mask clear the function returns `0`. Otherwise it
+/// compares `16.0 + y + +0x1030` with `+0x1144` and spawns the effect only when
+/// the sum is strictly greater.
+///
+/// # Original
+/// - Ghidra: `FUN_8004D510` at `0x8004D510` (140 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004d510_FUN_8004d510.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when the effect was spawned, `0` otherwise.
+///
+/// # Side effects
+/// One `0x8008FB60` effect call.
+///
+/// # Safety
+/// `player` must point to a readable player object.
+///
+/// # Confidence
+/// high - the `16.0` constant, comparison and return values are explicit.
+pub unsafe fn fn_8004d510(player: usize) -> u32 {
+    if (platform::read_u32(player + ACTOR_FLAGS) & 0x1800_0000) == 0 {
+        return 0;
+    }
+
+    let surface = platform::read_f32(player + 0x1144);
+    if 16.0 + platform::read_f32(player + ACTOR_POS + 4) + platform::read_f32(player + 0x1030)
+        <= surface
+    {
+        return 0;
+    }
+
+    let position = crate::platform::GuestLocal::new( [
+        platform::read_u32(player + ACTOR_POS),
+        platform::read_u32(player + 0x1144),
+        platform::read_u32(player + ACTOR_POS + 8),
+    ]);
+    let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+    call6(
+        0x8008_FB60,
+        owner,
+        b"Wm_mr_sanddive_s\0".as_ptr() as u32,
+        0,
+        position.as_ptr() as u32,
+        0,
+        0,
+    );
+    1
+}
+
+// ===========================================================================
+// Shared actor field accessors, 0x80056C70..0x80057AD0.
+//
+// These leaves are called from the motion/effect paths above and from the
+// player state machine outside this file. The event-flag trio is a bit array
+// at `+0x1014`; the others read the model-variant selector and two small
+// player fields.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 0x80056C70 - set an event flag
+// ---------------------------------------------------------------------------
+
+/// Sets bit `flag` in the actor's event-flag array at `+0x1014`.
+///
+/// # Original
+/// - Ghidra: `FUN_80056C70` at `0x80056C70` (60 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056c70_FUN_80056c70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `flag`: event-flag id; bit `flag & 31` of the word at
+///   `+0x1014 + (flag >> 5) * 4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Read-modify-writes one `u32` in the actor.
+///
+/// # Safety
+/// The flag id must select a word inside the actor's flag array; the original
+/// does no bounds check.
+///
+/// # Confidence
+/// high - the shift/mask pair is the standard PowerPC bit-array idiom.
+pub unsafe fn fn_80056c70(player: usize, flag: u32) {
+    let word = event_flag_word(player, flag);
+    let bit = flag & 0x1F;
+    platform::write_u32(word, platform::read_u32(word) | (1u32 << bit));
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056CB0 - clear an event flag
+// ---------------------------------------------------------------------------
+
+/// Clears bit `flag` in the actor's event-flag array at `+0x1014`.
+///
+/// # Original
+/// - Ghidra: `FUN_80056CB0` at `0x80056CB0` (60 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056cb0_FUN_80056cb0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `flag`: event-flag id, as in [`fn_80056c70`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Read-modify-writes one `u32` in the actor.
+///
+/// # Safety
+/// The flag id must select a word inside the actor's flag array.
+///
+/// # Confidence
+/// high - same idiom as [`fn_80056c70`], with an inverted mask.
+pub unsafe fn fn_80056cb0(player: usize, flag: u32) {
+    let word = event_flag_word(player, flag);
+    let bit = flag & 0x1F;
+    platform::write_u32(word, platform::read_u32(word) & !(1u32 << bit));
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056CF0 - test an event flag
+// ---------------------------------------------------------------------------
+
+/// Returns `1` when bit `flag` of the actor's event-flag array is set.
+///
+/// # Original
+/// - Ghidra: `FUN_80056CF0` at `0x80056CF0` (68 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056cf0_FUN_80056cf0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `flag`: event-flag id, as in [`fn_80056c70`].
+///
+/// # Returns
+/// `1` when the bit is set, `0` otherwise.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The flag id must select a word inside the actor's flag array.
+///
+/// # Confidence
+/// high - the `(-u | u) >> 31` result is the compiler's "non-zero to 1"
+/// pattern and was verified in `main.elf`.
+pub unsafe fn fn_80056cf0(player: usize, flag: u32) -> u32 {
+    let word = event_flag_word(player, flag);
+    let bit = flag & 0x1F;
+    ((platform::read_u32(word) >> bit) & 1) as u32
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057650 - model-variant float block
+// ---------------------------------------------------------------------------
+
+/// Returns the model-variant float block selected by vtable `+0x3D4`.
+///
+/// `+0x1060` is used when the virtual slot returns `0`, `+0x1064` otherwise.
+/// Both fields hold a pointer to a small float block (the callers read `+0x00`,
+/// `+0x04`, `+0x08` and `+0x18`).
+///
+/// # Original
+/// - Ghidra: `FUN_80057650` at `0x80057650` (76 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057650_FUN_80057650.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// The `u32` stored at `+0x1060` or `+0x1064`.
+///
+/// # Side effects
+/// One vtable call.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable.
+///
+/// # Confidence
+/// high - the virtual slot and the two fields are explicit.
+pub unsafe fn fn_80057650(player: usize) -> u32 {
+    if call_actor_slot1(player, 0x3D4) == 0 {
+        platform::read_u32(player + 0x1060)
+    } else {
+        platform::read_u32(player + 0x1064)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800577D0 - set the actor Z position and a flag
+// ---------------------------------------------------------------------------
+
+/// Stores `z` in the actor position and sets event flag `0x99`.
+///
+/// # Original
+/// - Ghidra: `FUN_800577D0` at `0x800577D0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800577d0_FUN_800577d0.c`
+///
+/// Ghidra prints `(double param_1, int param_2)` because it models the float
+/// argument as a double and shifts the integer parameter to `r4`. The
+/// instruction stream is `fmr f31,f1` with the object in `r3`, so the real
+/// signature is `(player, z)`; this translation uses that order.
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `z`: new world Z coordinate (`+0xB4`, the third position float).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xB4` and sets event flag `0x99`.
+///
+/// # Safety
+/// `player` must point to a writable player object.
+///
+/// # Confidence
+/// high - the float register, object register and `+0xB4` store were checked in
+/// `main.elf`.
+pub unsafe fn fn_800577d0(player: usize, z: f32) {
+    fn_80056c70(player, 0x99);
+    platform::write_f32(player + ACTOR_POS + 8, z);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057820 - clamp and store a player float
+// ---------------------------------------------------------------------------
+
+/// Clamps `value` to `[-2.0, 2.0]` and stores it at `+0x14C4`.
+///
+/// The write is skipped entirely while flag bit `0x00000001` of `+0x10D4` is
+/// set.
+///
+/// # Original
+/// - Ghidra: `FUN_80057820` at `0x80057820` (60 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057820_FUN_80057820.c`
+///
+/// Ghidra prints the argument as `(double param_1, int param_2)`; the real
+/// signature is `(player, value)` with the value in `f1`.
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `value`: value to clamp and store.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14C4` unless the flag bit is set.
+///
+/// # Safety
+/// `player` must point to a writable player object.
+///
+/// # Confidence
+/// high - both `2.0` constants (`0x8042B968`, `0x8042B8D8`) and the flag test
+/// were verified in `main.elf`.
+pub unsafe fn fn_80057820(player: usize, value: f32) {
+    if (platform::read_u32(player + ACTOR_FLAGS) & 1) != 0 {
+        return;
+    }
+    let mut clamped = value;
+    if 2.0 <= clamped {
+        clamped = 2.0;
+    }
+    if clamped <= -2.0 {
+        clamped = -2.0;
+    }
+    platform::write_f32(player + 0x14C4, clamped);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800578D0 - slip predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether the actor is fast enough to start a slip/skid.
+///
+/// Requires the movement-state query `0x8005E6F0` to return non-zero, an
+/// absolute speed above `1.3`, at least one of `+0x10E4`/`+0x10E8` to be
+/// non-zero, and [`fn_800579c0`] to accept.
+///
+/// # Original
+/// - Ghidra: `FUN_800578D0` at `0x800578D0` (164 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800578d0_FUN_800578d0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when the slip should start, `0` otherwise.
+///
+/// # Side effects
+/// Calls the movement query and [`fn_800579c0`] (which may start an effect).
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object.
+///
+/// # Confidence
+/// medium - the threshold and field tests are explicit; the slip semantics are
+/// inferred from the call to [`fn_800579c0`].
+pub unsafe fn fn_800578d0(player: usize) -> u32 {
+    let movement = platform::call1(0x8005_E6F0, (player + ACTOR_MOVE_STATE) as u32);
+    if movement == 0
+        || !(SLIP_MIN_SPEED < platform::read_f32(player + ACTOR_SPEED).abs())
+    {
+        return 0;
+    }
+
+    let eligible = platform::read_u32(player + 0x10E4) != 0
+        || platform::read_u32(player + 0x10E8) != 0;
+    if eligible && fn_800579c0(player, 1, 1) != 0 {
+        return 1;
+    }
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057AD0 - slip availability predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether the actor may enter the slip path.
+///
+/// Requires flag bit `0x00000001`, a clear `0x00000100` bit in `+0x10D8`, and
+/// [`fn_800579c0`] to accept.
+///
+/// # Original
+/// - Ghidra: `FUN_80057AD0` at `0x80057AD0` (84 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057ad0_FUN_80057ad0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when the slip path is available, `0` otherwise.
+///
+/// # Side effects
+/// May start the slip path through [`fn_800579c0`].
+///
+/// # Safety
+/// `player + 0xDE8 -> +0x04` must be readable.
+///
+/// # Confidence
+/// medium - the gates are explicit; the "availability" role is inferred from
+/// the sibling predicate.
+pub unsafe fn fn_80057ad0(player: usize) -> u32 {
+    if (platform::read_u32(player + ACTOR_FLAGS) & 1) == 0
+        || (platform::read_u32(player + ACTOR_FLAGS2) & 0x100) != 0
+        || fn_800579c0(player, 1, 1) == 0
+    {
+        0
+    } else {
+        1
+    }
+}
+
+// ===========================================================================
+// Wave-5 player actor state, damage, movement and effect helpers
+// (`0x8004A2C0..0x8004F700`).
+//
+// This cluster continues the gameplay actor immediately before and after the
+// wave-4 speed/landing functions. Field roles are the ones already documented
+// above (`+0xAC` position X, `+0xB0` Y, `+0xB4` Z, `+0x10C` speed,
+// `+0x110` speed target, `+0x11C` animation rate, `+0x111C` state) plus the
+// state-effect and knockback fields called out on each function.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// 0x8004A2C0 - conditionally copy two coordinates into the actor position
+// ---------------------------------------------------------------------------
+
+/// Queries the player's attached interface and, when it accepts the name
+/// `&DAT_8035455C`, writes the two coordinates into position X/Y.
+///
+/// The original stores the **second** float argument at `+0xAC` (X) and the
+/// **first** at `+0xB0` (Y); the Ghidra C prints the two stores in the opposite
+/// order. The indirect method at interface `+0x28` returns the object whose
+/// `+0x10` slot performs the name query.
+///
+/// # Original
+/// - Ghidra: `FUN_8004A2C0` at `0x8004A2C0` (136 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004a2c0_FUN_8004a2c0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object; the attached interface is at `+0x1464`.
+/// - `first`: value stored at `+0xB0` (Y).
+/// - `second`: value stored at `+0xAC` (X).
+///
+/// # Returns
+/// `1` when the interface accepted the name and the coordinates were written,
+/// `0` otherwise.
+///
+/// # Side effects
+/// Writes `+0xAC` / `+0xB0` on success and performs two virtual calls.
+///
+/// # Safety
+/// `player + 0x1464` must be a live interface object with a `+0x28` slot, and
+/// the returned object must have a `+0x10` name-query slot.
+///
+/// # Confidence
+/// high - both calls and the two stores were checked in `main.elf`; only the
+/// interface name's meaning is unknown.
+pub unsafe fn fn_8004a2c0(player: usize, first: f32, second: f32) -> u32 {
+    let interface = player + 0x1464;
+    let getter_vtable = platform::read_u32(interface) as usize;
+    let getter = platform::read_u32(getter_vtable + 0x28) as usize;
+    let object = platform::call1(getter, interface as u32) as usize;
+
+    let query_vtable = platform::read_u32(object) as usize;
+    let query = platform::read_u32(query_vtable + 0x10) as usize;
+    if platform::call2(query, object as u32, IFACE_NAME_8035455C) == 0 {
+        return 0;
+    }
+
+    // observed 0x8004A318/0x8004A320: f30 (the second argument) -> +0xAC,
+    // f31 (the first argument) -> +0xB0.
+    platform::write_f32(player + ACTOR_POS, second);
+    platform::write_f32(player + ACTOR_POS + 4, first);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004A400 - cancel the active state and notify the owner
+// ---------------------------------------------------------------------------
+
+/// Sets event flag `0x7F`, damps horizontal speed to 70 %, clears the speed
+/// target and the active-state counter, then sends effect `0x8A` through the
+/// player's attached interface.
+///
+/// When the owner index at `+0x38D` is non-negative, it also calls the actor's
+/// `+0x434` slot, tells the owner table `0x800D8BB0(..., 7, 0, 0)` and arms
+/// the eight-frame timer at `+0x14A8`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004A400` at `0x8004A400` (204 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004a400_FUN_8004a400.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the event flag, `+0x114`, `+0x10C`, `+0xEC`, `+0x14A4`,
+/// `+0x14A8`; performs one interface call and up to two class/owner calls.
+///
+/// # Safety
+/// `player + 0xDE8 -> +0x04` must be a live interface object, and `+0x60`
+/// must hold a vtable with a `+0x434` slot.
+///
+/// # Confidence
+/// high - the 0.7 constant at `0x8042B8F4` and every call argument were
+/// verified in `main.elf`.
+pub unsafe fn fn_8004a400(player: usize) {
+    platform::call2(0x8005_6C70, player as u32, 0x7F);
+    platform::write_f32(player + 0x114, 0.0);
+    platform::write_f32(
+        player + ACTOR_SPEED,
+        platform::read_f32(player + ACTOR_SPEED) * SPEED_FACTOR_07,
+    );
+    platform::write_f32(player + 0xEC, 0.0);
+    platform::write_u32(player + 0x14A4, 0);
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let interface = platform::read_u32(sub + 4) as usize;
+    call_interface_slot_f32x3(
+        interface,
+        0x5C,
+        platform::read_f32(EFFECT_A_80371444),
+        platform::read_f32(EFFECT_B_80371448),
+        0.0,
+        0x8A,
+    );
+
+    let owner = platform::read_u8(player + ACTOR_OWNER) as i8;
+    if owner >= 0 {
+        call_actor_slot3(player, 0x434, 0x32, 0);
+        platform::call5(
+            0x800D_8BB0,
+            OWNER_TABLE_8042A008 as u32,
+            owner as u32,
+            7,
+            0,
+            0,
+        );
+        platform::write_u32(player + 0x14A8, 8);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004A4D0 - clear the active flag and request movement mode 4
+// ---------------------------------------------------------------------------
+
+/// Clears event flag `0x7F` and asks the movement-state object at `+0xEA4` to
+/// enter mode `4`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004A4D0` at `0x8004A4D0` (60 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004a4d0_FUN_8004a4d0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears one event flag and calls `0x8005E460`.
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object.
+///
+/// # Confidence
+/// high - two calls with explicit arguments.
+pub unsafe fn fn_8004a4d0(player: usize) {
+    platform::call2(0x8005_6CB0, player as u32, 0x7F);
+    platform::call2(0x8005_E460, (player + ACTOR_MOVE_STATE) as u32, 4);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004A830 - reset motion and start effect/movement mode 7
+// ---------------------------------------------------------------------------
+
+/// Resets the horizontal/target speeds, stores `0.1` in the vertical-speed
+/// field `+0xEC`, starts event flag `0x4E`, and sends effect `7` with the BSS
+/// position pair at `0x80370E20`/`0x80370E24`.
+///
+/// Finally sets bit `0x04` of the byte at `+0x30C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004A830` at `0x8004A830` (144 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004a830_FUN_8004a830.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x114`, `+0xEC`, `+0x10C`, `+0x110`, `+0x30C`; calls
+/// `0x80057E70`, `0x80056C70` and the interface `+0x5C` method.
+///
+/// # Safety
+/// `player + 0xDE8 -> +0x04` must be a live interface object.
+///
+/// # Confidence
+/// high - all three stores and the `0.1` constant were checked.
+pub unsafe fn fn_8004a830(player: usize) {
+    platform::call3(0x8005_7E70, player as u32, 0x163, 0);
+    platform::call2(0x8005_6C70, player as u32, 0x4E);
+
+    platform::write_f32(player + 0x114, 0.0);
+    platform::write_f32(player + 0xEC, SPEED_RAMP_KNEE);
+    platform::write_f32(player + ACTOR_SPEED, 0.0);
+    platform::write_f32(player + ACTOR_SPEED_TARGET, 0.0);
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let interface = platform::read_u32(sub + 4) as usize;
+    call_interface_slot_f32x3(
+        interface,
+        0x5C,
+        platform::read_f32(EFFECT_POS_A_80370E20),
+        platform::read_f32(EFFECT_POS_B_80370E24),
+        0.0,
+        7,
+    );
+
+    let flags = platform::read_u8(player + 0x30C);
+    platform::write_u8(player + 0x30C, flags | 0x04);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004A8C0 - clear the ride/effect state
+// ---------------------------------------------------------------------------
+
+/// Clears the `u16` at `+0x100`, calls the mount/attach cleanup `0x8004A790`,
+/// clears event flags `0x4E` and `0x51`, and clears bit `0x04` of `+0x30C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004A8C0` at `0x8004A8C0` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004a8c0_FUN_8004a8c0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x100`, two event flags and `+0x30C`; calls `0x8004A790`.
+///
+/// # Safety
+/// The cleanup at `0x8004A790` must accept the player object in `r3` (the
+/// Ghidra C drops the argument, but `r3` is still the player at the call).
+///
+/// # Confidence
+/// high - field writes and the live `r3` were verified in `main.elf`.
+pub unsafe fn fn_8004a8c0(player: usize) {
+    platform::write_u16(player + 0x100, 0);
+    platform::call1(0x8004_A790, player as u32);
+    platform::call2(0x8005_6CB0, player as u32, 0x4E);
+    platform::call2(0x8005_6CB0, player as u32, 0x51);
+    let flags = platform::read_u8(player + 0x30C);
+    platform::write_u8(player + 0x30C, flags & 0xFB);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004A920 - copy a linked actor's transform when it exists
+// ---------------------------------------------------------------------------
+
+/// Looks up the actor referenced by `+0x1008` and, when it exists and the
+/// movement state is idle, copies its position, three `u16` fields (inferred
+/// rotation) and terrain byte into the player.
+///
+/// On the copy path the function also calls the class slot `+0x3AC`, clears
+/// `+0xEC`, adds the slot result to `+0xB0` (the bytes show the result is
+/// discarded and `0.0` is added instead), and copies the three `u16` fields
+/// and the `+0x348` terrain byte when event flag `0x2B` is clear.
+///
+/// # Original
+/// - Ghidra: `FUN_8004A920` at `0x8004A920` (296 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004a920_FUN_8004a920.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when the lookup or movement-state test refused the copy, `0` after a
+/// successful copy.
+///
+/// # Side effects
+/// Copies the position fields, writes `+0xEC` and possibly `+0x100`,
+/// `+0x102`, `+0x104`, `+0x348`; calls `0x80162D00`, `0x8005E6F0`,
+/// `0x80056C70`, `0x80056CF0` and two class slots.
+///
+/// # Safety
+/// `+0x1008` must be a valid lookup handle and the linked actor must be live.
+///
+/// # Confidence
+/// medium - the copied fields are explicit; the `+0x3AC` result handling is
+/// taken from the instruction stream because the Ghidra C claims it is added.
+pub unsafe fn fn_8004a920(player: usize) -> u32 {
+    let linked = platform::call1(0x8016_2D00, platform::read_u32(player + 0x1008)) as usize;
+
+    if linked == 0 {
+        call_actor_slot3(player, 0x294, IFACE_NAME_8035431C, 0);
+        return 1;
+    }
+
+    if platform::call1(0x8005_E6F0, (player + ACTOR_MOVE_STATE) as u32) != 0 {
+        call_actor_slot3(player, 0x294, ACTOR_SLOT_8035429C, 0);
+        return 1;
+    }
+
+    platform::call2(0x8005_6C70, player as u32, 0x82);
+    platform::write_f32(player + ACTOR_POS, platform::read_f32(linked + ACTOR_POS));
+    platform::write_f32(
+        player + ACTOR_POS + 4,
+        platform::read_f32(linked + ACTOR_POS + 4),
+    );
+    platform::write_f32(
+        player + ACTOR_POS + 8,
+        platform::read_f32(linked + ACTOR_POS + 8),
+    );
+
+    // observed 0x8004A9D4..0x8004A9F8: the +0x3AC result is overwritten by
+    // 0.0 before the add, so only the call's side effects survive.
+    let _ = call_actor_slot_f32_ret(player, 0x3AC);
+    let y = platform::read_f32(player + ACTOR_POS + 4);
+    platform::write_f32(player + 0xEC, 0.0);
+    platform::write_f32(player + ACTOR_POS + 4, y + 0.0);
+
+    if platform::call2(0x8005_6CF0, player as u32, 0x2B) == 0 {
+        platform::write_u16(player + 0x100, platform::read_u16(linked + 0x100));
+        platform::write_u16(player + 0x102, platform::read_u16(linked + 0x102));
+        platform::write_u16(player + 0x104, platform::read_u16(linked + 0x104));
+        platform::write_u8(player + 0x348, platform::read_u8(linked + 0x348));
+    }
+
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004AC10 - one-shot interface effect
+// ---------------------------------------------------------------------------
+
+/// Sends effect `0x93` once, while `+0x14A4` is still zero, then increments
+/// that counter and clears event flag `3`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004AC10` at `0x8004AC10` (124 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004ac10_FUN_8004ac10.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls the interface `+0x5C` method with the `f32` pair at `0x803714B0`,
+/// writes `+0x14A4`, clears event flag `3`.
+///
+/// # Safety
+/// `player + 0xDE8 -> +0x04` must be a live interface object.
+///
+/// # Confidence
+/// high - the one-shot counter and both constants were verified.
+pub unsafe fn fn_8004ac10(player: usize) {
+    if platform::read_i32(player + 0x14A4) != 0 {
+        return;
+    }
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let interface = platform::read_u32(sub + 4) as usize;
+    call_interface_slot_f32x3(
+        interface,
+        0x5C,
+        platform::read_f32(EFFECT_C_803714B0),
+        platform::read_f32(EFFECT_D_803714B4),
+        0.0,
+        0x93,
+    );
+
+    let count = platform::read_i32(player + 0x14A4);
+    platform::write_u32(player + 0x14A4, (count + 1) as u32);
+    platform::call2(0x8005_6CB0, player as u32, 3);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004AD90 - probe the ground position and choose an effect
+// ---------------------------------------------------------------------------
+
+/// Probes `0x80069270` with the three floats at sub-object `+0xCC..+0xD4` and
+/// compares the returned X against the player's X.
+///
+/// When the X coordinates are equal, `+0x348` becomes `1` (ground level
+/// matched); otherwise it becomes `0`. The Ghidra C prints `<=` for this test,
+/// but the instruction stream extracts only the `EQ` condition bit.
+///
+/// The one-shot counter `+0x14A4` then selects:
+/// * `0`: send effect `0x91` (no match) or `0x90` (match), increment to `1`;
+/// * `1`: call the class slot `+0x444`, feed the returned short to
+///   `0x8015F340(player + 0x102, value, 0x800)` and, on success, increment to
+///   `2` and clear event flag `3`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004AD90` at `0x8004AD90` (388 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004ad90_FUN_8004ad90.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x348`, `+0x14A4`, event flag `3`; performs an interface effect
+/// call and two class calls.
+///
+/// # Safety
+/// The probe global, the sub-object and the returned actor must be live.
+///
+/// # Confidence
+/// medium - the equality test was corrected from `main.elf`; the exact
+/// meaning of the probe result is inferred.
+pub unsafe fn fn_8004ad90(player: usize) {
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let object = platform::read_u32(sub + 4) as usize;
+    let mut probe = crate::platform::GuestLocal::new( [
+        platform::read_f32(object + 0xCC),
+        platform::read_f32(object + 0xD0),
+        platform::read_f32(object + 0xD4),
+    ]);
+    let hit = platform::call2(
+        0x8006_9270,
+        GROUND_PROBE_80429D50 as u32,
+        probe.as_mut_ptr() as u32,
+    ) as usize;
+
+    if hit != 0 {
+        let mut out = crate::platform::GuestLocal::new( [0.0f32; 2]);
+        let vtable = platform::read_u32(hit + ACTOR_CLASS_VTABLE) as usize;
+        let method = platform::read_u32(vtable + 0x70) as usize;
+        platform::call2(method, out.as_mut_ptr() as u32, hit as u32);
+
+        // observed 0x8004ADF0..0x8004AE18: only the EQ bit is tested.
+        if out[0] == platform::read_f32(player + ACTOR_POS) {
+            platform::write_u8(player + 0x348, 1);
+        } else {
+            platform::write_u8(player + 0x348, 0);
+        }
+    }
+
+    let stage = platform::read_i32(player + 0x14A4);
+    if stage == 0 {
+        let interface =
+            platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+        if platform::read_u8(player + 0x348) == 0 {
+            call_interface_slot_f32x3(
+                interface,
+                0x5C,
+                platform::read_f32(EFFECT_E_80371498),
+                platform::read_f32(EFFECT_F_8037149C),
+                0.0,
+                0x91,
+            );
+        } else {
+            call_interface_slot_f32x3(
+                interface,
+                0x5C,
+                platform::read_f32(EFFECT_G_8037148C),
+                platform::read_f32(EFFECT_H_80371490),
+                0.0,
+                0x90,
+            );
+        }
+        platform::write_u32(player + 0x14A4, 1);
+    } else if stage == 1 {
+        let flags = platform::read_u8(player + 0x348);
+        let raw = call_actor_slot(player, 0x444, flags as u32);
+        let value = (raw as u16 as i16) as i32;
+        if platform::call3(0x8015_F340, (player + 0x102) as u32, value as u32, 0x800) != 0 {
+            platform::write_u32(player + 0x14A4, 2);
+            platform::call2(0x8005_6CB0, player as u32, 3);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004B730 - horizontal-speed target dispatcher
+// ---------------------------------------------------------------------------
+
+/// Recomputes the target horizontal speed `+0x110` from the movement state,
+/// the model scale and the direction table at `0x8042B840`.
+///
+/// The early-out is [`fn_8004b640`] or event flag `0x96`. With no movement
+/// entry the function zeroes `+0x110`; if the actor is nearly stopped it also
+/// zeroes `+0x10C`, otherwise pose state `1` selects [`fn_8004b5e0`].
+///
+/// The entry branch uses three candidate values:
+/// * `scale * model[0]` (the model's first float),
+/// * `scale * model[8]` (the model's `+0x08` float),
+/// * `abs(speed) * scale`.
+///
+/// It picks `model[8]` when its magnitude is within the speed or the
+/// alternate-model query says so; otherwise it picks `model[0]` when
+/// `abs(speed)` reaches `abs(model[0])`, and the speed-scaled value otherwise.
+/// The flag-bit-0 branch instead combines the model value with
+/// [`fn_8004b4c0`]. A final clamp keeps `abs(+0x10C)` within `model[8]` unless
+/// event flag `0x88` is set.
+///
+/// # Original
+/// - Ghidra: `FUN_8004B730` at `0x8004B730` (624 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004b730_FUN_8004b730.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x110`, `+0x10C`, `+0x11C` indirectly through [`fn_8004b4c0`];
+/// queries `0x8005E7A0`, `0x80056CF0`, `0x8005E610` and `0x80057650`.
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object and the model getter
+/// must return a readable transform.
+///
+/// # Confidence
+/// high - the Ghidra C was checked against the full instruction stream,
+/// including the `bgt`/`blt` condition bits at `0x8004B7F8..0x8004B834`.
+pub unsafe fn fn_8004b730(player: usize) {
+    if fn_8004b640(player) != 0 || platform::call2(0x8005_6CF0, player as u32, 0x96) != 0 {
+        return;
+    }
+
+    let mut entry = crate::platform::GuestLocal::new( [0u32; 3]);
+    let has_entry = platform::call2(
+        0x8005_E7A0,
+        (player + ACTOR_MOVE_STATE) as u32,
+        entry.as_mut_ptr() as u32,
+    ) != 0;
+
+    if !has_entry {
+        platform::write_f32(player + ACTOR_SPEED_TARGET, 0.0);
+        if fn_8004b160(player) != 0 {
+            platform::write_f32(player + ACTOR_SPEED, 0.0);
+        } else if fn_8004bf00(player, 0) == 1 {
+            platform::write_f32(player + ACTOR_SPEED_TARGET, fn_8004b5e0(player));
+        }
+    } else if (platform::read_u32(player + ACTOR_FLAGS) & 1) == 0 {
+        let abs_speed = platform::read_f32(player + ACTOR_SPEED).abs();
+        let scale = platform::read_f32(ANIM_DIR_SCALE + (entry[0] as usize) * 4);
+
+        let model_a = platform::call1(0x8005_7650, player as u32) as usize;
+        let model_first = scale * platform::read_f32(model_a);
+
+        let model_b = platform::call1(0x8005_7650, player as u32) as usize;
+        let scaled_speed = abs_speed * scale;
+        let model_eighth = scale * platform::read_f32(model_b + 8);
+
+        if model_eighth.abs() <= abs_speed
+            || platform::call1(0x8005_E610, (player + ACTOR_MOVE_STATE) as u32) != 0
+        {
+            platform::write_f32(player + ACTOR_SPEED_TARGET, model_eighth);
+        } else if abs_speed <= model_first.abs() {
+            platform::write_f32(player + ACTOR_SPEED_TARGET, model_first);
+        } else {
+            platform::write_f32(player + ACTOR_SPEED_TARGET, scaled_speed);
+        }
+    } else {
+        let alternate =
+            platform::call1(0x8005_E610, (player + ACTOR_MOVE_STATE) as u32) != 0;
+        let model = platform::call1(0x8005_7650, player as u32) as usize;
+        let model_value = if alternate {
+            platform::read_f32(model + 8)
+        } else {
+            platform::read_f32(model)
+        };
+        let scale = platform::read_f32(ANIM_DIR_SCALE + (entry[0] as usize) * 4);
+        let product = scale * model_value;
+        let rate = fn_8004b4c0(player, entry[0] & 0xFF);
+        platform::write_f32(player + ACTOR_SPEED_TARGET, product * rate);
+    }
+
+    if (platform::read_u32(player + ACTOR_FLAGS) & 1) == 0
+        && platform::call2(0x8005_6CF0, player as u32, 0x88) == 0
+    {
+        let abs_speed = platform::read_f32(player + ACTOR_SPEED).abs();
+        let model = platform::call1(0x8005_7650, player as u32) as usize;
+        let limit = platform::read_f32(model + 8);
+        if limit < abs_speed {
+            let speed = platform::read_f32(player + ACTOR_SPEED);
+            if 0.0 <= speed {
+                platform::write_f32(player + ACTOR_SPEED, limit);
+            } else {
+                platform::write_f32(player + ACTOR_SPEED, -limit);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004BC80 - animation-rate selection from pose and speed
+// ---------------------------------------------------------------------------
+
+/// Chooses the animation rate `+0x11C` from the pose block at `0x8004BF80`
+/// and the direction scale table at `0x8042B840`.
+///
+/// When `abs(+0x10C)` exceeds the model's `+0x08` float the rate becomes
+/// `0.75`. Otherwise the nine-float pose block is copied and the movement
+/// entry `0x8005E7A0(+0xEA4, 0)` decides between two sets of thresholds:
+///
+/// * without an entry, a negative speed*scale selects pose word 2, a slow
+///   actor selects word 1, and a fast actor selects word 0; state `1` with
+///   `abs(speed) < 0.5` overrides with `0.004`, and event flag `0x89`
+///   multiplies the result by `3.0`;
+/// * with an entry, the pose word is selected by thresholds at
+///   `0.5`, `model[0]` and `model[+4]`, using the absolute target speed as a
+///   tie-breaker; the negative product path selects pose word 3 and applies
+///   the same `3.0` flag boost.
+///
+/// # Original
+/// - Ghidra: `FUN_8004BC80` at `0x8004BC80` (636 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004bc80_FUN_8004bc80.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x11C`; calls [`fn_8004bf00`], [`fn_8004bf80`], the model getter
+/// and the event-flag test.
+///
+/// # Safety
+/// `player + 0xEA4` must be live and the pose block must contain nine floats.
+///
+/// # Confidence
+/// high - every threshold and pose-word index was checked in `main.elf`.
+pub unsafe fn fn_8004bc80(player: usize) {
+    let abs_speed = platform::read_f32(player + ACTOR_SPEED).abs();
+    let model = platform::call1(0x8005_7650, player as u32) as usize;
+    if read_f32(model + 8) < abs_speed {
+        platform::write_f32(player + ACTOR_ANIM_RATE, ANIM_RATE_075);
+        return;
+    }
+
+    let state = fn_8004bf00(player, 0);
+    let mut pose = crate::platform::GuestLocal::new( [0.0f32; 9]);
+    fn_8004bf80(player, pose.as_mut_ptr() as usize);
+
+    let has_entry = platform::call2(
+        0x8005_E7A0,
+        (player + ACTOR_MOVE_STATE) as u32,
+        0,
+    ) != 0;
+
+    if !has_entry {
+        let direction = platform::read_f32(player + ACTOR_SPEED)
+            * platform::read_f32(
+                ANIM_DIR_SCALE + (platform::read_u8(player + 0x348) as usize) * 4,
+            );
+        let rate = if 0.0 <= direction {
+            let abs_speed = platform::read_f32(player + ACTOR_SPEED).abs();
+            let model = platform::call1(0x8005_7650, player as u32) as usize;
+            if platform::read_f32(model) <= abs_speed {
+                pose[0]
+            } else {
+                pose[1]
+            }
+        } else {
+            pose[2]
+        };
+        platform::write_f32(player + ACTOR_ANIM_RATE, rate);
+
+        if state == 1 && platform::read_f32(player + ACTOR_SPEED).abs() < SPEED_HALF {
+            platform::write_f32(player + ACTOR_ANIM_RATE, ANIM_RATE_STOP);
+        }
+        if platform::call2(0x8005_6CF0, player as u32, 0x89) != 0 {
+            let rate = platform::read_f32(player + ACTOR_ANIM_RATE);
+            platform::write_f32(player + ACTOR_ANIM_RATE, ANIM_RATE_BOOST * rate);
+        }
+        return;
+    }
+
+    let direction = platform::read_f32(player + ACTOR_SPEED)
+        * platform::read_f32(
+            ANIM_DIR_SCALE + (platform::read_u8(player + 0x348) as usize) * 4,
+        );
+    if 0.0 <= direction {
+        let abs_speed = platform::read_f32(player + ACTOR_SPEED).abs();
+        let abs_target = platform::read_f32(player + ACTOR_SPEED_TARGET).abs();
+
+        let rate = if SPEED_HALF <= abs_speed {
+            let model = platform::call1(0x8005_7650, player as u32) as usize;
+            if platform::read_f32(model) <= abs_speed {
+                let model = platform::call1(0x8005_7650, player as u32) as usize;
+                if platform::read_f32(model + 4) <= abs_speed {
+                    let model = platform::call1(0x8005_7650, player as u32) as usize;
+                    if platform::read_f32(model + 4) <= abs_target {
+                        pose[8]
+                    } else {
+                        pose[0]
+                    }
+                } else {
+                    let model = platform::call1(0x8005_7650, player as u32) as usize;
+                    if platform::read_f32(model + 4) <= abs_target {
+                        pose[7]
+                    } else {
+                        pose[0]
+                    }
+                }
+            } else if platform::call1(0x8005_E610, (player + ACTOR_MOVE_STATE) as u32) == 0 {
+                pose[5]
+            } else {
+                pose[6]
+            }
+        } else {
+            pose[4]
+        };
+        platform::write_f32(player + ACTOR_ANIM_RATE, rate);
+    } else {
+        platform::write_f32(player + ACTOR_ANIM_RATE, pose[3]);
+        if platform::call2(0x8005_6CF0, player as u32, 0x89) != 0 {
+            let rate = platform::read_f32(player + ACTOR_ANIM_RATE);
+            platform::write_f32(player + ACTOR_ANIM_RATE, ANIM_RATE_BOOST * rate);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004C310 - alternate animation-rate selection (seven-entry table)
+// ---------------------------------------------------------------------------
+
+/// Chooses `+0x11C` from the seven-entry rate table at `0x802F5580`.
+///
+/// The table has two halves of seven floats; the model-variant slot `+0x3D4`
+/// selects the second half when non-zero. A missing movement entry selects
+/// entry `0`; a negative speed*scale selects entry `6`; otherwise the
+/// thresholds `0.5`, `model[0]` and `model[+4]` select entries `1..5`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004C310` at `0x8004C310` (320 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004c310_FUN_8004c310.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x11C`; calls the model-variant slot, `0x8005E7A0`,
+/// `0x80057650` and `0x8005E610`.
+///
+/// # Safety
+/// `player + 0xEA4` must be live and the model getter must return a readable
+/// transform.
+///
+/// # Confidence
+/// high - the two table halves and all five threshold branches were checked.
+pub unsafe fn fn_8004c310(player: usize) {
+    let variant = call_actor_slot1(player, 0x3D4);
+    // observed 0x8004C35C/0x8004C360: `mulli ...,28` adds +0x1C for a
+    // non-zero variant; the Ghidra C prints the same selection as `-0x1C`.
+    let table = ALT_ANIM_RATE_TABLE + if variant != 0 { 0x1C } else { 0 };
+
+    // observed: the Ghidra stack slot is `int[4]`; only word 0 is read.
+    let mut entry = crate::platform::GuestLocal::new( [0u32; 4]);
+    let has_entry = platform::call2(
+        0x8005_E7A0,
+        (player + ACTOR_MOVE_STATE) as u32,
+        entry.as_mut_ptr() as u32,
+    ) != 0;
+
+    if !has_entry {
+        platform::write_f32(player + ACTOR_ANIM_RATE, platform::read_f32(table));
+        return;
+    }
+
+    let direction = platform::read_f32(player + ACTOR_SPEED)
+        * platform::read_f32(ANIM_DIR_SCALE + (entry[0] as usize) * 4);
+    if direction < 0.0 {
+        platform::write_f32(player + ACTOR_ANIM_RATE, platform::read_f32(table + 0x18));
+        return;
+    }
+
+    let abs_speed = platform::read_f32(player + ACTOR_SPEED).abs();
+    if abs_speed < SPEED_HALF {
+        platform::write_f32(player + ACTOR_ANIM_RATE, platform::read_f32(table + 0x04));
+        return;
+    }
+
+    let model = platform::call1(0x8005_7650, player as u32) as usize;
+    if platform::read_f32(model) <= abs_speed {
+        let model = platform::call1(0x8005_7650, player as u32) as usize;
+        let offset = if platform::read_f32(model + 4) <= abs_speed {
+            0x14
+        } else {
+            0x10
+        };
+        platform::write_f32(player + ACTOR_ANIM_RATE, platform::read_f32(table + offset));
+    } else if platform::call1(0x8005_E610, (player + ACTOR_MOVE_STATE) as u32) == 0 {
+        platform::write_f32(player + ACTOR_ANIM_RATE, platform::read_f32(table + 0x08));
+    } else {
+        platform::write_f32(player + ACTOR_ANIM_RATE, platform::read_f32(table + 0x0C));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004C780 - knockback/slide accumulator
+// ---------------------------------------------------------------------------
+
+/// Accumulates a signed slide value at `+0x14C0` while the actor is in a
+/// knockback state.
+///
+/// The lookup `0x80162D50(0x79, 0)` supplies the state object; when it is
+/// absent, or event flag `0xA0` is clear, or either movement bit
+/// `0x10000000`/`0x08000000` is set, the accumulator is cleared.
+///
+/// Otherwise a transfer curve is applied to the object's `+0x394` float:
+/// * `0.5 * curve` is the per-step delta,
+/// * `3.0 * abs(curve)` is the limit, further scaled by `0.55` or `0.45`
+///   when the flag-bit-0 branch is taken.
+///
+/// The accumulator is zeroed when it points into a blocked direction
+/// (positive with flag `0x40`, or negative with flag `0x20`). Normal control
+/// moves the accumulator when speed and accumulator have the same sign,
+/// otherwise it moves the speed; the flag-bit-0 branch transfers the whole
+/// accumulator into speed and starts a three-frame timer at `+0x14BC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004C780` at `0x8004C780` (524 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004c780_FUN_8004c780.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14C0`, `+0x10C`, `+0x14BC`, event flag `0x43`; calls
+/// `0x80162D50`, `0x80056CF0`, `0x80056C70`, `0x80056CB0` and
+/// [`fn_8004c700`].
+///
+/// # Safety
+/// The state object returned by `0x80162D50` must be live when non-zero.
+///
+/// # Confidence
+/// high - the constants `0.45/0.55/0.5/3.0` and all four branches were
+/// checked in `main.elf`.
+pub unsafe fn fn_8004c780(player: usize) {
+    let object = platform::call2(0x8016_2D50, 0x79, 0) as usize;
+    if object == 0 {
+        platform::write_f32(player + 0x14C0, 0.0);
+        return;
+    }
+
+    let flags = platform::read_u32(player + ACTOR_FLAGS);
+    if platform::call2(0x8005_6CF0, player as u32, 0xA0) == 0
+        || (flags & 0x1800_0000) != 0
+    {
+        platform::write_f32(player + 0x14C0, 0.0);
+        return;
+    }
+
+    let curve = fn_8004c700(platform::read_f32(object + 0x394));
+    let delta = SPEED_HALF * curve;
+    let mut limit = ANIM_RATE_BOOST * curve.abs();
+    let mut value = platform::read_f32(player + 0x14C0);
+
+    if (0.0 < value && (flags & 0x40) != 0) || (value < 0.0 && (flags & 0x20) != 0) {
+        value = 0.0;
+    }
+
+    if (flags & 1) == 0 {
+        if platform::call2(0x8005_6CF0, player as u32, 0x43) == 0 {
+            platform::call2(0x8005_6C70, player as u32, 0x43);
+        }
+
+        if platform::read_i32(player + 0x14BC) == 0 {
+            let speed = platform::read_f32(player + ACTOR_SPEED);
+            if 0.0 <= speed * value {
+                value += delta;
+            } else {
+                platform::write_f32(player + ACTOR_SPEED, speed + delta);
+            }
+        } else {
+            let frames = platform::read_i32(player + 0x14BC);
+            platform::write_u32(player + 0x14BC, (frames - 1) as u32);
+        }
+    } else {
+        if platform::call2(0x8005_6CF0, player as u32, 0x43) != 0 {
+            platform::call2(0x8005_6CB0, player as u32, 0x43);
+            let transferred = value;
+            value = 0.0;
+            let speed = platform::read_f32(player + ACTOR_SPEED);
+            platform::write_f32(player + ACTOR_SPEED, speed + transferred);
+        }
+
+        let factor = if platform::call2(0x8005_6CF0, player as u32, 0x5B) != 0 {
+            KNOCKBACK_LIMIT_SHORT
+        } else {
+            KNOCKBACK_LIMIT_LONG
+        };
+        limit *= factor;
+        platform::write_u32(player + 0x14BC, 3);
+        value += delta;
+    }
+
+    if limit < value {
+        value = limit;
+    } else if value < -limit {
+        value = -limit;
+    }
+    platform::write_f32(player + 0x14C0, value);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004CA60 - state-indexed sound selection
+// ---------------------------------------------------------------------------
+
+/// Selects a sound id from the state-indexed table at `0x803546C4`.
+///
+/// State `5` bypasses the table and calls `0x80057FD0(player, 0x11E,
+/// (short)abs(speed), 0)`. For every other state the function lazily fills the
+/// thirteen-entry table with ids `0xE5`/`0xE7`/`0xE8`/`0xE9`, guarded by the
+/// ready byte at `0x80429C89`, then calls `0x80057F60(player, id, 0)`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004CA60` at `0x8004CA60` (208 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004ca60_FUN_8004ca60.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Fills the BSS table and its ready byte on first use; calls one of the two
+/// sound helpers.
+///
+/// # Safety
+/// The player state must index the table in `0..13`.
+///
+/// # Confidence
+/// high - all thirteen ids and the `0x11E` argument were read from
+/// `main.elf`.
+pub unsafe fn fn_8004ca60(player: usize) {
+    if platform::read_i32(player + ACTOR_STATE) == 5 {
+        let speed = platform::read_f32(player + ACTOR_SPEED).abs();
+        platform::call4(
+            0x8005_7FD0,
+            player as u32,
+            0x11E,
+            (speed as i32 as i16 as i32) as u32,
+            0,
+        );
+        return;
+    }
+
+    if platform::read_u8(STATE_SOUND_READY) == 0 {
+        let ids = [
+            0xE5u32, 0xE8, 0xE9, 0xE7, 0xE5, 0xE5, 0xE5, 0xE9, 0xE5, 0xE9, 0xE5, 0xE5,
+            0xE5,
+        ];
+        let mut index = 0;
+        while index < ids.len() {
+            platform::write_u32(STATE_SOUND_TABLE + index * 4, ids[index]);
+            index += 1;
+        }
+        platform::write_u8(STATE_SOUND_READY, 1);
+    }
+
+    let state = platform::read_i32(player + ACTOR_STATE) as usize;
+    let id = platform::read_u32(STATE_SOUND_TABLE + state * 4);
+    platform::call3(0x8005_7F60, player as u32, id, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004D5C0 - state-indexed effect after the damage predicate
+// ---------------------------------------------------------------------------
+
+/// Plays a state-indexed effect id when the damage predicate is active.
+///
+/// The function returns unless
+/// * [`fn_8004dd00`] is non-zero or flag bit `0` of `+0x10D4` is set,
+/// * the global mode at `0x8042A204` is not `2`, and
+/// * `0x800D6AB0(player->+0xDE8->+4)` is non-zero.
+///
+/// State `5` selects the single id `0xE1`; every other state lazily fills the
+/// thirteen-entry table at `0x8035472C` (guarded by `0x80429C8B`) and calls
+/// `0x80058110(player, id)`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004D5C0` at `0x8004D5C0` (300 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004d5c0_FUN_8004d5c0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Fills the BSS table and ready byte on first use; calls the damage predicate
+/// and one effect helper.
+///
+/// # Safety
+/// `player + 0xDE8 -> +0x04` must be readable and the state must index the
+/// table in `0..13`.
+///
+/// # Confidence
+/// high - the gate order, both tables and all ids were read from `main.elf`.
+pub unsafe fn fn_8004d5c0(player: usize) {
+    let damaged = fn_8004dd00(player) != 0
+        || (platform::read_u32(player + ACTOR_FLAGS) & 1) != 0;
+    if !damaged || platform::read_i32(GLOBAL_MODE_8042A204) == 2 {
+        return;
+    }
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let object = platform::read_u32(sub + 4);
+    if platform::call1(0x800D_6AB0, object) == 0 {
+        return;
+    }
+
+    if platform::read_i32(player + ACTOR_STAGE) == 5 {
+        platform::call2(0x8005_8110, player as u32, 0xE1);
+        return;
+    }
+
+    if platform::read_u8(STATE_EFFECT_READY) == 0 {
+        let ids = [
+            199u32, 207, 203, 199, 197, 209, 215, 211, 213, 203, 217, 205, 219,
+        ];
+        let mut index = 0;
+        while index < ids.len() {
+            platform::write_u32(STATE_EFFECT_TABLE + index * 4, ids[index]);
+            index += 1;
+        }
+        platform::write_u8(STATE_EFFECT_READY, 1);
+    }
+
+    let state = platform::read_i32(player + ACTOR_STATE) as usize;
+    let id = platform::read_u32(STATE_EFFECT_TABLE + state * 4);
+    platform::call2(0x8005_8110, player as u32, id);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004DB40 - damage/state predicate dispatcher
+// ---------------------------------------------------------------------------
+
+/// Evaluates one of six named damage/state modes.
+///
+/// * `1`: `+0x1460` is non-zero and event flag `4` is set.
+/// * `2`: class slot `+0x120` is non-zero.
+/// * `3`: event flag `0x76` is set or `+0x1460` is non-zero.
+/// * `4`: class slot `+0xE0` is zero, either flag `0x72`/`0x71` is set, and
+///   the byte at `+0x3F4` is below `5`.
+/// * `5`: class slot `+0xE0` is non-zero, either flag is set, and the byte is
+///   below `8`.
+/// * `6`: either flag is set and the byte is exactly `8`.
+///
+/// Any other mode returns `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004DB40` at `0x8004DB40` (432 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004db40_FUN_8004db40.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `mode`: selector `1..6`.
+///
+/// # Returns
+/// `1` when the selected predicate holds, `0` otherwise.
+///
+/// # Side effects
+/// Calls `crate::runtime::cpp::fn_8004de30`, the event-flag test and one class
+/// slot depending on the mode.
+///
+/// # Safety
+/// `+0x60` must hold a vtable with the `+0x120`/`+0xE0` slots used here.
+///
+/// # Confidence
+/// high - the mode order and the two byte thresholds were checked against the
+/// instruction stream.
+pub unsafe fn fn_8004db40(player: usize, mode: u32) -> u32 {
+    if mode == 1 {
+        if crate::runtime::cpp::fn_8004de30(player) != 0
+            && platform::call2(0x8005_6CF0, player as u32, 4) != 0
+        {
+            return 1;
+        }
+        return 0;
+    }
+
+    if mode == 2 {
+        return (call_actor_slot1(player, 0x120) != 0) as u32;
+    }
+
+    if mode == 3 {
+        if platform::call2(0x8005_6CF0, player as u32, 0x76) != 0
+            || crate::runtime::cpp::fn_8004de30(player) != 0
+        {
+            return 1;
+        }
+        return 0;
+    }
+
+    if mode == 4 {
+        if call_actor_slot1(player, 0xE0) == 0 {
+            // observed: `||` preserves the C short-circuit (0x71 is only read
+            // when 0x72 is clear).
+            let flag = platform::call2(0x8005_6CF0, player as u32, 0x72) != 0
+                || platform::call2(0x8005_6CF0, player as u32, 0x71) != 0;
+            if flag && platform::read_u8(player + 0x3F4) < 5 {
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    if mode == 5 {
+        if call_actor_slot1(player, 0xE0) != 0 {
+            let flag = platform::call2(0x8005_6CF0, player as u32, 0x72) != 0
+                || platform::call2(0x8005_6CF0, player as u32, 0x71) != 0;
+            if flag && platform::read_u8(player + 0x3F4) < 8 {
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    if mode == 6 {
+        let flag = platform::call2(0x8005_6CF0, player as u32, 0x72) != 0
+            || platform::call2(0x8005_6CF0, player as u32, 0x71) != 0;
+        if flag && platform::read_u8(player + 0x3F4) == 8 {
+            return 1;
+        }
+    }
+
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004DD00 - any of the three primary damage modes
+// ---------------------------------------------------------------------------
+
+/// Returns `1` when any of [`fn_8004db40`] modes `1`, `2` or `3` holds.
+///
+/// # Original
+/// - Ghidra: `FUN_8004DD00` at `0x8004DD00` (108 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004dd00_FUN_8004dd00.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when one of the three modes holds, `0` otherwise.
+///
+/// # Side effects
+/// Calls [`fn_8004db40`] up to three times (short-circuit order).
+///
+/// # Safety
+/// Same requirements as [`fn_8004db40`].
+///
+/// # Confidence
+/// high - three explicit calls in order.
+pub unsafe fn fn_8004dd00(player: usize) -> u32 {
+    if fn_8004db40(player, 1) != 0
+        || fn_8004db40(player, 2) != 0
+        || fn_8004db40(player, 3) != 0
+    {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004DD70 - any of the three secondary damage modes
+// ---------------------------------------------------------------------------
+
+/// Returns `1` when any of [`fn_8004db40`] modes `4`, `5` or `6` holds.
+///
+/// # Original
+/// - Ghidra: `FUN_8004DD70` at `0x8004DD70` (108 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004dd70_FUN_8004dd70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when one of the three modes holds, `0` otherwise.
+///
+/// # Side effects
+/// Calls [`fn_8004db40`] up to three times (short-circuit order).
+///
+/// # Safety
+/// Same requirements as [`fn_8004db40`].
+///
+/// # Confidence
+/// high - three explicit calls in order.
+pub unsafe fn fn_8004dd70(player: usize) -> u32 {
+    if fn_8004db40(player, 4) != 0
+        || fn_8004db40(player, 5) != 0
+        || fn_8004db40(player, 6) != 0
+    {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004DDE0 - any damage mode
+// ---------------------------------------------------------------------------
+
+/// Returns `1` when either [`fn_8004dd00`] or [`fn_8004dd70`] reports a
+/// damage state.
+///
+/// # Original
+/// - Ghidra: `FUN_8004DDE0` at `0x8004DDE0` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004dde0_FUN_8004dde0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when any of the six modes holds, `0` otherwise.
+///
+/// # Side effects
+/// Calls [`fn_8004dd00`] and, when it returns `0`, [`fn_8004dd70`].
+///
+/// # Safety
+/// Same requirements as [`fn_8004db40`].
+///
+/// # Confidence
+/// high - the two calls and the short-circuit are explicit.
+pub unsafe fn fn_8004dde0(player: usize) -> u32 {
+    if fn_8004dd00(player) != 0 || fn_8004dd70(player) != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004F1C0 - move X toward a target and test arrival
+// ---------------------------------------------------------------------------
+
+/// Moves position X toward `*(player + 0x3FC)` and reports whether the
+/// remaining distance is at most `tolerance`.
+///
+/// The move helper `0x8015F470` receives `(player + 0xAC, target, step)`;
+/// the return test compares `abs(+0xAC - +0x3FC)` with the first float
+/// argument. The Ghidra C's `param_2` naming is shifted because it groups the
+/// two float registers into an `undefined8`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004F1C0` at `0x8004F1C0` (116 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004f1c0_FUN_8004f1c0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `tolerance`: maximum remaining X distance.
+/// - `step`: forwarded to the move helper.
+///
+/// # Returns
+/// `1` when `abs(+0xAC - +0x3FC) <= tolerance`, `0` otherwise.
+///
+/// # Side effects
+/// Writes `+0xAC` through `0x8015F470`.
+///
+/// # Safety
+/// `player + 0xAC` and `+0x3FC` must be readable/writable floats.
+///
+/// # Confidence
+/// high - the float registers at the call and the comparison were read from
+/// `main.elf`.
+pub unsafe fn fn_8004f1c0(player: usize, tolerance: f32, step: f32) -> u32 {
+    call_move_f32(
+        player + ACTOR_POS,
+        platform::read_f32(player + 0x3FC),
+        step,
+    );
+    let distance =
+        (platform::read_f32(player + ACTOR_POS) - platform::read_f32(player + 0x3FC)).abs();
+    (distance <= tolerance) as u32
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004F240 - move Y toward the offset target
+// ---------------------------------------------------------------------------
+
+/// Moves position Y toward `*(player + 0x400) + value`.
+///
+/// The move helper receives `(player + 0xB0, target, value)`, i.e. the same
+/// value is both the offset and the step.
+///
+/// # Original
+/// - Ghidra: `FUN_8004F240` at `0x8004F240` (24 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004f240_FUN_8004f240.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `value`: offset added to the field at `+0x400` and used as the step.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xB0` through `0x8015F470`.
+///
+/// # Safety
+/// `player + 0xB0` and `+0x400` must be readable/writable floats.
+///
+/// # Confidence
+/// high - the tail call's three arguments are explicit.
+pub unsafe fn fn_8004f240(player: usize, value: f32) {
+    call_move_f32(
+        player + ACTOR_POS + 4,
+        platform::read_f32(player + 0x400) + value,
+        value,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004F260 - no active damage/effect flag
+// ---------------------------------------------------------------------------
+
+/// Reports whether none of the damage modes and none of event flags `4`, `6`,
+/// `8` or `0x53` are active.
+///
+/// # Original
+/// - Ghidra: `FUN_8004F260` at `0x8004F260` (152 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004f260_FUN_8004f260.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when [`fn_8004dd00`] and all four flags are clear, `0` otherwise.
+///
+/// # Side effects
+/// Calls [`fn_8004dd00`] and up to four event-flag tests.
+///
+/// # Safety
+/// Same requirements as [`fn_8004db40`].
+///
+/// # Confidence
+/// high - the four flag ids and the call order are explicit.
+pub unsafe fn fn_8004f260(player: usize) -> u32 {
+    if fn_8004dd00(player) != 0 {
+        return 0;
+    }
+    if platform::call2(0x8005_6CF0, player as u32, 4) != 0
+        || platform::call2(0x8005_6CF0, player as u32, 6) != 0
+        || platform::call2(0x8005_6CF0, player as u32, 8) != 0
+        || platform::call2(0x8005_6CF0, player as u32, 0x53) != 0
+    {
+        return 0;
+    }
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004F670 - reset motion and start the stop effect
+// ---------------------------------------------------------------------------
+
+/// Zeroes the horizontal/target speeds, the three vertical-motion fields at
+/// `+0xE8..+0xF0`, and the `u16` at `+0x100`.
+///
+/// It then calls the actor's `+0x428` slot with `-1800.0` and starts effect
+/// `0xC4`, or `0x141` when flag `0x4000` is set.
+///
+/// # Original
+/// - Ghidra: `FUN_8004F670` at `0x8004F670` (140 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004f670_FUN_8004f670.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes five floats and one halfword; performs one class call and one
+/// `0x80057E70` call.
+///
+/// # Safety
+/// `+0x60` must hold a vtable with a `+0x428` slot that accepts one `f32`.
+///
+/// # Confidence
+/// high - the `-1800.0` constant and the flag branch were checked.
+pub unsafe fn fn_8004f670(player: usize) {
+    platform::write_f32(player + ACTOR_SPEED, 0.0);
+    platform::write_f32(player + ACTOR_SPEED_TARGET, 0.0);
+    platform::write_f32(player + 0xE8, 0.0);
+    platform::write_f32(player + 0xEC, 0.0);
+    platform::write_f32(player + 0xF0, 0.0);
+    platform::write_u16(player + 0x100, 0);
+
+    call_actor_slot_f32(player, 0x428, STOP_IMPULSE_Y);
+
+    if (platform::read_u32(player + ACTOR_FLAGS) & 0x4000) == 0 {
+        platform::call3(0x8005_7E70, player as u32, 0xC4, 0);
+    } else {
+        platform::call3(0x8005_7E70, player as u32, 0x141, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004F700 - clear two event flags
+// ---------------------------------------------------------------------------
+
+/// Clears event flags `0x2A` and `0x5E`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004F700` at `0x8004F700` (60 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004f700_FUN_8004f700.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears two bits in the event-flag array.
+///
+/// # Safety
+/// The event-flag words must be inside the object.
+///
+/// # Confidence
+/// high - two explicit calls.
+pub unsafe fn fn_8004f700(player: usize) {
+    platform::call2(0x8005_6CB0, player as u32, 0x2A);
+    platform::call2(0x8005_6CB0, player as u32, 0x5E);
+}
+
+
+// ===========================================================================
+
+
+// ---------------------------------------------------------------------------
+// 0x80051aa0 - set state/value fields
+// ---------------------------------------------------------------------------
+
+/// Sets +0x1458 to value and +0x3F4 to state.
+///
+/// # Original
+/// - Ghidra: FUN_80051AA0 at 0x80051AA0 (12 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80051aa0_FUN_80051aa0.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+/// - alue: written to +0x1458.
+/// - state: written to +0x3F4.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two stores.
+///
+/// # Safety
+/// player must be writable.
+///
+/// # Confidence
+/// high - direct stores.
+pub unsafe fn fn_80051aa0(player: usize, value: u32, state: u8) {
+    platform::write_u32(player + 0x1458, value);
+    platform::write_u8(player + 0x3F4, state);
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80051cb0 - set event flag 0x6c and clear +0x3f0
+// ---------------------------------------------------------------------------
+
+/// Sets event flag 0x6C and clears +0x3F0.
+///
+/// # Original
+/// - Ghidra: FUN_80051CB0 at 0x80051CB0 (56 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80051cb0_FUN_80051cb0.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls fn_80056c70 for flag 0x6C; writes +0x3F0 = 0.
+///
+/// # Safety
+/// player must be writable.
+///
+/// # Confidence
+/// high - calls known helper and direct store.
+pub unsafe fn fn_80051cb0(player: usize) {
+    fn_80056c70(player, 0x6c);
+    platform::write_u32(player + 0x3f0, 0);
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80051ef0 - test flag 0x72 and call fn_8004e1a0
+// ---------------------------------------------------------------------------
+
+/// If event flag 0x72 is set, calls fn_8004e1a0(player).
+///
+/// # Original
+/// - Ghidra: FUN_80051EF0 at 0x80051EF0 (64 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80051ef0_FUN_80051ef0.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls fn_80056cf0 and possibly fn_8004e1a0.
+///
+/// # Safety
+/// player must be valid.
+///
+/// # Confidence
+/// high - control flow is explicit.
+pub unsafe fn fn_80051ef0(player: usize) {
+    if fn_80056cf0(player, 0x72) != 0 {
+        fn_8004e1a0(player);
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80051fd0 - test flag 0x72 and reset animation state
+// ---------------------------------------------------------------------------
+
+/// If event flag 0x72 is set, sets +0x3F4 to 0 and calls actor vtable slot +0x294 with animation name &DAT_8035425c (param2 1).
+///
+/// # Original
+/// - Ghidra: FUN_80051FD0 at 0x80051FD0 (96 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80051fd0_FUN_80051fd0.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May write +0x3F4 and call vtable slot.
+///
+/// # Safety
+/// player must be valid.
+///
+/// # Confidence
+/// high - control flow is explicit.
+pub unsafe fn fn_80051fd0(player: usize) {
+    if fn_80056cf0(player, 0x72) != 0 {
+        platform::write_u8(player + 0x3f4, 0);
+        call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 1);
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80052030 - predicate based on flag 0x72 and state
+// ---------------------------------------------------------------------------
+
+/// Returns 1 if flag 0x72 is clear OR byte at +0x3F4 != 0, otherwise 0.
+///
+/// # Original
+/// - Ghidra: FUN_80052030 at 0x80052030 (80 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80052030_FUN_80052030.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+///
+/// # Returns
+/// 0 or 1.
+///
+/// # Safety
+/// player must be valid.
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_80052030(player: usize) -> u32 {
+    let flag = fn_80056cf0(player, 0x72);
+    if flag == 0 || platform::read_u8(player + 0x3f4) != 0 {
+        0
+    } else {
+        1
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80051d00 - send animation/effect via actor slot +0x434
+// ---------------------------------------------------------------------------
+
+/// Chooses animation id based on game state/player params and calls actor vtable slot +0x434.
+///
+/// # Original
+/// - Ghidra: FUN_80051D00 at 0x80051D00 (368 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80051d00_FUN_80051d00.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+/// - param_2: selector.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Vtable calls with selected id.
+///
+/// # Safety
+/// player must be valid.
+///
+/// # Confidence
+/// medium - uses globals (DAT_80315b98) and helpers.
+pub unsafe fn fn_80051d00(player: usize, param_2: u32) {
+    let unaff_r13 = 0x8042_f680usize; // r13 base hint
+    let iVar1: i32;
+    if param_2 == 0 {
+        // *(int *)(*(int *)(unaff_r13 + -0x59ec) + 0x1c)
+        let base = platform::read_u32((unaff_r13 as i32 - 0x59ec) as usize) as usize;
+        iVar1 = platform::read_i32(base + 0x1c);
+    } else {
+        // call FUN_8005cad0
+        let base = platform::read_u32((unaff_r13 as i32 - 0x59ec) as usize) as u32;
+        iVar1 = platform::call1(0x8005_cad0, base) as i32;
+    }
+    let mode = platform::read_u8(0x8031_5b98) as i32;
+    if mode == 1 {
+        if iVar1 < 2 {
+            call_actor_slot3(player, 0x434, 0x3c, 0);
+        } else {
+            call_actor_slot3(player, 0x434, 0x3b, 0);
+        }
+    } else if param_2 == 2 {
+        call_actor_slot3(player, 0x434, 0x3e, 0);
+    } else if iVar1 < 2 {
+        if param_2 == 0 {
+            let base = platform::read_u32((unaff_r13 as i32 - 0x59ec) as usize) as usize;
+            if platform::read_u32(base + 0x14) == 0 {
+                call_actor_slot3(player, 0x434, 0x39, 0);
+            } else {
+                call_actor_slot3(player, 0x434, 0x3a, 0);
+            }
+        } else {
+            call_actor_slot3(player, 0x434, 0x3d, 0);
+        }
+    } else {
+        call_actor_slot3(player, 0x434, 0x3b, 0);
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80053040 - set movement mode 7 and clear flags
+// ---------------------------------------------------------------------------
+
+/// Calls movement mode setter for +0xEA4 with 7, clears flags 0x76 and 0x7A.
+///
+/// # Original
+/// - Ghidra: FUN_80053040 at 0x80053040 (76 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80053040_FUN_80053040.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls fn_8005e460 (unknown addr) and event flag clears.
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_80053040(player: usize) {
+    platform::call2(0x8005_e460, (player + 0xea4) as u32, 7);
+    fn_80056cb0(player, 0x76);
+    fn_80056cb0(player, 0x7a);
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80054280 - clear flag 0x23 and +0x1010
+// ---------------------------------------------------------------------------
+
+/// Clears event flag 0x23 and sets +0x1010 to 0.
+///
+/// # Original
+/// - Ghidra: FUN_80054280 at 0x80054280 (56 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80054280_FUN_80054280.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_80054280(player: usize) {
+    fn_80056cb0(player, 0x23);
+    platform::write_u32(player + 0x1010, 0);
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x800538e0 - test flags 0x35 and 0x36
+// ---------------------------------------------------------------------------
+
+/// Returns 1 if either flag 0x35 or 0x36 is set, else 0.
+///
+/// # Original
+/// - Ghidra: FUN_800538E0 at 0x800538E0 (88 bytes)
+/// - Evidence: work/ghidra/main-gb/export/800538e0_FUN_800538e0.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_800538e0(player: usize) -> u32 {
+    if fn_80056cf0(player, 0x35) == 0 && fn_80056cf0(player, 0x36) == 0 {
+        0
+    } else {
+        1
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80052650 - check animation state vs table mask
+// ---------------------------------------------------------------------------
+
+/// Tests FUN_800557e0(player, param_2 & 0xff); if returns 0 and (flags & mask from r2 table) == 0 return 0 else 1.
+///
+/// # Original
+/// - Ghidra: FUN_80052650 at 0x80052650 (104 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80052650_FUN_80052650.c
+///
+/// # Arguments
+/// - player: gameplay player object.
+/// - param_2: selector.
+///
+/// # Confidence
+/// medium - uses tables/helpers not fully mapped.
+pub unsafe fn fn_80052650(player: usize, param_2: u32) -> u32 {
+    // unknown tables; follow control flow as observed
+    let res = platform::call2(0x8005_57e0, player as u32, param_2 & 0xff);
+    if res == 0 {
+        // test against table at r2-0x76d0 + param_2*4
+        let r2_base = 0x8043_3080usize; // common r2
+        let mask = platform::read_u32(r2_base.wrapping_sub(0x76d0) + (param_2 as usize) * 4);
+        if (platform::read_u32(player + 0x10d4) & mask) == 0 {
+            return 0;
+        }
+    }
+    1
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x800526c0 - wrapper around fn_80052650 and fn_80052500
+// ---------------------------------------------------------------------------
+
+/// If fn_80052650 returns 0, calls fn_80052500 with a constant from r2 and returns boolean; else returns 1.
+///
+/// # Original
+/// - Ghidra: FUN_800526C0 at 0x800526C0 (100 bytes)
+/// - Evidence: work/ghidra/main-gb/export/800526c0_FUN_800526c0.c
+///
+/// # Confidence
+/// medium.
+pub unsafe fn fn_800526c0(player: usize, param_2: u32) -> u32 {
+    // observed 0x800526f0: `f1 = *(f32 *)(r2 - 0x77DC)` (10.0), `r3 = player`,
+    // `r4 = param_2`, `r5 = 0`.
+    if fn_80052650(player, param_2) == 0 {
+        // observed 0x80052704: `cntlzw`/`rlwinm` turns a zero return into 1.
+        if fn_80052500(W18_TEN, player, param_2, 0) == 0 {
+            1
+        } else {
+            0
+        }
+    } else {
+        1
+    }
+}
+
+// The full `0x80052500` body now lives in the Wave 18 section at the end of
+// this module; [`fn_800526c0`] above calls it directly.
+
+
+// ---------------------------------------------------------------------------
+// 0x80050d80 - check multiple event flags
+// ---------------------------------------------------------------------------
+
+/// Returns 1 if none of flags 4,6,0x53,0x6f,0x76,0x8d are set, else 0.
+///
+/// # Original
+/// - Ghidra: FUN_80050D80 at 0x80050D80 (168 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80050d80_FUN_80050d80.c
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_80050d80(player: usize) -> u32 {
+    if fn_80056cf0(player, 4) == 0 && fn_80056cf0(player, 6) == 0 && fn_80056cf0(player, 0x53) == 0
+        && fn_80056cf0(player, 0x6f) == 0 && fn_80056cf0(player, 0x76) == 0 && fn_80056cf0(player, 0x8d) == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80053490 - get byte
+// ---------------------------------------------------------------------------
+
+/// If flags2 has bits set return +0x1035 else return 3.
+///
+/// # Original
+/// - Ghidra: FUN_80053490 at 0x80053490 (28 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80053490_FUN_80053490.c
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_80053490(player: usize) -> u8 {
+    if (platform::read_u32(player + 0x10d8) & 0x180000) != 0 {
+        platform::read_u8(player + 0x1035)
+    } else {
+        3
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x800518a0 - state transitions
+// ---------------------------------------------------------------------------
+
+/// Handles state transitions based on flags 0x6b and 0x6d.
+///
+/// # Original
+/// - Ghidra: FUN_800518A0 at 0x800518A0 (132 bytes)
+/// - Evidence: work/ghidra/main-gb/export/800518a0_FUN_800518a0.c
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_800518a0(player: usize) {
+    if fn_80056cf0(player, 0x6b) != 0 {
+        fn_80056cb0(player, 0x6b);
+        fn_80056c70(player, 0x6c);
+        fn_80051aa0(player, 2, 0);
+    }
+    if fn_80056cf0(player, 0x6d) != 0 {
+        fn_80051aa0(player, 3, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80052290 - set state 3 and call animation
+// ---------------------------------------------------------------------------
+
+/// If flag 0x72 set, sets +0x3F4=3 and calls animation slot +0x294 with &DAT_8035461C.
+///
+/// # Original
+/// - Ghidra: FUN_80052290 at 0x80052290 (108 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80052290_FUN_80052290.c
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_80052290(player: usize, param_2: u32) {
+    if fn_80056cf0(player, 0x72) != 0 {
+        platform::write_u8(player + 0x3f4, 3);
+        call_actor_slot3(player, 0x294, ANIM_NAME_8035461C as u32, param_2);
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80052300 - check interface and damage state
+// ---------------------------------------------------------------------------
+
+/// Queries interface object from +0x1418; if fails or state conditions met calls fn_8004e290.
+///
+/// # Original
+/// - Ghidra: FUN_80052300 at 0x80052300 (144 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80052300_FUN_80052300.c
+///
+/// # Confidence
+/// medium.
+pub unsafe fn fn_80052300(player: usize) {
+    let iface = platform::read_u32(player + 0x1418) as usize;
+    if iface != 0 {
+        let vtable = platform::read_u32(iface) as usize;
+        let method = platform::read_u32(vtable + 0x28) as usize;
+        let obj = platform::call1(method, iface as u32) as usize;
+        let vt2 = platform::read_u32(obj) as usize;
+        let m2 = platform::read_u32(vt2 + 0x10) as usize;
+        let res = platform::call2(m2, obj as u32, 0x8035_476c);
+        if res != 0 {
+            platform::call3(0x8004_e290, player as u32, 0x8035_4bec, 5);
+            return;
+        }
+    }
+    if fn_8004db40(player, 5) != 0 && platform::read_u8(player + 0x3f4) != 5 {
+        platform::call3(0x8004_e290, player as u32, 0x8035_4bec, 5);
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80052470 - predicate
+// ---------------------------------------------------------------------------
+
+/// Returns 1 if various conditions hold, else 0.
+///
+/// # Original
+/// - Ghidra: FUN_80052470 at 0x80052470 (132 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80052470_FUN_80052470.c
+///
+/// # Confidence
+/// high.
+pub unsafe fn fn_80052470(player: usize) -> u32 {
+    if ((platform::read_u32(player + 0x10d4) & 1) != 0) && fn_80056cf0(player, 0x14) == 0 && fn_80056cf0(player, 0x4e) == 0
+        && ((platform::read_u32(player + 0x10d4) & 0x18000000) == 0) && platform::read_i32(player + 0x468) == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x80051b40 - move vertically
+// ---------------------------------------------------------------------------
+
+/// Moves player vertically based on parameters.
+///
+/// # Original
+/// - Ghidra: FUN_80051B40 at 0x80051B40 (136 bytes)
+/// - Evidence: work/ghidra/main-gb/export/80051b40_FUN_80051b40.c
+///
+/// # Confidence
+/// medium.
+pub unsafe fn fn_80051b40(player: usize, param1_f: f32, target_ptr: *const f32) {
+    let r2_base = 0x8043_3080usize;
+    platform::write_f32(player + 0xec, param1_f);
+    let mut iVar6: i32 = 0;
+    let mut fVar1 = platform::read_f32(player + 0xb0);
+    let fVar2 = platform::read_f32(r2_base.wrapping_sub(0x7808));
+    let fVar3 = platform::read_f32(r2_base.wrapping_sub(0x76dc));
+    let fVar4 = platform::read_f32(r2_base.wrapping_sub(0x77a0));
+    loop {
+        platform::write_f32(player + 0x114, fVar3);
+        let mut fVar5 = platform::read_f32(player + 0xec) + fVar3;
+        platform::write_f32(player + 0xec, fVar5);
+        if fVar5 < fVar4 {
+            platform::write_f32(player + 0xec, fVar4);
+        }
+        fVar1 = fVar1 + platform::read_f32(player + 0xec);
+        if platform::read_f32(player + 0xec) < fVar2 && fVar1 <= unsafe{platform::read_f32(target_ptr as usize + (1) * 4)} { break; }
+        iVar6 += 1;
+        if iVar6 > 100 { break; } // prevent infinite loop if logic unexpected
+    }
+    platform::write_f32(player + 0x440, unsafe{platform::read_f32(target_ptr as usize)});
+    platform::write_f32(player + 0x444, unsafe{platform::read_f32(target_ptr as usize + (1) * 4)});
+    platform::write_f32(player + 0x448, unsafe{platform::read_f32(target_ptr as usize + (2) * 4)});
+    platform::write_i32(player + 0x44c, iVar6);
+    platform::write_f32(player + 0xec, param1_f);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800480D0 - attack effect 0x16
+// ---------------------------------------------------------------------------
+
+/// Starts the player's `0x16` attack effect, stores the animation rate at
+/// `+0x110`, and sets attack state `+0x14A8 = 8`.
+///
+/// # Original
+/// - Ghidra: `FUN_800480D0` at `0x800480D0` (152 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800480d0_FUN_800480d0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14A4`, `+0x110`, `+0x14A8` and `+0x490`; calls the interface
+/// effect slot `+0x5C` and sets event flags `0x30` and `0x97`.
+///
+/// # Safety
+/// `player` and the interface object at `[[player+0xDE8]+4]` must be live.
+///
+/// # Confidence
+/// medium - the effect id and the three-float vector are observed, their
+/// gameplay names are not.
+pub unsafe fn fn_800480d0(player: usize) {
+    let iface = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+    platform::write_u32(player + 0x14A4, 0);
+    call_interface_slot_f32x3(
+        iface,
+        0x5C,
+        platform::read_f32(EFFECT_VEC_80370ED4),
+        platform::read_f32(EFFECT_VEC_80370ED8),
+        ACTOR_ZERO,
+        0x16,
+    );
+
+    let rate = fn_8004b460(player);
+    platform::write_f32(player + 0x110, rate);
+    platform::write_u32(player + 0x14A8, 8);
+    platform::write_u8(player + 0x490, 0);
+    fn_80056c70(player, 0x30);
+    fn_80056c70(player, 0x97);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048170 - clear the 0x30/0x97 pose flags
+// ---------------------------------------------------------------------------
+
+/// Clears event flags `0x30` and `0x97` and resets the halfword at `+0x100`.
+///
+/// # Original
+/// - Ghidra: `FUN_80048170` at `0x80048170` (68 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048170_FUN_80048170.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears two event flags and writes `0` to `+0x100`.
+///
+/// # Safety
+/// `player` must be writable.
+///
+/// # Confidence
+/// high - two flag helpers and one store.
+pub unsafe fn fn_80048170(player: usize) {
+    fn_80056cb0(player, 0x30);
+    fn_80056cb0(player, 0x97);
+    platform::write_u16(player + 0x100, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048410 - attack effect 0x18
+// ---------------------------------------------------------------------------
+
+/// Starts the player's `0x18` attack effect when the pose guard
+/// `0x80047EE0` reports zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80048410` at `0x80048410` (152 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048410_FUN_80048410.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears flags `0x30` and `0x3C`, sets `+0x14A4 = 1`, and calls interface
+/// effect slot `+0x5C` with id `0x18`.
+///
+/// # Safety
+/// `player` and the interface object at `[[player+0xDE8]+4]` must be live.
+///
+/// # Confidence
+/// medium - `0x80047EE0` is printed without arguments by Ghidra; the raw
+/// stream passes `player` in `r3`.
+pub unsafe fn fn_80048410(player: usize) {
+    if platform::call1(0x8004_7EE0, player as u32) == 0 {
+        fn_80056cb0(player, 0x30);
+        if fn_80056cf0(player, 0x3C) != 0 {
+            fn_80056cb0(player, 0x3C);
+        }
+
+        let iface =
+            platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+        platform::write_u32(player + 0x14A4, 1);
+        call_interface_slot_f32x3(
+            iface,
+            0x5C,
+            platform::read_f32(EFFECT_VEC_80370EEC),
+            platform::read_f32(EFFECT_VEC_80370EF0),
+            ACTOR_ZERO,
+            0x18,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800484B0 - attack effect 0x17
+// ---------------------------------------------------------------------------
+
+/// Starts the player's `0x17` attack effect and stops horizontal and vertical
+/// speed.
+///
+/// # Original
+/// - Ghidra: `FUN_800484B0` at `0x800484B0` (160 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800484b0_FUN_800484b0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears flags `0x30`/`0x3C`, writes `+0x14A4 = 2`, zeroes `+0x10C` and
+/// `+0x110`, and calls interface effect slot `+0x5C` with id `0x17`.
+///
+/// # Safety
+/// `player` and the interface object at `[[player+0xDE8]+4]` must be live.
+///
+/// # Confidence
+/// medium - effect id and vector are observed; gameplay names are inferred.
+pub unsafe fn fn_800484b0(player: usize) {
+    if platform::call1(0x8004_7EE0, player as u32) == 0 {
+        fn_80056cb0(player, 0x30);
+        if fn_80056cf0(player, 0x3C) != 0 {
+            fn_80056cb0(player, 0x3C);
+        }
+
+        let iface =
+            platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+        platform::write_u32(player + 0x14A4, 2);
+        platform::write_f32(player + 0x10C, ACTOR_ZERO);
+        platform::write_f32(player + 0x110, ACTOR_ZERO);
+        call_interface_slot_f32x3(
+            iface,
+            0x5C,
+            platform::read_f32(EFFECT_VEC_80370EE0),
+            platform::read_f32(EFFECT_VEC_80370EE4),
+            ACTOR_ZERO,
+            0x17,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048550 - land into the 0x17 attack if the move state is free
+// ---------------------------------------------------------------------------
+
+/// Clears flag `0x30`; when the movement state at `+0xEA4` is clear, starts
+/// [`fn_800484b0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80048550` at `0x80048550` (72 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048550_FUN_80048550.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One movement-state query and one conditional effect start.
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object.
+///
+/// # Confidence
+/// high - the call target is the `0x8005E500` thunk at `0x8005E830`.
+pub unsafe fn fn_80048550(player: usize) {
+    fn_80056cb0(player, 0x30);
+    let state = (player + ACTOR_MOVE_STATE) as u32;
+    if platform::call1(0x8005_E830, state) == 0 {
+        fn_800484b0(player);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800485A0 - land into the 0x17 attack unless the player is in water
+// ---------------------------------------------------------------------------
+
+/// Like [`fn_80048550`], but only starts the attack when the movement state is
+/// clear or the player is in the special character/state combination
+/// `+0x120C == 0`, `+0x120D == 5`, `+0x120E == 1` with flag bit `0x02` set.
+///
+/// # Original
+/// - Ghidra: `FUN_800485A0` at `0x800485A0` (136 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800485a0_FUN_800485a0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears flag `0x30` and may start [`fn_800484b0`].
+///
+/// # Safety
+/// `player + 0xEA4` and the four-player array at `0x8042A1C8` must be live.
+///
+/// # Confidence
+/// medium - the three byte tests are exact; the terrain/character meaning is
+/// inferred.
+pub unsafe fn fn_800485a0(player: usize) {
+    fn_80056cb0(player, 0x30);
+    let state = (player + ACTOR_MOVE_STATE) as u32;
+    if platform::call1(0x8005_E830, state) == 0 {
+        fn_800484b0(player);
+        return;
+    }
+
+    let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
+    if platform::read_u8(players + 0x120C) == 0
+        && platform::read_u8(players + 0x120D) == 5
+        && platform::read_u8(players + 0x120E) == 1
+        && (platform::read_u32(player + 0x10D8) & 0x02) != 0
+    {
+        fn_800484b0(player);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800488F0 - ground-direction turn handler
+// ---------------------------------------------------------------------------
+
+/// Turns the player when the movement state and facing direction disagree with
+/// the horizontal speed, then plays the turn or idle animation.
+///
+/// The first block requires a strictly positive speed with `0x8005E510` and
+/// direction `0`, or a strictly negative speed with `0x8005E520` and direction
+/// `1`. The second block tests the same two helpers with the opposite speed
+/// signs. A speed of exactly zero never turns.
+///
+/// # Original
+/// - Ghidra: `FUN_800488F0` at `0x800488F0` (368 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800488f0_FUN_800488f0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: forwarded to actor slot `+0x294` on the no-turn path.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May write `+0x102`, toggle `+0x348`, and call actor slots `+0x444` and
+/// `+0x294`.
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object.
+///
+/// # Confidence
+/// high - branch order and comparisons were checked in `main.elf`.
+pub unsafe fn fn_800488f0(player: usize, param_2: u32) {
+    let area = (player + ACTOR_MOVE_STATE) as u32;
+    let speed = platform::read_f32(player + 0x10C);
+    let direction = platform::read_u8(player + 0x348);
+
+    if (platform::call1(0x8005_E510, area) != 0 && direction == 0 && speed > ACTOR_ZERO)
+        || (platform::call1(0x8005_E520, area) != 0 && direction == 1 && speed < ACTOR_ZERO)
+    {
+        let value = call_actor_slot(player, 0x444, direction as u32);
+        platform::write_u16(player + 0x102, value as u16);
+        let current = platform::read_u8(player + 0x348);
+        platform::write_u8(player + 0x348, current ^ 1);
+        call_actor_slot3(player, 0x294, TURN_NAME_8035441C as u32, 0);
+        return;
+    }
+
+    if (platform::call1(0x8005_E510, area) != 0 && direction == 0 && speed < ACTOR_ZERO)
+        || (platform::call1(0x8005_E520, area) != 0 && direction == 1 && speed > ACTOR_ZERO)
+    {
+        let value = call_actor_slot(player, 0x444, direction as u32);
+        platform::write_u16(player + 0x102, value as u16);
+        let current = platform::read_u8(player + 0x348);
+        platform::write_u8(player + 0x348, current ^ 1);
+    }
+
+    call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, param_2);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048A60 - "can start the turn effect" predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether the player is moving fast enough, and in the direction that
+/// matches the ground state, to start the `0x8035441C` turn effect.
+///
+/// # Original
+/// - Ghidra: `FUN_80048A60` at `0x80048A60` (292 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048a60_FUN_80048a60.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when the effect was started, else `0`.
+///
+/// # Side effects
+/// May call actor slot `+0x294` with `0x8035441C`.
+///
+/// # Safety
+/// `player + 0xEA4` must be a live movement-state object.
+///
+/// # Confidence
+/// high - the `0x8005E520`/`0x8005E510` pair and the strict speed edges were
+/// checked against the raw `fcmpo`/`bc` sequence.
+pub unsafe fn fn_80048a60(player: usize) -> u32 {
+    if call_actor_slot1(player, 0x3C8) != 0 {
+        return 0;
+    }
+    if fn_80056cf0(player, 0x74) != 0 {
+        return 0;
+    }
+
+    let speed = platform::read_f32(player + 0x10C);
+    if speed.abs() < SPEED_GATE_2_5 {
+        return 0;
+    }
+
+    if (platform::read_u32(player + 0x10D4) & 0x0080_0000) == 0 {
+        call_actor_slot3(player, 0x294, TURN_NAME_8035441C as u32, 0);
+        return 1;
+    }
+
+    let area = (player + ACTOR_MOVE_STATE) as u32;
+    let direction = platform::read_u8(player + 0x348);
+    if (speed < ACTOR_ZERO && platform::call1(0x8005_E520, area) != 0 && direction == 0)
+        || (speed > ACTOR_ZERO && platform::call1(0x8005_E510, area) != 0 && direction == 1)
+    {
+        call_actor_slot3(player, 0x294, TURN_NAME_8035441C as u32, 0);
+        return 1;
+    }
+
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048BA0 - restart the turn animation
+// ---------------------------------------------------------------------------
+
+/// Queries actor slot `+0x444` with the facing byte, stores the result at
+/// `+0x102`, and plays the `0x8035425C` animation.
+///
+/// # Original
+/// - Ghidra: `FUN_80048BA0` at `0x80048BA0` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048ba0_FUN_80048ba0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the `+0x102` halfword and calls actor slots `+0x444` and `+0x294`.
+///
+/// # Safety
+/// `player` must have a valid class vtable at `+0x60`.
+///
+/// # Confidence
+/// high - argument registers and both slots are visible.
+pub unsafe fn fn_80048ba0(player: usize) {
+    let direction = platform::read_u8(player + 0x348);
+    let value = call_actor_slot(player, 0x444, direction as u32);
+    platform::write_u16(player + 0x102, value as u16);
+    call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048D70 - Wm_mr_drop effect
+// ---------------------------------------------------------------------------
+
+/// Spawns the `Wm_mr_drop` effect at `player+0x5B0`, scaled by the table at
+/// `0x802EEA68`.
+///
+/// # Original
+/// - Ghidra: `FUN_80048D70` at `0x80048D70` (152 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048d70_FUN_80048d70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Fills a 24-byte position buffer through `0x800D5790` and calls the effect
+/// spawner `0x8008FBA0` with seven arguments.
+///
+/// # Safety
+/// `player`, its interface object at `[[player+0xDE8]+4]`, and the effect
+/// spawner must be live.
+///
+/// # Confidence
+/// medium - the string and table are observed; the drop's gameplay trigger is
+/// inferred.
+pub unsafe fn fn_80048d70(player: usize) {
+    let source = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4);
+    let mut position = crate::platform::GuestLocal::new( [0u32; 6]);
+    platform::call3(
+        0x800D_5790,
+        source,
+        position.as_mut_ptr() as u32,
+        1,
+    );
+
+    let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
+    let scale =
+        platform::read_f32(DROP_SCALE_TABLE_802EEA68 + (raw_scale as u8 as usize) * 4);
+    let scale_vector = crate::platform::GuestLocal::new( [scale; 3]);
+    let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+
+    call7(
+        0x8008_FBA0,
+        owner,
+        (player + 0x5B0) as u32,
+        b"Wm_mr_drop\0".as_ptr() as u32,
+        0,
+        position.as_mut_ptr() as u32,
+        0,
+        scale_vector.as_ptr() as u32,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048E10 - pose-dependent flag 0xC4
+// ---------------------------------------------------------------------------
+
+/// Sets flag `0xC4` only when the pose word at `+0x1090` is neither `3` nor
+/// `0`; otherwise clears it.
+///
+/// # Original
+/// - Ghidra: `FUN_80048E10` at `0x80048E10` (36 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048e10_FUN_80048e10.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets or clears event flag `0xC4`.
+///
+/// # Safety
+/// `player` must be readable.
+///
+/// # Confidence
+/// high - one compare and two flag helpers.
+pub unsafe fn fn_80048e10(player: usize) {
+    let pose = platform::read_i32(player + 0x1090);
+    if pose != 3 && pose != 0 {
+        fn_80056c70(player, 0xC4);
+    } else {
+        fn_80056cb0(player, 0xC4);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048E40 - attack effect 0x10
+// ---------------------------------------------------------------------------
+
+/// Starts the player's `0x10` effect and writes `+0xEC = 1.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80048E40` at `0x80048E40` (104 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048e40_FUN_80048e40.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14A4 = 0`, `+0xEC = 1.0`, and calls interface effect slot `+0x5C`
+/// with id `0x10`.
+///
+/// # Safety
+/// `player` and the interface object at `[[player+0xDE8]+4]` must be live.
+///
+/// # Confidence
+/// medium - effect id and vector are observed; the meaning of `+0xEC = 1.0`
+/// is inferred.
+pub unsafe fn fn_80048e40(player: usize) {
+    let iface = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+    platform::write_u32(player + 0x14A4, 0);
+    call_interface_slot_f32x3(
+        iface,
+        0x5C,
+        platform::read_f32(EFFECT_VEC_80370E8C),
+        platform::read_f32(EFFECT_VEC_80370E90),
+        ACTOR_ZERO,
+        0x10,
+    );
+    platform::write_f32(player + 0xEC, ACTOR_ONE);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004DE50 - mark the character bit in mask B
+// ---------------------------------------------------------------------------
+
+/// Sets this player's bit in mask B, clears it in mask A, and writes `1` to
+/// `+0x1460`.
+///
+/// The index is the signed byte at `+0x38D`; `-1` means "no character" and
+/// skips the update. Ghidra prints `0x8005F900` without arguments, but the raw
+/// call passes the sign-extended index in `r3`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004DE50` at `0x8004DE50` (140 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004de50_FUN_8004de50.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Updates two SDA masks and writes `+0x1460 = 1`.
+///
+/// # Safety
+/// `0x8005F900` must return a live actor (or zero) for the index.
+///
+/// # Confidence
+/// high - the argument-passing difference was checked in `main.elf`.
+pub unsafe fn fn_8004de50(player: usize) {
+    let index = read_i8(player + ACTOR_OWNER);
+    if index == -1 {
+        return;
+    }
+
+    let target = platform::call1(0x8005_F900, index as i32 as u32) as usize;
+    if target != 0 && call_actor_slot1(target, 0xE0) == 0 {
+        let bit = 1u32 << ((index as u32) & 31);
+        let mask_a = platform::read_u32(MASK_A_80429CD0);
+        let mask_b = platform::read_u32(MASK_B_80429CD8);
+        platform::write_u32(MASK_A_80429CD0, mask_a & !bit);
+        platform::write_u32(MASK_B_80429CD8, mask_b | bit);
+    }
+
+    platform::write_u8(player + 0x1460, 1);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004DEE0 - clear the character bit in mask B
+// ---------------------------------------------------------------------------
+
+/// Sets this player's bit in mask A, clears it in mask B, and writes `0` to
+/// `+0x1460` (the inverse of [`fn_8004de50`]).
+///
+/// # Original
+/// - Ghidra: `FUN_8004DEE0` at `0x8004DEE0` (140 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004dee0_FUN_8004dee0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Updates two SDA masks and writes `+0x1460 = 0`.
+///
+/// # Safety
+/// `0x8005F900` must return a live actor (or zero) for the index.
+///
+/// # Confidence
+/// high - same shape as [`fn_8004de50`] with the masks swapped.
+pub unsafe fn fn_8004dee0(player: usize) {
+    let index = read_i8(player + ACTOR_OWNER);
+    if index == -1 {
+        return;
+    }
+
+    let target = platform::call1(0x8005_F900, index as i32 as u32) as usize;
+    if target != 0 && call_actor_slot1(target, 0xE0) == 0 {
+        let bit = 1u32 << ((index as u32) & 31);
+        let mask_a = platform::read_u32(MASK_A_80429CD0);
+        let mask_b = platform::read_u32(MASK_B_80429CD8);
+        platform::write_u32(MASK_A_80429CD0, mask_a | bit);
+        platform::write_u32(MASK_B_80429CD8, mask_b & !bit);
+    }
+
+    platform::write_u8(player + 0x1460, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004DF70 - announce the active character
+// ---------------------------------------------------------------------------
+
+/// Records character change: sets flag `0x64`, marks the SDA state word, tells
+/// the manager which character is active, and updates both live actors.
+///
+/// # Original
+/// - Ghidra: `FUN_8004DF70` at `0x8004DF70` (204 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004df70_FUN_8004df70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: when `1`, update the actors returned by `0x8005F900` and
+///   `0x8005FA60`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x8005D050(manager, index)`, writes manager `+0x80` and byte `+0x19`
+/// of the UI object, and may set event flag `0x7D` on two actors.
+///
+/// # Safety
+/// The manager, UI object, and both actor lookups must be valid.
+///
+/// # Confidence
+/// medium - the manager/UI roles are inferred from the fields used.
+pub unsafe fn fn_8004df70(player: usize, param_2: u32) {
+    fn_80056c70(player, 0x64);
+    platform::write_u32(FLAG_80429CD4, 1);
+
+    let manager = platform::read_u32(MANAGER_80429C94) as usize;
+    let index = read_i8(player + ACTOR_OWNER);
+    platform::call2(0x8005_D050, manager as u32, index as i32 as u32);
+
+    if index as i32 == platform::read_i32(manager + 0x70) {
+        let ui = platform::read_u32(UI_80429FC0) as usize;
+        platform::write_u8(ui + 0x19, 1);
+        platform::write_i32(manager + 0x80, index as i32);
+    }
+
+    if param_2 == 1 {
+        let first = platform::call1(0x8005_F900, index as i32 as u32) as usize;
+        if first != 0 {
+            fn_80056c70(first, 0x7D);
+        }
+        let second = platform::call1(0x8005_FA60, index as i32 as u32) as usize;
+        if second != 0 {
+            fn_80056c70(second, 0x7D);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E050 - release the character hold
+// ---------------------------------------------------------------------------
+
+/// When the SDA query `0x8004E040` is non-zero, ORs `0x0F` into the byte at
+/// `0x80429CF8` and clears the "hold" bits on the current and partner actors.
+///
+/// # Original
+/// - Ghidra: `FUN_8004E050` at `0x8004E050` (164 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e050_FUN_8004e050.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the SDA flag byte, clears bit `0x02` at `+0x38E` on the actors
+/// returned by `0x8005F900`/`0x8005FA60`, or bit `0x04` when `+0x38D == -1`
+/// and `+0x38C == 2`.
+///
+/// # Safety
+/// `player` and the two actor lookups must be valid.
+///
+/// # Confidence
+/// medium - the bit meanings are inferred; masks and arguments are exact.
+pub unsafe fn fn_8004e050(player: usize) {
+    // 0x8004E040 is the 12-byte leaf `(read_u32(0x80429F80) >> 1) & 1`.
+    if call0_u32(0x8004_E040) == 0 {
+        return;
+    }
+
+    let flags = platform::read_u8(BYTE_FLAGS_80429CF8);
+    platform::write_u8(BYTE_FLAGS_80429CF8, flags | 0x0F);
+
+    let index = read_i8(player + ACTOR_OWNER);
+    if index == -1 {
+        if platform::read_u8(player + 0x38C) == 2 {
+            let value = platform::read_u8(player + 0x38E);
+            platform::write_u8(player + 0x38E, value & !0x04);
+        }
+    } else {
+        let first = platform::call1(0x8005_F900, index as i32 as u32) as usize;
+        if first != 0 {
+            let value = platform::read_u8(first + 0x38E);
+            platform::write_u8(first + 0x38E, value & !0x02);
+        }
+        let second = platform::call1(0x8005_FA60, index as i32 as u32) as usize;
+        if second != 0 {
+            let value = platform::read_u8(second + 0x38E);
+            platform::write_u8(second + 0x38E, value & !0x02);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E100 - re-apply the character hold
+// ---------------------------------------------------------------------------
+
+/// Clears the low nibble of the SDA flag byte at `0x80429CF8` and sets the
+/// "hold" bits on the current and partner actors (the inverse of
+/// [`fn_8004e050`]).
+///
+/// # Original
+/// - Ghidra: `FUN_8004E100` at `0x8004E100` (156 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e100_FUN_8004e100.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the SDA flag byte and ORs `0x02` into `+0x38E` of the two actors, or
+/// `0x04` on the player when `+0x38D == -1` and `+0x38C == 2`.
+///
+/// # Safety
+/// `player` and the two actor lookups must be valid.
+///
+/// # Confidence
+/// medium - the bit meanings are inferred; masks and arguments are exact.
+pub unsafe fn fn_8004e100(player: usize) {
+    let flags = platform::read_u8(BYTE_FLAGS_80429CF8);
+    platform::write_u8(BYTE_FLAGS_80429CF8, flags & 0xF0);
+
+    let index = read_i8(player + ACTOR_OWNER);
+    if index == -1 {
+        if platform::read_u8(player + 0x38C) == 2 {
+            let value = platform::read_u8(player + 0x38E);
+            platform::write_u8(player + 0x38E, value | 0x04);
+        }
+    } else {
+        let first = platform::call1(0x8005_F900, index as i32 as u32) as usize;
+        if first != 0 {
+            let value = platform::read_u8(first + 0x38E);
+            platform::write_u8(first + 0x38E, value | 0x02);
+        }
+        let second = platform::call1(0x8005_FA60, index as i32 as u32) as usize;
+        if second != 0 {
+            let value = platform::read_u8(second + 0x38E);
+            platform::write_u8(second + 0x38E, value | 0x02);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E1A0 - reset the player's animation interface
+// ---------------------------------------------------------------------------
+
+/// Resets the player's motion, starts the `0x8035425C` animation with argument
+/// `1`, and then applies the `0x8035476C` interface through [`fn_8004e290`].
+///
+/// # Original
+/// - Ghidra: `FUN_8004E1A0` at `0x8004E1A0` (120 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e1a0_FUN_8004e1a0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800543E0(player, 0)`, actor slots `+0x430` and `+0x294`, and
+/// [`fn_8004e290`].
+///
+/// # Safety
+/// `player` must have a valid class vtable and interface at `+0x1418`.
+///
+/// # Confidence
+/// high - all three call shapes are visible in the raw stream.
+pub unsafe fn fn_8004e1a0(player: usize) {
+    platform::call2(0x8005_43E0, player as u32, 0);
+    let _ = call_actor_slot1(player, 0x430);
+    call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 1);
+    fn_8004e290(player, IFACE_8035476C, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E220 - page/actor readiness predicate
+// ---------------------------------------------------------------------------
+
+/// Returns `1` when the page number at `[[0x8042A070]+4]` is zero and actor
+/// slot `+0x274` returns non-zero.
+///
+/// # Original
+/// - Ghidra: `FUN_8004E220` at `0x8004E220` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e220_FUN_8004e220.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` or `0`.
+///
+/// # Side effects
+/// One actor slot call.
+///
+/// # Safety
+/// The SDA object and the actor vtable must be valid.
+///
+/// # Confidence
+/// medium - the `(word + 0xFFF) >> 12` page computation is exact; the page's
+/// meaning is inferred.
+pub unsafe fn fn_8004e220(player: usize) -> u32 {
+    let object = platform::read_u32(PAGE_OBJECT_8042A070) as usize;
+    let packed = platform::read_i32(object + 4);
+    let page = ((packed.wrapping_add(0xFFF)) >> 12) as i16;
+    if page == 0 && call_actor_slot1(player, 0x274) != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E290 - apply an interface or fall back to damage
+// ---------------------------------------------------------------------------
+
+/// Offers `iface` to the player's animation interface. If the interface refuses
+/// it, or the actor slot `+0xE0` says "not busy", the pending character change
+/// is committed and `iface` is installed; otherwise the damage interface
+/// `0x80354BEC` is applied and the call recurses with mode `5`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004E290` at `0x8004E290` (196 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e290_FUN_8004e290.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `iface`: interface object passed to slot `+0x14` and installed at
+///   `player+0x1418`.
+/// - `param_3`: value stored at `+0x1454` and forwarded to the install call.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x1458`, writes `+0x1454`, calls [`fn_8004de50`] and the virtual
+/// slot `+0x18` on `player+0x1418`; or recurses with `0x80354BEC`.
+///
+/// # Safety
+/// `iface`, `player+0x1418`, and the actor vtable must be valid.
+///
+/// # Confidence
+/// high - the recursive tail and the two branches are exact.
+pub unsafe fn fn_8004e290(player: usize, iface: usize, param_3: u32) {
+    let accepted = call_interface_slot(iface, 0x14, IFACE_8035476C as u32) != 0;
+    if !accepted || call_actor_slot1(player, 0xE0) == 0 {
+        fn_8004de50(player);
+        platform::write_u32(player + 0x1458, 0);
+        platform::write_u32(player + 0x1454, param_3);
+        call_interface_slot(player + 0x1418, 0x18, iface as u32);
+    } else {
+        fn_8004e290(player, IFACE_80354BEC, 5);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E360 - per-frame character-change state
+// ---------------------------------------------------------------------------
+
+/// Advances the pending-character-change state.
+///
+/// It clears flag `0x79`, decrements the `+0x145C` timer, updates the
+/// `player+0x1418` interface, and either reports completion (`1`) or asks the
+/// damage interface to take over.
+///
+/// # Original
+/// - Ghidra: `FUN_8004E360` at `0x8004E360` (240 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e360_FUN_8004e360.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when `+0x1460` is non-zero (character ready), else `0`.
+///
+/// # Side effects
+/// Clears flags `0x79`/`0x77`, decrements `+0x145C`, and may call
+/// [`fn_8004e290`] with the damage interface.
+///
+/// # Safety
+/// `player+0x1418` must be a live interface object.
+///
+/// # Confidence
+/// high - all branches were checked in `main.elf`.
+pub unsafe fn fn_8004e360(player: usize) -> u32 {
+    fn_80056cb0(player, 0x79);
+
+    let timer = platform::read_u32(player + 0x145C);
+    if timer != 0 {
+        platform::write_u32(player + 0x145C, timer - 1);
+    }
+
+    let _ = call_interface_slot0(player + 0x1418, 0x10);
+
+    if fn_80056cf0(player, 0x71) != 0 {
+        let iface = call_interface_slot0(player + 0x1418, 0x28) as usize;
+        if call_interface_slot(iface, 0x10, IFACE_8035476C as u32) != 0 {
+            fn_8004e290(player, IFACE_80354BEC, 0);
+        }
+    }
+
+    if crate::runtime::cpp::fn_8004de30(player) == 0 {
+        return 0;
+    }
+
+    if fn_80056cf0(player, 0x79) != 0 {
+        fn_80056c70(player, 0x77);
+    }
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E450 - begin the character-change delay
+// ---------------------------------------------------------------------------
+
+/// Starts the 15-frame character-change delay, releases the character hold,
+/// and clears flag `0xBB`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004E450` at `0x8004E450` (104 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e450_FUN_8004e450.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x145C = 15`, calls `0x8005D100(manager, index)`, [`fn_8004dee0`],
+/// optionally [`fn_8004e100`], and clears flag `0xBB`.
+///
+/// # Safety
+/// The manager pointer at `0x80429C94` must be valid.
+///
+/// # Confidence
+/// high - the manager call and the sign-extended character index are exact.
+pub unsafe fn fn_8004e450(player: usize) {
+    platform::write_u32(player + 0x145C, 0xF);
+
+    let manager = platform::read_u32(MANAGER_80429C94) as usize;
+    let index = read_i8(player + ACTOR_OWNER);
+    platform::call2(0x8005_D100, manager as u32, index as i32 as u32);
+
+    fn_8004dee0(player);
+    if platform::read_u32(player + 0x1454) != 1 {
+        fn_8004e100(player);
+    }
+    fn_80056cb0(player, 0xBB);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E710 - confirm the character slot
+// ---------------------------------------------------------------------------
+
+/// Confirms the selected character when the game is not paused (`mode == 2`).
+///
+/// # Original
+/// - Ghidra: `FUN_8004E710` at `0x8004E710` (140 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e710_FUN_8004e710.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call `0x800543E0(player, 0)` and [`fn_8004e290`] with `0x8035476C`.
+///
+/// # Safety
+/// The mode word at `0x8042A204` and the notice object at `0x8042A440` must be
+/// valid.
+///
+/// # Confidence
+/// medium - `mode == 2` is exact; its pause/menu meaning is inferred from the
+/// existing [`GLOBAL_MODE_8042A204`] documentation.
+pub unsafe fn fn_8004e710(player: usize) {
+    if platform::read_u32(GLOBAL_MODE_8042A204) == 2 {
+        fn_8004e290(player, IFACE_8035476C, 0);
+        return;
+    }
+
+    let notice = platform::read_u32(NOTICE_OBJECT_8042A440) as usize;
+    let value = call_interface_slot0(notice, 0x10);
+    let ready = value.wrapping_sub(1).leading_zeros() >> 5;
+    if ready != 0 {
+        platform::call2(0x8005_43E0, player as u32, 0);
+        fn_8004e290(player, IFACE_8035476C, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E920 - drop-height helper
+// ---------------------------------------------------------------------------
+
+/// Computes `16.0 + param_1 - min(+0xD4, limit)`, where `limit` is the table
+/// entry at `0x802EEB10[player+0x14D4]` when `+0x38C == 1`, else `16.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004E920` at `0x8004E920` (84 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e920_FUN_8004e920.c`
+///
+/// # Arguments
+/// - `param_1`: height/offset input in `f1`.
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// The computed single-precision value in `f1`.
+///
+/// # Side effects
+/// None; two table/field reads.
+///
+/// # Safety
+/// `player` must be readable and the table index must be sane.
+///
+/// # Confidence
+/// high - the float operations were decoded from the raw `fadds`/`fsubs`/
+/// `fcmpo`/`fsel` sequence; Ghidra's `double` return is an artefact.
+pub unsafe fn fn_8004e920(param_1: f32, player: usize) -> f32 {
+    let mut limit = DROP_BASE_16;
+    if platform::read_u8(player + 0x38C) == 1 {
+        let offset = platform::read_i32(player + 0x14D4).wrapping_mul(4) as u32 as usize;
+        limit = platform::read_f32(ANIM_LIMIT_TABLE_802EEB10 + offset);
+    }
+
+    let reference = platform::read_f32(player + 0xB0);
+    let mut delta = (reference + platform::read_f32(player + 0xD4)) - reference;
+    if limit < delta {
+        delta = limit;
+    }
+
+    (DROP_BASE_16 + param_1) - delta
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E980 - finish the character change
+// ---------------------------------------------------------------------------
+
+/// Finishes a character change: clears the movement rates, resets actor slot
+/// `+0x428` with `-1800.0`, sets pose `+0x1074`, and optionally releases the
+/// character hold.
+///
+/// # Original
+/// - Ghidra: `FUN_8004E980` at `0x8004E980` (156 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e980_FUN_8004e980.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x10C`, `+0xEC`, `+0x1074`, `+0x1458`, sets flag `0x5E`, and may
+/// call [`fn_8004e050`].
+///
+/// # Safety
+/// The manager pointer at `0x80429C94` and the actor vtable must be valid.
+///
+/// # Confidence
+/// high - the manager/index call and the float constant were checked in
+/// `main.elf`.
+pub unsafe fn fn_8004e980(player: usize) {
+    fn_80056c70(player, 0x5E);
+    platform::write_f32(player + 0x10C, ACTOR_ZERO);
+    platform::write_f32(player + 0xEC, ACTOR_ZERO);
+    call_actor_slot_f32(player, 0x428, RESET_RATE_MINUS_1800);
+
+    if platform::read_u32(player + 0x1454) == 1 {
+        platform::write_u32(player + 0x1074, 0);
+    } else {
+        platform::write_u32(player + 0x1074, 0x23);
+        let manager = platform::read_u32(MANAGER_80429C94) as usize;
+        let index = read_i8(player + ACTOR_OWNER);
+        if platform::call2(0x8005_D090, manager as u32, index as i32 as u32) != 0 {
+            fn_8004e050(player);
+        }
+    }
+
+    platform::write_u32(player + 0x1458, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004E040 - co-op/character-hold predicate
+// ---------------------------------------------------------------------------
+
+/// Returns bit 1 of the SDA state word at `0x80429F80`.
+///
+/// This is the twelve-byte leaf used by the character-change paths to decide
+/// whether the second player slot is active.
+///
+/// # Original
+/// - Ghidra: `FUN_8004E040` at `0x8004E040` (12 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004e040_FUN_8004e040.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `1` when bit 1 is set, `0` otherwise.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The SDA word at `0x80429F80` must be mapped.
+///
+/// # Confidence
+/// high - single load/shift/mask in `main.elf`.
+pub unsafe fn fn_8004e040() -> u32 {
+    (platform::read_u32(W18_FLAGS_80429F80) >> 1) & 1
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004F300 - animation-result dispatcher
+// ---------------------------------------------------------------------------
+
+/// Runs the animation-result query for the current movement mode and, on
+/// success, forwards the recovered face id to [`fn_8004f480`].
+///
+/// Event flag `0x7E` short-circuits the whole function. Modes `2`/`3` use the
+/// six-argument query `0x80071A60` with a pair of floats chosen from flags
+/// `0x3A`/`0x17`; mode `1` and mode `0` use the alternate queries based on the
+/// movement state at `player + 0xEA4`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004F300` at `0x8004F300` (376 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004f300_FUN_8004f300.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `mode`: animation/movement mode (`0`, `1`, `2` or `3`).
+///
+/// # Returns
+/// `1` when the query result was `1` and [`fn_8004f480`] accepted the face id;
+/// `0` otherwise.
+///
+/// # Side effects
+/// Calls the animation controller at `player + 0x1EC` and may start a face
+/// change through [`fn_8004f480`].
+///
+/// # Safety
+/// `player + 0x1EC` must be a live animation controller and
+/// `player + 0x3FC` a three-float position buffer.
+///
+/// # Confidence
+/// high - the branch tree and both float choices were read from `main.elf`.
+pub unsafe fn fn_8004f300(player: usize, mode: u32) -> u32 {
+    if fn_80056cf0(player, 0x7E) != 0 {
+        return 0;
+    }
+
+    let mut out = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut result = 0u32;
+
+    if mode.wrapping_sub(2) < 2 {
+        // observed 0x8004F3BC..0x8004F400: the pair starts at (0, 0) and is
+        // replaced by (2, -2) for flag 0x3A or (8, 8) for flag 0x17.
+        let mut first = W18_ZERO;
+        let mut second = W18_ZERO;
+        if fn_80056cf0(player, 0x3A) != 0 {
+            first = W18_TWO;
+            second = W18_NEG_TWO;
+        } else if fn_80056cf0(player, 0x17) != 0 {
+            first = W18_EIGHT;
+            second = W18_EIGHT;
+        }
+        result = w18_anim_query(
+            first,
+            second,
+            player + 0x1EC,
+            player + 0x3FC,
+            platform::read_u8(player + 0x348) as u32,
+            out.as_mut_ptr(),
+        );
+    } else if mode == 1 {
+        if platform::call1(0x8005_E500, (player + 0xEA4) as u32) != 0 {
+            result = w18_anim_query_alt1(player + 0x1EC, player + 0x3FC, out.as_mut_ptr());
+        }
+    } else if mode == 0 {
+        if platform::call1(0x8005_E4F0, (player + 0xEA4) as u32) != 0 {
+            result = w18_anim_query_alt2(player + 0x1EC, player + 0x3FC, out.as_mut_ptr());
+        }
+    }
+
+    if result == 1 && fn_8004f480(player, out[0], mode) != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004F480 - face/bonus application
+// ---------------------------------------------------------------------------
+
+/// Applies one face/bonus id to the player and reports whether the change was
+/// accepted.
+///
+/// The id is stored at `+0x3F8`, resolved through the stage record and
+/// `0x8008E3D0`, and classified into mode `1`/`2`/`3` from the entry's
+/// `+0x10` halfword. Each mode talks to the resource manager
+/// (`0x800CFDE0`/`0x800CFCA0`), the spawn manager (`0x800D90C0`) and finally
+/// [`fn_8004e290`].
+///
+/// # Original
+/// - Ghidra: `FUN_8004F480` at `0x8004F480` (484 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004f480_FUN_8004f480.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `id`: face/bonus id, stored at `+0x3F8`; only the low byte is used for
+///   lookups.
+/// - `selector`: index into the interface table at `0x80308450`.
+///
+/// # Returns
+/// `1` when the change was committed, `0` when it was deferred or rejected.
+///
+/// # Side effects
+/// Writes `+0x3F8` and `+0x414`; may call `0x800CFCA0`, `0x800D90C0` and
+/// [`fn_8004e290`].
+///
+/// # Safety
+/// The manager pointers at `0x80429C94`/`0x80429FC0` and the stage record must
+/// be valid.
+///
+/// # Confidence
+/// high - every branch and the `entry + 1` mode word were checked.
+pub unsafe fn fn_8004f480(player: usize, id: u32, selector: u32) -> u32 {
+    platform::write_u32(player + 0x3F8, id);
+
+    let record = w18_stage_record();
+    let entry = platform::call2(0x8008_E3D0, record as u32, id & 0xFF) as usize;
+
+    // observed 0x8004F4D8: the default mode is `1`.
+    platform::write_u32(player + 0x414, 1);
+    let entry_flags = platform::read_u16(entry + 0x10);
+    if entry_flags & 0x0008 != 0 {
+        platform::write_u32(player + 0x414, 2);
+    } else if entry_flags & 0x0004 != 0 {
+        platform::write_u32(player + 0x414, 3);
+    }
+
+    let mode = platform::read_u32(player + 0x414);
+    let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
+    let slot = platform::read_u8(players + 0x120E) as u32;
+    let interface = platform::read_u32(W18_IFACE_TABLE_80308450 + selector as usize * 4) as usize;
+
+    if mode == 1 {
+        let resource = platform::read_u32(W18_RESOURCE_80429FC0);
+        if platform::call3(0x800C_FDE0, resource, slot, id & 0xFF) != 0 {
+            return 0;
+        }
+        let manager = platform::read_u32(MANAGER_80429C94) as usize;
+        if platform::read_u32(manager + 0x5C) != 0 {
+            return 0;
+        }
+        platform::call4(0x800C_FCA0, resource, slot, id & 0xFF, 5);
+        if read_i8(entry + 0xB) == 0x16 {
+            fn_8004e290(player, W18_IFACE_80354AAC, 0);
+        } else {
+            fn_8004e290(player, interface, 0);
+        }
+        1
+    } else if mode == 2 {
+        platform::call1(0x800D_90C0, platform::read_u8(entry + 0xF) as u32);
+        fn_8004e290(player, interface, 0);
+        1
+    } else if mode == 3 {
+        if read_i8(entry + 0xB) == 0x16 {
+            fn_8004e290(player, W18_IFACE_80354AAC, selector);
+        } else {
+            fn_8004e290(player, interface, 0);
+        }
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004F740 - face-change pose reset
+// ---------------------------------------------------------------------------
+
+/// Stores a face-change mode and resets the pose, effect vector and motion
+/// rates for the new face.
+///
+/// The animation name `0x8035425C` is restarted, the interface effect gets
+/// `(0, 5, 85)` with id `0`, and `+0x424`/`+0x428` receive one of four
+/// constants depending on the mode at `+0x414` and the character byte at
+/// `+0x38C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004F740` at `0x8004F740` (280 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004f740_FUN_8004f740.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `mode`: face-change mode, stored as a byte at `+0x418`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x418`, `+0x424`, `+0x428`; calls the `+0x294`, `+0x280` and
+/// `+0x5C` virtual slots and possibly [`fn_8004e050`].
+///
+/// # Safety
+/// `player + 0xDE8` must reach the effect interface object.
+///
+/// # Confidence
+/// high - the four `+0x424` constants and both gate fields were read from
+/// `main.elf`.
+pub unsafe fn fn_8004f740(player: usize, mode: u32) {
+    platform::write_u8(player + 0x418, mode as u8);
+    let _ = call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 0);
+
+    let effect = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+    let _ = call_interface_slot_f32x3(effect, 0x5C, W18_ZERO, W18_FIVE, W18_EIGHTY_FIVE, 0);
+
+    if platform::read_u32(player + 0x414) == 2 {
+        platform::write_f32(
+            player + 0x424,
+            if mode == 0 { W18_ZERO } else { W18_NEG_THIRTY_FOUR },
+        );
+    } else if mode == 0 {
+        platform::write_f32(player + 0x424, W18_TWO);
+    } else if platform::read_u8(player + 0x38C) == 2 {
+        platform::write_f32(player + 0x424, W18_NEG_SIXTEEN);
+    } else {
+        platform::write_f32(player + 0x424, W18_NEG_TEN);
+    }
+
+    platform::write_f32(player + 0x428, W18_ZERO);
+
+    if platform::read_u32(player + 0x414) == 1
+        && platform::read_u32(W18_MODE_80429CA0) == 1
+    {
+        fn_8004e050(player);
+    }
+
+    let _ = call_actor_slot1(player, 0x280);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800504B0 - reset motion and start the face effect
+// ---------------------------------------------------------------------------
+
+/// Starts the interface effect `(0x80370DCC, 0x80370DD0, 0)` with id `0` and
+/// clears the horizontal/vertical motion fields.
+///
+/// # Original
+/// - Ghidra: `FUN_800504B0` at `0x800504B0` (128 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800504b0_FUN_800504b0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x10C`, `+0x110`, `+0xE8`, `+0xEC`, `+0xF0` (all `0.0`),
+/// `+0x100 = 0` and `+0x102 = 0x8000`.
+///
+/// # Safety
+/// `player + 0xDE8` must reach the effect interface object.
+///
+/// # Confidence
+/// high - direct stores plus one five-argument interface call.
+pub unsafe fn fn_800504b0(player: usize) {
+    let effect = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+    let _ = call_interface_slot_f32x3(
+        effect,
+        0x5C,
+        read_f32(W18_EFFECT_TABLE_X_80370DCC),
+        read_f32(W18_EFFECT_TABLE_Y_80370DD0),
+        W18_ZERO,
+        0,
+    );
+
+    platform::write_f32(player + 0x10C, W18_ZERO);
+    platform::write_f32(player + 0x110, W18_ZERO);
+    platform::write_f32(player + 0xE8, W18_ZERO);
+    platform::write_f32(player + 0xEC, W18_ZERO);
+    platform::write_f32(player + 0xF0, W18_ZERO);
+    platform::write_u16(player + 0x100, 0);
+    platform::write_u16(player + 0x102, 0x8000);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80050A00 - apply the current bonus/face id
+// ---------------------------------------------------------------------------
+
+/// Reads the face/bonus id stored at `+0x3F8`, resolves it through the stage
+/// record, and starts the matching interface effect.
+///
+/// The entry type byte at `+0xB` selects `0x8035482C` (`3`/`4`),
+/// `0x803548AC` (`5`) or `0x803548EC` (`6`); the entry terrain byte at `+0xE`
+/// is copied to `+0x38F` first.
+///
+/// # Original
+/// - Ghidra: `FUN_80050A00` at `0x80050A00` (232 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80050a00_FUN_80050a00.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x38F` and may call [`fn_8004e290`] with selector `1`.
+///
+/// # Safety
+/// `player + 0x3F8` must hold a valid face id and the stage record must be
+/// readable.
+///
+/// # Confidence
+/// high - three effect constants and the terrain copy are explicit.
+pub unsafe fn fn_80050a00(player: usize) {
+    let record = w18_stage_record();
+    let entry = platform::call2(
+        0x8008_E3D0,
+        record as u32,
+        platform::read_u32(player + 0x3F8) & 0xFF,
+    ) as usize;
+
+    platform::write_u8(player + 0x38F, platform::read_u8(entry + 0xE));
+
+    match platform::read_u8(entry + 0xB) {
+        3 | 4 => fn_8004e290(player, W18_IFACE_8035482C, 1),
+        5 => fn_8004e290(player, W18_IFACE_803548AC, 1),
+        6 => fn_8004e290(player, W18_IFACE_803548EC, 1),
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80050E60 - airborne throw/carry hand-off
+// ---------------------------------------------------------------------------
+
+/// Hands an airborne player to the carry/throw manager at the given position.
+///
+/// When manager word `+0x10` has bit `0x04` clear, the function writes the
+/// position block at `player + 0x3FC`, starts the `0x8035421C` animation and
+/// the `0x80354BAC` interface, resolves the actor slot through `0x8005B780`
+/// and, when the slot is free, reserves it and probes the ground below the
+/// start position. It then asks the character's `+0xE0` virtual slot whether
+/// the throw is allowed and updates the manager counters.
+///
+/// # Original
+/// - Ghidra: `FUN_80050E60` at `0x80050E60` (540 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80050e60_FUN_80050e60.c`
+///
+/// # Arguments
+/// - `amount`: horizontal offset/height forwarded to the position block.
+/// - `player`: gameplay player object.
+/// - `position`: three-float source position; only `[0]` and `[1]` are used.
+/// - `param_4`: value stored at `manager + 0x14`.
+///
+/// # Returns
+/// `0xFFFFFFFF` in every path, matching the single `-1` return block.
+///
+/// # Side effects
+/// Writes the position block, `+0x430`, the manager fields `+0x14`, `+0x42`,
+/// `+0x48..+0x50`, `+0x80`, and calls the sound/spawn helpers.
+///
+/// # Safety
+/// The manager at `0x80429C94` and the effect interface at `player+0xDE8`
+/// must be valid.
+///
+/// # Confidence
+/// high - the register-level float order and the `man+0x10 & 4` gate were
+/// checked against `main.elf`.
+pub unsafe fn fn_80050e60(
+    amount: f32,
+    player: usize,
+    position: *const f32,
+    param_4: u32,
+) -> u32 {
+    let manager = platform::read_u32(MANAGER_80429C94) as usize;
+    if platform::read_u32(manager + 0x10) & 0x04 != 0 {
+        return 0xFFFF_FFFF;
+    }
+
+    let x = unsafe { platform::read_f32(position as usize) };
+    let y = unsafe { platform::read_f32(position as usize + (1) * 4) };
+    let index = read_i8(player + ACTOR_OWNER);
+
+    platform::write_f32(player + ACTOR_POS, x);
+    let _ = call_actor_slot3(player, 0x294, W18_ANIM_NAME_8035421C as u32, 0);
+    fn_8004e290(player, W18_IFACE_80354BAC, 0);
+
+    platform::write_f32(player + 0x3FC, amount);
+    platform::write_f32(player + 0x400, y);
+    platform::write_f32(player + 0x404, W18_EIGHTY + x);
+
+    let slot = platform::call2(0x8005_B780, manager as u32, index as i32 as u32);
+    platform::write_u32(player + 0x430, slot);
+
+    if slot == 0 {
+        platform::call3(0x8005_B5C0, manager as u32, 1, 0);
+        platform::write_u32(manager + 0x14, param_4);
+
+        // observed 0x80050F28..0x80050F68: the probe point is
+        // (amount - 112, y, 5500) and the result replaces the middle word.
+        let mut probe = crate::platform::GuestLocal::new( [amount - W18_ONE_HUNDRED_TWELVE, y, W18_FIVE_THOUSAND_FIVE_HUNDRED]);
+        platform::write_u32(manager + 0x80, index as i32 as u32);
+        let mut ground = crate::platform::GuestLocal::<f32>::new(0.0f32);
+        let found = w18_ground_probe(
+            probe.as_ptr(),
+            ground.as_mut_ptr(),
+            platform::read_u8(player + 0x38F) as u32,
+            1,
+            0xFFFF_FFFF,
+        );
+        if found != 0 {
+            probe[1] = W18_ONE_HUNDRED_TWELVE + *ground;
+        }
+        platform::write_f32(manager + 0x48, probe[0]);
+        platform::write_f32(manager + 0x4C, probe[1]);
+        platform::write_f32(manager + 0x50, probe[2]);
+    }
+
+    let mut held = false;
+    let item = platform::call1(0x8005_F900, index as i32 as u32) as usize;
+    if item != 0 && call_actor_slot1(item, 0xE0) != 0 {
+        held = true;
+    }
+
+    if held {
+        platform::write_u8(manager + 0x42, 1);
+        platform::call2(0x800B_3780, index as i32 as u32, 8);
+    } else if platform::read_u32(player + 0x430) != 0
+        && platform::read_u32(player + 0x430) + 1 == call0_u32(0x8005_FEF0)
+    {
+        platform::call1(0x800C_E8C0, platform::read_u32(W18_SOUND_80429FB0));
+    }
+
+    let count_a = call0_u32(0x8006_0010);
+    let count_b = call0_u32(0x8005_FEF0);
+    if count_b.wrapping_add(count_a) == platform::read_u32(player + 0x430).wrapping_add(1) {
+        platform::call1(0x8005_B810, manager as u32);
+    }
+
+    0xFFFF_FFFF
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051080 - clear the "carried" state
+// ---------------------------------------------------------------------------
+
+/// Clears the motion rates and starts the `+0x3A0` vtable pose when event flag
+/// `0x65` is clear.
+///
+/// # Original
+/// - Ghidra: `FUN_80051080` at `0x80051080` (112 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051080_FUN_80051080.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when flag `0x65` was clear (the action ran), `0` otherwise.
+///
+/// # Side effects
+/// Writes `+0x10C` and `+0xEC` as `0.0`, sets event flag `0x6F`, and calls
+/// actor slot `+0x3A0`.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable.
+///
+/// # Confidence
+/// high - the return value is the inverted flag test.
+pub unsafe fn fn_80051080(player: usize) -> u32 {
+    if fn_80056cf0(player, 0x65) != 0 {
+        return 0;
+    }
+
+    platform::write_f32(player + 0x10C, W18_ZERO);
+    platform::write_f32(player + 0xEC, W18_ZERO);
+    fn_80056c70(player, 0x6F);
+    let _ = call_actor_slot1(player, 0x3A0);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x800510F0 - suspend the carry bit on every matching actor
+// ---------------------------------------------------------------------------
+
+/// Sets the low nibble of the SDA state byte and clears bit `0x02` of `+0x38E`
+/// on the current and partner actors of every player slot that has flag `0x65`.
+///
+/// # Original
+/// - Ghidra: `FUN_800510F0` at `0x800510F0` (164 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800510f0_FUN_800510f0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0x80429CF8` and up to eight actor bytes; calls `0x8005FB90`,
+/// `0x8005F900` and `0x8005FA60`.
+///
+/// # Safety
+/// The player array and the two actor lookups must be valid.
+///
+/// # Confidence
+/// high - the four-slot loop and the two identical clears are explicit.
+pub unsafe fn fn_800510f0() {
+    if fn_8004e040() == 0 {
+        return;
+    }
+
+    let flags = platform::read_u8(BYTE_FLAGS_80429CF8);
+    platform::write_u8(BYTE_FLAGS_80429CF8, flags | 0x0F);
+
+    let mut index = 0u32;
+    while index < 4 {
+        let actor = platform::call1(0x8005_FB90, index) as usize;
+        if actor != 0 && fn_80056cf0(actor, 0x65) != 0 {
+            let first = platform::call1(0x8005_F900, index) as usize;
+            if first != 0 {
+                let value = platform::read_u8(first + 0x38E);
+                platform::write_u8(first + 0x38E, value & !0x02);
+            }
+            let second = platform::call1(0x8005_FA60, index) as usize;
+            if second != 0 {
+                let value = platform::read_u8(second + 0x38E);
+                platform::write_u8(second + 0x38E, value & !0x02);
+            }
+        }
+        index += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800511A0 - resume the carry bit on every matching actor
+// ---------------------------------------------------------------------------
+
+/// Clears the low nibble of the SDA state byte and sets bit `0x02` of `+0x38E`
+/// on the current and partner actors of every player slot whose flag `0x65` is
+/// clear. This is the inverse of [`fn_800510f0`].
+///
+/// # Original
+/// - Ghidra: `FUN_800511A0` at `0x800511A0` (152 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800511a0_FUN_800511a0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0x80429CF8` and up to eight actor bytes.
+///
+/// # Safety
+/// The player array and the two actor lookups must be valid.
+///
+/// # Confidence
+/// high - exact inverse of [`fn_800510f0`].
+pub unsafe fn fn_800511a0() {
+    let flags = platform::read_u8(BYTE_FLAGS_80429CF8);
+    platform::write_u8(BYTE_FLAGS_80429CF8, flags & 0xF0);
+
+    let mut index = 0u32;
+    while index < 4 {
+        let actor = platform::call1(0x8005_FB90, index) as usize;
+        if actor != 0 && fn_80056cf0(actor, 0x65) == 0 {
+            let first = platform::call1(0x8005_F900, index) as usize;
+            if first != 0 {
+                let value = platform::read_u8(first + 0x38E);
+                platform::write_u8(first + 0x38E, value | 0x02);
+            }
+            let second = platform::call1(0x8005_FA60, index) as usize;
+            if second != 0 {
+                let value = platform::read_u8(second + 0x38E);
+                platform::write_u8(second + 0x38E, value | 0x02);
+            }
+        }
+        index += 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051240 - full motion reset
+// ---------------------------------------------------------------------------
+
+/// Clears event flag `0x65`, optionally restarts the `0x1F` pose and flag
+/// `0x7E`, and resets the whole motion block.
+///
+/// The effect interface receives `(0x803711C8, 0x803711CC, 0)` with id `0x55`;
+/// the actor vtable receives `+0x40C`, `+0x3DC` and a `3000.0` argument to
+/// `+0x42C`; `+0x118` is set to `-4.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80051240` at `0x80051240` (268 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051240_FUN_80051240.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the motion block, `+0x100`, `+0x3F4` and the interface/actor slots
+/// listed above.
+///
+/// # Safety
+/// `player + 0xDE8` and the actor vtable must be valid.
+///
+/// # Confidence
+/// high - every slot and constant was read from `main.elf`.
+pub unsafe fn fn_80051240(player: usize) {
+    fn_80056c70(player, 0x65);
+
+    if platform::read_u32(player + 0x1454) == 0 {
+        let _ = call_actor_slot3(player, 0x434, 0x1F, 0);
+        fn_80056c70(player, 0x7E);
+    }
+
+    let _ = call_actor_slot(player, 0x40C, 0);
+    let _ = call_actor_slot1(player, 0x3DC);
+    fn_80051aa0(player, 0, 0);
+
+    let effect = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+    let _ = call_interface_slot_f32x3(
+        effect,
+        0x5C,
+        read_f32(W18_EFFECT_X_803711C8),
+        read_f32(W18_EFFECT_Y_803711CC),
+        W18_ZERO,
+        0x55,
+    );
+
+    platform::write_u16(player + 0x100, 0);
+    call_actor_slot_f32(player, 0x42C, W18_THREE_THOUSAND);
+
+    platform::write_f32(player + 0xE8, W18_ZERO);
+    platform::write_f32(player + 0x10C, W18_ZERO);
+    platform::write_f32(player + 0xEC, W18_ZERO);
+    platform::write_f32(player + 0x114, W18_ZERO);
+    platform::write_f32(player + 0x118, W18_NEG_FOUR);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051420 - active-slot Z offset
+// ---------------------------------------------------------------------------
+
+/// Returns the animation/effect Z coordinate for the active player slot.
+///
+/// The base is `+0x404 + 16 * slot_count`; once more than one slot is active,
+/// `32 * (signed +0x434)` is subtracted.
+///
+/// # Original
+/// - Ghidra: `FUN_80051420` at `0x80051420` (108 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051420_FUN_80051420.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// The computed single-precision Z coordinate.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The manager at `0x80429C94` must be valid.
+///
+/// # Confidence
+/// high - the signed-count comparison and both multipliers were checked.
+pub unsafe fn fn_80051420(player: usize) -> f32 {
+    let manager = platform::read_u32(MANAGER_80429C94) as usize;
+    let count = platform::read_i32(manager + 0x1C);
+    let mut value = read_f32(player + 0x404) + W18_SIXTEEN * count as f32;
+    if count > 1 {
+        value -= W18_THIRTY_TWO * platform::read_i32(player + 0x434) as f32;
+    }
+    value
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051490 - airborne landing pose
+// ---------------------------------------------------------------------------
+
+/// Clears event flag `0x7E`, probes the ground below the active slot and starts
+/// the airborne landing pose.
+///
+/// The probe uses the computed [`fn_80051420`] Z, the current Y and the
+/// `0x803711EC`/`0x803711F0` effect vector. The vertical velocity is then set
+/// from [`fn_80051b40`] with `4.928` for `manager+0x1C < 2`, or `5.128`
+/// otherwise.
+///
+/// # Original
+/// - Ghidra: `FUN_80051490` at `0x80051490` (248 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051490_FUN_80051490.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x102 = 0x4000`, `+0x3F4 = 4`, the effect interface and the
+/// vertical motion block through [`fn_80051b40`].
+///
+/// # Safety
+/// `player + 0xDE8` and the manager at `0x80429C94` must be valid.
+///
+/// # Confidence
+/// high - the branch uses `manager+0x1C < 2` in the byte stream (Ghidra prints
+/// the same comparison).
+pub unsafe fn fn_80051490(player: usize) {
+    fn_80056cb0(player, 0x7E);
+
+    let z = read_f32(player + 0xB4);
+    let y = read_f32(player + 0xB0);
+    let mut probe = crate::platform::GuestLocal::new( [fn_80051420(player), y, z]);
+
+    let base = probe.as_mut_ptr();
+    let _ = w18_ground_probe(
+        base,
+        base.add(1),
+        platform::read_u8(player + 0x38F) as u32,
+        1,
+        0xFFFF_FFFF,
+    );
+
+    platform::write_u16(player + 0x102, 0x4000);
+    platform::write_u8(player + 0x3F4, 4);
+
+    let effect = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+    let _ = call_interface_slot_f32x3(
+        effect,
+        0x5C,
+        read_f32(W18_EFFECT_X_803711EC),
+        read_f32(W18_EFFECT_Y_803711F0),
+        W18_ZERO,
+        0x58,
+    );
+
+    let manager = platform::read_u32(MANAGER_80429C94) as usize;
+    if platform::read_i32(manager + 0x1C) < 2 {
+        fn_80051b40(player, W18_STEP_4_928, probe.as_ptr());
+    } else {
+        fn_80051b40(player, W18_STEP_5_128, probe.as_ptr());
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051930 - landing reaction dispatcher
+// ---------------------------------------------------------------------------
+
+/// Dispatches the landing reaction for the current `+0x3F0` state.
+///
+/// When `+0x3F0` is set and the effect probe `0x801690E0(107.0, ...)` and the
+/// owning actor both succeed, the owning actor's `+0xE0` slot decides between
+/// the sound path (`0x800CEA70`) and the actor-spawn path (`0x800E24B0` with
+/// event `8` or `9`).
+///
+/// # Original
+/// - Ghidra: `FUN_80051930` at `0x80051930` (352 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051930_FUN_80051930.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call `0x80195380`, `0x800CEA70`, `0x800E24B0` and [`fn_80051aa0`].
+///
+/// # Safety
+/// `player + 0xDE8` and the owner lookup `0x8005F900` must be valid.
+///
+/// # Confidence
+/// high - the event ids and the `+0x1090` branch were read from `main.elf`.
+pub unsafe fn fn_80051930(player: usize) {
+    if platform::read_u32(player + 0x3F0) != 0 {
+        let effect = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+        // observed 0x80051958: `f1 = 107.0`, `r3 = effect + 0x28`.
+        let probe = crate::platform::guest_fn!(0x8016_90E0usize, fn(u32, f32) -> u32);
+        if probe((effect + 0x28) as u32, W18_ONE_HUNDRED_SEVEN) != 0 {
+            let index = read_i8(player + ACTOR_OWNER);
+            let owner = platform::call1(0x8005_F900, index as i32 as u32) as usize;
+            if owner != 0 {
+                if call_actor_slot1(owner, 0xE0) == 0 {
+                    let flags = platform::read_u32(W18_FLAGS_80429F80);
+                    if flags & 0x10 != 0 && flags & 0x40 != 0 {
+                        if platform::read_u32(player + 0x430) == 0 {
+                            platform::call3(
+                                0x8019_5380,
+                                platform::read_u32(W18_UI_8042A488),
+                                0x252,
+                                1,
+                            );
+                        }
+                        let stage_index = platform::read_i32(player + 0x434) as usize;
+                        platform::call3(
+                            0x800C_EA70,
+                            platform::read_u32(W18_SOUND_80429FB0),
+                            index as i32 as u32,
+                            platform::read_u32(W18_STAGE_TABLE_802EEB50 + stage_index * 4),
+                        );
+                    }
+                } else if platform::read_u32(player + 0x3F0).wrapping_sub(2) < 2 {
+                    let event = if platform::read_u32(owner + 0x1090) == 0 {
+                        8
+                    } else {
+                        9
+                    };
+                    platform::call4(
+                        0x800E_24B0,
+                        platform::read_u32(W18_ACTOR_MANAGER_8042A050),
+                        event,
+                        index as i32 as u32,
+                        1,
+                    );
+                }
+            }
+        }
+    }
+
+    if call_actor_slot(player, 0x284, 0) != 0 {
+        fn_80051aa0(player, 1, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051BD0 - gravity/velocity integration and ground snap
+// ---------------------------------------------------------------------------
+
+/// Advances the vertical motion by one frame and snaps to the stored ground
+/// position when the player is falling and flag bit `0` is set.
+///
+/// If `+0x44C` is non-zero, the horizontal position is moved toward `+0x440`
+/// in `+0x44C` equal steps. The vertical velocity gains `-0.28`, is clamped at
+/// `-4.0`, and is integrated into `+0xB0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80051BD0` at `0x80051BD0` (224 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051bd0_FUN_80051bd0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when the player teleported to `+0x440..+0x448`, `0` otherwise.
+///
+/// # Side effects
+/// Writes `+0xAC`, `+0xEC`, `+0x114`, `+0xB0` and `+0x44C`.
+///
+/// # Safety
+/// The position fields must be writable floats.
+///
+/// # Confidence
+/// high - `-0.28`, the `-4.0` clamp edge and the strict `vy < 0.0` teleport
+/// were read from `main.elf`.
+pub unsafe fn fn_80051bd0(player: usize) -> u32 {
+    let count = platform::read_i32(player + 0x44C);
+    if count != 0 {
+        let target = read_f32(player + 0x440);
+        let current = read_f32(player + ACTOR_POS);
+        let step = (target - current) / count as f32;
+        call_move_f32(player + ACTOR_POS, target, step);
+        platform::write_i32(player + 0x44C, count - 1);
+    }
+
+    let gravity = W18_GRAVITY;
+    let velocity = read_f32(player + 0xEC) + gravity;
+    platform::write_f32(player + 0x114, gravity);
+    platform::write_f32(player + 0xEC, velocity);
+    if velocity < W18_NEG_FOUR {
+        platform::write_f32(player + 0xEC, W18_NEG_FOUR);
+    }
+
+    let y = read_f32(player + 0xB0) + read_f32(player + 0xEC);
+    platform::write_f32(player + 0xB0, y);
+
+    if read_f32(player + 0xEC) < W18_ZERO
+        && platform::read_u32(player + ACTOR_FLAGS) & 0x0000_0001 != 0
+    {
+        platform::write_f32(player + ACTOR_POS, read_f32(player + 0x440));
+        platform::write_f32(player + 0xB0, read_f32(player + 0x444));
+        platform::write_f32(player + 0xB4, read_f32(player + 0x448));
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051E70 - damage/carry mode hand-off
+// ---------------------------------------------------------------------------
+
+/// Chooses between the damage interface and the `0x71` reset based on damage
+/// modes `4` and `6`.
+///
+/// # Original
+/// - Ghidra: `FUN_80051E70` at `0x80051E70` (128 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051e70_FUN_80051e70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when mode `4` or `6` is active, `0` after the `0x71` reset.
+///
+/// # Side effects
+/// May call [`fn_8004e290`] with the damage interface or [`fn_80056c70`].
+///
+/// # Safety
+/// Same requirements as [`fn_8004db40`].
+///
+/// # Confidence
+/// high - two explicit mode tests and one interface call.
+pub unsafe fn fn_80051e70(player: usize) -> u32 {
+    if fn_8004db40(player, 4) == 0 {
+        if fn_8004db40(player, 6) == 0 {
+            fn_80056c70(player, 0x71);
+            0
+        } else {
+            fn_8004e290(player, IFACE_80354BEC, 0);
+            1
+        }
+    } else {
+        1
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051F30 - set the terrain byte and restart the idle animation
+// ---------------------------------------------------------------------------
+
+/// Stores the terrain byte at `+0x348` and, when the `0x8035425C` animation is
+/// not already playing, restarts it through the actor vtable.
+///
+/// # Original
+/// - Ghidra: `FUN_80051F30` at `0x80051F30` (152 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051f30_FUN_80051f30.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `terrain`: terrain byte stored at `+0x348`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x348`; may call the `player+0x1464` interface and actor slot
+/// `+0x294`.
+///
+/// # Safety
+/// `player + 0x1464` and the actor vtable must be valid.
+///
+/// # Confidence
+/// high - the two-stage interface lookup is explicit.
+pub unsafe fn fn_80051f30(player: usize, terrain: u8) {
+    if fn_80056cf0(player, 0x72) != 0 {
+        platform::write_u8(player + 0x348, terrain);
+
+        let object = call_interface_slot0(player + 0x1464, 0x28) as usize;
+        let playing = call_interface_slot(object, 0x10, ANIM_NAME_8035425C as u32);
+
+        if playing == 0 {
+            let _ = call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 1);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80052080 - start the `0x72` dash/charge state
+// ---------------------------------------------------------------------------
+
+/// Stores a float at `+0x450`, sets `+0x3F4 = 1` and clamps the absolute scale
+/// at `+0x45C` to the model's `+0x08` limit.
+///
+/// # Original
+/// - Ghidra: `FUN_80052080` at `0x80052080` (152 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80052080_FUN_80052080.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `value`: pointer to the float stored at `+0x450`.
+/// - `scale`: pointer to the float whose absolute value seeds `+0x45C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x450`, `+0x3F4` and `+0x45C`; calls [`fn_80057650`] twice.
+///
+/// # Safety
+/// The two pointers must be readable and the model block must be valid.
+///
+/// # Confidence
+/// high - both operands are `lfs`/`stfs` and the limit is `model + 8`.
+pub unsafe fn fn_80052080(player: usize, value: *const f32, scale: *const f32) {
+    if fn_80056cf0(player, 0x72) != 0 {
+        let magnitude = unsafe { platform::read_f32(scale as usize) }.abs();
+        platform::write_f32(player + 0x450, unsafe { platform::read_f32(value as usize) });
+        platform::write_u8(player + 0x3F4, 1);
+        platform::write_f32(player + 0x45C, magnitude);
+
+        let model = fn_80057650(player) as usize;
+        if read_f32(model + 8) < read_f32(player + 0x45C) {
+            let model = fn_80057650(player) as usize;
+            platform::write_f32(player + 0x45C, read_f32(model + 8));
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80052170 - start the `0x72` jump/turn state
+// ---------------------------------------------------------------------------
+
+/// Sets `+0x3F4 = 2`, restarts the `0x8035461C` animation and feeds the
+/// per-character effect vector to the interface.
+///
+/// The vector is the pair `(0x80370DCC, 0x80370DD0)` at stride `0xC`, indexed
+/// by `param_2 & 0xFF`; the id argument is the unmasked `param_2`.
+///
+/// # Original
+/// - Ghidra: `FUN_80052170` at `0x80052170` (168 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80052170_FUN_80052170.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `param_2`: character/effect index (low byte indexes the table).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x3F4`; calls actor slot `+0x294` and interface slot `+0x5C`.
+///
+/// # Safety
+/// `player + 0xDE8` must reach the effect interface object.
+///
+/// # Confidence
+/// high - the `mulli 12` stride and the unmasked id were checked.
+pub unsafe fn fn_80052170(player: usize, param_2: u32) {
+    if fn_80056cf0(player, 0x72) != 0 {
+        platform::write_u8(player + 0x3F4, 2);
+        let _ = call_actor_slot3(player, 0x294, ANIM_NAME_8035461C as u32, 0);
+
+        let effect = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+        let index = (param_2 & 0xFF) as usize;
+        let a = read_f32(W18_EFFECT_TABLE_X_80370DCC + index * 0x0C);
+        let b = read_f32(W18_EFFECT_TABLE_Y_80370DD0 + index * 0x0C);
+        let _ = call_interface_slot_f32x3(effect, 0x5C, a, b, W18_ZERO, param_2);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80052390 - damage fallback for the character-change interface
+// ---------------------------------------------------------------------------
+
+/// Commits the damage interface when the character-change interface is ready
+/// or when damage mode `5` is active outside state `6`.
+///
+/// # Original
+/// - Ghidra: `FUN_80052390` at `0x80052390` (144 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80052390_FUN_80052390.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call [`fn_8004e290`] with `0x80354BEC` and selector `6`.
+///
+/// # Safety
+/// `player + 0x1418` must be a live interface object.
+///
+/// # Confidence
+/// high - the two interface calls and the `!= 6` gate are explicit.
+pub unsafe fn fn_80052390(player: usize) {
+    let object = call_interface_slot0(player + 0x1418, 0x28) as usize;
+    let ready = call_interface_slot(object, 0x10, IFACE_8035476C as u32);
+
+    if ready != 0
+        || (fn_8004db40(player, 5) != 0 && platform::read_u8(player + 0x3F4) != 6)
+    {
+        fn_8004e290(player, IFACE_80354BEC, 6);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80052420 - damage fallback for the current character
+// ---------------------------------------------------------------------------
+
+/// Commits the damage interface with selector `8` when no damage mode is
+/// active.
+///
+/// # Original
+/// - Ghidra: `FUN_80052420` at `0x80052420` (72 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80052420_FUN_80052420.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call [`fn_8004e290`] with `0x80354BEC` and selector `8`.
+///
+/// # Safety
+/// Same requirements as [`fn_8004dd70`].
+///
+/// # Confidence
+/// high - `r3` is the player in the byte stream even though Ghidra drops it.
+pub unsafe fn fn_80052420(player: usize) {
+    if fn_8004dd70(player) == 0 {
+        fn_8004e290(player, IFACE_80354BEC, 8);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80052500 - swept landing/step query
+// ---------------------------------------------------------------------------
+
+/// Tests whether the player can step toward `direction` without leaving the
+/// ground, and optionally checks the landing height.
+///
+/// The probe uses `x = +0xAC + amount * direction_sign`,
+/// `y = +0xB0 + max(4.0, 1.2 * amount)` and the current Z. A zero probe result
+/// or a rise smaller than the returned Y delta rejects the step. With
+/// `flag == 1`, the query also rejects a step whose target height is below the
+/// current Y or above the current Y minus `4.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80052500` at `0x80052500` (336 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80052500_FUN_80052500.c`
+///
+/// # Arguments
+/// - `amount`: step length.
+/// - `player`: gameplay player object.
+/// - `direction`: raw index into the `0x8042B840` table (`0` = `1.0`,
+///   `1` = `-1.0`).
+/// - `flag`: when `1`, apply the additional height rejection test.
+///
+/// # Returns
+/// `0` when the step is blocked/landed, `1` when it is allowed.
+///
+/// # Side effects
+/// None beyond the two probe calls.
+///
+/// # Safety
+/// The position fields must be readable floats.
+///
+/// # Confidence
+/// high - the `1.2`/`4.0` rise, the strict `<` test and the overlap of the
+/// probe buffers were checked byte-for-byte.
+pub unsafe fn fn_80052500(
+    amount: f32,
+    player: usize,
+    direction: u32,
+    flag: u32,
+) -> u32 {
+    let raise = W18_RISE_SCALE * amount;
+    let sign = read_f32(W18_DIRECTION_TABLE_8042B840 + direction as usize * 4);
+
+    let mut rise = W18_FOUR;
+    if W18_FOUR < raise {
+        rise = raise;
+    }
+
+    let mut probe = crate::platform::GuestLocal::new( [
+        read_f32(player + ACTOR_POS) + amount * sign,
+        read_f32(player + 0xB0) + rise,
+        read_f32(player + 0xB4),
+    ]);
+
+    let mut ground = 0.0f32;
+    let found = w18_ground_probe(
+        probe.as_ptr(),
+        &mut ground,
+        platform::read_u8(player + 0x38F) as u32,
+        platform::read_u8(player + 0x1035) as u32,
+        0xFFFF_FFFF,
+    );
+
+    if found == 0 || rise <= (ground - read_f32(player + 0xB0)).abs() {
+        return 0;
+    }
+
+    if flag == 1 {
+        // observed 0x800525B8: the probe Y is lowered by 4.0 before the
+        // second height query.
+        probe[1] = read_f32(player + 0xB0) - W18_FOUR;
+        let mut height = 0.0f32;
+        let hit = w18_height_query(
+            probe[0],
+            platform::read_u8(player + 0x38F) as u32,
+            &mut height,
+        );
+        if hit != 0
+            && W18_ZERO <= read_f32(player + 0x103C)
+            && ground <= height
+            && read_f32(player + 0xB0) <= height - W18_FOUR
+        {
+            return 0;
+        }
+    }
+
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048C70 - per-frame action effects and state-selected sounds
+// ---------------------------------------------------------------------------
+
+/// Runs the player's per-frame action-effect block.
+///
+/// When `+0x1008` is clear and the two "busy" bits (`0x18000000`) of `+0x10D4`
+/// are clear, it asks the actor's `+0xE8` slot for a scale byte and forwards it
+/// to the landing-smoke dispatcher [`fn_8004cb30`]. It then starts one sound
+/// selected by the current action state (`+0x111C`) and terrain type
+/// (`+0x1090`): `0x153` for state 5, `0x107` for terrain 3, `0x106` for state
+/// 7/11 and `0x105` for the remaining accepted states.
+///
+/// # Original
+/// - Ghidra: `FUN_80048C70` at `0x80048C70` (256 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048c70_FUN_80048c70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call [`fn_8004cb30`] and `0x80057E70` (sound/event starter); reads
+/// `+0x1008`, `+0x10D4`, `+0x111C` and `+0x1090`.
+///
+/// # Safety
+/// `player` and `player + 0x60` (class vtable) must be valid.
+///
+/// # Confidence
+/// high - the state/terrain compare tree and both call targets were checked
+/// in `main.elf`; the sound ids are observed, their names are not.
+pub unsafe fn fn_80048c70(player: usize) {
+    if platform::read_u32(player + 0x1008) != 0 {
+        return;
+    }
+
+    if platform::read_u32(player + ACTOR_FLAGS) & 0x1800_0000 == 0 {
+        let scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF) as u8;
+        fn_8004cb30(player, scale as u32);
+    }
+
+    if platform::read_i32(player + ACTOR_STATE) == 5 {
+        platform::call3(0x8005_7E70, player as u32, 0x153, 0);
+    }
+
+    if platform::read_i32(player + ACTOR_STAGE) == 3 {
+        platform::call3(0x8005_7E70, player as u32, 0x107, 0);
+        return;
+    }
+
+    let state = platform::read_i32(player + ACTOR_STATE);
+    if (state < 0 || state > 6) && (state < 8 || state > 10) {
+        if state == 7 || state == 0x0B {
+            platform::call3(0x8005_7E70, player as u32, 0x106, 0);
+            return;
+        }
+        if state != 0x0C {
+            return;
+        }
+    }
+    platform::call3(0x8005_7E70, player as u32, 0x105, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048EB0 - clear the two landing flags and start the drop sound
+// ---------------------------------------------------------------------------
+
+/// Clears event flags `0x7F`/`0x7A`, then starts sound `0x43C` when the
+/// actor's `+0xE0` slot reports a hit.
+///
+/// # Original
+/// - Ghidra: `FUN_80048EB0` at `0x80048EB0` (124 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048eb0_FUN_80048eb0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls actor slots `+0x3A4` and `+0xE0`, clears two event flags, and may
+/// call `0x80057E70(player, 0x43C, 0)`.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable.
+///
+/// # Confidence
+/// high - the `beq` on the `+0xE0` result and both flag ids are direct.
+pub unsafe fn fn_80048eb0(player: usize) {
+    let _ = call_actor_slot1(player, 0x3A4);
+    fn_80056c70(player, 0x7F);
+    fn_80056c70(player, 0x7A);
+
+    if call_actor_slot1(player, 0xE0) != 0 {
+        platform::call3(0x8005_7E70, player as u32, 0x43C, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048F30 - attack pose 1 (effect 0x11)
+// ---------------------------------------------------------------------------
+
+/// Selects attack pose `1`, starts effect `0x11`, and clears the vertical
+/// speed.
+///
+/// # Original
+/// - Ghidra: `FUN_80048F30` at `0x80048F30` (112 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048f30_FUN_80048f30.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14A4 = 1`, `+0x14A8 = 5`, `+0xEC = 0`; calls virtual `+0x5C`
+/// on the effect interface with `(0x80370E98, 0x80370E9C, 0, 0x11)`.
+///
+/// # Safety
+/// `[[player + 0xDE8] + 4]` must be a live effect interface.
+///
+/// # Confidence
+/// high - pose/state stores and the effect vector were checked in `main.elf`.
+pub unsafe fn fn_80048f30(player: usize) {
+    platform::write_u32(player + W22_ATTACK_POSE, 1);
+    let iface = w22_effect_interface(player);
+    let _ = call_interface_slot_f32x3(
+        iface,
+        0x5C,
+        read_f32(W22_EFFECT_80370E98),
+        read_f32(W22_EFFECT_80370E9C),
+        W22_ZERO,
+        0x11,
+    );
+    platform::write_u32(player + W22_ACTION_STATE, 5);
+    write_f32(player + 0xEC, W22_ZERO);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048FA0 - attack pose 2
+// ---------------------------------------------------------------------------
+
+/// Selects attack pose `2`, copies the model's first word into `+0x114`, and
+/// starts the pose's vertical rate (`-2.0` for pose source 1, otherwise
+/// `-6.0`).
+///
+/// # Original
+/// - Ghidra: `FUN_80048FA0` at `0x80048FA0` (152 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048fa0_FUN_80048fa0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14A4`, `+0x11C`, `+0x110`, `+0x114`, `+0x118`, `+0xEC`,
+/// `+0x14A8`; sets event flag `0x1C`; calls [`fn_80048e10`].
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable with a `+0x3C4` slot returning a
+/// readable pointer.
+///
+/// # Confidence
+/// high - the model pointer call and the `+0x14A0` branch were re-read from
+/// the instruction stream.
+pub unsafe fn fn_80048fa0(player: usize) {
+    platform::write_u32(player + W22_ATTACK_POSE, 2);
+    write_f32(player + ACTOR_ANIM_RATE, W22_TENTH);
+    write_f32(player + ACTOR_SPEED_TARGET, W22_ZERO);
+
+    let model = call_actor_slot1(player, 0x3C4) as usize;
+    platform::write_u32(player + 0x114, platform::read_u32(model));
+    write_f32(player + 0x118, W22_NEG_SIX);
+
+    if platform::read_i32(player + 0x14A0) == 1 {
+        write_f32(player + 0xEC, W22_NEG_TWO);
+    } else {
+        write_f32(player + 0xEC, W22_NEG_SIX);
+    }
+
+    fn_80056c70(player, 0x1C);
+    fn_80048e10(player);
+    platform::write_u32(player + W22_ACTION_STATE, 5);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049050 - attack pose 4 (effect 0x12)
+// ---------------------------------------------------------------------------
+
+/// Selects attack pose `4`, starts effect `0x12`, and sets the
+/// hit/pose flags `0x1E` and `0x9F`.
+///
+/// # Original
+/// - Ghidra: `FUN_80049050` at `0x80049050` (184 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049050_FUN_80049050.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14A8 = 0x14`, `+0x14A4 = 4`, `+0x114`, `+0x118 = -6.0`,
+/// `+0xEC = 0`; sets flag `0x1E`/`0x9F`, clears `0x1C`; calls virtual `+0x5C`
+/// and `+0x3C4`.
+///
+/// # Safety
+/// The effect interface and the actor vtable must be live.
+///
+/// # Confidence
+/// high - the effect id, both flag operations and the model copy were
+/// checked against `main.elf`.
+pub unsafe fn fn_80049050(player: usize) {
+    platform::write_u32(player + W22_ACTION_STATE, 0x14);
+    platform::write_u32(player + W22_ATTACK_POSE, 4);
+
+    let iface = w22_effect_interface(player);
+    let _ = call_interface_slot_f32x3(
+        iface,
+        0x5C,
+        read_f32(W22_EFFECT_80370EA4),
+        read_f32(W22_EFFECT_80370EA8),
+        W22_ZERO,
+        0x12,
+    );
+
+    fn_80056c70(player, 0x1E);
+    fn_80056cb0(player, 0x1C);
+    fn_80056c70(player, 0x9F);
+
+    let model = call_actor_slot1(player, 0x3C4) as usize;
+    platform::write_u32(player + 0x114, platform::read_u32(model));
+    write_f32(player + 0x118, W22_NEG_SIX);
+    write_f32(player + 0xEC, W22_ZERO);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049110 - attack pose 5 (effect 0x17)
+// ---------------------------------------------------------------------------
+
+/// Selects attack pose `5`, starts effect `0x17`, and clears flag `0x1E`.
+///
+/// # Original
+/// - Ghidra: `FUN_80049110` at `0x80049110` (108 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049110_FUN_80049110.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14A4 = 5`; calls virtual `+0x5C` with
+/// `(0x80370EE0, 0x80370EE4, 0, 0x17)`; clears event flag `0x1E`.
+///
+/// # Safety
+/// The effect interface must be live.
+///
+/// # Confidence
+/// high - the vector pair and id are directly visible in the byte stream.
+pub unsafe fn fn_80049110(player: usize) {
+    platform::write_u32(player + W22_ATTACK_POSE, 5);
+    let iface = w22_effect_interface(player);
+    let _ = call_interface_slot_f32x3(
+        iface,
+        0x5C,
+        read_f32(EFFECT_VEC_80370EE0),
+        read_f32(EFFECT_VEC_80370EE4),
+        W22_ZERO,
+        0x17,
+    );
+    fn_80056cb0(player, 0x1E);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049180 - attack pose 6 (effect 0x13)
+// ---------------------------------------------------------------------------
+
+/// Selects attack pose `6`, starts effect `0x13`, and clears flag `0x1E`.
+///
+/// # Original
+/// - Ghidra: `FUN_80049180` at `0x80049180` (108 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049180_FUN_80049180.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x14A4 = 6`; calls virtual `+0x5C` with
+/// `(0x80370EB0, 0x80370EB4, 0, 0x13)`; clears event flag `0x1E`.
+///
+/// # Safety
+/// The effect interface must be live.
+///
+/// # Confidence
+/// high - the vector pair and id are directly visible in the byte stream.
+pub unsafe fn fn_80049180(player: usize) {
+    platform::write_u32(player + W22_ATTACK_POSE, 6);
+    let iface = w22_effect_interface(player);
+    let _ = call_interface_slot_f32x3(
+        iface,
+        0x5C,
+        read_f32(W22_EFFECT_80370EB0),
+        read_f32(W22_EFFECT_80370EB4),
+        W22_ZERO,
+        0x13,
+    );
+    fn_80056cb0(player, 0x1E);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049540 - choose the air/ground action branch
+// ---------------------------------------------------------------------------
+
+/// Chooses the player's air/ground action branch for the current motion and
+/// world query state.
+///
+/// The function first restarts effect `0x12` unless the sub-object's `+0x154`
+/// word is already `0x12`. It then splits on bit 0 of `+0x10D4`:
+/// * clear: if the movement state at `+0xEA4` reports "active", select attack
+///   pose [`fn_80048fa0`];
+/// * set: when the sub-object's `+0x28` query is clear, either start the
+///   vertical pose [`fn_8004b460`] plus slot `+0x398`, or call slot `+0x448`;
+///   otherwise it either starts [`fn_80049110`] or [`fn_80049180`] after
+///   updating the `+0x6D8` latch and the `+0x14A8` action state.
+///
+/// # Original
+/// - Ghidra: `FUN_80049540` at `0x80049540` (400 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049540_FUN_80049540.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x10C`, `+0x14A8`, `+0x6D8`; may set/clear flags `0xAE`; starts
+/// effect `0x12`; calls [`fn_8004b1c0`], [`fn_8004b460`], [`fn_80048e10`],
+/// [`fn_80048fa0`], [`fn_80049110`] and [`fn_80049180`].
+///
+/// # Safety
+/// The actor vtable, the sub-object at `+0xDE8` and the effect interface must
+/// be valid.
+///
+/// # Confidence
+/// high - the branch tree and latch offsets were checked in `main.elf`. The
+/// Ghidra `thunk_FUN_8005e500` is the one-instruction thunk at `0x8005E830`
+/// (`b 0x8005E500`), so the Rust calls `0x8005E500` directly.
+pub unsafe fn fn_80049540(player: usize) {
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let inner = platform::read_u32(sub + 4) as usize;
+
+    if platform::read_u32(inner + 0x154) != 0x12 {
+        let iface = w22_effect_interface(player);
+        let _ = call_interface_slot_f32x3(
+            iface,
+            0x5C,
+            read_f32(W22_EFFECT_80370EA4),
+            read_f32(W22_EFFECT_80370EA8),
+            W22_ZERO,
+            0x12,
+        );
+    }
+
+    if platform::read_u32(player + ACTOR_FLAGS) & 1 == 0 {
+        // observed 0x800496A4: the thunk at 0x8005E830 jumps to 0x8005E500.
+        if platform::call1(0x8005_E500, (player + ACTOR_MOVE_STATE) as u32) != 0 {
+            fn_80048fa0(player);
+        }
+    } else if platform::call1(0x8016_9020, (inner + 0x28) as u32) == 0 {
+        if fn_8004b1c0(player) == 0 {
+            let _ = call_actor_slot1(player, 0x448);
+        } else {
+            let rate = fn_8004b460(player);
+            write_f32(player + ACTOR_SPEED, rate);
+            let _ = call_actor_slot1(player, 0x398);
+        }
+    } else if platform::call1(0x8005_E500, (player + ACTOR_MOVE_STATE) as u32) != 0 {
+        // observed 0x800495C4: `bc 4,2` (`bne`) selects 0x80048E10 for a
+        // non-zero query result.
+        fn_80048e10(player);
+
+        if platform::read_i32(player + 0x6D8) == 0 {
+            if platform::read_u32(player + ACTOR_FLAGS2) & 0x0040_0000 != 0 {
+                platform::write_u32(player + W22_ACTION_STATE, 0x0F);
+            }
+            if platform::read_u8(W22_MODE_8042A21F) != 0
+                && platform::read_u32(player + ACTOR_FLAGS) & 1 != 0
+                && platform::read_u32(player + ACTOR_FLAGS2) & 2 == 0
+            {
+                platform::write_u32(player + 0x6D8, 1);
+            }
+        }
+
+        if platform::read_u32(player + W22_ACTION_STATE) == 0 {
+            fn_80056cb0(player, 0xAE);
+            fn_80049180(player);
+        }
+    } else {
+        fn_80056cb0(player, 0xAE);
+        fn_80049110(player);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800496D0 - animation/landing slot choice (flag 0x390)
+// ---------------------------------------------------------------------------
+
+/// Chooses between the ground slot `+0x448` and the `0x8035425C` animation
+/// when the actor's `+0x390` predicate is clear.
+///
+/// # Original
+/// - Ghidra: `FUN_800496D0` at `0x800496D0` (144 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800496d0_FUN_800496d0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call actor slots `+0x390` and `+0x448`, or slot `+0x294` with
+/// `&DAT_8035425c` and argument `1`.
+///
+/// # Safety
+/// The actor vtable and `[[player + 0xDE8] + 4] + 0x28` must be valid.
+///
+/// # Confidence
+/// high - the `beq` on `+0x390` and both slot ids are exact.
+pub unsafe fn fn_800496d0(player: usize) {
+    if call_actor_slot1(player, 0x390) != 0 {
+        return;
+    }
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let inner = platform::read_u32(sub + 4) as usize;
+    if platform::call1(0x8016_9020, (inner + 0x28) as u32) == 0 {
+        let _ = call_actor_slot1(player, 0x448);
+    } else {
+        let _ = call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 1);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049760 - animation/landing slot choice (flag 0x439C)
+// ---------------------------------------------------------------------------
+
+/// Same shape as [`fn_800496d0`] but without the `+0x390` early-out and with
+/// the `0x8035439C` animation.
+///
+/// # Original
+/// - Ghidra: `FUN_80049760` at `0x80049760` (120 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049760_FUN_80049760.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls actor slot `+0x448` or `+0x294(player, &DAT_8035439c, 1)`.
+///
+/// # Safety
+/// The actor vtable and the `+0xDE8` sub-object must be valid.
+///
+/// # Confidence
+/// high - the branch and animation literal are exact.
+pub unsafe fn fn_80049760(player: usize) {
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let inner = platform::read_u32(sub + 4) as usize;
+    if platform::call1(0x8016_9020, (inner + 0x28) as u32) == 0 {
+        let _ = call_actor_slot1(player, 0x448);
+    } else {
+        let _ = call_actor_slot3(player, 0x294, W22_ANIM_NAME_8035439C as u32, 1);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800497E0 - commit the ground animation and reset the motion rates
+// ---------------------------------------------------------------------------
+
+/// Starts the actor's terrain animation, clears the three motion rates, and
+/// calls the pose-0/pose-1 handler selected by `+0x14A0`.
+///
+/// # Original
+/// - Ghidra: `FUN_800497E0` at `0x800497E0` (160 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800497e0_FUN_800497e0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the `u16` result of slot `+0x444(player, +0x348)` at `+0x102`;
+/// zeroes `+0x10C`, `+0x110`, `+0x114`; calls [`fn_80048e40`] or
+/// [`fn_80048eb0`]; sets flags `0xA8`, `0xAA`, `0xAE`.
+///
+/// # Safety
+/// The actor vtable must be valid.
+///
+/// # Confidence
+/// high - the `+0x14A0` dispatch and the `sth` width were checked.
+pub unsafe fn fn_800497e0(player: usize) {
+    let terrain = platform::read_u8(player + 0x348) as u32;
+    let animation = call_actor_slot(player, 0x444, terrain) as u16;
+    platform::write_u16(player + 0x102, animation);
+
+    write_f32(player + ACTOR_SPEED, W22_ZERO);
+    write_f32(player + ACTOR_SPEED_TARGET, W22_ZERO);
+    write_f32(player + 0x114, W22_ZERO);
+
+    match platform::read_i32(player + 0x14A0) {
+        0 => fn_80048e40(player),
+        1 => fn_80048eb0(player),
+        _ => {}
+    }
+
+    fn_80056c70(player, 0xA8);
+    fn_80056c70(player, 0xAA);
+    fn_80056c70(player, 0xAE);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049880 - reset the vertical rate and clear eleven action flags
+// ---------------------------------------------------------------------------
+
+/// Writes `-4.0` to the vertical speed and clears the action flags used by
+/// the landing/damage handlers.
+///
+/// # Original
+/// - Ghidra: `FUN_80049880` at `0x80049880` (184 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049880_FUN_80049880.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x118 = -4.0`, clears flags `0x1C`, `0xA8`, `0xAA`, `0xC4`,
+/// `0x22`, `0x1D`, `0x1E`, `0x9F`, `0xAE`, `0x7F`, `0x7A`, and writes `0`
+/// at `+0x6D8`.
+///
+/// # Safety
+/// `player` must be writable.
+///
+/// # Confidence
+/// high - the constant and every flag id were re-read from `main.elf`.
+pub unsafe fn fn_80049880(player: usize) {
+    write_f32(player + 0x118, W22_NEG_FOUR);
+
+    for flag in [
+        0x1Cu32, 0xA8, 0xAA, 0xC4, 0x22, 0x1D, 0x1E, 0x9F, 0xAE, 0x7F, 0x7A,
+    ] {
+        fn_80056cb0(player, flag);
+    }
+
+    platform::write_u32(player + 0x6D8, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049940 - slip/pose teardown and position restore
+// ---------------------------------------------------------------------------
+
+/// Tears down one slip/pose state: clears flag `0x1D`, stops the pose timers
+/// when flag `0x1C` is set, and restores the stored position when event flag
+/// `0x22` is active.
+///
+/// The static dispatch table at `0x80307C54` is indexed by `+0x14A4`; the
+/// record at `0x80307C54 + 12 * pose` is the member-pointer descriptor
+/// [`interface_call_desc`] hands to `0x802DCBFC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80049940` at `0x80049940` (208 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049940_FUN_80049940.c`
+/// - observed: `lwz r0,0x14A4(r31)` / `mulli r0,r0,12` / `lis r4,0x8030` /
+///   `addi r4,r4,31828` / `add r12,r4,r0` / `bl 0x802DCBFC` at
+///   `0x800499AC..0x800499C4`.
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears flags `0x1D`, `0xAA`, `0x22`; may call [`fn_80053700`],
+/// [`fn_80057ad0`] and `interface_call_desc`; copies `+0x14B0`/`+0x14B4` into
+/// `+0xAC`/`+0xB0`.
+///
+/// # Safety
+/// The pose table entry must be a readable 12-byte member pointer whose target
+/// accepts `player`.
+///
+/// # Confidence
+/// high - the branch tree, the `*12` index and the `0x80307C54` base are
+/// literal.
+pub unsafe fn fn_80049940(player: usize) {
+    fn_80056cb0(player, 0x1D);
+
+    if fn_80056cf0(player, 0x1C) != 0 {
+        fn_80053700(player);
+    }
+
+    if platform::read_u32(player + ACTOR_FLAGS) & 0x0001_0000 != 0 {
+        fn_80056cb0(player, 0xAA);
+    }
+
+    if platform::read_i32(player + W22_ATTACK_POSE) < 4 || fn_80057ad0(player) == 0 {
+        // observed: r3 = player, r4 = 0x80307C54, r12 = table + 12 * pose.
+        let descriptor =
+            W22_POSE_TABLE_80307C54 + platform::read_u32(player + W22_ATTACK_POSE) as usize * 12;
+        interface_call_desc(Descriptor::new(descriptor), player as u32);
+
+        if fn_80056cf0(player, 0x22) != 0 {
+            fn_80056cb0(player, 0x22);
+            write_f32(player + ACTOR_POS, read_f32(player + 0x14B0));
+            write_f32(player + 0xB0, read_f32(player + 0x14B4));
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049AB0 - clear the action flags and start effect 0x07
+// ---------------------------------------------------------------------------
+
+/// Clears the three action flags, stops the movement-state object, and starts
+/// effect `0x07` unless the sub-object word at `+0x154` is `0x14`.
+///
+/// # Original
+/// - Ghidra: `FUN_80049AB0` at `0x80049AB0` (168 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049ab0_FUN_80049ab0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets flags `0x15`, `0x86`, `0x14`; calls `0x8005E3B0(+0xEA4, 0)`; writes
+/// `+0xEC = 0`, `+0x10C = 0`; either writes `+0x14A4 = 1` or calls virtual
+/// `+0x5C` with `(0x80370E20, 0x80370E24, 0, 7)`.
+///
+/// # Safety
+/// The `+0xDE8` sub-object and effect interface must be live.
+///
+/// # Confidence
+/// high - the `0x14` action-state compare and the effect vector were checked
+/// in `main.elf`.
+pub unsafe fn fn_80049ab0(player: usize) {
+    fn_80056c70(player, 0x15);
+    fn_80056c70(player, 0x86);
+    fn_80056c70(player, 0x14);
+
+    platform::call2(0x8005_E3B0, (player + ACTOR_MOVE_STATE) as u32, 0);
+    write_f32(player + 0xEC, W22_ZERO);
+    write_f32(player + ACTOR_SPEED, W22_ZERO);
+
+    let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+    let inner = platform::read_u32(sub + 4) as usize;
+    if platform::read_u32(inner + 0x154) == 0x14 {
+        platform::write_u32(player + W22_ATTACK_POSE, 1);
+    } else {
+        let iface = w22_effect_interface(player);
+        let _ = call_interface_slot_f32x3(
+            iface,
+            0x5C,
+            read_f32(W22_EFFECT_80370E20),
+            read_f32(W22_EFFECT_80370E24),
+            W22_ZERO,
+            7,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049C70 - accept a hit onto the current pose
+// ---------------------------------------------------------------------------
+
+/// Accepts a hit if the player is idle, placing it at the pose's height and
+/// storing the hit object's first word at `+0x1008`.
+///
+/// The function reads the attacker model's `+4` height through the hit
+/// object's `+0x3C0` slot, subtracts `4.0`, and runs the ground query
+/// `0x800728C0` on `(player X, adjusted height, player Z)`. It accepts when
+/// the query misses or when the adjusted height plus `+0x1030` is at or below
+/// the queried ground height. Acceptance stores `*hit` at `+0x1008`
+/// and starts `0x8035451C` through actor slot `+0x294`.
+///
+/// # Original
+/// - Ghidra: `FUN_80049C70` at `0x80049C70` (236 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049c70_FUN_80049c70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `hit`: hit/interface object; its first word is stored on acceptance.
+///
+/// # Returns
+/// `1` when the hit was accepted, `0` otherwise.
+///
+/// # Side effects
+/// May write `+0x1008` and call actor slot `+0x294` with `0x8035451C`.
+///
+/// # Safety
+/// `player + 0x1EC` must be an animation controller and `hit` must have a
+/// live vtable with a `+0x3C0` slot returning a readable pointer.
+///
+/// # Confidence
+/// high - the `fcmpo`/`bc 4,0` pair (`bge`) and the `<=` acceptance test were
+/// checked against `main.elf`.
+pub unsafe fn fn_80049c70(player: usize, hit: usize) -> u32 {
+    if platform::read_u32(player + 0x1008) != 0 {
+        return 0;
+    }
+
+    // observed 0x80049CA0: the method table is at `[hit + 0x60]`, not at
+    // `[hit]`, so this uses the actor-vtable helper and passes `hit` in r3.
+    let model = call_actor_slot1(hit, 0x3C0) as usize;
+    let adjusted = read_f32(model + 4) - W22_FOUR;
+    let position = crate::platform::GuestLocal::new( [
+        read_f32(player + ACTOR_POS),
+        adjusted,
+        read_f32(player + 0xB4),
+    ]);
+    let mut ground = crate::platform::GuestLocal::<f32>::new( 0.0f32);
+    let found = w22_ground_query(
+        player + ACTOR_ANIM,
+        position.as_ptr(),
+        ground.as_mut_ptr() as *mut f32,
+    );
+
+    if found == 0 || adjusted + read_f32(player + 0x1030) <= *ground {
+        platform::write_u32(player + 0x1008, platform::read_u32(hit));
+        let _ = call_actor_slot3(player, 0x294, W22_ANIM_NAME_8035451C as u32, 0);
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80049D70 - copy the attached actor's position into the player
+// ---------------------------------------------------------------------------
+
+/// Copies the position of the actor stored at `+0x1008` into the player,
+/// offset by the player's `+0x6DC`/`+0x6E4` fields and lowered by `4.0`.
+///
+/// The vertical component is taken from the attached actor's model `+4`;
+/// horizontal X/Z come from the attached actor's `+0xAC`/`+0xB4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80049D70` at `0x80049D70` (148 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80049d70_FUN_80049d70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xAC`, `+0xB0`, `+0xB4` when the attached actor exists.
+///
+/// # Safety
+/// `+0x1008` must name a live actor with a valid `+0x60` vtable.
+///
+/// # Confidence
+/// high - all three stores, the `4.0` subtraction and the `+0x6DC`/`+0x6E4`
+/// offsets were checked against `main.elf`.
+pub unsafe fn fn_80049d70(player: usize) {
+    let other = platform::call1(0x8016_2D00, platform::read_u32(player + 0x1008)) as usize;
+    if other == 0 {
+        return;
+    }
+
+    let z = read_f32(player + 0x6E4) + read_f32(other + 0xB4);
+    let model = call_actor_slot1(other, 0x3C0) as usize;
+    let y = read_f32(model + 4) - W22_FOUR;
+    let x = read_f32(player + 0x6DC) + read_f32(other + ACTOR_POS);
+
+    write_f32(player + 0xB4, z);
+    write_f32(player + 0xB0, y);
+    write_f32(player + ACTOR_POS, x);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004C450 - speed-table dispatcher
+// ---------------------------------------------------------------------------
+
+/// Dispatches to the ground/air speed-table selector.
+///
+/// Bit 0 of `+0x10D4` selects [`fn_8004ba50`] (the "on ground" branch); when
+/// it is clear the function forwards to [`fn_8004c310`]. Both are tail calls
+/// with `player` still in `r3`.
+///
+/// # Original
+/// - Ghidra: `FUN_8004C450` at `0x8004C450` (20 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004c450_FUN_8004c450.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls one of the two speed-table functions; no direct writes.
+///
+/// # Safety
+/// The selected callee's requirements apply.
+///
+/// # Confidence
+/// high - the `rlwinm` bit test and both tail branches are exact.
+pub unsafe fn fn_8004c450(player: usize) {
+    if platform::read_u32(player + ACTOR_FLAGS) & 1 != 0 {
+        fn_8004ba50(player);
+    } else {
+        fn_8004c310(player);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80051590 - the nine-state motion/attack state machine
+// ---------------------------------------------------------------------------
+
+/// Runs the player's `+0x3F4` motion state machine.
+///
+/// The nine states cover: starting the `0x56` effect when the target query
+/// succeeds (0); waiting for the target to be below the player before entering
+/// the `-1.9` fall (1); clamping the fall to `+0x438` and starting `0x57` (2);
+/// waiting for flag `0x69` before running the landing helper (3); running
+/// gravity and starting `0x59` (4); starting `0x8F` and a five-frame timer
+/// (5); waiting for that timer (6); waiting for manager bit `0x08` (7); and
+/// finally handing control to `0x80051AA0` (8).
+///
+/// # Original
+/// - Ghidra: `FUN_80051590` at `0x80051590` (772 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80051590_FUN_80051590.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object; `+0x3F4` is the state byte.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x3F4`, `+0xB0`, `+0xEC`, `+0x145C`; sets/clears event flags
+/// `0x66`..`0x6A`; starts effects `0x56`, `0x57`, `0x59`, `0x8F`; calls
+/// [`fn_80051490`], [`fn_80051bd0`] and `0x80051AA0`.
+///
+/// # Safety
+/// The player, manager `0x80429C94` and effect interface must be valid.
+///
+/// # Confidence
+/// high - every switch case was read from `main.elf`. The case-1 target test
+/// deliberately calls the flag helper on the *other* actor (the pointer
+/// returned by `0x8005FB90`), not on `player`.
+pub unsafe fn fn_80051590(player: usize) {
+    match platform::read_u8(player + W22_MOTION_STATE) {
+        0 => {
+            let probe = platform::call3(
+                0x8004_74E0,
+                player as u32,
+                (-0x4000i32) as u32,
+                10,
+            );
+            let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+            let inner = platform::read_u32(sub + 4) as usize;
+            if probe == 0 && platform::call1(0x8016_9020, (inner + 0x28) as u32) != 0 {
+                platform::write_u8(player + W22_MOTION_STATE, 1);
+                let iface = w22_effect_interface(player);
+                let _ = call_interface_slot_f32x3(
+                    iface,
+                    0x5C,
+                    read_f32(W22_EFFECT_803711D4),
+                    read_f32(W22_EFFECT_803711D8),
+                    W22_ZERO,
+                    0x56,
+                );
+                fn_80056c70(player, 0x66);
+            }
+        }
+        1 => {
+            if fn_80056cf0(player, 0x67) == 0 {
+                return;
+            }
+
+            let manager = platform::read_u32(MANAGER_80429C94) as usize;
+            let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+            let slot = platform::call2(0x8005_B840, manager as u32, owner);
+
+            let mut enter = slot == 0xFFFF_FFFF;
+            if !enter {
+                let target = call0_u32(0x8005_FB90);
+                if target == 0 {
+                    enter = true;
+                } else {
+                    let target = target as usize;
+                    let limit = read_f32(target + 0xB0)
+                        + W22_SEVEN_TENTHS * read_f32(target + 0x1030);
+                    // observed 0x80051690: `bc 12,1` is `bgt`, so the
+                    // state-2 body is entered when the target limit is below
+                    // the player Y.
+                    if limit < read_f32(player + 0xB0) {
+                        enter = true;
+                    } else if fn_80056cf0(target, 0x68) != 0 {
+                        enter = true;
+                    }
+                }
+            }
+
+            if enter {
+                platform::write_u8(player + W22_MOTION_STATE, 2);
+                fn_80056cb0(player, 0x66);
+                let manager = platform::read_u32(MANAGER_80429C94) as usize;
+                platform::write_u32(
+                    manager + 0x10,
+                    platform::read_u32(manager + 0x10) | 1,
+                );
+                write_f32(player + 0xEC, W22_NEG_ONE_POINT_NINE);
+            }
+        }
+        2 => {
+            let y = read_f32(player + 0xB0) + read_f32(player + 0xEC);
+            write_f32(player + 0xB0, y);
+            let ground = read_f32(player + 0x438);
+            // observed 0x800516E8: `fcmpo f1,f0` + `bc 4,0` (`bge`) returns
+            // when the new Y is at or above the ground; clamp only below it.
+            if y < ground {
+                write_f32(player + 0xB0, ground);
+                fn_80056c70(player, 0x68);
+                write_f32(player + 0xEC, W22_ZERO);
+                platform::write_u8(player + W22_MOTION_STATE, 3);
+                let iface = w22_effect_interface(player);
+                let _ = call_interface_slot_f32x3(
+                    iface,
+                    0x5C,
+                    read_f32(W22_EFFECT_803711E0),
+                    read_f32(W22_EFFECT_803711E4),
+                    W22_ZERO,
+                    0x57,
+                );
+            }
+        }
+        3 => {
+            if fn_80056cf0(player, 0x69) != 0 {
+                fn_80051490(player);
+            }
+        }
+        4 => {
+            if fn_80051bd0(player) != 0 {
+                platform::write_u8(player + W22_MOTION_STATE, 5);
+                let iface = w22_effect_interface(player);
+                let _ = call_interface_slot_f32x3(
+                    iface,
+                    0x5C,
+                    read_f32(W22_EFFECT_803711F8),
+                    read_f32(W22_EFFECT_803711FC),
+                    W22_ZERO,
+                    0x59,
+                );
+                let _ = call_actor_slot1(player, 0x414);
+            }
+        }
+        5 => {
+            let sub = platform::read_u32(player + ACTOR_SUB) as usize;
+            let inner = platform::read_u32(sub + 4) as usize;
+            if platform::call1(0x8016_9020, (inner + 0x28) as u32) != 0 {
+                let iface = w22_effect_interface(player);
+                let _ = call_interface_slot_f32x3(
+                    iface,
+                    0x5C,
+                    read_f32(W22_EFFECT_80371480),
+                    read_f32(W22_EFFECT_80371484),
+                    W22_ZERO,
+                    0x8F,
+                );
+                platform::write_u8(player + W22_MOTION_STATE, 6);
+                platform::write_u32(player + W22_TIMER_145C, 5);
+            }
+        }
+        6 => {
+            if platform::read_u32(player + W22_TIMER_145C) == 0 {
+                fn_80056c70(player, 0x6A);
+                platform::write_u8(player + W22_MOTION_STATE, 7);
+            }
+        }
+        7 => {
+            let manager = platform::read_u32(MANAGER_80429C94) as usize;
+            let probe = platform::call3(0x8004_74E0, player as u32, 0, 10);
+            if platform::read_u32(manager + 0x10) & 8 != 0 && probe == 0 {
+                platform::write_u32(player + W22_TIMER_145C, 7);
+                platform::write_u8(player + W22_MOTION_STATE, 8);
+            }
+        }
+        8 => {
+            if platform::read_u32(player + W22_TIMER_145C) == 0 {
+                fn_80051aa0(player, 1, 0);
+            }
+        }
+        _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053120 - damage gate and terrain/hand-state input handling
+// ---------------------------------------------------------------------------
+
+/// Runs the player's damage gate and the per-frame terrain/hand-state input
+/// handling.
+///
+/// The gate is open only when the global enable byte `0x8042A21F` is set and
+/// no "damage mode 4" is active. It reads the frame/actor array at
+/// `0x80429F50` to decide whether an enemy target is present, then either
+/// clears the 180-frame damage timer (target present) or advances it. With
+/// damage mode 6 active it starts the reset helper when a target is present,
+/// or, when no target is present and flag `0x45` is clear, samples the
+/// controller bits and updates the terrain byte `+0x348` and the five
+/// hand-state timers at `+0x46C`.
+///
+/// # Original
+/// - Ghidra: `FUN_80053120` at `0x80053120` (700 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053120_FUN_80053120.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x348`, `+0x46C`..`+0x47C`, `+0x480`; sets/clears flag `0x75`;
+/// calls [`fn_8004db40`], [`fn_80052420`], [`fn_80051ef0`], the controller
+/// mask query `0x8006A200`, and the movement-state setters `0x8005E910`,
+/// `0x8005E930`, `0x8005E960`, `0x8005E980`.
+///
+/// # Safety
+/// `0x80429F50`, `0x80429E00` and the selected frame entry must be readable;
+/// negative owner indices are not expected.
+///
+/// # Confidence
+/// high - the branch order, the 180-frame limit, the controller masks and the
+/// scene-X comparison were checked against `main.elf`.
+pub unsafe fn fn_80053120(player: usize) {
+    fn_80056cb0(player, 0x75);
+
+    if platform::read_u8(W22_MODE_8042A21F) == 0 || fn_8004db40(player, 4) != 0 {
+        return;
+    }
+
+    let array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
+    let index = read_i8(player + ACTOR_OWNER) as i32;
+    let entry_address =
+        (array as i32).wrapping_add(4).wrapping_add(index.wrapping_mul(4)) as usize;
+    let entry = platform::read_u32(entry_address) as usize;
+
+    let has_target =
+        platform::read_u32(entry + 0x14) != 0 || platform::read_u8(entry + 0x8C) != 0;
+
+    if fn_8004db40(player, 6) == 0 {
+        if has_target {
+            platform::write_u32(player + 0x480, 0);
+        } else {
+            let frames = platform::read_u32(player + 0x480).wrapping_add(1);
+            platform::write_u32(player + 0x480, frames);
+            if frames >= 0xB4 {
+                fn_80052420(player);
+                platform::write_u32(player + 0x480, 0);
+            }
+        }
+    } else if has_target {
+        // observed 0x800531FC: the call site also loads r4 = 0, but the
+        // callee ignores every argument after the player.
+        fn_80051ef0(player);
+    } else if fn_80056cf0(player, 0x45) == 0 {
+        fn_80056c70(player, 0x75);
+
+        if platform::call1(0x8006_A200, 2) != 0 {
+            platform::write_u8(player + 0x348, 0);
+        } else if platform::call1(0x8006_A200, 4) != 0 {
+            platform::write_u8(player + 0x348, 1);
+        } else if platform::call1(0x8006_A200, 8) != 0 {
+            platform::call2(0x8005_E910, (player + ACTOR_MOVE_STATE) as u32, 1);
+            platform::write_u32(player + 0x474, 6);
+        } else if platform::call1(0x8006_A200, 0x10) != 0 {
+            platform::call2(0x8005_E960, (player + ACTOR_MOVE_STATE) as u32, 0x100);
+            platform::call2(0x8005_E910, (player + ACTOR_MOVE_STATE) as u32, 0x100);
+            platform::write_u32(player + 0x478, 5);
+        } else if platform::call1(0x8006_A200, 0x20) != 0 {
+            platform::call2(0x8005_E960, (player + ACTOR_MOVE_STATE) as u32, 0x100);
+            platform::call2(0x8005_E910, (player + ACTOR_MOVE_STATE) as u32, 0x100);
+            platform::write_u32(player + 0x47C, 0x1E);
+        } else if platform::call1(0x8006_A200, 0x40) != 0 {
+            platform::call1(0x8005_E980, (player + ACTOR_MOVE_STATE) as u32);
+        } else if platform::call1(0x8006_A200, 0x80) != 0 {
+            let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
+            // observed 0x80053348: `bc 4,1` (`ble`) selects 1 when the
+            // scene threshold is at or below the player X.
+            let on_high_ground = read_f32(scene + 0x48) <= read_f32(player + ACTOR_POS);
+            platform::write_u8(player + 0x348, on_high_ground as u8);
+        }
+
+        // observed 0x80053368: five consecutive timer words, one per hand.
+        let mut index = 0u32;
+        while index < 5 {
+            let address = player + 0x46C + (index as usize) * 4;
+            let timer = platform::read_u32(address);
+            if timer != 0 {
+                let next = timer - 1;
+                platform::write_u32(address, next);
+                if next == 0 {
+                    // observed 0x80053380: `bc 4,1` (`ble`) selects 0x100 for
+                    // timers 3 and 4; timer 2 selects 1.
+                    if index.wrapping_sub(3) < 2 {
+                        platform::call2(
+                            0x8005_E930,
+                            (player + ACTOR_MOVE_STATE) as u32,
+                            0x100,
+                        );
+                    } else if index == 2 {
+                        platform::call2(0x8005_E930, (player + ACTOR_MOVE_STATE) as u32, 1);
+                    }
+                }
+            }
+            index += 1;
+        }
+    } else {
+        for offset in [0x46Cu32, 0x470, 0x474, 0x478, 0x47C] {
+            platform::write_u32(player + offset as usize, 0);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800533E0 - damage-mode gate
+// ---------------------------------------------------------------------------
+
+/// Commits the damage interface when event flag `0x60` is set and the
+/// "riding/held" exception does not apply.
+///
+/// The exception requires all of: bit 1 of `+0x10D8`, a live `+0x244`
+/// object, a live first-word object, and the short `0x1D4` at that object's
+/// `+8`. When the exception applies the function returns `0` without side
+/// effects; otherwise it starts the damage interface with selector `0` (if
+/// damage mode 4 is clear) and zeroes both horizontal speeds.
+///
+/// # Original
+/// - Ghidra: `FUN_800533E0` at `0x800533E0` (176 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800533e0_FUN_800533e0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when the damage path ran, `0` when it was suppressed.
+///
+/// # Side effects
+/// May call [`fn_8004e290`] with `0x80354BEC` and selector `0`; writes
+/// `+0xEC = 0`, `+0x10C = 0`.
+///
+/// # Safety
+/// `+0x244` and its first-word object must be valid when the flags advertise
+/// them.
+///
+/// # Confidence
+/// high - the four-part exception condition and both zero stores were checked
+/// against `main.elf`.
+pub unsafe fn fn_800533e0(player: usize) -> u32 {
+    if fn_80056cf0(player, 0x60) == 0 {
+        return 0;
+    }
+
+    let flags2 = platform::read_u32(player + ACTOR_FLAGS2);
+    if flags2 & 2 != 0 {
+        let holder = platform::read_u32(player + 0x244) as usize;
+        if holder != 0 {
+            let object = platform::read_u32(holder) as usize;
+            if object != 0 && platform::read_u16(object + 8) == 0x1D4 {
+                return 0;
+            }
+        }
+    }
+
+    if fn_8004db40(player, 4) == 0 {
+        fn_8004e290(player, IFACE_80354BEC, 0);
+    }
+
+    write_f32(player + 0xEC, W22_ZERO);
+    write_f32(player + ACTOR_SPEED, W22_ZERO);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053540 - reset the five model-effect records
+// ---------------------------------------------------------------------------
+
+/// Resets the five 0x100-byte model-effect records at `+0x148`, `+0x1164`,
+/// `+0x1208`, `+0x12AC` and `+0x1350`.
+///
+/// Each record is first released through `0x8008C380`. The first two then
+/// receive mode `0x1FF` and coordinate mask `0xFFBEFFFE`; the last three
+/// receive mode `0xBD` and mask `0`, and their `+0x2D` byte is cleared.
+///
+/// # Original
+/// - Ghidra: `FUN_80053540` at `0x80053540` (188 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053540_FUN_80053540.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Five calls to `0x8008C380`; writes the `+0x30`, `+0x2D` and `+0x34`
+/// fields of each record.
+///
+/// # Safety
+/// The five records must be readable/writable; `0x8008C380` walks their
+/// linked-list words.
+///
+/// # Confidence
+/// medium - all offsets and constants are exact; the gameplay name of the
+/// records is inferred from their repeated layout.
+pub unsafe fn fn_80053540(player: usize) {
+    platform::call1(0x8008_C380, (player + W22_EFFECT_SLOT_0) as u32);
+    platform::write_u32(player + W22_EFFECT_SLOT_0 + 0x30, 0x1FF);
+    platform::write_u8(player + W22_EFFECT_SLOT_0 + 0x2D, 0);
+    platform::write_u32(player + W22_EFFECT_SLOT_0 + 0x34, 0xFFBE_FFFE);
+
+    platform::call1(0x8008_C380, (player + W22_EFFECT_SLOT_1) as u32);
+    platform::write_u32(player + W22_EFFECT_SLOT_1 + 0x30, 0x1FF);
+    platform::write_u8(player + W22_EFFECT_SLOT_1 + 0x2D, 0);
+    platform::write_u32(player + W22_EFFECT_SLOT_1 + 0x34, 0xFFBE_FFFE);
+
+    platform::call1(0x8008_C380, (player + W22_EFFECT_SLOT_2) as u32);
+    platform::write_u32(player + W22_EFFECT_SLOT_2 + 0x30, 0xBD);
+    platform::write_u8(player + W22_EFFECT_SLOT_2 + 0x2D, 0);
+    platform::write_u32(player + W22_EFFECT_SLOT_2 + 0x34, 0);
+
+    platform::call1(0x8008_C380, (player + W22_EFFECT_SLOT_3) as u32);
+    platform::write_u32(player + W22_EFFECT_SLOT_3 + 0x30, 0xBD);
+    platform::write_u8(player + W22_EFFECT_SLOT_3 + 0x2D, 0);
+    platform::write_u32(player + W22_EFFECT_SLOT_3 + 0x34, 0);
+
+    platform::call1(0x8008_C380, (player + W22_EFFECT_SLOT_4) as u32);
+    platform::write_u32(player + W22_EFFECT_SLOT_4 + 0x30, 0xBD);
+    platform::write_u8(player + W22_EFFECT_SLOT_4 + 0x2D, 0);
+    platform::write_u32(player + W22_EFFECT_SLOT_4 + 0x34, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053650 - copy the player transform into two effect records
+// ---------------------------------------------------------------------------
+
+/// Copies the player's four-word transform at `+0x164..+0x170` into effect
+/// records 1 and 2, and derives their mode words from `+0x178`.
+///
+/// Record 2 (`+0x12C8`) receives the transform, the caller's byte at
+/// `+0x12D9`, and `+0x12DC = [+0x178] + 7`. Record 1 (`+0x1224`) receives the
+/// same transform and byte, and `+0x1238 = [+0x178] & ~7`.
+///
+/// # Original
+/// - Ghidra: `FUN_80053650` at `0x80053650` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053650_FUN_80053650.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `mode`: byte stored at both record `+0x2D`/`+0x2D` positions
+///   (`+0x12D9` and `+0x1235`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes 12 words/bytes in the two effect records.
+///
+/// # Safety
+/// `player` must be writable through `+0x1238`.
+///
+/// # Confidence
+/// high - the byte stream stores `[+0x178] + 7`, while the Ghidra C prints a
+/// constant `7`; the Rust follows the instruction (`addi r5, r0, 7` after
+/// loading `+0x178`).
+pub unsafe fn fn_80053650(player: usize, mode: u8) {
+    let value = platform::read_u32(player + 0x178);
+
+    platform::write_u32(player + 0x12C8, platform::read_u32(player + 0x164));
+    platform::write_u32(player + 0x12CC, platform::read_u32(player + 0x168));
+    platform::write_u32(player + 0x12D0, platform::read_u32(player + 0x16C));
+    platform::write_u32(player + 0x12D4, platform::read_u32(player + 0x170));
+    platform::write_u8(player + 0x12D9, mode);
+    platform::write_u32(player + 0x12DC, value.wrapping_add(7));
+
+    platform::write_u32(player + 0x1224, platform::read_u32(player + 0x164));
+    platform::write_u32(player + 0x1228, platform::read_u32(player + 0x168));
+    platform::write_u32(player + 0x122C, platform::read_u32(player + 0x16C));
+    platform::write_u32(player + 0x1230, platform::read_u32(player + 0x170));
+    platform::write_u8(player + 0x1235, mode);
+    platform::write_u32(player + 0x1238, value & 0xFFFF_FFF8);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800536B0 - enable the ten-frame effect pose
+// ---------------------------------------------------------------------------
+
+/// When event flag `0x3C` is set, copies the transform into the two effect
+/// records with mode `10` and sets both duration words to `0x400`.
+///
+/// # Original
+/// - Ghidra: `FUN_800536B0` at `0x800536B0` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800536b0_FUN_800536b0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80053650`] with `10`; writes `+0x12E0 = 0x400` and
+/// `+0x123C = 0x400`.
+///
+/// # Safety
+/// `player` must be writable.
+///
+/// # Confidence
+/// high - the flag test, constant and both duration stores are exact.
+pub unsafe fn fn_800536b0(player: usize) {
+    if fn_80056cf0(player, 0x3C) != 0 {
+        fn_80053650(player, 10);
+        platform::write_u32(player + 0x12E0, 0x400);
+        platform::write_u32(player + 0x123C, 0x400);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053700 - clear the seven-frame effect pose
+// ---------------------------------------------------------------------------
+
+/// Copies the transform into the two effect records with mode `7` and clears
+/// both duration words.
+///
+/// # Original
+/// - Ghidra: `FUN_80053700` at `0x80053700` (60 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053700_FUN_80053700.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80053650`] with `7`; writes `+0x12E0 = 0` and `+0x123C = 0`.
+///
+/// # Safety
+/// `player` must be writable.
+///
+/// # Confidence
+/// high - the mode argument and both duration stores are exact.
+pub unsafe fn fn_80053700(player: usize) {
+    fn_80053650(player, 7);
+    platform::write_u32(player + 0x12E0, 0);
+    platform::write_u32(player + 0x123C, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800534B0 - bind two words into the five effect records
+// ---------------------------------------------------------------------------
+
+/// Binds word `p2` into effect records `+0x148` and `+0x1164`, and word `p3`
+/// into records `+0x1208`, `+0x12AC` and `+0x1350`, each with the player.
+///
+/// # Original
+/// - Ghidra: `FUN_800534B0` at `0x800534B0` (144 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800534b0_FUN_800534b0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `p2`: word bound into the first two effect records.
+/// - `p3`: word bound into the last three effect records.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x8008C3E0` five times, once per effect-record slot.
+///
+/// # Safety
+/// The five effect-record slots and the player must be writable.
+///
+/// # Confidence
+/// high - the five calls, their slot order and their argument words are exact;
+/// the callee's gameplay role is `// unknown:`.
+pub unsafe fn fn_800534b0(player: usize, p2: u32, p3: u32) {
+    platform::call3(
+        EFFECT_RECORD_BIND,
+        (player + W22_EFFECT_SLOT_0) as u32,
+        player as u32,
+        p2,
+    );
+    platform::call3(
+        EFFECT_RECORD_BIND,
+        (player + W22_EFFECT_SLOT_1) as u32,
+        player as u32,
+        p2,
+    );
+    platform::call3(
+        EFFECT_RECORD_BIND,
+        (player + W22_EFFECT_SLOT_2) as u32,
+        player as u32,
+        p3,
+    );
+    platform::call3(
+        EFFECT_RECORD_BIND,
+        (player + W22_EFFECT_SLOT_3) as u32,
+        player as u32,
+        p3,
+    );
+    platform::call3(
+        EFFECT_RECORD_BIND,
+        (player + W22_EFFECT_SLOT_4) as u32,
+        player as u32,
+        p3,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053600 - reset the five effect records
+// ---------------------------------------------------------------------------
+
+/// Resets the five effect records by calling `0x8008C2C0` on
+/// `+0x148`, `+0x1164`, `+0x1208`, `+0x12AC` and `+0x1350`.
+///
+/// # Original
+/// - Ghidra: `FUN_80053600` at `0x80053600` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053600_FUN_80053600.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x8008C2C0` five times, once per effect-record slot.
+///
+/// # Safety
+/// The five effect-record slots must be valid.
+///
+/// # Confidence
+/// high - the five calls and their slot order are exact.
+pub unsafe fn fn_80053600(player: usize) {
+    platform::call1(EFFECT_RECORD_RESET, (player + W22_EFFECT_SLOT_0) as u32);
+    platform::call1(EFFECT_RECORD_RESET, (player + W22_EFFECT_SLOT_1) as u32);
+    platform::call1(EFFECT_RECORD_RESET, (player + W22_EFFECT_SLOT_2) as u32);
+    platform::call1(EFFECT_RECORD_RESET, (player + W22_EFFECT_SLOT_3) as u32);
+    platform::call1(EFFECT_RECORD_RESET, (player + W22_EFFECT_SLOT_4) as u32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800536A0 - five-frame effect pose
+// ---------------------------------------------------------------------------
+
+/// Copies the transform into the two effect records with mode `5`.
+///
+/// # Original
+/// - Ghidra: `FUN_800536A0` at `0x800536A0` (8 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800536a0_FUN_800536a0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80053650`] with `5`.
+///
+/// # Safety
+/// `player` must be writable through `+0x1238`.
+///
+/// # Confidence
+/// high - the tail call and its mode argument are exact.
+pub unsafe fn fn_800536a0(player: usize) {
+    fn_80053650(player, 5);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053740 - seed the record at +0x1191 and the shadow copy
+// ---------------------------------------------------------------------------
+
+/// Writes `3` to `+0x175`, writes `3` to `+0x1191` when the low three bits of
+/// `+0x12DC` are clear, and copies the four transform words from `+0x1224` to
+/// `+0x136C` (plus `3` to `+0x137D`) when `+0x1235` is neither `0` nor `0x0F`;
+/// then sets event flag `0x84`.
+///
+/// # Original
+/// - Ghidra: `FUN_80053740` at `0x80053740` (92 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053740_FUN_80053740.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets event flag `0x84`; writes `+0x175`, `+0x1191` and the `+0x136C` copy.
+///
+/// # Safety
+/// `player` must be writable through `+0x137D`.
+///
+/// # Confidence
+/// high - the two guards, the four-word copy and the flag id are exact.
+pub unsafe fn fn_80053740(player: usize) {
+    platform::write_u8(player + 0x175, 3);
+    if platform::read_u32(player + 0x12DC) & 7 == 0 {
+        platform::write_u8(player + 0x1191, 3);
+    }
+    let mode = platform::read_u8(player + 0x1235);
+    if mode != 0 && mode != 0x0F {
+        platform::write_u32(player + 0x136C, platform::read_u32(player + 0x1224));
+        platform::write_u32(player + 0x1370, platform::read_u32(player + 0x1228));
+        platform::write_u32(player + 0x1374, platform::read_u32(player + 0x122C));
+        platform::write_u32(player + 0x1378, platform::read_u32(player + 0x1230));
+        platform::write_u8(player + 0x137D, 3);
+    }
+    fn_80056c70(player, 0x84);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800537A0 - seventeen-frame effect pose
+// ---------------------------------------------------------------------------
+
+/// Copies the transform into the two effect records with mode `0x11`.
+///
+/// # Original
+/// - Ghidra: `FUN_800537A0` at `0x800537A0` (8 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800537a0_FUN_800537a0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80053650`] with `0x11`.
+///
+/// # Safety
+/// `player` must be writable through `+0x1238`.
+///
+/// # Confidence
+/// high - the tail call and its mode argument are exact.
+pub unsafe fn fn_800537a0(player: usize) {
+    fn_80053650(player, 0x11);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800537B0 - mirror run state into the five effect records
+// ---------------------------------------------------------------------------
+
+/// When event flags `4` and `6` are both clear, mirrors the run-state byte
+/// from [`fn_80053490`] into the five effect records (XOR `3` when `+0x1235`
+/// is `8`), copies the `+0x38F` byte into three run-state fields, drives the
+/// `+0x180` flag bit from event flag `0x74`, and stops each record whose mode
+/// condition holds.
+///
+/// # Original
+/// - Ghidra: `FUN_800537B0` at `0x800537B0` (296 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800537b0_FUN_800537b0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x1E7`, `+0x1E8`, `+0x12A7`, `+0x12A8`, `+0x13EF`, `+0x13F0`,
+/// `+0x180` and calls `0x8008C330` on the active effect records.
+///
+/// # Safety
+/// `player` must be writable through `+0x13F0`.
+///
+/// # Confidence
+/// high - the flag gate, the XOR, the five stop conditions and every store
+/// are exact.
+pub unsafe fn fn_800537b0(player: usize) {
+    if fn_80056cf0(player, 4) != 0 || fn_80056cf0(player, 6) != 0 {
+        return;
+    }
+
+    let mut state = fn_80053490(player);
+    platform::write_u8(player + 0x1E7, state);
+    if platform::read_u8(player + 0x1235) == 8 {
+        state ^= 3;
+    }
+    let owner = platform::read_u8(player + 0x38F);
+    platform::write_u8(player + 0x12A7, state);
+    platform::write_u8(player + 0x13EF, state);
+    platform::write_u8(player + 0x1E8, owner);
+    platform::write_u8(player + 0x12A8, owner);
+    platform::write_u8(player + 0x13F0, owner);
+
+    if fn_80056cf0(player, 0x74) != 0 {
+        platform::write_u16(player + 0x180, platform::read_u16(player + 0x180) | 1);
+    } else {
+        platform::write_u16(player + 0x180, platform::read_u16(player + 0x180) & 0xFFFE);
+    }
+
+    if fn_80056cf0(player, 0x7A) == 0 {
+        platform::call1(EFFECT_RECORD_STOP, (player + W22_EFFECT_SLOT_0) as u32);
+        if fn_80056cf0(player, 0x78) != 0 {
+            platform::call1(EFFECT_RECORD_STOP, (player + W22_EFFECT_SLOT_1) as u32);
+        }
+    }
+    if platform::read_u8(player + 0x1235) != 0 {
+        platform::call1(EFFECT_RECORD_STOP, (player + W22_EFFECT_SLOT_2) as u32);
+    }
+    if platform::read_u8(player + 0x12D9) != 0 {
+        platform::call1(EFFECT_RECORD_STOP, (player + W22_EFFECT_SLOT_3) as u32);
+    }
+    if platform::read_u8(player + 0x137D) != 0 {
+        platform::call1(EFFECT_RECORD_STOP, (player + W22_EFFECT_SLOT_4) as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800540F0 - three-state +0x394 timer dispatcher
+// ---------------------------------------------------------------------------
+
+/// Dispatches on the `+0x394` word: `1` becomes `2`; `2` calls actor slot
+/// `+0x114`; `3` counts `+0x398` down through the `0x8015F480` helper with the
+/// paired tables [`RANGE_LO_TABLE_802EEB60`]/[`RANGE_HI_TABLE_802EEB70`], and
+/// clears `+0x394` when the count reaches zero.
+///
+/// # Original
+/// - Ghidra: `FUN_800540F0` at `0x800540F0` (196 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800540f0_FUN_800540f0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x394` and `+0x398`; may call actor slot `+0x114` and `0x8015F480`.
+///
+/// # Safety
+/// `player` must be writable through `+0x398` and its vtable must be valid.
+///
+/// # Confidence
+/// medium - the branch tree, table indices and countdown are exact, but the
+/// `0x8015F480` helper and the slot `+0x114` identity are `// unknown:`.
+pub unsafe fn fn_800540f0(player: usize) {
+    let state = platform::read_i32(player + 0x394);
+    if state == 1 {
+        platform::write_u32(player + 0x394, 2);
+    } else if state == 2 {
+        let vtable = platform::read_u32(player + ACTOR_CLASS_VTABLE) as usize;
+        let method = platform::read_u32(vtable + 0x114) as usize;
+        platform::call0(method);
+    } else if state == 3 {
+        let count = platform::read_i32(player + 0x398);
+        if count != 0 {
+            let index = (count - 1) as usize * 4;
+            let lo = read_f32(RANGE_LO_TABLE_802EEB60 + index) as f64;
+            let hi = read_f32(RANGE_HI_TABLE_802EEB70 + index) as f64;
+            if call_f64_u32(RANGE_F64_CALL, lo, hi, (player + 0x39C) as u32) != 0 {
+                platform::write_i32(player + 0x398, count - 1);
+            }
+        }
+        if platform::read_i32(player + 0x398) == 0 {
+            platform::write_u32(player + 0x394, 0);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800541C0 - symmetric three-float fill
+// ---------------------------------------------------------------------------
+
+/// Writes `1.0 + f`, `1.0 - f` and `1.0 + f` into `out`, `out + 4` and
+/// `out + 8`, where `f` is the float at `object + 0x39C`.
+///
+/// # Original
+/// - Ghidra: `FUN_800541C0` at `0x800541C0` (32 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800541c0_FUN_800541c0.c`
+///
+/// # Arguments
+/// - `out`: three writable floats.
+/// - `object`: object holding the float at `+0x39C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the three floats at `out`.
+///
+/// # Safety
+/// `out..out + 12` must be writable and `object + 0x39C` readable.
+///
+/// # Confidence
+/// high - the `1.0f` constant (`0x8042B874`, `r2 - 0x780C`) was re-read from
+/// `work/dol/main.elf` and the three stores are exact.
+pub unsafe fn fn_800541c0(out: usize, object: usize) {
+    let f = read_f32(object + 0x39C);
+    write_f32(out, 1.0 + f);
+    write_f32(out + 4, 1.0 - f);
+    write_f32(out + 8, 1.0 + f);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800541E0 - store the +0x3A8/+0x3AC pair
+// ---------------------------------------------------------------------------
+
+/// Stores `p2` at `+0x3A8` and `p3` at `+0x3AC`.
+///
+/// # Original
+/// - Ghidra: `FUN_800541E0` at `0x800541E0` (12 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800541e0_FUN_800541e0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `p2`: word stored at `+0x3A8`.
+/// - `p3`: word stored at `+0x3AC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x3A8` and `+0x3AC`.
+///
+/// # Safety
+/// `player` must be writable through `+0x3AC`.
+///
+/// # Confidence
+/// high - the two stores are exact.
+pub unsafe fn fn_800541e0(player: usize, p2: u32, p3: u32) {
+    platform::write_u32(player + 0x3A8, p2);
+    platform::write_u32(player + 0x3AC, p3);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800541F0 - count down +0x3AC, then clear +0x3A8
+// ---------------------------------------------------------------------------
+
+/// Decrements `+0x3AC` when it is non-zero; when it reaches zero, clears
+/// `+0x3A8`.
+///
+/// # Original
+/// - Ghidra: `FUN_800541F0` at `0x800541F0` (44 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800541f0_FUN_800541f0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x3AC` and, on reaching zero, `+0x3A8`.
+///
+/// # Safety
+/// `player` must be writable through `+0x3AC`.
+///
+/// # Confidence
+/// high - the decrement and the zero-gated clear are exact.
+pub unsafe fn fn_800541f0(player: usize) {
+    let count = platform::read_i32(player + 0x3AC);
+    if count != 0 {
+        platform::write_i32(player + 0x3AC, count - 1);
+    }
+    if platform::read_i32(player + 0x3AC) == 0 {
+        platform::write_u32(player + 0x3A8, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80054230 - raise flag 0x23 and store a word at +0x1010
+// ---------------------------------------------------------------------------
+
+/// Sets event flag `0x23` and stores `*source` at `+0x1010`.
+///
+/// # Original
+/// - Ghidra: `FUN_80054230` at `0x80054230` (68 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80054230_FUN_80054230.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `source`: readable word pointer.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets event flag `0x23`; writes `+0x1010`.
+///
+/// # Safety
+/// `source` must be readable and `player` writable through `+0x1010`.
+///
+/// # Confidence
+/// high - the flag id and the indirect store are exact.
+pub unsafe fn fn_80054230(player: usize, source: usize) {
+    fn_80056c70(player, 0x23);
+    platform::write_u32(player + 0x1010, platform::read_u32(source));
+}
+
+// ---------------------------------------------------------------------------
+// 0x800542D0 - count down +0x1124, then clear +0x240
+// ---------------------------------------------------------------------------
+
+/// Returns immediately when `+0x1124` is zero; otherwise decrements it and,
+/// when it reaches zero, clears `+0x240`.
+///
+/// # Original
+/// - Ghidra: `FUN_800542D0` at `0x800542D0` (36 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800542d0_FUN_800542d0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x1124` and, on reaching zero, `+0x240`.
+///
+/// # Safety
+/// `player` must be writable through `+0x1124`.
+///
+/// # Confidence
+/// high - the zero early-out and the countdown branch are exact.
+pub unsafe fn fn_800542d0(player: usize) {
+    let count = platform::read_i32(player + 0x1124);
+    if count == 0 {
+        return;
+    }
+    let next = count - 1;
+    platform::write_i32(player + 0x1124, next);
+    if next == 0 {
+        platform::write_u32(player + 0x240, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80054300 - shift the 11-word history register down
+// ---------------------------------------------------------------------------
+
+/// Snapshots `+0x10D4`/`+0x10D8`/`+0x1104`, shifts the eleven history words at
+/// `+0x10E8..+0x1108` down by one word, and writes the low bit of `+0x10D4`
+/// into `+0x10E4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80054300` at `0x80054300` (104 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80054300_FUN_80054300.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x10DC`, `+0x10E0`, the eleven history words and `+0x10E4`.
+///
+/// # Safety
+/// `player` must be writable through `+0x1108`.
+///
+/// # Confidence
+/// high - all twelve stores follow the listed word order exactly.
+pub unsafe fn fn_80054300(player: usize) {
+    platform::write_u32(player + 0x10DC, platform::read_u32(player + 0x10D4));
+    platform::write_u32(player + 0x10E0, platform::read_u32(player + 0x10D8));
+    platform::write_u32(player + 0x1108, platform::read_u32(player + 0x1104));
+    platform::write_u32(player + 0x1104, platform::read_u32(player + 0x1100));
+    platform::write_u32(player + 0x1100, platform::read_u32(player + 0x10FC));
+    platform::write_u32(player + 0x10FC, platform::read_u32(player + 0x10F8));
+    platform::write_u32(player + 0x10F8, platform::read_u32(player + 0x10F4));
+    platform::write_u32(player + 0x10F4, platform::read_u32(player + 0x10F0));
+    platform::write_u32(player + 0x10F0, platform::read_u32(player + 0x10EC));
+    platform::write_u32(player + 0x10EC, platform::read_u32(player + 0x10E8));
+    platform::write_u32(player + 0x10E8, platform::read_u32(player + 0x10E4));
+    platform::write_u32(player + 0x10E4, platform::read_u32(player + 0x10D4) & 1);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80054370 - clear the flags and re-seed the history tail
+// ---------------------------------------------------------------------------
+
+/// Shifts the history register with [`fn_80054300`], zeroes `+0x10D4` and
+/// `+0x10D8`, carries `+0x110C` into `+0x1110`, and re-seeds the `+0x10C4..`
+/// floats and the `+0x1114`/`+0x1118` pair with `0.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80054370` at `0x80054370` (104 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80054370_FUN_80054370.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80054300`]; writes the flag words, `+0x110C..+0x1110` and the
+/// `+0x10C4..+0x10D0` float block.
+///
+/// # Safety
+/// `player` must be writable through `+0x111C`.
+///
+/// # Confidence
+/// high - the shift call, the `0.0f` word (`0x8042B878`, `r2 - 0x7808`) and
+/// every store are exact.
+pub unsafe fn fn_80054370(player: usize) {
+    fn_80054300(player);
+    platform::write_u32(player + 0x10D8, 0);
+    platform::write_u32(player + 0x10D4, 0);
+    platform::write_u32(player + 0x1110, platform::read_u32(player + 0x110C));
+    platform::write_u32(player + 0x110C, 0);
+    write_f32(player + 0x10C4, W22_ZERO);
+    write_f32(player + 0x10C8, W22_ZERO);
+    write_f32(player + 0x10CC, W22_ZERO);
+    write_f32(player + 0x10D0, W22_ZERO);
+    platform::write_u32(player + 0x111C, 0);
+    platform::write_u32(player + 0x1140, 0);
+    write_f32(player + 0x1114, W22_ZERO);
+    write_f32(player + 0x1118, W22_ZERO);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800543E0 - movement-state reset dispatcher
+// ---------------------------------------------------------------------------
+
+/// Clears event flags `0x87`/`0x86`/`0x2C`/`0x5D`, snapshots `+0xB0` into
+/// `+0x1120` when flag bit `1` is set, runs [`fn_80054370`] and the counter at
+/// `+0x1134`, then dispatches `0x80055810` (when `mode == 1`), `0x800544F0`
+/// plus actor slot `+0xFC` and [`fn_80055530`] plus actor slot `+0x100` each
+/// gated on event flag `0x7E` being clear, with `0x80055330` always called.
+///
+/// # Original
+/// - Ghidra: `FUN_800543E0` at `0x800543E0` (252 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800543e0_FUN_800543e0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `mode`: `1` also runs `0x80055810`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears four event flags, shifts the history register, ticks the `+0x1134`
+/// counter and dispatches the gated callees and actor slots.
+///
+/// # Safety
+/// `player` must be writable through `+0x1140` and its vtable must be valid.
+///
+/// # Confidence
+/// high - the flag clears, the snapshot, the counter tick and the four branch
+/// gates are exact; the `0x800544F0`/`0x80055330`/`0x80055810` callee roles
+/// are `// unknown:`.
+pub unsafe fn fn_800543e0(player: usize, mode: u32) {
+    fn_80056cb0(player, 0x87);
+    fn_80056cb0(player, 0x86);
+    fn_80056cb0(player, 0x2C);
+    fn_80056cb0(player, 0x5D);
+    if platform::read_u32(player + ACTOR_FLAGS) & 1 != 0 {
+        platform::write_u32(player + 0x1120, platform::read_u32(player + 0xB0));
+    }
+    fn_80054370(player);
+    let _ = fn_80052ed0((player + 0x1134) as *mut u32);
+    if mode == 1 {
+        platform::call1(0x8005_5810, player as u32);
+    }
+    if fn_80056cf0(player, 0x7E) == 0 {
+        platform::call1(0x8005_44F0, player as u32);
+        let _ = call_actor_slot1(player, 0xFC);
+    }
+    platform::call1(0x8005_5330, player as u32);
+    if fn_80056cf0(player, 0x7E) == 0 {
+        fn_80055530(player);
+    }
+    let _ = call_actor_slot1(player, 0x100);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80054EF0 - indexed-entry predicate over the +0x250 table
+// ---------------------------------------------------------------------------
+
+/// Looks up the entry `*(player + (index & 0xFF) * 4 + 0x250)`; when it is
+/// non-null, writes the `entry[0x28] - entry[0x2A]` float difference into the
+/// matching `+0x1114` word, and returns `1` only when the entry's `0x800` flag
+/// is set, its first word is non-zero and `0x80065FC0` accepts it.
+///
+/// # Original
+/// - Ghidra: `FUN_80054EF0` at `0x80054EF0` (140 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80054ef0_FUN_80054ef0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `index`: table index, masked to its low byte.
+///
+/// # Returns
+/// `1` when the entry passes every test, `0` otherwise.
+///
+/// # Side effects
+/// Writes the difference float into `player + (index & 0xFF) * 4 + 0x1114`
+/// whenever the entry pointer is non-null.
+///
+/// # Safety
+/// `player` must be writable through the indexed `+0x1114` word, and the
+/// entry pointed to by the `+0x250` table must be valid.
+///
+/// # Confidence
+/// medium - the offsets, the `0x800` mask test and the store are exact, but
+/// the `0x80065FC0` callee's role is `// unknown:`.
+pub unsafe fn fn_80054ef0(player: usize, index: u32) -> u32 {
+    let offset = (index & 0xFF) as usize * 4;
+    let entry = platform::read_u32(player + offset + 0x250) as usize;
+    if entry != 0 {
+        let diff = read_f32(entry + 0xA0) - read_f32(entry + 0xA8);
+        write_f32(player + offset + 0x1114, diff);
+        if platform::read_u32(entry + 0xD0) & 0x800 != 0
+            && platform::read_u32(entry) != 0
+            && platform::call2(ENTRY_PREDICATE, platform::read_u32(entry), 0) != 0
+        {
+            return 1;
+        }
+    }
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x800552D0 - speed plus the indexed scale table
+// ---------------------------------------------------------------------------
+
+/// Returns `*(player + 0xB0) + SCALE_TABLE_802EEB80[slot_result & 0xFF]`,
+/// where `slot_result` comes from actor slot `+0xE8` called with `-1`.
+///
+/// # Original
+/// - Ghidra: `FUN_800552D0` at `0x800552D0` (84 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800552d0_FUN_800552d0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// The speed plus the indexed table scale.
+///
+/// # Side effects
+/// Calls actor slot `+0xE8` with `0xFFFF_FFFF`.
+///
+/// # Safety
+/// `player` must be readable and its vtable must be valid.
+///
+/// # Confidence
+/// medium - the slot call and the table index are exact, but the slot's
+/// gameplay meaning is inferred.
+pub unsafe fn fn_800552d0(player: usize) -> f32 {
+    let slot_result = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
+    let scale = read_f32(SCALE_TABLE_802EEB80 + (slot_result & 0xFF) as usize * 4);
+    read_f32(player + 0xB0) + scale
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055530 - copy the +0x2CC pair into +0x1148/+0x1149
+// ---------------------------------------------------------------------------
+
+/// When event flags `4`, `6`, `0x53` and `0x6F` are all clear (and either no
+/// damage mode is active or damage mode `5` is), copies the bytes at
+/// `+0x2CC`/`+0x2CD` into `+0x1148`/`+0x1149`, forcing `1`/`7` when `+0x114A`
+/// is `3` and `1`/`8` when it is `4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80055530` at `0x80055530` (232 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055530_FUN_80055530.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x1148` and `+0x1149` when the flag/damage gate passes.
+///
+/// # Safety
+/// `player` must be writable through `+0x1149`.
+///
+/// # Confidence
+/// high - the four-flag gate, the damage condition and both forced pairs are
+/// exact.
+pub unsafe fn fn_80055530(player: usize) {
+    if fn_80056cf0(player, 4) != 0
+        || fn_80056cf0(player, 6) != 0
+        || fn_80056cf0(player, 0x53) != 0
+        || fn_80056cf0(player, 0x6F) != 0
+    {
+        return;
+    }
+    if fn_8004dde0(player) != 0 && fn_8004db40(player, 5) == 0 {
+        return;
+    }
+
+    platform::write_u8(player + 0x1148, platform::read_u8(player + 0x2CC));
+    platform::write_u8(player + 0x1149, platform::read_u8(player + 0x2CD));
+    let mode = platform::read_u8(player + 0x114A);
+    if mode == 3 {
+        platform::write_u8(player + 0x1148, 1);
+        platform::write_u8(player + 0x1149, 7);
+    } else if mode == 4 {
+        platform::write_u8(player + 0x1148, 1);
+        platform::write_u8(player + 0x1149, 8);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055620 - consume the +0x1148/+0x1149 request pair
+// ---------------------------------------------------------------------------
+
+/// When `+0x1148` is clear, returns `0`. Otherwise clears `+0x1148`, maps the
+/// byte at `+0x1149` to a mode (`7`â†’`7`, `8`â†’`10`, `9`â†’`11`, else `1`), and
+/// calls actor slot `+0x450` with `(player, 0, mode)` - except that mode `1`
+/// returns `0` when actor slot `+0x3F0` is non-zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80055620` at `0x80055620` (208 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055620_FUN_80055620.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `0` or the actor slot `+0x450` result.
+///
+/// # Side effects
+/// Clears `+0x1148`; may call actor slots `+0x3F0` and `+0x450`.
+///
+/// # Safety
+/// `player` must be writable through `+0x1149` and its vtable must be valid.
+///
+/// # Confidence
+/// high - the byte-to-mode map and both slot ids are exact.
+pub unsafe fn fn_80055620(player: usize) -> u32 {
+    if platform::read_u8(player + 0x1148) == 0 {
+        return 0;
+    }
+    let request = platform::read_u8(player + 0x1149);
+    platform::write_u8(player + 0x1148, 0);
+
+    let mode = match request {
+        7 => 7,
+        8 => 10,
+        9 => 11,
+        _ => 1,
+    };
+    if mode == 1 && call_actor_slot1(player, 0x3F0) != 0 {
+        return 0;
+    }
+    call_actor_slot3(player, 0x450, 0, mode as u32)
+}
+
+// ---------------------------------------------------------------------------
+// 0x800557E0 - flag-word mask test from the 0x8042BAE8 table
+// ---------------------------------------------------------------------------
+
+/// Tests `+0x10D4` against [`FLAG_MASK_TABLE_8042BAE8`][`(index & 0xFF)`] and
+/// returns `1` when the masked value is non-zero (`(-v | v) >> 31`), else `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_800557E0` at `0x800557E0` (36 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800557e0_FUN_800557e0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `index`: mask-table index, masked to its low byte.
+///
+/// # Returns
+/// `1` when `(flags & mask) != 0`, `0` otherwise.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `player` must be readable.
+///
+/// # Confidence
+/// high - the table address (`r2 - 0x7698`), the mask test and the sign-fold
+/// shift are exact; table contents were re-read from `work/dol/main.elf`.
+pub unsafe fn fn_800557e0(player: usize, index: u32) -> u32 {
+    let mask = platform::read_u32(FLAG_MASK_TABLE_8042BAE8 + (index & 0xFF) as usize * 4);
+    let value = platform::read_u32(player + ACTOR_FLAGS) & mask;
+    (0u32.wrapping_sub(value) | value) >> 31
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057C80 - clear flag 0xAC, rotate +0x1084 into +0x1088
+// ---------------------------------------------------------------------------
+
+/// Clears event flag `0xAC`, copies the word at `+0x1084` into `+0x1088`, and
+/// zeroes `+0x1084`.
+///
+/// # Original
+/// - Ghidra: `FUN_80057C80` at `0x80057C80` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057c80_FUN_80057c80.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears one event flag; writes `+0x1088` and `+0x1084`.
+///
+/// # Safety
+/// `player` must be writable through `+0x1088`.
+///
+/// # Confidence
+/// high - the flag id, both stores and their order are literal in the export.
+pub unsafe fn fn_80057c80(player: usize) {
+    fn_80056cb0(player, 0xAC);
+    platform::write_u32(player + 0x1088, platform::read_u32(player + 0x1084));
+    platform::write_u32(player + 0x1084, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057CC0 - return the +0x1088 scratch word
+// ---------------------------------------------------------------------------
+
+/// Returns the word that [`fn_80057c80`] rotates into `+0x1088`.
+///
+/// # Original
+/// - Ghidra: `FUN_80057CC0` at `0x80057CC0` (8 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057cc0_FUN_80057cc0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// The `u32` at `+0x1088`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `player` must be readable through `+0x1088`.
+///
+/// # Confidence
+/// high - a single load at a literal offset.
+pub unsafe fn fn_80057cc0(player: usize) -> u32 {
+    platform::read_u32(player + 0x1088)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057CD0 - both event flags 0x53 and 0x64 clear
+// ---------------------------------------------------------------------------
+
+/// Returns `1` when event flags `0x53` and `0x64` are both clear.
+///
+/// # Original
+/// - Ghidra: `FUN_80057CD0` at `0x80057CD0` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057cd0_FUN_80057cd0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when both flags are clear, `0` otherwise.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `player` must be readable through the event-flag array at `+0x1014`.
+///
+/// # Confidence
+/// high - the two flag ids and the short-circuit order are explicit.
+pub unsafe fn fn_80057cd0(player: usize) -> u32 {
+    if fn_80056cf0(player, 0x53) == 0 && fn_80056cf0(player, 100) == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057D70 - gate flag 0x58 on flag 0x59 and two speeds
+// ---------------------------------------------------------------------------
+
+/// Maintains event flag `0x58` from event flag `0x59` and two player speeds.
+///
+/// Flag `0x58` is cleared when flag `0x59` is clear or when the field at
+/// `+0xEC` is above `0.0` (the `r2 - 0x7808` constant is `0.0f`). Otherwise the
+/// function returns while `0x58` is already set, returns while `+0x1160` is
+/// below the position Y at `+0xB0`, and sets `0x58` when that test passes.
+///
+/// # Original
+/// - Ghidra: `FUN_80057D70` at `0x80057D70` (144 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057d70_FUN_80057d70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May set or clear event flag `0x58`.
+///
+/// # Safety
+/// `player` must be readable through `+0x1160` and `+0xB0`.
+///
+/// # Confidence
+/// medium - the flag flow is literal; the `0.0f` constant was recovered from
+/// `r2 - 0x7808` and the two float roles are inferred from the sibling motion
+/// code.
+pub unsafe fn fn_80057d70(player: usize) {
+    if fn_80056cf0(player, 0x59) == 0 || 0.0 < read_f32(player + 0xEC) {
+        fn_80056cb0(player, 0x58);
+        return;
+    }
+    if fn_80056cf0(player, 0x58) != 0 {
+        return;
+    }
+    if read_f32(player + 0x1160) < read_f32(player + 0xB0) {
+        return;
+    }
+    fn_80056c70(player, 0x58);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057E00 - playback-blocked predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether interface playback is blocked for the given mode.
+///
+/// Mode `1` is blocked by event flag `0x75`; every mode is blocked by event
+/// flag `0xB5`.
+///
+/// # Original
+/// - Ghidra: `FUN_80057E00` at `0x80057E00` (104 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057e00_FUN_80057e00.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `mode`: playback mode; only `1` is special.
+///
+/// # Returns
+/// `1` when playback is blocked, `0` otherwise.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `player` must be readable through the event-flag array.
+///
+/// # Confidence
+/// high - both flag ids and the mode test are literal.
+pub unsafe fn fn_80057e00(player: usize, mode: u32) -> u32 {
+    if mode == 1 && fn_80056cf0(player, 0x75) != 0 {
+        return 1;
+    }
+    if fn_80056cf0(player, 0xB5) != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057E70 - dispatch interface slot +0x24
+// ---------------------------------------------------------------------------
+
+/// Calls interface slot `+0x24` with `(receiver, param_2, 0)` when
+/// [`fn_80057e00`] says playback is not blocked.
+///
+/// # Original
+/// - Ghidra: `FUN_80057E70` at `0x80057E70` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057e70_FUN_80057e70.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object; `+0xDEC` is the interface receiver.
+/// - `param_2`: forwarded as the second argument.
+/// - `mode`: forwarded to [`fn_80057e00`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One virtual call through slot `+0x24`.
+///
+/// # Safety
+/// `player + 0xDEC` must hold a live vtable pointer.
+///
+/// # Confidence
+/// high - the predicate call, receiver and slot offset are literal.
+pub unsafe fn fn_80057e70(player: usize, param_2: u32, mode: u32) {
+    if fn_80057e00(player, mode) == 0 {
+        let _ = call_interface_slot2(player + INTERFACE_0DEC, 0x24, param_2, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057EE0 - dispatch interface slot +0x30
+// ---------------------------------------------------------------------------
+
+/// Calls interface slot `+0x30` with `(receiver, param_2, param_3, 0)` when
+/// [`fn_80057e00`] says playback is not blocked.
+///
+/// # Original
+/// - Ghidra: `FUN_80057EE0` at `0x80057EE0` (112 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057ee0_FUN_80057ee0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object; `+0xDEC` is the interface receiver.
+/// - `param_2`: forwarded as the second argument.
+/// - `param_3`: forwarded as the third argument.
+/// - `mode`: forwarded to [`fn_80057e00`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One virtual call through slot `+0x30`.
+///
+/// # Safety
+/// `player + 0xDEC` must hold a live vtable pointer.
+///
+/// # Confidence
+/// high - the predicate call, receiver and slot offset are literal.
+pub unsafe fn fn_80057ee0(player: usize, param_2: u32, param_3: u32, mode: u32) {
+    if fn_80057e00(player, mode) == 0 {
+        let _ = call_interface_slot3(player + INTERFACE_0DEC, 0x30, param_2, param_3, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057F60 - dispatch interface slot +0x28
+// ---------------------------------------------------------------------------
+
+/// Calls interface slot `+0x28` with `(receiver, param_2, 0)` when
+/// [`fn_80057e00`] says playback is not blocked.
+///
+/// # Original
+/// - Ghidra: `FUN_80057F60` at `0x80057F60` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057f60_FUN_80057f60.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object; `+0xDEC` is the interface receiver.
+/// - `param_2`: forwarded as the second argument.
+/// - `mode`: forwarded to [`fn_80057e00`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One virtual call through slot `+0x28`.
+///
+/// # Safety
+/// `player + 0xDEC` must hold a live vtable pointer.
+///
+/// # Confidence
+/// high - the predicate call, receiver and slot offset are literal.
+pub unsafe fn fn_80057f60(player: usize, param_2: u32, mode: u32) {
+    if fn_80057e00(player, mode) == 0 {
+        let _ = call_interface_slot2(player + INTERFACE_0DEC, 0x28, param_2, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057FD0 - dispatch interface slot +0x34
+// ---------------------------------------------------------------------------
+
+/// Calls interface slot `+0x34` with `(receiver, param_2, param_3, 0)` when
+/// [`fn_80057e00`] says playback is not blocked.
+///
+/// # Original
+/// - Ghidra: `FUN_80057FD0` at `0x80057FD0` (112 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057fd0_FUN_80057fd0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object; `+0xDEC` is the interface receiver.
+/// - `param_2`: forwarded as the second argument.
+/// - `param_3`: forwarded as the third argument.
+/// - `mode`: forwarded to [`fn_80057e00`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One virtual call through slot `+0x34`.
+///
+/// # Safety
+/// `player + 0xDEC` must hold a live vtable pointer.
+///
+/// # Confidence
+/// high - the predicate call, receiver and slot offset are literal.
+pub unsafe fn fn_80057fd0(player: usize, param_2: u32, param_3: u32, mode: u32) {
+    if fn_80057e00(player, mode) == 0 {
+        let _ = call_interface_slot3(player + INTERFACE_0DEC, 0x34, param_2, param_3, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80058110 - spawn an effect with the absolute speed as position
+// ---------------------------------------------------------------------------
+
+/// Calls `0x8019A6D0` with the absolute value of the speed at `+0x10C`, the
+/// interface object at `+0xDEC` and `param_2` when playback is not blocked.
+///
+/// # Original
+/// - Ghidra: `FUN_80058110` at `0x80058110` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80058110_FUN_80058110.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object; `+0x10C` is the speed and `+0xDEC` the
+///   interface object passed to the spawner.
+/// - `param_2`: effect id forwarded in `r4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May spawn one effect through `0x8019A6D0`.
+///
+/// # Safety
+/// The interface object must be live and the `f64` ABI must match.
+///
+/// # Confidence
+/// medium - the predicate, `fabs` and argument order are explicit; the spawner
+/// takes the value as `f64` per the Ghidra prototype, matching
+/// `src/game/worldmap.rs`.
+pub unsafe fn fn_80058110(player: usize, param_2: u32) {
+    if fn_80057e00(player, 1) == 0 {
+        call_f64_u32_u32_u32(
+            SPAWN_8019A6D0,
+            read_f32(player + 0x10C).abs() as f64,
+            (player + INTERFACE_0DEC) as u32,
+            param_2,
+            0,
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800581A0 - clear counter byte +0x1080
+// ---------------------------------------------------------------------------
+
+/// Stores zero in the counter byte at `+0x1080`.
+///
+/// # Original
+/// - Ghidra: `FUN_800581A0` at `0x800581A0` (12 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800581a0_FUN_800581a0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes one byte.
+///
+/// # Safety
+/// `player` must be writable through `+0x1080`.
+///
+/// # Confidence
+/// high - a single byte store at a literal offset.
+pub unsafe fn fn_800581a0(player: usize) {
+    platform::write_u8(player + 0x1080, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800581B0 - bump counter byte +0x1080
+// ---------------------------------------------------------------------------
+
+/// Increments the signed counter byte at `+0x1080` while it is below `limit`,
+/// then returns the byte.
+///
+/// # Original
+/// - Ghidra: `FUN_800581B0` at `0x800581B0` (32 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800581b0_FUN_800581b0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `limit`: exclusive upper bound compared as a signed byte.
+///
+/// # Returns
+/// The new value of `+0x1080`.
+///
+/// # Side effects
+/// May write one byte.
+///
+/// # Safety
+/// `player` must be readable and writable through `+0x1080`.
+///
+/// # Confidence
+/// high - the signed compare and the increment are explicit.
+pub unsafe fn fn_800581b0(player: usize, limit: i32) -> u8 {
+    let current = platform::read_u8(player + 0x1080) as i8;
+    if (current as i32) < limit {
+        platform::write_u8(player + 0x1080, current.wrapping_add(1) as u8);
+    }
+    platform::read_u8(player + 0x1080)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80058250 - clear counter byte +0x1082
+// ---------------------------------------------------------------------------
+
+/// Stores zero in the counter byte at `+0x1082`.
+///
+/// # Original
+/// - Ghidra: `FUN_80058250` at `0x80058250` (12 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80058250_FUN_80058250.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes one byte.
+///
+/// # Safety
+/// `player` must be writable through `+0x1082`.
+///
+/// # Confidence
+/// high - a single byte store at a literal offset.
+pub unsafe fn fn_80058250(player: usize) {
+    platform::write_u8(player + 0x1082, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80058260 - bump counter byte +0x1082
+// ---------------------------------------------------------------------------
+
+/// Increments the signed counter byte at `+0x1082` while it is below `limit`,
+/// then returns the byte.
+///
+/// # Original
+/// - Ghidra: `FUN_80058260` at `0x80058260` (32 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80058260_FUN_80058260.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `limit`: exclusive upper bound compared as a signed byte.
+///
+/// # Returns
+/// The new value of `+0x1082`.
+///
+/// # Side effects
+/// May write one byte.
+///
+/// # Safety
+/// `player` must be readable and writable through `+0x1082`.
+///
+/// # Confidence
+/// high - the signed compare and the increment are explicit.
+pub unsafe fn fn_80058260(player: usize, limit: i32) -> u8 {
+    let current = platform::read_u8(player + 0x1082) as i8;
+    if (current as i32) < limit {
+        platform::write_u8(player + 0x1082, current.wrapping_add(1) as u8);
+    }
+    platform::read_u8(player + 0x1082)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056370 - set a +0x3B0 bit and its +0x3B8 slot
+// ---------------------------------------------------------------------------
+
+/// Sets bit `index` of the `+0x3B0` word and stores the word pointed to by
+/// `value` (or zero when `value` is null) into `+0x3B8 + index * 4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80056370` at `0x80056370` (68 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056370_FUN_80056370.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `value`: pointer to the word to copy, or null to store zero.
+/// - `index`: bit/slot index.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Read-modify-writes `+0x3B0` and writes one word in the `+0x3B8` array.
+///
+/// # Safety
+/// `player` must be writable and `value`, when non-null, readable.
+///
+/// # Confidence
+/// medium - the bit/slot stores are exact; the array's gameplay role is
+/// inferred from the paired `+0x3B0` presence mask.
+pub unsafe fn fn_80056370(player: usize, value: usize, index: u32) {
+    let bit = 1u32.checked_shl(index).unwrap_or(0);
+    platform::write_u32(player + 0x3B0, platform::read_u32(player + 0x3B0) | bit);
+    let slot = player + (index as usize) * 4 + 0x3B8;
+    if value != 0 {
+        platform::write_u32(slot, platform::read_u32(value));
+    } else {
+        platform::write_u32(slot, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800565A0 - compare the +0x244/+0x248 sub-objects
+// ---------------------------------------------------------------------------
+
+/// Returns `0` when both sub-object pointers are non-null and either equal or
+/// share the same `+0xE0` word; returns `1` otherwise.
+///
+/// # Original
+/// - Ghidra: `FUN_800565A0` at `0x800565A0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800565a0_FUN_800565a0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `0` for the "same object" case, `1` otherwise.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Both non-null pointers must be readable at `+0xE0`.
+///
+/// # Confidence
+/// medium - the two fields and the `+0xE0` compare are exact; what the
+/// sub-objects represent is inferred.
+pub unsafe fn fn_800565a0(player: usize) -> u32 {
+    let first = platform::read_u32(player + 0x244) as usize;
+    let second = platform::read_u32(player + 0x248) as usize;
+    if first != 0
+        && second != 0
+        && (first == second
+            || platform::read_u32(first + 0xE0) == platform::read_u32(second + 0xE0))
+    {
+        0
+    } else {
+        1
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800565E0 - compare the +0x254/+0x250 sub-objects
+// ---------------------------------------------------------------------------
+
+/// Returns `0` when both sub-object pointers are non-null and either equal or
+/// share the same `+0xE0` word; returns `1` otherwise.
+///
+/// This is the sibling of [`fn_800565a0`] using the fields at `+0x254` and
+/// `+0x250` (the two are compared in that order).
+///
+/// # Original
+/// - Ghidra: `FUN_800565E0` at `0x800565E0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800565e0_FUN_800565e0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `0` for the "same object" case, `1` otherwise.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Both non-null pointers must be readable at `+0xE0`.
+///
+/// # Confidence
+/// medium - the two fields and the `+0xE0` compare are exact; what the
+/// sub-objects represent is inferred.
+pub unsafe fn fn_800565e0(player: usize) -> u32 {
+    let first = platform::read_u32(player + 0x254) as usize;
+    let second = platform::read_u32(player + 0x250) as usize;
+    if first != 0
+        && second != 0
+        && (first == second
+            || platform::read_u32(first + 0xE0) == platform::read_u32(second + 0xE0))
+    {
+        0
+    } else {
+        1
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80046670 - release an object and return it
+// ---------------------------------------------------------------------------
+
+/// Releases `this` through `0x802B9280` when it is non-null and `destroy` is
+/// positive, and returns it unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_80046670` at `0x80046670` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80046670_FUN_80046670.c`
+///
+/// # Arguments
+/// - `this`: object to release, or `0`.
+/// - `destroy`: release only when greater than zero.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// May call `0x802B9280`.
+///
+/// # Safety
+/// A non-null `this` must be a live object accepted by the deallocator.
+///
+/// # Confidence
+/// high - the guard and tail call are literal, identical to
+/// [`fn_800414a0`].
+pub unsafe fn fn_80046670(this: usize, destroy: i32) -> usize {
+    if this != 0 && destroy > 0 {
+        platform::call1(DEALLOC_802B9280, this as u32);
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x800466B0 - release an object and return it (second copy)
+// ---------------------------------------------------------------------------
+
+/// Second copy of [`fn_80046670`]; the decompiled bodies are identical.
+///
+/// # Original
+/// - Ghidra: `FUN_800466B0` at `0x800466B0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800466b0_FUN_800466b0.c`
+///
+/// # Arguments
+/// - `this`: object to release, or `0`.
+/// - `destroy`: release only when greater than zero.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// May call `0x802B9280`.
+///
+/// # Safety
+/// A non-null `this` must be a live object accepted by the deallocator.
+///
+/// # Confidence
+/// high - the guard and tail call are literal and the size matches.
+pub unsafe fn fn_800466b0(this: usize, destroy: i32) -> usize {
+    if this != 0 && destroy > 0 {
+        platform::call1(DEALLOC_802B9280, this as u32);
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// Cluster: the `+0x348` facing byte and the `+0x52` flag
+// (`0x80047490..0x800477B0`)
+//
+// An actor stores its facing in the byte at `+0x348` and its heading in the
+// signed halfword at `+0x102`. Three shapes exist: ask the actor's own virtual
+// slot `+0x444` for the heading, look it up in a shared angle table, or ease
+// the current heading toward a caller-supplied one.
+// ---------------------------------------------------------------------------
+
+// 0x80047490 - heading from the actor's own slot +0x444
+
+/// Asks actor slot `+0x444` for the heading that belongs to the current facing
+/// byte and eases `+0x102` toward it.
+///
+/// # Original
+/// - Ghidra: `FUN_80047490` at `0x80047490` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047490_FUN_80047490.c`
+///
+/// # Arguments
+/// - `player`: actor with a vtable at `+0x60`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One virtual call `(player, +0x348)` and one `0x8015F340` call that writes
+/// the halfword at `+0x102`.
+///
+/// # Safety
+/// `player + 0x60` must hold a valid vtable and `+0x102` must be writable.
+///
+/// # Confidence
+/// high - the vtable slot, the argument byte and the `0x2000` step are
+/// literal; the `short` return is read as the low half of `r3`, the same
+/// convention [`fn_800497e0`] already uses for slot `+0x444`.
+pub unsafe fn fn_80047490(player: usize) {
+    let facing = platform::read_u8(player + 0x348) as u32;
+    let raw = call_actor_slot(player, 0x444, facing);
+    let target = (raw as u16 as i16) as i32;
+    platform::call3(W72_ANGLE_STEP_8015F340, (player + 0x102) as u32, target as u32, 0x2000);
+}
+
+// 0x800474E0 - ease the heading toward a caller-supplied target
+
+/// Eases the heading at `+0x102` toward `target` with a caller-supplied
+/// divisor, clamped to `0x2000` per step and snapping inside `0x400`.
+///
+/// # Original
+/// - Ghidra: `FUN_800474E0` at `0x800474E0` (56 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800474e0_FUN_800474e0.c`
+///
+/// # Arguments
+/// - `player`: actor whose `+0x102` halfword is the current heading.
+/// - `target`: wanted heading.
+/// - `divisor`: the proportional-divisor argument of `0x8015F200`.
+///
+/// # Returns
+/// The helper's `short` result, sign-extended: `1` when the heading reached the
+/// target, `0` otherwise.
+///
+/// # Side effects
+/// Writes the halfword at `+0x102`.
+///
+/// # Safety
+/// `player + 0x102` must be a writable, 2-byte-aligned `i16`.
+///
+/// # Confidence
+/// medium - the five arguments and the `short` truncation are literal, but the
+/// export types the helper as `short FUN_8015f200` while the translated
+/// `crate::game::task::step_angle_toward` describes the same arguments.
+pub unsafe fn fn_800474e0(player: usize, target: i16, divisor: i16) -> i32 {
+    let raw = platform::call5(
+        W72_ANGLE_APPROACH_8015F200,
+        (player + 0x102) as u32,
+        target as i32 as u32,
+        divisor as i32 as u32,
+        0x2000,
+        0x400,
+    );
+    (raw as u16 as i16) as i32
+}
+
+// 0x80047520 - read the shared angle table
+
+/// Reads one signed halfword from the shared angle table, indexed by the low
+/// byte of `index`.
+///
+/// # Original
+/// - Ghidra: `FUN_80047520` at `0x80047520` (16 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047520_FUN_80047520.c`
+///
+/// # Arguments
+/// - `_this`: ignored by the original; kept so the signature matches the call
+///   site in [`fn_80047530`].
+/// - `index`: table index; only the low eight bits are used.
+///
+/// # Returns
+/// The table entry, read as a signed halfword.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The table base `0x8042B884` plus `2 * (index & 0xFF)` must be readable.
+///
+/// # Confidence
+/// medium - the `r2 - 0x77FC` base resolves to `0x8042B884` because this file
+/// already fixes `r2 = 0x80433080`; the element type is inferred from the
+/// `* 2` stride and the `short` read.
+pub unsafe fn fn_80047520(_this: usize, index: u32) -> i16 {
+    let addr = W72_ANGLE_TABLE_8042B884 + (index & 0xFF) as usize * 2;
+    platform::read_u16(addr) as i16
+}
+
+// 0x80047530 - heading from the shared angle table
+
+/// Looks the current facing byte up in the shared angle table and eases
+/// `+0x102` toward that entry.
+///
+/// # Original
+/// - Ghidra: `FUN_80047530` at `0x80047530` (68 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047530_FUN_80047530.c`
+///
+/// # Arguments
+/// - `player`: actor whose `+0x348` byte selects the table entry.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One table read and one `0x8015F340` call that writes `+0x102`.
+///
+/// # Safety
+/// `player + 0x348` must be readable and `+0x102` writable.
+///
+/// # Confidence
+/// high - both offsets, the table read through [`fn_80047520`] and the
+/// `0x2000` step are literal.
+pub unsafe fn fn_80047530(player: usize) {
+    let index = platform::read_u8(player + 0x348) as u32;
+    let target = fn_80047520(player, index) as i32;
+    platform::call3(W72_ANGLE_STEP_8015F340, (player + 0x102) as u32, target as u32, 0x2000);
+}
+
+// 0x80047580 - "these two actors belong together" test
+
+/// Reports whether either actor records the other as its partner.
+///
+/// The test is symmetric: `a[+0x1008] == b[+0x0]` or `b[+0x1008] == a[+0x0]`.
+///
+/// # Original
+/// - Ghidra: `FUN_80047580` at `0x80047580` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047580_FUN_80047580.c`
+///
+/// # Arguments
+/// - `a`: first actor.
+/// - `b`: second actor.
+///
+/// # Returns
+/// `true` when the pair is linked in either direction.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Both actors must be readable at `+0x0` and `+0x1008`.
+///
+/// # Confidence
+/// medium - the two comparisons are literal; the roles of `+0x0` and `+0x1008`
+/// are inferred as "owner" and "partner" from this symmetric test.
+pub unsafe fn fn_80047580(a: usize, b: usize) -> bool {
+    platform::read_u32(a + 0x1008) == platform::read_u32(b)
+        || platform::read_u32(b + 0x1008) == platform::read_u32(a)
+}
+
+// 0x800477A0 - clear event flag 0x52 unconditionally
+
+/// Clears event flag `0x52`.
+///
+/// # Original
+/// - Ghidra: `FUN_800477A0` at `0x800477A0` (8 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800477a0_FUN_800477a0.c`
+///
+/// # Arguments
+/// - `player`: actor holding the flag words at `+0x1014`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears one bit of the flag block.
+///
+/// # Safety
+/// `player` must be a live actor accepted by [`fn_80056cb0`].
+///
+/// # Confidence
+/// high - the whole body is one tail call with the literal flag id.
+pub unsafe fn fn_800477a0(player: usize) {
+    fn_80056cb0(player, 0x52);
+}
+
+// 0x800477B0 - clear event flag 0x52 if it is set
+
+/// Clears event flag `0x52`, but only when it is currently set.
+///
+/// # Original
+/// - Ghidra: `FUN_800477B0` at `0x800477B0` (68 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800477b0_FUN_800477b0.c`
+///
+/// # Arguments
+/// - `player`: actor holding the flag words at `+0x1014`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May clear one bit of the flag block.
+///
+/// # Safety
+/// `player` must be a live actor accepted by [`fn_80056cf0`] and
+/// [`fn_80056cb0`].
+///
+/// # Confidence
+/// high - the test-then-clear pair and the literal flag id are exact.
+pub unsafe fn fn_800477b0(player: usize) {
+    if fn_80056cf0(player, 0x52) != 0 {
+        fn_80056cb0(player, 0x52);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Cluster: the attach/hold state (`0x800479A0..0x80047D60`)
+//
+// The state owns the mode word at `+0x6EC`, the interface object at `+0xDEC`,
+// the movement sub-object at `+0xEA4` and six event flags (`0x4D`, `0x88`,
+// `0xA0`, `0xA5`, `0xAB` and `0x0A`). Entering sets `0xA0`/`0xA5`, leaving
+// clears everything and resets the movement bits, and the per-frame body keeps
+// `0xA5` alive while the target is close and the movement mode is right.
+// ---------------------------------------------------------------------------
+
+// 0x800479A0 - enter the attach/hold state
+
+/// Raises `0xA0` and `0xA5`, lowers `0x88`, and raises `0x4D` when a mode word
+/// is already latched.
+///
+/// # Original
+/// - Ghidra: `FUN_800479A0` at `0x800479A0` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800479a0_FUN_800479a0.c`
+///
+/// # Arguments
+/// - `player`: actor entering the state.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Three or four flag writes at `+0x1014`, depending on `+0x6EC`.
+///
+/// # Safety
+/// `player` must be a live actor accepted by the flag helpers.
+///
+/// # Confidence
+/// high - the order and the `+0x6EC` guard are literal.
+pub unsafe fn fn_800479a0(player: usize) {
+    fn_80056c70(player, 0xA0);
+    fn_80056c70(player, 0xA5);
+    fn_80056cb0(player, 0x88);
+    if platform::read_u32(player + 0x6EC) != 0 {
+        fn_80056c70(player, 0x4D);
+    }
+}
+
+// 0x80047A00 - leave the attach/hold state
+
+/// Clears the state's interface object, drops every flag the state raised, and
+/// resets the three movement bits.
+///
+/// # Original
+/// - Ghidra: `FUN_80047A00` at `0x80047A00` (188 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047a00_FUN_80047a00.c`
+///
+/// # Arguments
+/// - `player`: actor leaving the state.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Zeroes the halfword at `+0x100`; when `0xA5` was set calls
+/// `0x8019ABB0(player + 0xDEC)`; clears flags `0x0A`, `0x88`, `0xA5`, `0xAB`,
+/// `0xA0`, `0x4D`; zeroes `+0x6EC`; clears movement bits `3`, `4` and `1` of
+/// the `+0xEA4` sub-object.
+///
+/// # Safety
+/// `player` must be a live actor with the sub-objects at `+0xDEC` and
+/// `+0xEA4`.
+///
+/// # Confidence
+/// high - every store, flag id and call argument is literal.
+pub unsafe fn fn_80047a00(player: usize) {
+    platform::write_u16(player + 0x100, 0);
+    if fn_80056cf0(player, 0xA5) != 0 {
+        platform::call1(W72_INTERFACE_STOP_8019ABB0, (player + 0xDEC) as u32);
+    }
+    fn_80056cb0(player, 0x0A);
+    fn_80056cb0(player, 0x88);
+    fn_80056cb0(player, 0xA5);
+    fn_80056cb0(player, 0xAB);
+    fn_80056cb0(player, 0xA0);
+    fn_80056cb0(player, 0x4D);
+    platform::write_u32(player + 0x6EC, 0);
+    fn_8005e460(player + 0xEA4, 3);
+    fn_8005e460(player + 0xEA4, 4);
+    fn_8005e460(player + 0xEA4, 1);
+}
+
+// 0x80047AC0 - per-frame upkeep of the attach/hold state
+
+/// Keeps event flag `0xA5` alive while the state's target is close, and
+/// re-raises event flag `0x0A` every frame.
+///
+/// `0xA5` is dropped when the mode word `+0x6EC` is clear and the movement
+/// sub-object reports the wrong tri-state mode, when `+0x10D4` bit `2` is set,
+/// or when the distance at `+0xEC` has reached `1.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80047AC0` at `0x80047AC0` (172 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047ac0_FUN_80047ac0.c`
+///
+/// # Arguments
+/// - `player`: actor running the state.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May clear `0x4D`/`0xA5` and call `0x8019ABB0`; always raises `0x0A`.
+///
+/// # Safety
+/// `player` must be a live actor with a readable `+0xEA4` sub-object.
+///
+/// # Confidence
+/// high - the guard order, the `1.0` threshold (`0x8042B878`, `r2 - 0x780C`)
+/// and every flag id are literal.
+pub unsafe fn fn_80047ac0(player: usize) {
+    if platform::read_u32(player + 0x6EC) == 0 {
+        fn_80056cb0(player, 0x4D);
+    }
+    if fn_80056cf0(player, 0xA5) != 0 {
+        let mode = fn_8005e740(player + 0xEA4);
+        if mode == 0 || platform::read_u32(player + 0x10D4) & 2 != 0 {
+            platform::call1(W72_INTERFACE_STOP_8019ABB0, (player + 0xDEC) as u32);
+            fn_80056cb0(player, 0xA5);
+        }
+        // observed: `[+0xEC] <= 1.0` drops the flag as well.
+        if read_f32(player + 0xEC) <= 1.0 {
+            fn_80056cb0(player, 0xA5);
+        }
+    }
+    fn_80056c70(player, 0x0A);
+}
+
+// 0x80047B70 - "may attach" predicate plus effect
+
+/// Reports whether the attach predicate in the movement sub-object is set, and
+/// starts actor slot `+0x294` with the attach animation name when it is.
+///
+/// # Original
+/// - Ghidra: `FUN_80047B70` at `0x80047B70` (100 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047b70_FUN_80047b70.c`
+///
+/// # Arguments
+/// - `player`: actor with a vtable at `+0x60`.
+///
+/// # Returns
+/// The predicate result as a boolean.
+///
+/// # Side effects
+/// May call virtual slot `+0x294` with `(player, 0x803542DC, 0)`.
+///
+/// # Safety
+/// `player + 0xEA4` must be readable and `player + 0x60` must hold a valid
+/// vtable whose `+0x294` entry accepts three arguments.
+///
+/// # Confidence
+/// medium - the predicate call and the returned flag are literal; the string
+/// at `0x803542DC` is identified only by sharing a slot with the documented
+/// `0x8035425C` name.
+pub unsafe fn fn_80047b70(player: usize) -> bool {
+    let allowed = fn_8005e6f0(player + 0xEA4);
+    if allowed {
+        call_actor_slot3(player, 0x294, W72_ANIM_NAME_803542DC as u32, 0);
+    }
+    allowed
+}
+
+// 0x80047D10 - drop the state without touching the interface object
+
+/// Clears `0xA0`, `0x88` and `0x4D` and zeroes the mode word.
+///
+/// # Original
+/// - Ghidra: `FUN_80047D10` at `0x80047D10` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047d10_FUN_80047d10.c`
+///
+/// # Arguments
+/// - `player`: actor dropping the state.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Three flag clears and one store at `+0x6EC`.
+///
+/// # Safety
+/// `player` must be a live actor with a writable `+0x6EC`.
+///
+/// # Confidence
+/// high - the three flag ids and the store are literal.
+pub unsafe fn fn_80047d10(player: usize) {
+    fn_80056cb0(player, 0xA0);
+    fn_80056cb0(player, 0x88);
+    fn_80056cb0(player, 0x4D);
+    platform::write_u32(player + 0x6EC, 0);
+}
+
+// 0x80047D60 - drop flag 0x4D when no mode is latched
+
+/// Clears `0x4D` only when the mode word at `+0x6EC` is zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80047D60` at `0x80047D60` (20 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047d60_FUN_80047d60.c`
+///
+/// # Arguments
+/// - `player`: actor to test.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May clear one event flag.
+///
+/// # Safety
+/// `player + 0x6EC` must be readable and `player` must be accepted by
+/// [`fn_80056cb0`].
+///
+/// # Confidence
+/// high - the guard and the single flag clear are literal.
+pub unsafe fn fn_80047d60(player: usize) {
+    if platform::read_u32(player + 0x6EC) != 0 {
+        return;
+    }
+    fn_80056cb0(player, 0x4D);
+}
+
+// ---------------------------------------------------------------------------
+// 0x8005B0F0 - release the manager and optionally free it
+// ---------------------------------------------------------------------------
+
+/// Releases the manager through `0x8015F800(this, 0)` and frees it with
+/// `0x802B9280` when `destroy` is positive.
+///
+/// Same `(object, destroy)` shape as [`fn_800418c0`] and [`fn_80043430`].
+///
+/// # Original
+/// - Ghidra: `FUN_8005B0F0` at `0x8005B0F0` (92 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8005b0f0_FUN_8005b0f0.c`
+///
+/// # Arguments
+/// - `this`: manager to tear down, or `0`.
+/// - `destroy`: free the object only when greater than zero.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(this, 0)`; may call the deallocator `0x802B9280`.
+///
+/// # Safety
+/// `this` must be a live manager accepted by both callees.
+///
+/// # Confidence
+/// high - the guard, the comma-expression order and the two calls are literal.
+pub unsafe fn fn_8005b0f0(this: usize, destroy: i32) -> usize {
+    if this != 0 {
+        platform::call2(W72_RELEASE_8015F800, this as u32, 0);
+        if destroy > 0 {
+            platform::call1(DEALLOC_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x8005B230 - five-probe walk down the +0x30 chain
+// ---------------------------------------------------------------------------
+
+/// Walks up to five `+0x30` children, stopping at the first one whose virtual
+/// slot `+0x0C` reports success, and recurses on the sixth node otherwise.
+///
+/// The export is five unrolled `if` blocks; the first four are folded into the
+/// loop below. `node` is always the parent of the child that was probed, which
+/// is the value the original returns.
+///
+/// # Original
+/// - Ghidra: `FUN_8005B230` at `0x8005B230` (224 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8005b230_FUN_8005b230.c`
+///
+/// # Arguments
+/// - `this`: head of the chain.
+///
+/// # Returns
+/// The node whose child probe succeeded, or the value the recursive call
+/// returns one level deeper.
+///
+/// # Side effects
+/// Calls vtable slot `+0x0C` once per probed child. No memory is written.
+///
+/// # Safety
+/// Every reachable node must be readable at `+0x30`, and each child must hold a
+/// vtable pointer in its first word whose `+0x0C` entry is callable with the
+/// child as its only argument.
+///
+/// # Confidence
+/// medium - identical to [`fn_80041a00`]; the export prints the virtual calls
+/// with no argument, so the receiver is inferred from the standard
+/// `lwz r3, 0x30(rN); lwz r12, 0(r3)` sequence.
+pub unsafe fn fn_8005b230(this: usize) -> usize {
+    let mut node = this;
+    let mut probe = 0;
+    // observed: four unrolled probes, each advancing to the child it tested.
+    while probe < 4 {
+        let child = platform::read_u32(node + 0x30) as usize;
+        let vtable = platform::read_u32(child) as usize;
+        let method = platform::read_u32(vtable + 0xC) as usize;
+        if platform::call1(method, child as u32) != 0 {
+            return node;
+        }
+        node = child;
+        probe += 1;
+    }
+    // observed: the fifth probe decides between returning `node` and recursing
+    // on the child it just tested.
+    let child = platform::read_u32(node + 0x30) as usize;
+    let vtable = platform::read_u32(child) as usize;
+    let method = platform::read_u32(vtable + 0xC) as usize;
+    if platform::call1(method, child as u32) != 0 {
+        return node;
+    }
+    fn_8005b230(child)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8005B310 - compare the object's name with a path, ignoring the prefix
+// ---------------------------------------------------------------------------
+
+/// Compares the text after the last `:` of the object's own name with the text
+/// after the last `:` of `path`.
+///
+/// Same `prefix:suffix` convention as [`fn_80041ae0`]; the object's name comes
+/// from virtual slot `+0x20` of its vtable at `+0x00`.
+///
+/// # Original
+/// - Ghidra: `FUN_8005B310` at `0x8005B310` (136 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8005b310_FUN_8005b310.c`
+///
+/// # Arguments
+/// - `this`: object whose first word is a vtable pointer.
+/// - `path`: NUL-terminated `prefix:suffix` string.
+///
+/// # Returns
+/// `true` when both suffixes are byte-identical.
+///
+/// # Side effects
+/// One virtual call; nothing is written.
+///
+/// # Safety
+/// `this` must be a live object whose slot `+0x20` returns a NUL-terminated
+/// name. Both strings must contain a `:`: the original adds one to the
+/// `strrchr` result without testing it.
+///
+/// # Confidence
+/// high - the two `strrchr` calls, the conditional `+1` and the `strcmp == 0`
+/// test are literal and match [`fn_80041ae0`].
+pub unsafe fn fn_8005b310(this: usize, path: usize) -> bool {
+    let mut other = path;
+    let colon = crate::engine::main_loop::fn_802e1c40(other, 0x3A);
+    if colon != 0 {
+        other = colon + 1;
+    }
+    let vtable = platform::read_u32(this) as usize;
+    let method = platform::read_u32(vtable + 0x20) as usize;
+    let name = platform::call1(method, this as u32) as usize;
+    let name_colon = crate::engine::main_loop::fn_802e1c40(name, 0x3A);
+    crate::engine::main_loop::fn_802e1ab4(name_colon + 1, other) == 0
+}
+
+// ---------------------------------------------------------------------------
+// 0x80046A50 - reset the move state, force mode 8 in mode 2, then notify
+// ---------------------------------------------------------------------------
+
+/// Resets the actor's `+0xEA4` move state and, when the global mode byte is
+/// `2`, forces mode `8` on it; then dispatches vtable slot `+0x424`.
+///
+/// # Original
+/// - Ghidra: `FUN_80046A50` at `0x80046A50` (96 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80046a50_FUN_80046a50.c`
+///
+/// # Arguments
+/// - `this`: actor. `+0xEA4` is the move-state block, `+0x60` the class vtable.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// Calls `0x8005E030(this + 0xEA4)`, may call `0x8005E3B0(this + 0xEA4, 8)`,
+/// then calls virtual slot `+0x424` on the actor.
+///
+/// # Safety
+/// `this` must be a live actor whose move-state block and vtable are valid.
+///
+/// # Confidence
+/// medium - every call and the `== 2` test are literal; the role of the
+/// `0x8042A204` word and of slot `+0x424` is inferred from position only.
+pub unsafe fn fn_80046a50(this: usize) -> u32 {
+    platform::call1(W87_MOVE_RESET_8005E030, (this + ACTOR_MOVE_STATE) as u32);
+    if platform::read_i32(W87_MODE_8042A204) == 2 {
+        platform::call2(W87_MOVE_MODE_8005E3B0, (this + ACTOR_MOVE_STATE) as u32, 8);
+    }
+    let vtable = platform::read_u32(this + ACTOR_CLASS_VTABLE) as usize;
+    let method = platform::read_u32(vtable + 0x424) as usize;
+    platform::call1(method, this as u32);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80046AB0 - clear the state flags and prime the "ready" set
+// ---------------------------------------------------------------------------
+
+/// Runs the state test, then clears and re-raises the actor's event flags.
+///
+/// Order matters: flag `1` is cleared unconditionally; if the state test fails,
+/// or flag `0x7D` is already up, the function returns `0` having changed
+/// nothing else. Otherwise it copies the `+0x1044` triple into the `+0xB8`
+/// block when the `+0x10D8` bit 1 is set, zeroes `+0x3B4`, clears flags
+/// `0x84`, `0xB7`, `0x40` and `0x61`, and finally swaps `0x83` for `0x82`.
+///
+/// # Original
+/// - Ghidra: `FUN_80046AB0` at `0x80046AB0` (252 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80046ab0_FUN_80046ab0.c`
+///
+/// # Arguments
+/// - `this`: actor.
+///
+/// # Returns
+/// `1` when the flag set was rewritten, `0` when the state test or the `0x7D`
+/// test stopped the function.
+///
+/// # Side effects
+/// Up to twelve event-flag calls plus the `+0xB8`/`+0xBC`/`+0xC0` copies and the
+/// `+0x3B4` store.
+///
+/// # Safety
+/// `this` must be a live actor accepted by the flag helpers.
+///
+/// # Confidence
+/// high - the guard, the three copies, the four clears and the `0x83`/`0x82`
+/// swap are literal; the meaning of the flag ids is `// unknown:`.
+pub unsafe fn fn_80046ab0(this: usize) -> u32 {
+    fn_80056cb0(this, 1);
+    if platform::call1(W87_STATE_TEST_800643F0, this as u32) == 0 {
+        return 0;
+    }
+    if fn_80056cf0(this, 0x7D) != 0 {
+        return 0;
+    }
+    fn_80056c70(this, 1);
+    if platform::read_u32(this + ACTOR_FLAGS2) & 2 != 0 {
+        platform::write_u32(this + 0xB8, platform::read_u32(this + 0x1044));
+        platform::write_u32(this + 0xBC, platform::read_u32(this + 0x1048));
+        platform::write_u32(this + 0xC0, platform::read_u32(this + 0x104C));
+    }
+    platform::write_u32(this + 0x3B4, 0);
+    fn_80056cb0(this, 0x84);
+    fn_80056cb0(this, 0xB7);
+    fn_80056cb0(this, 0x40);
+    fn_80056cb0(this, 0x61);
+    if fn_80056cf0(this, 0x83) != 0 {
+        fn_80056c70(this, 0x82);
+        fn_80056cb0(this, 0x83);
+    }
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047190 - mark the actor and notify its interface
+// ---------------------------------------------------------------------------
+
+/// Writes `1` to `+0x6F4`, raises event flag `0xB5` and calls virtual slot
+/// `+0x14` on the `+0x1464` interface object.
+///
+/// # Original
+/// - Ghidra: `FUN_80047190` at `0x80047190` (80 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047190_FUN_80047190.c`
+///
+/// # Arguments
+/// - `this`: actor.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// One store, one event-flag raise and one virtual call.
+///
+/// # Safety
+/// `this` must be a live actor and `+0x1464` must hold a vtable pointer whose
+/// `+0x14` entry accepts the interface object as its only argument.
+///
+/// # Confidence
+/// high - the store, the flag id and the receiver of the virtual call are
+/// literal; the slot argument is the object itself, as in [`fn_80047390`].
+pub unsafe fn fn_80047190(this: usize) -> u32 {
+    platform::write_u32(this + 0x6F4, 1);
+    fn_80056c70(this, 0xB5);
+    let interface = this + W87_ACTOR_INTERFACE;
+    let vtable = platform::read_u32(interface) as usize;
+    let method = platform::read_u32(vtable + 0x14) as usize;
+    platform::call1(method, interface as u32);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047390 - reset the carry state unless event flag 3 is up
+// ---------------------------------------------------------------------------
+
+/// When event flag `3` is clear, clears the `+0x14A0`/`+0x14A4`/`+0x14A8`/
+/// `+0x14AC` block, drops flags `0x97` and `0x98`, stores `param_3` at `+0x14A0`
+/// and hands `param_2` to the `+0x1464` interface slot `+0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80047390` at `0x80047390` (156 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047390_FUN_80047390.c`
+///
+/// # Arguments
+/// - `this`: actor.
+/// - `param_2`: value forwarded to the interface slot.
+/// - `param_3`: stored at `+0x14A0` after the block is cleared.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One flag test, three zero stores, one argument store, two flag clears and one
+/// virtual call.
+///
+/// # Safety
+/// `this` must be a live actor; `+0x1464` must hold a callable vtable whose
+/// `+0x18` entry accepts `(interface, param_2)`.
+///
+/// # Confidence
+/// high - the flag test, the store order and the two-argument virtual call are
+/// literal.
+pub unsafe fn fn_80047390(this: usize, param_2: u32, param_3: u32) {
+    if fn_80056cf0(this, 3) == 0 {
+        fn_80058250(this);
+        platform::write_u32(this + 0x14A4, 0);
+        platform::write_u32(this + 0x14A8, 0);
+        platform::write_u32(this + 0x14AC, 0);
+        fn_80056cb0(this, 0x97);
+        fn_80056cb0(this, 0x98);
+        platform::write_u32(this + 0x14A0, param_3);
+        let interface = this + W87_ACTOR_INTERFACE;
+        let vtable = platform::read_u32(interface) as usize;
+        let method = platform::read_u32(vtable + 0x18) as usize;
+        platform::call2(method, interface as u32, param_2);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047440 - age the `+0x14A8` counter and tick the interface
+// ---------------------------------------------------------------------------
+
+/// Decrements the `+0x14A8` counter when it is non-zero, then calls virtual slot
+/// `+0x10` on the `+0x1464` interface object on every call.
+///
+/// # Original
+/// - Ghidra: `FUN_80047440` at `0x80047440` (36 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047440_FUN_80047440.c`
+///
+/// # Arguments
+/// - `this`: actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May write `+0x14A8`; always runs the virtual call.
+///
+/// # Safety
+/// `this` must be a live actor and `+0x1464` must hold a vtable pointer whose
+/// `+0x10` entry is callable with the interface object.
+///
+/// # Confidence
+/// medium - the counter guard and the receiver are literal; the export prints
+/// the virtual call with no argument, so the `interface` argument is inferred
+/// from the same object being passed by [`fn_80047390`] and [`fn_80047190`].
+pub unsafe fn fn_80047440(this: usize) {
+    let count = platform::read_i32(this + 0x14A8);
+    if count != 0 {
+        platform::write_i32(this + 0x14A8, count - 1);
+    }
+    let interface = this + W87_ACTOR_INTERFACE;
+    let vtable = platform::read_u32(interface) as usize;
+    let method = platform::read_u32(vtable + 0x10) as usize;
+    platform::call1(method, interface as u32);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047800 - scale the horizontal speed, then clamp its magnitude
+// ---------------------------------------------------------------------------
+
+/// When the actor is not in stage state `5`, the `+0x10D8` bit 1 is set, the
+/// `+0x10D4` bit `0x800000` is set and the `+0x2C8` magnitude exceeds `1.0`,
+/// multiplies `+0x10C` by one of two rate tables (idle or busy move state,
+/// indexed by the sign of `+0x2C8`) and clamps the result to `[low, 1.5]`,
+/// restoring the original sign.
+///
+/// # Original
+/// - Ghidra: `FUN_80047800` at `0x80047800` (280 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047800_FUN_80047800.c`
+///
+/// # Arguments
+/// - `this`: actor. `+0x1090` is the stage state, `+0xEA4` the move state,
+///   `+0x10C` the horizontal speed.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x10C` when every guard passes.
+///
+/// # Safety
+/// `this` must be a live actor.
+///
+/// # Confidence
+/// medium - the four guards, the two table selections, the clamp and the sign
+/// restore are literal; the table values at `0x8042B888`/`0x8042B890` and the
+/// lower bound `0x8042B898` are not recoverable from the export, so they stay
+/// `// unknown:` constants.
+pub unsafe fn fn_80047800(this: usize) {
+    if platform::read_i32(this + ACTOR_STAGE) == 5 {
+        return;
+    }
+    if platform::read_u32(this + ACTOR_FLAGS2) & 2 == 0 {
+        return;
+    }
+    if platform::read_u32(this + ACTOR_FLAGS) & 0x0080_0000 == 0 {
+        return;
+    }
+    if !(W87_ONE_8042B874 < read_f32(this + W87_MAGNITUDE_02C8).abs()) {
+        return;
+    }
+    // observed: the index is the *signed* `+0x2C8` compared against 0.0.
+    let negative = (read_f32(this + W87_MAGNITUDE_02C8) < W87_ZERO_8042B878) as usize;
+    let speed = read_f32(this + ACTOR_SPEED);
+    let scaled = if fn_8005e7a0(this + ACTOR_MOVE_STATE, 0) == 0 {
+        speed * read_f32(W87_RATE_IDLE_8042B890 + negative * 4)
+    } else {
+        speed * read_f32(W87_RATE_BUSY_8042B888 + negative * 4)
+    };
+    write_f32(this + ACTOR_SPEED, scaled);
+    let magnitude = scaled.abs();
+    // observed: `low <= |v| ? |v| : low`, then `|v| > 1.5 ? 1.5 : that`.
+    let low = read_f32(W87_SPEED_CLAMP_LOW);
+    let mut clamp = if low <= magnitude { magnitude } else { low };
+    if low <= magnitude && W87_SPEED_CLAMP_HIGH < magnitude {
+        clamp = W87_SPEED_CLAMP_HIGH;
+    }
+    let result = if W87_ZERO_8042B878 <= scaled {
+        clamp
+    } else {
+        -clamp
+    };
+    write_f32(this + ACTOR_SPEED, result);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047920 - damp the animation rate while moving fast on the ground
+// ---------------------------------------------------------------------------
+
+/// When the `+0x10D8` bit 1 and the `+0x10D4` bit `0x800000` are both set, the
+/// move state is idle and the `+0x2C8` magnitude exceeds `1.0`, multiplies the
+/// animation rate `+0x11C` by `3.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80047920` at `0x80047920` (124 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047920_FUN_80047920.c`
+///
+/// # Arguments
+/// - `this`: actor. `+0x11C` is the animation rate, `+0xEA4` the move state.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x11C` when every guard passes.
+///
+/// # Safety
+/// `this` must be a live actor.
+///
+/// # Confidence
+/// high - the four guards, the `1.0` lower bound and the `3.0` multiplier
+/// (`0x8042B874` and `0x8042B8A0`) are literal; the rate's meaning is inferred
+/// from [`ACTOR_ANIM_RATE`].
+pub unsafe fn fn_80047920(this: usize) {
+    if platform::read_u32(this + ACTOR_FLAGS2) & 2 == 0 {
+        return;
+    }
+    if platform::read_u32(this + ACTOR_FLAGS) & 0x0080_0000 == 0 {
+        return;
+    }
+    if fn_8005e7a0(this + ACTOR_MOVE_STATE, 0) != 0 {
+        return;
+    }
+    if !(W87_ONE_8042B874 < read_f32(this + W87_MAGNITUDE_02C8).abs()) {
+        return;
+    }
+    let rate = read_f32(this + ACTOR_ANIM_RATE);
+    write_f32(this + ACTOR_ANIM_RATE, W87_THREE_8042B8A0 * rate);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047EE0 - gate around the 0x80047F10 probe
+// ---------------------------------------------------------------------------
+
+/// Returns `0` when the `+0x10D4` bit 0 is set while the `+0x10D8` bit 1 is
+/// clear, and otherwise returns the result of the `0x80047F10` probe.
+///
+/// # Original
+/// - Ghidra: `FUN_80047EE0` at `0x80047EE0` (36 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047ee0_FUN_80047ee0.c`
+///
+/// # Arguments
+/// - `this`: actor, forwarded unchanged to the probe.
+///
+/// # Returns
+/// `0` for the early-out case, else the probe's result.
+///
+/// # Side effects
+/// Calls `0x80047F10` once when the guard does not fire.
+///
+/// # Safety
+/// `this` must be a live actor accepted by `0x80047F10`.
+///
+/// # Confidence
+/// medium - the two mask tests are literal; the export prints the probe with no
+/// argument, but the probe's own export declares `int param_1`, so the actor is
+/// passed through in `r3`.
+pub unsafe fn fn_80047ee0(this: usize) -> u32 {
+    if platform::read_u32(this + ACTOR_FLAGS) & 1 != 0
+        && platform::read_u32(this + ACTOR_FLAGS2) & 2 == 0
+    {
+        return 0;
+    }
+    platform::call1(W87_GATE_80047F10, this as u32)
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004A790 - clear the `+0x1008` word
+// ---------------------------------------------------------------------------
+
+/// Writes `0` to the actor's `+0x1008` word.
+///
+/// # Original
+/// - Ghidra: `FUN_8004A790` at `0x8004A790` (12 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004a790_FUN_8004a790.c`
+///
+/// # Arguments
+/// - `this`: actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One store.
+///
+/// # Safety
+/// `this` must point to a writable actor.
+///
+/// # Confidence
+/// high - the whole body is one store.
+pub unsafe fn fn_8004a790(this: usize) {
+    platform::write_u32(this + 0x1008, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053940 - accumulate the momentum of the platform/actor being ridden
+// ---------------------------------------------------------------------------
+
+/// Adds one step of the ridden actor's motion to the accumulator at
+/// `+0x13F4..+0x1405`.
+///
+/// `source + index * 4` selects the motion entry; `+0x50` of that entry is the
+/// horizontal amount and `+0x70` is the vertical amount. `owner` (the word at
+/// `entry + 4`) supplies the current horizontal speed `+0x10C`.
+///
+/// The body has two independent halves, both gated on the ride flag:
+/// * when neither the player nor the owner has event flags `0x35`/`0x36`
+///   ([`fn_800538e0`]) and `|entry[+0x70]| >= 1.0`, the horizontal amount is
+///   accumulated (first call seeds `+0x1400/+0x13F4/+0x13F8`, later calls
+///   scale by the previous step and re-capture `+0x13F4` when the step grew);
+/// * when the player *and* the owner both have the flag, the vertical amount
+///   is accumulated in `+0x13FC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80053940` at `0x80053940` (348 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053940_FUN_80053940.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `source`: base of the motion-entry table.
+/// - `owner_host`: object whose `+4` word is the riding actor.
+/// - `index`: entry index; scaled by four and added to `source`.
+/// - `amount`: frame amount (`f1` in the export, printed as a `double`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x13F4`, `+0x13F8`, `+0x13FC`, `+0x1400`, `+0x1404` and
+/// `+0x1405`; calls [`fn_800538e0`] up to three times.
+///
+/// # Safety
+/// `source + index * 4` must be a readable motion entry, `owner_host + 4`
+/// must be a live actor and `player` must be writable.
+///
+/// # Confidence
+/// medium - the stores, guards and the `1.0` threshold are literal; the first
+/// `FUN_800538e0()` call has no printed argument, so `player` is passed based
+/// on the live `r3`, and the field roles are inferred from the sibling bodies.
+pub unsafe fn fn_80053940(
+    player: usize,
+    source: usize,
+    owner_host: usize,
+    index: u32,
+    amount: f32,
+) {
+    let entry = source + index as usize * 4;
+    let owner = platform::read_u32(owner_host + 4) as usize;
+
+    let horizontal = platform::read_f32(entry + 0x50);
+    let vertical = platform::read_f32(entry + 0x70);
+    let owner_speed = platform::read_f32(owner + ACTOR_SPEED);
+
+    if fn_800538e0(player) == 0 {
+        // observed: `1.0 <= |entry[+0x70]|`, with the 1.0 from r2-0x780C.
+        if W87_ONE_8042B874 <= vertical.abs() && fn_800538e0(owner) == 0 {
+            if platform::read_u8(player + 0x1404) == 0 {
+                platform::write_f32(player + 0x1400, amount);
+                platform::write_f32(player + 0x13F4, owner_speed);
+                platform::write_f32(player + 0x13F8, horizontal);
+                platform::write_u8(player + 0x1404, 1);
+            } else {
+                let previous =
+                    platform::read_f32(player + 0x13F8) * platform::read_f32(player + 0x1400);
+                let step = horizontal * amount;
+                if previous.abs() < step.abs() {
+                    platform::write_f32(player + 0x13F4, owner_speed);
+                }
+                platform::write_f32(player + 0x1400, W87_ONE_8042B874);
+                platform::write_f32(player + 0x13F8, previous + step);
+            }
+        }
+    } else if fn_800538e0(owner) != 0 {
+        if platform::read_u8(player + 0x1405) == 0 {
+            platform::write_u8(player + 0x1405, 1);
+            platform::write_f32(player + 0x13FC, vertical * amount);
+        } else {
+            platform::write_f32(
+                player + 0x13FC,
+                vertical + platform::read_f32(player + 0x13FC),
+            );
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053AA0 - clear the ride-momentum accumulator
+// ---------------------------------------------------------------------------
+
+/// Clears the six accumulator fields `+0x13F4..+0x1405`.
+///
+/// # Original
+/// - Ghidra: `FUN_80053AA0` at `0x80053AA0` (36 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053aa0_FUN_80053aa0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes four `f32` zeros (`+0x13F4`, `+0x13F8`, `+0x13FC`, `+0x1400`) and
+/// two zero bytes (`+0x1404`, `+0x1405`); the zero comes from `0x8042B878`
+/// (`r2 - 0x7808`).
+///
+/// # Safety
+/// `player` must point to a writable player object.
+///
+/// # Confidence
+/// high - the six stores and the shared `0.0f` source word are literal.
+pub unsafe fn fn_80053aa0(player: usize) {
+    let zero = 0u32;
+    platform::write_u32(player + 0x1400, zero);
+    platform::write_u32(player + 0x13F4, zero);
+    platform::write_u32(player + 0x13F8, zero);
+    platform::write_u32(player + 0x13FC, zero);
+    platform::write_u8(player + 0x1404, 0);
+    platform::write_u8(player + 0x1405, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053AD0 - hand the accumulated momentum back to the horizontal speed
+// ---------------------------------------------------------------------------
+
+/// Applies the accumulator's horizontal amount to `+0x10C` and reports whether
+/// the speed was replaced.
+///
+/// The step is first cancelled when event flag `0x2C` is set, when the guard
+/// word `+0x1408` is non-zero, or when the actor is in damage mode `4` with bit
+/// `0` of `+0x10D4` set. The accumulated amount is then cleared and, if it was
+/// non-zero *and* its sign opposes the current speed, the scaled amount is
+/// clamped to `[0x8042B8DC, 3.0]`, stored through `out` and either
+/// * promoted into `+0x10C` (scaled by `0x8042B9C8`) when the captured vertical
+///   speed also opposes the current one and the pair exceeds `2.5`, or
+/// * dropped to `0.0` when the captured vertical speed is smaller than the
+///   current speed and that speed exceeds `1.5`.
+///
+/// # Original
+/// - Ghidra: `FUN_80053AD0` at `0x80053AD0` (432 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053ad0_FUN_80053ad0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `out`: receives the clamped carried amount when the sign test passes.
+///
+/// # Returns
+/// `1` when `+0x10C` was replaced, `0` otherwise.
+///
+/// # Side effects
+/// Clears `+0x13F8`, may write `+0x10C`, and writes `*out`.
+///
+/// # Safety
+/// `player` must be writable and `out` must be a valid `f32` pointer.
+///
+/// # Confidence
+/// medium - the guard order, the three constants and the clamp are literal;
+/// the roles of `+0x1408` and the two `0x8042B9C8`/`0x8042B8DC` constants are
+/// inferred, since no other translated body reads them.
+pub unsafe fn fn_80053ad0(player: usize, out: *mut f32) -> u32 {
+    if platform::read_u8(player + 0x1404) == 0 {
+        return 0;
+    }
+
+    let mut scale = platform::read_f32(player + 0x1400);
+    if fn_80056cf0(player, 0x2C) != 0 || platform::read_u32(player + 0x1408) != 0 {
+        scale = W87_ZERO_8042B878;
+    }
+    if fn_8004db40(player, 4) != 0
+        && (platform::read_u32(player + ACTOR_FLAGS) & 1) != 0
+    {
+        scale = W87_ZERO_8042B878;
+    }
+
+    let carried = platform::read_f32(player + 0x13F8);
+    platform::write_f32(player + 0x13F8, W87_ZERO_8042B878);
+    if carried == W87_ZERO_8042B878 {
+        return 0;
+    }
+
+    let raw = carried * scale;
+    let lower = platform::read_f32(W91_MOMENTUM_LOW_8042B8DC);
+    // observed: `f1 <= 3.0` selects the raw value, then the lower bound wins
+    // below it; above 3.0 the branch keeps the 3.0 ceiling.
+    let clamped = if raw <= W87_THREE_8042B8A0 {
+        if raw < lower {
+            lower
+        } else {
+            raw
+        }
+    } else {
+        W87_THREE_8042B8A0
+    };
+
+    let speed = platform::read_f32(player + ACTOR_SPEED);
+    if speed * carried > W87_ZERO_8042B878 {
+        return 0;
+    }
+
+    platform::write_f32(out as usize, clamped);
+
+    if fn_8004db40(player, 4) != 0 || fn_80056cf0(player, 0x5F) != 0 {
+        return 0;
+    }
+
+    let vertical = platform::read_f32(player + 0x13F4);
+    let speed = platform::read_f32(player + ACTOR_SPEED);
+    if speed * vertical <= W87_ZERO_8042B878
+        && 2.5 < speed.abs() + vertical.abs()
+    {
+        platform::write_f32(
+            player + ACTOR_SPEED,
+            platform::read_f32(W91_MOMENTUM_KICK_8042B9C8) * vertical,
+        );
+        return 1;
+    }
+
+    let speed = platform::read_f32(player + ACTOR_SPEED);
+    if vertical.abs() < speed.abs() && W87_SPEED_CLAMP_HIGH < speed.abs() {
+        platform::write_f32(player + ACTOR_SPEED, W87_ZERO_8042B878);
+        return 1;
+    }
+
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053C80 - "may this actor land on that collider" predicate
+// ---------------------------------------------------------------------------
+
+/// Tests whether the falling player may land on the collider at `area`.
+///
+/// Every guard must pass:
+/// * bit `0` of `+0x10D4` is clear;
+/// * the vertical speed `+0xEC` is negative (still falling);
+/// * event flags `0x1C` and `0x1F` are clear;
+/// * the collider's owner's slot `+0x3CC` returns `0` and its `+0x3A4` word is
+///   zero;
+/// * neither the player nor the owner is in damage mode `4`.
+///
+/// The result then compares the top of `area` (biased by `0x8042B87C` and
+/// clamped up to its centre) with the bottom of the second area `other`: `1`
+/// means `other` starts above that line.
+///
+/// # Original
+/// - Ghidra: `FUN_80053C80` at `0x80053C80` (352 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053c80_FUN_80053c80.c`
+///
+/// # Arguments
+/// - `player`: falling gameplay player object.
+/// - `other`: the second collider/area record.
+/// - `area`: the candidate landing collider; its `+4` word is the owner actor.
+///
+/// # Returns
+/// `1` when `other`'s bottom is above the clamped top of `area`, `0` on any
+/// failed guard or when it is not.
+///
+/// # Safety
+/// Both area records must have a live owner actor at `+4` with readable
+/// `+0xB0`, and the players must have a live `+0x60` vtable.
+///
+/// # Confidence
+/// medium - every guard, call and comparison is literal; the meaning of the
+/// two collider records and of `0x8042B87C` is inferred from the three
+/// `0x8008C4xx` bound helpers they feed.
+pub unsafe fn fn_80053c80(player: usize, other: usize, area: usize) -> u32 {
+    let owner = platform::read_u32(area + 4) as usize;
+
+    if (platform::read_u32(player + ACTOR_FLAGS) & 1) != 0 {
+        return 0;
+    }
+    if platform::read_f32(player + 0xEC) >= W87_ZERO_8042B878 {
+        return 0;
+    }
+    if fn_80056cf0(player, 0x1C) != 0 {
+        return 0;
+    }
+    if fn_80056cf0(player, 0x1F) != 0 {
+        return 0;
+    }
+    if call_actor_slot1(owner, 0x3CC) != 0 {
+        return 0;
+    }
+    if platform::read_u32(owner + 0x3A4) != 0 {
+        return 0;
+    }
+    if fn_8004db40(player, 4) != 0 {
+        return 0;
+    }
+    if fn_8004db40(owner, 4) != 0 {
+        return 0;
+    }
+
+    let top = w91_bound_upper(area) - platform::read_f32(W91_FALL_BIAS_8042B87C);
+    let centre = w91_bound_centre(area);
+    let limit = if top < centre { centre } else { top };
+    let bottom = w91_bound_lower(other);
+
+    (bottom > limit) as u32
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053DF0 - stop an upward launch or clamp it on the ground
+// ---------------------------------------------------------------------------
+
+/// Zeroes a positive vertical speed and refreshes the movement state, or
+/// stores the landing speed when event flag `0x3A` is set.
+///
+/// # Original
+/// - Ghidra: `FUN_80053DF0` at `0x80053DF0` (108 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053df0_FUN_80053df0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May write `+0xEC` and calls class slot `+0x108` on the flag-clear path.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable on the flag-clear path.
+///
+/// # Confidence
+/// medium - the guard, the store and the slot are literal; the value at
+/// `0x8042B8A8` and the role of `+0x108` are inferred.
+pub unsafe fn fn_80053df0(player: usize) {
+    if fn_80056cf0(player, 0x3A) == 0 {
+        if W87_ZERO_8042B878 < platform::read_f32(player + 0xEC) {
+            platform::write_f32(player + 0xEC, W87_ZERO_8042B878);
+        }
+        let _ = call_actor_slot1(player, 0x108);
+    } else {
+        platform::write_u32(player + 0xEC, platform::read_u32(W91_LAND_SPEED_8042B8A8));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80053E60 - hit-reaction effect plus an impulse on the Y position
+// ---------------------------------------------------------------------------
+
+/// Plays the actor's `+0x3FC` hit effect and adds `impulse` to `+0xB0`.
+///
+/// While event flag `0x3A` is set the function only stores `1.0` in `+0xEC`
+/// and returns. Otherwise the effect strength is `0x8042B9CC`, replaced by
+/// `0x8042B8E4` when [`fn_80056bd0`] reports the airborne/knocked state. The
+/// second argument of the slot is always the current horizontal speed
+/// `+0x10C`.
+///
+/// A non-zero `mode` additionally sends effect id `7` through the owner table
+/// and, when the movement controller at `+0xEA4` reports a brake, replaces the
+/// strength with `0x8042B9D0`; the final slot flag is then `1` instead of `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80053E60` at `0x80053E60` (292 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80053e60_FUN_80053e60.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `mode`: `0` for the plain hit, non-zero for the owner-notifying variant.
+/// - `impulse`: amount added to the Y position `+0xB0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls vtable slot `+0x3FC`, may call `0x800D8BB0` and `0x8005E740`, and
+/// writes `+0xB0` (or `+0xEC` on the flag path).
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable, `player + 0xEA4` a movement
+/// controller, and the owner index in `+0x38D` must be valid for the effect
+/// table.
+///
+/// # Confidence
+/// medium - the branch tree, all four constants and the two call shapes are
+/// literal; the effect id `7` and the strength roles are inferred.
+pub unsafe fn fn_80053e60(player: usize, mode: u32, impulse: f32) {
+    if fn_80056cf0(player, 0x3A) != 0 {
+        platform::write_f32(player + 0xEC, W87_ONE_8042B874);
+        return;
+    }
+
+    let mut strength = platform::read_f32(W91_HIT_STRENGTH_8042B9CC);
+    if fn_80056bd0(player) != 0 {
+        strength = platform::read_f32(W91_HIT_STRENGTH_AIR_8042B8E4);
+    }
+
+    if mode == 0 {
+        let _ = w91_call_effect_3fc(player, strength, platform::read_f32(player + ACTOR_SPEED), 0);
+    } else {
+        let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+        platform::call5(
+            0x800D_8BB0,
+            OWNER_TABLE_8042A008 as u32,
+            owner,
+            7,
+            0,
+            0,
+        );
+        if platform::call1(0x8005_E740, (player + ACTOR_MOVE_STATE) as u32) != 0 {
+            strength = platform::read_f32(W91_HIT_STRENGTH_BRAKE_8042B9D0);
+        }
+        let _ = w91_call_effect_3fc(player, strength, platform::read_f32(player + ACTOR_SPEED), 1);
+    }
+
+    platform::write_f32(
+        player + 0xB0,
+        platform::read_f32(player + 0xB0) + impulse,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x800564F0 - start a "get-up"/idle animation and clear the controller
+// ---------------------------------------------------------------------------
+
+/// Starts class animation `0xB` (or the default animation) and clears the
+/// animation controller when the slot accepts the request.
+///
+/// # Original
+/// - Ghidra: `FUN_800564F0` at `0x800564F0` (176 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800564f0_FUN_800564f0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `animation`: `0xB` selects the special request, any other value asks for
+///   animation `0`.
+///
+/// # Returns
+/// `1` when the class slot accepted the animation, `0` otherwise.
+///
+/// # Side effects
+/// Calls vtable slot `+0x450`, clears the animation controller at `+0x1EC`
+/// through `0x80075070`, and on the default branch sends effect id `4` through
+/// the owner table.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable, `+0x1EC` a live animation
+/// controller and the owner index a valid effect-table slot.
+///
+/// # Confidence
+/// high - both requests, the clear call and the effect call are literal.
+pub unsafe fn fn_800564f0(player: usize, animation: u32) -> u32 {
+    let started = if animation == 0x0B {
+        call_actor_slot3(player, 0x450, 0, 0x0B)
+    } else {
+        call_actor_slot3(player, 0x450, 0, 0)
+    };
+
+    if started == 0 {
+        return 0;
+    }
+
+    platform::call1(W91_ANIM_CLEAR_80075070, (player + ACTOR_ANIM) as u32);
+
+    if animation != 0x0B {
+        let owner = read_i8(player + ACTOR_OWNER) as i32 as u32;
+        platform::call5(
+            0x800D_8BB0,
+            OWNER_TABLE_8042A008 as u32,
+            owner,
+            4,
+            0,
+            0,
+        );
+    }
+
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056900 - "may keep falling" predicate
+// ---------------------------------------------------------------------------
+
+/// Reports whether the player is still falling or has nothing below it.
+///
+/// The answer is `1` when `+0xEC <= 0.0` and either event flag `0x4E` is clear,
+/// the linked actor handle `+0x1008` does not resolve, or the resolved actor's
+/// own `+0xEC` is `<= 0.0`. A positive (rising) vertical speed always answers
+/// `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80056900` at `0x80056900` (124 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056900_FUN_80056900.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` or `0` as described above.
+///
+/// # Side effects
+/// One event-flag test and one actor lookup (`0x80162D00`).
+///
+/// # Safety
+/// `+0x1008` must be a valid lookup handle when flag `0x4E` is set.
+///
+/// # Confidence
+/// high - the two guards, the lookup and the two `<= 0.0` tests are literal.
+pub unsafe fn fn_80056900(player: usize) -> u32 {
+    if platform::read_f32(player + 0xEC) > W87_ZERO_8042B878 {
+        return 0;
+    }
+    if fn_80056cf0(player, 0x4E) == 0 {
+        return 1;
+    }
+    let linked =
+        platform::call1(W88_RESOLVE_80162D00, platform::read_u32(player + 0x1008)) as usize;
+    if linked == 0 {
+        return 1;
+    }
+    (platform::read_f32(linked + 0xEC) <= W87_ZERO_8042B878) as u32
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056980 - store the crouch/aim rate and raise event flag 0x5D
+// ---------------------------------------------------------------------------
+
+/// Sets event flag `0x5D` and stores `value` in `+0x10D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80056980` at `0x80056980` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056980_FUN_80056980.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `value`: rate stored in `+0x10D0` (`f1` in the export, printed as a
+///   `double`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes one word of the event-flag array and `+0x10D0`.
+///
+/// # Safety
+/// `player` must be writable and flag `0x5D` must select a flag word in it.
+///
+/// # Confidence
+/// high - the flag id, the setter call and the store are literal.
+pub unsafe fn fn_80056980(player: usize, value: f32) {
+    fn_80056c70(player, 0x5D);
+    platform::write_f32(player + 0x10D0, value);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056BD0 - "is in stage 3 and not in the special state" predicate
+// ---------------------------------------------------------------------------
+
+/// Returns `1` when the actor's stage word is `3` and class slot `+0x3D0`
+/// returns `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80056BD0` at `0x80056BD0` (76 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056bd0_FUN_80056bd0.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `1` when `+0x1090 == 3` and the slot returns `0`, else `0`.
+///
+/// # Side effects
+/// One class-slot call.
+///
+/// # Safety
+/// `player + 0x60` must hold a live vtable.
+///
+/// # Confidence
+/// high - the stage compare and the slot id are literal.
+pub unsafe fn fn_80056bd0(player: usize) -> u32 {
+    if platform::read_u32(player + ACTOR_STAGE) == 3 && call_actor_slot1(player, 0x3D0) == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056C30 - overwrite a whole event-flag word with one bit
+// ---------------------------------------------------------------------------
+
+/// Stores `1 << (flag & 31)` into the event-flag word that holds `flag`.
+///
+/// Unlike [`fn_80056c70`], which ORs the bit into the existing word, this body
+/// stores the bit alone, clearing every other flag that shares the word. The
+/// export's twisted shift expression is the standard `flag & 0x1F` sequence.
+///
+/// # Original
+/// - Ghidra: `FUN_80056C30` at `0x80056C30` (52 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056c30_FUN_80056c30.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `flag`: event-flag id.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes one `u32` of the flag array at `+0x1014`.
+///
+/// # Safety
+/// `flag` must select a word inside the actor's flag array.
+///
+/// # Confidence
+/// medium - the store (not an OR) and the shift are literal; the intent to
+/// overwrite the word is unusual enough that it is called out here.
+pub unsafe fn fn_80056c30(player: usize, flag: u32) {
+    let word = event_flag_word(player, flag);
+    platform::write_u32(word, 1u32 << (flag & 0x1F));
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056D50 - tick the actor's timers and rebuild the effect cadence
+// ---------------------------------------------------------------------------
+
+/// Counts down the `+0x1074` timer and the ten other timer words, then runs
+/// the two history helpers.
+///
+/// When `+0x1074` was non-zero after the decrement, a value below `0x3C` with
+/// bit `2` set (or a value of `0x3C` or more with bit `3` set) raises event
+/// flag `0xBC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80056D50` at `0x80056D50` (216 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056d50_FUN_80056d50.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Decrements eleven `u32` counters and calls [`fn_800541f0`] and
+/// [`fn_800542d0`]; may raise event flag `0xBC`.
+///
+/// # Safety
+/// `player` must be writable; every listed offset must be a live counter.
+///
+/// # Confidence
+/// high - all eleven offsets, the threshold and the two bit tests are literal.
+pub unsafe fn fn_80056d50(player: usize) {
+    if fn_80052ed0((player + 0x1074) as *mut u32) != 0 {
+        let value = platform::read_u32(player + 0x1074);
+        if (value as i32) < 0x3C {
+            if (value & 4) != 0 {
+                fn_80056c70(player, 0xBC);
+            }
+        } else if (value & 8) != 0 {
+            fn_80056c70(player, 0xBC);
+        }
+    }
+
+    fn_80052ed0((player + 0x1078) as *mut u32);
+    fn_80052ed0((player + 0x107C) as *mut u32);
+    fn_80052ed0((player + 0x106C) as *mut u32);
+    fn_80052ed0((player + 0x43C) as *mut u32);
+    fn_80052ed0((player + 0x3A0) as *mut u32);
+    fn_80052ed0((player + 0x3A4) as *mut u32);
+    fn_80052ed0((player + 0x6EC) as *mut u32);
+    fn_80052ed0((player + 0x1408) as *mut u32);
+    fn_80052ed0((player + 0x468) as *mut u32);
+    fn_80052ed0((player + 0x488) as *mut u32);
+    fn_80052ed0((player + 0x48C) as *mut u32);
+
+    fn_800541f0(player);
+    fn_800542d0(player);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056E30 - interface pointer of the actor
+// ---------------------------------------------------------------------------
+
+/// Returns the interface object reached from the sub-object at `+0xDE8`.
+///
+/// # Original
+/// - Ghidra: `FUN_80056E30` at `0x80056E30` (12 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056e30_FUN_80056e30.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// `*(*(player + 0xDE8) + 4)`, the same interface pointer [`fn_8004a400`]
+/// loads before its `+0x5C` effect call.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `player + 0xDE8` must point at a live sub-object with a readable `+4`.
+///
+/// # Confidence
+/// high - the two loads are literal.
+pub unsafe fn fn_80056e30(player: usize) -> u32 {
+    platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80057860 - add the per-frame cursor delta to the stored cursor
+// ---------------------------------------------------------------------------
+
+/// Advances the `+0x10C4` cursor by `+0x10D0` (doubled while flag `0x5D` is
+/// set) and hands the sum to [`fn_80057820`].
+///
+/// # Original
+/// - Ghidra: `FUN_80057860` at `0x80057860` (104 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80057860_FUN_80057860.c`
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80057820`], which writes `+0x14C4` unless bit `0` of `+0x10D4`
+/// is set.
+///
+/// # Safety
+/// `player` must be writable.
+///
+/// # Confidence
+/// medium - the flag, the multiplier source (`0x8042B9C8`) and the addition
+/// are literal; the cursor role of `+0x10C4` is inferred from
+/// [`fn_80057820`]'s target field.
+pub unsafe fn fn_80057860(player: usize) {
+    let mut delta = platform::read_f32(player + 0x10D0);
+    if fn_80056cf0(player, 0x5D) != 0 {
+        delta = platform::read_f32(W91_MOMENTUM_KICK_8042B9C8)
+            * platform::read_f32(player + 0x10D0);
+    }
+    let value = platform::read_f32(player + 0x10C4) + delta;
+    fn_80057820(player, value);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800460D0 - construct the actor
+// ---------------------------------------------------------------------------
+
+/// Builds the whole actor: base class, class vtable, seven repeated
+/// sub-records, the `+0xDEC` effect record with its periodic timer, the four
+/// `+0x1164` effect records, the two interfaces at `+0x1418`/`+0x1464`, the
+/// two owner bytes and the final class defaults.
+///
+/// The export starts with `bl 0x802DCD64`, the outlined register-save entry
+/// described in the module header, and prints `FUN_800460D0(void)`; the real
+/// first argument is the object under construction in `r3`, which the
+/// trailing `0x802DCDB0` restores as the return value.
+///
+/// # Original
+/// - Ghidra: `FUN_800460D0` at `0x800460D0` (828 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800460d0_FUN_800460d0.c`
+///
+/// # Arguments
+/// - `this`: the object being constructed.
+///
+/// # Returns
+/// Nothing; the original's `0x802DCDB0(this)` restore is omitted.
+///
+/// # Side effects
+/// Writes most of the object's first `0x14AC` bytes and calls the base
+/// constructor, seven sub-record constructors, the effect/timer set-up and the
+/// two interface builders.
+///
+/// # Safety
+/// `this` must point at freshly allocated, writable memory of at least
+/// `0x14AC` bytes, and every global table named above must be initialised.
+///
+/// # Confidence
+/// medium - every store and call is literal, but three callees are printed
+/// with no argument list (`0x80064110`, `0x80053540`, `0x802DCDB0`), so their
+/// receivers are inferred from the standard constructor shape.
+pub unsafe fn fn_800460d0(this: usize) {
+    platform::call0(W92_BASE_CTOR_80064110);
+    platform::write_u32(this + 0x60, W92_ACTOR_VTABLE_803084C8);
+
+    // observed: the member at +0x494 takes its own vtable and nothing else.
+    platform::call1(W92_MEMBER_CTOR_802D7AA0, (this + 0x494) as u32);
+    platform::write_u32(this + 0x494, W92_MEMBER_VTABLE_80308A80);
+
+    // observed: seven sub-records ascending, but the last one (+0xCC0) has
+    // its zero block written separately just before the effect record.
+    let records = [0x5B0usize, 0x6F8, 0x820, 0x948, 0xA70, 0xB98, 0xCC0];
+    let mut record_index = 0;
+    while record_index < records.len() {
+        let record = records[record_index];
+        platform::call1(W92_MEMBER_CTOR_802D7AA0, (this + record) as u32);
+        platform::write_u32(this + record, W92_MEMBER_VTABLE_80329958);
+        if record != 0xCC0 {
+            platform::write_u32(this + record + 0x114, 0);
+            platform::write_u32(this + record + 0x118, 0);
+            platform::write_u8(this + record + 0x11C, 0);
+            platform::write_u8(this + record + 0x11D, 0);
+            platform::write_u32(this + record + 0x120, 0);
+            platform::write_u32(this + record + 0x124, 0);
+        }
+        record_index += 1;
+    }
+
+    // observed: the +0xDEC effect record and its timer at +0xE60.
+    let effect = this + 0xDEC;
+    platform::write_u32(this + 0xDD4, 0);
+    platform::write_u32(this + 0xDD8, 0);
+    platform::write_u8(this + 0xDDC, 0);
+    platform::write_u8(this + 0xDDD, 0);
+    platform::write_u32(this + 0xDE0, 0);
+    platform::write_u32(this + 0xDE4, 0);
+    platform::write_u32(this + 0xDE8, 0);
+    platform::call3(
+        W92_EFFECT_INIT_80197300,
+        effect as u32,
+        0,
+        (platform::read_u32(W92_EFFECT_TABLE_8042A488) + 0x5BC) as u32,
+    );
+
+    // observed: the +0xE50 block is {1.0f, 0, 1.0f, 0.0f}.
+    platform::write_u32(this + 0xE50, ACTOR_ONE.to_bits());
+    platform::write_u32(this + 0xE54, 0);
+    platform::write_u32(this + 0xE58, ACTOR_ONE.to_bits());
+    platform::write_u32(this + 0xE5C, ACTOR_ZERO.to_bits());
+    platform::write_u32(effect, W92_EFFECT_VTABLE_80308A40);
+
+    platform::call5(
+        W92_TIMER_REGISTER_802DC9A0,
+        (this + 0xE60) as u32,
+        // observed: `&LAB_80046470`, the timer's reload callback.
+        0x8004_6470,
+        W92_DEALLOC_CALLBACK_80046490,
+        8,
+        6,
+    );
+    platform::call3(W92_SUBRECORD_INIT_80275570, effect as u32, 0, 4);
+
+    platform::write_u32(this + 0xE40, 6);
+    platform::write_u32(this + 0xE44, 1);
+    platform::write_u32(this + 0xE98, 5);
+    platform::write_u32(this + 0xE9C, 6);
+    platform::write_u8(this + 0xEA0, 0);
+    platform::write_u32(effect, W92_EFFECT_VTABLE_803089C0);
+
+    fn_8005dfd0(this + 0xEA4);
+    platform::call1(W92_EFFECT_RECORD_CTOR_8008C200, (this + 0x1164) as u32);
+    platform::call1(W92_EFFECT_RECORD_CTOR_8008C200, (this + 0x1208) as u32);
+    platform::call1(W92_EFFECT_RECORD_CTOR_8008C200, (this + 0x12AC) as u32);
+    platform::call1(W92_EFFECT_RECORD_CTOR_8008C200, (this + 0x1350) as u32);
+
+    // observed: interface one uses the +0x1418 group, the second build uses
+    // the +0x1464 group and then +0x1418 is switched to the other vtable.
+    platform::write_u32(this + 0x1418, W92_INTERFACE_VTABLE_80308950);
+    platform::write_u32(this + 0x141C, W92_INTERFACE_DESC_802FEAF8);
+    platform::write_u32(this + 0x1420, W92_INTERFACE_DESC_80308980);
+    platform::write_u32(this + 0x1424, W92_INTERFACE_DESC_80308998);
+    platform::write_u32(this + 0x1428, this as u32);
+    platform::write_u32(this + 0x142C, 0);
+    platform::call4(
+        W92_INTERFACE_BUILD_8015FC90,
+        (this + 0x1430) as u32,
+        (this + 0x141C) as u32,
+        (this + 0x1420) as u32,
+        W92_DEFAULT_HANDLER_80377A04 as u32,
+    );
+
+    platform::write_u32(this + 0x1464, W92_INTERFACE_VTABLE_80308950);
+    platform::write_u32(this + 0x1418, W92_INTERFACE_VTABLE_80308920);
+    platform::write_u32(this + 0x1468, W92_INTERFACE_DESC_802FEAF8);
+    platform::write_u32(this + 0x146C, W92_INTERFACE_DESC_80308980);
+    platform::write_u32(this + 0x1470, W92_INTERFACE_DESC_80308998);
+    platform::write_u32(this + 0x1474, this as u32);
+    platform::write_u32(this + 0x1478, 0);
+    platform::call4(
+        W92_INTERFACE_BUILD_8015FC90,
+        (this + 0x147C) as u32,
+        (this + 0x1468) as u32,
+        (this + 0x146C) as u32,
+        W92_DEFAULT_HANDLER_80377A04 as u32,
+    );
+    platform::write_u32(this + 0x1464, W92_INTERFACE_VTABLE_80308920);
+
+    // observed: the two owner bytes come from the local-player record, and
+    // `+0x284` mirrors the `+0x38D` variant byte.
+    let local_player = platform::read_u32(W92_LOCAL_PLAYER_8042A1C8) as usize;
+    platform::write_u8(this + 0x349, platform::read_u8(local_player + 0x120F));
+    platform::write_u8(this + 0x38F, platform::read_u8(local_player + 0x1210));
+    platform::write_u8(this + 0x1035, 1);
+    platform::write_u8(this + 0x284, platform::read_u8(this + 0x38D));
+
+    fn_8004e290(this, IFACE_8035476C, 0);
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let animate = platform::read_u32(vtable + 0x294) as usize;
+    platform::call3(animate, this as u32, W92_ANIM_NAME_8035421C as u32, 0);
+
+    platform::write_u32(this + 0x380, 3);
+    platform::write_u32(
+        this + 0x3EC,
+        platform::read_u32(W92_CTOR_WORD_8042B87C),
+    );
+    platform::write_u8(this + 0x36D, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800467C0 - destroy the actor
+// ---------------------------------------------------------------------------
+
+/// Runs the class teardown: restores the vtable, releases the two interfaces,
+/// the four effect records, the `+0xEA4` record, the timer and effect record,
+/// the seven sub-records and the `+0x494` member, then frees `this` when
+/// `destroy` is positive.
+///
+/// # Original
+/// - Ghidra: `FUN_800467C0` at `0x800467C0` (652 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800467c0_FUN_800467c0.c`
+///
+/// # Arguments
+/// - `this`: object to destroy, or `0`.
+/// - `destroy`: free the object only when greater than zero.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// The whole `0x800460D0` construction in reverse, plus the optional heap
+/// free `0x80162920`.
+///
+/// # Safety
+/// `this` must be a live, fully constructed object of this class.
+///
+/// # Confidence
+/// high - every guard, store and call is literal; the odd
+/// `this != -0x1464` / `this != -0x1418` tests are the compiler's "member
+/// address is non-null" form and are kept as plain address tests.
+pub unsafe fn fn_800467c0(this: usize, destroy: i32) -> usize {
+    if this != 0 {
+        platform::write_u32(this + 0x60, W92_ACTOR_VTABLE_803084C8);
+        fn_80053540(this);
+        platform::write_u32(this + 0xDE8, 0);
+
+        // observed: both interface members are released with the wave-72
+        // member release helper; the member address can never be null.
+        if this + 0x147C != 0 {
+            platform::call2(W72_MEMBER_RELEASE_8015F9F0, (this + 0x147C) as u32, 0);
+        }
+        if this + 0x1430 != 0 {
+            platform::call2(W72_MEMBER_RELEASE_8015F9F0, (this + 0x1430) as u32, 0);
+        }
+
+        platform::call2(W92_EFFECT_RECORD_DTOR_8008C260, (this + 0x1350) as u32, 0xFFFF_FFFF);
+        platform::call2(W92_EFFECT_RECORD_DTOR_8008C260, (this + 0x12AC) as u32, 0xFFFF_FFFF);
+        platform::call2(W92_EFFECT_RECORD_DTOR_8008C260, (this + 0x1208) as u32, 0xFFFF_FFFF);
+        platform::call2(W92_EFFECT_RECORD_DTOR_8008C260, (this + 0x1164) as u32, 0xFFFF_FFFF);
+        fn_8005dff0((this + 0xEA4) as u32, -1);
+
+        if this + 0xDEC != 0 {
+            platform::call4(
+                W92_TIMER_REMOVE_802DCA98,
+                (this + 0xE60) as u32,
+                W92_DEALLOC_CALLBACK_80046490,
+                8,
+                6,
+            );
+            platform::call2(W92_EFFECT_FREE_80197380, (this + 0xDEC) as u32, 0);
+        }
+
+        // observed: the seven sub-records are torn down from +0xCC0 down to
+        // +0x5B0, each in the same three steps.
+        let records = [0xCC0usize, 0xB98, 0xA70, 0x948, 0x820, 0x6F8, 0x5B0];
+        let mut record_index = 0;
+        while record_index < records.len() {
+            let record = records[record_index];
+            platform::write_u32(this + record, W92_MEMBER_VTABLE_80329958);
+            platform::call1(W92_SUBRECORD_RELEASE_8016D4B0, (this + record) as u32);
+            platform::call2(W87_MEMBER_RESET_802D7B20, (this + record) as u32, 0);
+            record_index += 1;
+        }
+        if this + 0x494 != 0 {
+            platform::call2(W87_MEMBER_RESET_802D7B20, (this + 0x494) as u32, 0);
+        }
+
+        platform::call2(W72_MEMBER_RESET_800642B0, this as u32, 0);
+        if destroy > 0 {
+            platform::call1(W72_HEAP_FREE_80162920, this as u32);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x80046FC0 - reset the actor when the mode changes to 2
+// ---------------------------------------------------------------------------
+
+/// On mode `2`, snapshots the position delta into `+0x1038..+0x104C`, clears
+/// thirteen event flags, applies the two conditional flag pairs, and then
+/// always forwards the mode to the base-class hook.
+///
+/// # Original
+/// - Ghidra: `FUN_80046FC0` at `0x80046FC0` (452 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80046fc0_FUN_80046fc0.c`
+///
+/// # Arguments
+/// - `player`: the actor.
+/// - `mode`: new mode; only `2` triggers the reset.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Six float stores, up to nineteen event-flag writes, [`fn_80057c80`],
+/// [`fn_80053aa0`], [`fn_80053600`] and the base hook `0x80064490`.
+///
+/// # Safety
+/// `player` must be a live actor and `mode` is forwarded unchanged to the base
+/// hook.
+///
+/// # Confidence
+/// high - the nine-flag run, the two conditional pairs and the unconditional
+/// tail call are literal.
+pub unsafe fn fn_80046fc0(player: usize, mode: u32) {
+    if mode == 2 {
+        platform::write_f32(
+            player + 0x1038,
+            read_f32(player + 0xB8) - read_f32(player + 0xAC),
+        );
+        platform::write_f32(
+            player + 0x103C,
+            read_f32(player + 0xBC) - read_f32(player + 0xB0),
+        );
+        platform::write_f32(
+            player + 0x1040,
+            read_f32(player + 0xC0) - read_f32(player + 0xB4),
+        );
+        platform::write_f32(player + 0x1044, read_f32(player + 0xAC));
+        platform::write_f32(player + 0x1048, read_f32(player + 0xB0));
+        platform::write_f32(player + 0x104C, read_f32(player + 0xB4));
+
+        // observed: the nine unconditional clears, in this exact order.
+        let clears = [
+            0x1Au32, 0x1B, 0xBE, 0x59, 0x62, 0x5B, 0x5C, 0x89, 0x8B, 0x8C, 0x41, 0x42, 0x82,
+        ];
+        let mut index = 0;
+        while index < clears.len() {
+            fn_80056cb0(player, clears[index]);
+            index += 1;
+        }
+
+        // observed: 0x8D is lowered only when set, and lowers 0x7D as well.
+        if fn_80056cf0(player, 0x8D) != 0 {
+            fn_80056cb0(player, 0x8D);
+            if fn_80056cf0(player, 0xB9) != 0 {
+                fn_80056c70(player, 0x7D);
+            }
+        }
+
+        // observed: 0x2E is lowered first, then re-raised when 0x2D was set.
+        fn_80056cb0(player, 0x2E);
+        if fn_80056cf0(player, 0x2D) != 0 {
+            fn_80056cb0(player, 0x2D);
+            fn_80056c70(player, 0x2E);
+        }
+
+        fn_80056cb0(player, 0xA4);
+        fn_80057c80(player);
+        fn_80053aa0(player);
+        fn_80053600(player);
+    }
+    platform::call2(W92_BASE_TICK_80064490, player as u32, mode);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047630 - the stopped-motion gate
+// ---------------------------------------------------------------------------
+
+/// Decides whether a stopped actor may leave its motion state, calls actor slot
+/// `+0x380` with that answer, then runs the foot-effect update.
+///
+/// The gate is a three-way tree on `+0x10C == 0`, the `+0x10D4` bits `0x800`,
+/// `0x4` and `0x2000000`, `+0x488`, `+0x14C0` and the `+0xEA4` movement record.
+/// Every failing branch calls slot `+0x380` with `1` and returns immediately;
+/// the surviving path stores the answer in `uVar2` and calls slot `+0x37C`.
+///
+/// # Original
+/// - Ghidra: `FUN_80047630` at `0x80047630` (348 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047630_FUN_80047630.c`
+///
+/// # Arguments
+/// - `player`: the actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May store `+0x488 = 3`, calls actor slots `+0x380`/`+0x37C`,
+/// `0x80070820`, [`fn_8005e7a0`] and [`fn_8004d260`].
+///
+/// # Safety
+/// `player` must be a live actor with a readable class vtable at `+0x60`.
+///
+/// # Confidence
+/// medium - every branch is literal; the two virtual slots and the meaning of
+/// the `+0x10D4` bits are inferred from their neighbours in this cluster.
+pub unsafe fn fn_80047630(player: usize) {
+    let mut answer = 1u32;
+    if read_f32(player + 0x10C) == ACTOR_ZERO {
+        let flags = platform::read_u32(player + 0x10D4);
+        if (flags & 0x800) == 0
+            && platform::read_u32(player + 0x488) == 0
+            && read_f32(player + 0x14C0) == ACTOR_ZERO
+        {
+            if (flags & 4) != 0 {
+                if platform::read_u32(player + 0x1090) != 3
+                    || platform::call2(
+                        W92_ANIM_QUERY_80070820,
+                        (player + 0x1EC) as u32,
+                        platform::read_u8(player + 0x348) as u32,
+                    ) != 1
+                {
+                    call_actor_slot(player, 0x380, 1);
+                    return;
+                }
+                answer = 0;
+            }
+            if (flags & 0x0200_0000) != 0 || fn_8005e7a0(player + 0xEA4, 0) == 0 {
+                call_actor_slot(player, 0x380, 1);
+                return;
+            }
+        } else if fn_8005e7a0(player + 0xEA4, 0) == 0 {
+            call_actor_slot(player, 0x380, 1);
+            return;
+        } else {
+            answer = 0;
+        }
+    } else if (platform::read_u32(player + 0x10D8) & 2) != 0 {
+        platform::write_u32(player + 0x488, 3);
+    }
+    call_actor_slot(player, 0x37C, answer);
+    fn_8004d260(player);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047C40 - ground contact: raise the flags and decay the hop height
+// ---------------------------------------------------------------------------
+
+/// Raises the contact flags, asks the movement interface for the ground
+/// transition when `+0x14A0` is clear, then decays `+0x14C8` into `+0x14CC`
+/// while the `+0x10E0` bit `2` is set.
+///
+/// # Original
+/// - Ghidra: `FUN_80047C40` at `0x80047C40` (196 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047c40_FUN_80047c40.c`
+///
+/// # Arguments
+/// - `player`: the actor. `+0x6EC` gates the second flag, `+0xDE8`+4 is the
+///   movement interface, `+0x14C8`/`+0x14CC`/`+0x14D0` are the hop state.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two event flags, one three-double virtual call, three float stores.
+///
+/// # Safety
+/// The interface at `+0xDE8` must be live and its slot `+0x5C` must take
+/// `(f64, f64, f64, self, selector)`.
+///
+/// # Confidence
+/// medium - the guards and stores are literal; the `+0x5C` call shape is read
+/// off the three `f1..f3` arguments the export prints.
+pub unsafe fn fn_80047c40(player: usize) {
+    fn_80056c70(player, 0xA0);
+    if platform::read_u32(player + 0x6EC) != 0 {
+        fn_80056c70(player, 0x4D);
+    }
+    if platform::read_u32(player + 0x14A0) == 0 {
+        let interface = platform::read_u32(
+            platform::read_u32(player + 0xDE8) as usize + 4,
+        ) as usize;
+        let vtable = platform::read_u32(interface) as usize;
+        let method = platform::read_u32(vtable + 0x5C) as usize;
+        w92_call_f64_f64_f64(
+            method,
+            w92_read_f64(W92_SLOT56_DOUBLE_80370E14),
+            read_f32(W92_FRAME_STEP_8042B8A4) as f64,
+            ACTOR_ZERO as f64,
+            interface as u32,
+            6,
+        );
+    }
+    if (platform::read_u32(player + 0x10E0) & 2) != 0 {
+        let hop = read_f32(player + 0x14C8);
+        let step = read_f32(W92_FRAME_STEP_8042B8A4);
+        if ACTOR_ZERO < hop * read_f32(player + 0x10C) {
+            platform::write_f32(player + 0x14CC, hop);
+            platform::write_f32(player + 0x14C8, ACTOR_ZERO);
+            platform::write_f32(player + 0x14D0, (hop / step).abs());
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047DC0 - pick the brake or idle rate
+// ---------------------------------------------------------------------------
+
+/// Runs the "can move" test, then either starts the `0x15` animation on the
+/// movement interface or just retimes it, selecting the rate by the `+0x10D4`
+/// bit `0x4000`, and reports whether the branch was taken.
+///
+/// # Original
+/// - Ghidra: `FUN_80047DC0` at `0x80047DC0` (288 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047dc0_FUN_80047dc0.c`
+///
+/// # Arguments
+/// - `this`: the actor.
+///
+/// # Returns
+/// `1` when [`fn_80047ee0`] reported "cannot move", `0` otherwise.
+///
+/// # Side effects
+/// Two or three interface calls, one event flag and one animation restart.
+///
+/// # Safety
+/// `this + 0xDE8` must point at the movement interface and its slots `+0x5C`,
+/// `+0x84` and `+0x8C` must accept the printed argument shapes.
+///
+/// # Confidence
+/// medium - the control flow and the three call shapes are literal; the
+/// "brake" meaning of bit `0x4000` is inferred from the negative rate it
+/// selects.
+pub unsafe fn fn_80047dc0(this: usize) -> u32 {
+    if fn_80047ee0(this) != 0 {
+        return 0;
+    }
+    let interface =
+        platform::read_u32(platform::read_u32(this + 0xDE8) as usize + 4) as usize;
+    if platform::read_u32(interface + 0x154) != 0x15 {
+        let vtable = platform::read_u32(interface) as usize;
+        let start = platform::read_u32(vtable + 0x5C) as usize;
+        w92_call_f64_f64_f64(
+            start,
+            w92_read_f64(W92_SLOT5C_DOUBLE_A_80370EC8),
+            w92_read_f64(W92_SLOT5C_DOUBLE_B_80370ECC),
+            ACTOR_ZERO as f64,
+            interface as u32,
+            0x15,
+        );
+        let shift = platform::read_u32(platform::read_u32(interface) as usize + 0x84) as usize;
+        w92_call_f64(
+            shift,
+            (read_f32(interface + 0x50) - ACTOR_ONE) as f64,
+        );
+    }
+    // observed: the second interface load is a fresh one; the export reads
+    // `+0xDE8`+4 again before the rate call.
+    let interface =
+        platform::read_u32(platform::read_u32(this + 0xDE8) as usize + 4) as usize;
+    let rate_slot =
+        platform::read_u32(platform::read_u32(interface) as usize + 0x8C) as usize;
+    if (platform::read_u32(this + 0x10D4) & 0x4000) == 0 {
+        w92_call_f64(rate_slot, read_f32(W92_IDLE_RATE_8042B8A8) as f64);
+    } else {
+        w92_call_f64(
+            rate_slot,
+            -(read_f32(W92_BRAKE_RATE_8042CA70) as f64),
+        );
+    }
+    fn_80056c70(this, 0x52);
+    call_actor_slot3(this, 0x294, ANIM_NAME_8035425C as u32, 1);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80047F10 - two-point terrain probe against the `+0xB0` sample
+// ---------------------------------------------------------------------------
+
+/// Reports whether either of two probe points lies below the actor's `+0xB0`
+/// sample; the second probe runs only when the first one fails.
+///
+/// Class vtable slot `+0xEC` supplies a record whose `+0x04` and `+0x08` words
+/// are offsets, and slot `+0xF8` supplies a double added to `+0xB0`. Each
+/// offset is divided by the SDA scale at `0x8042B8B0`, added to `+0xAC` and
+/// handed to the terrain probe `0x80075CA0`; the probe's `f32` output is then
+/// compared with `(y + angle) - 1.0f`.
+///
+/// # Original
+/// - Ghidra: `FUN_80047F10` at `0x80047F10` (360 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80047f10_FUN_80047f10.c`
+///
+/// # Arguments
+/// - `this`: the actor. `+0x60` is the class vtable, `+0xAC`/`+0xB0` the two
+///   position floats, `+0x38F` and `+0x1035` the two probe bytes.
+///
+/// # Returns
+/// `1` when a probe succeeded and the sample is above the returned surface,
+/// `0` otherwise.
+///
+/// # Side effects
+/// One virtual call on slot `+0xEC`, one on slot `+0xF8`, and up to two calls
+/// to the terrain probe. Nothing is written to `this`.
+///
+/// # Safety
+/// Both vtable slots must be live and must accept `this` in `r3`; the probe
+/// must use the `(in x, out surface, byte, byte)` shape shown here.
+///
+/// # Confidence
+/// medium - the branch tree, both record offsets and both comparisons are
+/// literal; the two virtual slots and the probe's float semantics are inferred
+/// from the call shape, and the two dead stack words named below are omitted.
+///
+/// # Notes
+/// The export also writes the probe's `y` (`+0xB0` plus the SDA word at
+/// `0x8042B8AC`) and `z` (`+0xB4`) into two stack words that are never read, so
+/// they are omitted. Its `0x43300000` sequence is the signed-int to double
+/// conversion and is written here as a plain `i32` cast.
+pub unsafe fn fn_80047f10(this: usize) -> u32 {
+    let vtable = platform::read_u32(this + 0x60) as usize;
+
+    // observed: slot +0xEC is called with the receiver implicit in r3.
+    let record_slot = platform::read_u32(vtable + 0xEC) as usize;
+    let record = platform::call1(record_slot, this as u32) as usize;
+    if record == 0 {
+        return 0;
+    }
+
+    let angle_slot = platform::read_u32(vtable + 0xF8) as usize;
+    let angle: f64 =
+        crate::platform::guest_fn!(angle_slot, fn(u32) -> f64)(this as u32);
+
+    // observed: `(float)((double)y + angle) - 1.0f`, compared as a double.
+    let above = ((read_f32(this + 0xB0) as f64 + angle) as f32) - ACTOR_ONE;
+    let scale = read_f32(W97_PROBE_SCALE_8042B8B0);
+    let owner = platform::read_u8(this + 0x38F) as u32;
+    let mode = platform::read_u8(this + 0x1035) as u32;
+
+    let mut x = crate::platform::GuestLocal::new( read_f32(this + 0xAC) + (platform::read_i32(record + 4) as f32) / scale);
+    let mut surface = crate::platform::GuestLocal::<f32>::new( 0.0f32); // observed: uninitialised in the export; written by the probe.
+    let first = platform::call4(
+        W97_PROBE_80075CA0,
+        ((x.as_mut_ptr() as *mut f32)) as u32,
+        ((surface.as_mut_ptr() as *mut f32)) as u32,
+        owner,
+        mode,
+    );
+    if first != 0 && !((above as f64) <= (*surface as f64)) {
+        return 1;
+    }
+
+    *x = read_f32(this + 0xAC) + (platform::read_i32(record + 8) as f32) / scale;
+    *surface = 0.0;
+    let second = platform::call4(
+        W97_PROBE_80075CA0,
+        ((x.as_mut_ptr() as *mut f32)) as u32,
+        ((surface.as_mut_ptr() as *mut f32)) as u32,
+        owner,
+        mode,
+    );
+    if second != 0 && !((above as f64) <= (*surface as f64)) {
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800556F0 - probe the ground 128 units above and below the actor
+// ---------------------------------------------------------------------------
+
+/// Builds the point `(x, y + 128, z)` from the actor position, asks
+/// `0x800757B0` for the surface under it, and raises three bits in `+0x10D4`
+/// when the actor body, the effect height and the adjusted body are all below
+/// that surface.
+///
+/// # Original
+/// - Ghidra: `FUN_800556F0` at `0x800556F0` (228 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800556f0_FUN_800556f0.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor. `+0xAC..+0xB4` is the world position,
+///   `+0x1030` the body height, `+0x1144` the returned surface height,
+///   `+0x38F`/`+0x1035` two bytes forwarded to the probe, `+0x10D4` the flag
+///   word.
+///
+/// # Returns
+/// `1` when the probe reported a surface, `0` when it did not.
+///
+/// # Side effects
+/// Up to three OR-writes of `+0x10D4` (bits `0x08000000`, `0x10000000`,
+/// `0x20000000`) and one call to `0x8006CED0` that fills a three-float stack
+/// block.
+///
+/// # Safety
+/// `player` must be a live actor with a readable position and `+0x1144`;
+/// `0x800757B0` must accept a five-argument `(point, out, byte, byte, 3)`
+/// shape.
+///
+/// # Confidence
+/// medium - the point, the flags and the three comparisons are literal; the
+/// probe `0x800757B0` and the effect-height helper `0x8006CED0` are known only
+/// by address, and the two bytes are forwarded without a recovered meaning.
+pub unsafe fn fn_800556f0(player: usize) -> u32 {
+    // observed: the probe point lifts the actor Y by 128.0f.
+    let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
+    let probe_addr = probe.as_mut_ptr() as usize;
+    platform::write_u32(probe_addr, platform::read_u32(player + 0xAC));
+    write_f32(probe_addr + 4, read_f32(player + 0xB0) + W98_PROBE_LIFT_8042B9E4);
+    platform::write_u32(probe_addr + 8, platform::read_u32(player + 0xB4));
+
+    let hit = platform::call5(
+        0x8007_57B0,
+        probe_addr as u32,
+        (player + 0x1144) as u32,
+        u32::from(platform::read_u8(player + 0x38F)),
+        u32::from(platform::read_u8(player + 0x1035)),
+        3,
+    );
+    if hit == 0 {
+        return 0;
+    }
+
+    let surface = read_f32(player + 0x1144);
+    if read_f32(player + 0xB0) < surface {
+        platform::write_u32(player + 0x10D4, platform::read_u32(player + 0x10D4) | 0x0800_0000);
+    }
+
+    // unknown: 0x8006CED0 fills a three-float block; only its Y is read.
+    let mut effect_point = crate::platform::GuestLocal::new( [0u32; 3]);
+    platform::call2(
+        0x8006_CED0,
+        effect_point.as_mut_ptr() as usize as u32,
+        player as u32,
+    );
+    if read_f32(effect_point.as_mut_ptr() as usize + 4) < surface {
+        platform::write_u32(player + 0x10D4, platform::read_u32(player + 0x10D4) | 0x1000_0000);
+    }
+
+    if read_f32(player + 0xB0) + read_f32(player + 0x1030) < surface {
+        platform::write_u32(player + 0x10D4, platform::read_u32(player + 0x10D4) | 0x2000_0000);
+    }
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055810 - edge push when the actor is idle and close to a bound
+// ---------------------------------------------------------------------------
+
+/// Leaves the automatic edge test when the carry manager is holding someone,
+/// the actor is in one of four gate states, or the edge-mode word is set;
+/// otherwise compares the actor X with the two bounds derived from the world
+/// object and calls [`fn_80055a00`] / [`fn_80055a70`] at the matching side,
+/// then runs [`fn_80055ae0`] unconditionally.
+///
+/// # Original
+/// - Ghidra: `FUN_80055810` at `0x80055810` (236 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055810_FUN_80055810.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor; `+0xAC` is X, `+0x3EC` the body half-width,
+///   `+0x348` the facing byte read by the two clamps.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two bound queries (`0x80078A70` / `0x80078C10`), at most two clamp calls
+/// and one [`fn_80055ae0`] call.
+///
+/// # Safety
+/// `player` must be live, the carry-manager pointer at
+/// [`W98_CARRY_MANAGER_80429C94`] must be valid, and the world object at
+/// [`W98_WORLD_80429DD0`] readable.
+///
+/// # Confidence
+/// medium - the guard chain and both comparisons are literal; the `f64`
+/// argument of each clamp call is not printed by the export and is supplied as
+/// the bound the sibling [`fn_80055ae0`] passes at the same call sites.
+pub unsafe fn fn_80055810(player: usize) {
+    let manager = platform::read_u32(W98_CARRY_MANAGER_80429C94) as usize;
+    // observed: `+0x94` is tested before the gate flags are read.
+    let carrying = platform::read_u32(manager + 0x94) != 0;
+    let first = carrying || fn_8004db40(player, 4) == 0;
+
+    if !first {
+        return;
+    }
+    if fn_80056cf0(player, 0x53) != 0
+        || fn_80056cf0(player, 0x6F) != 0
+        || fn_80056cf0(player, 0x8D) != 0
+    {
+        return;
+    }
+
+    if platform::read_i32(W98_EDGE_MODE_8042A208) == 0 {
+        let world = platform::read_u32(W98_WORLD_80429DD0);
+        let x = read_f32(player + 0xAC);
+        let own = read_f32(player + 0x3EC);
+
+        let left = own + w98_call_owner_f64(0x8007_8A70, world) as f32;
+        if x <= left {
+            fn_80055a00(left as f64, player);
+        }
+        let right = w98_call_owner_f64(0x8007_8C10, world) as f32 - own;
+        if right <= x {
+            fn_80055a70(right as f64, player);
+        }
+    }
+    fn_80055ae0(player);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055A00 - clamp a negative ground speed to the left-facing minimum
+// ---------------------------------------------------------------------------
+
+/// Raises bit `0x80000` of `+0x10D4`, installs `target` through `0x80055900`,
+/// and, when the resulting ground speed is negative, clamps it to `-0.01f`
+/// while facing left (`+0x348 == 1`) or to `0.0f` otherwise.
+///
+/// # Original
+/// - Ghidra: `FUN_80055A00` at `0x80055A00` (112 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055a00_FUN_80055a00.c`
+///
+/// # Arguments
+/// - `target`: X target installed by `0x80055900`. The export loses this
+///   register pair (`double param_1` in the callee); the sibling
+///   [`fn_80055ae0`] passes its left bound.
+/// - `this`: gameplay actor. `+0x10C` is the ground speed and `+0x348` the
+///   facing byte.
+///
+/// # Returns
+/// `1` when the speed was clamped, `0` when it was already at or above zero.
+///
+/// # Side effects
+/// One `+0x10D4` OR-write, one `0x80055900` call and one `+0x10C` write.
+///
+/// # Safety
+/// `this` must be live and writable through `+0x10D4`/`+0x10C`.
+///
+/// # Confidence
+/// medium - the bit, the guard and both clamp values are literal
+/// (`-0.01f` at `0x8042B9F0`, `0.0f` at `0x8042B878`); the `f64` target comes
+/// from the call site, and `0x80055900` is untranslated.
+pub unsafe fn fn_80055a00(target: f64, this: usize) -> u32 {
+    let flags = platform::read_u32(this + 0x10D4) | 0x0008_0000;
+    platform::write_u32(this + 0x10D4, flags);
+    // unknown: 0x80055900 turns a target X into heading and lateral speed.
+    w98_call_f64_void(0x8005_5900, target, this as u32);
+
+    if read_f32(this + 0x10C) < ACTOR_ZERO {
+        if platform::read_u8(this + 0x348) == 1 {
+            write_f32(this + 0x10C, W98_MIN_STEP_8042B9F0);
+        } else {
+            write_f32(this + 0x10C, ACTOR_ZERO);
+        }
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055A70 - clamp a positive ground speed to the right-facing minimum
+// ---------------------------------------------------------------------------
+
+/// Mirror of [`fn_80055a00`]: raises bit `0x100000` of `+0x10D4` and clamps a
+/// positive ground speed to `+0.01f` while facing right (`+0x348 == 0`) or to
+/// `0.0f` otherwise.
+///
+/// # Original
+/// - Ghidra: `FUN_80055A70` at `0x80055A70` (112 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055a70_FUN_80055a70.c`
+///
+/// # Arguments
+/// - `target`: X target installed by `0x80055900`, lost from the export for the
+///   same reason as in [`fn_80055a00`].
+/// - `this`: gameplay actor. `+0x10C` is the ground speed and `+0x348` the
+///   facing byte.
+///
+/// # Returns
+/// `1` when the speed was clamped, `0` when it was already at or below zero.
+///
+/// # Side effects
+/// One `+0x10D4` OR-write, one `0x80055900` call and one `+0x10C` write.
+///
+/// # Safety
+/// `this` must be live and writable through `+0x10D4`/`+0x10C`.
+///
+/// # Confidence
+/// medium - same shape as [`fn_80055a00`] with the polarity and the facing test
+/// inverted; the `f64` target is supplied by the call site.
+pub unsafe fn fn_80055a70(target: f64, this: usize) -> u32 {
+    let flags = platform::read_u32(this + 0x10D4) | 0x0010_0000;
+    platform::write_u32(this + 0x10D4, flags);
+    w98_call_f64_void(0x8005_5900, target, this as u32);
+
+    if ACTOR_ZERO < read_f32(this + 0x10C) {
+        if platform::read_u8(this + 0x348) == 0 {
+            write_f32(this + 0x10C, W98_MAX_STEP_8042B9E0);
+        } else {
+            write_f32(this + 0x10C, ACTOR_ZERO);
+        }
+        1
+    } else {
+        0
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055AE0 - per-frame edge push with hysteresis
+// ---------------------------------------------------------------------------
+
+/// Computes the left and right walkable bounds from the scene object and the
+/// actor's `+0x3EC` half-width, then pushes the actor back inside the band.
+/// Each side keeps a one-byte engaged flag (`+0x140D` left, `+0x140C` right)
+/// and a float overshoot (`+0x1414`, `+0x1410`) so the push only fires once the
+/// accumulated gap is real.
+///
+/// # Original
+/// - Ghidra: `FUN_80055AE0` at `0x80055AE0` (532 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055ae0_FUN_80055ae0.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor. `+0xAC` is X, `+0xB8` the body right edge,
+///   `+0x3EC` the half-width, `+0x10DC` the two bit pairs `0x400`/`0x40` (left)
+///   and `0x200`/`0x20` (right) that force the hard or soft push.
+///
+/// # Returns
+/// `1` when a push was issued, `0` when the actor was inside the band or a
+/// gate skipped the test.
+///
+/// # Side effects
+/// Up to four `+0x14xx` writes and one [`fn_80055a00`] / [`fn_80055a70`] call.
+///
+/// # Safety
+/// The scene at [`W22_SCENE_80429E00`] must be readable through `+0x40` and
+/// `player` live through `+0x1414`.
+///
+/// # Confidence
+/// medium - every branch is literal; the two `f64` arguments of the clamp
+/// calls are not printed by the export and are supplied as the computed bound
+/// of the branch that calls them.
+pub unsafe fn fn_80055ae0(player: usize) -> u32 {
+    if fn_80056cf0(player, 0xB8) != 0 || fn_80056cf0(player, 0x81) != 0 {
+        return 0;
+    }
+    if platform::read_i32(W98_EDGE_MODE_8042A208) == 1 {
+        return 0;
+    }
+
+    let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
+    let x = read_f32(player + 0xAC);
+    let own = read_f32(player + 0x3EC) as f64;
+    let base = w98_call_f64_owner(0x8008_2240, x as f64, scene as u32);
+    let left = (base + own) as f32;
+    // observed: the right bound re-adds the scene `+0x40` float and then one
+    // full unit before subtracting the half-width again.
+    let inner = ((base + read_f32(scene + 0x40) as f64) as f32 as f64 - own) as f32;
+    let right = ACTOR_ONE + inner;
+
+    if platform::read_u8(player + 0x140D) == 0 {
+        if x < left {
+            let bits = platform::read_u32(player + 0x10DC);
+            if bits & 0x400 != 0 || bits & 0x40 == 0 {
+                fn_80055a00(left as f64, player);
+                return 1;
+            }
+            platform::write_u8(player + 0x140D, 1);
+            write_f32(player + 0x1414, x - left);
+        }
+    } else if platform::read_u8(player + 0x140D) == 1 {
+        if left < x {
+            platform::write_u8(player + 0x140D, 0);
+        }
+        let gap = x - left;
+        if read_f32(player + 0x1414) < gap || platform::read_u32(player + 0x10DC) & 0x40 != 0 {
+            write_f32(player + 0x1414, gap);
+        }
+        if x < left + read_f32(player + 0x1414) {
+            fn_80055a00(left as f64, player);
+            return 1;
+        }
+    }
+
+    if platform::read_u8(player + 0x140C) == 0 {
+        if right < x {
+            let bits = platform::read_u32(player + 0x10DC);
+            if bits & 0x200 != 0 || bits & 0x20 == 0 {
+                fn_80055a70(right as f64, player);
+                return 1;
+            }
+            platform::write_u8(player + 0x140C, 1);
+            write_f32(player + 0x1410, read_f32(player + 0xB8) - right);
+        }
+    } else if platform::read_u8(player + 0x140C) == 1 {
+        if x < right {
+            platform::write_u8(player + 0x140C, 0);
+        }
+        let gap = x - right;
+        if gap < read_f32(player + 0x1410) || platform::read_u32(player + 0x10DC) & 0x20 != 0 {
+            write_f32(player + 0x1410, gap);
+        }
+        if right + read_f32(player + 0x1410) < x {
+            fn_80055a70(right as f64, player);
+            return 1;
+        }
+    }
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055DB0 - drop the actor when the frame depth is too small
+// ---------------------------------------------------------------------------
+
+/// Compares the actor's stacked height (`+0xB0 + +0x324 + +0x31C`) against the
+/// usable scene depth (`+0x3C - +0x44 - 24.0f`) and calls vtable slot `+0x278`
+/// when the actor is below it. A second, tighter limit from the world object
+/// (`+0x8FE70`) applies only while vtable slot `+0xE0` reports true or the
+/// camera-lock mode allows it.
+///
+/// # Original
+/// - Ghidra: `FUN_80055DB0` at `0x80055DB0` (296 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055db0_FUN_80055db0.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One or two vtable calls: `+0xE0` (predicate) and `+0x278` (the reaction).
+///
+/// # Safety
+/// The actor's class vtable at `+0x60` must contain both slots; the world at
+/// [`W98_WORLD_80429DD0`] and the scene at [`W22_SCENE_80429E00`] must be
+/// readable.
+///
+/// # Confidence
+/// medium - the arithmetic and the branch tree are literal; both vtable slots
+/// and the `+0x90079` mode test are inferred from the shared fields.
+pub unsafe fn fn_80055db0(player: usize) {
+    let world = platform::read_u32(W98_WORLD_80429DD0) as usize;
+    let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
+    let limit = (read_f32(scene + 0x3C) - read_f32(scene + 0x44)) - W98_DEPTH_MARGIN_8042B9BC;
+    let height = read_f32(player + 0xB0) + read_f32(player + 0x324) + read_f32(player + 0x31C);
+
+    let mut armed = call_actor_slot1(player, 0xE0) != 0;
+    if platform::read_u8(world + 0x900C6) == 0 {
+        let mode = platform::read_u8(world + 0x90079);
+        if mode == 1 || mode == 3 || platform::read_i32(W91_SLOT_COUNT_80429CA0) > 1 {
+            armed = true;
+        }
+    }
+
+    if armed {
+        if height < limit && height < read_f32(world + 0x8FE70) {
+            call_actor_slot1(player, 0x278);
+        }
+    } else if height < limit {
+        call_actor_slot1(player, 0x278);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055EF0 - clamp the actor under the ceiling and refresh the edge state
+// ---------------------------------------------------------------------------
+
+/// Clears three flags, and when the actor is not in one of three gate states
+/// clamps `+0xB0` under the scene ceiling and refreshes the depth, effect and
+/// edge state. The trailing `0x80055FF0` call sits inside the first two gates
+/// but outside the `0x7E` test.
+///
+/// # Original
+/// - Ghidra: `FUN_80055EF0` at `0x80055EF0` (256 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055ef0_FUN_80055ef0.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor. `+0xB0` is the height, `+0x3B0` a state word;
+///   `+0x120C..+0x120E` of the player record select the 96 or 192 ceiling.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Three event-flag clears (`0xB9`, `0xBA`, `0xB6`), one height write, and
+/// calls to [`fn_80055db0`], [`fn_80055620`], `0x80056620` and `0x80055FF0`.
+///
+/// # Safety
+/// The player array at [`PLAYER_ARRAY_8042A1C8`] and the scene at
+/// [`W22_SCENE_80429E00`] must be readable.
+///
+/// # Confidence
+/// medium - the three ceilings are literal image floats; the two gate calls are
+/// the module's shared event flags, but the `0x120C..0x120E` triple is
+/// inferred to be an area/stage triple.
+pub unsafe fn fn_80055ef0(player: usize) {
+    fn_80056cb0(player, 0xB9);
+    fn_80056cb0(player, 0xBA);
+    fn_80056cb0(player, 0xB6);
+
+    let gated = fn_80056cf0(player, 4) != 0
+        || fn_80056cf0(player, 0x53) != 0
+        || fn_80056cf0(player, 0x7E) != 0;
+    if !gated {
+        let stage = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
+        let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
+        let floor = read_f32(scene + 0x3C);
+        let mut ceiling = W98_CEILING_96_8042B9F4 + floor;
+        // inferred: area 0, id 0x17, slot 0 is the low-ceiling area.
+        if platform::read_u8(stage + 0x120C) == 0
+            && platform::read_u8(stage + 0x120D) == 0x17
+            && platform::read_u8(stage + 0x120E) == 0
+        {
+            ceiling = W98_CEILING_192_8042B9F8 + floor;
+        }
+        if ceiling < read_f32(player + 0xB0) {
+            write_f32(player + 0xB0, ceiling);
+        }
+        fn_80055db0(player);
+        // unknown: 0x80056620 refreshes the model effect state; 0x80055FF0
+        // closes the frame's edge update. Both are untranslated.
+        platform::call1(0x8005_6620, player as u32);
+        platform::write_u32(player + 0x3B0, 0);
+        fn_80055620(player);
+        // observed: 0x80055FF0 sits inside the outer gate but outside the
+        // 0x7E test, so it runs whenever the first two flags are clear.
+        platform::call1(0x8005_5FF0, player as u32);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80058280 - forward the owner index to the shared sound callback
+// ---------------------------------------------------------------------------
+
+/// Forwards the actor's owning-player byte (`+0x38D`, sign-extended) and one
+/// caller word to `0x800D8BB0`, together with the live owner table.
+///
+/// # Original
+/// - Ghidra: `FUN_80058280` at `0x80058280` (32 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80058280_FUN_80058280.c`
+///
+/// # Arguments
+/// - `this`: actor whose `+0x38D` byte selects the owner.
+/// - `value`: word forwarded as the third argument.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One call to `0x800D8BB0`; nothing is written here.
+///
+/// # Safety
+/// [`OWNER_TABLE_8042A008`] must hold a valid object and `this + 0x38D` must be
+/// readable.
+///
+/// # Confidence
+/// high - the table load, the sign-extended byte and the five-argument call are
+/// literal in the export.
+pub unsafe fn fn_80058280(this: usize, value: u32) {
+    platform::call5(
+        0x800D_8BB0,
+        platform::read_u32(OWNER_TABLE_8042A008),
+        read_i8(this + 0x38D) as i32 as u32,
+        value,
+        0,
+        0,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x800582A0 - play a per-owner sound through the 0x80377C88 objects
+// ---------------------------------------------------------------------------
+
+/// Resolves the owner record `array[+0x38D]`, leaves when its `+0x55` byte is
+/// clear, and otherwise plays a sound through the object selected by the
+/// record's `+0x04` word from the `0x80377C88` array.
+///
+/// # Original
+/// - Ghidra: `FUN_800582A0` at `0x800582A0` (68 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800582a0_FUN_800582a0.c`
+///
+/// # Arguments
+/// - `this`: actor whose `+0x38D` byte selects the record.
+/// - `value`: word forwarded to `0x802BC980` as its second argument.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// At most one `0x802BC980` call.
+///
+/// # Safety
+/// [`W98_OWNER_ARRAY_8042A028`] must hold the array, the record must be live and
+/// its `+0x04` word must index `0x80377C88` in range.
+///
+/// # Confidence
+/// medium - the two guards and the call are literal; the record's `+0x55` gate
+/// and `+0x04` selector are inferred from this single use.
+pub unsafe fn fn_800582a0(this: usize, value: u32) {
+    let array = platform::read_u32(W98_OWNER_ARRAY_8042A028) as usize;
+    let owner = (array as isize + 4 + read_i8(this + 0x38D) as isize * 4) as usize;
+    let record = platform::read_u32(owner) as usize;
+    if platform::read_u8(record + 0x55) == 0 {
+        return;
+    }
+    let selector = platform::read_u32(record + 4) as usize;
+    let object = platform::read_u32(0x8037_7C88 + selector * 4);
+    platform::call4(0x802B_C980, object, value, 0, 0);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800582F0 - midpoint of two object positions, scaled by 0.5
+// ---------------------------------------------------------------------------
+
+/// Queries two points from the object mounted at `+0xDE8` (selectors `4` and
+/// `7`) and writes their midpoint, scaled by `0.5f`, to a three-float output.
+///
+/// # Original
+/// - Ghidra: `FUN_800582F0` at `0x800582F0` (168 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800582f0_FUN_800582f0.c`
+///
+/// # Arguments
+/// - `out`: destination for three floats. The export stores Z, Y, X in that
+///   order, which is the usual reversed write order for a Vec.
+/// - `this`: actor whose `+0xDE8` pointer leads to the queried object; the
+///   object's `+0x04` word is the query source.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two `0x800D5790` queries and three writes to `out`.
+///
+/// # Safety
+/// `this + 0xDE8` must hold a live object, `out` must be three writable floats
+/// and `0x800D5790` must keep the `(source, out, selector)` shape.
+///
+/// # Confidence
+/// medium - the arithmetic and the `0.5f` scale are literal; the two selectors
+/// and the meaning of the two queried points are inferred.
+pub unsafe fn fn_800582f0(out: usize, this: usize) {
+    let mounted = platform::read_u32(this + 0xDE8) as usize;
+    let source = platform::read_u32(mounted + 4);
+
+    let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
+    let first_addr = first.as_mut_ptr() as usize;
+    let second_addr = second.as_mut_ptr() as usize;
+    platform::call3(0x800D_5790, source, first_addr as u32, 4);
+    platform::call3(0x800D_5790, source, second_addr as u32, 7);
+
+    let scale = 0.5f32; // observed: 0x8042B8C4 (`r2 - 0x77BC`)
+    write_f32(out + 8, (read_f32(first_addr + 8) + read_f32(second_addr + 8)) * scale);
+    write_f32(out + 4, (read_f32(first_addr + 4) + read_f32(second_addr + 4)) * scale);
+    write_f32(out, (read_f32(first_addr) + read_f32(second_addr)) * scale);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80054F80 - per-frame vertical-velocity and landing selection
+// ---------------------------------------------------------------------------
+
+/// Chooses the vertical velocity `+0xEC` and the per-frame motion `+0x10C4`
+/// for one player frame.
+///
+/// In the airborne flag path (`+0x10D4 & 2`) the routine picks the jump
+/// animation cue `0x272`, `0x273` or `0x281` from the `+0x10D8` bits and zeroes
+/// the upward speed on the first frame above ground. In the grounded path
+/// (`+0x10D4 & 1`) it copies the `+0x20C` velocity into `+0x10C4`, applies the
+/// idle and slope rules, and finally builds the `+0x14C8` step from the value
+/// at `+0x310`.
+///
+/// # Original
+/// - Ghidra: `FUN_80054F80` at `0x80054F80` (820 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80054f80_FUN_80054f80.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor; position at `+0xAC`, vertical velocity at
+///   `+0xEC`, state flags at `+0x10D4`/`+0x10D8`/`+0x10DC`/`+0x10E0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xEC`, `+0x10C`, `+0xAC`, `+0x10C4..+0x10CC`, `+0x14C8` and
+/// `+0x106C`; calls the cue player `0x80057EE0`, the event setter
+/// [`fn_80056c70`] and three actor/animation predicates.
+///
+/// # Safety
+/// `player` must be a live actor with the class vtable at `+0x60` and the
+/// animation controller at `+0x1EC`.
+///
+/// # Confidence
+/// medium - every branch, mask and store is literal; the `+0x310`/`+0x1090`
+/// field roles are inferred from this single use, and `0x80070760` /
+/// `0x80070820` are called by address because their return types are not
+/// declared in the export.
+pub unsafe fn fn_80054f80(player: usize) {
+    let flags = platform::read_u32(player + 0x10D4);
+
+    if flags & 2 != 0 {
+        let moving = read_f32(player + 0xEC) > W87_ZERO_8042B878
+            || fn_80056cf0(player, 0x4E) != 0;
+        if moving && platform::read_u32(player + 0x10DC) & 2 == 0 {
+            let state = platform::read_u32(player + 0x10D8);
+            if state & 0x0200_0000 == 0 && state & 0x8000_0000 == 0 && state & 4 == 0 {
+                // inferred: the `+0x1090 == 3` flavour selects the longer cue.
+                let alternate = if platform::read_i32(player + 0x1090) == 3 {
+                    1
+                } else {
+                    0
+                };
+                if state & 0x0020_0000 == 0 {
+                    if state & 0x0100_0000 == 0 {
+                        fn_80057ee0(player, 0x272, alternate, 0);
+                    } else if state & 0x0400_0000 == 0 {
+                        fn_80057ee0(player, 0x281, alternate, 0);
+                    } else {
+                        fn_80057ee0(player, 0x272, alternate, 0);
+                    }
+                } else {
+                    fn_80057ee0(player, 0x273, alternate, 0);
+                }
+            }
+        }
+        if read_f32(player + 0xEC) > W87_ZERO_8042B878 {
+            write_f32(player + 0xEC, W87_ZERO_8042B878);
+            platform::write_u32(player + 0x106C, 0);
+            fn_80056c70(player, 0xBF);
+        }
+    }
+
+    if platform::read_u32(player + 0x10D4) & 1 != 0 {
+        let flags = platform::read_u32(player + 0x10D4);
+        if flags & 0xC000_0000 != 0 {
+            let x = platform::read_u32(player + 0x20C);
+            let y = platform::read_u32(player + 0x210);
+            let z = platform::read_u32(player + 0x214);
+            platform::write_u32(player + 0x10C4, x);
+            platform::write_u32(player + 0x10C8, y);
+            platform::write_u32(player + 0x10CC, z);
+        }
+        if flags & 0x4000 == 0 && platform::read_u32(player + 0x10D8) & 4 == 0 {
+            if flags & 0x0800_0000 == 0 {
+                // observed: `0x8004B1A0` and event `0x30` both fail -> -2.0.
+                if fn_8004b1a0(player) == 0 && fn_80056cf0(player, 0x30) == 0 {
+                    write_f32(player + 0xEC, W103_NEG_TWO_8042B8D8);
+                } else {
+                    write_f32(player + 0xEC, W87_ZERO_8042B878);
+                }
+            } else {
+                write_f32(player + 0xEC, W87_ZERO_8042B878);
+                let rate = call_actor_slot_f32_ret(player, 0x104);
+                write_f32(player + 0x10C4, W87_ZERO_8042B878);
+                write_f32(player + 0x10C8, read_f32(player + 0x210) * rate);
+                write_f32(player + 0x10CC, W87_ZERO_8042B878);
+            }
+        } else {
+            write_f32(player + 0xEC, W87_ZERO_8042B878);
+        }
+        if fn_80056cf0(player, 0x5F) != 0 {
+            write_f32(player + 0x10C, W87_ZERO_8042B878);
+        }
+        if flags & 0x8000 != 0 && flags & 0x4000 == 0 {
+            platform::write_i32(player + 0x111C, 5);
+        }
+        if platform::read_u32(player + 0x10D8) & 2 == 0
+            && flags & 2 != 0
+            && platform::call1(0x8007_0760, (player + 0x1EC) as u32) != 0
+            && platform::call2(
+                0x8007_0820,
+                (player + 0x1EC) as u32,
+                u32::from(platform::read_u8(player + 0x348)),
+            ) == 1
+        {
+            // observed: facing byte picks the left/right land cue.
+            if platform::read_u8(player + 0x348) == 0 {
+                fn_80056c70(player, 0x1B);
+            } else {
+                fn_80056c70(player, 0x1A);
+            }
+            write_f32(player + 0x10C, W87_ZERO_8042B878);
+            let x = platform::read_u32(player + 0xB8);
+            platform::write_u32(player + 0xAC, x);
+        }
+    }
+
+    if platform::read_u32(player + 0x10D4) & 1 == 0
+        && platform::read_u32(player + 0x10D8) & 2 == 0
+        && platform::read_u32(player + 0x10DC) & 1 != 0
+        && platform::read_u32(player + 0x10E0) & 2 != 0
+    {
+        write_f32(player + 0x14C8, W87_ZERO_8042B878);
+        let slope = read_f32(player + 0x310);
+        if W103_CENTI_8042B9E0 <= read_f32(player + 0x10C).abs()
+            && W87_ZERO_8042B878 < slope * read_f32(player + 0x10C)
+        {
+            write_f32(player + 0x14C8, slope);
+            // observed: a value inside the unit interval steps backwards.
+            let mut step = slope;
+            if W103_CENTI_8042B9E0 < slope.abs() {
+                step = W87_ONE_8042B874;
+                if slope.abs() < W87_ONE_8042B874 && slope <= W87_ONE_8042B874 {
+                    step = W103_NEG_ONE_8042B8A8;
+                }
+            }
+            let x = read_f32(player + 0xAC) + step;
+            write_f32(player + 0xAC, x);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055330 - ground/water classification for one player frame
+// ---------------------------------------------------------------------------
+
+/// Classifies the ground under the player and stores the resulting state bits.
+///
+/// The scene's water level advances one frame into `+0x113C`, the current level
+/// is written to `+0x1138`, and `0x80075270` classifies the point
+/// `(+0xAC, +0xB0)`. Codes `0`/`2` are refined with the player's own height
+/// from [`fn_800552d0`]; codes `3`/`4` arm `+0x114A` unless event `0x7E` is
+/// set; code `2` records the water entry point; code `1` checks the surface
+/// depth and stores the `0x80076530` result at `+0x1140`.
+///
+/// # Original
+/// - Ghidra: `FUN_80055330` at `0x80055330` (512 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055330_FUN_80055330.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor; water state lives at `+0x1138..+0x1158`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x1138`, `+0x113C`, `+0x1140`, `+0x114A`, `+0x114C..+0x1158` and
+/// ORs bits into the `+0x10D4` flag word.
+///
+/// # Safety
+/// `player` must be a live actor with the class vtable at `+0x60` and a readable
+/// `+0x1EC` animation controller; the scene word at [`W22_SCENE_80429E00`] must
+/// be live.
+///
+/// # Confidence
+/// high - the classifier call, every mask and every store are literal; only the
+/// `CONCAT44(0x43300000, v ^ 0x80000000)` conversion is reduced to `as f32`.
+pub unsafe fn fn_80055330(player: usize) {
+    platform::write_u8(player + 0x114A, 0);
+    let previous = platform::read_u32(player + 0x1138);
+    platform::write_u32(player + 0x113C, previous);
+
+    let scene = platform::read_u32(0x8042_9DD0) as usize;
+    let water = platform::read_u32(scene + 0x8FE70);
+    platform::write_u32(player + 0x1138, water);
+
+    let x = read_f32(player + 0xAC);
+    let y = read_f32(player + 0xB0);
+    let terrain = u32::from(platform::read_u8(player + 0x38F));
+    let query_water = crate::platform::guest_fn!(
+        W103_GROUND_80075270,
+        fn(f64, f64, u32, u32) -> u32
+    );
+    let mut kind = query_water(x as f64, y as f64, terrain, (player + 0x1138) as u32) & 0xFF;
+
+    if kind != 0 && read_f32(player + 0xB0) <= read_f32(player + 0x1138) {
+        let flags = platform::read_u32(player + 0x10D4);
+        platform::write_u32(player + 0x10D4, flags | 0x8000);
+        if kind == 2 {
+            platform::write_u32(player + 0x10D4, flags | 0x4_8000);
+        }
+    }
+
+    if kind == 0 || kind == 2 {
+        let height = fn_800552d0(player);
+        let code = query_water(x as f64, height as f64, terrain, (player + 0x1138) as u32) as u8;
+        if code != 2 {
+            return;
+        }
+        let flags = platform::read_u32(player + 0x10D4);
+        platform::write_u32(player + 0x10D4, flags | 0x1_4000);
+        kind = 2;
+    }
+
+    if kind.wrapping_sub(3) < 2 {
+        if fn_80056cf0(player, 0x7E) == 0 {
+            platform::write_u8(player + 0x114A, kind as u8);
+        }
+    } else if kind == 2 {
+        let flags = platform::read_u32(player + 0x10D4);
+        platform::write_u32(player + 0x10D4, flags | 0x4_0000);
+        // observed: the export passes the address of a two-word local, the third
+        // component is the actor's own `+0xB4`, and `0x80075780` yields a u16.
+        let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
+        platform::call1(W103_GROUND_POINT_80075750, point.as_mut_ptr() as u32);
+        platform::write_u32(player + 0x114C, point[0]);
+        platform::write_u32(player + 0x1150, point[1]);
+        platform::write_u32(player + 0x1154, platform::read_u32(player + 0xB4));
+        let mut code = crate::platform::GuestLocal::new( [0u16; 2]);
+        platform::call1(W103_GROUND_CODE_80075780, code.as_mut_ptr() as u32);
+        platform::write_u16(player + 0x1158, code[0]);
+    } else if kind == 1 {
+        let height = fn_800552d0(player) as f64;
+        if height <= read_f32(player + 0x1138) as f64 {
+            let flags = platform::read_u32(player + 0x10D4);
+            platform::write_u32(player + 0x10D4, flags | 0x4000);
+        }
+        let object = call_actor_slot1(player, 0xEC) as usize;
+        // observed: signed `+0xC` word scaled by 4096.0.
+        let depth = platform::read_i32(object + 0xC) as f32 / W103_FIXED_4096_8042B8B0;
+        if read_f32(player + 0xB0) + depth <= read_f32(player + 0x1138) {
+            let flags = platform::read_u32(player + 0x10D4);
+            platform::write_u32(player + 0x10D4, flags | 0x1_0000);
+        }
+        let result = w103_call_f64_f64_u32_u32_u32(
+            W103_WATER_80076530,
+            read_f32(player + 0xAC) as f64,
+            read_f32(player + 0x1138) as f64,
+            terrain,
+            u32::from(platform::read_u8(player + 0x1035)),
+            0,
+        );
+        platform::write_u32(player + 0x1140, result);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055900 - install a target horizontal position through a slope step
+// ---------------------------------------------------------------------------
+
+/// Moves `+0xB0` toward the target slope height when the horizontal target
+/// `+0xAC` changes.
+///
+/// The new target is compared with the stored `+0xAC`; when it differs, event
+/// `0x7E` is clear and the 16-bit slope `0x80070920(this + 0x1EC, rising)`
+/// returns a non-zero low half, the routine adds
+/// `(target - old) * (sin / cos)` of that slope to `+0xB0`, then latches the
+/// target into `+0xAC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80055900` at `0x80055900` (252 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055900_FUN_80055900.c`
+///
+/// # Arguments
+/// - `target`: requested horizontal position (the `f64` the export keeps in
+///   `f1`).
+/// - `this`: gameplay actor; `+0xAC` is the current horizontal target, `+0xB0`
+///   the height and `+0x1EC` the animation controller.
+///
+/// # Returns
+/// `1` when the target was latched, `0` when it was already current.
+///
+/// # Side effects
+/// At most one `+0xB0` add and one `+0xAC` store.
+///
+/// # Safety
+/// `this` must be a live actor and `+0x1EC` a valid animation controller.
+///
+/// # Confidence
+/// medium - the equality test, the one-shot store and the `sin/cos` ratio are
+/// literal; the GQR-scaled `psq_l` halfword conversion is reduced to
+/// `angle * 1/256`, the scale the sibling bodies read from `0x8042B8C0`.
+pub unsafe fn fn_80055900(target: f64, this: usize) -> u32 {
+    let current = read_f32(this + 0xAC) as f64;
+    if current == target {
+        return 0;
+    }
+    let rising = current <= target;
+    if fn_80056cf0(this, 0x7E) == 0 {
+        let angle = platform::call2(
+            W103_SLOPE_80070920,
+            (this + 0x1EC) as u32,
+            rising as u32,
+        );
+        if angle & 0xFFFF != 0 {
+            let scaled = W103_ANGLE_SCALE_8042B8C0 * (angle as u16 as i16) as f32;
+            let sin = w103_sin_cos(W103_SIN_80237BD0, scaled);
+            let cos = w103_sin_cos(W103_COS_80237C40, scaled);
+            let delta = (target - current) as f32;
+            let height = read_f32(this + 0xB0) + delta * (sin / cos);
+            write_f32(this + 0xB0, height);
+        }
+    }
+    write_f32(this + 0xAC, target as f32);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80055FF0 - depth and edge band enforcement
+// ---------------------------------------------------------------------------
+
+/// Keeps the player inside the walkable depth band and the scene's horizontal
+/// edges.
+///
+/// The depth band is `+0x3C - 20.0` (or `- 64.0` in the two special stage modes)
+/// measured from the scene's `+0x3C` surface and the clearance constants
+/// `16.0` / `128.0`; the horizontal band is the `0x80082240` edge query widened
+/// by a per-frame margin. Every violation clears the blocked-direction event
+/// flags `0xB9`/`0xBA` (and `0xB6` when the actor's `+0xE0` predicate holds) and
+/// asks the state machine slot `+0x11C` for the matching push (`3` up, `2`
+/// left, `0` right).
+///
+/// # Original
+/// - Ghidra: `FUN_80055FF0` at `0x80055FF0` (880 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80055ff0_FUN_80055ff0.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor; `+0xAC/+0xB0/+0xB4` is the position,
+///   `+0x31C..+0x324` the collision extents and `+0x10C0` a 12-bit fixed-point
+///   margin word.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears events through [`fn_80056c70`] and calls the actor vtable slots
+/// `+0xE0` and `+0x11C`. No memory is written directly.
+///
+/// # Safety
+/// `player` must be a live actor, the world object at [`W98_WORLD_80429DD0`] and
+/// the scene at [`W22_SCENE_80429E00`] must be live.
+///
+/// # Confidence
+/// medium - the comparisons, the constants (re-read from `work/dol/main.elf`)
+/// and the call order are literal; the `+0x31C`/`+0x324` pair is inferred as
+/// the collision extents because only their signs are used here.
+pub unsafe fn fn_80055ff0(player: usize) {
+    let world = platform::read_u32(W98_WORLD_80429DD0) as usize;
+    let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
+    let mode = platform::read_u32(W18_MODE_80429CA0);
+    let stage = platform::read_u8(world + 0x90079);
+
+    let mut limit = W103_TWENTY_8042B958;
+    if mode > 1 || stage == 1 || stage == 3 {
+        limit = W103_SIXTY_FOUR_8042B9FC;
+    }
+
+    let surface = read_f32(scene + 0x3C);
+    let inner = surface - read_f32(scene + 0x44);
+    let top = read_f32(player + 0xB0) + read_f32(player + 0x324) + read_f32(player + 0x31C);
+
+    if top < inner - W103_SIXTEEN_8042B87C {
+        fn_80056c70(player, 0xB9);
+        fn_80056c70(player, 0xBA);
+        if call_actor_slot1(player, 0xE0) != 0 {
+            fn_80056c70(player, 0xB6);
+        }
+    }
+    if top < inner - limit {
+        call_actor_slot(player, 0x11C, 3);
+    }
+
+    let split = read_f32(player + 0xB0) + read_f32(player + 0x324) - read_f32(player + 0x31C);
+    if W103_SIXTEEN_8042B87C + surface < split {
+        fn_80056c70(player, 0xB9);
+    }
+    if call_actor_slot1(player, 0xE0) != 0
+        && W103_HUNDRED_TWENTY_EIGHT_8042B9E4 + surface < split
+    {
+        fn_80056c70(player, 0xB6);
+    }
+
+    if fn_80056cf0(player, 0x81) == 0 {
+        let mut margin = W87_ZERO_8042B878;
+        if fn_80056cf0(player, 0xB8) == 0 {
+            let flag = platform::read_u8(world + 0x900C6);
+            if flag == 0 || platform::read_u8(world + 0x900FE) == 4 {
+                if mode > 1 {
+                    margin = W103_SIXTEEN_8042B87C;
+                }
+            } else {
+                // observed: `(fixed12 / 4096.0 - 1.0) + +0x318`, negated.
+                let fixed = platform::read_i32(player + 0x10C0) as f32
+                    / W103_FIXED_4096_8042B8B0
+                    - W87_ONE_8042B874;
+                margin = -(fixed + read_f32(player + 0x318));
+            }
+        }
+
+        let base = w98_call_f64_owner(
+            0x8008_2240,
+            read_f32(player + 0xAC) as f64,
+            scene as u32,
+        );
+        let left = (base - margin as f64) as f32;
+        let x_high = read_f32(player + 0xAC)
+            + read_f32(player + 0x320)
+            + read_f32(player + 0x318);
+        if x_high < (base - W103_SIXTEEN_8042B87C as f64) as f32 {
+            fn_80056c70(player, 0xB9);
+            fn_80056c70(player, 0xBA);
+            if call_actor_slot1(player, 0xE0) != 0 {
+                fn_80056c70(player, 0xB6);
+            }
+        }
+        if x_high < left {
+            call_actor_slot(player, 0x11C, 2);
+        }
+
+        let right_edge = (base + read_f32(scene + 0x40) as f64) as f32;
+        let x_low = (read_f32(player + 0xAC) + read_f32(player + 0x320))
+            - read_f32(player + 0x318);
+        let right = (margin as f64 + right_edge as f64) as f32;
+        if W103_SIXTEEN_8042B87C + right_edge < x_low {
+            fn_80056c70(player, 0xB9);
+            fn_80056c70(player, 0xBA);
+            if call_actor_slot1(player, 0xE0) != 0 {
+                fn_80056c70(player, 0xB6);
+            }
+        }
+        if right < x_low {
+            call_actor_slot(player, 0x11C, 0);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056620 - multi-hit acceptance predicate
+// ---------------------------------------------------------------------------
+
+/// Decides whether the current hit request may start another hit chain.
+///
+/// Four independent gates set bits in the accepted-mask word at `+0x3B4`:
+/// the two "already in the corner" flag pairs, the area/level triple
+/// `+0x120C..+0x120E` on the world object, the two sub-object comparators
+/// [`fn_800565a0`] / [`fn_800565e0`], and the actor's `+0x118` probe. Event
+/// `0x3C` blocks the last two gates.
+///
+/// # Original
+/// - Ghidra: `FUN_80056620` at `0x80056620` (720 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056620_FUN_80056620.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor; `+0x3B0` is the requested-hit bits and `+0x3B4`
+///   the accepted-hit bits, `+0x10D4` the state flags.
+///
+/// # Returns
+/// `1` when the hit is accepted (and `+0x3B4` has been updated), `0` otherwise.
+///
+/// # Side effects
+/// ORs bits into `+0x3B4` and calls the actor vtable slot `+0x118` up to four
+/// times.
+///
+/// # Safety
+/// `player` must be a live actor with the class vtable at `+0x60`, and the
+/// world object at [`PLAYER_ARRAY_8042A1C8`] must be live.
+///
+/// # Confidence
+/// medium - every mask, comparison and bit store is literal; the `+0x3B0` /
+/// `+0x3B4` pair is read as "requested / accepted" from the only two uses in
+/// this file, and the `0x800565A0`/`0x800565E0` roles follow their wave-49
+/// docs.
+pub unsafe fn fn_80056620(player: usize) -> u32 {
+    let state = platform::read_u32(player + 0x10D4);
+    if (state & 0x0008_0000 != 0 && state & 0x40 != 0)
+        || (state & 0x0010_0000 != 0 && state & 0x20 != 0)
+    {
+        return 1;
+    }
+
+    let world = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
+    if platform::read_u8(world + 0x120C) == 5
+        && platform::read_u8(world + 0x120D) == 0x17
+        && platform::read_u8(world + 0x120E) == 1
+        && W103_NEG_1420_8042BA00 <= read_f32(player + 0xB0)
+        && call_actor_slot3(player, 0x118, 0xB, 1) != 0
+    {
+        platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 8);
+        return 1;
+    }
+
+    let request = platform::read_u32(player + 0x3B0);
+    if request & 0x20A != 0 && request & 0x414 != 0 && fn_800565a0(player) != 0 {
+        if request & 0x18 != 0 && call_actor_slot3(player, 0x118, 0xB, 1) != 0 {
+            if request & 8 != 0 {
+                platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 8);
+            }
+            if request & 0x10 != 0 {
+                platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 0x10);
+            }
+            return 1;
+        }
+        if request & 6 != 0 && call_actor_slot3(player, 0x118, 1, 1) != 0 {
+            if request & 2 != 0 {
+                platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 2);
+            }
+            if request & 4 != 0 {
+                platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 4);
+            }
+            return 1;
+        }
+    }
+
+    if fn_80056cf0(player, 0x3C) != 0 {
+        return 0;
+    }
+
+    let request = platform::read_u32(player + 0x3B0);
+    if request & 0x1140 != 0 && request & 0x8A0 != 0 && fn_800565e0(player) != 0 {
+        if request & 0x60 != 0 && call_actor_slot3(player, 0x118, 0xB, 0) != 0 {
+            if request & 0x20 != 0 {
+                platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 0x20);
+            }
+            if request & 0x40 != 0 {
+                platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 0x40);
+            }
+            return 1;
+        }
+        if request & 0x180 != 0 && call_actor_slot3(player, 0x118, 1, 0) != 0 {
+            if request & 0x80 != 0 {
+                platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 0x80);
+            }
+            if request & 0x100 != 0 {
+                platform::write_u32(player + 0x3B4, platform::read_u32(player + 0x3B4) | 0x100);
+            }
+            return 1;
+        }
+    }
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x80056E40 - horizontal speed integration
+// ---------------------------------------------------------------------------
+
+/// Advances the player's horizontal velocity and position for one frame.
+///
+/// [`fn_80053ad0`] reports whether the actor touched ground this frame; when it
+/// did, the `+0x110` animation rate is clamped to `[-0.5, 0.5]` and the `+0x10C`
+/// velocity is stepped through `0x8015F480` with the `1.8` / `1.0` multiplier
+/// selected by the current speed. The routine then clamps `+0x10C` (already
+/// including the `+0x14C0` impulse) to `+/-5.0`, probes the two-point ground
+/// segment at `(x + step, y + height*0.5, z)`, folds the `+0x14C4`/`+0x14CC`
+/// impulses into the motion accumulator, applies the `+0x10C4..+0x10CC` delta to
+/// the position, and finally hands the resulting offset vector to
+/// [`fn_800573f0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80056E40` at `0x80056E40` (888 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80056e40_FUN_80056e40.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor; position at `+0xAC`, vertical velocity at
+///   `+0xEC`, horizontal velocity at `+0x10C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the velocity, position and animation-rate fields listed above and
+/// calls `0x8015F480`, [`fn_8004c780`], [`fn_8004d350`], `0x80075FD0` and
+/// [`fn_800573f0`].
+///
+/// # Safety
+/// `player` must be a live actor with the animation controller at `+0x1EC` and
+/// the class vtable at `+0x60`.
+///
+/// # Confidence
+/// medium - the clamps, the call order and every store are literal; the
+/// two-point probe's role is inferred from its `y + half*0.5` height, and the
+/// `+0x14C4`/`+0x14CC` pair is read as "pending impulse" from how it is
+/// consumed here.
+pub unsafe fn fn_80056e40(player: usize) {
+    let mut amount = crate::platform::GuestLocal::new( W87_ZERO_8042B878);
+    let anchored = fn_80053ad0(player, (amount.as_mut_ptr() as *mut f32)) != 0;
+
+    let mut speed = read_f32(player + 0x110);
+    if fn_80056cf0(player, 0xAC) != 0 {
+        let mut index = fn_80057cc0(player).wrapping_sub(1) as i32;
+        if index < 0 {
+            index = 0;
+        }
+        if index > 4 {
+            index = 4;
+        }
+        speed = read_f32(player + 0x110) * read_f32(W103_RATE_TABLE_802EEB8C + index as usize * 4);
+    }
+
+    let mut step = W87_ONE_8042B874;
+    if anchored {
+        if speed < W103_NEG_HALF_8042BA04 {
+            speed = W103_NEG_HALF_8042BA04;
+        }
+        if W103_HALF_8042B8C4 < speed {
+            speed = W103_HALF_8042B8C4;
+        }
+        // observed: a current velocity inside the speed limit gets the longer
+        // step, otherwise the unit step.
+        if read_f32(player + 0x10C).abs() <= speed.abs() {
+            step = W103_ONE_POINT_EIGHT_8042BA08;
+        }
+    }
+
+    let target = (read_f32(player + 0x11C) as f64 * step as f64) as f32 as f64;
+    call_f64_u32(
+        RANGE_F64_CALL,
+        speed as f64,
+        target,
+        (player + 0x10C) as u32,
+    );
+    fn_8004c780(player);
+
+    let mut limit = W103_FIVE_8042B900;
+    if fn_80056cf0(player, 0x88) != 0 && W103_FIVE_8042B900 < speed.abs() {
+        limit = speed.abs();
+    }
+    let sum = read_f32(player + 0x10C) + read_f32(player + 0x14C0);
+    let clamped = if sum < -limit {
+        -limit
+    } else if limit < sum {
+        limit
+    } else {
+        sum
+    };
+    write_f32(player + 0xE8, clamped);
+
+    if W87_ZERO_8042B878 <= clamped * *amount {
+        let height = read_f32(player + 0xB0) + read_f32(player + 0x1030) * W103_HALF_8042B8C4;
+        let near = crate::platform::GuestLocal::new( [
+            *amount + (read_f32(player + 0xAC) + clamped),
+            height,
+            read_f32(player + 0xB4),
+        ]);
+        let far = crate::platform::GuestLocal::new( [*amount + (near[0] + clamped), height, near[2]]);
+        let mut out = crate::platform::GuestLocal::new( [0u32; 1]);
+        let hit = w103_call_probe(
+            W103_PROBE_80075FD0,
+            near.as_ptr() as usize,
+            far.as_ptr() as usize,
+            out.as_mut_ptr() as usize,
+            u32::from(platform::read_u8(player + 0x38F)),
+            u32::from(platform::read_u8(player + 0x1035)),
+        );
+        if hit != 0 {
+            *amount = W87_ZERO_8042B878;
+        }
+    }
+
+    let mut accum = amount;
+    let impulse = read_f32(player + 0x14C4);
+    if impulse != W87_ZERO_8042B878 {
+        if platform::read_u32(player + 0x10D4) & 1 == 0 {
+            *accum += impulse;
+        } else {
+            if impulse * read_f32(player + 0x10C) < W87_ZERO_8042B878 {
+                let v = read_f32(player + 0x10C) + impulse;
+                write_f32(player + 0x10C, v);
+            }
+            write_f32(player + 0x14C4, W87_ZERO_8042B878);
+        }
+    }
+
+    let drag = read_f32(player + 0x14CC);
+    if drag != W87_ZERO_8042B878 {
+        if platform::read_u32(player + 0x10D4) & 1 == 0 {
+            *accum += drag;
+            call_f64_u32(
+                RANGE_F64_CALL,
+                W87_ZERO_8042B878 as f64,
+                read_f32(player + 0x14D0) as f64,
+                (player + 0x14CC) as u32,
+            );
+        } else {
+            write_f32(player + 0x14CC, W87_ZERO_8042B878);
+        }
+    }
+
+    if platform::read_u32(player + 0x10D4) & 1 != 0 && fn_80056cf0(player, 0x5F) != 0 {
+        write_f32(player + 0x10C, W87_ZERO_8042B878);
+    }
+    let horizontal = read_f32(player + 0x10C);
+    write_f32(player + 0x1050, horizontal);
+
+    let mut floor = read_f32(player + 0x118);
+    if platform::read_u32(player + 0x10D4) & 0x1800_0000 != 0 {
+        floor = W87_ZERO_8042B878;
+    }
+    fn_8004d350(player);
+
+    let dx = read_f32(player + 0x10C4);
+    let dy = read_f32(player + 0x10C8);
+    let dz = read_f32(player + 0x10CC);
+    write_f32(player + 0xAC, read_f32(player + 0xAC) + dx);
+    write_f32(player + 0xB0, read_f32(player + 0xB0) + dy);
+    write_f32(player + 0xB4, read_f32(player + 0xB4) + dz);
+    write_f32(player + 0x1054, read_f32(player + 0xEC));
+
+    let mut vertical = read_f32(player + 0xEC) + read_f32(player + 0x114);
+    if vertical < floor {
+        vertical = floor;
+    }
+    write_f32(player + 0xEC, vertical);
+
+    let offset = crate::platform::GuestLocal::new( [read_f32(player + 0xE8) + *accum, vertical, read_f32(player + 0xF0)]);
+    fn_800573f0(player, offset.as_ptr() as usize);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800571C0 - rotated offset from a slope and a facing scale
+// ---------------------------------------------------------------------------
+
+/// Builds the rotated horizontal offset of a speed vector and hands it to
+/// `0x8006CD00`.
+///
+/// When the state has the "rising" bit (`+0x10D4 & 2`) and the incoming
+/// `v[1]` is positive, the 16-bit slope `0x80070980` is read; the side offset
+/// becomes `face_scale * |v[1] * sin|` and the forward offset `v[1] * |cos|`.
+/// The mirrored case uses `+0x10D4 & 1`, a negative `v[1]` and `0x80070920`.
+/// Finally the `|v[0]|` magnitude is rotated by the incoming `angle` around
+/// that offset.
+///
+/// # Original
+/// - Ghidra: `FUN_800571C0` at `0x800571C0` (552 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800571c0_FUN_800571c0.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor; `+0x348` is the facing byte and `+0x10D4` the
+///   state flags.
+/// - `v`: address of three `f32` words `(side, forward, height)`.
+/// - `angle`: 16-bit turn angle, already selected by the caller.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x8006CD00` with the three-word result; `v` is not modified.
+///
+/// # Safety
+/// `v` must be readable for three words and `player` must be a live actor with
+/// the animation controller at `+0x1EC`.
+///
+/// # Confidence
+/// medium - the branches, the clamps and the two helper identities are literal;
+/// the GQR `psq_l` halfword conversions are reduced to `angle * 1/256`, the same
+/// scale the sibling bodies read from `0x8042B8C0`.
+pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
+    let facing = platform::read_u8(player + 0x348) as usize;
+    let state = platform::read_u32(player + 0x10D4);
+    let v0 = read_f32(v);
+    let v1 = read_f32(v + 4);
+    let v2 = read_f32(v + 8);
+
+    let mut side = W87_ZERO_8042B878;
+    let mut forward = v1;
+
+    if state & 2 != 0 && W87_ZERO_8042B878 < v1 {
+        let slope = platform::call2(
+            W103_SLOPE_ALT_80070980,
+            (player + 0x1EC) as u32,
+            u32::from(platform::read_u8(player + 0x348)),
+        ) as u16 as i16;
+        if slope > 0 {
+            let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as f32;
+            let sin = w103_sin_cos(W103_SIN_80237BD0, scaled);
+            side = read_f32(W103_FACE_SCALE_8042B840 + facing * 4) * (v1 * sin).abs();
+        }
+        let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as f32;
+        let cos = w103_sin_cos(W103_COS_80237C40, scaled);
+        forward = v1 * cos.abs();
+    }
+
+    if state & 1 != 0 && v1 < W87_ZERO_8042B878 {
+        let slope = platform::call2(
+            W103_SLOPE_80070920,
+            (player + 0x1EC) as u32,
+            u32::from(platform::read_u8(player + 0x348)),
+        ) as u16 as i16;
+        if slope < 0 {
+            let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as f32;
+            let sin = w103_sin_cos(W103_SIN_80237BD0, scaled);
+            side = read_f32(W103_FACE_SCALE_8042B840 + facing * 4) * (v1 * sin).abs();
+        }
+        let scaled = W103_ANGLE_SCALE_8042B8C0 * slope as f32;
+        let cos = w103_sin_cos(W103_COS_80237C40, scaled);
+        forward = v1 * cos.abs();
+    }
+
+    let magnitude = v0.abs();
+    let scaled = W103_ANGLE_SCALE_8042B8C0 * angle as f32;
+    let cos = w103_sin_cos(W103_COS_80237C40, scaled);
+    let sin = w103_sin_cos(W103_SIN_80237BD0, scaled);
+    let out = crate::platform::GuestLocal::new( [side + magnitude * cos, forward + magnitude * sin, v2]);
+    platform::call2(
+        W103_SET_VELOCITY_8006CD00,
+        player as u32,
+        out.as_ptr() as u32,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 0x800573F0 - signed speed cap and slope rotation
+// ---------------------------------------------------------------------------
+
+/// Caps the signed speed magnitude at `2.5`, then rotates it by the terrain
+/// slope and the extra heading at `+0x1130`.
+///
+/// The rising/falling direction picks between `0x80070920` and `0x80070980`;
+/// event `0x3B` selects the "on a slope" form, which forwards to
+/// [`fn_800571c0`] with the extra heading, otherwise the vector is rotated by
+/// the slope plus the `+0x1130` correction and published through `0x8006CD00`.
+///
+/// # Original
+/// - Ghidra: `FUN_800573F0` at `0x800573F0` (600 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800573f0_FUN_800573f0.c`
+///
+/// # Arguments
+/// - `player`: gameplay actor; `+0x1130` is the extra heading halfword.
+/// - `v`: address of three `f32` words; `v[0]` is clamped in place.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May rewrite `v[0]` and calls `0x8006CD00` or [`fn_800571c0`].
+///
+/// # Safety
+/// `v` must be readable and writable for three words and `player` must be a live
+/// actor with the animation controller at `+0x1EC`.
+///
+/// # Confidence
+/// medium - the cap, the event selection and the four rotations are literal;
+/// the `+0x1130` field is inferred as an extra heading from how it is added to
+/// the slope, and the GQR conversions are reduced to `angle * 1/256`.
+pub unsafe fn fn_800573f0(player: usize, v: usize) {
+    let state = platform::read_u32(player + 0x10D4);
+    let speed = read_f32(v);
+    if (speed > W87_ZERO_8042B878 && state & 0x40 != 0)
+        || (speed < W87_ZERO_8042B878 && state & 0x20 != 0)
+    {
+        if W103_TWO_POINT_FIVE_8042B8CC < speed.abs() {
+            // observed: the cap keeps the sign of the incoming value.
+            let capped = if speed <= W87_ZERO_8042B878 {
+                W103_NEG_TWO_POINT_FIVE_8042BA0C
+            } else {
+                W103_TWO_POINT_FIVE_8042B8CC
+            };
+            write_f32(v, capped);
+        }
+    }
+
+    let falling = read_f32(v) < W87_ZERO_8042B878;
+    let mut angle = platform::call2(
+        W103_SLOPE_80070920,
+        (player + 0x1EC) as u32,
+        falling as u32,
+    );
+    if state & 2 != 0 {
+        angle = platform::call2(
+            W103_SLOPE_ALT_80070980,
+            (player + 0x1EC) as u32,
+            falling as u32,
+        );
+    }
+
+    if fn_80056cf0(player, 0x3B) == 0 {
+        let mut extra = 0i16;
+        if fn_80056cf0(player, 0x13) != 0 {
+            extra = platform::read_u16(player + 0x1130) as i16;
+        }
+        let slope_angle = angle as u16 as i16;
+        let magnitude = read_f32(v).abs();
+        let forward = read_f32(v + 4);
+
+        let cos_slope = w103_sin_cos(
+            W103_COS_80237C40,
+            W103_ANGLE_SCALE_8042B8C0 * slope_angle as f32,
+        );
+        let sin_slope = w103_sin_cos(
+            W103_SIN_80237BD0,
+            W103_ANGLE_SCALE_8042B8C0 * slope_angle as f32,
+        );
+        let sin_extra = w103_sin_cos(
+            W103_SIN_80237BD0,
+            W103_ANGLE_SCALE_8042B8C0 * extra as f32,
+        );
+        let cos_extra = w103_sin_cos(
+            W103_COS_80237C40,
+            W103_ANGLE_SCALE_8042B8C0 * extra as f32,
+        );
+
+        let out = crate::platform::GuestLocal::new( [
+            magnitude * cos_slope - forward * sin_extra,
+            magnitude * sin_slope + forward * cos_extra.abs(),
+            read_f32(v + 8),
+        ]);
+        platform::call2(
+            W103_SET_VELOCITY_8006CD00,
+            player as u32,
+            out.as_ptr() as u32,
+        );
+    } else {
+        // observed: the export copies `v` to a stack triple; the callee only
+        // reads it, so the source address is passed directly.
+        fn_800571c0(player, v, angle as u16 as i16);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80059260 / 0x80059290 - argument-swapping forwarders
+// ---------------------------------------------------------------------------
+
+/// Forwards to `0x802DCBFC` with the second argument duplicated.
+///
+/// # Original
+/// - Ghidra: `FUN_80059260` at `0x80059260` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80059260_FUN_80059260.c`
+///
+/// # Arguments
+/// - `first`: the state/object word, passed third.
+/// - `second`: the object word, passed first and second.
+///
+/// # Returns
+/// Nothing; the export declares the callee `void`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target; the hidden `r12`
+/// this-adjust pointer is not modelled.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `first` and forwards `second` as the receiver.
+pub unsafe fn fn_80059260(first: u32, second: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second copy of the `0x802DCBFC` forwarder at `0x80059260`.
+///
+/// # Original
+/// - Ghidra: `FUN_80059290` at `0x80059290` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80059290_FUN_80059290.c`
+///
+/// # Arguments
+/// Same as [`fn_80059260`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same as [`fn_80059260`].
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0xc` descriptor
+/// from `first` and forwards `second` as the receiver.
+pub unsafe fn fn_80059290(first: u32, second: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc`, `bl 0x802DCBFC`.
+    interface_call(first as usize, second, 0xc);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80048630 - per-frame ground-speed damper and landing dispatch
+// ---------------------------------------------------------------------------
+
+/// Dampens the horizontal speed of a grounded player by the ground angle and
+/// dispatches the landing/stop attack.
+///
+/// The body first sets event flag `0x30` and refreshes the ground contact
+/// ([`fn_800536b0`] in stage mode `5`, [`fn_800536a0`] otherwise) whenever the
+/// speed is non-zero. A pending ground-angle record (`+0x10D4 & 1`, positive
+/// `+0x112A`, and a non-positive `+0x112C * +0x112E`) is consumed once: the
+/// current speed is copied to `+0x110`, scaled by the cosine of `+0x112A` into
+/// `+0x10C`, and `fabs(speed)` scaled by the sine lands in the vertical speed
+/// `+0xEC`.
+///
+/// With the flag clear the body only reports the stop state through event flag
+/// `0x98`. With the flag set it either starts one of the two attack poses
+/// ([`fn_800484b0`] / [`fn_80048410`] when `|speed|` is under `1.1` and no
+/// `+0x48C` pose is active), enters the `+0x48C = 3` / `+0x14A8 = 8` landing
+/// pose when `+0x10D8 & 0x80` is set, or falls through to [`fn_800485a0`] when
+/// the speed is zero or negative and `+0x10D4 & 0x80000` is set.
+///
+/// # Original
+/// - Ghidra: `FUN_80048630` at `0x80048630` (704 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80048630_FUN_80048630.c`
+/// - observed: the two `psq_l f1,0(r3),1,3` loads read the halfword just stored
+///   from `+0x112A`, so their `GQR3` conversion is the s16 dequantisation the
+///   sibling bodies spell `angle * 0.00390625`.
+///
+/// # Arguments
+/// - `player`: gameplay player object.
+/// - `flag`: the caller's `r3` word; only the `== 0` test at the `+0x11C`
+///   halving uses it, so it reads as an "already damping" flag.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets/clears event flags `0x30` and `0x98`, rewrites `+0x10C`, `+0x110`,
+/// `+0x114`, `+0x11C`, `+0xEC`, `+0x10D4`, `+0x48C` and `+0x14A8`, and may call
+/// [`fn_800484b0`], [`fn_80048410`], [`fn_80048550`], [`fn_800485a0`],
+/// [`fn_800536a0`], [`fn_800536b0`], [`fn_8004b160`], [`fn_8004b460`],
+/// [`fn_800557e0`] and `crate::game::stage::fn_80070820`.
+///
+/// # Safety
+/// `player` must be a live player actor with an animation controller at
+/// `+0x1EC`, a valid movement state at `+0xEA4` and a `+0x348` facing byte.
+///
+/// # Confidence
+/// medium - every branch, offset and constant is literal; the GQR3 halfword
+/// conversion is reduced to `angle * 1/256` as in the sibling bodies, and the
+/// `flag` argument and the `+0x198` word are only inferred.
+pub unsafe fn fn_80048630(player: usize, flag: u32) {
+    fn_80056c70(player, 0x30);
+    if read_f32(player + ACTOR_SPEED) != ACTOR_ZERO {
+        if platform::read_u32(player + ACTOR_STAGE) == 5 {
+            fn_800536b0(player);
+        } else {
+            fn_800536a0(player);
+        }
+    }
+
+    if platform::read_u32(player + ACTOR_FLAGS) & 1 != 0 {
+        // observed: `lha` of the three halfwords, `mullw.` plus `bgt`.
+        let angle = platform::read_u16(player + 0x112A) as i16;
+        let left = platform::read_u16(player + 0x112C) as i16 as i32;
+        let right = platform::read_u16(player + 0x112E) as i16 as i32;
+        if angle > 0 && left * right < 1 {
+            let speed = read_f32(player + ACTOR_SPEED);
+            let flags = platform::read_u32(player + ACTOR_FLAGS);
+            platform::write_u32(player + ACTOR_FLAGS, flags & !1);
+
+            let argument = angle as f32 * W103_ANGLE_SCALE_8042B8C0;
+            let cosine = w103_sin_cos(W103_COS_80237C40, argument);
+            write_f32(player + ACTOR_SPEED_TARGET, speed);
+            write_f32(player + ACTOR_SPEED, speed * cosine);
+
+            // observed: the halfword is reloaded for the sine pass.
+            let angle = platform::read_u16(player + 0x112A) as i16;
+            let argument = angle as f32 * W103_ANGLE_SCALE_8042B8C0;
+            let sine = w103_sin_cos(W103_SIN_80237BD0, argument);
+            write_f32(player + 0xEC, speed.abs() * sine);
+        }
+    }
+
+    let flags = platform::read_u32(player + ACTOR_FLAGS);
+    let speed = read_f32(player + ACTOR_SPEED);
+    if flags & 1 == 0 {
+        if platform::read_u32(player + 0x14A8) == 0 {
+            fn_80056cb0(player, 0x98);
+        } else {
+            write_f32(player + 0x114, ACTOR_ZERO);
+            fn_80056c70(player, 0x98);
+        }
+    } else if speed > ACTOR_ZERO || (flags & 0x0008_0000) == 0 {
+        if fn_8004b160(player) != 0 {
+            fn_80048550(player);
+        } else if platform::read_u32(player + ACTOR_FLAGS2) & 0x80 != 0 {
+            platform::write_u32(player + 0x48C, 3);
+            platform::write_u32(player + 0x14A8, 8);
+            write_f32(player + ACTOR_SPEED_TARGET, fn_8004b460(player));
+            let direction = platform::read_u8(player + 0x348) as u32;
+            if crate::game::stage::fn_80070820(player + ACTOR_ANIM, direction) == 0 {
+                if flag == 0 {
+                    let rate = read_f32(player + ACTOR_ANIM_RATE);
+                    write_f32(player + ACTOR_ANIM_RATE, W106_HALF_8042B8C4 * rate);
+                }
+                // `+0x198` is only compared against zero: it is a remembered
+                // // unknown: signed speed, not a position.
+                let previous = read_f32(player + 0x198);
+                let crossed = (previous < ACTOR_ZERO && ACTOR_ZERO <= speed)
+                    || (ACTOR_ZERO < previous && speed <= ACTOR_ZERO);
+                if speed.abs() < W106_ONE_8042B874 && crossed {
+                    fn_80048550(player);
+                }
+                if speed == ACTOR_ZERO
+                    && fn_800557e0(player, platform::read_u8(player + 0x348) as u32) != 0
+                {
+                    fn_80048550(player);
+                }
+            }
+        } else {
+            platform::write_u32(player + 0x14A8, 0);
+            write_f32(player + ACTOR_SPEED_TARGET, ACTOR_ZERO);
+            if platform::read_u32(player + 0x48C) == 0 && speed.abs() < W106_ONE_POINT_ONE_8042B8C8
+            {
+                let state = (player + ACTOR_MOVE_STATE) as u32;
+                if platform::call1(0x8005_E830, state) == 0 {
+                    fn_800484b0(player);
+                } else {
+                    fn_80048410(player);
+                }
+            }
+        }
+    } else {
+        fn_800485a0(player);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x8004DB00 - pointer-to-member forwarder with a fixed descriptor word
+// ---------------------------------------------------------------------------
+
+/// Pointer-to-member forwarder into the `0x80308300` descriptor bank.
+///
+/// # Original
+/// - Ghidra: `FUN_8004DB00` at `0x8004DB00` (52 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8004db00_FUN_8004db00.c`
+/// - observed: `mulli r0,r4,12` / `lis r4,0x8031` / `addi r4,r4,-32000` /
+///   `add r12,r4,r0` / `bl 0x802DCBFC` at `0x8004DB0C..0x8004DB1C`. The
+///   descriptor is the record at `0x80308300 + selector * 12`; `r3` is the
+///   receiver. The only caller `0x80140E10` passes both words.
+///
+/// # Arguments
+/// - `object`: the receiver forwarded in `r3`.
+/// - `selector`: record index; the descriptor is `0x80308300 + selector * 12`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One `interface_call_desc` dispatch.
+///
+/// # Safety
+/// `object` must be a live object for the selected member function, and the
+/// descriptor record must be a valid 12-byte member pointer.
+///
+/// # Confidence
+/// high - all six instructions are literal; [`interface_call_desc`] now
+/// supplies the `r12` descriptor and [`crate::runtime::cpp::fn_802dcbfc`]
+/// takes `(this, pmf)`.
+pub unsafe fn fn_8004db00(object: u32, selector: u32) {
+    interface_call_desc(Descriptor::new(0x8030_8300 + selector as usize * 12), object);
+}
+
+// ---------------------------------------------------------------------------
+// 0x800544F0 - turn the frame's contact/input mask into actor flags
+// ---------------------------------------------------------------------------
+
+/// Converts the mask returned by `0x80071210` into the two actor flag words.
+///
+/// # Original
+/// - Ghidra: `FUN_800544F0` at `0x800544F0` (2540 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800544f0_FUN_800544f0.c`
+/// - observed: the two `ldexpf` prologue blocks are the dead `psq_st` saves of
+///   `f31`; `r3` is the actor (`param_1`) straight from the caller.
+///
+/// # Arguments
+/// - `player`: gameplay actor. `+0xAC..+0xC0` is the world position and body
+///   box, `+0xEC` the vertical speed, `+0x348` the facing byte, `+0x10D4` and
+///   `+0x10D8` the two flag words, `+0x111C` the state id, and `+0x1EC` the
+///   action state object that supplies the mask.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May pull `+0xAC` back to a wall, writes `+0x1128..+0x1130`, `+0x110C`,
+/// `+0x111C`, `+0x115C`, `+0x1058`/`+0x105C` and many bits of
+/// `+0x10D4`/`+0x10D8`; calls `0x80071210`, the scene probes `0x800757E0`,
+/// `0x800757B0` and `0x80075800`, the animation queries `0x80070720`/
+/// `0x80070730`, `0x80070900`, `0x800708C0`, `0x80054EF0`, `0x800556F0` and
+/// `0x80056370`.
+///
+/// # Safety
+/// `player` must be live through `+0x10DC` and writable through `+0x1160`;
+/// its `+0x60` vtable and the scene object behind `+0x1EC` must be valid.
+///
+/// # Confidence
+/// medium - every mask bit, flag bit, offset and call is literal; the meaning
+/// of the mask groups (direction nibble `0x2A`/`0x15`, the `0x1FE000` block)
+/// and of the two flag words is inferred from the bits they raise.
+pub unsafe fn fn_800544f0(player: usize) {
+    // observed: the guard tests `+0x10DC`, not `+0x10D4`.
+    if platform::read_i32(player + ACTOR_STAGE) == 3
+        && platform::read_u32(player + 0x10DC) & 0x60 == 0
+    {
+        let mut side = W106_ONE_8042B874;
+        if read_f32(player + ACTOR_POS) < read_f32(player + 0xB8) {
+            side = W109_NEG_ONE_8042B8A8;
+        }
+        // observed: vtable slot `+0xF0` returns the body box; the probe uses
+        // the sum of its two fixed-point words, halved.
+        let box_ptr = call_actor_slot1(player, 0xF0) as usize;
+        let fixed = platform::read_u32(box_ptr + 4).wrapping_add(platform::read_u32(box_ptr + 8));
+        let lift = (fixed as i32 as f64 / W103_FIXED_4096_8042B8B0 as f64 * 0.5) as f32;
+        let step = W109_THREE_8042B8A0 * side;
+        let from = crate::platform::GuestLocal::new( [
+            read_f32(player + 0xB8) - step,
+            read_f32(player + 0xBC) + lift,
+            read_f32(player + 0xC0),
+        ]);
+        let to = crate::platform::GuestLocal::new( [
+            read_f32(player + ACTOR_POS) + step,
+            read_f32(player + 0xB0) + lift,
+            read_f32(player + 0xB4),
+        ]);
+        let mut blocked = crate::platform::GuestLocal::new( [0f32; 1]);
+        let hit = crate::game::stage::fn_80072440(
+            player + ACTOR_ANIM,
+            from.as_ptr() as usize,
+            to.as_ptr() as usize,
+            blocked.as_mut_ptr() as usize,
+        );
+        if hit != 0 && blocked[0] != from[0] {
+            write_f32(player + ACTOR_POS, blocked[0] - step);
+        }
+    }
+
+    fn_80056c70(player, 0x80);
+    let mask = crate::game::stage::fn_80071210(player + ACTOR_ANIM, player);
+    fn_80056cb0(player, 0x80);
+
+    if fn_80056cf0(player, 0x7F) != 0 {
+        return;
+    }
+
+    // observed: the halfword pair is rotated before the frame's own values are
+    // cleared, and `+0x27C` is latched into `+0x110C`.
+    platform::write_u16(player + 0x112A, platform::read_u16(player + 0x1128));
+    platform::write_u16(player + 0x112E, platform::read_u16(player + 0x112C));
+    platform::write_u16(player + 0x112C, 0);
+    platform::write_u16(player + 0x1128, 0);
+    platform::write_u32(player + 0x110C, platform::read_u32(player + 0x27C));
+
+    if mask & 0x3C00_0000 != 0 {
+        w109_or32(player, ACTOR_FLAGS, 2);
+        if mask & 0x0400_0000 != 0 {
+            w109_or32(player, ACTOR_FLAGS2, 0x0080_0000);
+        }
+        if mask & 0x4000_0000 != 0 {
+            w109_or32(player, ACTOR_FLAGS2, 0x8000_0000);
+        }
+        if mask & 0x8000_0000 != 0 {
+            w109_or32(player, ACTOR_FLAGS2, 0x0020_0000);
+        }
+        let tag = crate::game::stage::fn_80070730(player + ACTOR_ANIM);
+        if tag == 6 {
+            w109_or32(player, ACTOR_FLAGS2, 4);
+        }
+        if mask & 0x2000_0000 != 0 {
+            // observed: the two state writes reuse the pre-OR snapshot, so the
+            // 0x01000000 bit is not preserved by them.
+            let snapshot = platform::read_u32(player + ACTOR_FLAGS2);
+            platform::write_u32(player + ACTOR_FLAGS2, snapshot | 0x0100_0000);
+            let mode = platform::read_i32(player + 0x2B0);
+            if mode == 1 {
+                platform::write_u32(player + ACTOR_FLAGS2, snapshot | 0x0500_0000);
+            } else if mode == 2 {
+                platform::write_u32(player + ACTOR_FLAGS2, snapshot | 0x0300_0000);
+            }
+            let node = platform::read_u32(player + 0x248) as usize;
+            if node != 0 {
+                let first = platform::read_u32(node) as usize;
+                if first != 0 {
+                    let kind = platform::read_u16(first + 8) as i16;
+                    if kind == 0x0205 || kind == 0x0206 {
+                        w109_or32(player, ACTOR_FLAGS2, 0x0800_0000);
+                    }
+                }
+            }
+        }
+    }
+
+    if mask & 0x001F_E000 == 0 {
+        if fn_80056cf0(player, 0x58) != 0 {
+            platform::write_u32(player + 0xB0, platform::read_u32(player + 0x1160));
+            platform::write_u16(player + 0x1128, 0);
+            w109_or32(player, ACTOR_FLAGS, 1);
+        }
+        // observed: the probe sits eight units above the body top and only
+        // reports a surface inside that eight-unit band.
+        let floor = read_f32(player + 0xB0) + read_f32(player + 0x1030);
+        let ceiling = floor + W109_EIGHT_8042B938;
+        let point = crate::platform::GuestLocal::new( [read_f32(player + ACTOR_POS), ceiling, read_f32(player + 0xB4)]);
+        let mut surface = crate::platform::GuestLocal::<f32>::new( 0f32);
+        let mut kind = crate::platform::GuestLocal::<i32>::new( 0i32);
+        let hit = platform::call6(
+            W109_PROBE_800757E0,
+            point.as_ptr() as u32,
+            (surface.as_mut_ptr() as *mut f32) as u32,
+            (kind.as_mut_ptr() as *mut i32) as u32,
+            platform::read_u8(player + 0x38F) as u32,
+            platform::read_u8(player + 0x1035) as u32,
+            8,
+        );
+        if hit != 0 && (*surface as f64) <= (ceiling as f64) && (floor as f64) <= (*surface as f64) {
+            if *kind == 2 {
+                w109_or32(player, ACTOR_FLAGS2, 0x400);
+            } else {
+                w109_or32(player, ACTOR_FLAGS2, 0x200);
+            }
+            write_f32(player + 0x115C, *surface);
+        }
+    } else {
+        // observed: `0x80070900` prints `void`, but its `r3` holds the height
+        // `0x800708C0` returned, and the call site stores that halfword.
+        let height = w109_call_f64_u32(
+            W109_HEIGHT_80070900,
+            read_f32(player + ACTOR_SPEED) as f64,
+            (player + ACTOR_ANIM) as u32,
+        );
+        platform::write_u16(player + 0x1128, height as u16);
+        let inverted = crate::game::stage::fn_800708c0(player + ACTOR_ANIM, 0);
+        platform::write_u16(player + 0x112C, inverted as u16);
+        if mask & 0x4000 != 0 {
+            w109_or32(player, ACTOR_FLAGS2, 0x80);
+        }
+        if mask & 0x0040_0000 != 0 {
+            w109_or32(player, ACTOR_FLAGS2, 0x4000_0000);
+        }
+        if mask & 0x0080_0000 != 0 {
+            w109_or32(player, ACTOR_FLAGS2, 0x0040_0000);
+        }
+        if mask & 0x0100_0000 != 0 {
+            w109_or32(player, ACTOR_FLAGS2, 0x10);
+        }
+        if platform::read_u16(player + 0x1128) as i16 > 0
+            && platform::read_u32(player + ACTOR_FLAGS) & 2 != 0
+        {
+            w109_or32(player, ACTOR_FLAGS, 0x0200_0000);
+            write_f32(player + ACTOR_SPEED, ACTOR_ZERO);
+        }
+        let tag = crate::game::stage::fn_80070720(player + ACTOR_ANIM);
+        if tag == 3 {
+            w109_or32(player, ACTOR_FLAGS, 0x0800_0000);
+        } else if tag == 7 {
+            w109_or32(player, ACTOR_FLAGS2, 8);
+        } else if tag == 4 {
+            w109_or32(player, ACTOR_FLAGS, 0x8000_0000);
+        } else if tag == 5 {
+            w109_or32(player, ACTOR_FLAGS, 0x4000_0000);
+        }
+        if read_f32(player + 0xEC) <= ACTOR_ZERO {
+            w109_or32(player, ACTOR_FLAGS, 1);
+            if mask & 0x0020_0000 != 0 {
+                w109_or32(player, ACTOR_FLAGS2, 1);
+            }
+            if mask & 0x0001_8000 != 0 {
+                w109_or32(player, ACTOR_FLAGS2, 2);
+            }
+            if read_f32(player + 0xBC) < read_f32(player + 0xB0)
+                && platform::read_u32(player + ACTOR_FLAGS2) & 0x80 == 0
+            {
+                w109_or32(player, ACTOR_FLAGS2, 0x20);
+            }
+            match tag {
+                1 => {
+                    platform::write_u32(player + ACTOR_STATE, 3);
+                    if mask & 0x0200_0000 == 0 {
+                        w109_or32(player, ACTOR_FLAGS, 0x0080_0000);
+                    } else {
+                        w109_or32(player, ACTOR_FLAGS, 0x0100_0000);
+                    }
+                }
+                2 => {
+                    platform::write_u32(player + ACTOR_STATE, 1);
+                    w109_or32(player, ACTOR_FLAGS, 0x0040_0000);
+                }
+                3 | 0xC => {
+                    w109_or32(player, ACTOR_FLAGS, 0x0400_0000);
+                    let next = if platform::read_u32(player + ACTOR_FLAGS2) & 2 == 0 {
+                        2
+                    } else {
+                        7
+                    };
+                    platform::write_u32(player + ACTOR_STATE, next);
+                }
+                8 => {
+                    if fn_80056cf0(player, 0x3C) == 0 {
+                        w109_or32(player, ACTOR_FLAGS2, 0x100);
+                    } else {
+                        let point = crate::platform::GuestLocal::new( [
+                            read_f32(player + ACTOR_POS),
+                            read_f32(player + 0xB0) + W109_FOUR_8042B8AC,
+                            read_f32(player + 0xB4),
+                        ]);
+                        let mut surface = crate::platform::GuestLocal::<f32>::new( 0f32);
+                        let hit = platform::call5(
+                            W109_PROBE_800757B0,
+                            point.as_ptr() as u32,
+                            (surface.as_mut_ptr() as *mut f32) as u32,
+                            platform::read_u8(player + 0x38F) as u32,
+                            platform::read_u8(player + 0x1035) as u32,
+                            8,
+                        );
+                        if hit != 0
+                            && (*surface - read_f32(player + 0xB0)).abs() < W109_TWO_8042B968
+                        {
+                            w109_or32(player, ACTOR_FLAGS2, 0x100);
+                        }
+                    }
+                }
+                0xB => platform::write_u32(player + ACTOR_STATE, 10),
+                0xD => platform::write_u32(player + ACTOR_STATE, 4),
+                0xE => platform::write_u32(player + ACTOR_STATE, 6),
+                0xF => {
+                    platform::write_u32(player + ACTOR_STATE, 9);
+                    w109_or32(player, ACTOR_FLAGS, 0x0400_0000);
+                }
+                _ => {}
+            }
+            if platform::read_u32(player + ACTOR_FLAGS2) & 2 != 0 {
+                if mask & 0x0004_0000 != 0 {
+                    platform::write_u32(player + ACTOR_STATE, 8);
+                }
+                if mask & 0x0008_0000 != 0 {
+                    platform::write_u32(player + ACTOR_STATE, 0xB);
+                }
+                if mask & 0x0010_0000 != 0 {
+                    platform::write_u32(player + ACTOR_STATE, 0xC);
+                }
+            }
+        }
+    }
+
+    if read_f32(player + 0xEC) < ACTOR_ZERO
+        && (fn_80056cf0(player, 0x14) != 0 || fn_80056cf0(player, 0x4E) != 0)
+    {
+        w109_or32(player, ACTOR_FLAGS2, 0x42);
+        w109_or32(player, ACTOR_FLAGS, 1);
+    }
+
+    if mask & 0x001F_E000 == 0 {
+        let mut surface = crate::platform::GuestLocal::<f32>::new( 0f32);
+        let hit = platform::call4(
+            W109_PROBE_80075800,
+            (player + ACTOR_POS) as u32,
+            (surface.as_mut_ptr() as *mut f32) as u32,
+            platform::read_u8(player + 0x38F) as u32,
+            platform::read_u8(player + 0x1035) as u32,
+        );
+        if hit != 0 && read_f32(player + 0xB0) - W109_SIXTEEN_8042B87C < *surface {
+            w109_or32(player, ACTOR_FLAGS2, 0x40);
+        }
+    } else {
+        w109_or32(player, ACTOR_FLAGS2, 0x40);
+    }
+
+    if mask & 0x100 != 0 {
+        w109_or32(player, ACTOR_FLAGS2, 0x2000_0000);
+    }
+    if mask & 8 != 0 || fn_80056cf0(player, 0x1A) != 0 {
+        w109_or32(player, ACTOR_FLAGS, 0x20);
+    }
+    if mask & 4 != 0 || fn_80056cf0(player, 0x1B) != 0 {
+        w109_or32(player, ACTOR_FLAGS, 0x40);
+    }
+
+    // observed: `+0x1130` takes the `+0x2B4` halfword, and the `4` bit is
+    // raised only when the vertical speed sign selects the matching bit.
+    let flags = platform::read_u32(player + ACTOR_FLAGS);
+    if flags & 0x60 != 0 {
+        platform::write_u16(player + 0x1130, platform::read_u16(player + 0x2B4));
+        let vertical = read_f32(player + 0xE8);
+        if ACTOR_ZERO <= vertical {
+            if vertical <= ACTOR_ZERO {
+                let facing = platform::read_u8(player + 0x348) as usize;
+                let bit = platform::read_u32(W109_FACING_MASK_8042B9D8 + facing * 4);
+                if mask & bit != 0 {
+                    platform::write_u32(player + ACTOR_FLAGS, flags | 4);
+                }
+            } else if flags & 0x40 != 0 {
+                platform::write_u32(player + ACTOR_FLAGS, flags | 4);
+            }
+        } else if flags & 0x20 != 0 {
+            platform::write_u32(player + ACTOR_FLAGS, flags | 4);
+        }
+    }
+
+    if mask & 0xC0 != 0 {
+        let link = platform::read_u32(player + 0x24C) as usize;
+        if link != 0 {
+            if platform::read_u32(link + 0xD0) & 0x0080_0000 != 0 {
+                w109_or32(player, ACTOR_FLAGS, 0x800);
+            }
+            if platform::read_i32(link + 0xC8) == 0
+                && platform::read_u16(platform::read_u32(link + 0xBC) as usize) != 0
+            {
+                w109_or32(player, ACTOR_FLAGS, 0x800);
+            }
+        }
+        if mask & 0x80 != 0 {
+            w109_or32(player, ACTOR_FLAGS, 0x80);
+            if fn_80054ef0(player, 1) != 0 {
+                w109_or32(player, ACTOR_FLAGS, 0x200);
+            }
+        }
+        if mask & 0x40 != 0 {
+            w109_or32(player, ACTOR_FLAGS, 0x100);
+            if fn_80054ef0(player, 0) != 0 {
+                w109_or32(player, ACTOR_FLAGS, 0x400);
+            }
+        }
+    }
+    if mask & 0x2A != 0 {
+        w109_or32(player, ACTOR_FLAGS, 8);
+    }
+    if mask & 0x15 != 0 {
+        w109_or32(player, ACTOR_FLAGS, 0x10);
+    }
+    if mask & 0x800 != 0 {
+        w109_or32(player, ACTOR_FLAGS, 0x1000);
+    }
+    if mask & 0x1000 != 0 {
+        w109_or32(player, ACTOR_FLAGS, 0x2000);
+    }
+
+    if platform::read_u32(player + ACTOR_FLAGS) & 0x0800_0000 != 0 {
+        fn_800556f0(player);
+    }
+
+    if platform::read_u32(player + ACTOR_FLAGS) & 1 == 0 {
+        if read_f32(player + 0x1058) < read_f32(player + 0xB0) {
+            write_f32(player + 0x1058, read_f32(player + 0xB0));
+        }
+        platform::write_u32(player + 0x105C, platform::read_u32(player + 0x1058));
+    } else {
+        platform::write_u32(player + 0x1058, platform::read_u32(player + 0xB0));
+    }
+
+    let flags = platform::read_u32(player + ACTOR_FLAGS);
+    let flags2 = platform::read_u32(player + ACTOR_FLAGS2);
+    if flags & 2 != 0 && flags2 & 0x0080_0000 != 0 && flags2 & 0x8000_0000 == 0 {
+        fn_80056370(player, 0, 10);
+    }
+    if flags & 1 != 0 && flags2 & 2 == 0 {
+        fn_80056370(player, 0, 9);
+    }
+    if flags & 0x20 != 0 && flags & 0x80 == 0 {
+        fn_80056370(player, 0, 0xC);
+    }
+    if flags & 0x40 != 0 && flags & 0x100 == 0 {
+        fn_80056370(player, 0, 0xB);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800569C0 - probe four short segments around the actor
+// ---------------------------------------------------------------------------
+
+/// Walks four short horizontal segments around the actor and reports the first
+/// one that the scene blocks.
+///
+/// The target's vtable slots `+0xF0` and `+0xF4` return two fixed-point
+/// anchors; their `+4` and `+8` words are divided by `4096.0` (`2^52`
+/// conversion). The first anchor supplies the two y offsets, the second the two
+/// x offsets `+reach` and `-reach`. For each y offset the body walks from the
+/// actor's own x to each x offset through `0x80072440` and stops on the first
+/// blocked cell.
+///
+/// # Original
+/// - Ghidra: `FUN_800569C0` at `0x800569C0` (496 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800569c0_FUN_800569c0.c`
+/// - observed: both `ldexpf` prologue blocks are dead `psq_st` saves; the two
+///   `0x43300000` pairs are the signed `2^52 + 2^31` integer-to-double magic,
+///   and `r2 - 0x77D0` is `4096.0`.
+///
+/// # Arguments
+/// - `_owner`: the first register argument; the export never reads it, so it
+///   stays unnamed.
+/// - `target`: actor supplying the vtable (`+0x60`), the scene handle
+///   (`+0x1EC`) and the walk origin (`+0xAC`, `+0xB0`, `+0xB4`).
+/// - `reach`: the symmetric expansion applied to the second anchor.
+///
+/// # Returns
+/// `1` when any of the four segment walks reported a blocking cell, `0` when
+/// all four were clear or either anchor slot returned null.
+///
+/// # Side effects
+/// Two `+0xF0`/`+0xF4` vtable calls and up to four `0x80072440` walks.
+///
+/// # Safety
+/// `target` must be a live actor with a valid vtable and scene handle.
+///
+/// # Confidence
+/// medium - the two anchor loads, the `4096.0` scale, the four walks and the
+/// short-circuit are literal; which anchor word is x and which is y is
+/// inferred from the way each is used.
+pub unsafe fn fn_800569c0(_owner: usize, target: usize, reach: f32) -> u32 {
+    let first = call_actor_slot1(target, 0xF0) as usize;
+    if first == 0 {
+        return 0;
+    }
+    let second = call_actor_slot1(target, 0xF4) as usize;
+    if second == 0 {
+        return 0;
+    }
+
+    let scale = W103_FIXED_4096_8042B8B0 as f64;
+    let y_offset = [
+        (platform::read_u32(first + 4) as i32) as f64 / scale,
+        (platform::read_u32(first + 8) as i32) as f64 / scale,
+    ];
+    let x_offset = [
+        ((platform::read_u32(second + 4) as i32) as f64 / scale) as f32 + reach,
+        ((platform::read_u32(second + 8) as i32) as f64 / scale) as f32 - reach,
+    ];
+
+    // observed: the two probes inside one iteration share the same `from`
+    // vector; `local_4c`/`local_48`/`local_44` are only overwritten before the
+    // first call.
+    for offset in y_offset {
+        let y = read_f32(target + 0xB0) + offset as f32;
+        let from = crate::platform::GuestLocal::new( [read_f32(target + ACTOR_POS), y]);
+        for dx in x_offset {
+            let to = crate::platform::GuestLocal::new( [read_f32(target + ACTOR_POS) + dx, y]);
+            if crate::game::stage::fn_80072440(
+                target + ACTOR_ANIM,
+                from.as_ptr() as usize,
+                to.as_ptr() as usize,
+                0,
+            ) != 0
+            {
+                return 1;
+            }
+        }
+    }
+    0
+}
+
+// ---------------------------------------------------------------------------
+// 0x800583A0 - ease the two body angles toward a scene target
+// ---------------------------------------------------------------------------
+
+/// Steers the actor's two body angles (`+0x1FE` and `+0x200`) toward a target
+/// found by the scene query, and records the blend mode at `+0x204`.
+///
+/// When the actor does not carry event flag `2` and neither the `+0x3CC`
+/// vtable slot nor event flags `0x94`/`0x2E` suppress the pass, the body reads
+/// the three words at `+0x1FC..+0x204` of the motion sub-object and the
+/// `+0x160` flags. The `0x80`/`0x100` flag pair selects one of the two
+/// `0x80069270`/`0x800693E0` target queries; the target's `+0x70` vtable slot
+/// returns its position, from which the bearing is derived through
+/// `0x801611C0` and clamped to `0xC00`/`0x2000` (or `0x2000`/`0x5000` when the
+/// target's `+0x380` state is `3`). The tilt is then eased with `0x8015F200`.
+///
+/// Without a target, or without either flag, all three words and `+0x204` are
+/// cleared.
+///
+/// # Original
+/// - Ghidra: `FUN_800583A0` at `0x800583A0` (1200 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800583a0_FUN_800583a0.c`
+/// - observed: the `unaff_GQR3` block is the `psq_l` conversion of the clamped
+///   turn step; `GQR3` is never written in `main.elf`, so the conversion is the
+///   plain signed-halfword read.
+///
+/// # Arguments
+/// - `player`: gameplay actor. `+0xDE8` points at the motion sub-object,
+///   `+0x102` is the facing angle and `+0x60` the vtable whose `+0x3CC` slot
+///   can veto the pass.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the sub-object's `+0x1FC`, `+0x1FE`, `+0x200` and `+0x204`, and may
+/// call `0x80069270`, `0x800693E0`, `0x8015F200` and the target's `+0x70`
+/// vtable slot twice.
+///
+/// # Safety
+/// `player` must be live with a valid `+0xDE8` sub-object and vtable; any
+/// target returned by the two queries must have a valid `+0x60` vtable.
+///
+/// # Confidence
+/// low - every branch, offset and clamp is literal, but the roles of the three
+/// sub-object words, of the `0x100` selector and of the GQR3 halfword are
+/// inferred from this single call site.
+pub unsafe fn fn_800583a0(player: usize) {
+    if fn_80056cf0(player, 2) != 0 {
+        return;
+    }
+
+    let body = platform::read_u32(platform::read_u32(player + ACTOR_SUB) as usize + 4) as usize;
+    let mut pitch = platform::read_u16(body + 0x1FE) as i16;
+    let mut roll = platform::read_u16(body + 0x200) as i16;
+    let facing = platform::read_u16(player + 0x102) as i16;
+
+    if call_actor_slot1(player, 0x3CC) == 0
+        && fn_80056cf0(player, 0x94) == 0
+        && fn_80056cf0(player, 0x2E) == 0
+    {
+        let flags = platform::read_u32(body + 0x160);
+        if flags & 0x180 != 0 {
+            let mut heading = facing;
+            let mut found = false;
+            let mut target = 0usize;
+            let probe = platform::read_u32(GROUND_PROBE_80429D50);
+            if flags & 0x100 == 0 {
+                target = platform::call2(
+                    W109_TARGET_80069270,
+                    probe,
+                    (body + 0xCC) as u32,
+                ) as usize;
+            } else if fn_80056cf0(player, 0x95) != 0 {
+                target = platform::call3(
+                    W109_TARGET_800693E0,
+                    probe,
+                    player as u32,
+                    (body + 0xCC) as u32,
+                ) as usize;
+            }
+
+            let mut tilt = 0i16;
+            if target != 0 {
+                let position = [
+                    read_f32(body + 0xCC),
+                    read_f32(body + 0xD0),
+                    read_f32(body + 0xD4),
+                ];
+                // observed: slot `+0x70` writes a two-float position through
+                // its first argument and is called twice with the same target.
+                let method = platform::read_u32(
+                    platform::read_u32(target + ACTOR_CLASS_VTABLE) as usize + 0x70,
+                ) as usize;
+                let mut point = crate::platform::GuestLocal::new( [0f32; 2]);
+                platform::call2(method, point.as_mut_ptr() as u32, target as u32);
+                let mut discarded = crate::platform::GuestLocal::new( [0f32; 2]);
+                platform::call2(method, discarded.as_mut_ptr() as u32, target as u32);
+
+                let dx = point[0] - position[0];
+                let dy = point[1] - position[1];
+                let horizontal = crate::resource::archive::fn_802be470(
+                    (dx * dx + W109_EIGHT_8042B938 * W109_EIGHT_8042B938) as f64,
+                );
+                let bearing = w109_bearing(dy as f64, horizontal);
+
+                let limit = if platform::read_u32(target + 0x384) & 2 != 0 {
+                    0xC00
+                } else {
+                    0x2000
+                };
+                let mut clamped = -(bearing as i32);
+                if limit < clamped {
+                    clamped = limit;
+                }
+                let mut stepped = clamped as i16;
+                if (stepped as i32) < -limit {
+                    stepped = (-limit) as i16;
+                }
+
+                let mut wanted = w109_bearing(dx as f64, W109_EIGHT_8042B938 as f64);
+                let delta = wanted.wrapping_sub(facing) as i32;
+
+                if platform::read_i32(target + 0x380) == 3 {
+                    let mut turn = 0x5000i32;
+                    platform::write_u32(body + 0x204, 2);
+                    let selector = platform::read_u32(body + 0x160) & 0x100;
+                    if selector != 0 {
+                        turn = 0x2000;
+                    }
+                    let magnitude = crate::runtime::cpp::fn_802de514(delta as u32);
+                    if turn < magnitude {
+                        if delta < 1 {
+                            wanted = facing.wrapping_sub(turn as i16);
+                        } else {
+                            wanted = (turn as i16).wrapping_add(facing);
+                        }
+                    }
+                    if selector == 0 {
+                        // observed: `psq_l` of the halfword, then the cosine
+                        // table with the `1/256` angle scale.
+                        let angle = (magnitude as f32) * W103_ANGLE_SCALE_8042B8C0;
+                        let factor = w103_sin_cos(W103_COS_80237C40, angle).abs();
+                        stepped = ((stepped as i32 as f32) * factor) as i32 as i16;
+                    }
+                    found = true;
+                    heading = wanted;
+                    tilt = stepped;
+                } else if crate::runtime::cpp::fn_802de514(delta as u32) < 0x4000 {
+                    found = true;
+                    platform::write_u32(body + 0x204, 1);
+                    tilt = stepped;
+                }
+            }
+
+            w109_step_angle(&mut pitch, heading, 0x400, 0x40);
+            if target == 0 || platform::read_u32(target + 0x384) & 1 == 0 {
+                w109_step_angle(&mut roll, tilt, 0x400, 0x40);
+            } else {
+                w109_step_angle(&mut roll, tilt, 0x180, 0x40);
+            }
+            platform::write_u16(body + 0x1FC, 0);
+            platform::write_u16(body + 0x1FE, pitch as u16);
+            platform::write_u16(body + 0x200, roll as u16);
+            if !found
+                && roll == 0
+                && crate::runtime::cpp::fn_802de514(pitch.wrapping_sub(facing) as i32 as u32) < 0x100
+            {
+                platform::write_u32(body + 0x204, 0);
+            }
+            return;
+        }
+    }
+
+    platform::write_u16(body + 0x1FC, 0);
+    platform::write_u16(body + 0x1FE, 0);
+    platform::write_u16(body + 0x200, 0);
+    platform::write_u32(body + 0x204, 0);
+}

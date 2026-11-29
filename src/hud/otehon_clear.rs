@@ -1,0 +1,339 @@
+//! `dOtehonClear_c`: 7 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs the `dNumberOfPeopleChange_c` screen object.
+///
+/// Installs the class vtable at `+0x60`, the four interface vtables at
+/// `+0x70..+0x7C`, stores the self pointer at `+0x80`, builds the interface
+/// object at `+0x88`, replaces the `+0x70` vtable, clears the two state bytes,
+/// and publishes the object at `0x80826890`.
+///
+/// # Original
+/// `FUN_806356A0`, `0x806356A0`, 180 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806356a0_FUN_806356a0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - zeroed storage for the screen object.
+///
+/// # Returns
+/// The same `screen` pointer.
+///
+/// # Side effects
+/// Writes the vtables and fields listed above, calls `0x8006C420`,
+/// `0x8015FC90`, and publishes the global at `0x80826890`.
+///
+/// # Safety
+/// `screen` must be writable for at least `0xB8` bytes and zeroed enough for
+/// the interface constructor.
+///
+/// # Confidence
+/// high - every store and both constructor calls are explicit. The class name
+/// comes from the registration strings in [`fn_80634cf0`].
+pub unsafe fn fn_806356a0(screen: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of 0x8006C420; the sibling
+    // screen constructors pass the new object.
+    abi_call1!(0x8006_C420, screen);
+    platform::write_u32(screen + 0x60, crate::platform::rel(0x807D_E588));
+    platform::write_u32(screen + 0x70, crate::platform::rel(0x807D_E608));
+    platform::write_u32(screen + 0x74, crate::platform::rel(0x807D_1018));
+    platform::write_u32(screen + 0x78, crate::platform::rel(0x807D_E638));
+    platform::write_u32(screen + 0x7C, crate::platform::rel(0x807D_E650));
+    platform::write_u32(screen + 0x80, screen as u32);
+    platform::write_u32(screen + 0x84, 0);
+
+    // unknown: 0x8015FC90 builds the interface/helper object at +0x88 from the
+    // two interface vtables and the shared context at 0x808268A0.
+    abi_call4!(
+        0x8015_FC90,
+        screen + 0x88,
+        screen + 0x74,
+        screen + 0x78,
+        crate::platform::rel(0x8082_68A0u32),
+    );
+
+    platform::write_u8(screen + 0xB4, 0);
+    platform::write_u32(screen + 0x70, crate::platform::rel(0x807D_E5D8));
+    platform::write_u8(screen + 0xB5, 0);
+    platform::write_u32(crate::platform::rel(0x8082_6890), screen as u32);
+    screen
+}
+
+/// Releases a `dNumberOfPeopleChange_c` state without running the interface
+/// destructor.
+///
+/// This is the short destructor shape used by the two adjacent registered
+/// callbacks: it only calls the allocator release helper.
+///
+/// # Original
+/// `FUN_806357A0`, `0x806357A0`, 64 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806357a0_FUN_806357a0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - state/descriptor object, or null.
+/// * `free` - positive when the caller owns the storage.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(state)` when both arguments are non-null/positive.
+///
+/// # Safety
+/// `state` must be null or a live allocation.
+///
+/// # Confidence
+/// high - one condition and one call; Ghidra drops the pointer argument at the
+/// call, but its role is the same release helper used by the other destructors.
+pub unsafe fn fn_806357a0(state: usize, free: i32) -> usize {
+    if state != 0 && free > 0 {
+        // observed: Ghidra prints `func_0x802b9280()` with no argument.
+        abi_call1!(0x802B_9280, state);
+    }
+    state
+}
+
+/// Destroys the `+0x18` sub-object and optionally releases the state storage.
+///
+/// # Original
+/// `FUN_806357E0`, `0x806357E0`, 96 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806357e0_FUN_806357e0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - state object with an interface sub-object at `+0x18`, or null.
+/// * `free` - positive when the caller owns the storage.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(state + 0x18, 0)` and, when `free > 0`, `0x802B9280`.
+///
+/// # Safety
+/// `state` must be null or a live object with a constructed sub-object at
+/// `+0x18`.
+///
+/// # Confidence
+/// high - two visible conditions and two calls.
+pub unsafe fn fn_806357e0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        if state + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, state + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Byte-identical twin of [`fn_806357e0`].
+///
+/// The REL keeps both entries even though their bodies match; the second one is
+/// registered as a separate state callback. The Rust deliberately keeps both
+/// bodies so the original call targets still resolve.
+///
+/// # Original
+/// `FUN_80635840`, `0x80635840`, 100 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80635840_FUN_80635840.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - state object with an interface sub-object at `+0x18`, or null.
+/// * `free` - positive when the caller owns the storage.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Same as [`fn_806357e0`].
+///
+/// # Safety
+/// Same as [`fn_806357e0`].
+///
+/// # Confidence
+/// high - the export body is identical to `0x806357E0`.
+pub unsafe fn fn_80635840(state: usize, free: i32) -> usize {
+    if state != 0 {
+        if state + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, state + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Handles the player-count screen's confirm input.
+///
+/// The function only runs while the owner's `+0x297` byte is clear. It queries
+/// the per-frame record at `0x80429F50[0] + 4` for button masks 8 and 4, then
+/// asks the current view object for virtual slot `+0x20` with `0x900`. On a
+/// non-zero answer it marks `+0x296`, optionally sets the exit flag `+0x298`
+/// when the selected count is not 1, and dispatches the state object at
+/// `0x80826960`. The two mask checks store the pending count at `+0x284`.
+///
+/// # Original
+/// `FUN_80635B10`, `0x80635B10`, 240 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80635b10_FUN_80635b10.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `handler` - state-handler object; `+0xAC` points at the screen owner.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the owner's `+0x284`, `+0x296` and `+0x298`; may dispatch through the
+/// vtable at `handler + 0x70`.
+///
+/// # Safety
+/// `handler`, the owner at `+0xAC`, the frame array at `0x80429F50` and the
+/// view object at `0x8042A468` must be live.
+///
+/// # Confidence
+/// medium - the flow and addresses are explicit; the exact input-bit and
+/// `0x900` meanings are inferred from the neighbouring select-screen code.
+pub unsafe fn fn_80635b10(handler: usize) {
+    let owner = platform::read_u32(handler + 0xAC) as usize;
+    if platform::read_u8(owner + 0x297) != 0 {
+        return;
+    }
+
+    let frame_array = platform::read_u32(0x8042_9F50) as usize;
+    let record = platform::read_u32(frame_array + 4) as usize;
+
+    if abi_call2!(0x800B_63A0, record, 8) == 0 {
+        if abi_call2!(0x800B_63A0, record, 4) == 0 {
+            let view = platform::read_u32(0x8042_A468) as usize;
+            if vmethod1(view, 0x20, 0x900) != 0 {
+                platform::write_u8(owner + 0x296, 1);
+                if platform::read_i32(owner + 0x284) != 1 {
+                    platform::write_u8(owner + 0x298, 1);
+                }
+                vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_6960));
+            }
+        } else {
+            platform::write_u32(owner + 0x284, 0);
+        }
+    } else {
+        platform::write_u32(owner + 0x284, 1);
+    }
+}
+
+/// Handles the player-count screen's alternate confirm input.
+///
+/// This is the larger sibling of [`fn_80635b10`]. In addition to the same two
+/// button-mask probes and the `0x900` view query, it consults the handler's
+/// `+0xB0` pointer and `+0xB9` byte before setting the exit flag, and it
+/// dispatches state `0x80826A20`.
+///
+/// # Original
+/// `FUN_80635D00`, `0x80635D00`, 280 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80635d00_FUN_80635d00.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `handler` - state-handler object; `+0xAC` points at the screen owner.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the owner's `+0x284`, `+0x296` and `+0x298`; may dispatch through the
+/// vtable at `handler + 0x70`.
+///
+/// # Safety
+/// `handler`, the owner at `+0xAC`, the frame array at `0x80429F50` and the
+/// view object at `0x8042A468` must be live.
+///
+/// # Confidence
+/// medium - flow and addresses are explicit; the `+0xB0`/`+0xB9` roles and the
+/// input-bit meanings are inferred from the surrounding screen code.
+pub unsafe fn fn_80635d00(handler: usize) {
+    let owner = platform::read_u32(handler + 0xAC) as usize;
+    if platform::read_u8(owner + 0x297) != 0 {
+        return;
+    }
+
+    let frame_array = platform::read_u32(0x8042_9F50) as usize;
+    let record = platform::read_u32(frame_array + 4) as usize;
+
+    if abi_call2!(0x800B_63A0, record, 8) == 0 {
+        if abi_call2!(0x800B_63A0, record, 4) == 0 {
+            let view = platform::read_u32(0x8042_A468) as usize;
+            if vmethod1(view, 0x20, 0x900) != 0 {
+                platform::write_u8(owner + 0x296, 1);
+                if platform::read_u32(handler + 0xB0) == 0 {
+                    platform::write_u8(owner + 0x298, 1);
+                } else if platform::read_i32(owner + 0x284) == 1
+                    || platform::read_u8(handler + 0xB9) == 0
+                {
+                    platform::write_u8(owner + 0x298, 1);
+                }
+                vmethod1(handler + 0x70, 0x18, crate::platform::rel(0x8082_6A20));
+            }
+        } else {
+            platform::write_u32(owner + 0x284, 0);
+        }
+    } else {
+        platform::write_u32(owner + 0x284, 1);
+    }
+}
+
+/// Requests exit from the player-count screen.
+///
+/// Sets the handler's transition byte `+0xB6`. When the animation object at
+/// `+0xB0` is null it clears `+0xB8`; otherwise it either starts the exit
+/// animation through virtual slot `+0x114` or polls slot `+0x110`, clears
+/// `+0xB8` when that poll succeeds, and sets the global display transition byte
+/// at `0x80429F7C + 0xB5A`.
+///
+/// # Original
+/// `FUN_80635EA0`, `0x80635EA0`, 160 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80635ea0_FUN_80635ea0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `handler` - state-handler object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xB6`, `+0xB8`, the global byte at `0x8042AAD6`, and may run an
+/// animation virtual method on the object at `+0xB0`.
+///
+/// # Safety
+/// `handler` and the optional animation object at `+0xB0` must be live.
+///
+/// # Confidence
+/// high - the branch tree and both virtual slots are explicit; the global byte
+/// is written at the literal address the C shows.
+pub unsafe fn fn_80635ea0(handler: usize) {
+    let animation = platform::read_u32(handler + 0xB0) as usize;
+    platform::write_u8(handler + 0xB6, 1);
+
+    if animation == 0 {
+        platform::write_u8(handler + 0xB8, 0);
+    } else if platform::read_u8(handler + 0xB7) == 0 {
+        vmethod0(animation, 0x114);
+    } else {
+        if vmethod0(animation, 0x110) != 0 {
+            platform::write_u8(handler + 0xB8, 0);
+        }
+        // observed: `_DAT_80429F7C + 0xB5A`, i.e. 0x8042AAD6.
+        platform::write_u8(0x8042_9F7C + 0xB5A, 1);
+    }
+}

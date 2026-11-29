@@ -1,0 +1,722 @@
+//! `daWmKinoBalloon_c`: 17 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs the `cobKinopio` actor shell.
+///
+/// # Original
+/// - Ghidra: `FUN_8076a270` at `0x8076A270` (124 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076a270_FUN_8076a270.c`
+///
+/// # Arguments
+/// * `actor` - storage for the new actor.
+///
+/// # Returns
+/// `actor`.
+///
+/// # Side effects
+/// Calls `0x800F5FD0`, installs vtable `0x808162A0`, initialises the manager at
+/// `+0x188`, clears `+0x1A4`, initialises the animation object at `+0x1A8` and
+/// the `0x38`-stride array at `+0x1B4` with the two callbacks
+/// `0x806F0060`/`0x8064B270` and one element.
+///
+/// # Safety
+/// `actor` must be writable storage for the object.
+///
+/// # Confidence
+/// high - the vtable, the constructors and the array parameters are literal.
+pub unsafe fn fn_8076a270(actor: usize) -> usize {
+    abi_call1!(0x800F_5FD0, actor);
+    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_62A0));
+    abi_call1!(0x8006_9020, actor + 0x188);
+    platform::write_u32(actor + 0x1A4, 0);
+    abi_call1!(0x8016_A2F0, actor + 0x1A8);
+    abi_call5!(
+        0x802D_C9A0,
+        actor + 0x1B4,
+        crate::platform::rel(0x806F_0060u32),
+        crate::platform::rel(0x8064_B270u32),
+        0x38,
+        1
+    );
+    actor
+}
+
+/// Starts the `cobKinopio` actor and selects its variant animation.
+///
+/// # Original
+/// - Ghidra: `FUN_8076a3a0` at `0x8076A3A0` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076a3a0_FUN_8076a3a0.c`
+///
+/// # Arguments
+/// * `actor` - the actor; spawn copy at `+0x128`, effect handles `+0x1FC` and
+///   `+0x200`, state byte `+0x204`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// Loads the model through [`fn_8076a560`], copies the position into
+/// `+0x128..+0x134`, binds the transform ([`fn_8076a6a0`]), selects the variant
+/// ([`fn_8076a750`]), binds the animation object and clears `+0x204`.
+///
+/// # Safety
+/// `actor` must be live and the model resources must be loadable.
+///
+/// # Confidence
+/// high - the store chain, the two handle invalidations and the three calls are
+/// literal.
+pub unsafe fn fn_8076a3a0(actor: usize) -> u32 {
+    fn_8076a560(actor);
+    platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
+    platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
+    platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
+    platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_F050)));
+    fn_8076a6a0(actor);
+    platform::write_u32(actor + 0x1FC, 0xFFFF_FFFF);
+    platform::write_u32(actor + 0x200, 0xFFFF_FFFF);
+    fn_8076a750(actor);
+    abi_call3!(0x8016_A2A0, actor + 0x1A8, 0xFFFF_FFFF, 0x81);
+    platform::write_u32(actor + 0x204, 0);
+    1
+}
+
+/// Runs the `+0x1A8` animation object's release slot.
+///
+/// # Original
+/// - Ghidra: `FUN_8076a530` at `0x8076A530` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076a530_FUN_8076a530.c`
+///
+/// # Arguments
+/// * `actor` - the actor; animation object at `+0x1A8`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// Calls vtable slot `+0x14` of the `+0x1A8` object with the object as `this`.
+///
+/// # Safety
+/// The `+0x1A8` object must hold a live vtable.
+///
+/// # Confidence
+/// high - the slot offset and the implicit receiver are literal.
+pub unsafe fn fn_8076a530(actor: usize) -> u32 {
+    vmethod0(actor + 0x1A8, 0x14);
+    1
+}
+
+/// Loads `cobKinopio.brres` and binds the model, clip and material.
+///
+/// # Original
+/// - Ghidra: `FUN_8076a560` at `0x8076A560` (308 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076a560_FUN_8076a560.c`
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`). The prologue `bl` returns no
+///   value; `mr r27,r3` immediately after it is the incoming actor.
+///
+/// # Arguments
+/// * `actor` - the `cobKinopio` actor, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Creates the `+0x188` manager, loads `cobKinopio.brres` into `+0x1A4`, binds
+/// the model at `+0x1A8`, builds the clip in `+0x1B4`, writes the scale byte
+/// `+0x1E8` and applies three float parameters through
+/// `0x801680E0`/`0x80168FE0`.
+///
+/// # Safety
+/// `actor` must be live and the BRRES resources must be present.
+///
+/// # Confidence
+/// medium - the resource names, the binding calls and the stores are literal;
+/// the missing `actor` argument is recovered from `0x802DCD74`.
+pub unsafe fn fn_8076a560(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x188,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_6290u32),
+        crate::platform::rel(0x8081_6280u32)
+    );
+    platform::write_u32(actor + 0x1A4, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x1A4, crate::platform::rel(0x8081_6290u32));
+    let mut binding = crate::platform::GuestLocal::new( [0u32; 1]);
+    binding[0] = model;
+    abi_call6!(
+        0x8016_A3A0,
+        actor + 0x1A8,
+        binding.as_mut_ptr() as u32,
+        actor + 0x188,
+        0x20,
+        1,
+        0
+    );
+
+    let clip = abi_call2!(
+        0x8023_A0B0,
+        actor + 0x1A4,
+        platform::read_u32(crate::platform::rel(0x8081_627C))
+    );
+    let mut clip_slot = crate::platform::GuestLocal::new( [0u32; 1]);
+    clip_slot[0] = clip;
+    let mut model_slot = crate::platform::GuestLocal::new( [0u32; 1]);
+    model_slot[0] = model;
+    abi_call5!(
+        0x8016_50D0,
+        actor + 0x1B4,
+        model_slot.as_mut_ptr() as u32,
+        clip_slot.as_mut_ptr() as u32,
+        actor + 0x188,
+        0
+    );
+
+    platform::write_u8(actor + 0x1E8, platform::read_u8(crate::platform::rel(0x807C_F07C)));
+    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+    vmethod1(actor + 0x1A8, 0x18, (actor + 0x1B4) as u32);
+    abi_call1!(0x800F_2A20, actor + 0x1A8);
+    abi_call1!(0x8006_90E0, actor + 0x188);
+}
+
+/// Builds the actor transform from its position, angle halfwords and colour.
+///
+/// # Original
+/// - Ghidra: `FUN_8076a6a0` at `0x8076A6A0` (176 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076a6a0_FUN_8076a6a0.c`
+///
+/// # Arguments
+/// * `actor` - the actor; position `+0xAC..+0xB4`, angles `+0x100..+0x104`,
+///   matrix `+0x7C`, animation object `+0x1A8`, colour `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rebuilds `+0x7C` through `0x801C0BD0`, applies the three angle pairs through
+/// `0x8016EF50` and binds the matrix and colour to the animation object.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the local layout and the five calls match the sibling transform
+/// writer [`fn_8075aa50`] statement for statement.
+pub unsafe fn fn_8076a6a0(actor: usize) {
+    let source_x = platform::read_u16(actor + 0x100);
+    let source_y = platform::read_u16(actor + 0x102);
+    let source_z = platform::read_u16(actor + 0x104);
+
+    // observed: the three position words the C loads are the lost arguments of
+    // 0x801C0BD0; Ghidra printed only the matrix.
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+        (actor + 0x7C) as u32,
+    );
+
+    let mut x = crate::platform::GuestLocal::new( [0u16; 2]);
+    let mut y = crate::platform::GuestLocal::new( [0u16; 2]);
+    let mut z = crate::platform::GuestLocal::new( [0u16; 2]);
+    x[0] = source_x;
+    y[0] = source_y;
+    z[0] = source_z;
+    abi_call4!(
+        0x8016_EF50,
+        actor + 0x7C,
+        x.as_mut_ptr() as u32,
+        y.as_mut_ptr() as u32,
+        z.as_mut_ptr() as u32
+    );
+
+    abi_call2!(0x8016_A170, actor + 0x1A8, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x1A8, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x1A8, 0);
+}
+
+/// Selects the `cobKinopio` variant model and colour.
+///
+/// # Original
+/// - Ghidra: `FUN_8076a750` at `0x8076A750` (308 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076a750_FUN_8076a750.c`
+///
+/// # Arguments
+/// * `actor` - the actor; variant is `(+0x04 >> 16) & 0xFF`, colour at
+///   `+0xDC..+0xE4`, scale object at `+0x1B4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Variant `0` clears the colour and creates the charge effect
+/// ([`fn_8076afe0`]); variant `1` resets the colour; variants `2`/`3` mirror
+/// `0`/`1` and release the carried character ([`fn_8076ae20`]). Always ends with
+/// [`fn_8076a890`].
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// medium - the four literal branches are explicit; the variant meanings are
+/// inferred from the calls they make.
+pub unsafe fn fn_8076a750(actor: usize) {
+    let variant = platform::read_u32(actor + 4) >> 16 & 0xFF;
+    platform::write_u32(actor + 0x1F8, platform::read_u32(actor + 0xDC));
+    let white = platform::read_u32(crate::platform::rel(0x807C_F088));
+
+    if variant == 0 {
+        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        fn_8076afe0(actor);
+    } else if variant == 1 {
+        platform::write_u8(actor + 0x124, 0);
+        platform::write_u32(actor + 0xDC, white);
+        platform::write_u32(actor + 0xE0, white);
+        platform::write_u32(actor + 0xE4, white);
+        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+    } else if variant == 2 {
+        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        fn_8076ae20(actor);
+    } else if variant == 3 {
+        platform::write_u8(actor + 0x124, 0);
+        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        platform::write_u32(actor + 0xDC, platform::read_u32(crate::platform::rel(0x807C_F088)));
+        platform::write_u32(actor + 0xE0, platform::read_u32(crate::platform::rel(0x807C_F088)));
+        platform::write_u32(actor + 0xE4, platform::read_u32(crate::platform::rel(0x807C_F088)));
+    }
+    fn_8076a890(actor);
+}
+
+/// Clears the actor's pickup flag.
+///
+/// # Original
+/// - Ghidra: `FUN_8076a890` at `0x8076A890` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076a890_FUN_8076a890.c`
+///
+/// # Arguments
+/// * `actor` - the actor; flag at `+0x1F0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0` to `+0x1F0`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - one store.
+pub unsafe fn fn_8076a890(actor: usize) {
+    platform::write_u32(actor + 0x1F0, 0);
+}
+
+/// Spawns the actor at the current player's position or clears it.
+///
+/// # Original
+/// - Ghidra: `FUN_8076a8b0` at `0x8076A8B0` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076a8b0_FUN_8076a8b0.c`
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`). The prologue `bl` neither reads
+///   nor writes `r3`; the actor is the incoming `r3` (`mr r27,r3`).
+///
+/// # Arguments
+/// * `actor` - the `cobKinopio` actor whose spawn state is updated, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Divides `+0x1F8` by `0x807CF08C` into `+0x1F4`, reads the current player's
+/// character byte from the `0x80429F7C` table, and either clears the actor
+/// ([`fn_8076a890`]) for character `0x2A` or places it at the player's spawn
+/// position, stores a `0x800F9370` handle in `+0x184` and sets `+0x1F0`.
+///
+/// # Safety
+/// The player table must be initialised and `actor` must be live.
+///
+/// # Confidence
+/// medium - the arithmetic, table reads and stores are literal; the spawn helper
+/// pair `0x800F9370`/`0x80100200` has inferred roles.
+pub unsafe fn fn_8076a8b0(actor: usize) {
+    platform::write_f32(
+        actor + 0x1F4,
+        platform::read_f32(actor + 0x1F8) / platform::read_f32(crate::platform::rel(0x807C_F08C)),
+    );
+
+    let player_index = platform::read_u8(0x8042_A24D) as usize;
+    let player_table = platform::read_u32(0x8042_9F7C) as usize;
+    let character = platform::read_u8(player_table + player_index + 0x395);
+
+    if character == 0x2A {
+        fn_8076a890(actor);
+    } else {
+        platform::write_u8(actor + 0x124, 1);
+        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+
+        let scene = platform::read_u32(0x8042_A18C);
+        let mut scratch = crate::platform::GuestLocal::new( [0u8; 8]);
+        let handle = abi_call3!(
+            0x800F_9370,
+            player_index as u32,
+            character as u32,
+            scratch.as_mut_ptr() as u32
+        );
+        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        abi_call3!(0x8010_0200, position.as_mut_ptr() as u32, scene, handle);
+        platform::write_u32(actor + 0xAC, position[0]);
+        platform::write_u32(actor + 0xB0, position[1]);
+        platform::write_u32(actor + 0xB4, position[2]);
+
+        let spawned = abi_call3!(0x8010_04B0, scene, scratch.as_mut_ptr() as u32, 0);
+        platform::write_u32(actor + 0x184, spawned);
+        platform::write_u32(actor + 0x1F0, 1);
+    }
+}
+
+/// Plays the release sound and enters state `2`.
+///
+/// # Original
+/// - Ghidra: `FUN_8076aa40` at `0x8076AA40` (104 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076aa40_FUN_8076aa40.c`
+///
+/// # Arguments
+/// * `actor` - the actor; pickup flag `+0x1F0`, speed `+0x1F4`, scale
+///   `+0x1F8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets `+0x1F0 = 2`, writes the negated/split speed and plays sound `0x70`
+/// through `0x80105240`, then stops the charge effect ([`fn_8076b040`]).
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the two stores, the division and the two calls are literal.
+pub unsafe fn fn_8076aa40(actor: usize) {
+    platform::write_u32(actor + 0x1F0, 2);
+    platform::write_f32(
+        actor + 0x1F4,
+        -platform::read_f32(actor + 0x1F8) / platform::read_f32(crate::platform::rel(0x807C_F08C)),
+    );
+    abi_call4!(
+        0x8010_5240,
+        platform::read_u32(0x8042_A27C),
+        0x70,
+        actor + 0xAC,
+        1
+    );
+    fn_8076b040(actor);
+}
+
+/// Restores the player's character byte when a carried Toad is released.
+///
+/// # Original
+/// - Ghidra: `FUN_8076ae20` at `0x8076AE20` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076ae20_FUN_8076ae20.c`
+///
+/// # Arguments
+/// * `actor` - the actor; variant `(+0x04 >> 16) & 0xFF` and character byte
+///   `+0x04 & 0xFF`.
+///
+/// # Returns
+/// Nothing, unless the variant is `2`.
+///
+/// # Side effects
+/// When the character matches `+0x395` or `+0x39F` of the current player row it
+/// is overwritten with `0x2A` (the empty-character byte).
+///
+/// # Safety
+/// The player table at `0x80429F7C` must be initialised.
+///
+/// # Confidence
+/// medium - the guards and stores are literal; `0x2A` is inferred to mean "no
+/// character" from its reuse in [`fn_8076a8b0`].
+pub unsafe fn fn_8076ae20(actor: usize) {
+    if platform::read_u32(actor + 4) >> 16 & 0xFF != 2 {
+        return;
+    }
+    let character = platform::read_u32(actor + 4) & 0xFF;
+    let row = platform::read_u32(0x8042_9F7C) as usize
+        + platform::read_u8(0x8042_A24D) as usize;
+
+    if platform::read_u8(row + 0x395) as u32 == character {
+        platform::write_u8(row + 0x395, 0x2A);
+        return;
+    }
+    if platform::read_u8(row + 0x39F) as u32 == character {
+        platform::write_u8(row + 0x39F, 0x2A);
+    }
+}
+
+/// Finds the first live actor of a given type.
+///
+/// # Original
+/// - Ghidra: `FUN_8076ae80` at `0x8076AE80` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076ae80_FUN_8076ae80.c`
+///
+/// # Arguments
+/// * `kind` - value matched against `(+0x04 >> 16) & 0xFF`.
+///
+/// # Returns
+/// The first actor of type `0x2A7` with that kind, or `0`.
+///
+/// # Side effects
+/// Walks the `0x2A7` actor list through `0x80162D50`.
+///
+/// # Safety
+/// The actor list must be initialised.
+///
+/// # Confidence
+/// medium - the walk is literal; the C prints `void` but every call site uses
+/// the result, so the return type is recovered from the callers.
+pub unsafe fn fn_8076ae80(kind: u32) -> usize {
+    let mut actor = abi_call2!(0x8016_2D50, 0x2A7, 0);
+    while actor != 0 {
+        let candidate = actor as usize;
+        if kind == platform::read_u32(candidate + 4) >> 16 & 0xFF {
+            return candidate;
+        }
+        actor = abi_call2!(0x8016_2D50, 0x2A7, actor);
+    }
+    0
+}
+
+/// Releases every nearby carrier of the first three kinds.
+///
+/// # Original
+/// - Ghidra: `FUN_8076aee0` at `0x8076AEE0` (116 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076aee0_FUN_8076aee0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each of the kinds `0x807CF090`, `0x807CF094`, `0x807CF098`, finds the
+/// first actor through [`fn_8076ae80`] and releases it with [`fn_8076aa40`].
+///
+/// # Safety
+/// The actor list must be initialised.
+///
+/// # Confidence
+/// medium - the loop and the three kind words are literal; the call to
+/// [`fn_8076aa40`] loses its argument in the C and is recovered as the found
+/// actor (`r3` at the call).
+pub unsafe fn fn_8076aee0() {
+    let kinds = [
+        platform::read_u32(crate::platform::rel(0x807C_F090)),
+        platform::read_u32(crate::platform::rel(0x807C_F094)),
+        platform::read_u32(crate::platform::rel(0x807C_F098)),
+    ];
+    for kind in kinds {
+        let found = fn_8076ae80(kind);
+        if found != 0 {
+            fn_8076aa40(found);
+        }
+    }
+}
+
+/// Finds and repositions the first carrier of the second trio.
+///
+/// # Original
+/// - Ghidra: `FUN_8076af60` at `0x8076AF60` (120 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076af60_FUN_8076af60.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Walks the kinds `0x807CF09C`, `0x807CF0A0`, `0x807CF0A4` through
+/// [`fn_8076ae80`]; the first hit is passed to [`fn_8076a8b0`] and the search
+/// stops.
+///
+/// # Safety
+/// The actor list must be initialised.
+///
+/// # Confidence
+/// medium - the loop and the three kind words are literal; the found pointer is
+/// returned by [`fn_8076ae80`] in `r3` and passed straight on to
+/// [`fn_8076a8b0`].
+pub unsafe fn fn_8076af60() {
+    let kinds = [
+        platform::read_u32(crate::platform::rel(0x807C_F09C)),
+        platform::read_u32(crate::platform::rel(0x807C_F0A0)),
+        platform::read_u32(crate::platform::rel(0x807C_F0A4)),
+    ];
+    for kind in kinds {
+        let found = fn_8076ae80(kind);
+        if found != 0 {
+            fn_8076a8b0(found);
+            return;
+        }
+    }
+}
+
+/// Creates the charge effect if it is not already running.
+///
+/// # Original
+/// - Ghidra: `FUN_8076afe0` at `0x8076AFE0` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076afe0_FUN_8076afe0.c`
+///
+/// # Arguments
+/// * `actor` - the actor; effect handle `+0x1FC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When `+0x1FC` is negative, creates effect `0x22` on the `+0x1A8` object with
+/// the `cobKinopio` name and stores the handle.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the negative-handle guard, the six call arguments and the store are
+/// literal.
+pub unsafe fn fn_8076afe0(actor: usize) {
+    if platform::read_i32(actor + 0x1FC) < 0 {
+        let handle = abi_call6!(
+            0x8010_3410,
+            platform::read_u32(0x8042_A26C),
+            0x22,
+            actor + 0x1A8,
+            crate::platform::rel(0x8081_6290u32),
+            0,
+            0
+        );
+        platform::write_u32(actor + 0x1FC, handle);
+    }
+}
+
+/// Stops the charge effect and invalidates its handle.
+///
+/// # Original
+/// - Ghidra: `FUN_8076b040` at `0x8076B040` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076b040_FUN_8076b040.c`
+///
+/// # Arguments
+/// * `actor` - the actor; effect handle `+0x1FC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When `+0x1FC` is non-negative, stops it through `0x801034E0` and writes
+/// `-1`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the guard and the two stores are literal.
+pub unsafe fn fn_8076b040(actor: usize) {
+    if platform::read_i32(actor + 0x1FC) >= 0 {
+        abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+        platform::write_u32(actor + 0x1FC, 0xFFFF_FFFF);
+    }
+}
+
+/// Stops both charge sound cues for every carrier and clears its handle.
+///
+/// # Original
+/// - Ghidra: `FUN_8076b0a0` at `0x8076B0A0` (132 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076b0a0_FUN_8076b0a0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Walks every `0x2A7` actor, plays cues `0x36` and `0x37` through `0x80105370`
+/// and writes `-1` to its `+0x200`.
+///
+/// # Safety
+/// The actor list must be initialised.
+///
+/// # Confidence
+/// medium - the walk, the two cue ids and the store are literal; the cue
+/// meanings are unknown.
+pub unsafe fn fn_8076b0a0() {
+    let mut actor = abi_call2!(0x8016_2D50, 0x2A7, 0);
+    while actor != 0 {
+        let candidate = actor as usize;
+        abi_call2!(0x8010_5370, platform::read_u32(0x8042_A27C), 0x36);
+        abi_call2!(0x8010_5370, platform::read_u32(0x8042_A27C), 0x37);
+        platform::write_u32(candidate + 0x200, 0xFFFF_FFFF);
+        actor = abi_call2!(0x8016_2D50, 0x2A7, actor);
+    }
+}
+
+/// Empty 4-byte body (`blr`).
+///
+/// # Original
+/// - Ghidra: `FUN_8076b090` at `0x8076B090` (4 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076b090_FUN_8076b090.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// None. The whole body is the `blr`.
+///
+/// # Safety
+/// No requirements.
+///
+/// # Confidence
+/// high - the raw word is `4E800020`.
+pub unsafe fn fn_8076b090() {}

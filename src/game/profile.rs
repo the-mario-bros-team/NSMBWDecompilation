@@ -148,8 +148,8 @@
 //! * **synthetic base** - the fixed analysis address chosen for a REL, here
 //!   `0x80500000`.
 
-use crate::game::bases::interface_call;
-use crate::platform::{
+pub(crate) use crate::game::bases::interface_call;
+pub(crate) use crate::platform::{
     call0, call1, call2, call3, call4, call5, read_i32, read_u8, read_u32, write_u8, write_u32,
 };
 
@@ -161,68 +161,68 @@ use crate::platform::{
 ///
 /// A zero word means "no states registered". The list is only touched by
 /// [`register_state_descriptor`] and [`unregister_all_states`].
-const STATE_LIST_HEAD: usize = 0x8050_3900;
+pub(crate) const STATE_LIST_HEAD: usize = 0x8050_3900;
 
 /// First 0x40-byte state record. The descriptor starts at record `+0x10`.
-const STATE_RECORD_BASE: usize = 0x8050_3908;
+pub(crate) const STATE_RECORD_BASE: usize = 0x8050_3908;
 
 /// Distance between two state records.
-const STATE_RECORD_STRIDE: usize = 0x40;
+pub(crate) const STATE_RECORD_STRIDE: usize = 0x40;
 
 /// Seed table for the eight descriptors: nine words per state.
 ///
 /// Layout per entry is `{0, -1, callback}` three times. The `-1` is a state ID
 /// placeholder; the callback words point at both exported and unexported text
 /// addresses.
-const STATE_SEED_TABLE: usize = 0x8050_35D0;
+pub(crate) const STATE_SEED_TABLE: usize = 0x8050_35D0;
 
 /// Distance between two seed entries.
-const STATE_SEED_STRIDE: usize = 0x24;
+pub(crate) const STATE_SEED_STRIDE: usize = 0x24;
 
 /// Vtable installed in every state descriptor (`DAT_80503850`).
-const STATE_DESCRIPTOR_VTABLE: u32 = 0x8050_3850;
+pub(crate) const STATE_DESCRIPTOR_VTABLE: u32 = 0x8050_3850;
 
 /// `main.dol` global that receives the module descriptor table
 /// (`_DAT_8042A3B8`). Its consumer is outside this REL.
-const PROFILE_DESCRIPTOR_SLOT: usize = 0x8042_A3B8;
+pub(crate) const PROFILE_DESCRIPTOR_SLOT: usize = 0x8042_A3B8;
 
 /// The descriptor/vtable block at `DAT_80502288` (a run of relocated
 /// `main.dol` and cross-REL function pointers).
-const PROFILE_DESCRIPTOR_TABLE: u32 = 0x8050_2288;
+pub(crate) const PROFILE_DESCRIPTOR_TABLE: u32 = 0x8050_2288;
 
 /// `main.dol` global whose word is passed to the `0x80195380` event helper.
 ///
 /// unknown: the owning subsystem is not identified. `0x80195380` forwards to
 /// `0x80195090(manager, manager + 0x8F8, event_id, flag)`, which looks like an
 /// event/sound cue but is not proven.
-const EVENT_MANAGER: usize = 0x8042_A488;
+pub(crate) const EVENT_MANAGER: usize = 0x8042_A488;
 
 /// First of two adjacent `main.dol` bytes compared against `7` and `0x17`.
 /// inferred: controller/extension identity; the pair only selects one hint
 /// layout at profile index `0x14`.
-const HINT_VARIANT_A: usize = 0x8031_5B9C;
+pub(crate) const HINT_VARIANT_A: usize = 0x8031_5B9C;
 
 /// Second hint-variant byte; see [`HINT_VARIANT_A`].
-const HINT_VARIANT_B: usize = 0x8031_5B9D;
+pub(crate) const HINT_VARIANT_B: usize = 0x8031_5B9D;
 
 /// 29-entry table of animation/frame ids indexed by the profile index
 /// (`DAT_80502138`).
-const PROFILE_ANIM_IDS: usize = 0x8050_2138;
+pub(crate) const PROFILE_ANIM_IDS: usize = 0x8050_2138;
 
 /// 29 x 3 bytes of button-pane visibility flags (`DAT_805021AC`).
 ///
 /// Entry `i` at `i*3` belongs to the three panes at `+0x248`, `+0x24C` and
 /// `+0x250`. Observed values are only `0` and `1`.
-const PROFILE_PANE_FLAGS: usize = 0x8050_21AC;
+pub(crate) const PROFILE_PANE_FLAGS: usize = 0x8050_21AC;
 
 /// 29-entry table of the default focused button (`DAT_80502204`).
 /// Observed values are `0`, `1` and `2`.
-const PROFILE_DEFAULT_BUTTON: usize = 0x8050_2204;
+pub(crate) const PROFILE_DEFAULT_BUTTON: usize = 0x8050_2204;
 
 /// Animation binding table used only for profile index `6`
 /// (`DAT_80503384`). Its first word is `2`; the following words are text
 /// pointers starting with `0x80501100` and `0x805010E4`.
-const CONTROLLER_HIT_TABLE: usize = 0x8050_3384;
+pub(crate) const CONTROLLER_HIT_TABLE: usize = 0x8050_3384;
 
 // ---------------------------------------------------------------------------
 // Small helpers shared by several original functions
@@ -238,7 +238,7 @@ const CONTROLLER_HIT_TABLE: usize = 0x8050_3384;
 /// `obj + field_offset` must hold a readable pane pointer, and `pane + 0xBB`
 /// must be writable.
 #[inline]
-unsafe fn set_pane_bit0(obj: usize, field_offset: usize, on: bool) {
+pub(crate) unsafe fn set_pane_bit0(obj: usize, field_offset: usize, on: bool) {
     let pane = read_u32(obj + field_offset) as usize;
     let flags = read_u8(pane + 0xbb);
     let value = (flags & 0xfe) | u8::from(on);
@@ -254,7 +254,7 @@ unsafe fn set_pane_bit0(obj: usize, field_offset: usize, on: bool) {
 /// `obj + 0x208` must be an initialized state-manager interface and
 /// `descriptor` must point at a registered state descriptor.
 #[inline]
-unsafe fn switch_state(obj: usize, descriptor: usize) {
+pub(crate) unsafe fn switch_state(obj: usize, descriptor: usize) {
     let vtable = read_u32(obj + 0x208) as usize;
     let change = read_u32(vtable + 0x18) as usize;
     call2(change, (obj + 0x208) as u32, descriptor as u32);
@@ -576,75 +576,6 @@ pub unsafe fn register_yes_no_states() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Yes/no window object lifecycle
-// ---------------------------------------------------------------------------
-
-/// Constructs the yes/no window object.
-///
-/// The constructor runs the `main.dol` base constructor, installs the window
-/// vtable at `+0x60`, constructs the embedded `lyt` layout at `+0x70`, builds
-/// four interface sub-objects at `+0x208..+0x214`, constructs the state manager
-/// at `+0x220` with the `InitWait` descriptor, and finally replaces the
-/// `+0x208` interface vtable with the state-manager vtable.
-///
-/// # Original
-/// - Ghidra: `FUN_805005f0` at `0x805005F0` (176 bytes)
-/// - Evidence: `work/ghidra/rel-d_profileNP/export/805005f0_FUN_805005f0.c`
-/// - synthetic base: 0x80500000
-/// - observed: vtable stores `0x80503470`, `0x805034F0`, `0x80503580`,
-///   `0x80503520`, `0x80503538`, final `0x805034C0`; call
-///   `0x8015FC90(obj+0x220, obj+0x20C, obj+0x210, 0x80503918)`.
-/// - inferred: `0x8015FC90` is the state-manager constructor; it writes the
-///   vtable at `+0x220` and receives the initial descriptor.
-///
-/// # Arguments
-/// - `param_1`: storage for the object (at least `0x29B` bytes).
-///
-/// # Returns
-/// `param_1`.
-///
-/// # Side effects
-/// Writes vtables and interface pointers throughout the object, constructs the
-/// NW4R layout, and constructs the state manager. The `+0x208` word is written
-/// twice: first `0x805034F0`, then `0x805034C0`.
-///
-/// # Safety
-/// `param_1` must point to writable storage large enough for the object and the
-/// `main.dol` constructors must be available.
-///
-/// # Confidence
-/// high - every store and call is observed; the class boundary is inferred from
-/// the vtable addresses.
-pub unsafe fn yes_no_window_ctor(param_1: usize) -> usize {
-    // observed: 0x8006C420 takes the object in r3 (main.dol base constructor,
-    // confirmed in 8006c420_FUN_8006c420.c). Ghidra printed no argument here.
-    call1(0x8006_C420, param_1 as u32);
-    write_u32(param_1 + 0x60, crate::platform::rel(0x8050_3470));
-    call1(0x800C_8950, (param_1 + 0x70) as u32);
-    write_u32(param_1 + 0x208, crate::platform::rel(0x8050_34F0));
-    write_u32(param_1 + 0x20c, crate::platform::rel(0x8050_3580));
-    write_u32(param_1 + 0x210, crate::platform::rel(0x8050_3520));
-    write_u32(param_1 + 0x214, crate::platform::rel(0x8050_3538));
-    write_u32(param_1 + 0x218, param_1 as u32);
-    write_u32(param_1 + 0x21c, 0);
-
-    // inferred: 0x8015FC90 is the state-manager constructor; its extra
-    // arguments are the two interface sub-objects and the initial descriptor.
-    // The Ghidra main.dol export only proves that it writes a vtable.
-    call4(
-        0x8015_FC90,
-        (param_1 + 0x220) as u32,
-        (param_1 + 0x20c) as u32,
-        (param_1 + 0x210) as u32,
-        crate::platform::rel(0x8050_3918),
-    );
-
-    write_u8(param_1 + 0x294, 0);
-    write_u32(param_1 + 0x208, crate::platform::rel(0x8050_34C0));
-    param_1
-}
-
 /// One of seven identical deleting-destructor stubs at
 /// `0x805006A0..0x80500820`.
 ///
@@ -961,41 +892,6 @@ pub unsafe fn create_controller_information() {
     if object != 0 {
         controller_information_ctor(object as usize);
     }
-}
-
-/// Constructs a controller-information object in caller-provided storage.
-///
-/// # Original
-/// - Ghidra: `FUN_80500240` at `0x80500240` (76 bytes)
-/// - Evidence: `work/ghidra/rel-d_profileNP/export/80500240_FUN_80500240.c`
-/// - synthetic base: 0x80500000
-/// - observed: `func_0x8006c420(); *(param_1+0x60) = &DAT_80502f60;
-///   func_0x800c8950(param_1+0x70); *(param_1+0x208) = 0;`
-///
-/// # Arguments
-/// - `param_1`: 0x210-byte object storage.
-///
-/// # Returns
-/// `param_1`.
-///
-/// # Side effects
-/// Runs the `main.dol` base constructor, replaces the `+0x60` vtable with
-/// `0x80502F60`, constructs the embedded layout at `+0x70`, and clears the byte
-/// at `+0x208`.
-///
-/// # Safety
-/// `param_1` must point to writable storage of at least `0x209` bytes.
-///
-/// # Confidence
-/// high - every store is observed; the base constructor argument is confirmed
-/// in the `main.dol` export.
-pub unsafe fn controller_information_ctor(param_1: usize) -> usize {
-    // observed: 0x8006C420 takes the object in r3.
-    call1(0x8006_C420, param_1 as u32);
-    write_u32(param_1 + 0x60, crate::platform::rel(0x8050_2F60));
-    call1(0x800C_8950, (param_1 + 0x70) as u32);
-    write_u8(param_1 + 0x208, 0);
-    param_1
 }
 
 /// Loads the `ControllerInformation` archive and binds its layout and three
@@ -1738,3 +1634,12 @@ pub unsafe fn fn_80501950(param_1: usize, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc`, `bl 0x802DCBFC`.
     interface_call(param_1 as usize, param_2, 0xc);
 }
+
+// Functions moved to one file per class (docs/LAYOUT.md), re-exported so
+// their old paths keep working.
+#[allow(unused_imports)]
+mod moved {}
+#[allow(unused_imports)]
+pub use crate::menus::controller_information::*;
+#[allow(unused_imports)]
+pub use crate::menus::yes_no_window::*;

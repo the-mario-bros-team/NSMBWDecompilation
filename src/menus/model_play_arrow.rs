@@ -1,0 +1,711 @@
+//! `dModelPlayArrow_c`: 17 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs a `dModeSelect_c` screen in place.
+///
+/// Runs the actor base constructor `0x8006C420`, installs the class vtable
+/// `0x807DA630` at `+0x60`, and wraps the interface group at
+/// `+0x70..+0x7C`. The final interface vtable is `0x807DA680`; the NW4R layout
+/// at `+0xAC` is constructed last and `+0x254` is cleared.
+///
+/// # Original
+/// `FUN_806240a0`, `0x806240A0`, 176 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806240a0_FUN_806240a0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - storage for the new object, already allocated by the caller.
+///
+/// # Returns
+/// `actor` unchanged.
+///
+/// # Side effects
+/// Calls `0x8006C420`, `0x8015FC90` and `0x800C8950`; writes `+0x60`,
+/// `+0x70..+0x88`, `+0xAC` and `+0x254`.
+///
+/// # Safety
+/// `actor` must point to at least `0x255` writable bytes and the base/NW4R
+/// constructors must be initialised.
+///
+/// # Confidence
+/// medium - the body is explicit; the class attribution is `// inferred:` from
+/// the adjacent `dModeSelect_c` table and vtable family.
+pub unsafe fn fn_806240a0(actor: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of the base constructor.
+    abi_call1!(0x8006_C420, actor);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_A630));
+    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_A6B0));
+    platform::write_u32(actor + 0x74, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_A6E0));
+    platform::write_u32(actor + 0x7C, crate::platform::rel(0x807D_A6F8));
+    platform::write_u32(actor + 0x80, actor as u32);
+    platform::write_u32(actor + 0x84, 0);
+    // unknown: 0x8015FC90 builds the NW4R interface wrapper.
+    abi_call4!(
+        0x8015_FC90,
+        actor + 0x88,
+        actor + 0x74,
+        actor + 0x78,
+        crate::platform::rel(0x8082_5708u32)
+    );
+    platform::write_u32(actor + 0x70, crate::platform::rel(0x807D_A680));
+    abi_call1!(0x800C_8950, actor + 0xAC);
+    platform::write_u8(actor + 0x254, 0);
+    actor
+}
+
+/// Deleting destructor of one `0x80624` screen object.
+///
+/// # Original
+/// - Ghidra: `FUN_80624150` at `0x80624150` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624150_FUN_80624150.c`
+///
+/// # Arguments
+/// * `this` - object to destroy, or `0`.
+/// * `free` - release flag; the heap release runs only when it is positive.
+///
+/// # Returns
+/// `this`, unchanged, so the caller can chain the destructor.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` when `this != 0 && free > 0`.
+///
+/// # Safety
+/// `this` must be null or a live heap object.
+///
+/// # Confidence
+/// high - both guards, the single call and the return copy are the whole body.
+/// The class is `// unknown:`; no table in the export names this slot.
+pub unsafe fn fn_80624150(this: usize, free: i32) -> usize {
+    if this != 0 && free > 0 {
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Deleting destructor that also clears the `+0x18` sub-object.
+///
+/// # Original
+/// - Ghidra: `FUN_806241d0` at `0x806241D0` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806241d0_FUN_806241d0.c`
+///
+/// # Arguments
+/// * `this` - object to destroy, or `0`.
+/// * `free` - release flag; the heap release runs only when it is positive.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this+0x18, 0)` and, for a positive `free`, `0x802B9280`
+/// on the object.
+///
+/// # Safety
+/// `this` must be null or a live heap object with a `0x18`-byte sub-object.
+///
+/// # Confidence
+/// high - the `addic.` sub-object guard, both calls and the return copy are
+/// literal; the class is `// unknown:`.
+pub unsafe fn fn_806241d0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        // observed: `addic. r3,r3,24` is the `this+0x18 != 0` test; it can only
+        // fail if `this == -0x18`, which the first guard already excludes.
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Closes the `+0x70` interface when neither of the two `0x800C9610` probes
+/// reports a live handle.
+///
+/// # Original
+/// - Ghidra: `FUN_80624810` at `0x80624810` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624810_FUN_80624810.c`
+///
+/// # Arguments
+/// * `this` - screen object with the animation handle at `+0xAC` and the
+///   interface object at `+0x70`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Probes `0x800C9610(this+0xAC, 0)` and `(this+0xAC, 1)`; when both return `0`
+/// it calls the `+0x18` virtual of `this+0x70` with `0x80825748`.
+///
+/// # Safety
+/// `this+0xAC` must be an animation handle and `+0x70` a live interface.
+///
+/// # Confidence
+/// medium - both probes, the short-circuit order and the descriptor are
+/// literal; the virtual target and the meaning of the descriptor are inferred
+/// from the call shape.
+pub unsafe fn fn_80624810(this: usize) {
+    if abi_call2!(0x800C_9610, this + 0xAC, 0) == 0
+        && abi_call2!(0x800C_9610, this + 0xAC, 1) == 0
+    {
+        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_5748));
+    }
+}
+
+/// A-type destructor: releases `this` through `0x802B9280` when both
+/// `this` and `count` are non-zero, then returns `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_80624190` at `0x80624190` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624190_FUN_80624190.c`
+///
+/// # Arguments
+/// * `this` - candidate object pointer.
+/// * `count` - release count; the call is skipped when it is `0`.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+///
+/// # Safety
+/// `this` must be null or a live allocation owned by the `0x802B9280`
+/// allocator.
+///
+/// # Confidence
+/// high - the body is byte-identical to the other twenty members of this
+/// family: the two `cmpi` guards, the frame save/restore, the single
+/// `bl 0x802B9280` and the `mr r3,r31` return.
+pub unsafe fn fn_80624190(this: usize, count: u32) -> usize {
+    if this != 0 && count > 0 {
+        abi_call2!(0x802B_9280, this, count);
+    }
+    this
+}
+
+/// Byte-identical twin of [`fn_8061d870`] at a fifth registration site.
+///
+/// # Original
+/// - Ghidra: `FUN_80624230` at `0x80624230` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624230_FUN_80624230.c`
+///
+/// # Arguments
+/// Same as [`fn_8061d870`].
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Same as [`fn_8061d870`].
+///
+/// # Safety
+/// Same as [`fn_8061d870`].
+///
+/// # Confidence
+/// high - the export body matches `0x8061D870` statement for statement.
+pub unsafe fn fn_80624230(this: usize, free: i32) -> usize {
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Applies both pending layout animation ids and marks the pane set dirty.
+///
+/// Each shadow byte is compared against its pending value; when they differ the
+/// corresponding animation (`0`, then `1`) is started on the `+0xAC` layout and
+/// the shadow byte is latched. Finally `+0x256` is set to `1` so the owner
+/// reconfigures on the next update.
+///
+/// # Original
+/// - Ghidra: `FUN_80624790` at `0x80624790` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624790_FUN_80624790.c`
+///
+/// # Arguments
+/// * `this` - pane owner; layout handle at `+0xAC`, shadow bytes `+0x257` /
+///   `+0x259`, pending bytes `+0x258` / `+0x25A`, dirty flag `+0x256`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to two `0x800C92F0(layout, index, 0)` animation starts and byte stores.
+///
+/// # Safety
+/// `this` must be a live object with a constructed `+0xAC` layout object.
+///
+/// # Confidence
+/// high - both byte pairs, both animation indices (`0` and `1`) and the dirty
+/// flag are literal in the raw words (`lbz`/`stb` at `0x257`..`0x25A`).
+pub unsafe fn fn_80624790(this: usize) {
+    if platform::read_u8(this + 0x257) != platform::read_u8(this + 0x258) {
+        abi_call3!(0x800C_92F0, this + 0xAC, 0, 0);
+        platform::write_u8(this + 0x257, platform::read_u8(this + 0x258));
+    }
+    if platform::read_u8(this + 0x259) != platform::read_u8(this + 0x25A) {
+        abi_call3!(0x800C_92F0, this + 0xAC, 1, 0);
+        platform::write_u8(this + 0x259, platform::read_u8(this + 0x25A));
+    }
+    platform::write_u8(this + 0x256, 1);
+}
+
+/// Selects one of two layout animations from the mode word at `+0x25C`.
+///
+/// When `+0x25C == 2` the layout takes flag `2` (`0x800C9490`) and starts
+/// animation `4`; otherwise it takes flag `3` and starts animation `5`. In both
+/// cases `+0x256` is set to `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80624930` at `0x80624930` (120 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624930_FUN_80624930.c`
+///
+/// # Arguments
+/// * `this` - pane owner; mode word at `+0x25C`, layout handle at `+0xAC`,
+///   dirty flag `+0x256`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One `0x800C9490` flag call, one `0x800C92F0` animation start and one byte
+/// store.
+///
+/// # Safety
+/// `this` must be a live object with a constructed `+0xAC` layout object.
+///
+/// # Confidence
+/// high - the mode comparison against `2`, the four flag/animation indices and
+/// the final store are literal in the raw words.
+pub unsafe fn fn_80624930(this: usize) {
+    if platform::read_i32(this + 0x25C) == 2 {
+        abi_call2!(0x800C_9490, this + 0xAC, 2);
+        abi_call3!(0x800C_92F0, this + 0xAC, 4, 0);
+    } else {
+        abi_call2!(0x800C_9490, this + 0xAC, 3);
+        abi_call3!(0x800C_92F0, this + 0xAC, 5, 0);
+    }
+    platform::write_u8(this + 0x256, 1);
+}
+
+/// Closes the `dModelPlayArrow_c` action animation when neither `0x800C9610`
+/// probe reports a live handle.
+///
+/// The two probes are animation ids `4` and `5`. When both return `0`, the
+/// `+0x18` virtual of the interface at `+0x70` is dispatched with descriptor
+/// `0x8082_5748`, which [`fn_80624ee0`] registers as
+/// `dModelPlayArrow_c::StateID_ActionWait`.
+///
+/// # Original
+/// - Ghidra: `FUN_806249b0` at `0x806249B0` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806249b0_FUN_806249b0.c`
+///
+/// # Arguments
+/// * `this` - `dModelPlayArrow_c` screen with the NW4R layout at `+0xAC` and
+///   the interface object at `+0x70`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Probes `0x800C9610(this + 0xAC, 4)` and `(this + 0xAC, 5)`; when both are
+/// idle it calls the `+0x18` virtual of `this + 0x70`.
+///
+/// # Safety
+/// `this + 0xAC` must be a live layout handle and `+0x70` a live interface
+/// whose vtable has a valid `+0x18` slot.
+///
+/// # Confidence
+/// high - the two probe ids, the short-circuit order, the `+0x18` slot and the
+/// descriptor literal `0x8082_5748` are read directly from the raw words; the
+/// descriptor name comes from [`fn_80624ee0`]. Byte-identical in shape to
+/// [`fn_80624810`].
+pub unsafe fn fn_806249b0(this: usize) {
+    if abi_call2!(0x800C_9610, this + 0xAC, 4) == 0
+        && abi_call2!(0x800C_9610, this + 0xAC, 5) == 0
+    {
+        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_5748));
+    }
+}
+
+/// Closes the `dModelPlayArrow_c` on-stage animation when neither
+/// `0x800C9610` probe reports a live handle.
+///
+/// The probes are animation ids `6` and `7`; the descriptor dispatched on the
+/// `+0x70` interface is `0x8082_5788`, registered by [`fn_80624ee0`] as
+/// `dModelPlayArrow_c::StateID_OnStageAnimeEndWait`.
+///
+/// # Original
+/// - Ghidra: `FUN_80624b60` at `0x80624B60` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624b60_FUN_80624b60.c`
+///
+/// # Arguments
+/// * `this` - `dModelPlayArrow_c` screen; layout at `+0xAC`, interface at
+///   `+0x70`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Probes `0x800C9610(this + 0xAC, 6)` and `(this + 0xAC, 7)`; when both are
+/// idle it dispatches the `+0x18` virtual of `this + 0x70`.
+///
+/// # Safety
+/// Same as [`fn_806249b0`].
+///
+/// # Confidence
+/// high - both ids, the guard order, the slot and the descriptor are literal;
+/// the descriptor name comes from [`fn_80624ee0`].
+pub unsafe fn fn_80624b60(this: usize) {
+    if abi_call2!(0x800C_9610, this + 0xAC, 6) == 0
+        && abi_call2!(0x800C_9610, this + 0xAC, 7) == 0
+    {
+        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_5788));
+    }
+}
+
+/// Returns `dModelPlayArrow_c` to `StartWait` when neither `0x800C9610` probe
+/// reports a live handle.
+///
+/// Same two probes as [`fn_80624b60`] (ids `6` and `7`) but the descriptor is
+/// `0x8082_5708`, registered by [`fn_80624ee0`] as
+/// `dModelPlayArrow_c::StateID_StartWait`.
+///
+/// # Original
+/// - Ghidra: `FUN_80624c80` at `0x80624C80` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624c80_FUN_80624c80.c`
+///
+/// # Arguments
+/// * `this` - `dModelPlayArrow_c` screen; layout at `+0xAC`, interface at
+///   `+0x70`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Probes `0x800C9610(this + 0xAC, 6)` and `(this + 0xAC, 7)`; when both are
+/// idle it dispatches the `+0x18` virtual of `this + 0x70`.
+///
+/// # Safety
+/// Same as [`fn_806249b0`].
+///
+/// # Confidence
+/// high - the body is identical to [`fn_80624b60`] except for the descriptor
+/// word (`0x80825708` instead of `0x80825788`); both ids and the slot are
+/// literal.
+pub unsafe fn fn_80624c80(this: usize) {
+    if abi_call2!(0x800C_9610, this + 0xAC, 6) == 0
+        && abi_call2!(0x800C_9610, this + 0xAC, 7) == 0
+    {
+        vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8082_5708));
+    }
+}
+
+/// Returns the frame time of the active layout animation, falling back to
+/// `0.0`.
+///
+/// If layout animation `2` is active it samples `+8` of the object at
+/// `*(model+0x50)`; otherwise, when animation `3` is active, it samples `+8`
+/// of `*(model+0x78)`. When neither is active the value read from the
+/// default constant `0x807C_6F58` (`0.0`) is returned unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_806245f0` at `0x8062_45F0` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806245f0_FUN_806245f0.c`
+///
+/// # Arguments
+/// * `this` - screen object; layout `+0xAC` and model holder `+0x230`.
+///
+/// # Returns
+/// The sampled `f32` frame time, or the `0.0` default.
+///
+/// # Side effects
+/// None; two layout queries and at most two nested pointer loads.
+///
+/// # Safety
+/// `this+0xAC` must be a live layout handle and, on the sampled paths,
+/// `+0x230` must point at a model record whose `+0x50`/`+0x78` child and its
+/// `+8` float are readable.
+///
+/// # Confidence
+/// high - the guard order, both animation indices, the two child offsets and
+/// the `+8` float loads are literal in the raw words. The C export prints
+/// `double` only because it mistypes the `lfs` result; the body returns `f32`.
+pub unsafe fn fn_806245f0(this: usize) -> f32 {
+    let mut frame = platform::read_f32(crate::platform::rel(0x807C_6F58)); // 0.0
+    if abi_call2!(0x800C_9610, this + 0xAC, 2) == 0 {
+        if abi_call2!(0x800C_9610, this + 0xAC, 3) != 0 {
+            let model = platform::read_u32(this + 0x230) as usize;
+            let node = platform::read_u32(model + 0x78) as usize;
+            frame = platform::read_f32(node + 8);
+        }
+    } else {
+        let model = platform::read_u32(this + 0x230) as usize;
+        let node = platform::read_u32(model + 0x50) as usize;
+        frame = platform::read_f32(node + 8);
+    }
+    frame
+}
+
+/// Retires both pending model animations and clears the mode word.
+///
+/// For each of the two latches (`+0x257` and `+0x259`) the body stops the
+/// corresponding layout animation (`2` and `3`), pushes the freshly sampled
+/// frame time into the model animation bound at `*model+0x50` / `*model+0x78`
+/// and releases that binding. Finally `+0x25C` and `+0x256` are cleared.
+///
+/// # Original
+/// - Ghidra: `FUN_80624880` at `0x8062_4880` (172 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624880_FUN_80624880.c`
+///
+/// # Arguments
+/// * `this` - pane owner; layout `+0xAC`, model holder `+0x230`, latches
+///   `+0x257`/`+0x259`, mode word `+0x25C` and dirty byte `+0x256`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to two `0x800C9380` animation stops, two `0x801637D0` frame writes, two
+/// `0x801644D0` binding releases and four stores.
+///
+/// # Safety
+/// `this+0xAC` must be a live layout handle; `+0x230` must point at a model
+/// record whose `+0x50`/`+0x78` children are the live animation bindings.
+///
+/// # Confidence
+/// high - the two latches, the animation indices `2`/`3`, the binding offsets
+/// and the trailing stores are all literal. The roles of `0x800C9380`,
+/// `0x801637D0` and `0x801644D0` stay `// unknown:`; only the argument shape is
+/// asserted (float in `f1`, binding pointer in `r3`, slot address for the
+/// release).
+pub unsafe fn fn_80624880(this: usize) {
+    let frame = fn_806245f0(this);
+    if platform::read_u8(this + 0x257) != 0 {
+        // unknown: 0x800C9380 stops an NW4R layout animation by index.
+        abi_call2!(0x800C_9380, this + 0xAC, 2);
+        let model = platform::read_u32(this + 0x230) as usize;
+        let binding = platform::read_u32(model + 0x50);
+        // unknown: 0x801637D0 writes the frame time into a model animation.
+        call_f32_u32(0x8016_37D0, frame, binding);
+        // unknown: 0x801644D0 releases/touches the binding slot itself.
+        abi_call1!(0x8016_44D0, model + 0x50);
+    }
+    if platform::read_u8(this + 0x259) != 0 {
+        abi_call2!(0x800C_9380, this + 0xAC, 3);
+        let model = platform::read_u32(this + 0x230) as usize;
+        let binding = platform::read_u32(model + 0x78);
+        call_f32_u32(0x8016_37D0, frame, binding);
+        abi_call1!(0x8016_44D0, model + 0x78);
+    }
+    platform::write_u32(this + 0x25C, 0);
+    platform::write_u8(this + 0x256, 0);
+}
+
+/// Retires the single model animation selected by the mode word.
+///
+/// Unlike [`fn_80624880`], which handles both latches, this body picks one
+/// side from `+0x25C == 2`: the `2`/`+0x50` side or the `3`/`+0x78` side, then
+/// clears `+0x25C` and `+0x256`.
+///
+/// # Original
+/// - Ghidra: `FUN_80624a20` at `0x8062_4A20` (164 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624a20_FUN_80624a20.c`
+///
+/// # Arguments
+/// * `this` - pane owner; layout `+0xAC`, model holder `+0x230`, mode word
+///   `+0x25C` and dirty byte `+0x256`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One `0x800C9380` animation stop, one `0x801637D0` frame write, one
+/// `0x801644D0` release and two stores.
+///
+/// # Safety
+/// Same as [`fn_80624880`].
+///
+/// # Confidence
+/// high - the mode comparison against `2`, both animation indices, both binding
+/// offsets and the trailing stores are literal; the callee roles are the same
+/// `// unknown:` set used by [`fn_80624880`].
+pub unsafe fn fn_80624a20(this: usize) {
+    let frame = fn_806245f0(this);
+    if platform::read_i32(this + 0x25C) == 2 {
+        abi_call2!(0x800C_9380, this + 0xAC, 2);
+        let model = platform::read_u32(this + 0x230) as usize;
+        let binding = platform::read_u32(model + 0x50);
+        call_f32_u32(0x8016_37D0, frame, binding);
+        abi_call1!(0x8016_44D0, model + 0x50);
+    } else {
+        abi_call2!(0x800C_9380, this + 0xAC, 3);
+        let model = platform::read_u32(this + 0x230) as usize;
+        let binding = platform::read_u32(model + 0x78);
+        call_f32_u32(0x8016_37D0, frame, binding);
+        abi_call1!(0x8016_44D0, model + 0x78);
+    }
+    platform::write_u32(this + 0x25C, 0);
+    platform::write_u8(this + 0x256, 0);
+}
+
+/// Swaps the layout to the arrow's out animation and clears its latch pair.
+///
+/// `+0x25C == 4` takes flag `2` and animation `6` and clears `+0x257`/`+0x258`;
+/// every other value takes flag `3` and animation `7` and clears
+/// `+0x259`/`+0x25A`. Both paths set the dirty byte `+0x256`.
+///
+/// # Original
+/// - Ghidra: `FUN_80624ad0` at `0x8062_4AD0` (144 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80624ad0_FUN_80624ad0.c`
+///
+/// # Arguments
+/// * `this` - pane owner; mode word `+0x25C`, layout `+0xAC`, latch pairs
+///   `+0x257`/`+0x258` and `+0x259`/`+0x25A`, dirty byte `+0x256`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One `0x800C9490` flag call, one `0x800C92F0` animation start and three
+/// byte stores.
+///
+/// # Safety
+/// `this+0xAC` must be a live layout handle.
+///
+/// # Confidence
+/// high - the mode comparison against `4`, both flag/animation indices and all
+/// five byte offsets are literal in the raw words (`stb` at `0x257`..`0x25A`,
+/// `0x256`).
+pub unsafe fn fn_80624ad0(this: usize) {
+    if platform::read_i32(this + 0x25C) == 4 {
+        // unknown: 0x800C9490 applies an NW4R layout animation flag.
+        abi_call2!(0x800C_9490, this + 0xAC, 2);
+        abi_call3!(0x800C_92F0, this + 0xAC, 6, 0);
+        platform::write_u8(this + 0x257, 0);
+        platform::write_u8(this + 0x258, 0);
+    } else {
+        abi_call2!(0x800C_9490, this + 0xAC, 3);
+        abi_call3!(0x800C_92F0, this + 0xAC, 7, 0);
+        platform::write_u8(this + 0x259, 0);
+        platform::write_u8(this + 0x25A, 0);
+    }
+    platform::write_u8(this + 0x256, 1);
+}
+
+/// Swaps whichever arrow is currently latched to its out animation.
+///
+/// The two blocks are independent (`+0x257` and `+0x259`): each stops its
+/// layout animation and starts animation `6` or `7`, then clears its latch
+/// pair. `+0x256` is always set at the end.
+///
+/// # Original
+/// - Ghidra: `FUN_80624be0` at `0x8062_4BE0` (152 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesPN/export/80624be0_FUN_80624be0.c`
+///
+/// # Arguments
+/// * `this` - pane owner; layout `+0xAC`, latch pairs `+0x257`/`+0x258` and
+///   `+0x259`/`+0x25A`, dirty byte `+0x256`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to two `0x800C9490` flag calls, two `0x800C92F0` animation starts and
+/// five byte stores.
+///
+/// # Safety
+/// `this+0xAC` must be a live layout handle.
+///
+/// # Confidence
+/// high - both guards, both animation indices and every byte offset are literal
+/// in the raw words.
+pub unsafe fn fn_80624be0(this: usize) {
+    if platform::read_u8(this + 0x257) != 0 {
+        abi_call2!(0x800C_9490, this + 0xAC, 2);
+        abi_call3!(0x800C_92F0, this + 0xAC, 6, 0);
+        platform::write_u8(this + 0x257, 0);
+        platform::write_u8(this + 0x258, 0);
+    }
+    if platform::read_u8(this + 0x259) != 0 {
+        abi_call2!(0x800C_9490, this + 0xAC, 3);
+        abi_call3!(0x800C_92F0, this + 0xAC, 7, 0);
+        platform::write_u8(this + 0x259, 0);
+        platform::write_u8(this + 0x25A, 0);
+    }
+    platform::write_u8(this + 0x256, 1);
+}
+
+/// Loads the `modelPlayArrow/modelPlayArrow.arc` layout of the arrow screen.
+///
+/// # Original
+/// - Ghidra: `FUN_80624400` at `0x80624400` (212 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/80624400_FUN_80624400.c`
+///
+/// # Arguments
+/// * `this` - `dModelPlayArrow_c`; layout at `+0xAC` with its vtable pointer at
+///   `+0xB4`, animation handle at `+0x244`, pane handles at `+0x248`/`+0x250`.
+///
+/// # Returns
+/// `true` when the archive load succeeded, else `false`.
+///
+/// # Side effects
+/// Loads the archive (`0x800C8CB0`), the `modelPlayArrow_00.brlyt` layout
+/// through vtable `+0x14`, the `modelPlayArrow_00_inArrow.brlan` animation
+/// (4), the `A00_arrow` animation (8, constant `0x807C6F38`), stores the
+/// `0x80007220` handle at `+0x244`, then binds `P_arrowL_00` (2) and
+/// `N_arrow_00` (1) at `+0x248`/`+0x250`.
+///
+/// # Safety
+/// `this` and the layout object at `+0xAC` must be live.
+///
+/// # Confidence
+/// high - every archive/layout/animation/pane address, both counts and the
+/// `+0xB4` vtable receiver pair are literal.
+pub unsafe fn fn_80624400(this: usize) -> bool {
+    let loaded = abi_call3!(0x800C_8CB0, this + 0xAC, crate::platform::rel(0x807D_A5F0u32), 0);
+    if loaded == 0 {
+        return false;
+    }
+    // observed: vtable word at +0xB4, receiver at +0xAC.
+    let vtable = platform::read_u32(this + 0xB4) as usize;
+    let load_layout = platform::read_u32(vtable + 0x14) as usize;
+    abi_call3!(load_layout, this + 0xAC, crate::platform::rel(0x807D_A618u32), 0);
+    abi_call3!(0x800C_8FB0, this + 0xAC, crate::platform::rel(0x807D_A578u32), 4);
+    abi_call4!(0x800C_90F0, this + 0xAC, crate::platform::rel(0x807D_A5A0u32), crate::platform::rel(0x807C_6F38u32), 8);
+
+    let animation = abi_call1!(0x8000_7220, this + 0xAC);
+    platform::write_u32(this + 0x244, animation);
+    abi_call4!(0x800C_8E40, this + 0xAC, crate::platform::rel(0x807D_A5D8u32), this + 0x248, 2);
+    abi_call4!(0x800C_8D60, this + 0xAC, crate::platform::rel(0x807D_A5ECu32), this + 0x250, 1);
+    true
+}

@@ -1,0 +1,739 @@
+//! `daObjLudwig_c`: 16 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Loads `g3d/lift_boss_ludwig.brres` and its magic pane.
+///
+/// # Original
+/// `FUN_807146F0`, `0x807146F0`, 312 bytes,
+/// `work/ghidra/rel-d_basesNP/export/807146f0_FUN_807146f0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - Ludwig lift object; accessor `+0x524`, resource `+0x540`, model
+///   `+0x544`, magic `+0x550`, binding `+0x554`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens the BRRES, binds `lift_boss_ludwig` at priority `0x120`, attaches
+/// `magic_lift_boss_ludwig`, starts it at `0x807CCC48` and releases the
+/// accessor.
+///
+/// # Safety
+/// `actor` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - the three names and every call are explicit.
+pub unsafe fn fn_807146f0(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x524,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_71A0u32),
+        crate::platform::rel(0x8080_7184u32)
+    );
+    platform::write_u32(actor + 0x540, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x8080_71A0u32));
+    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_A3A0,
+        actor + 0x544,
+        model_binding.as_mut_ptr() as u32,
+        actor + 0x524,
+        0x120,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x544);
+
+    let magic = abi_call2!(0x8023_A270, actor + 0x540, crate::platform::rel(0x8080_71B4u32));
+    platform::write_u32(actor + 0x550, magic);
+    let mut magic_model = crate::platform::GuestLocal::new( [model]);
+    let mut magic_source = crate::platform::GuestLocal::new( [magic]);
+    abi_call6!(
+        0x8016_7420,
+        actor + 0x554,
+        magic_model.as_mut_ptr() as u32,
+        magic_source.as_mut_ptr() as u32,
+        actor + 0x524,
+        0,
+        1
+    );
+    let mut magic_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x550)]);
+    abi_call5!(
+        0x8016_7800,
+        actor + 0x554,
+        actor + 0x544,
+        magic_slot.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(actor + 0x544, 0x18, (actor + 0x554) as u32);
+    call_f32_u32x2(
+        0x8016_7B40,
+        platform::read_f32(crate::platform::rel(0x807C_CC48)),
+        (actor + 0x554) as u32,
+        0,
+    );
+    abi_call1!(0x8006_90E0, actor + 0x524);
+}
+
+/// Constructs the `0x890`-byte Ludwig lift object.
+///
+/// # Original
+/// - Ghidra: `FUN_807144C0` at `0x807144c0` (384 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807144c0_FUN_807144c0.c`
+///
+/// # Arguments
+/// * `actor` - storage for the whole object.
+///
+/// # Returns
+/// `actor`, matching the C's `return param_1`.
+///
+/// # Side effects
+/// Writes the class vtable `0x808071E0` at `+0x60`, initialises the resource
+/// accessor `+0x524`, the model holder `+0x544`, the two animation blocks at
+/// `+0x560` and `+0x584`, and builds four 0x28/0x18-byte controller arrays
+/// through `0x802DC9A0` (bodies `0x80672B90`/`0x80672BE0` at `+0x600`,
+/// `0x80685B50`/`0x80685BA0` at `+0x6D4`). The two inline object chains start
+/// at `+0x5E4` (`0x807EA5B0`) and `+0x6B8` (`0x807EDF98`), each with a
+/// self-referencing sentinel at `+0x5EC`/`+0x6C0` and `+0x5F4`/`+0x6C8`. The
+/// object ends at `+0x760` (vtable `0x80310ED8`) with the timer `+0x888`.
+///
+/// # Safety
+/// `actor` must point to `0x890` writable bytes and the NW4R helpers must be
+/// usable.
+///
+/// # Confidence
+/// high - every vtable, offset, count and helper call is literal; the class
+/// name is `// inferred:` from the `lift_boss_ludwig` loader [`fn_807146f0`].
+pub unsafe fn fn_807144c0(actor: usize) -> usize {
+    platform::call0(0x8009_4E80);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_71E0));
+    abi_call1!(0x8006_9020, actor + 0x524);
+    platform::write_u32(actor + 0x540, 0);
+    abi_call1!(0x8016_A2F0, actor + 0x544);
+    platform::write_u32(actor + 0x550, 0);
+    platform::write_u32(actor + 0x554, 0x8032_95D8);
+    platform::write_u32(actor + 0x558, 0);
+    platform::write_u32(actor + 0x55C, 0);
+    abi_call1!(0x8016_A5E0, actor + 0x560);
+    platform::write_u32(actor + 0x57C, 0);
+    platform::write_u32(actor + 0x554, 0x8032_9578);
+    abi_call1!(0x800D_B130, actor + 0x584);
+    platform::write_u32(actor + 0x5F0, 0x8035_0068);
+    platform::write_u32(actor + 0x5EC, (actor + 0x5F0) as u32);
+    platform::write_u32(actor + 0x5E8, 0);
+    platform::write_u32(actor + 0x5F4, (actor + 0x5E4) as u32);
+    platform::write_u32(actor + 0x5F8, 0);
+    platform::write_u32(actor + 0x5FC, 0);
+    platform::write_u32(actor + 0x5E4, crate::platform::rel(0x807E_A5B0));
+    abi_call5!(
+        0x802D_C9A0,
+        actor + 0x600,
+        crate::platform::rel(0x8067_2B90u32),
+        crate::platform::rel(0x8067_2BE0u32),
+        0x28,
+        4
+    );
+    abi_call1!(0x800E_8130, actor + 0x6A0);
+    platform::write_u32(actor + 0x6C4, 0x8035_0068);
+    platform::write_u32(actor + 0x6C0, (actor + 0x6C4) as u32);
+    platform::write_u32(actor + 0x6BC, 0);
+    platform::write_u32(actor + 0x6C8, (actor + 0x6B8) as u32);
+    platform::write_u32(actor + 0x6CC, 0);
+    platform::write_u32(actor + 0x6D0, 0);
+    platform::write_u32(actor + 0x6B8, crate::platform::rel(0x807E_DF98));
+    abi_call5!(
+        0x802D_C9A0,
+        actor + 0x6D4,
+        crate::platform::rel(0x8068_5B50u32),
+        crate::platform::rel(0x8068_5BA0u32),
+        0x18,
+        4
+    );
+    abi_call1!(0x800E_8130, actor + 0x734);
+    abi_call1!(0x802D_7AA0, actor + 0x760);
+    platform::write_u32(actor + 0x874, 0);
+    platform::write_u32(actor + 0x878, 0);
+    platform::write_u8(actor + 0x87C, 0);
+    platform::write_u8(actor + 0x87D, 0);
+    platform::write_u32(actor + 0x880, 0);
+    platform::write_u32(actor + 0x884, 0);
+    platform::write_u32(actor + 0x760, 0x8031_0ED8);
+    platform::write_u16(actor + 0x888, 0);
+    actor
+}
+
+/// Returns the product of the two global floats at `0x807CCC40` and
+/// `0x807CCC14`.
+///
+/// # Original
+/// - Ghidra: `FUN_80714640` at `0x80714640` (28 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714640_FUN_80714640.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `0x807CCC40 * 0x807CCC14` as `f32`.
+///
+/// # Side effects
+/// None; read-only.
+///
+/// # Safety
+/// Both constants must be readable; they live in the REL's read-only data.
+///
+/// # Confidence
+/// high - the two loads and the multiply are literal; the role of the product
+/// is `// unknown:`.
+pub unsafe fn fn_80714640() -> f32 {
+    platform::read_f32(crate::platform::rel(0x807C_CC40)) * platform::read_f32(crate::platform::rel(0x807C_CC14))
+}
+
+/// Ages the lift timer and ticks the interface and animation objects.
+///
+/// # Original
+/// - Ghidra: `FUN_80714A60` at `0x80714a60` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714a60_FUN_80714a60.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; timer `+0x888`, interface `+0x394`,
+///   animation object `+0x584`.
+///
+/// # Returns
+/// `1`, matching the C.
+///
+/// # Side effects
+/// Decrements the halfword at `+0x888` while non-zero, runs virtual `+0x10` on
+/// the interface at `+0x394` and virtual `+0x0C` on the object at `+0x584`.
+///
+/// # Safety
+/// Both inline objects must be initialised and their vtables valid.
+///
+/// # Confidence
+/// high - the guarded decrement and both virtual slots are literal.
+pub unsafe fn fn_80714a60(actor: usize) -> u32 {
+    let timer = platform::read_u16(actor + 0x888);
+    if timer != 0 {
+        platform::write_u16(actor + 0x888, timer - 1);
+    }
+    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + 0x584, 0x0C);
+    1
+}
+
+/// Rebuilds the lift matrix from the position, the `+0x104` angle and a
+/// uniform scale.
+///
+/// # Original
+/// - Ghidra: `FUN_80714B20` at `0x80714b20` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714b20_FUN_80714b20.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; position `+0xAC..+0xB4`, matrix `+0x7C`,
+///   angle `+0x104`, model holder `+0x544`, root `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x801C0BD0` (build matrix), `0x8016EEF0` (Z angle), a second
+/// `0x801C0BD0` for the `0x807CCC50` scale matrix, `0x801C0540` (multiply),
+/// then `0x8016A170`/`0x8016A150` to bind the matrix and scale.
+///
+/// # Safety
+/// `actor` must be live and its model holder constructed.
+///
+/// # Confidence
+/// high - every call, offset and constant is literal; the `(double)` casts are
+/// the decompiler's missing prototypes for single-precision arguments.
+pub unsafe fn fn_80714b20(actor: usize) {
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+        (actor + 0x7C) as u32,
+    );
+    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    let scale = platform::read_f32(crate::platform::rel(0x807C_CC50));
+    let mut scale_matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    call_f32x3_u32(
+        0x801C_0BD0,
+        scale,
+        scale,
+        scale,
+        scale_matrix.as_mut_ptr() as u32,
+    );
+    abi_call3!(
+        0x801C_0540,
+        actor + 0x7C,
+        scale_matrix.as_mut_ptr() as u32,
+        actor + 0x7C
+    );
+    abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x544, actor + 0xDC);
+}
+
+/// Folds the lift curve value back between its two bounds.
+///
+/// # Original
+/// - Ghidra: `FUN_80714C90` at `0x80714c90` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714c90_FUN_80714c90.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; upper bound `+0x6A8`, lower bound `+0x6A4`,
+///   curve pointer `+0x74C`, curve scale `+0x750`.
+///
+/// # Returns
+/// The curve value at `curve[0] + scale * curve[3]`, mirrored once around the
+/// upper bound when it exceeds it and once around the lower bound when it drops
+/// below it.
+///
+/// # Side effects
+/// None; read-only.
+///
+/// # Safety
+/// `+0x74C` must point to at least four readable floats.
+///
+/// # Confidence
+/// medium - the arithmetic is literal, but the two field roles are `// inferred:`
+/// from the driver [`fn_80714d40`].
+pub unsafe fn fn_80714c90(actor: usize) -> f32 {
+    let upper = platform::read_f32(actor + 0x6A8);
+    let lower = platform::read_f32(actor + 0x6A4);
+    let curve = platform::read_u32(actor + 0x74C) as usize;
+    let mut value = platform::read_f32(curve)
+        + platform::read_f32(actor + 0x750) * platform::read_f32(curve + 0x0C);
+    if upper <= value {
+        value = upper - (value - upper);
+    }
+    if lower < value {
+        return value;
+    }
+    lower - (value - lower)
+}
+
+/// Sets the lift's "moving up" latch at `+0x754`.
+///
+/// # Original
+/// - Ghidra: `FUN_80714CE0` at `0x80714ce0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714ce0_FUN_80714ce0.c`
+///
+/// # Arguments
+/// * `actor` - live lift object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes byte `1` at `+0x754`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - single literal store; the latch name is `// inferred:` from its use in
+/// [`fn_80714d40`].
+pub unsafe fn fn_80714ce0(actor: usize) {
+    platform::write_u8(actor + 0x754, 1);
+}
+
+/// Clears the lift's "moving up" latch at `+0x754`.
+///
+/// # Original
+/// - Ghidra: `FUN_80714CF0` at `0x80714cf0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714cf0_FUN_80714cf0.c`
+///
+/// # Arguments
+/// * `actor` - live lift object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes byte `0` at `+0x754`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - single literal store; the latch name is `// inferred:` from its use in
+/// [`fn_80714d40`].
+pub unsafe fn fn_80714cf0(actor: usize) {
+    platform::write_u8(actor + 0x754, 0);
+}
+
+/// Initialises the lift curve driver fields.
+///
+/// # Original
+/// - Ghidra: `FUN_80714D00` at `0x80714d00` (52 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714d00_FUN_80714d00.c`
+///
+/// # Arguments
+/// * `actor` - live lift object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears the byte at `+0x580`, points `+0x74C` at the curve block `+0x6A0`,
+/// writes the zero constant `0x807CCC50` at `+0x750` and `+0x758`, clears the
+/// latch `+0x754` and writes the constant `0x807CCC48` at `+0x75C`.
+///
+/// # Safety
+/// `actor` must be live through `+0x75C`.
+///
+/// # Confidence
+/// high - every offset and constant is literal; the field roles are
+/// `// inferred:` from [`fn_80714d40`].
+pub unsafe fn fn_80714d00(actor: usize) {
+    let zero = platform::read_u32(crate::platform::rel(0x807C_CC50));
+    let one = platform::read_u32(crate::platform::rel(0x807C_CC48));
+    platform::write_u8(actor + 0x580, 0);
+    platform::write_u32(actor + 0x74C, (actor + 0x6A0) as u32);
+    platform::write_u32(actor + 0x750, zero);
+    platform::write_u8(actor + 0x754, 0);
+    platform::write_u32(actor + 0x758, zero);
+    platform::write_u32(actor + 0x75C, one);
+}
+
+/// Drives the lift along its curve and latches the end of the travel.
+///
+/// # Original
+/// - Ghidra: `FUN_80714D40` at `0x80714d40` (356 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714d40_FUN_80714d40.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; curve block `+0x6A0`, curve target from
+///   [`fn_80714c90`], latch `+0x754`, speed fields `+0x6AC`/`+0x740`, base
+///   `+0x758`, rate `+0x75C`, animation block `+0x5E4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Advances `0x800E81E0` on the curve block, compares the curve value with its
+/// target and either shrinks (latch set) or restores (latch clear) the two rate
+/// fields by `0x807CCC74`, samples `0x800E8770` into a four-float scratch block
+/// and rewrites the height `+0xB0` from the second sample, clearing `+0xE8`,
+/// `+0xEC` and `+0xF0`.
+///
+/// # Safety
+/// `actor` must be live and `0x800E8770` must accept
+/// `(f32, f32 *out, anim *)`.
+///
+/// # Confidence
+/// medium - every offset and branch is literal, but the export also carries the
+/// paired-single `GQR0` artefact (`ldexpf` prologue/epilogue), which has no Rust
+/// equivalent and is documented rather than modelled.
+pub unsafe fn fn_80714d40(actor: usize) {
+    // observed: the C's ldexpf(GQR0) prologue/epilogue is the paired-single
+    // quantiser register, not part of the algorithm.
+    abi_call1!(0x800E_81E0, actor + 0x6A0);
+    let target = fn_80714c90(actor);
+    let error = (platform::read_f32(actor + 0x6A0) - target).abs();
+    let threshold = platform::read_f32(crate::platform::rel(0x807C_CC48));
+    if platform::read_u8(actor + 0x754) == 0 {
+        if threshold < error {
+            fn_80714ce0(actor);
+            let shrink = platform::read_f32(crate::platform::rel(0x807C_CC74));
+            let rate = shrink * platform::read_f32(actor + 0x740);
+            platform::write_f32(actor + 0x6AC, shrink * platform::read_f32(actor + 0x6AC));
+            platform::write_f32(actor + 0x740, rate);
+        }
+    } else if error < threshold {
+        fn_80714cf0(actor);
+        let low = platform::read_f32(crate::platform::rel(0x807C_CC70));
+        let high = platform::read_f32(crate::platform::rel(0x807C_CC48));
+        let vertical = if platform::read_f32(crate::platform::rel(0x807C_CC50)) < platform::read_f32(actor + 0x6AC) {
+            high
+        } else {
+            low
+        };
+        platform::write_f32(actor + 0x6AC, vertical);
+        let lateral = if platform::read_f32(crate::platform::rel(0x807C_CC50)) < platform::read_f32(actor + 0x740) {
+            high
+        } else {
+            low
+        };
+        platform::write_f32(actor + 0x740, lateral);
+    }
+    let mut sample = crate::platform::GuestLocal::new( [0f32; 4]);
+    call_f32_u32x2(
+        0x800E_8770,
+        platform::read_f32(actor + 0x6A0),
+        sample.as_mut_ptr() as u32,
+        (actor + 0x5E4) as u32,
+    );
+    let zero = platform::read_f32(crate::platform::rel(0x807C_CC50));
+    platform::write_f32(actor + 0xE8, zero);
+    platform::write_f32(actor + 0xEC, zero);
+    platform::write_f32(
+        actor + 0xB0,
+        platform::read_f32(actor + 0x758) + sample[1] * platform::read_f32(actor + 0x75C),
+    );
+    platform::write_f32(actor + 0xF0, zero);
+}
+
+/// Converts the `+0x734` animation frame into the `+0x104` rotation angle.
+///
+/// # Original
+/// - Ghidra: `FUN_80714EB0` at `0x80714eb0` (144 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714eb0_FUN_80714eb0.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; animation block `+0x734`, curve cache `+0x6B8`,
+///   rate `+0x75C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Steps `0x800E81E0` on `+0x734`, samples `0x800E85A0` and writes the scaled
+/// truncated angle at `+0x104`.
+///
+/// # Safety
+/// `actor` must be live and `0x800E85A0` must accept `(f64, ptr)`.
+///
+/// # Confidence
+/// medium - the two call targets and every store are literal; the C's
+/// `CONCAT44(0x43300000, x ^ 0x80000000) - DAT_807ccc78` is the signed-int to
+/// double bit idiom, reproduced as plain casts, and the two global doubles are
+/// `// inferred:` scale/offset constants.
+pub unsafe fn fn_80714eb0(actor: usize) {
+    abi_call1!(0x800E_81E0, actor + 0x734);
+    let value = call_f64_u32(
+        0x800E_85A0,
+        platform::read_f32(actor + 0x734) as f64,
+        (actor + 0x6B8) as u32,
+    );
+    // observed: the CONCAT44 form is Ghidra's signed-int-to-double conversion.
+    let step = ((value * read_f64(0x8042_DCDC)) as i32) as i16;
+    let angle = (platform::read_f32(actor + 0x75C) * step as f32) as i32 as i16;
+    platform::write_u16(actor + 0x104, angle as u16);
+}
+
+/// Spawns `Wm_lu_liftspark` at the lift position.
+///
+/// # Original
+/// - Ghidra: `FUN_80714F40` at `0x80714f40` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714f40_FUN_80714f40.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; effect owner `+0x760`, position `+0xAC..+0xB4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls virtual `+0xA0` on the effect owner at `+0x760` with the name
+/// `Wm_lu_liftspark` (`0x808071D0`) and a three-float position whose Z is the
+/// constant `0x807CCC80`.
+///
+/// # Safety
+/// `+0x760` must hold a live effect manager with a valid vtable.
+///
+/// # Confidence
+/// high - the slot, the name pointer and the argument order are literal.
+pub unsafe fn fn_80714f40(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0xAC),
+        platform::read_u32(actor + 0xB0),
+        platform::read_u32(crate::platform::rel(0x807C_CC80)),
+    ]);
+    let owner = actor + 0x760;
+    let spawn = ptr_at(ptr_at(owner) + 0xA0);
+    abi_call6!(
+        spawn,
+        owner,
+        crate::platform::rel(0x8080_71D0u32),
+        0,
+        position.as_mut_ptr() as u32,
+        0,
+        0
+    );
+}
+
+/// Binds the two lift animation tracks to the curve blocks.
+///
+/// # Original
+/// - Ghidra: `FUN_80714FD0` at `0x80714fd0` (144 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714fd0_FUN_80714fd0.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; blocks `+0x6A0` and `+0x734`, track sources
+///   `+0x5EC`/`+0x5F4` and `+0x6C0`/`+0x6C8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs `0x800E81B0` twice, mixing the two track floats at `+0x24` (first pair)
+/// and `+0x14` (second pair) into the two blocks, using the constant
+/// `0x807CCC48` as the blend rate; then writes `0x807CCC3C` at `+0xEC` and
+/// `0x807CCC50` at `+0x114`.
+///
+/// # Safety
+/// The four track pointers must be live and the two blocks writable.
+///
+/// # Confidence
+/// medium - the sequence, the two mixes and the two stores are literal; the
+/// meaning of the two per-track float fields is `// unknown:`.
+pub unsafe fn fn_80714fd0(actor: usize) {
+    let rate = platform::read_f32(crate::platform::rel(0x807C_CC48));
+    let vertical_first = platform::read_u32(actor + 0x5EC) as usize;
+    let vertical_second = platform::read_u32(actor + 0x5F4) as usize;
+    call_f32x3_u32x2(
+        0x800E_81B0,
+        rate,
+        platform::read_f32(vertical_first + 0x24),
+        platform::read_f32(vertical_second + 0x24),
+        (actor + 0x6A0) as u32,
+        2,
+    );
+    let lateral_first = platform::read_u32(actor + 0x6C0) as usize;
+    let lateral_second = platform::read_u32(actor + 0x6C8) as usize;
+    call_f32x3_u32x2(
+        0x800E_81B0,
+        rate,
+        platform::read_f32(lateral_first + 0x14),
+        platform::read_f32(lateral_second + 0x14),
+        (actor + 0x734) as u32,
+        1,
+    );
+    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_CC3C)));
+    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x807C_CC50)));
+}
+
+/// Per-frame step of the lift: model, animation and angle.
+///
+/// # Original
+/// - Ghidra: `FUN_80715070` at `0x80715070` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80715070_FUN_80715070.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; animation block `+0x554`, angle `+0x104`,
+///   cached angle `+0x5C4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs virtual `+0x14` on `+0x554`, `0x8006CDE0`, [`fn_80714eb0`],
+/// `0x800955F0` and copies the halfword at `+0x104` to `+0x5C4`.
+///
+/// # Safety
+/// `actor` must be live and its animation objects initialised.
+///
+/// # Confidence
+/// high - the call list and the final copy are literal.
+pub unsafe fn fn_80715070(actor: usize) {
+    vmethod0(actor + 0x554, 0x14);
+    abi_call1!(0x8006_CDE0, actor);
+    fn_80714eb0(actor);
+    abi_call1!(0x8009_55F0, actor);
+    platform::write_u16(actor + 0x5C4, platform::read_u16(actor + 0x104));
+}
+
+/// Per-frame step of the lift with the curve driver and the spark effect.
+///
+/// # Original
+/// - Ghidra: `FUN_807150F0` at `0x807150f0` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807150f0_FUN_807150f0.c`
+///
+/// # Arguments
+/// * `actor` - live lift object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80714d40`], `0x8006CDE0`, [`fn_80714eb0`], `0x800955F0`, copies
+/// the halfword at `+0x104` to `+0x5C4` and finally runs the spark spawn
+/// [`fn_80714f40`].
+///
+/// # Safety
+/// `actor` must be live and all sub-objects initialised.
+///
+/// # Confidence
+/// high - all six calls and the copy are literal.
+pub unsafe fn fn_807150f0(actor: usize) {
+    fn_80714d40(actor);
+    abi_call1!(0x8006_CDE0, actor);
+    fn_80714eb0(actor);
+    abi_call1!(0x8009_55F0, actor);
+    platform::write_u16(actor + 0x5C4, platform::read_u16(actor + 0x104));
+    fn_80714f40(actor);
+}
+
+/// Per-frame step of the lift that also decays the `+0x75C` rate.
+///
+/// # Original
+/// - Ghidra: `FUN_80715170` at `0x80715170` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80715170_FUN_80715170.c`
+///
+/// # Arguments
+/// * `actor` - live lift object; rate `+0x75C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs [`fn_80714d40`], `0x8006CDE0`, [`fn_80714eb0`], `0x800955F0`, copies
+/// `+0x104` to `+0x5C4`, multiplies `+0x75C` by `0x807CCC84` and resets it to
+/// `0x807CCC50` when it drops below `0x807CCC88`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the compare and both constants are literal.
+pub unsafe fn fn_80715170(actor: usize) {
+    fn_80714d40(actor);
+    abi_call1!(0x8006_CDE0, actor);
+    fn_80714eb0(actor);
+    abi_call1!(0x8009_55F0, actor);
+    let floor = platform::read_f32(crate::platform::rel(0x807C_CC88));
+    let rate = platform::read_f32(actor + 0x75C) * platform::read_f32(crate::platform::rel(0x807C_CC84));
+    platform::write_u16(actor + 0x5C4, platform::read_u16(actor + 0x104));
+    platform::write_f32(actor + 0x75C, rate);
+    if rate < floor {
+        platform::write_f32(actor + 0x75C, platform::read_f32(crate::platform::rel(0x807C_CC50)));
+    }
+}

@@ -1,0 +1,927 @@
+//! `daEnBrosBase_c`: 17 functions.
+//!
+//! Moved from `src/ui/hud.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::ui::hud::*;
+
+
+/// Builds the `bros` model and its two animation records.
+///
+/// Clears the buffer at `+0x524`, loads `g3d/bros.brres` from the archive root
+/// at `SDA_BASE - 0x5648`, resolves the `bros` model and the `walk`/`bros`
+/// animation pair, binds the model into `+0x544` (with flag word `0x23`) and the
+/// animations into `+0x584`/`+0x5C0`, then detaches the buffer.
+///
+/// # Original
+/// - Ghidra: `FUN_80023f80` at `0x80023F80` (296 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80023f80_FUN_80023f80.c`
+///
+/// # Arguments
+/// - `this`: model scene; buffer at `+0x524`, archive at `+0x540`, model at
+///   `+0x544`, first animation at `+0x584`, animation handle at `+0x5BC`,
+///   second animation record at `+0x5C0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Loads a BRRES archive and allocates a model plus two animation records;
+/// writes `+0x540`, `+0x584` and `+0x5BC`; calls the shipped binding helpers.
+///
+/// # Safety
+/// `+0x524` must be the cleared buffer and the archive root must be loaded; the
+/// model and animation records must accept the six-operand bindings.
+///
+/// # Confidence
+/// medium - every load, offset and operand is literal, but the two archive
+/// lookups (`0x8023A0B0` for `"walk"`, `0x8023A200` for `"bros"`) and the
+/// `0x23` flag word are identified only from their call shape and the adjacent
+/// `.sdata` strings, not from recovered types.
+pub unsafe fn fn_80023f80(this: usize) {
+    platform::call5(
+        FN_800690C0,
+        p32(this + 0x524),
+        0xFFFF_FFFF,
+        DAT_80377C48,
+        0,
+        0x20,
+    );
+    let archive = platform::call3(
+        FN_800DF180,
+        platform::read_u32(SDA_BASE - 0x5648).wrapping_add(4),
+        p32(S_BROS),
+        p32(S_G3D_BROS_BRRES),
+    );
+    platform::write_u32(this + 0x540, archive);
+
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_BROS)));
+    platform::call6(
+        FN_80169D90,
+        p32(this + 0x544),
+        p32(model.as_mut_ptr() as usize),
+        p32(this + 0x524),
+        0x23,
+        1,
+        0,
+    );
+    platform::call1(FN_80064BD0, p32(this + 0x544));
+
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_WALK)));
+    platform::call5(
+        FN_801650D0,
+        p32(this + 0x584),
+        p32(model.as_mut_ptr() as usize),
+        p32(animation.as_mut_ptr() as usize),
+        p32(this + 0x524),
+        0,
+    );
+
+    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_BROS)));
+    platform::write_u32(this + 0x5BC, *second);
+    platform::call6(
+        FN_80166830,
+        p32(this + 0x5C0),
+        p32(model.as_mut_ptr() as usize),
+        p32(second.as_mut_ptr() as usize),
+        p32(this + 0x524),
+        0,
+        1,
+    );
+    platform::call1(FN_800690E0, p32(this + 0x524));
+
+    // observed: the handle is re-read from `+0x5BC`, not taken from the local.
+    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5BC));
+    platform::call5(
+        FN_80166BD0,
+        p32(this + 0x5C0),
+        p32(this + 0x544),
+        p32(handle.as_mut_ptr() as usize),
+        0,
+        1,
+    );
+}
+
+/// Forwards the per-frame tick of the HUD sprite object to virtual slot
+/// `+0x320` and reports success.
+///
+/// # Original
+/// - Ghidra: `FUN_80024150` at `0x80024150` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80024150_FUN_80024150.c`
+///
+/// # Arguments
+/// - `this`: scene object with its vtable at `+0x60`.
+///
+/// # Returns
+/// Always `1`; the virtual method's result is ignored.
+///
+/// # Side effects
+/// One virtual call through `*(this + 0x60) + 0x320`.
+///
+/// # Safety
+/// `this + 0x60` must point to a vtable with a valid `+0x320` slot.
+///
+/// # Confidence
+/// high - the vtable load, slot offset and constant return are literal.
+pub unsafe fn fn_80024150(this: usize) -> u32 {
+    let method = vtable_method(this, 0x60, 0x320);
+    platform::call1(method, p32(this));
+    1
+}
+
+/// Builds the full sprite transform of the HUD object: it normalises the
+/// three angles, emits the position, applies a `+0xD4`/`-0xD4` vertical
+/// translation around the second and first angles, then binds the record.
+///
+/// Sequence (observed):
+/// 1. copy position `+0xAC..+0xB4` and the signed angles `+0x100..+0x104`;
+/// 2. `0x80064AF0(position, angles, 1)` normalises the angle triple in place;
+/// 3. `0x801C0BD0(x, y, z, +0x7C)` writes the translation;
+/// 4. the second angle is written through `0x8016EDD0`;
+/// 5. a matrix translated by `(0, +0xD4, 0)` is concatenated onto `+0x7C`;
+/// 6. the first angle is written through `0x8016ECB0`;
+/// 7. a matrix translated by `(0, -0xD4, 0)` is concatenated;
+/// 8. the third angle is written through `0x8016EEF0`;
+/// 9. the sprite at `+0x544` is bound to `+0x7C` and `+0xDC` and reset.
+///
+/// # Original
+/// - Ghidra: `FUN_80024190` at `0x80024190` (296 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80024190_FUN_80024190.c`
+///
+/// # Arguments
+/// - `this`: scene with position `+0xAC`, angles `+0x100`, sprite record
+///   `+0x7C`, emitter `+0x544` and source `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rewrites the three angles in place, emits two translation matrices and one
+/// sprite binding.
+///
+/// # Safety
+/// `this + 0x7C` must be a live sprite record and `+0x544` a live emitter.
+///
+/// # Confidence
+/// medium - the transform order, the two `+0xD4` matrices and every call are
+/// literal; the NW4R helper roles are inferred from their call shapes.
+pub unsafe fn fn_80024190(this: usize) {
+    let mut position = crate::platform::GuestLocal::new([
+        platform::read_f32(this + 0xAC),
+        platform::read_f32(this + 0xB0),
+        platform::read_f32(this + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
+        platform::read_u16(this + 0x100) as i16,
+        platform::read_u16(this + 0x102) as i16,
+        platform::read_u16(this + 0x104) as i16,
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
+    let angles_ptr = angles.as_mut_ptr() as usize;
+    platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
+
+    call_3f_1u(
+        FN_801C0BD0,
+        position[0],
+        position[1],
+        position[2],
+        p32(this + 0x7C),
+    );
+
+    // observed: the second angle is written before the first/last vertical
+    // matrix, the first between the two, and the third after both.
+    let mut second = crate::platform::GuestLocal::new([angles[1]]);
+    platform::call2(
+        FN_8016EDD0,
+        p32(this + 0x7C),
+        p32(second.as_mut_ptr() as usize),
+    );
+
+    let zero = platform::read_f32(F32_SDA2_7D80_A);
+    let lift = platform::read_f32(this + 0xD4);
+    let mut up = crate::platform::GuestLocal::new([0u32; 13]);
+    call_3f_1u(
+        FN_801C0BD0,
+        zero,
+        lift,
+        zero,
+        p32(up.as_mut_ptr() as usize),
+    );
+    platform::call3(
+        FN_801C0540,
+        p32(this + 0x7C),
+        p32(up.as_mut_ptr() as usize),
+        p32(this + 0x7C),
+    );
+
+    let mut first = crate::platform::GuestLocal::new([angles[0]]);
+    platform::call2(
+        FN_8016ECB0,
+        p32(this + 0x7C),
+        p32(first.as_mut_ptr() as usize),
+    );
+
+    let mut down = crate::platform::GuestLocal::new([0u32; 12]);
+    call_3f_1u(
+        FN_801C0BD0,
+        zero,
+        -lift,
+        zero,
+        p32(down.as_mut_ptr() as usize),
+    );
+    platform::call3(
+        FN_801C0540,
+        p32(this + 0x7C),
+        p32(down.as_mut_ptr() as usize),
+        p32(this + 0x7C),
+    );
+
+    let mut third = crate::platform::GuestLocal::new([angles[2]]);
+    platform::call2(
+        FN_8016EEF0,
+        p32(this + 0x7C),
+        p32(third.as_mut_ptr() as usize),
+    );
+
+    platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
+    platform::call2(FN_8016A150, p32(this + 0x544), p32(this + 0xDC));
+    platform::call2(FN_8016A1A0, p32(this + 0x544), 0);
+}
+
+/// Binds the five animation records of the HUD emitter.
+///
+/// The five `(id, destination)` pairs are, in call order: `(6, +0x5EC)`,
+/// `(4, +0x61C)`, `(0, +0x64C)`, `(0xE, +0x67C)`, `(0xB, +0x6AC)`.
+///
+/// # Original
+/// - Ghidra: `FUN_800242C0` at `0x800242C0` (120 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800242c0_FUN_800242c0.c`
+///
+/// # Arguments
+/// - `this`: scene whose emitter is at `+0x544`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Five animation lookups/bindings through `0x80168180`.
+///
+/// # Safety
+/// `+0x544` must be a live emitter and the five destinations writable records.
+///
+/// # Confidence
+/// high - every id and destination offset is literal.
+pub unsafe fn fn_800242c0(this: usize) {
+    platform::call3(FN_80168180, p32(this + 0x544), 6, p32(this + 0x5EC));
+    platform::call3(FN_80168180, p32(this + 0x544), 4, p32(this + 0x61C));
+    platform::call3(FN_80168180, p32(this + 0x544), 0, p32(this + 0x64C));
+    platform::call3(FN_80168180, p32(this + 0x544), 0xE, p32(this + 0x67C));
+    platform::call3(FN_80168180, p32(this + 0x544), 0xB, p32(this + 0x6AC));
+}
+
+/// Plays the "hard hit" reaction against the player record and stores the
+/// resulting colour/hit descriptor.
+///
+/// The side is chosen by `0x80064A30` from the `+0xAC + +0xD0` sums of the two
+/// objects. The body then spawns `"Wm_mr_hardhit"` at the player's position
+/// with z = `SDA2 - 0x7D58`, calls virtual slot `+0x158` of `this`, fills the
+/// seven-word record at `+0x414` (four colour floats, two table words and one
+/// resolved key), reads the player's virtual `+0x6C` byte and publishes the
+/// `+0x430..+0x432` flags.
+///
+/// # Original
+/// - Ghidra: `FUN_80024720` at `0x80024720` (412 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80024720_FUN_80024720.c`
+///
+/// # Arguments
+/// - `this`: HUD scene (vtable `+0x60`, position `+0xAC`, key slot `+0x510`,
+///   record `+0x414`).
+/// - `_arg`: the original `r4`, overwritten before use.
+/// - `target`: two-word handle whose `+4` word is the player object.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// Spawns an effect, invokes two virtual methods, and writes `+0x414..+0x432`.
+///
+/// # Safety
+/// Both objects must be live and expose the `+0x60` vtable slots used here.
+///
+/// # Confidence
+/// medium - every call, offset and store is literal, but the colour table and
+/// the two shared `0x802EE4xx` words have inferred roles.
+pub unsafe fn fn_80024720(this: usize, _arg: u32, target: usize) -> u32 {
+    let player = platform::read_u32(target + 4) as usize;
+    let side = call_2f_2u(
+        FN_80064A30,
+        platform::read_f32(this + 0xAC) + platform::read_f32(this + 0xD0),
+        platform::read_f32(player + 0xAC) + platform::read_f32(player + 0xD0),
+        0,
+        0,
+    ) as u8;
+
+    let mut position = crate::platform::GuestLocal::new([
+        platform::read_f32(player + 0xAC),
+        platform::read_f32(player + 0xB0),
+        platform::read_f32(F32_SDA2_7D58),
+    ]);
+    platform::call5(
+        FN_8008F9F0,
+        p32(S_WM_MR_HARDHIT),
+        0,
+        p32(position.as_mut_ptr() as usize),
+        0,
+        0,
+    );
+
+    let method = vtable_method(this, 0x60, 0x158);
+    platform::call1(method, p32(this));
+
+    // observed: `+0x414` receives the first colour word bit-for-bit through an
+    // `lwzx`/`stfs` pair, so the table entry is reinterpreted as an `f32`.
+    let colour = platform::read_f32(TABLE_HIT_COLOURS + side as usize * 4);
+    let shared_424 = platform::read_u32(DAT_802EE420);
+    let key = platform::call1(FN_8009F5F0, p32(player));
+    let resolved = platform::call2(FN_8009F710, p32(this + 0x510), key);
+    let shared_42c = platform::read_u32(DAT_802EE428);
+
+    let digit_slot = vtable_method(player, 0x60, 0x6C);
+    let digit_ptr = platform::call1(digit_slot, p32(player)) as usize;
+    let digit = platform::read_u8(digit_ptr);
+
+    platform::write_f32(this + 0x414, colour);
+    platform::write_f32(this + 0x418, platform::read_f32(F32_SDA2_6DAC));
+    platform::write_f32(this + 0x41C, platform::read_f32(F32_SDA2_6DA8));
+    platform::write_f32(this + 0x420, platform::read_f32(F32_SDA2_6DB0));
+    platform::write_u32(this + 0x424, shared_424);
+    platform::write_u32(this + 0x428, resolved);
+    platform::write_u32(this + 0x42C, shared_42c);
+    platform::write_u8(this + 0x430, side);
+    platform::write_u8(this + 0x431, digit);
+    platform::write_u8(this + 0x432, 1);
+    1
+}
+
+/// Advances the HUD tilt angle by the per-player step and clamps it.
+///
+/// The `+0x348` byte selects one `i16` limit from `0x8042C1A4` and one `i16`
+/// step from `SDA2 - 0x7D48`. The step is added to `+0x102`; if the normalised
+/// new angle still compares at or below the normalised limit, the limit is
+/// written back and the function reports that the clamp was reached.
+///
+/// # Original
+/// - Ghidra: `FUN_80024C60` at `0x80024C60` (140 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80024c60_FUN_80024c60.c`
+///
+/// # Arguments
+/// - `this`: scene with player index `+0x348` and angle `+0x102`.
+///
+/// # Returns
+/// `true` when the clamp was applied (the limit was stored).
+///
+/// # Side effects
+/// Always writes the stepped angle; may overwrite it with the limit.
+///
+/// # Safety
+/// `this + 0x348` must index the two per-player tables.
+///
+/// # Confidence
+/// high - the index scaling, both `lhax` loads, the store and the compare are
+/// literal; only the meaning of the two tables is inferred.
+pub unsafe fn fn_80024c60(this: usize) -> bool {
+    let index = platform::read_u8(this + 0x348) as usize * 2;
+    let limit = platform::read_u16(TABLE_ANGLE_LIMITS + index) as i16;
+    let step = platform::read_u16(TABLE_ANGLE_STEPS + index) as i16;
+    let angle = platform::read_u16(this + 0x102) as i16;
+    platform::write_u16(this + 0x102, angle.wrapping_add(step) as u16);
+
+    let clamped_to = platform::call1(FN_802DE514, limit as i32 as u32) as i32;
+    let attempted = platform::call1(
+        FN_802DE514,
+        platform::read_u16(this + 0x102) as i16 as i32 as u32,
+    ) as i32;
+    if clamped_to <= attempted {
+        platform::write_u16(this + 0x102, limit as u16);
+        true
+    } else {
+        false
+    }
+}
+
+/// Spawns the landing-smoke effect at the object position.
+///
+/// Query `0x80070720(+0x1EC)` selects `"Wm_en_sndlandsmk_s"` when its low
+/// 16 bits are `0xC`, otherwise `"Wm_en_landsmoke_s"`. Both calls receive the
+/// position `(+0xAC, +0xB0, SDA2 - 0x7D58)` and a zero vector.
+///
+/// # Original
+/// - Ghidra: `FUN_80024DE0` at `0x80024DE0` (148 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80024de0_FUN_80024de0.c`
+///
+/// # Arguments
+/// - `this`: object with the animation query at `+0x1EC` and the position at
+///   `+0xAC`/`+0xB0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One effect spawn through `0x8016C890`.
+///
+/// # Safety
+/// `this + 0x1EC` must be a valid record for `0x80070720`.
+///
+/// # Confidence
+/// high - both strings, the `0xC` selector and the two vectors are literal.
+pub unsafe fn fn_80024de0(this: usize) {
+    let mut zero = crate::platform::GuestLocal::new([platform::read_f32(F32_SDA2_7D54); 3]);
+    let mut position = crate::platform::GuestLocal::new([
+        platform::read_f32(this + 0xAC),
+        platform::read_f32(this + 0xB0),
+        platform::read_f32(F32_SDA2_7D58),
+    ]);
+    let kind = platform::call1(FN_80070720, p32(this + 0x1EC)) & 0xFFFF;
+    let name = if kind == 0xC {
+        S_WM_EN_SNDLANDSMK_S
+    } else {
+        S_WM_EN_LANDSMOKE_S
+    };
+    platform::call5(
+        FN_8016C890,
+        p32(name),
+        0,
+        p32(position.as_mut_ptr() as usize),
+        0,
+        p32(zero.as_mut_ptr() as usize),
+    );
+}
+
+/// Rebinds one animation record of the `+0x540` archive and applies the scale.
+///
+/// The name is resolved through `0x8023A0B0(archive, name)`, the resulting
+/// animation is bound into `+0x584` through `0x801651F0`, the model is scaled
+/// with `0x80169F80`, and `0x801680E0` finally receives
+/// `SDA2 - 0x7D78`.
+///
+/// # Original
+/// - Ghidra: `FUN_80024E80` at `0x80024E80` (132 bytes, ending at `0x80024F04`;
+///   the ledger size field says `16`, but the prologue/epilogue span the full
+///   body)
+/// - Evidence: `work/ghidra/main-gb/export/80024e80_FUN_80024e80.c`
+///
+/// # Arguments
+/// - `this`: model scene (archive `+0x540`, model `+0x544`, animation
+///   `+0x584`).
+/// - `name`: animation name forwarded to `0x8023A0B0`.
+/// - `flag`: fourth operand of `0x801651F0`.
+/// - `scale`: value applied by `0x80169F80`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Resolves and binds an animation, writes `+0x584`, and applies two scales.
+///
+/// # Safety
+/// `+0x540` must be a loaded archive and `+0x544`/`+0x584` live records.
+///
+/// # Confidence
+/// medium - all operands are literal, but Ghidra drops the name operand of
+/// `0x8023A0B0`; it is visible in the raw `r4` at `0x80024EAC` and restored
+/// here. The flag role is inferred.
+pub unsafe fn fn_80024e80(this: usize, name: usize, flag: u32, scale: f32) {
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(name)));
+    platform::call4(
+        FN_801651F0_A,
+        p32(this + 0x584),
+        p32(this + 0x544),
+        p32(animation.as_mut_ptr() as usize),
+        flag,
+    );
+    call_f32_2u(FN_80169F80, scale, p32(this + 0x544), p32(this + 0x584));
+    call_f32_u32(
+        FN_801680E0,
+        platform::read_f32(F32_SDA2_7D78),
+        p32(this + 0x584),
+    );
+}
+
+/// Plays either the forward or backward walk animation.
+///
+/// `+0x6E8` selects the name: zero uses the shared `"walk"` string at
+/// `SDA_BASE - 0x7E60`, non-zero uses `"walk_back"` at `0x80302408`. The
+/// caller's scale is forwarded unchanged and the flag operand is `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80024F10` at `0x80024F10` (40 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80024f10_FUN_80024f10.c`
+///
+/// # Arguments
+/// - `this`: model scene with the direction word at `+0x6E8`.
+/// - `scale`: playback scale forwarded to [`fn_80024e80`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Tail-calls [`fn_80024e80`].
+///
+/// # Safety
+/// Same requirements as [`fn_80024e80`].
+///
+/// # Confidence
+/// high - the branch, both name addresses and the zero flag are literal.
+pub unsafe fn fn_80024f10(this: usize, scale: f32) {
+    if platform::read_u32(this + 0x6E8) == 0 {
+        fn_80024e80(this, S_WALK, 0, scale);
+    } else {
+        fn_80024e80(this, S_WALK_BACK, 0, scale);
+    }
+}
+
+/// Plays the walk animation with the shared `SDA2 - 0x7D44` scale.
+///
+/// # Original
+/// - Ghidra: `FUN_80024F40` at `0x80024F40` (8 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80024f40_FUN_80024f40.c`
+///
+/// # Arguments
+/// - `this`: model scene, forwarded in `r3` to [`fn_80024f10`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Tail-calls [`fn_80024f10`] with the `.sdata2` scale.
+///
+/// # Safety
+/// Same requirements as [`fn_80024f10`].
+///
+/// # Confidence
+/// high - the single `lfs` and the tail `b` are literal; Ghidra's `void`
+/// signature hides the forwarded `r3`.
+pub unsafe fn fn_80024f40(this: usize) {
+    fn_80024f10(this, platform::read_f32(F32_SDA2_7D44));
+}
+
+/// Refreshes the pose flag of the `0x80024xxx` scene and replays its walk
+/// animation.
+///
+/// The body re-derives the walk flag from the pose pair before doing anything
+/// else: `+0x6E8` becomes `0` when the current pose byte `+0x714` equals the
+/// target pose byte `+0x348`, and `1` otherwise. `+0x6F4` and `+0x6EC` are
+/// cleared unconditionally. `0x80024F10` then plays the animation that matches
+/// `+0x6E8` (forward or walk-back) with the `r2 - 0x7D80` (zero) frame delta.
+///
+/// The freshly computed flag is compared against the *word* at `+0x6E8`; a
+/// mismatch replays `0x80024F40`, which re-enters the animation chooser with
+/// the `r2 - 0x7D44` delta. The two virtual slots on the `+0x60` vtable close
+/// the frame: `+0x2D0` then `+0x2DC`, both with `this` as receiver.
+///
+/// # Original
+/// - Ghidra: `FUN_80024f60` at `0x80024F60` (168 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80024f60_FUN_80024f60.c`
+///
+/// # Arguments
+/// - `this`: scene (pose `+0x714`, target pose `+0x348`, flags `+0x6E8`/
+///   `+0x6EC`/`+0x6F4`, vtable at `+0x60`, animation carrier at `+0x584`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Three flag stores, two animation replays and two virtual calls.
+///
+/// # Safety
+/// `this` must be a live scene whose `+0x60` vtable exposes `+0x2D0`/`+0x2DC`;
+/// the animation owners must be accepted by `0x80024F10`/`0x80024F40`.
+///
+/// # Confidence
+/// high - every load, compare and store is literal; only the
+/// forward/walk-back meaning of the two `0x80024F10` arms is inferred from that
+/// callee's own two string arguments.
+pub unsafe fn fn_80024f60(this: usize) {
+    let pose = platform::read_u8(this + 0x714);
+    platform::write_u32(this + 0x6F4, 0);
+    let walk = if pose == platform::read_u8(this + 0x348) {
+        0
+    } else {
+        1
+    };
+    platform::write_u32(this + 0x6E8, walk);
+    platform::write_u32(this + 0x6EC, 0);
+
+    call_f32_arg_u32(FN_80024F10, read_f32(F32_SDA2_7D80), p32(this));
+    if u32::from(pose) != walk {
+        platform::call1(FN_80024F40, p32(this));
+    }
+
+    platform::call1(vtable_method(this, 0x60, 0x2D0), p32(this));
+    platform::call1(vtable_method(this, 0x60, 0x2DC), p32(this));
+}
+
+/// Runs the four-phase arming state machine of the course-select scene.
+///
+/// The prologue is fixed: advance the `+0x584` animation player, release the
+/// `+0x544` sub-object through its slot `+0x1C`, then run the two shared frame
+/// updates `0x8006CDE0` and `0x800955F0`.
+///
+/// The walk flag (`r31`, `false` on entry) is only armed while the scene's
+/// virtual slot `+0x300` answers `0`: `0x80072BC0(+0x1EC)` then decides it, and
+/// a true answer zeroes the `+0xE8`/`+0xEC`/`+0xF0` translation (the model
+/// walks on the spot). `0x8006FA40(+0x1EC, NULL)` re-zeroes `+0xE8` when the
+/// model chain reports completion.
+///
+/// The `+0x360` phase word then selects one of two timed arms; any other value
+/// falls straight through to the epilogue:
+///
+/// - **phase `1`** - the `+0x2C8` slot supplies the arm limit. When the
+///   `+0x584` player has played at least that long, slot `+0x2EC` runs and the
+///   phase becomes `2`.
+/// - **phase `2`** - the `+0x2CC` slot supplies the limit, which is also handed
+///   to `0x801690E0` in `f1`. A non-zero answer runs slot `+0x2F0` and leaves
+///   the phase untouched. Otherwise the elapsed time is compared against the
+///   limit: short of it, `0x80024190` rebuilds the segment and slot `+0x2E8`
+///   runs; past it, `0x80169020` gates the decrement of `+0x6F0` - while the
+///   counter stays positive slot `+0x28C` re-arms, and when it reaches zero the
+///   walk flag decides whether the `+0xD4` slot receives `0x80352BB4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80025800` at `0x80025800` (508 bytes; the manifest's 16 is
+///   wrong - see the block header)
+/// - Evidence: `work/ghidra/main-gb/export/80025800_FUN_80025800.c`
+///
+/// # Arguments
+/// - `this`: scene (phase `+0x360`, counter `+0x6F0`, translation
+///   `+0xE8..+0xF0`, model chain `+0x1EC`, player `+0x584`, sub-object
+///   `+0x544`, vtable at `+0x60`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Nine virtual slots (`+0x300`, `+0x2C8`, `+0x2EC`, `+0x2CC`, `+0x2F0`,
+/// `+0x2E8`, `+0x28C`, `+0xD4`, `+0x1C` of `+0x544`), three translation
+/// stores, one phase store and one counter store.
+///
+/// # Safety
+/// All cited offsets must hold the objects the original expects; the `+0x60`
+/// vtable must expose the nine slots above.
+///
+/// # Confidence
+/// medium - every branch, offset and store is literal, and the phase word's two
+/// arms are proven by the `+0x360` compares, but the *game meaning* of the four
+/// phases (arming, hold, decrement, release) is inferred from the surrounding
+/// course-select bodies.
+pub unsafe fn fn_80025800(this: usize) {
+    let _ = call_u32_f32(FN_80168080, p32(this + 0x584));
+    platform::call1(vtable_method(this + 0x544, 0, 0x1C), p32(this + 0x544));
+    platform::call1(FN_8006CDE0, p32(this));
+    platform::call1(FN_800955F0, p32(this));
+
+    let mut walked = false;
+    if platform::call1(vtable_method(this, 0x60, 0x300), p32(this)) == 0 {
+        walked = platform::call1(FN_80072BC0, p32(this + 0x1EC)) != 0;
+        if walked {
+            let zero = read_f32(F32_SDA2_7D80);
+            write_f32(this + 0xE8, zero);
+            write_f32(this + 0xEC, zero);
+            write_f32(this + 0xF0, zero);
+        }
+        if platform::call2(FN_8006FA40, p32(this + 0x1EC), 0) != 0 {
+            write_f32(this + 0xE8, read_f32(F32_SDA2_7D80));
+        }
+    }
+
+    match platform::read_i32(this + 0x360) {
+        1 => {
+            let limit = call_u32_f32(vtable_method(this, 0x60, 0x2C8), p32(this));
+            let elapsed = call_u32_f32(FN_80168080, p32(this + 0x584));
+            if limit <= elapsed {
+                platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
+                platform::write_u32(this + 0x360, 2);
+            }
+        }
+        2 => {
+            let limit = call_u32_f32(vtable_method(this, 0x60, 0x2CC), p32(this));
+            if call_f32_arg_u32(FN_801690E0, limit, p32(this + 0x584)) != 0 {
+                platform::call1(vtable_method(this, 0x60, 0x2F0), p32(this));
+            } else {
+                let elapsed = call_u32_f32(FN_80168080, p32(this + 0x584));
+                if limit <= elapsed {
+                    if platform::call1(FN_80169020, p32(this + 0x584)) != 0 {
+                        let left = platform::read_i32(this + 0x6F0) - 1;
+                        platform::write_i32(this + 0x6F0, left);
+                        if left < 1 {
+                            if walked {
+                                platform::call2(
+                                    vtable_method(this, 0x60, 0xD4),
+                                    p32(this),
+                                    p32(DAT_80352BB4),
+                                );
+                            }
+                        } else {
+                            platform::call1(vtable_method(this, 0x60, 0x28C), p32(this));
+                        }
+                    }
+                } else {
+                    platform::call1(FN_80024190, p32(this));
+                    platform::call1(vtable_method(this, 0x60, 0x2E8), p32(this));
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Release wrapper for the `0x8015F800` sub-object.
+///
+/// Byte-identical in effect to [`fn_8001d710`] and [`fn_8001f380`]: run
+/// `0x8015F800(this, 0)`, then free a positive `mode`. The original repeats the
+/// null test inside the taken branch (`cmpi`/`beq` twice) because the call is
+/// the inlined body's own guard; it is reproduced for shape fidelity.
+///
+/// # Original
+/// - Ghidra: `FUN_80026850` at `0x80026850` (92 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80026850_FUN_80026850.c`
+///
+/// # Arguments
+/// - `this`: record to release; may be null.
+/// - `mode`: `> 0` also frees the storage.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// One release and, for a positive `mode`, one free.
+///
+/// # Safety
+/// A non-null `this` must be a live record accepted by `0x8015F800`.
+///
+/// # Confidence
+/// high - the same three instructions as the translated `0x8001D710`, plus the
+/// redundant branch at `0x80026874`, which re-tests the outer `cr0` without a
+/// new compare.
+pub unsafe fn fn_80026850(this: usize, mode: i32) -> usize {
+    if this != 0 {
+        if this != 0 {
+            platform::call2(FN_8015F800, p32(this), 0);
+        }
+        if mode > 0 {
+            platform::call1(FN_802B9280, p32(this));
+        }
+    }
+    this
+}
+
+/// Walks up to five links of the `+0x30` animation chain.
+///
+/// At each level the child is probed through virtual slot `+0xC`; a non-zero
+/// answer returns the current parent. If all five probes answer zero, the body
+/// recurses on the last child's `+0x30`. `0x8001D850` and `0x8001F4C0` are the
+/// same body; this copy differs only in its address.
+///
+/// # Original
+/// - Ghidra: `FUN_800269b0` at `0x800269B0` (224 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800269b0_FUN_800269b0.c`
+///
+/// # Arguments
+/// - `this`: head of the animation chain.
+///
+/// # Returns
+/// The first parent whose child answered non-zero, or the recursive result.
+///
+/// # Side effects
+/// Calls virtual slot `+0xC` up to five times per level.
+///
+/// # Safety
+/// Every reachable `+0x30` must be a live object with a readable vtable; the
+/// chain must eventually end (the original has the same unbounded recursion).
+///
+/// # Confidence
+/// high - byte-identical to the translated `0x8001D850`; the five unrolled
+/// probes and the tail recursion are literal.
+pub unsafe fn fn_800269b0(this: usize) -> usize {
+    let mut object = this;
+    let mut probes = 5;
+    while probes != 0 {
+        let child = platform::read_u32(object + 0x30) as usize;
+        let test = vtable_method(object, 0x30, 0xC);
+        if call0_r(test) != 0 {
+            return object;
+        }
+        object = child;
+        probes -= 1;
+    }
+    fn_800269b0(platform::read_u32(object + 0x30) as usize)
+}
+
+/// Compares the part of a name that follows the first `':'`.
+///
+/// Both strings are searched for `0x3A`; the needle keeps everything after the
+/// separator, and the candidate name comes from the object's virtual slot
+/// `+0x20`. The two tails are compared through `0x802E1AB4`, and the body
+/// answers `true` when they are equal.
+///
+/// Note the asymmetry that the original really has: the needle's post-colon
+/// pointer is only advanced when `0x802E1C40` found a separator, while the
+/// candidate's pointer is advanced unconditionally (`addi r3,r3,1` with no null
+/// test), so a candidate without a separator compares from offset `1`. The
+/// reconstruction keeps both behaviours.
+///
+/// # Original
+/// - Ghidra: `FUN_80026a90` at `0x80026A90` (136 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80026a90_FUN_80026a90.c`
+///
+/// # Arguments
+/// - `this`: object whose virtual slot `+0x20` returns the candidate name.
+/// - `name`: needle name, a NUL-terminated string.
+///
+/// # Returns
+/// `true` when the two post-colon tails compare equal.
+///
+/// # Side effects
+/// One virtual call and two string walks; no writes.
+///
+/// # Safety
+/// `name` and the string returned by slot `+0x20` must be readable
+/// NUL-terminated strings.
+///
+/// # Confidence
+/// medium - byte-identical to the translated `0x8001D930`, so the sequence is
+/// proven, but `0x802E1C40`/`0x802E1AB4` are identified as string helpers only
+/// by this call shape.
+pub unsafe fn fn_80026a90(this: usize, name: usize) -> bool {
+    let mut key = name;
+    let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
+    if hit != 0 {
+        key = hit as usize + 1;
+    }
+    let current = platform::call1(vtable_method(this, 0, 0x20), p32(this));
+    let tail = platform::call2(FN_802E1C40, current, 0x3A);
+    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key as u32) == 0
+}
+
+/// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
+/// embedded interface descriptor at `a + 0x18` in `r12`.
+///
+/// The raw words are `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` /
+/// `bl 0x802dcbfc`, so the first operand becomes the third call argument and
+/// the second operand is passed twice. `0x802DCBFC` is the three-word
+/// descriptor trampoline (`r12[0]` is added to `r3`, `r12[1]` selects a vtable
+/// slot, `r12[2]` is the table base), which is why the descriptor address and
+/// not the bare object pointer travels in `r12`.
+///
+/// # Original
+/// - Ghidra: `FUN_80026b50` at `0x80026B50` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80026b50_FUN_80026b50.c`
+/// - observed: the decompiled body prints `FUN_802dcbfc(b, b, a)` because the
+///   export drops the `r12` operand.
+///
+/// # Arguments
+/// - `a`: object whose descriptor lives at `+0x18`.
+/// - `b`: receiver forwarded to the dispatched method.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Whatever `0x802DCBFC` does; its jump table is not recovered.
+///
+/// # Safety
+/// `a + 0x18` must address a live three-word descriptor.
+///
+/// # Confidence
+/// high - twelve literal instructions, and the `r12` selector matches the
+/// trampoline body at `0x802DCBFC`.
+pub unsafe fn fn_80026b50(a: u32, b: u32) {
+    interface_call(a as usize, b, 0x18);
+}
+
+/// Twin of [`fn_80026b50`] with the descriptor at `a + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80026b80` at `0x80026B80` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80026b80_FUN_80026b80.c`
+///
+/// # Arguments
+/// - `a`: object whose descriptor lives at `+0x24`.
+/// - `b`: receiver forwarded to the dispatched method.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Whatever `0x802DCBFC` does; its jump table is not recovered.
+///
+/// # Safety
+/// `a + 0x24` must address a live three-word descriptor.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80026b50`] apart from `addi r12,r5,0x24`.
+pub unsafe fn fn_80026b80(a: u32, b: u32) {
+    interface_call(a as usize, b, 0x24);
+}

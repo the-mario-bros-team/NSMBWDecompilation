@@ -1,0 +1,369 @@
+//! `dCharacterChangeSelectArrow_c`: 8 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+// ---------------------------------------------------------------------------
+// Character-change select: arrow state machine (0x80601380..0x80601590)
+// ---------------------------------------------------------------------------
+
+/// Advances the left/right arrow state from the layout's current animation.
+///
+/// If animation id `0xFFFFFFFF` is not finished, nothing happens. Otherwise the
+/// function compares the layout's reported animation (`+0x264`) with the cached
+/// value (`+0x260`) and moves the left (`+0x250`) or right (`+0x254`) arrow to
+/// its next state, notifying state object `0x80822958` on each transition and
+/// `0x80822998` when no transition matched.
+///
+/// # Original
+/// `FUN_80601380`, `0x80601380`, 356 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80601380_FUN_80601380.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object (layout at `+0x70`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls the NW4R layout routines `0x800C9610` and `0x800C9490`, writes the
+/// arrow state words, and dispatches through the interface object at `+0x208`.
+///
+/// # Safety
+/// `screen` must be a live select-screen object.
+///
+/// # Confidence
+/// medium - states are explicit; the exact animation names are not recovered.
+pub unsafe fn fn_80601380(screen: usize) {
+    // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
+    // "any animation".
+    if abi_call2!(0x800C_9610, screen + 0x70, 0xFFFF_FFFF) != 0 {
+        return;
+    }
+
+    let current = platform::read_i32(screen + 0x264);
+    if platform::read_i32(screen + 0x260) != current {
+        platform::write_u32(screen + 0x260, current as u32);
+
+        if current == 1 {
+            if platform::read_i32(screen + 0x250) == 2 {
+                // unknown: 0x800C9490 starts an NW4R layout animation by index.
+                abi_call2!(0x800C_9490, screen + 0x70, 2);
+                platform::write_u32(screen + 0x250, 3);
+                vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2958));
+                return;
+            }
+        } else if platform::read_i32(screen + 0x254) == 0 {
+            platform::write_u32(screen + 0x254, 1);
+            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2958));
+            return;
+        }
+
+        if current == 3 {
+            if platform::read_i32(screen + 0x254) == 2 {
+                abi_call2!(0x800C_9490, screen + 0x70, 3);
+                platform::write_u32(screen + 0x254, 3);
+                vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2958));
+                return;
+            }
+        } else if platform::read_i32(screen + 0x250) == 0 {
+            platform::write_u32(screen + 0x250, 1);
+            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2958));
+            return;
+        }
+    }
+
+    vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2998));
+}
+
+/// Confirms the highlighted arrow choice and starts its out animation.
+///
+/// When the left arrow is in state 2 it becomes state 3 and, if the current
+/// selection is below 3, plays layout animation 7. The right arrow does the
+/// same with animation 6 when the selection is above 1. In both cases the
+/// "dirty" byte at `+0x26A` is set.
+///
+/// # Original
+/// `FUN_80601500`, `0x80601500`, 144 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80601500_FUN_80601500.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes arrow state words, calls `0x800C92F0` (unknown layout animation
+/// start), and sets `screen + 0x26A`.
+///
+/// # Safety
+/// `screen` must be a live select-screen object.
+///
+/// # Confidence
+/// high - the short body is fully explicit.
+pub unsafe fn fn_80601500(screen: usize) {
+    if platform::read_i32(screen + 0x250) == 2 {
+        platform::write_u32(screen + 0x250, 3);
+        if platform::read_i32(screen + 0x260) < 3 {
+            abi_call3!(0x800C_92F0, screen + 0x70, 7, 0);
+        }
+    }
+    if platform::read_i32(screen + 0x254) == 2 {
+        platform::write_u32(screen + 0x254, 3);
+        if platform::read_i32(screen + 0x260) > 1 {
+            abi_call3!(0x800C_92F0, screen + 0x70, 6, 0);
+        }
+    }
+    platform::write_u8(screen + 0x26A, 1);
+}
+
+/// Notifies the parent screen when the arrow layout has finished.
+///
+/// # Original
+/// `FUN_80601590`, `0x80601590`, 84 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80601590_FUN_80601590.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `screen` - character-change select object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C9640` (unknown layout query) and dispatches state object
+/// `0x80822918` when it returns 0.
+///
+/// # Safety
+/// `screen` must be a live select-screen object.
+///
+/// # Confidence
+/// high - two explicit calls.
+pub unsafe fn fn_80601590(screen: usize) {
+    if abi_call1!(0x800C_9640, screen + 0x70) == 0 {
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2918));
+    }
+}
+
+/// Starts the out animation of whichever select arrow is still in state 2.
+///
+/// The character-change select screen keeps the left arrow state at `+0x250`
+/// and the right arrow state at `+0x254`; see [`fn_80601500`], which advances
+/// the same two words.
+///
+/// # Original
+/// - Ghidra: `FUN_80601210` at `0x80601210` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80601210_FUN_80601210.c`
+///
+/// # Arguments
+/// * `screen` - character-change select object (layout at `+0x70`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C9380(screen + 0x70, 2)` and/or `0x800C9380(screen + 0x70, 3)`.
+///
+/// # Safety
+/// `screen` must be a live select screen whose `+0x70` layout context exists.
+///
+/// # Confidence
+/// high - the two `lwz 0x250/0x254` compares, the `li r4,2`/`li r4,3` and both
+/// call displacements are literal; `0x800C9380` stays address-only.
+pub unsafe fn fn_80601210(screen: usize) {
+    if platform::read_i32(screen + 0x250) == 2 {
+        // unknown: 0x800C9380 plays an NW4R layout entry animation by index.
+        abi_call2!(0x800C_9380, screen + 0x70, 2);
+    }
+    if platform::read_i32(screen + 0x254) == 2 {
+        abi_call2!(0x800C_9380, screen + 0x70, 3);
+    }
+}
+
+/// Dispatches the select screen's exit descriptor once the arrow layout stops.
+///
+/// When the `+0x26B` byte is clear only the "select confirmed" descriptor
+/// `0x80822_9D8` is dispatched, and only if the selection word `+0x258` is
+/// non-zero. When `+0x26B` is set the layout is stopped first and the "cancel"
+/// descriptor `0x80822_A18` is always dispatched.
+///
+/// # Original
+/// - Ghidra: `FUN_80601270` at `0x80601270` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80601270_FUN_80601270.c`
+///
+/// # Arguments
+/// * `screen` - character-change select object: flag byte `+0x26B`, selection
+///   word `+0x258`, layout at `+0x70`, interface object at `+0x208`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C9500(screen + 0x70)` on the set-flag path and dispatches slot
+/// `+0x18` of the `+0x208` interface vtable with a descriptor address.
+///
+/// # Safety
+/// `screen` must be a live select screen; `+0x208` must hold a live object with
+/// a `+0x18` vtable slot.
+///
+/// # Confidence
+/// high - both descriptors are built literally by `lis 0x8082` +
+/// `addi 0x29D8`/`addi 0x2A18`, and the `bcctr` at `0x806012B0` closes the
+/// set-flag path with the `b 0x806012DC` epilogue jump confirmed separately.
+pub unsafe fn fn_80601270(screen: usize) {
+    if platform::read_u8(screen + 0x26B) == 0 {
+        if platform::read_i32(screen + 0x258) != 0 {
+            vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_29D8));
+        }
+    } else {
+        // unknown: 0x800C9500 stops the NW4R layout animation state.
+        abi_call1!(0x800C_9500, screen + 0x70);
+        vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_2A18));
+    }
+}
+
+/// Finishes the select screen by playing the arrow out animation and latching
+/// the dirty byte.
+///
+/// The selection word `+0x258` selects the animation pair: `2` stops arrow
+/// animation `2` and starts `4`, `1` stops arrow animation `3` and starts `5`.
+///
+/// # Original
+/// - Ghidra: `FUN_80601300` at `0x80601300` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80601300_FUN_80601300.c`
+///
+/// # Arguments
+/// * `screen` - character-change select object: selection word `+0x258`, layout
+///   at `+0x70`, dirty byte `+0x26A`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800C9490` and `0x800C92F0` on the layout, then writes
+/// `screen + 0x26A = 1`.
+///
+/// # Safety
+/// `screen` must be a live select screen whose `+0x70` layout context exists.
+///
+/// # Confidence
+/// high - both state compares and all four animation indices are literal; the
+/// `stb r0,0x26A(r31)` at `0x80601368` is the only store.
+pub unsafe fn fn_80601300(screen: usize) {
+    if platform::read_i32(screen + 0x258) == 2 {
+        // unknown: 0x800C9490 stops an NW4R layout animation by index.
+        abi_call2!(0x800C_9490, screen + 0x70, 2);
+        // unknown: 0x800C92F0 starts an NW4R layout animation by index.
+        abi_call3!(0x800C_92F0, screen + 0x70, 4, 0);
+    }
+    if platform::read_i32(screen + 0x258) == 1 {
+        abi_call2!(0x800C_9490, screen + 0x70, 3);
+        abi_call3!(0x800C_92F0, screen + 0x70, 5, 0);
+    }
+    platform::write_u8(screen + 0x26A, 1);
+}
+
+/// Closes the character-change select interface once four named layout
+/// animations are idle.
+///
+/// # Original
+/// - Ghidra: `FUN_806010f0` at `0x8060_10F0` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806010f0_FUN_806010f0.c`
+///
+/// # Arguments
+/// * `this` - character-change select screen object; layout `+0x70` and
+///   interface object at `+0x208`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Probes `0x800C9610(this+0x70, i)` for `i = 0, 1, 6, 7`; when all four
+/// report idle it calls vtable slot `+0x18` of `this+0x208` with the
+/// descriptor `0x8082_2998` (the "no transition matched" state used by
+/// [`fn_80601380`]).
+///
+/// # Safety
+/// `this+0x70` must be a live layout handle and `+0x208` a live interface
+/// object whose vtable has a valid `+0x18` slot.
+///
+/// # Confidence
+/// high - the four probe indices, the short-circuit order and the descriptor
+/// are literal; the descriptor's meaning is inferred from the sibling
+/// [`fn_80601380`].
+pub unsafe fn fn_806010f0(this: usize) {
+    // unknown: 0x800C9610 queries an NW4R layout animation; indices 0/1/6/7
+    // are the four arrow animations this screen waits for.
+    if abi_call2!(0x800C_9610, this + 0x70, 0) == 0
+        && abi_call2!(0x800C_9610, this + 0x70, 1) == 0
+        && abi_call2!(0x800C_9610, this + 0x70, 6) == 0
+        && abi_call2!(0x800C_9610, this + 0x70, 7) == 0
+    {
+        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_2998));
+    }
+}
+
+/// Finishes the character-change select arrow intro and reveals the panes.
+///
+/// # Original
+/// - Ghidra: `FUN_80601010` at `0x80601010` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80601010_FUN_80601010.c`
+///
+/// # Arguments
+/// * `screen` - character-change select object; animation container at `+0x70`,
+///   pane handles at `+0x244`/`+0x248`/`+0x24C`, state words at
+///   `+0x250`/`+0x254`, ready byte at `+0x26A`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Starts arrow animations (`0x800C92F0`) `0`/`1` when the side state words
+/// are `1`, `6`/`7` when they are `3`, sets bit `0` of each pane's `+0xBB`
+/// byte, and sets `+0x26A` to `1`.
+///
+/// # Safety
+/// `screen`, its animation container and the three pane objects must be live.
+///
+/// # Confidence
+/// high - the two state tests, the four animation ids, the pane pointers and
+/// the `(byte & 0xFE) | 1` stores are literal in the raw words.
+pub unsafe fn fn_80601010(screen: usize) {
+    let left = platform::read_i32(screen + 0x250);
+    if left == 1 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 0, 0);
+        let pane = platform::read_u32(screen + 0x248) as usize;
+        let bits = platform::read_u8(pane + 0xBB);
+        platform::write_u8(pane + 0xBB, (bits & 0xFE) | 1);
+    } else if left == 3 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 6, 0);
+    }
+
+    let right = platform::read_i32(screen + 0x254);
+    if right == 1 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 1, 0);
+        let pane = platform::read_u32(screen + 0x24C) as usize;
+        let bits = platform::read_u8(pane + 0xBB);
+        platform::write_u8(pane + 0xBB, (bits & 0xFE) | 1);
+    } else if right == 3 {
+        abi_call3!(0x800C_92F0, screen + 0x70, 7, 0);
+    }
+
+    let base = platform::read_u32(screen + 0x244) as usize;
+    let bits = platform::read_u8(base + 0xBB);
+    platform::write_u8(base + 0xBB, (bits & 0xFE) | 1);
+    platform::write_u8(screen + 0x26A, 1);
+}

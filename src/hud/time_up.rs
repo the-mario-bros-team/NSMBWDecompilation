@@ -1,0 +1,431 @@
+//! `dTimeUp_c`: 12 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs a `dTimeUp_c` object in place.
+///
+/// Runs base constructor `0x8006C420`, installs class vtable `0x807E31D8` at
+/// `+0x60`, initialises the layout at `+0x70`, builds the NW4R interface group
+/// and clears the byte at `+0x258`.
+///
+/// # Original
+/// `FUN_80645c80`, `0x80645C80`, 176 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80645c80_FUN_80645c80.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - storage for the new object, already allocated by the caller.
+///
+/// # Returns
+/// `actor` unchanged.
+///
+/// # Side effects
+/// Writes `+0x60`, `+0x208..+0x21C`, calls `0x8015FC90` on `+0x220`, clears
+/// `+0x258`, then replaces `+0x208` with the final interface vtable.
+///
+/// # Safety
+/// `actor` must point to a whole allocated object and the base/NW4R
+/// constructors must be initialised.
+///
+/// # Confidence
+/// medium - the body is explicit; the class attribution is `// inferred:` from
+/// the adjacent `dTimeUp_c` table and vtable family.
+pub unsafe fn fn_80645c80(actor: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of 0x8006C420.
+    abi_call1!(0x8006_C420, actor);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_31D8));
+    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_3258));
+    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x210, crate::platform::rel(0x807E_3288));
+    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_32A0));
+    platform::write_u32(actor + 0x218, actor as u32);
+    platform::write_u32(actor + 0x21C, 0);
+    // unknown: 0x8015FC90 builds the NW4R interface wrapper.
+    abi_call4!(
+        0x8015_FC90,
+        actor + 0x220,
+        actor + 0x20C,
+        actor + 0x210,
+        crate::platform::rel(0x8082_7C10u32)
+    );
+    platform::write_u8(actor + 0x258, 0);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807E_3228));
+    actor
+}
+
+// ---------------------------------------------------------------------------
+// `dTimeUp_c` member bodies (0x80645F90..0x806463B0)
+// ---------------------------------------------------------------------------
+
+/// Loads `timeUp/timeUp.arc` and binds the time-up panes.
+///
+/// Mounts the archive, loads `timeUp_02.brlyt`, the three
+/// `timeUp_02_inTimeUp`/`weit`/`out` animations, the three `A00_timeUp` values
+/// from `0x807C8428` (`0, 1, 2`) and the four `T_timeUP_00` panes at `+0x248`.
+/// The root pane goes to `+0x244`.
+///
+/// # Original
+/// - Ghidra: `FUN_80645F90` at `0x80645F90` (192 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645f90_FUN_80645f90.c`
+///
+/// # Arguments
+/// * `this` - live `dTimeUp_c` screen; layout context at `+0x70`.
+///
+/// # Returns
+/// `true` when the archive opened, matching the C's `iVar1 != 0`.
+///
+/// # Side effects
+/// Opens and loads layout resources and writes `+0x244`/`+0x248..`.
+///
+/// # Safety
+/// The NW4R layout manager must be initialised.
+///
+/// # Confidence
+/// medium - every string, count and store is literal; the layout-call roles are
+/// `// inferred:` from the other loaders in this file.
+pub unsafe fn fn_80645f90(this: usize) -> bool {
+    // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
+    // context, the second the archive name, the third a load-mode word.
+    let loaded = abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807E_31B0u32), 0);
+    if loaded != 0 {
+        let vtable = platform::read_u32(this + 0x78) as usize;
+        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807E_31C8u32), 0);
+        abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807E_3144u32), 3);
+        abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807E_315Cu32), crate::platform::rel(0x807C_8428u32), 3);
+        platform::write_u32(this + 0x244, abi_call1!(0x8000_7220, this + 0x70));
+        abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x807E_31A0u32), this + 0x248, 4);
+    }
+    loaded != 0
+}
+
+/// Reports whether the time-up screen still owns a free player slot.
+///
+/// Same shape as [`fn_80642340`], but the second query is the in-module
+/// [`fn_80600510`] instead of `0x800B3B50`.
+///
+/// # Original
+/// - Ghidra: `FUN_80646050` at `0x80646050` (60 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80646050_FUN_80646050.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `1` when no free player id was found, otherwise `0`.
+///
+/// # Side effects
+/// Calls `0x8006C5C0` and `0x80600510`.
+///
+/// # Safety
+/// Both queries must be initialised.
+///
+/// # Confidence
+/// medium - the count-leading-zeros trick is literal; the two query roles are
+/// `// inferred:` from [`fn_80642340`], which has the identical shape.
+pub unsafe fn fn_80646050() -> u32 {
+    if call0_ret(0x8006_C5C0) == 0 {
+        return 0;
+    }
+    let free_id = call0_ret(crate::platform::rel(0x8060_0510));
+    free_id.leading_zeros() >> 5
+}
+
+/// Writes the four player time labels.
+///
+/// For each of the four `+0x248` panes the body passes the text encoding
+/// object, format `1000` and the message ids `0x0A, 0x0C, 0x0D, 0x0D` from
+/// `0x807C8438` to `0x800C9A60`. It then clears `+0x25A` and raises the state
+/// transition `0x80827C50`.
+///
+/// # Original
+/// - Ghidra: `FUN_80646180` at `0x80646180` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80646180_FUN_80646180.c`
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`). The prologue `bl` returns no
+///   value; `mr r27,r3` right after it is the screen, so `r3` is the incoming
+///   argument rather than a registry getter.
+///
+/// # Arguments
+/// - `screen`: the `dStockItem_c` window, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes four text panes, one flag byte and one state transition.
+///
+/// # Safety
+/// `screen` must be live and the four panes bound.
+///
+/// # Confidence
+/// medium - every id, pane offset and transition pointer is literal.
+pub unsafe fn fn_80646180(screen: usize) {
+    let encoding = call0_ret(0x800C_DC60);
+    for player in 0..4 {
+        let pane = platform::read_u32(screen + 0x248 + player * 4);
+        // observed: 0x807C8438 holds 0x0A, 0x0C, 0x0D, 0x0D.
+        let message = platform::read_u32(crate::platform::rel(0x807C_8438) + player * 4);
+        abi_call5!(0x800C_9A60, pane, encoding, 1000, message, 0);
+    }
+    platform::write_u8(screen + 0x25A, 0);
+    vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7C50));
+}
+
+/// Restarts the time-up screen's open animation.
+///
+/// Clears the layout animation state, starts animation `0`, shows the root pane
+/// at `+0x244` and sets `+0x24B`.
+///
+/// # Original
+/// - Ghidra: `FUN_80646240` at `0x80646240` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80646240_FUN_80646240.c`
+///
+/// # Arguments
+/// * `this` - live `dTimeUp_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Two layout calls, the pane visibility bit and one byte store.
+///
+/// # Safety
+/// `+0x244` must hold the live root pane.
+///
+/// # Confidence
+/// high - the call order and the bit set are literal.
+pub unsafe fn fn_80646240(this: usize) {
+    abi_call1!(0x800C_9500, this + 0x70);
+    abi_call3!(0x800C_92F0, this + 0x70, 0, 0);
+    let root = platform::read_u32(this + 0x244) as usize;
+    platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE | 1);
+}
+
+/// Raises the "open animation finished" transition.
+///
+/// # Original
+/// - Ghidra: `FUN_806462A0` at `0x806462A0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806462a0_FUN_806462a0.c`
+///
+/// # Arguments
+/// * `this` - live `dTimeUp_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Dispatches state descriptor `0x80827C90` through interface slot `+0x18`.
+///
+/// # Safety
+/// `+0x208` must hold the live state interface.
+///
+/// # Confidence
+/// high - the gate, the slot and the descriptor pointer are literal.
+pub unsafe fn fn_806462a0(this: usize) {
+    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7C90));
+    }
+}
+
+/// Plays the time-up sound and restarts the layout.
+///
+/// Sound cue `0x364` is raised through the main.dol audio owner, layout
+/// animation `1` is started and `+0x25C` is cleared.
+///
+/// # Original
+/// - Ghidra: `FUN_80646310` at `0x80646310` (80 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80646310_FUN_80646310.c`
+///
+/// # Arguments
+/// * `this` - live `dTimeUp_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Plays a sound cue, starts one layout animation and writes `+0x25C`.
+///
+/// # Safety
+/// The audio owner at `0x8042A488` must be initialised.
+///
+/// # Confidence
+/// high - the cue id, the animation index and the store are literal.
+pub unsafe fn fn_80646310(this: usize) {
+    // unknown: 0x80195380 plays a sound cue through the owner at 0x8042A488.
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x364, 1);
+    abi_call2!(0x800C_9380, this + 0x70, 1);
+    platform::write_u32(this + 0x25C, 0);
+}
+
+/// Raises the time-up display transition once its animation has finished.
+///
+/// Sets the `+0x25A` flag and dispatches state descriptor `0x80827C10`.
+///
+/// # Original
+/// - Ghidra: `FUN_806463B0` at `0x806463B0` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806463b0_FUN_806463b0.c`
+///
+/// # Arguments
+/// * `this` - live `dTimeUp_c` screen.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes one byte and dispatches one interface transition.
+///
+/// # Safety
+/// `+0x208` must hold the live state interface.
+///
+/// # Confidence
+/// high - the gate, the byte store and the descriptor pointer are literal.
+pub unsafe fn fn_806463b0(this: usize) {
+    if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
+        platform::write_u8(this + 0x25A, 1);
+        vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_7C10));
+    }
+}
+
+/// Releases a plain state object and returns it.
+///
+/// # Original
+/// - Ghidra: `FUN_80645d30` at `0x80645D30` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645d30_FUN_80645d30.c`
+///
+/// # Arguments
+/// * `this` - object to destroy.
+/// * `free` - positive when the storage must be released.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` when both conditions hold.
+///
+/// # Safety
+/// `this` must be null or a live allocation.
+///
+/// # Confidence
+/// high - the guard and the release call are explicit.
+pub unsafe fn fn_80645d30(this: usize, free: i32) -> usize {
+    if this != 0 && free > 0 {
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Destroys the `+0x18` member, then releases the state object.
+///
+/// # Original
+/// - Ghidra: `FUN_80645db0` at `0x80645DB0` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645db0_FUN_80645db0.c`
+///
+/// # Arguments
+/// * `this` - object to destroy.
+/// * `free` - positive when the storage must be released.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this + 0x18, 0)` and optionally `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object whose `+0x18` member is destructible.
+///
+/// # Confidence
+/// high - the guard and both calls are explicit.
+pub unsafe fn fn_80645db0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Releases the `+0x18` sub-object and optionally frees the record.
+///
+/// # Original
+/// - Ghidra: `FUN_80645e10` at `0x80645E10` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645e10_FUN_80645e10.c`
+///
+/// # Arguments
+/// * `this` - record base; `this + 0x18` is the owned sub-object.
+/// * `free` - when greater than zero, release the record itself.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Frees the `+0x18` sub-object through `0x8015F9F0` and, for `free > 0`, the
+/// record through `0x802B9280`.
+///
+/// # Safety
+/// `this` must be null or point to a live record with a valid `+0x18` word.
+///
+/// # Confidence
+/// high - identical in shape to [`fn_8062b460`]; the class is `// unknown:`.
+pub unsafe fn fn_80645e10(this: usize, free: i32) -> usize {
+    if this != 0 {
+        if this + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, this + 0x18, 0u32);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// A-type destructor: releases `this` through `0x802B9280` when both
+/// `this` and `count` are non-zero, then returns `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_80645d70` at `0x80645D70` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80645d70_FUN_80645d70.c`
+///
+/// # Arguments
+/// * `this` - candidate object pointer.
+/// * `count` - release count; the call is skipped when it is `0`.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+///
+/// # Safety
+/// `this` must be null or a live allocation owned by the `0x802B9280`
+/// allocator.
+///
+/// # Confidence
+/// high - the body is byte-identical to the other twenty members of this
+/// family: the two `cmpi` guards, the frame save/restore, the single
+/// `bl 0x802B9280` and the `mr r3,r31` return.
+pub unsafe fn fn_80645d70(this: usize, count: u32) -> usize {
+    if this != 0 && count > 0 {
+        abi_call2!(0x802B_9280, this, count);
+    }
+    this
+}

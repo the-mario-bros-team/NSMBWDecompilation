@@ -1,0 +1,92 @@
+//! `daReverseBlock_c`: 2 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+// ---------------------------------------------------------------------------
+// Wave 54: adjacent `0x8072A8E0` / rotating-pedestal helpers
+// ---------------------------------------------------------------------------
+
+/// Clears the eight state words at `+0x584..+0x5A0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8072ac00` at `0x8072ac00` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072ac00_FUN_8072ac00.c`
+///
+/// # Arguments
+/// * `this` - object built by [`fn_8072a8e0`] (the `0x5A8`-byte constructor).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes zero to `+0x584`, `+0x588`, `+0x58C`, `+0x590`, `+0x594`, `+0x598`,
+/// `+0x59C` and `+0x5A0`.
+///
+/// # Safety
+/// `this` must be live for `+0x584..+0x5A4`.
+///
+/// # Confidence
+/// high - the eight stores are literal; the owning class is `// inferred:` from
+/// the constructor size.
+pub unsafe fn fn_8072ac00(this: usize) {
+    for index in 0..8usize {
+        platform::write_u32(this + 0x584 + index * 4, 0);
+    }
+}
+
+/// Flips one 8-byte slot's owner flag when the slot disagrees with the actor.
+///
+/// # Original
+/// - Ghidra: `FUN_8072ad60` at `0x8072AD60` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072ad60_FUN_8072ad60.c`
+///
+/// # Arguments
+/// * `actor` - live `0x5A8`-byte actor; slot array at `+0x584`.
+/// * `rider` - rider/candidate actor; its flag byte is at `+0x38F`.
+/// * `slot` - slot index, `0..3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Reads the slot words `+0x584 + slot*8` and `+0x588 + slot*8`. When the second
+/// word is zero and the first is non-zero while the rider flag is already `1`,
+/// the rider flag is written back as `1`; when the second word is non-zero and
+/// the rider flag is `0`, it is written as `1`. Otherwise nothing is written.
+///
+/// # Safety
+/// `slot` must be below 4 and `rider` must be a live actor.
+///
+/// # Confidence
+/// medium - the reads and the single store are literal; the "second word" role
+/// and the asymmetry of the two branches are `// unknown:`.
+pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
+    let base = actor + slot as usize * 8;
+    let first = platform::read_u32(base + 0x584);
+    let second = platform::read_u32(base + 0x588);
+    let flag = platform::read_u8(rider + 0x38F) as i8;
+
+    let mut write = false;
+    let mut value = 0u8;
+    if second == 0 {
+        if first != 0 && flag == 1 {
+            write = true;
+            value = 0;
+        }
+    } else if flag == 0 {
+        write = true;
+        value = 1;
+    }
+
+    if write {
+        platform::write_u8(rider + 0x38F, value);
+    }
+}

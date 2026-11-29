@@ -1,0 +1,442 @@
+//! `dCaptureCoin_c`: 7 functions.
+//!
+//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::stage::*;
+
+
+/// Fills the stage block's rectangle using its GX texture/colour descriptor.
+///
+/// # Original
+/// - Ghidra: `FUN_8008a8e0` at `0x8008A8E0` (224 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008a8e0_FUN_8008a8e0.c`
+/// - observed: texture handle `+0x14`; `u16` size `+0x18`; float x/y at
+///   `+0x1C`/`+0x20` truncated to 16-bit; calls `0x801C8E70`, `0x801C5960`,
+///   `0x801C59D0`, `0x801C5F40`, `0x800E48A0`, `0x801C5EC0`, `0x801C6290`,
+///   `0x801C4F70`, `0x801C76C0`.
+///
+/// # Arguments
+/// - `this`: stage block/rectangle object.
+///
+/// # Safety
+/// The object must be readable and the GX pipeline in a drawable state.
+///
+/// # Confidence
+/// high - every call and every field load is explicit; only the two unused
+/// stack copies of the x/y values are omitted.
+pub unsafe fn stage_block_fill_rect(this: usize) {
+    let texture = read_u32(this + 0x14) as usize;
+    platform::call3(0x801C_8E70, 1, 7, 1);
+    let size = read_u32(this + 0x18) & 0xffff;
+    let x = read_f32(this + 0x1c) as i32 as u32 & 0xffff;
+    let y = read_f32(this + 0x20) as i32 as u32 & 0xffff;
+    platform::call4(0x801C_5960, x, y, size, size);
+    let size_again = read_u32(this + 0x18) & 0xffff;
+    platform::call4(0x801C_59D0, size_again, size_again, 5, 0);
+    platform::call4(0x801C_5F40, 0, 0, 0, 0);
+    let mut colour = crate::platform::GuestLocal::<u32>::new( 0u32);
+    platform::call1(0x800E_48A0, (colour.as_mut_ptr() as *mut u32) as u32);
+    let colour_copy = crate::platform::GuestLocal::new( *colour);
+    platform::call2(
+        0x801C_5EC0,
+        (colour_copy.as_ptr() as *const u32) as u32,
+        0x00ff_ffff,
+    );
+    platform::call2(0x801C_6290, (texture + 0x20) as u32, 1);
+    platform::call0(0x801C_4F70);
+    platform::call0(0x801C_76C0);
+}
+
+/// Allocates and initialises the stage block's texture descriptor.
+///
+/// The size comes from the `u16` at `+0x18`: `0x801C6BA0(size, size, 5, 0, 0)`
+/// returns a texture object, a 0x20-byte descriptor is allocated at its
+/// `+0x20`, stored at `+0x14`, and initialised by `0x8000EFC0` with the same
+/// size.
+///
+/// # Original
+/// - Ghidra: `FUN_8008af10` at `0x8008AF10` (108 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008af10_FUN_8008af10.c`
+/// - observed: the two `+0x18` size loads and the three calls below.
+///
+/// # Arguments
+/// - `this`: stage block object.
+///
+/// # Side effects
+/// Writes the texture pointer at `+0x14`.
+///
+/// # Safety
+/// `this..this+0x1C` must be writable; the allocator must be live.
+///
+/// # Confidence
+/// medium - call roles are inferred from the GX texture-object shape.
+pub unsafe fn stage_block_texture_init(this: usize) {
+    let size = read_u32(this + 0x18) & 0xffff;
+    let texture = platform::call5(GX_TEX_ALLOC, size, size, 5, 0, 0);
+    let descriptor = platform::call2(GX_TEX_DESCRIPTOR_ALLOC, texture + 0x20, 0x20);
+    write_u32(this + 0x14, descriptor);
+    let size_again = read_u32(this + 0x18) & 0xffff;
+    platform::call5(GX_TEX_INIT, descriptor, 5, 0, size_again, size_again);
+}
+
+/// Loads the coin model selected by `+0x24` and binds its animation.
+///
+/// `+0x24` indexes the overlapping `0x802F00D0` pointer triples; the three
+/// words are the resource name, the BRRES name and the model name. The model
+/// is created at `+0x0C` and finished at `+0x08`.
+///
+/// # Original
+/// - Ghidra: `FUN_8008af80` at `0x8008AF80` (168 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008af80_FUN_8008af80.c`
+/// - observed: `0x800DF180(archive+4, triple[0], triple[1])`,
+///   `0x80239E30(&resource, triple[2])`, `0x8016A3A0(this+8, &model, arg2,
+///   0x20, 1, 0)`, `0x80064BF0(this+8)`.
+///
+/// # Arguments
+/// - `this`: stage block object.
+/// - `arg2`: animation/object argument forwarded to `0x8016A3A0`.
+///
+/// # Safety
+/// The archive manager must be mounted and the triple table readable.
+///
+/// # Confidence
+/// high - the triple indexing and all four calls are explicit.
+pub unsafe fn stage_block_coin_models_load(this: usize, arg2: u32) {
+    let index = read_u32(this + 0x24) as usize;
+    let triple = COIN_RESOURCE_TRIPLES + index * 0xc;
+    let archive = read_u32(G_ARC_MANAGER) as usize + 4;
+    // observed: the C local is `undefined4 local_14[2]`, passed by address.
+    let mut resource = crate::platform::GuestLocal::new( [0u32;
+ 2]);
+    resource[0] = platform::call3(
+        ARC_LOAD_SUB_18,
+        archive as u32,
+        read_u32(triple),
+        read_u32(triple + 4),
+    );
+    let mut model = crate::platform::GuestLocal::new( [0u32;
+ 1]);
+    model[0] = platform::call2(
+        J3D_MODEL_CREATE_18,
+        resource.as_ptr() as u32,
+        read_u32(triple + 8),
+    );
+    platform::call6(
+        J3D_SETUP_18,
+        (this + 8) as u32,
+        model.as_ptr() as u32,
+        arg2,
+        0x20,
+        1,
+        0,
+    );
+    platform::call1(J3D_FINISH_18, (this + 8) as u32);
+}
+
+/// Initialises a stage block's texture and coin/block model.
+///
+/// # Original
+/// - Ghidra: `FUN_8008a6d0` at `0x8008A6D0` (156 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008a6d0_FUN_8008a6d0.c`
+/// - observed: on success writes `+0x24 = param_3`, `+0x18 = 0x20`, calls
+///   `0x8008AF10(this)`, `0x8008AF80(this,param_2)`,
+///   `FUN_8016a2a0(this,0,0x7F)` and `FUN_8016a0f0(this,7,1)`.
+///
+/// # Arguments
+/// - `this`: block object.
+/// - `resource`: resource handle passed to the model loader.
+/// - `model_index`: coin/block model selector stored at `+0x24`.
+///
+/// # Returns
+/// `1` on success.
+///
+/// # Safety
+/// `this..this+0x28` writable; the texture/model loaders live.
+///
+/// # Confidence
+/// high - the in-batch callees are known and all stores are literal.
+pub unsafe fn stage_block_init(this: usize, resource: u32, model_index: u32) -> u32 {
+    let created = platform::call3(TILEMAP_CREATE_BUFFER, this as u32, resource, 0);
+    if created != 0 {
+        write_u32(this + 0x24, model_index);
+        write_u32(this + 0x18, 0x20);
+        stage_block_texture_init(this);
+        stage_block_coin_models_load(this, resource);
+        platform::call3(0x8016_A2A0, this as u32, 0, 0x7f);
+        platform::call3(0x8016_A0F0, this as u32, 7, 1);
+    }
+    (created != 0) as u32
+}
+
+/// Places a stage-block actor: builds its matrix and programs four slots.
+///
+/// # Original
+/// - Ghidra: `FUN_8008a780` at `0x8008A780` (344 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008a780_FUN_8008a780.c`
+/// - observed: `FUN_801c0bd0(0.0f,0.0f,-128.0f,&matrix)`;
+///   `FUN_8016edd0(&matrix,&angle)` with the `u16` from `r13-0x57FE`;
+///   interface test through slot `+8` with `&DAT_802f8ff0`; then
+///   `FUN_802574e0(object,0,&matrix)`, three `+0xDC..+0xE4` writes of
+///   `1.5f`, and four `+0xC` virtual calls with selectors `1,4,2,6`.
+///
+/// # Arguments
+/// - `this`: block object; `+0x0C` holds the interface pointer.
+/// - `arg`: forwarded as the fourth argument of the selector-4 call.
+///
+/// # Safety
+/// `this+0x0C` must point at a live object and the vtable slots callable.
+///
+/// # Confidence
+/// medium - the matrix calls and stores are observed; the slot meanings are
+/// inferred from their selectors.
+pub unsafe fn stage_block_actor_setup(this: usize, arg: u32) {
+    let mut matrix = crate::platform::GuestLocal::new( [0u32;
+ 12]);
+    call3_f32_ptr(
+        0x801C_0BD0,
+        0.0,
+        0.0,
+        read_f32(W23_F_MINUS_128),
+        matrix.as_mut_ptr() as u32,
+    );
+    let mut angle = crate::platform::GuestLocal::new( [0u16;
+ 2]);
+    angle[0] = read_u16(W23_G_BLOCK_ANGLE);
+    platform::call2(0x8016_EDD0, matrix.as_mut_ptr() as u32, angle.as_ptr() as u32);
+    let object = read_u32(this + 0x0c) as usize;
+    let mut found = false;
+    if object != 0 {
+        let mut descriptor = crate::platform::GuestLocal::new( W23_TYPE_DESC_B as u32);
+        let result = call_vtable_slot2(
+            object,
+            8,
+            (descriptor.as_mut_ptr() as *mut u32) as u32,
+        );
+        if result != 0 {
+            found = true;
+        }
+    }
+    let target = if found { object } else { 0 };
+    platform::call3(0x8025_74E0, target as u32, 0, matrix.as_ptr() as u32);
+    let scale = read_u32(W23_F_ONE_AND_HALF);
+    write_u32(target + 0xdc, scale);
+    write_u32(target + 0xe0, scale);
+    write_u32(target + 0xe4, scale);
+    let vtable = read_u32(target) as usize;
+    let setter = read_u32(vtable + 0x0c) as usize;
+    platform::call4(setter, target as u32, 1, 0, 0);
+    platform::call4(setter, target as u32, 4, 0, arg);
+    platform::call4(setter, target as u32, 2, 0, 0);
+    platform::call4(setter, target as u32, 6, 0, 0);
+}
+
+/// Programs the stage block's fixed GX state block.
+///
+/// # Original
+/// - Ghidra: `FUN_8008a9c0` at `0x8008A9C0` (672 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008a9c0_FUN_8008a9c0.c`
+/// - observed: the long literal call sequence from `0x801C4070` through
+///   `0x801C5570(0x80,0,4)`, ending with `_DAT_cc008000 = [r2-0x70B0]`
+///   (`-10000.0f`).
+///
+/// # Arguments
+/// - `_this`: unused by the original body.
+/// - `viewport`: pointer read once for `0x801C8430(1, *viewport)`.
+/// - `layer`: selector passed to `0x801C9940`.
+///
+/// # Side effects
+/// Programs the GX pipeline and writes one float to the FIFO at
+/// `0xCC008000`.
+///
+/// # Safety
+/// `viewport` must be readable and the GX device initialised.
+///
+/// # Confidence
+/// high - every call and its literal arguments are visible; only the GX state
+/// names are unknown.
+pub unsafe fn stage_block_gx_state(_this: usize, viewport: usize, layer: u32) {
+    platform::call0(0x801C_4070);
+    platform::call2(0x801C_37C0, 9, 1);
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
+    platform::call1(0x801C_6AC0, 1);
+    platform::call7(0x801C_6AF0, 4, 0, 0, 0, 1, 2, 2);
+    platform::call1(0x801C_4A20, 0);
+    platform::call1(0x801C_8110, 0);
+    platform::call1(0x801C_88F0, 1);
+    platform::call1(0x801C_8130, 0);
+    platform::call4(0x801C_8790, 0, 0xff, 0xff, 4);
+    platform::call5(0x801C_82F0, 0, 0x0f, 0x0c, 2, 0x0f);
+    platform::call6(0x801C_8370, 0, 0, 0, 0, 1, 0);
+    platform::call5(0x801C_8330, 0, 7, 7, 7, 7);
+    platform::call6(0x801C_83D0, 0, 0, 0, 0, 1, 0);
+    platform::call1(0x801C_8EB0, 1);
+    platform::call4(0x801C_8DC0, 1, 1, 0, 0x0f);
+    platform::call3(0x801C_8E70, 1, 7, 1);
+    platform::call5(0x801C_86C0, 7, 0, 0, 7, 0);
+    platform::call1(0x802D_2F80, 1);
+    platform::call1(0x802D_2F20, 1);
+    let mut colour = crate::platform::GuestLocal::new( [0u32;
+ 1]);
+    let grey = read_f32(F_GX_SCALE) as f64;
+    call4_f64_2(
+        0x801C_8920,
+        grey,
+        grey,
+        grey,
+        grey,
+        0,
+        colour.as_mut_ptr() as u32,
+    );
+    platform::call3(0x801C_8CB0, 0, 0, 0);
+    platform::call1(0x801C_5860, 0);
+    platform::call1(0x801C_8F90, 1);
+    platform::call1(0x801C_9D60, 0);
+    platform::call2(0x801C_9940, layer, 0);
+    platform::call1(0x801C_9A60, 0);
+    let mut word = crate::platform::GuestLocal::new( read_u32(viewport));
+    platform::call2(0x801C_8430, 1, (word.as_mut_ptr() as *mut u32) as u32);
+    platform::call3(0x801C_5570, 0x80, 0, 4);
+    write_u32(0xCC00_8000, read_u32(W23_F_MINUS_10000));
+}
+
+// ---------------------------------------------------------------------------
+// 0x8008AC60
+// ---------------------------------------------------------------------------
+
+/// Applies the stage block's viewport and two render matrices.
+///
+/// The function snapshots the camera into a 72-byte stack object, builds the
+/// stage block's projection matrix from the signed screen x and the current
+/// height plus `32.0f`, submits it through `0x801C9C10`, and then builds the
+/// colour matrix from the three BSS vectors at `0x80377DC8`/`0x80377DE0`/
+/// `0x80377DEC`. One of the two colour words at `0x8042BFE0` is selected by
+/// `this+0x24`, the block GX state is programmed, and the two actor matrices
+/// are applied before the camera is restored.
+///
+/// # Original
+/// - Ghidra: `FUN_8008ac60` at `0x8008AC60` (684 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008ac60_FUN_8008ac60.c`
+/// - observed: `0x801C1350` takes the six doubles
+///   `(0.5*x, -0.5*x, -0.5*x, 0.5*x, 3600, 20000)`; `0x801C9C10` takes
+///   `(3600, height+32, x, x, 3600, 1)`; `0x802BE580` is called twice with the
+///   same eight colour floats.
+///
+/// # Arguments
+/// - `this`: stage block; `+0x18` is the signed screen x, `+0x24` selects the
+///   colour word, `+0x1C`/`+0x20` receive the viewport origin.
+///
+/// # Side effects
+/// Writes `+0x1C`/`+0x20`, emits GX state, and runs the block's render
+/// helpers.
+///
+/// # Safety
+/// `this` must be a live stage block; the camera helper must be callable.
+///
+/// # Confidence
+/// medium - the matrix arguments and the two double conversions are literal;
+/// the three BSS colour vectors are initialised elsewhere, so their values
+/// are read at runtime.
+pub unsafe fn stage_block_render_apply(this: usize) {
+    let mut camera = crate::platform::GuestLocal::new( [0u32;
+ 18]);
+    // observed: 0x8008A230 fills the 72-byte camera snapshot.
+    stage_camera_submit(camera.as_mut_ptr() as usize);
+    let screen = call0_ret(0x8024_D5D0) as usize;
+    let signed_x = read_u32(this + 0x18) as i32 as f32;
+    let height = read_u16(screen + 6) as f32;
+    write_f32(this + 0x1C, read_f32(W31_F_3600_B));
+    write_f32(this + 0x20, read_f32(W31_F_32) + height);
+    let mut projection = crate::platform::GuestLocal::new( [0u32;
+ 16]);
+    call6_f64_ptr(
+        0x801C_1350,
+        0.5 * signed_x as f64,
+        -(0.5 * signed_x as f64),
+        -(0.5 * signed_x as f64),
+        0.5 * signed_x as f64,
+        read_f32(W31_F_3600_B) as f64,
+        read_f32(W31_F_20000) as f64,
+        projection.as_mut_ptr() as u32,
+    );
+    platform::call2(0x801C_9840, projection.as_ptr() as u32, 1);
+    call6_f64(
+        0x801C_9C10,
+        read_f32(this + 0x1C) as f64,
+        read_f32(this + 0x20) as f64,
+        signed_x as f64,
+        signed_x as f64,
+        read_f32(W31_F_3600_B) as f64,
+        read_f32(W31_F_ONE_C) as f64,
+    );
+    let word5 = call1_f64_i32(0x802D_CC4C, signed_x as f64);
+    let word6 = call1_f64_i32(0x802D_CC4C, signed_x as f64);
+    let word7 = call1_f64_i32(0x802D_CC4C, read_f32(this + 0x20) as f64);
+    let word8 = call1_f64_i32(0x802D_CC4C, read_f32(this + 0x1C) as f64);
+    platform::call4(
+        0x801C_9C60,
+        word8 as u32,
+        word7 as u32,
+        word6 as u32,
+        word5 as u32,
+    );
+    let mut colours = crate::platform::GuestLocal::new( [0u32;
+ 8]);
+    colours[0] = read_u32(0x8037_7DEC);
+    colours[1] = read_u32(0x8037_7DF0);
+    colours[2] = read_u32(0x8037_7DF4);
+    colours[3] = read_u32(0x8037_7DE0);
+    colours[4] = read_u32(0x8037_7DE4);
+    colours[5] = read_u32(0x8037_7DE8);
+    colours[6] = read_u32(0x8037_7DC8);
+    colours[7] = read_u32(0x8037_7DCC);
+    let mut result = crate::platform::GuestLocal::new( [0f32;
+ 8]);
+    platform::call4(
+        0x801C_0DA0,
+        result.as_mut_ptr() as u32,
+        colours.as_ptr() as u32,
+        (colours.as_ptr() as usize + 3 * 4) as u32,
+        (colours.as_ptr() as usize + 6 * 4) as u32,
+    );
+    let mut selector = [0u32;
+ 2];
+    selector[0] = read_u32(W31_COLOUR_WORDS);
+    selector[1] = read_u32(W31_COLOUR_WORDS + 4);
+    let chosen = selector[read_u32(this + 0x24) as usize];
+    let mut matrix = crate::platform::GuestLocal::new( [0u32;
+ 12]);
+    call8_f64_ptr(
+        0x802B_E580,
+        result[0] as f64,
+        result[1] as f64,
+        result[2] as f64,
+        result[3] as f64,
+        result[4] as f64,
+        result[5] as f64,
+        result[6] as f64,
+        result[7] as f64,
+        matrix.as_mut_ptr() as u32,
+    );
+    let mut viewport = crate::platform::GuestLocal::new( [chosen]);
+    stage_block_gx_state(this, viewport.as_mut_ptr() as usize, matrix.as_ptr() as u32);
+    platform::call1(0x8024_D5E0, 0x7FF);
+    call8_f64_ptr(
+        0x802B_E580,
+        result[0] as f64,
+        result[1] as f64,
+        result[2] as f64,
+        result[3] as f64,
+        result[4] as f64,
+        result[5] as f64,
+        result[6] as f64,
+        result[7] as f64,
+        matrix.as_mut_ptr() as u32,
+    );
+    stage_block_actor_setup(this, matrix.as_ptr() as u32);
+    stage_block_fill_rect(this);
+    stage_camera_apply(camera.as_mut_ptr() as usize);
+    platform::call1(0x802D_2F80, 0);
+}

@@ -9826,7 +9826,7 @@ unsafe fn n_80008440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::init_150_node_array(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::framework::d3d::init_150_node_array(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -9838,7 +9838,7 @@ unsafe fn n_800099d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::init_500_node_array(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::framework::d3d::init_500_node_array(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -9850,7 +9850,7 @@ unsafe fn n_8000f270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::actor::fn_8000f270(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32))
+        u32::from(nsmbw::scenes::proc_share_proc::fn_8000f270(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32))
     })
 }
 
@@ -9862,7 +9862,7 @@ unsafe fn n_8000f460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8000f460(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::rail_scn_group::fn_8000f460(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -9874,7 +9874,7 @@ unsafe fn n_8000f4b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8000f4b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32) as u32
+        nsmbw::stage::rail_scn_group::fn_8000f4b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32) as u32
     })
 }
 
@@ -9886,7 +9886,7 @@ unsafe fn n_8000f570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8000f570(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize);
+        nsmbw::stage::rail_scn_group::fn_8000f570(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize);
         0
     })
 }
@@ -9899,7 +9899,7 @@ unsafe fn n_8000fbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8000fbf0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::vec3::fn_8000fbf0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -9911,7 +9911,7 @@ unsafe fn n_80014200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80014200(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::world_map::lib_::fn_80014200(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -9923,7 +9923,7 @@ unsafe fn n_80014240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80014240(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::world_map::course_select_guide::fn_80014240(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -9935,7 +9935,7 @@ unsafe fn n_800145f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800145f0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::panel_obj_list::fn_800145f0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -9947,7 +9947,7 @@ unsafe fn n_80014640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80014640(gprs[3] as usize) as u32
+        nsmbw::stage::panel_obj_list::fn_80014640(gprs[3] as usize) as u32
     })
 }
 
@@ -9959,7 +9959,7 @@ unsafe fn n_800146b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800146b0(fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, gprs[3] as usize);
+        nsmbw::stage::panel_obj_list::fn_800146b0(fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, gprs[3] as usize);
         0
     })
 }
@@ -9972,7 +9972,7 @@ unsafe fn n_800146f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800146f0(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as u16);
+        nsmbw::stage::panel_obj_list::fn_800146f0(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as u16);
         0
     })
 }
@@ -9985,7 +9985,7 @@ unsafe fn n_80014710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::actor::fn_80014710(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::panel_obj_list::fn_80014710(gprs[3] as usize) as f64);
         0
     })
 }
@@ -9998,7 +9998,7 @@ unsafe fn n_80014750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::actor::fn_80014750(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::panel_obj_list::fn_80014750(gprs[3] as usize) as f64);
         0
     })
 }
@@ -10011,7 +10011,7 @@ unsafe fn n_800147a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800147a0(gprs[3] as usize) as u32
+        nsmbw::stage::panel_obj_list::fn_800147a0(gprs[3] as usize) as u32
     })
 }
 
@@ -10023,7 +10023,7 @@ unsafe fn n_800147e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800147e0(gprs[3] as usize) as u32
+        nsmbw::stage::panel_obj_list::fn_800147e0(gprs[3] as usize) as u32
     })
 }
 
@@ -10035,7 +10035,7 @@ unsafe fn n_80014820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80014820(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::panel_obj_mgr::fn_80014820(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -10048,7 +10048,7 @@ unsafe fn n_80014860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80014860(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::panel_obj_mgr::fn_80014860(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -10061,7 +10061,7 @@ unsafe fn n_800148b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800148b0(gprs[3] as usize);
+        nsmbw::stage::panel_obj_mgr::fn_800148b0(gprs[3] as usize);
         0
     })
 }
@@ -10074,7 +10074,7 @@ unsafe fn n_80014910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80014910(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::panel_obj_mgr::fn_80014910(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10086,7 +10086,7 @@ unsafe fn n_80014970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80014970(gprs[3] as usize) as u32
+        nsmbw::framework::simple_capture::fn_80014970(gprs[3] as usize) as u32
     })
 }
 
@@ -10098,7 +10098,7 @@ unsafe fn n_800156b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800156b0(gprs[3] as usize);
+        nsmbw::hud::small_score::fn_800156b0(gprs[3] as usize);
         0
     })
 }
@@ -10111,7 +10111,7 @@ unsafe fn n_80015c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80015c10(gprs[3] as usize);
+        nsmbw::hud::small_score::fn_80015c10(gprs[3] as usize);
         0
     })
 }
@@ -10124,7 +10124,7 @@ unsafe fn n_80017060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80017060(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_error_info::fn_80017060(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10136,7 +10136,7 @@ unsafe fn n_80017170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80017170(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_error_info::fn_80017170(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10148,7 +10148,7 @@ unsafe fn n_80017bb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80017bb0(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017bb0(gprs[3] as usize);
         0
     })
 }
@@ -10161,7 +10161,7 @@ unsafe fn n_80017d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80017d00(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017d00(gprs[3] as usize);
         0
     })
 }
@@ -10174,7 +10174,7 @@ unsafe fn n_80017ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80017ee0(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017ee0(gprs[3] as usize);
         0
     })
 }
@@ -10187,7 +10187,7 @@ unsafe fn n_80017f70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80017f70(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017f70(gprs[3] as usize);
         0
     })
 }
@@ -10200,7 +10200,7 @@ unsafe fn n_80017fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80017fd0(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017fd0(gprs[3] as usize);
         0
     })
 }
@@ -10213,7 +10213,7 @@ unsafe fn n_80018bb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80018bb0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_error_info::fn_80018bb0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10225,7 +10225,7 @@ unsafe fn n_80018d50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80018d50(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_nunchuk::fn_80018d50(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10237,7 +10237,7 @@ unsafe fn n_80018ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80018ea0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_nunchuk::fn_80018ea0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10249,7 +10249,7 @@ unsafe fn n_80019080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80019080(gprs[3] as usize);
+        nsmbw::menus::warning_nunchuk::fn_80019080(gprs[3] as usize);
         0
     })
 }
@@ -10262,7 +10262,7 @@ unsafe fn n_800190f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800190f0(gprs[3] as usize);
+        nsmbw::menus::warning_nunchuk::fn_800190f0(gprs[3] as usize);
         0
     })
 }
@@ -10275,7 +10275,7 @@ unsafe fn n_80019140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80019140(gprs[3] as usize);
+        nsmbw::menus::warning_nunchuk::fn_80019140(gprs[3] as usize);
         0
     })
 }
@@ -10288,7 +10288,7 @@ unsafe fn n_80019200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80019200(gprs[3] as usize);
+        nsmbw::menus::warning_nunchuk::fn_80019200(gprs[3] as usize);
         0
     })
 }
@@ -10301,7 +10301,7 @@ unsafe fn n_800192f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_800192f0(gprs[3] as usize);
+        nsmbw::menus::warning_nunchuk::fn_800192f0(gprs[3] as usize);
         0
     })
 }
@@ -10314,7 +10314,7 @@ unsafe fn n_80019360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80019360(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::menus::warning_nunchuk::fn_80019360(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -10327,7 +10327,7 @@ unsafe fn n_80019380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80019380(gprs[3] as usize);
+        nsmbw::menus::warning_nunchuk::fn_80019380(gprs[3] as usize);
         0
     })
 }
@@ -10340,7 +10340,7 @@ unsafe fn n_80019390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80019390(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::menus::warning_nunchuk::fn_80019390(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -10352,7 +10352,7 @@ unsafe fn n_80019990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80019990(gprs[3] as usize) as u32
+        nsmbw::menus::warning_other::fn_80019990(gprs[3] as usize) as u32
     })
 }
 
@@ -10364,7 +10364,7 @@ unsafe fn n_80019c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_80019c10(gprs[3] as usize) as u32
+        nsmbw::menus::warning_other::fn_80019c10(gprs[3] as usize) as u32
     })
 }
 
@@ -10376,7 +10376,7 @@ unsafe fn n_8001df60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8001df60(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::bullet::fn_8001df60(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -10389,7 +10389,7 @@ unsafe fn n_8001e0b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8001e0b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::enemies::bullet::fn_8001e0b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -10401,7 +10401,7 @@ unsafe fn n_8001e100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8001e100(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::enemies::bullet::fn_8001e100(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -10413,7 +10413,7 @@ unsafe fn n_8001e1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8001e1c0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::enemies::bullet::fn_8001e1c0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -10425,7 +10425,7 @@ unsafe fn n_8001e2e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8001e2e0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::enemies::bullet::fn_8001e2e0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -10437,7 +10437,7 @@ unsafe fn n_8001e400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8001e400(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::enemies::bullet::fn_8001e400(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -10449,7 +10449,7 @@ unsafe fn n_8001e520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8001e520(gprs[3] as usize) as u32
+        nsmbw::enemies::bullet::fn_8001e520(gprs[3] as usize) as u32
     })
 }
 
@@ -10461,7 +10461,7 @@ unsafe fn n_8001e850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::actor::fn_8001e850(gprs[3] as u32, gprs[4] as usize);
+        nsmbw::enemies::bullet::fn_8001e850(gprs[3] as u32, gprs[4] as usize);
         0
     })
 }
@@ -10536,7 +10536,7 @@ unsafe fn n_8000d0a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000d0a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as i32);
+        nsmbw::framework::d3d::fn_8000d0a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as i32);
         0
     })
 }
@@ -10549,7 +10549,7 @@ unsafe fn n_8000d190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000d190(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::framework::d3d::fn_8000d190(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -10562,7 +10562,7 @@ unsafe fn n_8000d260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000d260(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::framework::d3d::fn_8000d260(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -10575,7 +10575,7 @@ unsafe fn n_8000d3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000d3b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::framework::d3d::fn_8000d3b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -10588,7 +10588,7 @@ unsafe fn n_8000d5b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000d5b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::framework::d3d::fn_8000d5b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -10600,7 +10600,7 @@ unsafe fn n_8000d660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000d660(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
+        nsmbw::framework::d3d::fn_8000d660(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
         0
     })
 }
@@ -10613,7 +10613,7 @@ unsafe fn n_8000d7e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000d7e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::framework::d3d::fn_8000d7e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -10626,7 +10626,7 @@ unsafe fn n_8000de70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000de70(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::framework::d3d::fn_8000de70(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -10638,7 +10638,7 @@ unsafe fn n_8000e030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::path::fn_8000e030(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::framework::d3d::fn_8000e030(gprs[3] as usize) as f64);
         0
     })
 }
@@ -10651,7 +10651,7 @@ unsafe fn n_8000e840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000e840(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::framework::d3d::fn_8000e840(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -10663,7 +10663,7 @@ unsafe fn n_8000f0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000f0f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::framework::d3d::fn_8000f0f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -10676,7 +10676,7 @@ unsafe fn n_8000f370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::path::fn_8000f370(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32))
+        u32::from(nsmbw::scenes::scn_group_share_proc::fn_8000f370(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32))
     })
 }
 
@@ -10688,7 +10688,7 @@ unsafe fn n_8000fc30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000fc30(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_8000fc30(gprs[3] as usize);
         0
     })
 }
@@ -10701,7 +10701,7 @@ unsafe fn n_8000fe90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000fe90(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::state::fn_8000fe90(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10713,7 +10713,7 @@ unsafe fn n_8000fed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000fed0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::state::fn_8000fed0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10725,7 +10725,7 @@ unsafe fn n_8000ff10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000ff10(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::state::fn_8000ff10(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10737,7 +10737,7 @@ unsafe fn n_8000ffb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000ffb0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::state::fn_8000ffb0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10749,7 +10749,7 @@ unsafe fn n_8000fff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_8000fff0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::world_map::course_select_guide::fn_8000fff0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10761,7 +10761,7 @@ unsafe fn n_80010030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_80010030(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::world_map::course_select_guide::fn_80010030(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -10773,7 +10773,7 @@ unsafe fn n_800105c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_800105c0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800105c0(gprs[3] as usize);
         0
     })
 }
@@ -10786,7 +10786,7 @@ unsafe fn n_800108c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_800108c0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800108c0(gprs[3] as usize);
         0
     })
 }
@@ -10799,7 +10799,7 @@ unsafe fn n_80010f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_80010f40(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::world_map::course_select_guide::fn_80010f40(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -10811,7 +10811,7 @@ unsafe fn n_80011020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_80011020(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011020(gprs[3] as usize);
         0
     })
 }
@@ -10824,7 +10824,7 @@ unsafe fn n_80011120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_80011120(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011120(gprs[3] as usize);
         0
     })
 }
@@ -10837,7 +10837,7 @@ unsafe fn n_80011180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_80011180(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011180(gprs[3] as usize);
         0
     })
 }
@@ -10850,7 +10850,7 @@ unsafe fn n_800112c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_800112c0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800112c0(gprs[3] as usize);
         0
     })
 }
@@ -10863,7 +10863,7 @@ unsafe fn n_80011310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_80011310(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011310(gprs[3] as usize);
         0
     })
 }
@@ -10876,7 +10876,7 @@ unsafe fn n_800113e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_800113e0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800113e0(gprs[3] as usize);
         0
     })
 }
@@ -10889,7 +10889,7 @@ unsafe fn n_80011470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_80011470(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011470(gprs[3] as usize);
         0
     })
 }
@@ -10902,7 +10902,7 @@ unsafe fn n_800114e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_800114e0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800114e0(gprs[3] as usize);
         0
     })
 }
@@ -10915,7 +10915,7 @@ unsafe fn n_800115c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_800115c0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800115c0(gprs[3] as usize);
         0
     })
 }
@@ -10928,7 +10928,7 @@ unsafe fn n_800126a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::path::fn_800126a0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800126a0(gprs[3] as usize);
         0
     })
 }
@@ -10941,7 +10941,7 @@ unsafe fn n_800408f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800408f0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::spiny_base::fn_800408f0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -10954,7 +10954,7 @@ unsafe fn n_80040de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80040de0(gprs[3] as usize) as u32
+        nsmbw::objects::fire_ball_base::fn_80040de0(gprs[3] as usize) as u32
     })
 }
 
@@ -10966,7 +10966,7 @@ unsafe fn n_80040e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80040e70(gprs[3] as usize);
+        nsmbw::objects::fire_ball_base::fn_80040e70(gprs[3] as usize);
         0
     })
 }
@@ -10979,7 +10979,7 @@ unsafe fn n_80040ec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80040ec0(gprs[3] as usize);
+        nsmbw::objects::fire_ball_base::fn_80040ec0(gprs[3] as usize);
         0
     })
 }
@@ -10992,7 +10992,7 @@ unsafe fn n_80040f70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80040f70(gprs[3] as usize);
+        nsmbw::objects::fire_ball_base::fn_80040f70(gprs[3] as usize);
         0
     })
 }
@@ -11005,7 +11005,7 @@ unsafe fn n_800410f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800410f0(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::objects::fire_ball_base::fn_800410f0(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -11018,7 +11018,7 @@ unsafe fn n_800414a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800414a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::circle_light_mask::fn_800414a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11030,7 +11030,7 @@ unsafe fn n_800418c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800418c0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::fire_ball_base::fn_800418c0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11042,7 +11042,7 @@ unsafe fn n_80041a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80041a00(gprs[3] as usize) as u32
+        nsmbw::objects::fire_ball_base::fn_80041a00(gprs[3] as usize) as u32
     })
 }
 
@@ -11054,7 +11054,7 @@ unsafe fn n_80041ae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_80041ae0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::objects::fire_ball_base::fn_80041ae0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -11066,7 +11066,7 @@ unsafe fn n_80041ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80041ba0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::fire_ball_base::fn_80041ba0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -11079,7 +11079,7 @@ unsafe fn n_80041bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80041bd0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::fire_ball_base::fn_80041bd0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -11092,7 +11092,7 @@ unsafe fn n_80042480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80042480(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::lifts::ice_ashiba_base::fn_80042480(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -11105,7 +11105,7 @@ unsafe fn n_80042650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80042650(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::lifts::ice_ashiba_base::fn_80042650(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -11118,7 +11118,7 @@ unsafe fn n_80043430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80043430(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::lifts::lift_down_on_base::fn_80043430(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11130,7 +11130,7 @@ unsafe fn n_80043490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80043490(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::lifts::lift_down_on_base::fn_80043490(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11142,7 +11142,7 @@ unsafe fn n_800435d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800435d0(gprs[3] as usize) as u32
+        nsmbw::objects::lifts::lift_down_on_base::fn_800435d0(gprs[3] as usize) as u32
     })
 }
 
@@ -11154,7 +11154,7 @@ unsafe fn n_800436b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_800436b0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::objects::lifts::lift_down_on_base::fn_800436b0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -11166,7 +11166,7 @@ unsafe fn n_80043770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80043770(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::lifts::lift_down_on_base::fn_80043770(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -11179,7 +11179,7 @@ unsafe fn n_800437a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800437a0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::lifts::lift_down_on_base::fn_800437a0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -11192,7 +11192,7 @@ unsafe fn n_800437d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800437d0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::lifts::lift_main::fn_800437d0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -11205,7 +11205,7 @@ unsafe fn n_80043cd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_80043cd0(gprs[3] as usize, gprs[4] as u8))
+        u32::from(nsmbw::objects::lifts::lift_remocon_main::fn_80043cd0(gprs[3] as usize, gprs[4] as u8))
     })
 }
 
@@ -11217,7 +11217,7 @@ unsafe fn n_80043da0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80043da0(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::objects::lifts::lift_remocon_main::fn_80043da0(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -11230,7 +11230,7 @@ unsafe fn n_80043e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80043e60(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::objects::lifts::lift_remocon_main::fn_80043e60(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -11243,7 +11243,7 @@ unsafe fn n_80043eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80043eb0(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::objects::lifts::lift_remocon_main::fn_80043eb0(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -11256,7 +11256,7 @@ unsafe fn n_800440c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800440c0(gprs[3] as u32, gprs[4] as usize);
+        nsmbw::objects::lifts::lift_remocon_main::fn_800440c0(gprs[3] as u32, gprs[4] as usize);
         0
     })
 }
@@ -11269,7 +11269,7 @@ unsafe fn n_800441e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800441e0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::objects::lifts::lift_remocon_main::fn_800441e0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -11281,7 +11281,7 @@ unsafe fn n_80044390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80044390(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::lifts::lift_remocon_main::fn_80044390(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11293,7 +11293,7 @@ unsafe fn n_80044460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80044460(gprs[3] as usize);
+        nsmbw::objects::pipes::move_pipe::fn_80044460(gprs[3] as usize);
         0
     })
 }
@@ -11306,7 +11306,7 @@ unsafe fn n_80044550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80044550(gprs[3] as usize);
+        nsmbw::objects::pipes::move_pipe::fn_80044550(gprs[3] as usize);
         0
     })
 }
@@ -11319,7 +11319,7 @@ unsafe fn n_800448a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800448a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::pipes::move_pipe::fn_800448a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11331,7 +11331,7 @@ unsafe fn n_80044e50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80044e50(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::net_enemy::fn_80044e50(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11343,7 +11343,7 @@ unsafe fn n_80044eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80044eb0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::net_enemy::fn_80044eb0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11355,7 +11355,7 @@ unsafe fn n_80044ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80044ff0(gprs[3] as usize) as u32
+        nsmbw::objects::net_enemy::fn_80044ff0(gprs[3] as usize) as u32
     })
 }
 
@@ -11367,7 +11367,7 @@ unsafe fn n_800450d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_800450d0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::objects::net_enemy::fn_800450d0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -11379,7 +11379,7 @@ unsafe fn n_80045190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80045190(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::net_enemy::fn_80045190(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -11392,7 +11392,7 @@ unsafe fn n_800451c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800451c0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::net_enemy::fn_800451c0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -11405,7 +11405,7 @@ unsafe fn n_80045710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80045710(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::objects::pipes::obj_pipe_base::fn_80045710(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -11418,7 +11418,7 @@ unsafe fn n_800459f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800459f0(gprs[3] as usize);
+        nsmbw::objects::pipes::obj_pipe_base::fn_800459f0(gprs[3] as usize);
         0
     })
 }
@@ -11431,7 +11431,7 @@ unsafe fn n_80045b10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80045b10(gprs[3] as usize) as u32
+        nsmbw::objects::pipes::obj_pipe_base::fn_80045b10(gprs[3] as usize) as u32
     })
 }
 
@@ -11443,7 +11443,7 @@ unsafe fn n_80045d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80045d00(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::objects::pipes::obj_pipe_base::fn_80045d00(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -11456,7 +11456,7 @@ unsafe fn n_80045ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80045ef0(gprs[3] as usize) as u32
+        nsmbw::stage::obj_spin_child_base::fn_80045ef0(gprs[3] as usize) as u32
     })
 }
 
@@ -11468,7 +11468,7 @@ unsafe fn n_80046070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80046070(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::spin_child_base::fn_80046070(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11480,7 +11480,7 @@ unsafe fn n_800460d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800460d0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800460d0(gprs[3] as usize);
         0
     })
 }
@@ -11493,7 +11493,7 @@ unsafe fn n_80046410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80046410(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::ef::fn_80046410(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11505,7 +11505,7 @@ unsafe fn n_80046670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80046670(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player_base::fn_80046670(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11517,7 +11517,7 @@ unsafe fn n_800466b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800466b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player_base::fn_800466b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11529,7 +11529,7 @@ unsafe fn n_800467c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800467c0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player_base::fn_800467c0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -11541,7 +11541,7 @@ unsafe fn n_80046a50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80046a50(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80046a50(gprs[3] as usize) as u32
     })
 }
 
@@ -11553,7 +11553,7 @@ unsafe fn n_80046ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80046ab0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80046ab0(gprs[3] as usize) as u32
     })
 }
 
@@ -11565,7 +11565,7 @@ unsafe fn n_80046fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80046fc0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80046fc0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -11578,7 +11578,7 @@ unsafe fn n_80047190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047190(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80047190(gprs[3] as usize) as u32
     })
 }
 
@@ -11590,7 +11590,7 @@ unsafe fn n_80047390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047390(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player_base::fn_80047390(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -11603,7 +11603,7 @@ unsafe fn n_80047440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047440(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047440(gprs[3] as usize);
         0
     })
 }
@@ -11616,7 +11616,7 @@ unsafe fn n_80047490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047490(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047490(gprs[3] as usize);
         0
     })
 }
@@ -11629,7 +11629,7 @@ unsafe fn n_800474e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800474e0(gprs[3] as usize, gprs[4] as i16, gprs[5] as i16) as u32
+        nsmbw::player::player_base::fn_800474e0(gprs[3] as usize, gprs[4] as i16, gprs[5] as i16) as u32
     })
 }
 
@@ -11641,7 +11641,7 @@ unsafe fn n_80047520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047520(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_80047520(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -11653,7 +11653,7 @@ unsafe fn n_80047530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047530(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047530(gprs[3] as usize);
         0
     })
 }
@@ -11666,7 +11666,7 @@ unsafe fn n_80047580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_80047580(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::player::player_base::fn_80047580(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -11678,7 +11678,7 @@ unsafe fn n_80047630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047630(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047630(gprs[3] as usize);
         0
     })
 }
@@ -11691,7 +11691,7 @@ unsafe fn n_800477a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800477a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800477a0(gprs[3] as usize);
         0
     })
 }
@@ -11704,7 +11704,7 @@ unsafe fn n_800477b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800477b0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800477b0(gprs[3] as usize);
         0
     })
 }
@@ -11717,7 +11717,7 @@ unsafe fn n_80047800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047800(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047800(gprs[3] as usize);
         0
     })
 }
@@ -11730,7 +11730,7 @@ unsafe fn n_80047920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047920(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047920(gprs[3] as usize);
         0
     })
 }
@@ -11743,7 +11743,7 @@ unsafe fn n_800479a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800479a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800479a0(gprs[3] as usize);
         0
     })
 }
@@ -11756,7 +11756,7 @@ unsafe fn n_80047a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047a00(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047a00(gprs[3] as usize);
         0
     })
 }
@@ -11769,7 +11769,7 @@ unsafe fn n_80047ac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047ac0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047ac0(gprs[3] as usize);
         0
     })
 }
@@ -11782,7 +11782,7 @@ unsafe fn n_80047b70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_80047b70(gprs[3] as usize))
+        u32::from(nsmbw::player::player_base::fn_80047b70(gprs[3] as usize))
     })
 }
 
@@ -11794,7 +11794,7 @@ unsafe fn n_80047c40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047c40(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047c40(gprs[3] as usize);
         0
     })
 }
@@ -11807,7 +11807,7 @@ unsafe fn n_80047d10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047d10(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047d10(gprs[3] as usize);
         0
     })
 }
@@ -11820,7 +11820,7 @@ unsafe fn n_80047d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047d60(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80047d60(gprs[3] as usize);
         0
     })
 }
@@ -11833,7 +11833,7 @@ unsafe fn n_80047dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047dc0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80047dc0(gprs[3] as usize) as u32
     })
 }
 
@@ -11845,7 +11845,7 @@ unsafe fn n_80047ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047ee0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80047ee0(gprs[3] as usize) as u32
     })
 }
 
@@ -11857,7 +11857,7 @@ unsafe fn n_80047f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80047f10(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80047f10(gprs[3] as usize) as u32
     })
 }
 
@@ -11869,7 +11869,7 @@ unsafe fn n_800480d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800480d0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800480d0(gprs[3] as usize);
         0
     })
 }
@@ -11882,7 +11882,7 @@ unsafe fn n_80048170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048170(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048170(gprs[3] as usize);
         0
     })
 }
@@ -11895,7 +11895,7 @@ unsafe fn n_80048410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048410(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048410(gprs[3] as usize);
         0
     })
 }
@@ -11908,7 +11908,7 @@ unsafe fn n_800484b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800484b0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800484b0(gprs[3] as usize);
         0
     })
 }
@@ -11921,7 +11921,7 @@ unsafe fn n_80048550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048550(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048550(gprs[3] as usize);
         0
     })
 }
@@ -11934,7 +11934,7 @@ unsafe fn n_800485a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800485a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800485a0(gprs[3] as usize);
         0
     })
 }
@@ -11947,7 +11947,7 @@ unsafe fn n_80048630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048630(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80048630(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -11960,7 +11960,7 @@ unsafe fn n_800488f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800488f0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_800488f0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -11973,7 +11973,7 @@ unsafe fn n_80048a60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048a60(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80048a60(gprs[3] as usize) as u32
     })
 }
 
@@ -11985,7 +11985,7 @@ unsafe fn n_80048ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048ba0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048ba0(gprs[3] as usize);
         0
     })
 }
@@ -11998,7 +11998,7 @@ unsafe fn n_80048c40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048c40(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048c40(gprs[3] as usize);
         0
     })
 }
@@ -12011,7 +12011,7 @@ unsafe fn n_80048c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048c70(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048c70(gprs[3] as usize);
         0
     })
 }
@@ -12024,7 +12024,7 @@ unsafe fn n_80048d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048d70(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048d70(gprs[3] as usize);
         0
     })
 }
@@ -12037,7 +12037,7 @@ unsafe fn n_80048e10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048e10(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048e10(gprs[3] as usize);
         0
     })
 }
@@ -12050,7 +12050,7 @@ unsafe fn n_80048e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048e40(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048e40(gprs[3] as usize);
         0
     })
 }
@@ -12063,7 +12063,7 @@ unsafe fn n_80048eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048eb0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048eb0(gprs[3] as usize);
         0
     })
 }
@@ -12076,7 +12076,7 @@ unsafe fn n_80048f30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048f30(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048f30(gprs[3] as usize);
         0
     })
 }
@@ -12089,7 +12089,7 @@ unsafe fn n_80048fa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80048fa0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80048fa0(gprs[3] as usize);
         0
     })
 }
@@ -12102,7 +12102,7 @@ unsafe fn n_80049050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049050(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049050(gprs[3] as usize);
         0
     })
 }
@@ -12115,7 +12115,7 @@ unsafe fn n_80049110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049110(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049110(gprs[3] as usize);
         0
     })
 }
@@ -12128,7 +12128,7 @@ unsafe fn n_80049180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049180(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049180(gprs[3] as usize);
         0
     })
 }
@@ -12141,7 +12141,7 @@ unsafe fn n_80049540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049540(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049540(gprs[3] as usize);
         0
     })
 }
@@ -12154,7 +12154,7 @@ unsafe fn n_800496d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800496d0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800496d0(gprs[3] as usize);
         0
     })
 }
@@ -12167,7 +12167,7 @@ unsafe fn n_80049760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049760(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049760(gprs[3] as usize);
         0
     })
 }
@@ -12180,7 +12180,7 @@ unsafe fn n_800497e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800497e0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800497e0(gprs[3] as usize);
         0
     })
 }
@@ -12193,7 +12193,7 @@ unsafe fn n_80049880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049880(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049880(gprs[3] as usize);
         0
     })
 }
@@ -12206,7 +12206,7 @@ unsafe fn n_80049940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049940(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049940(gprs[3] as usize);
         0
     })
 }
@@ -12219,7 +12219,7 @@ unsafe fn n_80049ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049ab0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049ab0(gprs[3] as usize);
         0
     })
 }
@@ -12232,7 +12232,7 @@ unsafe fn n_80049c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049c70(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player_base::fn_80049c70(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -12244,7 +12244,7 @@ unsafe fn n_80049d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80049d70(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80049d70(gprs[3] as usize);
         0
     })
 }
@@ -12257,7 +12257,7 @@ unsafe fn n_8004a2c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004a2c0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
+        nsmbw::player::player_base::fn_8004a2c0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
     })
 }
 
@@ -12269,7 +12269,7 @@ unsafe fn n_8004a400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004a400(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004a400(gprs[3] as usize);
         0
     })
 }
@@ -12282,7 +12282,7 @@ unsafe fn n_8004a4d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004a4d0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004a4d0(gprs[3] as usize);
         0
     })
 }
@@ -12295,7 +12295,7 @@ unsafe fn n_8004a790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004a790(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004a790(gprs[3] as usize);
         0
     })
 }
@@ -12308,7 +12308,7 @@ unsafe fn n_8004a830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004a830(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004a830(gprs[3] as usize);
         0
     })
 }
@@ -12321,7 +12321,7 @@ unsafe fn n_8004a8c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004a8c0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004a8c0(gprs[3] as usize);
         0
     })
 }
@@ -12334,7 +12334,7 @@ unsafe fn n_8004a920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004a920(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004a920(gprs[3] as usize) as u32
     })
 }
 
@@ -12346,7 +12346,7 @@ unsafe fn n_8004ac10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004ac10(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004ac10(gprs[3] as usize);
         0
     })
 }
@@ -12359,7 +12359,7 @@ unsafe fn n_8004ad90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004ad90(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004ad90(gprs[3] as usize);
         0
     })
 }
@@ -12372,7 +12372,7 @@ unsafe fn n_8004b160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b160(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004b160(gprs[3] as usize) as u32
     })
 }
 
@@ -12384,7 +12384,7 @@ unsafe fn n_8004b1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b1a0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004b1a0(gprs[3] as usize) as u32
     })
 }
 
@@ -12396,7 +12396,7 @@ unsafe fn n_8004b1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b1c0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004b1c0(gprs[3] as usize) as u32
     })
 }
 
@@ -12408,7 +12408,7 @@ unsafe fn n_8004b290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b290(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004b290(gprs[3] as usize) as u32
     })
 }
 
@@ -12420,7 +12420,7 @@ unsafe fn n_8004b2f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b2f0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004b2f0(gprs[3] as usize) as u32
     })
 }
 
@@ -12432,7 +12432,7 @@ unsafe fn n_8004b380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b380(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004b380(gprs[3] as usize) as u32
     })
 }
 
@@ -12444,7 +12444,7 @@ unsafe fn n_8004b460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_8004b460(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::player::player_base::fn_8004b460(gprs[3] as usize) as f64);
         0
     })
 }
@@ -12457,7 +12457,7 @@ unsafe fn n_8004b4c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_8004b4c0(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::player::player_base::fn_8004b4c0(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
@@ -12470,7 +12470,7 @@ unsafe fn n_8004b520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_8004b520(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::player::player_base::fn_8004b520(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
@@ -12483,7 +12483,7 @@ unsafe fn n_8004b580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_8004b580(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::player::player_base::fn_8004b580(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
@@ -12496,7 +12496,7 @@ unsafe fn n_8004b5e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_8004b5e0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::player::player_base::fn_8004b5e0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -12509,7 +12509,7 @@ unsafe fn n_8004b640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b640(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004b640(gprs[3] as usize) as u32
     })
 }
 
@@ -12521,7 +12521,7 @@ unsafe fn n_8004b730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b730(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004b730(gprs[3] as usize);
         0
     })
 }
@@ -12534,7 +12534,7 @@ unsafe fn n_8004b9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004b9a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004b9a0(gprs[3] as usize);
         0
     })
 }
@@ -12547,7 +12547,7 @@ unsafe fn n_8004ba50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004ba50(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004ba50(gprs[3] as usize);
         0
     })
 }
@@ -12560,7 +12560,7 @@ unsafe fn n_8004bac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004bac0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004bac0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -12573,7 +12573,7 @@ unsafe fn n_8004bc80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004bc80(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004bc80(gprs[3] as usize);
         0
     })
 }
@@ -12586,7 +12586,7 @@ unsafe fn n_8004bf00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004bf00(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_8004bf00(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -12598,7 +12598,7 @@ unsafe fn n_8004c1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004c1e0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004c1e0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -12611,7 +12611,7 @@ unsafe fn n_8004c310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004c310(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004c310(gprs[3] as usize);
         0
     })
 }
@@ -12624,7 +12624,7 @@ unsafe fn n_8004c450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004c450(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004c450(gprs[3] as usize);
         0
     })
 }
@@ -12637,7 +12637,7 @@ unsafe fn n_8004c480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004c480(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004c480(gprs[3] as usize);
         0
     })
 }
@@ -12650,7 +12650,7 @@ unsafe fn n_8004c4f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004c4f0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004c4f0(gprs[3] as usize);
         0
     })
 }
@@ -12663,7 +12663,7 @@ unsafe fn n_8004c560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004c560(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004c560(gprs[3] as usize);
         0
     })
 }
@@ -12676,7 +12676,7 @@ unsafe fn n_8004c620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004c620(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004c620(gprs[3] as usize);
         0
     })
 }
@@ -12689,7 +12689,7 @@ unsafe fn n_8004c780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004c780(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004c780(gprs[3] as usize);
         0
     })
 }
@@ -12702,7 +12702,7 @@ unsafe fn n_8004ca60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004ca60(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004ca60(gprs[3] as usize);
         0
     })
 }
@@ -12715,7 +12715,7 @@ unsafe fn n_8004cb30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004cb30(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004cb30(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -12728,7 +12728,7 @@ unsafe fn n_8004cc10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004cc10(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004cc10(gprs[3] as usize);
         0
     })
 }
@@ -12741,7 +12741,7 @@ unsafe fn n_8004cd20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_8004cd20(gprs[3] as usize))
+        u32::from(nsmbw::player::player_base::fn_8004cd20(gprs[3] as usize))
     })
 }
 
@@ -12753,7 +12753,7 @@ unsafe fn n_8004cd80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004cd80(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004cd80(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -12766,7 +12766,7 @@ unsafe fn n_8004ce00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004ce00(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004ce00(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -12779,7 +12779,7 @@ unsafe fn n_8004ce70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004ce70(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004ce70(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -12792,7 +12792,7 @@ unsafe fn n_8004cf20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004cf20(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004cf20(gprs[3] as usize);
         0
     })
 }
@@ -12805,7 +12805,7 @@ unsafe fn n_8004cfd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004cfd0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004cfd0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -12818,7 +12818,7 @@ unsafe fn n_8004d040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004d040(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004d040(gprs[3] as usize);
         0
     })
 }
@@ -12831,7 +12831,7 @@ unsafe fn n_8004d210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004d210(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004d210(gprs[3] as usize);
         0
     })
 }
@@ -12844,7 +12844,7 @@ unsafe fn n_8004d260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004d260(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004d260(gprs[3] as usize);
         0
     })
 }
@@ -12857,7 +12857,7 @@ unsafe fn n_8004d350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004d350(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004d350(gprs[3] as usize);
         0
     })
 }
@@ -12870,7 +12870,7 @@ unsafe fn n_8004d510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004d510(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004d510(gprs[3] as usize) as u32
     })
 }
 
@@ -12882,7 +12882,7 @@ unsafe fn n_8004d5a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004d5a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004d5a0(gprs[3] as usize);
         0
     })
 }
@@ -12895,7 +12895,7 @@ unsafe fn n_8004d5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004d5c0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004d5c0(gprs[3] as usize);
         0
     })
 }
@@ -12908,7 +12908,7 @@ unsafe fn n_8004db00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004db00(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004db00(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -12921,7 +12921,7 @@ unsafe fn n_8004db40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004db40(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_8004db40(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -12933,7 +12933,7 @@ unsafe fn n_8004dd00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004dd00(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004dd00(gprs[3] as usize) as u32
     })
 }
 
@@ -12945,7 +12945,7 @@ unsafe fn n_8004dd70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004dd70(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004dd70(gprs[3] as usize) as u32
     })
 }
 
@@ -12957,7 +12957,7 @@ unsafe fn n_8004dde0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004dde0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004dde0(gprs[3] as usize) as u32
     })
 }
 
@@ -12969,7 +12969,7 @@ unsafe fn n_8004de50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004de50(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004de50(gprs[3] as usize);
         0
     })
 }
@@ -12982,7 +12982,7 @@ unsafe fn n_8004dee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004dee0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004dee0(gprs[3] as usize);
         0
     })
 }
@@ -12995,7 +12995,7 @@ unsafe fn n_8004df70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004df70(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004df70(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -13008,7 +13008,7 @@ unsafe fn n_8004e040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e040() as u32
+        nsmbw::player::player_base::fn_8004e040() as u32
     })
 }
 
@@ -13020,7 +13020,7 @@ unsafe fn n_8004e050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e050(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004e050(gprs[3] as usize);
         0
     })
 }
@@ -13033,7 +13033,7 @@ unsafe fn n_8004e100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e100(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004e100(gprs[3] as usize);
         0
     })
 }
@@ -13046,7 +13046,7 @@ unsafe fn n_8004e1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e1a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004e1a0(gprs[3] as usize);
         0
     })
 }
@@ -13059,7 +13059,7 @@ unsafe fn n_8004e220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e220(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004e220(gprs[3] as usize) as u32
     })
 }
 
@@ -13071,7 +13071,7 @@ unsafe fn n_8004e290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e290(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::player::player_base::fn_8004e290(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -13084,7 +13084,7 @@ unsafe fn n_8004e360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e360(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004e360(gprs[3] as usize) as u32
     })
 }
 
@@ -13096,7 +13096,7 @@ unsafe fn n_8004e450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e450(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004e450(gprs[3] as usize);
         0
     })
 }
@@ -13109,7 +13109,7 @@ unsafe fn n_8004e710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e710(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004e710(gprs[3] as usize);
         0
     })
 }
@@ -13122,7 +13122,7 @@ unsafe fn n_8004e920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_8004e920(fprs[1][0] as f32, gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::player::player_base::fn_8004e920(fprs[1][0] as f32, gprs[3] as usize) as f64);
         0
     })
 }
@@ -13135,7 +13135,7 @@ unsafe fn n_8004e980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004e980(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004e980(gprs[3] as usize);
         0
     })
 }
@@ -13148,7 +13148,7 @@ unsafe fn n_8004f1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004f1c0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
+        nsmbw::player::player_base::fn_8004f1c0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
     })
 }
 
@@ -13160,7 +13160,7 @@ unsafe fn n_8004f240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004f240(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::player::player_base::fn_8004f240(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -13173,7 +13173,7 @@ unsafe fn n_8004f260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004f260(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8004f260(gprs[3] as usize) as u32
     })
 }
 
@@ -13185,7 +13185,7 @@ unsafe fn n_8004f300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004f300(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_8004f300(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -13197,7 +13197,7 @@ unsafe fn n_8004f480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004f480(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::player::player_base::fn_8004f480(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -13209,7 +13209,7 @@ unsafe fn n_8004f670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004f670(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004f670(gprs[3] as usize);
         0
     })
 }
@@ -13222,7 +13222,7 @@ unsafe fn n_8004f700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004f700(gprs[3] as usize);
+        nsmbw::player::player_base::fn_8004f700(gprs[3] as usize);
         0
     })
 }
@@ -13235,7 +13235,7 @@ unsafe fn n_8004f740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8004f740(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_8004f740(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -13248,7 +13248,7 @@ unsafe fn n_800504b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800504b0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800504b0(gprs[3] as usize);
         0
     })
 }
@@ -13261,7 +13261,7 @@ unsafe fn n_80050a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80050a00(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80050a00(gprs[3] as usize);
         0
     })
 }
@@ -13274,7 +13274,7 @@ unsafe fn n_80050d80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80050d80(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80050d80(gprs[3] as usize) as u32
     })
 }
 
@@ -13286,7 +13286,7 @@ unsafe fn n_80050e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80050e60(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as usize as *const f32, gprs[5] as u32) as u32
+        nsmbw::player::player_base::fn_80050e60(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as usize as *const f32, gprs[5] as u32) as u32
     })
 }
 
@@ -13298,7 +13298,7 @@ unsafe fn n_80051080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051080(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80051080(gprs[3] as usize) as u32
     })
 }
 
@@ -13310,7 +13310,7 @@ unsafe fn n_800510f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800510f0();
+        nsmbw::player::player_base::fn_800510f0();
         0
     })
 }
@@ -13323,7 +13323,7 @@ unsafe fn n_800511a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800511a0();
+        nsmbw::player::player_base::fn_800511a0();
         0
     })
 }
@@ -13336,7 +13336,7 @@ unsafe fn n_80051240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051240(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80051240(gprs[3] as usize);
         0
     })
 }
@@ -13349,7 +13349,7 @@ unsafe fn n_80051420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_80051420(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::player::player_base::fn_80051420(gprs[3] as usize) as f64);
         0
     })
 }
@@ -13362,7 +13362,7 @@ unsafe fn n_80051490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051490(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80051490(gprs[3] as usize);
         0
     })
 }
@@ -13375,7 +13375,7 @@ unsafe fn n_80051590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051590(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80051590(gprs[3] as usize);
         0
     })
 }
@@ -13388,7 +13388,7 @@ unsafe fn n_800518a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800518a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800518a0(gprs[3] as usize);
         0
     })
 }
@@ -13401,7 +13401,7 @@ unsafe fn n_80051930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051930(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80051930(gprs[3] as usize);
         0
     })
 }
@@ -13414,7 +13414,7 @@ unsafe fn n_80051aa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051aa0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8);
+        nsmbw::player::player_base::fn_80051aa0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8);
         0
     })
 }
@@ -13427,7 +13427,7 @@ unsafe fn n_80051b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051b40(gprs[3] as usize, fprs[1][0] as f32, gprs[4] as usize as *const f32);
+        nsmbw::player::player_base::fn_80051b40(gprs[3] as usize, fprs[1][0] as f32, gprs[4] as usize as *const f32);
         0
     })
 }
@@ -13440,7 +13440,7 @@ unsafe fn n_80051bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051bd0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80051bd0(gprs[3] as usize) as u32
     })
 }
 
@@ -13452,7 +13452,7 @@ unsafe fn n_80051cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051cb0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80051cb0(gprs[3] as usize);
         0
     })
 }
@@ -13465,7 +13465,7 @@ unsafe fn n_80051d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051d00(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80051d00(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -13478,7 +13478,7 @@ unsafe fn n_80051e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051e70(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80051e70(gprs[3] as usize) as u32
     })
 }
 
@@ -13490,7 +13490,7 @@ unsafe fn n_80051ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051ef0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80051ef0(gprs[3] as usize);
         0
     })
 }
@@ -13503,7 +13503,7 @@ unsafe fn n_80051f30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051f30(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::player::player_base::fn_80051f30(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -13516,7 +13516,7 @@ unsafe fn n_80051fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80051fd0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80051fd0(gprs[3] as usize);
         0
     })
 }
@@ -13529,7 +13529,7 @@ unsafe fn n_80052030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052030(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80052030(gprs[3] as usize) as u32
     })
 }
 
@@ -13541,7 +13541,7 @@ unsafe fn n_80052080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052080(gprs[3] as usize, gprs[4] as usize as *const f32, gprs[5] as usize as *const f32);
+        nsmbw::player::player_base::fn_80052080(gprs[3] as usize, gprs[4] as usize as *const f32, gprs[5] as usize as *const f32);
         0
     })
 }
@@ -13554,7 +13554,7 @@ unsafe fn n_80052170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052170(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80052170(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -13567,7 +13567,7 @@ unsafe fn n_80052290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052290(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80052290(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -13580,7 +13580,7 @@ unsafe fn n_80052300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052300(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80052300(gprs[3] as usize);
         0
     })
 }
@@ -13593,7 +13593,7 @@ unsafe fn n_80052390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052390(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80052390(gprs[3] as usize);
         0
     })
 }
@@ -13606,7 +13606,7 @@ unsafe fn n_80052420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052420(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80052420(gprs[3] as usize);
         0
     })
 }
@@ -13619,7 +13619,7 @@ unsafe fn n_80052470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052470(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80052470(gprs[3] as usize) as u32
     })
 }
 
@@ -13631,7 +13631,7 @@ unsafe fn n_80052500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052500(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::player::player_base::fn_80052500(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -13643,7 +13643,7 @@ unsafe fn n_80052650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80052650(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_80052650(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -13655,7 +13655,7 @@ unsafe fn n_800526c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800526c0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_800526c0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -13667,7 +13667,7 @@ unsafe fn n_80053040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053040(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80053040(gprs[3] as usize);
         0
     })
 }
@@ -13680,7 +13680,7 @@ unsafe fn n_80053120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053120(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80053120(gprs[3] as usize);
         0
     })
 }
@@ -13693,7 +13693,7 @@ unsafe fn n_800533e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800533e0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_800533e0(gprs[3] as usize) as u32
     })
 }
 
@@ -13705,7 +13705,7 @@ unsafe fn n_80053490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053490(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80053490(gprs[3] as usize) as u32
     })
 }
 
@@ -13717,7 +13717,7 @@ unsafe fn n_800534b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800534b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player_base::fn_800534b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -13730,7 +13730,7 @@ unsafe fn n_80053540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053540(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80053540(gprs[3] as usize);
         0
     })
 }
@@ -13743,7 +13743,7 @@ unsafe fn n_80053600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053600(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80053600(gprs[3] as usize);
         0
     })
 }
@@ -13756,7 +13756,7 @@ unsafe fn n_80053650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053650(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::player::player_base::fn_80053650(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -13769,7 +13769,7 @@ unsafe fn n_800536a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800536a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800536a0(gprs[3] as usize);
         0
     })
 }
@@ -13782,7 +13782,7 @@ unsafe fn n_800536b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800536b0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800536b0(gprs[3] as usize);
         0
     })
 }
@@ -13795,7 +13795,7 @@ unsafe fn n_80053700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053700(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80053700(gprs[3] as usize);
         0
     })
 }
@@ -13808,7 +13808,7 @@ unsafe fn n_80053740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053740(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80053740(gprs[3] as usize);
         0
     })
 }
@@ -13821,7 +13821,7 @@ unsafe fn n_800537a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800537a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800537a0(gprs[3] as usize);
         0
     })
 }
@@ -13834,7 +13834,7 @@ unsafe fn n_800537b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800537b0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800537b0(gprs[3] as usize);
         0
     })
 }
@@ -13847,7 +13847,7 @@ unsafe fn n_800538e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800538e0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_800538e0(gprs[3] as usize) as u32
     })
 }
 
@@ -13859,7 +13859,7 @@ unsafe fn n_80053940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053940(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32, fprs[1][0] as f32);
+        nsmbw::player::player_base::fn_80053940(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -13872,7 +13872,7 @@ unsafe fn n_80053aa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053aa0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80053aa0(gprs[3] as usize);
         0
     })
 }
@@ -13885,7 +13885,7 @@ unsafe fn n_80053ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053ad0(gprs[3] as usize, gprs[4] as usize as *mut f32) as u32
+        nsmbw::player::player_base::fn_80053ad0(gprs[3] as usize, gprs[4] as usize as *mut f32) as u32
     })
 }
 
@@ -13897,7 +13897,7 @@ unsafe fn n_80053c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053c80(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::player::player_base::fn_80053c80(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -13909,7 +13909,7 @@ unsafe fn n_80053df0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053df0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80053df0(gprs[3] as usize);
         0
     })
 }
@@ -13922,7 +13922,7 @@ unsafe fn n_80053e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80053e60(gprs[3] as usize, gprs[4] as u32, fprs[1][0] as f32);
+        nsmbw::player::player_base::fn_80053e60(gprs[3] as usize, gprs[4] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -13935,7 +13935,7 @@ unsafe fn n_800540f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800540f0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800540f0(gprs[3] as usize);
         0
     })
 }
@@ -13948,7 +13948,7 @@ unsafe fn n_800541c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800541c0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player_base::fn_800541c0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -13961,7 +13961,7 @@ unsafe fn n_800541e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800541e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player_base::fn_800541e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -13974,7 +13974,7 @@ unsafe fn n_800541f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800541f0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800541f0(gprs[3] as usize);
         0
     })
 }
@@ -13987,7 +13987,7 @@ unsafe fn n_80054230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80054230(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player_base::fn_80054230(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -14000,7 +14000,7 @@ unsafe fn n_80054280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80054280(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80054280(gprs[3] as usize);
         0
     })
 }
@@ -14013,7 +14013,7 @@ unsafe fn n_800542d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800542d0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800542d0(gprs[3] as usize);
         0
     })
 }
@@ -14026,7 +14026,7 @@ unsafe fn n_80054300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80054300(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80054300(gprs[3] as usize);
         0
     })
 }
@@ -14039,7 +14039,7 @@ unsafe fn n_80054370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80054370(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80054370(gprs[3] as usize);
         0
     })
 }
@@ -14052,7 +14052,7 @@ unsafe fn n_800543e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800543e0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_800543e0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -14065,7 +14065,7 @@ unsafe fn n_800544f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800544f0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800544f0(gprs[3] as usize);
         0
     })
 }
@@ -14078,7 +14078,7 @@ unsafe fn n_80054ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80054ef0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_80054ef0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -14090,7 +14090,7 @@ unsafe fn n_80054f80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80054f80(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80054f80(gprs[3] as usize);
         0
     })
 }
@@ -14103,7 +14103,7 @@ unsafe fn n_800552d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_800552d0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::player::player_base::fn_800552d0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -14116,7 +14116,7 @@ unsafe fn n_80055330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055330(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80055330(gprs[3] as usize);
         0
     })
 }
@@ -14129,7 +14129,7 @@ unsafe fn n_80055530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055530(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80055530(gprs[3] as usize);
         0
     })
 }
@@ -14142,7 +14142,7 @@ unsafe fn n_80055620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055620(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80055620(gprs[3] as usize) as u32
     })
 }
 
@@ -14154,7 +14154,7 @@ unsafe fn n_800556f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800556f0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_800556f0(gprs[3] as usize) as u32
     })
 }
 
@@ -14166,7 +14166,7 @@ unsafe fn n_800557e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800557e0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_800557e0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -14178,7 +14178,7 @@ unsafe fn n_80055810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055810(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80055810(gprs[3] as usize);
         0
     })
 }
@@ -14191,7 +14191,7 @@ unsafe fn n_80055900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055900(fprs[1][0] as f64, gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80055900(fprs[1][0] as f64, gprs[3] as usize) as u32
     })
 }
 
@@ -14203,7 +14203,7 @@ unsafe fn n_80055a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055a00(fprs[1][0] as f64, gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80055a00(fprs[1][0] as f64, gprs[3] as usize) as u32
     })
 }
 
@@ -14215,7 +14215,7 @@ unsafe fn n_80055a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055a70(fprs[1][0] as f64, gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80055a70(fprs[1][0] as f64, gprs[3] as usize) as u32
     })
 }
 
@@ -14227,7 +14227,7 @@ unsafe fn n_80055ae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055ae0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80055ae0(gprs[3] as usize) as u32
     })
 }
 
@@ -14239,7 +14239,7 @@ unsafe fn n_80055db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055db0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80055db0(gprs[3] as usize);
         0
     })
 }
@@ -14252,7 +14252,7 @@ unsafe fn n_80055ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055ef0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80055ef0(gprs[3] as usize);
         0
     })
 }
@@ -14265,7 +14265,7 @@ unsafe fn n_80055ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80055ff0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80055ff0(gprs[3] as usize);
         0
     })
 }
@@ -14278,7 +14278,7 @@ unsafe fn n_80056370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056370(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::player::player_base::fn_80056370(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -14291,7 +14291,7 @@ unsafe fn n_800564f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800564f0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_800564f0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -14303,7 +14303,7 @@ unsafe fn n_800565a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800565a0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_800565a0(gprs[3] as usize) as u32
     })
 }
 
@@ -14315,7 +14315,7 @@ unsafe fn n_800565e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800565e0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_800565e0(gprs[3] as usize) as u32
     })
 }
 
@@ -14327,7 +14327,7 @@ unsafe fn n_80056620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056620(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80056620(gprs[3] as usize) as u32
     })
 }
 
@@ -14339,7 +14339,7 @@ unsafe fn n_80056900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056900(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80056900(gprs[3] as usize) as u32
     })
 }
 
@@ -14351,7 +14351,7 @@ unsafe fn n_80056980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056980(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::player::player_base::fn_80056980(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -14364,7 +14364,7 @@ unsafe fn n_800569c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800569c0(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32) as u32
+        nsmbw::player::player_base::fn_800569c0(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32) as u32
     })
 }
 
@@ -14376,7 +14376,7 @@ unsafe fn n_80056bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056bd0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80056bd0(gprs[3] as usize) as u32
     })
 }
 
@@ -14388,7 +14388,7 @@ unsafe fn n_80056c30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056c30(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80056c30(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -14401,7 +14401,7 @@ unsafe fn n_80056c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056c70(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80056c70(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -14414,7 +14414,7 @@ unsafe fn n_80056cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056cb0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80056cb0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -14427,7 +14427,7 @@ unsafe fn n_80056cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056cf0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_80056cf0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -14439,7 +14439,7 @@ unsafe fn n_80056d50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056d50(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80056d50(gprs[3] as usize);
         0
     })
 }
@@ -14452,7 +14452,7 @@ unsafe fn n_80056e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056e30(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80056e30(gprs[3] as usize) as u32
     })
 }
 
@@ -14464,7 +14464,7 @@ unsafe fn n_80056e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80056e40(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80056e40(gprs[3] as usize);
         0
     })
 }
@@ -14477,7 +14477,7 @@ unsafe fn n_800571c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800571c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i16);
+        nsmbw::player::player_base::fn_800571c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i16);
         0
     })
 }
@@ -14490,7 +14490,7 @@ unsafe fn n_800573f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800573f0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player_base::fn_800573f0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -14503,7 +14503,7 @@ unsafe fn n_80057650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057650(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80057650(gprs[3] as usize) as u32
     })
 }
 
@@ -14515,7 +14515,7 @@ unsafe fn n_800577d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800577d0(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::player::player_base::fn_800577d0(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -14528,7 +14528,7 @@ unsafe fn n_80057820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057820(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::player::player_base::fn_80057820(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -14541,7 +14541,7 @@ unsafe fn n_80057860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057860(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80057860(gprs[3] as usize);
         0
     })
 }
@@ -14554,7 +14554,7 @@ unsafe fn n_800578d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800578d0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_800578d0(gprs[3] as usize) as u32
     })
 }
 
@@ -14566,7 +14566,7 @@ unsafe fn n_80057ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057ad0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80057ad0(gprs[3] as usize) as u32
     })
 }
 
@@ -14578,7 +14578,7 @@ unsafe fn n_80057c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057c80(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80057c80(gprs[3] as usize);
         0
     })
 }
@@ -14591,7 +14591,7 @@ unsafe fn n_80057cc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057cc0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80057cc0(gprs[3] as usize) as u32
     })
 }
 
@@ -14603,7 +14603,7 @@ unsafe fn n_80057cd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057cd0(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_80057cd0(gprs[3] as usize) as u32
     })
 }
 
@@ -14615,7 +14615,7 @@ unsafe fn n_80057d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057d70(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80057d70(gprs[3] as usize);
         0
     })
 }
@@ -14628,7 +14628,7 @@ unsafe fn n_80057e00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057e00(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player_base::fn_80057e00(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -14640,7 +14640,7 @@ unsafe fn n_80057e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057e70(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player_base::fn_80057e70(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -14653,7 +14653,7 @@ unsafe fn n_80057ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057ee0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::player::player_base::fn_80057ee0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -14666,7 +14666,7 @@ unsafe fn n_80057f60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057f60(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player_base::fn_80057f60(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -14679,7 +14679,7 @@ unsafe fn n_80057fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80057fd0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::player::player_base::fn_80057fd0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -14692,7 +14692,7 @@ unsafe fn n_80058110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80058110(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80058110(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -14705,7 +14705,7 @@ unsafe fn n_800581a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800581a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800581a0(gprs[3] as usize);
         0
     })
 }
@@ -14718,7 +14718,7 @@ unsafe fn n_800581b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800581b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player_base::fn_800581b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -14730,7 +14730,7 @@ unsafe fn n_80058250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80058250(gprs[3] as usize);
+        nsmbw::player::player_base::fn_80058250(gprs[3] as usize);
         0
     })
 }
@@ -14743,7 +14743,7 @@ unsafe fn n_80058260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80058260(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player_base::fn_80058260(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -14755,7 +14755,7 @@ unsafe fn n_80058280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80058280(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80058280(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -14768,7 +14768,7 @@ unsafe fn n_800582a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800582a0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player_base::fn_800582a0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -14781,7 +14781,7 @@ unsafe fn n_800582f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800582f0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player_base::fn_800582f0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -14794,7 +14794,7 @@ unsafe fn n_800583a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800583a0(gprs[3] as usize);
+        nsmbw::player::player_base::fn_800583a0(gprs[3] as usize);
         0
     })
 }
@@ -14807,7 +14807,7 @@ unsafe fn n_80059260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80059260(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80059260(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -14820,7 +14820,7 @@ unsafe fn n_80059290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80059290(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::player_base::fn_80059290(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -14833,7 +14833,7 @@ unsafe fn n_8005b0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b0f0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player_base::fn_8005b0f0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -14845,7 +14845,7 @@ unsafe fn n_8005b230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b230(gprs[3] as usize) as u32
+        nsmbw::player::player_base::fn_8005b230(gprs[3] as usize) as u32
     })
 }
 
@@ -14857,7 +14857,7 @@ unsafe fn n_8005b310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_8005b310(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::player::player_base::fn_8005b310(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -14869,7 +14869,7 @@ unsafe fn n_8005b3a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b3a0(gprs[3] as usize) as u32
+        nsmbw::player::py_demo_mng::fn_8005b3a0(gprs[3] as usize) as u32
     })
 }
 
@@ -14881,7 +14881,7 @@ unsafe fn n_8005b3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b3e0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::py_demo_mng::fn_8005b3e0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -14893,7 +14893,7 @@ unsafe fn n_8005b430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b430(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b430(gprs[3] as usize);
         0
     })
 }
@@ -14906,7 +14906,7 @@ unsafe fn n_8005b470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b470(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b470(gprs[3] as usize);
         0
     })
 }
@@ -14919,7 +14919,7 @@ unsafe fn n_8005b4a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b4a0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b4a0(gprs[3] as usize);
         0
     })
 }
@@ -14932,7 +14932,7 @@ unsafe fn n_8005b550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b550(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b550(gprs[3] as usize);
         0
     })
 }
@@ -14945,7 +14945,7 @@ unsafe fn n_8005b5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b5c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::py_demo_mng::fn_8005b5c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -14958,7 +14958,7 @@ unsafe fn n_8005b5d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b5d0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b5d0(gprs[3] as usize);
         0
     })
 }
@@ -14971,7 +14971,7 @@ unsafe fn n_8005b610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b610(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::py_demo_mng::fn_8005b610(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -14983,7 +14983,7 @@ unsafe fn n_8005b630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b630(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32) as u32
+        nsmbw::player::py_demo_mng::fn_8005b630(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32) as u32
     })
 }
 
@@ -14995,7 +14995,7 @@ unsafe fn n_8005b690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b690(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b690(gprs[3] as usize);
         0
     })
 }
@@ -15008,7 +15008,7 @@ unsafe fn n_8005b6a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b6a0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b6a0(gprs[3] as usize);
         0
     })
 }
@@ -15021,7 +15021,7 @@ unsafe fn n_8005b780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b780(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::py_demo_mng::fn_8005b780(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -15033,7 +15033,7 @@ unsafe fn n_8005b7d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b7d0(gprs[3] as usize) as u32
+        nsmbw::player::py_demo_mng::fn_8005b7d0(gprs[3] as usize) as u32
     })
 }
 
@@ -15045,7 +15045,7 @@ unsafe fn n_8005b810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b810(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b810(gprs[3] as usize);
         0
     })
 }
@@ -15058,7 +15058,7 @@ unsafe fn n_8005b840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b840(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::py_demo_mng::fn_8005b840(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -15070,7 +15070,7 @@ unsafe fn n_8005b8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005b8a0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005b8a0(gprs[3] as usize);
         0
     })
 }
@@ -15083,7 +15083,7 @@ unsafe fn n_8005bcf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005bcf0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005bcf0(gprs[3] as usize);
         0
     })
 }
@@ -15096,7 +15096,7 @@ unsafe fn n_8005bd60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005bd60(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005bd60(gprs[3] as usize);
         0
     })
 }
@@ -15109,7 +15109,7 @@ unsafe fn n_8005be30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005be30(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005be30(gprs[3] as usize);
         0
     })
 }
@@ -15122,7 +15122,7 @@ unsafe fn n_8005bf10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005bf10(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005bf10(gprs[3] as usize);
         0
     })
 }
@@ -15135,7 +15135,7 @@ unsafe fn n_8005bfd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005bfd0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005bfd0(gprs[3] as usize);
         0
     })
 }
@@ -15148,7 +15148,7 @@ unsafe fn n_8005c090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c090(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005c090(gprs[3] as usize);
         0
     })
 }
@@ -15161,7 +15161,7 @@ unsafe fn n_8005c1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c1a0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005c1a0(gprs[3] as usize);
         0
     })
 }
@@ -15174,7 +15174,7 @@ unsafe fn n_8005c210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c210() as u32
+        nsmbw::player::py_demo_mng::fn_8005c210() as u32
     })
 }
 
@@ -15186,7 +15186,7 @@ unsafe fn n_8005c2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c2b0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005c2b0(gprs[3] as usize);
         0
     })
 }
@@ -15199,7 +15199,7 @@ unsafe fn n_8005c410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c410(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005c410(gprs[3] as usize);
         0
     })
 }
@@ -15212,7 +15212,7 @@ unsafe fn n_8005c6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c6d0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005c6d0(gprs[3] as usize);
         0
     })
 }
@@ -15225,7 +15225,7 @@ unsafe fn n_8005c830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c830(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005c830(gprs[3] as usize);
         0
     })
 }
@@ -15238,7 +15238,7 @@ unsafe fn n_8005c930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c930() as u32
+        nsmbw::player::py_demo_mng::fn_8005c930() as u32
     })
 }
 
@@ -15250,7 +15250,7 @@ unsafe fn n_8005c9d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005c9d0() as u32
+        nsmbw::player::py_demo_mng::fn_8005c9d0() as u32
     })
 }
 
@@ -15262,7 +15262,7 @@ unsafe fn n_8005ca50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ca50(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::py_demo_mng::fn_8005ca50(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -15275,7 +15275,7 @@ unsafe fn n_8005cad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005cad0() as u32
+        nsmbw::player::py_demo_mng::fn_8005cad0() as u32
     })
 }
 
@@ -15287,7 +15287,7 @@ unsafe fn n_8005cb60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005cb60(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::py_demo_mng::fn_8005cb60(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -15300,7 +15300,7 @@ unsafe fn n_8005cb70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005cb70();
+        nsmbw::player::py_demo_mng::fn_8005cb70();
         0
     })
 }
@@ -15313,7 +15313,7 @@ unsafe fn n_8005cc00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005cc00() as u32
+        nsmbw::player::py_demo_mng::fn_8005cc00() as u32
     })
 }
 
@@ -15325,7 +15325,7 @@ unsafe fn n_8005cdd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005cdd0() as u32
+        nsmbw::player::py_demo_mng::fn_8005cdd0() as u32
     })
 }
 
@@ -15337,7 +15337,7 @@ unsafe fn n_8005ce50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ce50(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::py_demo_mng::fn_8005ce50(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -15350,7 +15350,7 @@ unsafe fn n_8005ced0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ced0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005ced0(gprs[3] as usize);
         0
     })
 }
@@ -15363,7 +15363,7 @@ unsafe fn n_8005cfb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005cfb0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005cfb0(gprs[3] as usize);
         0
     })
 }
@@ -15376,7 +15376,7 @@ unsafe fn n_8005d050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d050(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::py_demo_mng::fn_8005d050(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -15389,7 +15389,7 @@ unsafe fn n_8005d090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d090(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::py_demo_mng::fn_8005d090(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -15401,7 +15401,7 @@ unsafe fn n_8005d0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d0c0(gprs[3] as usize) as u32
+        nsmbw::player::py_demo_mng::fn_8005d0c0(gprs[3] as usize) as u32
     })
 }
 
@@ -15413,7 +15413,7 @@ unsafe fn n_8005d0d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d0d0(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005d0d0(gprs[3] as usize);
         0
     })
 }
@@ -15426,7 +15426,7 @@ unsafe fn n_8005d100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d100(gprs[3] as usize, gprs[4] as i8);
+        nsmbw::player::py_demo_mng::fn_8005d100(gprs[3] as usize, gprs[4] as i8);
         0
     })
 }
@@ -15439,7 +15439,7 @@ unsafe fn n_8005d280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d280(gprs[3] as usize);
+        nsmbw::player::py_demo_mng::fn_8005d280(gprs[3] as usize);
         0
     })
 }
@@ -15452,7 +15452,7 @@ unsafe fn n_8005d7e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d7e0(gprs[3] as u32) as u32
+        nsmbw::player::ac_py_hio_speed::fn_8005d7e0(gprs[3] as u32) as u32
     })
 }
 
@@ -15464,7 +15464,7 @@ unsafe fn n_8005d830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d830(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::player::ac_py_hio_speed::fn_8005d830(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -15476,7 +15476,7 @@ unsafe fn n_8005d880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005d880(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::ac_py_hio_speed::fn_8005d880(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -15489,7 +15489,7 @@ unsafe fn n_8005db00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005db00(gprs[3] as usize) as u32
+        nsmbw::player::py_mdl_base_hio::fn_8005db00(gprs[3] as usize) as u32
     })
 }
 
@@ -15501,7 +15501,7 @@ unsafe fn n_8005dbe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dbe0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::py_mdl_base_hio::fn_8005dbe0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -15513,7 +15513,7 @@ unsafe fn n_8005dc20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dc20(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::player::py_mdl_base_hio::fn_8005dc20(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -15525,7 +15525,7 @@ unsafe fn n_8005dc40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_8005dc40(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32) as f64);
+        hle_os::set_native_f1(nsmbw::player::py_mdl_base_hio::fn_8005dc40(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32) as f64);
         0
     })
 }
@@ -15538,7 +15538,7 @@ unsafe fn n_8005dc80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dc80(gprs[3] as usize);
+        nsmbw::player::py_anm_hio::fn_8005dc80(gprs[3] as usize);
         0
     })
 }
@@ -15551,7 +15551,7 @@ unsafe fn n_8005dca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dca0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::py_anm_hio::fn_8005dca0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -15564,7 +15564,7 @@ unsafe fn n_8005dcd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dcd0(gprs[3] as usize) as u32
+        nsmbw::player::py_anm_main_hio::fn_8005dcd0(gprs[3] as usize) as u32
     })
 }
 
@@ -15576,7 +15576,7 @@ unsafe fn n_8005dd30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dd30(gprs[3] as usize);
+        nsmbw::player::py_anm_main_hio::fn_8005dd30(gprs[3] as usize);
         0
     })
 }
@@ -15589,7 +15589,7 @@ unsafe fn n_8005dd80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dd80(gprs[3] as usize) as u32
+        nsmbw::player::py_model_hio::fn_8005dd80(gprs[3] as usize) as u32
     })
 }
 
@@ -15601,7 +15601,7 @@ unsafe fn n_8005ddc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ddc0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::py_model_hio::fn_8005ddc0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -15614,7 +15614,7 @@ unsafe fn n_8005dea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dea0(gprs[3] as u32) as u32
+        nsmbw::player::yoshi::yoshi_model_hio::fn_8005dea0(gprs[3] as u32) as u32
     })
 }
 
@@ -15626,7 +15626,7 @@ unsafe fn n_8005ded0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ded0(gprs[3] as usize);
+        nsmbw::player::yoshi::yoshi_model_hio::fn_8005ded0(gprs[3] as usize);
         0
     })
 }
@@ -15639,7 +15639,7 @@ unsafe fn n_8005dfd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dfd0(gprs[3] as usize);
+        nsmbw::player::ac_py_key::fn_8005dfd0(gprs[3] as usize);
         0
     })
 }
@@ -15652,7 +15652,7 @@ unsafe fn n_8005dff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005dff0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::player::ac_py_key::fn_8005dff0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -15664,7 +15664,7 @@ unsafe fn n_8005e030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e030(gprs[3] as usize);
+        nsmbw::player::ac_py_key::fn_8005e030(gprs[3] as usize);
         0
     })
 }
@@ -15677,7 +15677,7 @@ unsafe fn n_8005e040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e040(gprs[3] as usize);
+        nsmbw::player::ac_py_key::fn_8005e040(gprs[3] as usize);
         0
     })
 }
@@ -15690,7 +15690,7 @@ unsafe fn n_8005e2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e2b0(gprs[3] as usize);
+        nsmbw::player::ac_py_key::fn_8005e2b0(gprs[3] as usize);
         0
     })
 }
@@ -15703,7 +15703,7 @@ unsafe fn n_8005e300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e300(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e300(gprs[3] as usize) as u32
     })
 }
 
@@ -15715,7 +15715,7 @@ unsafe fn n_8005e3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e3b0(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::player::ac_py_key::fn_8005e3b0(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -15728,7 +15728,7 @@ unsafe fn n_8005e460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e460(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::ac_py_key::fn_8005e460(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -15741,7 +15741,7 @@ unsafe fn n_8005e480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e480(gprs[3] as usize);
+        nsmbw::player::ac_py_key::fn_8005e480(gprs[3] as usize);
         0
     })
 }
@@ -15754,7 +15754,7 @@ unsafe fn n_8005e4a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e4a0(gprs[3] as usize);
+        nsmbw::player::ac_py_key::fn_8005e4a0(gprs[3] as usize);
         0
     })
 }
@@ -15767,7 +15767,7 @@ unsafe fn n_8005e4c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e4c0(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e4c0(gprs[3] as usize) as u32
     })
 }
 
@@ -15779,7 +15779,7 @@ unsafe fn n_8005e4d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e4d0(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e4d0(gprs[3] as usize) as u32
     })
 }
 
@@ -15791,7 +15791,7 @@ unsafe fn n_8005e4e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e4e0(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e4e0(gprs[3] as usize) as u32
     })
 }
 
@@ -15803,7 +15803,7 @@ unsafe fn n_8005e4f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e4f0(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e4f0(gprs[3] as usize) as u32
     })
 }
 
@@ -15815,7 +15815,7 @@ unsafe fn n_8005e500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e500(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e500(gprs[3] as usize) as u32
     })
 }
 
@@ -15827,7 +15827,7 @@ unsafe fn n_8005e510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e510(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e510(gprs[3] as usize) as u32
     })
 }
 
@@ -15839,7 +15839,7 @@ unsafe fn n_8005e520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e520(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e520(gprs[3] as usize) as u32
     })
 }
 
@@ -15851,7 +15851,7 @@ unsafe fn n_8005e540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e540(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e540(gprs[3] as usize) as u32
     })
 }
 
@@ -15863,7 +15863,7 @@ unsafe fn n_8005e550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e550(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e550(gprs[3] as usize) as u32
     })
 }
 
@@ -15875,7 +15875,7 @@ unsafe fn n_8005e560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e560(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e560(gprs[3] as usize) as u32
     })
 }
 
@@ -15887,7 +15887,7 @@ unsafe fn n_8005e570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e570(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e570(gprs[3] as usize) as u32
     })
 }
 
@@ -15899,7 +15899,7 @@ unsafe fn n_8005e580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e580(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e580(gprs[3] as usize) as u32
     })
 }
 
@@ -15911,7 +15911,7 @@ unsafe fn n_8005e590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e590(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e590(gprs[3] as usize) as u32
     })
 }
 
@@ -15923,7 +15923,7 @@ unsafe fn n_8005e5d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e5d0(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e5d0(gprs[3] as usize) as u32
     })
 }
 
@@ -15935,7 +15935,7 @@ unsafe fn n_8005e610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e610(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e610(gprs[3] as usize) as u32
     })
 }
 
@@ -15947,7 +15947,7 @@ unsafe fn n_8005e620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e620(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e620(gprs[3] as usize) as u32
     })
 }
 
@@ -15959,7 +15959,7 @@ unsafe fn n_8005e630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e630(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e630(gprs[3] as usize) as u32
     })
 }
 
@@ -15971,7 +15971,7 @@ unsafe fn n_8005e680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e680(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e680(gprs[3] as usize) as u32
     })
 }
 
@@ -15983,7 +15983,7 @@ unsafe fn n_8005e690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e690(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e690(gprs[3] as usize) as u32
     })
 }
 
@@ -15995,7 +15995,7 @@ unsafe fn n_8005e6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e6e0(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e6e0(gprs[3] as usize) as u32
     })
 }
 
@@ -16007,7 +16007,7 @@ unsafe fn n_8005e6f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_8005e6f0(gprs[3] as usize))
+        u32::from(nsmbw::player::ac_py_key::fn_8005e6f0(gprs[3] as usize))
     })
 }
 
@@ -16019,7 +16019,7 @@ unsafe fn n_8005e740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e740(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e740(gprs[3] as usize) as u32
     })
 }
 
@@ -16031,7 +16031,7 @@ unsafe fn n_8005e770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e770(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e770(gprs[3] as usize) as u32
     })
 }
 
@@ -16043,7 +16043,7 @@ unsafe fn n_8005e780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e780(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e780(gprs[3] as usize) as u32
     })
 }
 
@@ -16055,7 +16055,7 @@ unsafe fn n_8005e790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e790(gprs[3] as usize);
+        nsmbw::player::ac_py_key::fn_8005e790(gprs[3] as usize);
         0
     })
 }
@@ -16068,7 +16068,7 @@ unsafe fn n_8005e7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e7a0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e7a0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -16080,7 +16080,7 @@ unsafe fn n_8005e830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e830(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e830(gprs[3] as usize) as u32
     })
 }
 
@@ -16092,7 +16092,7 @@ unsafe fn n_8005e840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e840(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e840(gprs[3] as usize) as u32
     })
 }
 
@@ -16104,7 +16104,7 @@ unsafe fn n_8005e890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e890(gprs[3] as usize) as u32
+        nsmbw::player::ac_py_key::fn_8005e890(gprs[3] as usize) as u32
     })
 }
 
@@ -16116,7 +16116,7 @@ unsafe fn n_8005e8b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e8b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::ac_py_key::fn_8005e8b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -16128,7 +16128,7 @@ unsafe fn n_8005e910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e910(gprs[3] as usize, gprs[4] as u16);
+        nsmbw::player::ac_py_key::fn_8005e910(gprs[3] as usize, gprs[4] as u16);
         0
     })
 }
@@ -16141,7 +16141,7 @@ unsafe fn n_8005e930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e930(gprs[3] as usize, gprs[4] as u16);
+        nsmbw::player::ac_py_key::fn_8005e930(gprs[3] as usize, gprs[4] as u16);
         0
     })
 }
@@ -16154,7 +16154,7 @@ unsafe fn n_8005e960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e960(gprs[3] as usize, gprs[4] as u16);
+        nsmbw::player::ac_py_key::fn_8005e960(gprs[3] as usize, gprs[4] as u16);
         0
     })
 }
@@ -16167,7 +16167,7 @@ unsafe fn n_8005e980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e980(gprs[3] as usize);
+        nsmbw::player::ac_py_key::fn_8005e980(gprs[3] as usize);
         0
     })
 }
@@ -16180,7 +16180,7 @@ unsafe fn n_8005e9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005e9a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::player::py_mng::fn_8005e9a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -16192,7 +16192,7 @@ unsafe fn n_8005ea60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ea60();
+        nsmbw::player::py_mng::fn_8005ea60();
         0
     })
 }
@@ -16205,7 +16205,7 @@ unsafe fn n_8005ec90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ec90() as u32
+        nsmbw::scenes::sc_stage::fn_8005ec90() as u32
     })
 }
 
@@ -16217,7 +16217,7 @@ unsafe fn n_8005ece0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ece0();
+        nsmbw::player::py_mng::fn_8005ece0();
         0
     })
 }
@@ -16230,7 +16230,7 @@ unsafe fn n_8005ed90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ed90(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::py_mng::fn_8005ed90(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -16243,7 +16243,7 @@ unsafe fn n_8005ee70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ee70(gprs[3] as usize) as u32
+        nsmbw::game_data::cd::fn_8005ee70(gprs[3] as usize) as u32
     })
 }
 
@@ -16255,7 +16255,7 @@ unsafe fn n_8005ee90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ee90() as u32
+        nsmbw::player::py_mng::fn_8005ee90() as u32
     })
 }
 
@@ -16267,7 +16267,7 @@ unsafe fn n_8005eee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005eee0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::player::py_mng::fn_8005eee0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -16279,7 +16279,7 @@ unsafe fn n_8005ef50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ef50();
+        nsmbw::player::py_mng::fn_8005ef50();
         0
     })
 }
@@ -16292,7 +16292,7 @@ unsafe fn n_8005f5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005f5c0();
+        nsmbw::player::py_mng::fn_8005f5c0();
         0
     })
 }
@@ -16305,7 +16305,7 @@ unsafe fn n_8005f880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005f880(gprs[3] as u8) as u32
+        nsmbw::player::py_mng::fn_8005f880(gprs[3] as u8) as u32
     })
 }
 
@@ -16317,7 +16317,7 @@ unsafe fn n_8005f8c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005f8c0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::py_mng::fn_8005f8c0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -16330,7 +16330,7 @@ unsafe fn n_8005f900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005f900(gprs[3] as usize) as u32
+        nsmbw::player::py_mng::fn_8005f900(gprs[3] as usize) as u32
     })
 }
 
@@ -16342,7 +16342,7 @@ unsafe fn n_8005f920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005f920();
+        nsmbw::player::py_mng::fn_8005f920();
         0
     })
 }
@@ -16355,7 +16355,7 @@ unsafe fn n_8005f990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005f990(gprs[3] as usize) as u32
+        nsmbw::player::py_mng::fn_8005f990(gprs[3] as usize) as u32
     })
 }
 
@@ -16367,7 +16367,7 @@ unsafe fn n_8005fa00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fa00(gprs[3] as usize);
+        nsmbw::player::py_mng::fn_8005fa00(gprs[3] as usize);
         0
     })
 }
@@ -16380,7 +16380,7 @@ unsafe fn n_8005fa60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fa60(gprs[3] as u8) as u32
+        nsmbw::player::py_mng::fn_8005fa60(gprs[3] as u8) as u32
     })
 }
 
@@ -16392,7 +16392,7 @@ unsafe fn n_8005fb00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fb00() as u32
+        nsmbw::player::py_mng::fn_8005fb00() as u32
     })
 }
 
@@ -16404,7 +16404,7 @@ unsafe fn n_8005fb70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fb70(gprs[3] as usize) as u32
+        nsmbw::player::py_mng::fn_8005fb70(gprs[3] as usize) as u32
     })
 }
 
@@ -16416,7 +16416,7 @@ unsafe fn n_8005fb90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fb90(gprs[3] as usize) as u32
+        nsmbw::player::py_mng::fn_8005fb90(gprs[3] as usize) as u32
     })
 }
 
@@ -16428,7 +16428,7 @@ unsafe fn n_8005fbe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fbe0(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_8005fbe0(gprs[3] as u32) as u32
     })
 }
 
@@ -16440,7 +16440,7 @@ unsafe fn n_8005fc20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fc20(gprs[3] as u32, gprs[4] as u8, gprs[5] as u32);
+        nsmbw::player::py_mng::fn_8005fc20(gprs[3] as u32, gprs[4] as u8, gprs[5] as u32);
         0
     })
 }
@@ -16453,7 +16453,7 @@ unsafe fn n_8005fc40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fc40(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_8005fc40(gprs[3] as u32) as u32
     })
 }
 
@@ -16465,7 +16465,7 @@ unsafe fn n_8005fc50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fc50(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_8005fc50(gprs[3] as u32) as u32
     })
 }
 
@@ -16477,7 +16477,7 @@ unsafe fn n_8005fc70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fc70() as u32
+        nsmbw::player::py_mng::fn_8005fc70() as u32
     })
 }
 
@@ -16489,7 +16489,7 @@ unsafe fn n_8005fd20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fd20() as u32
+        nsmbw::player::py_mng::fn_8005fd20() as u32
     })
 }
 
@@ -16501,7 +16501,7 @@ unsafe fn n_8005fdb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fdb0(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_8005fdb0(gprs[3] as u32) as u32
     })
 }
 
@@ -16513,7 +16513,7 @@ unsafe fn n_8005fe30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fe30(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_8005fe30(gprs[3] as u32) as u32
     })
 }
 
@@ -16525,7 +16525,7 @@ unsafe fn n_8005feb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005feb0();
+        nsmbw::player::py_mng::fn_8005feb0();
         0
     })
 }
@@ -16538,7 +16538,7 @@ unsafe fn n_8005fed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fed0();
+        nsmbw::player::py_mng::fn_8005fed0();
         0
     })
 }
@@ -16551,7 +16551,7 @@ unsafe fn n_8005fef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005fef0() as u32
+        nsmbw::player::py_mng::fn_8005fef0() as u32
     })
 }
 
@@ -16563,7 +16563,7 @@ unsafe fn n_8005ffb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8005ffb0() as u32
+        nsmbw::player::py_mng::fn_8005ffb0() as u32
     })
 }
 
@@ -16575,7 +16575,7 @@ unsafe fn n_80060010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060010() as u32
+        nsmbw::player::py_mng::fn_80060010() as u32
     })
 }
 
@@ -16587,7 +16587,7 @@ unsafe fn n_80060110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060110(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_80060110(gprs[3] as u32) as u32
     })
 }
 
@@ -16599,7 +16599,7 @@ unsafe fn n_80060200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060200() as u32
+        nsmbw::player::py_mng::fn_80060200() as u32
     })
 }
 
@@ -16611,7 +16611,7 @@ unsafe fn n_80060250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060250(gprs[3] as u32);
+        nsmbw::player::py_mng::fn_80060250(gprs[3] as u32);
         0
     })
 }
@@ -16624,7 +16624,7 @@ unsafe fn n_80060460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060460(gprs[3] as u32, gprs[4] as i32, gprs[5] as i32);
+        nsmbw::player::py_mng::fn_80060460(gprs[3] as u32, gprs[4] as i32, gprs[5] as i32);
         0
     })
 }
@@ -16637,7 +16637,7 @@ unsafe fn n_80060590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060590(gprs[3] as u32);
+        nsmbw::player::py_mng::fn_80060590(gprs[3] as u32);
         0
     })
 }
@@ -16650,7 +16650,7 @@ unsafe fn n_80060600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060600(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_80060600(gprs[3] as u32) as u32
     })
 }
 
@@ -16662,7 +16662,7 @@ unsafe fn n_80060690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060690(gprs[3] as i32, gprs[4] as u32);
+        nsmbw::player::py_mng::fn_80060690(gprs[3] as i32, gprs[4] as u32);
         0
     })
 }
@@ -16675,7 +16675,7 @@ unsafe fn n_80060700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060700();
+        nsmbw::player::py_mng::fn_80060700();
         0
     })
 }
@@ -16688,7 +16688,7 @@ unsafe fn n_80060720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060720();
+        nsmbw::player::py_mng::fn_80060720();
         0
     })
 }
@@ -16701,7 +16701,7 @@ unsafe fn n_80060750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060750();
+        nsmbw::player::py_mng::fn_80060750();
         0
     })
 }
@@ -16714,7 +16714,7 @@ unsafe fn n_800607d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800607d0(gprs[3] as usize);
+        nsmbw::player::py_mng::fn_800607d0(gprs[3] as usize);
         0
     })
 }
@@ -16727,7 +16727,7 @@ unsafe fn n_80060830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060830();
+        nsmbw::player::py_mng::fn_80060830();
         0
     })
 }
@@ -16740,7 +16740,7 @@ unsafe fn n_80060860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060860();
+        nsmbw::player::py_mng::fn_80060860();
         0
     })
 }
@@ -16753,7 +16753,7 @@ unsafe fn n_800608e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800608e0();
+        nsmbw::player::py_mng::fn_800608e0();
         0
     })
 }
@@ -16766,7 +16766,7 @@ unsafe fn n_80060ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_80060ab0())
+        u32::from(nsmbw::player::py_mng::fn_80060ab0())
     })
 }
 
@@ -16778,7 +16778,7 @@ unsafe fn n_80060c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060c10(gprs[3] as i32, gprs[4] as u32);
+        nsmbw::player::py_mng::fn_80060c10(gprs[3] as i32, gprs[4] as u32);
         0
     })
 }
@@ -16791,7 +16791,7 @@ unsafe fn n_80060db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060db0();
+        nsmbw::player::py_mng::fn_80060db0();
         0
     })
 }
@@ -16804,7 +16804,7 @@ unsafe fn n_80060ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060ef0();
+        nsmbw::player::py_mng::fn_80060ef0();
         0
     })
 }
@@ -16817,7 +16817,7 @@ unsafe fn n_80060f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060f20(gprs[3] as usize);
+        nsmbw::player::py_mng::fn_80060f20(gprs[3] as usize);
         0
     })
 }
@@ -16830,7 +16830,7 @@ unsafe fn n_80060fe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80060fe0(gprs[3] as usize);
+        nsmbw::player::py_mng::fn_80060fe0(gprs[3] as usize);
         0
     })
 }
@@ -16843,7 +16843,7 @@ unsafe fn n_80061080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061080(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_80061080(gprs[3] as u32) as u32
     })
 }
 
@@ -16855,7 +16855,7 @@ unsafe fn n_800610e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800610e0(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_800610e0(gprs[3] as u32) as u32
     })
 }
 
@@ -16867,7 +16867,7 @@ unsafe fn n_80061110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061110(gprs[3] as u32) as u32
+        nsmbw::player::py_mng::fn_80061110(gprs[3] as u32) as u32
     })
 }
 
@@ -16879,7 +16879,7 @@ unsafe fn n_80061160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061160();
+        nsmbw::player::py_mng::fn_80061160();
         0
     })
 }
@@ -16892,7 +16892,7 @@ unsafe fn n_80061540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061540(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::stage::light_base::fn_80061540(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -16904,7 +16904,7 @@ unsafe fn n_80061590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061590(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::light_base::fn_80061590(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -16917,7 +16917,7 @@ unsafe fn n_800616a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800616a0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::light_base::fn_800616a0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -16930,7 +16930,7 @@ unsafe fn n_800618b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800618b0(gprs[3] as usize) as u32
+        nsmbw::stage::light_base::fn_800618b0(gprs[3] as usize) as u32
     })
 }
 
@@ -16942,7 +16942,7 @@ unsafe fn n_80061950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061950(gprs[3] as usize) as u32
+        nsmbw::stage::light_base::fn_80061950(gprs[3] as usize) as u32
     })
 }
 
@@ -16954,7 +16954,7 @@ unsafe fn n_80061a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061a80(gprs[3] as usize);
+        nsmbw::stage::light_base::fn_80061a80(gprs[3] as usize);
         0
     })
 }
@@ -16967,7 +16967,7 @@ unsafe fn n_80061d50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061d50(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::light_base::fn_80061d50(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -16979,7 +16979,7 @@ unsafe fn n_80061db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061db0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::light_base::fn_80061db0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -16991,7 +16991,7 @@ unsafe fn n_80061ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80061ef0(gprs[3] as usize) as u32
+        nsmbw::stage::light_base::fn_80061ef0(gprs[3] as usize) as u32
     })
 }
 
@@ -17003,7 +17003,7 @@ unsafe fn n_80061fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_80061fd0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::stage::light_base::fn_80061fd0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -17015,7 +17015,7 @@ unsafe fn n_80062090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062090(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::light_base::fn_80062090(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -17028,7 +17028,7 @@ unsafe fn n_800620c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800620c0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::light_base::fn_800620c0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -17041,7 +17041,7 @@ unsafe fn n_800620f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800620f0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32);
+        nsmbw::objects::blocks::da_rot_block::fn_800620f0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
@@ -17054,7 +17054,7 @@ unsafe fn n_80062260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062260(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::rot_objs_base::fn_80062260(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -17066,7 +17066,7 @@ unsafe fn n_800622a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800622a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::rot_objs_base::fn_800622a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -17078,7 +17078,7 @@ unsafe fn n_80062320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062320(gprs[3] as u32) as u32
+        nsmbw::stage::rot_objs_base::fn_80062320(gprs[3] as u32) as u32
     })
 }
 
@@ -17090,7 +17090,7 @@ unsafe fn n_80062380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062380(gprs[3] as u32) as u32
+        nsmbw::stage::rot_objs_base::fn_80062380(gprs[3] as u32) as u32
     })
 }
 
@@ -17102,7 +17102,7 @@ unsafe fn n_800623e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800623e0(gprs[3] as u32) as u32
+        nsmbw::stage::rot_objs_base::fn_800623e0(gprs[3] as u32) as u32
     })
 }
 
@@ -17114,7 +17114,7 @@ unsafe fn n_80062420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062420(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::rot_objs_base::fn_80062420(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -17127,7 +17127,7 @@ unsafe fn n_80062450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062450(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::rot_objs_base::fn_80062450(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -17140,7 +17140,7 @@ unsafe fn n_80062520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062520(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::rot_objs_base::fn_80062520(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -17152,7 +17152,7 @@ unsafe fn n_800625a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800625a0(gprs[3] as usize) as u32
+        nsmbw::stage::rot_objs_base::fn_800625a0(gprs[3] as usize) as u32
     })
 }
 
@@ -17164,7 +17164,7 @@ unsafe fn n_80062610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062610(gprs[3] as usize) as u32
+        nsmbw::stage::rot_objs_base::fn_80062610(gprs[3] as usize) as u32
     })
 }
 
@@ -17176,7 +17176,7 @@ unsafe fn n_80062b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062b60(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::stage::rot_objs_base::fn_80062b60(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -17188,7 +17188,7 @@ unsafe fn n_80062bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062bc0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::stage::rot_objs_base::fn_80062bc0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -17200,7 +17200,7 @@ unsafe fn n_80062d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062d00(gprs[3] as usize) as u32
+        nsmbw::stage::rot_objs_base::fn_80062d00(gprs[3] as usize) as u32
     })
 }
 
@@ -17212,7 +17212,7 @@ unsafe fn n_80062de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_80062de0(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::stage::rot_objs_base::fn_80062de0(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -17224,7 +17224,7 @@ unsafe fn n_80062ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062ea0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::stage::rot_objs_base::fn_80062ea0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -17237,7 +17237,7 @@ unsafe fn n_80062ed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062ed0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::stage::rot_objs_base::fn_80062ed0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -17250,7 +17250,7 @@ unsafe fn n_80062f00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80062f00(gprs[3] as usize) as u32
+        nsmbw::objects::pipes::sink_dokan::fn_80062f00(gprs[3] as usize) as u32
     })
 }
 
@@ -17262,7 +17262,7 @@ unsafe fn n_800630b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800630b0(gprs[3] as usize);
+        nsmbw::objects::pipes::sink_dokan::fn_800630b0(gprs[3] as usize);
         0
     })
 }
@@ -17275,7 +17275,7 @@ unsafe fn n_80063200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063200(gprs[3] as usize) as u32
+        nsmbw::objects::pipes::sink_dokan::fn_80063200(gprs[3] as usize) as u32
     })
 }
 
@@ -17287,7 +17287,7 @@ unsafe fn n_80063270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063270(gprs[3] as usize) as u32
+        nsmbw::objects::pipes::sink_dokan::fn_80063270(gprs[3] as usize) as u32
     })
 }
 
@@ -17299,7 +17299,7 @@ unsafe fn n_800636e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800636e0(gprs[3] as usize);
+        nsmbw::objects::pipes::sink_dokan::fn_800636e0(gprs[3] as usize);
         0
     })
 }
@@ -17312,7 +17312,7 @@ unsafe fn n_80063820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063820(gprs[3] as u32) as u32
+        nsmbw::stage::spin_child_base::fn_80063820(gprs[3] as u32) as u32
     })
 }
 
@@ -17324,7 +17324,7 @@ unsafe fn n_80063880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063880(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::spin_child_base::fn_80063880(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -17337,7 +17337,7 @@ unsafe fn n_80063890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063890(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::spin_child_base::fn_80063890(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -17350,7 +17350,7 @@ unsafe fn n_80063900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063900(gprs[3] as usize) as u32
+        nsmbw::stage::spin_child_base::fn_80063900(gprs[3] as usize) as u32
     })
 }
 
@@ -17362,7 +17362,7 @@ unsafe fn n_80063960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063960(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::spin_child_base::fn_80063960(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -17374,7 +17374,7 @@ unsafe fn n_80063ac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063ac0(gprs[3] as usize) as u32
+        nsmbw::stage::spin_child_base::fn_80063ac0(gprs[3] as usize) as u32
     })
 }
 
@@ -17386,7 +17386,7 @@ unsafe fn n_80063e00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063e00(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::spin_child_base::fn_80063e00(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -17398,7 +17398,7 @@ unsafe fn n_80063f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063f20(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::spin_child_base::fn_80063f20(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -17411,7 +17411,7 @@ unsafe fn n_80063f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063f50(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::spin_child_base::fn_80063f50(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -17424,7 +17424,7 @@ unsafe fn n_80063f80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80063f80(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::pipes::zoom_pipe_base::fn_80063f80(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -17437,7 +17437,7 @@ unsafe fn n_80064030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064030(gprs[3] as usize) as u32
+        nsmbw::objects::pipes::zoom_pipe_base::fn_80064030(gprs[3] as usize) as u32
     })
 }
 
@@ -17449,7 +17449,7 @@ unsafe fn n_80064110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064110(gprs[3] as usize) as u32
+        nsmbw::actors::base::actor::fn_80064110(gprs[3] as usize) as u32
     })
 }
 
@@ -17461,7 +17461,7 @@ unsafe fn n_800642b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800642b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor::fn_800642b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -17473,7 +17473,7 @@ unsafe fn n_80064380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064380(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::actors::base::actor::fn_80064380(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -17486,7 +17486,7 @@ unsafe fn n_80064490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064490(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::actor::fn_80064490(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -17499,7 +17499,7 @@ unsafe fn n_80064600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064600(gprs[3] as u8);
+        nsmbw::actors::base::actor::fn_80064600(gprs[3] as u8);
         0
     })
 }
@@ -17512,7 +17512,7 @@ unsafe fn n_80064610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064610(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::actors::base::actor::fn_80064610(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -17524,7 +17524,7 @@ unsafe fn n_80064680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064680(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
+        nsmbw::actors::base::actor::fn_80064680(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
     })
 }
 
@@ -17536,7 +17536,7 @@ unsafe fn n_800646e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800646e0(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::actors::base::actor::fn_800646e0(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -17549,7 +17549,7 @@ unsafe fn n_80064720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064720(gprs[3] as u32);
+        nsmbw::actors::base::actor::fn_80064720(gprs[3] as u32);
         0
     })
 }
@@ -17562,7 +17562,7 @@ unsafe fn n_80064790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064790(gprs[3] as usize as *mut f32, gprs[4] as usize as *const f32) as u32
+        nsmbw::actors::base::actor::fn_80064790(gprs[3] as usize as *mut f32, gprs[4] as usize as *const f32) as u32
     })
 }
 
@@ -17574,7 +17574,7 @@ unsafe fn n_800647a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800647a0(gprs[3] as usize as *mut f32, gprs[4] as usize as *const f32) as u32
+        nsmbw::actors::base::actor::fn_800647a0(gprs[3] as usize as *mut f32, gprs[4] as usize as *const f32) as u32
     })
 }
 
@@ -17586,7 +17586,7 @@ unsafe fn n_80064a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064a10(gprs[3] as u32);
+        nsmbw::actors::base::actor::fn_80064a10(gprs[3] as u32);
         0
     })
 }
@@ -17599,7 +17599,7 @@ unsafe fn n_80064a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064a30(fprs[1][0] as f32, fprs[2][0] as f32) as u32
+        nsmbw::actors::base::actor::fn_80064a30(fprs[1][0] as f32, fprs[2][0] as f32) as u32
     })
 }
 
@@ -17611,7 +17611,7 @@ unsafe fn n_80064a50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064a50(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
+        nsmbw::actors::base::actor::fn_80064a50(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
     })
 }
 
@@ -17623,7 +17623,7 @@ unsafe fn n_80064af0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064af0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::actors::base::actor::fn_80064af0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -17635,7 +17635,7 @@ unsafe fn n_80064b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064b00(gprs[3] as u32);
+        nsmbw::actors::base::actor::fn_80064b00(gprs[3] as u32);
         0
     })
 }
@@ -17648,7 +17648,7 @@ unsafe fn n_80064bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064bd0(gprs[3] as u32) as u32
+        nsmbw::actors::base::actor::fn_80064bd0(gprs[3] as u32) as u32
     })
 }
 
@@ -17660,7 +17660,7 @@ unsafe fn n_80064be0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064be0(gprs[3] as u32) as u32
+        nsmbw::actors::base::actor::fn_80064be0(gprs[3] as u32) as u32
     })
 }
 
@@ -17672,7 +17672,7 @@ unsafe fn n_80064bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064bf0(gprs[3] as u32) as u32
+        nsmbw::actors::base::actor::fn_80064bf0(gprs[3] as u32) as u32
     })
 }
 
@@ -17684,7 +17684,7 @@ unsafe fn n_80064c00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064c00(gprs[3] as u32) as u32
+        nsmbw::actors::base::actor::fn_80064c00(gprs[3] as u32) as u32
     })
 }
 
@@ -17696,7 +17696,7 @@ unsafe fn n_80064c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064c10(gprs[3] as usize);
+        nsmbw::actors::base::actor::fn_80064c10(gprs[3] as usize);
         0
     })
 }
@@ -17709,7 +17709,7 @@ unsafe fn n_80064d10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064d10(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::actor::fn_80064d10(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -17722,7 +17722,7 @@ unsafe fn n_80064da0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064da0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32) as u32
+        nsmbw::actors::base::stage_actor::fn_80064da0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32) as u32
     })
 }
 
@@ -17734,7 +17734,7 @@ unsafe fn n_80064f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80064f50(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::actors::base::actor::fn_80064f50(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -17746,7 +17746,7 @@ unsafe fn n_80065110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80065110(gprs[3] as usize) as u32
+        nsmbw::actors::base::actor::fn_80065110(gprs[3] as usize) as u32
     })
 }
 
@@ -17758,7 +17758,7 @@ unsafe fn n_800651c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800651c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::actors::base::actor::fn_800651c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -17770,7 +17770,7 @@ unsafe fn n_80065480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80065480(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
+        nsmbw::actors::base::actor::fn_80065480(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
         0
     })
 }
@@ -17783,7 +17783,7 @@ unsafe fn n_80065520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80065520(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::actors::base::actor::fn_80065520(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -17795,7 +17795,7 @@ unsafe fn n_80065a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_80065a00(gprs[3] as u32, gprs[4] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::actors::base::actor::fn_80065a00(gprs[3] as u32, gprs[4] as usize) as f64);
         0
     })
 }
@@ -17808,7 +17808,7 @@ unsafe fn n_80065a40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80065a40(gprs[3] as usize);
+        nsmbw::actors::base::actor::fn_80065a40(gprs[3] as usize);
         0
     })
 }
@@ -17821,7 +17821,7 @@ unsafe fn n_80065b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80065b80(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
+        nsmbw::actors::base::actor::fn_80065b80(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
         0
     })
 }
@@ -17834,7 +17834,7 @@ unsafe fn n_80065cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80065cb0(gprs[3] as usize);
+        nsmbw::actors::base::actor::fn_80065cb0(gprs[3] as usize);
         0
     })
 }
@@ -17847,7 +17847,7 @@ unsafe fn n_80065fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80065fc0(gprs[3] as u32, gprs[4] as usize) as u32
+        nsmbw::actors::base::actor::fn_80065fc0(gprs[3] as u32, gprs[4] as usize) as u32
     })
 }
 
@@ -17859,7 +17859,7 @@ unsafe fn n_800661c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800661c0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::actors::base::actor_group_id_manager::fn_800661c0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -17872,7 +17872,7 @@ unsafe fn n_800663e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800663e0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_manager::fn_800663e0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -17884,7 +17884,7 @@ unsafe fn n_80066420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066420(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_manager::fn_80066420(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -17896,7 +17896,7 @@ unsafe fn n_80066490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066490(gprs[3] as usize);
+        nsmbw::actors::base::actor_manager::fn_80066490(gprs[3] as usize);
         0
     })
 }
@@ -17909,7 +17909,7 @@ unsafe fn n_800664f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800664f0() as u32
+        nsmbw::actors::base::actor_manager::fn_800664f0() as u32
     })
 }
 
@@ -17921,7 +17921,7 @@ unsafe fn n_80066540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066540() as u32
+        nsmbw::actors::base::actor_manager::fn_80066540() as u32
     })
 }
 
@@ -17933,7 +17933,7 @@ unsafe fn n_80066570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066570() as u32
+        nsmbw::actors::base::actor_manager::fn_80066570() as u32
     })
 }
 
@@ -17945,7 +17945,7 @@ unsafe fn n_800665d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_800665d0(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::actors::base::actor_manager::fn_800665d0(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
@@ -17958,7 +17958,7 @@ unsafe fn n_80066630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066630(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32);
+        nsmbw::actors::base::actor_manager::fn_80066630(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as i32, gprs[7] as u32);
         0
     })
 }
@@ -17971,7 +17971,7 @@ unsafe fn n_80066740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066740(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32);
+        nsmbw::actors::base::actor_manager::fn_80066740(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32);
         0
     })
 }
@@ -17984,7 +17984,7 @@ unsafe fn n_800667b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800667b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32);
+        nsmbw::actors::base::actor_manager::fn_800667b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32);
         0
     })
 }
@@ -17997,7 +17997,7 @@ unsafe fn n_80066820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066820(gprs[3] as usize);
+        nsmbw::actors::base::actor_manager::fn_80066820(gprs[3] as usize);
         0
     })
 }
@@ -18010,7 +18010,7 @@ unsafe fn n_800668f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800668f0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::actors::base::actor_manager::fn_800668f0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -18022,7 +18022,7 @@ unsafe fn n_80066a40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066a40(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::actors::base::actor_manager::fn_80066a40(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -18034,7 +18034,7 @@ unsafe fn n_80066c60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066c60(gprs[3] as usize);
+        nsmbw::actors::base::actor_manager::fn_80066c60(gprs[3] as usize);
         0
     })
 }
@@ -18047,7 +18047,7 @@ unsafe fn n_80066ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066ea0(gprs[3] as usize);
+        nsmbw::actors::base::actor_manager::fn_80066ea0(gprs[3] as usize);
         0
     })
 }
@@ -18060,7 +18060,7 @@ unsafe fn n_80066ec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066ec0();
+        nsmbw::actors::base::actor_manager::fn_80066ec0();
         0
     })
 }
@@ -18073,7 +18073,7 @@ unsafe fn n_80066f70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066f70(gprs[3] as usize);
+        nsmbw::actors::base::actor_manager::fn_80066f70(gprs[3] as usize);
         0
     })
 }
@@ -18086,7 +18086,7 @@ unsafe fn n_80066fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80066fc0(gprs[3] as usize) as u32
+        nsmbw::actors::base::actor_state::fn_80066fc0(gprs[3] as usize) as u32
     })
 }
 
@@ -18098,7 +18098,7 @@ unsafe fn n_800670a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800670a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_state::fn_800670a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18110,7 +18110,7 @@ unsafe fn n_800671b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800671b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_state::fn_800671b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18122,7 +18122,7 @@ unsafe fn n_80067270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067270(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_multi_state::fn_80067270(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18134,7 +18134,7 @@ unsafe fn n_80067510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067510(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_multi_state::fn_80067510(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18146,7 +18146,7 @@ unsafe fn n_80067550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067550(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_multi_state::fn_80067550(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18158,7 +18158,7 @@ unsafe fn n_80067740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067740(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::actors::base::actor_state::fn_80067740(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -18171,7 +18171,7 @@ unsafe fn n_80067770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067770(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::actors::base::actor_state::fn_80067770(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -18184,7 +18184,7 @@ unsafe fn n_800677a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800677a0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::actors::base::actor_multi_state::fn_800677a0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -18197,7 +18197,7 @@ unsafe fn n_800677d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800677d0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::actors::base::actor_multi_state::fn_800677d0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -18210,7 +18210,7 @@ unsafe fn n_80067800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067800(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::actors::base::actor_multi_state::fn_80067800(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -18223,7 +18223,7 @@ unsafe fn n_80067a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067a80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_state::fn_80067a80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18235,7 +18235,7 @@ unsafe fn n_80067b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067b40(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::actor_multi_state::fn_80067b40(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18247,7 +18247,7 @@ unsafe fn n_80067c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067c80(gprs[3] as usize) as u32
+        nsmbw::actors::base::actor_multi_state::fn_80067c80(gprs[3] as usize) as u32
     })
 }
 
@@ -18259,7 +18259,7 @@ unsafe fn n_80067d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067d60(gprs[3] as usize);
+        nsmbw::actors::base::actor_state::fn_80067d60(gprs[3] as usize);
         0
     })
 }
@@ -18272,7 +18272,7 @@ unsafe fn n_80067e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80067e40(gprs[3] as usize) as u32
+        nsmbw::actors::base::actor_state::fn_80067e40(gprs[3] as usize) as u32
     })
 }
 
@@ -18284,7 +18284,7 @@ unsafe fn n_80067f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_80067f20(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::actors::base::actor_multi_state::fn_80067f20(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -18296,7 +18296,7 @@ unsafe fn n_80068070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80068070(gprs[3] as u32, gprs[4] as i32, gprs[5] as i32, gprs[6] as i32, gprs[7] as i32, gprs[8] as i32, gprs[9] as i32) as u32
+        nsmbw::actors::base::actor_create_manager::fn_80068070(gprs[3] as u32, gprs[4] as i32, gprs[5] as i32, gprs[6] as i32, gprs[7] as i32, gprs[8] as i32, gprs[9] as i32) as u32
     })
 }
 
@@ -18308,7 +18308,7 @@ unsafe fn n_800680a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800680a0(gprs[3] as u32, gprs[4] as i32, gprs[5] as i32, gprs[6] as i32, gprs[7] as i32, gprs[8] as i32, gprs[9] as i32) as u32
+        nsmbw::actors::base::actor_create_manager::fn_800680a0(gprs[3] as u32, gprs[4] as i32, gprs[5] as i32, gprs[6] as i32, gprs[7] as i32, gprs[8] as i32, gprs[9] as i32) as u32
     })
 }
 
@@ -18320,7 +18320,7 @@ unsafe fn n_80068310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80068310(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::actors::base::actor_create_manager::fn_80068310(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -18332,7 +18332,7 @@ unsafe fn n_80068620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80068620(gprs[3] as usize);
+        nsmbw::actors::base::actor_create_manager::fn_80068620(gprs[3] as usize);
         0
     })
 }
@@ -18345,7 +18345,7 @@ unsafe fn n_80068ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80068ba0(gprs[3] as usize);
+        nsmbw::actors::base::actor_create_manager::fn_80068ba0(gprs[3] as usize);
         0
     })
 }
@@ -18358,7 +18358,7 @@ unsafe fn n_80068bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_80068bc0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::actors::base::actor_create_manager::fn_80068bc0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -18371,7 +18371,7 @@ unsafe fn n_80068c30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80068c30(gprs[3] as usize);
+        nsmbw::actors::base::actor_create_manager::fn_80068c30(gprs[3] as usize);
         0
     })
 }
@@ -18384,7 +18384,7 @@ unsafe fn n_80068c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_80068c50(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::actors::base::actor_create_manager::fn_80068c50(gprs[3] as usize) as f64);
         0
     })
 }
@@ -18397,7 +18397,7 @@ unsafe fn n_80068cc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80068cc0(gprs[3] as usize);
+        nsmbw::actors::base::actor_create_manager::fn_80068cc0(gprs[3] as usize);
         0
     })
 }
@@ -18410,7 +18410,7 @@ unsafe fn n_80068ce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_80068ce0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::actors::base::actor_create_manager::fn_80068ce0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -18423,7 +18423,7 @@ unsafe fn n_80068d50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80068d50(gprs[3] as usize);
+        nsmbw::actors::base::actor_create_manager::fn_80068d50(gprs[3] as usize);
         0
     })
 }
@@ -18436,7 +18436,7 @@ unsafe fn n_80068d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::player::fn_80068d70(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::actors::base::actor_create_manager::fn_80068d70(gprs[3] as usize) as f64);
         0
     })
 }
@@ -18449,7 +18449,7 @@ unsafe fn n_80069020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069020(gprs[3] as usize) as u32
+        nsmbw::framework::heap_allocator::fn_80069020(gprs[3] as usize) as u32
     })
 }
 
@@ -18461,7 +18461,7 @@ unsafe fn n_80069060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069060(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::heap_allocator::fn_80069060(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18473,7 +18473,7 @@ unsafe fn n_800690c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800690c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::framework::heap_allocator::fn_800690c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -18486,7 +18486,7 @@ unsafe fn n_800690e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800690e0(gprs[3] as u32) as u32
+        nsmbw::framework::heap_allocator::fn_800690e0(gprs[3] as u32) as u32
     })
 }
 
@@ -18498,7 +18498,7 @@ unsafe fn n_800690f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800690f0(gprs[3] as usize);
+        nsmbw::stage::attention::fn_800690f0(gprs[3] as usize);
         0
     })
 }
@@ -18511,7 +18511,7 @@ unsafe fn n_80069110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069110(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::attention::fn_80069110(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18523,7 +18523,7 @@ unsafe fn n_80069240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069240(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::attention::fn_80069240(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -18536,7 +18536,7 @@ unsafe fn n_80069270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069270(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32) as u32
+        nsmbw::stage::attention::fn_80069270(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32) as u32
     })
 }
 
@@ -18548,7 +18548,7 @@ unsafe fn n_800693e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800693e0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::stage::attention::fn_800693e0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -18560,7 +18560,7 @@ unsafe fn n_80069510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069510();
+        nsmbw::audio::audio::fn_80069510();
         0
     })
 }
@@ -18573,7 +18573,7 @@ unsafe fn n_80069520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069520() as u32
+        nsmbw::audio::audio::fn_80069520() as u32
     })
 }
 
@@ -18585,7 +18585,7 @@ unsafe fn n_80069530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069530(gprs[3] as usize) as u32
+        nsmbw::audio::audio::fn_80069530(gprs[3] as usize) as u32
     })
 }
 
@@ -18597,7 +18597,7 @@ unsafe fn n_80069580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069580() as u32
+        nsmbw::audio::audio::fn_80069580() as u32
     })
 }
 
@@ -18609,7 +18609,7 @@ unsafe fn n_80069590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069590() as u32
+        nsmbw::audio::audio::fn_80069590() as u32
     })
 }
 
@@ -18621,7 +18621,7 @@ unsafe fn n_800695f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_800695f0() as u32
+        nsmbw::audio::audio::fn_800695f0() as u32
     })
 }
 
@@ -18633,7 +18633,7 @@ unsafe fn n_80069600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069600() as u32
+        nsmbw::audio::audio::fn_80069600() as u32
     })
 }
 
@@ -18645,7 +18645,7 @@ unsafe fn n_80069610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069610(gprs[3] as i32, gprs[4] as u32) as u32
+        nsmbw::audio::audio::fn_80069610(gprs[3] as i32, gprs[4] as u32) as u32
     })
 }
 
@@ -18657,7 +18657,7 @@ unsafe fn n_80069720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069720(gprs[3] as u32);
+        nsmbw::audio::audio::fn_80069720(gprs[3] as u32);
         0
     })
 }
@@ -18670,7 +18670,7 @@ unsafe fn n_80069820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069820();
+        nsmbw::audio::audio::fn_80069820();
         0
     })
 }
@@ -18695,7 +18695,7 @@ unsafe fn n_80069c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069c50();
+        nsmbw::audio::audio::fn_80069c50();
         0
     })
 }
@@ -18708,7 +18708,7 @@ unsafe fn n_80069cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_80069cf0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::audio::audio::fn_80069cf0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -18732,7 +18732,7 @@ unsafe fn n_8006a110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a110();
+        nsmbw::audio::audio::fn_8006a110();
         0
     })
 }
@@ -18745,7 +18745,7 @@ unsafe fn n_8006a130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a130();
+        nsmbw::audio::audio::fn_8006a130();
         0
     })
 }
@@ -18758,7 +18758,7 @@ unsafe fn n_8006a1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a1c0() as u32
+        nsmbw::audio::audio::fn_8006a1c0() as u32
     })
 }
 
@@ -18770,7 +18770,7 @@ unsafe fn n_8006a1f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a1f0() as u32
+        nsmbw::audio::audio::fn_8006a1f0() as u32
     })
 }
 
@@ -18782,7 +18782,7 @@ unsafe fn n_8006a200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::player::fn_8006a200(gprs[3] as u32))
+        u32::from(nsmbw::audio::audio::fn_8006a200(gprs[3] as u32))
     })
 }
 
@@ -18794,7 +18794,7 @@ unsafe fn n_8006a230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a230() as u32
+        nsmbw::audio::audio::fn_8006a230() as u32
     })
 }
 
@@ -18806,7 +18806,7 @@ unsafe fn n_8006a240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a240(gprs[3] as u32);
+        nsmbw::audio::audio::fn_8006a240(gprs[3] as u32);
         0
     })
 }
@@ -18819,7 +18819,7 @@ unsafe fn n_8006a250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a250() as u32
+        nsmbw::audio::audio::fn_8006a250() as u32
     })
 }
 
@@ -18831,7 +18831,7 @@ unsafe fn n_8006a260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a260(gprs[3] as u32);
+        nsmbw::audio::audio::fn_8006a260(gprs[3] as u32);
         0
     })
 }
@@ -18844,7 +18844,7 @@ unsafe fn n_8006a270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a270() as u32
+        nsmbw::audio::audio::fn_8006a270() as u32
     })
 }
 
@@ -18856,7 +18856,7 @@ unsafe fn n_8006a280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a280();
+        nsmbw::audio::audio::fn_8006a280();
         0
     })
 }
@@ -18869,7 +18869,7 @@ unsafe fn n_8006a2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a2b0(gprs[3] as u32);
+        nsmbw::audio::audio::fn_8006a2b0(gprs[3] as u32);
         0
     })
 }
@@ -18882,7 +18882,7 @@ unsafe fn n_8006a320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a320();
+        nsmbw::audio::audio::fn_8006a320();
         0
     })
 }
@@ -18895,7 +18895,7 @@ unsafe fn n_8006a3f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a3f0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::audio::audio::fn_8006a3f0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -18908,7 +18908,7 @@ unsafe fn n_8006a4b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a4b0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::audio::audio::fn_8006a4b0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -18921,7 +18921,7 @@ unsafe fn n_8006a620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a620(gprs[3] as u32);
+        nsmbw::audio::audio::fn_8006a620(gprs[3] as u32);
         0
     })
 }
@@ -18934,7 +18934,7 @@ unsafe fn n_8006a6a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a6a0(gprs[3] as u32);
+        nsmbw::audio::audio::fn_8006a6a0(gprs[3] as u32);
         0
     })
 }
@@ -18947,7 +18947,7 @@ unsafe fn n_8006a6f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a6f0() as u32
+        nsmbw::audio::audio::fn_8006a6f0() as u32
     })
 }
 
@@ -18959,7 +18959,7 @@ unsafe fn n_8006a730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a730(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::audio::audio::fn_8006a730(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -18972,7 +18972,7 @@ unsafe fn n_8006a760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a760() as u32
+        nsmbw::audio::audio::fn_8006a760() as u32
     })
 }
 
@@ -18984,7 +18984,7 @@ unsafe fn n_8006a7d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a7d0(gprs[3] as u32);
+        nsmbw::audio::audio::fn_8006a7d0(gprs[3] as u32);
         0
     })
 }
@@ -18997,7 +18997,7 @@ unsafe fn n_8006a7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a7f0(gprs[3] as u32);
+        nsmbw::audio::audio::fn_8006a7f0(gprs[3] as u32);
         0
     })
 }
@@ -19010,7 +19010,7 @@ unsafe fn n_8006a830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a830(gprs[3] as u32);
+        nsmbw::audio::audio::fn_8006a830(gprs[3] as u32);
         0
     })
 }
@@ -19023,7 +19023,7 @@ unsafe fn n_8006a9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006a9a0() as u32
+        nsmbw::audio::audio::fn_8006a9a0() as u32
     })
 }
 
@@ -19035,7 +19035,7 @@ unsafe fn n_8006c0e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c0e0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::balloon_mng::fn_8006c0e0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -19048,7 +19048,7 @@ unsafe fn n_8006c120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c120(gprs[3] as usize) as u32
+        nsmbw::stage::balloon_mng::fn_8006c120(gprs[3] as usize) as u32
     })
 }
 
@@ -19060,7 +19060,7 @@ unsafe fn n_8006c420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c420(gprs[3] as usize) as u32
+        nsmbw::actors::base::d_base::fn_8006c420(gprs[3] as usize) as u32
     })
 }
 
@@ -19072,7 +19072,7 @@ unsafe fn n_8006c490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c490(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::d_base::fn_8006c490(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -19084,7 +19084,7 @@ unsafe fn n_8006c500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c500(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::actors::base::d_base::fn_8006c500(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -19096,7 +19096,7 @@ unsafe fn n_8006c540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c540() as u32
+        nsmbw::actors::base::d_base::fn_8006c540() as u32
     })
 }
 
@@ -19108,7 +19108,7 @@ unsafe fn n_8006c570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c570(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::d_base::fn_8006c570(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -19121,7 +19121,7 @@ unsafe fn n_8006c580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c580(gprs[3] as usize) as u32
+        nsmbw::actors::base::d_base::fn_8006c580(gprs[3] as usize) as u32
     })
 }
 
@@ -19133,7 +19133,7 @@ unsafe fn n_8006c5b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c5b0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::d_base::fn_8006c5b0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -19146,7 +19146,7 @@ unsafe fn n_8006c5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c5c0(gprs[3] as usize) as u32
+        nsmbw::actors::base::d_base::fn_8006c5c0(gprs[3] as usize) as u32
     })
 }
 
@@ -19158,7 +19158,7 @@ unsafe fn n_8006c600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c600();
+        nsmbw::actors::base::d_base::fn_8006c600();
         0
     })
 }
@@ -19171,7 +19171,7 @@ unsafe fn n_8006c610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c610(gprs[3] as usize) as u32
+        nsmbw::actors::base::d_base::fn_8006c610(gprs[3] as usize) as u32
     })
 }
 
@@ -19183,7 +19183,7 @@ unsafe fn n_8006c660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c660() as u32
+        nsmbw::actors::base::d_base::fn_8006c660() as u32
     })
 }
 
@@ -19195,7 +19195,7 @@ unsafe fn n_8006c690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c690();
+        nsmbw::actors::base::d_base::fn_8006c690();
         0
     })
 }
@@ -19208,7 +19208,7 @@ unsafe fn n_8006c6b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c6b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::actors::base::d_base::fn_8006c6b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -19220,7 +19220,7 @@ unsafe fn n_8006c6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c6c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::actors::base::d_base::fn_8006c6c0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -19232,7 +19232,7 @@ unsafe fn n_8006c6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c6d0(gprs[3] as usize) as u32
+        nsmbw::actors::base::base_actor::fn_8006c6d0(gprs[3] as usize) as u32
     })
 }
 
@@ -19244,7 +19244,7 @@ unsafe fn n_8006c7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c7f0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::base_actor::fn_8006c7f0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -19256,7 +19256,7 @@ unsafe fn n_8006c870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c870() as u32
+        nsmbw::actors::base::base_actor::fn_8006c870() as u32
     })
 }
 
@@ -19268,7 +19268,7 @@ unsafe fn n_8006c8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c8a0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::base_actor::fn_8006c8a0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -19281,7 +19281,7 @@ unsafe fn n_8006c8b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c8b0(gprs[3] as usize) as u32
+        nsmbw::actors::base::base_actor::fn_8006c8b0(gprs[3] as usize) as u32
     })
 }
 
@@ -19293,7 +19293,7 @@ unsafe fn n_8006c8f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006c8f0(gprs[3] as usize) as u32
+        nsmbw::actors::base::base_actor::fn_8006c8f0(gprs[3] as usize) as u32
     })
 }
 
@@ -19305,7 +19305,7 @@ unsafe fn n_8006ca70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006ca70(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::actors::base::base_actor::fn_8006ca70(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -19318,7 +19318,7 @@ unsafe fn n_8006ca80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006ca80(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::actors::base::base_actor::fn_8006ca80(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -19330,7 +19330,7 @@ unsafe fn n_8006cae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006cae0();
+        nsmbw::actors::base::base_actor::fn_8006cae0();
         0
     })
 }
@@ -19343,7 +19343,7 @@ unsafe fn n_8006cba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006cba0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::actors::base::base_actor::fn_8006cba0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -19355,7 +19355,7 @@ unsafe fn n_8006cf40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006cf40(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_8006cf40(gprs[3] as usize) as u32
     })
 }
 
@@ -19367,7 +19367,7 @@ unsafe fn n_8006cfa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006cfa0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::bc::fn_8006cfa0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -19379,7 +19379,7 @@ unsafe fn n_8006cfe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006cfe0(gprs[3] as usize);
+        nsmbw::stage::bc::fn_8006cfe0(gprs[3] as usize);
         0
     })
 }
@@ -19392,7 +19392,7 @@ unsafe fn n_8006d090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d090(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::stage::bc::fn_8006d090(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -19405,7 +19405,7 @@ unsafe fn n_8006d120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d120(fprs[1][0] as f64, gprs[3] as usize as *mut f32) as u32
+        nsmbw::stage::bc::fn_8006d120(fprs[1][0] as f64, gprs[3] as usize as *mut f32) as u32
     })
 }
 
@@ -19417,7 +19417,7 @@ unsafe fn n_8006d160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d160(gprs[3] as u32) as u32
+        nsmbw::stage::bc::fn_8006d160(gprs[3] as u32) as u32
     })
 }
 
@@ -19429,7 +19429,7 @@ unsafe fn n_8006d170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d170(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as usize, gprs[8] as u32) as u32
+        nsmbw::stage::bc::fn_8006d170(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as usize, gprs[8] as u32) as u32
     })
 }
 
@@ -19441,7 +19441,7 @@ unsafe fn n_8006d3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d3b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as usize) as u32
+        nsmbw::stage::bc::fn_8006d3b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as usize) as u32
     })
 }
 
@@ -19453,7 +19453,7 @@ unsafe fn n_8006d440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d440(gprs[3] as usize);
+        nsmbw::stage::bc::fn_8006d440(gprs[3] as usize);
         0
     })
 }
@@ -19466,7 +19466,7 @@ unsafe fn n_8006d460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d460(gprs[3] as usize, gprs[4] as u32, fprs[1][0] as f64, fprs[2][0] as f64) as u32
+        nsmbw::stage::bc::fn_8006d460(gprs[3] as usize, gprs[4] as u32, fprs[1][0] as f64, fprs[2][0] as f64) as u32
     })
 }
 
@@ -19478,7 +19478,7 @@ unsafe fn n_8006d6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d6d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f64, fprs[2][0] as f64) as u32
+        nsmbw::stage::bc::fn_8006d6d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f64, fprs[2][0] as f64) as u32
     })
 }
 
@@ -19490,7 +19490,7 @@ unsafe fn n_8006d770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d770(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f64, fprs[2][0] as f64, gprs[5] as u32, gprs[6] as u8, gprs[7] as u8) as u32
+        nsmbw::stage::bc::fn_8006d770(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f64, fprs[2][0] as f64, gprs[5] as u32, gprs[6] as u8, gprs[7] as u8) as u32
     })
 }
 
@@ -19502,7 +19502,7 @@ unsafe fn n_8006d8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d8a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f64, fprs[2][0] as f64) as u32
+        nsmbw::stage::bc::fn_8006d8a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f64, fprs[2][0] as f64) as u32
     })
 }
 
@@ -19514,7 +19514,7 @@ unsafe fn n_8006d9b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006d9b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f64, fprs[2][0] as f64) as u32
+        nsmbw::stage::bc::fn_8006d9b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f64, fprs[2][0] as f64) as u32
     })
 }
 
@@ -19526,7 +19526,7 @@ unsafe fn n_8006db30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006db30(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_8006db30(gprs[3] as usize) as u32
     })
 }
 
@@ -19538,7 +19538,7 @@ unsafe fn n_8006dd50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006dd50(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_8006dd50(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -19550,7 +19550,7 @@ unsafe fn n_8006de10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006de10(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_8006de10(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -19562,7 +19562,7 @@ unsafe fn n_8006dfc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006dfc0(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_8006dfc0(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -19574,7 +19574,7 @@ unsafe fn n_8006e490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006e490(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_8006e490(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -19586,7 +19586,7 @@ unsafe fn n_8006e720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006e720(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_8006e720(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -19598,7 +19598,7 @@ unsafe fn n_8006edb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006edb0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_8006edb0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -19610,7 +19610,7 @@ unsafe fn n_8006ef40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006ef40(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_8006ef40(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -19622,7 +19622,7 @@ unsafe fn n_8006f0e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006f0e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_8006f0e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -19634,7 +19634,7 @@ unsafe fn n_8006f1d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006f1d0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_8006f1d0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -19646,7 +19646,7 @@ unsafe fn n_8006f3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006f3e0(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_8006f3e0(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -19658,7 +19658,7 @@ unsafe fn n_8006f600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006f600(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_8006f600(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -19670,7 +19670,7 @@ unsafe fn n_8006f750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006f750(gprs[3] as usize, fprs[1][0] as f32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::stage::bc::fn_8006f750(gprs[3] as usize, fprs[1][0] as f32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -19683,7 +19683,7 @@ unsafe fn n_8006f7e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006f7e0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_8006f7e0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -19695,7 +19695,7 @@ unsafe fn n_8006fa40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006fa40(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_8006fa40(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -19707,7 +19707,7 @@ unsafe fn n_8006faa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006faa0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_8006faa0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -19719,7 +19719,7 @@ unsafe fn n_8006fbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006fbf0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::bc::fn_8006fbf0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -19731,7 +19731,7 @@ unsafe fn n_8006fcf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006fcf0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::bc::fn_8006fcf0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -19743,7 +19743,7 @@ unsafe fn n_8006fea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::player::fn_8006fea0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
+        nsmbw::stage::bc::fn_8006fea0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
     })
 }
 
@@ -19755,7 +19755,7 @@ unsafe fn n_800cec10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_task_construct(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::game_data::nand_thread::save_task_construct(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -19767,7 +19767,7 @@ unsafe fn n_800ced70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_task_release(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::mutex::save_task_release(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -19779,7 +19779,7 @@ unsafe fn n_800cedb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_task_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::game_data::nand_thread::save_task_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -19791,7 +19791,7 @@ unsafe fn n_800cee20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::scene::save_task_wait_and_start(gprs[3] as usize))
+        u32::from(nsmbw::game_data::nand_thread::save_task_wait_and_start(gprs[3] as usize))
     })
 }
 
@@ -19803,7 +19803,7 @@ unsafe fn n_800cee90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_check_files(gprs[3] as usize);
+        nsmbw::game_data::nand_thread::save_check_files(gprs[3] as usize);
         0
     })
 }
@@ -19816,7 +19816,7 @@ unsafe fn n_800cefe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_check_nand_space(gprs[3] as usize);
+        nsmbw::game_data::nand_thread::save_check_nand_space(gprs[3] as usize);
         0
     })
 }
@@ -19829,7 +19829,7 @@ unsafe fn n_800cf080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::scene::save_task_submit(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::game_data::nand_thread::save_task_submit(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -19841,7 +19841,7 @@ unsafe fn n_800cf110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_read(gprs[3] as usize) as u32
+        nsmbw::game_data::nand_thread::save_read(gprs[3] as usize) as u32
     })
 }
 
@@ -19853,7 +19853,7 @@ unsafe fn n_800cf290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_read_banner(gprs[3] as usize) as u32
+        nsmbw::game_data::nand_thread::save_read_banner(gprs[3] as usize) as u32
     })
 }
 
@@ -19865,7 +19865,7 @@ unsafe fn n_800cf410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_build_banner_buffer(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::game_data::nand_thread::save_build_banner_buffer(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -19877,7 +19877,7 @@ unsafe fn n_800cf590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_verify(gprs[3] as usize) as u32
+        nsmbw::game_data::nand_thread::save_verify(gprs[3] as usize) as u32
     })
 }
 
@@ -19889,7 +19889,7 @@ unsafe fn n_800cf820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_compare_slots() as u32
+        nsmbw::game_data::nand_thread::save_compare_slots() as u32
     })
 }
 
@@ -19901,7 +19901,7 @@ unsafe fn n_800cf960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_delete_files(gprs[3] as usize);
+        nsmbw::game_data::nand_thread::save_delete_files(gprs[3] as usize);
         0
     })
 }
@@ -19914,7 +19914,7 @@ unsafe fn n_800cfab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_task_create();
+        nsmbw::game_data::nand_thread::save_task_create();
         0
     })
 }
@@ -19927,7 +19927,7 @@ unsafe fn n_800cfb30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_result_to_state(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::game_data::nand_thread::save_result_to_state(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -19940,7 +19940,7 @@ unsafe fn n_800e1840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_manager_init(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::game_data::save_mng::save_manager_init(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -19953,7 +19953,7 @@ unsafe fn n_800e1940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::save_record_copy(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::game_data::save_mng::save_record_copy(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -19966,7 +19966,7 @@ unsafe fn n_800e19b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_base_construct(gprs[3] as usize) as u32
+        nsmbw::scenes::scene::scene_base_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -19978,7 +19978,7 @@ unsafe fn n_800e1a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_base_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::scenes::scene::scene_base_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -19990,7 +19990,7 @@ unsafe fn n_800e1aa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::scene::scene_base_is_finished())
+        u32::from(nsmbw::scenes::scene::scene_base_is_finished())
     })
 }
 
@@ -20002,7 +20002,7 @@ unsafe fn n_800e1be0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_base_update(gprs[3] as usize) as u32
+        nsmbw::scenes::scene::scene_base_update(gprs[3] as usize) as u32
     })
 }
 
@@ -20014,7 +20014,7 @@ unsafe fn n_800e1d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_teardown(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::scenes::scene::scene_teardown(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -20027,7 +20027,7 @@ unsafe fn n_800e1d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_is_transition_pending() as u32
+        nsmbw::scenes::scene::scene_is_transition_pending() as u32
     })
 }
 
@@ -20039,7 +20039,7 @@ unsafe fn n_800e1db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_transition_reset();
+        nsmbw::scenes::scene::scene_transition_reset();
         0
     })
 }
@@ -20052,7 +20052,7 @@ unsafe fn n_800e1dd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_request_default();
+        nsmbw::scenes::scene::scene_request_default();
         0
     })
 }
@@ -20065,7 +20065,7 @@ unsafe fn n_800e1de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_transition_step() as u32
+        nsmbw::scenes::scene::scene_transition_step() as u32
     })
 }
 
@@ -20077,7 +20077,7 @@ unsafe fn n_800e1e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_request(gprs[3] as i32, gprs[4] as u32, gprs[5] as i32);
+        nsmbw::scenes::scene::scene_request(gprs[3] as i32, gprs[4] as u32, gprs[5] as i32);
         0
     })
 }
@@ -20090,7 +20090,7 @@ unsafe fn n_800e1f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_set_aux_id_a(gprs[3] as u16);
+        nsmbw::scenes::scene::scene_set_aux_id_a(gprs[3] as u16);
         0
     })
 }
@@ -20103,7 +20103,7 @@ unsafe fn n_800e1f60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_set_aux_id_b(gprs[3] as u16);
+        nsmbw::scenes::scene::scene_set_aux_id_b(gprs[3] as u16);
         0
     })
 }
@@ -20116,7 +20116,7 @@ unsafe fn n_800e2220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_play_sound(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32);
+        nsmbw::scenes::score_mng::scene_play_sound(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32);
         0
     })
 }
@@ -20129,7 +20129,7 @@ unsafe fn n_800e2340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::scene::scene_play_sound_index(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32);
+        nsmbw::scenes::score_mng::scene_play_sound_index(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32);
         0
     })
 }
@@ -20142,7 +20142,7 @@ unsafe fn n_80070130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070130(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_80070130(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -20154,7 +20154,7 @@ unsafe fn n_800704d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800704d0(fprs[1][0] as f64, fprs[2][0] as f64) as u32
+        nsmbw::stage::bc::fn_800704d0(fprs[1][0] as f64, fprs[2][0] as f64) as u32
     })
 }
 
@@ -20166,7 +20166,7 @@ unsafe fn n_80070530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070530(fprs[1][0] as f64, gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80070530(fprs[1][0] as f64, gprs[3] as usize) as u32
     })
 }
 
@@ -20178,7 +20178,7 @@ unsafe fn n_800705b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800705b0(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_800705b0(gprs[3] as usize) as u32
     })
 }
 
@@ -20190,7 +20190,7 @@ unsafe fn n_80070600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070600(gprs[3] as usize, gprs[4] as u8) as u32
+        nsmbw::stage::bc::fn_80070600(gprs[3] as usize, gprs[4] as u8) as u32
     })
 }
 
@@ -20202,7 +20202,7 @@ unsafe fn n_80070630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070630(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::bc::fn_80070630(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -20215,7 +20215,7 @@ unsafe fn n_80070650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070650(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80070650(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -20227,7 +20227,7 @@ unsafe fn n_800706a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800706a0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::bc::fn_800706a0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -20240,7 +20240,7 @@ unsafe fn n_800706e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800706e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::stage::bc::fn_800706e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -20253,7 +20253,7 @@ unsafe fn n_80070720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070720(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80070720(gprs[3] as usize) as u32
     })
 }
 
@@ -20265,7 +20265,7 @@ unsafe fn n_80070730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070730(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80070730(gprs[3] as usize) as u32
     })
 }
 
@@ -20277,7 +20277,7 @@ unsafe fn n_80070740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070740(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80070740(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -20289,7 +20289,7 @@ unsafe fn n_80070760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070760(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80070760(gprs[3] as usize) as u32
     })
 }
 
@@ -20301,7 +20301,7 @@ unsafe fn n_800707e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800707e0(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_800707e0(gprs[3] as usize) as u32
     })
 }
 
@@ -20313,7 +20313,7 @@ unsafe fn n_80070820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070820(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80070820(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -20325,7 +20325,7 @@ unsafe fn n_80070870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070870(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::stage::bc::fn_80070870(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -20337,7 +20337,7 @@ unsafe fn n_800708c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800708c0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_800708c0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -20349,7 +20349,7 @@ unsafe fn n_80070900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070900(fprs[1][0] as f64, gprs[3] as u32);
+        nsmbw::stage::bc::fn_80070900(fprs[1][0] as f64, gprs[3] as u32);
         0
     })
 }
@@ -20362,7 +20362,7 @@ unsafe fn n_80070920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070920(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80070920(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -20374,7 +20374,7 @@ unsafe fn n_80070960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070960(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80070960(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -20386,7 +20386,7 @@ unsafe fn n_80070980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070980(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80070980(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -20398,7 +20398,7 @@ unsafe fn n_800709c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800709c0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32, gprs[4] as u8, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_800709c0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32, gprs[4] as u8, gprs[5] as u32) as u32
     })
 }
 
@@ -20410,7 +20410,7 @@ unsafe fn n_80070a40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070a40(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
+        nsmbw::stage::bc::fn_80070a40(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
     })
 }
 
@@ -20422,7 +20422,7 @@ unsafe fn n_80070b10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070b10(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
+        nsmbw::stage::bc::fn_80070b10(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
     })
 }
 
@@ -20434,7 +20434,7 @@ unsafe fn n_80070ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070ba0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
+        nsmbw::stage::bc::fn_80070ba0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
     })
 }
 
@@ -20446,7 +20446,7 @@ unsafe fn n_80070bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070bf0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
+        nsmbw::stage::bc::fn_80070bf0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
     })
 }
 
@@ -20458,7 +20458,7 @@ unsafe fn n_80070c40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070c40(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_80070c40(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -20470,7 +20470,7 @@ unsafe fn n_80070c60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070c60(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_80070c60(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -20482,7 +20482,7 @@ unsafe fn n_80070c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070c80(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80070c80(gprs[3] as usize) as u32
     })
 }
 
@@ -20494,7 +20494,7 @@ unsafe fn n_80070ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070ca0(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80070ca0(gprs[3] as usize) as u32
     })
 }
 
@@ -20506,7 +20506,7 @@ unsafe fn n_80070cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070cb0(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80070cb0(gprs[3] as usize) as u32
     })
 }
 
@@ -20518,7 +20518,7 @@ unsafe fn n_80070cd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070cd0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_80070cd0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -20530,7 +20530,7 @@ unsafe fn n_80070e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070e70(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80070e70(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -20542,7 +20542,7 @@ unsafe fn n_80070ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80070ef0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80070ef0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -20554,7 +20554,7 @@ unsafe fn n_80071060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80071060(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80071060(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -20566,7 +20566,7 @@ unsafe fn n_80071210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80071210(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80071210(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -20578,7 +20578,7 @@ unsafe fn n_800713b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800713b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_800713b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -20590,7 +20590,7 @@ unsafe fn n_800714d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800714d0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_800714d0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -20602,7 +20602,7 @@ unsafe fn n_800717a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800717a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_800717a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -20614,7 +20614,7 @@ unsafe fn n_80071a60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80071a60(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32) as u32
+        nsmbw::stage::bc::fn_80071a60(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32) as u32
     })
 }
 
@@ -20626,7 +20626,7 @@ unsafe fn n_80071dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80071dc0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80071dc0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -20638,7 +20638,7 @@ unsafe fn n_80072180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80072180(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80072180(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -20650,7 +20650,7 @@ unsafe fn n_80072440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80072440(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize) as u32
+        nsmbw::stage::bc::fn_80072440(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize) as u32
     })
 }
 
@@ -20662,7 +20662,7 @@ unsafe fn n_800728c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800728c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::stage::bc::fn_800728c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -20674,7 +20674,7 @@ unsafe fn n_80072bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80072bc0(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80072bc0(gprs[3] as usize) as u32
     })
 }
 
@@ -20686,7 +20686,7 @@ unsafe fn n_80072cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80072cb0(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80072cb0(gprs[3] as usize) as u32
     })
 }
 
@@ -20698,7 +20698,7 @@ unsafe fn n_80072db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80072db0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80072db0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -20710,7 +20710,7 @@ unsafe fn n_80072f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80072f10(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80072f10(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -20722,7 +20722,7 @@ unsafe fn n_80073070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80073070(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_80073070(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -20734,7 +20734,7 @@ unsafe fn n_800731e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800731e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::stage::bc::fn_800731e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -20747,7 +20747,7 @@ unsafe fn n_80073670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80073670(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80073670(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -20759,7 +20759,7 @@ unsafe fn n_80073b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80073b40(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::stage::bc::fn_80073b40(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -20772,7 +20772,7 @@ unsafe fn n_80073fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80073fc0(fprs[1][0] as f64, gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80073fc0(fprs[1][0] as f64, gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -20784,7 +20784,7 @@ unsafe fn n_800743d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800743d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::stage::bc::fn_800743d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -20797,7 +20797,7 @@ unsafe fn n_80074af0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80074af0(fprs[1][0] as f64, gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_80074af0(fprs[1][0] as f64, gprs[3] as u32, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -20809,7 +20809,7 @@ unsafe fn n_80074ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80074ff0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::bc::fn_80074ff0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -20821,7 +20821,7 @@ unsafe fn n_80075070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075070(gprs[3] as usize);
+        nsmbw::stage::bc::fn_80075070(gprs[3] as usize);
         0
     })
 }
@@ -20834,7 +20834,7 @@ unsafe fn n_80075090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075090(gprs[3] as usize);
+        nsmbw::stage::bc::fn_80075090(gprs[3] as usize);
         0
     })
 }
@@ -20847,7 +20847,7 @@ unsafe fn n_800751c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800751c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bc::fn_800751c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -20859,7 +20859,7 @@ unsafe fn n_80075230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075230(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80075230(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -20871,7 +20871,7 @@ unsafe fn n_80075270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075270(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80075270(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32, gprs[4] as usize) as u32
     })
 }
 
@@ -20883,7 +20883,7 @@ unsafe fn n_80075560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075560(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as u32, gprs[4] as usize) as u32
+        nsmbw::stage::bc::fn_80075560(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as u32, gprs[4] as usize) as u32
     })
 }
 
@@ -20895,7 +20895,7 @@ unsafe fn n_80075750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075750(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80075750(gprs[3] as usize) as u32
     })
 }
 
@@ -20907,7 +20907,7 @@ unsafe fn n_80075780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075780(gprs[3] as usize) as u32
+        nsmbw::stage::bc::fn_80075780(gprs[3] as usize) as u32
     })
 }
 
@@ -20919,7 +20919,7 @@ unsafe fn n_800757b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800757b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u8);
+        nsmbw::stage::bc::fn_800757b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u8);
         0
     })
 }
@@ -20932,7 +20932,7 @@ unsafe fn n_800757e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800757e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u8);
+        nsmbw::stage::bc::fn_800757e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u8);
         0
     })
 }
@@ -20945,7 +20945,7 @@ unsafe fn n_80075800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075800(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::stage::bc::fn_80075800(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -20958,7 +20958,7 @@ unsafe fn n_80075820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075820(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as u8, gprs[9] as usize, gprs[10] as u32) as u32
+        nsmbw::stage::bc::fn_80075820(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as u8, gprs[9] as usize, gprs[10] as u32) as u32
     })
 }
 
@@ -20970,7 +20970,7 @@ unsafe fn n_80075ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075ca0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::bc::fn_80075ca0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -20982,7 +20982,7 @@ unsafe fn n_80075fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80075fd0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as usize) as u32
+        nsmbw::stage::bc::fn_80075fd0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as usize) as u32
     })
 }
 
@@ -20994,7 +20994,7 @@ unsafe fn n_80076530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80076530(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::stage::bc::fn_80076530(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -21006,7 +21006,7 @@ unsafe fn n_80076630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80076630(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u8, gprs[4] as u32) as u32
+        nsmbw::stage::bc::fn_80076630(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u8, gprs[4] as u32) as u32
     })
 }
 
@@ -21018,7 +21018,7 @@ unsafe fn n_800767f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800767f0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
+        nsmbw::stage::bc::fn_800767f0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
     })
 }
 
@@ -21030,7 +21030,7 @@ unsafe fn n_800768d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800768d0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::stage::bc::fn_800768d0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -21043,7 +21043,7 @@ unsafe fn n_80076dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80076dc0(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32, gprs[6] as u32, gprs[7] as u8) as u32
+        nsmbw::enemies::common::mini_goomba_manager::fn_80076dc0(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32, gprs[6] as u32, gprs[7] as u8) as u32
     })
 }
 
@@ -21055,7 +21055,7 @@ unsafe fn n_80076fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80076fd0();
+        nsmbw::stage::bg::fn_80076fd0();
         0
     })
 }
@@ -21068,7 +21068,7 @@ unsafe fn n_80077020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077020();
+        nsmbw::stage::bg::fn_80077020();
         0
     })
 }
@@ -21081,7 +21081,7 @@ unsafe fn n_80077060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077060(gprs[3] as usize) as u32
+        nsmbw::stage::bg::fn_80077060(gprs[3] as usize) as u32
     })
 }
 
@@ -21093,7 +21093,7 @@ unsafe fn n_800773a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800773a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::bg::fn_800773a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -21105,7 +21105,7 @@ unsafe fn n_800773e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800773e0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::bg::fn_800773e0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -21117,7 +21117,7 @@ unsafe fn n_80077490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_cell_address(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bg::bg_unit_cell_address(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -21129,7 +21129,7 @@ unsafe fn n_800774a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800774a0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bg::fn_800774a0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -21141,7 +21141,7 @@ unsafe fn n_80077520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077520(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
+        nsmbw::stage::bg::fn_80077520(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
     })
 }
 
@@ -21153,7 +21153,7 @@ unsafe fn n_800775a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800775a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as i32) as u32
+        nsmbw::stage::bg::fn_800775a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as i32) as u32
     })
 }
 
@@ -21165,7 +21165,7 @@ unsafe fn n_80077610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077610() as u32
+        nsmbw::stage::bg::fn_80077610() as u32
     })
 }
 
@@ -21177,7 +21177,7 @@ unsafe fn n_80077650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077650(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::stage::bg::fn_80077650(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -21190,7 +21190,7 @@ unsafe fn n_800776f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800776f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::stage::bg::fn_800776f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -21203,7 +21203,7 @@ unsafe fn n_80077700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077700(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::bg::fn_80077700(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -21215,7 +21215,7 @@ unsafe fn n_80077730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077730(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as usize, gprs[8] as usize, gprs[9] as usize);
+        nsmbw::stage::bg::fn_80077730(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as usize, gprs[8] as usize, gprs[9] as usize);
         0
     })
 }
@@ -21228,7 +21228,7 @@ unsafe fn n_800777b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800777b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::stage::bg::fn_800777b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -21241,7 +21241,7 @@ unsafe fn n_80077810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077810(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::bg::fn_80077810(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -21253,7 +21253,7 @@ unsafe fn n_80077860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077860(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::stage::bg::fn_80077860(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -21266,7 +21266,7 @@ unsafe fn n_80077980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077980(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::stage::bg::fn_80077980(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -21278,7 +21278,7 @@ unsafe fn n_80077a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077a00(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80077a00(gprs[3] as usize);
         0
     })
 }
@@ -21291,7 +21291,7 @@ unsafe fn n_80077b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077b00(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80077b00(gprs[3] as usize);
         0
     })
 }
@@ -21304,7 +21304,7 @@ unsafe fn n_80077b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077b40(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80077b40(gprs[3] as usize);
         0
     })
 }
@@ -21317,7 +21317,7 @@ unsafe fn n_80077d80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077d80(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80077d80(gprs[3] as usize);
         0
     })
 }
@@ -21330,7 +21330,7 @@ unsafe fn n_80077eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80077eb0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32, gprs[10] as u32) as u32
+        nsmbw::stage::bg::fn_80077eb0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32, gprs[10] as u32) as u32
     })
 }
 
@@ -21342,7 +21342,7 @@ unsafe fn n_80078250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078250(gprs[3] as usize, gprs[4] as i32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::stage::bg::fn_80078250(gprs[3] as usize, gprs[4] as i32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -21355,7 +21355,7 @@ unsafe fn n_80078300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078300(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80078300(gprs[3] as usize);
         0
     })
 }
@@ -21368,7 +21368,7 @@ unsafe fn n_80078410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078410(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as u8);
+        nsmbw::stage::bg::fn_80078410(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -21381,7 +21381,7 @@ unsafe fn n_800784d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800784d0(gprs[3] as usize);
+        nsmbw::stage::bg::fn_800784d0(gprs[3] as usize);
         0
     })
 }
@@ -21394,7 +21394,7 @@ unsafe fn n_80078510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078510(gprs[3] as usize) as u32
+        nsmbw::stage::bg::fn_80078510(gprs[3] as usize) as u32
     })
 }
 
@@ -21406,7 +21406,7 @@ unsafe fn n_80078520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078520(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bg::fn_80078520(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -21418,7 +21418,7 @@ unsafe fn n_80078540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078540() as u32
+        nsmbw::stage::bg::fn_80078540() as u32
     })
 }
 
@@ -21430,7 +21430,7 @@ unsafe fn n_800785e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800785e0() as u32
+        nsmbw::stage::bg::fn_800785e0() as u32
     })
 }
 
@@ -21442,7 +21442,7 @@ unsafe fn n_80078670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078670(gprs[3] as usize) as u32
+        nsmbw::stage::bg::fn_80078670(gprs[3] as usize) as u32
     })
 }
 
@@ -21454,7 +21454,7 @@ unsafe fn n_80078780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078780(gprs[3] as u32) as u32
+        nsmbw::stage::bg::fn_80078780(gprs[3] as u32) as u32
     })
 }
 
@@ -21466,7 +21466,7 @@ unsafe fn n_80078800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078800() as u32
+        nsmbw::stage::bg::fn_80078800() as u32
     })
 }
 
@@ -21478,7 +21478,7 @@ unsafe fn n_80078830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078830();
+        nsmbw::stage::bg::fn_80078830();
         0
     })
 }
@@ -21491,7 +21491,7 @@ unsafe fn n_800789a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800789a0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_800789a0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21504,7 +21504,7 @@ unsafe fn n_80078a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80078a70(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80078a70(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21517,7 +21517,7 @@ unsafe fn n_80078b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80078b40(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80078b40(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21530,7 +21530,7 @@ unsafe fn n_80078c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80078c10(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80078c10(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21543,7 +21543,7 @@ unsafe fn n_80078ce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80078ce0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80078ce0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21556,7 +21556,7 @@ unsafe fn n_80078cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80078cf0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80078cf0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21569,7 +21569,7 @@ unsafe fn n_80078d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80078d00(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80078d00(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21582,7 +21582,7 @@ unsafe fn n_80078eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80078eb0(gprs[3] as u32);
+        nsmbw::stage::bg::fn_80078eb0(gprs[3] as u32);
         0
     })
 }
@@ -21595,7 +21595,7 @@ unsafe fn n_80078ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80078ef0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80078ef0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21608,7 +21608,7 @@ unsafe fn n_80079020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80079020(gprs[3] as u32);
+        nsmbw::stage::bg::fn_80079020(gprs[3] as u32);
         0
     })
 }
@@ -21621,7 +21621,7 @@ unsafe fn n_80079060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80079060(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80079060(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21634,7 +21634,7 @@ unsafe fn n_800791d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800791d0(gprs[3] as usize);
+        nsmbw::stage::bg::fn_800791d0(gprs[3] as usize);
         0
     })
 }
@@ -21647,7 +21647,7 @@ unsafe fn n_80079250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80079250(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80079250(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21660,7 +21660,7 @@ unsafe fn n_80079380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_80079380(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_80079380(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21673,7 +21673,7 @@ unsafe fn n_800794b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800794b0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_800794b0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21686,7 +21686,7 @@ unsafe fn n_800795e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800795e0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_800795e0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21699,7 +21699,7 @@ unsafe fn n_80079710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80079710(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80079710(gprs[3] as usize);
         0
     })
 }
@@ -21712,7 +21712,7 @@ unsafe fn n_80079780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80079780(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80079780(gprs[3] as usize);
         0
     })
 }
@@ -21725,7 +21725,7 @@ unsafe fn n_800799e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800799e0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg::fn_800799e0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -21738,7 +21738,7 @@ unsafe fn n_80079aa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80079aa0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg::fn_80079aa0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -21751,7 +21751,7 @@ unsafe fn n_80079b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80079b60(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80079b60(gprs[3] as usize);
         0
     })
 }
@@ -21764,7 +21764,7 @@ unsafe fn n_80079bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80079bf0(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80079bf0(gprs[3] as usize);
         0
     })
 }
@@ -21777,7 +21777,7 @@ unsafe fn n_80079e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80079e80(gprs[3] as usize);
+        nsmbw::stage::bg::fn_80079e80(gprs[3] as usize);
         0
     })
 }
@@ -21790,7 +21790,7 @@ unsafe fn n_8007a6b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007a6b0(gprs[3] as usize);
+        nsmbw::stage::bg::fn_8007a6b0(gprs[3] as usize);
         0
     })
 }
@@ -21803,7 +21803,7 @@ unsafe fn n_8007a6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007a6c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::stage::bg::fn_8007a6c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -21816,7 +21816,7 @@ unsafe fn n_8007ab70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ab70(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::bg::fn_8007ab70(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -21829,7 +21829,7 @@ unsafe fn n_8007ac40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ac40(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::stage::bg::fn_8007ac40(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -21842,7 +21842,7 @@ unsafe fn n_8007bef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007bef0(gprs[3] as usize);
+        nsmbw::stage::bg::fn_8007bef0(gprs[3] as usize);
         0
     })
 }
@@ -21855,7 +21855,7 @@ unsafe fn n_8007ca90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ca90(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::stage::bg::fn_8007ca90(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -21868,7 +21868,7 @@ unsafe fn n_8007cd70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007cd70(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32);
+        nsmbw::stage::bg::fn_8007cd70(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32);
         0
     })
 }
@@ -21881,7 +21881,7 @@ unsafe fn n_8007e0e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_8007e0e0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg::fn_8007e0e0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -21894,7 +21894,7 @@ unsafe fn n_8007e180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007e180(gprs[3] as usize) as u32
+        nsmbw::stage::bg_actor_manager::fn_8007e180(gprs[3] as usize) as u32
     })
 }
 
@@ -21906,7 +21906,7 @@ unsafe fn n_8007e1d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007e1d0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::bg_actor_manager::fn_8007e1d0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -21918,7 +21918,7 @@ unsafe fn n_8007e2c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007e2c0(gprs[3] as usize);
+        nsmbw::stage::bg_actor_manager::fn_8007e2c0(gprs[3] as usize);
         0
     })
 }
@@ -21931,7 +21931,7 @@ unsafe fn n_8007e3d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007e3d0(gprs[3] as usize);
+        nsmbw::stage::bg_actor_manager::fn_8007e3d0(gprs[3] as usize);
         0
     })
 }
@@ -21944,7 +21944,7 @@ unsafe fn n_8007e430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007e430(gprs[3] as usize) as u32
+        nsmbw::stage::bg_actor_manager::fn_8007e430(gprs[3] as usize) as u32
     })
 }
 
@@ -21956,7 +21956,7 @@ unsafe fn n_8007e4e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007e4e0(gprs[3] as usize);
+        nsmbw::stage::bg_actor_manager::fn_8007e4e0(gprs[3] as usize);
         0
     })
 }
@@ -21969,7 +21969,7 @@ unsafe fn n_8007e7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007e7f0(gprs[3] as usize, gprs[4] as u16, gprs[5] as u16, gprs[6] as u16, gprs[7] as u8) as u32
+        nsmbw::stage::bg_actor_manager::fn_8007e7f0(gprs[3] as usize, gprs[4] as u16, gprs[5] as u16, gprs[6] as u16, gprs[7] as u8) as u32
     })
 }
 
@@ -21981,7 +21981,7 @@ unsafe fn n_8007e860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007e860(gprs[3] as u32, gprs[4] as u32) as u32
+        nsmbw::stage::bg_actor_manager::fn_8007e860(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
@@ -21993,7 +21993,7 @@ unsafe fn n_8007ea30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ea30(gprs[3] as usize);
+        nsmbw::stage::bg_actor_manager::fn_8007ea30(gprs[3] as usize);
         0
     })
 }
@@ -22006,7 +22006,7 @@ unsafe fn n_8007ea50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ea50(gprs[3] as usize);
+        nsmbw::stage::bg_actor_manager::fn_8007ea50(gprs[3] as usize);
         0
     })
 }
@@ -22019,7 +22019,7 @@ unsafe fn n_8007ea60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ea60(gprs[3] as usize, gprs[4] as u16, gprs[5] as u16, gprs[6] as u16, gprs[7] as u8);
+        nsmbw::stage::bg_actor_manager::fn_8007ea60(gprs[3] as usize, gprs[4] as u16, gprs[5] as u16, gprs[6] as u16, gprs[7] as u8);
         0
     })
 }
@@ -22032,7 +22032,7 @@ unsafe fn n_8007ea80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ea80(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::stage::bg_actor_manager::fn_8007ea80(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -22044,7 +22044,7 @@ unsafe fn n_8007eb70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007eb70(gprs[3] as usize);
+        nsmbw::stage::bg_actor_manager::fn_8007eb70(gprs[3] as usize);
         0
     })
 }
@@ -22057,7 +22057,7 @@ unsafe fn n_8007ebc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ebc0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_actor_manager::fn_8007ebc0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -22070,7 +22070,7 @@ unsafe fn n_8007ebf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007ebf0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_actor_manager::fn_8007ebf0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -22083,7 +22083,7 @@ unsafe fn n_8007f700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007f700(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::bg_actor_manager::fn_8007f700(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -22095,7 +22095,7 @@ unsafe fn n_8007f7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007f7a0(gprs[3] as usize) as u32
+        nsmbw::stage::bg_ctr::fn_8007f7a0(gprs[3] as usize) as u32
     })
 }
 
@@ -22107,7 +22107,7 @@ unsafe fn n_8007f810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007f810(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::bg_ctr::fn_8007f810(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -22119,7 +22119,7 @@ unsafe fn n_8007f8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007f8a0(gprs[3] as usize);
+        nsmbw::stage::bg_ctr::fn_8007f8a0(gprs[3] as usize);
         0
     })
 }
@@ -22132,7 +22132,7 @@ unsafe fn n_8007f900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007f900(gprs[3] as usize);
+        nsmbw::stage::bg_ctr::fn_8007f900(gprs[3] as usize);
         0
     })
 }
@@ -22145,7 +22145,7 @@ unsafe fn n_8007f950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007f950(gprs[3] as usize);
+        nsmbw::stage::bg_ctr::fn_8007f950(gprs[3] as usize);
         0
     })
 }
@@ -22158,7 +22158,7 @@ unsafe fn n_8007f9b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007f9b0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u8, gprs[9] as u8);
+        nsmbw::stage::bg_ctr::fn_8007f9b0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u8, gprs[9] as u8);
         0
     })
 }
@@ -22171,7 +22171,7 @@ unsafe fn n_8007fa40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fa40(fprs[1][0] as f64, fprs[2][0] as f64, fprs[3][0] as f64, fprs[4][0] as f64, gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32, gprs[10] as u32);
+        nsmbw::stage::bg_ctr::fn_8007fa40(fprs[1][0] as f64, fprs[2][0] as f64, fprs[3][0] as f64, fprs[4][0] as f64, gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32, gprs[10] as u32);
         0
     })
 }
@@ -22184,7 +22184,7 @@ unsafe fn n_8007fb10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fb10(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::stage::bg_ctr::fn_8007fb10(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -22197,7 +22197,7 @@ unsafe fn n_8007fbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fbf0(fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, fprs[4][0] as f32, gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_ctr::fn_8007fbf0(fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, fprs[4][0] as f32, gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -22210,7 +22210,7 @@ unsafe fn n_8007fce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fce0(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::stage::bg_ctr::fn_8007fce0(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -22223,7 +22223,7 @@ unsafe fn n_8007fd10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fd10(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::stage::bg_ctr::fn_8007fd10(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -22236,7 +22236,7 @@ unsafe fn n_8007fd40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fd40(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::stage::bg_ctr::fn_8007fd40(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -22249,7 +22249,7 @@ unsafe fn n_8007fd60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fd60(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::stage::bg_ctr::fn_8007fd60(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -22262,7 +22262,7 @@ unsafe fn n_8007fd80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fd80(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_ctr::fn_8007fd80(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -22275,7 +22275,7 @@ unsafe fn n_8007fda0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8007fda0(gprs[3] as usize);
+        nsmbw::stage::bg_ctr::fn_8007fda0(gprs[3] as usize);
         0
     })
 }
@@ -22288,7 +22288,7 @@ unsafe fn n_80080170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_follow_layers(gprs[3] as usize);
+        nsmbw::stage::bg_ctr::bg_scene_follow_layers(gprs[3] as usize);
         0
     })
 }
@@ -22301,7 +22301,7 @@ unsafe fn n_80080290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_circle_wrap(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_ctr::stage_circle_wrap(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -22314,7 +22314,7 @@ unsafe fn n_800803f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_layer_add_a(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bg_ctr::bg_scene_layer_add_a(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -22326,7 +22326,7 @@ unsafe fn n_80080530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_layer_add_b(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bg_ctr::bg_scene_layer_add_b(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -22338,7 +22338,7 @@ unsafe fn n_800805d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_layer_clear(gprs[3] as usize);
+        nsmbw::stage::bg_ctr::bg_scene_layer_clear(gprs[3] as usize);
         0
     })
 }
@@ -22351,7 +22351,7 @@ unsafe fn n_80080d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_layer_mode_a(gprs[3] as usize) as u32
+        nsmbw::stage::bg_ctr::bg_scene_layer_mode_a(gprs[3] as usize) as u32
     })
 }
 
@@ -22363,7 +22363,7 @@ unsafe fn n_80080d40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_layer_mode_b(gprs[3] as usize) as u32
+        nsmbw::stage::bg_ctr::bg_scene_layer_mode_b(gprs[3] as usize) as u32
     })
 }
 
@@ -22375,7 +22375,7 @@ unsafe fn n_80080d80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_layer_mode_c(gprs[3] as usize) as u32
+        nsmbw::stage::bg_ctr::bg_scene_layer_mode_c(gprs[3] as usize) as u32
     })
 }
 
@@ -22387,7 +22387,7 @@ unsafe fn n_80081030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_scroll_allowed(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bg_ctr::bg_scene_scroll_allowed(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -22399,7 +22399,7 @@ unsafe fn n_80081070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_manager_construct(gprs[3] as usize) as u32
+        nsmbw::stage::bg_global::bg_manager_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -22411,7 +22411,7 @@ unsafe fn n_800813f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::unit_name(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bg_global::unit_name(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -22423,7 +22423,7 @@ unsafe fn n_80081410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::copy_unit_names(gprs[3] as usize);
+        nsmbw::stage::bg_global::copy_unit_names(gprs[3] as usize);
         0
     })
 }
@@ -22436,7 +22436,7 @@ unsafe fn n_800814d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::load_bg_units(gprs[3] as usize);
+        nsmbw::stage::bg_global::load_bg_units(gprs[3] as usize);
         0
     })
 }
@@ -22449,7 +22449,7 @@ unsafe fn n_800816a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::create_bg_unit_models(gprs[3] as usize);
+        nsmbw::stage::bg_global::create_bg_unit_models(gprs[3] as usize);
         0
     })
 }
@@ -22462,7 +22462,7 @@ unsafe fn n_80081780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::refresh_bg_unit_models(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::bg_global::refresh_bg_unit_models(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -22475,7 +22475,7 @@ unsafe fn n_80081800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::init_stage_resources(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::bg_global::init_stage_resources(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -22487,7 +22487,7 @@ unsafe fn n_80081850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_model(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bg_global::bg_unit_model(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -22499,7 +22499,7 @@ unsafe fn n_80081870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_u16(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::bg_global::bg_unit_u16(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -22511,7 +22511,7 @@ unsafe fn n_80081890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_mesh_offset(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32) as u32
+        nsmbw::stage::bg_global::bg_unit_mesh_offset(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32) as u32
     })
 }
 
@@ -22523,7 +22523,7 @@ unsafe fn n_80081d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::create_bg_scene(gprs[3] as usize) as u32
+        nsmbw::stage::bg_parameter::create_bg_scene(gprs[3] as usize) as u32
     })
 }
 
@@ -22535,7 +22535,7 @@ unsafe fn n_80081f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::alloc_tile_buffers(gprs[3] as usize);
+        nsmbw::stage::bg_parameter::alloc_tile_buffers(gprs[3] as usize);
         0
     })
 }
@@ -22548,7 +22548,7 @@ unsafe fn n_80082050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::free_tile_buffers(gprs[3] as usize);
+        nsmbw::stage::bg_parameter::free_tile_buffers(gprs[3] as usize);
         0
     })
 }
@@ -22561,7 +22561,7 @@ unsafe fn n_800820d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::free_tile_buffer(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::stage::bg_parameter::free_tile_buffer(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -22574,7 +22574,7 @@ unsafe fn n_80082160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_clear(gprs[3] as usize);
+        nsmbw::stage::bg_parameter::bg_scene_clear(gprs[3] as usize);
         0
     })
 }
@@ -22587,7 +22587,7 @@ unsafe fn n_80082180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_update_x_direction(gprs[3] as usize);
+        nsmbw::stage::bg_parameter::bg_scene_update_x_direction(gprs[3] as usize);
         0
     })
 }
@@ -22600,7 +22600,7 @@ unsafe fn n_800821e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_scene_update_z_direction(gprs[3] as usize);
+        nsmbw::stage::bg_parameter::bg_scene_update_z_direction(gprs[3] as usize);
         0
     })
 }
@@ -22613,7 +22613,7 @@ unsafe fn n_80082240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::bg_scene_wrap_x(fprs[1][0] as f32, gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg_parameter::bg_scene_wrap_x(fprs[1][0] as f32, gprs[3] as usize) as f64);
         0
     })
 }
@@ -22626,7 +22626,7 @@ unsafe fn n_80082310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_tilemap_construct(gprs[3] as usize) as u32
+        nsmbw::stage::bg_tex::bg_tilemap_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -22638,7 +22638,7 @@ unsafe fn n_80082560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_tilemap_release(gprs[3] as usize);
+        nsmbw::stage::bg_tex::bg_tilemap_release(gprs[3] as usize);
         0
     })
 }
@@ -22651,7 +22651,7 @@ unsafe fn n_800826c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_tilemap_set(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32, gprs[6] as u16);
+        nsmbw::stage::bg_tex::bg_tilemap_set(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32, gprs[6] as u16);
         0
     })
 }
@@ -22664,7 +22664,7 @@ unsafe fn n_80082740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80082740(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_tex::fn_80082740(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -22677,7 +22677,7 @@ unsafe fn n_80083380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_tilemap_set_at(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u16) as u32
+        nsmbw::stage::bg_tex::bg_tilemap_set_at(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u16) as u32
     })
 }
 
@@ -22689,7 +22689,7 @@ unsafe fn n_800833e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_buffer_configure(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::scenes::share_bg_tex_proc::bg_buffer_configure(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -22701,7 +22701,7 @@ unsafe fn n_80083440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_buffer_release(gprs[3] as usize);
+        nsmbw::scenes::share_bg_tex_proc::bg_buffer_release(gprs[3] as usize);
         0
     })
 }
@@ -22714,7 +22714,7 @@ unsafe fn n_80083490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::palette_fill_value(gprs[3] as u32) as u32
+        nsmbw::stage::bg_tex_mng::palette_fill_value(gprs[3] as u32) as u32
     })
 }
 
@@ -22726,7 +22726,7 @@ unsafe fn n_80083560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_model_create(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::bg_unit::bg_unit_model_create(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -22738,7 +22738,7 @@ unsafe fn n_80083660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_model_clear(gprs[3] as usize);
+        nsmbw::stage::bg_unit::bg_unit_model_clear(gprs[3] as usize);
         0
     })
 }
@@ -22751,7 +22751,7 @@ unsafe fn n_800837d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_model_alloc_palette(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::stage::bg_unit::bg_unit_model_alloc_palette(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -22764,7 +22764,7 @@ unsafe fn n_80083870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_collision_scan(gprs[3] as usize);
+        nsmbw::stage::bg_unit::bg_unit_collision_scan(gprs[3] as usize);
         0
     })
 }
@@ -22777,7 +22777,7 @@ unsafe fn n_80083ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_model_bind_heap(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::bg_unit::bg_unit_model_bind_heap(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -22790,7 +22790,7 @@ unsafe fn n_80083b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80083b30();
+        nsmbw::stage::bg_unit::fn_80083b30();
         0
     })
 }
@@ -22803,7 +22803,7 @@ unsafe fn n_80083b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_model_tile_at(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize) as u32
+        nsmbw::stage::bg_unit::bg_unit_model_tile_at(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize) as u32
     })
 }
 
@@ -22815,7 +22815,7 @@ unsafe fn n_80083bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_model_resolve_names(gprs[3] as usize);
+        nsmbw::stage::bg_unit::bg_unit_model_resolve_names(gprs[3] as usize);
         0
     })
 }
@@ -22828,7 +22828,7 @@ unsafe fn n_80083d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_tile_layer_upload(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_unit::bg_unit_tile_layer_upload(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -22841,7 +22841,7 @@ unsafe fn n_80083f90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_model_tile_index(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::bg_unit::bg_unit_model_tile_index(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -22853,7 +22853,7 @@ unsafe fn n_80084690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80084690(gprs[3] as u32, gprs[4] as usize, gprs[5] as i32, gprs[6] as i32, gprs[7] as usize);
+        nsmbw::stage::bg_unit::fn_80084690(gprs[3] as u32, gprs[4] as usize, gprs[5] as i32, gprs[6] as i32, gprs[7] as usize);
         0
     })
 }
@@ -22866,7 +22866,7 @@ unsafe fn n_800872e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::bg_camera_clip_depth() as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg_tex_mng::bg_camera_clip_depth() as f64);
         0
     })
 }
@@ -22879,7 +22879,7 @@ unsafe fn n_80087340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::bg_camera_near_plane() as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg_tex_mng::bg_camera_near_plane() as f64);
         0
     })
 }
@@ -22892,7 +22892,7 @@ unsafe fn n_80087360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::bg_camera_far_plane() as f64);
+        hle_os::set_native_f1(nsmbw::stage::bg_tex_mng::bg_camera_far_plane() as f64);
         0
     })
 }
@@ -22905,7 +22905,7 @@ unsafe fn n_80087380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_tex_manager_construct(gprs[3] as usize) as u32
+        nsmbw::stage::bg_tex_mng::stage_tex_manager_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -22917,7 +22917,7 @@ unsafe fn n_80087410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_tex_manager_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::bg_tex_mng::stage_tex_manager_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -22929,7 +22929,7 @@ unsafe fn n_80087510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_tex_manager_init(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_tex_mng::stage_tex_manager_init(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -22942,7 +22942,7 @@ unsafe fn n_80087890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_anim_step_all(gprs[3] as usize);
+        nsmbw::stage::bg_tex_mng::stage_anim_step_all(gprs[3] as usize);
         0
     })
 }
@@ -22955,7 +22955,7 @@ unsafe fn n_800878d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800878d0(gprs[3] as usize);
+        nsmbw::stage::bg_tex_mng::fn_800878d0(gprs[3] as usize);
         0
     })
 }
@@ -22968,7 +22968,7 @@ unsafe fn n_800878e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_tex_anim_apply_all(gprs[3] as usize);
+        nsmbw::stage::bg_tex_mng::stage_tex_anim_apply_all(gprs[3] as usize);
         0
     })
 }
@@ -22981,7 +22981,7 @@ unsafe fn n_800879a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_anim_entry_step(gprs[3] as usize);
+        nsmbw::stage::bg_tex_mng::stage_anim_entry_step(gprs[3] as usize);
         0
     })
 }
@@ -22994,7 +22994,7 @@ unsafe fn n_80087a40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_tex_anim_apply_entry(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::bg_tex_mng::stage_tex_anim_apply_entry(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -23007,7 +23007,7 @@ unsafe fn n_80087b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_tex_anim_add(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::stage::bg_tex_mng::stage_tex_anim_add(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -23020,7 +23020,7 @@ unsafe fn n_80087c30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_anim_list_release(gprs[3] as usize);
+        nsmbw::stage::bg_tex_mng::stage_anim_list_release(gprs[3] as usize);
         0
     })
 }
@@ -23033,7 +23033,7 @@ unsafe fn n_80087ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_texture_alloc() as u32
+        nsmbw::stage::bg_tex_mng::bg_unit_texture_alloc() as u32
     })
 }
 
@@ -23045,7 +23045,7 @@ unsafe fn n_80087cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_texture_init(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::bg_tex_mng::bg_unit_texture_init(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -23058,7 +23058,7 @@ unsafe fn n_80087d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_tile_blit(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as i32, gprs[7] as i32, gprs[8] as i32);
+        nsmbw::stage::bg_tex_mng::bg_unit_tile_blit(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as i32, gprs[7] as i32, gprs[8] as i32);
         0
     })
 }
@@ -23071,7 +23071,7 @@ unsafe fn n_80087ed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_flag_refresh(gprs[3] as usize);
+        nsmbw::stage::bg_tex_mng::bg_unit_flag_refresh(gprs[3] as usize);
         0
     })
 }
@@ -23084,7 +23084,7 @@ unsafe fn n_80087f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_effect_spawn_a(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::blocks::block_mng::bg_unit_effect_spawn_a(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -23097,7 +23097,7 @@ unsafe fn n_80088270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_available_count() as u32
+        nsmbw::objects::blocks::block_mng::bg_unit_available_count() as u32
     })
 }
 
@@ -23109,7 +23109,7 @@ unsafe fn n_80088cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_position(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::blocks::block_mng::stage_effect_position(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -23122,7 +23122,7 @@ unsafe fn n_80088d90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_timer_advance(gprs[3] as usize);
+        nsmbw::stage::boat_log::stage_timer_advance(gprs[3] as usize);
         0
     })
 }
@@ -23135,7 +23135,7 @@ unsafe fn n_80088e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_aux_object_animate(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::stage::boat_log::stage_aux_object_animate(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -23148,7 +23148,7 @@ unsafe fn n_80088fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_aux_object_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::m3d::stage_aux_object_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -23160,7 +23160,7 @@ unsafe fn n_80089150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_env_construct(gprs[3] as usize) as u32
+        nsmbw::framework::capture_mng::stage_env_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -23172,7 +23172,7 @@ unsafe fn n_80089210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_env_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::capture_mng::stage_env_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -23184,7 +23184,7 @@ unsafe fn n_800892f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_capture_setup(gprs[3] as usize);
+        nsmbw::framework::capture_mng::stage_capture_setup(gprs[3] as usize);
         0
     })
 }
@@ -23197,7 +23197,7 @@ unsafe fn n_80089b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_release_check(gprs[3] as usize);
+        nsmbw::framework::capture_mng::stage_block_release_check(gprs[3] as usize);
         0
     })
 }
@@ -23210,7 +23210,7 @@ unsafe fn n_80089b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_env_release_children(gprs[3] as usize);
+        nsmbw::framework::capture_mng::stage_env_release_children(gprs[3] as usize);
         0
     })
 }
@@ -23223,7 +23223,7 @@ unsafe fn n_8008a230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_camera_submit(gprs[3] as usize);
+        nsmbw::stage::cam_data::stage_camera_submit(gprs[3] as usize);
         0
     })
 }
@@ -23236,7 +23236,7 @@ unsafe fn n_8008a280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_camera_apply(gprs[3] as usize);
+        nsmbw::stage::cam_data::stage_camera_apply(gprs[3] as usize);
         0
     })
 }
@@ -23249,7 +23249,7 @@ unsafe fn n_8008a2e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_bind_resource(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::framework::capture::stage_block_bind_resource(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -23261,7 +23261,7 @@ unsafe fn n_8008a380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_capture_render(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32);
+        nsmbw::framework::capture::stage_capture_render(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32);
         0
     })
 }
@@ -23274,7 +23274,7 @@ unsafe fn n_8008a5e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_bind_pair(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32, gprs[7] as u32, gprs[8] as u32) as u32
+        nsmbw::framework::setup_gx::stage_block_bind_pair(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32, gprs[7] as u32, gprs[8] as u32) as u32
     })
 }
 
@@ -23286,7 +23286,7 @@ unsafe fn n_8008a6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_init(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::objects::coins::capture_coin::stage_block_init(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -23298,7 +23298,7 @@ unsafe fn n_8008a780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_actor_setup(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::coins::capture_coin::stage_block_actor_setup(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -23311,7 +23311,7 @@ unsafe fn n_8008a8e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_fill_rect(gprs[3] as usize);
+        nsmbw::objects::coins::capture_coin::stage_block_fill_rect(gprs[3] as usize);
         0
     })
 }
@@ -23324,7 +23324,7 @@ unsafe fn n_8008a9c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_gx_state(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::objects::coins::capture_coin::stage_block_gx_state(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -23337,7 +23337,7 @@ unsafe fn n_8008ac60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_render_apply(gprs[3] as usize);
+        nsmbw::objects::coins::capture_coin::stage_block_render_apply(gprs[3] as usize);
         0
     })
 }
@@ -23350,7 +23350,7 @@ unsafe fn n_8008af10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_texture_init(gprs[3] as usize);
+        nsmbw::objects::coins::capture_coin::stage_block_texture_init(gprs[3] as usize);
         0
     })
 }
@@ -23363,7 +23363,7 @@ unsafe fn n_8008af80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_coin_models_load(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::coins::capture_coin::stage_block_coin_models_load(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -23376,7 +23376,7 @@ unsafe fn n_8008b030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_spawn(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32, gprs[6] as i32, gprs[7] as i32, gprs[8] as u8) as u32
+        nsmbw::framework::draw_screen::stage_block_spawn(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32, gprs[6] as i32, gprs[7] as i32, gprs[8] as u8) as u32
     })
 }
 
@@ -23388,7 +23388,7 @@ unsafe fn n_8008b2e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8008b2e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as i32, gprs[8] as u8) as u32
+        nsmbw::stage::make_shadow_tex::fn_8008b2e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as i32, gprs[8] as u8) as u32
     })
 }
 
@@ -23400,7 +23400,7 @@ unsafe fn n_8008b500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8008b500(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as i32, gprs[8] as u8) as u32
+        nsmbw::stage::draw_shadow_proj_map::fn_8008b500(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32, gprs[7] as i32, gprs[8] as u8) as u32
     })
 }
 
@@ -23412,7 +23412,7 @@ unsafe fn n_8008be60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_resources_ready(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::draw_shadow_model::stage_block_resources_ready(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -23424,7 +23424,7 @@ unsafe fn n_8008bed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_render_setup(gprs[3] as usize);
+        nsmbw::stage::draw_shadow_model::stage_block_render_setup(gprs[3] as usize);
         0
     })
 }
@@ -23437,7 +23437,7 @@ unsafe fn n_8008c200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_construct(gprs[3] as usize) as u32
+        nsmbw::stage::cc::collision_area_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -23449,7 +23449,7 @@ unsafe fn n_8008c260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::cc::collision_area_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -23461,7 +23461,7 @@ unsafe fn n_8008c2c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_reset(gprs[3] as usize);
+        nsmbw::stage::cc::collision_area_reset(gprs[3] as usize);
         0
     })
 }
@@ -23474,7 +23474,7 @@ unsafe fn n_8008c330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_register(gprs[3] as usize);
+        nsmbw::stage::cc::collision_area_register(gprs[3] as usize);
         0
     })
 }
@@ -23487,7 +23487,7 @@ unsafe fn n_8008c380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_unregister(gprs[3] as usize);
+        nsmbw::stage::cc::collision_area_unregister(gprs[3] as usize);
         0
     })
 }
@@ -23500,7 +23500,7 @@ unsafe fn n_8008c3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_set_descriptor(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::stage::cc::collision_area_set_descriptor(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -23513,7 +23513,7 @@ unsafe fn n_8008c440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_init(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u8);
+        nsmbw::stage::cc::collision_area_init(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u8);
         0
     })
 }
@@ -23526,7 +23526,7 @@ unsafe fn n_8008c4d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::collision_area_max_x(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::cc::collision_area_max_x(gprs[3] as usize) as f64);
         0
     })
 }
@@ -23539,7 +23539,7 @@ unsafe fn n_8008c4f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::collision_area_min_x(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::cc::collision_area_min_x(gprs[3] as usize) as f64);
         0
     })
 }
@@ -23552,7 +23552,7 @@ unsafe fn n_8008c510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::collision_area_center_x(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::cc::collision_area_center_x(gprs[3] as usize) as f64);
         0
     })
 }
@@ -23565,7 +23565,7 @@ unsafe fn n_8008c530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::collision_area_max_y(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::cc::collision_area_max_y(gprs[3] as usize) as f64);
         0
     })
 }
@@ -23578,7 +23578,7 @@ unsafe fn n_8008c550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::collision_area_min_y(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::cc::collision_area_min_y(gprs[3] as usize) as f64);
         0
     })
 }
@@ -23591,7 +23591,7 @@ unsafe fn n_8008c570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::collision_area_center_y(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::cc::collision_area_center_y(gprs[3] as usize) as f64);
         0
     })
 }
@@ -23604,7 +23604,7 @@ unsafe fn n_8008c6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_overlap(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32) as u32
+        nsmbw::stage::cc::collision_area_overlap(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32) as u32
     })
 }
 
@@ -23616,7 +23616,7 @@ unsafe fn n_8008ca50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::collision_area_resolve(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize) as u32
+        nsmbw::stage::cc::collision_area_resolve(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize) as u32
     })
 }
 
@@ -23628,7 +23628,7 @@ unsafe fn n_8008d3d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::segment_side_x(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::cc::segment_side_x(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -23640,7 +23640,7 @@ unsafe fn n_8008d460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_area_overlap_x(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::cc::stage_area_overlap_x(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -23652,7 +23652,7 @@ unsafe fn n_8008d820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::segment_side_y(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::cc::segment_side_y(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -23664,7 +23664,7 @@ unsafe fn n_8008d8b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_area_overlap_y(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::cc::stage_area_overlap_y(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -23676,7 +23676,7 @@ unsafe fn n_8008dcf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::spatial_list_release();
+        nsmbw::game_data::center_save_mng::spatial_list_release();
         0
     })
 }
@@ -23689,7 +23689,7 @@ unsafe fn n_8008ddb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::spatial_entry_store(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u16);
+        nsmbw::game_data::center_save_mng::spatial_entry_store(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u16);
         0
     })
 }
@@ -23702,7 +23702,7 @@ unsafe fn n_8008dff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::parse_course_file(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::game_data::cd_file::parse_course_file(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -23715,7 +23715,7 @@ unsafe fn n_8008e530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_byte_e(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_byte_e(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23727,7 +23727,7 @@ unsafe fn n_8008e560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_byte_f(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_byte_f(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23739,7 +23739,7 @@ unsafe fn n_8008e590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_byte_10(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_byte_10(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23751,7 +23751,7 @@ unsafe fn n_8008e5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_byte_16(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_byte_16(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23763,7 +23763,7 @@ unsafe fn n_8008e5f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_byte_17(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_byte_17(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23775,7 +23775,7 @@ unsafe fn n_8008e620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_byte_11(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_byte_11(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23787,7 +23787,7 @@ unsafe fn n_8008e6b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_u16_8(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_u16_8(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23799,7 +23799,7 @@ unsafe fn n_8008e710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_byte_14(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_byte_14(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23811,7 +23811,7 @@ unsafe fn n_8008e740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section4b_u16_4(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section4b_u16_4(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23823,7 +23823,7 @@ unsafe fn n_8008e950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::rect_contains_point(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::game_data::cd_file::rect_contains_point(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -23835,7 +23835,7 @@ unsafe fn n_8008ea20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::rect_overlaps(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::game_data::cd_file::rect_overlaps(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -23847,7 +23847,7 @@ unsafe fn n_8008eaf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::section5b_entry_by_index(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::cd_file::section5b_entry_by_index(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -23859,7 +23859,7 @@ unsafe fn n_8008eba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_object_delete(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::game_data::cd_file::stage_object_delete(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -23871,7 +23871,7 @@ unsafe fn n_8008ebe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_objects_release();
+        nsmbw::game_data::cd::stage_objects_release();
         0
     })
 }
@@ -23884,7 +23884,7 @@ unsafe fn n_8008ed70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_slot_construct(gprs[3] as usize) as u32
+        nsmbw::stage::cyuukan::stage_slot_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -23896,7 +23896,7 @@ unsafe fn n_8008edb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_slot_reset(gprs[3] as usize);
+        nsmbw::stage::cyuukan::stage_slot_reset(gprs[3] as usize);
         0
     })
 }
@@ -23909,7 +23909,7 @@ unsafe fn n_8008ee00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_slot_refresh(gprs[3] as usize);
+        nsmbw::stage::cyuukan::stage_slot_refresh(gprs[3] as usize);
         0
     })
 }
@@ -23922,7 +23922,7 @@ unsafe fn n_8008eec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_slot_pair_check(gprs[3] as usize) as u32
+        nsmbw::stage::cyuukan::stage_slot_pair_check(gprs[3] as usize) as u32
     })
 }
 
@@ -23934,7 +23934,7 @@ unsafe fn n_8008f000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_slot_matches(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::stage::cyuukan::stage_slot_matches(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -23946,7 +23946,7 @@ unsafe fn n_8008f110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_global_init();
+        nsmbw::framework::dvd::ddyl_global_init();
         0
     })
 }
@@ -23959,7 +23959,7 @@ unsafe fn n_8008f140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_slot_construct(gprs[3] as usize) as u32
+        nsmbw::framework::dvd::ddyl_slot_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -23971,7 +23971,7 @@ unsafe fn n_8008f170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_slot_delete(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::dvd::ddyl_slot_delete(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -23983,7 +23983,7 @@ unsafe fn n_8008f1b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_slot_acquire(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::framework::dvd::ddyl_slot_acquire(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -23995,7 +23995,7 @@ unsafe fn n_8008f2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_slot_poll(gprs[3] as usize) as u32
+        nsmbw::framework::dvd::ddyl_slot_poll(gprs[3] as usize) as u32
     })
 }
 
@@ -24007,7 +24007,7 @@ unsafe fn n_8008f310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_slot_poll_release(gprs[3] as usize) as u32
+        nsmbw::framework::dvd::ddyl_slot_poll_release(gprs[3] as usize) as u32
     })
 }
 
@@ -24019,7 +24019,7 @@ unsafe fn n_8008f3f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_slot_release_if_loaded(gprs[3] as usize) as u32
+        nsmbw::framework::dvd::ddyl_slot_release_if_loaded(gprs[3] as usize) as u32
     })
 }
 
@@ -24031,7 +24031,7 @@ unsafe fn n_8008f460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_resource_table_build(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::framework::dyl::ddyl_resource_table_build(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -24044,7 +24044,7 @@ unsafe fn n_8008f610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8008f610() as u32
+        nsmbw::framework::dyl::fn_8008f610() as u32
     })
 }
 
@@ -24056,7 +24056,7 @@ unsafe fn n_8008f620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_slot_is_ready() as u32
+        nsmbw::framework::dyl::ddyl_slot_is_ready() as u32
     })
 }
 
@@ -24068,7 +24068,7 @@ unsafe fn n_8008f640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_resource_complete() as u32
+        nsmbw::framework::dynamic_module_callback::ddyl_resource_complete() as u32
     })
 }
 
@@ -24080,7 +24080,7 @@ unsafe fn n_8008f760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_resource_start();
+        nsmbw::framework::dyl::ddyl_resource_start();
         0
     })
 }
@@ -24093,7 +24093,7 @@ unsafe fn n_8008f7b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_slot_finish() as u32
+        nsmbw::framework::dyl::ddyl_slot_finish() as u32
     })
 }
 
@@ -24105,7 +24105,7 @@ unsafe fn n_8008f920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_path_build(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::ef::ddyl_path_build(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -24118,7 +24118,7 @@ unsafe fn n_8008f9f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_path_invoke(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::stage::ef::ddyl_path_invoke(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -24131,7 +24131,7 @@ unsafe fn n_8008fa60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_path_vtable_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::stage::ef::ddyl_path_vtable_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -24144,7 +24144,7 @@ unsafe fn n_8008fae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_path_vtable_call_b(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::stage::ef::ddyl_path_vtable_call_b(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -24157,7 +24157,7 @@ unsafe fn n_8008fb60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_loader_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::stage::ef::ddyl_loader_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -24170,7 +24170,7 @@ unsafe fn n_8008fba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_loader_vtable_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
+        nsmbw::stage::ef::ddyl_loader_vtable_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
         0
     })
 }
@@ -24183,7 +24183,7 @@ unsafe fn n_8008fbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_loader_vtable_call_b(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
+        nsmbw::stage::ef::ddyl_loader_vtable_call_b(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
         0
     })
 }
@@ -24196,7 +24196,7 @@ unsafe fn n_8008fc40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_loader_path_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::stage::ef::ddyl_loader_path_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -24209,7 +24209,7 @@ unsafe fn n_8008fc80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_loader_path_vtable_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
+        nsmbw::stage::ef::ddyl_loader_path_vtable_call(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
         0
     })
 }
@@ -24222,7 +24222,7 @@ unsafe fn n_8008fcd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ddyl_loader_path_vtable_call_b(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
+        nsmbw::stage::ef::ddyl_loader_path_vtable_call_b(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32, gprs[9] as u32);
         0
     })
 }
@@ -24235,7 +24235,7 @@ unsafe fn n_80090230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_advance_segments(gprs[3] as usize);
+        nsmbw::stage::eff_big_block_frag::stage_block_advance_segments(gprs[3] as usize);
         0
     })
 }
@@ -24248,7 +24248,7 @@ unsafe fn n_80090440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80090440(gprs[3] as usize);
+        nsmbw::stage::eff_big_block_frag::fn_80090440(gprs[3] as usize);
         0
     })
 }
@@ -24261,7 +24261,7 @@ unsafe fn n_80090590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_extras_release(gprs[3] as usize);
+        nsmbw::stage::eff_big_block_frag::stage_block_extras_release(gprs[3] as usize);
         0
     })
 }
@@ -24274,7 +24274,7 @@ unsafe fn n_80090600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_big_renga_block_setup(gprs[3] as usize);
+        nsmbw::stage::eff_big_block_frag::stage_big_renga_block_setup(gprs[3] as usize);
         0
     })
 }
@@ -24287,7 +24287,7 @@ unsafe fn n_800907d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::eff_big_block_frag::stage_block_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -24299,7 +24299,7 @@ unsafe fn n_800908b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_element_delete(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::eff_big_block_frag::stage_block_element_delete(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -24311,7 +24311,7 @@ unsafe fn n_800908f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_release(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::eff_actor::stage_block_release(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -24323,7 +24323,7 @@ unsafe fn n_800910c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_model_free(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::eff_block_frag::stage_block_model_free(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -24335,7 +24335,7 @@ unsafe fn n_80091100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_four_segment_construct(gprs[3] as usize);
+        nsmbw::stage::eff_ice_frag::stage_block_four_segment_construct(gprs[3] as usize);
         0
     })
 }
@@ -24348,7 +24348,7 @@ unsafe fn n_800912a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::ice_piece_models_load(gprs[3] as usize);
+        nsmbw::stage::eff_ice_frag::ice_piece_models_load(gprs[3] as usize);
         0
     })
 }
@@ -24361,7 +24361,7 @@ unsafe fn n_800913a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_four_segment_matrices(gprs[3] as usize);
+        nsmbw::stage::eff_ice_frag::stage_block_four_segment_matrices(gprs[3] as usize);
         0
     })
 }
@@ -24374,7 +24374,7 @@ unsafe fn n_800914c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_four_segment_reset(gprs[3] as usize);
+        nsmbw::stage::eff_ice_frag::stage_block_four_segment_reset(gprs[3] as usize);
         0
     })
 }
@@ -24387,7 +24387,7 @@ unsafe fn n_80091520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_four_segment_motion_init(gprs[3] as usize);
+        nsmbw::stage::eff_ice_frag::stage_block_four_segment_motion_init(gprs[3] as usize);
         0
     })
 }
@@ -24400,7 +24400,7 @@ unsafe fn n_80091620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_four_segment_angles_clear(gprs[3] as usize);
+        nsmbw::stage::eff_ice_frag::stage_block_four_segment_angles_clear(gprs[3] as usize);
         0
     })
 }
@@ -24413,7 +24413,7 @@ unsafe fn n_80091660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_four_segment_advance(gprs[3] as usize);
+        nsmbw::stage::eff_ice_frag::stage_block_four_segment_advance(gprs[3] as usize);
         0
     })
 }
@@ -24426,7 +24426,7 @@ unsafe fn n_800919a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::wanwan_models_load(gprs[3] as usize);
+        nsmbw::stage::eff_wan_chain::wanwan_models_load(gprs[3] as usize);
         0
     })
 }
@@ -24439,7 +24439,7 @@ unsafe fn n_80091a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_six_segment_matrices(gprs[3] as usize);
+        nsmbw::stage::eff_wan_chain::stage_block_six_segment_matrices(gprs[3] as usize);
         0
     })
 }
@@ -24452,7 +24452,7 @@ unsafe fn n_80091ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_six_segment_reset(gprs[3] as usize);
+        nsmbw::stage::eff_wan_chain::stage_block_six_segment_reset(gprs[3] as usize);
         0
     })
 }
@@ -24465,7 +24465,7 @@ unsafe fn n_80091c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_six_segment_motion_init(gprs[3] as usize);
+        nsmbw::stage::eff_wan_chain::stage_block_six_segment_motion_init(gprs[3] as usize);
         0
     })
 }
@@ -24478,7 +24478,7 @@ unsafe fn n_80091d10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_six_segment_angles_clear(gprs[3] as usize);
+        nsmbw::stage::eff_wan_chain::stage_block_six_segment_angles_clear(gprs[3] as usize);
         0
     })
 }
@@ -24491,7 +24491,7 @@ unsafe fn n_80091d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_six_segment_advance(gprs[3] as usize);
+        nsmbw::stage::eff_wan_chain::stage_block_six_segment_advance(gprs[3] as usize);
         0
     })
 }
@@ -24504,7 +24504,7 @@ unsafe fn n_80091fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_waterwave_step(gprs[3] as usize);
+        nsmbw::stage::eff_water_splash::stage_block_waterwave_step(gprs[3] as usize);
         0
     })
 }
@@ -24517,7 +24517,7 @@ unsafe fn n_80092030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_waterwave_effect(gprs[3] as usize) as u32
+        nsmbw::stage::eff_water_splash::stage_block_waterwave_effect(gprs[3] as usize) as u32
     })
 }
 
@@ -24529,7 +24529,7 @@ unsafe fn n_80092150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_waterwave_ground_snap(gprs[3] as usize);
+        nsmbw::stage::eff_water_splash::stage_block_waterwave_ground_snap(gprs[3] as usize);
         0
     })
 }
@@ -24542,7 +24542,7 @@ unsafe fn n_80092200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_variant_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::eff_water_splash::stage_block_variant_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -24554,7 +24554,7 @@ unsafe fn n_80092290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_position_add(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::eff_actor::stage_block_position_add(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -24567,7 +24567,7 @@ unsafe fn n_800922d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_vertical_advance(gprs[3] as usize);
+        nsmbw::stage::eff_actor::stage_block_vertical_advance(gprs[3] as usize);
         0
     })
 }
@@ -24580,7 +24580,7 @@ unsafe fn n_80092310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_list_release(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::eff_actor_mng::stage_block_list_release(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -24592,7 +24592,7 @@ unsafe fn n_80092480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_list_activate();
+        nsmbw::stage::eff_actor_mng::stage_block_list_activate();
         0
     })
 }
@@ -24605,7 +24605,7 @@ unsafe fn n_800924e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_list_destroy_active();
+        nsmbw::stage::eff_actor_mng::stage_block_list_destroy_active();
         0
     })
 }
@@ -24618,7 +24618,7 @@ unsafe fn n_80092570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_list_destroy_all();
+        nsmbw::stage::eff_actor_mng::stage_block_list_destroy_all();
         0
     })
 }
@@ -24631,7 +24631,7 @@ unsafe fn n_800925f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_800925f0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8))
+        u32::from(nsmbw::stage::eff_actor_mng::fn_800925f0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8))
     })
 }
 
@@ -24643,7 +24643,7 @@ unsafe fn n_80092720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_spawn_short(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8) as u32
+        nsmbw::stage::eff_actor_mng::stage_block_spawn_short(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8) as u32
     })
 }
 
@@ -24655,7 +24655,7 @@ unsafe fn n_80092830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_spawn_long(gprs[3] as u32, gprs[4] as usize, gprs[5] as i32, gprs[6] as u8) as u32
+        nsmbw::stage::eff_actor_mng::stage_block_spawn_long(gprs[3] as u32, gprs[4] as usize, gprs[5] as i32, gprs[6] as u8) as u32
     })
 }
 
@@ -24667,7 +24667,7 @@ unsafe fn n_80092970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_element_construct(gprs[3] as usize) as u32
+        nsmbw::framework::m3d::stage_block_element_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -24679,7 +24679,7 @@ unsafe fn n_800929f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_spawn_motion(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8, gprs[7] as usize) as u32
+        nsmbw::stage::eff_actor_mng::stage_block_spawn_motion(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8, gprs[7] as usize) as u32
     })
 }
 
@@ -24691,7 +24691,7 @@ unsafe fn n_80092ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_spawn_six(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8) as u32
+        nsmbw::stage::eff_actor_mng::stage_block_spawn_six(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8) as u32
     })
 }
 
@@ -24703,7 +24703,7 @@ unsafe fn n_80092c00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_bind_buffer(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32) as u32
+        nsmbw::stage::effect_proc_base::stage_block_bind_buffer(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32) as u32
     })
 }
 
@@ -24715,7 +24715,7 @@ unsafe fn n_80092d50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_block_bind_buffer_store(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32, gprs[7] as u32) as u32
+        nsmbw::scenes::sc_effect_proc::stage_block_bind_buffer_store(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32, gprs[7] as u32) as u32
     })
 }
 
@@ -24727,7 +24727,7 @@ unsafe fn n_800931f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_pool_init(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::framework::effect_manager::stage_effect_pool_init(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -24740,7 +24740,7 @@ unsafe fn n_800933c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_grid_reset();
+        nsmbw::framework::effect_manager::stage_effect_grid_reset();
         0
     })
 }
@@ -24753,7 +24753,7 @@ unsafe fn n_80093530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80093530();
+        nsmbw::framework::effect_manager::fn_80093530();
         0
     })
 }
@@ -24766,7 +24766,7 @@ unsafe fn n_80093a50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80093a50();
+        nsmbw::framework::effect_manager::fn_80093a50();
         0
     })
 }
@@ -24779,7 +24779,7 @@ unsafe fn n_80093f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80093f10(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::effect_manager::fn_80093f10(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -24792,7 +24792,7 @@ unsafe fn n_80094370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_coinkira_remove(gprs[3] as u32);
+        nsmbw::framework::effect_manager::stage_effect_coinkira_remove(gprs[3] as u32);
         0
     })
 }
@@ -24805,7 +24805,7 @@ unsafe fn n_80094390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_bluecoinkira_remove(gprs[3] as u32);
+        nsmbw::framework::effect_manager::stage_effect_bluecoinkira_remove(gprs[3] as u32);
         0
     })
 }
@@ -24818,7 +24818,7 @@ unsafe fn n_800943b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_icemisshit_remove(gprs[3] as u32);
+        nsmbw::framework::effect_manager::stage_effect_icemisshit_remove(gprs[3] as u32);
         0
     })
 }
@@ -24831,7 +24831,7 @@ unsafe fn n_800943d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_vshit_remove(gprs[3] as u32);
+        nsmbw::framework::effect_manager::stage_effect_vshit_remove(gprs[3] as u32);
         0
     })
 }
@@ -24844,7 +24844,7 @@ unsafe fn n_800943f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_quicksand_remove(gprs[3] as u32);
+        nsmbw::framework::effect_manager::stage_effect_quicksand_remove(gprs[3] as u32);
         0
     })
 }
@@ -24857,7 +24857,7 @@ unsafe fn n_80094560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_iceball_remove(gprs[3] as u32);
+        nsmbw::framework::effect_manager::stage_effect_iceball_remove(gprs[3] as u32);
         0
     })
 }
@@ -24870,7 +24870,7 @@ unsafe fn n_800945d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800945d0(gprs[3] as u32);
+        nsmbw::framework::effect_manager::fn_800945d0(gprs[3] as u32);
         0
     })
 }
@@ -24883,7 +24883,7 @@ unsafe fn n_80094de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_effect_entry_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::ef::stage_effect_entry_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -24895,7 +24895,7 @@ unsafe fn n_80094e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80094e80(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_80094e80(gprs[3] as usize);
         0
     })
 }
@@ -24908,7 +24908,7 @@ unsafe fn n_80095130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80095130(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::enemy_base::fn_80095130(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -24920,7 +24920,7 @@ unsafe fn n_800951d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800951d0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::enemy_base::fn_800951d0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -24933,7 +24933,7 @@ unsafe fn n_80095240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80095240(gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_80095240(gprs[3] as usize) as u32
     })
 }
 
@@ -24945,7 +24945,7 @@ unsafe fn n_80095480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80095480(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::enemy_base::fn_80095480(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -24958,7 +24958,7 @@ unsafe fn n_800954a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800954a0(gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800954a0(gprs[3] as usize) as u32
     })
 }
 
@@ -24970,7 +24970,7 @@ unsafe fn n_800954d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800954d0(gprs[3] as u32, gprs[4] as usize);
+        nsmbw::actors::base::enemy_base::fn_800954d0(gprs[3] as u32, gprs[4] as usize);
         0
     })
 }
@@ -24983,7 +24983,7 @@ unsafe fn n_800955f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800955f0(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_800955f0(gprs[3] as usize);
         0
     })
 }
@@ -24996,7 +24996,7 @@ unsafe fn n_800957b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800957b0(fprs[1][0] as f64, fprs[2][0] as f64, fprs[3][0] as f64, gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_800957b0(fprs[1][0] as f64, fprs[2][0] as f64, fprs[3][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -25009,7 +25009,7 @@ unsafe fn n_80095c20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80095c20(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::actors::base::enemy_base::fn_80095c20(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -25022,7 +25022,7 @@ unsafe fn n_80095c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80095c80(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::actors::base::enemy_base::fn_80095c80(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -25035,7 +25035,7 @@ unsafe fn n_80096240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_80096240(gprs[3] as u32, gprs[4] as usize))
+        u32::from(nsmbw::actors::base::enemy_base::fn_80096240(gprs[3] as u32, gprs[4] as usize))
     })
 }
 
@@ -25047,7 +25047,7 @@ unsafe fn n_80096300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_80096300(fprs[1][0] as f32, gprs[3] as usize))
+        u32::from(nsmbw::actors::base::enemy_base::fn_80096300(fprs[1][0] as f32, gprs[3] as usize))
     })
 }
 
@@ -25059,7 +25059,7 @@ unsafe fn n_80096330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_80096330(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::actors::base::enemy_base::fn_80096330(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -25071,7 +25071,7 @@ unsafe fn n_80096460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80096460(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::fumi_cc_info::fn_80096460(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -25083,7 +25083,7 @@ unsafe fn n_800964a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800964a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as i32) as u32
+        nsmbw::actors::base::enemy_base::fn_800964a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as i32) as u32
     })
 }
 
@@ -25095,7 +25095,7 @@ unsafe fn n_80096700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80096700(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::actors::base::enemy_base::fn_80096700(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -25108,7 +25108,7 @@ unsafe fn n_80096780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80096780(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::enemy_base::fn_80096780(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -25121,7 +25121,7 @@ unsafe fn n_80096790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80096790(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::enemy_base::fn_80096790(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -25134,7 +25134,7 @@ unsafe fn n_800967a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800967a0(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::actors::base::enemy_base::fn_800967a0(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -25147,7 +25147,7 @@ unsafe fn n_800967f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800967f0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::actors::base::enemy_base::fn_800967f0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -25160,7 +25160,7 @@ unsafe fn n_80096ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80096ca0(gprs[3] as u32);
+        nsmbw::actors::base::enemy_base::fn_80096ca0(gprs[3] as u32);
         0
     })
 }
@@ -25173,7 +25173,7 @@ unsafe fn n_80096d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80096d00(gprs[3] as u32);
+        nsmbw::actors::base::enemy_base::fn_80096d00(gprs[3] as u32);
         0
     })
 }
@@ -25186,7 +25186,7 @@ unsafe fn n_80096e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80096e60(gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_80096e60(gprs[3] as usize) as u32
     })
 }
 
@@ -25198,7 +25198,7 @@ unsafe fn n_80096f60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80096f60(gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_80096f60(gprs[3] as usize) as u32
     })
 }
 
@@ -25210,7 +25210,7 @@ unsafe fn n_80097050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097050(gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_80097050(gprs[3] as usize) as u32
     })
 }
 
@@ -25222,7 +25222,7 @@ unsafe fn n_800971f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800971f0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800971f0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -25234,7 +25234,7 @@ unsafe fn n_80097250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097250(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_80097250(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -25246,7 +25246,7 @@ unsafe fn n_800976b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_800976b0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::actors::base::enemy_base::fn_800976b0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -25258,7 +25258,7 @@ unsafe fn n_80097700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_80097700(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::actors::base::enemy_base::fn_80097700(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -25270,7 +25270,7 @@ unsafe fn n_800978c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800978c0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800978c0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize) as u32
     })
 }
 
@@ -25282,7 +25282,7 @@ unsafe fn n_800979b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800979b0(gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800979b0(gprs[3] as usize) as u32
     })
 }
 
@@ -25294,7 +25294,7 @@ unsafe fn n_80097a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097a20(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::actors::base::enemy_base::fn_80097a20(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -25307,7 +25307,7 @@ unsafe fn n_80097c40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097c40(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_80097c40(gprs[3] as usize);
         0
     })
 }
@@ -25320,7 +25320,7 @@ unsafe fn n_80097df0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097df0(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_80097df0(gprs[3] as usize);
         0
     })
 }
@@ -25333,7 +25333,7 @@ unsafe fn n_80097e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097e30(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_80097e30(gprs[3] as usize);
         0
     })
 }
@@ -25346,7 +25346,7 @@ unsafe fn n_80097e50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097e50(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::actors::base::enemy_base::fn_80097e50(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -25359,7 +25359,7 @@ unsafe fn n_80097ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097ea0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::actors::base::enemy_base::fn_80097ea0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -25372,7 +25372,7 @@ unsafe fn n_80097f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097f40(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_80097f40(gprs[3] as usize);
         0
     })
 }
@@ -25385,7 +25385,7 @@ unsafe fn n_80097f70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80097f70(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_80097f70(gprs[3] as usize);
         0
     })
 }
@@ -25398,7 +25398,7 @@ unsafe fn n_800983c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800983c0(gprs[3] as usize) as u32
+        nsmbw::bosses::boss::fn_800983c0(gprs[3] as usize) as u32
     })
 }
 
@@ -25410,7 +25410,7 @@ unsafe fn n_800984b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800984b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::snd_objct_emy::fn_800984b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -25422,7 +25422,7 @@ unsafe fn n_800985b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800985b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::boss::fn_800985b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -25434,7 +25434,7 @@ unsafe fn n_80098700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80098700(gprs[3] as usize);
+        nsmbw::bosses::boss::fn_80098700(gprs[3] as usize);
         0
     })
 }
@@ -25447,7 +25447,7 @@ unsafe fn n_80098830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80098830(gprs[3] as usize) as u32
+        nsmbw::bosses::boss::fn_80098830(gprs[3] as usize) as u32
     })
 }
 
@@ -25459,7 +25459,7 @@ unsafe fn n_80098900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80098900(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::bosses::boss::fn_80098900(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -25472,7 +25472,7 @@ unsafe fn n_80098ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80098ad0(gprs[3] as usize) as u32
+        nsmbw::bosses::boss::fn_80098ad0(gprs[3] as usize) as u32
     })
 }
 
@@ -25484,7 +25484,7 @@ unsafe fn n_80098d90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80098d90(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::boss::fn_80098d90(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -25497,7 +25497,7 @@ unsafe fn n_80099f80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80099f80(gprs[3] as usize);
+        nsmbw::bosses::boss::fn_80099f80(gprs[3] as usize);
         0
     })
 }
@@ -25510,7 +25510,7 @@ unsafe fn n_80099fa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80099fa0(gprs[3] as usize);
+        nsmbw::bosses::boss::fn_80099fa0(gprs[3] as usize);
         0
     })
 }
@@ -25523,7 +25523,7 @@ unsafe fn n_80099fe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_80099fe0(gprs[3] as usize);
+        nsmbw::bosses::boss::fn_80099fe0(gprs[3] as usize);
         0
     })
 }
@@ -25536,7 +25536,7 @@ unsafe fn n_8009a000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009a000(gprs[3] as usize);
+        nsmbw::bosses::boss::fn_8009a000(gprs[3] as usize);
         0
     })
 }
@@ -25549,7 +25549,7 @@ unsafe fn n_8009a960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009a960(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::boss::fn_8009a960(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -25561,7 +25561,7 @@ unsafe fn n_8009aaa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009aaa0(gprs[3] as usize) as u32
+        nsmbw::bosses::boss::fn_8009aaa0(gprs[3] as usize) as u32
     })
 }
 
@@ -25573,7 +25573,7 @@ unsafe fn n_8009ab80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_8009ab80(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::bosses::boss::fn_8009ab80(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -25585,7 +25585,7 @@ unsafe fn n_8009ac40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009ac40(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::boss::fn_8009ac40(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -25598,7 +25598,7 @@ unsafe fn n_8009ac70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009ac70(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::boss::fn_8009ac70(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -25611,7 +25611,7 @@ unsafe fn n_8009aec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009aec0(gprs[3] as usize) as u32
+        nsmbw::stage::ef::fn_8009aec0(gprs[3] as usize) as u32
     })
 }
 
@@ -25623,7 +25623,7 @@ unsafe fn n_8009af40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009af40(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::bowser_jr_base::fn_8009af40(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -25635,7 +25635,7 @@ unsafe fn n_8009b070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009b070(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009b070(gprs[3] as usize);
         0
     })
 }
@@ -25648,7 +25648,7 @@ unsafe fn n_8009b540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009b540(gprs[3] as usize) as u32
+        nsmbw::bosses::bowser_jr_base::fn_8009b540(gprs[3] as usize) as u32
     })
 }
 
@@ -25660,7 +25660,7 @@ unsafe fn n_8009b980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009b980(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::bosses::bowser_jr_base::fn_8009b980(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -25673,7 +25673,7 @@ unsafe fn n_8009ba50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009ba50(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009ba50(gprs[3] as usize);
         0
     })
 }
@@ -25686,7 +25686,7 @@ unsafe fn n_8009ba70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009ba70(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009ba70(gprs[3] as usize);
         0
     })
 }
@@ -25699,7 +25699,7 @@ unsafe fn n_8009bad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009bad0(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009bad0(gprs[3] as usize);
         0
     })
 }
@@ -25712,7 +25712,7 @@ unsafe fn n_8009bc90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009bc90(gprs[3] as u32, gprs[4] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009bc90(gprs[3] as u32, gprs[4] as usize);
         0
     })
 }
@@ -25725,7 +25725,7 @@ unsafe fn n_8009bce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009bce0(gprs[3] as usize) as u32
+        nsmbw::bosses::bowser_jr_base::fn_8009bce0(gprs[3] as usize) as u32
     })
 }
 
@@ -25737,7 +25737,7 @@ unsafe fn n_8009bd10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009bd10(gprs[3] as usize) as u32
+        nsmbw::bosses::bowser_jr_base::fn_8009bd10(gprs[3] as usize) as u32
     })
 }
 
@@ -25749,7 +25749,7 @@ unsafe fn n_8009bd80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009bd80(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009bd80(gprs[3] as usize);
         0
     })
 }
@@ -25762,7 +25762,7 @@ unsafe fn n_8009beb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009beb0(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009beb0(gprs[3] as usize);
         0
     })
 }
@@ -25775,7 +25775,7 @@ unsafe fn n_8009bf60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009bf60(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009bf60(gprs[3] as usize);
         0
     })
 }
@@ -25788,7 +25788,7 @@ unsafe fn n_8009bfe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009bfe0(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::bosses::bowser_jr_base::fn_8009bfe0(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -25801,7 +25801,7 @@ unsafe fn n_8009c350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009c350(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009c350(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -25814,7 +25814,7 @@ unsafe fn n_8009c530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009c530(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009c530(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -25827,7 +25827,7 @@ unsafe fn n_8009c650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009c650(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009c650(gprs[3] as usize);
         0
     })
 }
@@ -25840,7 +25840,7 @@ unsafe fn n_8009c710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009c710(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009c710(gprs[3] as usize);
         0
     })
 }
@@ -25853,7 +25853,7 @@ unsafe fn n_8009c810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009c810(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009c810(gprs[3] as usize);
         0
     })
 }
@@ -25866,7 +25866,7 @@ unsafe fn n_8009c860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009c860(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009c860(gprs[3] as usize);
         0
     })
 }
@@ -25879,7 +25879,7 @@ unsafe fn n_8009ca30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009ca30(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009ca30(gprs[3] as usize);
         0
     })
 }
@@ -25892,7 +25892,7 @@ unsafe fn n_8009d010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009d010(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009d010(gprs[3] as usize);
         0
     })
 }
@@ -25905,7 +25905,7 @@ unsafe fn n_8009d450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009d450(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009d450(gprs[3] as usize);
         0
     })
 }
@@ -25918,7 +25918,7 @@ unsafe fn n_8009d540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009d540(gprs[3] as usize);
+        nsmbw::bosses::bowser_jr_base::fn_8009d540(gprs[3] as usize);
         0
     })
 }
@@ -25931,7 +25931,7 @@ unsafe fn n_8009e6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009e6d0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::bowser_jr_base::fn_8009e6d0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -25943,7 +25943,7 @@ unsafe fn n_8009e830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009e830(gprs[3] as usize) as u32
+        nsmbw::bosses::bowser_jr_base::fn_8009e830(gprs[3] as usize) as u32
     })
 }
 
@@ -25955,7 +25955,7 @@ unsafe fn n_8009e910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_8009e910(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::bosses::bowser_jr_base::fn_8009e910(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -25967,7 +25967,7 @@ unsafe fn n_8009e9d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009e9d0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::bowser_jr_base::fn_8009e9d0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -25980,7 +25980,7 @@ unsafe fn n_8009ea00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009ea00(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::bowser_jr_base::fn_8009ea00(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -25993,7 +25993,7 @@ unsafe fn n_8009ec30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009ec30(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::common::enemy_carry::fn_8009ec30(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -26006,7 +26006,7 @@ unsafe fn n_8009ed10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009ed10(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_carry::fn_8009ed10(gprs[3] as usize);
         0
     })
 }
@@ -26019,7 +26019,7 @@ unsafe fn n_8009f250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f250(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::enemy_carry::fn_8009f250(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -26031,7 +26031,7 @@ unsafe fn n_8009f2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f2b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::enemy_carry::fn_8009f2b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -26043,7 +26043,7 @@ unsafe fn n_8009f3f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f3f0(gprs[3] as usize) as u32
+        nsmbw::enemies::common::enemy_carry::fn_8009f3f0(gprs[3] as usize) as u32
     })
 }
 
@@ -26055,7 +26055,7 @@ unsafe fn n_8009f4d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_8009f4d0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::common::enemy_carry::fn_8009f4d0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -26067,7 +26067,7 @@ unsafe fn n_8009f590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f590(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::common::enemy_carry::fn_8009f590(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -26080,7 +26080,7 @@ unsafe fn n_8009f5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f5c0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::common::enemy_carry::fn_8009f5c0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -26093,7 +26093,7 @@ unsafe fn n_8009f5f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f5f0(gprs[3] as usize) as u32
+        nsmbw::enemies::common::combo::fn_8009f5f0(gprs[3] as usize) as u32
     })
 }
 
@@ -26105,7 +26105,7 @@ unsafe fn n_8009f630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f630(gprs[3] as usize) as u32
+        nsmbw::enemies::common::combo::fn_8009f630(gprs[3] as usize) as u32
     })
 }
 
@@ -26117,7 +26117,7 @@ unsafe fn n_8009f690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f690(gprs[3] as usize) as u32
+        nsmbw::enemies::common::combo::fn_8009f690(gprs[3] as usize) as u32
     })
 }
 
@@ -26129,7 +26129,7 @@ unsafe fn n_8009f6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f6d0(gprs[3] as usize) as u32
+        nsmbw::enemies::common::combo::fn_8009f6d0(gprs[3] as usize) as u32
     })
 }
 
@@ -26141,7 +26141,7 @@ unsafe fn n_8009f6f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f6f0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::enemies::common::combo::fn_8009f6f0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -26153,7 +26153,7 @@ unsafe fn n_8009f710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f710(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::enemies::common::combo::fn_8009f710(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -26165,7 +26165,7 @@ unsafe fn n_8009f770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_8009f770(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
+        nsmbw::enemies::common::combo::fn_8009f770(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
         0
     })
 }
@@ -26178,7 +26178,7 @@ unsafe fn n_800a02d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a02d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800a02d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -26190,7 +26190,7 @@ unsafe fn n_800a0550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a0550(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a0550(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -26203,7 +26203,7 @@ unsafe fn n_800a0700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a0700(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800a0700(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -26215,7 +26215,7 @@ unsafe fn n_800a0a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a0a30(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800a0a30(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -26227,7 +26227,7 @@ unsafe fn n_800a0c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a0c70(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::enemy_base::fn_800a0c70(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -26240,7 +26240,7 @@ unsafe fn n_800a0dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a0dc0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a0dc0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -26253,7 +26253,7 @@ unsafe fn n_800a0ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a0ea0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32);
+        nsmbw::actors::base::enemy_base::fn_800a0ea0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32);
         0
     })
 }
@@ -26266,7 +26266,7 @@ unsafe fn n_800a0fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a0fb0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a0fb0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -26279,7 +26279,7 @@ unsafe fn n_800a1190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a1190(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a1190(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -26292,7 +26292,7 @@ unsafe fn n_800a12a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a12a0(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a12a0(gprs[3] as usize);
         0
     })
 }
@@ -26305,7 +26305,7 @@ unsafe fn n_800a1370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a1370(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a1370(gprs[3] as usize);
         0
     })
 }
@@ -26318,7 +26318,7 @@ unsafe fn n_800a16a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a16a0(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a16a0(gprs[3] as usize);
         0
     })
 }
@@ -26331,7 +26331,7 @@ unsafe fn n_800a1830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a1830(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a1830(gprs[3] as usize);
         0
     })
 }
@@ -26344,7 +26344,7 @@ unsafe fn n_800a1980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a1980(gprs[3] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a1980(gprs[3] as usize);
         0
     })
 }
@@ -26357,7 +26357,7 @@ unsafe fn n_800a1c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a1c80(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a1c80(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -26370,7 +26370,7 @@ unsafe fn n_800a2530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2530(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::enemy_base::fn_800a2530(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -26382,7 +26382,7 @@ unsafe fn n_800a2670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2670(gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800a2670(gprs[3] as usize) as u32
     })
 }
 
@@ -26394,7 +26394,7 @@ unsafe fn n_800a2750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_800a2750(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::actors::base::enemy_base::fn_800a2750(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -26406,7 +26406,7 @@ unsafe fn n_800a2810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2810(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::actors::base::enemy_base::fn_800a2810(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -26419,7 +26419,7 @@ unsafe fn n_800a2840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2840(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::actors::base::enemy_base::fn_800a2840(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -26432,7 +26432,7 @@ unsafe fn n_800a2870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2870(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::enemies::common::fumi_check::fn_800a2870(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -26444,7 +26444,7 @@ unsafe fn n_800a29c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a29c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::enemies::common::fumi_proc::fn_800a29c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -26456,7 +26456,7 @@ unsafe fn n_800a2a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2a20(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::enemies::common::fumi_proc::fn_800a2a20(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -26468,7 +26468,7 @@ unsafe fn n_800a2b20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2b20(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::enemies::common::fumi_proc::fn_800a2b20(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -26480,7 +26480,7 @@ unsafe fn n_800a2ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2ea0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::framework::m3d::fn_800a2ea0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -26492,7 +26492,7 @@ unsafe fn n_800a2f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a2f40(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::junior_clown_car_base::fn_800a2f40(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -26504,7 +26504,7 @@ unsafe fn n_800a3100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a3100(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a3100(gprs[3] as usize);
         0
     })
 }
@@ -26517,7 +26517,7 @@ unsafe fn n_800a3ae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a3ae0(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a3ae0(gprs[3] as usize);
         0
     })
 }
@@ -26530,7 +26530,7 @@ unsafe fn n_800a3d30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a3d30(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a3d30(gprs[3] as usize);
         0
     })
 }
@@ -26543,7 +26543,7 @@ unsafe fn n_800a4150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4150(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a4150(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -26556,7 +26556,7 @@ unsafe fn n_800a4270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4270(gprs[3] as u32);
+        nsmbw::bosses::junior_clown_car_base::fn_800a4270(gprs[3] as u32);
         0
     })
 }
@@ -26569,7 +26569,7 @@ unsafe fn n_800a42b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a42b0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a42b0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -26582,7 +26582,7 @@ unsafe fn n_800a43e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a43e0(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a43e0(gprs[3] as usize);
         0
     })
 }
@@ -26595,7 +26595,7 @@ unsafe fn n_800a4480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4480(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::bosses::junior_clown_car_base::fn_800a4480(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -26608,7 +26608,7 @@ unsafe fn n_800a4740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4740(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a4740(gprs[3] as usize);
         0
     })
 }
@@ -26621,7 +26621,7 @@ unsafe fn n_800a47b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a47b0(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a47b0(gprs[3] as usize);
         0
     })
 }
@@ -26634,7 +26634,7 @@ unsafe fn n_800a4990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4990(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a4990(gprs[3] as usize);
         0
     })
 }
@@ -26647,7 +26647,7 @@ unsafe fn n_800a4ac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4ac0(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a4ac0(gprs[3] as usize);
         0
     })
 }
@@ -26660,7 +26660,7 @@ unsafe fn n_800a4b20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4b20(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a4b20(gprs[3] as usize);
         0
     })
 }
@@ -26673,7 +26673,7 @@ unsafe fn n_800a4c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4c10(gprs[3] as usize) as u32
+        nsmbw::bosses::junior_clown_car_base::fn_800a4c10(gprs[3] as usize) as u32
     })
 }
 
@@ -26685,7 +26685,7 @@ unsafe fn n_800a4df0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a4df0(gprs[3] as usize) as u32
+        nsmbw::bosses::junior_clown_car_base::fn_800a4df0(gprs[3] as usize) as u32
     })
 }
 
@@ -26697,7 +26697,7 @@ unsafe fn n_800a5210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a5210(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a5210(gprs[3] as usize);
         0
     })
 }
@@ -26710,7 +26710,7 @@ unsafe fn n_800a5440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a5440(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a5440(gprs[3] as usize);
         0
     })
 }
@@ -26723,7 +26723,7 @@ unsafe fn n_800a62f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a62f0(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a62f0(gprs[3] as usize);
         0
     })
 }
@@ -26736,7 +26736,7 @@ unsafe fn n_800a65e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a65e0(gprs[3] as usize);
+        nsmbw::bosses::junior_clown_car_base::fn_800a65e0(gprs[3] as usize);
         0
     })
 }
@@ -26749,7 +26749,7 @@ unsafe fn n_800a7110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7110(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::junior_clown_car_base::fn_800a7110(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -26761,7 +26761,7 @@ unsafe fn n_800a7250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7250(gprs[3] as usize) as u32
+        nsmbw::bosses::junior_clown_car_base::fn_800a7250(gprs[3] as usize) as u32
     })
 }
 
@@ -26773,7 +26773,7 @@ unsafe fn n_800a7330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_800a7330(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::bosses::junior_clown_car_base::fn_800a7330(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -26785,7 +26785,7 @@ unsafe fn n_800a73f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a73f0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::junior_clown_car_base::fn_800a73f0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -26798,7 +26798,7 @@ unsafe fn n_800a7420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7420(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::junior_clown_car_base::fn_800a7420(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -26811,7 +26811,7 @@ unsafe fn n_800a74c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a74c0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::enemies::common::enemy_mng::fn_800a74c0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -26824,7 +26824,7 @@ unsafe fn n_800a7540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7540(gprs[3] as u32, gprs[4] as usize as *const f32, gprs[5] as u32, gprs[6] as u32, gprs[7] as i32);
+        nsmbw::enemies::common::enemy_mng::fn_800a7540(gprs[3] as u32, gprs[4] as usize as *const f32, gprs[5] as u32, gprs[6] as u32, gprs[7] as i32);
         0
     })
 }
@@ -26837,7 +26837,7 @@ unsafe fn n_800a7550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7550(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
+        nsmbw::enemies::common::enemy_mng::fn_800a7550(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32) as u32
     })
 }
 
@@ -26849,7 +26849,7 @@ unsafe fn n_800a7560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7560(gprs[3] as u32, gprs[4] as usize as *const f32, gprs[5] as u32, gprs[6] as u32, gprs[7] as i32, gprs[8] as i32);
+        nsmbw::enemies::common::enemy_mng::fn_800a7560(gprs[3] as u32, gprs[4] as usize as *const f32, gprs[5] as u32, gprs[6] as u32, gprs[7] as i32, gprs[8] as i32);
         0
     })
 }
@@ -26862,7 +26862,7 @@ unsafe fn n_800a7690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7690(gprs[3] as u32, gprs[4] as usize);
+        nsmbw::enemies::common::enemy_mng::fn_800a7690(gprs[3] as u32, gprs[4] as usize);
         0
     })
 }
@@ -26875,7 +26875,7 @@ unsafe fn n_800a77a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a77a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as i32, gprs[8] as i32, gprs[9] as i8, gprs[10] as u32);
+        nsmbw::enemies::common::enemy_mng::fn_800a77a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32, gprs[7] as i32, gprs[8] as i32, gprs[9] as i8, gprs[10] as u32);
         0
     })
 }
@@ -26888,7 +26888,7 @@ unsafe fn n_800a7860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7860(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::common::enemy_mng::fn_800a7860(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -26901,7 +26901,7 @@ unsafe fn n_800a7890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7890(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::enemies::common::enemy_mng::fn_800a7890(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -26913,7 +26913,7 @@ unsafe fn n_800a78d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a78d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::enemies::common::enemy_mng::fn_800a78d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -26925,7 +26925,7 @@ unsafe fn n_800a7bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7bf0(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_mng::fn_800a7bf0(gprs[3] as usize);
         0
     })
 }
@@ -26938,7 +26938,7 @@ unsafe fn n_800a7c00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7c00(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_mng::fn_800a7c00(gprs[3] as usize);
         0
     })
 }
@@ -26951,7 +26951,7 @@ unsafe fn n_800a7c60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a7c60(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::enemies::common::enemy_mng::fn_800a7c60(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -26964,7 +26964,7 @@ unsafe fn n_800a8170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a8170(gprs[3] as usize) as u32
+        nsmbw::actors::base::enemy_base::fn_800a8170(gprs[3] as usize) as u32
     })
 }
 
@@ -26976,7 +26976,7 @@ unsafe fn n_800a8ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a8ab0(gprs[3] as usize) as u32
+        nsmbw::framework::ef::fn_800a8ab0(gprs[3] as usize) as u32
     })
 }
 
@@ -26988,7 +26988,7 @@ unsafe fn n_800a9440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a9440(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800a9440(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -27001,7 +27001,7 @@ unsafe fn n_800a9550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a9550(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800a9550(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -27014,7 +27014,7 @@ unsafe fn n_800a99d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800a99d0(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800a99d0(gprs[3] as usize);
         0
     })
 }
@@ -27027,7 +27027,7 @@ unsafe fn n_800a9fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800a9fc0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::bosses::koopaling_tower_base::fn_800a9fc0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -27040,7 +27040,7 @@ unsafe fn n_800aa090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa090(fprs[1][0] as f32, gprs[3] as usize) as u32
+        nsmbw::bosses::koopaling_tower_base::fn_800aa090(fprs[1][0] as f32, gprs[3] as usize) as u32
     })
 }
 
@@ -27052,7 +27052,7 @@ unsafe fn n_800aa150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa150(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa150(gprs[3] as usize);
         0
     })
 }
@@ -27065,7 +27065,7 @@ unsafe fn n_800aa220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa220(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa220(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -27078,7 +27078,7 @@ unsafe fn n_800aa2a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa2a0(gprs[3] as usize) as u32
+        nsmbw::bosses::koopaling_tower_base::fn_800aa2a0(gprs[3] as usize) as u32
     })
 }
 
@@ -27090,7 +27090,7 @@ unsafe fn n_800aa400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa400(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa400(gprs[3] as usize);
         0
     })
 }
@@ -27103,7 +27103,7 @@ unsafe fn n_800aa480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa480(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa480(gprs[3] as usize);
         0
     })
 }
@@ -27116,7 +27116,7 @@ unsafe fn n_800aa4f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa4f0(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa4f0(gprs[3] as usize);
         0
     })
 }
@@ -27129,7 +27129,7 @@ unsafe fn n_800aa620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa620(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa620(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -27142,7 +27142,7 @@ unsafe fn n_800aa6a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa6a0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa6a0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -27155,7 +27155,7 @@ unsafe fn n_800aa770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa770(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa770(gprs[3] as usize);
         0
     })
 }
@@ -27168,7 +27168,7 @@ unsafe fn n_800aa7b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa7b0(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa7b0(gprs[3] as usize);
         0
     })
 }
@@ -27181,7 +27181,7 @@ unsafe fn n_800aa7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa7f0(gprs[3] as usize) as u32
+        nsmbw::bosses::koopaling_tower_base::fn_800aa7f0(gprs[3] as usize) as u32
     })
 }
 
@@ -27193,7 +27193,7 @@ unsafe fn n_800aa850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa850(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa850(gprs[3] as usize);
         0
     })
 }
@@ -27206,7 +27206,7 @@ unsafe fn n_800aa920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aa920(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800aa920(gprs[3] as usize);
         0
     })
 }
@@ -27219,7 +27219,7 @@ unsafe fn n_800aade0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800aade0(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::bosses::koopaling_tower_base::fn_800aade0(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -27232,7 +27232,7 @@ unsafe fn n_800ab590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ab590(gprs[3] as usize) as u32
+        nsmbw::bosses::koopaling_tower_base::fn_800ab590(gprs[3] as usize) as u32
     })
 }
 
@@ -27244,7 +27244,7 @@ unsafe fn n_800ab650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ab650(gprs[3] as usize) as u32
+        nsmbw::bosses::koopaling_tower_base::fn_800ab650(gprs[3] as usize) as u32
     })
 }
 
@@ -27256,7 +27256,7 @@ unsafe fn n_800ab700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ab700(gprs[3] as usize) as u32
+        nsmbw::bosses::koopaling_tower_base::fn_800ab700(gprs[3] as usize) as u32
     })
 }
 
@@ -27268,7 +27268,7 @@ unsafe fn n_800abc30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800abc30(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800abc30(gprs[3] as usize);
         0
     })
 }
@@ -27281,7 +27281,7 @@ unsafe fn n_800abfd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800abfd0(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800abfd0(gprs[3] as usize);
         0
     })
 }
@@ -27294,7 +27294,7 @@ unsafe fn n_800ac310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ac310(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800ac310(gprs[3] as usize);
         0
     })
 }
@@ -27307,7 +27307,7 @@ unsafe fn n_800acf20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800acf20(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800acf20(gprs[3] as usize);
         0
     })
 }
@@ -27320,7 +27320,7 @@ unsafe fn n_800ad090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ad090(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800ad090(gprs[3] as usize);
         0
     })
 }
@@ -27333,7 +27333,7 @@ unsafe fn n_800adb00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800adb00(gprs[3] as usize);
+        nsmbw::bosses::koopaling_tower_base::fn_800adb00(gprs[3] as usize);
         0
     })
 }
@@ -27346,7 +27346,7 @@ unsafe fn n_800b0440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0440(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::koopaling_tower_base::fn_800b0440(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -27358,7 +27358,7 @@ unsafe fn n_800b05b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b05b0(gprs[3] as usize) as u32
+        nsmbw::bosses::koopaling_tower_base::fn_800b05b0(gprs[3] as usize) as u32
     })
 }
 
@@ -27370,7 +27370,7 @@ unsafe fn n_800b0690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::stage::fn_800b0690(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::bosses::koopaling_tower_base::fn_800b0690(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -27382,7 +27382,7 @@ unsafe fn n_800b0750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0750(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::koopaling_tower_base::fn_800b0750(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -27395,7 +27395,7 @@ unsafe fn n_800b0780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0780(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::koopaling_tower_base::fn_800b0780(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -27408,7 +27408,7 @@ unsafe fn n_800b07b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800b07b0(fprs[1][0] as f64, gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::enemies::common::fumi_cc_info::fn_800b07b0(fprs[1][0] as f64, gprs[3] as usize) as f64);
         0
     })
 }
@@ -27421,7 +27421,7 @@ unsafe fn n_800b09e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b09e0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::mugen_combo_fumi_check::fn_800b09e0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -27433,7 +27433,7 @@ unsafe fn n_800b0a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0a20(gprs[3] as u32);
+        nsmbw::stage::fader::fn_800b0a20(gprs[3] as u32);
         0
     })
 }
@@ -27446,7 +27446,7 @@ unsafe fn n_800b0a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0a90(gprs[3] as u32);
+        nsmbw::stage::fader::fn_800b0a90(gprs[3] as u32);
         0
     })
 }
@@ -27459,7 +27459,7 @@ unsafe fn n_800b0b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0b00();
+        nsmbw::stage::fader::fn_800b0b00();
         0
     })
 }
@@ -27472,7 +27472,7 @@ unsafe fn n_800b0b20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0b20();
+        nsmbw::stage::fader::fn_800b0b20();
         0
     })
 }
@@ -27485,7 +27485,7 @@ unsafe fn n_800b0b50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0b50(gprs[3] as usize) as u32
+        nsmbw::stage::fader::fn_800b0b50(gprs[3] as usize) as u32
     })
 }
 
@@ -27497,7 +27497,7 @@ unsafe fn n_800b0db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0db0(gprs[3] as i32) as u32
+        nsmbw::stage::fader::fn_800b0db0(gprs[3] as i32) as u32
     })
 }
 
@@ -27509,7 +27509,7 @@ unsafe fn n_800b0fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b0fd0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::flag_ctrl::fn_800b0fd0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -27521,7 +27521,7 @@ unsafe fn n_800b11d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b11d0(gprs[3] as usize) as u32
+        nsmbw::framework::font_mng::fn_800b11d0(gprs[3] as usize) as u32
     })
 }
 
@@ -27533,7 +27533,7 @@ unsafe fn n_800b1250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1250(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::font_mng::fn_800b1250(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -27545,7 +27545,7 @@ unsafe fn n_800b12d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b12d0() as u32
+        nsmbw::framework::font_mng::fn_800b12d0() as u32
     })
 }
 
@@ -27557,7 +27557,7 @@ unsafe fn n_800b1310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1310(gprs[3] as i32) as u32
+        nsmbw::framework::font_mng::fn_800b1310(gprs[3] as i32) as u32
     })
 }
 
@@ -27569,7 +27569,7 @@ unsafe fn n_800b1330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1330(gprs[3] as u32);
+        nsmbw::framework::font_mng::fn_800b1330(gprs[3] as u32);
         0
     })
 }
@@ -27582,7 +27582,7 @@ unsafe fn n_800b1410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1410(gprs[3] as usize) as u32
+        nsmbw::framework::font_mng::fn_800b1410(gprs[3] as usize) as u32
     })
 }
 
@@ -27594,7 +27594,7 @@ unsafe fn n_800b14e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b14e0(gprs[3] as usize) as u32
+        nsmbw::hud::dfukidashi_info::fn_800b14e0(gprs[3] as usize) as u32
     })
 }
 
@@ -27606,7 +27606,7 @@ unsafe fn n_800b15d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b15d0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::dfukidashi_info::fn_800b15d0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -27618,7 +27618,7 @@ unsafe fn n_800b16e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b16e0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::dfukidashi_info::fn_800b16e0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -27630,7 +27630,7 @@ unsafe fn n_800b1760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1760(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::hud::dfukidashi_info::fn_800b1760(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -27642,7 +27642,7 @@ unsafe fn n_800b1910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1910(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b1910(gprs[3] as usize);
         0
     })
 }
@@ -27655,7 +27655,7 @@ unsafe fn n_800b1990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1990(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b1990(gprs[3] as usize);
         0
     })
 }
@@ -27668,7 +27668,7 @@ unsafe fn n_800b19b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b19b0(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b19b0(gprs[3] as usize);
         0
     })
 }
@@ -27681,7 +27681,7 @@ unsafe fn n_800b19c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b19c0(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b19c0(gprs[3] as usize);
         0
     })
 }
@@ -27694,7 +27694,7 @@ unsafe fn n_800b1a50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1a50(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32);
+        nsmbw::hud::dfukidashi_info::fn_800b1a50(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32);
         0
     })
 }
@@ -27707,7 +27707,7 @@ unsafe fn n_800b1a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1a90(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b1a90(gprs[3] as usize);
         0
     })
 }
@@ -27720,7 +27720,7 @@ unsafe fn n_800b1bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1bd0(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b1bd0(gprs[3] as usize);
         0
     })
 }
@@ -27733,7 +27733,7 @@ unsafe fn n_800b1eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1eb0(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b1eb0(gprs[3] as usize);
         0
     })
 }
@@ -27746,7 +27746,7 @@ unsafe fn n_800b1f80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1f80(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b1f80(gprs[3] as usize);
         0
     })
 }
@@ -27759,7 +27759,7 @@ unsafe fn n_800b1fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b1fd0(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b1fd0(gprs[3] as usize);
         0
     })
 }
@@ -27772,7 +27772,7 @@ unsafe fn n_800b2070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2070(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b2070(gprs[3] as usize);
         0
     })
 }
@@ -27785,7 +27785,7 @@ unsafe fn n_800b2180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2180(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b2180(gprs[3] as usize);
         0
     })
 }
@@ -27798,7 +27798,7 @@ unsafe fn n_800b2230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2230(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b2230(gprs[3] as usize);
         0
     })
 }
@@ -27811,7 +27811,7 @@ unsafe fn n_800b2350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2350() as u32
+        nsmbw::game_data::info::fn_800b2350() as u32
     })
 }
 
@@ -27823,7 +27823,7 @@ unsafe fn n_800b2360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2360() as u32
+        nsmbw::game_data::info::fn_800b2360() as u32
     })
 }
 
@@ -27835,7 +27835,7 @@ unsafe fn n_800b2370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2370(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b2370(gprs[3] as usize);
         0
     })
 }
@@ -27848,7 +27848,7 @@ unsafe fn n_800b2450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2450(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b2450(gprs[3] as usize);
         0
     })
 }
@@ -27861,7 +27861,7 @@ unsafe fn n_800b24b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b24b0(gprs[3] as usize);
+        nsmbw::hud::dfukidashi_info::fn_800b24b0(gprs[3] as usize);
         0
     })
 }
@@ -27874,7 +27874,7 @@ unsafe fn n_800b2890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2890(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::hud::dfukidashi_info::fn_800b2890(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -27887,7 +27887,7 @@ unsafe fn n_800b28c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b28c0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::hud::dfukidashi_info::fn_800b28c0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -27900,7 +27900,7 @@ unsafe fn n_800b2c30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2c30(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::dfukidashi_info::fn_800b2c30(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -27912,7 +27912,7 @@ unsafe fn n_800b2e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2e70();
+        nsmbw::framework::game_com::fn_800b2e70();
         0
     })
 }
@@ -27925,7 +27925,7 @@ unsafe fn n_800b2eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2eb0(gprs[3] as u32);
+        nsmbw::framework::game_com::fn_800b2eb0(gprs[3] as u32);
         0
     })
 }
@@ -27938,7 +27938,7 @@ unsafe fn n_800b2ec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2ec0() as u32
+        nsmbw::framework::game_com::fn_800b2ec0() as u32
     })
 }
 
@@ -27950,7 +27950,7 @@ unsafe fn n_800b2ed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2ed0(gprs[3] as u32);
+        nsmbw::framework::game_com::fn_800b2ed0(gprs[3] as u32);
         0
     })
 }
@@ -27963,7 +27963,7 @@ unsafe fn n_800b2ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2ee0(gprs[3] as u32);
+        nsmbw::framework::game_com::fn_800b2ee0(gprs[3] as u32);
         0
     })
 }
@@ -27976,7 +27976,7 @@ unsafe fn n_800b2f00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2f00();
+        nsmbw::framework::game_com::fn_800b2f00();
         0
     })
 }
@@ -27989,7 +27989,7 @@ unsafe fn n_800b2f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800b2f10(fprs[1][0] as f64) as f64);
+        hle_os::set_native_f1(nsmbw::framework::game_com::fn_800b2f10(fprs[1][0] as f64) as f64);
         0
     })
 }
@@ -28002,7 +28002,7 @@ unsafe fn n_800b2fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b2fb0();
+        nsmbw::framework::game_com::fn_800b2fb0();
         0
     })
 }
@@ -28015,7 +28015,7 @@ unsafe fn n_800b3000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3000(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as i16);
+        nsmbw::framework::game_com::fn_800b3000(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as i16);
         0
     })
 }
@@ -28028,7 +28028,7 @@ unsafe fn n_800b30c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800b30c0() as f64);
+        hle_os::set_native_f1(nsmbw::framework::game_com::fn_800b30c0() as f64);
         0
     })
 }
@@ -28041,7 +28041,7 @@ unsafe fn n_800b30e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800b30e0() as f64);
+        hle_os::set_native_f1(nsmbw::framework::game_com::fn_800b30e0() as f64);
         0
     })
 }
@@ -28054,7 +28054,7 @@ unsafe fn n_800b3100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3100(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize) as u32
+        nsmbw::framework::game_com::fn_800b3100(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize) as u32
     })
 }
 
@@ -28066,7 +28066,7 @@ unsafe fn n_800b33d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b33d0(gprs[3] as usize);
+        nsmbw::framework::game_com::fn_800b33d0(gprs[3] as usize);
         0
     })
 }
@@ -28079,7 +28079,7 @@ unsafe fn n_800b3540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3540(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32);
+        nsmbw::framework::game_com::fn_800b3540(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as i32);
         0
     })
 }
@@ -28092,7 +28092,7 @@ unsafe fn n_800b35b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b35b0(gprs[3] as u32);
+        nsmbw::framework::game_com::fn_800b35b0(gprs[3] as u32);
         0
     })
 }
@@ -28105,7 +28105,7 @@ unsafe fn n_800b3600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3600(gprs[3] as i32, gprs[4] as i32);
+        nsmbw::framework::game_com::fn_800b3600(gprs[3] as i32, gprs[4] as i32);
         0
     })
 }
@@ -28118,7 +28118,7 @@ unsafe fn n_800b3720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3720(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::framework::game_com::fn_800b3720(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -28131,7 +28131,7 @@ unsafe fn n_800b3750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3750(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::framework::game_com::fn_800b3750(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -28144,7 +28144,7 @@ unsafe fn n_800b3780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3780(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b3780(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -28157,7 +28157,7 @@ unsafe fn n_800b37b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b37b0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b37b0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -28170,7 +28170,7 @@ unsafe fn n_800b37e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b37e0(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::framework::game_com::fn_800b37e0(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -28183,7 +28183,7 @@ unsafe fn n_800b3a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3a20();
+        nsmbw::framework::game_com::fn_800b3a20();
         0
     })
 }
@@ -28196,7 +28196,7 @@ unsafe fn n_800b3a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3a30();
+        nsmbw::framework::game_com::fn_800b3a30();
         0
     })
 }
@@ -28209,7 +28209,7 @@ unsafe fn n_800b3b50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3b50(gprs[3] as u32) as u32
+        nsmbw::framework::game_com::fn_800b3b50(gprs[3] as u32) as u32
     })
 }
 
@@ -28221,7 +28221,7 @@ unsafe fn n_800b3b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3b60(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as i32);
+        nsmbw::framework::game_com::fn_800b3b60(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as i32);
         0
     })
 }
@@ -28234,7 +28234,7 @@ unsafe fn n_800b3c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3c50(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b3c50(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -28247,7 +28247,7 @@ unsafe fn n_800b3e50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3e50(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b3e50(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -28260,7 +28260,7 @@ unsafe fn n_800b3f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b3f50(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b3f50(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -28273,7 +28273,7 @@ unsafe fn n_800b4050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4050(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b4050(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -28286,7 +28286,7 @@ unsafe fn n_800b4170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4170(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b4170(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -28299,7 +28299,7 @@ unsafe fn n_800b42b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b42b0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b42b0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -28312,7 +28312,7 @@ unsafe fn n_800b44d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b44d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::framework::game_com::fn_800b44d0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -28325,7 +28325,7 @@ unsafe fn n_800b4540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4540();
+        nsmbw::framework::game_com::fn_800b4540();
         0
     })
 }
@@ -28338,7 +28338,7 @@ unsafe fn n_800b45a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b45a0();
+        nsmbw::framework::game_com::fn_800b45a0();
         0
     })
 }
@@ -28351,7 +28351,7 @@ unsafe fn n_800b4600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4600() as u32
+        nsmbw::framework::game_com::fn_800b4600() as u32
     })
 }
 
@@ -28363,7 +28363,7 @@ unsafe fn n_800b4610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4610() as u32
+        nsmbw::framework::game_com::fn_800b4610() as u32
     })
 }
 
@@ -28375,7 +28375,7 @@ unsafe fn n_800b4650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4650(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b4650(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -28388,7 +28388,7 @@ unsafe fn n_800b4710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4710(gprs[3] as u32) as u32
+        nsmbw::framework::game_com::fn_800b4710(gprs[3] as u32) as u32
     })
 }
 
@@ -28400,7 +28400,7 @@ unsafe fn n_800b4730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4730(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::framework::game_com::fn_800b4730(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -28413,7 +28413,7 @@ unsafe fn n_800b4de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4de0() as u32
+        nsmbw::framework::game_com::fn_800b4de0() as u32
     })
 }
 
@@ -28425,7 +28425,7 @@ unsafe fn n_800b4e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4e80(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::framework::game_com::fn_800b4e80(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -28437,7 +28437,7 @@ unsafe fn n_800b4fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b4fb0(gprs[3] as i32);
+        nsmbw::framework::game_com::fn_800b4fb0(gprs[3] as i32);
         0
     })
 }
@@ -28450,7 +28450,7 @@ unsafe fn n_800b5040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b5040();
+        nsmbw::framework::game_com::fn_800b5040();
         0
     })
 }
@@ -28463,7 +28463,7 @@ unsafe fn n_800b50f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b50f0(gprs[3] as usize);
+        nsmbw::framework::game_com::fn_800b50f0(gprs[3] as usize);
         0
     })
 }
@@ -28476,7 +28476,7 @@ unsafe fn n_800b53a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b53a0(gprs[3] as i32);
+        nsmbw::framework::game_com::fn_800b53a0(gprs[3] as i32);
         0
     })
 }
@@ -28489,7 +28489,7 @@ unsafe fn n_800b5400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b5400();
+        nsmbw::framework::game_com::fn_800b5400();
         0
     })
 }
@@ -28502,7 +28502,7 @@ unsafe fn n_800b54b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b54b0() as u32
+        nsmbw::framework::game_com::fn_800b54b0() as u32
     })
 }
 
@@ -28514,7 +28514,7 @@ unsafe fn n_800b54c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b54c0(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::framework::game_com::fn_800b54c0(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -28527,7 +28527,7 @@ unsafe fn n_800b55f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b55f0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::framework::game_com::fn_800b55f0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -28539,7 +28539,7 @@ unsafe fn n_800b56e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b56e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::actors::base::actor::fn_800b56e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -28551,7 +28551,7 @@ unsafe fn n_800b58e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b58e0();
+        nsmbw::game_data::game_key::fn_800b58e0();
         0
     })
 }
@@ -28564,7 +28564,7 @@ unsafe fn n_800b5930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b5930(gprs[3] as usize) as u32
+        nsmbw::game_data::game_key::fn_800b5930(gprs[3] as usize) as u32
     })
 }
 
@@ -28576,7 +28576,7 @@ unsafe fn n_800b5ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b5ab0(gprs[3] as usize) as u32
+        nsmbw::game_data::game_key::fn_800b5ab0(gprs[3] as usize) as u32
     })
 }
 
@@ -28588,7 +28588,7 @@ unsafe fn n_800b5b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b5b00(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::game_key_core::fn_800b5b00(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -28600,7 +28600,7 @@ unsafe fn n_800b5b90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b5b90(gprs[3] as usize);
+        nsmbw::game_data::game_key_core::fn_800b5b90(gprs[3] as usize);
         0
     })
 }
@@ -28613,7 +28613,7 @@ unsafe fn n_800b5c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b5c50(gprs[3] as usize) as u32
+        nsmbw::game_data::game_key_core::fn_800b5c50(gprs[3] as usize) as u32
     })
 }
 
@@ -28625,7 +28625,7 @@ unsafe fn n_800b5c60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b5c60(gprs[3] as usize);
+        nsmbw::game_data::game_key_core::fn_800b5c60(gprs[3] as usize);
         0
     })
 }
@@ -28638,7 +28638,7 @@ unsafe fn n_800b6080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6080(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::game_key_core::fn_800b6080(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -28650,7 +28650,7 @@ unsafe fn n_800b61a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b61a0(gprs[3] as usize);
+        nsmbw::game_data::game_key_core::fn_800b61a0(gprs[3] as usize);
         0
     })
 }
@@ -28663,7 +28663,7 @@ unsafe fn n_800b6250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6250(gprs[3] as usize);
+        nsmbw::game_data::game_key_core::fn_800b6250(gprs[3] as usize);
         0
     })
 }
@@ -28676,7 +28676,7 @@ unsafe fn n_800b63a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b63a0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::game_key_core::fn_800b63a0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -28688,7 +28688,7 @@ unsafe fn n_800b6450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6450(gprs[3] as usize);
+        nsmbw::framework::graph::fn_800b6450(gprs[3] as usize);
         0
     })
 }
@@ -28701,7 +28701,7 @@ unsafe fn n_800b6460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6460(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::framework::graph::fn_800b6460(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -28714,7 +28714,7 @@ unsafe fn n_800b64e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b64e0(gprs[3] as usize);
+        nsmbw::framework::graph::fn_800b64e0(gprs[3] as usize);
         0
     })
 }
@@ -28727,7 +28727,7 @@ unsafe fn n_800b6830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6830(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::enemies::hana_body_base::fn_800b6830(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -28740,7 +28740,7 @@ unsafe fn n_800b6930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6930(gprs[3] as usize);
+        nsmbw::enemies::hana_body_base::fn_800b6930(gprs[3] as usize);
         0
     })
 }
@@ -28753,7 +28753,7 @@ unsafe fn n_800b6be0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6be0(gprs[3] as usize) as u32
+        nsmbw::enemies::hana_body_base::fn_800b6be0(gprs[3] as usize) as u32
     })
 }
 
@@ -28765,7 +28765,7 @@ unsafe fn n_800b6df0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6df0(gprs[3] as usize);
+        nsmbw::enemies::hana_head::fn_800b6df0(gprs[3] as usize);
         0
     })
 }
@@ -28778,7 +28778,7 @@ unsafe fn n_800b6e50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b6e50(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::enemies::hana_head::fn_800b6e50(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -28791,7 +28791,7 @@ unsafe fn n_800b7a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b7a80(gprs[3] as usize) as u32
+        nsmbw::enemies::hana_body_base::fn_800b7a80(gprs[3] as usize) as u32
     })
 }
 
@@ -28803,7 +28803,7 @@ unsafe fn n_800b7b10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b7b10(gprs[3] as usize);
+        nsmbw::enemies::hana_body::fn_800b7b10(gprs[3] as usize);
         0
     })
 }
@@ -28816,7 +28816,7 @@ unsafe fn n_800b7b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b7b80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::hana_big_body::fn_800b7b80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -28828,7 +28828,7 @@ unsafe fn n_800b7c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b7c50(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::hana_body::fn_800b7c50(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -28840,7 +28840,7 @@ unsafe fn n_800b7db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b7db0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::hana_head::fn_800b7db0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -28852,7 +28852,7 @@ unsafe fn n_800b80e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b80e0(gprs[3] as usize, gprs[4] as i32, gprs[5] as usize);
+        nsmbw::enemies::common::ice_ef_maker::fn_800b80e0(gprs[3] as usize, gprs[4] as i32, gprs[5] as usize);
         0
     })
 }
@@ -28865,7 +28865,7 @@ unsafe fn n_800b8110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8110(gprs[3] as u32);
+        nsmbw::enemies::common::ice_ef_maker::fn_800b8110(gprs[3] as u32);
         0
     })
 }
@@ -28878,7 +28878,7 @@ unsafe fn n_800b81b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b81b0();
+        nsmbw::enemies::common::ice_ef_maker::fn_800b81b0();
         0
     })
 }
@@ -28891,7 +28891,7 @@ unsafe fn n_800b81c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b81c0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::common::ice_ef_maker::fn_800b81c0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -28904,7 +28904,7 @@ unsafe fn n_800b8250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8250(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::enemies::common::ice_ef_maker::fn_800b8250(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -28917,7 +28917,7 @@ unsafe fn n_800b82d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b82d0(gprs[3] as usize);
+        nsmbw::enemies::common::ice_ef_maker::fn_800b82d0(gprs[3] as usize);
         0
     })
 }
@@ -28930,7 +28930,7 @@ unsafe fn n_800b8440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8440(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::enemies::common::ice_mng::fn_800b8440(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -28942,7 +28942,7 @@ unsafe fn n_800b84e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b84e0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::ice_mng::fn_800b84e0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -28954,7 +28954,7 @@ unsafe fn n_800b8550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8550(gprs[3] as usize);
+        nsmbw::enemies::common::ice_mng::fn_800b8550(gprs[3] as usize);
         0
     })
 }
@@ -28967,7 +28967,7 @@ unsafe fn n_800b8620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8620(gprs[3] as usize) as u32
+        nsmbw::enemies::common::ice_mng::fn_800b8620(gprs[3] as usize) as u32
     })
 }
 
@@ -28979,7 +28979,7 @@ unsafe fn n_800b86f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b86f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::enemies::common::ice_mng::fn_800b86f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -28992,7 +28992,7 @@ unsafe fn n_800b8700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8700(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32) as u32
+        nsmbw::enemies::common::ice_mng::fn_800b8700(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32) as u32
     })
 }
 
@@ -29004,7 +29004,7 @@ unsafe fn n_800b8850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8850(gprs[3] as usize);
+        nsmbw::enemies::common::ice_mng::fn_800b8850(gprs[3] as usize);
         0
     })
 }
@@ -29017,7 +29017,7 @@ unsafe fn n_800b88d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b88d0(gprs[3] as usize);
+        nsmbw::enemies::common::ice_mng::fn_800b88d0(gprs[3] as usize);
         0
     })
 }
@@ -29030,7 +29030,7 @@ unsafe fn n_800b8930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8930(gprs[3] as usize);
+        nsmbw::enemies::common::ice_mng::fn_800b8930(gprs[3] as usize);
         0
     })
 }
@@ -29043,7 +29043,7 @@ unsafe fn n_800b89b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b89b0(gprs[3] as usize) as u32
+        nsmbw::enemies::common::ice_mng::fn_800b89b0(gprs[3] as usize) as u32
     })
 }
 
@@ -29055,7 +29055,7 @@ unsafe fn n_800b8a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8a20(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::enemies::common::ice_mng::fn_800b8a20(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -29067,7 +29067,7 @@ unsafe fn n_800b8ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8ab0(gprs[3] as usize);
+        nsmbw::enemies::common::ice_mng::fn_800b8ab0(gprs[3] as usize);
         0
     })
 }
@@ -29080,7 +29080,7 @@ unsafe fn n_800b8b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8b30(gprs[3] as usize);
+        nsmbw::enemies::common::ice_mng::fn_800b8b30(gprs[3] as usize);
         0
     })
 }
@@ -29093,7 +29093,7 @@ unsafe fn n_800b8bb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8bb0(gprs[3] as usize);
+        nsmbw::enemies::common::ice_mng::fn_800b8bb0(gprs[3] as usize);
         0
     })
 }
@@ -29106,7 +29106,7 @@ unsafe fn n_800b8c30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8c30(gprs[3] as usize);
+        nsmbw::enemies::common::ice_mng::fn_800b8c30(gprs[3] as usize);
         0
     })
 }
@@ -29119,7 +29119,7 @@ unsafe fn n_800b8cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8cf0(gprs[3] as usize) as u32
+        nsmbw::enemies::common::ice_mng::fn_800b8cf0(gprs[3] as usize) as u32
     })
 }
 
@@ -29131,7 +29131,7 @@ unsafe fn n_800b8ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b8ee0(gprs[3] as usize) as u32
+        nsmbw::enemies::common::ice_mng::fn_800b8ee0(gprs[3] as usize) as u32
     })
 }
 
@@ -29143,7 +29143,7 @@ unsafe fn n_800b90c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b90c0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b90c0(gprs[3] as usize);
         0
     })
 }
@@ -29156,7 +29156,7 @@ unsafe fn n_800b9170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b9170(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b9170(gprs[3] as usize);
         0
     })
 }
@@ -29169,7 +29169,7 @@ unsafe fn n_800b91d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b91d0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b91d0(gprs[3] as usize);
         0
     })
 }
@@ -29182,7 +29182,7 @@ unsafe fn n_800b9230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b9230(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b9230(gprs[3] as usize);
         0
     })
 }
@@ -29195,7 +29195,7 @@ unsafe fn n_800b9300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b9300(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b9300(gprs[3] as usize);
         0
     })
 }
@@ -29208,7 +29208,7 @@ unsafe fn n_800b94c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b94c0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b94c0(gprs[3] as usize);
         0
     })
 }
@@ -29221,7 +29221,7 @@ unsafe fn n_800b9530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b9530(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b9530(gprs[3] as usize);
         0
     })
 }
@@ -29234,7 +29234,7 @@ unsafe fn n_800b9570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800b9570(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::bosses::iggy_wan_kusari::fn_800b9570(gprs[3] as usize) as f64);
         0
     })
 }
@@ -29247,7 +29247,7 @@ unsafe fn n_800b95e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800b95e0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::bosses::iggy_wan_kusari::fn_800b95e0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -29260,7 +29260,7 @@ unsafe fn n_800b96a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b96a0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b96a0(gprs[3] as usize);
         0
     })
 }
@@ -29273,7 +29273,7 @@ unsafe fn n_800b9a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b9a90(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b9a90(gprs[3] as usize);
         0
     })
 }
@@ -29286,7 +29286,7 @@ unsafe fn n_800b9fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800b9fc0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800b9fc0(gprs[3] as usize);
         0
     })
 }
@@ -29299,7 +29299,7 @@ unsafe fn n_800ba240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ba240(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800ba240(gprs[3] as usize);
         0
     })
 }
@@ -29312,7 +29312,7 @@ unsafe fn n_800ba2e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ba2e0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800ba2e0(gprs[3] as usize);
         0
     })
 }
@@ -29325,7 +29325,7 @@ unsafe fn n_800ba3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ba3b0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800ba3b0(gprs[3] as usize);
         0
     })
 }
@@ -29338,7 +29338,7 @@ unsafe fn n_800ba480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ba480(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari::fn_800ba480(gprs[3] as usize);
         0
     })
 }
@@ -29351,7 +29351,7 @@ unsafe fn n_800ba580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ba580(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::iggy_wan_kusari::fn_800ba580(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -29364,7 +29364,7 @@ unsafe fn n_800ba5b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ba5b0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::iggy_wan_kusari::fn_800ba5b0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -29377,7 +29377,7 @@ unsafe fn n_800baac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800baac0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::iggy_wan_kusari::fn_800baac0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -29389,7 +29389,7 @@ unsafe fn n_800babb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800babb0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::bosses::iggy_wan_kusari_piece::fn_800babb0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -29402,7 +29402,7 @@ unsafe fn n_800bacd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bacd0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari_piece::fn_800bacd0(gprs[3] as usize);
         0
     })
 }
@@ -29415,7 +29415,7 @@ unsafe fn n_800badc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800badc0(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari_piece::fn_800badc0(gprs[3] as usize);
         0
     })
 }
@@ -29428,7 +29428,7 @@ unsafe fn n_800bae50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bae50(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari_piece::fn_800bae50(gprs[3] as usize);
         0
     })
 }
@@ -29441,7 +29441,7 @@ unsafe fn n_800bae60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bae60(gprs[3] as usize);
+        nsmbw::bosses::iggy_wan_kusari_piece::fn_800bae60(gprs[3] as usize);
         0
     })
 }
@@ -29454,7 +29454,7 @@ unsafe fn n_800baf50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800baf50(gprs[3] as usize) as u32
+        nsmbw::bosses::iggy_wan_kusari_piece::fn_800baf50(gprs[3] as usize) as u32
     })
 }
 
@@ -29466,7 +29466,7 @@ unsafe fn n_800bb010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bb010(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::bosses::iggy_wan_kusari_piece::fn_800bb010(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -29479,7 +29479,7 @@ unsafe fn n_800bb090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::course_manager_construct(gprs[3] as usize) as u32
+        nsmbw::game_data::info::course_manager_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -29491,7 +29491,7 @@ unsafe fn n_800bb130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::course_manager_set_defaults(gprs[3] as usize);
+        nsmbw::game_data::info::course_manager_set_defaults(gprs[3] as usize);
         0
     })
 }
@@ -29504,7 +29504,7 @@ unsafe fn n_800bb170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::course_manager_clear_entries(gprs[3] as usize);
+        nsmbw::game_data::info::course_manager_clear_entries(gprs[3] as usize);
         0
     })
 }
@@ -29517,7 +29517,7 @@ unsafe fn n_800bb3c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bb3c0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::game_data::info::fn_800bb3c0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -29530,7 +29530,7 @@ unsafe fn n_800bb400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::course_manager_reset(gprs[3] as usize);
+        nsmbw::game_data::info::course_manager_reset(gprs[3] as usize);
         0
     })
 }
@@ -29543,7 +29543,7 @@ unsafe fn n_800bb560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::course_manager_clear_tile_lists(gprs[3] as usize);
+        nsmbw::game_data::info::course_manager_clear_tile_lists(gprs[3] as usize);
         0
     })
 }
@@ -29556,7 +29556,7 @@ unsafe fn n_800bb780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::course_manager_set_course(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::game_data::info::course_manager_set_course(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -29569,7 +29569,7 @@ unsafe fn n_800bb8f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::course_manager_load_course(gprs[3] as usize);
+        nsmbw::game_data::info::course_manager_load_course(gprs[3] as usize);
         0
     })
 }
@@ -29582,7 +29582,7 @@ unsafe fn n_800bbb70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::course_manager_set_tile_entry(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize);
+        nsmbw::game_data::info::course_manager_set_tile_entry(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize);
         0
     })
 }
@@ -29595,7 +29595,7 @@ unsafe fn n_800bbbb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbbb0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::game_data::info::fn_800bbbb0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -29607,7 +29607,7 @@ unsafe fn n_800bbbd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbbd0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::game_data::info::fn_800bbbd0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -29620,7 +29620,7 @@ unsafe fn n_800bbbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbbf0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::game_data::info::fn_800bbbf0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -29633,7 +29633,7 @@ unsafe fn n_800bbc10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbc10(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize);
+        nsmbw::game_data::info::fn_800bbc10(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize);
         0
     })
 }
@@ -29646,7 +29646,7 @@ unsafe fn n_800bbc50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbc50(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::game_data::info::fn_800bbc50(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -29659,7 +29659,7 @@ unsafe fn n_800bbc60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbc60(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::game_data::info::fn_800bbc60(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -29672,7 +29672,7 @@ unsafe fn n_800bbc70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbc70(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::info::fn_800bbc70(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -29684,7 +29684,7 @@ unsafe fn n_800bbd30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbd30(gprs[3] as usize);
+        nsmbw::stage::ka_dr::fn_800bbd30(gprs[3] as usize);
         0
     })
 }
@@ -29697,7 +29697,7 @@ unsafe fn n_800bbe10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbe10(gprs[3] as usize);
+        nsmbw::stage::ka_dr::fn_800bbe10(gprs[3] as usize);
         0
     })
 }
@@ -29710,7 +29710,7 @@ unsafe fn n_800bbf00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bbf00();
+        nsmbw::stage::ka_dr::fn_800bbf00();
         0
     })
 }
@@ -29723,7 +29723,7 @@ unsafe fn n_800bc140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bc140(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32);
+        nsmbw::stage::ka_dr::fn_800bc140(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32);
         0
     })
 }
@@ -29736,7 +29736,7 @@ unsafe fn n_800bc460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bc460(gprs[3] as u32, gprs[4] as usize);
+        nsmbw::stage::kinoko_kasa_color_draw::fn_800bc460(gprs[3] as u32, gprs[4] as usize);
         0
     })
 }
@@ -29749,7 +29749,7 @@ unsafe fn n_800bc4c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bc4c0(fprs[1][0] as f32, gprs[3] as usize);
+        nsmbw::stage::kinoko_kasa_draw::fn_800bc4c0(fprs[1][0] as f32, gprs[3] as usize);
         0
     })
 }
@@ -29762,7 +29762,7 @@ unsafe fn n_800bc5a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bc5a0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize);
+        nsmbw::stage::kinoko_kasa_draw::fn_800bc5a0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -29775,7 +29775,7 @@ unsafe fn n_800bc6b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bc6b0(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::kinoko_kasa_draw::fn_800bc6b0(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -29788,7 +29788,7 @@ unsafe fn n_800bca40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bca40(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as u16);
+        nsmbw::objects::lifts::kinokolift_dr::fn_800bca40(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as u16);
         0
     })
 }
@@ -29801,7 +29801,7 @@ unsafe fn n_800bcb80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bcb80(gprs[3] as usize) as u32
+        nsmbw::player::toad_model::fn_800bcb80(gprs[3] as usize) as u32
     })
 }
 
@@ -29813,7 +29813,7 @@ unsafe fn n_800bd1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bd1e0(gprs[3] as usize) as u32
+        nsmbw::player::toad_model::fn_800bd1e0(gprs[3] as usize) as u32
     })
 }
 
@@ -29825,7 +29825,7 @@ unsafe fn n_800bd7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bd7a0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as i32, gprs[5] as i32);
+        nsmbw::objects::lifts::lift_all_hit_draw::fn_800bd7a0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as i32, gprs[5] as i32);
         0
     })
 }
@@ -29838,7 +29838,7 @@ unsafe fn n_800bd970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bd970(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as i32, gprs[5] as i32);
+        nsmbw::objects::lifts::lift_all_hit_draw::fn_800bd970(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as i32, gprs[5] as i32);
         0
     })
 }
@@ -29851,7 +29851,7 @@ unsafe fn n_800be000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800be000(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_all_hit_draw::fn_800be000(gprs[3] as usize);
         0
     })
 }
@@ -29864,7 +29864,7 @@ unsafe fn n_800be340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800be340(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_all_hit_draw::fn_800be340(gprs[3] as usize);
         0
     })
 }
@@ -29877,7 +29877,7 @@ unsafe fn n_800be390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800be390(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::lifts::lift_all_hit_draw::fn_800be390(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -29890,7 +29890,7 @@ unsafe fn n_800bfd80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bfd80(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_allhit_draw2::fn_800bfd80(gprs[3] as usize);
         0
     })
 }
@@ -29903,7 +29903,7 @@ unsafe fn n_800bfe90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800bfe90(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_appear::fn_800bfe90(gprs[3] as usize);
         0
     })
 }
@@ -29916,7 +29916,7 @@ unsafe fn n_800c0310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c0310(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_normal_model_draw::fn_800c0310(gprs[3] as usize);
         0
     })
 }
@@ -29929,7 +29929,7 @@ unsafe fn n_800c0440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c0440(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_normal_model_draw::fn_800c0440(gprs[3] as usize);
         0
     })
 }
@@ -29942,7 +29942,7 @@ unsafe fn n_800c0540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c0540(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_normal_model_draw::fn_800c0540(gprs[3] as usize);
         0
     })
 }
@@ -29955,7 +29955,7 @@ unsafe fn n_800c0570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c0570(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as i16);
+        nsmbw::objects::lifts::lift_normal_model_draw::fn_800c0570(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as i16);
         0
     })
 }
@@ -29968,7 +29968,7 @@ unsafe fn n_800c07b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c07b0(gprs[3] as usize);
+        nsmbw::objects::lifts::lift_normal_model_draw::fn_800c07b0(gprs[3] as usize);
         0
     })
 }
@@ -29981,7 +29981,7 @@ unsafe fn n_800c0ae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c0ae0() as u32
+        nsmbw::stage::light::fn_800c0ae0() as u32
     })
 }
 
@@ -29993,7 +29993,7 @@ unsafe fn n_800c0bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c0bf0(gprs[3] as i32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::stage::light::fn_800c0bf0(gprs[3] as i32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -30005,7 +30005,7 @@ unsafe fn n_800c0cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c0cf0(gprs[3] as i32, gprs[4] as usize) as u32
+        nsmbw::stage::light::fn_800c0cf0(gprs[3] as i32, gprs[4] as usize) as u32
     })
 }
 
@@ -30017,7 +30017,7 @@ unsafe fn n_800c1070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c1070(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::line_mng::fn_800c1070(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30029,7 +30029,7 @@ unsafe fn n_800c10b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c10b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::line_mng::fn_800c10b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30041,7 +30041,7 @@ unsafe fn n_800c7550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c7550(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::stage::line_mng::fn_800c7550(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -30054,7 +30054,7 @@ unsafe fn n_800c7580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c7580(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::stage::line_mng::fn_800c7580(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -30067,7 +30067,7 @@ unsafe fn n_800c8860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c8860(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::line_mng::fn_800c8860(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30079,7 +30079,7 @@ unsafe fn n_800c9060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c9060(gprs[3] as usize) as u32
+        nsmbw::framework::n2d::fn_800c9060(gprs[3] as usize) as u32
     })
 }
 
@@ -30091,7 +30091,7 @@ unsafe fn n_800c90b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c90b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::n2d::fn_800c90b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30103,7 +30103,7 @@ unsafe fn n_800c91f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c91f0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::n2d::fn_800c91f0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30115,7 +30115,7 @@ unsafe fn n_800c9230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c9230(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::n2d::fn_800c9230(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30127,7 +30127,7 @@ unsafe fn n_800c9b50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c9b50(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::framework::lyt_text_box::fn_800c9b50(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -30140,7 +30140,7 @@ unsafe fn n_800c9e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800c9e80(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::framework::lyt_text_box::fn_800c9e80(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -30153,7 +30153,7 @@ unsafe fn n_800ca060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ca060(gprs[3] as usize) as u32
+        nsmbw::player::mario_model::fn_800ca060(gprs[3] as usize) as u32
     })
 }
 
@@ -30165,7 +30165,7 @@ unsafe fn n_800ca120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ca120(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::mario_model::fn_800ca120(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30177,7 +30177,7 @@ unsafe fn n_800ca1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ca1a0(gprs[3] as usize);
+        nsmbw::player::mario_model::fn_800ca1a0(gprs[3] as usize);
         0
     })
 }
@@ -30190,7 +30190,7 @@ unsafe fn n_800caa10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800caa10(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::player::mario_model::fn_800caa10(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -30203,7 +30203,7 @@ unsafe fn n_800cab10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cab10(gprs[3] as u32);
+        nsmbw::stage::d_mask::fn_800cab10(gprs[3] as u32);
         0
     })
 }
@@ -30216,7 +30216,7 @@ unsafe fn n_800cb0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cb0f0(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::framework::spline::fn_800cb0f0(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -30228,7 +30228,7 @@ unsafe fn n_800cb1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cb1c0(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as u32);
+        nsmbw::framework::spline::fn_800cb1c0(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -30241,7 +30241,7 @@ unsafe fn n_800cb470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cb470(gprs[3] as usize);
+        nsmbw::stage::d_mask::fn_800cb470(gprs[3] as usize);
         0
     })
 }
@@ -30254,7 +30254,7 @@ unsafe fn n_800cb5b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cb5b0(gprs[3] as usize);
+        nsmbw::stage::d_mask::fn_800cb5b0(gprs[3] as usize);
         0
     })
 }
@@ -30267,7 +30267,7 @@ unsafe fn n_800cb5d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cb5d0(gprs[3] as usize);
+        nsmbw::stage::d_mask::fn_800cb5d0(gprs[3] as usize);
         0
     })
 }
@@ -30280,7 +30280,7 @@ unsafe fn n_800cb630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cb630(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::d_mask::fn_800cb630(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -30293,7 +30293,7 @@ unsafe fn n_800cb8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cb8a0(gprs[3] as usize);
+        nsmbw::stage::tex_mask_cave::fn_800cb8a0(gprs[3] as usize);
         0
     })
 }
@@ -30306,7 +30306,7 @@ unsafe fn n_800cbae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cbae0(gprs[3] as usize);
+        nsmbw::stage::tex_mask_cave_color::fn_800cbae0(gprs[3] as usize);
         0
     })
 }
@@ -30319,7 +30319,7 @@ unsafe fn n_800cbd20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cbd20(gprs[3] as usize);
+        nsmbw::stage::tex_mask_dark::fn_800cbd20(gprs[3] as usize);
         0
     })
 }
@@ -30332,7 +30332,7 @@ unsafe fn n_800cbf60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cbf60(gprs[3] as usize) as u32
+        nsmbw::stage::dark_mask::fn_800cbf60(gprs[3] as usize) as u32
     })
 }
 
@@ -30344,7 +30344,7 @@ unsafe fn n_800cbfa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cbfa0(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32) as u32
+        nsmbw::stage::dark_mask::fn_800cbfa0(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32) as u32
     })
 }
 
@@ -30356,7 +30356,7 @@ unsafe fn n_800cc090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cc090();
+        nsmbw::stage::dark_mask::fn_800cc090();
         0
     })
 }
@@ -30369,7 +30369,7 @@ unsafe fn n_800cc250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cc250(gprs[3] as usize) as u32
+        nsmbw::stage::dark_setting_mask::fn_800cc250(gprs[3] as usize) as u32
     })
 }
 
@@ -30381,7 +30381,7 @@ unsafe fn n_800cc2a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cc2a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32) as u32
+        nsmbw::stage::dark_setting_mask::fn_800cc2a0(gprs[3] as u32, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32) as u32
     })
 }
 
@@ -30393,7 +30393,7 @@ unsafe fn n_800cc390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cc390(gprs[3] as usize);
+        nsmbw::stage::dark_setting_mask::fn_800cc390(gprs[3] as usize);
         0
     })
 }
@@ -30406,7 +30406,7 @@ unsafe fn n_800cc650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cc650(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::d_mask::fn_800cc650(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30418,7 +30418,7 @@ unsafe fn n_800cca70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cca70(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::cave_mask::fn_800cca70(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -30431,7 +30431,7 @@ unsafe fn n_800ccd90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ccd90(gprs[3] as usize);
+        nsmbw::stage::hand_light_mask::fn_800ccd90(gprs[3] as usize);
         0
     })
 }
@@ -30444,7 +30444,7 @@ unsafe fn n_800cce00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cce00(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::hand_light_mask::fn_800cce00(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -30456,7 +30456,7 @@ unsafe fn n_800cd0d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cd0d0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::swing_light_mask::fn_800cd0d0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30468,7 +30468,7 @@ unsafe fn n_800cd110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cd110(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::cave_mask::fn_800cd110(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30480,7 +30480,7 @@ unsafe fn n_800cd220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::fn_800cd220() as f64);
+        hle_os::set_native_f1(nsmbw::stage::mask_mng::fn_800cd220() as f64);
         0
     })
 }
@@ -30493,7 +30493,7 @@ unsafe fn n_800cd230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::camera_global_f32() as f64);
+        hle_os::set_native_f1(nsmbw::stage::mask_mng::camera_global_f32() as f64);
         0
     })
 }
@@ -30506,7 +30506,7 @@ unsafe fn n_800cd240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::camera_mode_flag() as u32
+        nsmbw::stage::mask_mng::camera_mode_flag() as u32
     })
 }
 
@@ -30518,7 +30518,7 @@ unsafe fn n_800cd250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::camera_mode_is_mid() as u32
+        nsmbw::stage::mask_mng::camera_mode_is_mid() as u32
     })
 }
 
@@ -30530,7 +30530,7 @@ unsafe fn n_800cd2c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::camera_mode_is_low() as u32
+        nsmbw::stage::mask_mng::camera_mode_is_low() as u32
     })
 }
 
@@ -30542,7 +30542,7 @@ unsafe fn n_800cd330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::camera_value_store(gprs[3] as usize);
+        nsmbw::stage::mask_mng::camera_value_store(gprs[3] as usize);
         0
     })
 }
@@ -30555,7 +30555,7 @@ unsafe fn n_800cd350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::camera_byte_b2() as u32
+        nsmbw::stage::mask_mng::camera_byte_b2() as u32
     })
 }
 
@@ -30567,7 +30567,7 @@ unsafe fn n_800cd360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::camera_f32_b8() as f64);
+        hle_os::set_native_f1(nsmbw::stage::mask_mng::camera_f32_b8() as f64);
         0
     })
 }
@@ -30580,7 +30580,7 @@ unsafe fn n_800cd370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::stage::camera_f32_bc() as f64);
+        hle_os::set_native_f1(nsmbw::stage::mask_mng::camera_f32_bc() as f64);
         0
     })
 }
@@ -30593,7 +30593,7 @@ unsafe fn n_800cd380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::camera_word_c0() as u32
+        nsmbw::stage::mask_mng::camera_word_c0() as u32
     })
 }
 
@@ -30605,7 +30605,7 @@ unsafe fn n_800cd390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::camera_manager_construct(gprs[3] as usize) as u32
+        nsmbw::stage::mask_mng::camera_manager_construct(gprs[3] as usize) as u32
     })
 }
 
@@ -30617,7 +30617,7 @@ unsafe fn n_800cd3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::camera_manager_destroy(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::mask_mng::camera_manager_destroy(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30629,7 +30629,7 @@ unsafe fn n_800cd470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_point_section_code(gprs[3] as usize);
+        nsmbw::stage::mask_mng::stage_point_section_code(gprs[3] as usize);
         0
     })
 }
@@ -30642,7 +30642,7 @@ unsafe fn n_800cd520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cd520(gprs[3] as usize);
+        nsmbw::stage::mask_mng::fn_800cd520(gprs[3] as usize);
         0
     })
 }
@@ -30655,7 +30655,7 @@ unsafe fn n_800cd580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cd580(gprs[3] as usize) as u32
+        nsmbw::stage::mask_mng::fn_800cd580(gprs[3] as usize) as u32
     })
 }
 
@@ -30667,7 +30667,7 @@ unsafe fn n_800cd600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cd600();
+        nsmbw::stage::mask_mng::fn_800cd600();
         0
     })
 }
@@ -30680,7 +30680,7 @@ unsafe fn n_800cd610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cd610(gprs[3] as usize);
+        nsmbw::stage::mask_mng::fn_800cd610(gprs[3] as usize);
         0
     })
 }
@@ -30693,7 +30693,7 @@ unsafe fn n_800cd770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cd770(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::md_actor::fn_800cd770(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30705,7 +30705,7 @@ unsafe fn n_800cda70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cda70(gprs[3] as usize) as u32
+        nsmbw::hud::message::fn_800cda70(gprs[3] as usize) as u32
     })
 }
 
@@ -30717,7 +30717,7 @@ unsafe fn n_800cdab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cdab0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::message::fn_800cdab0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -30729,7 +30729,7 @@ unsafe fn n_800cdb30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cdb30(gprs[3] as u32) as u32
+        nsmbw::hud::message::fn_800cdb30(gprs[3] as u32) as u32
     })
 }
 
@@ -30741,7 +30741,7 @@ unsafe fn n_800cdbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cdbf0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::hud::message::fn_800cdbf0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -30754,7 +30754,7 @@ unsafe fn n_800cdc40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cdc40(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::hud::message::fn_800cdc40(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -30767,7 +30767,7 @@ unsafe fn n_800cdc60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cdc60() as u32
+        nsmbw::hud::message::fn_800cdc60() as u32
     })
 }
 
@@ -30779,7 +30779,7 @@ unsafe fn n_800cdc70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cdc70(gprs[3] as i32, gprs[4] as usize, gprs[5] as u32, gprs[6] as i32, gprs[7] as i32);
+        nsmbw::hud::message::fn_800cdc70(gprs[3] as i32, gprs[4] as usize, gprs[5] as u32, gprs[6] as i32, gprs[7] as i32);
         0
     })
 }
@@ -30792,7 +30792,7 @@ unsafe fn n_800cddb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cddb0(gprs[3] as i32, gprs[4] as usize, gprs[5] as u32, gprs[6] as i32, gprs[7] as i32);
+        nsmbw::hud::message::fn_800cddb0(gprs[3] as i32, gprs[4] as usize, gprs[5] as u32, gprs[6] as i32, gprs[7] as i32);
         0
     })
 }
@@ -30805,7 +30805,7 @@ unsafe fn n_800cddf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cddf0(gprs[3] as usize);
+        nsmbw::hud::message::fn_800cddf0(gprs[3] as usize);
         0
     })
 }
@@ -30818,7 +30818,7 @@ unsafe fn n_800cded0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cded0(gprs[3] as usize);
+        nsmbw::game_data::mj2d_game::fn_800cded0(gprs[3] as usize);
         0
     })
 }
@@ -30831,7 +30831,7 @@ unsafe fn n_800ce020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce020(gprs[3] as usize);
+        nsmbw::game_data::mj2d_game::fn_800ce020(gprs[3] as usize);
         0
     })
 }
@@ -30844,7 +30844,7 @@ unsafe fn n_800ce060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce060(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce060(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
         0
     })
 }
@@ -30857,7 +30857,7 @@ unsafe fn n_800ce070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce070(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce070(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -30869,7 +30869,7 @@ unsafe fn n_800ce080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce080(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce080(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
         0
     })
 }
@@ -30882,7 +30882,7 @@ unsafe fn n_800ce090(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce090(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce090(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -30894,7 +30894,7 @@ unsafe fn n_800ce0a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce0a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce0a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
         0
     })
 }
@@ -30907,7 +30907,7 @@ unsafe fn n_800ce0b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce0b0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce0b0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -30919,7 +30919,7 @@ unsafe fn n_800ce0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce0c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce0c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
         0
     })
 }
@@ -30932,7 +30932,7 @@ unsafe fn n_800ce0d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce0d0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce0d0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -30944,7 +30944,7 @@ unsafe fn n_800ce0e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce0e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce0e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
         0
     })
 }
@@ -30957,7 +30957,7 @@ unsafe fn n_800ce0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce0f0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce0f0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -30969,7 +30969,7 @@ unsafe fn n_800ce100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce100(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::game_data::mj2d_game::fn_800ce100(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -30982,7 +30982,7 @@ unsafe fn n_800ce110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce110(gprs[3] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce110(gprs[3] as usize) as u32
     })
 }
 
@@ -30994,7 +30994,7 @@ unsafe fn n_800ce190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce190(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce190(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -31006,7 +31006,7 @@ unsafe fn n_800ce210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce210(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce210(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -31018,7 +31018,7 @@ unsafe fn n_800ce240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce240(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce240(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
         0
     })
 }
@@ -31031,7 +31031,7 @@ unsafe fn n_800ce250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce250(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce250(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -31043,7 +31043,7 @@ unsafe fn n_800ce330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce330(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce330(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8);
         0
     })
 }
@@ -31056,7 +31056,7 @@ unsafe fn n_800ce350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce350(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce350(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8) as u32
     })
 }
 
@@ -31068,7 +31068,7 @@ unsafe fn n_800ce3a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce3a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce3a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -31080,7 +31080,7 @@ unsafe fn n_800ce3c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce3c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce3c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -31092,7 +31092,7 @@ unsafe fn n_800ce3f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce3f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::game_data::mj2d_game::fn_800ce3f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -31105,7 +31105,7 @@ unsafe fn n_800ce410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce410(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::game_data::mj2d_game::fn_800ce410(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -31118,7 +31118,7 @@ unsafe fn n_800ce430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce430(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce430(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
         0
     })
 }
@@ -31131,7 +31131,7 @@ unsafe fn n_800ce450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce450(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce450(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -31143,7 +31143,7 @@ unsafe fn n_800ce470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce470(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce470(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
         0
     })
 }
@@ -31156,7 +31156,7 @@ unsafe fn n_800ce490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce490(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce490(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -31168,7 +31168,7 @@ unsafe fn n_800ce4b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce4b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce4b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
         0
     })
 }
@@ -31181,7 +31181,7 @@ unsafe fn n_800ce4d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce4d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce4d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -31193,7 +31193,7 @@ unsafe fn n_800ce4f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce4f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce4f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
         0
     })
 }
@@ -31206,7 +31206,7 @@ unsafe fn n_800ce510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce510(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce510(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -31218,7 +31218,7 @@ unsafe fn n_800ce530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce530(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce530(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
         0
     })
 }
@@ -31231,7 +31231,7 @@ unsafe fn n_800ce540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce540(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce540(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -31243,7 +31243,7 @@ unsafe fn n_800ce550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce550(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::game_data::mj2d_game::fn_800ce550(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -31256,7 +31256,7 @@ unsafe fn n_800ce560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce560(gprs[3] as usize) as u32
+        nsmbw::game_data::mj2d_game::fn_800ce560(gprs[3] as usize) as u32
     })
 }
 
@@ -31268,7 +31268,7 @@ unsafe fn n_800ce570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce570();
+        nsmbw::game_data::mj2d_header::fn_800ce570();
         0
     })
 }
@@ -31281,7 +31281,7 @@ unsafe fn n_800ce580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce580(gprs[3] as usize);
+        nsmbw::game_data::mj2d_header::fn_800ce580(gprs[3] as usize);
         0
     })
 }
@@ -31294,7 +31294,7 @@ unsafe fn n_800ce5f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce5f0(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::game_data::mj2d_header::fn_800ce5f0(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -31307,7 +31307,7 @@ unsafe fn n_800ce680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce680(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::game_data::mj2d_header::fn_800ce680(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -31320,7 +31320,7 @@ unsafe fn n_800ce6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce6c0(gprs[3] as usize);
+        nsmbw::game_data::mj2d_header::fn_800ce6c0(gprs[3] as usize);
         0
     })
 }
@@ -31333,7 +31333,7 @@ unsafe fn n_800ce700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce700(gprs[3] as usize) as u32
+        nsmbw::framework::msg_res::fn_800ce700(gprs[3] as usize) as u32
     })
 }
 
@@ -31345,7 +31345,7 @@ unsafe fn n_800ce7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce7a0() as u32
+        nsmbw::framework::msg_res::fn_800ce7a0() as u32
     })
 }
 
@@ -31357,7 +31357,7 @@ unsafe fn n_800ce7d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce7d0() as u32
+        nsmbw::framework::msg_res::fn_800ce7d0() as u32
     })
 }
 
@@ -31369,7 +31369,7 @@ unsafe fn n_800ce800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce800(gprs[3] as usize);
+        nsmbw::stage::multi_mng::fn_800ce800(gprs[3] as usize);
         0
     })
 }
@@ -31382,7 +31382,7 @@ unsafe fn n_800ce820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce820(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::multi_mng::fn_800ce820(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -31394,7 +31394,7 @@ unsafe fn n_800ce860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce860(gprs[3] as usize);
+        nsmbw::stage::multi_mng::fn_800ce860(gprs[3] as usize);
         0
     })
 }
@@ -31407,7 +31407,7 @@ unsafe fn n_800ce8c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce8c0();
+        nsmbw::stage::multi_mng::fn_800ce8c0();
         0
     })
 }
@@ -31420,7 +31420,7 @@ unsafe fn n_800ce940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce940(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::stage::multi_mng::fn_800ce940(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -31433,7 +31433,7 @@ unsafe fn n_800ce950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce950(gprs[3] as usize, gprs[4] as i32, gprs[5] as u32);
+        nsmbw::stage::multi_mng::fn_800ce950(gprs[3] as usize, gprs[4] as i32, gprs[5] as u32);
         0
     })
 }
@@ -31446,7 +31446,7 @@ unsafe fn n_800ce9d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ce9d0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::multi_mng::fn_800ce9d0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -31459,7 +31459,7 @@ unsafe fn n_800cea20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cea20(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::multi_mng::fn_800cea20(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -31472,7 +31472,7 @@ unsafe fn n_800cea70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cea70(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
+        nsmbw::stage::multi_mng::fn_800cea70(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32);
         0
     })
 }
@@ -31485,7 +31485,7 @@ unsafe fn n_800ceb80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800ceb80(gprs[3] as usize);
+        nsmbw::stage::multi_mng::fn_800ceb80(gprs[3] as usize);
         0
     })
 }
@@ -31498,7 +31498,7 @@ unsafe fn n_800cfbb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cfbb0() as u32
+        nsmbw::game_data::nand_thread::fn_800cfbb0() as u32
     })
 }
 
@@ -31510,7 +31510,7 @@ unsafe fn n_800cfbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cfbf0(gprs[3] as usize);
+        nsmbw::menus::next::fn_800cfbf0(gprs[3] as usize);
         0
     })
 }
@@ -31523,7 +31523,7 @@ unsafe fn n_800cfc10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cfc10();
+        nsmbw::menus::next::fn_800cfc10();
         0
     })
 }
@@ -31536,7 +31536,7 @@ unsafe fn n_800cfca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::fn_800cfca0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::menus::next::fn_800cfca0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -31549,7 +31549,7 @@ unsafe fn n_800cfd00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_section3_copy(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::menus::next::stage_section3_copy(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -31562,7 +31562,7 @@ unsafe fn n_800cfea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_object_tile_lookup(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::menus::next::stage_object_tile_lookup(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -31574,7 +31574,7 @@ unsafe fn n_800d90c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_object_section_entry(gprs[3] as u32) as u32
+        nsmbw::stage::rail::stage_object_section_entry(gprs[3] as u32) as u32
     })
 }
 
@@ -31586,7 +31586,7 @@ unsafe fn n_800e3640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_resource_table_entry(gprs[3] as u32) as u32
+        nsmbw::framework::stage::stage_resource_table_entry(gprs[3] as u32) as u32
     })
 }
 
@@ -31598,7 +31598,7 @@ unsafe fn n_800e3660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_resources_ready() as u32
+        nsmbw::framework::stage::stage_resources_ready() as u32
     })
 }
 
@@ -31610,7 +31610,7 @@ unsafe fn n_800e3ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::stage_slot_construct_thunk(gprs[3] as usize) as u32
+        nsmbw::game_data::start_info::stage_slot_construct_thunk(gprs[3] as usize) as u32
     })
 }
 
@@ -31622,7 +31622,7 @@ unsafe fn n_8015f600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::task_list_init(gprs[3] as usize, gprs[4] as u32, gprs[5] as u16);
+        nsmbw::framework::function_chain::task_list_init(gprs[3] as usize, gprs[4] as u32, gprs[5] as u16);
         0
     })
 }
@@ -31635,7 +31635,7 @@ unsafe fn n_8015f620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::run_task_list(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::actors::base::state::run_task_list(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -31647,7 +31647,7 @@ unsafe fn n_8015f6d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::task_callback() as u32
+        nsmbw::framework::s_printf::task_callback() as u32
     })
 }
 
@@ -31659,7 +31659,7 @@ unsafe fn n_8015f6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::invoke_task_callback(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::s_printf::invoke_task_callback(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -31672,7 +31672,7 @@ unsafe fn n_8015f7c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::state_descriptor_init(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::actors::base::state::state_descriptor_init(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -31685,7 +31685,7 @@ unsafe fn n_8015f800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::state_descriptor_release(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::state::state_descriptor_release(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -31697,7 +31697,7 @@ unsafe fn n_8015f850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::keys_equal(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::actors::base::state::keys_equal(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -31709,7 +31709,7 @@ unsafe fn n_8015f930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::state_descriptor_id(gprs[3] as usize) as u32
+        nsmbw::actors::base::state::state_descriptor_id(gprs[3] as usize) as u32
     })
 }
 
@@ -31721,7 +31721,7 @@ unsafe fn n_8015f9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::state_object_init(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        nsmbw::actors::base::state::state_object_init(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
         0
     })
 }
@@ -31734,7 +31734,7 @@ unsafe fn n_8015f9f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::task::state_object_release(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::actors::base::state::state_object_release(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -31746,7 +31746,7 @@ unsafe fn n_80101170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_model_record_apply(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::world_map::player::wm_model_record_apply(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -31759,7 +31759,7 @@ unsafe fn n_80101230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_transition_spawn(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::world_map::player::wm_effect_transition_spawn(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -31772,7 +31772,7 @@ unsafe fn n_80101aa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80101aa0(fprs[1][0] as f64) as f64);
+        hle_os::set_native_f1(nsmbw::scenes::sc_stage::fn_80101aa0(fprs[1][0] as f64) as f64);
         0
     })
 }
@@ -31785,7 +31785,7 @@ unsafe fn n_801025c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_bit_table_init();
+        nsmbw::scenes::sc_stage::wm_effect_bit_table_init();
         0
     })
 }
@@ -31798,7 +31798,7 @@ unsafe fn n_80102690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_request(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::world_map::sc_w_map::wm_effect_request(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -31811,7 +31811,7 @@ unsafe fn n_80102db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80102db0(fprs[1][0] as f64, gprs[3] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::world_map::bgm_sync::fn_80102db0(fprs[1][0] as f64, gprs[3] as u32) as f64);
         0
     })
 }
@@ -31824,7 +31824,7 @@ unsafe fn n_80102f90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80102f90(gprs[3] as usize) as u32
+        nsmbw::world_map::effect_manager::fn_80102f90(gprs[3] as usize) as u32
     })
 }
 
@@ -31836,7 +31836,7 @@ unsafe fn n_80103000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80103000(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::world_map::effect_manager::fn_80103000(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -31848,7 +31848,7 @@ unsafe fn n_80103150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80103150(gprs[3] as usize);
+        nsmbw::world_map::effect_manager::fn_80103150(gprs[3] as usize);
         0
     })
 }
@@ -31861,7 +31861,7 @@ unsafe fn n_80103220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_slot_spawn(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::world_map::effect_manager::wm_effect_slot_spawn(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -31874,7 +31874,7 @@ unsafe fn n_80103390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_spawn_named(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
+        nsmbw::world_map::effect_manager::wm_effect_spawn_named(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -31887,7 +31887,7 @@ unsafe fn n_801034e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801034e0(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::world_map::effect_manager::fn_801034e0(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -31900,7 +31900,7 @@ unsafe fn n_80103500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80103500(gprs[3] as usize) as u32
+        nsmbw::world_map::effect_manager::fn_80103500(gprs[3] as usize) as u32
     })
 }
 
@@ -31912,7 +31912,7 @@ unsafe fn n_80103840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80103840(gprs[3] as usize);
+        nsmbw::world_map::rotater::fn_80103840(gprs[3] as usize);
         0
     })
 }
@@ -31925,7 +31925,7 @@ unsafe fn n_80103b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::wm_effect_motion_step(gprs[3] as usize))
+        u32::from(nsmbw::world_map::route_manager::wm_effect_motion_step(gprs[3] as usize))
     })
 }
 
@@ -31937,7 +31937,7 @@ unsafe fn n_80103d30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::wm_effect_weight(gprs[3] as usize, gprs[4] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::world_map::route_manager::wm_effect_weight(gprs[3] as usize, gprs[4] as usize) as f64);
         0
     })
 }
@@ -31950,7 +31950,7 @@ unsafe fn n_80103d90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80103d90(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::world_map::route_manager::fn_80103d90(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -31963,7 +31963,7 @@ unsafe fn n_80103e20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80103e20(gprs[3] as usize);
+        nsmbw::world_map::route_manager::fn_80103e20(gprs[3] as usize);
         0
     })
 }
@@ -31976,7 +31976,7 @@ unsafe fn n_80103ed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80103ed0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::world_map::se_manager::fn_80103ed0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -31988,7 +31988,7 @@ unsafe fn n_80103f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_manager_destroy();
+        nsmbw::world_map::se_manager::wm_effect_manager_destroy();
         0
     })
 }
@@ -32001,7 +32001,7 @@ unsafe fn n_801040d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_slot_release(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::world_map::se_manager::wm_effect_slot_release(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -32013,7 +32013,7 @@ unsafe fn n_80104140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_pool_init(gprs[3] as usize);
+        nsmbw::world_map::se_manager::wm_effect_pool_init(gprs[3] as usize);
         0
     })
 }
@@ -32026,7 +32026,7 @@ unsafe fn n_80104cc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_record_dispatch(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::world_map::se_manager::wm_effect_record_dispatch(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -32039,7 +32039,7 @@ unsafe fn n_80104fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_record_play(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32);
+        nsmbw::world_map::se_manager::wm_effect_record_play(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32);
         0
     })
 }
@@ -32052,7 +32052,7 @@ unsafe fn n_80105060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_record_play_position(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32, fprs[1][0] as f64);
+        nsmbw::world_map::se_manager::wm_effect_record_play_position(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as u32, fprs[1][0] as f64);
         0
     })
 }
@@ -32065,7 +32065,7 @@ unsafe fn n_80105240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_record_submit(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32);
+        nsmbw::world_map::se_manager::wm_effect_record_submit(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32);
         0
     })
 }
@@ -32078,7 +32078,7 @@ unsafe fn n_80105440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_pool_alloc_preset_b(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::world_map::se_manager::wm_effect_pool_alloc_preset_b(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -32091,7 +32091,7 @@ unsafe fn n_801055d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_pool_release(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::world_map::se_manager::wm_effect_pool_release(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -32104,7 +32104,7 @@ unsafe fn n_801055f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_pool_find_free(gprs[3] as usize) as u32
+        nsmbw::world_map::se_manager::wm_effect_pool_find_free(gprs[3] as usize) as u32
     })
 }
 
@@ -32116,7 +32116,7 @@ unsafe fn n_801056c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_resource_id(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::world_map::se_manager::wm_effect_resource_id(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32128,7 +32128,7 @@ unsafe fn n_80105a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_kind(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::world_map::se_manager::wm_effect_kind(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32140,7 +32140,7 @@ unsafe fn n_80105ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_voice_id(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::world_map::se_manager::wm_effect_voice_id(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32152,7 +32152,7 @@ unsafe fn n_80105b90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_channel(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::world_map::se_manager::wm_effect_channel(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32164,7 +32164,7 @@ unsafe fn n_80105c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_effect_mode_resource_id(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::world_map::se_manager::wm_effect_mode_resource_id(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32176,7 +32176,7 @@ unsafe fn n_80106190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_object_release(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::world_map::spline::wm_object_release(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -32188,7 +32188,7 @@ unsafe fn n_80106620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80106620(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::world_map::spline::fn_80106620(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -32201,7 +32201,7 @@ unsafe fn n_801068b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801068b0(gprs[3] as usize);
+        nsmbw::world_map::spline::fn_801068b0(gprs[3] as usize);
         0
     })
 }
@@ -32214,7 +32214,7 @@ unsafe fn n_80106b10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_transform_record_copy(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32);
+        nsmbw::world_map::spline::wm_transform_record_copy(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32);
         0
     })
 }
@@ -32227,7 +32227,7 @@ unsafe fn n_80106b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80106b40(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as usize);
+        nsmbw::world_map::spline::fn_80106b40(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -32240,7 +32240,7 @@ unsafe fn n_80106c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80106c70(gprs[3] as usize, gprs[4] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::world_map::spline::fn_80106c70(gprs[3] as usize, gprs[4] as usize) as f64);
         0
     })
 }
@@ -32253,7 +32253,7 @@ unsafe fn n_80106df0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_anim_transform_create(gprs[3] as usize);
+        nsmbw::framework::rom_font_mgr::wm_anim_transform_create(gprs[3] as usize);
         0
     })
 }
@@ -32266,7 +32266,7 @@ unsafe fn n_80106e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_anim_transform_bind(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::framework::rom_font_mgr::wm_anim_transform_bind(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -32279,7 +32279,7 @@ unsafe fn n_80107460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80107460(gprs[3] as usize);
+        nsmbw::framework::dvd_err::fn_80107460(gprs[3] as usize);
         0
     })
 }
@@ -32292,7 +32292,7 @@ unsafe fn n_801076b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801076b0(gprs[3] as usize);
+        nsmbw::framework::dvd_err::fn_801076b0(gprs[3] as usize);
         0
     })
 }
@@ -32305,7 +32305,7 @@ unsafe fn n_80107860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80107860() as u32
+        nsmbw::framework::dvd_err::fn_80107860() as u32
     })
 }
 
@@ -32317,7 +32317,7 @@ unsafe fn n_80107890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80107890(gprs[3] as usize) as u32
+        nsmbw::framework::dvd_error_wide_msg::fn_80107890(gprs[3] as usize) as u32
     })
 }
 
@@ -32329,7 +32329,7 @@ unsafe fn n_80107920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80107920(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::framework::dvd_error_wide_msg::fn_80107920(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -32342,7 +32342,7 @@ unsafe fn n_801079b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801079b0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::framework::dvd_error_wide_msg::fn_801079b0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32354,7 +32354,7 @@ unsafe fn n_80107ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80107ab0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::framework::dvd_error_wide_msg::fn_80107ab0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32366,7 +32366,7 @@ unsafe fn n_80107ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80107ad0(gprs[3] as usize);
+        nsmbw::framework::lang_loc_string::fn_80107ad0(gprs[3] as usize);
         0
     })
 }
@@ -32379,7 +32379,7 @@ unsafe fn n_80107f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80107f20(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::game_data::reset::fn_80107f20(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -32391,7 +32391,7 @@ unsafe fn n_80107fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80107fc0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80107fc0(gprs[3] as usize);
         0
     })
 }
@@ -32404,7 +32404,7 @@ unsafe fn n_80108070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108070(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108070(gprs[3] as usize);
         0
     })
 }
@@ -32417,7 +32417,7 @@ unsafe fn n_801080f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801080f0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801080f0(gprs[3] as usize);
         0
     })
 }
@@ -32430,7 +32430,7 @@ unsafe fn n_80108130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108130(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108130(gprs[3] as usize);
         0
     })
 }
@@ -32443,7 +32443,7 @@ unsafe fn n_80108150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108150(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108150(gprs[3] as usize);
         0
     })
 }
@@ -32456,7 +32456,7 @@ unsafe fn n_80108160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108160(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::game_data::reset::fn_80108160(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -32469,7 +32469,7 @@ unsafe fn n_80108170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108170(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::game_data::reset::fn_80108170(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -32482,7 +32482,7 @@ unsafe fn n_80108180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108180(gprs[3] as usize) as u32
+        nsmbw::game_data::reset::fn_80108180(gprs[3] as usize) as u32
     })
 }
 
@@ -32494,7 +32494,7 @@ unsafe fn n_80108230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108230(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108230(gprs[3] as usize);
         0
     })
 }
@@ -32507,7 +32507,7 @@ unsafe fn n_80108260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108260(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108260(gprs[3] as usize);
         0
     })
 }
@@ -32520,7 +32520,7 @@ unsafe fn n_801082d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801082d0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801082d0(gprs[3] as usize);
         0
     })
 }
@@ -32533,7 +32533,7 @@ unsafe fn n_80108330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108330(gprs[3] as usize) as u32
+        nsmbw::game_data::reset::fn_80108330(gprs[3] as usize) as u32
     })
 }
 
@@ -32545,7 +32545,7 @@ unsafe fn n_80108380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108380(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108380(gprs[3] as usize);
         0
     })
 }
@@ -32558,7 +32558,7 @@ unsafe fn n_80108390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108390(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108390(gprs[3] as usize);
         0
     })
 }
@@ -32571,7 +32571,7 @@ unsafe fn n_801083a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801083a0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801083a0(gprs[3] as usize);
         0
     })
 }
@@ -32584,7 +32584,7 @@ unsafe fn n_801083b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801083b0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801083b0(gprs[3] as usize);
         0
     })
 }
@@ -32597,7 +32597,7 @@ unsafe fn n_801083c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801083c0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801083c0(gprs[3] as usize);
         0
     })
 }
@@ -32610,7 +32610,7 @@ unsafe fn n_801083d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801083d0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801083d0(gprs[3] as usize);
         0
     })
 }
@@ -32623,7 +32623,7 @@ unsafe fn n_80108420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108420(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108420(gprs[3] as usize);
         0
     })
 }
@@ -32636,7 +32636,7 @@ unsafe fn n_80108470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108470(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108470(gprs[3] as usize);
         0
     })
 }
@@ -32649,7 +32649,7 @@ unsafe fn n_801084d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801084d0();
+        nsmbw::game_data::reset::fn_801084d0();
         0
     })
 }
@@ -32662,7 +32662,7 @@ unsafe fn n_801084e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801084e0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801084e0(gprs[3] as usize);
         0
     })
 }
@@ -32675,7 +32675,7 @@ unsafe fn n_80108660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108660(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::game_data::reset::fn_80108660(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -32688,7 +32688,7 @@ unsafe fn n_80108670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108670(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::game_data::reset::fn_80108670(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -32701,7 +32701,7 @@ unsafe fn n_801086b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801086b0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801086b0(gprs[3] as usize);
         0
     })
 }
@@ -32714,7 +32714,7 @@ unsafe fn n_801086f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801086f0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_801086f0(gprs[3] as usize);
         0
     })
 }
@@ -32727,7 +32727,7 @@ unsafe fn n_80108be0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108be0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108be0(gprs[3] as usize);
         0
     })
 }
@@ -32740,7 +32740,7 @@ unsafe fn n_80108bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108bf0(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108bf0(gprs[3] as usize);
         0
     })
 }
@@ -32753,7 +32753,7 @@ unsafe fn n_80108c00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108c00();
+        nsmbw::game_data::reset::fn_80108c00();
         0
     })
 }
@@ -32766,7 +32766,7 @@ unsafe fn n_80108c30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108c30();
+        nsmbw::game_data::reset::fn_80108c30();
         0
     })
 }
@@ -32779,7 +32779,7 @@ unsafe fn n_80108c60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108c60();
+        nsmbw::game_data::reset::fn_80108c60();
         0
     })
 }
@@ -32792,7 +32792,7 @@ unsafe fn n_80108cf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108cf0();
+        nsmbw::game_data::reset::fn_80108cf0();
         0
     })
 }
@@ -32805,7 +32805,7 @@ unsafe fn n_80108d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108d00(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108d00(gprs[3] as usize);
         0
     })
 }
@@ -32818,7 +32818,7 @@ unsafe fn n_80108d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108d60();
+        nsmbw::game_data::reset::fn_80108d60();
         0
     })
 }
@@ -32831,7 +32831,7 @@ unsafe fn n_80108d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108d70(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108d70(gprs[3] as usize);
         0
     })
 }
@@ -32844,7 +32844,7 @@ unsafe fn n_80108d80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108d80(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108d80(gprs[3] as usize);
         0
     })
 }
@@ -32857,7 +32857,7 @@ unsafe fn n_80108e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108e80(gprs[3] as usize);
+        nsmbw::game_data::reset::fn_80108e80(gprs[3] as usize);
         0
     })
 }
@@ -32870,7 +32870,7 @@ unsafe fn n_80108ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108ea0() as u32
+        nsmbw::game_data::reset::fn_80108ea0() as u32
     })
 }
 
@@ -32882,7 +32882,7 @@ unsafe fn n_80108ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80108ef0() as u32
+        nsmbw::game_data::reset::fn_80108ef0() as u32
     })
 }
 
@@ -32894,7 +32894,7 @@ unsafe fn n_8010a2c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010a2c0(gprs[3] as usize);
+        nsmbw::framework::nitro::fn_8010a2c0(gprs[3] as usize);
         0
     })
 }
@@ -32907,7 +32907,7 @@ unsafe fn n_8010a350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010a350(gprs[3] as usize);
+        nsmbw::framework::nitro::fn_8010a350(gprs[3] as usize);
         0
     })
 }
@@ -32920,7 +32920,7 @@ unsafe fn n_8010a6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010a6c0(gprs[3] as u32);
+        nsmbw::framework::nitro::fn_8010a6c0(gprs[3] as u32);
         0
     })
 }
@@ -32933,7 +32933,7 @@ unsafe fn n_8010a7b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010a7b0(gprs[3] as u32);
+        nsmbw::framework::nitro::fn_8010a7b0(gprs[3] as u32);
         0
     })
 }
@@ -32946,7 +32946,7 @@ unsafe fn n_8010a8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010a8a0(gprs[3] as u32, gprs[4] as i32);
+        nsmbw::framework::nitro::fn_8010a8a0(gprs[3] as u32, gprs[4] as i32);
         0
     })
 }
@@ -32959,7 +32959,7 @@ unsafe fn n_8010a9b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010a9b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
+        nsmbw::framework::nitro::fn_8010a9b0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u8);
         0
     })
 }
@@ -32972,7 +32972,7 @@ unsafe fn n_8010aa30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010aa30();
+        nsmbw::framework::nitro::fn_8010aa30();
         0
     })
 }
@@ -32985,7 +32985,7 @@ unsafe fn n_8010aa40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010aa40(gprs[3] as u32);
+        nsmbw::framework::nitro::fn_8010aa40(gprs[3] as u32);
         0
     })
 }
@@ -32998,7 +32998,7 @@ unsafe fn n_8010aa60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010aa60(gprs[3] as u32);
+        nsmbw::framework::nitro::fn_8010aa60(gprs[3] as u32);
         0
     })
 }
@@ -33011,7 +33011,7 @@ unsafe fn n_8010aa70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010aa70(gprs[3] as u32);
+        nsmbw::framework::nitro::fn_8010aa70(gprs[3] as u32);
         0
     })
 }
@@ -33024,7 +33024,7 @@ unsafe fn n_8010aa80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010aa80(gprs[3] as u32, gprs[4] as i32);
+        nsmbw::framework::nitro::fn_8010aa80(gprs[3] as u32, gprs[4] as i32);
         0
     })
 }
@@ -33037,7 +33037,7 @@ unsafe fn n_8010aa90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010aa90();
+        nsmbw::framework::nitro::fn_8010aa90();
         0
     })
 }
@@ -33050,7 +33050,7 @@ unsafe fn n_8010aaa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010aaa0();
+        nsmbw::framework::nitro::fn_8010aaa0();
         0
     })
 }
@@ -33063,7 +33063,7 @@ unsafe fn n_8010acc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010acc0();
+        nsmbw::framework::nitro::fn_8010acc0();
         0
     })
 }
@@ -33076,7 +33076,7 @@ unsafe fn n_8010ad00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010ad00(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32);
+        nsmbw::framework::nitro::fn_8010ad00(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32, gprs[6] as i32);
         0
     })
 }
@@ -33089,7 +33089,7 @@ unsafe fn n_8010af70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010af70(gprs[3] as usize) as u32
+        nsmbw::hud::goal_manager::fn_8010af70(gprs[3] as usize) as u32
     })
 }
 
@@ -33101,7 +33101,7 @@ unsafe fn n_8010b010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b010(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::goal_manager::fn_8010b010(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33113,7 +33113,7 @@ unsafe fn n_8010b050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b050(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::goal_manager::fn_8010b050(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33125,7 +33125,7 @@ unsafe fn n_8010b1f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b1f0(gprs[3] as usize) as u32
+        nsmbw::hud::goal_manager::fn_8010b1f0(gprs[3] as usize) as u32
     })
 }
 
@@ -33137,7 +33137,7 @@ unsafe fn n_8010b2c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b2c0(gprs[3] as usize);
+        nsmbw::hud::goal_manager::fn_8010b2c0(gprs[3] as usize);
         0
     })
 }
@@ -33150,7 +33150,7 @@ unsafe fn n_8010b370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b370(gprs[3] as usize);
+        nsmbw::hud::goal_manager::fn_8010b370(gprs[3] as usize);
         0
     })
 }
@@ -33163,7 +33163,7 @@ unsafe fn n_8010b420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b420(gprs[3] as usize);
+        nsmbw::hud::goal_manager::fn_8010b420(gprs[3] as usize);
         0
     })
 }
@@ -33176,7 +33176,7 @@ unsafe fn n_8010b570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b570(gprs[3] as usize);
+        nsmbw::hud::goal_manager::fn_8010b570(gprs[3] as usize);
         0
     })
 }
@@ -33189,7 +33189,7 @@ unsafe fn n_8010b5f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b5f0();
+        nsmbw::hud::goal_manager::fn_8010b5f0();
         0
     })
 }
@@ -33202,7 +33202,7 @@ unsafe fn n_8010b830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b830(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::hud::goal_manager::fn_8010b830(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33215,7 +33215,7 @@ unsafe fn n_8010b860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010b860(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::hud::goal_manager::fn_8010b860(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33228,7 +33228,7 @@ unsafe fn n_8010bf30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010bf30(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::goal_manager::fn_8010bf30(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33240,7 +33240,7 @@ unsafe fn n_8010c050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010c050(gprs[3] as usize) as u32
+        nsmbw::menus::select_cursor::fn_8010c050(gprs[3] as usize) as u32
     })
 }
 
@@ -33252,7 +33252,7 @@ unsafe fn n_8010c0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010c0c0(gprs[3] as usize) as u32
+        nsmbw::menus::select_cursor::fn_8010c0c0(gprs[3] as usize) as u32
     })
 }
 
@@ -33264,7 +33264,7 @@ unsafe fn n_8010c110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010c110(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::select_cursor::fn_8010c110(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33276,7 +33276,7 @@ unsafe fn n_8010c510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010c510(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::menus::select_cursor::fn_8010c510(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -33289,7 +33289,7 @@ unsafe fn n_8010c780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010c780(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::menus::select_cursor::fn_8010c780(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -33302,7 +33302,7 @@ unsafe fn n_8010c7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010c7f0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as i32);
+        nsmbw::menus::select_cursor::fn_8010c7f0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as i32);
         0
     })
 }
@@ -33315,7 +33315,7 @@ unsafe fn n_8010c9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010c9a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::menus::select_cursor::fn_8010c9a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -33328,7 +33328,7 @@ unsafe fn n_8010ca00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010ca00(gprs[3] as usize) as u32
+        nsmbw::hud::small_score_manager::fn_8010ca00(gprs[3] as usize) as u32
     })
 }
 
@@ -33340,7 +33340,7 @@ unsafe fn n_8010ca90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010ca90(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::small_score_manager::fn_8010ca90(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33352,7 +33352,7 @@ unsafe fn n_8010cef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010cef0(gprs[3] as usize);
+        nsmbw::hud::small_score_manager::fn_8010cef0(gprs[3] as usize);
         0
     })
 }
@@ -33365,7 +33365,7 @@ unsafe fn n_8010cfa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010cfa0(gprs[3] as usize);
+        nsmbw::hud::small_score_manager::fn_8010cfa0(gprs[3] as usize);
         0
     })
 }
@@ -33378,7 +33378,7 @@ unsafe fn n_8010d2d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010d2d0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_manager::fn_8010d2d0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33390,7 +33390,7 @@ unsafe fn n_8010e670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010e670(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::menus::warning_manager::fn_8010e670(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -33402,7 +33402,7 @@ unsafe fn n_8010e7d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010e7d0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_manager::fn_8010e7d0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33415,7 +33415,7 @@ unsafe fn n_8010e800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010e800(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_manager::fn_8010e800(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33428,7 +33428,7 @@ unsafe fn n_8010ee80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010ee80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_manager::fn_8010ee80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33440,7 +33440,7 @@ unsafe fn n_8010efa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010efa0(gprs[3] as usize) as u32
+        nsmbw::menus::logo_screen::fn_8010efa0(gprs[3] as usize) as u32
     })
 }
 
@@ -33452,7 +33452,7 @@ unsafe fn n_8010f0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010f0c0(gprs[3] as usize) as u32
+        nsmbw::menus::logo_screen::fn_8010f0c0(gprs[3] as usize) as u32
     })
 }
 
@@ -33464,7 +33464,7 @@ unsafe fn n_8010f340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010f340(gprs[3] as usize) as u32
+        nsmbw::menus::logo_screen::fn_8010f340(gprs[3] as usize) as u32
     })
 }
 
@@ -33476,7 +33476,7 @@ unsafe fn n_8010f3a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010f3a0(gprs[3] as usize) as u32
+        nsmbw::menus::logo_screen::fn_8010f3a0(gprs[3] as usize) as u32
     })
 }
 
@@ -33488,7 +33488,7 @@ unsafe fn n_8010f470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010f470(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::n2d::fn_8010f470(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33500,7 +33500,7 @@ unsafe fn n_8010f600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010f600(gprs[3] as usize) as u32
+        nsmbw::objects::ac_cursor::fn_8010f600(gprs[3] as usize) as u32
     })
 }
 
@@ -33512,7 +33512,7 @@ unsafe fn n_8010f7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010f7a0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::ac_cursor::fn_8010f7a0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -33525,7 +33525,7 @@ unsafe fn n_8010f980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010f980(gprs[3] as usize) as u32
+        nsmbw::objects::coins::eat_coin::fn_8010f980(gprs[3] as usize) as u32
     })
 }
 
@@ -33537,7 +33537,7 @@ unsafe fn n_8010fb50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010fb50(gprs[3] as usize);
+        nsmbw::objects::coins::eat_coin::fn_8010fb50(gprs[3] as usize);
         0
     })
 }
@@ -33550,7 +33550,7 @@ unsafe fn n_8010fe20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010fe20(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::coins::eat_coin::fn_8010fe20(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33562,7 +33562,7 @@ unsafe fn n_8010ff70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8010ff70(gprs[3] as usize) as u32
+        nsmbw::objects::coins::eat_coin::fn_8010ff70(gprs[3] as usize) as u32
     })
 }
 
@@ -33574,7 +33574,7 @@ unsafe fn n_80110050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_80110050(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::objects::coins::eat_coin::fn_80110050(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -33586,7 +33586,7 @@ unsafe fn n_80110110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80110110(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::coins::eat_coin::fn_80110110(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33599,7 +33599,7 @@ unsafe fn n_80110140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80110140(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::coins::eat_coin::fn_80110140(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33612,7 +33612,7 @@ unsafe fn n_80114940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80114940(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::blocks::question_balloon::fn_80114940(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33624,7 +33624,7 @@ unsafe fn n_80114a60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80114a60(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::blocks::question_balloon::fn_80114a60(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33637,7 +33637,7 @@ unsafe fn n_80114a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80114a90(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::blocks::question_balloon::fn_80114a90(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33650,7 +33650,7 @@ unsafe fn n_80114ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80114ba0(gprs[3] as usize) as u32
+        nsmbw::enemies::common::enemy_ice::fn_80114ba0(gprs[3] as usize) as u32
     })
 }
 
@@ -33662,7 +33662,7 @@ unsafe fn n_80114c40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80114c40(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_80114c40(gprs[3] as usize);
         0
     })
 }
@@ -33675,7 +33675,7 @@ unsafe fn n_80114ed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80114ed0(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_80114ed0(gprs[3] as usize);
         0
     })
 }
@@ -33688,7 +33688,7 @@ unsafe fn n_80114fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80114fc0(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_80114fc0(gprs[3] as usize);
         0
     })
 }
@@ -33701,7 +33701,7 @@ unsafe fn n_80115030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115030(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_80115030(gprs[3] as usize);
         0
     })
 }
@@ -33714,7 +33714,7 @@ unsafe fn n_801150a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801150a0(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_801150a0(gprs[3] as usize);
         0
     })
 }
@@ -33727,7 +33727,7 @@ unsafe fn n_80115100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115100(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_80115100(gprs[3] as usize);
         0
     })
 }
@@ -33740,7 +33740,7 @@ unsafe fn n_801151f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801151f0();
+        nsmbw::enemies::common::enemy_ice::fn_801151f0();
         0
     })
 }
@@ -33753,7 +33753,7 @@ unsafe fn n_80115200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115200();
+        nsmbw::enemies::common::enemy_ice::fn_80115200();
         0
     })
 }
@@ -33766,7 +33766,7 @@ unsafe fn n_80115210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115210();
+        nsmbw::enemies::common::enemy_ice::fn_80115210();
         0
     })
 }
@@ -33779,7 +33779,7 @@ unsafe fn n_80115220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115220();
+        nsmbw::enemies::common::enemy_ice::fn_80115220();
         0
     })
 }
@@ -33792,7 +33792,7 @@ unsafe fn n_80115250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115250(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_80115250(gprs[3] as usize);
         0
     })
 }
@@ -33805,7 +33805,7 @@ unsafe fn n_801152a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801152a0(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_801152a0(gprs[3] as usize);
         0
     })
 }
@@ -33818,7 +33818,7 @@ unsafe fn n_80115300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115300(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_80115300(gprs[3] as usize);
         0
     })
 }
@@ -33831,7 +33831,7 @@ unsafe fn n_80115360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115360(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_80115360(gprs[3] as usize);
         0
     })
 }
@@ -33844,7 +33844,7 @@ unsafe fn n_801153e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801153e0(gprs[3] as usize);
+        nsmbw::enemies::common::enemy_ice::fn_801153e0(gprs[3] as usize);
         0
     })
 }
@@ -33857,7 +33857,7 @@ unsafe fn n_80115910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115910(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::enemy_ice::fn_80115910(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -33869,7 +33869,7 @@ unsafe fn n_80115a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115a30(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::common::enemy_ice::fn_80115a30(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33882,7 +33882,7 @@ unsafe fn n_80115a60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115a60(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::common::enemy_ice::fn_80115a60(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -33895,7 +33895,7 @@ unsafe fn n_80115a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115a90(gprs[3] as usize);
+        nsmbw::stage::far_bg_hio::fn_80115a90(gprs[3] as usize);
         0
     })
 }
@@ -33908,7 +33908,7 @@ unsafe fn n_80115d10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80115d10(gprs[3] as usize) as u32
+        nsmbw::stage::far_bg::fn_80115d10(gprs[3] as usize) as u32
     })
 }
 
@@ -33920,7 +33920,7 @@ unsafe fn n_80116050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80116050(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::far_bg::fn_80116050(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -33932,7 +33932,7 @@ unsafe fn n_80116110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80116110(gprs[3] as usize) as u32
+        nsmbw::stage::far_bg::fn_80116110(gprs[3] as usize) as u32
     })
 }
 
@@ -33944,7 +33944,7 @@ unsafe fn n_80116340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80116340(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+        nsmbw::stage::far_bg::fn_80116340(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
     })
 }
 
@@ -33956,7 +33956,7 @@ unsafe fn n_80116430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80116430(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32);
+        nsmbw::stage::far_bg::fn_80116430(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize, gprs[6] as u32);
         0
     })
 }
@@ -33969,7 +33969,7 @@ unsafe fn n_80116930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80116930(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32, gprs[6] as i32) as u32
+        nsmbw::stage::far_bg::fn_80116930(gprs[3] as usize, gprs[4] as i32, gprs[5] as i32, gprs[6] as i32) as u32
     })
 }
 
@@ -33981,7 +33981,7 @@ unsafe fn n_80116a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80116a30(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80116a30(gprs[3] as usize);
         0
     })
 }
@@ -33994,7 +33994,7 @@ unsafe fn n_80116a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80116a70(gprs[3] as usize, gprs[4] as i32) as f64);
+        hle_os::set_native_f1(nsmbw::stage::far_bg::fn_80116a70(gprs[3] as usize, gprs[4] as i32) as f64);
         0
     })
 }
@@ -34007,7 +34007,7 @@ unsafe fn n_80116ac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80116ac0(gprs[3] as usize, gprs[4] as i32) as f64);
+        hle_os::set_native_f1(nsmbw::stage::far_bg::fn_80116ac0(gprs[3] as usize, gprs[4] as i32) as f64);
         0
     })
 }
@@ -34020,7 +34020,7 @@ unsafe fn n_80116b10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80116b10(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::far_bg::fn_80116b10(gprs[3] as usize) as f64);
         0
     })
 }
@@ -34033,7 +34033,7 @@ unsafe fn n_80116bb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80116bb0(gprs[3] as usize) as u32
+        nsmbw::stage::far_bg::fn_80116bb0(gprs[3] as usize) as u32
     })
 }
 
@@ -34045,7 +34045,7 @@ unsafe fn n_80116c00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80116c00(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as i32, gprs[5] as i32) as f64);
+        hle_os::set_native_f1(nsmbw::stage::far_bg::fn_80116c00(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as i32, gprs[5] as i32) as f64);
         0
     })
 }
@@ -34058,7 +34058,7 @@ unsafe fn n_80117a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80117a10(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::stage::far_bg::fn_80117a10(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -34070,7 +34070,7 @@ unsafe fn n_80117ac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80117ac0(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80117ac0(gprs[3] as usize);
         0
     })
 }
@@ -34083,7 +34083,7 @@ unsafe fn n_80117c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80117c10(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::far_bg::fn_80117c10(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -34095,7 +34095,7 @@ unsafe fn n_80117c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80117c50(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::stage::far_bg::fn_80117c50(gprs[3] as u32, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -34108,7 +34108,7 @@ unsafe fn n_80117dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80117dc0(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80117dc0(gprs[3] as usize);
         0
     })
 }
@@ -34121,7 +34121,7 @@ unsafe fn n_801183b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801183b0(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_801183b0(gprs[3] as usize);
         0
     })
 }
@@ -34134,7 +34134,7 @@ unsafe fn n_80118450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80118450(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80118450(gprs[3] as usize);
         0
     })
 }
@@ -34147,7 +34147,7 @@ unsafe fn n_80118760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80118760(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80118760(gprs[3] as usize);
         0
     })
 }
@@ -34160,7 +34160,7 @@ unsafe fn n_80118860(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80118860(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::far_bg::fn_80118860(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -34173,7 +34173,7 @@ unsafe fn n_801189e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801189e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32);
+        nsmbw::stage::far_bg::fn_801189e0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32);
         0
     })
 }
@@ -34186,7 +34186,7 @@ unsafe fn n_80118d80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80118d80(gprs[3] as usize) as u32
+        nsmbw::stage::far_bg::fn_80118d80(gprs[3] as usize) as u32
     })
 }
 
@@ -34198,7 +34198,7 @@ unsafe fn n_80118da0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80118da0(gprs[3] as usize) as u32
+        nsmbw::stage::far_bg::fn_80118da0(gprs[3] as usize) as u32
     })
 }
 
@@ -34210,7 +34210,7 @@ unsafe fn n_80118dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80118dc0(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80118dc0(gprs[3] as usize);
         0
     })
 }
@@ -34223,7 +34223,7 @@ unsafe fn n_80119060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80119060(gprs[3] as usize) as u32
+        nsmbw::stage::far_bg::fn_80119060(gprs[3] as usize) as u32
     })
 }
 
@@ -34235,7 +34235,7 @@ unsafe fn n_80119140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80119140(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80119140(gprs[3] as usize);
         0
     })
 }
@@ -34248,7 +34248,7 @@ unsafe fn n_80119180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_volcano_effect_apply(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::stage::far_bg::wm_volcano_effect_apply(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -34260,7 +34260,7 @@ unsafe fn n_801191e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801191e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32) as u32
+        nsmbw::stage::far_bg::fn_801191e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as i32) as u32
     })
 }
 
@@ -34272,7 +34272,7 @@ unsafe fn n_80119240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80119240(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80119240(gprs[3] as usize);
         0
     })
 }
@@ -34285,7 +34285,7 @@ unsafe fn n_801194a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801194a0(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_801194a0(gprs[3] as usize);
         0
     })
 }
@@ -34298,7 +34298,7 @@ unsafe fn n_80119c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80119c50(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_80119c50(gprs[3] as usize);
         0
     })
 }
@@ -34311,7 +34311,7 @@ unsafe fn n_8011a100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011a100(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::far_bg::fn_8011a100(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -34324,7 +34324,7 @@ unsafe fn n_8011a1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_8011a1a0(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::far_bg::fn_8011a1a0(gprs[3] as usize) as f64);
         0
     })
 }
@@ -34337,7 +34337,7 @@ unsafe fn n_8011a1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011a1e0(gprs[3] as usize);
+        nsmbw::stage::far_bg::fn_8011a1e0(gprs[3] as usize);
         0
     })
 }
@@ -34350,7 +34350,7 @@ unsafe fn n_8011a410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011a410(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::far_bg_hio::fn_8011a410(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -34362,7 +34362,7 @@ unsafe fn n_8011a680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::wm_fireball_hit_update(gprs[3] as usize))
+        u32::from(nsmbw::player::fire_ball_player::wm_fireball_hit_update(gprs[3] as usize))
     })
 }
 
@@ -34374,7 +34374,7 @@ unsafe fn n_8011a800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011a800(gprs[3] as usize) as u32
+        nsmbw::player::fire_ball_player::fn_8011a800(gprs[3] as usize) as u32
     })
 }
 
@@ -34386,7 +34386,7 @@ unsafe fn n_8011a8b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011a8b0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::fire_ball_player::fn_8011a8b0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -34398,7 +34398,7 @@ unsafe fn n_8011aa50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011aa50(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::fire_ball_player::fn_8011aa50(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -34411,7 +34411,7 @@ unsafe fn n_8011ad90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011ad90(gprs[3] as usize) as u32
+        nsmbw::player::fire_ball_player::fn_8011ad90(gprs[3] as usize) as u32
     })
 }
 
@@ -34423,7 +34423,7 @@ unsafe fn n_8011ae20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_8011ae20(gprs[3] as usize))
+        u32::from(nsmbw::player::fire_ball_player::fn_8011ae20(gprs[3] as usize))
     })
 }
 
@@ -34435,7 +34435,7 @@ unsafe fn n_8011ae80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011ae80(gprs[3] as usize) as u32
+        nsmbw::player::fire_ball_player::fn_8011ae80(gprs[3] as usize) as u32
     })
 }
 
@@ -34447,7 +34447,7 @@ unsafe fn n_8011ae90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011ae90(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::fire_ball_player::fn_8011ae90(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -34460,7 +34460,7 @@ unsafe fn n_8011af20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_8011af20(gprs[3] as usize, gprs[4] as i32))
+        u32::from(nsmbw::player::fire_ball_player::fn_8011af20(gprs[3] as usize, gprs[4] as i32))
     })
 }
 
@@ -34472,7 +34472,7 @@ unsafe fn n_8011b1b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011b1b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::fire_ball_player::fn_8011b1b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -34484,7 +34484,7 @@ unsafe fn n_8011b300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011b300(gprs[3] as usize) as u32
+        nsmbw::player::fire_ball_player::fn_8011b300(gprs[3] as usize) as u32
     })
 }
 
@@ -34496,7 +34496,7 @@ unsafe fn n_8011b3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_8011b3e0(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::player::fire_ball_player::fn_8011b3e0(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -34508,7 +34508,7 @@ unsafe fn n_8011b4a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011b4a0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::fire_ball_player::fn_8011b4a0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -34521,7 +34521,7 @@ unsafe fn n_8011b4d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8011b4d0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::fire_ball_player::fn_8011b4d0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -34534,7 +34534,7 @@ unsafe fn n_80123130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123130(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::ice::fn_80123130(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -34546,7 +34546,7 @@ unsafe fn n_80123250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123250(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::stage::ice::fn_80123250(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -34559,7 +34559,7 @@ unsafe fn n_80123280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123280(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::stage::ice::fn_80123280(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -34572,7 +34572,7 @@ unsafe fn n_80123740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123740(gprs[3] as usize) as u32
+        nsmbw::player::ice_ball::fn_80123740(gprs[3] as usize) as u32
     })
 }
 
@@ -34584,7 +34584,7 @@ unsafe fn n_801237f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801237f0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::ice_ball::fn_801237f0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -34596,7 +34596,7 @@ unsafe fn n_801238b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801238b0(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_801238b0(gprs[3] as usize);
         0
     })
 }
@@ -34609,7 +34609,7 @@ unsafe fn n_80123910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123910(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80123910(gprs[3] as usize);
         0
     })
 }
@@ -34622,7 +34622,7 @@ unsafe fn n_80123970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_80123970(gprs[3] as usize))
+        u32::from(nsmbw::player::ice_ball::fn_80123970(gprs[3] as usize))
     })
 }
 
@@ -34634,7 +34634,7 @@ unsafe fn n_80123a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123a00(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80123a00(gprs[3] as usize);
         0
     })
 }
@@ -34647,7 +34647,7 @@ unsafe fn n_80123b70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123b70(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80123b70(gprs[3] as usize);
         0
     })
 }
@@ -34660,7 +34660,7 @@ unsafe fn n_80123c00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123c00(gprs[3] as usize) as u32
+        nsmbw::player::ice_ball::fn_80123c00(gprs[3] as usize) as u32
     })
 }
 
@@ -34672,7 +34672,7 @@ unsafe fn n_80123ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123ca0(gprs[3] as usize) as u32
+        nsmbw::player::ice_ball::fn_80123ca0(gprs[3] as usize) as u32
     })
 }
 
@@ -34684,7 +34684,7 @@ unsafe fn n_80123d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123d70(gprs[3] as usize) as u32
+        nsmbw::player::ice_ball::fn_80123d70(gprs[3] as usize) as u32
     })
 }
 
@@ -34696,7 +34696,7 @@ unsafe fn n_80123e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123e60(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80123e60(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -34709,7 +34709,7 @@ unsafe fn n_80123f30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123f30(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80123f30(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -34722,7 +34722,7 @@ unsafe fn n_80123ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80123ff0(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80123ff0(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -34735,7 +34735,7 @@ unsafe fn n_80124100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80124100(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80124100(gprs[3] as usize);
         0
     })
 }
@@ -34748,7 +34748,7 @@ unsafe fn n_80124250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80124250(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80124250(gprs[3] as usize);
         0
     })
 }
@@ -34761,7 +34761,7 @@ unsafe fn n_80124340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80124340(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80124340(gprs[3] as usize);
         0
     })
 }
@@ -34774,7 +34774,7 @@ unsafe fn n_801244d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801244d0(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_801244d0(gprs[3] as usize);
         0
     })
 }
@@ -34787,7 +34787,7 @@ unsafe fn n_80124560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80124560(gprs[3] as usize);
+        nsmbw::player::ice_ball::fn_80124560(gprs[3] as usize);
         0
     })
 }
@@ -34800,7 +34800,7 @@ unsafe fn n_801245c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801245c0(gprs[3] as i32, gprs[4] as i32) as u32
+        nsmbw::player::ice_ball::fn_801245c0(gprs[3] as i32, gprs[4] as i32) as u32
     })
 }
 
@@ -34812,7 +34812,7 @@ unsafe fn n_80124a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80124a80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::ice_ball::fn_80124a80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -34824,7 +34824,7 @@ unsafe fn n_80124ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80124ba0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::ice_ball::fn_80124ba0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -34837,7 +34837,7 @@ unsafe fn n_80124bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80124bd0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::ice_ball::fn_80124bd0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -34850,7 +34850,7 @@ unsafe fn n_801250d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801250d0(gprs[3] as usize);
+        nsmbw::stage::da_mask::fn_801250d0(gprs[3] as usize);
         0
     })
 }
@@ -34863,7 +34863,7 @@ unsafe fn n_80125140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125140(gprs[3] as usize);
+        nsmbw::stage::da_mask::fn_80125140(gprs[3] as usize);
         0
     })
 }
@@ -34876,7 +34876,7 @@ unsafe fn n_80125210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125210(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::stage::da_mask::fn_80125210(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -34889,7 +34889,7 @@ unsafe fn n_80125240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125240(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::stage::da_mask::fn_80125240(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -34902,7 +34902,7 @@ unsafe fn n_80125270(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125270(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::stage::da_mask::fn_80125270(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -34915,7 +34915,7 @@ unsafe fn n_801252a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801252a0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32);
+        nsmbw::stage::da_mask::fn_801252a0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
@@ -34928,7 +34928,7 @@ unsafe fn n_801252d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801252d0(gprs[3] as usize);
+        nsmbw::stage::da_mask::fn_801252d0(gprs[3] as usize);
         0
     })
 }
@@ -34941,7 +34941,7 @@ unsafe fn n_80125450(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125450(gprs[3] as usize);
+        nsmbw::stage::da_mask::fn_80125450(gprs[3] as usize);
         0
     })
 }
@@ -34954,7 +34954,7 @@ unsafe fn n_80125670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125670(gprs[3] as usize);
+        nsmbw::stage::da_mask::fn_80125670(gprs[3] as usize);
         0
     })
 }
@@ -34967,7 +34967,7 @@ unsafe fn n_80125830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125830(gprs[3] as usize);
+        nsmbw::stage::da_mask::fn_80125830(gprs[3] as usize);
         0
     })
 }
@@ -34980,7 +34980,7 @@ unsafe fn n_80125a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125a30(gprs[3] as usize);
+        nsmbw::stage::da_mask::fn_80125a30(gprs[3] as usize);
         0
     })
 }
@@ -34993,7 +34993,7 @@ unsafe fn n_80125a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125a90(gprs[3] as usize);
+        nsmbw::stage::da_mask::fn_80125a90(gprs[3] as usize);
         0
     })
 }
@@ -35006,7 +35006,7 @@ unsafe fn n_80125b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125b80(gprs[3] as usize) as u32
+        nsmbw::stage::da_mask::fn_80125b80(gprs[3] as usize) as u32
     })
 }
 
@@ -35018,7 +35018,7 @@ unsafe fn n_80125cc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125cc0(gprs[3] as usize) as u32
+        nsmbw::stage::da_mask::fn_80125cc0(gprs[3] as usize) as u32
     })
 }
 
@@ -35030,7 +35030,7 @@ unsafe fn n_80125d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125d20(gprs[3] as usize) as u32
+        nsmbw::stage::da_mask::fn_80125d20(gprs[3] as usize) as u32
     })
 }
 
@@ -35042,7 +35042,7 @@ unsafe fn n_80125f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125f10(gprs[3] as usize) as u32
+        nsmbw::stage::da_mask::fn_80125f10(gprs[3] as usize) as u32
     })
 }
 
@@ -35054,7 +35054,7 @@ unsafe fn n_80125f70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125f70(gprs[3] as usize) as u32
+        nsmbw::stage::da_mask::fn_80125f70(gprs[3] as usize) as u32
     })
 }
 
@@ -35066,7 +35066,7 @@ unsafe fn n_80125fa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125fa0(gprs[3] as usize) as u32
+        nsmbw::stage::da_mask::fn_80125fa0(gprs[3] as usize) as u32
     })
 }
 
@@ -35078,7 +35078,7 @@ unsafe fn n_80125ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80125ff0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::stage::da_mask::fn_80125ff0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -35090,7 +35090,7 @@ unsafe fn n_801260e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801260e0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::stage::da_mask::fn_801260e0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -35102,7 +35102,7 @@ unsafe fn n_801260f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801260f0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::stage::da_mask::fn_801260f0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -35114,7 +35114,7 @@ unsafe fn n_80126310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80126310(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize);
+        nsmbw::stage::da_mask::fn_80126310(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize);
         0
     })
 }
@@ -35127,7 +35127,7 @@ unsafe fn n_80126630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80126630(gprs[3] as usize);
+        nsmbw::player::player::fn_80126630(gprs[3] as usize);
         0
     })
 }
@@ -35140,7 +35140,7 @@ unsafe fn n_801266b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801266b0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801266b0(gprs[3] as usize) as u32
     })
 }
 
@@ -35152,7 +35152,7 @@ unsafe fn n_801268f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spindown_effects(gprs[3] as usize);
+        nsmbw::player::player::wm_spindown_effects(gprs[3] as usize);
         0
     })
 }
@@ -35165,7 +35165,7 @@ unsafe fn n_80126970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80126970(gprs[3] as usize);
+        nsmbw::player::player::fn_80126970(gprs[3] as usize);
         0
     })
 }
@@ -35178,7 +35178,7 @@ unsafe fn n_80126a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80126a80(gprs[3] as usize);
+        nsmbw::player::player::fn_80126a80(gprs[3] as usize);
         0
     })
 }
@@ -35191,7 +35191,7 @@ unsafe fn n_80126e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80126e90(gprs[3] as usize);
+        nsmbw::player::player::fn_80126e90(gprs[3] as usize);
         0
     })
 }
@@ -35204,7 +35204,7 @@ unsafe fn n_80126f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80126f40(gprs[3] as usize);
+        nsmbw::player::player::fn_80126f40(gprs[3] as usize);
         0
     })
 }
@@ -35217,7 +35217,7 @@ unsafe fn n_801270f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801270f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801270f0(gprs[3] as usize);
         0
     })
 }
@@ -35230,7 +35230,7 @@ unsafe fn n_80127340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80127340(gprs[3] as usize);
+        nsmbw::player::player::fn_80127340(gprs[3] as usize);
         0
     })
 }
@@ -35243,7 +35243,7 @@ unsafe fn n_80127410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80127410(gprs[3] as usize);
+        nsmbw::player::player::fn_80127410(gprs[3] as usize);
         0
     })
 }
@@ -35256,7 +35256,7 @@ unsafe fn n_80127470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80127470(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::player::player::fn_80127470(gprs[3] as usize) as f64);
         0
     })
 }
@@ -35269,7 +35269,7 @@ unsafe fn n_801275b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801275b0(gprs[3] as usize);
+        nsmbw::player::player::fn_801275b0(gprs[3] as usize);
         0
     })
 }
@@ -35282,7 +35282,7 @@ unsafe fn n_801278e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801278e0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801278e0(gprs[3] as usize) as u32
     })
 }
 
@@ -35294,7 +35294,7 @@ unsafe fn n_80127990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80127990(gprs[3] as usize);
+        nsmbw::player::player::fn_80127990(gprs[3] as usize);
         0
     })
 }
@@ -35307,7 +35307,7 @@ unsafe fn n_80127b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80127b30(gprs[3] as usize);
+        nsmbw::player::player::fn_80127b30(gprs[3] as usize);
         0
     })
 }
@@ -35320,7 +35320,7 @@ unsafe fn n_80127f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80127f10(gprs[3] as usize);
+        nsmbw::player::player::fn_80127f10(gprs[3] as usize);
         0
     })
 }
@@ -35333,7 +35333,7 @@ unsafe fn n_80127fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80127fc0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_80127fc0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -35346,7 +35346,7 @@ unsafe fn n_80128220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80128220(gprs[3] as usize);
+        nsmbw::player::player::fn_80128220(gprs[3] as usize);
         0
     })
 }
@@ -35359,7 +35359,7 @@ unsafe fn n_801284c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801284c0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player::fn_801284c0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -35371,7 +35371,7 @@ unsafe fn n_801285d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801285d0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801285d0(gprs[3] as usize) as u32
     })
 }
 
@@ -35383,7 +35383,7 @@ unsafe fn n_801286d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801286d0(gprs[3] as usize);
+        nsmbw::player::player::fn_801286d0(gprs[3] as usize);
         0
     })
 }
@@ -35396,7 +35396,7 @@ unsafe fn n_801287b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801287b0(gprs[3] as usize);
+        nsmbw::player::player::fn_801287b0(gprs[3] as usize);
         0
     })
 }
@@ -35409,7 +35409,7 @@ unsafe fn n_80128830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_wallslip_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_wallslip_effect(gprs[3] as usize);
         0
     })
 }
@@ -35422,7 +35422,7 @@ unsafe fn n_80128980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80128980(gprs[3] as usize);
+        nsmbw::player::player::fn_80128980(gprs[3] as usize);
         0
     })
 }
@@ -35435,7 +35435,7 @@ unsafe fn n_80128b00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_wallkick_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_wallkick_effect(gprs[3] as usize);
         0
     })
 }
@@ -35448,7 +35448,7 @@ unsafe fn n_80128d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80128d20(gprs[3] as usize);
+        nsmbw::player::player::fn_80128d20(gprs[3] as usize);
         0
     })
 }
@@ -35461,7 +35461,7 @@ unsafe fn n_80128d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80128d60(gprs[3] as usize);
+        nsmbw::player::player::fn_80128d60(gprs[3] as usize);
         0
     })
 }
@@ -35474,7 +35474,7 @@ unsafe fn n_80128ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80128ea0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
+        nsmbw::player::player::fn_80128ea0(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
     })
 }
 
@@ -35486,7 +35486,7 @@ unsafe fn n_80128fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80128fc0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80128fc0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -35499,7 +35499,7 @@ unsafe fn n_80129050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80129050(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80129050(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -35512,7 +35512,7 @@ unsafe fn n_801291f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801291f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801291f0(gprs[3] as usize);
         0
     })
 }
@@ -35525,7 +35525,7 @@ unsafe fn n_80129220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_halfspin_effect(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::player::player::wm_halfspin_effect(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -35538,7 +35538,7 @@ unsafe fn n_80129330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80129330(gprs[3] as usize);
+        nsmbw::player::player::fn_80129330(gprs[3] as usize);
         0
     })
 }
@@ -35551,7 +35551,7 @@ unsafe fn n_80129500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80129500(gprs[3] as usize);
+        nsmbw::player::player::fn_80129500(gprs[3] as usize);
         0
     })
 }
@@ -35564,7 +35564,7 @@ unsafe fn n_80129790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80129790(gprs[3] as usize);
+        nsmbw::player::player::fn_80129790(gprs[3] as usize);
         0
     })
 }
@@ -35577,7 +35577,7 @@ unsafe fn n_801298b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_action_allowed(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_action_allowed(gprs[3] as usize) as u32
     })
 }
 
@@ -35589,7 +35589,7 @@ unsafe fn n_80129910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_timer_value(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_spin_timer_value(gprs[3] as usize) as u32
     })
 }
 
@@ -35601,7 +35601,7 @@ unsafe fn n_80129950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_timer_start(gprs[3] as usize);
+        nsmbw::player::player::wm_spin_timer_start(gprs[3] as usize);
         0
     })
 }
@@ -35614,7 +35614,7 @@ unsafe fn n_801299b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801299b0(gprs[3] as usize);
+        nsmbw::player::player::fn_801299b0(gprs[3] as usize);
         0
     })
 }
@@ -35627,7 +35627,7 @@ unsafe fn n_801299c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_timer_advance(gprs[3] as usize);
+        nsmbw::player::player::wm_spin_timer_advance(gprs[3] as usize);
         0
     })
 }
@@ -35640,7 +35640,7 @@ unsafe fn n_80129a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_slide_begin(gprs[3] as usize);
+        nsmbw::player::player::wm_slide_begin(gprs[3] as usize);
         0
     })
 }
@@ -35653,7 +35653,7 @@ unsafe fn n_80129b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_slide_cancel(gprs[3] as usize);
+        nsmbw::player::player::wm_slide_cancel(gprs[3] as usize);
         0
     })
 }
@@ -35666,7 +35666,7 @@ unsafe fn n_80129c20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_slide_update(gprs[3] as usize);
+        nsmbw::player::player::wm_slide_update(gprs[3] as usize);
         0
     })
 }
@@ -35679,7 +35679,7 @@ unsafe fn n_80129da0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_swim_cancel(gprs[3] as usize);
+        nsmbw::player::player::wm_swim_cancel(gprs[3] as usize);
         0
     })
 }
@@ -35692,7 +35692,7 @@ unsafe fn n_8012a000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_swim_begin(gprs[3] as usize);
+        nsmbw::player::player::wm_swim_begin(gprs[3] as usize);
         0
     })
 }
@@ -35705,7 +35705,7 @@ unsafe fn n_8012a0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_clear_action_bits(gprs[3] as usize);
+        nsmbw::player::player::wm_clear_action_bits(gprs[3] as usize);
         0
     })
 }
@@ -35718,7 +35718,7 @@ unsafe fn n_8012a170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_swim_update(gprs[3] as usize);
+        nsmbw::player::player::wm_swim_update(gprs[3] as usize);
         0
     })
 }
@@ -35731,7 +35731,7 @@ unsafe fn n_8012a210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012a210(gprs[3] as usize);
+        nsmbw::player::player::fn_8012a210(gprs[3] as usize);
         0
     })
 }
@@ -35744,7 +35744,7 @@ unsafe fn n_8012a370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_clamp_slide_speed(gprs[3] as usize);
+        nsmbw::player::player::wm_clamp_slide_speed(gprs[3] as usize);
         0
     })
 }
@@ -35757,7 +35757,7 @@ unsafe fn n_8012a430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012a430(gprs[3] as usize);
+        nsmbw::player::player::fn_8012a430(gprs[3] as usize);
         0
     })
 }
@@ -35770,7 +35770,7 @@ unsafe fn n_8012a800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012a800(gprs[3] as usize);
+        nsmbw::player::player::fn_8012a800(gprs[3] as usize);
         0
     })
 }
@@ -35783,7 +35783,7 @@ unsafe fn n_8012a8d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_clear_idle_bits(gprs[3] as usize);
+        nsmbw::player::player::wm_clear_idle_bits(gprs[3] as usize);
         0
     })
 }
@@ -35796,7 +35796,7 @@ unsafe fn n_8012a920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_swim_drift_update(gprs[3] as usize);
+        nsmbw::player::player::wm_swim_drift_update(gprs[3] as usize);
         0
     })
 }
@@ -35809,7 +35809,7 @@ unsafe fn n_8012ab00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012ab00(gprs[3] as usize);
+        nsmbw::player::player::fn_8012ab00(gprs[3] as usize);
         0
     })
 }
@@ -35822,7 +35822,7 @@ unsafe fn n_8012ab40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012ab40(gprs[3] as usize);
+        nsmbw::player::player::fn_8012ab40(gprs[3] as usize);
         0
     })
 }
@@ -35835,7 +35835,7 @@ unsafe fn n_8012ac90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_water_begin(gprs[3] as usize);
+        nsmbw::player::player::wm_water_begin(gprs[3] as usize);
         0
     })
 }
@@ -35848,7 +35848,7 @@ unsafe fn n_8012ada0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_water_cancel(gprs[3] as usize);
+        nsmbw::player::player::wm_water_cancel(gprs[3] as usize);
         0
     })
 }
@@ -35861,7 +35861,7 @@ unsafe fn n_8012ae60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012ae60(gprs[3] as usize);
+        nsmbw::player::player::fn_8012ae60(gprs[3] as usize);
         0
     })
 }
@@ -35874,7 +35874,7 @@ unsafe fn n_8012b1d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012b1d0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012b1d0(gprs[3] as usize);
         0
     })
 }
@@ -35887,7 +35887,7 @@ unsafe fn n_8012b3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012b3b0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012b3b0(gprs[3] as usize);
         0
     })
 }
@@ -35900,7 +35900,7 @@ unsafe fn n_8012b440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012b440(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8012b440(gprs[3] as usize) as u32
     })
 }
 
@@ -35912,7 +35912,7 @@ unsafe fn n_8012b5b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012b5b0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012b5b0(gprs[3] as usize);
         0
     })
 }
@@ -35925,7 +35925,7 @@ unsafe fn n_8012bba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_water_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_water_effect(gprs[3] as usize);
         0
     })
 }
@@ -35938,7 +35938,7 @@ unsafe fn n_8012bd20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012bd20(gprs[3] as usize);
+        nsmbw::player::player::fn_8012bd20(gprs[3] as usize);
         0
     })
 }
@@ -35951,7 +35951,7 @@ unsafe fn n_8012c5e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012c5e0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8012c5e0(gprs[3] as usize) as u32
     })
 }
 
@@ -35963,7 +35963,7 @@ unsafe fn n_8012c640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012c640(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_8012c640(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -35976,7 +35976,7 @@ unsafe fn n_8012ccd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012ccd0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012ccd0(gprs[3] as usize);
         0
     })
 }
@@ -35989,7 +35989,7 @@ unsafe fn n_8012cf30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012cf30(gprs[3] as usize);
+        nsmbw::player::player::fn_8012cf30(gprs[3] as usize);
         0
     })
 }
@@ -36002,7 +36002,7 @@ unsafe fn n_8012d0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_clear_sound_bits(gprs[3] as usize);
+        nsmbw::player::player::wm_clear_sound_bits(gprs[3] as usize);
         0
     })
 }
@@ -36015,7 +36015,7 @@ unsafe fn n_8012d110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012d110(gprs[3] as usize);
+        nsmbw::player::player::fn_8012d110(gprs[3] as usize);
         0
     })
 }
@@ -36028,7 +36028,7 @@ unsafe fn n_8012d200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_copy_controller_transform(gprs[3] as usize);
+        nsmbw::player::player::wm_copy_controller_transform(gprs[3] as usize);
         0
     })
 }
@@ -36041,7 +36041,7 @@ unsafe fn n_8012d490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012d490(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8012d490(gprs[3] as usize) as u32
     })
 }
 
@@ -36053,7 +36053,7 @@ unsafe fn n_8012d5b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012d5b0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012d5b0(gprs[3] as usize);
         0
     })
 }
@@ -36066,7 +36066,7 @@ unsafe fn n_8012dbe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_find_actor_state_one(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_find_actor_state_one(gprs[3] as usize) as u32
     })
 }
 
@@ -36078,7 +36078,7 @@ unsafe fn n_8012dc20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_find_actor_id_19d(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_find_actor_id_19d(gprs[3] as usize) as u32
     })
 }
 
@@ -36090,7 +36090,7 @@ unsafe fn n_8012dc60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_find_selected_actor(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_find_selected_actor(gprs[3] as usize) as u32
     })
 }
 
@@ -36102,7 +36102,7 @@ unsafe fn n_8012dcc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_find_actor_id_19c_range(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_find_actor_id_19c_range(gprs[3] as usize) as u32
     })
 }
 
@@ -36114,7 +36114,7 @@ unsafe fn n_8012ddb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_action_finish_check(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_action_finish_check(gprs[3] as usize) as u32
     })
 }
 
@@ -36126,7 +36126,7 @@ unsafe fn n_8012de20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::wm_scale_by_id_table(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::player::player::wm_scale_by_id_table(gprs[3] as usize) as f64);
         0
     })
 }
@@ -36139,7 +36139,7 @@ unsafe fn n_8012de80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012de80(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_8012de80(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -36152,7 +36152,7 @@ unsafe fn n_8012dfb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012dfb0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_8012dfb0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -36165,7 +36165,7 @@ unsafe fn n_8012e120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e120(gprs[3] as usize);
+        nsmbw::player::player::fn_8012e120(gprs[3] as usize);
         0
     })
 }
@@ -36178,7 +36178,7 @@ unsafe fn n_8012e140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e140(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_8012e140(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -36191,7 +36191,7 @@ unsafe fn n_8012e1f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e1f0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012e1f0(gprs[3] as usize);
         0
     })
 }
@@ -36204,7 +36204,7 @@ unsafe fn n_8012e360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e360(gprs[3] as usize);
+        nsmbw::player::player::fn_8012e360(gprs[3] as usize);
         0
     })
 }
@@ -36217,7 +36217,7 @@ unsafe fn n_8012e510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e510(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player::fn_8012e510(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -36229,7 +36229,7 @@ unsafe fn n_8012e5a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e5a0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012e5a0(gprs[3] as usize);
         0
     })
 }
@@ -36242,7 +36242,7 @@ unsafe fn n_8012e650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e650(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_8012e650(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -36255,7 +36255,7 @@ unsafe fn n_8012e6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e6e0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8012e6e0(gprs[3] as usize) as u32
     })
 }
 
@@ -36267,7 +36267,7 @@ unsafe fn n_8012e760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e760(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8012e760(gprs[3] as usize) as u32
     })
 }
 
@@ -36279,7 +36279,7 @@ unsafe fn n_8012e820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e820(gprs[3] as usize);
+        nsmbw::player::player::fn_8012e820(gprs[3] as usize);
         0
     })
 }
@@ -36292,7 +36292,7 @@ unsafe fn n_8012e990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012e990(gprs[3] as usize);
+        nsmbw::player::player::fn_8012e990(gprs[3] as usize);
         0
     })
 }
@@ -36305,7 +36305,7 @@ unsafe fn n_8012ea10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012ea10(gprs[3] as usize);
+        nsmbw::player::player::fn_8012ea10(gprs[3] as usize);
         0
     })
 }
@@ -36318,7 +36318,7 @@ unsafe fn n_8012ee20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012ee20(gprs[3] as usize);
+        nsmbw::player::player::fn_8012ee20(gprs[3] as usize);
         0
     })
 }
@@ -36331,7 +36331,7 @@ unsafe fn n_8012f060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012f060(gprs[3] as usize);
+        nsmbw::player::player::fn_8012f060(gprs[3] as usize);
         0
     })
 }
@@ -36344,7 +36344,7 @@ unsafe fn n_8012f0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012f0f0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012f0f0(gprs[3] as usize);
         0
     })
 }
@@ -36357,7 +36357,7 @@ unsafe fn n_8012f340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012f340(gprs[3] as usize);
+        nsmbw::player::player::fn_8012f340(gprs[3] as usize);
         0
     })
 }
@@ -36370,7 +36370,7 @@ unsafe fn n_8012f460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012f460(gprs[3] as usize);
+        nsmbw::player::player::fn_8012f460(gprs[3] as usize);
         0
     })
 }
@@ -36383,7 +36383,7 @@ unsafe fn n_8012f4c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012f4c0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012f4c0(gprs[3] as usize);
         0
     })
 }
@@ -36396,7 +36396,7 @@ unsafe fn n_8012f8e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012f8e0(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::player::player::fn_8012f8e0(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -36409,7 +36409,7 @@ unsafe fn n_8012f970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012f970(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8012f970(gprs[3] as usize) as u32
     })
 }
 
@@ -36421,7 +36421,7 @@ unsafe fn n_8012fa00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012fa00(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8012fa00(gprs[3] as usize) as u32
     })
 }
 
@@ -36433,7 +36433,7 @@ unsafe fn n_8012fb10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012fb10(gprs[3] as usize);
+        nsmbw::player::player::fn_8012fb10(gprs[3] as usize);
         0
     })
 }
@@ -36446,7 +36446,7 @@ unsafe fn n_8012fcf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_land_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_land_effect(gprs[3] as usize);
         0
     })
 }
@@ -36459,7 +36459,7 @@ unsafe fn n_8012fe50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_swimpaddle_effects(gprs[3] as usize);
+        nsmbw::player::player::wm_swimpaddle_effects(gprs[3] as usize);
         0
     })
 }
@@ -36472,7 +36472,7 @@ unsafe fn n_8012fef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012fef0(gprs[3] as usize);
+        nsmbw::player::player::fn_8012fef0(gprs[3] as usize);
         0
     })
 }
@@ -36485,7 +36485,7 @@ unsafe fn n_8012ff40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_waterswim_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_waterswim_effect(gprs[3] as usize);
         0
     })
 }
@@ -36498,7 +36498,7 @@ unsafe fn n_80130040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_flutterkick_effects(gprs[3] as usize);
+        nsmbw::player::player::wm_flutterkick_effects(gprs[3] as usize);
         0
     })
 }
@@ -36511,7 +36511,7 @@ unsafe fn n_80130340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130340(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80130340(gprs[3] as usize) as u32
     })
 }
 
@@ -36523,7 +36523,7 @@ unsafe fn n_80130500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130500(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80130500(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -36536,7 +36536,7 @@ unsafe fn n_80130a00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_sealand_smoke_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_sealand_smoke_effect(gprs[3] as usize);
         0
     })
 }
@@ -36549,7 +36549,7 @@ unsafe fn n_80130a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130a70(gprs[3] as usize);
+        nsmbw::player::player::fn_80130a70(gprs[3] as usize);
         0
     })
 }
@@ -36562,7 +36562,7 @@ unsafe fn n_80130b20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130b20(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80130b20(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -36575,7 +36575,7 @@ unsafe fn n_80130bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130bc0(gprs[3] as usize);
+        nsmbw::player::player::fn_80130bc0(gprs[3] as usize);
         0
     })
 }
@@ -36588,7 +36588,7 @@ unsafe fn n_80130c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130c10(gprs[3] as usize);
+        nsmbw::player::player::fn_80130c10(gprs[3] as usize);
         0
     })
 }
@@ -36601,7 +36601,7 @@ unsafe fn n_80130ce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130ce0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80130ce0(gprs[3] as usize) as u32
     })
 }
 
@@ -36613,7 +36613,7 @@ unsafe fn n_80130da0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130da0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80130da0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -36626,7 +36626,7 @@ unsafe fn n_80130f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80130f40(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80130f40(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -36639,7 +36639,7 @@ unsafe fn n_801313d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_801313d0(gprs[3] as usize))
+        u32::from(nsmbw::player::player::fn_801313d0(gprs[3] as usize))
     })
 }
 
@@ -36651,7 +36651,7 @@ unsafe fn n_80131700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80131700(gprs[3] as usize);
+        nsmbw::player::player::fn_80131700(gprs[3] as usize);
         0
     })
 }
@@ -36664,7 +36664,7 @@ unsafe fn n_80131790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80131790(gprs[3] as usize);
+        nsmbw::player::player::fn_80131790(gprs[3] as usize);
         0
     })
 }
@@ -36677,7 +36677,7 @@ unsafe fn n_80131990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80131990(gprs[3] as usize);
+        nsmbw::player::player::fn_80131990(gprs[3] as usize);
         0
     })
 }
@@ -36690,7 +36690,7 @@ unsafe fn n_80131f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80131f20(gprs[3] as usize);
+        nsmbw::player::player::fn_80131f20(gprs[3] as usize);
         0
     })
 }
@@ -36703,7 +36703,7 @@ unsafe fn n_80132340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80132340(gprs[3] as usize);
+        nsmbw::player::player::fn_80132340(gprs[3] as usize);
         0
     })
 }
@@ -36716,7 +36716,7 @@ unsafe fn n_80132440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80132440(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80132440(gprs[3] as usize) as u32
     })
 }
 
@@ -36728,7 +36728,7 @@ unsafe fn n_80132530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80132530(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::player::player::fn_80132530(gprs[3] as usize) as f64);
         0
     })
 }
@@ -36741,7 +36741,7 @@ unsafe fn n_80132580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80132580(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80132580(gprs[3] as usize) as u32
     })
 }
 
@@ -36753,7 +36753,7 @@ unsafe fn n_801326b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801326b0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801326b0(gprs[3] as usize) as u32
     })
 }
 
@@ -36765,7 +36765,7 @@ unsafe fn n_801327f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801327f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801327f0(gprs[3] as usize);
         0
     })
 }
@@ -36778,7 +36778,7 @@ unsafe fn n_80132a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80132a80(gprs[3] as usize);
+        nsmbw::player::player::fn_80132a80(gprs[3] as usize);
         0
     })
 }
@@ -36791,7 +36791,7 @@ unsafe fn n_80132c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80132c70(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80132c70(gprs[3] as usize) as u32
     })
 }
 
@@ -36803,7 +36803,7 @@ unsafe fn n_80132d40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80132d40(gprs[3] as usize);
+        nsmbw::player::player::fn_80132d40(gprs[3] as usize);
         0
     })
 }
@@ -36816,7 +36816,7 @@ unsafe fn n_80132df0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80132df0(gprs[3] as usize);
+        nsmbw::player::player::fn_80132df0(gprs[3] as usize);
         0
     })
 }
@@ -36829,7 +36829,7 @@ unsafe fn n_801335d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801335d0(gprs[3] as usize);
+        nsmbw::player::player::fn_801335d0(gprs[3] as usize);
         0
     })
 }
@@ -36842,7 +36842,7 @@ unsafe fn n_80133640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133640(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80133640(gprs[3] as usize) as u32
     })
 }
 
@@ -36854,7 +36854,7 @@ unsafe fn n_801336e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801336e0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player::fn_801336e0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -36866,7 +36866,7 @@ unsafe fn n_801337e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801337e0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801337e0(gprs[3] as usize) as u32
     })
 }
 
@@ -36878,7 +36878,7 @@ unsafe fn n_80133950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133950(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as i16, gprs[5] as usize as *const u32);
+        nsmbw::player::player::fn_80133950(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as i16, gprs[5] as usize as *const u32);
         0
     })
 }
@@ -36891,7 +36891,7 @@ unsafe fn n_80133a60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133a60(gprs[3] as usize);
+        nsmbw::player::player::fn_80133a60(gprs[3] as usize);
         0
     })
 }
@@ -36904,7 +36904,7 @@ unsafe fn n_80133ae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133ae0(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::player::player::fn_80133ae0(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -36917,7 +36917,7 @@ unsafe fn n_80133b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133b60(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80133b60(gprs[3] as usize) as u32
     })
 }
 
@@ -36929,7 +36929,7 @@ unsafe fn n_80133cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133cb0(gprs[3] as usize);
+        nsmbw::player::player::fn_80133cb0(gprs[3] as usize);
         0
     })
 }
@@ -36942,7 +36942,7 @@ unsafe fn n_80133e10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133e10(gprs[3] as usize);
+        nsmbw::player::player::fn_80133e10(gprs[3] as usize);
         0
     })
 }
@@ -36955,7 +36955,7 @@ unsafe fn n_80133ec0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133ec0(gprs[3] as usize);
+        nsmbw::player::player::fn_80133ec0(gprs[3] as usize);
         0
     })
 }
@@ -36968,7 +36968,7 @@ unsafe fn n_80133f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80133f50(gprs[3] as usize);
+        nsmbw::player::player::fn_80133f50(gprs[3] as usize);
         0
     })
 }
@@ -36981,7 +36981,7 @@ unsafe fn n_80134050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134050(gprs[3] as usize);
+        nsmbw::player::player::fn_80134050(gprs[3] as usize);
         0
     })
 }
@@ -36994,7 +36994,7 @@ unsafe fn n_80134100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134100(gprs[3] as usize);
+        nsmbw::player::player::fn_80134100(gprs[3] as usize);
         0
     })
 }
@@ -37007,7 +37007,7 @@ unsafe fn n_80134160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134160(gprs[3] as usize);
+        nsmbw::player::player::fn_80134160(gprs[3] as usize);
         0
     })
 }
@@ -37020,7 +37020,7 @@ unsafe fn n_801341b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801341b0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801341b0(gprs[3] as usize) as u32
     })
 }
 
@@ -37032,7 +37032,7 @@ unsafe fn n_80134280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134280(gprs[3] as usize);
+        nsmbw::player::player::fn_80134280(gprs[3] as usize);
         0
     })
 }
@@ -37045,7 +37045,7 @@ unsafe fn n_801344e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801344e0(gprs[3] as usize);
+        nsmbw::player::player::fn_801344e0(gprs[3] as usize);
         0
     })
 }
@@ -37058,7 +37058,7 @@ unsafe fn n_801345c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801345c0(gprs[3] as usize);
+        nsmbw::player::player::fn_801345c0(gprs[3] as usize);
         0
     })
 }
@@ -37071,7 +37071,7 @@ unsafe fn n_80134700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134700(gprs[3] as usize);
+        nsmbw::player::player::fn_80134700(gprs[3] as usize);
         0
     })
 }
@@ -37084,7 +37084,7 @@ unsafe fn n_80134850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134850(gprs[3] as usize);
+        nsmbw::player::player::fn_80134850(gprs[3] as usize);
         0
     })
 }
@@ -37097,7 +37097,7 @@ unsafe fn n_801348f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_801348f0(gprs[3] as usize))
+        u32::from(nsmbw::player::player::fn_801348f0(gprs[3] as usize))
     })
 }
 
@@ -37109,7 +37109,7 @@ unsafe fn n_80134990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134990(gprs[3] as usize);
+        nsmbw::player::player::fn_80134990(gprs[3] as usize);
         0
     })
 }
@@ -37122,7 +37122,7 @@ unsafe fn n_80134ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_clear_move_bits(gprs[3] as usize);
+        nsmbw::player::player::wm_clear_move_bits(gprs[3] as usize);
         0
     })
 }
@@ -37135,7 +37135,7 @@ unsafe fn n_80134b10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134b10(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80134b10(gprs[3] as usize) as u32
     })
 }
 
@@ -37147,7 +37147,7 @@ unsafe fn n_80134bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134bc0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80134bc0(gprs[3] as usize) as u32
     })
 }
 
@@ -37159,7 +37159,7 @@ unsafe fn n_80134c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_movecliff_effect_a(gprs[3] as usize);
+        nsmbw::player::player::wm_movecliff_effect_a(gprs[3] as usize);
         0
     })
 }
@@ -37172,7 +37172,7 @@ unsafe fn n_80134d30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_movecliff_effect_b(gprs[3] as usize);
+        nsmbw::player::player::wm_movecliff_effect_b(gprs[3] as usize);
         0
     })
 }
@@ -37185,7 +37185,7 @@ unsafe fn n_80134de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80134de0(gprs[3] as usize);
+        nsmbw::player::player::fn_80134de0(gprs[3] as usize);
         0
     })
 }
@@ -37198,7 +37198,7 @@ unsafe fn n_80135070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135070(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::player::player::fn_80135070(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -37211,7 +37211,7 @@ unsafe fn n_80135180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135180(gprs[3] as usize);
+        nsmbw::player::player::fn_80135180(gprs[3] as usize);
         0
     })
 }
@@ -37224,7 +37224,7 @@ unsafe fn n_80135190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135190(gprs[3] as usize);
+        nsmbw::player::player::fn_80135190(gprs[3] as usize);
         0
     })
 }
@@ -37237,7 +37237,7 @@ unsafe fn n_80135220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135220(gprs[3] as usize);
+        nsmbw::player::player::fn_80135220(gprs[3] as usize);
         0
     })
 }
@@ -37250,7 +37250,7 @@ unsafe fn n_801352c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801352c0(gprs[3] as usize);
+        nsmbw::player::player::fn_801352c0(gprs[3] as usize);
         0
     })
 }
@@ -37263,7 +37263,7 @@ unsafe fn n_80135350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135350(gprs[3] as usize);
+        nsmbw::player::player::fn_80135350(gprs[3] as usize);
         0
     })
 }
@@ -37276,7 +37276,7 @@ unsafe fn n_801353b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801353b0(gprs[3] as usize);
+        nsmbw::player::player::fn_801353b0(gprs[3] as usize);
         0
     })
 }
@@ -37289,7 +37289,7 @@ unsafe fn n_80135440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135440(gprs[3] as usize);
+        nsmbw::player::player::fn_80135440(gprs[3] as usize);
         0
     })
 }
@@ -37302,7 +37302,7 @@ unsafe fn n_801354d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801354d0(gprs[3] as usize);
+        nsmbw::player::player::fn_801354d0(gprs[3] as usize);
         0
     })
 }
@@ -37315,7 +37315,7 @@ unsafe fn n_80135720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135720(gprs[3] as usize);
+        nsmbw::player::player::fn_80135720(gprs[3] as usize);
         0
     })
 }
@@ -37328,7 +37328,7 @@ unsafe fn n_80135810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135810(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80135810(gprs[3] as usize) as u32
     })
 }
 
@@ -37340,7 +37340,7 @@ unsafe fn n_801358e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801358e0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801358e0(gprs[3] as usize) as u32
     })
 }
 
@@ -37352,7 +37352,7 @@ unsafe fn n_801359c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801359c0(gprs[3] as usize);
+        nsmbw::player::player::fn_801359c0(gprs[3] as usize);
         0
     })
 }
@@ -37365,7 +37365,7 @@ unsafe fn n_80135c20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135c20(gprs[3] as usize);
+        nsmbw::player::player::fn_80135c20(gprs[3] as usize);
         0
     })
 }
@@ -37378,7 +37378,7 @@ unsafe fn n_80135e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135e70(gprs[3] as usize);
+        nsmbw::player::player::fn_80135e70(gprs[3] as usize);
         0
     })
 }
@@ -37391,7 +37391,7 @@ unsafe fn n_80135ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135ef0(gprs[3] as usize);
+        nsmbw::player::player::fn_80135ef0(gprs[3] as usize);
         0
     })
 }
@@ -37404,7 +37404,7 @@ unsafe fn n_80135f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135f20(gprs[3] as usize);
+        nsmbw::player::player::fn_80135f20(gprs[3] as usize);
         0
     })
 }
@@ -37417,7 +37417,7 @@ unsafe fn n_80135f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135f50(gprs[3] as usize);
+        nsmbw::player::player::fn_80135f50(gprs[3] as usize);
         0
     })
 }
@@ -37430,7 +37430,7 @@ unsafe fn n_80135fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80135fc0(gprs[3] as usize);
+        nsmbw::player::player::fn_80135fc0(gprs[3] as usize);
         0
     })
 }
@@ -37443,7 +37443,7 @@ unsafe fn n_80136000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136000(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80136000(gprs[3] as usize) as u32
     })
 }
 
@@ -37455,7 +37455,7 @@ unsafe fn n_80136190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136190(gprs[3] as usize);
+        nsmbw::player::player::fn_80136190(gprs[3] as usize);
         0
     })
 }
@@ -37468,7 +37468,7 @@ unsafe fn n_80136340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136340(gprs[3] as usize);
+        nsmbw::player::player::fn_80136340(gprs[3] as usize);
         0
     })
 }
@@ -37481,7 +37481,7 @@ unsafe fn n_801363c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801363c0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801363c0(gprs[3] as usize) as u32
     })
 }
 
@@ -37493,7 +37493,7 @@ unsafe fn n_80136650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136650(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80136650(gprs[3] as usize) as u32
     })
 }
 
@@ -37505,7 +37505,7 @@ unsafe fn n_801366e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801366e0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize);
+        nsmbw::player::player::fn_801366e0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -37518,7 +37518,7 @@ unsafe fn n_80136710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136710(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80136710(gprs[3] as usize) as u32
     })
 }
 
@@ -37530,7 +37530,7 @@ unsafe fn n_801367e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801367e0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801367e0(gprs[3] as usize) as u32
     })
 }
 
@@ -37542,7 +37542,7 @@ unsafe fn n_801368f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801368f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801368f0(gprs[3] as usize);
         0
     })
 }
@@ -37555,7 +37555,7 @@ unsafe fn n_80136bb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136bb0(gprs[3] as usize);
+        nsmbw::player::player::fn_80136bb0(gprs[3] as usize);
         0
     })
 }
@@ -37568,7 +37568,7 @@ unsafe fn n_80136c90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136c90(gprs[3] as usize);
+        nsmbw::player::player::fn_80136c90(gprs[3] as usize);
         0
     })
 }
@@ -37581,7 +37581,7 @@ unsafe fn n_80136dd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136dd0(gprs[3] as usize);
+        nsmbw::player::player::fn_80136dd0(gprs[3] as usize);
         0
     })
 }
@@ -37594,7 +37594,7 @@ unsafe fn n_80136ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80136ea0(gprs[3] as usize);
+        nsmbw::player::player::fn_80136ea0(gprs[3] as usize);
         0
     })
 }
@@ -37607,7 +37607,7 @@ unsafe fn n_80137130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137130(gprs[3] as usize);
+        nsmbw::player::player::fn_80137130(gprs[3] as usize);
         0
     })
 }
@@ -37620,7 +37620,7 @@ unsafe fn n_80137230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137230(gprs[3] as usize);
+        nsmbw::player::player::fn_80137230(gprs[3] as usize);
         0
     })
 }
@@ -37633,7 +37633,7 @@ unsafe fn n_80137320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137320(gprs[3] as usize);
+        nsmbw::player::player::fn_80137320(gprs[3] as usize);
         0
     })
 }
@@ -37646,7 +37646,7 @@ unsafe fn n_80137550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137550(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player::fn_80137550(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -37659,7 +37659,7 @@ unsafe fn n_80137590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137590(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player::fn_80137590(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -37672,7 +37672,7 @@ unsafe fn n_801376d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801376d0(gprs[3] as usize);
+        nsmbw::player::player::fn_801376d0(gprs[3] as usize);
         0
     })
 }
@@ -37685,7 +37685,7 @@ unsafe fn n_801377a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801377a0(gprs[3] as usize);
+        nsmbw::player::player::fn_801377a0(gprs[3] as usize);
         0
     })
 }
@@ -37698,7 +37698,7 @@ unsafe fn n_80137800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137800(gprs[3] as usize);
+        nsmbw::player::player::fn_80137800(gprs[3] as usize);
         0
     })
 }
@@ -37711,7 +37711,7 @@ unsafe fn n_801378b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801378b0(gprs[3] as usize);
+        nsmbw::player::player::fn_801378b0(gprs[3] as usize);
         0
     })
 }
@@ -37724,7 +37724,7 @@ unsafe fn n_80137950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137950(gprs[3] as usize);
+        nsmbw::player::player::fn_80137950(gprs[3] as usize);
         0
     })
 }
@@ -37737,7 +37737,7 @@ unsafe fn n_801379b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801379b0(gprs[3] as usize);
+        nsmbw::player::player::fn_801379b0(gprs[3] as usize);
         0
     })
 }
@@ -37750,7 +37750,7 @@ unsafe fn n_801379f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801379f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801379f0(gprs[3] as usize);
         0
     })
 }
@@ -37763,7 +37763,7 @@ unsafe fn n_80137a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137a90(gprs[3] as usize);
+        nsmbw::player::player::fn_80137a90(gprs[3] as usize);
         0
     })
 }
@@ -37776,7 +37776,7 @@ unsafe fn n_80137b20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137b20(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80137b20(gprs[3] as usize) as u32
     })
 }
 
@@ -37788,7 +37788,7 @@ unsafe fn n_80137b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137b60(gprs[3] as usize);
+        nsmbw::player::player::fn_80137b60(gprs[3] as usize);
         0
     })
 }
@@ -37801,7 +37801,7 @@ unsafe fn n_80137c10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137c10(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::player::player::fn_80137c10(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -37813,7 +37813,7 @@ unsafe fn n_80137e20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80137e20(gprs[3] as usize);
+        nsmbw::player::player::fn_80137e20(gprs[3] as usize);
         0
     })
 }
@@ -37826,7 +37826,7 @@ unsafe fn n_801380d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801380d0(gprs[3] as usize);
+        nsmbw::player::player::fn_801380d0(gprs[3] as usize);
         0
     })
 }
@@ -37839,7 +37839,7 @@ unsafe fn n_80138140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138140(gprs[3] as usize);
+        nsmbw::player::player::fn_80138140(gprs[3] as usize);
         0
     })
 }
@@ -37852,7 +37852,7 @@ unsafe fn n_80138510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138510(gprs[3] as usize, gprs[4] as u32, gprs[5] as i16);
+        nsmbw::player::player::fn_80138510(gprs[3] as usize, gprs[4] as u32, gprs[5] as i16);
         0
     })
 }
@@ -37865,7 +37865,7 @@ unsafe fn n_801386b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801386b0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_801386b0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -37878,7 +37878,7 @@ unsafe fn n_80138750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_80138750(gprs[3] as usize))
+        u32::from(nsmbw::player::player::fn_80138750(gprs[3] as usize))
     })
 }
 
@@ -37890,7 +37890,7 @@ unsafe fn n_80138790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138790(gprs[3] as usize);
+        nsmbw::player::player::fn_80138790(gprs[3] as usize);
         0
     })
 }
@@ -37903,7 +37903,7 @@ unsafe fn n_80138990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138990(gprs[3] as usize);
+        nsmbw::player::player::fn_80138990(gprs[3] as usize);
         0
     })
 }
@@ -37916,7 +37916,7 @@ unsafe fn n_80138a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138a90(gprs[3] as usize);
+        nsmbw::player::player::fn_80138a90(gprs[3] as usize);
         0
     })
 }
@@ -37929,7 +37929,7 @@ unsafe fn n_80138d40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138d40(gprs[3] as usize);
+        nsmbw::player::player::fn_80138d40(gprs[3] as usize);
         0
     })
 }
@@ -37942,7 +37942,7 @@ unsafe fn n_80138dd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138dd0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80138dd0(gprs[3] as usize) as u32
     })
 }
 
@@ -37954,7 +37954,7 @@ unsafe fn n_80138e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138e60(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80138e60(gprs[3] as usize) as u32
     })
 }
 
@@ -37966,7 +37966,7 @@ unsafe fn n_80138f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80138f40(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80138f40(gprs[3] as usize) as u32
     })
 }
 
@@ -37978,7 +37978,7 @@ unsafe fn n_80139180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_80139180(gprs[3] as usize))
+        u32::from(nsmbw::player::player::fn_80139180(gprs[3] as usize))
     })
 }
 
@@ -37990,7 +37990,7 @@ unsafe fn n_801391f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801391f0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player::fn_801391f0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -38002,7 +38002,7 @@ unsafe fn n_801393d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801393d0(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::player::player::fn_801393d0(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -38015,7 +38015,7 @@ unsafe fn n_80139420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139420(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_80139420(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -38028,7 +38028,7 @@ unsafe fn n_801394a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801394a0(gprs[3] as usize);
+        nsmbw::player::player::fn_801394a0(gprs[3] as usize);
         0
     })
 }
@@ -38041,7 +38041,7 @@ unsafe fn n_801395c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801395c0(gprs[3] as usize);
+        nsmbw::player::player::fn_801395c0(gprs[3] as usize);
         0
     })
 }
@@ -38054,7 +38054,7 @@ unsafe fn n_80139640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139640(gprs[3] as usize);
+        nsmbw::player::player::fn_80139640(gprs[3] as usize);
         0
     })
 }
@@ -38067,7 +38067,7 @@ unsafe fn n_801396c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801396c0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
+        nsmbw::player::player::fn_801396c0(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as u32) as u32
     })
 }
 
@@ -38079,7 +38079,7 @@ unsafe fn n_801397d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801397d0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player::fn_801397d0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -38091,7 +38091,7 @@ unsafe fn n_80139950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139950(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80139950(gprs[3] as usize) as u32
     })
 }
 
@@ -38103,7 +38103,7 @@ unsafe fn n_801399a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801399a0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_801399a0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -38116,7 +38116,7 @@ unsafe fn n_80139a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139a10(gprs[3] as usize);
+        nsmbw::player::player::fn_80139a10(gprs[3] as usize);
         0
     })
 }
@@ -38129,7 +38129,7 @@ unsafe fn n_80139a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139a90(gprs[3] as usize);
+        nsmbw::player::player::fn_80139a90(gprs[3] as usize);
         0
     })
 }
@@ -38142,7 +38142,7 @@ unsafe fn n_80139b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139b80(gprs[3] as usize);
+        nsmbw::player::player::fn_80139b80(gprs[3] as usize);
         0
     })
 }
@@ -38155,7 +38155,7 @@ unsafe fn n_80139d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139d00(gprs[3] as usize);
+        nsmbw::player::player::fn_80139d00(gprs[3] as usize);
         0
     })
 }
@@ -38168,7 +38168,7 @@ unsafe fn n_80139d80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139d80(gprs[3] as usize);
+        nsmbw::player::player::fn_80139d80(gprs[3] as usize);
         0
     })
 }
@@ -38181,7 +38181,7 @@ unsafe fn n_80139de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139de0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80139de0(gprs[3] as usize) as u32
     })
 }
 
@@ -38193,7 +38193,7 @@ unsafe fn n_80139e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80139e90(gprs[3] as usize);
+        nsmbw::player::player::fn_80139e90(gprs[3] as usize);
         0
     })
 }
@@ -38206,7 +38206,7 @@ unsafe fn n_8013a150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013a150(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player::fn_8013a150(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -38218,7 +38218,7 @@ unsafe fn n_8013a180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013a180(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8013a180(gprs[3] as usize) as u32
     })
 }
 
@@ -38230,7 +38230,7 @@ unsafe fn n_8013a430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013a430(gprs[3] as usize);
+        nsmbw::player::player::fn_8013a430(gprs[3] as usize);
         0
     })
 }
@@ -38243,7 +38243,7 @@ unsafe fn n_8013a540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013a540(gprs[3] as usize);
+        nsmbw::player::player::fn_8013a540(gprs[3] as usize);
         0
     })
 }
@@ -38256,7 +38256,7 @@ unsafe fn n_8013a670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013a670(gprs[3] as usize);
+        nsmbw::player::player::fn_8013a670(gprs[3] as usize);
         0
     })
 }
@@ -38269,7 +38269,7 @@ unsafe fn n_8013a880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013a880(fprs[1][0] as f64, gprs[3] as usize);
+        nsmbw::player::player::fn_8013a880(fprs[1][0] as f64, gprs[3] as usize);
         0
     })
 }
@@ -38282,7 +38282,7 @@ unsafe fn n_8013a920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013a920(gprs[3] as usize);
+        nsmbw::player::player::fn_8013a920(gprs[3] as usize);
         0
     })
 }
@@ -38295,7 +38295,7 @@ unsafe fn n_8013a9d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013a9d0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013a9d0(gprs[3] as usize);
         0
     })
 }
@@ -38308,7 +38308,7 @@ unsafe fn n_8013aa40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013aa40(gprs[3] as usize);
+        nsmbw::player::player::fn_8013aa40(gprs[3] as usize);
         0
     })
 }
@@ -38321,7 +38321,7 @@ unsafe fn n_8013aa90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013aa90(gprs[3] as usize);
+        nsmbw::player::player::fn_8013aa90(gprs[3] as usize);
         0
     })
 }
@@ -38334,7 +38334,7 @@ unsafe fn n_8013aaa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013aaa0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8013aaa0(gprs[3] as usize) as u32
     })
 }
 
@@ -38346,7 +38346,7 @@ unsafe fn n_8013aaf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013aaf0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013aaf0(gprs[3] as usize);
         0
     })
 }
@@ -38359,7 +38359,7 @@ unsafe fn n_8013aba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013aba0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013aba0(gprs[3] as usize);
         0
     })
 }
@@ -38372,7 +38372,7 @@ unsafe fn n_8013b0b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b0b0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_8013b0b0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -38385,7 +38385,7 @@ unsafe fn n_8013b230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b230(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b230(gprs[3] as usize);
         0
     })
 }
@@ -38398,7 +38398,7 @@ unsafe fn n_8013b320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b320(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b320(gprs[3] as usize);
         0
     })
 }
@@ -38411,7 +38411,7 @@ unsafe fn n_8013b3d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b3d0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b3d0(gprs[3] as usize);
         0
     })
 }
@@ -38424,7 +38424,7 @@ unsafe fn n_8013b480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b480(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b480(gprs[3] as usize);
         0
     })
 }
@@ -38437,7 +38437,7 @@ unsafe fn n_8013b550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_8013b550(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::player::player::fn_8013b550(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -38449,7 +38449,7 @@ unsafe fn n_8013b610(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b610(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_8013b610(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -38462,7 +38462,7 @@ unsafe fn n_8013b6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b6c0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b6c0(gprs[3] as usize);
         0
     })
 }
@@ -38475,7 +38475,7 @@ unsafe fn n_8013b7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b7a0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b7a0(gprs[3] as usize);
         0
     })
 }
@@ -38488,7 +38488,7 @@ unsafe fn n_8013b840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b840(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b840(gprs[3] as usize);
         0
     })
 }
@@ -38501,7 +38501,7 @@ unsafe fn n_8013b8c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b8c0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b8c0(gprs[3] as usize);
         0
     })
 }
@@ -38514,7 +38514,7 @@ unsafe fn n_8013b980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b980(gprs[3] as usize);
+        nsmbw::player::player::fn_8013b980(gprs[3] as usize);
         0
     })
 }
@@ -38527,7 +38527,7 @@ unsafe fn n_8013b9c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013b9c0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8013b9c0(gprs[3] as usize) as u32
     })
 }
 
@@ -38539,7 +38539,7 @@ unsafe fn n_8013ba80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013ba80(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8013ba80(gprs[3] as usize) as u32
     })
 }
 
@@ -38551,7 +38551,7 @@ unsafe fn n_8013bb00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013bb00(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8013bb00(gprs[3] as usize) as u32
     })
 }
 
@@ -38563,7 +38563,7 @@ unsafe fn n_8013bb90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013bb90(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_8013bb90(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -38576,7 +38576,7 @@ unsafe fn n_8013bdd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013bdd0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013bdd0(gprs[3] as usize);
         0
     })
 }
@@ -38589,7 +38589,7 @@ unsafe fn n_8013be80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013be80(gprs[3] as usize);
+        nsmbw::player::player::fn_8013be80(gprs[3] as usize);
         0
     })
 }
@@ -38602,7 +38602,7 @@ unsafe fn n_8013bf10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013bf10(gprs[3] as usize);
+        nsmbw::player::player::fn_8013bf10(gprs[3] as usize);
         0
     })
 }
@@ -38615,7 +38615,7 @@ unsafe fn n_8013c1b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c1b0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013c1b0(gprs[3] as usize);
         0
     })
 }
@@ -38628,7 +38628,7 @@ unsafe fn n_8013c280(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c280(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8013c280(gprs[3] as usize) as u32
     })
 }
 
@@ -38640,7 +38640,7 @@ unsafe fn n_8013c380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c380(gprs[3] as usize);
+        nsmbw::player::player::fn_8013c380(gprs[3] as usize);
         0
     })
 }
@@ -38653,7 +38653,7 @@ unsafe fn n_8013c3a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c3a0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013c3a0(gprs[3] as usize);
         0
     })
 }
@@ -38666,7 +38666,7 @@ unsafe fn n_8013c3f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c3f0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013c3f0(gprs[3] as usize);
         0
     })
 }
@@ -38679,7 +38679,7 @@ unsafe fn n_8013c520(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c520(gprs[3] as usize);
+        nsmbw::player::player::fn_8013c520(gprs[3] as usize);
         0
     })
 }
@@ -38692,7 +38692,7 @@ unsafe fn n_8013c5f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c5f0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013c5f0(gprs[3] as usize);
         0
     })
 }
@@ -38705,7 +38705,7 @@ unsafe fn n_8013c660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c660(gprs[3] as usize);
+        nsmbw::player::player::fn_8013c660(gprs[3] as usize);
         0
     })
 }
@@ -38718,7 +38718,7 @@ unsafe fn n_8013c7c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013c7c0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013c7c0(gprs[3] as usize);
         0
     })
 }
@@ -38731,7 +38731,7 @@ unsafe fn n_8013ca80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013ca80(gprs[3] as usize);
+        nsmbw::player::player::fn_8013ca80(gprs[3] as usize);
         0
     })
 }
@@ -38744,7 +38744,7 @@ unsafe fn n_8013cb90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013cb90(gprs[3] as usize);
+        nsmbw::player::player::fn_8013cb90(gprs[3] as usize);
         0
     })
 }
@@ -38757,7 +38757,7 @@ unsafe fn n_8013cc90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013cc90(gprs[3] as usize);
+        nsmbw::player::player::fn_8013cc90(gprs[3] as usize);
         0
     })
 }
@@ -38770,7 +38770,7 @@ unsafe fn n_8013ce00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013ce00(gprs[3] as usize);
+        nsmbw::player::player::fn_8013ce00(gprs[3] as usize);
         0
     })
 }
@@ -38783,7 +38783,7 @@ unsafe fn n_8013cf70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013cf70(gprs[3] as usize);
+        nsmbw::player::player::fn_8013cf70(gprs[3] as usize);
         0
     })
 }
@@ -38796,7 +38796,7 @@ unsafe fn n_8013d010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_sound_stop(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_sound_stop(gprs[3] as usize);
         0
     })
 }
@@ -38809,7 +38809,7 @@ unsafe fn n_8013d060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spinsmoke_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_spinsmoke_effect(gprs[3] as usize);
         0
     })
 }
@@ -38822,7 +38822,7 @@ unsafe fn n_8013d140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spindepart_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_spindepart_effect(gprs[3] as usize);
         0
     })
 }
@@ -38835,7 +38835,7 @@ unsafe fn n_8013d1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_enter(gprs[3] as usize);
+        nsmbw::player::player::wm_spin_enter(gprs[3] as usize);
         0
     })
 }
@@ -38848,7 +38848,7 @@ unsafe fn n_8013d230(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spinjump_effect(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_spinjump_effect(gprs[3] as usize) as u32
     })
 }
 
@@ -38860,7 +38860,7 @@ unsafe fn n_8013d3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_release(gprs[3] as usize);
+        nsmbw::player::player::wm_spin_release(gprs[3] as usize);
         0
     })
 }
@@ -38873,7 +38873,7 @@ unsafe fn n_8013d400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_commit(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_commit(gprs[3] as usize);
         0
     })
 }
@@ -38886,7 +38886,7 @@ unsafe fn n_8013d4e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_state_sound(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_state_sound(gprs[3] as usize);
         0
     })
 }
@@ -38899,7 +38899,7 @@ unsafe fn n_8013d600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_speed_scale(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_speed_scale(gprs[3] as usize);
         0
     })
 }
@@ -38912,7 +38912,7 @@ unsafe fn n_8013d670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_exit_choose(gprs[3] as usize);
+        nsmbw::player::player::wm_spin_exit_choose(gprs[3] as usize);
         0
     })
 }
@@ -38925,7 +38925,7 @@ unsafe fn n_8013d7e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_setup(gprs[3] as usize);
+        nsmbw::player::player::wm_spin_setup(gprs[3] as usize);
         0
     })
 }
@@ -38938,7 +38938,7 @@ unsafe fn n_8013d8f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_clear_player_flags(gprs[3] as usize);
+        nsmbw::player::player::wm_spin_clear_player_flags(gprs[3] as usize);
         0
     })
 }
@@ -38951,7 +38951,7 @@ unsafe fn n_8013d9f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_spin_reset_if_idle(gprs[3] as usize);
+        nsmbw::player::player::wm_spin_reset_if_idle(gprs[3] as usize);
         0
     })
 }
@@ -38964,7 +38964,7 @@ unsafe fn n_8013de40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_enter(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_enter(gprs[3] as usize);
         0
     })
 }
@@ -38977,7 +38977,7 @@ unsafe fn n_8013df50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_update(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_update(gprs[3] as usize);
         0
     })
 }
@@ -38990,7 +38990,7 @@ unsafe fn n_8013e000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_magmawave_transition(gprs[3] as usize);
+        nsmbw::player::player::wm_magmawave_transition(gprs[3] as usize);
         0
     })
 }
@@ -39003,7 +39003,7 @@ unsafe fn n_8013e170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_atitismoke_effect(gprs[3] as usize);
+        nsmbw::player::player::wm_atitismoke_effect(gprs[3] as usize);
         0
     })
 }
@@ -39016,7 +39016,7 @@ unsafe fn n_8013e380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_land_condition_set(gprs[3] as usize);
+        nsmbw::player::player::wm_land_condition_set(gprs[3] as usize);
         0
     })
 }
@@ -39029,7 +39029,7 @@ unsafe fn n_8013e400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_finish(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_finish(gprs[3] as usize);
         0
     })
 }
@@ -39042,7 +39042,7 @@ unsafe fn n_8013e470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_stop_two_states(gprs[3] as usize);
+        nsmbw::player::player::wm_stop_two_states(gprs[3] as usize);
         0
     })
 }
@@ -39055,7 +39055,7 @@ unsafe fn n_8013e4b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_state_machine(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_state_machine(gprs[3] as usize);
         0
     })
 }
@@ -39068,7 +39068,7 @@ unsafe fn n_8013e5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_idle_release(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_idle_release(gprs[3] as usize);
         0
     })
 }
@@ -39081,7 +39081,7 @@ unsafe fn n_8013e6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::wm_landing_gate_test(gprs[3] as usize))
+        u32::from(nsmbw::player::player::wm_landing_gate_test(gprs[3] as usize))
     })
 }
 
@@ -39093,7 +39093,7 @@ unsafe fn n_8013e7c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_gate_timeout(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_gate_timeout(gprs[3] as usize);
         0
     })
 }
@@ -39106,7 +39106,7 @@ unsafe fn n_8013e850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013e850(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_8013e850(gprs[3] as usize) as u32
     })
 }
 
@@ -39118,7 +39118,7 @@ unsafe fn n_8013e920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_recover(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_recover(gprs[3] as usize);
         0
     })
 }
@@ -39131,7 +39131,7 @@ unsafe fn n_8013ea50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_release(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_release(gprs[3] as usize);
         0
     })
 }
@@ -39144,7 +39144,7 @@ unsafe fn n_8013ea90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013ea90(gprs[3] as usize);
+        nsmbw::player::player::fn_8013ea90(gprs[3] as usize);
         0
     })
 }
@@ -39157,7 +39157,7 @@ unsafe fn n_8013ed10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_setup_speed(gprs[3] as usize);
+        nsmbw::player::player::wm_landing_setup_speed(gprs[3] as usize);
         0
     })
 }
@@ -39170,7 +39170,7 @@ unsafe fn n_8013ee00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013ee00(gprs[3] as usize);
+        nsmbw::player::player::fn_8013ee00(gprs[3] as usize);
         0
     })
 }
@@ -39183,7 +39183,7 @@ unsafe fn n_8013ef50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013ef50(gprs[3] as usize);
+        nsmbw::player::player::fn_8013ef50(gprs[3] as usize);
         0
     })
 }
@@ -39196,7 +39196,7 @@ unsafe fn n_8013eff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013eff0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013eff0(gprs[3] as usize);
         0
     })
 }
@@ -39209,7 +39209,7 @@ unsafe fn n_8013f100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_landing_gate_passed(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_landing_gate_passed(gprs[3] as usize) as u32
     })
 }
 
@@ -39221,7 +39221,7 @@ unsafe fn n_8013f1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013f1c0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player::fn_8013f1c0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -39233,7 +39233,7 @@ unsafe fn n_8013f350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013f350(gprs[3] as usize);
+        nsmbw::player::player::fn_8013f350(gprs[3] as usize);
         0
     })
 }
@@ -39246,7 +39246,7 @@ unsafe fn n_8013f570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013f570(gprs[3] as usize);
+        nsmbw::player::player::fn_8013f570(gprs[3] as usize);
         0
     })
 }
@@ -39259,7 +39259,7 @@ unsafe fn n_8013f6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013f6e0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013f6e0(gprs[3] as usize);
         0
     })
 }
@@ -39272,7 +39272,7 @@ unsafe fn n_8013f950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013f950(gprs[3] as usize);
+        nsmbw::player::player::fn_8013f950(gprs[3] as usize);
         0
     })
 }
@@ -39285,7 +39285,7 @@ unsafe fn n_8013f9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013f9a0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013f9a0(gprs[3] as usize);
         0
     })
 }
@@ -39298,7 +39298,7 @@ unsafe fn n_8013fac0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::fn_8013fac0(gprs[3] as usize))
+        u32::from(nsmbw::player::player::fn_8013fac0(gprs[3] as usize))
     })
 }
 
@@ -39310,7 +39310,7 @@ unsafe fn n_8013fb40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013fb40(gprs[3] as usize);
+        nsmbw::player::player::fn_8013fb40(gprs[3] as usize);
         0
     })
 }
@@ -39323,7 +39323,7 @@ unsafe fn n_8013fbb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013fbb0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013fbb0(gprs[3] as usize);
         0
     })
 }
@@ -39336,7 +39336,7 @@ unsafe fn n_8013fbf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013fbf0(gprs[3] as usize);
+        nsmbw::player::player::fn_8013fbf0(gprs[3] as usize);
         0
     })
 }
@@ -39349,7 +39349,7 @@ unsafe fn n_8013fd70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8013fd70(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_8013fd70(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -39362,7 +39362,7 @@ unsafe fn n_80140590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80140590(gprs[3] as usize);
+        nsmbw::player::player::fn_80140590(gprs[3] as usize);
         0
     })
 }
@@ -39375,7 +39375,7 @@ unsafe fn n_80140670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80140670(gprs[3] as usize);
+        nsmbw::player::player::fn_80140670(gprs[3] as usize);
         0
     })
 }
@@ -39388,7 +39388,7 @@ unsafe fn n_801406f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801406f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801406f0(gprs[3] as usize);
         0
     })
 }
@@ -39401,7 +39401,7 @@ unsafe fn n_80140af0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80140af0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player::fn_80140af0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -39413,7 +39413,7 @@ unsafe fn n_80140cd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80140cd0(gprs[3] as usize);
+        nsmbw::player::player::fn_80140cd0(gprs[3] as usize);
         0
     })
 }
@@ -39426,7 +39426,7 @@ unsafe fn n_80140db0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80140db0(gprs[3] as usize);
+        nsmbw::player::player::fn_80140db0(gprs[3] as usize);
         0
     })
 }
@@ -39439,7 +39439,7 @@ unsafe fn n_80140e10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80140e10(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80140e10(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -39452,7 +39452,7 @@ unsafe fn n_80140ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80140ee0(gprs[3] as usize);
+        nsmbw::player::player::fn_80140ee0(gprs[3] as usize);
         0
     })
 }
@@ -39465,7 +39465,7 @@ unsafe fn n_80140ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80140ff0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80140ff0(gprs[3] as usize) as u32
     })
 }
 
@@ -39477,7 +39477,7 @@ unsafe fn n_80141140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141140(gprs[3] as usize);
+        nsmbw::player::player::fn_80141140(gprs[3] as usize);
         0
     })
 }
@@ -39490,7 +39490,7 @@ unsafe fn n_80141460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141460(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80141460(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -39503,7 +39503,7 @@ unsafe fn n_801414c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801414c0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_801414c0(gprs[3] as usize) as u32
     })
 }
 
@@ -39515,7 +39515,7 @@ unsafe fn n_80141640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141640(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::player::player::fn_80141640(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -39528,7 +39528,7 @@ unsafe fn n_801416f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801416f0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player::fn_801416f0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -39540,7 +39540,7 @@ unsafe fn n_80141a60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141a60(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player::fn_80141a60(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -39552,7 +39552,7 @@ unsafe fn n_80141bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141bf0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player::fn_80141bf0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -39564,7 +39564,7 @@ unsafe fn n_80141e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141e30(gprs[3] as usize);
+        nsmbw::player::player::fn_80141e30(gprs[3] as usize);
         0
     })
 }
@@ -39577,7 +39577,7 @@ unsafe fn n_80141e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141e90(gprs[3] as usize);
+        nsmbw::player::player::fn_80141e90(gprs[3] as usize);
         0
     })
 }
@@ -39590,7 +39590,7 @@ unsafe fn n_80141ee0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141ee0(gprs[3] as usize);
+        nsmbw::player::player::fn_80141ee0(gprs[3] as usize);
         0
     })
 }
@@ -39603,7 +39603,7 @@ unsafe fn n_80141f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141f40(gprs[3] as usize);
+        nsmbw::player::player::fn_80141f40(gprs[3] as usize);
         0
     })
 }
@@ -39616,7 +39616,7 @@ unsafe fn n_80141f70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141f70(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_80141f70(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -39629,7 +39629,7 @@ unsafe fn n_80141fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80141fd0(gprs[3] as usize);
+        nsmbw::player::player::fn_80141fd0(gprs[3] as usize);
         0
     })
 }
@@ -39642,7 +39642,7 @@ unsafe fn n_80142030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80142030(gprs[3] as usize);
+        nsmbw::player::player::fn_80142030(gprs[3] as usize);
         0
     })
 }
@@ -39655,7 +39655,7 @@ unsafe fn n_80142580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_motion_table(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_motion_table(gprs[3] as usize) as u32
     })
 }
 
@@ -39667,7 +39667,7 @@ unsafe fn n_80142660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80142660(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::player::player::fn_80142660(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -39680,7 +39680,7 @@ unsafe fn n_801434c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801434c0(gprs[3] as usize);
+        nsmbw::player::player::fn_801434c0(gprs[3] as usize);
         0
     })
 }
@@ -39693,7 +39693,7 @@ unsafe fn n_801434e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801434e0(gprs[3] as usize);
+        nsmbw::player::player::fn_801434e0(gprs[3] as usize);
         0
     })
 }
@@ -39706,7 +39706,7 @@ unsafe fn n_80143530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80143530(gprs[3] as usize);
+        nsmbw::player::player::fn_80143530(gprs[3] as usize);
         0
     })
 }
@@ -39719,7 +39719,7 @@ unsafe fn n_801435e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801435e0(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::player::player::fn_801435e0(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -39732,7 +39732,7 @@ unsafe fn n_801436f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801436f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801436f0(gprs[3] as usize);
         0
     })
 }
@@ -39745,7 +39745,7 @@ unsafe fn n_80143790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_actor_reset_effects(gprs[3] as usize);
+        nsmbw::player::player::wm_actor_reset_effects(gprs[3] as usize);
         0
     })
 }
@@ -39758,7 +39758,7 @@ unsafe fn n_80144030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_update_held_item(gprs[3] as usize);
+        nsmbw::player::player::wm_update_held_item(gprs[3] as usize);
         0
     })
 }
@@ -39771,7 +39771,7 @@ unsafe fn n_80144110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80144110(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::player::player::fn_80144110(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -39783,7 +39783,7 @@ unsafe fn n_801442b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801442b0(gprs[3] as usize);
+        nsmbw::player::player::fn_801442b0(gprs[3] as usize);
         0
     })
 }
@@ -39796,7 +39796,7 @@ unsafe fn n_801446e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801446e0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player::fn_801446e0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -39808,7 +39808,7 @@ unsafe fn n_80144b20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80144b20(gprs[3] as usize);
+        nsmbw::player::player::fn_80144b20(gprs[3] as usize);
         0
     })
 }
@@ -39821,7 +39821,7 @@ unsafe fn n_80144d50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80144d50() as u32
+        nsmbw::scenes::sc_stage::fn_80144d50() as u32
     })
 }
 
@@ -39833,7 +39833,7 @@ unsafe fn n_80145040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80145040(gprs[3] as usize);
+        nsmbw::player::player::fn_80145040(gprs[3] as usize);
         0
     })
 }
@@ -39846,7 +39846,7 @@ unsafe fn n_801451f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801451f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801451f0(gprs[3] as usize);
         0
     })
 }
@@ -39859,7 +39859,7 @@ unsafe fn n_80145650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80145650(gprs[3] as usize);
+        nsmbw::player::player::fn_80145650(gprs[3] as usize);
         0
     })
 }
@@ -39872,7 +39872,7 @@ unsafe fn n_80145980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_actor_scaled_vector(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::wm_actor_scaled_vector(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -39885,7 +39885,7 @@ unsafe fn n_801459b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801459b0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::player::player::fn_801459b0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -39898,7 +39898,7 @@ unsafe fn n_80145bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_start_anim(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player::wm_start_anim(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -39911,7 +39911,7 @@ unsafe fn n_80145c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_stop_anim(gprs[3] as usize);
+        nsmbw::player::player::wm_stop_anim(gprs[3] as usize);
         0
     })
 }
@@ -39924,7 +39924,7 @@ unsafe fn n_80145cc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_anim_frame_update(gprs[3] as usize);
+        nsmbw::player::player::wm_anim_frame_update(gprs[3] as usize);
         0
     })
 }
@@ -39937,7 +39937,7 @@ unsafe fn n_80145e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_set_flag_c1_if_active(gprs[3] as usize);
+        nsmbw::player::player::wm_set_flag_c1_if_active(gprs[3] as usize);
         0
     })
 }
@@ -39950,7 +39950,7 @@ unsafe fn n_801461d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801461d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::player::player::fn_801461d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
     })
 }
 
@@ -39962,7 +39962,7 @@ unsafe fn n_801465d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801465d0(gprs[3] as usize);
+        nsmbw::player::player::fn_801465d0(gprs[3] as usize);
         0
     })
 }
@@ -39975,7 +39975,7 @@ unsafe fn n_801466d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_set_scale_constants(gprs[3] as usize);
+        nsmbw::player::player::wm_set_scale_constants(gprs[3] as usize);
         0
     })
 }
@@ -39988,7 +39988,7 @@ unsafe fn n_80146700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_set_anim_table_pointers(gprs[3] as usize);
+        nsmbw::player::player::wm_set_anim_table_pointers(gprs[3] as usize);
         0
     })
 }
@@ -40001,7 +40001,7 @@ unsafe fn n_80146740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_set_motion_table(gprs[3] as usize);
+        nsmbw::player::player::wm_set_motion_table(gprs[3] as usize);
         0
     })
 }
@@ -40014,7 +40014,7 @@ unsafe fn n_80146770(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_get_motion_table(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_get_motion_table(gprs[3] as usize) as u32
     })
 }
 
@@ -40026,7 +40026,7 @@ unsafe fn n_80146e20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80146e20(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::player::player::fn_80146e20(fprs[1][0] as f64, fprs[2][0] as f64, gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -40038,7 +40038,7 @@ unsafe fn n_80146f00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80146f00(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80146f00(gprs[3] as usize) as u32
     })
 }
 
@@ -40050,7 +40050,7 @@ unsafe fn n_80146fa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80146fa0(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80146fa0(gprs[3] as usize) as u32
     })
 }
 
@@ -40062,7 +40062,7 @@ unsafe fn n_80147040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80147040(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80147040(gprs[3] as usize) as u32
     })
 }
 
@@ -40074,7 +40074,7 @@ unsafe fn n_80147100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80147100(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80147100(gprs[3] as usize) as u32
     })
 }
 
@@ -40086,7 +40086,7 @@ unsafe fn n_80147250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_set_mode_byte(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::player::player::wm_set_mode_byte(gprs[3] as usize, gprs[4] as u8);
         0
     })
 }
@@ -40099,7 +40099,7 @@ unsafe fn n_801472d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_set_action_and_sound(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::player::player::wm_set_action_and_sound(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -40112,7 +40112,7 @@ unsafe fn n_801472f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801472f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801472f0(gprs[3] as usize);
         0
     })
 }
@@ -40125,7 +40125,7 @@ unsafe fn n_801474b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801474b0(gprs[3] as usize);
+        nsmbw::player::player::fn_801474b0(gprs[3] as usize);
         0
     })
 }
@@ -40138,7 +40138,7 @@ unsafe fn n_801474f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_801474f0(gprs[3] as usize);
+        nsmbw::player::player::fn_801474f0(gprs[3] as usize);
         0
     })
 }
@@ -40151,7 +40151,7 @@ unsafe fn n_80147560(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80147560(gprs[3] as usize);
+        nsmbw::player::player::fn_80147560(gprs[3] as usize);
         0
     })
 }
@@ -40164,7 +40164,7 @@ unsafe fn n_80147700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80147700(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::player::player::fn_80147700(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -40176,7 +40176,7 @@ unsafe fn n_80147820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80147820(gprs[3] as usize);
+        nsmbw::player::player::fn_80147820(gprs[3] as usize);
         0
     })
 }
@@ -40189,7 +40189,7 @@ unsafe fn n_80147a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80147a80(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80147a80(gprs[3] as usize) as u32
     })
 }
 
@@ -40201,7 +40201,7 @@ unsafe fn n_80147b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_80147b60(gprs[3] as usize) as u32
+        nsmbw::player::player::fn_80147b60(gprs[3] as usize) as u32
     })
 }
 
@@ -40213,7 +40213,7 @@ unsafe fn n_8014a260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_map_object_free(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player::wm_map_object_free(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -40225,7 +40225,7 @@ unsafe fn n_8014a2c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_map_object_free_b(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::player::wm_map_object_free_b(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -40237,7 +40237,7 @@ unsafe fn n_8014a4f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_map_child_chain(gprs[3] as usize) as u32
+        nsmbw::player::player::wm_map_child_chain(gprs[3] as usize) as u32
     })
 }
 
@@ -40249,7 +40249,7 @@ unsafe fn n_8014a5d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::wm_map_object_name_matches(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::player::player::wm_map_object_name_matches(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -40261,7 +40261,7 @@ unsafe fn n_8014a690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8014a690(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::player::fn_8014a690(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -40274,7 +40274,7 @@ unsafe fn n_8014a6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8014a6c0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::player::player::fn_8014a6c0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -40287,7 +40287,7 @@ unsafe fn n_8014a960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_map_object_refresh(gprs[3] as usize) as u32
+        nsmbw::player::ply_ice::wm_map_object_refresh(gprs[3] as usize) as u32
     })
 }
 
@@ -40299,7 +40299,7 @@ unsafe fn n_8014aaf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8014aaf0(gprs[3] as usize);
+        nsmbw::player::ply_ice::fn_8014aaf0(gprs[3] as usize);
         0
     })
 }
@@ -40312,7 +40312,7 @@ unsafe fn n_8014ac10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8014ac10(gprs[3] as usize);
+        nsmbw::player::ply_ice::fn_8014ac10(gprs[3] as usize);
         0
     })
 }
@@ -40325,7 +40325,7 @@ unsafe fn n_8014ae30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_map_object_exit_effect(gprs[3] as usize);
+        nsmbw::player::ply_ice::wm_map_object_exit_effect(gprs[3] as usize);
         0
     })
 }
@@ -40338,7 +40338,7 @@ unsafe fn n_8014aef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_map_object_exit_effect_b(gprs[3] as usize);
+        nsmbw::player::ply_ice::wm_map_object_exit_effect_b(gprs[3] as usize);
         0
     })
 }
@@ -40351,7 +40351,7 @@ unsafe fn n_8014afc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::worldmap::wm_map_object_exit_if_flagged(gprs[3] as usize))
+        u32::from(nsmbw::player::ply_ice::wm_map_object_exit_if_flagged(gprs[3] as usize))
     })
 }
 
@@ -40363,7 +40363,7 @@ unsafe fn n_8014b000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8014b000(gprs[3] as usize);
+        nsmbw::player::ply_ice::fn_8014b000(gprs[3] as usize);
         0
     })
 }
@@ -40376,7 +40376,7 @@ unsafe fn n_8014b020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8014b020(gprs[3] as usize);
+        nsmbw::player::ply_ice::fn_8014b020(gprs[3] as usize);
         0
     })
 }
@@ -40389,7 +40389,7 @@ unsafe fn n_8014b040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8014b040(gprs[3] as usize);
+        nsmbw::player::ply_ice::fn_8014b040(gprs[3] as usize);
         0
     })
 }
@@ -40402,7 +40402,7 @@ unsafe fn n_8014b060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_player_update_transform(gprs[3] as usize) as u32
+        nsmbw::player::ply_ice::wm_player_update_transform(gprs[3] as usize) as u32
     })
 }
 
@@ -40414,7 +40414,7 @@ unsafe fn n_8014b470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::wm_player_free(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::player::yoshi::yoshi::wm_player_free(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -40426,7 +40426,7 @@ unsafe fn n_80154550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::yoshi::fn_80154550(gprs[3] as usize) as u32
+        nsmbw::player::yoshi::yoshi::fn_80154550(gprs[3] as usize) as u32
     })
 }
 
@@ -40438,7 +40438,7 @@ unsafe fn n_80154630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::game::yoshi::fn_80154630(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::player::yoshi::yoshi::fn_80154630(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -46188,7 +46188,7 @@ unsafe fn n_800105b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800105b0() as u32
+        nsmbw::world_map::sc_w_map::fn_800105b0() as u32
     })
 }
 
@@ -46200,7 +46200,7 @@ unsafe fn n_80010690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80010690(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80010690(gprs[3] as usize);
         0
     })
 }
@@ -46213,7 +46213,7 @@ unsafe fn n_80010800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80010800(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80010800(gprs[3] as usize);
         0
     })
 }
@@ -46226,7 +46226,7 @@ unsafe fn n_80010950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80010950(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80010950(gprs[3] as usize);
         0
     })
 }
@@ -46239,7 +46239,7 @@ unsafe fn n_80010b50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80010b50(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::world_map::course_select_guide::fn_80010b50(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -46252,7 +46252,7 @@ unsafe fn n_80010dd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80010dd0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80010dd0(gprs[3] as usize);
         0
     })
 }
@@ -46265,7 +46265,7 @@ unsafe fn n_80011660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011660(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011660(gprs[3] as usize);
         0
     })
 }
@@ -46278,7 +46278,7 @@ unsafe fn n_80011740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011740(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011740(gprs[3] as usize);
         0
     })
 }
@@ -46291,7 +46291,7 @@ unsafe fn n_800117b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800117b0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800117b0(gprs[3] as usize);
         0
     })
 }
@@ -46304,7 +46304,7 @@ unsafe fn n_80011800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011800(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011800(gprs[3] as usize);
         0
     })
 }
@@ -46317,7 +46317,7 @@ unsafe fn n_800118b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800118b0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800118b0(gprs[3] as usize);
         0
     })
 }
@@ -46330,7 +46330,7 @@ unsafe fn n_80011950(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011950(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011950(gprs[3] as usize);
         0
     })
 }
@@ -46343,7 +46343,7 @@ unsafe fn n_80011a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011a10(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011a10(gprs[3] as usize);
         0
     })
 }
@@ -46356,7 +46356,7 @@ unsafe fn n_80011a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011a80(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011a80(gprs[3] as usize);
         0
     })
 }
@@ -46369,7 +46369,7 @@ unsafe fn n_80011ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011ad0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011ad0(gprs[3] as usize);
         0
     })
 }
@@ -46382,7 +46382,7 @@ unsafe fn n_80011b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011b80(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011b80(gprs[3] as usize);
         0
     })
 }
@@ -46395,7 +46395,7 @@ unsafe fn n_80011c20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011c20(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011c20(gprs[3] as usize);
         0
     })
 }
@@ -46408,7 +46408,7 @@ unsafe fn n_80011ce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011ce0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011ce0(gprs[3] as usize);
         0
     })
 }
@@ -46421,7 +46421,7 @@ unsafe fn n_80011d50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011d50(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011d50(gprs[3] as usize);
         0
     })
 }
@@ -46434,7 +46434,7 @@ unsafe fn n_80011da0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011da0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011da0(gprs[3] as usize);
         0
     })
 }
@@ -46447,7 +46447,7 @@ unsafe fn n_80011e50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011e50(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011e50(gprs[3] as usize);
         0
     })
 }
@@ -46460,7 +46460,7 @@ unsafe fn n_80011ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011ef0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011ef0(gprs[3] as usize);
         0
     })
 }
@@ -46473,7 +46473,7 @@ unsafe fn n_80011fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80011fb0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80011fb0(gprs[3] as usize);
         0
     })
 }
@@ -46486,7 +46486,7 @@ unsafe fn n_80012020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80012020(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80012020(gprs[3] as usize);
         0
     })
 }
@@ -46499,7 +46499,7 @@ unsafe fn n_80012070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80012070(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80012070(gprs[3] as usize);
         0
     })
 }
@@ -46512,7 +46512,7 @@ unsafe fn n_80012170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80012170(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80012170(gprs[3] as usize);
         0
     })
 }
@@ -46525,7 +46525,7 @@ unsafe fn n_80012240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80012240(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80012240(gprs[3] as usize);
         0
     })
 }
@@ -46538,7 +46538,7 @@ unsafe fn n_80012330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80012330(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80012330(gprs[3] as usize);
         0
     })
 }
@@ -46551,7 +46551,7 @@ unsafe fn n_800123c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800123c0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800123c0(gprs[3] as usize);
         0
     })
 }
@@ -46564,7 +46564,7 @@ unsafe fn n_800124b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800124b0(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_800124b0(gprs[3] as usize);
         0
     })
 }
@@ -46577,7 +46577,7 @@ unsafe fn n_80012500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80012500(gprs[3] as usize);
+        nsmbw::world_map::course_select_guide::fn_80012500(gprs[3] as usize);
         0
     })
 }
@@ -46590,7 +46590,7 @@ unsafe fn n_80012940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80012940(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::world_map::course_select_guide::fn_80012940(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -46603,7 +46603,7 @@ unsafe fn n_80012970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80012970(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::world_map::course_select_guide::fn_80012970(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -46616,7 +46616,7 @@ unsafe fn n_80014630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80014630(gprs[3] as usize) as u32
+        nsmbw::stage::panel_obj_list::fn_80014630(gprs[3] as usize) as u32
     })
 }
 
@@ -46628,7 +46628,7 @@ unsafe fn n_80014670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::ui::hud::fn_80014670(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::panel_obj_list::fn_80014670(gprs[3] as usize) as f64);
         0
     })
 }
@@ -46641,7 +46641,7 @@ unsafe fn n_80014680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::ui::hud::fn_80014680(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::panel_obj_list::fn_80014680(gprs[3] as usize) as f64);
         0
     })
 }
@@ -46654,7 +46654,7 @@ unsafe fn n_80014690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::ui::hud::fn_80014690(gprs[3] as usize) as f64);
+        hle_os::set_native_f1(nsmbw::stage::panel_obj_list::fn_80014690(gprs[3] as usize) as f64);
         0
     })
 }
@@ -46667,7 +46667,7 @@ unsafe fn n_800146c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800146c0(gprs[3] as usize) as u32
+        nsmbw::stage::panel_obj_list::fn_800146c0(gprs[3] as usize) as u32
     })
 }
 
@@ -46679,7 +46679,7 @@ unsafe fn n_800148f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800148f0(gprs[3] as usize);
+        nsmbw::stage::panel_obj_mgr::fn_800148f0(gprs[3] as usize);
         0
     })
 }
@@ -46692,7 +46692,7 @@ unsafe fn n_80014f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80014f10(gprs[3] as usize) as u32
+        nsmbw::hud::small_score::fn_80014f10(gprs[3] as usize) as u32
     })
 }
 
@@ -46704,7 +46704,7 @@ unsafe fn n_80014f80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80014f80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::hud::small_score::fn_80014f80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -46716,7 +46716,7 @@ unsafe fn n_80014ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80014ff0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::hud::small_score::fn_80014ff0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -46728,7 +46728,7 @@ unsafe fn n_80015160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015160(gprs[3] as usize);
+        nsmbw::hud::small_score::fn_80015160(gprs[3] as usize);
         0
     })
 }
@@ -46741,7 +46741,7 @@ unsafe fn n_800151d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800151d0(gprs[3] as usize);
+        nsmbw::hud::small_score::fn_800151d0(gprs[3] as usize);
         0
     })
 }
@@ -46754,7 +46754,7 @@ unsafe fn n_800151f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800151f0(gprs[3] as usize);
+        nsmbw::hud::small_score::fn_800151f0(gprs[3] as usize);
         0
     })
 }
@@ -46767,7 +46767,7 @@ unsafe fn n_80015200(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015200(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::hud::small_score::fn_80015200(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -46780,7 +46780,7 @@ unsafe fn n_80015210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015210(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::hud::small_score::fn_80015210(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -46793,7 +46793,7 @@ unsafe fn n_800153b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800153b0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::hud::small_score::fn_800153b0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -46806,7 +46806,7 @@ unsafe fn n_800154e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800154e0(gprs[3] as usize);
+        nsmbw::hud::small_score::fn_800154e0(gprs[3] as usize);
         0
     })
 }
@@ -46819,7 +46819,7 @@ unsafe fn n_80015580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015580(gprs[3] as usize);
+        nsmbw::hud::small_score::fn_80015580(gprs[3] as usize);
         0
     })
 }
@@ -46832,7 +46832,7 @@ unsafe fn n_80015780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015780(gprs[3] as usize);
+        nsmbw::hud::small_score::fn_80015780(gprs[3] as usize);
         0
     })
 }
@@ -46845,7 +46845,7 @@ unsafe fn n_80015ce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015ce0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32);
+        nsmbw::hud::small_score::fn_80015ce0(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32, gprs[6] as u32);
         0
     })
 }
@@ -46858,7 +46858,7 @@ unsafe fn n_80015d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015d60(gprs[3] as usize) as u32
+        nsmbw::menus::warning_battery::fn_80015d60(gprs[3] as usize) as u32
     })
 }
 
@@ -46870,7 +46870,7 @@ unsafe fn n_80015e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015e80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_battery::fn_80015e80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -46882,7 +46882,7 @@ unsafe fn n_80015f90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80015f90(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_battery::fn_80015f90(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -46894,7 +46894,7 @@ unsafe fn n_80016020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016020(gprs[3] as usize) as u32
+        nsmbw::menus::warning_battery::fn_80016020(gprs[3] as usize) as u32
     })
 }
 
@@ -46906,7 +46906,7 @@ unsafe fn n_80016210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016210(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_80016210(gprs[3] as usize);
         0
     })
 }
@@ -46919,7 +46919,7 @@ unsafe fn n_800162c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800162c0(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_800162c0(gprs[3] as usize);
         0
     })
 }
@@ -46932,7 +46932,7 @@ unsafe fn n_800162e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800162e0(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_800162e0(gprs[3] as usize);
         0
     })
 }
@@ -46945,7 +46945,7 @@ unsafe fn n_80016300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016300(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_80016300(gprs[3] as usize);
         0
     })
 }
@@ -46958,7 +46958,7 @@ unsafe fn n_800163f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800163f0(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_800163f0(gprs[3] as usize);
         0
     })
 }
@@ -46971,7 +46971,7 @@ unsafe fn n_80016430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016430(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_80016430(gprs[3] as usize);
         0
     })
 }
@@ -46984,7 +46984,7 @@ unsafe fn n_800166b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800166b0(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_800166b0(gprs[3] as usize);
         0
     })
 }
@@ -46997,7 +46997,7 @@ unsafe fn n_800167b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800167b0(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_800167b0(gprs[3] as usize);
         0
     })
 }
@@ -47010,7 +47010,7 @@ unsafe fn n_800167f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800167f0(gprs[3] as usize);
+        nsmbw::menus::warning_battery::fn_800167f0(gprs[3] as usize);
         0
     })
 }
@@ -47023,7 +47023,7 @@ unsafe fn n_80016870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016870(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::menus::warning_battery::fn_80016870(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -47036,7 +47036,7 @@ unsafe fn n_80016a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016a20(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_battery::fn_80016a20(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47049,7 +47049,7 @@ unsafe fn n_80016a50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016a50(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_battery::fn_80016a50(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47062,7 +47062,7 @@ unsafe fn n_80016e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016e80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_battery::fn_80016e80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47074,7 +47074,7 @@ unsafe fn n_80016f70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80016f70(gprs[3] as usize) as u32
+        nsmbw::menus::warning_error_info::fn_80016f70(gprs[3] as usize) as u32
     })
 }
 
@@ -47086,7 +47086,7 @@ unsafe fn n_800171f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800171f0(gprs[3] as usize) as u32
+        nsmbw::menus::warning_error_info::fn_800171f0(gprs[3] as usize) as u32
     })
 }
 
@@ -47098,7 +47098,7 @@ unsafe fn n_80017340(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017340(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017340(gprs[3] as usize);
         0
     })
 }
@@ -47111,7 +47111,7 @@ unsafe fn n_80017440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017440(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017440(gprs[3] as usize);
         0
     })
 }
@@ -47124,7 +47124,7 @@ unsafe fn n_800174c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800174c0(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_800174c0(gprs[3] as usize);
         0
     })
 }
@@ -47137,7 +47137,7 @@ unsafe fn n_800175c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800175c0(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_800175c0(gprs[3] as usize);
         0
     })
 }
@@ -47150,7 +47150,7 @@ unsafe fn n_80017630(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017630(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017630(gprs[3] as usize);
         0
     })
 }
@@ -47163,7 +47163,7 @@ unsafe fn n_80017910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017910(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017910(gprs[3] as usize);
         0
     })
 }
@@ -47176,7 +47176,7 @@ unsafe fn n_80017a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017a10(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017a10(gprs[3] as usize);
         0
     })
 }
@@ -47189,7 +47189,7 @@ unsafe fn n_80017a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017a90(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017a90(gprs[3] as usize);
         0
     })
 }
@@ -47202,7 +47202,7 @@ unsafe fn n_80017b20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017b20(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017b20(gprs[3] as usize);
         0
     })
 }
@@ -47215,7 +47215,7 @@ unsafe fn n_80017d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017d60(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017d60(gprs[3] as usize);
         0
     })
 }
@@ -47228,7 +47228,7 @@ unsafe fn n_80017de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80017de0(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80017de0(gprs[3] as usize);
         0
     })
 }
@@ -47241,7 +47241,7 @@ unsafe fn n_80018060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80018060(gprs[3] as usize);
+        nsmbw::menus::warning_error_info::fn_80018060(gprs[3] as usize);
         0
     })
 }
@@ -47254,7 +47254,7 @@ unsafe fn n_800182d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800182d0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_error_info::fn_800182d0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47267,7 +47267,7 @@ unsafe fn n_80018300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80018300(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_error_info::fn_80018300(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47280,7 +47280,7 @@ unsafe fn n_80018ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80018ca0(gprs[3] as usize) as u32
+        nsmbw::menus::warning_nunchuk::fn_80018ca0(gprs[3] as usize) as u32
     })
 }
 
@@ -47292,7 +47292,7 @@ unsafe fn n_80018d90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80018d90(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_nunchuk::fn_80018d90(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47304,7 +47304,7 @@ unsafe fn n_80018f20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80018f20(gprs[3] as usize) as u32
+        nsmbw::menus::warning_nunchuk::fn_80018f20(gprs[3] as usize) as u32
     })
 }
 
@@ -47316,7 +47316,7 @@ unsafe fn n_80019110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019110(gprs[3] as usize);
+        nsmbw::menus::warning_nunchuk::fn_80019110(gprs[3] as usize);
         0
     })
 }
@@ -47329,7 +47329,7 @@ unsafe fn n_80019500(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019500(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_nunchuk::fn_80019500(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47342,7 +47342,7 @@ unsafe fn n_80019530(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019530(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_nunchuk::fn_80019530(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47355,7 +47355,7 @@ unsafe fn n_800198a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800198a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_nunchuk::fn_800198a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47367,7 +47367,7 @@ unsafe fn n_80019a40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019a40(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_other::fn_80019a40(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47379,7 +47379,7 @@ unsafe fn n_80019a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019a80(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_other::fn_80019a80(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47391,7 +47391,7 @@ unsafe fn n_80019b90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019b90(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_other::fn_80019b90(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47403,7 +47403,7 @@ unsafe fn n_80019d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019d70(gprs[3] as usize);
+        nsmbw::menus::warning_other::fn_80019d70(gprs[3] as usize);
         0
     })
 }
@@ -47416,7 +47416,7 @@ unsafe fn n_80019de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019de0(gprs[3] as usize);
+        nsmbw::menus::warning_other::fn_80019de0(gprs[3] as usize);
         0
     })
 }
@@ -47429,7 +47429,7 @@ unsafe fn n_80019e00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019e00(gprs[3] as usize);
+        nsmbw::menus::warning_other::fn_80019e00(gprs[3] as usize);
         0
     })
 }
@@ -47442,7 +47442,7 @@ unsafe fn n_80019e30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019e30(gprs[3] as usize);
+        nsmbw::menus::warning_other::fn_80019e30(gprs[3] as usize);
         0
     })
 }
@@ -47455,7 +47455,7 @@ unsafe fn n_80019ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019ef0(gprs[3] as usize);
+        nsmbw::menus::warning_other::fn_80019ef0(gprs[3] as usize);
         0
     })
 }
@@ -47468,7 +47468,7 @@ unsafe fn n_80019fc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80019fc0(gprs[3] as usize);
+        nsmbw::menus::warning_other::fn_80019fc0(gprs[3] as usize);
         0
     })
 }
@@ -47481,7 +47481,7 @@ unsafe fn n_8001a010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a010(gprs[3] as usize);
+        nsmbw::menus::warning_other::fn_8001a010(gprs[3] as usize);
         0
     })
 }
@@ -47494,7 +47494,7 @@ unsafe fn n_8001a080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a080(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::menus::warning_other::fn_8001a080(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -47507,7 +47507,7 @@ unsafe fn n_8001a0a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a0a0(gprs[3] as usize);
+        nsmbw::menus::warning_other::fn_8001a0a0(gprs[3] as usize);
         0
     })
 }
@@ -47520,7 +47520,7 @@ unsafe fn n_8001a0b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a0b0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::menus::warning_other::fn_8001a0b0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -47532,7 +47532,7 @@ unsafe fn n_8001a220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a220(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_other::fn_8001a220(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47545,7 +47545,7 @@ unsafe fn n_8001a250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a250(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_other::fn_8001a250(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47558,7 +47558,7 @@ unsafe fn n_8001a5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a5c0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_other::fn_8001a5c0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47570,7 +47570,7 @@ unsafe fn n_8001a6b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a6b0(gprs[3] as usize) as u32
+        nsmbw::menus::warning_yo_ko::fn_8001a6b0(gprs[3] as usize) as u32
     })
 }
 
@@ -47582,7 +47582,7 @@ unsafe fn n_8001a760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a760(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_yo_ko::fn_8001a760(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47594,7 +47594,7 @@ unsafe fn n_8001a7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a7a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_yo_ko::fn_8001a7a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47606,7 +47606,7 @@ unsafe fn n_8001a8b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a8b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_yo_ko::fn_8001a8b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47618,7 +47618,7 @@ unsafe fn n_8001a930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001a930(gprs[3] as usize) as u32
+        nsmbw::menus::warning_yo_ko::fn_8001a930(gprs[3] as usize) as u32
     })
 }
 
@@ -47630,7 +47630,7 @@ unsafe fn n_8001aa90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001aa90(gprs[3] as usize);
+        nsmbw::menus::warning_yo_ko::fn_8001aa90(gprs[3] as usize);
         0
     })
 }
@@ -47643,7 +47643,7 @@ unsafe fn n_8001ab00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ab00(gprs[3] as usize);
+        nsmbw::menus::warning_yo_ko::fn_8001ab00(gprs[3] as usize);
         0
     })
 }
@@ -47656,7 +47656,7 @@ unsafe fn n_8001ab20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ab20(gprs[3] as usize);
+        nsmbw::menus::warning_yo_ko::fn_8001ab20(gprs[3] as usize);
         0
     })
 }
@@ -47669,7 +47669,7 @@ unsafe fn n_8001ab50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ab50(gprs[3] as usize);
+        nsmbw::menus::warning_yo_ko::fn_8001ab50(gprs[3] as usize);
         0
     })
 }
@@ -47682,7 +47682,7 @@ unsafe fn n_8001ac10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ac10(gprs[3] as usize);
+        nsmbw::menus::warning_yo_ko::fn_8001ac10(gprs[3] as usize);
         0
     })
 }
@@ -47695,7 +47695,7 @@ unsafe fn n_8001ad00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ad00(gprs[3] as usize);
+        nsmbw::menus::warning_yo_ko::fn_8001ad00(gprs[3] as usize);
         0
     })
 }
@@ -47708,7 +47708,7 @@ unsafe fn n_8001ad70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ad70(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::menus::warning_yo_ko::fn_8001ad70(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -47721,7 +47721,7 @@ unsafe fn n_8001ad90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ad90(gprs[3] as usize);
+        nsmbw::menus::warning_yo_ko::fn_8001ad90(gprs[3] as usize);
         0
     })
 }
@@ -47734,7 +47734,7 @@ unsafe fn n_8001ada0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ada0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::menus::warning_yo_ko::fn_8001ada0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -47746,7 +47746,7 @@ unsafe fn n_8001af10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001af10(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_yo_ko::fn_8001af10(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47759,7 +47759,7 @@ unsafe fn n_8001af40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001af40(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::menus::warning_yo_ko::fn_8001af40(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47772,7 +47772,7 @@ unsafe fn n_8001b2b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001b2b0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::menus::warning_yo_ko::fn_8001b2b0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47784,7 +47784,7 @@ unsafe fn n_8001b3a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001b3a0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::wipe_circle::fn_8001b3a0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -47796,7 +47796,7 @@ unsafe fn n_8001b470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001b470(gprs[3] as usize) as u32
+        nsmbw::stage::wipe_circle::fn_8001b470(gprs[3] as usize) as u32
     })
 }
 
@@ -47808,7 +47808,7 @@ unsafe fn n_8001b580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001b580(gprs[3] as usize) as u32
+        nsmbw::stage::wipe_circle::fn_8001b580(gprs[3] as usize) as u32
     })
 }
 
@@ -47820,7 +47820,7 @@ unsafe fn n_8001b620(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001b620(gprs[3] as usize);
+        nsmbw::stage::wipe_circle::fn_8001b620(gprs[3] as usize);
         0
     })
 }
@@ -47833,7 +47833,7 @@ unsafe fn n_8001b920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001b920(gprs[3] as usize);
+        nsmbw::stage::wipe_circle::fn_8001b920(gprs[3] as usize);
         0
     })
 }
@@ -47846,7 +47846,7 @@ unsafe fn n_8001ba20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ba20(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::stage::wipe_circle::fn_8001ba20(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -47859,7 +47859,7 @@ unsafe fn n_8001bb90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001bb90(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::wipe_dokan::fn_8001bb90(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -47871,7 +47871,7 @@ unsafe fn n_8001bc60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001bc60(gprs[3] as usize) as u32
+        nsmbw::stage::wipe_dokan::fn_8001bc60(gprs[3] as usize) as u32
     })
 }
 
@@ -47883,7 +47883,7 @@ unsafe fn n_8001bf20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8001bf20())
+        u32::from(nsmbw::stage::wipe_dokan::fn_8001bf20())
     })
 }
 
@@ -47895,7 +47895,7 @@ unsafe fn n_8001c170(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001c170(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::wipe_kuppa::fn_8001c170(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -47907,7 +47907,7 @@ unsafe fn n_8001c240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001c240(gprs[3] as usize) as u32
+        nsmbw::stage::wipe_kuppa::fn_8001c240(gprs[3] as usize) as u32
     })
 }
 
@@ -47919,7 +47919,7 @@ unsafe fn n_8001c690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001c690(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::stage::wipe_mario::fn_8001c690(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -47931,7 +47931,7 @@ unsafe fn n_8001c760(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001c760(gprs[3] as usize) as u32
+        nsmbw::stage::wipe_mario::fn_8001c760(gprs[3] as usize) as u32
     })
 }
 
@@ -47943,7 +47943,7 @@ unsafe fn n_8001d710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001d710(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::bosses::boss_demo::fn_8001d710(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -47955,7 +47955,7 @@ unsafe fn n_8001d850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001d850(gprs[3] as usize) as u32
+        nsmbw::bosses::boss_demo::fn_8001d850(gprs[3] as usize) as u32
     })
 }
 
@@ -47967,7 +47967,7 @@ unsafe fn n_8001d930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8001d930(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::bosses::boss_demo::fn_8001d930(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -47979,7 +47979,7 @@ unsafe fn n_8001d9f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001d9f0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::boss_demo::fn_8001d9f0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -47992,7 +47992,7 @@ unsafe fn n_8001da20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001da20(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::bosses::boss_demo::fn_8001da20(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -48005,7 +48005,7 @@ unsafe fn n_8001db30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001db30(gprs[3] as usize);
+        nsmbw::enemies::bullet::fn_8001db30(gprs[3] as usize);
         0
     })
 }
@@ -48018,7 +48018,7 @@ unsafe fn n_8001e5a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001e5a0(gprs[3] as usize);
+        nsmbw::enemies::bullet::fn_8001e5a0(gprs[3] as usize);
         0
     })
 }
@@ -48031,7 +48031,7 @@ unsafe fn n_8001e6f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8001e6f0(gprs[3] as usize))
+        u32::from(nsmbw::enemies::bullet::fn_8001e6f0(gprs[3] as usize))
     })
 }
 
@@ -48043,7 +48043,7 @@ unsafe fn n_8001e790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001e790(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::bullet::fn_8001e790(fprs[1][0] as f32, gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -48056,7 +48056,7 @@ unsafe fn n_8001f380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001f380(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::bullet::fn_8001f380(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48068,7 +48068,7 @@ unsafe fn n_8001f4c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001f4c0(gprs[3] as usize) as u32
+        nsmbw::enemies::bullet::fn_8001f4c0(gprs[3] as usize) as u32
     })
 }
 
@@ -48080,7 +48080,7 @@ unsafe fn n_8001f5a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8001f5a0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::bullet::fn_8001f5a0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -48092,7 +48092,7 @@ unsafe fn n_8001f660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001f660(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::bullet::fn_8001f660(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -48105,7 +48105,7 @@ unsafe fn n_8001f690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001f690(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::bullet::fn_8001f690(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -48118,7 +48118,7 @@ unsafe fn n_8001f6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001f6c0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::stage::big_pile_mng::fn_8001f6c0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -48130,7 +48130,7 @@ unsafe fn n_8001f740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001f740(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::stage::big_pile_mng::fn_8001f740(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -48143,7 +48143,7 @@ unsafe fn n_8001f800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001f800(gprs[3] as usize);
+        nsmbw::stage::big_pile_mng::fn_8001f800(gprs[3] as usize);
         0
     })
 }
@@ -48156,7 +48156,7 @@ unsafe fn n_8001f8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001f8a0(gprs[3] as usize);
+        nsmbw::stage::big_pile_mng::fn_8001f8a0(gprs[3] as usize);
         0
     })
 }
@@ -48169,7 +48169,7 @@ unsafe fn n_8001fa70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001fa70(gprs[3] as usize);
+        nsmbw::enemies::big_pile::fn_8001fa70(gprs[3] as usize);
         0
     })
 }
@@ -48182,7 +48182,7 @@ unsafe fn n_8001fd40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001fd40(gprs[3] as usize);
+        nsmbw::enemies::big_pile::fn_8001fd40(gprs[3] as usize);
         0
     })
 }
@@ -48195,7 +48195,7 @@ unsafe fn n_8001ff90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8001ff90(gprs[3] as usize);
+        nsmbw::enemies::big_pile::fn_8001ff90(gprs[3] as usize);
         0
     })
 }
@@ -48208,7 +48208,7 @@ unsafe fn n_80020000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020000() as u32
+        nsmbw::enemies::big_pile::fn_80020000() as u32
     })
 }
 
@@ -48220,7 +48220,7 @@ unsafe fn n_80020020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020020(gprs[3] as usize);
+        nsmbw::enemies::big_pile::fn_80020020(gprs[3] as usize);
         0
     })
 }
@@ -48233,7 +48233,7 @@ unsafe fn n_80020070(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020070();
+        nsmbw::enemies::big_pile::fn_80020070();
         0
     })
 }
@@ -48246,7 +48246,7 @@ unsafe fn n_80020100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020100(gprs[3] as usize) as u32
+        nsmbw::enemies::big_pile::fn_80020100(gprs[3] as usize) as u32
     })
 }
 
@@ -48258,7 +48258,7 @@ unsafe fn n_800203c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800203c0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::big_pile::fn_800203c0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -48271,7 +48271,7 @@ unsafe fn n_80020440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020440(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::enemies::big_pile::fn_80020440(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
     })
 }
 
@@ -48283,7 +48283,7 @@ unsafe fn n_800204d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800204d0();
+        nsmbw::enemies::big_pile::fn_800204d0();
         0
     })
 }
@@ -48296,7 +48296,7 @@ unsafe fn n_80020640(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::ui::hud::fn_80020640(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::enemies::big_pile::fn_80020640(gprs[3] as usize, gprs[4] as u32) as f64);
         0
     })
 }
@@ -48309,7 +48309,7 @@ unsafe fn n_80020850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020850(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::stage::big_pile_mng::fn_80020850(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48321,7 +48321,7 @@ unsafe fn n_80020910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020910(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::blocks::block_base::fn_80020910(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -48334,7 +48334,7 @@ unsafe fn n_80020aa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020aa0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::objects::blocks::block_base::fn_80020aa0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -48346,7 +48346,7 @@ unsafe fn n_80020bf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020bf0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::blocks::block_base::fn_80020bf0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -48359,7 +48359,7 @@ unsafe fn n_80020e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020e70(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::blocks::block_base::fn_80020e70(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -48372,7 +48372,7 @@ unsafe fn n_80020ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020ea0(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::objects::blocks::block_base::fn_80020ea0(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -48385,7 +48385,7 @@ unsafe fn n_80020ed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020ed0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
+        nsmbw::objects::blocks::block_base::fn_80020ed0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8);
         0
     })
 }
@@ -48398,7 +48398,7 @@ unsafe fn n_80020f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80020f40(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8) as u32
+        nsmbw::objects::blocks::block_base::fn_80020f40(gprs[3] as usize, gprs[4] as usize, gprs[5] as u8) as u32
     })
 }
 
@@ -48410,7 +48410,7 @@ unsafe fn n_80021100(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021100(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8);
+        nsmbw::objects::blocks::block_base::fn_80021100(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8);
         0
     })
 }
@@ -48423,7 +48423,7 @@ unsafe fn n_800212c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800212c0(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::block_base::fn_800212c0(gprs[3] as usize) as u32
     })
 }
 
@@ -48435,7 +48435,7 @@ unsafe fn n_800214f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800214f0(gprs[3] as usize);
+        nsmbw::objects::blocks::block_base::fn_800214f0(gprs[3] as usize);
         0
     })
 }
@@ -48448,7 +48448,7 @@ unsafe fn n_80021600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021600(gprs[3] as usize);
+        nsmbw::objects::blocks::block_base::fn_80021600(gprs[3] as usize);
         0
     })
 }
@@ -48461,7 +48461,7 @@ unsafe fn n_80021740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021740(gprs[3] as usize);
+        nsmbw::objects::blocks::block_base::fn_80021740(gprs[3] as usize);
         0
     })
 }
@@ -48474,7 +48474,7 @@ unsafe fn n_80021780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021780(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::block_base::fn_80021780(gprs[3] as usize) as u32
     })
 }
 
@@ -48486,7 +48486,7 @@ unsafe fn n_800217f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800217f0(gprs[3] as usize);
+        nsmbw::objects::blocks::block_base::fn_800217f0(gprs[3] as usize);
         0
     })
 }
@@ -48499,7 +48499,7 @@ unsafe fn n_80021a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021a20(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::objects::blocks::block_base::fn_80021a20(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -48512,7 +48512,7 @@ unsafe fn n_80021ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_80021ab0(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::objects::blocks::block_base::fn_80021ab0(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -48524,7 +48524,7 @@ unsafe fn n_80021b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021b30(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::block_base::fn_80021b30(gprs[3] as usize) as u32
     })
 }
 
@@ -48536,7 +48536,7 @@ unsafe fn n_80021bd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021bd0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::blocks::block_base::fn_80021bd0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -48549,7 +48549,7 @@ unsafe fn n_80021c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021c80(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::blocks::block_base::fn_80021c80(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -48562,7 +48562,7 @@ unsafe fn n_80021ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021ea0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::blocks::block_base::fn_80021ea0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -48575,7 +48575,7 @@ unsafe fn n_80021f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80021f50(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::blocks::block_base::fn_80021f50(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -48588,7 +48588,7 @@ unsafe fn n_80022180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_80022180(gprs[3] as usize, gprs[4] as i8))
+        u32::from(nsmbw::objects::blocks::block_base::fn_80022180(gprs[3] as usize, gprs[4] as i8))
     })
 }
 
@@ -48600,7 +48600,7 @@ unsafe fn n_800221e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800221e0(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::objects::blocks::block_base::fn_800221e0(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -48613,7 +48613,7 @@ unsafe fn n_80022370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80022370(gprs[3] as usize, gprs[4] as i32, gprs[5] as u8) as u32
+        nsmbw::objects::blocks::block_base::fn_80022370(gprs[3] as usize, gprs[4] as i32, gprs[5] as u8) as u32
     })
 }
 
@@ -48625,7 +48625,7 @@ unsafe fn n_80022390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80022390() as u32
+        nsmbw::objects::blocks::block_base::fn_80022390() as u32
     })
 }
 
@@ -48637,7 +48637,7 @@ unsafe fn n_800223c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800223c0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::objects::blocks::block_base::fn_800223c0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -48649,7 +48649,7 @@ unsafe fn n_80022490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80022490(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8, gprs[7] as u32, gprs[8] as u32);
+        nsmbw::objects::blocks::block_base::fn_80022490(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u8, gprs[7] as u32, gprs[8] as u32);
         0
     })
 }
@@ -48662,7 +48662,7 @@ unsafe fn n_80022810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80022810(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::objects::blocks::block_base::fn_80022810(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -48675,7 +48675,7 @@ unsafe fn n_800238c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800238c0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::blocks::block_base::fn_800238c0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48687,7 +48687,7 @@ unsafe fn n_80023920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80023920(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::blocks::block_base::fn_80023920(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48699,7 +48699,7 @@ unsafe fn n_80023a60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80023a60(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::block_base::fn_80023a60(gprs[3] as usize) as u32
     })
 }
 
@@ -48711,7 +48711,7 @@ unsafe fn n_80023b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_80023b40(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::objects::blocks::block_base::fn_80023b40(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -48723,7 +48723,7 @@ unsafe fn n_80023c00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80023c00(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::blocks::block_base::fn_80023c00(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -48736,7 +48736,7 @@ unsafe fn n_80023c30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80023c30(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::blocks::block_base::fn_80023c30(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -48749,7 +48749,7 @@ unsafe fn n_80023f80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80023f80(gprs[3] as usize);
+        nsmbw::enemies::bro_base::fn_80023f80(gprs[3] as usize);
         0
     })
 }
@@ -48762,7 +48762,7 @@ unsafe fn n_80024150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024150(gprs[3] as usize) as u32
+        nsmbw::enemies::bro_base::fn_80024150(gprs[3] as usize) as u32
     })
 }
 
@@ -48774,7 +48774,7 @@ unsafe fn n_80024190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024190(gprs[3] as usize);
+        nsmbw::enemies::bro_base::fn_80024190(gprs[3] as usize);
         0
     })
 }
@@ -48787,7 +48787,7 @@ unsafe fn n_800242c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800242c0(gprs[3] as usize);
+        nsmbw::enemies::bro_base::fn_800242c0(gprs[3] as usize);
         0
     })
 }
@@ -48800,7 +48800,7 @@ unsafe fn n_80024720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024720(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::enemies::bro_base::fn_80024720(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -48812,7 +48812,7 @@ unsafe fn n_80024c20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024c20(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::ice_info::fn_80024c20(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48824,7 +48824,7 @@ unsafe fn n_80024c60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_80024c60(gprs[3] as usize))
+        u32::from(nsmbw::enemies::bro_base::fn_80024c60(gprs[3] as usize))
     })
 }
 
@@ -48836,7 +48836,7 @@ unsafe fn n_80024de0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024de0(gprs[3] as usize);
+        nsmbw::enemies::bro_base::fn_80024de0(gprs[3] as usize);
         0
     })
 }
@@ -48849,7 +48849,7 @@ unsafe fn n_80024e80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024e80(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, fprs[1][0] as f32);
+        nsmbw::enemies::bro_base::fn_80024e80(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -48862,7 +48862,7 @@ unsafe fn n_80024f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024f10(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::enemies::bro_base::fn_80024f10(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -48875,7 +48875,7 @@ unsafe fn n_80024f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024f40(gprs[3] as usize);
+        nsmbw::enemies::bro_base::fn_80024f40(gprs[3] as usize);
         0
     })
 }
@@ -48888,7 +48888,7 @@ unsafe fn n_80024f60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80024f60(gprs[3] as usize);
+        nsmbw::enemies::bro_base::fn_80024f60(gprs[3] as usize);
         0
     })
 }
@@ -48901,7 +48901,7 @@ unsafe fn n_80025800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80025800(gprs[3] as usize);
+        nsmbw::enemies::bro_base::fn_80025800(gprs[3] as usize);
         0
     })
 }
@@ -48914,7 +48914,7 @@ unsafe fn n_80025f60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80025f60(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::ef::fn_80025f60(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48926,7 +48926,7 @@ unsafe fn n_80026080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80026080(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::m3d::fn_80026080(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48938,7 +48938,7 @@ unsafe fn n_800260c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800260c0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::m3d::fn_800260c0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48950,7 +48950,7 @@ unsafe fn n_80026850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80026850(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::bro_base::fn_80026850(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -48962,7 +48962,7 @@ unsafe fn n_800269b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800269b0(gprs[3] as usize) as u32
+        nsmbw::enemies::bro_base::fn_800269b0(gprs[3] as usize) as u32
     })
 }
 
@@ -48974,7 +48974,7 @@ unsafe fn n_80026a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_80026a90(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::bro_base::fn_80026a90(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -48986,7 +48986,7 @@ unsafe fn n_80026b50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80026b50(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::bro_base::fn_80026b50(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -48999,7 +48999,7 @@ unsafe fn n_80026b80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80026b80(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::bro_base::fn_80026b80(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49012,7 +49012,7 @@ unsafe fn n_80026bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_80026bc0(gprs[3] as usize))
+        u32::from(nsmbw::enemies::common::carry::fn_80026bc0(gprs[3] as usize))
     })
 }
 
@@ -49024,7 +49024,7 @@ unsafe fn n_80026c00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80026c00(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::enemies::common::carry::fn_80026c00(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -49036,7 +49036,7 @@ unsafe fn n_80026ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80026ca0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::enemies::common::carry::fn_80026ca0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -49049,7 +49049,7 @@ unsafe fn n_80026fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80026fb0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::carry::fn_80026fb0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49061,7 +49061,7 @@ unsafe fn n_800270f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800270f0(gprs[3] as usize) as u32
+        nsmbw::enemies::common::carry::fn_800270f0(gprs[3] as usize) as u32
     })
 }
 
@@ -49073,7 +49073,7 @@ unsafe fn n_800271d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_800271d0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::common::carry::fn_800271d0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -49085,7 +49085,7 @@ unsafe fn n_80027290(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80027290(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::common::carry::fn_80027290(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49098,7 +49098,7 @@ unsafe fn n_800272c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800272c0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::common::carry::fn_800272c0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49111,7 +49111,7 @@ unsafe fn n_800275f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800275f0(gprs[3] as usize);
+        nsmbw::objects::coins::coin_main::fn_800275f0(gprs[3] as usize);
         0
     })
 }
@@ -49124,7 +49124,7 @@ unsafe fn n_80027a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80027a70(gprs[3] as usize) as u32
+        nsmbw::objects::coins::coin_main::fn_80027a70(gprs[3] as usize) as u32
     })
 }
 
@@ -49136,7 +49136,7 @@ unsafe fn n_80027d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80027d00(gprs[3] as usize);
+        nsmbw::objects::coins::coin_main::fn_80027d00(gprs[3] as usize);
         0
     })
 }
@@ -49149,7 +49149,7 @@ unsafe fn n_800281c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800281c0(gprs[3] as usize) as u32
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_800281c0(gprs[3] as usize) as u32
     })
 }
 
@@ -49161,7 +49161,7 @@ unsafe fn n_800282a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800282a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::piranha_plant_pipe_base::fn_800282a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49173,7 +49173,7 @@ unsafe fn n_800282e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800282e0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::piranha_plant_pipe_base::fn_800282e0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49185,7 +49185,7 @@ unsafe fn n_80028370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80028370(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::m3d::fn_80028370(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49197,7 +49197,7 @@ unsafe fn n_800286f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800286f0(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_800286f0(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -49210,7 +49210,7 @@ unsafe fn n_80028780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80028780(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_80028780(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -49223,7 +49223,7 @@ unsafe fn n_80028930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80028930(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32);
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_80028930(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
@@ -49236,7 +49236,7 @@ unsafe fn n_80028b60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80028b60(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32);
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_80028b60(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
@@ -49249,7 +49249,7 @@ unsafe fn n_80028d90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80028d90(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_80028d90(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -49262,7 +49262,7 @@ unsafe fn n_800295a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800295a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_800295a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49274,7 +49274,7 @@ unsafe fn n_80029600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80029600(gprs[3] as usize);
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_80029600(gprs[3] as usize);
         0
     })
 }
@@ -49287,7 +49287,7 @@ unsafe fn n_8002a740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002a740(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_8002a740(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49299,7 +49299,7 @@ unsafe fn n_8002a7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002a7a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_8002a7a0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49311,7 +49311,7 @@ unsafe fn n_8002a940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002a940(gprs[3] as usize) as u32
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_8002a940(gprs[3] as usize) as u32
     })
 }
 
@@ -49323,7 +49323,7 @@ unsafe fn n_8002aa20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8002aa20(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::fire_piranha_plant_pipe::fn_8002aa20(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -49335,7 +49335,7 @@ unsafe fn n_8002aae0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002aae0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_8002aae0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49348,7 +49348,7 @@ unsafe fn n_8002ab10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ab10(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::fire_piranha_plant_pipe::fn_8002ab10(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49361,7 +49361,7 @@ unsafe fn n_8002ab40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ab40(gprs[3] as u32) as u32
+        nsmbw::enemies::door::fn_8002ab40(gprs[3] as u32) as u32
     })
 }
 
@@ -49373,7 +49373,7 @@ unsafe fn n_8002aba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002aba0(gprs[3] as u32) as u32
+        nsmbw::enemies::door::fn_8002aba0(gprs[3] as u32) as u32
     })
 }
 
@@ -49385,7 +49385,7 @@ unsafe fn n_8002ac00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ac00(gprs[3] as u32);
+        nsmbw::enemies::door::fn_8002ac00(gprs[3] as u32);
         0
     })
 }
@@ -49398,7 +49398,7 @@ unsafe fn n_8002ac40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ac40(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::door::fn_8002ac40(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -49411,7 +49411,7 @@ unsafe fn n_8002ac90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ac90(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::door::fn_8002ac90(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -49424,7 +49424,7 @@ unsafe fn n_8002ad70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ad70(gprs[3] as usize) as u32
+        nsmbw::enemies::door::fn_8002ad70(gprs[3] as usize) as u32
     })
 }
 
@@ -49436,7 +49436,7 @@ unsafe fn n_8002add0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002add0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::enemies::door::fn_8002add0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -49448,7 +49448,7 @@ unsafe fn n_8002afd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002afd0(gprs[3] as usize);
+        nsmbw::enemies::door::fn_8002afd0(gprs[3] as usize);
         0
     })
 }
@@ -49461,7 +49461,7 @@ unsafe fn n_8002b110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002b110(gprs[3] as usize) as u32
+        nsmbw::enemies::door::fn_8002b110(gprs[3] as usize) as u32
     })
 }
 
@@ -49473,7 +49473,7 @@ unsafe fn n_8002b180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002b180(gprs[3] as usize);
+        nsmbw::enemies::door::fn_8002b180(gprs[3] as usize);
         0
     })
 }
@@ -49486,7 +49486,7 @@ unsafe fn n_8002b3c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002b3c0(gprs[3] as usize) as u32
+        nsmbw::enemies::door::fn_8002b3c0(gprs[3] as usize) as u32
     })
 }
 
@@ -49498,7 +49498,7 @@ unsafe fn n_8002b490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002b490(gprs[3] as usize);
+        nsmbw::enemies::door::fn_8002b490(gprs[3] as usize);
         0
     })
 }
@@ -49511,7 +49511,7 @@ unsafe fn n_8002b510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002b510(gprs[3] as usize);
+        nsmbw::enemies::door::fn_8002b510(gprs[3] as usize);
         0
     })
 }
@@ -49524,7 +49524,7 @@ unsafe fn n_8002b590(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002b590(gprs[3] as usize);
+        nsmbw::enemies::door::fn_8002b590(gprs[3] as usize);
         0
     })
 }
@@ -49537,7 +49537,7 @@ unsafe fn n_8002b690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002b690(gprs[3] as usize);
+        nsmbw::enemies::door::fn_8002b690(gprs[3] as usize);
         0
     })
 }
@@ -49550,7 +49550,7 @@ unsafe fn n_8002b780(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002b780(gprs[3] as usize);
+        nsmbw::enemies::door::fn_8002b780(gprs[3] as usize);
         0
     })
 }
@@ -49563,7 +49563,7 @@ unsafe fn n_8002bcc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002bcc0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::door::fn_8002bcc0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49575,7 +49575,7 @@ unsafe fn n_8002bde0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002bde0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::door::fn_8002bde0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49588,7 +49588,7 @@ unsafe fn n_8002be10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002be10(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::door::fn_8002be10(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49601,7 +49601,7 @@ unsafe fn n_8002be60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002be60(gprs[3] as usize, fprs[1][0] as f32);
+        nsmbw::enemies::piranha_plant_pipe::fn_8002be60(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -49614,7 +49614,7 @@ unsafe fn n_8002c370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002c370(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::piranha_plant_pipe::fn_8002c370(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49626,7 +49626,7 @@ unsafe fn n_8002c7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002c7f0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::piranha_plant_pipe::fn_8002c7f0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49638,7 +49638,7 @@ unsafe fn n_8002c970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002c970(gprs[3] as usize) as u32
+        nsmbw::enemies::piranha_plant_pipe::fn_8002c970(gprs[3] as usize) as u32
     })
 }
 
@@ -49650,7 +49650,7 @@ unsafe fn n_8002ca50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8002ca50(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::piranha_plant_pipe::fn_8002ca50(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -49662,7 +49662,7 @@ unsafe fn n_8002cb10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002cb10(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::piranha_plant_pipe::fn_8002cb10(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49675,7 +49675,7 @@ unsafe fn n_8002cb40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002cb40(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::piranha_plant_pipe::fn_8002cb40(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49688,7 +49688,7 @@ unsafe fn n_8002cd10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002cd10(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002cd10(gprs[3] as usize);
         0
     })
 }
@@ -49701,7 +49701,7 @@ unsafe fn n_8002cd70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002cd70(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002cd70(gprs[3] as usize);
         0
     })
 }
@@ -49714,7 +49714,7 @@ unsafe fn n_8002cf80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002cf80(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002cf80(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -49727,7 +49727,7 @@ unsafe fn n_8002cfd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002cfd0(gprs[3] as usize) as u32
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002cfd0(gprs[3] as usize) as u32
     })
 }
 
@@ -49739,7 +49739,7 @@ unsafe fn n_8002d0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002d0c0(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002d0c0(gprs[3] as usize);
         0
     })
 }
@@ -49752,7 +49752,7 @@ unsafe fn n_8002d260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002d260(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002d260(gprs[3] as usize);
         0
     })
 }
@@ -49765,7 +49765,7 @@ unsafe fn n_8002d480(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002d480(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002d480(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -49777,7 +49777,7 @@ unsafe fn n_8002dab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002dab0() as u32
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002dab0() as u32
     })
 }
 
@@ -49789,7 +49789,7 @@ unsafe fn n_8002db10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002db10(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002db10(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -49802,7 +49802,7 @@ unsafe fn n_8002dcb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002dcb0(gprs[3] as usize) as u32
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002dcb0(gprs[3] as usize) as u32
     })
 }
 
@@ -49814,7 +49814,7 @@ unsafe fn n_8002de80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002de80(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002de80(gprs[3] as usize);
         0
     })
 }
@@ -49827,7 +49827,7 @@ unsafe fn n_8002e250(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002e250(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002e250(gprs[3] as usize);
         0
     })
 }
@@ -49840,7 +49840,7 @@ unsafe fn n_8002e440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002e440(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002e440(gprs[3] as usize);
         0
     })
 }
@@ -49853,7 +49853,7 @@ unsafe fn n_8002ec10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ec10(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002ec10(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -49865,7 +49865,7 @@ unsafe fn n_8002ed50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ed50(gprs[3] as usize) as u32
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002ed50(gprs[3] as usize) as u32
     })
 }
 
@@ -49877,7 +49877,7 @@ unsafe fn n_8002ee30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8002ee30(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::enemies::piranha_plant_pipe_base::fn_8002ee30(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -49889,7 +49889,7 @@ unsafe fn n_8002eef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002eef0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002eef0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49902,7 +49902,7 @@ unsafe fn n_8002ef20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002ef20(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::piranha_plant_pipe_base::fn_8002ef20(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -49915,7 +49915,7 @@ unsafe fn n_8002f0e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002f0e0(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_8002f0e0(gprs[3] as usize);
         0
     })
 }
@@ -49928,7 +49928,7 @@ unsafe fn n_8002f3f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002f3f0(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_8002f3f0(gprs[3] as usize);
         0
     })
 }
@@ -49941,7 +49941,7 @@ unsafe fn n_8002f540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002f540(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_8002f540(gprs[3] as usize);
         0
     })
 }
@@ -49954,7 +49954,7 @@ unsafe fn n_8002f730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002f730(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_8002f730(gprs[3] as usize);
         0
     })
 }
@@ -49967,7 +49967,7 @@ unsafe fn n_8002f910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002f910(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::enemies::piranha_plant_ground_base::fn_8002f910(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -49980,7 +49980,7 @@ unsafe fn n_8002f970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002f970(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::enemies::piranha_plant_ground_base::fn_8002f970(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -49992,7 +49992,7 @@ unsafe fn n_8002fa50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8002fa50(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::enemies::piranha_plant_ground_base::fn_8002fa50(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -50004,7 +50004,7 @@ unsafe fn n_80030140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80030140(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::enemies::piranha_plant_ground_base::fn_80030140(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -50017,7 +50017,7 @@ unsafe fn n_800301b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800301b0(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_800301b0(gprs[3] as usize);
         0
     })
 }
@@ -50030,7 +50030,7 @@ unsafe fn n_80030310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80030310(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::enemies::piranha_plant_ground_base::fn_80030310(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -50043,7 +50043,7 @@ unsafe fn n_80030440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80030440(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_80030440(gprs[3] as usize);
         0
     })
 }
@@ -50056,7 +50056,7 @@ unsafe fn n_80030540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80030540(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_80030540(gprs[3] as usize);
         0
     })
 }
@@ -50069,7 +50069,7 @@ unsafe fn n_80030680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80030680(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_80030680(gprs[3] as usize);
         0
     })
 }
@@ -50082,7 +50082,7 @@ unsafe fn n_80030910(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80030910(gprs[3] as usize);
+        nsmbw::enemies::piranha_plant_ground_base::fn_80030910(gprs[3] as usize);
         0
     })
 }
@@ -50095,7 +50095,7 @@ unsafe fn n_80030e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80030e90(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::piranha_plant_ground_base::fn_80030e90(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -50107,7 +50107,7 @@ unsafe fn n_80030fe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80030fe0(gprs[3] as usize) as u32
+        nsmbw::enemies::piranha_plant_ground_base::fn_80030fe0(gprs[3] as usize) as u32
     })
 }
 
@@ -50119,7 +50119,7 @@ unsafe fn n_800310c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_800310c0(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::enemies::piranha_plant_ground_base::fn_800310c0(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -50131,7 +50131,7 @@ unsafe fn n_80031180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80031180(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::piranha_plant_ground_base::fn_80031180(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50144,7 +50144,7 @@ unsafe fn n_800311b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800311b0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::piranha_plant_ground_base::fn_800311b0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50157,7 +50157,7 @@ unsafe fn n_800319a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800319a0(gprs[3] as usize) as u32
+        nsmbw::enemies::goomba_base::fn_800319a0(gprs[3] as usize) as u32
     })
 }
 
@@ -50169,7 +50169,7 @@ unsafe fn n_80031a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80031a30(gprs[3] as usize);
+        nsmbw::enemies::goomba_base::fn_80031a30(gprs[3] as usize);
         0
     })
 }
@@ -50182,7 +50182,7 @@ unsafe fn n_80031b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80031b30(gprs[3] as usize);
+        nsmbw::enemies::goomba_base::fn_80031b30(gprs[3] as usize);
         0
     })
 }
@@ -50195,7 +50195,7 @@ unsafe fn n_80031b70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80031b70(gprs[3] as usize);
+        nsmbw::enemies::goomba_base::fn_80031b70(gprs[3] as usize);
         0
     })
 }
@@ -50208,7 +50208,7 @@ unsafe fn n_80031cc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80031cc0(gprs[3] as usize);
+        nsmbw::enemies::goomba_base::fn_80031cc0(gprs[3] as usize);
         0
     })
 }
@@ -50221,7 +50221,7 @@ unsafe fn n_80031df0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80031df0(gprs[3] as usize);
+        nsmbw::enemies::goomba_base::fn_80031df0(gprs[3] as usize);
         0
     })
 }
@@ -50234,7 +50234,7 @@ unsafe fn n_80032300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80032300(gprs[3] as usize);
+        nsmbw::enemies::goomba_base::fn_80032300(gprs[3] as usize);
         0
     })
 }
@@ -50247,7 +50247,7 @@ unsafe fn n_80032a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80032a30(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::framework::ef::fn_80032a30(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -50259,7 +50259,7 @@ unsafe fn n_80032e90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80032e90(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::goomba_base::fn_80032e90(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -50271,7 +50271,7 @@ unsafe fn n_80032fe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80032fe0(gprs[3] as usize) as u32
+        nsmbw::enemies::goomba_base::fn_80032fe0(gprs[3] as usize) as u32
     })
 }
 
@@ -50283,7 +50283,7 @@ unsafe fn n_800330c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_800330c0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::goomba_base::fn_800330c0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -50295,7 +50295,7 @@ unsafe fn n_80033180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80033180(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::goomba_base::fn_80033180(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50308,7 +50308,7 @@ unsafe fn n_800331b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800331b0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::goomba_base::fn_800331b0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50321,7 +50321,7 @@ unsafe fn n_80033310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80033310(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80033310(gprs[3] as usize);
         0
     })
 }
@@ -50334,7 +50334,7 @@ unsafe fn n_800334f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800334f0(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_800334f0(gprs[3] as usize);
         0
     })
 }
@@ -50347,7 +50347,7 @@ unsafe fn n_80033650(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80033650(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80033650(gprs[3] as usize);
         0
     })
 }
@@ -50360,7 +50360,7 @@ unsafe fn n_800337f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800337f0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
+        nsmbw::enemies::goomba_large_base::fn_800337f0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32);
         0
     })
 }
@@ -50373,7 +50373,7 @@ unsafe fn n_80033a30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80033a30(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::enemies::goomba_large_base::fn_80033a30(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -50385,7 +50385,7 @@ unsafe fn n_80033d40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80033d40(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80033d40(gprs[3] as usize);
         0
     })
 }
@@ -50398,7 +50398,7 @@ unsafe fn n_80033f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80033f10(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80033f10(gprs[3] as usize);
         0
     })
 }
@@ -50411,7 +50411,7 @@ unsafe fn n_80034060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80034060(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80034060(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -50424,7 +50424,7 @@ unsafe fn n_80034140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80034140(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80034140(gprs[3] as usize);
         0
     })
 }
@@ -50437,7 +50437,7 @@ unsafe fn n_80034260(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80034260(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::enemies::goomba_large_base::fn_80034260(fprs[1][0] as f64, gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -50450,7 +50450,7 @@ unsafe fn n_800342f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800342f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::enemies::goomba_large_base::fn_800342f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -50463,7 +50463,7 @@ unsafe fn n_80034380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80034380(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80034380(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -50476,7 +50476,7 @@ unsafe fn n_800344c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800344c0(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_800344c0(gprs[3] as usize);
         0
     })
 }
@@ -50489,7 +50489,7 @@ unsafe fn n_80034840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80034840(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80034840(gprs[3] as usize);
         0
     })
 }
@@ -50502,7 +50502,7 @@ unsafe fn n_80034a90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80034a90(gprs[3] as usize);
+        nsmbw::enemies::goomba_large_base::fn_80034a90(gprs[3] as usize);
         0
     })
 }
@@ -50515,7 +50515,7 @@ unsafe fn n_80035320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80035320(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::goomba_large_base::fn_80035320(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -50527,7 +50527,7 @@ unsafe fn n_80035380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80035380(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::goomba_large_base::fn_80035380(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -50539,7 +50539,7 @@ unsafe fn n_800354d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800354d0(gprs[3] as usize) as u32
+        nsmbw::enemies::goomba_large_base::fn_800354d0(gprs[3] as usize) as u32
     })
 }
 
@@ -50551,7 +50551,7 @@ unsafe fn n_800355b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_800355b0(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::enemies::goomba_large_base::fn_800355b0(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -50563,7 +50563,7 @@ unsafe fn n_80035670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80035670(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::goomba_large_base::fn_80035670(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50576,7 +50576,7 @@ unsafe fn n_800356a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800356a0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::goomba_large_base::fn_800356a0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50589,7 +50589,7 @@ unsafe fn n_800356d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800356d0(gprs[3] as usize) as u32
+        nsmbw::enemies::climbing_koopa::fn_800356d0(gprs[3] as usize) as u32
     })
 }
 
@@ -50601,7 +50601,7 @@ unsafe fn n_80035820(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80035820(gprs[3] as usize);
+        nsmbw::enemies::climbing_koopa::fn_80035820(gprs[3] as usize);
         0
     })
 }
@@ -50614,7 +50614,7 @@ unsafe fn n_80035b10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80035b10(gprs[3] as usize);
+        nsmbw::enemies::climbing_koopa::fn_80035b10(gprs[3] as usize);
         0
     })
 }
@@ -50627,7 +50627,7 @@ unsafe fn n_80035ca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80035ca0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::enemies::climbing_koopa::fn_80035ca0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -50639,7 +50639,7 @@ unsafe fn n_80035dc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80035dc0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
+        nsmbw::enemies::climbing_koopa::fn_80035dc0(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize);
         0
     })
 }
@@ -50652,7 +50652,7 @@ unsafe fn n_80036570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036570(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::climbing_koopa::fn_80036570(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -50664,7 +50664,7 @@ unsafe fn n_800365d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800365d0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::climbing_koopa::fn_800365d0(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -50676,7 +50676,7 @@ unsafe fn n_80036730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036730(gprs[3] as usize) as u32
+        nsmbw::enemies::climbing_koopa::fn_80036730(gprs[3] as usize) as u32
     })
 }
 
@@ -50688,7 +50688,7 @@ unsafe fn n_80036810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_80036810(gprs[3] as usize, gprs[4] as u32))
+        u32::from(nsmbw::enemies::climbing_koopa::fn_80036810(gprs[3] as usize, gprs[4] as u32))
     })
 }
 
@@ -50700,7 +50700,7 @@ unsafe fn n_800368d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800368d0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::climbing_koopa::fn_800368d0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50713,7 +50713,7 @@ unsafe fn n_80036900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036900(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::climbing_koopa::fn_80036900(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50726,7 +50726,7 @@ unsafe fn n_80036930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036930(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_80036930(gprs[3] as usize);
         0
     })
 }
@@ -50739,7 +50739,7 @@ unsafe fn n_800369d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800369d0(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_800369d0(gprs[3] as usize);
         0
     })
 }
@@ -50752,7 +50752,7 @@ unsafe fn n_80036a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036a70(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::coin_block::fn_80036a70(gprs[3] as usize) as u32
     })
 }
 
@@ -50764,7 +50764,7 @@ unsafe fn n_80036ab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036ab0(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_80036ab0(gprs[3] as usize);
         0
     })
 }
@@ -50777,7 +50777,7 @@ unsafe fn n_80036c90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036c90(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::objects::blocks::coin_block::fn_80036c90(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -50790,7 +50790,7 @@ unsafe fn n_80036d40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036d40(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        nsmbw::objects::blocks::coin_block::fn_80036d40(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -50803,7 +50803,7 @@ unsafe fn n_80036e20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80036e20(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_80036e20(gprs[3] as usize);
         0
     })
 }
@@ -50816,7 +50816,7 @@ unsafe fn n_80037060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037060(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::coin_block::fn_80037060(gprs[3] as usize) as u32
     })
 }
 
@@ -50828,7 +50828,7 @@ unsafe fn n_80037110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037110(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::coin_block::fn_80037110(gprs[3] as usize) as u32
     })
 }
 
@@ -50840,7 +50840,7 @@ unsafe fn n_80037190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037190(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::coin_block::fn_80037190(gprs[3] as usize) as u32
     })
 }
 
@@ -50852,7 +50852,7 @@ unsafe fn n_80037220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037220(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::coin_block::fn_80037220(gprs[3] as usize) as u32
     })
 }
 
@@ -50864,7 +50864,7 @@ unsafe fn n_800372b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800372b0(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::coin_block::fn_800372b0(gprs[3] as usize) as u32
     })
 }
 
@@ -50876,7 +50876,7 @@ unsafe fn n_80037360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037360(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_80037360(gprs[3] as usize);
         0
     })
 }
@@ -50889,7 +50889,7 @@ unsafe fn n_80037400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037400(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_80037400(gprs[3] as usize);
         0
     })
 }
@@ -50902,7 +50902,7 @@ unsafe fn n_800374a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800374a0(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_800374a0(gprs[3] as usize);
         0
     })
 }
@@ -50915,7 +50915,7 @@ unsafe fn n_80037540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037540(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_80037540(gprs[3] as usize);
         0
     })
 }
@@ -50928,7 +50928,7 @@ unsafe fn n_800375e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800375e0(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_800375e0(gprs[3] as usize);
         0
     })
 }
@@ -50941,7 +50941,7 @@ unsafe fn n_80037690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037690(gprs[3] as u32);
+        nsmbw::objects::blocks::coin_block::fn_80037690(gprs[3] as u32);
         0
     })
 }
@@ -50954,7 +50954,7 @@ unsafe fn n_80037700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037700(gprs[3] as usize);
+        nsmbw::objects::blocks::coin_block::fn_80037700(gprs[3] as usize);
         0
     })
 }
@@ -50967,7 +50967,7 @@ unsafe fn n_80037d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037d20(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::objects::blocks::coin_block::fn_80037d20(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -50979,7 +50979,7 @@ unsafe fn n_80037e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037e40(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::blocks::coin_block::fn_80037e40(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -50992,7 +50992,7 @@ unsafe fn n_80037e70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80037e70(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::objects::blocks::coin_block::fn_80037e70(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -51005,7 +51005,7 @@ unsafe fn n_80038080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80038080(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::shell::fn_80038080(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -51017,7 +51017,7 @@ unsafe fn n_800381b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800381b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, fprs[1][0] as f32);
+        nsmbw::enemies::shell::fn_800381b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -51030,7 +51030,7 @@ unsafe fn n_80038360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80038360(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_80038360(gprs[3] as usize);
         0
     })
 }
@@ -51043,7 +51043,7 @@ unsafe fn n_800387d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800387d0(gprs[3] as usize) as u32
+        nsmbw::enemies::shell::fn_800387d0(gprs[3] as usize) as u32
     })
 }
 
@@ -51055,7 +51055,7 @@ unsafe fn n_800396a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_800396a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::enemies::shell::fn_800396a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -51068,7 +51068,7 @@ unsafe fn n_80039880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80039880(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::enemies::shell::fn_80039880(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -51080,7 +51080,7 @@ unsafe fn n_80039b40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80039b40(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
+        nsmbw::enemies::shell::fn_80039b40(gprs[3] as usize, gprs[4] as u32, gprs[5] as usize) as u32
     })
 }
 
@@ -51092,7 +51092,7 @@ unsafe fn n_80039d70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80039d70(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::enemies::shell::fn_80039d70(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -51104,7 +51104,7 @@ unsafe fn n_80039e50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_80039e50(gprs[3] as usize) as u32
+        nsmbw::enemies::shell::fn_80039e50(gprs[3] as usize) as u32
     })
 }
 
@@ -51116,7 +51116,7 @@ unsafe fn n_80039ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_80039ef0(gprs[3] as usize))
+        u32::from(nsmbw::enemies::shell::fn_80039ef0(gprs[3] as usize))
     })
 }
 
@@ -51128,7 +51128,7 @@ unsafe fn n_8003a0c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003a0c0(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003a0c0(gprs[3] as usize);
         0
     })
 }
@@ -51141,7 +51141,7 @@ unsafe fn n_8003a240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003a240(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::shell::fn_8003a240(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -51154,7 +51154,7 @@ unsafe fn n_8003a360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003a360(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::shell::fn_8003a360(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -51167,7 +51167,7 @@ unsafe fn n_8003a3a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003a3a0(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003a3a0(gprs[3] as usize);
         0
     })
 }
@@ -51180,7 +51180,7 @@ unsafe fn n_8003a410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003a410(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::enemies::shell::fn_8003a410(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -51193,7 +51193,7 @@ unsafe fn n_8003a490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003a490(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::shell::fn_8003a490(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -51206,7 +51206,7 @@ unsafe fn n_8003a570(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003a570(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::shell::fn_8003a570(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -51219,7 +51219,7 @@ unsafe fn n_8003a900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003a900(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003a900(gprs[3] as usize);
         0
     })
 }
@@ -51232,7 +51232,7 @@ unsafe fn n_8003ab80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003ab80(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::shell::fn_8003ab80(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }
@@ -51245,7 +51245,7 @@ unsafe fn n_8003ac00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003ac00(gprs[3] as usize) as u32
+        nsmbw::enemies::shell::fn_8003ac00(gprs[3] as usize) as u32
     })
 }
 
@@ -51257,7 +51257,7 @@ unsafe fn n_8003acd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003acd0(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003acd0(gprs[3] as usize);
         0
     })
 }
@@ -51270,7 +51270,7 @@ unsafe fn n_8003b020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003b020(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003b020(gprs[3] as usize);
         0
     })
 }
@@ -51283,7 +51283,7 @@ unsafe fn n_8003b6f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003b6f0(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003b6f0(gprs[3] as usize);
         0
     })
 }
@@ -51296,7 +51296,7 @@ unsafe fn n_8003bbb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003bbb0(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003bbb0(gprs[3] as usize);
         0
     })
 }
@@ -51309,7 +51309,7 @@ unsafe fn n_8003bc30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003bc30(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003bc30(gprs[3] as usize);
         0
     })
 }
@@ -51322,7 +51322,7 @@ unsafe fn n_8003bc80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003bc80(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003bc80(gprs[3] as usize);
         0
     })
 }
@@ -51335,7 +51335,7 @@ unsafe fn n_8003be00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003be00(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003be00(gprs[3] as usize);
         0
     })
 }
@@ -51348,7 +51348,7 @@ unsafe fn n_8003be80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003be80(gprs[3] as usize);
+        nsmbw::enemies::shell::fn_8003be80(gprs[3] as usize);
         0
     })
 }
@@ -51361,7 +51361,7 @@ unsafe fn n_8003c010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003c010(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::common::non_unique_fumi_check::fn_8003c010(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -51373,7 +51373,7 @@ unsafe fn n_8003c690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003c690(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::shell::fn_8003c690(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -51385,7 +51385,7 @@ unsafe fn n_8003c7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003c7f0(gprs[3] as usize) as u32
+        nsmbw::enemies::shell::fn_8003c7f0(gprs[3] as usize) as u32
     })
 }
 
@@ -51397,7 +51397,7 @@ unsafe fn n_8003c8d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8003c8d0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::shell::fn_8003c8d0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -51409,7 +51409,7 @@ unsafe fn n_8003c990(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003c990(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::shell::fn_8003c990(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -51422,7 +51422,7 @@ unsafe fn n_8003c9c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003c9c0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::shell::fn_8003c9c0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -51435,7 +51435,7 @@ unsafe fn n_8003ccc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003ccc0(gprs[3] as usize) as u32
+        nsmbw::enemies::super_big_pile::fn_8003ccc0(gprs[3] as usize) as u32
     })
 }
 
@@ -51447,7 +51447,7 @@ unsafe fn n_8003ce20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003ce20(gprs[3] as usize);
+        nsmbw::enemies::super_big_pile::fn_8003ce20(gprs[3] as usize);
         0
     })
 }
@@ -51460,7 +51460,7 @@ unsafe fn n_8003cf40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003cf40(gprs[3] as usize);
+        nsmbw::enemies::super_big_pile::fn_8003cf40(gprs[3] as usize);
         0
     })
 }
@@ -51473,7 +51473,7 @@ unsafe fn n_8003d890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003d890(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::super_big_pile::fn_8003d890(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -51485,7 +51485,7 @@ unsafe fn n_8003d9d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003d9d0(gprs[3] as usize) as u32
+        nsmbw::enemies::super_big_pile::fn_8003d9d0(gprs[3] as usize) as u32
     })
 }
 
@@ -51497,7 +51497,7 @@ unsafe fn n_8003dab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8003dab0(gprs[3] as usize, gprs[4] as usize))
+        u32::from(nsmbw::enemies::super_big_pile::fn_8003dab0(gprs[3] as usize, gprs[4] as usize))
     })
 }
 
@@ -51509,7 +51509,7 @@ unsafe fn n_8003db70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003db70(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::super_big_pile::fn_8003db70(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -51522,7 +51522,7 @@ unsafe fn n_8003dba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003dba0(gprs[3] as u32, gprs[4] as u32);
+        nsmbw::enemies::super_big_pile::fn_8003dba0(gprs[3] as u32, gprs[4] as u32);
         0
     })
 }
@@ -51535,7 +51535,7 @@ unsafe fn n_8003dbd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003dbd0(gprs[3] as usize) as u32
+        nsmbw::enemies::spiny_base::fn_8003dbd0(gprs[3] as usize) as u32
     })
 }
 
@@ -51547,7 +51547,7 @@ unsafe fn n_8003dcd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003dcd0(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003dcd0(gprs[3] as usize);
         0
     })
 }
@@ -51560,7 +51560,7 @@ unsafe fn n_8003dfd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003dfd0(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003dfd0(gprs[3] as usize);
         0
     })
 }
@@ -51573,7 +51573,7 @@ unsafe fn n_8003e0d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003e0d0(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003e0d0(gprs[3] as usize);
         0
     })
 }
@@ -51586,7 +51586,7 @@ unsafe fn n_8003e210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003e210(gprs[3] as usize) as u32
+        nsmbw::enemies::spiny_base::fn_8003e210(gprs[3] as usize) as u32
     })
 }
 
@@ -51598,7 +51598,7 @@ unsafe fn n_8003e220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003e220(gprs[3] as usize) as u32
+        nsmbw::enemies::spiny_base::fn_8003e220(gprs[3] as usize) as u32
     })
 }
 
@@ -51610,7 +51610,7 @@ unsafe fn n_8003e350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        u32::from(nsmbw::ui::hud::fn_8003e350(gprs[3] as usize))
+        u32::from(nsmbw::enemies::spiny_base::fn_8003e350(gprs[3] as usize))
     })
 }
 
@@ -51622,7 +51622,7 @@ unsafe fn n_8003e3e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003e3e0(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003e3e0(gprs[3] as usize);
         0
     })
 }
@@ -51635,7 +51635,7 @@ unsafe fn n_8003e6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003e6e0(gprs[3] as usize) as u32
+        nsmbw::enemies::spiny_base::fn_8003e6e0(gprs[3] as usize) as u32
     })
 }
 
@@ -51647,7 +51647,7 @@ unsafe fn n_8003e850(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003e850(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003e850(gprs[3] as usize);
         0
     })
 }
@@ -51660,7 +51660,7 @@ unsafe fn n_8003e900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003e900(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003e900(gprs[3] as usize);
         0
     })
 }
@@ -51673,7 +51673,7 @@ unsafe fn n_8003eb50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003eb50(fprs[1][0] as f32, gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003eb50(fprs[1][0] as f32, gprs[3] as usize);
         0
     })
 }
@@ -51686,7 +51686,7 @@ unsafe fn n_8003edd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003edd0(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003edd0(gprs[3] as usize);
         0
     })
 }
@@ -51699,7 +51699,7 @@ unsafe fn n_8003f010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003f010(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003f010(gprs[3] as usize);
         0
     })
 }
@@ -51712,7 +51712,7 @@ unsafe fn n_8003f180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003f180(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003f180(gprs[3] as usize);
         0
     })
 }
@@ -51725,7 +51725,7 @@ unsafe fn n_8003f360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003f360(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003f360(gprs[3] as usize);
         0
     })
 }
@@ -51738,7 +51738,7 @@ unsafe fn n_8003f430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003f430(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003f430(gprs[3] as usize);
         0
     })
 }
@@ -51751,7 +51751,7 @@ unsafe fn n_8003f5e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003f5e0(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003f5e0(gprs[3] as usize);
         0
     })
 }
@@ -51764,7 +51764,7 @@ unsafe fn n_8003f6b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003f6b0(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003f6b0(gprs[3] as usize);
         0
     })
 }
@@ -51777,7 +51777,7 @@ unsafe fn n_8003f7d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::fn_8003f7d0(gprs[3] as usize);
+        nsmbw::enemies::spiny_base::fn_8003f7d0(gprs[3] as usize);
         0
     })
 }

@@ -1,0 +1,73 @@
+//! `dCamData_c`: 2 functions.
+//!
+//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::stage::*;
+
+
+/// Submits the stage camera's projection and viewport to GX.
+///
+/// # Original
+/// - Ghidra: `FUN_8008a230` at `0x8008A230` (72 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008a230_FUN_8008a230.c`
+/// - observed: `0x801C9900(); 0x801C9C40(this+0x1C); 0x801C9CD0(this+0x34,
+///   this+0x38, this+0x3C, this+0x40);`
+///
+/// # Arguments
+/// - `this`: stage camera object.
+///
+/// # Safety
+/// The three pointer arguments must address readable camera fields.
+///
+/// # Confidence
+/// high - three unconditional calls with literal offsets.
+pub unsafe fn stage_camera_submit(this: usize) {
+    platform::call0(0x801C_9900);
+    platform::call1(0x801C_9C40, (this + 0x1c) as u32);
+    platform::call4(
+        0x801C_9CD0,
+        (this + 0x34) as u32,
+        (this + 0x38) as u32,
+        (this + 0x3c) as u32,
+        (this + 0x40) as u32,
+    );
+}
+
+/// Applies the camera's six view parameters and four viewport words to GX.
+///
+/// # Original
+/// - Ghidra: `FUN_8008a280` at `0x8008A280` (92 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8008a280_FUN_8008a280.c`
+/// - observed: `0x801C98B0(); 0x801C9C10(f32 +0x1C, +0x20, +0x24, +0x28,
+///   +0x2C, +0x30); 0x801C9C60(u32 +0x34, +0x38, +0x3C, +0x40);`
+///
+/// # Arguments
+/// - `this`: stage camera object.
+///
+/// # Safety
+/// The float and word fields must be readable.
+///
+/// # Confidence
+/// high - the six float loads and four word loads are explicit.
+pub unsafe fn stage_camera_apply(this: usize) {
+    platform::call0(0x801C_98B0);
+    call6_f32(
+        0x801C_9C10,
+        read_f32(this + 0x1c),
+        read_f32(this + 0x20),
+        read_f32(this + 0x24),
+        read_f32(this + 0x28),
+        read_f32(this + 0x2c),
+        read_f32(this + 0x30),
+    );
+    platform::call4(
+        0x801C_9C60,
+        read_u32(this + 0x34),
+        read_u32(this + 0x38),
+        read_u32(this + 0x3c),
+        read_u32(this + 0x40),
+    );
+}

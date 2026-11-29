@@ -120,224 +120,224 @@
 //! through `0x800DF180` whose argument roles are inferred from neighbouring
 //! call sites.
 
-use crate::platform;
+pub(crate) use crate::platform;
 
 // ---------------------------------------------------------------------------
 // Small-data anchors
 // ---------------------------------------------------------------------------
 
 /// PowerPC `r13` small-data base, set by `__init_registers` at `0x80004244`.
-const SDA_BASE: usize = 0x8042_F680;
+pub(crate) const SDA_BASE: usize = 0x8042_F680;
 
 /// PowerPC `r2` (small-data-2) base. The boot helpers below read one float
 /// through it; every access is expressed as `SDA2_BASE - offset`.
-const SDA2_BASE: usize = 0x8043_3080;
+pub(crate) const SDA2_BASE: usize = 0x8043_3080;
 
 /// `r13 - 0x5648` -> `0x8042A038`: pointer to the archive/resource manager.
 ///
 /// observed: the same global is used by the stage loader (`src/game/stage.rs`)
 /// and the dokan actor loader; its `+4` field is the archive handle.
-const G_ARCHIVE_MANAGER: usize = SDA_BASE - 0x5648;
+pub(crate) const G_ARCHIVE_MANAGER: usize = SDA_BASE - 0x5648;
 
 /// `r13 - 0x56C8` -> `0x80429FB8`: save manager; `+0x78` is the "save file
 /// exists" slot tested by [`load_save_icon`].
 ///
 /// `// inferred:` role from the `+0x78` test and the adjacent save icon load.
-const G_SAVE_MANAGER: usize = SDA_BASE - 0x56C8;
+pub(crate) const G_SAVE_MANAGER: usize = SDA_BASE - 0x56C8;
 
 /// `r13 - 0x5640` -> `0x8042A040`: object polled by `0x800E0450` before the
 /// save icon load.
 ///
 /// `// inferred:` a load/save worker manager; the poll returns non-zero while
 /// the previous operation is still busy.
-const G_LOAD_MANAGER: usize = SDA_BASE - 0x5640;
+pub(crate) const G_LOAD_MANAGER: usize = SDA_BASE - 0x5640;
 
 /// `r13 - 0x53A8` -> `0x8042A2D8`: object whose `+0xB00` counter is cleared by
 /// [`dsc_boot_update_reset`].
 ///
 /// `// unknown:` the object's owner is not recovered; it is only tested for a
 /// positive counter and passed to `0x8010E490`.
-const G_SAVE_PROGRESS: usize = SDA_BASE - 0x53A8;
+pub(crate) const G_SAVE_PROGRESS: usize = SDA_BASE - 0x53A8;
 
 /// `r13 - 0x53B8` -> `0x8042A2C8`: handle passed to `0x8010C780` when the boot
 /// scene finishes.
 ///
 /// `// unknown:` a BSS handle; the value is written at runtime.
-const G_SAVE_BANNER_HANDLE: usize = SDA_BASE - 0x53B8;
+pub(crate) const G_SAVE_BANNER_HANDLE: usize = SDA_BASE - 0x53B8;
 
 /// `r13 - 0x5328` -> `0x8042A358`: task-list header passed to `0x8015F620`.
 ///
 /// observed: `0x8015F600` initialises this header and `0x8015F620` runs the
 /// table until a non-`1` result.
-const G_TASK_LIST: usize = SDA_BASE - 0x5328;
+pub(crate) const G_TASK_LIST: usize = SDA_BASE - 0x5328;
 
 /// `r13 - 0x6F44` -> `0x8042873C`: byte cleared when the reset phase starts.
 ///
 /// `// unknown:` owner not named in the export.
-const G_RESET_FLAG: usize = SDA_BASE - 0x6F44;
+pub(crate) const G_RESET_FLAG: usize = SDA_BASE - 0x6F44;
 
 /// `r13 - 0x5340` -> `0x8042A340`: global pointer to the live `dScBoot_c`.
-const G_BOOT_OBJECT: usize = SDA_BASE - 0x5340;
+pub(crate) const G_BOOT_OBJECT: usize = SDA_BASE - 0x5340;
 
 /// `r13 - 0x5338` -> `0x8042A348`: scene-state pointer stored at `+0x70`.
-const G_SCENE_STATE: usize = SDA_BASE - 0x5338;
+pub(crate) const G_SCENE_STATE: usize = SDA_BASE - 0x5338;
 
 /// `r13 - 0x5240` -> `0x8042A440`: player/controller manager pointer.
 ///
 /// observed: the same global is queried by the 2-D effects in
 /// [`crate::engine::display`]; vtable slot `+0x10` returns the player count.
-const G_PLAYER_MANAGER: usize = SDA_BASE - 0x5240;
+pub(crate) const G_PLAYER_MANAGER: usize = SDA_BASE - 0x5240;
 
 // ---------------------------------------------------------------------------
 // Boot state descriptors (observed in `0x8015DDD0`)
 // ---------------------------------------------------------------------------
 
 /// `0x80377408`: `dScBoot_c::StateID_ResetWait`.
-const BOOT_STATE_RESET_WAIT: u32 = 0x8037_7408;
+pub(crate) const BOOT_STATE_RESET_WAIT: u32 = 0x8037_7408;
 
 /// `0x80377488`: `dScBoot_c::StateID_ResetFadeIn`.
-const BOOT_STATE_RESET_FADE_IN: u32 = 0x8037_7488;
+pub(crate) const BOOT_STATE_RESET_FADE_IN: u32 = 0x8037_7488;
 
 /// `0x803774C8`: `dScBoot_c::StateID_FadeOutWait`.
-const BOOT_STATE_FADE_OUT_WAIT: u32 = 0x8037_74C8;
+pub(crate) const BOOT_STATE_FADE_OUT_WAIT: u32 = 0x8037_74C8;
 
 /// `0x80377548`: `dScBoot_c::StateID_WiiStrapDispEnd`.
-const BOOT_STATE_WII_STRAP_DISP_END: u32 = 0x8037_7548;
+pub(crate) const BOOT_STATE_WII_STRAP_DISP_END: u32 = 0x8037_7548;
 
 /// `0x80377608`: one of the four `dScBoot_c::StateID_ControllerInfo...`
 /// descriptors (the second in the initialiser order).
-const BOOT_STATE_CONTROLLER_INFO_2: u32 = 0x8037_7608;
+pub(crate) const BOOT_STATE_CONTROLLER_INFO_2: u32 = 0x8037_7608;
 
 /// `0x80377688`: the fourth `dScBoot_c::StateID_ControllerInfo...`
 /// descriptor.
-const BOOT_STATE_CONTROLLER_INFO_4: u32 = 0x8037_7688;
+pub(crate) const BOOT_STATE_CONTROLLER_INFO_4: u32 = 0x8037_7688;
 
 /// `0x803776C8`: `dScBoot_c::StateID_NandCommandEnd`.
-const BOOT_STATE_NAND_COMMAND_END: u32 = 0x8037_76C8;
+pub(crate) const BOOT_STATE_NAND_COMMAND_END: u32 = 0x8037_76C8;
 
 /// `0x80377788`: `dScBoot_c::StateID_CreateFile`.
-const BOOT_STATE_CREATE_FILE: u32 = 0x8037_7788;
+pub(crate) const BOOT_STATE_CREATE_FILE: u32 = 0x8037_7788;
 
 /// `0x80377808`: first `dScBoot_c::StateID_GoToErrorFade...` descriptor.
-const BOOT_STATE_GOTO_ERROR_FADE: u32 = 0x8037_7808;
+pub(crate) const BOOT_STATE_GOTO_ERROR_FADE: u32 = 0x8037_7808;
 
 /// `0x80377948`: `dScBoot_c::StateID_ProcEnd`.
-const BOOT_STATE_PROC_END: u32 = 0x8037_7948;
+pub(crate) const BOOT_STATE_PROC_END: u32 = 0x8037_7948;
 
 // ---------------------------------------------------------------------------
 // Vtable/interface words observed in the constructor `0x8015C130`
 // ---------------------------------------------------------------------------
 
 /// `0x80328180`: `dScBoot_c` base vtable written at `+0x60`.
-const VTABLE_BOOT_BASE: u32 = 0x8032_8180;
+pub(crate) const VTABLE_BOOT_BASE: u32 = 0x8032_8180;
 
 /// `0x803281D0`: state-interface vtable written at `+0x74` and `+0xB0` after
 /// the state managers are built.
-const VTABLE_BOOT_IFACE: u32 = 0x8032_81D0;
+pub(crate) const VTABLE_BOOT_IFACE: u32 = 0x8032_81D0;
 
 /// `0x80328200`: first interface table stored at `+0x74`/`+0xB0` during
 /// construction.
-const VTABLE_BOOT_IFACE_200: u32 = 0x8032_8200;
+pub(crate) const VTABLE_BOOT_IFACE_200: u32 = 0x8032_8200;
 
 /// `0x80328230`: interface table stored at `+0x7C`/`+0xB8`.
-const VTABLE_BOOT_IFACE_230: u32 = 0x8032_8230;
+pub(crate) const VTABLE_BOOT_IFACE_230: u32 = 0x8032_8230;
 
 /// `0x80328248`: interface table stored at `+0x80`/`+0xBC`.
-const VTABLE_BOOT_IFACE_248: u32 = 0x8032_8248;
+pub(crate) const VTABLE_BOOT_IFACE_248: u32 = 0x8032_8248;
 
 /// `0x802FEAF8`: shared interface table stored at `+0x78`/`+0xB4`.
-const VTABLE_SHARED_IFACE: u32 = 0x802F_EAF8;
+pub(crate) const VTABLE_SHARED_IFACE: u32 = 0x802F_EAF8;
 
 // ---------------------------------------------------------------------------
 // Named callees (called by address; definitions live outside this module)
 // ---------------------------------------------------------------------------
 
 /// `0x800DF840`: mounts an archive resource `(manager, path, resource, 0)`.
-const FN_800DF840: usize = 0x800D_F840;
+pub(crate) const FN_800DF840: usize = 0x800D_F840;
 
 /// `0x800DF180`: loads a file from the archive manager
 /// `(handle, resource, file)`; non-zero means success.
-const FN_800DF180: usize = 0x800D_F180;
+pub(crate) const FN_800DF180: usize = 0x800D_F180;
 
 /// `0x800E0450`: returns non-zero while a save/load operation is busy.
-const FN_800E0450: usize = 0x800E_0450;
+pub(crate) const FN_800E0450: usize = 0x800E_0450;
 
 /// `0x800E19B0`: base scene constructor called before the boot vtables are
 /// written.
-const FN_800E19B0: usize = 0x800E_19B0;
+pub(crate) const FN_800E19B0: usize = 0x800E_19B0;
 
 /// `0x8015FC90`: state-manager constructor with four arguments.
-const FN_8015FC90: usize = 0x8015_FC90;
+pub(crate) const FN_8015FC90: usize = 0x8015_FC90;
 
 /// `0x8015F620`: runs the global task list until a task returns non-`1`.
-const FN_8015F620: usize = 0x8015_F620;
+pub(crate) const FN_8015F620: usize = 0x8015_F620;
 
 /// `0x8015CB20`: boot-state helper called from the reset path.
 ///
 /// `// unknown:` its body is not translated in this pass; the call is kept by
 /// address so no behaviour is invented.
-const FN_8015CB20: usize = 0x8015_CB20;
+pub(crate) const FN_8015CB20: usize = 0x8015_CB20;
 
 /// `0x80107F10`: returns the current system/controller object.
-const FN_80107F10: usize = 0x8010_7F10;
+pub(crate) const FN_80107F10: usize = 0x8010_7F10;
 
 /// `0x80108230`: advances the system object into its next controller phase.
-const FN_80108230: usize = 0x8010_8230;
+pub(crate) const FN_80108230: usize = 0x8010_8230;
 
 /// `0x80108330`: returns non-zero when the system object is ready.
-const FN_80108330: usize = 0x8010_8330;
+pub(crate) const FN_80108330: usize = 0x8010_8330;
 
 /// `0x800B0DB0`: polls the save/controller state; `0` requests a fresh poll.
-const FN_800B0DB0: usize = 0x800B_0DB0;
+pub(crate) const FN_800B0DB0: usize = 0x800B_0DB0;
 
 /// `0x800B0A90`: returns the controller/timer value for a `0x1E` delay.
-const FN_800B0A90: usize = 0x800B_0A90;
+pub(crate) const FN_800B0A90: usize = 0x800B_0A90;
 
 /// `0x8010E490`: resets the save-progress object `(object, 0)`.
-const FN_8010E490: usize = 0x8010_E490;
+pub(crate) const FN_8010E490: usize = 0x8010_E490;
 
 /// `0x8010C780`: releases a save-banner/player slot `(handle, 0)`.
-const FN_8010C780: usize = 0x8010_C780;
+pub(crate) const FN_8010C780: usize = 0x8010_C780;
 
 /// `0x803280A0`: `"US/save_banner"` resource path (Ghidra symbol
 /// `s__US_save_banner_803280a0`).
-const S_US_SAVE_BANNER: usize = 0x8032_80A0;
+pub(crate) const S_US_SAVE_BANNER: usize = 0x8032_80A0;
 
 /// `0x802F5A30`: `"save_banner"` resource name (Ghidra symbol
 /// `s_save_banner_802f5a30`).
-const S_SAVE_BANNER_802F5A30: usize = 0x802F_5A30;
+pub(crate) const S_SAVE_BANNER_802F5A30: usize = 0x802F_5A30;
 
 /// `0x80328170`: `"save_banner"` archive name (Ghidra symbol
 /// `s_save_banner_80328170`).
-const S_SAVE_BANNER_80328170: usize = 0x8032_8170;
+pub(crate) const S_SAVE_BANNER_80328170: usize = 0x8032_8170;
 
 /// `0x80328160`: `"save_icon.bti"` file name.
-const S_SAVE_ICON_BTI: usize = 0x8032_8160;
+pub(crate) const S_SAVE_ICON_BTI: usize = 0x8032_8160;
 
 /// `0x8008F620`: controller/input state query. Ghidra prints the callee without
 /// parameters; each call site still supplies an id in `r3`.
-const FN_8008F620: usize = 0x8008_F620;
+pub(crate) const FN_8008F620: usize = 0x8008_F620;
 
 /// `0x80162B00`: creates a registered resource from an id and an owner:
 /// `(id, owner, 0, 0)`. The last two operands are dead in the callee but are
 /// kept because the source passes them.
-const FN_80162B00: usize = 0x8016_2B00;
+pub(crate) const FN_80162B00: usize = 0x8016_2B00;
 
 /// `0x8006A760`: polls the controller/save device and returns non-zero when it
 /// is ready.
-const FN_8006A760: usize = 0x8006_A760;
+pub(crate) const FN_8006A760: usize = 0x8006_A760;
 
 /// `0x801637D0`: writes one float into two adjacent object fields:
 /// `(f64 value, object)`.
-const FN_801637D0: usize = 0x8016_37D0;
+pub(crate) const FN_801637D0: usize = 0x8016_37D0;
 
 /// `0x801644D0`: commits the object written by [`FN_801637D0`].
-const FN_801644D0: usize = 0x8016_44D0;
+pub(crate) const FN_801644D0: usize = 0x8016_44D0;
 
 /// `r2 - 0x5490` -> `0x8042DBF0`: the one `f32` scale used by
 /// [`fn_8015c630`]. Reading the absolute address preserves the operand instead
 /// of inventing a float literal.
-const F32_SDA2_5490: usize = SDA2_BASE - 0x5490;
+pub(crate) const F32_SDA2_5490: usize = SDA2_BASE - 0x5490;
 
 // ---------------------------------------------------------------------------
 // Shared memory and call helpers
@@ -345,55 +345,55 @@ const F32_SDA2_5490: usize = SDA2_BASE - 0x5490;
 
 /// Reads the big-endian word at `base + offset`.
 #[inline]
-unsafe fn read_word(base: usize, offset: usize) -> u32 {
+pub(crate) unsafe fn read_word(base: usize, offset: usize) -> u32 {
     platform::read_u32(base + offset)
 }
 
 /// Writes the big-endian word `value` at `base + offset`.
 #[inline]
-unsafe fn write_word(base: usize, offset: usize, value: u32) {
+pub(crate) unsafe fn write_word(base: usize, offset: usize, value: u32) {
     platform::write_u32(base + offset, value);
 }
 
 /// Reads the big-endian signed word at `base + offset`.
 #[inline]
-unsafe fn read_i32(base: usize, offset: usize) -> i32 {
+pub(crate) unsafe fn read_i32(base: usize, offset: usize) -> i32 {
     platform::read_i32(base + offset)
 }
 
 /// Reads the byte at `base + offset`.
 #[inline]
-unsafe fn read_byte(base: usize, offset: usize) -> u8 {
+pub(crate) unsafe fn read_byte(base: usize, offset: usize) -> u8 {
     platform::read_u8(base + offset)
 }
 
 /// Writes the byte `value` at `base + offset`.
 #[inline]
-unsafe fn write_byte(base: usize, offset: usize, value: u8) {
+pub(crate) unsafe fn write_byte(base: usize, offset: usize, value: u8) {
     platform::write_u8(base + offset, value);
 }
 
 /// Reads the big-endian word at an absolute global address.
 #[inline]
-unsafe fn read_global_word(addr: usize) -> u32 {
+pub(crate) unsafe fn read_global_word(addr: usize) -> u32 {
     platform::read_u32(addr)
 }
 
 /// Writes the big-endian word `value` at an absolute global address.
 #[inline]
-unsafe fn write_global_word(addr: usize, value: u32) {
+pub(crate) unsafe fn write_global_word(addr: usize, value: u32) {
     platform::write_u32(addr, value);
 }
 
 /// Writes the byte `value` at an absolute global address.
 #[inline]
-unsafe fn write_global_byte(addr: usize, value: u8) {
+pub(crate) unsafe fn write_global_byte(addr: usize, value: u8) {
     platform::write_u8(addr, value);
 }
 
 /// Reads a big-endian `f32` at an absolute address.
 #[inline]
-unsafe fn read_f32_abs(addr: usize) -> f32 {
+pub(crate) unsafe fn read_f32_abs(addr: usize) -> f32 {
     f32::from_bits(platform::read_u32(addr))
 }
 
@@ -402,21 +402,21 @@ unsafe fn read_f32_abs(addr: usize) -> f32 {
 /// # Safety
 /// `addr` must point at a function with this prototype.
 #[inline]
-unsafe fn call_f64_u32(addr: usize, a: f64, b: u32) {
+pub(crate) unsafe fn call_f64_u32(addr: usize, a: f64, b: u32) {
     let f = crate::platform::guest_fn!(addr, fn(f64, u32));
     f(a, b)
 }
 
 /// Calls a no-argument function that returns `u32`.
 #[inline]
-unsafe fn call0_r(addr: usize) -> u32 {
+pub(crate) unsafe fn call0_r(addr: usize) -> u32 {
     let f = crate::platform::guest_fn!(addr, fn() -> u32);
     f()
 }
 
 /// Calls the virtual method at `this_arg`'s vtable slot `slot`.
 #[inline]
-unsafe fn vcall0(this_arg: usize, slot: usize) -> u32 {
+pub(crate) unsafe fn vcall0(this_arg: usize, slot: usize) -> u32 {
     let vtable = read_word(this_arg, 0) as usize;
     let entry = read_word(vtable, slot) as usize;
     platform::call1(entry, this_arg as u32)
@@ -424,7 +424,7 @@ unsafe fn vcall0(this_arg: usize, slot: usize) -> u32 {
 
 /// [`vcall0`] with one integer argument (`r4`).
 #[inline]
-unsafe fn vcall1(this_arg: usize, slot: usize, arg: u32) -> u32 {
+pub(crate) unsafe fn vcall1(this_arg: usize, slot: usize, arg: u32) -> u32 {
     let vtable = read_word(this_arg, 0) as usize;
     let entry = read_word(vtable, slot) as usize;
     platform::call2(entry, this_arg as u32, arg)
@@ -433,13 +433,13 @@ unsafe fn vcall1(this_arg: usize, slot: usize, arg: u32) -> u32 {
 /// `true` when `value > 0` for the Ghidra idiom
 /// `countLeadingZeros(value - 1) >> 5 != 0`.
 #[inline]
-fn positive_test(value: u32) -> bool {
+pub(crate) fn positive_test(value: u32) -> bool {
     value.wrapping_sub(1).leading_zeros() >> 5 != 0
 }
 
 /// Changes the state of the interface at `iface` through vtable slot `+0x18`.
 #[inline]
-unsafe fn change_state(iface: usize, descriptor: u32) {
+pub(crate) unsafe fn change_state(iface: usize, descriptor: u32) {
     let _ = vcall1(iface, 0x18, descriptor);
 }
 
@@ -473,324 +473,6 @@ pub unsafe fn load_save_banner() -> u32 {
         0,
     );
     1
-}
-
-/// Loads `save_icon.bti`, or routes the boot scene to the error fade.
-///
-/// # Original
-/// - Ghidra: `FUN_8015d480` at `0x8015D480` (168 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8015d480_FUN_8015d480.c`
-///
-/// # Arguments
-/// * `boot` - the live `dScBoot_c` object.
-///
-/// # Side effects
-/// Returns immediately while `0x800E0450` reports a busy save manager. When the
-/// save manager's `+0x78` slot is zero, tries
-/// `0x800DF180(archive+4, "save_banner", "save_icon.bti")`; success requests
-/// `CreateFile`, failure is ignored. When `+0x78` is non-zero, requests the
-/// `GoToErrorFade` descriptor.
-///
-/// # Safety
-/// `boot + 0x74` must be a live state interface; the archive and save-manager
-/// globals must point to live objects.
-///
-/// # Confidence
-/// medium - the flow and strings are exact; `0x800DF180`'s first argument is
-/// `archive_manager + 4`, inferred from the stage loader's use of the same
-/// global.
-pub unsafe fn load_save_icon(boot: usize) {
-    let busy = platform::call1(FN_800E0450, read_global_word(G_LOAD_MANAGER));
-    if busy != 0 {
-        return;
-    }
-
-    let save_manager = read_global_word(G_SAVE_MANAGER) as usize;
-    if read_word(save_manager, 0x78) == 0 {
-        let loaded = platform::call3(
-            FN_800DF180,
-            read_global_word(G_ARCHIVE_MANAGER).wrapping_add(4),
-            S_SAVE_BANNER_80328170 as u32,
-            S_SAVE_ICON_BTI as u32,
-        );
-        if loaded != 0 {
-            change_state(boot + 0x74, BOOT_STATE_CREATE_FILE);
-        }
-    } else {
-        change_state(boot + 0x74, BOOT_STATE_GOTO_ERROR_FADE);
-    }
-}
-
-// ===========================================================================
-// dScBoot_c lifecycle
-// ===========================================================================
-
-/// Constructs the boot scene and its two state managers.
-///
-/// # Original
-/// - Ghidra: `FUN_8015c130` at `0x8015C130` (228 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8015c130_FUN_8015c130.c`
-/// - observed: the entry calls `FUN_802dcd6c` (`__savegprlr_25`), so the
-///   decompiler prints `void`; `r3` is the first argument and survives the
-///   helper. The Rust signature makes it explicit.
-///
-/// # Arguments
-/// * `boot` - storage for the `dScBoot_c` object. The caller owns the memory.
-///
-/// # Side effects
-/// Calls the base scene constructor `0x800E19B0`, writes the two interface
-/// groups, builds state managers at `+0x8C` (`FadeOutWait`) and `+0xC8`
-/// (`ResetWait`), stores the scene-state global at `+0x70`, and publishes the
-/// object at `0x8042A340`.
-///
-/// # Safety
-/// `boot` must point to at least `0x110` writable bytes; the constructors must
-/// be callable on the target.
-///
-/// # Confidence
-/// high - every store and both state-manager argument lists are visible.
-pub unsafe fn dsc_boot_construct(boot: usize) {
-    // observed: iVar1 = FUN_802dcd6c(); FUN_800e19b0(); -- r3 is the object.
-    let _ = platform::call1(FN_800E19B0, boot as u32);
-
-    write_word(boot, 0x60, VTABLE_BOOT_BASE);
-
-    // First interface group at +0x74 and its state manager at +0x8C.
-    write_word(boot, 0x74, VTABLE_BOOT_IFACE_200);
-    write_word(boot, 0x78, VTABLE_SHARED_IFACE);
-    write_word(boot, 0x7C, VTABLE_BOOT_IFACE_230);
-    write_word(boot, 0x80, VTABLE_BOOT_IFACE_248);
-    write_word(boot, 0x84, boot as u32);
-    write_word(boot, 0x88, 0);
-    let _ = platform::call4(
-        FN_8015FC90,
-        (boot + 0x8C) as u32,
-        (boot + 0x78) as u32,
-        (boot + 0x7C) as u32,
-        BOOT_STATE_FADE_OUT_WAIT,
-    );
-
-    // Second interface group at +0xB0 and its state manager at +0xC8.
-    write_word(boot, 0x74, VTABLE_BOOT_IFACE);
-    write_word(boot, 0xB0, VTABLE_BOOT_IFACE_200);
-    write_word(boot, 0xB4, VTABLE_SHARED_IFACE);
-    write_word(boot, 0xB8, VTABLE_BOOT_IFACE_230);
-    write_word(boot, 0xBC, VTABLE_BOOT_IFACE_248);
-    write_word(boot, 0xC0, boot as u32);
-    write_word(boot, 0xC4, 0);
-    let _ = platform::call4(
-        FN_8015FC90,
-        (boot + 0xC8) as u32,
-        (boot + 0xB4) as u32,
-        (boot + 0xB8) as u32,
-        BOOT_STATE_RESET_WAIT,
-    );
-
-    write_word(boot, 0xB0, VTABLE_BOOT_IFACE);
-    write_word(boot, 0x70, G_SCENE_STATE as u32);
-    write_global_word(G_BOOT_OBJECT, boot as u32);
-}
-
-/// Per-frame boot-scene update: run the task list and tick both interfaces.
-///
-/// # Original
-/// - Ghidra: `FUN_8015c5a0` at `0x8015C5A0` (108 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8015c5a0_FUN_8015c5a0.c`
-///
-/// # Arguments
-/// * `boot` - the live `dScBoot_c` object.
-///
-/// # Returns
-/// Always `1`, matching the original.
-///
-/// # Side effects
-/// Runs the global task list, ticks the interface at `+0xB0`, and ticks the
-/// interface at `+0x74` while byte `+0x103` is clear.
-///
-/// # Safety
-/// `boot + 0x74` and `boot + 0xB0` must be live state interfaces and the task
-/// list at `0x8042A358` must be initialised.
-///
-/// # Confidence
-/// high - the task-list call and both virtual slots are explicit.
-pub unsafe fn dsc_boot_update(boot: usize) -> u32 {
-    // observed: FUN_8015f620(unaff_r13 - 0x5328, param_1);
-    let _ = platform::call2(FN_8015F620, G_TASK_LIST as u32, boot as u32);
-    let _ = vcall0(boot + 0xB0, 0x10);
-    if read_byte(boot, 0x103) == 0 {
-        let _ = vcall0(boot + 0x74, 0x10);
-    }
-    1
-}
-
-/// Starts the reset phase: sets the flag, clears the global, and polls.
-///
-/// # Original
-/// - Ghidra: `FUN_8015c710` at `0x8015C710` (88 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8015c710_FUN_8015c710.c`
-///
-/// # Arguments
-/// * `boot` - the live `dScBoot_c` object.
-///
-/// # Side effects
-/// Sets byte `+0x103`, clears the byte at `0x8042873C`, calls
-/// `0x800B0DB0(0)`, stores the `0x800B0A90(0x1E)` result at `+0x104`, and
-/// clears `+0x101`.
-///
-/// # Safety
-/// `boot` must be live; the save/controller globals used by `0x800B0DB0` and
-/// `0x800B0A90` must be initialised.
-///
-/// # Confidence
-/// high - four stores and two calls, all observed.
-pub unsafe fn dsc_boot_begin_reset(boot: usize) {
-    // +0x103: reset started; +0x101: controller-ready latch.
-    write_byte(boot, 0x103, 1);
-    write_global_byte(G_RESET_FLAG, 0);
-    let _ = platform::call1(FN_800B0DB0, 0);
-    // 0x1E is the 30-frame poll delay passed to the controller helper.
-    let polled = platform::call1(FN_800B0A90, 0x1E);
-    write_byte(boot, 0x104, polled as u8);
-    write_byte(boot, 0x101, 0);
-}
-
-/// Reset-phase update: waits for the controller, then fades or finishes.
-///
-/// # Original
-/// - Ghidra: `FUN_8015c770` at `0x8015C770` (344 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8015c770_FUN_8015c770.c`
-///
-/// # Arguments
-/// * `boot` - the live `dScBoot_c` object.
-///
-/// # Side effects
-/// * While `+0x104` is zero, re-polls `0x800B0A90(0x1E)`.
-/// * Once polled, waits for `0x80108330` to report the controller ready and
-///   sets `+0x101`.
-/// * When the player manager has a player, `+0xFC` is live and its `+0x208`
-///   byte is set: optionally resets the save-progress object, then either
-///   requests `ResetFadeIn` (`+0x105 == 0`) or runs `0x8015CB20`, requests
-///   `ProcEnd`, clears the save handle and returns to `ResetWait`.
-///
-/// # Safety
-/// `boot + 0xFC` must be a live save/controller object; the player-manager and
-/// save-progress globals must be live when the branch is taken.
-///
-/// # Confidence
-/// high - the control flow is complete. The call to `0x8015CB20` is kept by
-/// address because its body is not translated in this pass.
-pub unsafe fn dsc_boot_update_reset(boot: usize) {
-    if read_byte(boot, 0x104) == 0 {
-        // 0x1E is the 30-frame poll delay; +0x104 holds the polled value.
-        let polled = platform::call1(FN_800B0A90, 0x1E);
-        write_byte(boot, 0x104, polled as u8);
-        return;
-    }
-
-    if read_byte(boot, 0x101) == 0 {
-        let system = call0_r(FN_80107F10);
-        if platform::call1(FN_80108330, system) != 0 {
-            write_byte(boot, 0x101, 1);
-        }
-    }
-
-    if read_byte(boot, 0x101) == 0 {
-        return;
-    }
-
-    let manager = read_global_word(G_PLAYER_MANAGER) as usize;
-    let players = vcall0(manager, 0x10);
-    let save_object = read_word(boot, 0xFC) as usize;
-
-    if positive_test(players)
-        && save_object != 0
-        && read_byte(save_object, 0x208) != 0
-    {
-        let progress = read_global_word(G_SAVE_PROGRESS) as usize;
-        // +0xB00: pending save-progress counter.
-        if read_i32(progress, 0xB00) > 0 {
-            let _ = platform::call2(FN_8010E490, progress as u32, 0);
-        }
-
-        if read_byte(boot, 0x105) == 0 {
-            change_state(boot + 0xB0, BOOT_STATE_RESET_FADE_IN);
-        } else {
-            // unknown: 0x8015CB20 body is not translated here.
-            let _ = platform::call1(FN_8015CB20, boot as u32);
-            change_state(boot + 0x74, BOOT_STATE_PROC_END);
-
-            let window = read_word(boot, 0xF4) as usize;
-            let _ = platform::call2(
-                FN_8010C780,
-                read_global_word(G_SAVE_BANNER_HANDLE),
-                0,
-            );
-            // +0x295: window-open flag; +0x209: save/controller busy flag.
-            write_byte(window, 0x295, 0);
-            write_byte(save_object, 0x209, 0);
-            change_state(boot + 0xB0, BOOT_STATE_RESET_WAIT);
-        }
-    }
-}
-
-/// Routes the controller-information states from the two event queries.
-///
-/// # Original
-/// - Ghidra: `FUN_8015c8d0` at `0x8015C8D0` (364 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8015c8d0_FUN_8015c8d0.c`
-///
-/// # Arguments
-/// * `boot` - the live `dScBoot_c` object.
-///
-/// # Side effects
-/// Calls `0x80107F10` / `0x80108230`, then asks the interface at `+0x74` for
-/// its state object and tests two event ids (`0x80377548`, `0x80377688`). If
-/// either is active, clears `+0x101`, updates the save/controller flags and
-/// requests `ControllerInfo` or `NandCommandEnd`. Always clears `+0x104` at the
-/// end; the early "both events zero" path only clears `+0x104`.
-///
-/// # Safety
-/// `boot + 0x74` must be a live state interface and its returned state object
-/// must be live. The save-progress global must be live when the first event is
-/// active.
-///
-/// # Confidence
-/// medium - the event addresses and branches are exact, but the two virtual
-/// queries return an opaque word that is only tested for zero.
-pub unsafe fn dsc_boot_update_controller_info(boot: usize) {
-    let system = call0_r(FN_80107F10);
-    let _ = platform::call1(FN_80108230, system);
-
-    // observed: first query on the interface at +0x74, vtable slot +0x28,
-    // then event slot +0x14 on the returned object.
-    let mut iface = vcall0(boot + 0x74, 0x28) as usize;
-    let mut event = vcall1(iface, 0x14, BOOT_STATE_WII_STRAP_DISP_END);
-
-    if event == 0 {
-        iface = vcall0(boot + 0x74, 0x28) as usize;
-        event = vcall1(iface, 0x14, BOOT_STATE_CONTROLLER_INFO_4);
-        if event == 0 {
-            write_byte(boot, 0x104, 0);
-            return;
-        }
-    }
-
-    write_byte(boot, 0x101, 0);
-
-    if event != 0 {
-        let progress = read_global_word(G_SAVE_PROGRESS) as usize;
-        let _ = platform::call2(FN_8010E490, progress as u32, 0);
-        write_byte(read_word(boot, 0xFC) as usize, 0x209, 1);
-        write_byte(read_word(boot, 0xF0) as usize, 0x209, 0);
-        change_state(boot + 0x74, BOOT_STATE_CONTROLLER_INFO_2);
-    } else {
-        write_byte(read_word(boot, 0xFC) as usize, 0x209, 0);
-        change_state(boot + 0x74, BOOT_STATE_NAND_COMMAND_END);
-    }
-
-    write_word(boot, 0x108, 0);
-    write_word(boot, 0x10C, 0);
-    write_byte(boot, 0x104, 0);
 }
 
 // ===========================================================================
@@ -913,45 +595,6 @@ pub unsafe fn fn_8015c010(boot: usize) -> u32 {
     1
 }
 
-/// Clears the reset latch and rebinds scale `f32` on the save/controller
-/// object reached through `+0xF0`.
-///
-/// The object pointer is the word at `(*(boot + 0xF0)) + 0x1F4`; the original
-/// passes its first word to `0x801637D0` together with the r2 float at
-/// `-0x5490`, then commits it with `0x801644D0`.
-///
-/// # Original
-/// - Ghidra: `FUN_8015C630` at `0x8015C630` (72 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8015c630_FUN_8015c630.c`
-///
-/// # Arguments
-/// * `boot` - the `dScBoot_c` object.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Clears `+0x103`; calls `0x801637D0(scale, *object)` and `0x801644D0(object)`.
-///
-/// # Safety
-/// `boot+0xF0` must point at a live resource object whose `+0x1F4` word points
-/// at a live save/controller object.
-///
-/// # Confidence
-/// high for the flow and addresses; medium for the object role
-/// (`+0x1F4` is only described by this call site).
-pub unsafe fn fn_8015c630(boot: usize) {
-    let scale = read_f32_abs(F32_SDA2_5490) as f64;
-
-    write_byte(boot, 0x103, 0);
-
-    let resource = read_word(boot, 0xF0) as usize;
-    // observed: 500 decimal = 0x1F4.
-    let object = read_word(resource, 0x1F4) as usize;
-    call_f64_u32(FN_801637D0, scale, read_word(object, 0));
-    let _ = platform::call1(FN_801644D0, object as u32);
-}
-
 // ===========================================================================
 // Wave 228, lane C - the untabled entries of the boot task list at `0x803280E0`
 // ===========================================================================
@@ -1058,65 +701,65 @@ pub unsafe fn fn_8015c630(boot: usize) {
 
 /// `0x8006A6A0(id)`: publishes the current sound id (see
 /// [`crate::game::player::fn_8006a6a0`]).
-const W228_FN_8006A6A0: usize = 0x8006_A6A0;
+pub(crate) const W228_FN_8006A6A0: usize = 0x8006_A6A0;
 /// `0x8006A6F0()`: opens the sound descriptor and keeps its handle (see
 /// [`crate::game::player::fn_8006a6f0`]). Takes no argument.
-const W228_FN_8006A6F0: usize = 0x8006_A6F0;
+pub(crate) const W228_FN_8006A6F0: usize = 0x8006_A6F0;
 /// `0x8016B950(descriptor, arg)`: opens one engine descriptor and returns its
 /// handle (`b 0x8016B8D0`).
-const W228_FN_8016B950: usize = 0x8016_B950;
+pub(crate) const W228_FN_8016B950: usize = 0x8016_B950;
 /// `0x8016B7E0(handle)`: releases one opened descriptor.
-const W228_FN_8016B7E0: usize = 0x8016_B7E0;
+pub(crate) const W228_FN_8016B7E0: usize = 0x8016_B7E0;
 /// `0x8015BD10`: the 36-byte descriptor opened by slot 10; already translated
 /// as [`crate::engine::display::fn_8015bd10`] (it calls `0x8006A280` and
 /// returns `1`).
-const W228_DESC_8015BD10: usize = 0x8015_BD10;
+pub(crate) const W228_DESC_8015BD10: usize = 0x8015_BD10;
 /// `r13 - 0x5330` -> `0x8042A350`: handle of the descriptor opened by slot 10.
-const W228_G_DESCRIPTOR_5330: usize = SDA_BASE - 0x5330;
+pub(crate) const W228_G_DESCRIPTOR_5330: usize = SDA_BASE - 0x5330;
 /// `0x800DF4E0(dres)` -> `1` while a DVD mount was advanced, `0` when every
 /// row of the resource table is synced
 /// (see [`crate::resource::registry::dres_sync_all_res`]).
-const W228_FN_800DF4E0: usize = 0x800D_F4E0;
+pub(crate) const W228_FN_800DF4E0: usize = 0x800D_F4E0;
 /// `0x800DF7D0(manager, names, table, count, 0)`: registers an array of
 /// resource names with the resource manager
 /// (see [`crate::resource::registry::dres_mng_set_res_array`]).
-const W228_FN_800DF7D0: usize = 0x800D_F7D0;
+pub(crate) const W228_FN_800DF7D0: usize = 0x800D_F7D0;
 /// `0x803280D4`: the three-name pointer array
 /// (`0x803280B0` `"Env_world"`, `0x803280BC` `"Env_course"`,
 /// `0x803280C8` `"Env_movie"`). It sits 12 bytes before the task table.
-const W228_TABLE_803280D4: usize = 0x8032_80D4;
+pub(crate) const W228_TABLE_803280D4: usize = 0x8032_80D4;
 /// `r13 - 0x6288` -> `0x804293F8`: the name array the three `Env_*` archives
 /// are published to.
-const W228_G_ENV_NAMES_6288: usize = SDA_BASE - 0x6288;
+pub(crate) const W228_G_ENV_NAMES_6288: usize = SDA_BASE - 0x6288;
 /// `0x8010D190()`: requests the `0x2D0` helper record
 /// (see [`crate::game::worldmap::fn_8010d190`]).
-const W228_FN_8010D190: usize = 0x8010_D190;
+pub(crate) const W228_FN_8010D190: usize = 0x8010_D190;
 /// `0x8015BCE0()`: increments the scene refcount at `0x8042A2E0`
 /// (see [`crate::engine::display::fn_8015bce0`]).
-const W228_FN_8015BCE0: usize = 0x8015_BCE0;
+pub(crate) const W228_FN_8015BCE0: usize = 0x8015_BCE0;
 /// `r13 - 0x53A0` -> `0x8042A2E0`: the scene refcount `0x8015BCE0` bumps.
-const W228_G_SCENE_REFCOUNT_53A0: usize = SDA_BASE - 0x53A0;
+pub(crate) const W228_G_SCENE_REFCOUNT_53A0: usize = SDA_BASE - 0x53A0;
 /// `r13 - 0x53A3` -> `0x8042A2DD`: the progress byte, i.e.
 /// [`G_SAVE_PROGRESS`]` + 5`.
-const W228_G_PROGRESS_BYTE_53A3: usize = SDA_BASE - 0x53A3;
+pub(crate) const W228_G_PROGRESS_BYTE_53A3: usize = SDA_BASE - 0x53A3;
 /// `0x80109340()`: the live display manager.
-const W228_FN_80109340: usize = 0x8010_9340;
+pub(crate) const W228_FN_80109340: usize = 0x8010_9340;
 /// `0x80109480(object)`: loads six resources and returns `1` when all are
 /// present (see [`crate::game::worldmap::fn_80109480`]).
-const W228_FN_80109480: usize = 0x8010_9480;
+pub(crate) const W228_FN_80109480: usize = 0x8010_9480;
 /// `0x80160020(handle)`: probes a handle - `1` while its first halfword is
 /// set, otherwise the `+0x20` virtual result
 /// (see [`crate::resource::registry::fn_80160020`]).
-const W228_FN_80160020: usize = 0x8016_0020;
+pub(crate) const W228_FN_80160020: usize = 0x8016_0020;
 /// `0x8015FF40(state)`: advances one state object and returns `1` while it
 /// stays live (see [`crate::engine::display::fn_8015ff40`]).
-const W228_FN_8015FF40: usize = 0x8015_FF40;
+pub(crate) const W228_FN_8015FF40: usize = 0x8015_FF40;
 /// `0x80377300`, `0x80377358`, `0x803773B0`: the three actor-list objects that
 /// `fn_8015ddd0` registers (`0x8008F870` / `0x802DC780`) with the names at
 /// `r13 - 0x6280`, `"d_enemies"` and `"d_en_boss"`.
-const W228_LIST_ENV: usize = 0x8037_7300;
-const W228_LIST_ENEMY: usize = 0x8037_7358;
-const W228_LIST_ENEMY_BOSS: usize = 0x8037_73B0;
+pub(crate) const W228_LIST_ENV: usize = 0x8037_7300;
+pub(crate) const W228_LIST_ENEMY: usize = 0x8037_7358;
+pub(crate) const W228_LIST_ENEMY_BOSS: usize = 0x8037_73B0;
 
 /// Waits for the pause/strap window and the save object to report ready.
 ///
@@ -1765,40 +1408,40 @@ pub unsafe fn fn_8015b930() {
 /// [`fn_800b6450`](crate::game::stage::fn_800b6450) writes the object pointer
 /// here after clearing its first word, so slot 12's store below is the mirror
 /// operation for the boot scene.
-const W281_G_REGISTERED_OBJECT: usize = SDA_BASE - 0x5728;
+pub(crate) const W281_G_REGISTERED_OBJECT: usize = SDA_BASE - 0x5728;
 
 /// `0x800E4850(value_ptr)`: copies four bytes to the `dSys` child `+0x14`.
-const W281_FN_800E4850: usize = 0x800E_4850;
+pub(crate) const W281_FN_800E4850: usize = 0x800E_4850;
 /// `0x800E4830(byte)`: writes one byte to the `dSys` child `+0x08`.
-const W281_FN_800E4830: usize = 0x800E_4830;
+pub(crate) const W281_FN_800E4830: usize = 0x800E_4830;
 /// `0x800E1F50(id)`: writes scene auxiliary id A (`0x80428738`).
-const W281_FN_800E1F50: usize = 0x800E_1F50;
+pub(crate) const W281_FN_800E1F50: usize = 0x800E_1F50;
 /// `0x800E1F60(id)`: writes scene auxiliary id B (`0x8042873A`).
-const W281_FN_800E1F60: usize = 0x800E_1F60;
+pub(crate) const W281_FN_800E1F60: usize = 0x800E_1F60;
 /// `0x800B2E70()`: refreshes the stage record and forwards it to `0x80161380`.
-const W281_FN_800B2E70: usize = 0x800B_2E70;
+pub(crate) const W281_FN_800B2E70: usize = 0x800B_2E70;
 /// `0x800B2FB0()`: releases the two stage managers and clears their flags.
-const W281_FN_800B2FB0: usize = 0x800B_2FB0;
+pub(crate) const W281_FN_800B2FB0: usize = 0x800B_2FB0;
 /// `0x802B9210(size)`: the fixed-block allocator (`operator new`).
-const W281_FN_802B9210: usize = 0x802B_9210;
+pub(crate) const W281_FN_802B9210: usize = 0x802B_9210;
 /// `0x800DF680(block)`: constructs the resource manager in `block`.
-const W281_FN_800DF680: usize = 0x800D_F680;
+pub(crate) const W281_FN_800DF680: usize = 0x800D_F680;
 /// `0x800BB090(block)`: constructs the course manager in `block`.
-const W281_FN_800BB090: usize = 0x800B_B090;
+pub(crate) const W281_FN_800BB090: usize = 0x800B_B090;
 /// `0x801025C0()`: initialises the world-map effect bit table.
-const W281_FN_801025C0: usize = 0x8010_25C0;
+pub(crate) const W281_FN_801025C0: usize = 0x8010_25C0;
 /// `0x801BE2F0(value)`: conditional 1-byte SDA replace at `0x8042A860`.
-const W281_FN_801BE2F0: usize = 0x801B_E2F0;
+pub(crate) const W281_FN_801BE2F0: usize = 0x801B_E2F0;
 /// `0x80108170(fade, value)`: stores a byte at `fade + 0x2C`.
-const W281_FN_80108170: usize = 0x8010_8170;
+pub(crate) const W281_FN_80108170: usize = 0x8010_8170;
 /// `0x801082D0(fade)`: releases the fade controller phase and clears `+0x2D`.
-const W281_FN_801082D0: usize = 0x8010_82D0;
+pub(crate) const W281_FN_801082D0: usize = 0x8010_82D0;
 /// `0x80069820()`: builds the scene's three effect objects.
-const W281_FN_80069820: usize = 0x8006_9820;
+pub(crate) const W281_FN_80069820: usize = 0x8006_9820;
 /// `0x8015F9F0(object, free)`: state-object release (`free > 0` frees).
-const W281_FN_8015F9F0: usize = 0x8015_F9F0;
+pub(crate) const W281_FN_8015F9F0: usize = 0x8015_F9F0;
 /// `0x80162920(object)`: frees one block on the game heap.
-const W281_FN_80162920: usize = 0x8016_2920;
+pub(crate) const W281_FN_80162920: usize = 0x8016_2920;
 
 /// Boot-scene virtual slot 0 - creates the scene's managers and resets its flags.
 ///
@@ -2036,3 +1679,10 @@ pub unsafe fn fn_8015c370(boot: usize, free: i32) -> usize {
     }
     boot
 }
+
+// Functions moved to one file per class (docs/LAYOUT.md), re-exported so
+// their old paths keep working.
+#[allow(unused_imports)]
+mod moved {}
+#[allow(unused_imports)]
+pub use crate::scenes::sc_boot::*;

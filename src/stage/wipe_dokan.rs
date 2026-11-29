@@ -1,0 +1,161 @@
+//! `dWipeDokan_c`: 3 functions.
+//!
+//! Moved from `src/ui/hud.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::ui::hud::*;
+
+
+/// Constructs the `wipeDokan` (door) transition scene.
+///
+/// Same shape as [`fn_8001b3a0`] with the door scene vtable, the SDA slot at
+/// `0x80429C38`, and a build flag at `+0x1B8`.
+///
+/// # Original
+/// - Ghidra: `FUN_8001bb90` at `0x8001BB90` (92 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8001bb90_FUN_8001bb90.c`
+///
+/// # Arguments
+/// - `this`: scene storage.
+/// - `colour`: pointer to the colour/parameter record.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Writes the vtable, initialises `+0x14`, publishes `this` at
+/// `SDA_BASE - 0x5A48`, and clears `+0x1B8`.
+///
+/// # Safety
+/// `this` writable through `+0x1B8`, `colour` readable for one word.
+///
+/// # Confidence
+/// medium - same two-operand base-constructor call as [`fn_8001b3a0`].
+pub unsafe fn fn_8001bb90(this: usize, colour: usize) -> usize {
+    let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
+    platform::call2(
+        FN_8016DC00,
+        p32(this),
+        p32(copied.as_mut_ptr() as usize),
+    );
+    platform::write_u32(this, VT_WIPE_DOKAN);
+    platform::call1(FN_800C8950, p32(this + 0x14));
+    platform::write_u32(SDA_BASE - 0x5A48, p32(this));
+    platform::write_u8(this + 0x1B8, 0);
+    this
+}
+
+/// Builds the `wipeDokan` layout on first use.
+///
+/// Loads `wipeDokan/wipeDokan.arc`, selects `wipeDokan_02.brlyt`, binds four
+/// animations and four panes, stores and hides the root pane, and sets the state
+/// word to `3`.
+///
+/// # Original
+/// - Ghidra: `FUN_8001bc60` at `0x8001BC60` (260 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8001bc60_FUN_8001bc60.c`
+///
+/// # Arguments
+/// - `this`: `wipeDokan` scene, layout holder at `+0x14`.
+///
+/// # Returns
+/// `1` when available, `0` when the archive load failed.
+///
+/// # Side effects
+/// Loads an archive, binds animations/panes, writes `+0x1AC`,
+/// `+0x1B0`/`+0x1B4`/`+0x1B8` and `+0x20`, and hides the root pane.
+///
+/// # Safety
+/// `+0x14` and `+0x1AC` must be live NW4R objects.
+///
+/// # Confidence
+/// medium - the layout names and four-element binds are literal, but the
+/// `SDA_BASE - 0x7EB8` bind table is unnamed.
+pub unsafe fn fn_8001bc60(this: usize) -> u32 {
+    if platform::read_u8(this + 0x1B8) != 0 {
+        return 1;
+    }
+    let archive = platform::call3(FN_800C8CB0, p32(this + 0x14), p32(S_WIPE_DOKAN_ARC), 0);
+    if archive == 0 {
+        return 0;
+    }
+    let set_layout = vtable_method(this, 0x1C, 0x14);
+    platform::call3(
+        set_layout,
+        p32(this + 0x14),
+        p32(S_WIPE_DOKAN_BRLYT),
+        0,
+    );
+    platform::call3(
+        FN_800C8FB0,
+        p32(this + 0x14),
+        p32(TABLE_WIPE_DOKAN_ANIMS),
+        4,
+    );
+    platform::call4(
+        FN_800C90F0,
+        p32(this + 0x14),
+        p32(TABLE_WIPE_DOKAN_PANES),
+        p32(TABLE_WIPE_DOKAN_RES),
+        4,
+    );
+    let root = platform::call1(FN_80007220, p32(this + 0x14));
+    platform::write_u32(this + 0x1AC, root);
+    platform::call4(
+        FN_800C8E40,
+        p32(this + 0x14),
+        p32(TABLE_WIPE_DOKAN_BIND),
+        p32(this + 0x1B0),
+        1,
+    );
+    platform::write_u8(this + 0x1B8, 1);
+    platform::call1(FN_800C9500, p32(this + 0x14));
+    let pane = platform::read_u32(this + 0x1AC) as usize;
+    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    platform::write_u8(this + 0x20, 0x9A);
+    platform::write_u32(this + 0x1B4, 3);
+    1
+}
+
+/// Tests whether the current player is still inside a fade window.
+///
+/// The global at `SDA_BASE - 0x59EC` is dereferenced and its `+0x80` word must
+/// be non-negative. The current player record then comes from `0x8005F900`; a
+/// null record fails. Otherwise the frame delta returned by `0x800B30E0` must be
+/// smaller than the record's `f32` at `+0xB0` for the test to succeed.
+///
+/// # Original
+/// - Ghidra: `FUN_8001bf20` at `0x8001BF20` (104 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/8001bf20_FUN_8001bf20.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `true` while the delta is below the record's threshold.
+///
+/// # Side effects
+/// Two callee invocations; no writes.
+///
+/// # Safety
+/// The global and the record returned by `0x8005F900` must be readable.
+///
+/// # Confidence
+/// medium - the guard, the delta call and the `f32` compare are literal; the
+/// meaning of `+0x80` and `+0xB0` is unknown.
+pub unsafe fn fn_8001bf20() -> bool {
+    let global = platform::read_u32(G_SDA_59EC) as usize;
+    if platform::read_i32(global + 0x80) < 0 {
+        return false;
+    }
+
+    let record = call0_r(FN_8005F900) as usize;
+    if record == 0 {
+        return false;
+    }
+
+    let delta = call_f32_0(FN_800B30E0);
+    (delta as f64) < (read_f32(record + 0xB0) as f64)
+}

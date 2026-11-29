@@ -1,0 +1,677 @@
+//! `dCourseSelectMenu_c`: 17 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Constructs a `dCourseClear_c` screen object in place.
+///
+/// Runs the shared base constructor `0x8006C420`, installs the class vtable
+/// `0x807D3F58` at `+0x60`, builds the NW4R layout/interface sub-objects, and
+/// finally replaces the interface vtable at `+0x208` with `0x807D3FA8`.
+///
+/// # Original
+/// `FUN_8060d100`, `0x8060D100`, 176 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8060d100_FUN_8060d100.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - writable object storage; the caller allocates it.
+///
+/// # Returns
+/// `actor`.
+///
+/// # Side effects
+/// Writes vtables at `+0x60`/`+0x208`, initialises sub-objects at `+0x70` and
+/// `+0x220`, and clears the byte flag at `+0x270`.
+///
+/// # Safety
+/// `actor` must point to the full writable object.
+///
+/// # Confidence
+/// medium - the body is explicit; the class attribution is `// inferred:` from
+/// the adjacent `dCourseClear_c` state table and its vtable family.
+pub unsafe fn fn_8060d100(actor: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of 0x8006C420.
+    abi_call1!(0x8006_C420, actor);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_3F58));
+    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_3FD8));
+    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_4008));
+    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_4020));
+    platform::write_u32(actor + 0x218, actor as u32);
+    platform::write_u32(actor + 0x21C, 0);
+    // unknown: 0x8015FC90 builds the NW4R interface wrapper.
+    abi_call4!(
+        0x8015_FC90,
+        actor + 0x220,
+        actor + 0x20C,
+        actor + 0x210,
+        crate::platform::rel(0x8082_36D0u32)
+    );
+    platform::write_u8(actor + 0x270, 0);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_3FA8));
+    actor
+}
+
+// ---------------------------------------------------------------------------
+// Wave 62: `dCourseSelectMenu_c`, `dCourseTimeUp_c` and `dDateFile_c` tails
+// ---------------------------------------------------------------------------
+//
+// These three course/menu screens already have their state tables, registered
+// destructors and in-place constructors from waves 12-14. The bodies below are
+// the remaining member functions of the same three objects: the loader that
+// binds each screen's `.arc`/`.brlyt`/`.brlan` resources, the pane and
+// animation reset helpers, and the per-frame transition writers. All three use
+// the same NW4R layout API (`0x800C8CB0` opens a layout, `0x800C93D0` selects a
+// pane animation, `0x800C92F0` sets the frame); only the offsets and the
+// registered event pointers differ.
+
+/// Destroys one `dCourseSelectMenu_c` helper element and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d1b0` at `0x8060D1B0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d1b0_FUN_8060d1b0.c`
+///
+/// # Arguments
+/// * `element` - the element to release; may be null.
+/// * `free` - when positive, the storage is released through `0x802B9280`.
+///
+/// # Returns
+/// `element`, so the caller can chain the result.
+///
+/// # Side effects
+/// Calls `0x802B9280(element)` when both guards hold.
+///
+/// # Safety
+/// `element` must be null or a live heap allocation.
+///
+/// # Confidence
+/// medium - the two guards and the return are literal; Ghidra prints the
+/// release call without its argument, and the sibling `0x8060E390` export
+/// passes the element in `r3`.
+pub unsafe fn fn_8060d1b0(element: usize, free: i32) -> usize {
+    if element != 0 && free > 0 {
+        // observed: the export prints `func_0x802b9280()`; the element is in r3.
+        abi_call1!(0x802B_9280, element);
+    }
+    element
+}
+
+/// Destroys one `dCourseSelectMenu_c` helper element and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d1f0` at `0x8060D1F0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d1f0_FUN_8060d1f0.c`
+///
+/// # Arguments
+/// * `element` - the element to release; may be null.
+/// * `free` - when positive, the storage is released through `0x802B9280`.
+///
+/// # Returns
+/// `element`.
+///
+/// # Side effects
+/// Calls `0x802B9280(element)` when both guards hold.
+///
+/// # Safety
+/// `element` must be null or a live heap allocation.
+///
+/// # Confidence
+/// medium - same literal shape as `fn_8060d1b0`; the release argument is
+/// restored from the sibling export.
+pub unsafe fn fn_8060d1f0(element: usize, free: i32) -> usize {
+    if element != 0 && free > 0 {
+        // observed: the export prints `func_0x802b9280()`; the element is in r3.
+        abi_call1!(0x802B_9280, element);
+    }
+    element
+}
+
+/// Destroys one `dCourseSelectMenu_c` helper element with its `+0x18` part.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d230` at `0x8060D230` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d230_FUN_8060d230.c`
+///
+/// # Arguments
+/// * `element` - the element to release; may be null.
+/// * `free` - when positive, the storage is released through `0x802B9280`.
+///
+/// # Returns
+/// `element`.
+///
+/// # Side effects
+/// Tears down the sub-object at `+0x18` through `0x8015F9F0` and optionally
+/// frees the element.
+///
+/// # Safety
+/// `element` must be null or a live heap allocation.
+///
+/// # Confidence
+/// medium - the teardown call and the guards are literal; the release argument
+/// is restored from the sibling export.
+pub unsafe fn fn_8060d230(element: usize, free: i32) -> usize {
+    if element != 0 {
+        // observed: the `element + 0x18 != 0` test can never fail; kept literal.
+        if element + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, element + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, element);
+        }
+    }
+    element
+}
+
+/// Destroys one `dCourseSelectMenu_c` helper element with its `+0x18` part.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d290` at `0x8060D290` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d290_FUN_8060d290.c`
+///
+/// # Arguments
+/// * `element` - the element to release; may be null.
+/// * `free` - when positive, the storage is released through `0x802B9280`.
+///
+/// # Returns
+/// `element`.
+///
+/// # Side effects
+/// Tears down the sub-object at `+0x18` through `0x8015F9F0` and optionally
+/// frees the element.
+///
+/// # Safety
+/// `element` must be null or a live heap allocation.
+///
+/// # Confidence
+/// medium - same literal shape as `fn_8060d230`; the release argument is
+/// restored from the sibling export.
+pub unsafe fn fn_8060d290(element: usize, free: i32) -> usize {
+    if element != 0 {
+        // observed: the `element + 0x18 != 0` test can never fail; kept literal.
+        if element + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, element + 0x18, 0);
+        }
+        if free > 0 {
+            abi_call1!(0x802B_9280, element);
+        }
+    }
+    element
+}
+
+/// Loads the `corseSelectMenu_11.brlyt` layout for `dCourseSelectMenu_c`.
+///
+/// Binds the window animation, the `A00_Window` pane animation, the
+/// `P_SBBase_01` pane handle, and the `T_corseSelectS03`/`T_corseSelectS01`
+/// text panes.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d4f0` at `0x8060D4F0` (240 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d4f0_FUN_8060d4f0.c`
+///
+/// # Arguments
+/// * `actor` - the course-select menu; layout object `+0x70`, interface
+///   vtable `+0x78`, pane handles `+0x244..+0x260`.
+///
+/// # Returns
+/// `true` when the layout archive was opened, `false` otherwise.
+///
+/// # Side effects
+/// Opens the layout, plays the opening animation, writes the pane/animation
+/// handles and plays the `T_corseSelectS01` group animation.
+///
+/// # Safety
+/// `actor` must point to a live screen and the NW4R layout API must be ready.
+///
+/// # Confidence
+/// high - the archive name, layout name, pane names and every id are literal.
+pub unsafe fn fn_8060d4f0(actor: usize) -> bool {
+    let loaded = abi_call3!(0x800C_8CB0, actor + 0x70, crate::platform::rel(0x807D_3F14u32), 0);
+    if loaded != 0 {
+        // observed: the vtable word is at +0x78 while `this` is +0x70.
+        let vtable = platform::read_u32(actor + 0x78) as usize;
+        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        abi_call3!(load_layout, actor + 0x70, crate::platform::rel(0x807D_3F38u32), 0);
+        // unknown: 0x800C8FB0 binds a layout animation resource.
+        abi_call3!(0x800C_8FB0, actor + 0x70, crate::platform::rel(0x807D_3D44u32), 7);
+        // unknown: 0x800C90F0 binds an animation group; 0x807C6958 is shared.
+        abi_call4!(0x800C_90F0, actor + 0x70, crate::platform::rel(0x807D_3D9Cu32), crate::platform::rel(0x807C_6958u32), 0x13);
+        // unknown: 0x80007220 reads the current animation id.
+        let animation = abi_call1!(0x8000_7220, actor + 0x70);
+        platform::write_u32(actor + 0x244, animation);
+        // unknown: 0x800C8E40 binds the `P_SBBase_01` pane handle.
+        abi_call4!(0x800C_8E40, actor + 0x70, crate::platform::rel(0x807D_3E30u32), actor + 0x248, 6);
+        // unknown: 0x800C8EB0 binds the `T_corseSelectS03` text pane.
+        abi_call4!(0x800C_8EB0, actor + 0x70, crate::platform::rel(0x807D_3E70u32), actor + 0x260, 2);
+        // unknown: 0x800C8F20 binds the `T_corseSelectS01` text group.
+        abi_call5!(0x800C_8F20, actor + 0x70, crate::platform::rel(0x807D_3EF8u32), crate::platform::rel(0x807C_69A4u32), 2, 7);
+    }
+    loaded != 0
+}
+
+/// Reports whether a course-select input is available this frame.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d5e0` at `0x8060D5E0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d5e0_FUN_8060d5e0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `1` when no tracked input is pending, `0` otherwise.
+///
+/// # Side effects
+/// Reads the scene state and the controller/button record.
+///
+/// # Safety
+/// The scene and controller managers must be live.
+///
+/// # Confidence
+/// medium - the two-call shape and the `countLeadingZeros >> 5` fold are
+/// literal; the exact meaning of `0x800B3B50` is `// inferred:` from its use in
+/// `display.rs` (a controller/button query).
+pub unsafe fn fn_8060d5e0() -> u32 {
+    if call0_ret(0x8006_C5C0) == 0 {
+        return 0;
+    }
+    // unknown: 0x800B3B50 queries a controller record; -1 scans every pad.
+    let value = abi_call1!(0x800B_3B50, 0xFFFF_FFFF);
+    // observed: countLeadingZeros(value) >> 5 is 1 only when value == 0.
+    if value == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+/// Closes the course-select menu when its exit flag is set.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d620` at `0x8060D620` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d620_FUN_8060d620.c`
+///
+/// # Arguments
+/// * `actor` - the course-select menu; exit flag byte `+0x271`, layout
+///   `+0x70`, interface vtable `+0x208`.
+///
+/// # Returns
+/// `1` always.
+///
+/// # Side effects
+/// Calls the `+0x10` virtual on the interface, resets the layout through
+/// `0x800C9560`, then calls the layout vtable's `+0x10` virtual.
+///
+/// # Safety
+/// `actor` and both interface objects must be live.
+///
+/// # Confidence
+/// medium - the guard and all three calls are literal; the two virtual slots
+/// are identified only by offset.
+pub unsafe fn fn_8060d620(actor: usize) -> u32 {
+    if platform::read_u8(actor + 0x271) != 0 {
+        let interface = platform::read_u32(actor + 0x208) as usize;
+        // observed: the interface slot +0x10 takes only its receiver.
+        platform::call0(platform::read_u32(interface + 0x10) as usize);
+        // unknown: 0x800C9560 resets the layout's animation state.
+        abi_call1!(0x800C_9560, actor + 0x70);
+        let vtable = platform::read_u32(actor + 0x78) as usize;
+        abi_call1!(platform::read_u32(vtable + 0x10) as usize, actor + 0x70);
+    }
+    1
+}
+
+/// Rebuilds the course-select menu panes after a selection change.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d740` at `0x8060D740` (160 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d740_FUN_8060d740.c`
+///
+/// # Arguments
+/// * `actor` - the course-select menu; layout `+0x70`, interface `+0x208`,
+///   window pane handle `+0x244`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Stops panes `2..6`, clears frame `0`, clears the `+0x272` byte, enables the
+/// window pane's visible bit at `+0xBB`, and posts event `0x80823710`.
+///
+/// # Safety
+/// `actor` and the pane handle must be live.
+///
+/// # Confidence
+/// high - the loop bounds, frame write, bit change and event are literal.
+pub unsafe fn fn_8060d740(actor: usize) {
+    abi_call1!(0x800C_9500, actor + 0x70);
+    let mut pane = 2;
+    while pane < 6 {
+        abi_call3!(0x800C_93D0, actor + 0x70, pane, 0);
+        pane += 1;
+    }
+    abi_call3!(0x800C_92F0, actor + 0x70, 0, 0);
+    platform::write_u8(actor + 0x272, 0);
+    let window = platform::read_u32(actor + 0x244) as usize;
+    let visible = platform::read_u8(window + 0xBB);
+    platform::write_u8(window + 0xBB, visible & 0xFE | 1);
+    vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3710));
+}
+
+/// Posts the menu-open event when the opening animation has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d810` at `0x8060D810` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d810_FUN_8060d810.c`
+///
+/// # Arguments
+/// * `actor` - the course-select menu; layout `+0x70`, interface `+0x208`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Posts event `0x80823750` on the interface when `0x800C9610` reports `0`.
+///
+/// # Safety
+/// `actor` and the interface object must be live.
+///
+/// # Confidence
+/// high - the query, the compare and the event are literal.
+pub unsafe fn fn_8060d810(actor: usize) {
+    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3750));
+    }
+}
+
+/// Advances the course-select menu's pane animation to the selected slot.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d890` at `0x8060D890` (124 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d890_FUN_8060d890.c`
+///
+/// # Arguments
+/// * `actor` - the course-select menu; layout `+0x70`, previous slot `+0x26C`,
+///   requested slot `+0x268`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Stops the layout, plays cue `0x78` when a previous slot exists, then writes
+/// the previous slot's frame and the requested slot's frame at `slot + 2`.
+///
+/// # Safety
+/// `actor` and the sound manager at `0x8042A488` must be live.
+///
+/// # Confidence
+/// medium - the frame arithmetic and cue are literal; the cue role and the
+/// sound-manager identity are `// inferred:`.
+pub unsafe fn fn_8060d890(actor: usize) {
+    abi_call1!(0x800C_9500, actor + 0x70);
+    if platform::read_i32(actor + 0x26C) >= 0 {
+        // unknown: 0x80195380 plays sound cue 0x78 through 0x8042A488.
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+        abi_call3!(
+            0x800C_92F0,
+            actor + 0x70,
+            platform::read_i32(actor + 0x26C) + 0xE,
+            0
+        );
+    }
+    platform::write_u32(actor + 0x26C, platform::read_u32(actor + 0x268));
+    abi_call3!(
+        0x800C_92F0,
+        actor + 0x70,
+        platform::read_i32(actor + 0x268) + 2,
+        0
+    );
+}
+
+/// Posts the menu-close event when the close animation has finished.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d910` at `0x8060D910` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d910_FUN_8060d910.c`
+///
+/// # Arguments
+/// * `actor` - the course-select menu; layout `+0x70`, interface `+0x208`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Posts event `0x80823790` on the interface when `0x800C9610` reports `0`.
+///
+/// # Safety
+/// `actor` and the interface object must be live.
+///
+/// # Confidence
+/// high - the query, the compare and the event are literal.
+pub unsafe fn fn_8060d910(actor: usize) {
+    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
+        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3790));
+    }
+}
+
+/// Handles the course-select menu's confirm/cancel input.
+///
+/// Bit 1 of the pad word moves the slot down (wrapping `0..3`), bit 0 moves it
+/// up (wrapping `3..0`). With neither bit, a clean `0x10` test plus a successful
+/// `0x900` allocation posts the select event `0x808237D0`; otherwise the
+/// invalid-choice event `0x80823810` fires.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d990` at `0x8060D990` (380 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d990_FUN_8060d990.c`
+///
+/// # Arguments
+/// * `actor` - the course-select menu; slot index `+0x268`, layout `+0x70`,
+///   interface `+0x208`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x272`, updates `+0x268`, plays cue `0x79`, and posts one of the
+/// events `0x80823750`, `0x80823810` or `0x808237D0`.
+///
+/// # Safety
+/// `actor`, the frame array `0x80429F50`, the view object `0x8042A468` and the
+/// sound manager must be live.
+///
+/// # Confidence
+/// medium - every branch and event is literal; the pad-bit roles are
+/// `// inferred:` from the shared select-screen pattern, and the guard helper
+/// `0x8060D6F0` is truncated in the export (its receiver is restored here).
+pub unsafe fn fn_8060d990(actor: usize) {
+    let frames = platform::read_u32(0x8042_9F50) as usize;
+    platform::write_u8(actor + 0x272, 0);
+    if platform::read_u8(actor + 0x273) != 0 {
+        return;
+    }
+    // unknown: 0x8060D6F0 is truncated by bad instruction data; the guard
+    // routine takes the same screen pointer in r3.
+    abi_call1!(crate::platform::rel(0x8060_D6F0), actor);
+    let player = platform::read_u32(0x8042_A464) as usize;
+    let pad = platform::read_u32(frames + player * 4 + 4) as usize;
+    let flags = platform::read_u32(pad + 0x1C);
+    if flags & 2 != 0 {
+        let mut slot = platform::read_i32(actor + 0x268) - 1;
+        if slot < 0 {
+            slot = 3;
+        }
+        platform::write_u32(actor + 0x268, slot as u32);
+        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3750));
+    } else if flags & 1 != 0 {
+        let mut slot = platform::read_i32(actor + 0x268) + 1;
+        if slot > 3 {
+            slot = 0;
+        }
+        platform::write_u32(actor + 0x268, slot as u32);
+        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3750));
+    } else if flags & 0x10 == 0 && abi_call1!(0x800B_53A0, 0) == 0 {
+        let view = platform::read_u32(0x8042_A468) as usize;
+        if vmethod1(view, 0x20, 0x900) != 0 {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
+            vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_37D0));
+        }
+    } else {
+        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3810));
+    }
+}
+
+/// Clears the `+0x274` flag and plays the `+0x268` pane animation.
+///
+/// # Original
+/// - Ghidra: `FUN_8060d6f0` at `0x8060D6F0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060d6f0_FUN_8060d6f0.c`
+///
+/// # Arguments
+/// * `this` - object with the flag `+0x274`, index `+0x268`, and pane pointers
+///   at `+0x248 + 4*offset`.
+///
+/// # Returns
+/// The callee's return value.
+///
+/// # Side effects
+/// The `+0x274` block is a read-then-write of the same zero, so it is a no-op.
+/// The real work indexes `0x807C69C0[index]`, scales it by four, loads
+/// `*(this + offset + 0x248)` and tail-calls `0x800B44D0(pane, 4, 0)`.
+///
+/// # Safety
+/// `+0x268` must index the table and the selected pane must be live.
+///
+/// # Confidence
+/// high - every shift, table load and the `b` are literal; the leading store is
+/// preserved because it is present in the shipped words.
+pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
+    if platform::read_u8(this + 0x274) == 0 {
+        platform::write_u8(this + 0x274, 0);
+    }
+    let index = platform::read_u32(this + 0x268) as usize;
+    let offset = platform::read_u32(crate::platform::rel(0x807C_69C0) + index * 4) << 2;
+    let pane = platform::read_u32(this + offset as usize + 0x248) as usize;
+    abi_call3!(0x800B_44D0, pane, 4, 0)
+}
+
+/// Flags the failed confirm and dispatches the invalid-choice state.
+///
+/// # Original
+/// - Ghidra: `FUN_8060db40` at `0x8060DB40` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060db40_FUN_8060db40.c`
+///
+/// # Arguments
+/// * `actor` - course-select menu; layout `+0x70`, state bytes
+///   `+0x271`/`+0x272` and interface vtable `+0x208`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When the `-1` layout query reports `0`, sets `+0x272` and dispatches
+/// `0x8082_3810`, the invalid-choice descriptor registered by [`fn_8060de60`]
+/// and already posted by [`fn_8060d990`].
+///
+/// # Safety
+/// `actor` and the `+0x208` interface object must be live.
+///
+/// # Confidence
+/// high - `cmpi cr0,3,r3,0` + `bne` around the body, `li r0,1` /
+/// `stb r0,0x272(r31)`, `addi r4,r4,14352` (`0x8082_3810`) and the `+0x18`
+/// slot load are all literal.
+pub unsafe fn fn_8060db40(actor: usize) {
+    // unknown: 0x800C9610 queries the NW4R layout animation; -1 means "any".
+    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
+        platform::write_u8(actor + 0x272, 1);
+        // observed: slot +0x18 of the `+0x208` interface takes the state object.
+        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3810));
+    }
+}
+
+/// Plays the course-select menu's exit animation and sound cue `0x7A`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060dbb0` at `0x8060DBB0` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060dbb0_FUN_8060dbb0.c`
+///
+/// # Arguments
+/// * `actor` - course-select menu; layout at `+0x70`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Posts sound `0x7A` through `0x8019_5380`, stops the layout with
+/// `0x800C_9500` and starts animation `0x12` with `0x800C_92F0`.
+///
+/// # Safety
+/// `actor`, the sound manager at `0x8042_A488` and the layout must be live.
+///
+/// # Confidence
+/// high - `lis r4,0x8043` + `lwz r3,-0x5B78(r4)` is exactly `0x8042_A488`,
+/// and `li r4,0x7A`, `li r5,1`, `li r4,0x12`, `li r5,0` are immediate fields.
+pub unsafe fn fn_8060dbb0(actor: usize) {
+    // unknown: 0x80195380 posts a sound/effect event on the 0x8042A488 manager.
+    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
+    abi_call1!(0x800C_9500, actor + 0x70);
+    // unknown: 0x800C92F0 starts an NW4R layout animation by index.
+    abi_call3!(0x800C_92F0, actor + 0x70, 0x12, 0);
+}
+
+/// Clears the exit flag, hides the window pane and returns to `InitWait`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060dc10` at `0x8060DC10` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060dc10_FUN_8060dc10.c`
+///
+/// # Arguments
+/// * `actor` - course-select menu; layout `+0x70`, exit flag `+0x271`, window
+///   pane handle `+0x244` and interface vtable `+0x208`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When the `-1` layout query reports `0`, clears `+0x271`, clears bit 0 of
+/// `*(*(actor + 0x244) + 0xBB)` and dispatches `0x8082_36D0`
+/// (`dCourseSelectMenu_c::StateID_InitWait`).
+///
+/// # Safety
+/// `actor`, the pane handle and the `+0x208` interface must be live.
+///
+/// # Confidence
+/// high - `li r0,0` / `stb r0,0x271(r31)`, `rlwinm r0,r0,0,24,30` (the `& 0xFE`
+/// mask), `addi r4,r4,14032` (`0x8082_36D0`) and the `+0x18` slot are literal.
+pub unsafe fn fn_8060dc10(actor: usize) {
+    // unknown: 0x800C9610 queries the NW4R layout animation; -1 means "any".
+    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
+        platform::write_u8(actor + 0x271, 0);
+        let window = platform::read_u32(actor + 0x244) as usize;
+        platform::write_u8(window + 0xBB, platform::read_u8(window + 0xBB) & 0xFE);
+        // observed: slot +0x18 of the `+0x208` interface takes the state object.
+        vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_36D0));
+    }
+}

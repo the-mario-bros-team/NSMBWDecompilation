@@ -1,0 +1,659 @@
+//! `daRotObjsBase_c`: 16 functions.
+//!
+//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::player::*;
+
+
+// ---------------------------------------------------------------------------
+// 0x80062260 - null- and count-guarded one-shot release
+// ---------------------------------------------------------------------------
+
+/// Frees `handle` when it is non-null and `count` is positive; returns the
+/// handle either way.
+///
+/// Unlike [`fn_80061d50`] this body does not stage the handle through
+/// `FUN_8015F800`: it tests `handle != 0 && count > 0` itself and calls the
+/// free `0x802B9280(handle)` directly.
+///
+/// # Original
+/// - Ghidra: `FUN_80062260` at `0x80062260` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062260_FUN_80062260.c`
+///
+/// # Arguments
+/// - `handle`: object to release; `0` is accepted.
+/// - `count`: signed count; only values `> 0` free the handle.
+///
+/// # Returns
+/// `handle`, always.
+///
+/// # Confidence
+/// high - both short-circuit tests and the single free call are literal.
+/// Prologue 16 bytes, `blr` at `0x8006229C` (real body 60 bytes; 64 in
+/// `functions.tsv` with the pad).
+pub unsafe fn fn_80062260(handle: usize, count: i32) -> usize {
+    if handle != 0 && count > 0 {
+        platform::call1(FN_802B9280_D, handle as u32);
+    }
+    handle
+}
+
+// ---------------------------------------------------------------------------
+// 0x800622A0 - reset an object, optionally free it
+// ---------------------------------------------------------------------------
+
+/// Releases `this` through the base-class reset `0x800671B0` and, when
+/// `destroy` is positive, frees the block. Returns `this` unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_800622A0` at `0x800622A0` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800622a0_FUN_800622a0.c`
+///
+/// # Arguments
+/// - `this`: object to release; skipped entirely when `0`.
+/// - `destroy`: freed when `> 0`, otherwise only reset.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// calls `0x800671B0(this, 0)` and, conditionally, `0x80162920(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object of this family.
+///
+/// # Confidence
+/// high - the guard, the `0 < destroy` test and both call targets are literal;
+/// both constants already exist in this file (`W72_MEMBER_RESET_800671B0`,
+/// `W72_HEAP_FREE_80162920`).
+pub unsafe fn fn_800622a0(this: usize, destroy: i32) -> usize {
+    if this != 0 {
+        platform::call2(W72_MEMBER_RESET_800671B0, this as u32, 0);
+        if destroy > 0 {
+            platform::call1(W72_HEAP_FREE_80162920, this as u32);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062320 - first object of class 0x1A3 whose tag byte matches
+// ---------------------------------------------------------------------------
+
+/// Walks class `0x1A3` and returns the first object whose byte at `+0x39C`
+/// equals `tag`, or `0` when the walk runs out.
+///
+/// # Original
+/// - Ghidra: `FUN_80062320` at `0x80062320` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062320_FUN_80062320.c`
+///
+/// # Arguments
+/// - `tag`: value compared against the zero-extended byte at `+0x39C`.
+///
+/// # Returns
+/// The matching object, or `0`.
+///
+/// # Side effects
+/// Reads through the registry iterator; writes nothing.
+///
+/// # Safety
+/// Every object the iterator returns must be readable at `+0x39C`.
+///
+/// # Confidence
+/// high - Ghidra's `do`/`while` is the `for` of the disassembly: iterate,
+/// bail on `0`, compare, repeat.
+pub unsafe fn fn_80062320(tag: u32) -> usize {
+    let mut object = 0u32;
+    loop {
+        object = platform::call2(FN_80162D50_E, 0x1A3, object);
+        if object == 0 {
+            return 0;
+        }
+        if tag == platform::read_u8(object as usize + 0x39C) as u32 {
+            return object as usize;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062380 - first object of class 0x1A4 whose tag byte matches
+// ---------------------------------------------------------------------------
+
+/// Walks class `0x1A4` and returns the first object whose byte at `+0x3E2`
+/// equals `tag`, or `0` when the walk runs out.
+///
+/// # Original
+/// - Ghidra: `FUN_80062380` at `0x80062380` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062380_FUN_80062380.c`
+///
+/// # Arguments
+/// - `tag`: value compared against the zero-extended byte at `+0x3E2`.
+///
+/// # Returns
+/// The matching object, or `0`.
+///
+/// # Side effects
+/// Reads through the registry iterator; writes nothing.
+///
+/// # Safety
+/// Every object the iterator returns must be readable at `+0x3E2`.
+///
+/// # Confidence
+/// high - same body as [`fn_80062320`] with the class word and byte offset
+/// changed.
+pub unsafe fn fn_80062380(tag: u32) -> usize {
+    let mut object = 0u32;
+    loop {
+        object = platform::call2(FN_80162D50_E, 0x1A4, object);
+        if object == 0 {
+            return 0;
+        }
+        if tag == platform::read_u8(object as usize + 0x3E2) as u32 {
+            return object as usize;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x800623E0 - either registry scan, in order of preference
+// ---------------------------------------------------------------------------
+
+/// Prefers the `0x1A3` scan and falls back to the `0x1A4` scan.
+///
+/// # Original
+/// - Ghidra: `FUN_800623E0` at `0x800623E0` (64 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800623e0_FUN_800623e0.c`
+///
+/// # Arguments
+/// - `tag`: selector passed unchanged to both scans.
+///
+/// # Returns
+/// The first object found by either scan, or `0`.
+///
+/// # Side effects
+/// None beyond the two scans.
+///
+/// # Safety
+/// Same as [`fn_80062320`] / [`fn_80062380`].
+///
+/// # Confidence
+/// high - Ghidra prints `FUN_80062320()` with no argument and a `void`
+/// result, but the disassembly keeps `r3` live into both calls and hands the
+/// callee's `r3` back, so the tag is forwarded and the result returned. The
+/// caller [`fn_80062520`] tests that result for zero, which only makes sense
+/// with the pointer returned.
+pub unsafe fn fn_800623e0(tag: u32) -> usize {
+    let found = fn_80062320(tag);
+    if found == 0 {
+        fn_80062380(tag)
+    } else {
+        found
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062420 - record the local offset to a source actor
+// ---------------------------------------------------------------------------
+
+/// Stores `this`'s position minus `source`'s position in `+0x3D0`/`+0x3D4` and
+/// copies `source`'s first word into `+0x3D8`.
+///
+/// # Original
+/// - Ghidra: `FUN_80062420` at `0x80062420` (44 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062420_FUN_80062420.c`
+///
+/// # Arguments
+/// - `this`: object receiving the offset and the id word.
+/// - `source`: object whose position and id word are read.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x3D0` (X delta), `+0x3D4` (Y delta) and `+0x3D8` (id word).
+///
+/// # Safety
+/// Both objects must be live; `this` must be writable through `+0x3D8`.
+///
+/// # Confidence
+/// high - four `lfs`, two `fsubs`, one `lwz`/`stw` pair and two `stfs`; every
+/// operand address is literal. Ghidra prints the two source floats as integer
+/// words (`param_2[0x2b]`, `param_2[0x2c]`), which is only its `f32`/`u32`
+/// typing choice.
+pub unsafe fn fn_80062420(this: usize, source: usize) {
+    let offset_x = read_f32(this + 0xAC) - read_f32(source + 0xAC);
+    let offset_y = read_f32(this + 0xB0) - read_f32(source + 0xB0);
+    let id = platform::read_u32(source);
+    write_f32(this + 0x3D0, offset_x);
+    write_f32(this + 0x3D4, offset_y);
+    platform::write_u32(this + 0x3D8, id);
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062450 - rotate the recorded offset by the source angle and place this
+// ---------------------------------------------------------------------------
+
+/// Takes `source`'s facing angle plus a quarter turn, stores it on `this`, and
+/// places `this` at `source`'s position plus the `+0x3D0`/`+0x3D4` offset
+/// rotated by that angle.
+///
+/// # Original
+/// - Ghidra: `FUN_80062450` at `0x80062450` (196 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062450_FUN_80062450.c`
+/// - Extent note: `functions.tsv` says 196 bytes and the prologue/bclr confirm
+///   it (`0x80062450..0x80062514`); a lane target list quoted 20, which is
+///   wrong for this address.
+///
+/// # Arguments
+/// - `this`: object being placed; supplies the local offset.
+/// - `source`: anchor object; supplies the angle and the world position.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `this + 0x104` (angle), `this + 0xAC` (world X) and `this + 0xB0`
+/// (world Y).
+///
+/// # Safety
+/// Both objects must be live and `this` writable through `+0xB0`.
+///
+/// # Confidence
+/// high - the export's `ldexpf`/`GQR`/`CONCAT22` noise is the compiler's
+/// `psq_l` widening of the signed 16-bit angle; the logic is the five
+/// instructions around it: `angle = src[+0x104] + 0x4000`, `theta = angle *
+/// (1/256)`, then `x' = srcX + (ox*cos - oy*sin)`, `y' = srcY + (ox*sin +
+/// oy*cos)` with `0x80237C40` = cosine and `0x80237BD0` = sine (both proven by
+/// `crate::engine::display`, which calls the same pair the same way). The
+/// `1/256` factor is the `lfs` from `r2 - 0x75C8`, whose word in the image is
+/// `0x3B800000`.
+pub unsafe fn fn_80062450(this: usize, source: usize) {
+    let angle = (platform::read_u16(source + 0x104) as i16).wrapping_add(0x4000);
+    platform::write_u16(this + 0x104, angle as u16);
+
+    let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAB8_E);
+    let theta = angle as f32 * unit;
+    let cosine = call_f64_E(FN_COS_80237C40_E, theta as f64) as f32;
+    let sine = call_f64_E(FN_SIN_80237BD0_E, theta as f64) as f32;
+
+    let offset_x = read_f32(this + 0x3D0);
+    let offset_y = read_f32(this + 0x3D4);
+    let source_x = read_f32(source + 0xAC);
+    let source_y = read_f32(source + 0xB0);
+
+    write_f32(this + 0xAC, source_x + (offset_x * cosine - offset_y * sine));
+    write_f32(this + 0xB0, source_y + (offset_x * sine + offset_y * cosine));
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062520 - find a tag holder, remember the offset, place, notify
+// ---------------------------------------------------------------------------
+
+/// Resolves a tag through [`fn_800623e0`], and on success records the local
+/// offset ([`fn_80062420`]), places `this` ([`fn_80062450`]) and notifies the
+/// interface whose vtable sits at `this + 0x394`.
+///
+/// # Original
+/// - Ghidra: `FUN_80062520` at `0x80062520` (124 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062520_FUN_80062520.c`
+///
+/// # Arguments
+/// - `this`: object being placed; also owns the `+0x394` interface.
+/// - `tag`: selector forwarded to [`fn_800623e0`].
+///
+/// # Returns
+/// The resolved source object, or `0` when the tag is not present (in which
+/// case nothing is written).
+///
+/// # Side effects
+/// The three writes of [`fn_80062420`] / [`fn_80062450`], then interface call
+/// `(+0x394)->vtable[+0x18](this + 0x394, 0x80355D8C)`.
+///
+/// # Safety
+/// `this + 0x394` must hold a live vtable pointer whenever a source is found.
+///
+/// # Confidence
+/// high - the dispatch is the plain `lwz r12,0x394(r30)` / `lwz r12,0x18(r12)`
+/// / `bcctr` idiom, i.e. [`call_interface_slot`] with the object at
+/// `this + 0x394`.
+pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
+    let source = fn_800623e0(tag);
+    if source != 0 {
+        fn_80062420(this, source);
+        fn_80062450(this, source);
+        call_interface_slot(this + 0x394, 0x18, S_INTERFACE_ARG_80355D8C_E as u32);
+    }
+    source
+}
+
+// ---------------------------------------------------------------------------
+// 0x800625A0 - re-place this on the actor remembered in +0x3D8
+// ---------------------------------------------------------------------------
+
+/// Resolves the id word stored in `+0x3D8` and, when it is still live,
+/// re-applies [`fn_80062450`].
+///
+/// # Original
+/// - Ghidra: `FUN_800625A0` at `0x800625A0` (84 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/800625a0_FUN_800625a0.c`
+///
+/// # Arguments
+/// - `this`: object holding the remembered id and the local offset.
+///
+/// # Returns
+/// The resolved object, or `0`.
+///
+/// # Side effects
+/// [`fn_80062450`]'s three writes when the id resolves.
+///
+/// # Safety
+/// The resolved object must be live; `this` must be writable through `+0xB0`.
+///
+/// # Confidence
+/// high - one `lwz` of `+0x3D8`, one lookup, one guarded tail call; the return
+/// value is the callee's `r3`, which Ghidra already types as the result.
+pub unsafe fn fn_800625a0(this: usize) -> usize {
+    let source = platform::call1(FN_80162D00_E, platform::read_u32(this + 0x3D8)) as usize;
+    if source != 0 {
+        fn_80062450(this, source);
+    }
+    source
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062610 - gate on virtual +0xE0 and bind the variant
+// ---------------------------------------------------------------------------
+
+/// Binds the model variant selected by the low byte of the spawn parameter
+/// word, after a virtual `+0xE0` gate.
+///
+/// Sequence (observed):
+/// 1. call the class vtable slot `+0xE0` with `this`; when it returns `0`, the
+///    function returns `0` and writes nothing;
+/// 2. otherwise the model handle at `+0x3D8` is cleared and the low byte of
+///    `+0x04` is copied to the variant byte at `+0x3E8`;
+/// 3. `0x80062520(this, params & 0xFF)` resolves and binds that variant; when it
+///    fails, the model context `+0x394` receives the empty descriptor
+///    `0x80355D4C` through its `+0x18` slot;
+/// 4. returns `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80062610` at `0x80062610` (140 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062610_FUN_80062610.c`
+/// - observed: `blr` at `0x80062698`, so the 140-byte size is the real extent.
+///
+/// # Arguments
+/// - `this`: actor. `+0x04` is the spawn parameter word, `+0x3D8` the current
+///   model handle, `+0x3E8` the variant byte, `+0x394` the model context.
+///
+/// # Returns
+/// `0` when the virtual gate refuses, otherwise `1`.
+///
+/// # Side effects
+/// One virtual call on `+0x60`, two stores, the variant bind, and possibly one
+/// virtual call on `+0x394`.
+///
+/// # Safety
+/// `this` must be a live actor with a callable `+0x60`/`+0x394` vtable;
+/// `0x80062520`'s resource tables must be initialised.
+///
+/// # Confidence
+/// high - the gate, the two stores and the fallback call are all explicit in
+/// the instruction stream (`bcctr` on `+0xE0`, `stb` of `params & 0xFF`).
+pub unsafe fn fn_80062610(this: usize) -> u32 {
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let gate = platform::read_u32(vtable + 0xE0) as usize;
+    if platform::call1(gate, this as u32) == 0 {
+        return 0;
+    }
+
+    let params = platform::read_u32(this + 4);
+    platform::write_u32(this + 0x3D8, 0);
+    platform::write_u8(this + 0x3E8, params as u8);
+
+    if platform::call2(FN_80062520_F, this as u32, params & 0xFF) == 0 {
+        let context = this + 0x394;
+        let context_vtable = platform::read_u32(context) as usize;
+        let bind = platform::read_u32(context_vtable + 0x18) as usize;
+        platform::call2(bind, context as u32, DAT_80355D4C_F as u32);
+    }
+
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062B60 / 0x80062BC0 - the (ptr, count) release pair
+// ---------------------------------------------------------------------------
+
+/// Releases an object: teardown hook, then `operator delete` when asked.
+///
+/// # Original
+/// - Ghidra: `FUN_80062B60` at `0x80062B60` (88 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062b60_FUN_80062b60.c`
+/// - observed: `blr` at `0x80062BB4`, so the 88-byte size is the real extent.
+///
+/// # Arguments
+/// - `this`: object to release; `0` is accepted and simply returned.
+/// - `count`: when strictly positive the object is also handed to the default
+///   deallocator; `0` or less leaves it allocated.
+///
+/// # Returns
+/// `this`, unchanged, so callers can chain the release.
+///
+/// # Side effects
+/// `0x8015F800(this, 0)` for every non-null object and, for positive `count`,
+/// `0x802B9280(this)`.
+///
+/// # Safety
+/// A non-null `this` must be an object accepted by both callees.
+///
+/// # Confidence
+/// high - the null test, the unsigned-free comparison and the two calls are the
+/// whole body; this is the same shape as `fn_8003c690` in `crate::ui::hud`.
+pub unsafe fn fn_80062b60(this: u32, count: i32) -> u32 {
+    if this != 0 {
+        platform::call2(W72_RELEASE_8015F800, this, 0);
+        if count > 0 {
+            platform::call1(DEALLOC_802B9280, this);
+        }
+    }
+    this
+}
+
+/// Second copy of [`fn_80062b60`].
+///
+/// # Original
+/// - Ghidra: `FUN_80062BC0` at `0x80062BC0` (92 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062bc0_FUN_80062bc0.c`
+/// - observed: `blr` at `0x80062C18`, so the 92-byte size is the real extent.
+///
+/// # Arguments
+/// Same as [`fn_80062b60`].
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Same as [`fn_80062b60`].
+///
+/// # Safety
+/// Same as [`fn_80062b60`].
+///
+/// # Confidence
+/// high - the two copies differ only by one dead `beq` at `0x80062BE0`, which
+/// re-uses the flags of the `cmpi` at `0x80062BC8` and can never be taken (the
+/// extra four bytes explain the 92-byte size). Behaviour is identical.
+pub unsafe fn fn_80062bc0(this: u32, count: i32) -> u32 {
+    if this != 0 {
+        platform::call2(W72_RELEASE_8015F800, this, 0);
+        if count > 0 {
+            platform::call1(DEALLOC_802B9280, this);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062D00 - five-child probe, then recurse
+// ---------------------------------------------------------------------------
+
+/// Walks up to five `+0x30` children, stopping at the first one whose virtual
+/// slot `+0x0C` reports success, and recurses one level when all five fail.
+///
+/// This is a byte-identical twin of [`fn_80044ff0`]: five unrolled probes and
+/// the same recursion, with the parent of the probed child returned.
+///
+/// # Original
+/// - Ghidra: `FUN_80062D00` at `0x80062D00` (224 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062d00_FUN_80062d00.c`
+/// - observed: `blr` at `0x80062DDC`, so the 224-byte size is the real extent.
+///
+/// # Arguments
+/// - `this`: head of the chain.
+///
+/// # Returns
+/// The node whose child probe succeeded, otherwise the deeper recursion's result.
+///
+/// # Side effects
+/// One virtual `+0xC` call per probed child; nothing is written.
+///
+/// # Safety
+/// Every reachable node must be readable at `+0x30` and each child must hold a
+/// vtable pointer whose `+0xC` entry is callable with the child as `r3`.
+///
+/// # Confidence
+/// high - the disassembly shows `lwz r3, 0x30(rN)` before every `bcctr`, so the
+/// receiver of each virtual call is directly observed rather than inferred.
+pub unsafe fn fn_80062d00(this: usize) -> usize {
+    let mut node = this;
+    let mut probe = 0;
+    // observed: five unrolled probes, each advancing to the child it tested.
+    while probe < 5 {
+        let child = platform::read_u32(node + 0x30) as usize;
+        let vtable = platform::read_u32(child) as usize;
+        let method = platform::read_u32(vtable + 0xC) as usize;
+        if platform::call1(method, child as u32) != 0 {
+            return node;
+        }
+        node = child;
+        probe += 1;
+    }
+    fn_80062d00(platform::read_u32(node + 0x30) as usize)
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062DE0 - compare the object's name with a path, ignoring the prefix
+// ---------------------------------------------------------------------------
+
+/// Compares the text after the last `:` of the object's virtual name with the
+/// text after the last `:` of `path`.
+///
+/// Byte-identical twin of [`fn_800450d0`]: the receiver's first word is the
+/// vtable pointer, the name comes from slot `+0x20`, and the two suffixes are
+/// compared with `0x802E1AB4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80062DE0` at `0x80062DE0` (136 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062de0_FUN_80062de0.c`
+/// - observed: `blr` at `0x80062E64`, so the 136-byte size is the real extent.
+///
+/// # Arguments
+/// - `object`: object whose first word is a vtable pointer.
+/// - `path`: NUL-terminated `prefix:suffix` string.
+///
+/// # Returns
+/// `true` when both suffixes are byte-identical.
+///
+/// # Side effects
+/// One virtual call; nothing is written.
+///
+/// # Safety
+/// `object` must be live with slot `+0x20` returning a NUL-terminated name;
+/// both strings must contain a `:` because the original adds one to the
+/// `strrchr` result without testing it.
+///
+/// # Confidence
+/// high - the two `strrchr` calls, the `+1` and the `strcmp == 0` test are
+/// literal and both callees are already translated in
+/// [`crate::engine::main_loop`].
+pub unsafe fn fn_80062de0(object: usize, path: u32) -> bool {
+    let mut other = path as usize;
+    let colon = crate::engine::main_loop::fn_802e1c40(other, 0x3A);
+    if colon != 0 {
+        other = colon + 1;
+    }
+    let vtable = platform::read_u32(object) as usize;
+    let method = platform::read_u32(vtable + 0x20) as usize;
+    let name = platform::call1(method, object as u32) as usize;
+    let name_colon = crate::engine::main_loop::fn_802e1c40(name, 0x3A);
+    crate::engine::main_loop::fn_802e1ab4(name_colon + 1, other) == 0
+}
+
+// ---------------------------------------------------------------------------
+// 0x80062EA0 / 0x80062ED0 - pointer-to-member forwarders
+// ---------------------------------------------------------------------------
+
+/// Pointer-to-member forwarder: calls `0x802DCBFC` with `second` duplicated and
+/// the member descriptor at `first + 0x18` in `r12`.
+///
+/// # Original
+/// - Ghidra: `FUN_80062EA0` at `0x80062EA0` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062ea0_FUN_80062ea0.c`
+/// - observed: `blr` at `0x80062ECC`, so the 48-byte size is the real extent.
+/// - observed: the body is `mr r5,r3; mr r3,r4; addi r12,r5,0x18;
+///   bl 0x802DCBFC`, with `r4` left untouched, i.e. the call is
+///   `0x802DCBFC(second, second, first)` and the hidden descriptor is
+///   `first + 0x18`.
+///
+/// # Arguments
+/// - `first`: the state/object word whose `+0x18` member descriptor is used.
+/// - `second`: the object word, passed first and second.
+///
+/// # Returns
+/// Nothing; the export declares the callee `void`.
+///
+/// # Side effects
+/// One tail call to `0x802DCBFC`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target; the hidden `r12`
+/// this-adjust pointer cannot be set by `platform::call3`.
+///
+/// # Confidence
+/// high - the argument reshuffle and the `+0x18` descriptor offset are
+/// literal; `interface_call3` resolves that descriptor and forwards
+/// `(second, second, first)` to the dispatched slot.
+pub unsafe fn fn_80062ea0(first: u32, second: u32) {
+    interface_call3::<u32>(first as usize, second, 0x18, second, first);
+}
+
+/// Second pointer-to-member forwarder, descriptor at `first + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80062ED0` at `0x80062ED0` (48 bytes)
+/// - Evidence: `work/ghidra/main-gb/export/80062ed0_FUN_80062ed0.c`
+/// - observed: `blr` at `0x80062EFC`, so the 48-byte size is the real extent.
+/// - observed: byte-identical to [`fn_80062ea0`] except `addi r12,r5,0x24`.
+///
+/// # Arguments
+/// Same as [`fn_80062ea0`]; the member descriptor is at `first + 0x24`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One tail call to `0x802DCBFC`.
+///
+/// # Safety
+/// Same as [`fn_80062ea0`].
+///
+/// # Confidence
+/// high - the argument reshuffle and the `+0x24` descriptor offset are
+/// literal; `interface_call3` resolves that descriptor and forwards the same
+/// register window.
+pub unsafe fn fn_80062ed0(first: u32, second: u32) {
+    interface_call3::<u32>(first as usize, second, 0x24, second, first);
+}

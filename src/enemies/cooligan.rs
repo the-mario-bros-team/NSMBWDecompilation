@@ -1,0 +1,776 @@
+//! `daEnSlipPenguin2_c`: 12 functions.
+//!
+//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::enemies::*;
+
+
+/// Switches the penguin to the attack entry state when it reaches the
+/// playfield edge.
+///
+/// Facing `0` compares `x + 0x80B319DC` against the scene's low bound at
+/// `0x80429E00+0x38`; facing `1` compares the high bound
+/// (`+0x38 + +0x40`) against `x - 0x80B319DC`. On a hit the walk animation is
+/// replayed and [`fn_80b01290`] performs the state switch.
+///
+/// # Original
+/// - Ghidra: `FUN_80b01db0` at `0x80B01DB0` (192 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b01db0_FUN_80b01db0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor.
+///
+/// # Side effects
+/// May rebind the animation and switch state through [`fn_80b01290`].
+///
+/// # Safety
+/// The scene bounds object and the actor must be valid.
+///
+/// # Confidence
+/// high - both bounds and both facing branches are explicit.
+pub unsafe fn fn_80b01db0(actor: usize) {
+    let reference = platform::read_u32(0x8042_9E00) as usize;
+    if platform::read_u8(actor + 0x348) == 0 {
+        if read_f32(crate::platform::rel(0x80B3_19DC)) + read_f32(actor + 0xAC)
+            <= read_f32(reference + 0x38)
+        {
+            fn_80b003c0(
+                read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+                read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+                actor,
+                0,
+                0,
+            );
+            fn_80b01290(actor);
+        }
+    } else if read_f32(reference + 0x38) + read_f32(reference + 0x40)
+        <= read_f32(actor + 0xAC) - read_f32(crate::platform::rel(0x80B3_19DC))
+    {
+        fn_80b003c0(
+            read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+            read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+            actor,
+            0,
+            0,
+        );
+        fn_80b01290(actor);
+    }
+}
+
+/// Resets the penguin for the dive attack.
+///
+/// The vertical speed is overwritten with `0x80B319F8`, the attack animation
+/// is replayed, the ice effect handle is created through [`fn_80b009e0`], and
+/// the horizontal speed, pitch and dive timer (`+0x10B4 = 13`) are set from
+/// the facing-indexed tables.
+///
+/// # Original
+/// - Ghidra: `FUN_80b01e70` at `0x80B01E70` (156 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b01e70_FUN_80b01e70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor entering the dive attack.
+///
+/// # Side effects
+/// Writes `+0xB4`, `+0xE8`, `+0xEC`, `+0xF0`, `+0x102` and `+0x10B4`; may
+/// spawn effect `199`.
+///
+/// # Safety
+/// The actor and the animation holders must be valid.
+///
+/// # Confidence
+/// high - every constant, table index and store is explicit.
+pub unsafe fn fn_80b01e70(actor: usize) {
+    write_f32(actor + 0xB4, read_f32(crate::platform::rel(0x80B3_19F8)));
+    fn_80b003c0(
+        read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+        read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+        actor,
+        0,
+        0,
+    );
+    // observed: the facing byte is latched before the effect call.
+    let facing = platform::read_u8(actor + 0x348) as usize;
+    fn_80b009e0(actor);
+
+    write_f32(actor + 0xE8, read_f32(crate::platform::rel(0x80B3_1908) + facing * 4));
+    platform::write_u16(
+        actor + 0x102,
+        platform::read_u16(crate::platform::rel(0x80B3_18F0) + facing * 2),
+    );
+    write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_18C0)));
+    write_f32(actor + 0xF0, read_f32(crate::platform::rel(0x80B3_18C0)));
+    platform::write_u16(actor + 0x10B4, 0xD);
+}
+
+/// Advances the dive-attack animation and counts the dive timer down.
+///
+/// When `+0x10B4` reaches zero, [`fn_80b01290`] switches the actor out of the
+/// dive state.
+///
+/// # Original
+/// - Ghidra: `FUN_80b01f20` at `0x80B01F20` (96 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b01f20_FUN_80b01f20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor in the dive attack.
+///
+/// # Side effects
+/// Advances the `+0x548` animation, runs the base update `0x800955F0` and may
+/// switch state.
+///
+/// # Safety
+/// The animation holder and the actor must be valid.
+///
+/// # Confidence
+/// high - the vtable slot, timer and switch call are explicit.
+pub unsafe fn fn_80b01f20(actor: usize) {
+    let animation_vtable = platform::read_u32(actor + 0x548) as usize;
+    call1(
+        platform::read_u32(animation_vtable + 0x1C) as usize,
+        (actor + 0x548) as u32,
+    );
+    call1(0x8009_55F0, actor as u32);
+
+    let timer = (platform::read_u16(actor + 0x10B4) as i16).wrapping_sub(1);
+    platform::write_u16(actor + 0x10B4, timer as u16);
+    if timer == 0 {
+        fn_80b01290(actor);
+    }
+}
+
+/// Sets the penguin up for the dive attack without the vertical kick.
+///
+/// This is the sibling of [`fn_80b01e70`]: it recreates the ice effect, sets
+/// the facing speed/pitch only when the actor is not already committed to the
+/// dive, stores `0x80B31A00` at `+0x114`, and clears the four mode bytes
+/// `+0x10B7`, `+0x10B9`, `+0x10BA` and `+0x10BD`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b01f80` at `0x80B01F80` (156 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b01f80_FUN_80b01f80.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor entering the attack state.
+///
+/// # Side effects
+/// Writes `+0xE8`, `+0xEC`, `+0xF0`, `+0x102`, `+0x114` and four mode bytes;
+/// may spawn effect `199`.
+///
+/// # Safety
+/// The actor and the animation holders must be valid.
+///
+/// # Confidence
+/// high - all stores and the effect call are explicit; Ghidra omits the effect
+/// argument, recovered from [`fn_80b009e0`]'s only call shape.
+pub unsafe fn fn_80b01f80(actor: usize) {
+    let facing = platform::read_u8(actor + 0x348) as usize;
+
+    fn_80b009e0(actor);
+    if platform::read_u8(actor + 0x10B8) == 0 {
+        write_f32(actor + 0xE8, read_f32(crate::platform::rel(0x80B3_1908) + facing * 4));
+        platform::write_u16(
+            actor + 0x102,
+            platform::read_u16(crate::platform::rel(0x80B3_18F0) + facing * 2),
+        );
+        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_18C0)));
+        write_f32(actor + 0xF0, read_f32(crate::platform::rel(0x80B3_18C0)));
+    }
+
+    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x80B3_1A00)));
+    platform::write_u8(actor + 0x10B7, 0);
+    platform::write_u8(actor + 0x10B9, 0);
+    platform::write_u8(actor + 0x10BA, 0);
+    platform::write_u8(actor + 0x10BD, 0);
+}
+
+/// Main per-frame handler for the penguin's walking/ice state.
+///
+/// Order of operations (all observed):
+/// 1. advance the `+0x548` animation;
+/// 2. if `+0x10BA` is set and `+0x588` reports a finished clip, replay the
+///    idle animation and clear `+0x10BA`;
+/// 3. while `+0x10B8` is set, bleed the forward speed toward zero;
+/// 4. run the base update `0x8006CDE0` unless a cooldown (`+0x10BD`) or a
+///    walk/air combination suppresses it, then `0x800955F0`;
+/// 5. query the physics block `+0x1EC` through `0x80072BC0`, align the pitch
+///    with [`fn_80b00d70`], and either coast/decelerate or emit the moving
+///    sound `0x1F6` and clear the turn flags;
+/// 6. query `0x8006FA40`; if the ground is reached, either play the turn
+///    animation `6` and flip the facing, or (dive) blend the pitch back and
+///    restore the facing speed;
+/// 7. store the new moving flag at `+0x10BB`.
+///
+/// The mode bytes are read by several handlers in this block; the roles below
+/// are inferred from their use:
+/// * `+0x10B7` - "turn animation already requested";
+/// * `+0x10B8` - "dive / committed turn";
+/// * `+0x10B9` - "was walking";
+/// * `+0x10BA` - "return to idle when the clip ends";
+/// * `+0x10BB` - "moving snapshot";
+/// * `+0x10BD` - "cooldown counter".
+///
+/// # Original
+/// - Ghidra: `FUN_80b02040` at `0x80B02040` (864 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b02040_FUN_80b02040.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor (the pointer arrives through the CodeWarrior
+///   prologue thunk `0x802DCD74`, which Ghidra prints as a returning call).
+///
+/// # Side effects
+/// Animation advances, base updates, a sound request `0x1F6`, several state
+/// changes and many actor-field writes.
+///
+/// # Safety
+/// The actor, its `+0x548`/`+0x588` holders and the physics block must be
+/// valid; the effect manager at `0x80429D5C` must be initialised.
+///
+/// # Confidence
+/// medium - control flow is complete; only the flag meanings are inferred.
+pub unsafe fn fn_80b02040(actor: usize) {
+    let animation_vtable = platform::read_u32(actor + 0x548) as usize;
+    call1(
+        platform::read_u32(animation_vtable + 0x1C) as usize,
+        (actor + 0x548) as u32,
+    );
+
+    if platform::read_u8(actor + 0x10BA) != 0
+        && call1(0x8016_9020, (actor + 0x588) as u32) != 0
+    {
+        fn_80b003c0(
+            read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+            read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+            actor,
+            0,
+            0,
+        );
+        platform::write_u8(actor + 0x10BA, 0);
+    }
+
+    // observed: dive commit bleeds the forward speed toward zero.
+    if platform::read_u8(actor + 0x10B8) != 0 {
+        let zero = read_f32(crate::platform::rel(0x80B3_18C0));
+        let step = read_f32(crate::platform::rel(0x80B3_1A08));
+        let mut speed;
+        if platform::read_u8(actor + 0x348) == 0 {
+            speed = read_f32(actor + 0xE8) + step;
+            if zero <= speed {
+                speed = zero;
+            }
+        } else {
+            speed = read_f32(actor + 0xE8) - step;
+            if speed <= zero {
+                speed = zero;
+            }
+        }
+        write_f32(actor + 0xE8, speed);
+    }
+
+    if platform::read_u8(actor + 0x10BD) == 0
+        && (platform::read_u8(actor + 0x10B8) == 0
+            || platform::read_u8(actor + 0x10B9) == 0)
+    {
+        call1(0x8006_CDE0, actor as u32);
+    }
+    call1(0x8009_55F0, actor as u32);
+
+    // observed: 0x80072BC0 returns the "airborne/grounded" word for +0x1EC.
+    let grounded = call1(0x8007_2BC0, (actor + 0x1EC) as u32);
+    let moving = (grounded != 0) as u32;
+    fn_80b00d70(actor, moving as i32);
+
+    if moving == 0 {
+        if platform::read_u8(actor + 0x10BB) == 0 {
+            if platform::read_u8(actor + 0x10BD) != 0 {
+                let timer = platform::read_u8(actor + 0x10BD);
+                platform::write_u8(actor + 0x10BD, timer - 1);
+            }
+        } else {
+            let mut dive = platform::read_u8(actor + 0x10B8);
+            write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_18C0)));
+            if dive == 0 && fn_80b00be0(actor) != 0 {
+                dive = 1;
+            }
+            if dive != 0 {
+                fn_80b003c0(
+                    read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+                    read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+                    actor,
+                    4,
+                    0,
+                );
+                platform::write_u8(actor + 0x10B7, 1);
+                platform::write_u8(actor + 0x10BA, 0);
+            }
+            platform::write_u8(actor + 0x10B9, 1);
+            platform::write_u8(actor + 0x10BD, 10);
+        }
+    } else {
+        let owner = platform::read_u32(actor);
+        let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+        call2(
+            0x8006_A4B0,
+            position.as_mut_ptr() as u32,
+            (actor + 0xAC) as u32,
+        );
+        call5(
+            0x8019_8660,
+            platform::read_u32(0x8042_9D5C),
+            0x1F6,
+            owner,
+            position.as_mut_ptr() as u32,
+            0,
+        );
+        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_18C0)));
+        if platform::read_u8(actor + 0x10BB) == 0 {
+            if platform::read_u8(actor + 0x10B7) != 0
+                || platform::read_u8(actor + 0x10BA) != 0
+            {
+                fn_80b003c0(
+                    read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+                    read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+                    actor,
+                    0,
+                    0,
+                );
+            }
+            platform::write_u8(actor + 0x10B7, 0);
+            platform::write_u8(actor + 0x10BA, 0);
+        }
+        platform::write_u8(actor + 0x10BD, 0);
+    }
+
+    let contact = call2(0x8006_FA40, (actor + 0x1EC) as u32, 0);
+
+    if platform::read_u8(actor + 0x10B8) == 0 {
+        let mut turn = (contact != 0) as u32;
+        if moving != 0 && fn_80b00c70(actor) != 0 {
+            turn = 1;
+        }
+        if turn != 0 {
+            if platform::read_u8(actor + 0x10B7) == 0 {
+                fn_80b003c0(
+                    read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+                    read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+                    actor,
+                    6,
+                    1,
+                );
+                platform::write_u8(actor + 0x10BA, 1);
+            }
+            let facing = platform::read_u8(actor + 0x348) ^ 1;
+            platform::write_u8(actor + 0x348, facing);
+            if contact != 0 {
+                write_f32(actor + 0xE8, read_f32(crate::platform::rel(0x80B3_18C0)));
+            }
+            platform::write_u8(actor + 0x10B8, 1);
+        }
+    } else {
+        let direction = platform::read_u8(actor + 0x348) as usize;
+        let pitch = platform::read_u16(crate::platform::rel(0x80B3_18F0) + direction * 2);
+        if call3(0x8015_F4F0, (actor + 0x102) as u32, pitch as u32, 0x556) == 0 {
+            if contact != 0 {
+                write_f32(actor + 0xE8, read_f32(crate::platform::rel(0x80B3_18C0)));
+            }
+        } else {
+            platform::write_u8(actor + 0x10B8, 0);
+            platform::write_u32(
+                actor + 0xE8,
+                platform::read_u32(crate::platform::rel(0x80B3_1908) + direction * 4),
+            );
+            platform::write_u8(actor + 0x10B9, 0);
+        }
+    }
+
+    // observed: both final branches store the same snapshot byte. The
+    // instruction pair is `neg`/`or` followed by `rlwinm r0,r0,1,31,31`, i.e.
+    // the "any non-zero" test that Ghidra prints as two shifts.
+    platform::write_u8(actor + 0x10BB, (grounded != 0) as u8);
+}
+
+/// Plays one animation and positions the penguin for the "ice ball" state.
+///
+/// # Original
+/// - Ghidra: `FUN_80b023a0` at `0x80B023A0` (128 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b023a0_FUN_80b023a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor.
+///
+/// # Side effects
+/// Replays animation `2`, writes `+0x102` or `+0xE8`, then releases the ice
+/// effect through [`fn_80b00b10`].
+///
+/// # Safety
+/// The animation holders and effect handle must be valid.
+///
+/// # Confidence
+/// high - every store and the release call are explicit.
+pub unsafe fn fn_80b023a0(actor: usize) {
+    fn_80b003c0(
+        read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+        read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+        actor,
+        2,
+        1,
+    );
+
+    if platform::read_u8(actor + 0x10B8) == 0 {
+        let facing = platform::read_u8(actor + 0x348) as usize;
+        platform::write_u16(
+            actor + 0x102,
+            platform::read_u16(crate::platform::rel(0x80B3_18F0) + facing * 2),
+        );
+    } else {
+        write_f32(actor + 0xE8, read_f32(crate::platform::rel(0x80B3_18C0)));
+    }
+
+    fn_80b00b10(actor);
+}
+
+/// Per-frame handler for the sliding/approach state.
+///
+/// While the dive flag is clear, the forward speed is accelerated or braked
+/// toward the facing limit; then the base updates and ground test run, a
+/// landing flips the facing, and a finished `+0x588` clip switches the state
+/// through the class vtable `+0xD4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b02430` at `0x80B02430` (400 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b02430_FUN_80b02430.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor.
+///
+/// # Side effects
+/// Advances animation, writes `+0xE8`/`+0xEC`/`+0x102`/`+0x10B8`/`+0x10BB`,
+/// and may switch state.
+///
+/// # Safety
+/// The animation holders, physics block and class vtable must be valid.
+///
+/// # Confidence
+/// high - the two speed clamps, the two ground tests and the state switch are
+/// all explicit.
+pub unsafe fn fn_80b02430(actor: usize) {
+    let animation_vtable = platform::read_u32(actor + 0x548) as usize;
+    call1(
+        platform::read_u32(animation_vtable + 0x1C) as usize,
+        (actor + 0x548) as u32,
+    );
+
+    if platform::read_u8(actor + 0x10B8) == 0 {
+        let mut speed;
+        if platform::read_u8(actor + 0x348) == 0 {
+            speed = read_f32(actor + 0xE8) + read_f32(crate::platform::rel(0x80B3_1A0C));
+            if speed < read_f32(crate::platform::rel(0x80B3_18C4)) {
+                speed = read_f32(crate::platform::rel(0x80B3_18C4));
+            }
+        } else {
+            speed = read_f32(actor + 0xE8) - read_f32(crate::platform::rel(0x80B3_1A0C));
+            if read_f32(crate::platform::rel(0x80B3_18C8)) < speed {
+                speed = read_f32(crate::platform::rel(0x80B3_18C8));
+            }
+        }
+        write_f32(actor + 0xE8, speed);
+    }
+
+    call1(0x8006_CDE0, actor as u32);
+    call1(0x8009_55F0, actor as u32);
+
+    let grounded = call1(0x8007_2BC0, (actor + 0x1EC) as u32);
+    let moving = (grounded != 0) as i32;
+    fn_80b00d70(actor, moving);
+    if moving != 0 {
+        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_18C0)));
+    }
+
+    if platform::read_u8(actor + 0x10B8) == 0 {
+        let contact = call2(0x8006_FA40, (actor + 0x1EC) as u32, 0);
+        if contact != 0 {
+            platform::write_u8(actor + 0x10B8, 1);
+            write_f32(actor + 0xE8, read_f32(crate::platform::rel(0x80B3_18C0)));
+            let facing = platform::read_u8(actor + 0x348) ^ 1;
+            platform::write_u8(actor + 0x348, facing);
+        }
+    } else {
+        let direction = platform::read_u8(actor + 0x348) as usize;
+        let pitch = platform::read_u16(crate::platform::rel(0x80B3_18F0) + direction * 2);
+        if call3(0x8015_F4F0, (actor + 0x102) as u32, pitch as u32, 0x556) != 0 {
+            platform::write_u8(actor + 0x10B8, 0);
+        }
+    }
+
+    if call1(0x8016_9020, (actor + 0x588) as u32) != 0 {
+        let vtable = platform::read_u32(actor + 0x60) as usize;
+        call2(
+            platform::read_u32(vtable + 0xD4) as usize,
+            actor as u32,
+            crate::platform::rel(0x80B7_8300),
+        );
+    }
+
+    platform::write_u8(actor + 0x10BB, (grounded != 0) as u8);
+}
+
+/// Plays animation `1` and applies the facing pitch.
+///
+/// # Original
+/// - Ghidra: `FUN_80b025c0` at `0x80B025C0` (76 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b025c0_FUN_80b025c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor.
+///
+/// # Side effects
+/// Rebinds the animation and calls [`fn_80b010b0`].
+///
+/// # Safety
+/// The actor and its animation holders must be valid.
+///
+/// # Confidence
+/// high - both calls and the clip index are explicit.
+pub unsafe fn fn_80b025c0(actor: usize) {
+    fn_80b003c0(
+        read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+        read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+        actor,
+        1,
+        0,
+    );
+    fn_80b010b0(actor);
+}
+
+/// Enters the launch/jump state: animation `5`, facing speed, pitch and no
+/// roll.
+///
+/// # Original
+/// - Ghidra: `FUN_80b02630` at `0x80B02630` (120 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b02630_FUN_80b02630.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor.
+///
+/// # Side effects
+/// Writes `+0xE8`, `+0x100` and `+0x102` from the facing-indexed tables.
+///
+/// # Safety
+/// The actor and its animation holders must be valid.
+///
+/// # Confidence
+/// high - the table bases and the three stores are explicit.
+pub unsafe fn fn_80b02630(actor: usize) {
+    fn_80b003c0(
+        read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+        read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+        actor,
+        5,
+        0,
+    );
+
+    let facing = platform::read_u8(actor + 0x348) as usize;
+    let speed = platform::read_u32(crate::platform::rel(0x80B3_1A10) + facing * 4);
+    platform::write_u16(actor + 0x100, 0);
+    platform::write_u32(actor + 0xE8, speed);
+    platform::write_u16(
+        actor + 0x102,
+        platform::read_u16(crate::platform::rel(0x80B3_18F0) + facing * 2),
+    );
+}
+
+/// Per-frame handler for the airborne/attack state.
+///
+/// The animation and base updates run first; while the physics block reports
+/// motion the vertical speed is cleared and the ice trail is emitted. A ground
+/// contact calls [`fn_80b00730`]; otherwise the handler waits for `+0xEA7`,
+/// rebinds the model from `0x80B3192C` and switches state to `0x80B78300`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b026c0` at `0x80B026C0` (260 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b026c0_FUN_80b026c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor.
+///
+/// # Side effects
+/// Advances animation, may emit the ice trail and may switch state.
+///
+/// # Safety
+/// The animation holders, physics block and class vtable must be valid.
+///
+/// # Confidence
+/// high - the branches, the two literals and the switch call are explicit.
+pub unsafe fn fn_80b026c0(actor: usize) {
+    let animation_vtable = platform::read_u32(actor + 0x548) as usize;
+    call1(
+        platform::read_u32(animation_vtable + 0x1C) as usize,
+        (actor + 0x548) as u32,
+    );
+    call1(0x8006_CDE0, actor as u32);
+    call1(0x8009_55F0, actor as u32);
+
+    let grounded = call1(0x8007_2BC0, (actor + 0x1EC) as u32);
+    if grounded != 0 {
+        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_18C0)));
+        fn_80b00fc0(actor);
+    }
+
+    let contact = call2(0x8006_FA40, (actor + 0x1EC) as u32, 0);
+    if contact == 0 {
+        if platform::read_u8(actor + 0xEA7) == 0 {
+            call3(
+                0x8008_C3E0,
+                (actor + 0x148) as u32,
+                actor as u32,
+                crate::platform::rel(0x80B3_192C),
+            );
+            call1(0x8007_F950, (actor + 0xEA8) as u32);
+            let vtable = platform::read_u32(actor + 0x60) as usize;
+            call2(
+                platform::read_u32(vtable + 0xD4) as usize,
+                actor as u32,
+                crate::platform::rel(0x80B7_8300),
+            );
+        }
+    } else {
+        fn_80b00730(actor);
+    }
+
+    platform::write_u8(actor + 0x10BB, (grounded != 0) as u8);
+}
+
+/// Enters the landing state: animation `5`, facing speed and pitch, roll
+/// cleared and cooldown reset.
+///
+/// # Original
+/// - Ghidra: `FUN_80b027d0` at `0x80B027D0` (124 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b027d0_FUN_80b027d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor.
+///
+/// # Side effects
+/// Writes `+0xE8`, `+0x100`, `+0x102` and `+0x10BD`.
+///
+/// # Safety
+/// The actor and its animation holders must be valid.
+///
+/// # Confidence
+/// high - all four stores and the clip index are explicit.
+pub unsafe fn fn_80b027d0(actor: usize) {
+    fn_80b003c0(
+        read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+        read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+        actor,
+        5,
+        0,
+    );
+
+    let facing = platform::read_u8(actor + 0x348) as usize;
+    platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(0x80B3_1908) + facing * 4));
+    platform::write_u16(actor + 0x100, 0);
+    platform::write_u16(
+        actor + 0x102,
+        platform::read_u16(crate::platform::rel(0x80B3_18F0) + facing * 2),
+    );
+    platform::write_u8(actor + 0x10BD, 0);
+}
+
+/// Per-frame handler for the walking/turning state.
+///
+/// The handler advances the animation, applies the base update while the
+/// cooldown allows it, brakes or holds the vertical speed depending on the
+/// moving snapshot, and then either replays the walk cycle and switches back to
+/// `0x80B78280`, or refreshes the attack block through [`fn_80b00730`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b02860` at `0x80B02860` (376 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b02860_FUN_80b02860.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - penguin actor.
+///
+/// # Side effects
+/// Advances animation, may emit the ice trail, clears `+0xEC`, writes the
+/// cooldown `+0x10BD`, the moving snapshot `+0x10BB` and may switch state.
+///
+/// # Safety
+/// The animation holders, physics block and class vtable must be valid.
+///
+/// # Confidence
+/// high - every branch and store is explicit.
+pub unsafe fn fn_80b02860(actor: usize) {
+    let animation_vtable = platform::read_u32(actor + 0x548) as usize;
+    call1(
+        platform::read_u32(animation_vtable + 0x1C) as usize,
+        (actor + 0x548) as u32,
+    );
+
+    if platform::read_u8(actor + 0x10BD) == 0 {
+        call1(0x8006_CDE0, actor as u32);
+    }
+    call1(0x8009_55F0, actor as u32);
+
+    let grounded = call1(0x8007_2BC0, (actor + 0x1EC) as u32);
+    if grounded != 0 {
+        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_18C0)));
+        platform::write_u8(actor + 0x10BD, 0);
+    } else if platform::read_u8(actor + 0x10BB) == 0 {
+        let timer = platform::read_u8(actor + 0x10BD);
+        if timer != 0 {
+            platform::write_u8(actor + 0x10BD, timer - 1);
+        }
+    } else {
+        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_18C0)));
+        platform::write_u8(actor + 0x10BD, 5);
+    }
+
+    let contact = call2(0x8006_FA40, (actor + 0x1EC) as u32, 0);
+    if contact == 0 {
+        if grounded != 0 {
+            fn_80b00fc0(actor);
+        }
+        if platform::read_u8(actor + 0xEA7) == 0 {
+            call3(
+                0x8008_C3E0,
+                (actor + 0x148) as u32,
+                actor as u32,
+                crate::platform::rel(0x80B3_192C),
+            );
+            call1(0x8007_F950, (actor + 0xEA8) as u32);
+            fn_80b003c0(
+                read_f32(crate::platform::rel(0x80B3_1928)) as f64,
+                read_f32(crate::platform::rel(0x80B3_1924)) as f64,
+                actor,
+                0,
+                0,
+            );
+            let vtable = platform::read_u32(actor + 0x60) as usize;
+            call2(
+                platform::read_u32(vtable + 0xD4) as usize,
+                actor as u32,
+                crate::platform::rel(0x80B7_8280),
+            );
+        }
+    } else {
+        fn_80b00730(actor);
+    }
+
+    platform::write_u8(actor + 0x10BB, (grounded != 0) as u8);
+}
