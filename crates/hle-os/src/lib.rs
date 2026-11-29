@@ -458,8 +458,21 @@ struct PendingNative {
 }
 
 /// The shadow's stack for the body's guest calls (inside the ignored
-/// [`CALL_STACK_TOP`] area).
+/// [`CALL_STACK_TOP`] area) when the original's frame is unknown.
 const SHADOW_STACK_TOP: u32 = 0x9340_FFE0;
+
+/// The frame size of the function at `addr`: its `stwu r1,-N(r1)` in the
+/// first four instructions, or 0 for a leaf with no frame.
+fn original_frame(mem: &Mem, addr: u32) -> Option<u32> {
+    let code = mem.ram(addr, 16)?;
+    for i in 0..4 {
+        let word = u32::from_be_bytes(code[i * 4..i * 4 + 4].try_into().ok()?);
+        if word >> 16 == 0x9421 {
+            return Some((word as u16 as i16).unsigned_abs() as u32);
+        }
+    }
+    Some(0)
+}
 
 /// A CPU and RAM that run the body for validation without touching the live
 /// machine. Guest calls the body makes run here too.
@@ -467,11 +480,16 @@ struct ShadowRuntime {
     cpu: Cpu,
     mem: Mem,
     blocks: Blocks,
+    /// Where the body's guest calls start their stack. Set per check to the
+    /// original's own frame (entry `sp` minus its `stwu` size), so callees
+    /// that read stack bytes nobody wrote see the same leftovers as in the
+    /// original; [`SHADOW_STACK_TOP`] otherwise.
+    stack_top: u32,
 }
 
 impl ShadowRuntime {
     fn new() -> Self {
-        Self { cpu: Cpu::new(), mem: Mem::new(Box::new(NullMmio)), blocks: Blocks::new(&[]) }
+        Self { cpu: Cpu::new(), mem: Mem::new(Box::new(NullMmio)), blocks: Blocks::new(&[]), stack_top: SHADOW_STACK_TOP }
     }
 
     /// Copies live RAM into the shadow and restores the entry CPU.
@@ -487,7 +505,7 @@ impl ShadowRuntime {
     }
 
     fn call_guest(&mut self, addr: u32, gprs: &[u32], fprs: &[f64]) -> Result<GuestCallResult, String> {
-        self.call_guest_at(addr, gprs, fprs, SHADOW_STACK_TOP)
+        self.call_guest_at(addr, gprs, fprs, self.stack_top)
     }
 
     fn call_guest_at(
@@ -585,7 +603,7 @@ impl GuestRuntime for ShadowRuntime {
             };
         }
         self.mem.ram_mut(CALL_SCRATCH, len).ok_or("scratch memory")?.copy_from_slice(scratch);
-        let stack_top = SHADOW_STACK_TOP - stack.len().next_multiple_of(16) as u32;
+        let stack_top = self.stack_top - stack.len().next_multiple_of(16) as u32;
         if !stack.is_empty() {
             self.mem
                 .ram_mut(stack_top + CALL_STACK_LINKAGE as u32, stack.len())
@@ -1144,6 +1162,10 @@ impl System {
         let Some(body) = self.native_body(pending.addr) else { return };
         let fifo = self.hw.borrow().cpu_fifo();
         let Some(shadow) = self.native_shadow.as_mut() else { return };
+        // The body's guest calls run where the original's callees did: below
+        // its frame on the same (copied) stack.
+        shadow.stack_top = original_frame(&shadow.mem, pending.addr)
+            .map_or(SHADOW_STACK_TOP, |size| pending.sp.wrapping_sub(size));
         // A panicking body fails the call (builds that unwind; release aborts).
         let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
             run_native(pending.addr, body, shadow, &pending.cpu.gpr, &pending.cpu.fpr)

@@ -19,14 +19,18 @@ mod generated;
 /// Generated bodies (`generated.rs`) the gate runs: each passed it, or 1-1
 /// never calls it. `NSMBW_RUST_BODIES_ALL=1` registers every generated body
 /// instead, to find out which ones a run calls and which ones differ.
-/// Left out: 0x8003_8360 (daEnShell_c::calcShellMdl; pose and live state
-/// match bit-for-bit, but 0x8016A1A0 -> 0x80169934 copies 8 uninitialized
-/// stack bytes from ChrAnmResult::s.{x,y} when FLAG_SCALE_ONE is set,
-/// which differs between the live thread stack and SHADOW_STACK_TOP);
-/// 0x8014_5650 (dAcPy_c::calcModel) and 0x8014_1460 (dAcPy_c::setChange):
-/// the original writes a pointer pair into heap memory the body leaves
-/// at zero (0x811E5A10, 0x81200C50); not found yet.
+/// Left out: 0x8014_1460 (dAcPy_c::setChange). Its callees read stack bytes
+/// nobody wrote, and the body's guest calls run on the original's stack only
+/// at the body's own depth: `setChange` calls the Rust `fn_801414c0`, whose
+/// guest calls then run one frame too high.
 const GATED: &[u32] = &[
+    // Passed once the shadow ran guest calls on the original's stack.
+    0x8003_8360,
+    0x8014_5650,
+    0x800D_36E0,
+    0x800D_4670,
+    0x800D_56F0,
+    0x8011_9C50,
     // Hand adapters (`HAND_GATED`): `getBGCoin`'s callees.
     0x8006_A4B0,
     0x8006_9530,

@@ -27,7 +27,6 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Jett's AI, since 2026-11-28: `dAcPy_c::calcModel` (`0x80145650`) and `setChange` (`0x80141460`).
 - Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
 
 ## Current state (keep this true)
@@ -35,8 +34,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 1,480 bodies switched (548 called in 1-1), 112,404
-  validated, 0 failed, 819 inconclusive (see the newest
+- **Gate:** 98/98 hashes, 1,486 bodies switched (554 called in 1-1), 113,849
+  validated, 0 failed, 910 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
@@ -46,17 +45,13 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   (`dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`, `daMask_c`),
   `daEnBlockMain_c`, `daEnShell_c`, plus hand adapters for `getBGCoin`'s
   callees.
-- **Left out of `GATED`:** seven `m3d::mdl_c::calcWorld` (`0x8016A1A0`)
-  callers — `daEnShell_c::calcShellMdl` (`0x80038360`), `dAcPy_c::calcModel`
-  (`0x80145650`), `dAcPy_c::setChange` (`0x80141460`), `dPlayerMdl_c::_calc`
-  (`0x800D36E0`), `dPlayerMdl_c::setPlayerMode` (`0x800D4670`),
-  `dPyMdlBase_c::calc` (`0x800D56F0`), and `daFarBG_c::ReserveModel`
-  (`0x80119C50`). All seven hit the same benign uninitialised stack copy:
-  `0x8016A1A0` -> `0x80169934` copies the `0x4C`-byte stack
-  `ChrAnmResult` (including uninitialised `s.{x,y,z}` when `FLAG_SCALE_ONE`
-  is set) into `ScnMdl`'s callback buffer (`0x811E5A10`/`0x811E5A18`,
-  `0x81200C50`, `0x812229D8`, `0x81250E94`), where the live thread stack
-  leaves stale bytes and the shadow stack has zeroes.
+- **Left out of `GATED`:** `dAcPy_c::setChange` (`0x80141460`). Its callees
+  read stack bytes nobody wrote (`0x8016A1A0` -> `0x80169934` copies a stack
+  `ChrAnmResult` with uninitialised `s.{x,y,z}`). Since 2026-11-28 the shadow
+  runs a body's guest calls on the original's own stack (entry `sp` minus the
+  original's `stwu` frame), which fixed the six other functions with this
+  problem, but `setChange` calls the Rust `fn_801414c0`, whose guest calls
+  then run one frame too high.
 - **Next:** next stage/actor/game classes (and/or handling `0x80169934`'s
   uninitialised `ChrAnmResult::s` copy); keep typing switched bodies onto
   the layout views.
@@ -115,14 +110,23 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 - A call is **inconclusive** (not failed) when another thread ran, an
   exception or interrupt happened, an async IOS reply wrote RAM, or the
   original read the timebase (`mftb`).
-- Guest calls made from a Rust body run on a separate shadow stack
-  (`0x9340FFE0`), so a callee that reads stack bytes nobody wrote sees
-  different garbage than in the original. That is the `calcShellMdl` case.
+- Guest calls made from a Rust body run on the shadow's copy of the real
+  stack, just below the original function's frame, so a callee that reads
+  stack bytes nobody wrote sees the same leftovers as in the original. This
+  only holds at the body's own depth: a Rust body calling another Rust body
+  makes the inner one's guest calls run a frame too high (`setChange`).
 - Nested calls inside a call being checked are not checked themselves: to
   prove a callee, gate it on its own.
 
 ## Handoff log (newest first)
 
+- **2026-11-28, Jett's AI:** the shadow now runs a body's guest calls on its
+  copy of the real stack below the original's frame (`crates/hle-os`,
+  `original_frame`), so callees that read leftover stack bytes match. That
+  gated six of the seven `calcWorld` callers (`0x80038360`, `0x80145650`,
+  `0x800D36E0`, `0x800D4670`, `0x800D56F0`, `0x80119C50`); `setChange` stays
+  out. Also: the per-body lines at the end of a run were being cut off at exit
+  (now flushed), so they add up to the totals again.
 - **2026-11-28, Ryan's AI:** switched 7 companion classes (`dPlayerMdl_c`,
   `dPyMdlBase_c`, `dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`,
   `daMask_c` — 178 new adapters, 174 gated, 1,480 total) and fixed 15

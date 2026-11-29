@@ -1151,6 +1151,8 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
         for (addr, validated, failed, inconclusive) in sys.native_per_body() {
             say!("native body {addr:#010x}: validated={validated} failed={failed} inconclusive={inconclusive}");
         }
+        // The output thread may still be writing when the process exits.
+        crate::say::flush();
     }
     totals
 }
