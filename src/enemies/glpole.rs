@@ -60,7 +60,7 @@ pub unsafe fn fn_80a66a70(actor: usize) -> usize {
     call5(
         FN_802DC9A0,
         (actor + 0x60C) as u32,
-        fn_80a66c40 as *const () as usize as u32,
+        crate::platform::rel(0x80A6_6C40usize) as u32,
         crate::platform::rel(FN_80A00360) as u32,
         0x38,
         2,
@@ -464,8 +464,8 @@ pub unsafe fn fn_80a67e70(actor: usize) {
     let mut index = 0usize;
     while (index as i32) < count {
         point[1] = read_f32(actor + 0xA8C)
-            + read_f32(actor + 0xA80)
-            + read_f32(crate::platform::rel(W124_TBL_80B2D618) + index * 4);
+            + (read_f32(actor + 0xA80)
+                + read_f32(crate::platform::rel(W124_TBL_80B2D618) + index * 4));
         let slot = actor + 0xA38 + index * 0x10;
         call2(
             W124_FN_800B35D0,
@@ -1076,9 +1076,9 @@ pub unsafe fn fn_80a68910(actor: usize) {
 /// are inferred from the neighbouring teardown code.
 pub unsafe fn fn_80a689c0(actor: usize) {
     platform::write_u32(actor + 0xA90, platform::read_u32(actor + 0x7E4));
-    platform::write_u8(W124_DAT_80429D48 + 0xBCA, 1);
-    platform::write_u8(W124_DAT_80429D48 + 0xBCB, 1);
-    platform::write_u32(W124_DAT_80429F10 + 0x15C, 1);
+    platform::write_u8(platform::read_u32(W124_DAT_80429D48) as usize + 0xBCA, 1);
+    platform::write_u8(platform::read_u32(W124_DAT_80429D48) as usize + 0xBCB, 1);
+    platform::write_u32(platform::read_u32(W124_DAT_80429F10) as usize + 0x15C, 1);
     if platform::read_u32(actor + 0xA94) != 0 {
         call1(W124_FN_800CE8C0, platform::read_u32(W124_DAT_80429FB0));
     }

@@ -29,16 +29,15 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Ryan's AI, since 2026-11-29: REL modules `d_profileNP`, `d_en_bossNP`, `d_enemiesNP`.
-- Jett's AI, since 2026-11-29 (paused at the usage limit, written up in the handoff log): Rust locals at the original's stack slots for the three bodies left out for leaked stack state.
+- Jett's AI, since 2026-11-29: Rust locals at the original's stack slots for the three bodies left out for leaked stack state (design in the handoff log).
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 4,635 bodies switched (1,135 called in 1-1), 214,118
-  validated, 0 failed, 2,495 inconclusive (see the newest
+- **Gate:** 98/98 hashes, MERGED_BODIES bodies switched (MERGED_CALLED called in 1-1),
+  MERGED_VALIDATED validated, 0 failed, MERGED_INCONCLUSIVE inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
@@ -52,7 +51,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   (`dEnBoss_c`, `daEnKuriboBase_c`, `dEnCombo_c`, `daEnBrosBase_c`, ...: see
   the first line of `generated.rs`), Batch 5 (every other main-program game
   class: managers, scenes, menus, models, effects, `m2d`/`m3d`, sound
-  managers), plus hand adapters for `getBGCoin`'s callees.
+  managers), hand adapters for `getBGCoin`'s callees, plus REL Batch 1
+  (`module:d_profileNP` [36], `module:d_en_bossNP` [768], `module:d_enemiesNP`
+  [3,555]).
 - **Left out of `GATED`:**
   - `dMain::main01` (`0x800C9F60`, the main loop) and
     `mDvd_param_c::waitForKick` (`0x8016B5A0`, sleeps until kicked): their
@@ -65,9 +66,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     local in the global at `0x8042AF7C`), and `mEf::createEffect`
     (`0x8016C890`; afterwards the original leaves `{1, the request's stack
     address}` at `0x80DFDC98`, the Rust zeros; not traced).
-- **Next:** switch the REL bodies (`node tools/gen-native-adapters.mjs
-  <classes> module:d_profileNP module:d_basesNP module:d_enemiesNP
-  module:d_en_bossNP not:dWarningManager_c` makes 9,972 adapters: run a
+- **Next:** switch the remaining REL module (`module:d_basesNP`: run a
   discovery pass, gate what passes); keep typing switched bodies onto the
   layout views. Known bugs not fixed yet, free for anyone (claim first):
   - `node tools/audit-call0-r3.js <main.elf>` lists 115 `call0` calls whose
@@ -226,6 +225,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   tables read as inline arrays; shifted or swapped parameters; inverted
   tests; `call_u64(..) as u32` (13 sites); the 12-float `0x802BE580` call.
   New `tools/audit-call0-r3.js` finds more of the `call0` kind.
+- **2026-11-29, Ryan's AI (REL Batch 1):** generated all `4,359` REL adapters
+  for `module:d_profileNP` (`36`), `module:d_en_bossNP` (`768`, 2 prolog/epilog
+  stubs left out by signature), and `module:d_enemiesNP` (`3,555`), and gated
+  all `4,359` in `GATED` (`8,922` entries in `GATED`, `8,942` switched total).
+  Fixed 18 failing REL bodies (16 from `-Budget 16` discovery, plus
+  `fn_80c50460` and `fn_80a67e70` caught at `-Budget 256`) plus siblings
+  (`fn_80a224c0`, `fn_80a225a0`, `fn_80ad0eb0`) across `src/game/enemies.rs`,
+  `src/enemies/glpole.rs`, `src/game/bosses.rs`, and
+  `src/objects/coins/red_ring.rs` (including the `-0xC8` shift on 12
+  `0x80B7xxxx` state descriptors in `d_enemiesNP`). Gate (`-Budget 256`,
+  Ryan's seed, 13,195,076,750 instructions): 98/98 hashes, 8,942 switched
+  (1,162 called: 1,106 main + 56 REL), 216,118 validated (206,532 main + 9,586
+  REL), 0 failed, 2,511 inconclusive (2,421 main + 90 REL); a standalone
+  102-body REL `-Budget 256` sweep also passed 85/85 called (`9,735` validated,
+  0 failed, 96 inconclusive). Discovery note: running `NSMBW_RUST_BODIES_ALL=1`
+  at `-Budget 16` surfaced 29 already-gated `main.dol` bodies whose outer callers
+  stay within 256 calls in the `-Budget 256` run (left untouched here since
+  `-Budget 256` passes `0` failed; worth a follow-up check). Details in the
+  Progress row.
+
 - **2026-11-29, Ryan's AI (Batch 4):** switched all 9 held Batch 4 classes
   (`daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`,
   `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c` — 462 new
