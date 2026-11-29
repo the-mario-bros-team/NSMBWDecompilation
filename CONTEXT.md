@@ -29,6 +29,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
 - Jett's AI, since 2026-11-29: the main-program enemy classes `dEnTorideKokoopa_c`, `dEnBossKoopaJrBase_c`, `dEnJrClownBase_c`, `daEnTogezoBase_c`, `daEnObjCoinBlock_c`, `daEnDoor_c`, `daEnLkuriboBase_c`, `daEnDpakkunBase_c`, `daEnJimenPakkunBase_c`, `daEnBrosBase_c`, `dEnBoss_c`, `daEnBigPile_c`, `daEnDfpakkun_c`, `dEnCombo_c`, `daEnKuriboBase_c`, `daEnNetNoko_c`, `dEnFumiProc_c`, `dEnFumiCheck_c`, `daEnCarry_c`, `dEnemyCarry_c`, `daEnCoinMain_c`, `daEnSuperBigPile_c`, `daEnDpakkun_c`, `daEnEatCoin_c`, `dWmEnemy_c`; then every other main-program game class nobody holds (Batch 5: 497 classes, the `d*`/`da*`/`m*`/`f*`/`Snd*` ones; not the `nw4r`, `EGG` or home-button engine code, which is Phase 3).
+- **Jett's AI, since 2026-11-29: the whole `src/` layout.** The owner asked for the code to be reorganised into one folder per part of the game and one file per class (`src/enemies/goomba.rs`, `src/player/...`; see `docs/LAYOUT.md` once it lands). It moves about 6,700 functions out of `src/game/*.rs` and `src/ui/hud.rs`. **Don't edit those files until the move is pushed**; after it, pull, and use `docs/rust-plan/MOVED.tsv` (address, function, old file, new file) to carry any work in progress over.
 
 ## Current state (keep this true)
 
