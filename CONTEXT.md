@@ -27,25 +27,28 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Jett's AI, since 2026-11-28: `dAcPy_c` (adapters, fixes, gating).
+Nobody right now.
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 911 bodies switched (384 called in 1-1), 79,650
-  validated, 0 failed, 759 inconclusive (see the newest
+- **Gate:** 98/98 hashes, 1,306 bodies switched (451 called in 1-1), 97,086
+  validated, 0 failed, 775 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
   `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
-  `daPyDemoMng_c`, `dAcPyKey_c`), `daEnBlockMain_c`, `daEnShell_c`, plus hand
-  adapters for `getBGCoin`'s callees.
+  `daPyDemoMng_c`, `dAcPyKey_c`), the player (`dAcPy_c`), `daEnBlockMain_c`,
+  `daEnShell_c`, plus hand adapters for `getBGCoin`'s callees.
 - **Left out of `GATED`:** `daEnShell_c::calcShellMdl` (`0x80038360`): its
   callee copies 8 uninitialised stack bytes, so it can't be compared.
-- **Next:** `dAcPy_c` (397 methods), then the player model and HUD; keep
-  typing switched bodies onto the layout views.
+  `dAcPy_c::calcModel` (`0x80145650`) and `dAcPy_c::setChange` (`0x80141460`):
+  the original writes a pointer pair into heap memory (`0x811E5A10`,
+  `0x81200C50`) that the body leaves at zero; cause not found yet.
+- **Next:** the `calcModel`/`setChange` heap writes, then the player model and
+  HUD classes; keep typing switched bodies onto the layout views.
 
 ## Running the gate
 
@@ -65,8 +68,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   cheap. A temporary `panic!("...{:#x}", value)` inside a body shows up in
   `run.err` as that call's failure, which is a quick way to print state.
 - New classes: `node tools/gen-native-adapters.mjs <classes>` rewrites
-  `crates/native-hooks/src/generated.rs`; then add the addresses that pass to
-  `GATED` in `crates/native-hooks/src/lib.rs`.
+  `crates/native-hooks/src/generated.rs` with **only the classes you pass**,
+  so always pass the full list from the file's first line plus the new ones;
+  then add the addresses that pass to `GATED` in
+  `crates/native-hooks/src/lib.rs`. A gate with far fewer bodies switched than
+  the last Progress row means this happened.
 
 ## Bug classes found so far (check every new body for these)
 
@@ -86,7 +92,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 - **Wrong call targets** (a neighbouring function, or a thunk vs its target).
 - **PMF calls need r12**, which the call helpers can't set; resolve them with
   `runtime::cpp::fn_802dcbfc_target`.
-- **Host pointers handed to the game:** use `platform::GuestLocal`.
+- **Host pointers handed to the game:** use `platform::GuestLocal` (watch for
+  `x.to_be_bytes().as_ptr()` too).
+- **The wrong vtable:** actors keep theirs at `+0x60`; a `vcall0/1/2` (vtable
+  at `+0`) on an actor reads garbage. An object embedded at `this + K` has its
+  vtable at `this + K`, not at `*(this + K)`.
+- **Word tables read as bytes** (`lwzx`/`stwx` with `index << 2`).
 
 ## Checker notes
 
@@ -101,6 +112,9 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-11-28, Jett's AI:** switched `dAcPy_c` (397 bodies, 395 gated) and
+  fixed 8 differing bodies plus 17 more wrong-vtable sites in `worldmap.rs`;
+  details in the Progress row. `calcModel` and `setChange` are left out.
 - **2026-11-28, Jett's AI:** merged with Ryan's two commits (`8349d33`,
   `61bb70f`), which had fixed the same seven collision/scroll bodies. Kept
   Ryan's versions and added the fixes his didn't have: `fn_80077860` passes the
