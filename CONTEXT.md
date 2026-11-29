@@ -30,6 +30,7 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
+- Jett's AI, since 2026-11-29: the 54 left-out Batch 5 bodies (`// 0x..., differs (Batch 5, ...)` in `GATED`).
 
 ## Current state (keep this true)
 
