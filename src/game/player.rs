@@ -6717,7 +6717,7 @@ pub unsafe fn fn_80053040(player: usize) {
 /// # Confidence
 /// high.
 pub unsafe fn fn_80052ed0(counter: *mut u32) -> u32 {
-    if *counter != 0 {
+    if platform::read_u32(counter as usize) != 0 {
         platform::write_u32(counter as usize, platform::read_u32(counter as usize).wrapping_sub(1));
     }
     platform::read_u32(counter as usize)
@@ -7781,7 +7781,7 @@ pub unsafe fn fn_8004de50(player: usize) {
     }
 
     let target = platform::call1(0x8005_F900, index as i32 as u32) as usize;
-    if target != 0 && call_interface_slot0(target, 0xE0) == 0 {
+    if target != 0 && call_actor_slot1(target, 0xE0) == 0 {
         let bit = 1u32 << ((index as u32) & 31);
         let mask_a = platform::read_u32(MASK_A_80429CD0);
         let mask_b = platform::read_u32(MASK_B_80429CD8);
@@ -7824,7 +7824,7 @@ pub unsafe fn fn_8004dee0(player: usize) {
     }
 
     let target = platform::call1(0x8005_F900, index as i32 as u32) as usize;
-    if target != 0 && call_interface_slot0(target, 0xE0) == 0 {
+    if target != 0 && call_actor_slot1(target, 0xE0) == 0 {
         let bit = 1u32 << ((index as u32) & 31);
         let mask_a = platform::read_u32(MASK_A_80429CD0);
         let mask_b = platform::read_u32(MASK_B_80429CD8);
@@ -9019,16 +9019,16 @@ pub unsafe fn fn_80050e60(
         // (amount - 112, y, 5500) and the result replaces the middle word.
         let mut probe = crate::platform::GuestLocal::new( [amount - W18_ONE_HUNDRED_TWELVE, y, W18_FIVE_THOUSAND_FIVE_HUNDRED]);
         platform::write_u32(manager + 0x80, index as i32 as u32);
-        let mut ground = 0.0f32;
+        let mut ground = crate::platform::GuestLocal::<f32>::new(0.0f32);
         let found = w18_ground_probe(
             probe.as_ptr(),
-            &mut ground,
+            ground.as_mut_ptr(),
             platform::read_u8(player + 0x38F) as u32,
             1,
             0xFFFF_FFFF,
         );
         if found != 0 {
-            probe[1] = W18_ONE_HUNDRED_TWELVE + ground;
+            probe[1] = W18_ONE_HUNDRED_TWELVE + *ground;
         }
         platform::write_f32(manager + 0x48, probe[0]);
         platform::write_f32(manager + 0x4C, probe[1]);
@@ -17284,7 +17284,7 @@ pub unsafe fn fn_8005bf10(this: usize) {
         let present = u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0;
         if present {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, slot) as usize;
-            if actor != 0 && fn_80056cf0(actor, 0x65) != 0 && fn_80056cf0(actor, 0x6A) != 0 {
+            if actor != 0 && fn_80056cf0(actor, 0x65) != 0 && fn_80056cf0(actor, 0x6A) == 0 {
                 return;
             }
         }
@@ -20114,7 +20114,7 @@ pub unsafe fn fn_80053940(
 /// # Confidence
 /// high - the six stores and the shared `0.0f` source word are literal.
 pub unsafe fn fn_80053aa0(player: usize) {
-    let zero = platform::read_u32(W87_ZERO_8042B878 as usize);
+    let zero = 0u32;
     platform::write_u32(player + 0x1400, zero);
     platform::write_u32(player + 0x13F4, zero);
     platform::write_u32(player + 0x13F8, zero);
@@ -26736,9 +26736,9 @@ const W103_COUNTDOWN_FLAG_80354EC0: usize = 0x8035_4EC0;
 /// `+0x5678` = `0x80429FE8` (input/button object whose `+0x30` word is read),
 /// `+0x59A0` = `0x80429CE0` (one-shot latch),
 /// `+0x59A4` = `0x80429CDC` (cached copy of the `0x80429CD8` mask).
-const W103_TASK_80429FB8: usize = 0x8042_9FB8;
-const W103_OBJECT_80429FD0: usize = 0x8042_9FD0;
-const W103_INPUT_80429FE8: usize = 0x8042_9FE8;
+const W103_TASK_80429FB8: usize = 0x8042_9FD8;
+const W103_OBJECT_80429FD0: usize = 0x8042_9FF0;
+const W103_INPUT_80429FE8: usize = 0x8042_A008;
 const W103_LATCH_80429CE0: usize = 0x8042_9CE0;
 const W103_CACHED_80429CDC: usize = 0x8042_9CDC;
 
@@ -27010,19 +27010,18 @@ pub unsafe fn fn_80055330(player: usize) {
     let previous = platform::read_u32(player + 0x1138);
     platform::write_u32(player + 0x113C, previous);
 
-    let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
+    let scene = platform::read_u32(0x8042_9DD0) as usize;
     let water = platform::read_u32(scene + 0x8FE70);
     platform::write_u32(player + 0x1138, water);
 
     let x = read_f32(player + 0xAC);
     let y = read_f32(player + 0xB0);
     let terrain = u32::from(platform::read_u8(player + 0x38F));
-    let mut kind = call_f64_u32(
+    let query_water = crate::platform::guest_fn!(
         W103_GROUND_80075270,
-        x as f64,
-        y as f64,
-        (player + 0x1138) as u32,
-    ) & 0xFF;
+        fn(f64, f64, u32, u32) -> u32
+    );
+    let mut kind = query_water(x as f64, y as f64, terrain, (player + 0x1138) as u32) & 0xFF;
 
     if kind != 0 && read_f32(player + 0xB0) <= read_f32(player + 0x1138) {
         let flags = platform::read_u32(player + 0x10D4);
@@ -27034,12 +27033,7 @@ pub unsafe fn fn_80055330(player: usize) {
 
     if kind == 0 || kind == 2 {
         let height = fn_800552d0(player);
-        let code = call_f64_u32(
-            W103_GROUND_80075270,
-            x as f64,
-            height as f64,
-            (player + 0x1138) as u32,
-        ) as u8;
+        let code = query_water(x as f64, height as f64, terrain, (player + 0x1138) as u32) as u8;
         if code != 2 {
             return;
         }
@@ -29394,14 +29388,17 @@ unsafe fn w109_bearing(x: f64, y: f64) -> i16 {
 /// # Safety
 /// `value` must be a writable halfword.
 unsafe fn w109_step_angle(value: *mut i16, target: i16, max_step: i16, snap: i16) -> i32 {
-    (platform::call5(
+    let mut local = crate::platform::GuestLocal::<i16>::new(*value);
+    let res = (platform::call5(
         W109_ANGLE_APPROACH_8015F200,
-        value as u32,
+        local.as_mut_ptr() as u32,
         target as i32 as u32,
         8,
         max_step as i32 as u32,
         snap as i32 as u32,
-    ) as u16 as i16) as i32
+    ) as u16 as i16) as i32;
+    *value = *local;
+    res
 }
 
 // ---------------------------------------------------------------------------
@@ -29602,7 +29599,7 @@ pub unsafe fn fn_800544f0(player: usize) {
         } else if tag == 5 {
             w109_or32(player, ACTOR_FLAGS, 0x4000_0000);
         }
-        if read_f32(player + ACTOR_SPEED) <= ACTOR_ZERO {
+        if read_f32(player + 0xEC) <= ACTOR_ZERO {
             w109_or32(player, ACTOR_FLAGS, 1);
             if mask & 0x0020_0000 != 0 {
                 w109_or32(player, ACTOR_FLAGS2, 1);
@@ -29685,7 +29682,7 @@ pub unsafe fn fn_800544f0(player: usize) {
         }
     }
 
-    if read_f32(player + ACTOR_SPEED) < ACTOR_ZERO
+    if read_f32(player + 0xEC) < ACTOR_ZERO
         && (fn_80056cf0(player, 0x14) != 0 || fn_80056cf0(player, 0x4E) != 0)
     {
         w109_or32(player, ACTOR_FLAGS2, 0x42);

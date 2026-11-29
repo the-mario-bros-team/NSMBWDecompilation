@@ -5947,7 +5947,8 @@ const FN_HASH_INIT: usize = 0x802D_C9A0;
 /// # Confidence
 /// high - the allocator arguments, the null guard and the `memset` are literal.
 pub unsafe fn fn_801628c0(size: u32) -> u32 {
-    let block = platform::call3(EGG_ALLOC_ALIGNED, size, 0xFFFF_FFFC, G_GAME_HEAP_DEFAULT as u32);
+    let heap = platform::read_u32(G_GAME_HEAP_DEFAULT);
+    let block = platform::call3(EGG_ALLOC_ALIGNED, size, 0xFFFF_FFFC, heap);
     if block != 0 {
         platform::call3(FN_MEMSET, block, 0, size);
     }
@@ -5974,7 +5975,8 @@ pub unsafe fn fn_801628c0(size: u32) -> u32 {
 /// # Confidence
 /// high - a single two-argument free.
 pub unsafe fn fn_80162920(ptr: u32) {
-    platform::call2(HEAP_FREE_EXPLICIT, ptr, G_GAME_HEAP_DEFAULT as u32);
+    let heap = platform::read_u32(G_GAME_HEAP_DEFAULT);
+    platform::call2(HEAP_FREE_EXPLICIT, ptr, heap);
 }
 
 /// Runs the per-frame update and queues a finished bank.
@@ -6130,13 +6132,14 @@ pub unsafe fn fn_80162b40(list: usize, node: usize) -> u32 {
         return platform::call3(FN_SB_LIST_INSERT, list as u32, node as u32, 0);
     }
     loop {
-        cursor = platform::read_u32(cursor + 4) as usize;
-        if cursor == 0 {
+        let next = platform::read_u32(cursor + 4) as usize;
+        if next == 0 {
             break;
         }
-        if platform::read_u16(node + 0x0C) < platform::read_u16(cursor + 0x0C) {
+        if platform::read_u16(node + 0x0C) < platform::read_u16(next + 0x0C) {
             break;
         }
+        cursor = next;
     }
     platform::call3(FN_SB_LIST_INSERT, list as u32, node as u32, cursor as u32)
 }
@@ -7983,8 +7986,8 @@ pub unsafe fn fn_80161d90() -> u32 {
 ///
 /// # Confidence
 /// high - one four-argument call with a literal zero.
-pub unsafe fn fn_80162b20(this: usize, a: u32, b: u32) {
-    platform::call4(0x8016_2A70, this as u32, 0, a, b);
+pub unsafe fn fn_80162b20(this: usize, a: u32, b: u32) -> u32 {
+    platform::call4(0x8016_2A70, this as u32, 0, a, b)
 }
 
 /// Clears `this + 8` and passes the `this + 4` pointer to `FUN_802B6700`.

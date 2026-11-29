@@ -28208,11 +28208,11 @@ pub unsafe fn fn_800381b0(
     platform::write_u32(this + 0x544, archive);
 
     let model = platform::call2(FN_80239E30, p32(this + 0x544), model_name);
-    let mut model_word = [model];
+    let mut model_word = crate::platform::GuestLocal::new([model]);
     platform::call6(
         FN_80169D90,
         p32(this + 0x548),
-        p32(core::ptr::addr_of_mut!(model_word) as usize),
+        p32(model_word.as_mut_ptr() as usize),
         p32(this + 0x528),
         0x23,
         1,
@@ -28221,12 +28221,16 @@ pub unsafe fn fn_800381b0(
     platform::call1(FN_80064BD0, p32(this + 0x548));
 
     if platform::read_u16(this + 8).wrapping_sub(0x36) < 2 {
-        let mut clip = platform::call2(FN_8023A0B0, p32(this + 0x544), p32(S_REVIVAL_SHELL_D));
+        let mut clip = crate::platform::GuestLocal::new([platform::call2(
+            FN_8023A0B0,
+            p32(this + 0x544),
+            p32(S_REVIVAL_SHELL_D),
+        )]);
         platform::call5(
             FN_801650D0,
             p32(this + 0x588),
-            p32(core::ptr::addr_of_mut!(model_word) as usize),
-            p32(core::ptr::addr_of_mut!(clip) as usize),
+            p32(model_word.as_mut_ptr() as usize),
+            p32(clip.as_mut_ptr() as usize),
             p32(this + 0x528),
             0,
         );
@@ -28235,12 +28239,12 @@ pub unsafe fn fn_800381b0(
     if clip_name != 0 {
         let animation = platform::call2(FN_8023A200, p32(this + 0x544), clip_name);
         platform::write_u32(this + 0x5C0, animation);
-        let mut animation_word = [animation];
+        let mut animation_word = crate::platform::GuestLocal::new([animation]);
         platform::call6(
             FN_80166830,
             p32(this + 0x5C4),
-            p32(core::ptr::addr_of_mut!(model_word) as usize),
-            p32(core::ptr::addr_of_mut!(animation_word) as usize),
+            p32(model_word.as_mut_ptr() as usize),
+            p32(animation_word.as_mut_ptr() as usize),
             p32(this + 0x528),
             0,
             1,
@@ -28248,12 +28252,12 @@ pub unsafe fn fn_800381b0(
 
         // observed: the start call re-reads the handle from `+0x5C0` instead of
         // reusing the local, exactly as in the neighbouring builders.
-        let mut start_word = [platform::read_u32(this + 0x5C0)];
+        let mut start_word = crate::platform::GuestLocal::new([platform::read_u32(this + 0x5C0)]);
         platform::call5(
             FN_80166BD0,
             p32(this + 0x5C4),
             p32(this + 0x548),
-            p32(core::ptr::addr_of_mut!(start_word) as usize),
+            p32(start_word.as_mut_ptr() as usize),
             0,
             1,
         );
@@ -28570,7 +28574,9 @@ pub unsafe fn fn_80038360(this: usize) {
             p32(this),
             p32(this + 0x78C),
         );
-        position = from_record;
+        position[0] = from_record[0];
+        position[1] = from_record[1];
+        position[2] = from_record[2];
         write_f32(this + 0xAC, position[0]);
         write_f32(this + 0xB0, position[1]);
     } else if platform::read_u32(this + 0x798) != 0 {
@@ -28595,7 +28601,7 @@ pub unsafe fn fn_80038360(this: usize) {
     }
 
     if platform::read_u8(this + 0x7C4) != 0 {
-        angles[1] = 0u16.wrapping_sub(angles[1]);
+        angles[1] = 0x8000u16.wrapping_sub(angles[1]);
     }
 
     let pose = this + 0x7C;

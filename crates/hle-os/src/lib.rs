@@ -449,6 +449,8 @@ struct PendingNative {
     /// `hw.ios_writes` when the call began (async IOS replies write to RAM
     /// even when MSR_EE is clear).
     ios_writes: u64,
+    /// `cpu.tb_reads` when the call began (`mftb` depends on guest cycle count).
+    tb_reads: u64,
     /// The OS thread that made the call, and whether another one ran before
     /// it returned (the RAM it left then includes that thread's work).
     thread: u32,
@@ -532,9 +534,10 @@ impl ShadowRuntime {
     /// Runs the guest function at `entry` on the shadow until it returns to
     /// `return_to`; returns the instruction count it executed.
     fn run_function(&mut self, entry: u32, return_to: u32, max_steps: u64) -> Option<u64> {
+        let entry_sp = self.cpu.gpr[1];
         self.cpu.pc = entry;
         let mut steps = 0u64;
-        while self.cpu.pc != return_to {
+        while !(self.cpu.pc == return_to && self.cpu.gpr[1] == entry_sp) {
             let (n, _) = self.cpu.run_block(&mut self.mem, &mut self.blocks).ok()?;
             steps += u64::from(n).max(1);
             if steps > max_steps {
@@ -1074,7 +1077,7 @@ impl System {
             let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
             if let Some(pending) = self.native_pending.as_mut() {
                 pending.switched |= thread != pending.thread;
-                if pending.return_to == pc {
+                if pending.return_to == pc && self.cpu.gpr[1] == pending.sp {
                     self.finish_lockstep();
                     return true;
                 }
@@ -1118,6 +1121,7 @@ impl System {
             sp: self.cpu.gpr[1],
             exceptions: self.cpu.exceptions,
             ios_writes: self.hw.borrow().ios_writes,
+            tb_reads: self.cpu.tb_reads,
             thread: self.mem.read_u32(CURRENT_THREAD).unwrap_or(0),
             switched: false,
         });
@@ -1130,6 +1134,7 @@ impl System {
         let Some(pending) = self.native_pending.take() else { return };
         if self.cpu.exceptions != pending.exceptions
             || self.hw.borrow().ios_writes != pending.ios_writes
+            || self.cpu.tb_reads != pending.tb_reads
             || pending.switched
         {
             self.native_inconclusive += 1;

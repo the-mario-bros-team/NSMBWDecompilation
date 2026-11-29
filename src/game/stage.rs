@@ -18477,15 +18477,13 @@ pub unsafe fn fn_8007f9b0(
 /// kept exactly as printed.
 pub unsafe fn fn_8007fce0(value: f64, layer: usize) {
     let owner = read_u32(layer) as usize;
-    let previous = read_i32(layer + 0x80) as f32;
-    let mut current = (value - read_f32(owner + 0xd0) as f64) as f32;
-    w33_write_i32(layer + 0x80, current as i32);
+    let previous = read_f32(layer + 0x80);
+    let current = (value as f32) - read_f32(owner + 0xd0);
+    write_f32(layer + 0x80, current);
     if (read_u32(layer + 0xd0) & 1) == 0 {
         return;
     }
-    w33_write_i32(layer + 0xb0, (current - previous) as i32);
-    current = 0.0;
-    let _ = current;
+    write_f32(layer + 0xb0, current - previous);
 }
 
 // ---------------------------------------------------------------------------
@@ -18522,13 +18520,13 @@ pub unsafe fn fn_8007fce0(value: f64, layer: usize) {
 /// medium - same reasoning as [`fn_8007fce0`].
 pub unsafe fn fn_8007fd10(value: f64, layer: usize) {
     let owner = read_u32(layer) as usize;
-    let previous = read_i32(layer + 0x84) as f32;
-    let current = (value - read_f32(owner + 0xd4) as f64) as f32;
-    w33_write_i32(layer + 0x84, current as i32);
+    let previous = read_f32(layer + 0x84);
+    let current = (value as f32) - read_f32(owner + 0xd4);
+    write_f32(layer + 0x84, current);
     if (read_u32(layer + 0xd0) & 1) == 0 {
         return;
     }
-    w33_write_i32(layer + 0xb4, (current - previous) as i32);
+    write_f32(layer + 0xb4, current - previous);
 }
 
 // ---------------------------------------------------------------------------
@@ -18562,8 +18560,8 @@ pub unsafe fn fn_8007fd10(value: f64, layer: usize) {
 /// high - one subtraction, one truncation and one store.
 pub unsafe fn fn_8007fd40(value: f64, layer: usize) {
     let owner = read_u32(layer) as usize;
-    let current = (value - read_f32(owner + 0xd0) as f64) as f32;
-    w33_write_i32(layer + 0x88, current as i32);
+    let current = (value as f32) - read_f32(owner + 0xd0);
+    write_f32(layer + 0x88, current);
 }
 
 // ---------------------------------------------------------------------------
@@ -18595,8 +18593,8 @@ pub unsafe fn fn_8007fd40(value: f64, layer: usize) {
 /// high - one subtraction, one truncation and one store.
 pub unsafe fn fn_8007fd60(value: f64, layer: usize) {
     let owner = read_u32(layer) as usize;
-    let current = (value - read_f32(owner + 0xd4) as f64) as f32;
-    w33_write_i32(layer + 0x8c, current as i32);
+    let current = (value as f32) - read_f32(owner + 0xd4);
+    write_f32(layer + 0x8c, current);
 }
 
 // ---------------------------------------------------------------------------
@@ -18688,8 +18686,7 @@ pub unsafe fn fn_8007fd80(layer: usize, tile: usize) {
 /// and the edge/quad field roles are inferred from their consumers.
 pub unsafe fn fn_8007fda0(layer: usize) {
     write_u32(layer + 0x3c, 1);
-    let mut centre = crate::platform::GuestLocal::new( [0f32;
- 3]);
+    let mut centre = crate::platform::GuestLocal::new([0f32; 3]);
     platform::call2(
         W33_CAMERA_SUM,
         centre.as_mut_ptr() as u32,
@@ -18698,8 +18695,10 @@ pub unsafe fn fn_8007fda0(layer: usize) {
     // observed: the original's 0x80101AA0 call has no printed destination; it
     // is still executed, so the call stays and its result is dropped.
     let _ = call1_f64(CAMERA_X_WRAP, centre[0] as f64);
-    w33_write_i32(layer + 0x58, centre[0] as i32);
-    w33_write_i32(layer + 0x5c, centre[1] as i32);
+    let cx = centre[0];
+    let cy = centre[1];
+    write_f32(layer + 0x58, cx);
+    write_f32(layer + 0x5c, cy);
     let tile = read_u16(read_u32(layer + 0xbc) as usize);
     let remainder = tile.wrapping_sub(read_u16(layer + 0xc0));
     write_u16(layer + 0xc2, remainder);
@@ -18707,52 +18706,52 @@ pub unsafe fn fn_8007fda0(layer: usize) {
     write_u32(layer + 0xa8, read_u32(layer + 0xa0));
     write_u32(layer + 0xac, read_u32(layer + 0xa4));
     if read_i32(layer + 0xc8) == 1 {
-        let x = centre[0] + read_i32(layer + 0x80) as f32;
-        let z = centre[1] + read_i32(layer + 0x84) as f32;
-        w33_write_i32(layer + 0x58, x as i32);
-        w33_write_i32(layer + 0x5c, z as i32);
-        w33_write_i32(layer + 0xa0, x as i32);
-        w33_write_i32(layer + 0xa4, z as i32);
+        let x = cx + read_f32(layer + 0x80);
+        let z = cy + read_f32(layer + 0x84);
+        write_f32(layer + 0x58, x);
+        write_f32(layer + 0x5c, z);
+        write_f32(layer + 0xa0, x);
+        write_f32(layer + 0xa4, z);
     } else {
-        let radians =
-            (read_f32(W33_F_TRIG_SCALE) as f64 * remainder as i16 as f64) as f32;
+        // observed 0x8007FE4C..0x8007FE7C: psq_l via GQR3 loads `tile` as unsigned u16.
+        let radians = read_f32(W33_F_TRIG_SCALE) * (tile as f32);
         let trig_a = call1_f64(W33_TRIG_A, radians as f64) as f32;
         let trig_b = call1_f64(W33_TRIG_B, radians as f64) as f32;
-        let x_edge = read_i32(layer + 0x80) as f32;
-        let z_edge = read_i32(layer + 0x84) as f32;
-        let x_far = read_i32(layer + 0x88) as f32;
-        let z_far = read_i32(layer + 0x8c) as f32;
-        let f1 = z_edge * trig_a;
-        let f2 = x_edge * trig_b;
-        let f3 = x_edge * trig_a;
-        let f4 = z_edge * trig_b;
+        let x_edge = read_f32(layer + 0x80);
+        let z_edge = read_f32(layer + 0x84);
+        let x_far = read_f32(layer + 0x88);
+        let z_far = read_f32(layer + 0x8c);
+        let f13 = z_edge * trig_a;
+        let f12 = x_edge * trig_b;
+        let f9 = x_edge * trig_a;
+        let f8 = z_edge * trig_b;
         let f5 = z_far * trig_a;
-        let f6 = z_far * trig_b;
-        let f7 = x_far * trig_b;
-        let f8 = x_far * trig_a;
-        let x0 = read_i32(layer + 0x58) as f32;
-        let z0 = read_i32(layer + 0x5c) as f32;
-        let corner_z_a = z0 + f1 + f2;
-        let corner_z_b = z0 + f5 + f7;
-        let corner_x_b = x0 + (f8 - f6);
-        let corner_x_a = x0 + (f3 - f4);
-        w33_write_i32(layer + 0x60, corner_x_a as i32);
-        w33_write_i32(layer + 0x64, corner_z_a as i32);
-        w33_write_i32(layer + 0x68, (x0 + (f3 - f6)) as i32);
-        w33_write_i32(layer + 0x6c, (z0 + f5 + f2) as i32);
-        w33_write_i32(layer + 0x70, corner_x_b as i32);
-        w33_write_i32(layer + 0x74, corner_z_b as i32);
-        w33_write_i32(layer + 0x78, (x0 + (f8 - f4)) as i32);
-        w33_write_i32(layer + 0x7c, (z0 + f1 + f7) as i32);
+        let f4 = z_far * trig_b;
+        let f3 = x_far * trig_b;
+        let f2 = x_far * trig_a;
+        let x0 = read_f32(layer + 0x58);
+        let z0 = read_f32(layer + 0x5c);
+        let corner_z_a = z0 + (f13 + f12);
+        let corner_z_b = z0 + (f5 + f3);
+        let corner_x_b = x0 + (f2 - f4);
+        let corner_x_a = x0 + (f9 - f8);
+        write_f32(layer + 0x60, corner_x_a);
+        write_f32(layer + 0x64, corner_z_a);
+        write_f32(layer + 0x68, x0 + (f9 - f4));
+        write_f32(layer + 0x6c, z0 + (f5 + f12));
+        write_f32(layer + 0x70, corner_x_b);
+        write_f32(layer + 0x74, corner_z_b);
+        write_f32(layer + 0x78, x0 + (f2 - f8));
+        write_f32(layer + 0x7c, z0 + (f13 + f3));
         let half = read_f32(W33_F_HALF);
-        w33_write_i32(layer + 0xa0, ((corner_x_a + corner_x_b) * half) as i32);
-        w33_write_i32(layer + 0xa4, ((corner_z_a + corner_z_b) * half) as i32);
+        write_f32(layer + 0xa0, (corner_x_a + corner_x_b) * half);
+        write_f32(layer + 0xa4, (corner_z_a + corner_z_b) * half);
     }
     bg_scene_follow_layers(layer);
     let owner = read_u32(layer) as usize;
-    w33_write_i32(layer + 0x94, read_i32(owner + 0xac));
-    w33_write_i32(layer + 0x98, read_i32(owner + 0xb0));
-    w33_write_i32(layer + 0x9c, read_i32(owner + 0xb4));
+    write_u32(layer + 0x94, read_u32(owner + 0xac));
+    write_u32(layer + 0x98, read_u32(owner + 0xb0));
+    write_u32(layer + 0x9c, read_u32(owner + 0xb4));
     write_u16(layer + 0xc0, tile);
 }
 
@@ -58382,7 +58381,7 @@ pub unsafe fn fn_80077810(this: u32, token: u32, x: u32, layer: u32) -> u32 {
 pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
     write_u32(this + 0x8c, read_u32(this + 0x88));
     write_u8(this + 0xec, read_u8(owner + 0x38f));
-    platform::call0(W103_CALL_8006D440);
+    platform::call1(W103_CALL_8006D440, this as u32);
     let zero = read_f32(W91_F_ZERO);
     let position = read_u32(this + 0x14) as usize;
     let previous = read_u32(this + 0x18) as usize;
@@ -66985,7 +66984,6 @@ pub unsafe fn fn_8007fa40(
     mask: u32,
     group: u32,
     scale: u32,) {
-    platform::call0(W109_CALL_802DCCE0);
     fn_8007f9b0(
         layer as usize,
         owner as usize,
@@ -67005,7 +67003,6 @@ pub unsafe fn fn_8007fa40(
     );
     write_u32(layer as usize + 200, 0);
     fn_8007fda0(layer as usize);
-    platform::call0(W109_CALL_802DCD2C);
 }
 
 // ---------------------------------------------------------------------------

@@ -586,8 +586,14 @@ pub fn op31(cpu: &mut Cpu, mem: &mut Mem, w: u32) -> R {
                 SPR_LR => cpu.lr,
                 SPR_CTR => cpu.ctr,
                 SPR_DEC => cpu.read_dec(),
-                268 => cpu.timebase() as u32,
-                269 => (cpu.timebase() >> 32) as u32,
+                268 => {
+                    cpu.tb_reads += 1;
+                    cpu.timebase() as u32
+                }
+                269 => {
+                    cpu.tb_reads += 1;
+                    (cpu.timebase() >> 32) as u32
+                }
                 _ => cpu.spr[n],
             };
         }

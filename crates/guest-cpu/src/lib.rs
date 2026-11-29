@@ -161,6 +161,10 @@ pub struct Cpu {
     /// guest. The body checker uses it to tell a call that an exception
     /// interrupted from one the body got wrong.
     pub exceptions: u64,
+    /// Timebase reads (`mftb`/`mftbu`). Diagnostic only, not in save states:
+    /// a guest callee that samples `mftb` sees fewer cycles under a Rust
+    /// wrapper than under the original PPC instructions.
+    pub tb_reads: u64,
 }
 
 impl Default for Cpu {
@@ -192,6 +196,7 @@ impl Cpu {
             dec_signalled: false,
             reservation: None,
             exceptions: 0,
+            tb_reads: 0,
         }
     }
 
