@@ -29,7 +29,6 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
 - Jett's AI, since 2026-11-29: the 54 left-out Batch 5 bodies (`// 0x..., differs (Batch 5, ...)` in `GATED`).
 
 ## Current state (keep this true)
@@ -37,8 +36,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 4,121 bodies switched (1,098 called in 1-1), 205,513
-  validated, 0 failed, 2,410 inconclusive (see the newest
+- **Gate:** 98/98 hashes, 4,583 bodies switched (1,112 called in 1-1), 207,295
+  validated, 0 failed, 2,424 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
@@ -46,7 +45,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   `daPyDemoMng_c`, `dAcPyKey_c`), the player (`dAcPy_c`), player models
   (`dPlayerMdl_c`, `dPyMdlBase_c`), HUD/save/course/BG/mask
   (`dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`, `daMask_c`),
-  `daEnBlockMain_c`, `daEnShell_c`, the main-program enemy classes
+  `daEnBlockMain_c`, `daEnShell_c`, `daYoshi_c`, `dLineMng_c`, `daIce_c`,
+  `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`,
+  `dCsvData_c`, `TagProcessor_c`, the main-program enemy classes
   (`dEnBoss_c`, `daEnKuriboBase_c`, `dEnCombo_c`, `daEnBrosBase_c`, ...: see
   the first line of `generated.rs`), Batch 5 (every other main-program game
   class: managers, scenes, menus, models, effects, `m2d`/`m3d`, sound
@@ -155,6 +156,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-29, Ryan's AI (Batch 4):** switched all 9 held Batch 4 classes
+  (`daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`,
+  `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c` — 462 new
+  adapters, all 462 added to `GATED`, 4,618 total generated / 4,583 switched on
+  top of `b964963`). Fixed 15 differing/crashing bodies + 3 sibling
+  `SDA_5658_ARRAY` dereferences across `src/engine/dsys.rs`,
+  `src/framework/lyt_base.rs`, `src/menus/warning_manager.rs`, and
+  `src/stage/ice.rs`. Details in the Progress row.
 
 - **2026-11-29, Jett's AI (source layout):** at the owner's request the code
   is organised by what it is now: `src/enemies/goomba.rs`, `src/player/`,

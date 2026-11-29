@@ -349,7 +349,7 @@ pub unsafe fn fn_800c8cb0(this: u32, name: u32, alternate: u32) {
 /// # Confidence
 /// medium - the loop and offsets are literal; the packed prologue return is
 /// decoded as `r3 = ids`, `r4 = owner` from the two uses.
-pub unsafe fn fn_800c8d60(ids: usize, owner: usize, out: usize, count: i32) {
+pub unsafe fn fn_800c8d60(owner: usize, ids: usize, out: usize, count: i32) {
     w59_resolve_ids(W59_NODE_FIND, ids, owner, out, count);
 }
 
@@ -384,7 +384,7 @@ pub unsafe fn fn_800c8d60(ids: usize, owner: usize, out: usize, count: i32) {
 /// # Confidence
 /// medium - the loop is literal; `0x80007470` filters on the `r13-0x48A0`
 /// list, per its own body in `render::geometry`.
-pub unsafe fn fn_800c8dd0(ids: usize, owner: usize, out: usize, count: i32) {
+pub unsafe fn fn_800c8dd0(owner: usize, ids: usize, out: usize, count: i32) {
     w59_resolve_ids(W59_NODE_FIND_C, ids, owner, out, count);
 }
 
@@ -419,7 +419,7 @@ pub unsafe fn fn_800c8dd0(ids: usize, owner: usize, out: usize, count: i32) {
 /// # Confidence
 /// medium - the loop is literal; `0x800073D0` filters on the `r13-0x48B0`
 /// list, per its own body in `render::geometry`.
-pub unsafe fn fn_800c8e40(ids: usize, owner: usize, out: usize, count: i32) {
+pub unsafe fn fn_800c8e40(owner: usize, ids: usize, out: usize, count: i32) {
     w59_resolve_ids(W59_NODE_FIND_B, ids, owner, out, count);
 }
 
@@ -454,7 +454,7 @@ pub unsafe fn fn_800c8e40(ids: usize, owner: usize, out: usize, count: i32) {
 /// # Confidence
 /// medium - the loop is literal; `0x802DCD64` is the thunk that reaches
 /// `0x80007320`, which filters on the `r13-0x48A8` list.
-pub unsafe fn fn_800c8eb0(ids: usize, owner: usize, out: usize, count: i32) {
+pub unsafe fn fn_800c8eb0(owner: usize, ids: usize, out: usize, count: i32) {
     w59_resolve_ids(W59_NODE_FIND_A, ids, owner, out, count);
 }
 
@@ -496,7 +496,7 @@ pub unsafe fn fn_800c8eb0(ids: usize, owner: usize, out: usize, count: i32) {
 /// # Confidence
 /// medium - the loop, both callees and the argument order are literal; the
 /// effect's role is inferred from the call shape.
-pub unsafe fn fn_800c8f20(ids: usize, owner: usize, indices: usize, mode: u32, count: i32) {
+pub unsafe fn fn_800c8f20(owner: usize, ids: usize, indices: usize, mode: u32, count: i32) {
     let kind = call0_ret(W59_KIND_VALUE);
     let mut i = 0i32;
     let mut src = ids;
@@ -557,7 +557,7 @@ pub unsafe fn fn_800c8f20(ids: usize, owner: usize, indices: usize, mode: u32, c
 /// # Confidence
 /// high - the allocation, the array constructor, the stride and the loop are
 /// all literal.
-pub unsafe fn fn_800c8fb0(ids: usize, this: usize, count: i32) {
+pub unsafe fn fn_800c8fb0(this: usize, ids: usize, count: i32) {
     let accessor = read_u32(this + 0x84);
     let size = count.wrapping_mul(0x1C).wrapping_add(0x10) as u32;
     let cookie = platform::call1(W59_ALLOC, size);
@@ -625,7 +625,7 @@ pub unsafe fn fn_800c8fb0(ids: usize, this: usize, count: i32) {
 /// # Confidence
 /// medium - the allocation, stride and count are literal; the constructor is
 /// an address inside this very function, so only its address is provable.
-pub unsafe fn fn_800c90f0(ids: usize, this: usize, indices: usize, count: i32) {
+pub unsafe fn fn_800c90f0(this: usize, ids: usize, indices: usize, count: i32) {
     let size = count.wrapping_mul(0x28).wrapping_add(0x10) as u32;
     let cookie = platform::call1(W59_ALLOC, size);
     let table = platform::call5(
