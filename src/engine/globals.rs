@@ -1666,7 +1666,10 @@ pub unsafe fn fn_80102a80() {
             let first_byte = platform::call3(FUN_800CE490, record, i, j) & 0xFF;
             let signed = (platform::call3(FUN_800CE4D0, record, i, j) as u8 as i8) as i32;
             let third_byte = platform::call3(FUN_800CE510, record, i, j) & 0xFF;
-            let mut cell = crate::platform::GuestLocal::new( [first_byte, signed as u32, third_byte]);
+            // observed: the cell is the original's `r1+8`; `0x800BBB70` also
+            // copies the never-written byte at `r1+0x14`, so it must be the
+            // same stack slot (whatever was left there).
+            let mut cell = crate::platform::GuestLocal::at_frame(8, [first_byte, signed as u32, third_byte]);
             platform::call4(
                 FUN_800BBB70,
                 course,

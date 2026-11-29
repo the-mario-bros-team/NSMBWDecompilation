@@ -22827,25 +22827,31 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
 /// passed by its raw address because it is not a `functions.tsv` entry.
 pub unsafe fn fn_80196600(param_1: u32, param_2: u32) -> u8 {
     let p = param_1 as usize;
-    let mut context = crate::platform::GuestLocal::new( [param_2, 0u32]);
-    let mut status = crate::platform::GuestLocal::new( [0u32; 4]);
+    // observed: the original's own stack slots: the id at `r1+8` (`stw r4`),
+    // the match byte at `r1+0xC` (`stb`, one byte) and the status block at
+    // `r1+0x10`. `0x802D42D0` keeps the context's address (`0x8042AF7C`), so
+    // they must be those slots.
+    let context = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+    let context_ptr = context.as_ptr() as usize;
+    platform::write_u32(context_ptr, param_2);
+    let mut status = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 4]);
     platform::call3(
         FN_80275780,
         read_u32(p + 0x100),
         param_2,
         status.as_mut_ptr() as u32,
     );
+    write_u8(context_ptr + 4, 0);
     platform::call5(
         FN_802D42D0,
         param_1.wrapping_add(0xF8),
         status[1],
         FN_801965D0 as u32,
-        context.as_mut_ptr() as u32,
+        context_ptr as u32,
         0,
     );
-    // observed: the callback stores its match byte at context + 4, which is
-    // the same slot as the original `local_34` at r1+0xC.
-    read_u8(context.as_ptr() as usize + 4)
+    // observed: the callback stores its match byte at context + 4 (`r1+0xC`).
+    read_u8(context_ptr + 4)
 }
 
 /// Converts a signed millisecond count to a signed tick count.

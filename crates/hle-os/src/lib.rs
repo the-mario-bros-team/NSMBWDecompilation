@@ -593,6 +593,11 @@ impl GuestRuntime for ShadowRuntime {
         self.stack_top = saved;
     }
 
+    /// The body's guest calls already start at the original's frame.
+    fn frame_base(&mut self) -> u32 {
+        self.stack_top
+    }
+
     /// As the live machine's: scratch at [`CALL_SCRATCH`], stack words from
     /// `r1 + 8`. Both areas are in the checker's ignore ranges, and the shadow
     /// is reloaded for every check, so nothing is restored.
@@ -748,6 +753,11 @@ pub struct System {
     native_per_body: Vec<(u32, [u64; 4])>,
     /// A switched call waiting for its return, with the pre-call machine.
     native_pending: Option<PendingNative>,
+    /// The switched body now running on the live machine: its address, entry
+    /// `sp` and how far [`GuestRuntime::enter_frame`] has lowered its frame,
+    /// for [`GuestRuntime::frame_base`]. The frame size is read only when a
+    /// body asks for it.
+    native_frame: (u32, u32, u32),
     /// The shadow machine, allocated the first time validation needs it.
     native_shadow: Option<ShadowRuntime>,
     /// Validated bodies: RAM and r3 matched the original on a real call.
@@ -1001,7 +1011,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, native_per_body: Vec::new(), native_pending: None, native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -1163,6 +1173,7 @@ impl System {
         let Some(body) = self.native_body(pc) else { return false };
         let gprs = self.cpu.gpr;
         let fprs = self.cpu.fpr;
+        self.native_frame = (pc, gprs[1], 0);
         let ret = unsafe { run_native(pc, body, self, &gprs, &fprs) };
         self.cpu.gpr[3] = ret;
         if let Some(f1) = take_native_f1().filter(|_| self.native_float.contains(&pc)) {
@@ -1291,6 +1302,7 @@ impl System {
         let ignore = ignore_ranges(pre_cpu.gpr[1], shadow_cpu.gpr[1]);
         let saved_steps = self.steps;
         self.in_native = true;
+        self.native_frame = (pc, pre_cpu.gpr[1], 0);
         let r3 = unsafe { run_native(pc, body, self, &pre_cpu.gpr, &pre_cpu.fpr) };
         let f1 = take_native_f1();
         self.in_native = false;
@@ -1739,6 +1751,28 @@ impl System {
 impl GuestRuntime for System {
     fn memory(&mut self) -> &mut Mem {
         &mut self.mem
+    }
+
+    /// Guest calls here always run on [`CALL_STACK_TOP`]; only the frame
+    /// [`GuestRuntime::frame_base`] reports moves.
+    fn enter_frame(&mut self, addr: u32) -> u32 {
+        let saved = self.native_frame.2;
+        let size = original_frame(&self.mem, addr).unwrap_or(0);
+        self.native_frame.2 = saved.wrapping_add(size);
+        saved
+    }
+
+    fn leave_frame(&mut self, saved: u32) {
+        self.native_frame.2 = saved;
+    }
+
+    fn frame_base(&mut self) -> u32 {
+        let (addr, sp, lowered) = self.native_frame;
+        if sp == 0 {
+            return 0;
+        }
+        let size = original_frame(&self.mem, addr).unwrap_or(0);
+        sp.wrapping_sub(size).wrapping_sub(lowered)
     }
 
     fn resolve_rel_address(&self, address: RelAddress, len: usize, executable: bool) -> Option<u32> {

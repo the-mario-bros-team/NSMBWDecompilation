@@ -429,6 +429,20 @@ pub fn in_frame<R>(addr: u32, body: impl FnOnce() -> R) -> R {
     }
 }
 
+/// The runtime's [`GuestRuntime::frame_base`]: where the original function
+/// now running as Rust has its frame, or 0 when that is unknown (no runtime
+/// in scope). Touches no memory, so it neither flushes locals nor counts as a
+/// guest access.
+#[cfg(feature = "guest-memory")]
+fn frame_base() -> u32 {
+    GUEST_CONTEXT.with(|slot| {
+        let Ok(mut active) = slot.try_borrow_mut() else { return 0 };
+        let Some(GuestContext::Runtime(runtime)) = active.as_mut() else { return 0 };
+        // SAFETY: as in `access_guest_runtime`.
+        unsafe { runtime.as_mut() }.frame_base()
+    })
+}
+
 #[cfg(feature = "guest-memory")]
 fn access_guest_runtime<T>(
     run: impl FnOnce(&mut dyn GuestRuntime) -> Result<T, String>,
@@ -972,6 +986,8 @@ impl<E: GuestPod, const N: usize> GuestPod for [E; N] {
 }
 
 #[cfg(feature = "guest-memory")]
+const NOT_IN_FRAME: u32 = u32::MAX;
+#[cfg(feature = "guest-memory")]
 const LOCAL_HOST: u8 = 0; // the Rust copy is current
 #[cfg(feature = "guest-memory")]
 const LOCAL_GUEST: u8 = 1; // the guest copy is current (the Rust one may lag)
@@ -1050,6 +1066,13 @@ pub struct GuestLocal<T: GuestPod> {
     value: core::cell::UnsafeCell<T>,
     #[cfg(feature = "guest-memory")]
     addr: core::cell::Cell<u32>,
+    /// [`GuestLocal::at_frame`]'s offset from the original's `r1`, or
+    /// [`NOT_IN_FRAME`] for a local in [`GUEST_LOCALS`].
+    #[cfg(feature = "guest-memory")]
+    frame_offset: u32,
+    /// [`GuestLocal::at_frame_unwritten`]: adopt the slot's bytes.
+    #[cfg(feature = "guest-memory")]
+    keep_slot: bool,
     #[cfg(feature = "guest-memory")]
     state: core::cell::Cell<u8>,
     #[cfg(feature = "guest-memory")]
@@ -1065,10 +1088,56 @@ impl<T: GuestPod> GuestLocal<T> {
             #[cfg(feature = "guest-memory")]
             addr: core::cell::Cell::new(0),
             #[cfg(feature = "guest-memory")]
+            frame_offset: NOT_IN_FRAME,
+            #[cfg(feature = "guest-memory")]
+            keep_slot: false,
+            #[cfg(feature = "guest-memory")]
             state: core::cell::Cell::new(LOCAL_HOST),
             #[cfg(feature = "guest-memory")]
             epoch: core::cell::Cell::new(0),
         }
+    }
+
+    /// Wraps `value` for the original's stack slot at `r1 + offset`, where
+    /// `r1` is the original function's own frame (its entry `sp` minus its
+    /// `stwu` size). Callees then see the same addresses as in the original,
+    /// and the same leftovers in the bytes around it that nobody writes.
+    /// Without a known frame (no runtime, or no `guest-memory`) it is a
+    /// plain [`GuestLocal::new`].
+    ///
+    /// # Original
+    /// Host-side adapter: the original's stack slot itself.
+    ///
+    /// # Confidence
+    /// high - the frame comes from the runtime ([`GuestRuntime::frame_base`]).
+    pub const fn at_frame(offset: u32, value: T) -> Self {
+        let mut local = Self::new(value);
+        #[cfg(feature = "guest-memory")]
+        {
+            local.frame_offset = offset;
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        let _ = offset;
+        local
+    }
+
+    /// [`GuestLocal::at_frame`] for a slot the original does not initialise
+    /// (an object its constructor fills): the bytes already there are kept
+    /// and read back, instead of being overwritten with `placeholder`.
+    /// `placeholder` is used only where there is no known frame.
+    ///
+    /// # Original
+    /// Host-side adapter: the original's uninitialised stack slot.
+    ///
+    /// # Confidence
+    /// high - see [`GuestLocal::at_frame`].
+    pub const fn at_frame_unwritten(offset: u32, placeholder: T) -> Self {
+        let mut local = Self::at_frame(offset, placeholder);
+        #[cfg(feature = "guest-memory")]
+        {
+            local.keep_slot = true;
+        }
+        local
     }
 
     /// The address the game is given (see the type's docs).
@@ -1128,6 +1197,18 @@ impl<T: GuestPod> GuestLocal<T> {
 
     #[cfg(feature = "guest-memory")]
     fn export(&self) -> usize {
+        if self.addr.get() == 0 && self.frame_offset != NOT_IN_FRAME {
+            let base = frame_base();
+            if base != 0 {
+                self.addr.set(base.wrapping_add(self.frame_offset));
+                if self.keep_slot && self.state.get() == LOCAL_HOST {
+                    // Nothing written yet: take the slot as it is (read back
+                    // on the next deref, as the epoch differs).
+                    self.state.set(LOCAL_GUEST);
+                    self.epoch.set(guest_epoch().wrapping_sub(1));
+                }
+            }
+        }
         if self.addr.get() == 0 {
             let addr = LOCAL_ARENA.with(|arena| {
                 let mut arena = arena.borrow_mut();
@@ -1209,6 +1290,10 @@ impl<T: GuestPod> Drop for GuestLocal<T> {
         #[cfg(feature = "guest-memory")]
         if self.addr.get() != 0 {
             self.forget_dirty();
+            if !(GUEST_LOCALS.0..GUEST_LOCALS.1).contains(&self.addr.get()) {
+                // A stack slot (`at_frame`): not the arena's to reclaim.
+                return;
+            }
             LOCAL_ARENA.with(|arena| {
                 let mut arena = arena.borrow_mut();
                 arena.live -= 1;
@@ -1695,6 +1780,63 @@ mod tests {
             );
             assert_eq!(ten(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), (910 << 32) | 8);
             assert_eq!(unsafe { read_u8(0x8000_0100) }, 5);
+        });
+    }
+
+    /// A runtime that only reports a frame base.
+    struct FrameRuntime(Mem, u32);
+
+    impl GuestRuntime for FrameRuntime {
+        fn memory(&mut self) -> &mut Mem {
+            &mut self.0
+        }
+        fn resolve_rel_address(&self, _: RelAddress, _: usize, _: bool) -> Option<u32> {
+            None
+        }
+        fn call_registers(&mut self, _: u32, _: &[u32], _: &[f64]) -> Result<GuestCallResult, std::string::String> {
+            Err("no calls".into())
+        }
+        fn call_frame_with_scratch(
+            &mut self,
+            _: u32,
+            _: &[GuestWord],
+            _: &[f64],
+            _: &[u8],
+            _: &mut [u8],
+        ) -> Result<GuestCallResult, std::string::String> {
+            Err("no calls".into())
+        }
+        fn frame_base(&mut self) -> u32 {
+            self.1
+        }
+    }
+
+    #[test]
+    fn frame_locals_sit_at_the_original_stack_slot() {
+        let mut runtime = FrameRuntime(Mem::new(Box::new(NullMmio)), 0x8040_0000);
+        with_guest_runtime(&mut runtime, || unsafe {
+            write_u32(0x8040_0014, 0xAABB_CCDD);
+            let cell = GuestLocal::at_frame(8, [1u32, 2, 3]);
+            assert_eq!(cell.as_ptr() as u32, 0x8040_0008);
+            assert_eq!(read_u32(0x8040_0010), 3);
+            // The byte after it is the original's leftover, untouched.
+            assert_eq!(read_u32(0x8040_0014), 0xAABB_CCDD);
+            let kept = GuestLocal::at_frame_unwritten(0x14, 0u32);
+            assert_eq!(kept.as_ptr() as u32, 0x8040_0014);
+            assert_eq!(*kept, 0xAABB_CCDD);
+            assert_eq!(read_u32(0x8040_0014), 0xAABB_CCDD);
+            drop(cell);
+            drop(kept);
+            // Frame locals never take arena space.
+            let arena = GuestLocal::new(0u32);
+            assert_eq!(arena.as_ptr() as u32, GUEST_LOCALS.0);
+        });
+        let mut runtime = FrameRuntime(Mem::new(Box::new(NullMmio)), 0);
+        with_guest_runtime(&mut runtime, || {
+            // No known frame: a plain arena local.
+            let local = GuestLocal::at_frame(8, 5u32);
+            assert_eq!(local.as_ptr() as u32, GUEST_LOCALS.0);
+            assert_eq!(*local, 5);
         });
     }
 

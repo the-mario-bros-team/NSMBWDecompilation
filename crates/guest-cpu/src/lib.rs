@@ -69,6 +69,14 @@ pub trait GuestRuntime {
 
     /// Undoes [`GuestRuntime::enter_frame`].
     fn leave_frame(&mut self, _saved: u32) {}
+
+    /// Where the original function now standing in for Rust would have its
+    /// `r1` after its prologue (entry `sp` minus its `stwu` frame, one frame
+    /// lower per [`GuestRuntime::enter_frame`]), so a Rust local can sit at
+    /// the original's own stack slot. 0 when unknown.
+    fn frame_base(&mut self) -> u32 {
+        0
+    }
 }
 
 pub const SPR_XER: usize = 1;

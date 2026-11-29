@@ -29,15 +29,14 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Jett's AI, since 2026-11-29: Rust locals at the original's stack slots for the three bodies left out for leaked stack state (design in the handoff log).
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, MERGED_BODIES bodies switched (MERGED_CALLED called in 1-1),
-  MERGED_VALIDATED validated, 0 failed, MERGED_INCONCLUSIVE inconclusive (see the newest
+- **Gate:** 98/98 hashes, 8,997 bodies switched (1,186 called in 1-1),
+  222,743 validated, 0 failed, 2,584 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
@@ -58,14 +57,6 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   - `dMain::main01` (`0x800C9F60`, the main loop) and
     `mDvd_param_c::waitForKick` (`0x8016B5A0`, sleeps until kicked): their
     calls never return, which stops all later checks (see Checker notes).
-  - Three bodies whose originals leak stack state, which a Rust body can't
-    reproduce (yet): `dScWMap_c::initLoadGame` (`0x80102A80`; `0x800BBB70` copies
-    the byte at `cell + 0xC`, never written: the stack leftover at `r1+0x14`
-    goes into the course data), `SndAudioMgr::isSndPlaying`
-    (`0x80196600`; `0x802D42D0` stores the address of the caller's stack
-    local in the global at `0x8042AF7C`), and `mEf::createEffect`
-    (`0x8016C890`; afterwards the original leaves `{1, the request's stack
-    address}` at `0x80DFDC98`, the Rust zeros; not traced).
 - **Next:** switch the remaining REL module (`module:d_basesNP`: run a
   discovery pass, gate what passes); keep typing switched bodies onto the
   layout views. Known bugs not fixed yet, free for anyone (claim first):
@@ -158,9 +149,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 - **`fres`/paired-single reciprocals:** the emulator's `fres` is the exact
   reciprocal rounded to single; mirror the `ps_add`/`ps_mul`/`ps_nmsub`
   steps (`m3d::calcRatio_c::calc`).
-- **Stack state a Rust body can't copy:** an uninitialised stack byte the
-  original passes on, or a stack local's address stored in a global. Leave
-  such a body out of `GATED` and say why.
+- **Stack state the original leaks:** an uninitialised stack byte it passes
+  on, or a stack local's address it stores in a global. Put that local at the
+  original's own slot: `GuestLocal::at_frame(offset, value)` is `r1 + offset`
+  of the original's frame (`at_frame_unwritten` keeps the bytes already
+  there, for an object a constructor fills). Read the offsets from the
+  listing (`addi rN,r1,offset`).
 
 ## Checker notes
 
@@ -196,24 +190,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
-- **2026-11-29, Jett's AI (in progress, not pushed: stack-slot locals):** to
-  let `dScWMap_c::initLoadGame`, `SndAudioMgr::isSndPlaying` and
-  `mEf::createEffect` match, a Rust local can sit at the original's own
-  stack slot. Design (compiles; not gated yet; the patch is on Jett's PC):
-  - `GuestRuntime::frame_base()` (default 0): the original's `r1` after its
-    prologue. The shadow returns its `stack_top` (already entry `sp` minus
-    the `stwu` frame, lowered by `enter_frame`). `System` stores
-    `(pc, sp, 0)` when it runs a body, implements `enter_frame`/`leave_frame`
-    as a running frame-size total, and computes `sp - frame(pc) - total`
-    only when asked.
-  - `GuestLocal::at_frame(offset, value)` exports at `frame_base() + offset`
-    (falls back to the arena when 0; `Drop` leaves the arena alone for such
-    an address). `GuestLocal::at_frame_unwritten` adopts the slot's bytes
-    instead of writing the value (an object a constructor fills).
-  - Uses: the `r1+8` cell in `fn_80102a80`; the `r1+8` context (write
-    only the id word and the `+4` byte) and `r1+0x10` status in
-    `fn_80196600`; the `r1+8` request in `fn_8016c890`
-    (`at_frame_unwritten`). Then put the three back in `GATED`.
+- **2026-11-29, Jett's AI (stack-slot locals):** a Rust local can now sit at
+  the original's own stack slot, so the last three Batch 5 bodies
+  (`dScWMap_c::initLoadGame`, `SndAudioMgr::isSndPlaying`,
+  `mEf::createEffect`) are gated. `GuestRuntime::frame_base()` (default 0) is
+  the original's `r1` after its prologue: the shadow's `stack_top`, or on the
+  live machine the entry `sp` minus the `stwu` frame (read only when asked)
+  and minus any `enter_frame`. `GuestLocal::at_frame(offset, value)` exports
+  there (the arena when unknown); `at_frame_unwritten` adopts the slot's
+  bytes. Only bodies that ask use it; nothing else changes.
 
 - **2026-11-29, Jett's AI (the 54 Batch 5 bodies):** 51 fixed and gated, plus
   `EffectManager_c::calcGroup`; three stay out (see Current state). Causes:

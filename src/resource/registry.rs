@@ -14951,7 +14951,10 @@ pub unsafe fn fn_8016c5c0() {
 /// medium - the constructor, the vtable store, the six-argument dispatch and
 /// the destructor are literal; the request words are untyped in the export.
 pub unsafe fn fn_8016c890(a: u32, b: u32, c: u32, d: u32, e: u32) -> u32 {
-    let mut object = crate::platform::GuestLocal::new( [0u32; 0x138 / 4]);
+    // observed: the request is the original's `r1+8`, built in place by
+    // `0x802D7AA0`; the effect manager keeps its address (`0x80DFDC98`), so
+    // it must be that stack slot, left as the constructor finds it.
+    let mut object = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 0x138 / 4]);
     platform::call1(W89_FN_802D7AA0, object.as_mut_ptr() as usize as u32);
     object[0] = W89_VT_STACK_REQUEST as u32;
     // observed 0x8016C8E8/0x8016C8FC: the request's result is returned.

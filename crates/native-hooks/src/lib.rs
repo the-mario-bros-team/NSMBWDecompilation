@@ -20,8 +20,7 @@ mod generated;
 /// never calls it. `NSMBW_RUST_BODIES_ALL=1` registers every generated body
 /// instead, to find out which ones a run calls and which ones differ.
 /// Left out: `dMain::main01` (0x800C9F60), which never returns,
-/// `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked, and
-/// three bodies whose originals leak stack state (see their entries below).
+/// and `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked.
 const GATED: &[u32] = &[
     // Passed once the shadow ran guest calls on the original's stack
     // (`setChange` with `platform::in_frame` around its Rust callee).
@@ -3384,7 +3383,7 @@ const GATED: &[u32] = &[
     0x8010_2790,
     0x8010_27C0,
     0x8010_2A60,
-    // 0x8010_2A80 `dScWMap_c::initLoadGame` left out: `0x800BBB70` copies the byte at `cell + 0xC`, which the original never writes (stack leftover at `r1+0x14`), into the course data.
+    0x8010_2A80,
     0x8010_2DB0,
     0x8010_2F90,
     0x8010_3000,
@@ -3965,7 +3964,7 @@ const GATED: &[u32] = &[
     0x8016_C820,
     0x8016_C830,
     0x8016_C850,
-    // 0x8016_C890 `mEf::createEffect` left out: afterwards the original leaves `{1, the request's stack address (r1+8)}` at 0x80DFDC98, the Rust body zeros; not traced yet.
+    0x8016_C890,
     0x8016_C960,
     0x8016_C9E0,
     0x8016_CAB0,
@@ -4105,7 +4104,7 @@ const GATED: &[u32] = &[
     0x8019_6550,
     0x8019_6580,
     0x8019_65B0,
-    // 0x8019_6600 `SndAudioMgr::isSndPlaying` left out: `0x802D42D0` stores the address of the caller's stack local (`r1+8`) in the global at 0x8042AF7C; a Rust local has another address.
+    0x8019_6600,
     0x8019_6660,
     0x8019_6690,
     0x8019_6820,
