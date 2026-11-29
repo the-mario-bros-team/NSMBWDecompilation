@@ -58,6 +58,17 @@ pub trait GuestRuntime {
         stack: &[u8],
         scratch: &mut [u8],
     ) -> Result<GuestCallResult, String>;
+
+    /// Rust code is entering the original function at `addr` (a Rust body
+    /// calling another): guest calls until [`GuestRuntime::leave_frame`] use a
+    /// stack one original frame lower. Returns what `leave_frame` restores.
+    /// Only the lockstep shadow models this; elsewhere it does nothing.
+    fn enter_frame(&mut self, _addr: u32) -> u32 {
+        0
+    }
+
+    /// Undoes [`GuestRuntime::enter_frame`].
+    fn leave_frame(&mut self, _saved: u32) {}
 }
 
 pub const SPR_XER: usize = 1;

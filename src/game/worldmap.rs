@@ -29932,7 +29932,8 @@ pub unsafe fn fn_80141460(object: usize, mode: u32) {
         mode,
         W90_DATA_80325230 as u32,
     );
-    fn_801414c0(object);
+    // observed: `bl 0x801414C0`; its guest calls run in its own frame.
+    platform::in_frame(0x8014_14C0, || fn_801414c0(object));
     platform::call1(W90_FUN_80142030, object as u32);
 }
 

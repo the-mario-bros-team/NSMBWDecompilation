@@ -19,14 +19,13 @@ mod generated;
 /// Generated bodies (`generated.rs`) the gate runs: each passed it, or 1-1
 /// never calls it. `NSMBW_RUST_BODIES_ALL=1` registers every generated body
 /// instead, to find out which ones a run calls and which ones differ.
-/// Left out: 0x8014_1460 (dAcPy_c::setChange). Its callees read stack bytes
-/// nobody wrote, and the body's guest calls run on the original's stack only
-/// at the body's own depth: `setChange` calls the Rust `fn_801414c0`, whose
-/// guest calls then run one frame too high.
+/// Left out: none.
 const GATED: &[u32] = &[
-    // Passed once the shadow ran guest calls on the original's stack.
+    // Passed once the shadow ran guest calls on the original's stack
+    // (`setChange` with `platform::in_frame` around its Rust callee).
     0x8003_8360,
     0x8014_5650,
+    0x8014_1460,
     0x800D_36E0,
     0x800D_4670,
     0x800D_56F0,

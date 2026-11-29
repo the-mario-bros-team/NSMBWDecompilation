@@ -34,7 +34,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 1,486 bodies switched (554 called in 1-1), 113,849
+- **Gate:** 98/98 hashes, 1,487 bodies switched (553 called in 1-1), 113,840
   validated, 0 failed, 910 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
@@ -45,13 +45,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   (`dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`, `daMask_c`),
   `daEnBlockMain_c`, `daEnShell_c`, plus hand adapters for `getBGCoin`'s
   callees.
-- **Left out of `GATED`:** `dAcPy_c::setChange` (`0x80141460`). Its callees
-  read stack bytes nobody wrote (`0x8016A1A0` -> `0x80169934` copies a stack
-  `ChrAnmResult` with uninitialised `s.{x,y,z}`). Since 2026-11-28 the shadow
-  runs a body's guest calls on the original's own stack (entry `sp` minus the
-  original's `stwu` frame), which fixed the six other functions with this
-  problem, but `setChange` calls the Rust `fn_801414c0`, whose guest calls
-  then run one frame too high.
+- **Left out of `GATED`:** nothing.
 - **Next:** next stage/actor/game classes (and/or handling `0x80169934`'s
   uninitialised `ChrAnmResult::s` copy); keep typing switched bodies onto
   the layout views.
@@ -113,8 +107,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 - Guest calls made from a Rust body run on the shadow's copy of the real
   stack, just below the original function's frame, so a callee that reads
   stack bytes nobody wrote sees the same leftovers as in the original. This
-  only holds at the body's own depth: a Rust body calling another Rust body
-  makes the inner one's guest calls run a frame too high (`setChange`).
+  only holds at the body's own depth: when a Rust body calls another Rust
+  body whose callees read leftover stack bytes, wrap that call in
+  `platform::in_frame(<original address>, || ...)` so its guest calls run one
+  original frame lower (`setChange` -> `fn_801414c0`). It has no effect
+  outside the checker.
 - Nested calls inside a call being checked are not checked themselves: to
   prove a callee, gate it on its own.
 
@@ -125,7 +122,7 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   `original_frame`), so callees that read leftover stack bytes match. That
   gated six of the seven `calcWorld` callers (`0x80038360`, `0x80145650`,
   `0x800D36E0`, `0x800D4670`, `0x800D56F0`, `0x80119C50`); `setChange` stays
-  out. Also: the per-body lines at the end of a run were being cut off at exit
+  out (later the same day gated too, with `platform::in_frame`). Also: the per-body lines at the end of a run were being cut off at exit
   (now flushed), so they add up to the totals again.
 - **2026-11-28, Ryan's AI:** switched 7 companion classes (`dPlayerMdl_c`,
   `dPyMdlBase_c`, `dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`,

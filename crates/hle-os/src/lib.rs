@@ -579,6 +579,20 @@ impl GuestRuntime for ShadowRuntime {
         self.call_guest(addr, gprs, fprs)
     }
 
+    /// Lowers the guest-call stack by the original's frame at `addr`, as its
+    /// own callees would see it.
+    fn enter_frame(&mut self, addr: u32) -> u32 {
+        let saved = self.stack_top;
+        if let Some(size) = original_frame(&self.mem, addr) {
+            self.stack_top = self.stack_top.wrapping_sub(size);
+        }
+        saved
+    }
+
+    fn leave_frame(&mut self, saved: u32) {
+        self.stack_top = saved;
+    }
+
     /// As the live machine's: scratch at [`CALL_SCRATCH`], stack words from
     /// `r1 + 8`. Both areas are in the checker's ignore ranges, and the shadow
     /// is reloaded for every check, so nothing is restored.

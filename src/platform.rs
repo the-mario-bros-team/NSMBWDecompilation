@@ -279,6 +279,34 @@ pub fn call_rel_registers(
     })
 }
 
+/// Runs `body`, the Rust for the original function at `addr`, called from
+/// another Rust body: its guest calls then run one original frame lower, as
+/// the original's callees did. Only the lockstep checker's shadow uses this
+/// (callees that read stack bytes nobody wrote see the same leftovers).
+///
+/// # Original
+/// Host-side adapter: the original's `bl` into `addr` and its prologue.
+///
+/// # Confidence
+/// high - no effect on the game; it only moves the checker's stack.
+pub fn in_frame<R>(addr: u32, body: impl FnOnce() -> R) -> R {
+    #[cfg(feature = "guest-memory")]
+    {
+        let saved = access_guest_runtime(|runtime| Ok(runtime.enter_frame(addr))).unwrap_or(0);
+        let result = body();
+        let _ = access_guest_runtime(|runtime| {
+            runtime.leave_frame(saved);
+            Ok(())
+        });
+        result
+    }
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        let _ = addr;
+        body()
+    }
+}
+
 #[cfg(feature = "guest-memory")]
 fn access_guest_runtime<T>(
     run: impl FnOnce(&mut dyn GuestRuntime) -> Result<T, String>,
