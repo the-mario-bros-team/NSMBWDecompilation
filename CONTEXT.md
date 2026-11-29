@@ -27,7 +27,7 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-Nobody right now.
+- Jett's AI, since 2026-11-28: `dAcPy_c::calcModel` (`0x80145650`) and `setChange` (`0x80141460`).
 
 ## Current state (keep this true)
 
