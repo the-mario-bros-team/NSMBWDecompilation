@@ -29,16 +29,16 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
-- Jett's AI, since 2026-11-29: Rust locals at the original's stack slots (`GuestLocal::at_frame`, `GuestRuntime::frame_base`) for the three bodies left out for leaked stack state.
+- Ryan's AI, since 2026-11-29: REL modules `d_profileNP`, `d_en_bossNP`, `d_enemiesNP`.
+- Jett's AI, since 2026-11-29 (paused at the usage limit, written up in the handoff log): Rust locals at the original's stack slots for the three bodies left out for leaked stack state.
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 4,173 bodies switched (1,120 called in 1-1), 211,997
-  validated, 0 failed, 2,480 inconclusive (see the newest
+- **Gate:** 98/98 hashes, MERGED_BODIES bodies switched (MERGED_CALLED called in 1-1), MERGED_VALIDATED
+  validated, 0 failed, MERGED_INCONCLUSIVE inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
@@ -46,7 +46,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   `daPyDemoMng_c`, `dAcPyKey_c`), the player (`dAcPy_c`), player models
   (`dPlayerMdl_c`, `dPyMdlBase_c`), HUD/save/course/BG/mask
   (`dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`, `daMask_c`),
-  `daEnBlockMain_c`, `daEnShell_c`, the main-program enemy classes
+  `daEnBlockMain_c`, `daEnShell_c`, `daYoshi_c`, `dLineMng_c`, `daIce_c`,
+  `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`,
+  `dCsvData_c`, `TagProcessor_c`, the main-program enemy classes
   (`dEnBoss_c`, `daEnKuriboBase_c`, `dEnCombo_c`, `daEnBrosBase_c`, ...: see
   the first line of `generated.rs`), Batch 5 (every other main-program game
   class: managers, scenes, menus, models, effects, `m2d`/`m3d`, sound
@@ -195,6 +197,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-11-29, Jett's AI (in progress, not pushed: stack-slot locals):** to
+  let `dScWMap_c::initLoadGame`, `SndAudioMgr::isSndPlaying` and
+  `mEf::createEffect` match, a Rust local can sit at the original's own
+  stack slot. Design (compiles; not gated yet; the patch is on Jett's PC):
+  - `GuestRuntime::frame_base()` (default 0): the original's `r1` after its
+    prologue. The shadow returns its `stack_top` (already entry `sp` minus
+    the `stwu` frame, lowered by `enter_frame`). `System` stores
+    `(pc, sp, 0)` when it runs a body, implements `enter_frame`/`leave_frame`
+    as a running frame-size total, and computes `sp - frame(pc) - total`
+    only when asked.
+  - `GuestLocal::at_frame(offset, value)` exports at `frame_base() + offset`
+    (falls back to the arena when 0; `Drop` leaves the arena alone for such
+    an address). `GuestLocal::at_frame_unwritten` adopts the slot's bytes
+    instead of writing the value (an object a constructor fills).
+  - Uses: the `r1+8` cell in `fn_80102a80`; the `r1+8` context (write
+    only the id word and the `+4` byte) and `r1+0x10` status in
+    `fn_80196600`; the `r1+8` request in `fn_8016c890`
+    (`at_frame_unwritten`). Then put the three back in `GATED`.
+
 - **2026-11-29, Jett's AI (the 54 Batch 5 bodies):** 51 fixed and gated, plus
   `EffectManager_c::calcGroup`; three stay out (see Current state). Causes:
   `cRandom_c` folds the high word of the LCG product back in; the disc FST
@@ -205,6 +226,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   tables read as inline arrays; shifted or swapped parameters; inverted
   tests; `call_u64(..) as u32` (13 sites); the 12-float `0x802BE580` call.
   New `tools/audit-call0-r3.js` finds more of the `call0` kind.
+- **2026-11-29, Ryan's AI (Batch 4):** switched all 9 held Batch 4 classes
+  (`daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`,
+  `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c` — 462 new
+  adapters, all 462 added to `GATED`, 4,618 total generated / 4,583 switched on
+  top of `b964963`). Fixed 15 differing/crashing bodies + 3 sibling
+  `SDA_5658_ARRAY` dereferences across `src/engine/dsys.rs`,
+  `src/framework/lyt_base.rs`, `src/menus/warning_manager.rs`, and
+  `src/stage/ice.rs`. Details in the Progress row.
 
 - **2026-11-29, Jett's AI (source layout):** at the owner's request the code
   is organised by what it is now: `src/enemies/goomba.rs`, `src/player/`,

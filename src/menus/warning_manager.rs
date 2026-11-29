@@ -268,7 +268,8 @@ pub unsafe fn fn_8010d760(object: usize) {
                 missing += 1;
                 continue;
             }
-            let record = platform::read_u32(SDA_5658_ARRAY + slot * 4 + 4) as usize;
+            let table = platform::read_u32(SDA_5658_ARRAY) as usize;
+            let record = platform::read_u32(table + slot * 4 + 4) as usize;
             let id = platform::read_i32(record + 0x50);
             if id < 0 {
                 abort = true;
@@ -328,8 +329,9 @@ pub unsafe fn fn_8010d760(object: usize) {
 /// medium - the loop, calls and event are literal; `r3`/`r4` are the
 /// `(controller, player index)` pair named by the export.
 pub unsafe fn fn_8010d8c0(object: usize, index: u32) {
+    let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
-        let record = platform::read_u32(SDA_5658_ARRAY + slot * 4 + 4) as usize;
+        let record = platform::read_u32(table + slot * 4 + 4) as usize;
         let entry = platform::read_i32(record + 4) as usize;
         platform::call1(
             FUN_802BC9C0,
@@ -373,8 +375,9 @@ pub unsafe fn fn_8010d8c0(object: usize, index: u32) {
 /// medium - identical structure to `0x8010D8C0`; only the offsets and event
 /// differ, and both are literal.
 pub unsafe fn fn_8010d970(object: usize, index: u32) {
+    let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
-        let record = platform::read_u32(SDA_5658_ARRAY + slot * 4 + 4) as usize;
+        let record = platform::read_u32(table + slot * 4 + 4) as usize;
         let entry = platform::read_i32(record + 4) as usize;
         platform::call1(
             FUN_802BC9C0,
@@ -417,8 +420,9 @@ pub unsafe fn fn_8010d970(object: usize, index: u32) {
 /// medium - identical structure to `0x8010D8C0`; only the offsets and event
 /// differ, and both are literal.
 pub unsafe fn fn_8010da20(object: usize, index: u32) {
+    let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
-        let record = platform::read_u32(SDA_5658_ARRAY + slot * 4 + 4) as usize;
+        let record = platform::read_u32(table + slot * 4 + 4) as usize;
         let entry = platform::read_i32(record + 4) as usize;
         platform::call1(
             FUN_802BC9C0,

@@ -7917,14 +7917,14 @@ pub unsafe fn fn_800e71c0(
         if ch == 0x1A {
             let mut len = crate::platform::GuestLocal::new( [0u8; 4]);
             let mut flags = crate::platform::GuestLocal::new( [0u32; 16]);
-            let mut arg = 0u32;
+            let mut arg = crate::platform::GuestLocal::new(0u32);
             platform::call5(
                 FN_802D7820,
                 0x1A,
                 (src + 2) as u32,
                 len.as_mut_ptr() as u32,
                 flags.as_mut_ptr() as u32,
-                (&mut arg) as *mut u32 as u32,
+                arg.as_mut_ptr() as u32,
             );
 
             if flags[0] == 0 {
@@ -7951,30 +7951,30 @@ pub unsafe fn fn_800e71c0(
                 let kind = flags[0] & 0xFFFF;
                 let produced = if (flags[0] & 0xFF0000) == 0xFF0000 {
                     if kind == 2 {
-                        platform::call2(FN_800E6E00, context as u32, arg)
+                        platform::call2(FN_800E6E00, context as u32, *arg)
                     } else if kind == 1 {
-                        platform::call2(FN_800E6DB0, context as u32, arg)
+                        platform::call2(FN_800E6DB0, context as u32, *arg)
                     } else {
                         0
                     }
                 } else {
                     match kind {
-                        0 => platform::call2(FN_800E6A90, context as u32, arg),
+                        0 => platform::call2(FN_800E6A90, context as u32, *arg),
                         1 | 0xE | 0xF | 0x10 => platform::call1(FN_800E6B50, context as u32),
-                        2 => platform::call3(FN_800E6BB0, context as u32, mode, arg),
+                        2 => platform::call3(FN_800E6BB0, context as u32, mode, *arg),
                         3 => platform::call1(FN_800E6BE0, context as u32),
                         4 => platform::call2(FN_800E6C30, context as u32, mode),
-                        5 => platform::call3(FN_800E6C40, context as u32, mode, arg),
+                        5 => platform::call3(FN_800E6C40, context as u32, mode, *arg),
                         6 => platform::call1(FN_800E6CE0, context as u32),
-                        7 => platform::call3(FN_800E6D40, context as u32, mode, arg),
-                        8 => platform::call3(FN_800E6E80, context as u32, mode, arg),
-                        9 => platform::call2(FN_800E6EF0, context as u32, arg),
-                        0xA => platform::call3(FN_800E7040, context as u32, mode, arg),
+                        7 => platform::call3(FN_800E6D40, context as u32, mode, *arg),
+                        8 => platform::call3(FN_800E6E80, context as u32, mode, *arg),
+                        9 => platform::call2(FN_800E6EF0, context as u32, *arg),
+                        0xA => platform::call3(FN_800E7040, context as u32, mode, *arg),
                         0xB => platform::call1(FN_800E7060, context as u32),
                         0xD => platform::call1(FN_800E70B0, context as u32),
                         0x11 => platform::call1(FN_800E7130, context as u32),
                         0x12 => platform::call2(FN_800E7190, context as u32, mode),
-                        0x13 => platform::call3(FN_800E71A0, context as u32, mode, arg),
+                        0x13 => platform::call3(FN_800E71A0, context as u32, mode, *arg),
                         _ => 0,
                     }
                 };
@@ -10473,11 +10473,9 @@ pub unsafe fn fn_800e5820(_context: u32, stream: usize) {
 
     // observed: 25 words copied verbatim; the copy is `+0x00..+0x63` in both.
     let mut record = crate::platform::GuestLocal::new( [0u32; 25]);
-    core::ptr::copy_nonoverlapping(
-        object as *const u8,
-        record.as_mut_ptr() as *mut u8,
-        GLYPH_RECORD_SIZE,
-    );
+    for i in 0..25usize {
+        record[i] = platform::read_u32(object + i * 4);
+    }
 
     let manager = platform::call1(FN_800B1310, 1);
 
@@ -10571,11 +10569,9 @@ pub unsafe fn fn_800e6680(_r3: u32, out: usize, holder: usize) {
     let end = second.wrapping_add((word >> 7) & 0x1FE);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 25]);
-    core::ptr::copy_nonoverlapping(
-        object as *const u8,
-        record.as_mut_ptr() as *mut u8,
-        GLYPH_RECORD_SIZE,
-    );
+    for i in 0..25usize {
+        record[i] = platform::read_u32(object + i * 4);
+    }
     let pair = read_f32(F_CONST_636C);
     let low = f32::from_bits(record[9]);
     let high = f32::from_bits(record[0x0A]);
@@ -10670,11 +10666,9 @@ pub unsafe fn fn_800e5ad0(_context: u32, holder: usize) {
     let top = read_f32(object + 0x30) as f64;
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 25]);
-    core::ptr::copy_nonoverlapping(
-        object as *const u8,
-        record.as_mut_ptr() as *mut u8,
-        GLYPH_RECORD_SIZE,
-    );
+    for i in 0..25usize {
+        record[i] = platform::read_u32(object + i * 4);
+    }
     let pair = read_f32(F_CONST_636C);
     let scale_a = f32::from_bits(record[9]);
     let scale_b = f32::from_bits(record[0x0A]);
@@ -16307,11 +16301,11 @@ pub unsafe fn fn_800f5d40(ctx: u32, head_ref: u32, index: u32) {
         platform::write_i32((slot as usize) + 0x5F28, 0);
         while node != 0 {
             let source = node_next_a(node, 8);
-            let cursor = platform::read_u32((ctx as usize) + 0x15F28);
-            let destination = platform::read_u32((ctx as usize) + 0x15F24)
+            let cursor = platform::read_u32((slot as usize) + 0x5F28);
+            let destination = platform::read_u32((slot as usize) + 0x5F24)
                 .wrapping_add(cursor.wrapping_mul(5));
             platform::call3(FN_802E19F8_F, destination, source, 5);
-            platform::write_u32((ctx as usize) + 0x15F28, cursor + 1);
+            platform::write_u32((slot as usize) + 0x5F28, cursor + 1);
             node = node_next_a(node, 0x60);
         }
     }
@@ -17816,41 +17810,29 @@ pub unsafe fn fn_800f35e0(base: u32) {
         }
     }
 
-    // Pass 2 - 0x800F3830..0x800F38F4: the first 0x50 table entries.
+    // Pass 2 - 0x800F3830..0x800F38F4: 0x50 * 2 (= 0xA0) entries of 0x18 bytes at +0x15018.
     let mut entry = base as usize + 0x15018;
-    for _ in 0..ENTRY_COUNT_A_C {
+    for _ in 0..(ENTRY_COUNT_A_C * 2) {
         for offset in 0x00..0x0A {
             platform::write_u8(entry + offset, 0);
         }
-        platform::write_u32(entry + 0x24, 0xFFFF_FFFF);
-        platform::write_u32(entry + 0x28, 0);
-        platform::write_u8(entry + 0x2C, 0);
-        for offset in 0x30..0x3A {
-            platform::write_u8(entry + offset, 0);
-        }
-        platform::write_u32(entry + 0x3C, 0xFFFF_FFFF);
-        platform::write_u32(entry + 0x40, 0);
-        platform::write_u8(entry + 0x44, 0);
-        entry += ENTRY_STRIDE_C as usize;
+        platform::write_u32(entry + 0x0C, 0xFFFF_FFFF);
+        platform::write_u32(entry + 0x10, 0);
+        platform::write_u8(entry + 0x14, 0);
+        entry += 0x18;
     }
 
-    // Pass 3 - 0x800F38F8..0x800F39C0: the remaining 0x20 table entries, with
-    // `0` instead of the `0xFFFFFFFF` markers and the 99999 sentinel.
+    // Pass 3 - 0x800F38F8..0x800F39C0: 0x20 * 2 (= 0x40) entries of 0x18 bytes at +0x15F18,
+    // with `0` instead of `0xFFFFFFFF` and the 99999 sentinel at +0x14.
     let mut entry = base as usize + 0x15F18;
-    for _ in 0..ENTRY_COUNT_B_C {
+    for _ in 0..(ENTRY_COUNT_B_C * 2) {
         for offset in 0x00..0x0A {
             platform::write_u8(entry + offset, 0);
         }
-        platform::write_u32(entry + 0x24, 0);
-        platform::write_u32(entry + 0x28, 0);
-        platform::write_u32(entry + 0x2C, ENTRY_SENTINEL_C);
-        for offset in 0x30..0x3A {
-            platform::write_u8(entry + offset, 0);
-        }
-        platform::write_u32(entry + 0x3C, 0);
-        platform::write_u32(entry + 0x40, 0);
-        platform::write_u32(entry + 0x44, ENTRY_SENTINEL_C);
-        entry += ENTRY_STRIDE_C as usize;
+        platform::write_u32(entry + 0x0C, 0);
+        platform::write_u32(entry + 0x14, ENTRY_SENTINEL_C);
+        platform::write_u32(entry + 0x10, 0);
+        entry += 0x18;
     }
 }
 

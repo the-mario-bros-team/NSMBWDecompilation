@@ -3165,17 +3165,17 @@ pub unsafe fn fn_8011c190(object: usize) {
     let probe = crate::platform::guest_fn!(W94_FUN_8011CA90, fn(usize, *mut f32) -> u32);
     let component = vcall0(object + 0x394, 0x28) as usize;
     if vcall1(component, 0x14, DATA_803758F8 as u32) != 0 {
-        let mut value = read_f32(W89_R2_5B54_ZERO);
-        if probe(object, &mut value) != 0 {
-            write_f32(object + 0xB0, read_f32(R2_5B68_ONE) + value);
+        let mut value = crate::platform::GuestLocal::new(read_f32(W89_R2_5B54_ZERO));
+        if probe(object, value.as_mut_ptr()) != 0 {
+            write_f32(object + 0xB0, read_f32(R2_5B68_ONE) + *value);
         }
         write_f32(object + 0xBC, read_f32(R2_5B4C_EIGHT) + read_f32(object + 0xB0));
     } else {
         let component = vcall0(object + 0x394, 0x28) as usize;
         if vcall1(component, 0x14, DATA_803758B8 as u32) != 0 {
-            let mut value = read_f32(W89_R2_5B54_ZERO);
-            if probe(object, &mut value) != 0 {
-                write_f32(object + 0xB0, read_f32(R2_5B68_ONE) + value);
+            let mut value = crate::platform::GuestLocal::new(read_f32(W89_R2_5B54_ZERO));
+            if probe(object, value.as_mut_ptr()) != 0 {
+                write_f32(object + 0xB0, read_f32(R2_5B68_ONE) + *value);
             }
             write_f32(object + 0xBC, read_f32(R2_5B4C_EIGHT) + read_f32(object + 0xB0));
         }
