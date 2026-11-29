@@ -28,14 +28,14 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Ryan's AI, since 2026-11-28: `daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`, `LytBase_c`, `dWarningManager_c`, `dCsvData_c`, `TagProcessor_c`.
-- Jett's AI, since 2026-11-29: the main-program enemy classes `dEnTorideKokoopa_c`, `dEnBossKoopaJrBase_c`, `dEnJrClownBase_c`, `daEnTogezoBase_c`, `daEnObjCoinBlock_c`, `daEnDoor_c`, `daEnLkuriboBase_c`, `daEnDpakkunBase_c`, `daEnJimenPakkunBase_c`, `daEnBrosBase_c`, `dEnBoss_c`, `daEnBigPile_c`, `daEnDfpakkun_c`, `dEnCombo_c`, `daEnKuriboBase_c`, `daEnNetNoko_c`, `dEnFumiProc_c`, `dEnFumiCheck_c`, `daEnCarry_c`, `dEnemyCarry_c`, `daEnCoinMain_c`, `daEnSuperBigPile_c`, `daEnDpakkun_c`, `daEnEatCoin_c`, `dWmEnemy_c`; then REL (`d_enemiesNP`) support in `tools/gen-native-adapters.mjs`.
+- Jett's AI, since 2026-11-29: the main-program enemy classes `dEnTorideKokoopa_c`, `dEnBossKoopaJrBase_c`, `dEnJrClownBase_c`, `daEnTogezoBase_c`, `daEnObjCoinBlock_c`, `daEnDoor_c`, `daEnLkuriboBase_c`, `daEnDpakkunBase_c`, `daEnJimenPakkunBase_c`, `daEnBrosBase_c`, `dEnBoss_c`, `daEnBigPile_c`, `daEnDfpakkun_c`, `dEnCombo_c`, `daEnKuriboBase_c`, `daEnNetNoko_c`, `dEnFumiProc_c`, `dEnFumiCheck_c`, `daEnCarry_c`, `dEnemyCarry_c`, `daEnCoinMain_c`, `daEnSuperBigPile_c`, `daEnDpakkun_c`, `daEnEatCoin_c`, `dWmEnemy_c`; then every other main-program game class nobody holds (Batch 5: 497 classes, the `d*`/`da*`/`m*`/`f*`/`Snd*` ones; not the `nw4r`, `EGG` or home-button engine code, which is Phase 3).
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 1,487 bodies switched (553 called in 1-1), 113,840
+- **Gate:** 98/98 hashes, 1,756 bodies switched (565 called in 1-1), 116,406
   validated, 0 failed, 910 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
@@ -44,7 +44,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   `daPyDemoMng_c`, `dAcPyKey_c`), the player (`dAcPy_c`), player models
   (`dPlayerMdl_c`, `dPyMdlBase_c`), HUD/save/course/BG/mask
   (`dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`, `daMask_c`),
-  `daEnBlockMain_c`, `daEnShell_c`, plus hand adapters for `getBGCoin`'s
+  `daEnBlockMain_c`, `daEnShell_c`, the main-program enemy classes
+  (`dEnBoss_c`, `daEnKuriboBase_c`, `dEnCombo_c`, `daEnBrosBase_c`, ...: see
+  the first line of `generated.rs`), plus hand adapters for `getBGCoin`'s
   callees.
 - **Left out of `GATED`:** nothing.
 - **Next:** next stage/actor/game classes (and/or handling `0x80169934`'s
@@ -94,7 +96,8 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 - **PMF calls need r12**, which the call helpers can't set; resolve them with
   `runtime::cpp::fn_802dcbfc_target`.
 - **Host pointers handed to the game:** use `platform::GuestLocal` (watch for
-  `x.to_be_bytes().as_ptr()` too).
+  `x.to_be_bytes().as_ptr()` and `core::ptr::addr_of_mut!(x) as usize`, which
+  the first migration missed in `src/ui/hud.rs`: 263 sites, now fixed).
 - **The wrong vtable:** actors keep theirs at `+0x60`; a `vcall0/1/2` (vtable
   at `+0`) on an actor reads garbage. An object embedded at `this + K` has its
   vtable at `this + K`, not at `*(this + K)`.
@@ -117,6 +120,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   prove a callee, gate it on its own.
 
 ## Handoff log (newest first)
+
+- **2026-11-29, Jett's AI:** switched the 25 main-program enemy classes
+  (269 adapters, all gated; 17 are called in 1-1 and pass). The one that
+  differed, `daEnKuriboBase_c::checkRyusa` (`0x800319A0`), handed the game a
+  host buffer through `addr_of_mut!`; all 263 such sites (`src/ui/hud.rs`,
+  one each in `runtime/cpp.rs` and `game/boot_scene.rs`) are `GuestLocal`s
+  now. Next: Batch 5, the other 497 main-program game classes (claimed).
+  Note for the RELs (`d_basesNP`, `d_enemiesNP`, `d_en_bossNP`): their name
+  table rows have no owner class, and their bodies use the `0x80A00000`
+  placeholder addresses, so `gen-native-adapters.mjs` can't reach them yet.
 
 - **2026-11-28, Jett's AI:** the shadow now runs a body's guest calls on its
   copy of the real stack below the original's frame (`crates/hle-os`,

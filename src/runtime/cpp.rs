@@ -9035,7 +9035,7 @@ pub unsafe fn fn_802d9630(object: usize, arg2: u32, index: usize, arg4: u32) {
 pub unsafe fn fn_802d9670(manager: usize, table: usize, descriptor: usize) {
     let owner = call0_u32(0x8029_4B20);
     let mut index: u32 = 0;
-    let mut target_word: u32 = 0;
+    let mut target_word: crate::platform::GuestLocal<u32> = crate::platform::GuestLocal::new(0);
 
     loop {
         index = platform::call2(0x8022_8FF0, 0x8042_4CE8, index);
@@ -9051,13 +9051,13 @@ pub unsafe fn fn_802d9670(manager: usize, table: usize, descriptor: usize) {
 
         platform::call4(
             0x8029_5090,
-            core::ptr::addr_of_mut!(target_word) as usize as u32,
+            target_word.as_mut_ptr() as usize as u32,
             owner,
             (table + 0x0C) as u32,
             platform::read_u32(entry + 0x14),
         );
 
-        let target = target_word as usize;
+        let target = *target_word as usize;
         if target != 0 {
             platform::write_u8(target + 0x0C, platform::read_u8(descriptor));
             platform::write_u16(target + 4, platform::read_u16(descriptor + 2));

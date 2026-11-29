@@ -7455,11 +7455,11 @@ const TABLE_WIPE_MARIO_RES: usize = SDA2_BASE - 0x7E80;
 pub unsafe fn fn_8001b3a0(this: usize, colour: usize) -> usize {
     // observed: `local_18[0] = *param_2` then the address of `local_18` is
     // passed, so the callee reads a stack copy of the first source word.
-    let mut copied = platform::read_u32(colour);
+    let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
     platform::call2(
         FN_8016DC00,
         p32(this),
-        p32(core::ptr::addr_of_mut!(copied) as usize),
+        p32(copied.as_mut_ptr() as usize),
     );
     platform::write_u32(this, VT_WIPE_CIRCLE);
     platform::call1(FN_800C8950, p32(this + 0x14));
@@ -7578,11 +7578,11 @@ pub unsafe fn fn_8001b470(this: usize) -> u32 {
 /// # Confidence
 /// medium - same two-operand base-constructor call as [`fn_8001b3a0`].
 pub unsafe fn fn_8001bb90(this: usize, colour: usize) -> usize {
-    let mut copied = platform::read_u32(colour);
+    let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
     platform::call2(
         FN_8016DC00,
         p32(this),
-        p32(core::ptr::addr_of_mut!(copied) as usize),
+        p32(copied.as_mut_ptr() as usize),
     );
     platform::write_u32(this, VT_WIPE_DOKAN);
     platform::call1(FN_800C8950, p32(this + 0x14));
@@ -7689,11 +7689,11 @@ pub unsafe fn fn_8001bc60(this: usize) -> u32 {
 /// # Confidence
 /// medium - same two-operand base-constructor call as [`fn_8001b3a0`].
 pub unsafe fn fn_8001c170(this: usize, colour: usize) -> usize {
-    let mut copied = platform::read_u32(colour);
+    let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
     platform::call2(
         FN_8016DC00,
         p32(this),
-        p32(core::ptr::addr_of_mut!(copied) as usize),
+        p32(copied.as_mut_ptr() as usize),
     );
     platform::write_u32(this, VT_WIPE_KUPPA);
     platform::call1(FN_800C8950, p32(this + 0x14));
@@ -7800,11 +7800,11 @@ pub unsafe fn fn_8001c240(this: usize) -> u32 {
 /// # Confidence
 /// medium - same two-operand base-constructor call as [`fn_8001b3a0`].
 pub unsafe fn fn_8001c690(this: usize, colour: usize) -> usize {
-    let mut copied = platform::read_u32(colour);
+    let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
     platform::call2(
         FN_8016DC00,
         p32(this),
-        p32(core::ptr::addr_of_mut!(copied) as usize),
+        p32(copied.as_mut_ptr() as usize),
     );
     platform::write_u32(this, VT_WIPE_MARIO);
     platform::call1(FN_800C8950, p32(this + 0x14));
@@ -8841,14 +8841,14 @@ pub unsafe fn fn_80010800(param_1: usize) {
     for index in 0..4usize {
         let channel = platform::read_u32(TABLE_PANEL_CHANNELS + index * 4) as usize;
         platform::call1(FN_80060110, p32(channel));
-        let mut state = platform::read_u32(TABLE_PANEL_STATES + channel * 4);
+        let mut state = crate::platform::GuestLocal::new(platform::read_u32(TABLE_PANEL_STATES + channel * 4));
         let cache = root + 0x414 + index * 4;
-        if state != platform::read_u32(cache) {
+        if *state != platform::read_u32(cache) {
             let slot = platform::read_u32(TABLE_PANEL_MESSAGE_PANES + index * 4) as usize;
-            platform::write_u32(cache, state);
+            platform::write_u32(cache, *state);
             platform::call4(
                 FN_800B3B60,
-                p32(core::ptr::addr_of_mut!(state) as usize),
+                p32(state.as_mut_ptr() as usize),
                 p32(G_SDA2_54D0),
                 platform::read_u32(root + 0x3B0 + slot * 4),
                 1,
@@ -10071,8 +10071,8 @@ pub unsafe fn fn_8001f8a0(this: usize) {
 /// from the matching signature of [`fn_8001e790`], which is that slot's body.
 pub unsafe fn fn_8001e6f0(this: usize) -> bool {
     // observed: the output word starts from the SDA2 constant, not from zero.
-    let mut probe = platform::read_f32(F32_SDA2_7E54);
-    let probe_ptr = core::ptr::addr_of_mut!(probe) as usize;
+    let mut probe = crate::platform::GuestLocal::new(platform::read_f32(F32_SDA2_7E54));
+    let probe_ptr = probe.as_mut_ptr() as usize;
     let state = call_2f_u8_u32(
         FN_80075270,
         platform::read_f32(this + 0xAC),
@@ -10084,17 +10084,17 @@ pub unsafe fn fn_8001e6f0(this: usize) -> bool {
     if hit {
         // observed: `local_14 = +0xAC`, `local_10 = local_18` (the query
         // result), `local_c = SDA2_BASE - 0x7E30`.
-        let mut vector = [
+        let mut vector = crate::platform::GuestLocal::new([
             platform::read_f32(this + 0xAC),
-            probe,
+            *probe,
             platform::read_f32(F32_SDA2_7E30),
-        ];
+        ]);
         let method = vtable_method(this, 0x60, 0xC8);
         call_f32_2u(
             method,
             platform::read_f32(F32_SDA2_7E2C),
             p32(this),
-            p32(core::ptr::addr_of_mut!(vector) as usize),
+            p32(vector.as_mut_ptr() as usize),
         );
     }
     hit
@@ -10136,11 +10136,11 @@ pub unsafe fn fn_8001e6f0(this: usize) -> bool {
 pub unsafe fn fn_8001e790(scale: f32, this: usize, position: usize) {
     // observed: `local_30..local_1c` are all the scale, `local_18..local_10`
     // are the three source floats; the block is contiguous on the stack.
-    let mut matrix = [scale; 9];
+    let mut matrix = crate::platform::GuestLocal::new([scale; 9]);
     matrix[6] = platform::read_f32(position);
     matrix[7] = platform::read_f32(position + 4);
     matrix[8] = platform::read_f32(position + 8);
-    let base = core::ptr::addr_of_mut!(matrix) as usize;
+    let base = matrix.as_mut_ptr() as usize;
     call5(
         FN_800929F0,
         platform::read_u32(SDA_BASE - 0x5798),
@@ -10150,8 +10150,8 @@ pub unsafe fn fn_8001e790(scale: f32, this: usize, position: usize) {
         p32(base),
     );
 
-    let mut record = [0u32; 2];
-    let record_ptr = core::ptr::addr_of_mut!(record) as usize;
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+    let record_ptr = record.as_mut_ptr() as usize;
     platform::call2(FN_8006A4B0, p32(record_ptr), p32(position));
     platform::call4(
         FN_80198C30,
@@ -10278,14 +10278,14 @@ pub unsafe fn fn_8001b620(this: usize) {
         let lift = platform::read_f32(
             TABLE_WIPE_CIRCLE_FOLLOW + (row * 7 + column) as usize * 4,
         );
-        let mut vector = [
+        let mut vector = crate::platform::GuestLocal::new([
             platform::read_f32(record + 0xAC),
             platform::read_f32(record + 0xB0) + platform::read_f32(F32_SDA2_WIPE_LIFT) * lift,
             platform::read_f32(record + 0xB4),
-        ];
+        ]);
         platform::call1(
             FN_800B33D0,
-            p32(core::ptr::addr_of_mut!(vector) as usize),
+            p32(vector.as_mut_ptr() as usize),
         );
         position = [vector[0], vector[1]];
     }
@@ -10344,11 +10344,11 @@ pub unsafe fn fn_8001fa70(this: usize) {
     );
     platform::write_u32(this + 0x540, archive);
 
-    let mut model = platform::call2(FN_80239E30, p32(this + 0x540), p32(S_DAIKONBOU));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_DAIKONBOU)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x524),
         0x227,
         1,
@@ -10356,13 +10356,13 @@ pub unsafe fn fn_8001fa70(this: usize) {
     );
     platform::call1(FN_80064BF0, p32(this + 0x544));
 
-    let mut animation = platform::call2(FN_8023A200, p32(this + 0x540), p32(S_DAIKONBOU));
-    platform::write_u32(this + 0x584, animation);
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_DAIKONBOU)));
+    platform::write_u32(this + 0x584, *animation);
     platform::call6(
         FN_80166830,
         p32(this + 0x588),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(animation.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
         1,
@@ -10374,12 +10374,12 @@ pub unsafe fn fn_8001fa70(this: usize) {
         p32(this + 0x588),
     );
 
-    let mut handle = platform::read_u32(this + 0x584);
+    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x584));
     platform::call5(
         FN_80166BD0,
         p32(this + 0x588),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(handle) as usize),
+        p32(handle.as_mut_ptr() as usize),
         0,
         1,
     );
@@ -10390,13 +10390,13 @@ pub unsafe fn fn_8001fa70(this: usize) {
     };
     call_f32_2u(FN_80166EF0, rate, p32(this + 0x588), 0);
 
-    let mut second = platform::call2(FN_8023A270, p32(this + 0x540), p32(S_DAIKONBOU));
-    platform::write_u32(this + 0x5B4, second);
+    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A270, p32(this + 0x540), p32(S_DAIKONBOU)));
+    platform::write_u32(this + 0x5B4, *second);
     platform::call6(
         FN_80167420,
         p32(this + 0x5B8),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(second.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
         1,
@@ -10409,12 +10409,12 @@ pub unsafe fn fn_8001fa70(this: usize) {
         p32(this + 0x5B8),
     );
 
-    let mut second_handle = platform::read_u32(this + 0x5B4);
+    let mut second_handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5B4));
     platform::call5(
         FN_80167800,
         p32(this + 0x5B8),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(second_handle) as usize),
+        p32(second_handle.as_mut_ptr() as usize),
         0,
         1,
     );
@@ -10457,18 +10457,18 @@ pub unsafe fn fn_8001fa70(this: usize) {
 /// medium - every load, store and operand is literal, including the reversed
 /// angle order; the virtual slot's role and the sprite records are inferred.
 pub unsafe fn fn_8001fd40(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),
-    ];
-    let mut angles = [
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
         platform::read_u16(this + 0x100),
         platform::read_u16(this + 0x102),
         platform::read_u16(this + 0x104),
-    ];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-    let angles_ptr = core::ptr::addr_of_mut!(angles) as usize;
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
+    let angles_ptr = angles.as_mut_ptr() as usize;
 
     let method = vtable_method(this, 0x60, 0x298);
     platform::call3(method, p32(this), p32(position_ptr), p32(angles_ptr));
@@ -10484,26 +10484,26 @@ pub unsafe fn fn_8001fd40(this: usize) {
     // observed: the angles are read back after `0x80064af0`, and the three
     // single-angle calls take them in reverse order (`+0x104`, `+0x102`,
     // `+0x100`).
-    let mut third = [0u16; 2];
+    let mut third = crate::platform::GuestLocal::new([0u16; 2]);
     third[0] = angles[2];
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
     );
-    let mut second = [0u16; 2];
+    let mut second = crate::platform::GuestLocal::new([0u16; 2]);
     second[0] = angles[1];
     platform::call2(
         FN_8016EDD0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
     );
-    let mut first = [0u16; 2];
+    let mut first = crate::platform::GuestLocal::new([0u16; 2]);
     first[0] = angles[0];
     platform::call2(
         FN_8016ECB0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
     );
 
     platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
@@ -10930,18 +10930,18 @@ pub unsafe fn fn_80020100(this: usize) -> u32 {
         fn_800204d0();
 
         if (platform::read_u32(this + 4) >> 0x10) & 1 != 0 {
-            let mut spark = [
+            let mut spark = crate::platform::GuestLocal::new([
                 read_f32(this + 0xAC),
                 read_f32(this + 0xB0),
                 read_f32(F32_SDA2_7E14),
-            ];
-            let spark_ptr = core::ptr::addr_of_mut!(spark) as usize;
+            ]);
+            let spark_ptr = spark.as_mut_ptr() as usize;
             platform::call5(FN_8016C890, S_WM_OB_CMNSPARK as u32, 0, p32(spark_ptr), 0, 0);
         }
 
         if (platform::read_u32(this + 4) >> 0x12) & 1 == 0 {
-            let mut record = [0u32; 2];
-            let record_ptr = core::ptr::addr_of_mut!(record) as usize;
+            let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+            let record_ptr = record.as_mut_ptr() as usize;
             platform::call2(FN_8006A4B0, p32(record_ptr), p32(this + 0xAC));
             platform::call4(
                 FN_80198C30,
@@ -10953,28 +10953,28 @@ pub unsafe fn fn_80020100(this: usize) -> u32 {
         }
     }
 
-    let mut offset = 0u32;
-    let selector = fn_80020440(this, core::ptr::addr_of_mut!(offset) as usize, step);
+    let mut offset = crate::platform::GuestLocal::new(0u32);
+    let selector = fn_80020440(this, offset.as_mut_ptr() as usize, step);
 
     // observed: the slot is only written inside the four selector arms.
-    let mut speed = 0.0f32;
+    let mut speed = crate::platform::GuestLocal::new(0.0f32);
     if selector == 0 {
-        speed = read_f32(F32_SDA2_7E18);
+        *speed = read_f32(F32_SDA2_7E18);
     } else if selector == 1 {
         // observed 0x80020288..0x80020294: `lwz r4,8(r1)` / `mr r3,r30` /
         // `addi r12,r30,0x6AC` / `bl 0x802DCBFC`, result in `f1`.
-        speed = interface_call2::<f32>(this, p32(this), 0x6AC, offset);
+        *speed = interface_call2::<f32>(this, p32(this), 0x6AC, *offset);
     } else if selector == 2 {
-        speed = read_f32(F32_SDA2_7E10);
+        *speed = read_f32(F32_SDA2_7E10);
     } else if selector == 3 {
         // observed 0x800202B0..0x800202BC: the same shape with `+0x6B8`.
-        speed = interface_call2::<f32>(this, p32(this), 0x6B8, offset);
+        *speed = interface_call2::<f32>(this, p32(this), 0x6B8, *offset);
     }
 
-    fn_800203c0(this, core::ptr::addr_of_mut!(speed) as usize);
+    fn_800203c0(this, speed.as_mut_ptr() as usize);
 
     let set_speed = crate::platform::guest_fn!(vtable_method(this, 0x60, 0x288), fn(f32, usize) -> u32);
-    set_speed(speed, this);
+    set_speed(*speed, this);
 
     let query = crate::platform::guest_fn!(vtable_method(this, 0x60, 0x29C), fn(usize) -> f32);
     // observed: `fctiwz` truncates toward zero, then `extsh` keeps the low
@@ -12409,12 +12409,12 @@ pub unsafe fn fn_800217f0(this: usize) {
 
     // observed: the spawn vector is a fresh read of `+0xAC`/`+0xB0`, so it does
     // not see the record vector's lift.
-    let mut spawn = [
+    let mut spawn = crate::platform::GuestLocal::new([
         x,
         y + platform::read_f32(TABLE_BURST_SPAWN_LIFT + row * 4),
         platform::read_f32(F32_SDA2_BURST_SPAWN_Z),
-    ];
-    let spawn_ptr = core::ptr::addr_of_mut!(spawn) as usize;
+    ]);
+    let spawn_ptr = spawn.as_mut_ptr() as usize;
     platform::call5(
         FN_8016C890,
         p32(S_WM_EN_BURST_S),
@@ -12424,14 +12424,14 @@ pub unsafe fn fn_800217f0(this: usize) {
         0,
     );
 
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         x,
         y + platform::read_f32(TABLE_BURST_RECORD_LIFT + row * 4),
         z,
-    ];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-    let mut record = [0u32; 2];
-    let record_ptr = core::ptr::addr_of_mut!(record) as usize;
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+    let record_ptr = record.as_mut_ptr() as usize;
     platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
     platform::call4(
         FN_80198C30,
@@ -12483,11 +12483,11 @@ pub unsafe fn fn_800217f0(this: usize) {
 /// conditional third components are literal, and the call passes the scene's
 /// `+0x38F` byte as the selector.
 pub unsafe fn fn_80021a20(this: usize, first: u32, second: u32) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),
-    ];
+    ]);
     if second == 2 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
     }
@@ -12496,7 +12496,7 @@ pub unsafe fn fn_80021a20(this: usize, first: u32, second: u32) {
     } else {
         position[2] -= platform::read_f32(F32_SDA2_TRIGGER_DELTA);
     }
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call5(
         FN_80064610,
         0x237,
@@ -12634,17 +12634,17 @@ pub unsafe fn fn_80021b30(this: usize) -> u32 {
 /// literal.
 pub unsafe fn fn_80021bd0(this: usize, mode: u32) {
     let slot = fn_80021b30(this);
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),
-    ];
+    ]);
     if mode == 2 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
     }
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-    let mut record = [0u32; 2];
-    let record_ptr = core::ptr::addr_of_mut!(record) as usize;
+    let position_ptr = position.as_mut_ptr() as usize;
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+    let record_ptr = record.as_mut_ptr() as usize;
     platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
     platform::call4(
         FN_80198C30,
@@ -12718,23 +12718,23 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
         if slot & 0xFFFF == 0xFFFF {
             return;
         }
-        let mut position = [
+        let mut position = crate::platform::GuestLocal::new([
             platform::read_f32(this + 0xAC),
             platform::read_f32(this + 0xB0),
             platform::read_f32(this + 0xB4),
-        ];
+        ]);
         if mode == 2 {
             position[1] += lift;
         }
-        let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+        let position_ptr = position.as_mut_ptr() as usize;
         // observed: `bit 31 = TABLE_BURST_BIT_31[i]`, `bit 28 = remark column`.
         let packed = (platform::read_u32(TABLE_BURST_BIT_31 + index * 4) << 31)
             | ((platform::read_u32(TABLE_BURST_BIT_28 + index * 4) << 28) & 0xF000_0000)
             | (slot & 0xFFFF)
             | ((mode << 4) & 0x0FFF_FFFF)
             | 0x0100_0000;
-        let mut record = [0u32; 2];
-        let record_ptr = core::ptr::addr_of_mut!(record) as usize;
+        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+        let record_ptr = record.as_mut_ptr() as usize;
         platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
         platform::call4(
             FN_80198C30,
@@ -12760,23 +12760,23 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
     let mut index = 0usize;
     while (index as i32) < live {
         slot = (slot + 1) & 3;
-        let mut position = [
+        let mut position = crate::platform::GuestLocal::new([
             platform::read_f32(this + 0xAC),
             platform::read_f32(this + 0xB0),
             platform::read_f32(this + 0xB4),
-        ];
+        ]);
         if mode == 2 {
             position[1] += lift;
         }
-        let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+        let position_ptr = position.as_mut_ptr() as usize;
         let packed = (platform::read_u32(TABLE_BURST_BIT_31 + (base + index) * 4) << 31)
             | ((platform::read_u32(TABLE_BURST_BIT_28 + (base + index) * 4) << 28)
                 & 0xF000_0000)
             | slot
             | ((mode << 4) & 0x0FFF_FFFF)
             | 0x0100_2000;
-        let mut record = [0u32; 2];
-        let record_ptr = core::ptr::addr_of_mut!(record) as usize;
+        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+        let record_ptr = record.as_mut_ptr() as usize;
         platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
         platform::call4(
             FN_80198C30,
@@ -12819,17 +12819,17 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
 /// unchanged.
 pub unsafe fn fn_80021ea0(this: usize, mode: u32) {
     let slot = fn_80021b30(this);
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),
-    ];
+    ]);
     if mode == 2 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
     }
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-    let mut record = [0u32; 2];
-    let record_ptr = core::ptr::addr_of_mut!(record) as usize;
+    let position_ptr = position.as_mut_ptr() as usize;
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+    let record_ptr = record.as_mut_ptr() as usize;
     platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
     platform::call4(
         FN_80198C30,
@@ -12888,22 +12888,22 @@ pub unsafe fn fn_80021f50(this: usize, mode: u32) {
     let mut index = 0usize;
     while (index as i32) < players {
         slot = (slot + 1) & 3;
-        let mut position = [
+        let mut position = crate::platform::GuestLocal::new([
             platform::read_f32(this + 0xAC),
             platform::read_f32(this + 0xB0),
             platform::read_f32(this + 0xB4),
-        ];
+        ]);
         if mode == 2 {
             position[1] += lift;
         }
-        let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+        let position_ptr = position.as_mut_ptr() as usize;
         let packed = (platform::read_u32(TABLE_BURST_BIT_31 + index * 4) << 31)
             | ((platform::read_u32(TABLE_BURST_BIT_28 + index * 4) << 28) & 0xF000_0000)
             | slot
             | ((mode << 4) & 0x0FFF_FFFF)
             | 0x0100_2000;
-        let mut record = [0u32; 2];
-        let record_ptr = core::ptr::addr_of_mut!(record) as usize;
+        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+        let record_ptr = record.as_mut_ptr() as usize;
         platform::call2(FN_8006A4B0, p32(record_ptr), p32(position_ptr));
         platform::call4(
             FN_80198C30,
@@ -13378,8 +13378,8 @@ pub unsafe fn fn_80022490(
     forced: u32,
     gate: u32,
 ) {
-    let mut vector = [0u32; 2];
-    let vector_ptr = core::ptr::addr_of_mut!(vector) as usize;
+    let mut vector = crate::platform::GuestLocal::new([0u32; 2]);
+    let vector_ptr = vector.as_mut_ptr() as usize;
 
     if kind == 2 || kind == 4 {
         if owner != 0xFF {
@@ -13554,14 +13554,14 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
             platform::write_u32(this + 0x648, 1);
         }
         5 => {
-            let mut position = [
+            let mut position = crate::platform::GuestLocal::new([
                 platform::read_f32(this + 0xAC),
                 platform::read_f32(this + 0xB0),
                 platform::read_f32(this + 0xB4),
-            ];
-            let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-            let mut vector = [0u32; 2];
-            let vector_ptr = core::ptr::addr_of_mut!(vector) as usize;
+            ]);
+            let position_ptr = position.as_mut_ptr() as usize;
+            let mut vector = crate::platform::GuestLocal::new([0u32; 2]);
+            let vector_ptr = vector.as_mut_ptr() as usize;
 
             if platform::read_u8(this + 0x68D) == 2 {
                 // observed: `lfs`/`fadds`/`stfs` on the y word at `+0xB0`.
@@ -13608,12 +13608,12 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
             if state == 2 || state == 4 {
                 role = 0;
             }
-            let mut position = [
+            let mut position = crate::platform::GuestLocal::new([
                 platform::read_f32(info),
                 platform::read_f32(info + 4),
                 platform::read_f32(W203_F32_ZERO),
-            ];
-            let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+            ]);
+            let position_ptr = position.as_mut_ptr() as usize;
             if platform::read_u32(this + 0x690) == 2
                 || platform::read_u8(this + 0x38F) != 0
             {
@@ -13734,14 +13734,14 @@ pub unsafe fn fn_80022b10(this: usize, info: usize, count: i32, arg: u32) {
         return;
     }
     if state == 5 {
-        let mut position = [
+        let mut position = crate::platform::GuestLocal::new([
             platform::read_f32(this + 0xAC),
             platform::read_f32(this + 0xB0),
             platform::read_f32(this + 0xB4),
-        ];
-        let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-        let mut vector = [0u32; 2];
-        let vector_ptr = core::ptr::addr_of_mut!(vector) as usize;
+        ]);
+        let position_ptr = position.as_mut_ptr() as usize;
+        let mut vector = crate::platform::GuestLocal::new([0u32; 2]);
+        let vector_ptr = vector.as_mut_ptr() as usize;
 
         if platform::read_u8(this + 0x68D) == 2 {
             platform::write_f32(
@@ -13775,12 +13775,12 @@ pub unsafe fn fn_80022b10(this: usize, info: usize, count: i32, arg: u32) {
         return;
     }
 
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(info),
         platform::read_f32(info + 4),
         platform::read_f32(W203_F32_ZERO),
-    ];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
     if platform::read_u32(this + 0x690) == 2 || platform::read_u8(this + 0x38F) != 0 {
         platform::write_f32(position_ptr + 8, platform::read_f32(W203_F32_DEPTH));
     }
@@ -14290,11 +14290,11 @@ pub unsafe fn fn_80023f80(this: usize) {
     );
     platform::write_u32(this + 0x540, archive);
 
-    let mut model = platform::call2(FN_80239E30, p32(this + 0x540), p32(S_BROS));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_BROS)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x524),
         0x23,
         1,
@@ -14302,23 +14302,23 @@ pub unsafe fn fn_80023f80(this: usize) {
     );
     platform::call1(FN_80064BD0, p32(this + 0x544));
 
-    let mut animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_WALK));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_WALK)));
     platform::call5(
         FN_801650D0,
         p32(this + 0x584),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(animation.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
     );
 
-    let mut second = platform::call2(FN_8023A200, p32(this + 0x540), p32(S_BROS));
-    platform::write_u32(this + 0x5BC, second);
+    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_BROS)));
+    platform::write_u32(this + 0x5BC, *second);
     platform::call6(
         FN_80166830,
         p32(this + 0x5C0),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(second.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
         1,
@@ -14326,12 +14326,12 @@ pub unsafe fn fn_80023f80(this: usize) {
     platform::call1(FN_800690E0, p32(this + 0x524));
 
     // observed: the handle is re-read from `+0x5BC`, not taken from the local.
-    let mut handle = platform::read_u32(this + 0x5BC);
+    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5BC));
     platform::call5(
         FN_80166BD0,
         p32(this + 0x5C0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(handle) as usize),
+        p32(handle.as_mut_ptr() as usize),
         0,
         1,
     );
@@ -14483,18 +14483,18 @@ pub unsafe fn fn_80024150(this: usize) -> u32 {
 /// medium - the transform order, the two `+0xD4` matrices and every call are
 /// literal; the NW4R helper roles are inferred from their call shapes.
 pub unsafe fn fn_80024190(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),
-    ];
-    let mut angles = [
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
         platform::read_u16(this + 0x100) as i16,
         platform::read_u16(this + 0x102) as i16,
         platform::read_u16(this + 0x104) as i16,
-    ];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-    let angles_ptr = core::ptr::addr_of_mut!(angles) as usize;
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
+    let angles_ptr = angles.as_mut_ptr() as usize;
     platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
 
     call_3f_1u(
@@ -14507,57 +14507,57 @@ pub unsafe fn fn_80024190(this: usize) {
 
     // observed: the second angle is written before the first/last vertical
     // matrix, the first between the two, and the third after both.
-    let mut second = [angles[1]];
+    let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
         FN_8016EDD0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
     );
 
     let zero = platform::read_f32(F32_SDA2_7D80_A);
     let lift = platform::read_f32(this + 0xD4);
-    let mut up = [0u32; 13];
+    let mut up = crate::platform::GuestLocal::new([0u32; 13]);
     call_3f_1u(
         FN_801C0BD0,
         zero,
         lift,
         zero,
-        p32(core::ptr::addr_of_mut!(up) as usize),
+        p32(up.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(up) as usize),
+        p32(up.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut first = [angles[0]];
+    let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
         FN_8016ECB0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
     );
 
-    let mut down = [0u32; 12];
+    let mut down = crate::platform::GuestLocal::new([0u32; 12]);
     call_3f_1u(
         FN_801C0BD0,
         zero,
         -lift,
         zero,
-        p32(core::ptr::addr_of_mut!(down) as usize),
+        p32(down.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(down) as usize),
+        p32(down.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut third = [angles[2]];
+    let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
     );
 
     platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
@@ -14638,16 +14638,16 @@ pub unsafe fn fn_80024720(this: usize, _arg: u32, target: usize) -> u32 {
         0,
     ) as u8;
 
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(player + 0xAC),
         platform::read_f32(player + 0xB0),
         platform::read_f32(F32_SDA2_7D58),
-    ];
+    ]);
     platform::call5(
         FN_8008F9F0,
         p32(S_WM_MR_HARDHIT),
         0,
-        p32(core::ptr::addr_of_mut!(position) as usize),
+        p32(position.as_mut_ptr() as usize),
         0,
         0,
     );
@@ -14784,12 +14784,12 @@ pub unsafe fn fn_80024c60(this: usize) -> bool {
 /// # Confidence
 /// high - both strings, the `0xC` selector and the two vectors are literal.
 pub unsafe fn fn_80024de0(this: usize) {
-    let zero = [platform::read_f32(F32_SDA2_7D54); 3];
-    let position = [
+    let mut zero = crate::platform::GuestLocal::new([platform::read_f32(F32_SDA2_7D54); 3]);
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(F32_SDA2_7D58),
-    ];
+    ]);
     let kind = platform::call1(FN_80070720, p32(this + 0x1EC)) & 0xFFFF;
     let name = if kind == 0xC {
         S_WM_EN_SNDLANDSMK_S
@@ -14800,9 +14800,9 @@ pub unsafe fn fn_80024de0(this: usize) {
         FN_8016C890,
         p32(name),
         0,
-        p32(core::ptr::addr_of!(position) as usize),
+        p32(position.as_mut_ptr() as usize),
         0,
-        p32(core::ptr::addr_of!(zero) as usize),
+        p32(zero.as_mut_ptr() as usize),
     );
 }
 
@@ -14840,12 +14840,12 @@ pub unsafe fn fn_80024de0(this: usize) {
 /// `0x8023A0B0`; it is visible in the raw `r4` at `0x80024EAC` and restored
 /// here. The flag role is inferred.
 pub unsafe fn fn_80024e80(this: usize, name: usize, flag: u32, scale: f32) {
-    let mut animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(name));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(name)));
     platform::call4(
         FN_801651F0_A,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         flag,
     );
     call_f32_2u(FN_80169F80, scale, p32(this + 0x544), p32(this + 0x584));
@@ -16176,8 +16176,8 @@ const FN_80168FE0: usize = 0x8016_8FE0;
 /// literal; `// inferred:` the "terrain cell type 3 + bit 15 = quicksand" role
 /// comes from the spawned effect name inside `0x800943F0`, not from this body.
 pub unsafe fn fn_800275f0(this: usize) {
-    let mut position = [0.0f32; 3];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
 
     // observed: both lookups re-read the same two words from the stack buffer.
@@ -16264,12 +16264,12 @@ pub unsafe fn fn_80027a70(this: usize) -> u32 {
 /// component order is literal; `// inferred:` the two numbers are a spawn lift
 /// and a fixed world height, matching the wave-203 burst emitters.
 pub unsafe fn fn_80027d00(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0) + platform::read_f32(F32_SDA2_7D1C),
         platform::read_f32(F32_SDA2_7D00),
-    ];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call5(
         FN_8016C890,
         p32(S_WM_EN_BURST_S),
@@ -16548,57 +16548,56 @@ pub unsafe fn fn_800286f0(this: usize, direction: u32) {
 pub unsafe fn fn_80028780(this: usize, scale: f32) {
     let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
 
-    let mut animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x6E0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
     platform::call0(vtable_method(first, 0, 0x34));
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         0,
         1,
     );
 
-    let mut second_animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST));
+    let mut second_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(second_animation) as usize),
+        p32(second_animation.as_mut_ptr() as usize),
         1,
     );
     let second = platform::read_u32(this + 0x588) as usize;
     platform::call0(vtable_method(second, 0, 0x34));
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(second, 0, 0x50),
         p32(second),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         6,
         1,
     );
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(second, 0, 0x50),
         p32(second),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         1,
         1,
     );
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(second, 0, 0x50),
         p32(second),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         2,
         1,
     );
@@ -16661,82 +16660,82 @@ pub unsafe fn fn_80028780(this: usize, scale: f32) {
 pub unsafe fn fn_80028930(this: usize, neck_scale: f32, model_scale: f32) {
     let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
 
-    let mut neck = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_NECK));
+    let mut neck = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_NECK)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x6E0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(neck) as usize),
+        p32(neck.as_mut_ptr() as usize),
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
     platform::call0(vtable_method(first, 0, 0x34));
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         0,
         0,
     );
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         3,
         0,
     );
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         4,
         0,
     );
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         5,
         0,
     );
 
     call_f32_1u(FN_80168FE0, neck_scale, p32(this + 0x6E0));
 
-    let mut wait = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_WAIT));
+    let mut wait = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_WAIT)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(wait) as usize),
+        p32(wait.as_mut_ptr() as usize),
         0,
     );
     let second = platform::read_u32(this + 0x588) as usize;
     platform::call0(vtable_method(second, 0, 0x34));
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(second, 0, 0x50),
         p32(second),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         6,
         1,
     );
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(second, 0, 0x50),
         p32(second),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         1,
         1,
     );
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(second, 0, 0x50),
         p32(second),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         2,
         1,
     );
@@ -17005,12 +17004,12 @@ unsafe fn w204_call_2f_1u(addr: usize, f: f32, g: f32, c: u32) -> u32 {
 pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
     let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(W204_NAME_PAKKUN));
 
-    let mut neck_animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_FIRE_NECK));
+    let mut neck_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_FIRE_NECK)));
     platform::call4(
         W204_FN_801651F0,
         p32(this + 0x6E0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(neck_animation) as usize),
+        p32(neck_animation.as_mut_ptr() as usize),
         1,
     );
 
@@ -17018,11 +17017,11 @@ pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
     platform::call1(vtable_method(neck_group, 0, 0x34), p32(neck_group));
     let neck_slot = vtable_method(neck_group, 0, 0x50);
     for (slot, flag) in [(0u32, 0u32), (3, 0), (4, 0), (5, 0)] {
-        let mut value = model;
+        let mut value = crate::platform::GuestLocal::new(model);
         platform::call4(
             neck_slot,
             p32(neck_group),
-            p32(core::ptr::addr_of_mut!(value) as usize),
+            p32(value.as_mut_ptr() as usize),
             slot,
             flag,
         );
@@ -17030,13 +17029,12 @@ pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
 
     w204_call_f32_1u(W204_FN_80168FE0, alpha, p32(this + 0x6E0));
 
-    let mut attack_animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_FIRE_ATTACK));
+    let mut attack_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_FIRE_ATTACK)));
     platform::call4(
         W204_FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(attack_animation) as usize),
+        p32(attack_animation.as_mut_ptr() as usize),
         1,
     );
 
@@ -17044,11 +17042,11 @@ pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
     platform::call1(vtable_method(attack_group, 0, 0x34), p32(attack_group));
     let attack_slot = vtable_method(attack_group, 0, 0x50);
     for (slot, flag) in [(6u32, 1u32), (1, 1), (2, 1)] {
-        let mut value = model;
+        let mut value = crate::platform::GuestLocal::new(model);
         platform::call4(
             attack_slot,
             p32(attack_group),
-            p32(core::ptr::addr_of_mut!(value) as usize),
+            p32(value.as_mut_ptr() as usize),
             slot,
             flag,
         );
@@ -17104,13 +17102,12 @@ pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
 pub unsafe fn fn_80028d90(this: usize, scale: f32) {
     let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(W204_NAME_PAKKUN));
 
-    let mut primary_animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_ATTACK));
+    let mut primary_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_ATTACK)));
     platform::call4(
         W204_FN_801651F0,
         p32(this + 0x6E0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(primary_animation) as usize),
+        p32(primary_animation.as_mut_ptr() as usize),
         1,
     );
     w204_call_f32_1u(W204_FN_80168FE0, read_f32(W204_F32_ZERO), p32(this + 0x6E0));
@@ -17119,23 +17116,22 @@ pub unsafe fn fn_80028d90(this: usize, scale: f32) {
     platform::call1(vtable_method(primary_group, 0, 0x34), p32(primary_group));
     let primary_slot = vtable_method(primary_group, 0, 0x50);
     for (slot, flag) in [(0u32, 0u32), (3, 0), (4, 0), (5, 0)] {
-        let mut value = model;
+        let mut value = crate::platform::GuestLocal::new(model);
         platform::call4(
             primary_slot,
             p32(primary_group),
-            p32(core::ptr::addr_of_mut!(value) as usize),
+            p32(value.as_mut_ptr() as usize),
             slot,
             flag,
         );
     }
 
-    let mut secondary_animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_ATTACK));
+    let mut secondary_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_ATTACK)));
     platform::call4(
         W204_FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(secondary_animation) as usize),
+        p32(secondary_animation.as_mut_ptr() as usize),
         1,
     );
     w204_call_f32_1u(W204_FN_80168FE0, read_f32(W204_F32_ZERO), p32(this + 0x584));
@@ -17144,11 +17140,11 @@ pub unsafe fn fn_80028d90(this: usize, scale: f32) {
     platform::call1(vtable_method(secondary_group, 0, 0x34), p32(secondary_group));
     let secondary_slot = vtable_method(secondary_group, 0, 0x50);
     for (slot, flag) in [(6u32, 1u32), (1, 1), (2, 1)] {
-        let mut value = model;
+        let mut value = crate::platform::GuestLocal::new(model);
         platform::call4(
             secondary_slot,
             p32(secondary_group),
-            p32(core::ptr::addr_of_mut!(value) as usize),
+            p32(value.as_mut_ptr() as usize),
             slot,
             flag,
         );
@@ -17246,16 +17242,16 @@ pub unsafe fn fn_80029600(this: usize) {
     let packed = platform::read_u32(this + 0x6A8)
         | ((platform::read_u8(this + 0x348) as u32) << 8)
         | (platform::read_u32(this + 0x748) << 4);
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0x5DC),
         platform::read_f32(this + 0x5E0),
         platform::read_f32(this + 0x5E4),
-    ];
+    ]);
     platform::call5(
         FN_80064610,
         0x6A,
         packed,
-        p32(core::ptr::addr_of_mut!(position) as usize),
+        p32(position.as_mut_ptr() as usize),
         0,
         0,
     );
@@ -18228,18 +18224,18 @@ pub unsafe fn fn_8002b110(this: usize) -> u32 {
 /// bodies. The position is re-read from the stack *after* `0x80064af0`, i.e.
 /// the normaliser's in-place result is what reaches `0x801c0bd0`.
 pub unsafe fn fn_8002b180(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         read_f32(this + 0xAC),
         read_f32(this + 0xB0),
         read_f32(this + 0xB4),
-    ];
-    let mut angles = [
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
         platform::read_u16(this + 0x100),
         platform::read_u16(this + 0x102),
         platform::read_u16(this + 0x104),
-    ];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-    let angles_ptr = core::ptr::addr_of_mut!(angles) as usize;
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
+    let angles_ptr = angles.as_mut_ptr() as usize;
 
     platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
     call_3f_1u(
@@ -18252,23 +18248,23 @@ pub unsafe fn fn_8002b180(this: usize) {
 
     // observed: the second angle is written first, then the first, then the
     // third; each call takes the address of a fresh one-halfword buffer.
-    let mut second = [angles[1]];
+    let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
         FN_8016EDD0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
     );
-    let mut first = [angles[0]];
+    let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
         FN_8016ECB0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
     );
-    let mut third = [angles[2]];
+    let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
     );
 
     platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
@@ -18430,24 +18426,24 @@ pub unsafe fn fn_8002b510(this: usize) {
 /// two-element vector; the two `0x8006CED0` buffers are full three-float
 /// vectors, and only the first one is overridden in `z`.
 pub unsafe fn fn_8002b590(this: usize) {
-    let mut sound_position = [0f32; 2];
+    let mut sound_position = crate::platform::GuestLocal::new([0f32; 2]);
     platform::call2(
         FN_8006A4B0,
-        p32(core::ptr::addr_of_mut!(sound_position) as usize),
+        p32(sound_position.as_mut_ptr() as usize),
         p32(this + 0xAC),
     );
     platform::call4(
         FN_80198C30,
         platform::read_u32(SDA_BASE - 0x5920),
         0x295,
-        p32(core::ptr::addr_of_mut!(sound_position) as usize),
+        p32(sound_position.as_mut_ptr() as usize),
         0,
     );
 
-    let mut effect_position = [0f32; 3];
+    let mut effect_position = crate::platform::GuestLocal::new([0f32; 3]);
     platform::call2(
         FN_8006CED0,
-        p32(core::ptr::addr_of_mut!(effect_position) as usize),
+        p32(effect_position.as_mut_ptr() as usize),
         p32(this),
     );
     effect_position[2] = platform::read_f32(F32_SDA2_7CA0_A);
@@ -18455,21 +18451,21 @@ pub unsafe fn fn_8002b590(this: usize) {
         FN_8016C890,
         p32(S_WM_EN_OBAKEDOOR_A),
         0,
-        p32(core::ptr::addr_of_mut!(effect_position) as usize),
+        p32(effect_position.as_mut_ptr() as usize),
         0,
         0,
     );
 
-    let mut emitter_position = [0f32; 3];
+    let mut emitter_position = crate::platform::GuestLocal::new([0f32; 3]);
     platform::call2(
         FN_8006CED0,
-        p32(core::ptr::addr_of_mut!(emitter_position) as usize),
+        p32(emitter_position.as_mut_ptr() as usize),
         p32(this),
     );
     platform::call5(
         FN_80066630_A,
         platform::read_u32(G_SDA_5940_A),
-        p32(core::ptr::addr_of_mut!(emitter_position) as usize),
+        p32(emitter_position.as_mut_ptr() as usize),
         0,
         1,
         0,
@@ -18781,14 +18777,14 @@ pub unsafe fn fn_8002be10(a: u32, b: u32) {
 /// plain `lfs` loads from `r2 - 0x7C98` (`1.0`) and `r2 - 0x7C94` (`0.0`).
 pub unsafe fn fn_8002be60(this: usize, scale: f32) {
     // 0x8023A0B0(this + 0x540, "dokan_attack"), result copied to a stack word.
-    let mut animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_ATTACK_B));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_ATTACK_B)));
 
     // 0x801651F0(record, model, &animation, 0).
     platform::call4(
         FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         0,
     );
 
@@ -19635,11 +19631,11 @@ pub unsafe fn fn_8002cd70(this: usize) {
     );
     platform::write_u32(this + 0x540, archive);
 
-    let mut model = platform::call2(FN_80239E30, p32(this + 0x540), p32(NAME_PAKKUN_D));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(NAME_PAKKUN_D)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x524),
         0x820,
         1,
@@ -19647,12 +19643,12 @@ pub unsafe fn fn_8002cd70(this: usize) {
     );
     platform::call1(FN_80064BD0, p32(this + 0x544));
 
-    let mut animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_ATTACK_D));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_ATTACK_D)));
     platform::call5(
         FN_801650D0,
         p32(this + 0x584),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(animation.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
     );
@@ -19771,18 +19767,18 @@ pub unsafe fn fn_8002cfd0(this: usize) -> u32 {
 /// `16.0`/`8.0` selection; the NW4R helper roles and the meaning of the
 /// manager flag are inferred from their call shapes.
 pub unsafe fn fn_8002d0c0(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),
-    ];
-    let mut angles = [
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
         platform::read_u16(this + 0x100),
         platform::read_u16(this + 0x102),
         platform::read_u16(this + 0x104),
-    ];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
-    let angles_ptr = core::ptr::addr_of_mut!(angles) as usize;
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
+    let angles_ptr = angles.as_mut_ptr() as usize;
     platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
 
     call_3f_1u(
@@ -19802,61 +19798,61 @@ pub unsafe fn fn_8002d0c0(this: usize) {
         read_f32(F32_SDA2_16_7C6C_D)
     };
 
-    let mut third = [angles[2]];
+    let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
     );
 
-    let mut up = [0u32; 12];
+    let mut up = crate::platform::GuestLocal::new([0u32; 12]);
     call_3f_1u(
         FN_801C0BD0,
         zero,
         lift,
         zero,
-        p32(core::ptr::addr_of_mut!(up) as usize),
+        p32(up.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(up) as usize),
+        p32(up.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut extra = [platform::read_u16(this + 0x6D4)];
+    let mut extra = crate::platform::GuestLocal::new([platform::read_u16(this + 0x6D4)]);
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(extra) as usize),
+        p32(extra.as_mut_ptr() as usize),
     );
 
-    let mut down = [0u32; 12];
+    let mut down = crate::platform::GuestLocal::new([0u32; 12]);
     call_3f_1u(
         FN_801C0BD0,
         zero,
         -lift,
         zero,
-        p32(core::ptr::addr_of_mut!(down) as usize),
+        p32(down.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(down) as usize),
+        p32(down.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut first = [angles[0]];
+    let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
         FN_8016ECB0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
     );
-    let mut second = [angles[1]];
+    let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
         FN_8016EDD0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
     );
 
     platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
@@ -19945,32 +19941,32 @@ pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
         );
     }
 
-    let mut sound = [0u32; 2];
+    let mut sound = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8006A4B0,
-        p32(core::ptr::addr_of_mut!(sound) as usize),
+        p32(sound.as_mut_ptr() as usize),
         p32(this + 0xAC),
     );
     platform::call4(
         FN_80197F00_D,
         platform::read_u32(G_SDA_5924_D),
         0x17B,
-        p32(core::ptr::addr_of_mut!(sound) as usize),
+        p32(sound.as_mut_ptr() as usize),
         0,
     );
 
     // observed: `clz(0.0 <= v) >> 5` is `v > 0.0` here.
     let side = (read_f32(player + 0xE8) > read_f32(F32_SDA2_ZERO_7C70_D)) as u32;
-    let mut offset = [0.0f32; 3];
+    let mut offset = crate::platform::GuestLocal::new([0.0f32; 3]);
     platform::call2(
         FN_8006CED0,
-        p32(core::ptr::addr_of_mut!(offset) as usize),
+        p32(offset.as_mut_ptr() as usize),
         p32(this),
     );
     platform::call5(
         FN_80066630_D,
         platform::read_u32(G_SDA_5940_D),
-        p32(core::ptr::addr_of_mut!(offset) as usize),
+        p32(offset.as_mut_ptr() as usize),
         side,
         1,
         0,
@@ -20070,31 +20066,31 @@ pub unsafe fn fn_8002db10(this: usize, player: usize) {
         );
     }
 
-    let mut sound = [0u32; 2];
+    let mut sound = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8006A4B0,
-        p32(core::ptr::addr_of_mut!(sound) as usize),
+        p32(sound.as_mut_ptr() as usize),
         p32(this + 0xAC),
     );
     platform::call4(
         FN_80197F00_D,
         platform::read_u32(G_SDA_5924_D),
         0x1AA,
-        p32(core::ptr::addr_of_mut!(sound) as usize),
+        p32(sound.as_mut_ptr() as usize),
         0,
     );
 
-    let mut position = [0.0f32; 3];
+    let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
     platform::call2(
         FN_8006CED0,
-        p32(core::ptr::addr_of_mut!(position) as usize),
+        p32(position.as_mut_ptr() as usize),
         p32(this),
     );
     platform::call5(
         FN_8016C890,
         S_WM_EN_BURST_M_D as u32,
         0,
-        p32(core::ptr::addr_of_mut!(position) as usize),
+        p32(position.as_mut_ptr() as usize),
         0,
         0,
     );
@@ -20217,8 +20213,8 @@ pub unsafe fn fn_8002dcb0(this: usize) -> u32 {
         platform::write_u8(G_SDA_5A18_E, 1);
     }
 
-    let mut position = [0.0f32; 3];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
 
     let player = platform::read_u32(this + 0x6A8) as usize;
@@ -22724,8 +22720,8 @@ pub unsafe fn fn_80031200() -> u32 {
 /// [`fn_80031a30`] performs with the same lookup pair, not from this body.
 pub unsafe fn fn_800319a0(this: usize) -> u32 {
     if platform::call1(FN_80070CB0_B, p32(this + 0x1EC)) != 0 {
-        let mut position = [0.0f32; 3];
-        let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+        let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
+        let position_ptr = position.as_mut_ptr() as usize;
         platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
 
         // observed: both lookups re-read the same two words from the buffer.
@@ -22774,12 +22770,12 @@ pub unsafe fn fn_800319a0(this: usize) -> u32 {
 /// high - all six operands and the `5500.0` height are literal; `// inferred:`
 /// the "spawn effect" role comes from the quicksand archive name.
 pub unsafe fn fn_80031a30(this: usize) {
-    let mut position = [0.0f32; 3];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
 
-    let mut point = [position[0], position[1], read_f32(F32_SDA2_7BA4_B)];
-    let point_ptr = core::ptr::addr_of_mut!(point) as usize;
+    let mut point = crate::platform::GuestLocal::new([position[0], position[1], read_f32(F32_SDA2_7BA4_B)]);
+    let point_ptr = point.as_mut_ptr() as usize;
     let method = vtable_method(this + 0x720, 0, 0xA0);
     platform::call6(
         method,
@@ -22891,14 +22887,14 @@ pub unsafe fn fn_80031b70(this: usize) {
     let side = below as usize;
 
     // observed: r1+0x18..+0x20 = {x, y, 5500.0}; r1+0x10 holds a dead copy.
-    let mut hit = [x, y, read_f32(F32_SDA2_7BA4_B)];
-    let hit_ptr = core::ptr::addr_of_mut!(hit) as usize;
+    let mut hit = crate::platform::GuestLocal::new([x, y, read_f32(F32_SDA2_7BA4_B)]);
+    let hit_ptr = hit.as_mut_ptr() as usize;
     platform::call2(FN_800954D0_B, p32(this), p32(hit_ptr));
 
     // observed: the sound record is the two-float projection of +0xAC..+0xB0.
     let manager = platform::read_u32(G_SDA_5924_B);
-    let mut screen = [0.0f32; 2];
-    let screen_ptr = core::ptr::addr_of_mut!(screen) as usize;
+    let mut screen = crate::platform::GuestLocal::new([0.0f32; 2]);
+    let screen_ptr = screen.as_mut_ptr() as usize;
     platform::call2(FN_8006A4B0, p32(screen_ptr), p32(this + 0xAC));
     platform::call4(FN_80197F00_B, manager, 0x17B, p32(screen_ptr), 0);
 
@@ -23927,11 +23923,11 @@ pub unsafe fn fn_80033310(this: usize) {
     );
     platform::write_u32(this + 0x540, archive);
 
-    let mut model = platform::call2(FN_80239E30, p32(this + 0x540), p32(S_KURIBO_BIG_D));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x524),
         0x23,
         1,
@@ -23939,27 +23935,27 @@ pub unsafe fn fn_80033310(this: usize) {
     );
     platform::call1(FN_80064BD0, p32(this + 0x544));
 
-    let mut animation = platform::call2(
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(
         FN_8023A0B0,
         p32(this + 0x540),
         p32(S_KURIBO_ANIM_WALK_D),
-    );
+    ));
     platform::call5(
         FN_801650D0,
         p32(this + 0x584),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(animation.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
     );
 
-    let mut second = platform::call2(FN_8023A200, p32(this + 0x540), p32(S_KURIBO_BIG_D));
-    platform::write_u32(this + 0x5BC, second);
+    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
+    platform::write_u32(this + 0x5BC, *second);
     platform::call6(
         FN_80166830,
         p32(this + 0x5C0),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(second.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
         1,
@@ -23967,12 +23963,12 @@ pub unsafe fn fn_80033310(this: usize) {
 
     // observed: the start call re-reads the handle from `+0x5BC` instead of
     // reusing the local, exactly as in `0x80023F80`.
-    let mut handle = platform::read_u32(this + 0x5BC);
+    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5BC));
     platform::call5(
         FN_80166BD0,
         p32(this + 0x5C0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(handle) as usize),
+        p32(handle.as_mut_ptr() as usize),
         0,
         0,
     );
@@ -24027,20 +24023,20 @@ pub unsafe fn fn_80033310(this: usize) {
 /// `0x80024190`, differing only in the final three-float binding, which
 /// `0x80024190` takes straight from `+0xDC`.
 pub unsafe fn fn_800334f0(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),
-    ];
-    let mut angles = [
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
         platform::read_u16(this + 0x100) as i16,
         platform::read_u16(this + 0x102) as i16,
         platform::read_u16(this + 0x104) as i16,
-    ];
+    ]);
     platform::call3(
         FN_80064AF0,
-        p32(core::ptr::addr_of_mut!(position) as usize),
-        p32(core::ptr::addr_of_mut!(angles) as usize),
+        p32(position.as_mut_ptr() as usize),
+        p32(angles.as_mut_ptr() as usize),
         1,
     );
 
@@ -24054,57 +24050,57 @@ pub unsafe fn fn_800334f0(this: usize) {
 
     // observed: the second angle is written before the two vertical matrices,
     // the first between them and the third after both.
-    let mut second = [angles[1]];
+    let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
         FN_8016EDD0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
     );
 
     let zero = platform::read_f32(F32_SDA2_ZERO_7B74_D);
     let lift = platform::read_f32(this + 0xD4);
-    let mut up = [0u32; 13];
+    let mut up = crate::platform::GuestLocal::new([0u32; 13]);
     call_3f_1u(
         FN_801C0BD0,
         zero,
         lift,
         zero,
-        p32(core::ptr::addr_of_mut!(up) as usize),
+        p32(up.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(up) as usize),
+        p32(up.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut first = [angles[0]];
+    let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
         FN_8016ECB0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
     );
 
-    let mut down = [0u32; 12];
+    let mut down = crate::platform::GuestLocal::new([0u32; 12]);
     call_3f_1u(
         FN_801C0BD0,
         zero,
         -lift,
         zero,
-        p32(core::ptr::addr_of_mut!(down) as usize),
+        p32(down.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(down) as usize),
+        p32(down.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut third = [angles[2]];
+    let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
     );
 
     platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
@@ -24112,15 +24108,15 @@ pub unsafe fn fn_800334f0(this: usize) {
     // observed: the translation is the source position plus the model
     // displacement, summed per component from `+0xDC`/`+0x75C`,
     // `+0xE0`/`+0x760` and `+0xE4`/`+0x764`.
-    let translation = [
+    let mut translation = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xDC) + platform::read_f32(this + 0x75C),
         platform::read_f32(this + 0xE0) + platform::read_f32(this + 0x760),
         platform::read_f32(this + 0xE4) + platform::read_f32(this + 0x764),
-    ];
+    ]);
     platform::call2(
         FN_8016A150,
         p32(this + 0x544),
-        p32(core::ptr::addr_of!(translation) as usize),
+        p32(translation.as_mut_ptr() as usize),
     );
     platform::call2(FN_8016A1A0, p32(this + 0x544), 0);
 }
@@ -24163,8 +24159,8 @@ pub unsafe fn fn_800334f0(this: usize) {
 /// (node/name lookup) and `0x80168180` (animation builder) are inferred from
 /// their call shapes and from the `+0xC` field access.
 pub unsafe fn fn_80033650(this: usize) {
-    let mut model_object = [platform::call1(FN_80168400_D, p32(this + 0x544))];
-    let model_object_ptr = p32(core::ptr::addr_of_mut!(model_object) as usize);
+    let mut model_object = crate::platform::GuestLocal::new([platform::call1(FN_80168400_D, p32(this + 0x544))]);
+    let model_object_ptr = p32(model_object.as_mut_ptr() as usize);
 
     for (name, destination) in [
         (S_LEG_LEFT_D, 0x718usize),
@@ -24177,16 +24173,16 @@ pub unsafe fn fn_80033650(this: usize) {
         } else {
             platform::read_u32(node as usize + 0xC)
         };
-        let mut scratch = [0u32; 15];
+        let mut scratch = crate::platform::GuestLocal::new([0u32; 15]);
         platform::call3(
             FN_80168180,
             p32(this + 0x544),
             id,
-            p32(core::ptr::addr_of_mut!(scratch) as usize),
+            p32(scratch.as_mut_ptr() as usize),
         );
         platform::call2(
             FN_8016F130_D,
-            p32(core::ptr::addr_of!(scratch) as usize),
+            p32(scratch.as_mut_ptr() as usize),
             p32(this + destination),
         );
     }
@@ -24322,16 +24318,16 @@ pub unsafe fn fn_80033a30(this: usize, _unused: u32, contact: usize) -> u32 {
         let reset = vtable_method(this, 0x60, 0x15C);
         platform::call1(reset, p32(this));
 
-        let mut position = [0u32; 3];
+        let mut position = crate::platform::GuestLocal::new([0u32; 3]);
         platform::call2(
             FN_8006CED0,
-            p32(core::ptr::addr_of_mut!(position) as usize),
+            p32(position.as_mut_ptr() as usize),
             p32(this),
         );
         platform::call5(
             FN_80066630_D,
             platform::read_u32(G_SDA_5940_D),
-            p32(core::ptr::addr_of!(position) as usize),
+            p32(position.as_mut_ptr() as usize),
             side,
             3,
             0,
@@ -24356,15 +24352,15 @@ pub unsafe fn fn_80033a30(this: usize, _unused: u32, contact: usize) -> u32 {
         platform::write_u8(this + 0x430, side as u8);
         platform::write_u8(this + 0x431, class_byte);
     } else {
-        let mut descriptor = [
+        let mut descriptor = crate::platform::GuestLocal::new([
             platform::read_u32(DAT_80304DEC_D),
             platform::read_u32(DAT_80304DF0_D),
             platform::read_u32(PTR_FN_80304DF4_D),
-        ];
+        ]);
         platform::call2(
             FN_80034060_D,
             p32(this),
-            p32(core::ptr::addr_of_mut!(descriptor) as usize),
+            p32(descriptor.as_mut_ptr() as usize),
         );
         let release = vtable_method(this, 0x60, 0x2D4);
         platform::call1(release, p32(this));
@@ -24505,17 +24501,17 @@ const DAT_803535EC_E: usize = 0x8035_35EC;
 /// are literal; the shape is identical to the tail of `fn_8002fa50` above.
 pub unsafe fn fn_80033d40(this: usize) {
     let manager = platform::read_u32(G_SDA_5924_F);
-    let mut record = [0u32; 2];
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8006A4B0_F,
-        p32(core::ptr::addr_of_mut!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         (this + 0xAC) as u32,
     );
     platform::call4(
         FN_80197F00_F,
         manager,
         0x1FE,
-        p32(core::ptr::addr_of!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         0,
     );
 }
@@ -24581,25 +24577,25 @@ pub unsafe fn fn_80033f10(this: usize) {
     // observed: the vector handed to 0x800954D0 is built at 0x18(r1) from the
     // two live position words and the SDA2 5500.0f; the copies at 0x10(r1)
     // and 0x14(r1) are dead.
-    let mut effect_position = [x, y, read_f32(F32_SDA2_7B70_E)];
+    let mut effect_position = crate::platform::GuestLocal::new([x, y, read_f32(F32_SDA2_7B70_E)]);
     platform::call2(
         FN_800954D0_E,
         this as u32,
-        p32(core::ptr::addr_of_mut!(effect_position) as usize),
+        p32(effect_position.as_mut_ptr() as usize),
     );
 
     let manager = platform::read_u32(G_SDA_5924_F);
-    let mut record = [0u32; 2];
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8006A4B0_F,
-        p32(core::ptr::addr_of_mut!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         (this + 0xAC) as u32,
     );
     platform::call4(
         FN_80197F00_F,
         manager,
         0x17B,
-        p32(core::ptr::addr_of!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         0,
     );
 
@@ -24745,12 +24741,12 @@ pub unsafe fn fn_80034140(this: usize) {
             let next = platform::read_u32(this + 0x768).wrapping_sub(1);
             platform::write_u32(this + 0x768, next);
             if (next as i32) < 1 {
-                let record = [
+                let mut record = crate::platform::GuestLocal::new([
                     platform::read_u32(DAT_80304DF8_E),
                     platform::read_u32(DAT_80304DF8_E + 0x04),
                     platform::read_u32(DAT_80304DF8_E + 0x08),
-                ];
-                fn_80034060(this, core::ptr::addr_of!(record) as usize);
+                ]);
+                fn_80034060(this, record.as_mut_ptr() as usize);
             }
         }
     }
@@ -24981,17 +24977,17 @@ pub unsafe fn fn_80034380(this: usize, other: usize) {
 pub unsafe fn fn_800344c0(this: usize) {
     let owner = platform::call1(FN_8005F900, platform::read_u32(this + 0x744)) as usize;
 
-    let mut vector = [
+    let mut vector = crate::platform::GuestLocal::new([
         read_f32(this + 0x73C),
         read_f32(this + 0x734),
         read_f32(this + 0x738),
-    ];
+    ]);
 
     let method = vtable_method(owner, 0x60, 0x408);
     platform::call2(
         method,
         owner as u32,
-        p32(core::ptr::addr_of_mut!(vector) as usize),
+        p32(vector.as_mut_ptr() as usize),
     );
 }
 
@@ -25568,11 +25564,11 @@ pub unsafe fn fn_80035820(this: usize) {
     );
     platform::write_u32(this + 0x544, archive);
 
-    let mut model = platform::call2(FN_80239E30, p32(this + 0x544), p32(S_NOKONOKO_B_F));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x544), p32(S_NOKONOKO_B_F)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x548),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x528),
         0x23,
         1,
@@ -25580,12 +25576,12 @@ pub unsafe fn fn_80035820(this: usize) {
     );
     platform::call1(FN_80064BD0, p32(this + 0x548));
 
-    let mut clip = platform::call2(FN_8023A0B0, p32(this + 0x544), p32(S_NET_WALK1_F));
+    let mut clip = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x544), p32(S_NET_WALK1_F)));
     platform::call5(
         FN_801650D0,
         p32(this + 0x588),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(clip) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(clip.as_mut_ptr() as usize),
         p32(this + 0x528),
         0,
     );
@@ -25596,7 +25592,7 @@ pub unsafe fn fn_80035820(this: usize) {
     platform::call6(
         FN_80166830,
         p32(this + 0x5C4),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(damage_word.as_mut_ptr() as usize),
         p32(this + 0x528),
         0,
@@ -26616,8 +26612,8 @@ pub unsafe fn fn_80036ab0(this: usize) {
     }
 
     if commit {
-        let mut record_bytes = [0u8; 16];
-        let base = core::ptr::addr_of_mut!(record_bytes) as usize;
+        let mut record_bytes = crate::platform::GuestLocal::new([0u8; 16]);
+        let base = record_bytes.as_mut_ptr() as usize;
         let eight = platform::read_f32(F32_SDA2_7AF8_B);
         platform::write_f32(
             base,
@@ -29596,27 +29592,27 @@ pub unsafe fn fn_8003a3a0(this: usize) {
 /// the width documented for `0x8006A4B0` elsewhere in this module.
 pub unsafe fn fn_8003a410(this: usize, kind: u32) {
     if kind < 4 {
-        let mut position = [0f32; 3];
+        let mut position = crate::platform::GuestLocal::new([0f32; 3]);
         platform::call2(
             FN_8006CED0,
-            p32(core::ptr::addr_of_mut!(position) as usize),
+            p32(position.as_mut_ptr() as usize),
             p32(this),
         );
         let player = platform::call1(
             W203_FN_80069530,
             platform::read_u8(this + 0x38D) as i8 as i32 as u32,
         );
-        let mut record = [0u32; 2];
+        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
         platform::call2(
             FN_8006A4B0,
-            p32(core::ptr::addr_of_mut!(record) as usize),
-            p32(core::ptr::addr_of!(position) as usize),
+            p32(record.as_mut_ptr() as usize),
+            p32(position.as_mut_ptr() as usize),
         );
         platform::call4(
             FN_80197F00_D,
             platform::read_u32(G_SDA_5924_F),
             0x195,
-            p32(core::ptr::addr_of!(record) as usize),
+            p32(record.as_mut_ptr() as usize),
             player,
         );
     }
@@ -29752,22 +29748,22 @@ pub unsafe fn fn_8003a900(this: usize) {
         0usize
     };
 
-    let mut first = [0f32; 3];
+    let mut first = crate::platform::GuestLocal::new([0f32; 3]);
     platform::call2(
         FN_8006CED0,
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
         p32(this),
     );
-    let mut second = [0f32; 3];
+    let mut second = crate::platform::GuestLocal::new([0f32; 3]);
     platform::call2(
         FN_8006CED0,
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
         p32(this),
     );
-    let mut third = [0f32; 3];
+    let mut third = crate::platform::GuestLocal::new([0f32; 3]);
     platform::call2(
         FN_8006CED0,
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
         p32(this),
     );
 
@@ -29782,12 +29778,12 @@ pub unsafe fn fn_8003a900(this: usize) {
     platform::write_u32(this + 0x16C, platform::read_u32(this + 0x7A8));
     platform::write_u32(this + 0x170, platform::read_u32(this + 0x7AC));
 
-    let mut fraction = read_f32(F32_SDA2_7AD0_F);
+    let mut fraction = crate::platform::GuestLocal::new(read_f32(F32_SDA2_7AD0_F));
     let hit = platform::call6(
         FN_80075FD0_F,
         p32(near.as_ptr() as usize),
         p32(far.as_ptr() as usize),
-        p32(core::ptr::addr_of_mut!(fraction) as usize),
+        p32(fraction.as_mut_ptr() as usize),
         platform::read_u8(this + 0x38F) as u32,
         1,
         0,
@@ -29798,9 +29794,9 @@ pub unsafe fn fn_8003a900(this: usize) {
         write_f32(this + 0x170, read_f32(F32_SDA2_7A80_F));
         write_f32(
             this + 0x164,
-            half * (near[0] + fraction) - read_f32(this + 0xAC),
+            half * (near[0] + *fraction) - read_f32(this + 0xAC),
         );
-        write_f32(this + 0x16C, (half * (near[0] - fraction)).abs());
+        write_f32(this + 0x16C, (half * (near[0] - *fraction)).abs());
     }
 }
 
@@ -29953,31 +29949,31 @@ pub unsafe fn fn_8003acd0(this: usize) {
         1u32
     };
 
-    let mut effect_position = [
+    let mut effect_position = crate::platform::GuestLocal::new([
         x,
         read_f32(this + 0xB0) + read_f32(this + 0xD4),
         read_f32(F32_SDA2_7A98_F),
-    ];
+    ]);
     platform::call2(
         FN_800954D0_E,
         p32(this),
-        p32(core::ptr::addr_of_mut!(effect_position) as usize),
+        p32(effect_position.as_mut_ptr() as usize),
     );
 
     let flush = vtable_method(this, 0x60, 0x98);
     platform::call1(flush, p32(this));
 
-    let mut record = [0u32; 2];
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8006A4B0_F,
-        p32(core::ptr::addr_of_mut!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         p32(this + 0xAC),
     );
     platform::call4(
         FN_80197F00_F,
         platform::read_u32(G_SDA_5924_F),
         0x17B,
-        p32(core::ptr::addr_of!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         0,
     );
 
@@ -31343,20 +31339,20 @@ pub unsafe fn fn_8003ccc0(this: usize) -> u32 {
 pub unsafe fn fn_8003ce20(this: usize) {
     platform::call1(vtable_method(this, 0x60, 0x2C0), p32(this));
 
-    let mut position = [0f32; 3];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    let mut position = crate::platform::GuestLocal::new([0f32; 3]);
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call2(
         vtable_method(this, 0x60, 0x2D0),
         p32(position_ptr),
         p32(this),
     );
 
-    let mut angles = [
+    let mut angles = crate::platform::GuestLocal::new([
         platform::read_u16(this + 0x100),
         platform::read_u16(this + 0x102),
         platform::read_u16(this + 0x104),
-    ];
-    let angles_ptr = core::ptr::addr_of_mut!(angles) as usize;
+    ]);
+    let angles_ptr = angles.as_mut_ptr() as usize;
     platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
 
     // observed: the angles are re-read *after* `0x80064AF0`, which normalises
@@ -31369,23 +31365,23 @@ pub unsafe fn fn_8003ce20(this: usize) {
         p32(this + 0x7C),
     );
 
-    let mut third = [angles[2]];
+    let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
     );
-    let mut second = [angles[1]];
+    let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
         FN_8016EDD0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
     );
-    let mut first = [angles[0]];
+    let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
         FN_8016ECB0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
     );
 
     platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
@@ -31822,11 +31818,11 @@ pub unsafe fn fn_8003dcd0(this: usize) {
     );
     platform::write_u32(this + 0x7F8, first_archive);
 
-    let mut model = platform::call2(FN_80239E30, p32(this + 0x7F8), p32(S_TOGEZO_MODEL_WALK_C));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x7F8), p32(S_TOGEZO_MODEL_WALK_C)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x7FC),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x7DC),
         0x20,
         1,
@@ -31834,16 +31830,16 @@ pub unsafe fn fn_8003dcd0(this: usize) {
     );
     platform::call1(FN_80064BD0, p32(this + 0x7FC));
 
-    let mut clip = platform::call2(
+    let mut clip = crate::platform::GuestLocal::new(platform::call2(
         FN_8023A0B0,
         p32(this + 0x7F8),
         p32(S_TOGEZO_ARCHIVE_PAIPO_C),
-    );
+    ));
     platform::call5(
         FN_801650D0,
         p32(this + 0x83C),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(clip) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(clip.as_mut_ptr() as usize),
         p32(this + 0x7DC),
         0,
     );
@@ -31856,15 +31852,15 @@ pub unsafe fn fn_8003dcd0(this: usize) {
     );
     platform::write_u32(this + 0x874, second_archive);
 
-    let mut second_model = platform::call2(
+    let mut second_model = crate::platform::GuestLocal::new(platform::call2(
         FN_80239E30,
         p32(this + 0x874),
         p32(S_TOGEZO_ARCHIVE_PAIPO_C),
-    );
+    ));
     platform::call6(
         FN_8016A3A0_C,
         p32(this + 0x878),
-        p32(core::ptr::addr_of_mut!(second_model) as usize),
+        p32(second_model.as_mut_ptr() as usize),
         p32(this + 0x7DC),
         0x20,
         1,
@@ -33000,17 +32996,17 @@ pub unsafe fn fn_8003edd0(this: usize) {
         if platform::read_u32(this + 0x898) == 0 {
             platform::write_u32(this + 0x898, 1);
 
-            let mut record = [0u32; 2];
+            let mut record = crate::platform::GuestLocal::new([0u32; 2]);
             platform::call2(
                 FN_8006A4B0,
-                p32(core::ptr::addr_of_mut!(record) as usize),
+                p32(record.as_mut_ptr() as usize),
                 p32(this + 0xAC),
             );
             platform::call4(
                 FN_80197F00_D,
                 platform::read_u32(G_SDA_5924_F),
                 0x1BA,
-                p32(core::ptr::addr_of!(record) as usize),
+                p32(record.as_mut_ptr() as usize),
                 0,
             );
 
@@ -33097,16 +33093,16 @@ pub unsafe fn fn_8003f010(this: usize) {
                 p32(DAT_80353AE4_E),
             ) != 0
             {
-                let clip = platform::call2(
+                let mut clip = crate::platform::GuestLocal::new(platform::call2(
                     FN_8023A0B0,
                     p32(this + 0x7F8),
                     p32(S_WALK_7DA8_E),
-                );
+                ));
                 platform::call4(
                     FN_801651F0_A,
                     p32(this + 0x83C),
                     p32(this + 0x7FC),
-                    p32(core::ptr::addr_of!(clip) as usize),
+                    p32(clip.as_mut_ptr() as usize),
                     0,
                 );
                 w205f_call_f64_u32x2(
@@ -33273,12 +33269,12 @@ pub unsafe fn fn_8003f360(this: usize) {
         p32(DAT_80353E24_E),
     ) != 0
     {
-        let clip = platform::call2(FN_8023A0B0, p32(this + 0x7F8), p32(S_WALK_7DA8_E));
+        let mut clip = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x7F8), p32(S_WALK_7DA8_E)));
         platform::call4(
             FN_801651F0_A,
             p32(this + 0x83C),
             p32(this + 0x7FC),
-            p32(core::ptr::addr_of!(clip) as usize),
+            p32(clip.as_mut_ptr() as usize),
             0,
         );
         w205f_call_f64_u32x2(
@@ -33472,17 +33468,17 @@ pub unsafe fn fn_8003f6b0(param_1: usize) {
     write_f32(obj + 0x118, read_f32(F32_SDA2_79B0_E));
     platform::write_u32(obj + 0x77C, 1);
 
-    let mut record = [0u32; 2];
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8006A4B0,
-        p32(core::ptr::addr_of_mut!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         p32(obj + 0xAC),
     );
     platform::call4(
         FN_80197F00_D,
         platform::read_u32(G_SDA_5924_F),
         0x1BB,
-        p32(core::ptr::addr_of!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         0,
     );
 
@@ -33770,8 +33766,8 @@ pub unsafe fn fn_80026ca0(this: usize, contact: usize, child: usize) {
 pub unsafe fn fn_8002d260(this: usize) {
     platform::call1(FN_80168400_D, p32(this + 0x544));
 
-    let mut node = [0u32; 12];
-    let node_ptr = p32(core::ptr::addr_of_mut!(node) as usize);
+    let mut node = crate::platform::GuestLocal::new([0u32; 12]);
+    let node_ptr = p32(node.as_mut_ptr() as usize);
 
     platform::call3(FN_80168180, p32(this + 0x544), 7, node_ptr);
     platform::call2(FN_8016F130_D, node_ptr, p32(this + 0x5C4));
@@ -33780,8 +33776,8 @@ pub unsafe fn fn_8002d260(this: usize) {
     platform::call2(FN_8016F130_D, node_ptr, p32(this + 0x5D0));
 
     let zero = read_f32(F32_SDA2_ZERO_7C70_D);
-    let mut offset = [0u32; 12];
-    let offset_ptr = p32(core::ptr::addr_of_mut!(offset) as usize);
+    let mut offset = crate::platform::GuestLocal::new([0u32; 12]);
+    let offset_ptr = p32(offset.as_mut_ptr() as usize);
     call_3f_1u(
         FN_801C0BD0,
         zero,
@@ -34407,15 +34403,15 @@ pub unsafe fn fn_8002d840(this: usize, other: usize, event: usize) -> u32 {
         );
     }
 
-    let point = [
+    let mut point = crate::platform::GuestLocal::new([
         platform::read_f32(other + 0x90),
         platform::read_f32(other + 0x94),
         read_f32(B261_F32_5500),
-    ];
+    ]);
     platform::call2(
         B261_FN_800954D0,
         p32(this),
-        p32(core::ptr::addr_of!(point) as usize),
+        p32(point.as_mut_ptr() as usize),
     );
     fn_8002db10(this, actor);
     1
@@ -34494,8 +34490,8 @@ pub unsafe fn fn_8002d730(this: usize, _other: usize, event: usize) -> u32 {
         0,
     );
 
-    let mut sound = [0u32; 2];
-    let sound_ptr = p32(core::ptr::addr_of_mut!(sound) as usize);
+    let mut sound = crate::platform::GuestLocal::new([0u32; 2]);
+    let sound_ptr = p32(sound.as_mut_ptr() as usize);
     platform::call2(FN_8006A4B0, sound_ptr, p32(this + 0xAC));
     platform::call4(
         B261_FN_80197F00,
@@ -34670,43 +34666,41 @@ unsafe fn b262_element_rate(element: usize, rate: f32) {
 pub unsafe fn fn_80028fc0(this: usize) {
     let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
 
-    let mut animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B262_S_DOKAN_FREEZE));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B262_S_DOKAN_FREEZE)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x6E0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
     platform::call0(vtable_method(first, 0, 0x34));
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         0,
         1,
     );
 
-    let mut second_animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B262_S_DOKAN_FREEZE));
+    let mut second_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B262_S_DOKAN_FREEZE)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(second_animation) as usize),
+        p32(second_animation.as_mut_ptr() as usize),
         1,
     );
     let second = platform::read_u32(this + 0x588) as usize;
     platform::call0(vtable_method(second, 0, 0x34));
     for index in [6u32, 1, 2] {
-        let mut slot = model;
+        let mut slot = crate::platform::GuestLocal::new(model);
         platform::call4(
             vtable_method(second, 0, 0x50),
             p32(second),
-            p32(core::ptr::addr_of_mut!(slot) as usize),
+            p32(slot.as_mut_ptr() as usize),
             index,
             1,
         );
@@ -35212,8 +35206,8 @@ pub unsafe fn fn_80029c20(this: usize) {
             fn_80028b60(this, elapsed, read_f32(F32_SDA2_7CD0));
             b262_element_rate(this + 0x6E0, read_f32(F32_SDA2_7CD0));
 
-            let mut sound = [0u32; 2];
-            let sound_ptr = p32(core::ptr::addr_of_mut!(sound) as usize);
+            let mut sound = crate::platform::GuestLocal::new([0u32; 2]);
+            let sound_ptr = p32(sound.as_mut_ptr() as usize);
             platform::call2(FN_8006A4B0, sound_ptr, p32(this + 0xAC));
             platform::call4(
                 FN_80197F00_D,
@@ -35980,27 +35974,27 @@ pub unsafe fn fn_8003e940(this: usize) {
         return;
     }
 
-    let mut scratch = [
+    let mut scratch = crate::platform::GuestLocal::new([
         read_f32(this + 0xAC),
         read_f32(this + 0xB0),
         read_f32(this + 0xAC),
         read_f32(this + 0xB0),
         read_f32(F32_SDA2_79A4_A261),
-    ];
-    let point = core::ptr::addr_of_mut!(scratch) as usize + 8;
+    ]);
+    let point = scratch.as_mut_ptr() as usize + 8;
     platform::call2(FN_800954D0_E, p32(this), p32(point));
 
-    let mut record = [0u32; 2];
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8006A4B0_F,
-        p32(core::ptr::addr_of_mut!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         p32(this + 0xAC),
     );
     platform::call4(
         FN_80197F00_F,
         platform::read_u32(G_SDA_5924_F),
         0x17B,
-        p32(core::ptr::addr_of!(record) as usize),
+        p32(record.as_mut_ptr() as usize),
         0,
     );
 
@@ -37155,15 +37149,15 @@ pub unsafe fn fn_8002d980(this: usize, other: usize, event: usize) -> u32 {
         return 1;
     }
 
-    let point = [
+    let mut point = crate::platform::GuestLocal::new([
         platform::read_f32(other + 0x90),
         platform::read_f32(other + 0x94),
         read_f32(D261_F32_5500_7C50),
-    ];
+    ]);
     platform::call2(
         FN_800954D0_B,
         p32(this),
-        p32(core::ptr::addr_of!(point) as usize),
+        p32(point.as_mut_ptr() as usize),
     );
 
     let actor = platform::read_u32(event + 4) as usize;
@@ -37191,8 +37185,8 @@ pub unsafe fn fn_8002d980(this: usize, other: usize, event: usize) -> u32 {
             class as u32,
         );
     } else {
-        let mut sound = [0u32; 2];
-        let sound_ptr = p32(core::ptr::addr_of_mut!(sound) as usize);
+        let mut sound = crate::platform::GuestLocal::new([0u32; 2]);
+        let sound_ptr = p32(sound.as_mut_ptr() as usize);
         platform::call2(FN_8006A4B0, sound_ptr, p32(this + 0xAC));
         platform::call4(
             FN_80197F00_D,
@@ -37292,8 +37286,8 @@ pub unsafe fn fn_8002d5e0(this: usize, _other: usize, event: usize) -> u32 {
     }
 
     let side = (read_f32(actor + 0xE8) > read_f32(F32_SDA2_ZERO_7C70_D)) as u32;
-    let mut offset = [0.0f32; 3];
-    let offset_ptr = p32(core::ptr::addr_of_mut!(offset) as usize);
+    let mut offset = crate::platform::GuestLocal::new([0.0f32; 3]);
+    let offset_ptr = p32(offset.as_mut_ptr() as usize);
     platform::call2(FN_8006CED0, offset_ptr, p32(this));
     platform::call5(
         FN_80066630_D,
@@ -37359,17 +37353,17 @@ pub unsafe fn fn_8002d5e0(this: usize, _other: usize, event: usize) -> u32 {
 /// call shapes.
 pub unsafe fn fn_8002e020(this: usize, mode: u32) {
     let entry = platform::read_u32(this + 0x6A8) as usize;
-    let point = [
+    let mut point = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0x6C8)
             + platform::read_f32(D261_TABLE_80353220 + entry * 8),
         platform::read_f32(this + 0x6CC)
             + platform::read_f32(D261_TABLE_80353220 + entry * 8 + 4),
         read_f32(D261_F32_5500_7C50),
-    ];
+    ]);
 
     if mode == 0 || mode == 1 {
         crate::game::stage::stage_effect_vshit_remove(
-            core::ptr::addr_of!(point) as u32,
+            point.as_mut_ptr() as u32,
         );
     }
 
@@ -37592,8 +37586,8 @@ pub unsafe fn fn_8002dbe0(this: usize) {
     );
 
     if answer != 0 {
-        let clip = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(D261_S_DOKAN_FREEZE));
-        let clip_ptr = p32(core::ptr::addr_of!(clip) as usize);
+        let mut clip = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(D261_S_DOKAN_FREEZE)));
+        let clip_ptr = p32(clip.as_mut_ptr() as usize);
         platform::call4(
             FN_801651F0,
             p32(this + 0x584),
@@ -38867,14 +38861,13 @@ pub unsafe fn fn_8002c2c0(this: usize) {
 /// # Confidence
 /// high - all three calls, the name and the scale are literal.
 pub unsafe fn fn_8002bef0(this: usize) {
-    let mut animation =
-        platform::call2(D262_FN_8023A0B0, p32(this + 0x540), p32(D262_S_DEAD_LEAF));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(D262_FN_8023A0B0, p32(this + 0x540), p32(D262_S_DEAD_LEAF)));
 
     platform::call4(
         D262_FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         1,
     );
 
@@ -38916,14 +38909,13 @@ pub unsafe fn fn_8002bef0(this: usize) {
 /// # Confidence
 /// high - all three calls, the name and the scale are literal.
 pub unsafe fn fn_8002e1f0(this: usize) {
-    let mut animation =
-        platform::call2(D262_FN_8023A0B0, p32(this + 0x540), p32(D262_S_DEAD_ICE));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(D262_FN_8023A0B0, p32(this + 0x540), p32(D262_S_DEAD_ICE)));
 
     platform::call4(
         D262_FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         0,
     );
 
@@ -40068,12 +40060,12 @@ pub unsafe fn fn_80033230(this: usize) -> u32 {
 
     // observed: `lwzu r6,0x4DA8(r7)` copies the three descriptor words onto
     // the stack; `fn_80034060` then reads them back in order.
-    let record = [
+    let mut record = crate::platform::GuestLocal::new([
         platform::read_u32(DAT_80304DA8_E262),
         platform::read_u32(DAT_80304DA8_E262 + 4),
         platform::read_u32(DAT_80304DA8_E262 + 8),
-    ];
-    fn_80034060(this, core::ptr::addr_of!(record) as usize);
+    ]);
+    fn_80034060(this, record.as_mut_ptr() as usize);
 
     platform::write_u8(this + 0x36D, 0);
     platform::call1(vtable_method(this, 0x60, 0x2BC), p32(this));
@@ -41324,8 +41316,8 @@ pub unsafe fn fn_80039bf0(this: usize, _other: usize, contact: usize) -> u32 {
     // observed: the original loads `0x8042C1B0 + 4*side` here and drops it.
     let _ = platform::read_u32(DAT_8042C1B0_A262 + side as usize * 4);
 
-    let mut scratch = [0u32; 10];
-    let scratch_ptr = core::ptr::addr_of_mut!(scratch) as usize;
+    let mut scratch = crate::platform::GuestLocal::new([0u32; 10]);
+    let scratch_ptr = scratch.as_mut_ptr() as usize;
     write_f32(scratch_ptr + 8, other_x);
     write_f32(scratch_ptr + 0xC, read_f32(F32_SDA2_9254_A262));
     write_f32(scratch_ptr + 0x10, read_f32(F32_SDA2_9258_A262));
@@ -41404,8 +41396,8 @@ pub unsafe fn fn_800393a0(this: usize, other: usize, contact: usize) {
     let mut handle: i32 = -1;
     if status < 0 {
         let manager = platform::read_u32(G_SDA_5924_F);
-        let mut point = [0u32; 3];
-        let point_ptr = core::ptr::addr_of_mut!(point) as usize;
+        let mut point = crate::platform::GuestLocal::new([0u32; 3]);
+        let point_ptr = point.as_mut_ptr() as usize;
         platform::call2(FN_8006A4B0, p32(point_ptr), p32(this + 0xAC));
         platform::call4(B261_FN_80197F00, manager, 379, p32(point_ptr), 0);
     } else {
@@ -41438,8 +41430,8 @@ pub unsafe fn fn_800393a0(this: usize, other: usize, contact: usize) {
 
     // observed: the original rebuilds the same record on the stack here and
     // never reads it (`r1+0x10..r1+0x2D`).
-    let mut scratch = [0u32; 12];
-    let scratch_ptr = core::ptr::addr_of_mut!(scratch) as usize;
+    let mut scratch = crate::platform::GuestLocal::new([0u32; 12]);
+    let scratch_ptr = scratch.as_mut_ptr() as usize;
     write_f32(scratch_ptr + 0x10, scaled);
     write_f32(scratch_ptr + 0x14, read_f32(F32_SDA2_9254_A262));
     write_f32(scratch_ptr + 0x18, read_f32(F32_SDA2_9258_A262));
@@ -42127,42 +42119,41 @@ pub unsafe fn fn_80029710() {}
 pub unsafe fn fn_80029180(this: usize) {
     let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
 
-    let mut animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_ICE));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_ICE)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x6E0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         0,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
     platform::call0(vtable_method(first, 0, 0x34));
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         0,
         1,
     );
 
-    let mut second_animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_ICE));
+    let mut second_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_ICE)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(second_animation) as usize),
+        p32(second_animation.as_mut_ptr() as usize),
         0,
     );
     let second = platform::read_u32(this + 0x588) as usize;
     platform::call0(vtable_method(second, 0, 0x34));
     for index in [6u32, 1, 2] {
-        let mut slot = model;
+        let mut slot = crate::platform::GuestLocal::new(model);
         platform::call4(
             vtable_method(second, 0, 0x50),
             p32(second),
-            p32(core::ptr::addr_of_mut!(slot) as usize),
+            p32(slot.as_mut_ptr() as usize),
             index,
             1,
         );
@@ -42280,11 +42271,11 @@ pub unsafe fn fn_800284b0(this: usize) {
     );
     platform::write_u32(this + 0x540, archive);
 
-    let mut model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x524),
         0x820,
         1,
@@ -42292,12 +42283,12 @@ pub unsafe fn fn_800284b0(this: usize) {
     );
     platform::call1(FN_80064BD0, p32(this + 0x544));
 
-    let mut animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST)));
     platform::call5(
         FN_801650D0,
         p32(this + 0x6E0),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(animation.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
     );
@@ -42305,27 +42296,26 @@ pub unsafe fn fn_800284b0(this: usize) {
         FN_801651F0,
         p32(this + 0x6E0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
     platform::call0(vtable_method(first, 0, 0x34));
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(*model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         0,
         1,
     );
 
-    let mut second_animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST));
+    let mut second_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST)));
     platform::call5(
         FN_801650D0,
         p32(this + 0x584),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(second_animation) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(second_animation.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
     );
@@ -42333,17 +42323,17 @@ pub unsafe fn fn_800284b0(this: usize) {
         FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(second_animation) as usize),
+        p32(second_animation.as_mut_ptr() as usize),
         1,
     );
     let second = platform::read_u32(this + 0x588) as usize;
     platform::call0(vtable_method(second, 0, 0x34));
     for index in [6u32, 1, 2] {
-        let mut slot = model;
+        let mut slot = crate::platform::GuestLocal::new(*model);
         platform::call4(
             vtable_method(second, 0, 0x50),
             p32(second),
-            p32(core::ptr::addr_of_mut!(slot) as usize),
+            p32(slot.as_mut_ptr() as usize),
             index,
             1,
         );
@@ -42352,7 +42342,7 @@ pub unsafe fn fn_800284b0(this: usize) {
     platform::call5(
         B263_FN_80165520,
         p32(this + 0x718),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         2,
         p32(this + 0x524),
         0,
@@ -42418,42 +42408,41 @@ pub unsafe fn fn_800284b0(this: usize) {
 pub unsafe fn fn_80029340(this: usize) {
     let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
 
-    let mut animation = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_LEAF));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_LEAF)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x6E0),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
     platform::call0(vtable_method(first, 0, 0x34));
-    let mut slot = model;
+    let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
         p32(first),
-        p32(core::ptr::addr_of_mut!(slot) as usize),
+        p32(slot.as_mut_ptr() as usize),
         0,
         1,
     );
 
-    let mut second_animation =
-        platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_LEAF));
+    let mut second_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_LEAF)));
     platform::call4(
         FN_801651F0,
         p32(this + 0x584),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(second_animation) as usize),
+        p32(second_animation.as_mut_ptr() as usize),
         1,
     );
     let second = platform::read_u32(this + 0x588) as usize;
     platform::call0(vtable_method(second, 0, 0x34));
     for index in [6u32, 1, 2] {
-        let mut slot = model;
+        let mut slot = crate::platform::GuestLocal::new(model);
         platform::call4(
             vtable_method(second, 0, 0x50),
             p32(second),
-            p32(core::ptr::addr_of_mut!(slot) as usize),
+            p32(slot.as_mut_ptr() as usize),
             index,
             1,
         );
@@ -44549,17 +44538,17 @@ pub unsafe fn fn_8003b830(this: usize) {
         }
     } else {
         if platform::read_u32(this + 0x79C) != 0 {
-            let mut point = [0f32; 3];
+            let mut point = crate::platform::GuestLocal::new([0f32; 3]);
             point[0] = read_f32(this + 0xAC);
             point[1] = read_f32(this + 0xB0) + 6.0;
             point[2] = read_f32(this + 0xB4);
 
-            let mut hit = [0f32; 3];
+            let mut hit = crate::platform::GuestLocal::new([0f32; 3]);
             let side = platform::read_u8(this + 0x38F);
             let found = platform::call5(
                 FN_800757B0_E,
-                p32(core::ptr::addr_of!(point) as usize),
-                p32(core::ptr::addr_of_mut!(hit) as usize),
+                p32(point.as_mut_ptr() as usize),
+                p32(hit.as_mut_ptr() as usize),
                 side as u32,
                 1,
                 0xFFFF_FFFF,
@@ -44598,24 +44587,24 @@ pub unsafe fn fn_8003b830(this: usize) {
         write_f32(this + 0xF4, z);
         write_f32(this + 0xEC, y);
 
-        let mut position = [0f32; 3];
+        let mut position = crate::platform::GuestLocal::new([0f32; 3]);
         platform::call2(
             FN_8006CED0_E,
-            p32(core::ptr::addr_of_mut!(position) as usize),
+            p32(position.as_mut_ptr() as usize),
             p32(this),
         );
         let manager = platform::read_u32(G_SDA_5924_F);
-        let mut record = [0u32; 2];
+        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
         platform::call2(
             FN_8006A4B0_F,
-            p32(core::ptr::addr_of_mut!(record) as usize),
-            p32(core::ptr::addr_of!(position) as usize),
+            p32(record.as_mut_ptr() as usize),
+            p32(position.as_mut_ptr() as usize),
         );
         platform::call4(
             FN_80197F00_D,
             manager,
             647,
-            p32(core::ptr::addr_of!(record) as usize),
+            p32(record.as_mut_ptr() as usize),
             0,
         );
     }
@@ -44729,16 +44718,16 @@ pub unsafe fn fn_8003f8d0(this: usize) {
 /// high - both animation names, the `2.0`/`1.0` parameters and every
 /// controller word are literal.
 pub unsafe fn fn_8003f9f0(this: usize) {
-    let mut animation = platform::call2(
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(
         FN_8023A0B0,
         p32(this + 0x7F8),
         p32(S_WALK_7DA8_E),
-    );
+    ));
     platform::call4(
         FN_801651F0_F,
         p32(this + 0x83C),
         p32(this + 0x7FC),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         0,
     );
     w205f_call_f64_u32x2(
@@ -44911,16 +44900,16 @@ pub unsafe fn fn_8003fb10(this: usize) {
 /// high - the call sequence is instruction-for-instruction identical to the
 /// first half of [`fn_8003f9f0`].
 pub unsafe fn fn_8003f920(this: usize) {
-    let mut animation = platform::call2(
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(
         FN_8023A0B0,
         p32(this + 0x7F8),
         p32(S_WALK_7DA8_E),
-    );
+    ));
     platform::call4(
         FN_801651F0_F,
         p32(this + 0x83C),
         p32(this + 0x7FC),
-        p32(core::ptr::addr_of_mut!(animation) as usize),
+        p32(animation.as_mut_ptr() as usize),
         0,
     );
     w205f_call_f64_u32x2(
@@ -47892,15 +47881,15 @@ pub unsafe fn fn_80032790(this: usize) {
 /// # Confidence
 /// high - every call, offset and the `0x173` effect id are literal.
 pub unsafe fn fn_800328c0(this: usize, _arg2: u32, player: usize) {
-    let mut position = [0.0f32; 3];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
 
     let controller = platform::call1(W203_FN_80069530, player as u32);
     let manager = platform::read_u32(G_SDA_5924_F);
 
-    let mut point = [0.0f32; 2];
-    let point_ptr = core::ptr::addr_of_mut!(point) as usize;
+    let mut point = crate::platform::GuestLocal::new([0.0f32; 2]);
+    let point_ptr = point.as_mut_ptr() as usize;
     platform::call2(FN_8006A4B0, p32(point_ptr), p32(position_ptr));
     platform::call4(FN_80197F00_B, manager, 0x173, p32(point_ptr), controller);
 }
@@ -49057,15 +49046,15 @@ pub unsafe fn fn_8003cb10(this: usize) {
     );
     platform::write_u32(this + 0x540, archive);
 
-    let mut model = platform::call2(
+    let mut model = crate::platform::GuestLocal::new(platform::call2(
         FN_80239E30,
         p32(this + 0x540),
         p32(S_DAIKONBOU_LONG_5EF0_E265),
-    );
+    ));
     platform::call6(
         FN_80169D90,
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x524),
         0x224,
         1,
@@ -49073,17 +49062,17 @@ pub unsafe fn fn_8003cb10(this: usize) {
     );
     platform::call1(FN_80064BF0, p32(this + 0x544));
 
-    let mut second = platform::call2(
+    let mut second = crate::platform::GuestLocal::new(platform::call2(
         FN_8023A200,
         p32(this + 0x540),
         p32(S_DAIKONBOU_5EE4_E265),
-    );
-    platform::write_u32(this + 0x5B4, second);
+    ));
+    platform::write_u32(this + 0x5B4, *second);
     platform::call6(
         FN_80166830,
         p32(this + 0x5B8),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(second.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
         1,
@@ -49095,12 +49084,12 @@ pub unsafe fn fn_8003cb10(this: usize) {
         p32(this + 0x5B8),
     );
 
-    let mut handle = platform::read_u32(this + 0x5B4);
+    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5B4));
     platform::call5(
         FN_80166BD0,
         p32(this + 0x5B8),
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(handle) as usize),
+        p32(handle.as_mut_ptr() as usize),
         0,
         1,
     );
@@ -49111,17 +49100,17 @@ pub unsafe fn fn_8003cb10(this: usize) {
     };
     call_f32_2u(FN_80166EF0, rate, p32(this + 0x5B8), 0);
 
-    let mut first = platform::call2(
+    let mut first = crate::platform::GuestLocal::new(platform::call2(
         FN_8023A270,
         p32(this + 0x540),
         p32(S_DAIKONBOU_5EE4_E265),
-    );
-    platform::write_u32(this + 0x584, first);
+    ));
+    platform::write_u32(this + 0x584, *first);
     platform::call6(
         FN_80167420,
         p32(this + 0x588),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(first.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
         1,
@@ -50121,20 +50110,20 @@ pub unsafe fn fn_800325c0(this: usize) {
 /// high - every call, operand and stack slot is literal; the NW4R roles match
 /// the sibling transform of [`fn_80024190`].
 pub unsafe fn fn_800315f0(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         read_f32(this + 0xAC),
         read_f32(this + 0xB0),
         read_f32(this + 0xB4),
-    ];
-    let mut angles = [
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
         platform::read_u16(this + 0x100) as i16,
         platform::read_u16(this + 0x102) as i16,
         platform::read_u16(this + 0x104) as i16,
-    ];
+    ]);
     platform::call3(
         FN_80064AF0,
-        p32(core::ptr::addr_of_mut!(position) as usize),
-        p32(core::ptr::addr_of_mut!(angles) as usize),
+        p32(position.as_mut_ptr() as usize),
+        p32(angles.as_mut_ptr() as usize),
         1,
     );
 
@@ -50146,70 +50135,70 @@ pub unsafe fn fn_800315f0(this: usize) {
         p32(this + 0x7C),
     );
 
-    let mut second = [angles[1]];
+    let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
         FN_8016EDD0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
     );
 
     let zero = read_f32(F32_SDA2_7BA8_B);
     let lift = read_f32(this + 0xD4);
-    let mut up = [0u32; 12];
+    let mut up = crate::platform::GuestLocal::new([0u32; 12]);
     let _ = call_3f_1u(
         FN_801C0BD0,
         zero,
         lift,
         zero,
-        p32(core::ptr::addr_of_mut!(up) as usize),
+        p32(up.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(up) as usize),
+        p32(up.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut first = [angles[0]];
+    let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
         FN_8016ECB0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
     );
 
-    let mut down = [0u32; 12];
+    let mut down = crate::platform::GuestLocal::new([0u32; 12]);
     let _ = call_3f_1u(
         FN_801C0BD0,
         zero,
         -lift,
         zero,
-        p32(core::ptr::addr_of_mut!(down) as usize),
+        p32(down.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(down) as usize),
+        p32(down.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut third = [angles[2]];
+    let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
     );
 
     platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
 
-    let mut offset = [
+    let mut offset = crate::platform::GuestLocal::new([
         read_f32(this + 0x464),
         read_f32(this + 0x468),
         read_f32(this + 0x46C),
-    ];
+    ]);
     platform::call2(
         FN_8016A150,
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(offset) as usize),
+        p32(offset.as_mut_ptr() as usize),
     );
     platform::call2(FN_8016A1A0, p32(this + 0x544), 0);
 }
@@ -50244,12 +50233,12 @@ pub unsafe fn fn_800315f0(this: usize) {
 /// # Confidence
 /// high - the five `r3..r7` operands and both copied floats are literal.
 pub unsafe fn fn_80031950(this: usize, arg2: u32) {
-    let mut pair = [read_f32(this + 0xE8), read_f32(this + 0xEC)];
+    let mut pair = crate::platform::GuestLocal::new([read_f32(this + 0xE8), read_f32(this + 0xEC)]);
     platform::call5(
         FN_800A0EA0_A,
         p32(this),
         arg2,
-        p32(core::ptr::addr_of_mut!(pair) as usize),
+        p32(pair.as_mut_ptr() as usize),
         DAT_80357D74_A,
         0,
     );
@@ -50751,13 +50740,13 @@ pub unsafe fn fn_8003d380(this: usize) -> u32 {
 /// high - both probe calls, the stack offsets and sound id `733` are literal;
 /// the meaning of the two probes is inferred from the no-argument `f32` ABI.
 pub unsafe fn fn_8003d190(this: usize) {
-    let mut pair = [
+    let mut pair = crate::platform::GuestLocal::new([
         call_f32_0(FN_800B30C0_A266),
         call_f32_0(FN_800B30E0_A266),
-    ];
-    let mut position = [pair[0], pair[1], platform::read_f32(this + 0xB4)];
-    let pair_ptr = core::ptr::addr_of_mut!(pair) as usize;
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    ]);
+    let mut position = crate::platform::GuestLocal::new([pair[0], pair[1], platform::read_f32(this + 0xB4)]);
+    let pair_ptr = pair.as_mut_ptr() as usize;
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call2(FN_8006A4B0_A266, p32(position_ptr), p32(pair_ptr));
     platform::call4(
         FN_80198C30_A266,
@@ -50801,12 +50790,12 @@ pub unsafe fn fn_8003d190(this: usize) {
 /// high - the effect name, the `5500.0` constant and every stack store are
 /// literal.
 pub unsafe fn fn_8003d200(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(F32_SDA2_79D8_A266),
-    ];
-    let position_ptr = core::ptr::addr_of_mut!(position) as usize;
+    ]);
+    let position_ptr = position.as_mut_ptr() as usize;
     platform::call5(
         FN_8016C890_A266,
         p32(S_WM_OB_CMNSPARK_8030_5F00_A266),
@@ -51198,11 +51187,11 @@ pub unsafe fn fn_80031370(this: usize) {
     );
     platform::write_u32(this + 0x540, archive);
 
-    let mut model = platform::call2(FN_80239E30, p32(this + 0x540), p32(S_KURIBO_NAME_D265));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_KURIBO_NAME_D265)));
     platform::call6(
         FN_80169D90,
         p32(this + 0x544),
-        p32(core::ptr::addr_of_mut!(model) as usize),
+        p32(model.as_mut_ptr() as usize),
         p32(this + 0x524),
         0x23,
         1,
@@ -51210,23 +51199,23 @@ pub unsafe fn fn_80031370(this: usize) {
     );
     platform::call1(FN_80064BD0, p32(this + 0x544));
 
-    let mut clip = platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DEAD_NAME_B266));
+    let mut clip = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DEAD_NAME_B266)));
     platform::call5(
         FN_801650D0,
         p32(this + 0x584),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(clip) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(clip.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
     );
 
-    let mut second = platform::call2(FN_8023A200, p32(this + 0x540), p32(S_DEAD_NAME_B266));
-    platform::write_u32(this + 0x5BC, second);
+    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_DEAD_NAME_B266)));
+    platform::write_u32(this + 0x5BC, *second);
     platform::call6(
         FN_80166830,
         p32(this + 0x5C0),
-        p32(core::ptr::addr_of_mut!(model) as usize),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(model.as_mut_ptr() as usize),
+        p32(second.as_mut_ptr() as usize),
         p32(this + 0x524),
         0,
         1,
@@ -54823,12 +54812,12 @@ pub unsafe fn fn_80035e80(this: usize, other: u32, record: usize) {
 /// high - every operand, the stack handle and the save/restore of `+0x102`
 /// are literal; the same binder shape is documented for [`fn_8002e440`].
 pub unsafe fn fn_80035f10(this: usize) {
-    let mut handle = platform::call2(FN_8023A0B0_F269, p32(this + 0x544), S_DAMAGE_F269 as u32);
+    let mut handle = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0_F269, p32(this + 0x544), S_DAMAGE_F269 as u32));
     platform::call4(
         FN_801651F0_F269,
         p32(this + 0x588),
         p32(this + 0x548),
-        p32(core::ptr::addr_of!(handle) as usize),
+        p32(handle.as_mut_ptr() as usize),
         0,
     );
     let _ = call_f32_2u(
@@ -54930,12 +54919,12 @@ pub unsafe fn fn_80035fa0(this: usize) {
 /// high - the `0.75f`, `-0.25f`, `0.25f` constants and the `cmpli 1` gate are
 /// literal.
 pub unsafe fn fn_80036060(this: usize) {
-    let mut handle = platform::call2(FN_8023A0B0_F269, p32(this + 0x544), S_DAMAGE_F269 as u32);
+    let mut handle = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0_F269, p32(this + 0x544), S_DAMAGE_F269 as u32));
     platform::call4(
         FN_801651F0_F269,
         p32(this + 0x588),
         p32(this + 0x548),
-        p32(core::ptr::addr_of!(handle) as usize),
+        p32(handle.as_mut_ptr() as usize),
         0,
     );
     let _ = call_f32_2u(
@@ -55361,21 +55350,21 @@ pub unsafe fn fn_80036270(this: usize) {
 /// [`fn_8001fd40`], which spells the `0x80064AF0` and `0x801C0BD0` argument
 /// order out.
 pub unsafe fn fn_800359e0(this: usize) {
-    let mut position = [
+    let mut position = crate::platform::GuestLocal::new([
         read_f32(this + 0xAC),
         read_f32(this + 0xB0),
         read_f32(this + 0xB4),
-    ];
-    let mut angles = [
+    ]);
+    let mut angles = crate::platform::GuestLocal::new([
         platform::read_u16(this + 0x100),
         platform::read_u16(this + 0x102),
         platform::read_u16(this + 0x104),
-    ];
+    ]);
 
     platform::call3(
         FN_80064AF0,
-        p32(core::ptr::addr_of_mut!(position) as usize),
-        p32(core::ptr::addr_of_mut!(angles) as usize),
+        p32(position.as_mut_ptr() as usize),
+        p32(angles.as_mut_ptr() as usize),
         1,
     );
     let _ = call_3f_1u(
@@ -55386,58 +55375,58 @@ pub unsafe fn fn_800359e0(this: usize) {
         p32(this + 0x7C),
     );
 
-    let mut second = [0u16; 2];
+    let mut second = crate::platform::GuestLocal::new([0u16; 2]);
     second[0] = angles[1];
     platform::call2(
         FN_8016EDD0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(second) as usize),
+        p32(second.as_mut_ptr() as usize),
     );
 
-    let mut lift = [0u8; 0x30];
+    let mut lift = crate::platform::GuestLocal::new([0u8; 0x30]);
     let _ = call_3f_1u(
         FN_801C0BD0,
         read_f32(F270_F32_SDA2_7B38),
         read_f32(F270_F32_SDA2_7B34),
         read_f32(F270_F32_SDA2_7B38),
-        p32(core::ptr::addr_of_mut!(lift) as usize),
+        p32(lift.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of!(lift) as usize),
+        p32(lift.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut first = [0u16; 2];
+    let mut first = crate::platform::GuestLocal::new([0u16; 2]);
     first[0] = angles[0];
     platform::call2(
         FN_8016ECB0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(first) as usize),
+        p32(first.as_mut_ptr() as usize),
     );
 
-    let mut drop = [0u8; 0x30];
+    let mut drop = crate::platform::GuestLocal::new([0u8; 0x30]);
     let _ = call_3f_1u(
         FN_801C0BD0,
         read_f32(F270_F32_SDA2_7B38),
         read_f32(F270_F32_SDA2_7B30),
         read_f32(F270_F32_SDA2_7B38),
-        p32(core::ptr::addr_of_mut!(drop) as usize),
+        p32(drop.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of!(drop) as usize),
+        p32(drop.as_mut_ptr() as usize),
         p32(this + 0x7C),
     );
 
-    let mut third = [0u16; 2];
+    let mut third = crate::platform::GuestLocal::new([0u16; 2]);
     third[0] = angles[2];
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
-        p32(core::ptr::addr_of_mut!(third) as usize),
+        p32(third.as_mut_ptr() as usize),
     );
 
     platform::call2(FN_8016A170, p32(this + 0x548), p32(this + 0x7C));

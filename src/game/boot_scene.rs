@@ -1847,10 +1847,10 @@ const W281_FN_80162920: usize = 0x8016_2920;
 pub unsafe fn fn_8015c410(boot: usize) -> u32 {
     // 0x8015C41C..0x8015C430: the callee reads one word and copies its four
     // bytes in big-endian order, so the local word is 0x000000FF.
-    let value: u32 = 0xFF;
+    let mut value: crate::platform::GuestLocal<u32> = crate::platform::GuestLocal::new(0xFF);
     let _ = platform::call1(
         W281_FN_800E4850,
-        core::ptr::addr_of!(value) as *const u32 as u32,
+        value.as_mut_ptr() as *const u32 as u32,
     );
     let _ = platform::call1(W281_FN_800E4830, 1);
     let _ = platform::call1(W281_FN_800E1F50, 0x1E);
