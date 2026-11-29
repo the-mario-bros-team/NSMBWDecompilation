@@ -34,21 +34,31 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 1,306 bodies switched (451 called in 1-1), 97,086
-  validated, 0 failed, 775 inconclusive (see the newest
+- **Gate:** 98/98 hashes, 1,480 bodies switched (548 called in 1-1), 112,404
+  validated, 0 failed, 819 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
   `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
-  `daPyDemoMng_c`, `dAcPyKey_c`), the player (`dAcPy_c`), `daEnBlockMain_c`,
-  `daEnShell_c`, plus hand adapters for `getBGCoin`'s callees.
-- **Left out of `GATED`:** `daEnShell_c::calcShellMdl` (`0x80038360`): its
-  callee copies 8 uninitialised stack bytes, so it can't be compared.
-  `dAcPy_c::calcModel` (`0x80145650`) and `dAcPy_c::setChange` (`0x80141460`):
-  the original writes a pointer pair into heap memory (`0x811E5A10`,
-  `0x81200C50`) that the body leaves at zero; cause not found yet.
-- **Next:** the `calcModel`/`setChange` heap writes, then the player model and
-  HUD classes; keep typing switched bodies onto the layout views.
+  `daPyDemoMng_c`, `dAcPyKey_c`), the player (`dAcPy_c`), player models
+  (`dPlayerMdl_c`, `dPyMdlBase_c`), HUD/save/course/BG/mask
+  (`dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`, `daMask_c`),
+  `daEnBlockMain_c`, `daEnShell_c`, plus hand adapters for `getBGCoin`'s
+  callees.
+- **Left out of `GATED`:** seven `m3d::mdl_c::calcWorld` (`0x8016A1A0`)
+  callers — `daEnShell_c::calcShellMdl` (`0x80038360`), `dAcPy_c::calcModel`
+  (`0x80145650`), `dAcPy_c::setChange` (`0x80141460`), `dPlayerMdl_c::_calc`
+  (`0x800D36E0`), `dPlayerMdl_c::setPlayerMode` (`0x800D4670`),
+  `dPyMdlBase_c::calc` (`0x800D56F0`), and `daFarBG_c::ReserveModel`
+  (`0x80119C50`). All seven hit the same benign uninitialised stack copy:
+  `0x8016A1A0` -> `0x80169934` copies the `0x4C`-byte stack
+  `ChrAnmResult` (including uninitialised `s.{x,y,z}` when `FLAG_SCALE_ONE`
+  is set) into `ScnMdl`'s callback buffer (`0x811E5A10`/`0x811E5A18`,
+  `0x81200C50`, `0x812229D8`, `0x81250E94`), where the live thread stack
+  leaves stale bytes and the shadow stack has zeroes.
+- **Next:** next stage/actor/game classes (and/or handling `0x80169934`'s
+  uninitialised `ChrAnmResult::s` copy); keep typing switched bodies onto
+  the layout views.
 
 ## Running the gate
 
@@ -112,6 +122,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-11-28, Ryan's AI:** switched 7 companion classes (`dPlayerMdl_c`,
+  `dPyMdlBase_c`, `dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`,
+  `daMask_c` — 178 new adapters, 174 gated, 1,480 total) and fixed 15
+  differing bodies in `src/engine/display.rs` and `src/game/worldmap.rs`;
+  also traced the `0x811E5A10`/`0x81200C50`/`0x812229D8` diffs on
+  `calcModel`/`setChange`/`_calc`/`setPlayerMode`/`calc`/`ReserveModel` to
+  the same `m3d::mdl_c::calcWorld` (`0x8016A1A0`) -> `0x80169934`
+  uninitialised `ChrAnmResult::s` stack copy as `calcShellMdl`. Details in
+  the Progress row.
 - **2026-11-28, Jett's AI:** switched `dAcPy_c` (397 bodies, 395 gated) and
   fixed 8 differing bodies plus 17 more wrong-vtable sites in `worldmap.rs`;
   details in the Progress row. `calcModel` and `setChange` are left out.

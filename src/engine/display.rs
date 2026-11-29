@@ -3191,7 +3191,7 @@ pub unsafe fn gamescene_hud_restore_panes(hud: usize) {
     while index < 4 {
         let controller = read_global_word(TABLE_802F5928 + index as usize * 4);
         let player = platform::call1(FN_80060110, controller) as usize;
-        if read_global_byte(TABLE_80354E50 + player) != 0 {
+        if read_global_word(TABLE_80354E50 + player * 4) != 0 {
             let pane_index = read_global_word(TABLE_802F5938 + index as usize * 4) as usize;
             let pane = read_word(hud, pane_index * 4 + 0x494) as usize;
             write_byte(pane, 0xBB, (read_byte(pane, 0xBB) & 0xFE) | 1);
@@ -3844,7 +3844,9 @@ pub unsafe fn gamescene_hud_select_player_pane(hud: usize) {
     let owner = read_global_word(G_COURSE_54B8) as usize;
     let grid_x = read_byte(owner, 0x120C);
     let grid_y = read_byte(owner, 0x120D);
-    if grid_x >= 10 || grid_y >= 0x2A || read_global_byte(G_SCENE_MODE_80315B98).wrapping_sub(2) <= 1
+    if grid_x >= 10
+        || grid_y >= 0x2A
+        || read_global_word(G_SCENE_MODE_80315B98).wrapping_sub(2) <= 1
     {
         return;
     }
@@ -3863,7 +3865,7 @@ pub unsafe fn gamescene_hud_select_player_pane(hud: usize) {
             player,
         ) as u8;
 
-        if collected == 0 || read_global_byte(G_SCENE_MODE_80315B98) != 0 {
+        if collected == 0 || read_global_word(G_SCENE_MODE_80315B98) != 0 {
             if read_global_word(TABLE_803741B0 + player as usize * 4) == 4 {
                 hud_set_pane_visible(pane_a as u32, true);
                 hud_set_pane_visible(pane_b as u32, false);
@@ -11873,8 +11875,7 @@ pub unsafe fn fn_800d3a30(object: usize) {
     let index = read_word(object, 0x770) as i32 as isize;
     let record_offset = (index * 0x20 + 0x12A) * 4;
     let record = (object as isize + record_offset) as usize;
-    let variant = read_word(record, 0) as usize;
-    let _ = vcall0(variant, 0x14);
+    let _ = vcall0(record, 0x14);
 
     let refreshed = vcall0(object, 0x28);
     let _ = platform::call2(W89_FN_800D5B90, object as u32, refreshed);
@@ -11907,12 +11908,13 @@ pub unsafe fn fn_800d3a30(object: usize) {
 /// # Confidence
 /// high - the one guard, the zero store and both calls are literal.
 pub unsafe fn fn_800d3c80(object: usize) {
-    if read_word(object, 0x170) == 0 {
-        platform::call0(W89_FN_800D3AD0);
+    let prev = read_word(object, 0x170);
+    if prev == 0 {
+        platform::call1(W89_FN_800D3AD0, object as u32);
         return;
     }
     write_word(object, 0x170, 0);
-    let _ = vcall0(object, 0x80);
+    let _ = vcall1(object, 0x80, prev);
 }
 
 /// Switches the actor's variant and resets its animation when it changed.
@@ -14699,10 +14701,10 @@ pub unsafe fn fn_800d36e0(object: usize) {
     let _ = platform::call1(W89_FN_800D4CD0, object as u32);
     write_word(object, 0x208, 0);
 
-    let mut src = W93Matrix52([0u8; 0x34]);
-    let mut translation = W93Matrix48([0u8; 0x30]);
-    let mut second = W93Matrix48([0u8; 0x30]);
-    let mut third = W93Matrix48([0u8; 0x30]);
+    let mut src = crate::platform::GuestLocal::new([0u8; 0x34]);
+    let mut translation = crate::platform::GuestLocal::new([0u8; 0x30]);
+    let mut second = crate::platform::GuestLocal::new([0u8; 0x30]);
+    let mut third = crate::platform::GuestLocal::new([0u8; 0x30]);
 
     let receiver = vcall0(object, 0x28);
     let _ = platform::call2(
@@ -14718,37 +14720,37 @@ pub unsafe fn fn_800d36e0(object: usize) {
     let _ = w93_vcall2(
         object,
         0x50,
-        src.0.as_mut_ptr() as u32,
+        src.as_mut_ptr() as u32,
         read_word(object, 0x77C),
     );
 
     call_f64_f64_f64_ptr(
         W93_FN_801C0BD0,
-        read_word(object, 0x138) as i32 as f32 as f64,
-        read_word(object, 0x13C) as i32 as f32 as f64,
-        read_word(object, 0x140) as i32 as f32 as f64,
-        translation.0.as_mut_ptr() as u32,
+        read_float(object, 0x138) as f64,
+        read_float(object, 0x13C) as f64,
+        read_float(object, 0x140) as f64,
+        translation.as_mut_ptr() as u32,
     );
     let _ = platform::call3(
         W93_FN_801C0540,
-        src.0.as_mut_ptr() as u32,
-        translation.0.as_ptr() as u32,
-        src.0.as_mut_ptr() as u32,
+        src.as_mut_ptr() as u32,
+        translation.as_ptr() as u32,
+        src.as_mut_ptr() as u32,
     );
 
     let view_node = object + (view as usize * 0x20 + 0x12A) * 4;
-    let _ = platform::call2(W93_FN_8016A170, view_node as u32, src.0.as_ptr() as u32);
+    let _ = platform::call2(W93_FN_8016A170, view_node as u32, src.as_ptr() as u32);
     let _ = platform::call2(W93_FN_8016A1A0, view_node as u32, 0);
 
     let _ = w93_vcall2(
         object,
         0x50,
-        second.0.as_mut_ptr() as u32,
+        second.as_mut_ptr() as u32,
         read_word(object, 0x77C),
     );
     let _ = platform::call2(
         W93_FN_8016F130,
-        second.0.as_ptr() as u32,
+        second.as_ptr() as u32,
         (object + 0xCC) as u32,
     );
 
@@ -14759,17 +14761,17 @@ pub unsafe fn fn_800d36e0(object: usize) {
         read_const_f32(W93_F32_SDA2_6648) as f64,
         -(offset as f64),
         read_const_f32(W93_F32_SDA2_6648) as f64,
-        third.0.as_mut_ptr() as u32,
+        third.as_mut_ptr() as u32,
     );
     let _ = platform::call3(
         W93_FN_801C0540,
-        second.0.as_mut_ptr() as u32,
-        third.0.as_ptr() as u32,
-        second.0.as_mut_ptr() as u32,
+        second.as_mut_ptr() as u32,
+        third.as_ptr() as u32,
+        second.as_mut_ptr() as u32,
     );
     let _ = platform::call2(
         W93_FN_8016F130,
-        second.0.as_ptr() as u32,
+        second.as_ptr() as u32,
         (object + 0xC0) as u32,
     );
 }
@@ -14897,20 +14899,20 @@ pub unsafe fn fn_800d3ef0(
     out: usize,
     skip_primary: i32,
 ) -> u32 {
-    let mut buffer = W93Buffer40([0u8; 0x28]);
+    let mut buffer = crate::platform::GuestLocal::new([0u8; 0x28]);
     // observed: iVar2 = (**(code **)(*param_1 + 0x58))(param_1, param_2, auStack_38).
     let matched = w93_vcall2(
         object,
         0x58,
         instance as u32,
-        buffer.0.as_mut_ptr() as u32,
+        buffer.as_mut_ptr() as u32,
     );
 
     if matched != 0 {
         let handle = platform::call2(
             W93_FN_8023A0B0,
             (object + 0x210) as u32,
-            buffer.0.as_ptr() as u32,
+            buffer.as_ptr() as u32,
         );
         write_word(out, 0, handle);
         return 1;
@@ -18726,23 +18728,24 @@ pub unsafe fn fn_800d38a0(this: usize) {
 /// `ldexpf` stubs that are no-ops here.
 pub unsafe fn fn_800d4cd0(this: usize) {
     let record = vcall0(this, 0x28) as usize;
-    let target = read_float(record, 0x28) as f64;
-    let value = platform::call1(w99_slot(this, 0xB8), this as u32) as f32 as f64;
-    let zero = read_const_f32(W99_F32_664C) as f64;
+    let target = read_float(record, 0x28);
+    let get_rate = crate::platform::guest_fn!(w99_slot(this, 0xB8), fn(u32) -> f32);
+    let value = get_rate(this as u32);
+    let one = read_const_f32(W99_F32_664C);
 
-    if zero == target {
-        let rounded = value as i32;
-        write_word(this, 0x790, rounded as u32);
-        write_word(this, 0x78C, rounded as u32);
-        write_word(this, 0x788, rounded as u32);
+    if one == target {
+        write_float(this, 0x790, value);
+        write_float(this, 0x78C, value);
+        write_float(this, 0x788, value);
     } else {
-        if (read_word(this, 0x78C) as i32 as f32) as f64 != value {
-            write_word(this, 0x790, read_word(this, 0x78C));
-            write_word(this, 0x78C, (value as f32) as i32 as u32);
+        let cur = read_float(this, 0x78C);
+        if cur != value {
+            write_float(this, 0x790, cur);
+            write_float(this, 0x78C, value);
         }
-        let previous = read_word(this, 0x790) as i32 as f32;
-        let blended = ((value * target) as f32) + previous * ((zero - target) as f32);
-        write_word(this, 0x788, (blended as i32) as u32);
+        let previous = read_float(this, 0x790);
+        let blended = (value * target) + (previous * (one - target));
+        write_float(this, 0x788, blended);
     }
 }
 
@@ -18938,13 +18941,13 @@ pub unsafe fn fn_800d57f0(
         y_offset = zero;
     }
 
-    let mut matrix = W99Matrix48([0u32; 12]);
-    let mut scratch = W99Matrix48([0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::new([0u32; 12]);
+    let mut scratch = crate::platform::GuestLocal::new([0u32; 12]);
     let mut x_angle = crate::platform::GuestLocal::<i16>::new( platform::read_u16(angles as usize + (1) * 2) as i16);
     let _ = w99_call_f64_ptr_ptr(
         W99_FN_8016ED10,
         axis_scale,
-        matrix.0.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
         (x_angle.as_mut_ptr() as *mut i16) as u32,
     );
 
@@ -18953,19 +18956,19 @@ pub unsafe fn fn_800d57f0(
         zero,
         y_offset,
         height,
-        scratch.0.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
     );
     w99_call3_ptr(
         W93_FN_801C0540,
-        matrix.0.as_mut_ptr() as u32,
-        scratch.0.as_mut_ptr() as u32,
-        matrix.0.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
     );
 
     let mut negative_angle = crate::platform::GuestLocal::<i16>::new( (-(platform::read_u16(angles as usize) as i16 as i32)) as i16);
     let _ = platform::call2(
         W99_FN_8016ECB0,
-        matrix.0.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
         (negative_angle.as_mut_ptr() as *mut i16) as u32,
     );
     call_f64_f64_f64_ptr(
@@ -18973,13 +18976,13 @@ pub unsafe fn fn_800d57f0(
         zero,
         -y_offset,
         zero,
-        scratch.0.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
     );
     w99_call3_ptr(
         W93_FN_801C0540,
-        matrix.0.as_mut_ptr() as u32,
-        scratch.0.as_mut_ptr() as u32,
-        matrix.0.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
     );
 
     let z_offset = ((axis_scale * (platform::read_f32(scale as usize + (1) * 4) as f64)) as f32) as f64;
@@ -18988,19 +18991,19 @@ pub unsafe fn fn_800d57f0(
         zero,
         z_offset,
         zero,
-        scratch.0.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
     );
     w99_call3_ptr(
         W93_FN_801C0540,
-        matrix.0.as_mut_ptr() as u32,
-        scratch.0.as_mut_ptr() as u32,
-        matrix.0.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
     );
 
     let mut z_angle = crate::platform::GuestLocal::<i16>::new( platform::read_u16(angles as usize + (2) * 2) as i16);
     let _ = platform::call2(
         W99_FN_8016EEF0,
-        matrix.0.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
         (z_angle.as_mut_ptr() as *mut i16) as u32,
     );
     call_f64_f64_f64_ptr(
@@ -19008,13 +19011,13 @@ pub unsafe fn fn_800d57f0(
         zero,
         -z_offset,
         zero,
-        scratch.0.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
     );
     w99_call3_ptr(
         W93_FN_801C0540,
-        matrix.0.as_mut_ptr() as u32,
-        scratch.0.as_mut_ptr() as u32,
-        matrix.0.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
     );
 
     call_f64_f64_f64_ptr(
@@ -19022,18 +19025,18 @@ pub unsafe fn fn_800d57f0(
         platform::read_f32(scale as usize) as f64,
         platform::read_f32(scale as usize + (1) * 4) as f64,
         platform::read_f32(scale as usize + (2) * 4) as f64,
-        scratch.0.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
     );
     w99_call3_ptr(
         W93_FN_801C0540,
-        matrix.0.as_mut_ptr() as u32,
-        scratch.0.as_mut_ptr() as u32,
-        matrix.0.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
+        scratch.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
     );
 
     let mut index = 0;
     while index < 12 {
-        write_word(this, 0x108 + index * 4, matrix.0[index]);
+        write_word(this, 0x108 + index * 4, matrix[index]);
         index += 1;
     }
 
@@ -19053,24 +19056,24 @@ pub unsafe fn fn_800d57f0(
         let _ = platform::call3(W99_FN_80064AF0, point.as_mut_ptr() as u32, 0, 1);
     }
 
-    let mut out = W99Matrix48([0u32; 12]);
+    let mut out = crate::platform::GuestLocal::new([0u32; 12]);
     call_f64_f64_f64_ptr(
         W93_FN_801C0BD0,
         point[0] as f64,
         point[1] as f64,
         point[2] as f64,
-        out.0.as_mut_ptr() as u32,
+        out.as_mut_ptr() as u32,
     );
     w99_call3_ptr(
         W93_FN_801C0540,
-        out.0.as_mut_ptr() as u32,
-        matrix.0.as_mut_ptr() as u32,
-        out.0.as_mut_ptr() as u32,
+        out.as_mut_ptr() as u32,
+        matrix.as_mut_ptr() as u32,
+        out.as_mut_ptr() as u32,
     );
 
     index = 0;
     while index < 12 {
-        write_word(this, 0xD8 + index * 4, out.0[index]);
+        write_word(this, 0xD8 + index * 4, out[index]);
         index += 1;
     }
 }
@@ -24814,9 +24817,9 @@ pub unsafe fn fn_800d43e0(
 
     // observed: `local_58[0] = *param_5`; the word is passed by address.
     let record_word = crate::platform::GuestLocal::new( read_word(source, 0));
-    let element = object + 0x18;
+    let element = object + 0x60;
 
-    // observed: `piVar3 = param_4 + 0x18; uVar2 = (**(code **)(*param_4 + 0x28))(param_4);`
+    // observed: `piVar3 = param_4 + 0x18` (4-byte stride -> +0x60).
     let receiver = vcall0(object, 0x28);
     let _ = platform::call4(
         W114_FN_801651F0,
@@ -24827,19 +24830,15 @@ pub unsafe fn fn_800d43e0(
     );
 
     // observed: `FUN_801680e0(param_1,piVar3); FUN_80168fe0(param_2,piVar3);`
-    // `w109_call_f64_u32` is the same `(f64, u32)` call shape.
     w109_call_f64_u32(W114_FN_801680E0, value_a, element as u32);
     w109_call_f64_u32(W114_FN_80168FE0, value_b, element as u32);
 
-    // observed: `local_50 = 0x43300000; uStack_4c = *(ushort *)(*param_5 + 0x20)
-    // ^ 0x80000000;` - the PowerPC signed-halfword to double conversion.
-    let halfword_value = read_half(*record_word as usize, 0x20) as i16 as f64;
-    let receiver = w114_vcall_f64(object, 0x28, halfword_value);
+    let receiver = vcall0(object, 0x28);
     w114_call_f64_u32_u32(
         W114_FN_80169F80,
         value_c,
         receiver,
-        (object + 0x26) as u32,
+        (object + 0x98) as u32,
     );
 }
 

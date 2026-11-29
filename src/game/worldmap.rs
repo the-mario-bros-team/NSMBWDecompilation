@@ -28649,7 +28649,7 @@ pub unsafe fn fn_80115d10(object: usize) -> u32 {
         W89_FUN_8016A960,
         (object + 0x39C) as u32,
         0xFFFF_FFFF,
-        W89_DATA_80377C48 as u32,
+        platform::read_u32(W89_DATA_80377C48),
         0,
         0x20,
         0,
@@ -48697,14 +48697,6 @@ pub unsafe fn fn_80121990(object: usize) {
 /// `ldexpf` result is discarded and the float operands are the plain `r2`
 /// loads.
 pub unsafe fn fn_80125670(object: usize) {
-    if platform::read_u8(W102_SDA_5378) == 0 {
-        // observed: the three `r2` words seed the static `0x80375C08..C10`
-        // triple once, before the latch is raised.
-        platform::write_u32(W102_DAT_80375C08, platform::read_u32(W102_R2_5998));
-        platform::write_u32(W102_DAT_80375C0C, platform::read_u32(W102_R2_5994));
-        platform::write_u32(W102_DAT_80375C10, platform::read_u32(W102_R2_59A0));
-        platform::write_u8(W102_SDA_5378, 1);
-    }
     let rate = read_f32(W102_R2_597C) as f64;
     let limit = read_f32(W102_R2_5978) as f64;
     let deadband = read_f32(W102_R2_598C) as f64;
@@ -48713,40 +48705,42 @@ pub unsafe fn fn_80125670(object: usize) {
         write_f32(object + 0x3B0, read_f32(W102_R2_59A0));
     } else {
         platform::call1(W102_FUN_80125F10, object as u32);
-        let analog = call0_u32(W102_FUN_800CD240);
-        let pad = platform::read_u8(platform::read_u32(W102_SDA_56E0) as usize + 0x20) as i8;
+        let analog = call0_u32(W102_FUN_800CD240) & 0xFF;
+        let pad = platform::read_u8(platform::read_u32(W102_SDA_56E0) as usize + 0x20);
         if analog == 0 {
-            let free = platform::call1(W102_FUN_80125F70, object as u32) == 0;
-            let idle = if free {
-                platform::call1(W102_FUN_80125FA0, object as u32) == 0
-            } else {
-                false
-            };
             let target = match pad {
                 0x10 | 0x30 => {
-                    if idle {
+                    let idle = platform::call1(W102_FUN_80125F70, object as u32) == 0
+                        && platform::call1(W102_FUN_80125FA0, object as u32) == 0;
+                    Some(if idle {
                         W102_DAT_802F4D6C
                     } else {
                         W102_DAT_802F4D70
-                    }
+                    })
                 }
                 0x11 => {
-                    if idle {
+                    let idle = platform::call1(W102_FUN_80125F70, object as u32) == 0
+                        && platform::call1(W102_FUN_80125FA0, object as u32) == 0;
+                    Some(if idle {
                         W102_DAT_802F4D80
                     } else {
                         W102_DAT_802F4D84
-                    }
+                    })
                 }
                 0x12 => {
-                    if idle {
+                    let idle = platform::call1(W102_FUN_80125F70, object as u32) == 0
+                        && platform::call1(W102_FUN_80125FA0, object as u32) == 0;
+                    Some(if idle {
                         W102_DAT_802F4D94
                     } else {
                         W102_DAT_802F4D98
-                    }
+                    })
                 }
-                _ => W102_DAT_802F4D94,
+                _ => None,
             };
-            write_f32(object + 0x3B0, read_f32(target));
+            if let Some(addr) = target {
+                write_f32(object + 0x3B0, read_f32(addr));
+            }
         } else {
             write_f32(object + 0x3B0, w102_call_f64_0(W102_FUN_800CD220) as f32);
         }
@@ -48789,14 +48783,6 @@ pub unsafe fn fn_80125670(object: usize) {
 /// `ldexpf` result is discarded and `0x80126310` is called by raw address with
 /// the three scratch pointers the export shows.
 pub unsafe fn fn_80125830(object: usize) {
-    if platform::read_u8(W102_SDA_5377) == 0 {
-        // observed: `0x80375C14`/`0x80375C18`/`0x80375C1C` are seeded once.
-        let first = platform::read_u32(W102_R2_5994);
-        platform::write_u32(W102_DAT_80375C14, first);
-        platform::write_u32(W102_DAT_80375C18, first);
-        platform::write_u32(W102_DAT_80375C1C, platform::read_u32(W102_R2_59A0));
-        platform::write_u8(W102_SDA_5377, 1);
-    }
     let mut first = crate::platform::GuestLocal::new( read_f32(W102_R2_5974));
     let mut second = crate::platform::GuestLocal::new( read_f32(W102_R2_5970));
     let mut third = crate::platform::GuestLocal::new( read_f32(W102_R2_598C));
@@ -48810,8 +48796,8 @@ pub unsafe fn fn_80125830(object: usize) {
         platform::write_u32(object + 0x3C0, zero);
     } else {
         let owner = platform::call1(W102_FUN_80125F10, object as u32) as usize;
-        let analog = call0_u32(W102_FUN_800CD240);
-        let pad = platform::read_u8(platform::read_u32(W102_SDA_56E0) as usize + 0x20) as i8;
+        let analog = call0_u32(W102_FUN_800CD240) & 0xFF;
+        let pad = platform::read_u8(platform::read_u32(W102_SDA_56E0) as usize + 0x20);
         if analog == 0 {
             match pad {
                 0x22 => {
@@ -55109,10 +55095,10 @@ pub unsafe fn fn_80118760(this: usize) {
     );
     w106_call_f64x6_u32_u32_u32(
         W106_FUN_8016DEC0,
-        inner as f64,
-        (-inner) as f64,
         outer as f64,
         (-outer) as f64,
+        inner as f64,
+        (-inner) as f64,
         one as f64,
         far as f64,
         (this + 0x4F4) as u32,
@@ -60648,19 +60634,66 @@ pub unsafe fn fn_801194a0(this: usize) {
     let depth = read_f32(scene + 0x44) as f64;
 
     let mut buffer = crate::platform::GuestLocal::new( [0f32; 12]);
-    if read_f32(W94_R2_5BE8_EPS) < (size.abs() as f32) {
-        // observed: the original adjusts its copy of the base position here but
-        // only ever reads the unadjusted pair in the fallback chain, so these
-        // three stack writes are dead in the shipped code as well.
+    if (size.abs() as f32) <= read_f32(W94_R2_5BE8_EPS) {
+        w114_translate(
+            this + 0x5FC,
+            probe[0] as f64,
+            probe[1] as f64,
+            probe[2] as f64,
+        );
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            -(read_f32(this + 0x498) as f64),
+            -(read_f32(this + 0x49C) as f64),
+            0.0,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        call_f64_f64_f64_u32(
+            W107_FUN_801C0C60,
+            read_f32(this + 0xDC) as f64,
+            read_f32(this + 0xE0) as f64,
+            read_f32(W89_R2_5C20_ONE) as f64,
+            buffer.as_mut_ptr() as u32,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        if fn_80116bb0(this) == 1 {
+            w114_translate(buffer.as_mut_ptr() as usize, 0.0, depth, 0.0);
+            w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        }
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            -(probe[0] as f64),
+            -(probe[1] as f64),
+            -(probe[2] as f64),
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            0.0,
+            probe[1] as f64,
+            probe[2] as f64,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            cell_x as f64,
+            cell_y as f64,
+            0.0,
+        );
+        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+    } else {
         probe[2] = read_f32(W89_R2_5C1C_ZERO);
         probe[0] -= read_f32(this + 0x5EC);
         probe[1] -= read_f32(W89_R2_5C10_HALF) * read_f32(scene + 0x44);
-        let _ = probe;
 
-        // observed: base matrix of the chain; the three float arguments are
-        // dropped by the export (see the confidence note).
-        w114_translate(this + 0x5FC, 0.0, 0.0, 0.0);
-
+        w114_translate(
+            this + 0x5FC,
+            probe[0] as f64,
+            probe[1] as f64,
+            probe[2] as f64,
+        );
         w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
         w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
         if fn_80116bb0(this) == 1 {
@@ -60693,11 +60726,19 @@ pub unsafe fn fn_801194a0(this: usize) {
         w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
         w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
 
-        // observed: two identity builds whose operands are dropped by the
-        // export (see the confidence note).
-        w114_translate(buffer.as_mut_ptr() as usize, 0.0, 0.0, 0.0);
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            -(probe[0] as f64),
+            -(probe[1] as f64),
+            -(probe[2] as f64),
+        );
         w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
-        w114_translate(buffer.as_mut_ptr() as usize, 0.0, 0.0, 0.0);
+        w114_translate(
+            buffer.as_mut_ptr() as usize,
+            probe[0] as f64,
+            probe[1] as f64,
+            probe[2] as f64,
+        );
         w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
 
         if platform::read_u32(this + 0x5F0) == 0 {
@@ -60710,47 +60751,6 @@ pub unsafe fn fn_801194a0(this: usize) {
                 0.0,
             );
         }
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
-    } else {
-        // observed: the short fallback chain used when the size class is zero.
-        w114_translate(this + 0x5FC, 0.0, 0.0, 0.0);
-        w114_translate(
-            buffer.as_mut_ptr() as usize,
-            0.0,
-            -(read_f32(this + 0x498) as f64),
-            -(read_f32(this + 0x49C) as f64),
-        );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
-        call_f64_f64_f64_u32(
-            W107_FUN_801C0C60,
-            read_f32(this + 0xDC) as f64,
-            read_f32(this + 0xE0) as f64,
-            read_f32(W89_R2_5C20_ONE) as f64,
-            buffer.as_mut_ptr() as u32,
-        );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
-        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
-        if fn_80116bb0(this) == 1 {
-            w114_translate(buffer.as_mut_ptr() as usize, 0.0, depth, 0.0);
-            w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
-        }
-        // observed: identity build with its operands dropped by the export.
-        w114_translate(buffer.as_mut_ptr() as usize, 0.0, 0.0, 0.0);
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
-        w114_translate(
-            buffer.as_mut_ptr() as usize,
-            0.0,
-            probe[1] as f64,
-            probe[2] as f64,
-        );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
-        w114_translate(
-            buffer.as_mut_ptr() as usize,
-            cell_x as f64,
-            cell_y as f64,
-            0.0,
-        );
         w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
     }
 }
@@ -60854,9 +60854,9 @@ pub unsafe fn fn_80119c50(this: usize) {
                     word += 1;
                 }
                 matrix[3] = read_f32(this + 0x608)
-                    + scale_x * column_pitch * (column_index as i32 - column) as f32;
+                    + scale_x * (column_pitch * (column_index as i32 - column) as f32);
                 matrix[7] = read_f32(this + 0x618)
-                    - read_f32(this + 0xE0) * row_pitch * (row - row_base) as f32;
+                    - read_f32(this + 0xE0) * (row_pitch * (row - row_base) as f32);
 
                 let mask = platform::read_u8(this + class as usize + 0x5E8);
                 let mut hit = false;
@@ -60931,11 +60931,12 @@ pub unsafe fn fn_80119c50(this: usize) {
                         scaling.as_mut_ptr() as u32,
                     );
                     w114_concat(matrix.as_ptr() as usize, scaling.as_ptr() as usize);
-                    platform::call2(FUN_8016A170, record as u32, matrix.as_ptr() as u32);
+                    let model = platform::read_u32(record);
+                    platform::call2(FUN_8016A170, model, matrix.as_ptr() as u32);
                     let unit = (read_f32(W106_SDA_6380_ONE)
                         * read_f32(W106_SDA_6378_ONE)) as f64;
-                    call_f64_f64_f64_u32(W114_FUN_8016A130, unit, unit, unit, record as u32);
-                    platform::call2(FUN_8016A1A0, record as u32, 0);
+                    call_f64_f64_f64_u32(W114_FUN_8016A130, unit, unit, unit, model);
+                    platform::call2(FUN_8016A1A0, model, 0);
                 }
             }
             column_index += 1;
