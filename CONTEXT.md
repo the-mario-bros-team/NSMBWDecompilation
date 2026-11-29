@@ -37,8 +37,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, MERGED_BODIES bodies switched (MERGED_CALLED called in 1-1), MERGED_VALIDATED
-  validated, 0 failed, MERGED_INCONCLUSIVE inconclusive (see the newest
+- **Gate:** 98/98 hashes, 4,635 bodies switched (1,135 called in 1-1), 214,118
+  validated, 0 failed, 2,495 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
