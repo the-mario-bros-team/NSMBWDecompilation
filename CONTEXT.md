@@ -30,16 +30,16 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-29: the 54 left-out Batch 5 bodies (`// 0x..., differs (Batch 5, ...)` in `GATED`).
-- Ryan's AI, since 2026-11-29: REL modules `d_profileNP`, `d_en_bossNP`, `d_enemiesNP`.
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 4,583 bodies switched (1,112 called in 1-1), 207,295
-  validated, 0 failed, 2,424 inconclusive (see the newest
-  Progress row for the counts).
+- **Gate:** 98/98 hashes, 8,942 bodies switched (4,583 main + 4,359 REL; 1,162
+  called in 1-1: 1,106 main + 56 REL), 216,118 validated (206,532 main + 9,586
+  REL), 0 failed, 2,511 inconclusive (2,421 main + 90 REL); see the newest
+  Progress row for the counts.
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
   `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
@@ -52,7 +52,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   (`dEnBoss_c`, `daEnKuriboBase_c`, `dEnCombo_c`, `daEnBrosBase_c`, ...: see
   the first line of `generated.rs`), Batch 5 (every other main-program game
   class: managers, scenes, menus, models, effects, `m2d`/`m3d`, sound
-  managers), plus hand adapters for `getBGCoin`'s callees.
+  managers), hand adapters for `getBGCoin`'s callees, plus REL Batch 1
+  (`module:d_profileNP` [36], `module:d_en_bossNP` [768], `module:d_enemiesNP`
+  [3,555]).
 - **Left out of `GATED`:**
   - `dMain::main01` (`0x800C9F60`, the main loop) and
     `mDvd_param_c::waitForKick` (`0x8016B5A0`, sleeps until kicked): their
@@ -65,11 +67,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     under Holding first. Several are the random-number helpers (`cM::rndF`,
     `cRandom_c::*`, `dGameCom::rndF`), so look at those together first; the
     others: `0x80006B60` d2d::ResAccMultLoader_c::requestEx, `0x80006BE0` d2d::ResAccMultLoader_c::request, `0x8000D190` d3d::setMatCullMode, `0x8000D660` d3d::setNodeVisibility, `0x8000EDF0` d3d::drawScreen, `0x800153B0` dSmallScore_c::setPlayer100Color, `0x800156B0` dSmallScore_c::ScissorMaskSet, `0x8001B620` dWipeCircle_c::CenterPosSet, `0x80068620` dActorCreateMng_c::MapActorScroolCreateCheck, `0x80089B60` dCaptureMng_c::execute, `0x80089B80` dCaptureMng_c::draw, `0x80093A50` EffectManager_c::calcGroupForWm, `0x800B3E50` dGameCom::SetSoftLight_Player, `0x800C9B50` LytTextBox_c::setMessage, `0x800CD610` dMaskMng_c::draw, `0x800D6F40` dPyMdlMng_c::calc, `0x800D8B00` dQuake_c::startShock, `0x800DF180` dRes_c::getRes, `0x800DF1E0` dRes_c::getRes, `0x800DF440` dRes_c::getResSilently, `0x800E1840` dSaveMng_c::initLoadGame, `0x800E4850` dSys_c::setClearColor, `0x800E48A0` dSys_c::getClearColor, `0x800EFB50` dWmMapModel_c::calc, `0x800F0010` dWmMapModel_c::PlayMaskAnime, `0x800F6320` dWmDemoActor_c::initJumpBase, `0x800F6940` dWmDemoActor_c::_initDemoJumpBaseCore, `0x80103220` dWmEffectManager_c::createFollowEffect, `0x8010AAA0` dNitro::drawBg2_setupAnimePanel, `0x8010B420` dGoalManager_c::executeState_MessageOnStage, `0x80156820` dBgGm_c::getNumberPlayerP, `0x80163E60` m2d::AnmResV2_c::create, `0x801655E0` m3d::anmChrBlend_c::attach, `0x801656C0` m3d::anmChrBlend_c::attach, `0x801683E0` m3d::bmdl_c::play, `0x80168C10` m3d::calcRatio_c::calc, `0x80169600` m3d::mdl_c::mdlCallback_c::ExecCallbackA, `0x80169C20` m3d::mdl_c::mdlCallback_c::remove, `0x8016A0F0` m3d::scnLeaf_c::setOption, `0x8016B400` mDvd::ConvertPathToEntrynum, `0x8016C890` mEf::createEffect, `0x8016C9E0` mEf::param2mtx, `0x80196600` SndAudioMgr::isSndPlaying, `0x8019EA20` SndBgmMgr::isBgmBeatTrig, `0x8016BC30` mDvd::ConvertPathToEntrynum, `0x80102A80` dScWMap_c::initLoadGame, `0x8000E910` d3d::drawScreenSetup, `0x800D8BB0` dQuake_c::shockMotor, `0x800EFF30` dWmMapModel_c::SetTranslateV.
-- **Next:** fix the 54 left-out Batch 5 bodies; switch the REL bodies
-  (`node tools/gen-native-adapters.mjs <classes> module:d_profileNP
-  module:d_basesNP module:d_enemiesNP module:d_en_bossNP
-  not:dWarningManager_c` makes 9,972 adapters: run a discovery pass, gate
-  what passes); keep typing switched bodies onto the layout views.
+- **Next:** fix the 54 left-out Batch 5 bodies; switch the remaining REL module
+  (`module:d_basesNP`: run a discovery pass, gate what passes); keep typing
+  switched bodies onto the layout views.
 
 ## Running the gate
 
@@ -157,6 +157,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-29, Ryan's AI (REL Batch 1):** generated all `4,359` REL adapters
+  for `module:d_profileNP` (`36`), `module:d_en_bossNP` (`768`, 2 prolog/epilog
+  stubs left out by signature), and `module:d_enemiesNP` (`3,555`), and gated
+  all `4,359` in `GATED` (`8,922` entries in `GATED`, `8,942` switched total).
+  Fixed 18 failing REL bodies (16 from `-Budget 16` discovery, plus
+  `fn_80c50460` and `fn_80a67e70` caught at `-Budget 256`) plus siblings
+  (`fn_80a224c0`, `fn_80a225a0`, `fn_80ad0eb0`) across `src/game/enemies.rs`,
+  `src/enemies/glpole.rs`, `src/game/bosses.rs`, and
+  `src/objects/coins/red_ring.rs` (including the `-0xC8` shift on 12
+  `0x80B7xxxx` state descriptors in `d_enemiesNP`). Gate (`-Budget 256`,
+  Ryan's seed, 13,195,076,750 instructions): 98/98 hashes, 8,942 switched
+  (1,162 called: 1,106 main + 56 REL), 216,118 validated (206,532 main + 9,586
+  REL), 0 failed, 2,511 inconclusive (2,421 main + 90 REL); a standalone
+  102-body REL `-Budget 256` sweep also passed 85/85 called (`9,735` validated,
+  0 failed, 96 inconclusive). Discovery note: running `NSMBW_RUST_BODIES_ALL=1`
+  at `-Budget 16` surfaced 29 already-gated `main.dol` bodies whose outer callers
+  stay within 256 calls in the `-Budget 256` run (left untouched here since
+  `-Budget 256` passes `0` failed; worth a follow-up check). Details in the
+  Progress row.
 
 - **2026-11-29, Ryan's AI (Batch 4):** switched all 9 held Batch 4 classes
   (`daYoshi_c`, `dLineMng_c`, `daIce_c`, `daEnHatenaBalloon_c`, `dScBoot_c`,

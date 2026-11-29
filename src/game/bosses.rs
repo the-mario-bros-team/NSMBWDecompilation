@@ -8185,14 +8185,14 @@ pub unsafe fn fn_80c55f30(this: usize, free_it: i32) -> usize {
         platform::call4(
             0x802D_CA98,
             (this + 0x21C) as u32,
-            fn_80c00200 as *const () as usize as u32,
+            crate::platform::rel(0x80C0_0200usize) as u32,
             0x0C,
             8,
         );
         platform::call4(
             0x802D_CA98,
             (this + 0x1BC) as u32,
-            fn_80c00200 as *const () as usize as u32,
+            crate::platform::rel(0x80C0_0200usize) as u32,
             0x0C,
             8,
         );
@@ -8980,7 +8980,7 @@ pub unsafe fn fn_80c50460(actor: usize) {
         platform::write_u32(actor + 0x2F8, 0xFFFF_FFFF);
         platform::write_u32(actor + 0x2FC, 0xFFFF_FFFF);
         platform::write_u32(actor + 0x300, 0xFFFF_FFFF);
-        if platform::read_u8(0x8031_5B98) == 0 && platform::read_u8(0x8031_5B9D) != 0x29 {
+        if platform::read_u32(0x8031_5B98) == 0 && platform::read_u8(0x8031_5B9D) != 0x29 {
             platform::write_u32(actor + 0x2E4, 3);
         } else {
             platform::write_u32(actor + 0x2E4, 6);
@@ -12401,8 +12401,8 @@ pub unsafe fn fn_80c56910(this: usize) {
 /// incoming `r3`/`r4`, and the `0x800F57A0` path recomputes its world base from
 /// a reused local.
 pub unsafe fn fn_80c56ec0(
-    table: usize,
     actor: usize,
+    table: usize,
     index: i32,
     mask: u32,
 ) -> u32 {
