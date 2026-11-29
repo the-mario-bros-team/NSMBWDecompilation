@@ -7204,9 +7204,8 @@ pub unsafe fn fn_800dc480() {
     loop {
         let slot = read_word(container, slot_index as usize * 4 + 4) as usize;
         if read_byte(slot, 0x54) != 0 {
-            let interface = read_word(slot, 0x5C) as usize;
-            let entry = read_word(interface, 0x28) as usize;
-            let route = call0_r(entry) as usize;
+            // observed: `lwzu r12,0x5c(r3)`: the interface is embedded at +0x5C.
+            let route = vcall0(slot + 0x5C, 0x28) as usize;
             if vcall1(route, 0x10, W38_DESC_80371870) == 0 {
                 all_ready = false;
                 break;
@@ -12781,8 +12780,8 @@ pub unsafe fn fn_800dc800() {}
 /// medium - the load and slot number are literal; the call prints no operands,
 /// so the receiver is the interface pointer itself.
 pub unsafe fn fn_800dc970(object: usize) {
-    let interface = read_word(object, 0x5C) as usize;
-    let _ = vcall0(interface, 0x10);
+    // observed: `lwzu r12,0x5c(r3)`: the interface is embedded at +0x5C.
+    let _ = vcall0(object + 0x5C, 0x10);
 }
 
 /// Empty virtual hook.

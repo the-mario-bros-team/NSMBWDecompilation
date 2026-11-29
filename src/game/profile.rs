@@ -294,7 +294,7 @@ unsafe fn switch_state(obj: usize, descriptor: usize) {
 pub unsafe fn entry() {
     // unknown: 0x80160A20 is an initializer-table runner; only the call shape
     // is recovered. 0x80502098 holds 0x80501980 (register_yes_no_states).
-    call1(0x8016_0A20, 0x8050_2098);
+    call1(0x8016_0A20, crate::platform::rel(0x8050_2098));
     thunk_install_profile_descriptor();
 }
 
@@ -320,7 +320,7 @@ pub unsafe fn entry() {
 /// # Confidence
 /// high - one observed store.
 pub unsafe fn install_profile_descriptor() {
-    write_u32(PROFILE_DESCRIPTOR_SLOT, PROFILE_DESCRIPTOR_TABLE);
+    write_u32(PROFILE_DESCRIPTOR_SLOT, crate::platform::rel(PROFILE_DESCRIPTOR_TABLE));
 }
 
 /// Four-byte branch thunk to [`install_profile_descriptor`].
@@ -403,10 +403,10 @@ pub unsafe fn clear_profile_descriptor() {
 /// # Confidence
 /// high - all four stores are observed.
 pub unsafe fn register_state_descriptor(descriptor: usize, cleanup: usize, node: usize) {
-    write_u32(node, read_u32(STATE_LIST_HEAD));
+    write_u32(node, read_u32(crate::platform::rel(STATE_LIST_HEAD)));
     write_u32(node + 0x04, cleanup as u32);
     write_u32(node + 0x08, descriptor as u32);
-    write_u32(STATE_LIST_HEAD, node as u32);
+    write_u32(crate::platform::rel(STATE_LIST_HEAD), node as u32);
 }
 
 /// Pops every state record and calls its cleanup callback with delete flag
@@ -437,12 +437,12 @@ pub unsafe fn register_state_descriptor(descriptor: usize, cleanup: usize, node:
 /// # Confidence
 /// high - traversal and callback order are observed.
 pub unsafe fn unregister_all_states() {
-    while read_u32(STATE_LIST_HEAD) != 0 {
-        let node = read_u32(STATE_LIST_HEAD) as usize;
+    while read_u32(crate::platform::rel(STATE_LIST_HEAD)) != 0 {
+        let node = read_u32(crate::platform::rel(STATE_LIST_HEAD)) as usize;
         let next = read_u32(node);
         let cleanup = read_u32(node + 0x04) as usize;
         let descriptor = read_u32(node + 0x08);
-        write_u32(STATE_LIST_HEAD, next);
+        write_u32(crate::platform::rel(STATE_LIST_HEAD), next);
         call2(cleanup, descriptor, 0xffff_ffff);
     }
 }
@@ -543,9 +543,9 @@ pub unsafe fn register_yes_no_states() {
     ];
 
     for (i, name) in STATE_NAMES.iter().enumerate() {
-        let node = STATE_RECORD_BASE + i * STATE_RECORD_STRIDE;
+        let node = crate::platform::rel(STATE_RECORD_BASE) + i * STATE_RECORD_STRIDE;
         let descriptor = node + 0x10;
-        let seed = STATE_SEED_TABLE + i * STATE_SEED_STRIDE;
+        let seed = crate::platform::rel(STATE_SEED_TABLE) + i * STATE_SEED_STRIDE;
 
         let s0 = read_u32(seed);
         let s1 = read_u32(seed + 0x04);
@@ -559,9 +559,9 @@ pub unsafe fn register_yes_no_states() {
 
         // observed: dStateBase_ctor (0x8015F7C0) writes a vtable, stores the
         // name pointer and assigns a state id. This REL replaces the vtable.
-        call2(0x8015_F7C0, descriptor as u32, *name as u32);
+        call2(0x8015_F7C0, descriptor as u32, crate::platform::rel(*name) as u32);
 
-        write_u32(descriptor, STATE_DESCRIPTOR_VTABLE);
+        write_u32(descriptor, crate::platform::rel(STATE_DESCRIPTOR_VTABLE));
         write_u32(descriptor + 0x0c, s6);
         write_u32(descriptor + 0x10, s7);
         write_u32(descriptor + 0x14, s8);
@@ -572,7 +572,7 @@ pub unsafe fn register_yes_no_states() {
         write_u32(descriptor + 0x28, s1);
         write_u32(descriptor + 0x2c, s2);
 
-        register_state_descriptor(descriptor, 0x8050_1FB0, node);
+        register_state_descriptor(descriptor, crate::platform::rel(0x8050_1FB0), node);
     }
 }
 
@@ -620,12 +620,12 @@ pub unsafe fn yes_no_window_ctor(param_1: usize) -> usize {
     // observed: 0x8006C420 takes the object in r3 (main.dol base constructor,
     // confirmed in 8006c420_FUN_8006c420.c). Ghidra printed no argument here.
     call1(0x8006_C420, param_1 as u32);
-    write_u32(param_1 + 0x60, 0x8050_3470);
+    write_u32(param_1 + 0x60, crate::platform::rel(0x8050_3470));
     call1(0x800C_8950, (param_1 + 0x70) as u32);
-    write_u32(param_1 + 0x208, 0x8050_34F0);
-    write_u32(param_1 + 0x20c, 0x8050_3580);
-    write_u32(param_1 + 0x210, 0x8050_3520);
-    write_u32(param_1 + 0x214, 0x8050_3538);
+    write_u32(param_1 + 0x208, crate::platform::rel(0x8050_34F0));
+    write_u32(param_1 + 0x20c, crate::platform::rel(0x8050_3580));
+    write_u32(param_1 + 0x210, crate::platform::rel(0x8050_3520));
+    write_u32(param_1 + 0x214, crate::platform::rel(0x8050_3538));
     write_u32(param_1 + 0x218, param_1 as u32);
     write_u32(param_1 + 0x21c, 0);
 
@@ -637,11 +637,11 @@ pub unsafe fn yes_no_window_ctor(param_1: usize) -> usize {
         (param_1 + 0x220) as u32,
         (param_1 + 0x20c) as u32,
         (param_1 + 0x210) as u32,
-        0x8050_3918,
+        crate::platform::rel(0x8050_3918),
     );
 
     write_u8(param_1 + 0x294, 0);
-    write_u32(param_1 + 0x208, 0x8050_34C0);
+    write_u32(param_1 + 0x208, crate::platform::rel(0x8050_34C0));
     param_1
 }
 
@@ -992,7 +992,7 @@ pub unsafe fn create_controller_information() {
 pub unsafe fn controller_information_ctor(param_1: usize) -> usize {
     // observed: 0x8006C420 takes the object in r3.
     call1(0x8006_C420, param_1 as u32);
-    write_u32(param_1 + 0x60, 0x8050_2F60);
+    write_u32(param_1 + 0x60, crate::platform::rel(0x8050_2F60));
     call1(0x800C_8950, (param_1 + 0x70) as u32);
     write_u8(param_1 + 0x208, 0);
     param_1
@@ -1033,29 +1033,29 @@ pub unsafe fn controller_information_load_layout(param_1: usize) -> bool {
     let layout = param_1 + 0x70;
 
     // unknown: 0x800C8CB0 is an archive/binding probe; its third argument is 0.
-    let loaded = call3(0x800C_8CB0, layout as u32, 0x8050_2F10, 0) != 0;
+    let loaded = call3(0x800C_8CB0, layout as u32, crate::platform::rel(0x8050_2F10), 0) != 0;
     if loaded {
         let vtable = read_u32(param_1 + 0x78) as usize;
         let build = read_u32(vtable + 0x14) as usize;
         // observed: virtual slot +0x14 builds the layout from the .brlyt name.
-        call3(build, layout as u32, 0x8050_2F40, 0);
+        call3(build, layout as u32, crate::platform::rel(0x8050_2F40), 0);
 
         // Three .brlan names: in2btn, loop2btn, hit2btn.
-        call3(0x800C_8FB0, layout as u32, 0x8050_2EC0, 3);
+        call3(0x800C_8FB0, layout as u32, crate::platform::rel(0x8050_2EC0), 3);
         // Three pane names (A00_2btn_00) plus the table at 0x805020B0.
         call4(
             0x800C_90F0,
             layout as u32,
-            0x8050_2ED8,
-            0x8050_20B0,
+            crate::platform::rel(0x8050_2ED8),
+            crate::platform::rel(0x8050_20B0),
             3,
         );
         // Two pane names (T_contInfo_00/01), table at 0x805020C0, count 2.
         call5(
             0x800C_8F20,
             layout as u32,
-            0x8050_2F08,
-            0x8050_20C0,
+            crate::platform::rel(0x8050_2F08),
+            crate::platform::rel(0x8050_20C0),
             0x68,
             2,
         );
@@ -1101,14 +1101,14 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
     // by a no-argument function.
     let frame_clock = call1(0x800C_DC60, 0);
     let index = read_i32(param_1 + 0x28c);
-    let mut frame_id = read_u32(PROFILE_ANIM_IDS + index as usize * 4);
+    let mut frame_id = read_u32(crate::platform::rel(PROFILE_ANIM_IDS) + index as usize * 4);
 
     if index == 6 {
         // observed: special binding table whose first word is 2.
         call4(
             0x800B_3B60,
             (param_1 + 0x290) as u32,
-            CONTROLLER_HIT_TABLE as u32,
+            crate::platform::rel(CONTROLLER_HIT_TABLE) as u32,
             read_u32(param_1 + 0x268),
             1,
         );
@@ -1174,7 +1174,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
     }
 
     // Three button panes, one visibility byte each in the 29 x 3 table.
-    let flags = PROFILE_PANE_FLAGS + index as usize * 3;
+    let flags = crate::platform::rel(PROFILE_PANE_FLAGS) + index as usize * 3;
     set_pane_bit0(param_1, 0x248, read_u8(flags) != 0);
     set_pane_bit0(param_1, 0x24c, read_u8(flags + 1) != 0);
     set_pane_bit0(param_1, 0x250, read_u8(flags + 2) != 0);
@@ -1184,7 +1184,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
     let index = read_i32(param_1 + 0x28c);
     write_u32(
         param_1 + 0x284,
-        read_u32(PROFILE_DEFAULT_BUTTON + index as usize * 4),
+        read_u32(crate::platform::rel(PROFILE_DEFAULT_BUTTON) + index as usize * 4),
     );
 
     let (primary, secondary) = match index {
@@ -1323,7 +1323,7 @@ pub unsafe fn state_poll_open_wait(param_1: usize) {
     // unknown: 0x800C9640 returns non-zero while any layout animation runs.
     if call1(0x800C_9640, (param_1 + 0x70) as u32) == 0 {
         write_u8(param_1 + 0x296, 0);
-        switch_state(param_1, 0x8050_3998);
+        switch_state(param_1, crate::platform::rel(0x8050_3998));
     }
 }
 
@@ -1373,7 +1373,7 @@ pub unsafe fn state_enter_button_on(param_1: usize) {
 /// high - the descriptor address is observed.
 pub unsafe fn state_poll_button_on(param_1: usize) {
     if call1(0x800C_9640, (param_1 + 0x70) as u32) == 0 {
-        switch_state(param_1, 0x8050_39D8);
+        switch_state(param_1, crate::platform::rel(0x8050_39D8));
     }
 }
 
@@ -1444,7 +1444,7 @@ pub unsafe fn state_enter_button_change(param_1: usize) {
 /// high - the descriptor address and index `-1` are observed.
 pub unsafe fn state_poll_button_change(param_1: usize) {
     if call2(0x800C_9610, (param_1 + 0x70) as u32, 0xffff_ffff) == 0 {
-        switch_state(param_1, 0x8050_3A18);
+        switch_state(param_1, crate::platform::rel(0x8050_3A18));
     }
 }
 
@@ -1519,7 +1519,7 @@ pub unsafe fn state_poll_select(param_1: usize) {
         if read_u8(param_1 + 0x296) == 0 {
             if read_i32(param_1 + 0x288) != read_i32(param_1 + 0x284) {
                 call3(0x8019_5380, read_u32(EVENT_MANAGER), 0x78, 1);
-                switch_state(param_1, 0x8050_39D8);
+                switch_state(param_1, crate::platform::rel(0x8050_39D8));
             }
         } else {
             let index = read_u32(param_1 + 0x28c);
@@ -1529,14 +1529,14 @@ pub unsafe fn state_poll_select(param_1: usize) {
                 // unknown: 0x8006A990 takes no arguments in the C export.
                 call0(0x8006_A990);
             }
-            switch_state(param_1, 0x8050_3A58);
+            switch_state(param_1, crate::platform::rel(0x8050_3A58));
         }
     } else {
         if read_u32(param_1 + 0x28c) == 0x10 {
             call1(0x800C_9500, (param_1 + 0x70) as u32);
             call3(0x800C_92F0, (param_1 + 0x70) as u32, 0x10, 0);
         }
-        switch_state(param_1, 0x8050_3A98);
+        switch_state(param_1, crate::platform::rel(0x8050_3A98));
     }
 }
 
@@ -1601,9 +1601,9 @@ pub unsafe fn state_enter_hit(param_1: usize) {
 pub unsafe fn state_poll_hit(param_1: usize) {
     if call2(0x800C_9610, (param_1 + 0x70) as u32, 0xffff_ffff) == 0 {
         let next = if read_u8(param_1 + 0x298) == 0 {
-            0x8050_3A98
+            crate::platform::rel(0x8050_3A98)
         } else {
-            0x8050_3AD8
+            crate::platform::rel(0x8050_3AD8)
         };
         switch_state(param_1, next);
     }
@@ -1670,7 +1670,7 @@ pub unsafe fn state_enter_close(param_1: usize) {
 pub unsafe fn state_poll_close(param_1: usize) {
     if call2(0x800C_9610, (param_1 + 0x70) as u32, 0xffff_ffff) == 0 {
         write_u8(param_1 + 0x295, 0);
-        switch_state(param_1, 0x8050_3918);
+        switch_state(param_1, crate::platform::rel(0x8050_3918));
     }
 }
 

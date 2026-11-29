@@ -242,6 +242,128 @@ pub fn call_frame_with_scratch(
     })
 }
 
+/// The REL sections at their analysis addresses (`tools/rel2elf.mjs
+/// --address-layout`): `(start, size, module id, section index)`. The Rust
+/// for the four RELs was written against these placeholder addresses
+/// (`docs/REL.md`); the game loads the modules elsewhere.
+pub const REL_SECTIONS: &[(u32, u32, u32, u32)] = &[
+    (0x8050_00E0, 0x1FB8, 1, 1), // d_profileNP text
+    (0x8050_2098, 0x8, 1, 2), // d_profileNP data
+    (0x8050_20A0, 0xC, 1, 3), // d_profileNP data
+    (0x8050_20B0, 0x1D8, 1, 4), // d_profileNP data
+    (0x8050_2288, 0x15FC, 1, 5), // d_profileNP data
+    (0x8050_3900, 0x208, 1, 6), // d_profileNP bss
+    (0x8060_00F0, 0x1C6004, 2, 1), // d_basesNP text
+    (0x807C_60F4, 0x4FC, 2, 2), // d_basesNP data
+    (0x807C_65F0, 0xC, 2, 3), // d_basesNP data
+    (0x807C_6600, 0xA5FC, 2, 4), // d_basesNP data
+    (0x807D_0C00, 0x51CB8, 2, 5), // d_basesNP data
+    (0x8082_2900, 0x12484, 2, 6), // d_basesNP bss
+    (0x80A0_00F0, 0x12A428, 3, 1), // d_enemiesNP text
+    (0x80B2_A518, 0x28C, 3, 2), // d_enemiesNP data
+    (0x80B2_A7A4, 0xC, 3, 3), // d_enemiesNP data
+    (0x80B2_A7B0, 0x8610, 3, 4), // d_enemiesNP data
+    (0x80B3_2DC0, 0x3B678, 3, 5), // d_enemiesNP data
+    (0x80B6_E500, 0xB4E0, 3, 6), // d_enemiesNP bss
+    (0x80C0_00F0, 0x5702C, 4, 1), // d_en_bossNP text
+    (0x80C5_711C, 0x6C, 4, 2), // d_en_bossNP data
+    (0x80C5_7188, 0xC, 4, 3), // d_en_bossNP data
+    (0x80C5_7198, 0x21F0, 4, 4), // d_en_bossNP data
+    (0x80C5_9388, 0x13520, 4, 5), // d_en_bossNP data
+    (0x80C6_C900, 0x487C, 4, 6), // d_en_bossNP bss
+];
+
+/// The REL location of a placeholder address: `(module, section, offset)`.
+/// One past a section's end counts as in it (end pointers).
+pub fn rel_location(placeholder: u32) -> Option<(u32, u32, u32)> {
+    REL_SECTIONS
+        .iter()
+        .find(|&&(start, size, ..)| placeholder >= start && placeholder - start <= size)
+        .map(|&(start, _, module, section)| (module, section, placeholder - start))
+}
+
+/// A word that can hold an address, for [`rel`].
+pub trait RelWord: Copy {
+    fn to_u32(self) -> u32;
+    fn from_u32(value: u32) -> Self;
+}
+
+impl RelWord for u32 {
+    fn to_u32(self) -> u32 {
+        self
+    }
+    fn from_u32(value: u32) -> Self {
+        value
+    }
+}
+
+impl RelWord for usize {
+    fn to_u32(self) -> u32 {
+        self as u32
+    }
+    fn from_u32(value: u32) -> Self {
+        value as usize
+    }
+}
+
+impl RelWord for i32 {
+    fn to_u32(self) -> u32 {
+        self as u32
+    }
+    fn from_u32(value: u32) -> Self {
+        value as i32
+    }
+}
+
+impl RelWord for i64 {
+    fn to_u32(self) -> u32 {
+        self as u32
+    }
+    fn from_u32(value: u32) -> Self {
+        i64::from(value)
+    }
+}
+
+impl RelWord for u64 {
+    fn to_u32(self) -> u32 {
+        self as u32
+    }
+    fn from_u32(value: u32) -> Self {
+        u64::from(value)
+    }
+}
+
+/// The live address of a REL placeholder address (see [`REL_SECTIONS`]):
+/// the module's section base from the game's module list plus the offset.
+/// Without `guest-memory` the placeholder is returned unchanged.
+///
+/// # Original
+/// Host-side adapter: what the REL's relocations make of the address.
+///
+/// # Confidence
+/// high - the section layout is validated by `rel2elf`; the base comes
+/// from the live module list.
+///
+/// # Panics
+/// If the address is no placeholder or its module is not linked.
+pub fn rel<W: RelWord>(placeholder: W) -> W {
+    #[cfg(feature = "guest-memory")]
+    {
+        let address = placeholder.to_u32();
+        let (module, section, offset) =
+            rel_location(address).unwrap_or_else(|| panic!("{address:#010x} is no REL placeholder"));
+        let base = resolve_rel_address(RelAddress { module, section, offset: 0 }, 1, false)
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| panic!("REL module {module} section {section} is not linked ({address:#010x})"));
+        W::from_u32(base + offset)
+    }
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        placeholder
+    }
+}
+
 /// Looks up a byte range in a linked REL section using the active runtime.
 ///
 /// # Original

@@ -6323,11 +6323,11 @@ pub unsafe fn fn_80602c20(screen: usize) {
         platform::write_u32(actor + 0xB0, y);
         platform::write_u32(actor + 0xB4, z);
 
-        call_interface_slot(screen + 0x228, 0x18, 0x8082_2E18);
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2E18));
     } else if mode == 3 || slot < 0 {
-        call_interface_slot(screen + 0x228, 0x18, 0x8082_2B18);
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B18));
     } else {
-        call_interface_slot(screen + 0x228, 0x18, 0x8082_2C58);
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2C58));
     }
 }
 
@@ -6377,10 +6377,10 @@ pub unsafe fn fn_80602ee0(screen: usize) {
         if platform::call2(method, player as u32, 0x900) != 0 {
             // unknown: 0x80195380 queues a sound; 0x79 is an observed UI id.
             platform::call3(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
-            call_interface_slot(screen + 0x228, 0x18, 0x8082_2B98);
+            call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B98));
         }
     } else {
-        call_interface_slot(screen + 0x228, 0x18, 0x8082_2B18);
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B18));
     }
 }
 
@@ -6443,7 +6443,7 @@ pub unsafe fn fn_80602fb0(screen: usize) {
 /// high - the query, branch, and dispatch are explicit.
 pub unsafe fn fn_80602ff0(screen: usize) {
     if platform::call2(0x800C_9610, (screen + 0x90) as u32, 0xFFFF_FFFF) == 0 {
-        call_interface_slot(screen + 0x228, 0x18, 0x8082_2BD8);
+        call_interface_slot(screen + 0x228, 0x18, crate::platform::rel(0x8082_2BD8));
     }
 }
 
@@ -20810,8 +20810,11 @@ pub unsafe fn fn_8005c9d0() -> u32 {
 /// is inferred to be a reference count from the matching release
 /// [`fn_8005d830`].
 pub unsafe fn fn_8005d7e0(value: u32) -> u32 {
-    if platform::read_i32(W91_REFCOUNT_80429C98) < 2 {
-        platform::call0(0x8005_D880);
+    // observed: `0x8005D880` takes `this` in r3 and the count in r4 (it
+    // indexes a 0xF0-byte table at 0x80354C30 by it).
+    let count = platform::read_i32(W91_REFCOUNT_80429C98);
+    if count < 2 {
+        platform::call2(0x8005_D880, value, count as u32);
     }
     let count = platform::read_i32(W91_REFCOUNT_80429C98);
     platform::write_i32(W91_REFCOUNT_80429C98, count + 1);

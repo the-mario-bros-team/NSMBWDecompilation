@@ -10,6 +10,8 @@
 # Passing means: all 98 hashes equal, the unswitched run's instruction count (it depends on the seed save:
 # 13,194,609,027 with the owner's, the default; pass yours with -Instructions), and no failed body. Each body's own
 # counts are printed: a body with validated=0 was never called, so the run proves nothing about it.
+# A run that ends "still waiting on <addr>" fails: the checker checks one call at a time, and a body whose
+# call never returns (a thread's main loop) stops every later check.
 param(
     [Parameter(Mandatory)][string]$Game,
     [Parameter(Mandatory)][string]$Seed,
@@ -45,7 +47,7 @@ $same = 0; $first = -1
 for ($i = 0; $i -lt $want.Count; $i++) { if ($i -lt $got.Count -and $got[$i] -eq $want[$i]) { $same++ } elseif ($first -lt 0) { $first = $i } }
 $ins = Select-String -Path "$run\run.log" -Pattern 'guest: (\d+) instructions' | ForEach-Object { $_.Matches[0].Groups[1].Value }
 $bodies = (Select-String -Path "$run\run.log" -Pattern '^native bodies:' | Select-Object -Last 1).Line
-$pass = ($same -eq $want.Count -and $got.Count -eq $want.Count -and $ins -eq $Instructions -and $bodies -match 'failed=0')
+$pass = ($same -eq $want.Count -and $got.Count -eq $want.Count -and $ins -eq $Instructions -and $bodies -match 'failed=0' -and $bodies -notmatch 'still waiting')
 '{0}: hashes {1}/{2}{3}, instructions {4}, {5}' -f $(if ($pass) { 'PASS' } else { 'FAIL' }), $same, $want.Count, $(if ($first -ge 0) { " (first difference at field $($first * 100))" } else { '' }), $ins, $bodies
 Select-String -Path "$run\run.log" -Pattern '^native body ' | ForEach-Object { "  $($_.Line)" }
 Select-String -Path "$run\run.err" -Pattern 'mismatch' | Select-Object -First 3 | ForEach-Object { "  $($_.Line)" }

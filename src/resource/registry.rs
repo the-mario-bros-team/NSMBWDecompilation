@@ -8623,7 +8623,7 @@ pub unsafe fn fn_8016f410() {
     let object = platform::read_u32(SDA_BASE - 0x5220) as usize;
     let vtable = platform::read_u32(object + 0x10) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
-    platform::call0(method);
+    platform::call1(method, object as u32);
 }
 
 /// Returns `this+4`, or calls `0x80161700` when that word is zero.
@@ -20463,7 +20463,7 @@ pub unsafe fn fn_8016f220() {
     platform::write_u32(W110_G_FRAME_5210, frame.wrapping_add(1));
     let vtable = platform::read_u32(manager + 0x10) as usize;
     let update = platform::read_u32(vtable + 8) as usize;
-    platform::call0(update);
+    platform::call1(update, manager as u32);
 
     let zero = platform::read_f32(W110_F32_ZERO_5350);
     let mut index = 0usize;

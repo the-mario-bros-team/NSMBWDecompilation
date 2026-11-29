@@ -1143,8 +1143,9 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
     }
     if sys.native_count() > 0 {
         let (validated, failed) = sys.native_report();
+        let waiting = sys.native_waiting().map(|a| format!(", still waiting on {a:#010x}")).unwrap_or_default();
         say!(
-            "native bodies: {} switched, lockstep validated={validated} failed={failed} inconclusive={}",
+            "native bodies: {} switched, lockstep validated={validated} failed={failed} inconclusive={}{waiting}",
             sys.native_count(),
             sys.native_inconclusive()
         );

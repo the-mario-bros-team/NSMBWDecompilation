@@ -36,8 +36,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 1,756 bodies switched (565 called in 1-1), 116,406
-  validated, 0 failed, 910 inconclusive (see the newest
+- **Gate:** 98/98 hashes, 4,121 bodies switched (1,098 called in 1-1), 205,513
+  validated, 0 failed, 2,410 inconclusive (see the newest
   Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
@@ -47,12 +47,26 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   (`dGameDisplay_c`, `dMj2dGame_c`, `dCdFile_c`, `daFarBG_c`, `daMask_c`),
   `daEnBlockMain_c`, `daEnShell_c`, the main-program enemy classes
   (`dEnBoss_c`, `daEnKuriboBase_c`, `dEnCombo_c`, `daEnBrosBase_c`, ...: see
-  the first line of `generated.rs`), plus hand adapters for `getBGCoin`'s
-  callees.
-- **Left out of `GATED`:** nothing.
-- **Next:** next stage/actor/game classes (and/or handling `0x80169934`'s
-  uninitialised `ChrAnmResult::s` copy); keep typing switched bodies onto
-  the layout views.
+  the first line of `generated.rs`), Batch 5 (every other main-program game
+  class: managers, scenes, menus, models, effects, `m2d`/`m3d`, sound
+  managers), plus hand adapters for `getBGCoin`'s callees.
+- **Left out of `GATED`:**
+  - `dMain::main01` (`0x800C9F60`, the main loop) and
+    `mDvd_param_c::waitForKick` (`0x8016B5A0`, sleeps until kicked): their
+    calls never return, which stops all later checks (see Checker notes).
+  - `EffectManager_c::calcGroup` (`0x80093530`): on the shadow a callee saves
+    a thread context at `0x80423120` that the original never writes; maybe a
+    lock held on the shadow only. Not explained yet.
+  - **54 Batch 5 bodies that differ, free for anyone to fix** (marked
+    `// 0x..., differs (Batch 5, see CONTEXT.md)` in `GATED`). Claim them
+    under Holding first. Several are the random-number helpers (`cM::rndF`,
+    `cRandom_c::*`, `dGameCom::rndF`), so look at those together first; the
+    others: `0x80006B60` d2d::ResAccMultLoader_c::requestEx, `0x80006BE0` d2d::ResAccMultLoader_c::request, `0x8000D190` d3d::setMatCullMode, `0x8000D660` d3d::setNodeVisibility, `0x8000EDF0` d3d::drawScreen, `0x800153B0` dSmallScore_c::setPlayer100Color, `0x800156B0` dSmallScore_c::ScissorMaskSet, `0x8001B620` dWipeCircle_c::CenterPosSet, `0x80068620` dActorCreateMng_c::MapActorScroolCreateCheck, `0x80089B60` dCaptureMng_c::execute, `0x80089B80` dCaptureMng_c::draw, `0x80093A50` EffectManager_c::calcGroupForWm, `0x800B3E50` dGameCom::SetSoftLight_Player, `0x800C9B50` LytTextBox_c::setMessage, `0x800CD610` dMaskMng_c::draw, `0x800D6F40` dPyMdlMng_c::calc, `0x800D8B00` dQuake_c::startShock, `0x800DF180` dRes_c::getRes, `0x800DF1E0` dRes_c::getRes, `0x800DF440` dRes_c::getResSilently, `0x800E1840` dSaveMng_c::initLoadGame, `0x800E4850` dSys_c::setClearColor, `0x800E48A0` dSys_c::getClearColor, `0x800EFB50` dWmMapModel_c::calc, `0x800F0010` dWmMapModel_c::PlayMaskAnime, `0x800F6320` dWmDemoActor_c::initJumpBase, `0x800F6940` dWmDemoActor_c::_initDemoJumpBaseCore, `0x80103220` dWmEffectManager_c::createFollowEffect, `0x8010AAA0` dNitro::drawBg2_setupAnimePanel, `0x8010B420` dGoalManager_c::executeState_MessageOnStage, `0x80156820` dBgGm_c::getNumberPlayerP, `0x80163E60` m2d::AnmResV2_c::create, `0x801655E0` m3d::anmChrBlend_c::attach, `0x801656C0` m3d::anmChrBlend_c::attach, `0x801683E0` m3d::bmdl_c::play, `0x80168C10` m3d::calcRatio_c::calc, `0x80169600` m3d::mdl_c::mdlCallback_c::ExecCallbackA, `0x80169C20` m3d::mdl_c::mdlCallback_c::remove, `0x8016A0F0` m3d::scnLeaf_c::setOption, `0x8016B400` mDvd::ConvertPathToEntrynum, `0x8016C890` mEf::createEffect, `0x8016C9E0` mEf::param2mtx, `0x80196600` SndAudioMgr::isSndPlaying, `0x8019EA20` SndBgmMgr::isBgmBeatTrig, `0x8016BC30` mDvd::ConvertPathToEntrynum, `0x80102A80` dScWMap_c::initLoadGame, `0x8000E910` d3d::drawScreenSetup, `0x800D8BB0` dQuake_c::shockMotor, `0x800EFF30` dWmMapModel_c::SetTranslateV.
+- **Next:** fix the 54 left-out Batch 5 bodies; switch the REL bodies
+  (`node tools/gen-native-adapters.mjs <classes> module:d_profileNP
+  module:d_basesNP module:d_enemiesNP module:d_en_bossNP
+  not:dWarningManager_c` makes 9,972 adapters: run a discovery pass, gate
+  what passes); keep typing switched bodies onto the layout views.
 
 ## Running the gate
 
@@ -99,6 +113,9 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 - **Host pointers handed to the game:** use `platform::GuestLocal` (watch for
   `x.to_be_bytes().as_ptr()` and `core::ptr::addr_of_mut!(x) as usize`, which
   the first migration missed in `src/ui/hud.rs`: 263 sites, now fixed).
+- **Virtual calls without `this`:** `call0(method)` where the original keeps
+  r3 (`mPad::beginPad`/`endPad`: the manager). `call0_r` in
+  `src/engine/display.rs` appears 66 times; check each against the listing.
 - **The wrong vtable:** actors keep theirs at `+0x60`; a `vcall0/1/2` (vtable
   at `+0`) on an actor reads garbage. An object embedded at `this + K` has its
   vtable at `this + K`, not at `*(this + K)`.
@@ -119,8 +136,41 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   outside the checker.
 - Nested calls inside a call being checked are not checked themselves: to
   prove a callee, gate it on its own.
+- **One call is checked at a time.** A body whose call never returns (a
+  thread's main loop, a wait that sleeps the thread) holds the checker for the
+  rest of the run, and every later body goes unchecked: the totals then show
+  far fewer validations than the last Progress row. The run's totals line now
+  ends `still waiting on 0x...` in that case and the gate fails; leave that
+  body out of `GATED`.
+- **REL bodies.** The Rust for the four RELs was written against placeholder
+  addresses (`docs/REL.md`: `0x80500000` profile, `0x80600000` bases,
+  `0x80A00000` enemies, `0x80C00000` bosses). Every such literal and
+  constant now goes through `crate::platform::rel(..)`, which returns the live
+  address from the game's module list (`platform::REL_SECTIONS`). A new
+  placeholder literal must too. Real values in those ranges (`0x806E_0000`
+  arena limit, colours, masks) are not placeholders: leave them. The
+  generator's `module:<rel>` entries go to `REL_BODIES`, which native-hooks
+  registers with `System::register_native_rel`; they switch in when the module
+  links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-29, Jett's AI (Batch 5 and REL groundwork):**
+  - Switched Batch 5: 2,426 bodies of 497 main-program classes. 1,098 bodies
+    are now called in 1-1; 54 of the Batch 5 ones differ and are left out,
+    listed above for anyone.
+  - The first gate runs looked like passes but checked almost nothing:
+    `dMain::main01` never returns, so the checker waited on it for the whole
+    run. The gate now fails on that (`still waiting on`).
+  - Fixed `dAcPy_HIO_Speed_c::__ct` (r3/r4 for `0x8005D880`), `mPad::beginPad`
+    and `endPad` (`this` for the virtual call), `dRemoconMng_c::execute` and
+    `dConnect_c::execute` (the interface is embedded at `+0x5C`).
+  - RELs: placeholder addresses now resolve through `platform::rel`
+    (19,992 literals, 3,754 constants, 5 tables), the generator takes
+    `module:` entries, and REL bodies register when their module links.
+    None are switched yet.
+  - The dispatcher's body lookup is a binary search now (it ran a linear scan
+    of every body on every block).
 
 - **2026-11-29, Jett's AI:** switched the 25 main-program enemy classes
   (269 adapters, all gated; 17 are called in 1-1 and pass). The one that

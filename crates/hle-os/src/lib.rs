@@ -724,6 +724,9 @@ pub struct System {
     native_memcpy: Option<native_memcpy::NativeCopy>,
     /// Opt-in Rust bodies by guest address ([`System::register_native`]).
     native_bodies: Vec<(u32, NativeBody)>,
+    /// REL bodies waiting for their module to link ([`System::register_native_rel`]):
+    /// the location, the body and its kind (0 word, 1 void, 2 float).
+    native_rel_pending: Vec<(RelAddress, NativeBody, u8)>,
     /// Bodies registered with [`System::register_native_void`]: `r3` isn't compared.
     native_void: Vec<u32>,
     /// Bodies of functions that return a float: checked on `f1`, not `r3`.
@@ -998,7 +1001,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, native_bodies: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, native_per_body: Vec::new(), native_pending: None, native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, native_per_body: Vec::new(), native_pending: None, native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -1032,6 +1035,31 @@ impl System {
         }
     }
 
+    /// Registers a Rust body for a REL function, by its location in the
+    /// module: it is switched in once the module links (`OSLink` returns),
+    /// at the address the module was loaded at. `kind`: 0 returns a word,
+    /// 1 nothing (see [`Self::register_native_void`]), 2 a float.
+    pub fn register_native_rel(&mut self, at: RelAddress, body: NativeBody, kind: u8) {
+        if let Some(addr) = resolve_rel_address_in_memory(&self.mem, at, 4, true) {
+            self.register_native_kind(addr, body, kind);
+        } else {
+            self.native_rel_pending.push((at, body, kind));
+        }
+    }
+
+    fn register_native_kind(&mut self, addr: u32, body: NativeBody, kind: u8) {
+        match kind {
+            1 => self.register_native_void(addr, body),
+            2 => self.register_native_float(addr, body),
+            _ => self.register_native(addr, body),
+        }
+    }
+
+    /// REL bodies still waiting for their module to link.
+    pub fn native_rel_pending(&self) -> usize {
+        self.native_rel_pending.len()
+    }
+
     /// Keeps only the registered bodies whose address satisfies `keep`.
     pub fn retain_native(&mut self, keep: impl Fn(u32) -> bool) {
         self.native_bodies.retain(|(a, _)| keep(*a));
@@ -1063,6 +1091,14 @@ impl System {
         self.native_inconclusive
     }
 
+    /// The body whose lockstep call is still waiting for the original to
+    /// return. Only one call is checked at a time, so while one waits (a
+    /// function that never returns, like a thread's main loop) no other body
+    /// is checked: a run that ends with one waiting proves little.
+    pub fn native_waiting(&self) -> Option<u32> {
+        self.native_pending.as_ref().map(|p| p.addr)
+    }
+
     /// Per body: address, then (validated, failed, inconclusive) lockstep calls.
     pub fn native_per_body(&self) -> Vec<(u32, u64, u64, u64)> {
         self.native_per_body.iter().map(|(a, s)| (*a, s[1], s[2], s[3])).collect()
@@ -1088,7 +1124,8 @@ impl System {
 
     #[inline]
     fn native_body(&self, pc: u32) -> Option<NativeBody> {
-        self.native_bodies.iter().find(|(a, _)| *a == pc).map(|(_, b)| *b)
+        // Sorted by address (see `register_native`): this runs for every block.
+        self.native_bodies.binary_search_by_key(&pc, |(a, _)| *a).ok().map(|i| self.native_bodies[i].1)
     }
 
     /// Runs the Rust body at `pc`, if one is registered: sets `r3` to its
@@ -1679,6 +1716,21 @@ impl System {
         let ok = self.cpu.gpr[3] != 0;
         if ok {
             self.p1_linked(&sections);
+            let pending = core::mem::take(&mut self.native_rel_pending);
+            let mut switched = 0;
+            for (at, body, kind) in pending {
+                match (at.module == id).then(|| resolve_rel_address_in_memory(&self.mem, at, 4, true)).flatten() {
+                    Some(addr) => {
+                        self.register_native_kind(addr, body, kind);
+                        switched += 1;
+                    }
+                    None => self.native_rel_pending.push((at, body, kind)),
+                }
+            }
+            if switched > 0 {
+                let text = resolve_rel_address_in_memory(&self.mem, RelAddress { module: id, section: 1, offset: 0 }, 4, true);
+                eprintln!("rust bodies: {switched} REL bodies switched in for module {id} (text at {:#010x})", text.unwrap_or(0));
+            }
         }
         self.linked.push(LinkedModule { id, header, ok, sections, at_step: self.steps });
     }
