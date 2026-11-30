@@ -22,6 +22,15 @@ mod generated;
 /// Left out: `dMain::main01` (0x800C9F60), which never returns,
 /// and `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked.
 const GATED: &[u32] = &[
+    // Group A: dPyMdlBase_c animation setters (generated) and dRotShake_c::init (HAND_GATED).
+    0x800D_5C10,
+    0x800D_5C90,
+    0x800D_5DD0,
+    0x800D_6550,
+    0x800D_65E0,
+    0x800D_6940,
+    0x800D_69B0,
+    0x800D_F860,
     // KPAD reads (`addr:` adapters): KPADRead, KPADReadEx, KPADiRead.
     0x801E_D3A0,
     0x801E_D3B0,
@@ -14806,6 +14815,29 @@ unsafe fn coin_effect_word(
     nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_80069530(slot))
 }
 
+/// `dRotShake_c::init(short x8)` (`0x800DF860`): 9th integer arg spills to `r1 + 0xA`.
+unsafe fn d_rot_shake_init(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let a9 = nsmbw::platform::read_u16(gprs[1].wrapping_add(0xA) as usize);
+        nsmbw::engine::display::fn_800df860(
+            gprs[3] as usize,
+            gprs[4] as u16,
+            gprs[5] as u16,
+            gprs[6] as u16,
+            gprs[7] as u16,
+            gprs[8] as u16,
+            gprs[9] as u16,
+            gprs[10] as u16,
+            a9,
+        );
+        0
+    })
+}
+
 /// The hand adapters above that are gated like the generated bodies.
 const HAND_GATED: &[(u32, hle_os::NativeBody, bool)] = &[
     (0x8006_A4B0, coin_project, true),
@@ -14814,6 +14846,7 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, bool)] = &[
     (0x8008_8970, actor_place_effect, true),
     (0x8008_8B30, actor_mirror_effect, true),
     (0x8006_9530, coin_effect_word, false),
+    (0x800D_F860, d_rot_shake_init, true),
 ];
 
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
