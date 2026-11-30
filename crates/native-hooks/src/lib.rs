@@ -22,6 +22,15 @@ mod generated;
 /// Left out: `dMain::main01` (0x800C9F60), which never returns,
 /// and `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked.
 const GATED: &[u32] = &[
+    // Skip-31 Group D (2 generated + 6 hand adapters).
+    0x8006_0170,
+    0x8006_E620,
+    0x8007_7470,
+    0x8007_FAD0,
+    0x8008_2410,
+    0x8008_26E0,
+    0x800C_9A60,
+    0x800C_9DF0,
     // KPAD reads (`addr:` adapters): KPADRead, KPADReadEx, KPADiRead.
     0x801E_D3A0,
     0x801E_D3B0,
@@ -14806,14 +14815,150 @@ unsafe fn coin_effect_word(
     nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_80069530(slot))
 }
 
+/// `0x80077470`: `dBg_c::getBgCheckBuff(ushort)` returns a 64-bit pair in `r3:r4`.
+unsafe fn bg_get_bg_check_buff(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let pair = nsmbw::stage::bg::bg_unit_cell_pair(gprs[3] as usize, gprs[4]);
+        hle_os::set_native_r4(pair as u32);
+        (pair >> 32) as u32
+    })
+}
+
+/// `0x8007FAD0`: `dBg_ctr_c::set` takes 10 int args (`r3..r10`, `*(u8*)(r1+0xb)`, `*(u32*)(r1+0xc)`).
+unsafe fn bg_ctr_set(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let p9 = nsmbw::platform::read_u8(gprs[1].wrapping_add(0xb) as usize);
+        let p10 = nsmbw::platform::read_u32(gprs[1].wrapping_add(0xc) as usize);
+        nsmbw::stage::bg_ctr::fn_8007fad0(
+            gprs[3],
+            gprs[4],
+            gprs[5] as usize,
+            gprs[6] as usize,
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            p9,
+            p10,
+        );
+        0
+    })
+}
+
+/// `0x80082410`: `bgTex_c::create` takes 9 int args (`r3..r10`, `*(u16*)(r1+0xa)`) and returns `1`.
+unsafe fn bg_tex_create(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let a9 = nsmbw::platform::read_u16(gprs[1].wrapping_add(0xa) as usize);
+        nsmbw::stage::bg_tex::bg_tilemap_init(
+            gprs[3] as usize,
+            gprs[4] as u16,
+            gprs[5] as u16,
+            gprs[6] as i32,
+            gprs[7] as i32,
+            gprs[8] as i32,
+            gprs[9] as i32,
+            gprs[10] as usize,
+            a9,
+        )
+    })
+}
+
+/// `0x800826E0`: `bgTex_c::GetBufferOffset(void)` returns two `f32` words in `r3:r4`.
+unsafe fn bg_tex_get_buffer_offset(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    _gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let pair = nsmbw::stage::bg_tex::bg_scene_camera_limits();
+        hle_os::set_native_r4(pair[1].to_bits());
+        pair[0].to_bits()
+    })
+}
+
+/// `0x800C9A60`: `LytTextBox_c::setMessage(MsgRes_c*, ulong, ulong, long, ...)` (varargs).
+unsafe fn lyt_text_box_set_message(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let gpr = [gprs[8], gprs[9], gprs[10]];
+        let fpr = [
+            fprs[1][0], fprs[2][0], fprs[3][0], fprs[4][0],
+            fprs[5][0], fprs[6][0], fprs[7][0], fprs[8][0],
+        ];
+        nsmbw::framework::lyt_text_box::fn_800c9a60(
+            gprs[3],
+            gprs[4],
+            gprs[5],
+            gprs[6],
+            gprs[7],
+            gpr,
+            fpr,
+            gprs[1].wrapping_add(8),
+        );
+        0
+    })
+}
+
+/// `0x800C9DF0`: `LytTextBox_c::setText(const wchar_t*, long, ...)` (varargs).
+unsafe fn lyt_text_box_set_text(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let gpr = [gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]];
+        let fpr = [
+            fprs[1][0], fprs[2][0], fprs[3][0], fprs[4][0],
+            fprs[5][0], fprs[6][0], fprs[7][0], fprs[8][0],
+        ];
+        nsmbw::framework::lyt_text_box::fn_800c9df0(
+            gprs[3],
+            gprs[4],
+            gprs[5],
+            gpr,
+            fpr,
+            gprs[1].wrapping_add(8),
+        );
+        0
+    })
+}
+
+#[derive(Copy, Clone)]
+enum HandKind {
+    Word,
+    Void,
+    Pair,
+}
+
 /// The hand adapters above that are gated like the generated bodies.
-const HAND_GATED: &[(u32, hle_os::NativeBody, bool)] = &[
-    (0x8006_A4B0, coin_project, true),
-    (0x8009_4370, coin_kira_remove, true),
-    (0x8009_4390, bluecoin_kira_remove, true),
-    (0x8008_8970, actor_place_effect, true),
-    (0x8008_8B30, actor_mirror_effect, true),
-    (0x8006_9530, coin_effect_word, false),
+const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
+    (0x8006_A4B0, coin_project, HandKind::Void),
+    (0x8009_4370, coin_kira_remove, HandKind::Void),
+    (0x8009_4390, bluecoin_kira_remove, HandKind::Void),
+    (0x8008_8970, actor_place_effect, HandKind::Void),
+    (0x8008_8B30, actor_mirror_effect, HandKind::Void),
+    (0x8006_9530, coin_effect_word, HandKind::Word),
+    (0x8007_7470, bg_get_bg_check_buff, HandKind::Pair),
+    (0x8007_FAD0, bg_ctr_set, HandKind::Void),
+    (0x8008_2410, bg_tex_create, HandKind::Word),
+    (0x8008_26E0, bg_tex_get_buffer_offset, HandKind::Pair),
+    (0x800C_9A60, lyt_text_box_set_message, HandKind::Void),
+    (0x800C_9DF0, lyt_text_box_set_text, HandKind::Void),
 ];
 
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
@@ -14872,12 +15017,12 @@ pub fn install(system: &mut System) {
             }
         }
     }
-    for &(addr, body, void) in HAND_GATED {
+    for &(addr, body, kind) in HAND_GATED {
         if (all || GATED.contains(&addr)) && !skipped(addr) {
-            if void {
-                system.register_native_void(addr, body);
-            } else {
-                system.register_native(addr, body);
+            match kind {
+                HandKind::Void => system.register_native_void(addr, body),
+                HandKind::Word => system.register_native(addr, body),
+                HandKind::Pair => system.register_native_pair(addr, body),
             }
         }
     }
