@@ -29,6 +29,7 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
+- Ryan's AI, since 2026-11-29: REL module `d_basesNP`.
 
 ## Current state (keep this true)
 
