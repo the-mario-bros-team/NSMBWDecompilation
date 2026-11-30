@@ -288,8 +288,8 @@ pub unsafe fn fn_806122f0() {}
 /// medium - the count-leading-zeros fold is literal; the queried value's
 /// meaning is `// inferred:` from [`fn_8064bcd0`].
 pub unsafe fn fn_80612310(screen: usize) {
-    let vtable = platform::read_u32(0x8042_A440) as usize;
-    let value = call0_ret(platform::read_u32(vtable + 0x10) as usize) as i32;
+    let manager = platform::read_u32(0x8042_A440) as usize;
+    let value = vmethod0(manager, 0x10) as i32;
     // observed: Ghidra spells the test `countLeadingZeros(value - 1) >> 5`,
     // which is true only when `value == 1`.
     if value.wrapping_sub(1).leading_zeros() >> 5 != 0 {

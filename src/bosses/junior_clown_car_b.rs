@@ -744,9 +744,9 @@ pub unsafe fn fn_8069b750(this: usize) {
     // observed: the export's `(double)` casts hide two float-returning slots.
     let owner = actor_method0(this, 0x2DC) as usize;
     let probe = platform::read_u32(owner + 0x5F8) as usize;
-    let mut visible = call0_ret(ptr_at(probe + 0x0C)) != 0;
+    let mut visible = vmethod0(probe, 0x0C) != 0;
     if !visible {
-        visible = call0_ret(ptr_at(probe + 0x10)) != 0;
+        visible = vmethod0(probe, 0x10) != 0;
     }
     if visible {
         actor_method0(this, 0x380);
@@ -762,8 +762,8 @@ pub unsafe fn fn_8069b750(this: usize) {
             platform::write_u32(this + 0x360, state + 1);
             // observed: +0x738 object, its +0x60 vtable, slot +0x6C returns the
             // character byte pointer.
-            let reader = ptr_at(ptr_at(carried as usize + 0x738) + 0x60);
-            let byte_ptr = call0_ret(ptr_at(reader + 0x6C)) as usize;
+            let reader = ptr_at(carried as usize + 0x738);
+            let byte_ptr = actor_method0(reader, 0x6C) as usize;
             let character = platform::read_u8(byte_ptr);
             let target = actor_method0(this, 0x2DC) as usize;
             platform::write_u32(target + 0x7A4, character as u32);
@@ -778,7 +778,7 @@ pub unsafe fn fn_8069b750(this: usize) {
             if armed {
                 let owner = actor_method0(this, 0x2DC) as usize;
                 let sub = platform::read_u32(owner + 0x5F8) as usize;
-                if call0_ret(ptr_at(sub + 0x0C)) == 0 {
+                if vmethod0(sub, 0x0C) == 0 {
                     abi_call1!(crate::platform::rel(0x8069_A370), this);
                 } else {
                     actor_method1(this, 0xD4, crate::platform::rel(0x8082_B6F0));
@@ -791,8 +791,8 @@ pub unsafe fn fn_8069b750(this: usize) {
                 let ok = retry != 0 && abi_call1!(crate::platform::rel(0x806A_3D60), retry) != 0;
                 if ok {
                     // observed: r3 still holds `retry`.
-                    let reader = ptr_at(ptr_at(retry as usize + 0x738) + 0x60);
-                    let byte_ptr = call0_ret(ptr_at(reader + 0x6C)) as usize;
+                    let reader = ptr_at(retry as usize + 0x738);
+                    let byte_ptr = actor_method0(reader, 0x6C) as usize;
                     let character = platform::read_u8(byte_ptr);
                     let target = actor_method0(this, 0x2DC) as usize;
                     platform::write_u32(target + 0x7A4, character as u32);

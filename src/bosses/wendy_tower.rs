@@ -264,8 +264,8 @@ pub unsafe fn fn_80c4b9f0(actor: usize) {
     );
     platform::call1(0x800A_B9F0, actor as u32);
 
-    let has_flag =
-        vcall0(actor + 0x5F8, 0xC) != 0 || vcall0(actor + 0x5F8, 0x10) != 0;
+    let probe = platform::read_u32(actor + 0x5F8) as usize;
+    let has_flag = vcall0(probe, 0xC) != 0 || vcall0(probe, 0x10) != 0;
     let table = platform::read_u32(actor + 0x754) as usize;
     let entry = if has_flag { table + 0x14 } else { table + 0x24 };
     let horizontal = platform::read_f32(entry);

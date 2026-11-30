@@ -99,13 +99,13 @@ pub unsafe fn fn_80c10610(actor: usize) {
             );
             if platform::read_u16(actor + 0x500) == 0 {
                 platform::write_u16(actor + 0x100, 0);
-                vcall0(actor + 0x60, 0x5F0);
+                vcall1(actor + 0x60, 0x5F0, actor as u32);
                 platform::write_u32(actor + 0x360, 4);
             }
         }
         4 => {
             if platform::read_u16(actor + 0x500) == 0 {
-                vcall0(actor + 0x60, 0x5FC);
+                vcall1(actor + 0x60, 0x5FC, actor as u32);
                 platform::write_u32(actor + 0x360, 5);
             }
         }
@@ -264,7 +264,7 @@ pub unsafe fn fn_80c0f830(actor: usize) {
     platform::write_u8(actor + 0x348, side);
     platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x80C5_76DC)));
 
-    let scale = vcall0(actor + 0x60, 0x520) as i16;
+    let scale = vcall1(actor + 0x60, 0x520, actor as u32) as i16;
     let direction = platform::read_u8(0x8042_C1A0 + side as usize) as i8;
     platform::write_u32(actor + 0x794, 1);
     platform::write_u16(actor + 0x102, (direction as i32 * scale as i32) as i16 as u16);
@@ -782,7 +782,7 @@ pub unsafe fn fn_80c0f3d0(actor: usize) {
         platform::read_u16(actor + 0x102).wrapping_add(platform::read_u16(actor + 0xAC0)),
     );
 
-    vcall0(actor + 0x60, 0x570);
+    vcall1(actor + 0x60, 0x570, actor as u32);
     vcall1(actor + 0x60, 0x544, actor as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);

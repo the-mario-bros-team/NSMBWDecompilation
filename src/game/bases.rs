@@ -2767,10 +2767,9 @@ pub(crate) unsafe fn vmethod1(obj: usize, slot: usize, arg: u32) -> u32 {
 /// medium - table/factory meaning is inferred from the expression shape.
 #[inline]
 pub(crate) unsafe fn player_actor(index: usize) -> usize {
-    let manager = ptr_at(0x8042_A028 + 4 + index * 4);
-    let vtable = ptr_at(manager + 0x5C);
-    let factory = ptr_at(vtable + 0x28);
-    call0_ret(factory) as usize
+    let table = ptr_at(0x8042_A028);
+    let manager = ptr_at(table + 4 + index * 4);
+    vmethod0(manager + 0x5C, 0x28) as usize
 }
 
 // ---------------------------------------------------------------------------
@@ -27527,7 +27526,7 @@ pub unsafe fn fn_806bc4f0(object: usize, name: usize) -> bool {
 pub unsafe fn fn_806be160(actor: usize) -> i32 {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let function = platform::read_u32(vtable + 0x404) as usize;
-    let angle = call0_ret(function) as u16 as i16;
+    let angle = abi_call1!(function, actor as u32) as u16 as i16;
     let variant = platform::read_u8(actor + 0x348) as usize;
     let facing = platform::read_u8(0x8042_C1A0 + variant) as i8 as i32;
     (facing * angle as i32) as i16 as i32
@@ -44877,8 +44876,7 @@ pub unsafe fn fn_806d64d0(actor: usize) -> bool {
 /// printed without arguments and r3 is assumed to still hold `actor`.
 pub unsafe fn fn_806d6610(actor: usize) {
     if platform::read_u8(actor + 0xF04) != 0 {
-        let function = ptr_at(ptr_at(actor + 0x3F4) + 0x1C);
-        call0_ret(function);
+        vmethod0(actor + 0x3F4, 0x1C);
     }
     if platform::read_u8(actor + 0xF05) != 0 {
         vmethod0(actor + 0x498, 0x14);
@@ -45038,8 +45036,7 @@ pub unsafe fn fn_806d6d50(actor: usize) -> u32 {
 /// medium - the slot and the constant return are literal; the export prints the
 /// indirect call without arguments, so `r3` is assumed to still hold `actor`.
 pub unsafe fn fn_806d6e00(actor: usize) -> u32 {
-    let function = ptr_at(ptr_at(actor + 0x3F4) + 0x14);
-    call0_ret(function);
+    vmethod0(actor + 0x3F4, 0x14);
     1
 }
 
@@ -71516,7 +71513,7 @@ pub unsafe fn fn_80668840(actor: usize, free: i32) -> usize {
 pub unsafe fn fn_80669230(actor: usize) -> usize {
     let slot = platform::read_u8(actor + 0x766) as i8;
     if slot >= 0 && slot < 4 {
-        let player = player_actor(slot as usize);
+        let player = platform::call1(0x8005_F900, slot as u32) as usize;
         if player != 0
             && (platform::read_u32(0x8042_9CA8) & (1u32 << (slot as u32))) != 0
         {
@@ -84433,9 +84430,7 @@ pub unsafe fn fn_80749180() -> usize {
 /// literal; the export prints no arguments for the virtual, so no receiver is
 /// assumed here.
 pub unsafe fn fn_80749250(actor: usize) -> u32 {
-    let object = ptr_at(actor + 0x394);
-    let function = ptr_at(object + 0x10);
-    call0_ret(function);
+    vmethod0(actor + 0x394, 0x10);
     1
 }
 

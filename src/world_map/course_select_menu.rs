@@ -323,9 +323,8 @@ pub unsafe fn fn_8060d5e0() -> u32 {
 /// are identified only by offset.
 pub unsafe fn fn_8060d620(actor: usize) -> u32 {
     if platform::read_u8(actor + 0x271) != 0 {
-        let interface = platform::read_u32(actor + 0x208) as usize;
         // observed: the interface slot +0x10 takes only its receiver.
-        platform::call0(platform::read_u32(interface + 0x10) as usize);
+        vmethod0(actor + 0x208, 0x10);
         // unknown: 0x800C9560 resets the layout's animation state.
         abi_call1!(0x800C_9560, actor + 0x70);
         let vtable = platform::read_u32(actor + 0x78) as usize;

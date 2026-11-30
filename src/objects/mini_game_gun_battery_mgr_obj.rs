@@ -394,8 +394,8 @@ pub unsafe fn fn_806f9060(actor: usize) {
         let timer = platform::read_i32(actor + 0xEC) - 1;
         platform::write_i32(actor + 0xEC, timer);
         if timer < 1 {
-            let vtable = platform::read_u32(0x8042_A440) as usize;
-            let value = call0_ret(platform::read_u32(vtable + 0x10) as usize) as i32;
+            let manager = platform::read_u32(0x8042_A440) as usize;
+            let value = vmethod0(manager, 0x10) as i32;
             // observed: `countLeadingZeros(value - 1) >> 5` is the `value == 1`
             // test, spelled the way Ghidra prints it.
             if value.wrapping_sub(1).leading_zeros() >> 5 != 0 {

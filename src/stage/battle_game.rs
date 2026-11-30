@@ -34,11 +34,11 @@ use crate::game::bases::*;
 /// medium - the count-leading-zeros test is literal; its player-count meaning
 /// is `// inferred:` from the surrounding wager code.
 pub unsafe fn fn_8064bcd0(this: usize) {
-    let vtable = platform::read_u32(0x8042_A440) as usize;
-    let value = call0_ret(platform::read_u32(vtable + 0x10) as usize) as i32;
+    let manager = platform::read_u32(0x8042_A440) as usize;
+    let value = vmethod0(manager, 0x10) as i32;
     // observed: Ghidra spells the test `countLeadingZeros(value - 1) >> 5`.
     if value.wrapping_sub(1).leading_zeros() >> 5 != 0 {
-        platform::write_u32(0x8042_9CF8, platform::read_u32(0x8042_9CF8) | 9);
+        platform::write_u8(0x8042_9CF8, platform::read_u8(0x8042_9CF8) | 9);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_8050));
     }
 }

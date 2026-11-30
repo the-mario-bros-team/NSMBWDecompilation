@@ -2175,7 +2175,7 @@ pub(crate) unsafe fn int_to_double(value: u32, bias: f64) -> f64 {
 pub(crate) unsafe fn vcall0(vtable_object: usize, slot: usize) -> u32 {
     let vtable = platform::read_u32(vtable_object) as usize;
     let function = platform::read_u32(vtable + slot) as usize;
-    call0_ret(function)
+    platform::call1(function, vtable_object as u32)
 }
 
 /// Calls vtable slot `slot` with one argument.
@@ -2901,7 +2901,8 @@ pub unsafe fn fn_80c37df0(actor: usize) -> u32 {
     platform::write_u32(actor + 0xE74, created);
 
     let child = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
-    let child_value = f32::from_bits(vcall0(child + 0x60, 0x288)) as f64;
+    let child_fn = platform::read_u32(platform::read_u32(child + 0x60) as usize + 0x288) as usize;
+    let child_value = crate::platform::guest_fn!(child_fn, fn(u32) -> f32)(child as u32) as f64;
 
     platform::write_u32(actor + 0xAF0, crate::platform::rel(0x80C5_8540)); // s_Wm_le_shelltail
     platform::write_u32(actor + 0xE6C, crate::platform::rel(0x80C6_6238));
@@ -4427,7 +4428,7 @@ pub unsafe fn fn_80c120d0(actor: usize) {
 /// queries are printed without their argument, so they are translated as
 /// no-argument calls.
 pub unsafe fn fn_80c07870(actor: usize) {
-    let source = vcall0(actor + 0x60, 0x658) as usize;
+    let source = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
     let mut position = crate::platform::GuestLocal::new( [
         platform::read_f32(source + 0xAC),
         platform::read_f32(source + 0xB0),
@@ -5049,7 +5050,8 @@ pub unsafe fn fn_80c0ac50(x: f64, y: f64, actor: usize) -> bool {
 /// are printed without arguments.
 pub unsafe fn fn_80c0b2c0(actor: usize) -> i32 {
     let mut active = true;
-    if vcall0(actor + 0x5F8, 0xC) == 0 && vcall0(actor + 0x5F8, 0x10) == 0 {
+    let probe = platform::read_u32(actor + 0x5F8) as usize;
+    if vcall0(probe, 0xC) == 0 && vcall0(probe, 0x10) == 0 {
         active = false;
     }
     if active {
@@ -9827,12 +9829,9 @@ pub unsafe fn fn_80c53f90(actor: usize, notify: i32) {
     platform::write_f32(crate::platform::rel(0x80C7_1178), platform::read_f32(crate::platform::rel(0x80C7_1178)) + zero);
 
     if notify != 0 {
-        // unknown: the export prints no argument for slot `+0x4C`; the actor
-        // is the receiver by convention. The field at `+4` is the vtable
-        // pointer itself, so the slot is read directly.
         let vtable = platform::read_u32(actor + 4) as usize;
         let function = platform::read_u32(vtable + 0x4C) as usize;
-        platform::call0(function);
+        platform::call1(function, actor as u32);
     }
 }
 
@@ -10362,7 +10361,7 @@ pub unsafe fn fn_80c0add0(actor: usize, mode: u32) {
                         let second = platform::read_u32(actor + 0x1168) as usize;
                         vcall2(first + 0x60, 0x284, first as u32, second as u32);
                         let second = platform::read_u32(actor + 0x1168) as usize;
-                        vcall0(second + 0x60, 0x280);
+                        vcall1(second + 0x60, 0x280, second as u32);
                         platform::write_f32(
                             actor + 0x11AC,
                             platform::read_f32(actor + 0x11AC)
@@ -10387,7 +10386,7 @@ pub unsafe fn fn_80c0add0(actor: usize, mode: u32) {
                 + (step as f64 * offset as f64) as f32;
             platform::write_f32(effect + 0xB0, y);
             platform::write_u32(effect + 0xB4, z);
-            vcall0(effect + 0x60, 0x288);
+            vcall1(effect + 0x60, 0x288, effect as u32);
             index += 1;
             cursor = platform::read_u32(cursor + 8) as usize;
         }

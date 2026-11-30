@@ -449,7 +449,7 @@ pub unsafe fn fn_807afbd0(this: usize, free: i32) -> usize {
 /// `v == 1`, the same idiom as [`fn_8064bcd0`] at `+0x394`.
 pub unsafe fn fn_807afef0(this: usize) {
     let manager = ptr_at(0x8042_A440);
-    let value = call0_ret(ptr_at(ptr_at(manager) + 0x10)) as i32;
+    let value = vmethod0(manager, 0x10) as i32;
     // observed: Ghidra spells the test `countLeadingZeros(value - 1) >> 5`.
     if value.wrapping_sub(1).leading_zeros() >> 5 != 0 {
         vmethod1(this + 0x74, 0x18, crate::platform::rel(0x8083_3A60));

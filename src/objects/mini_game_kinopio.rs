@@ -111,7 +111,7 @@ pub unsafe fn fn_806fa310(actor: usize) {
     // mode/owner count. Ghidra prints `countLeadingZeros(x - 1) >> 5 != 0`,
     // which is its form of `x == 1`.
     let manager = ptr_at(0x8042_A440);
-    let mode = call0_ret(ptr_at(manager + 0x10)) as i32;
+    let mode = vmethod0(manager, 0x10) as i32;
     if mode == 1 {
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_EDC8u32));

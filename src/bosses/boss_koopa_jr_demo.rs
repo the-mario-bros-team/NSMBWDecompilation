@@ -43,7 +43,7 @@ pub unsafe fn fn_80662d30(actor: usize) {
         if fn_80663180(actor, slot as u32) == 0 {
             platform::write_u32(actor + 0x408 + slot * 4, 0);
         } else {
-            let player = player_actor(slot);
+            let player = platform::call1(0x8005_F900, slot as u32) as usize;
             platform::write_u32(actor + 0x408 + packed * 4, player as u32);
             packed += 1;
         }

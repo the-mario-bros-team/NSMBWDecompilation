@@ -2037,7 +2037,7 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
     platform::write_f32(this + 0x768, base);
 
     // virtual call on the object stored at +0x60.
-    vcall0(this + 0x60, 0x390);
+    vcall1(this + 0x60, 0x390, this as u32);
 
     // observed: five entries, three words each, at 0x80C61480.
     let count = platform::read_i32(crate::platform::rel(0x80C6_147C));

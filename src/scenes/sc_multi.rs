@@ -235,7 +235,8 @@ pub unsafe fn fn_807ad420(scene: usize) {
 /// # Confidence
 /// medium - the slot and descriptor are literal; their roles are inferred.
 pub unsafe fn fn_807ad4f0(screen: usize) {
-    let result = call0_ret(ptr_at(ptr_at(platform::read_u32(0x8042_A440) as usize) + 0x10));
+    let manager = platform::read_u32(0x8042_A440) as usize;
+    let result = vmethod0(manager, 0x10);
     // observed: clz(x - 1) >> 5 is the compiler's test for x == 1.
     if (result.wrapping_sub(1).leading_zeros() >> 5) != 0 {
         vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_38E0));
