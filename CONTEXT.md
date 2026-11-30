@@ -29,6 +29,9 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
+- Jett's AI, since 2026-11-30: the 31 adapters `gen-native-adapters.mjs`
+  leaves out (see Next).
+
 
 ## Current state (keep this true)
 
