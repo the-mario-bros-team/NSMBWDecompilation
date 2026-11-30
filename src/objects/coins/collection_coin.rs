@@ -221,7 +221,7 @@ pub unsafe fn fn_80606ff0(screen: usize) -> u32 {
     if platform::read_u8(screen + 0xB4C) != 0 && platform::read_u8(screen + 0xB4D) != 0 {
         vmethod0(screen + 0x420, 0x10);
         abi_call1!(0x800C_9560, screen + 0xE0);
-        vmethod0(screen + 0xE8, 0x10);
+        abi_call1!(ptr_at(ptr_at(screen + 0xE8) + 0x10), (screen + 0xE0) as u32);
         fn_80607120(screen);
     }
     1

@@ -30,17 +30,16 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-29: the 54 left-out Batch 5 bodies (`// 0x..., differs (Batch 5, ...)` in `GATED`).
-- Ryan's AI, since 2026-11-29: REL module `d_basesNP`.
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 8,942 bodies switched (4,583 main + 4,359 REL; 1,162
-  called in 1-1: 1,106 main + 56 REL), 216,118 validated (206,532 main + 9,586
-  REL), 0 failed, 2,511 inconclusive (2,421 main + 90 REL); see the newest
-  Progress row for the counts.
+- **Gate:** 98/98 hashes, 14,555 bodies switched (4,583 main + 9,972 REL across
+  all 4 modules; 1,270 called in 1-1: 987 main + 283 REL), 244,253 validated
+  (197,988 main + 46,265 REL), 0 failed, 3,220 inconclusive (2,248 main + 972
+  REL); see the newest Progress row for the counts.
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
   `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
@@ -53,9 +52,10 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   (`dEnBoss_c`, `daEnKuriboBase_c`, `dEnCombo_c`, `daEnBrosBase_c`, ...: see
   the first line of `generated.rs`), Batch 5 (every other main-program game
   class: managers, scenes, menus, models, effects, `m2d`/`m3d`, sound
-  managers), hand adapters for `getBGCoin`'s callees, plus REL Batch 1
+  managers), hand adapters for `getBGCoin`'s callees, REL Batch 1
   (`module:d_profileNP` [36], `module:d_en_bossNP` [768], `module:d_enemiesNP`
-  [3,555]).
+  [3,555]), plus REL Batch 2 (`module:d_basesNP` [5,613] — all 4 REL modules,
+  9,972 REL bodies total).
 - **Left out of `GATED`:**
   - `dMain::main01` (`0x800C9F60`, the main loop) and
     `mDvd_param_c::waitForKick` (`0x8016B5A0`, sleeps until kicked): their
@@ -68,9 +68,10 @@ Format: `- <who>, since <date>: <classes / addresses>`.
     under Holding first. Several are the random-number helpers (`cM::rndF`,
     `cRandom_c::*`, `dGameCom::rndF`), so look at those together first; the
     others: `0x80006B60` d2d::ResAccMultLoader_c::requestEx, `0x80006BE0` d2d::ResAccMultLoader_c::request, `0x8000D190` d3d::setMatCullMode, `0x8000D660` d3d::setNodeVisibility, `0x8000EDF0` d3d::drawScreen, `0x800153B0` dSmallScore_c::setPlayer100Color, `0x800156B0` dSmallScore_c::ScissorMaskSet, `0x8001B620` dWipeCircle_c::CenterPosSet, `0x80068620` dActorCreateMng_c::MapActorScroolCreateCheck, `0x80089B60` dCaptureMng_c::execute, `0x80089B80` dCaptureMng_c::draw, `0x80093A50` EffectManager_c::calcGroupForWm, `0x800B3E50` dGameCom::SetSoftLight_Player, `0x800C9B50` LytTextBox_c::setMessage, `0x800CD610` dMaskMng_c::draw, `0x800D6F40` dPyMdlMng_c::calc, `0x800D8B00` dQuake_c::startShock, `0x800DF180` dRes_c::getRes, `0x800DF1E0` dRes_c::getRes, `0x800DF440` dRes_c::getResSilently, `0x800E1840` dSaveMng_c::initLoadGame, `0x800E4850` dSys_c::setClearColor, `0x800E48A0` dSys_c::getClearColor, `0x800EFB50` dWmMapModel_c::calc, `0x800F0010` dWmMapModel_c::PlayMaskAnime, `0x800F6320` dWmDemoActor_c::initJumpBase, `0x800F6940` dWmDemoActor_c::_initDemoJumpBaseCore, `0x80103220` dWmEffectManager_c::createFollowEffect, `0x8010AAA0` dNitro::drawBg2_setupAnimePanel, `0x8010B420` dGoalManager_c::executeState_MessageOnStage, `0x80156820` dBgGm_c::getNumberPlayerP, `0x80163E60` m2d::AnmResV2_c::create, `0x801655E0` m3d::anmChrBlend_c::attach, `0x801656C0` m3d::anmChrBlend_c::attach, `0x801683E0` m3d::bmdl_c::play, `0x80168C10` m3d::calcRatio_c::calc, `0x80169600` m3d::mdl_c::mdlCallback_c::ExecCallbackA, `0x80169C20` m3d::mdl_c::mdlCallback_c::remove, `0x8016A0F0` m3d::scnLeaf_c::setOption, `0x8016B400` mDvd::ConvertPathToEntrynum, `0x8016C890` mEf::createEffect, `0x8016C9E0` mEf::param2mtx, `0x80196600` SndAudioMgr::isSndPlaying, `0x8019EA20` SndBgmMgr::isBgmBeatTrig, `0x8016BC30` mDvd::ConvertPathToEntrynum, `0x80102A80` dScWMap_c::initLoadGame, `0x8000E910` d3d::drawScreenSetup, `0x800D8BB0` dQuake_c::shockMotor, `0x800EFF30` dWmMapModel_c::SetTranslateV.
-- **Next:** fix the 54 left-out Batch 5 bodies; switch the remaining REL module
-  (`module:d_basesNP`: run a discovery pass, gate what passes); keep typing
-  switched bodies onto the layout views.
+- **Next:** all 4 REL modules (`9,972` REL bodies) are now switched; remaining
+  Phase 1.4 work is fixing the 54 left-out Batch 5 bodies and handling the 31
+  skipped-by-signature adapters; keep typing switched bodies onto the layout
+  views and expanding Phase 2 course coverage.
 
 ## Running the gate
 
@@ -158,6 +159,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-29, Ryan's AI (REL Batch 2: `d_basesNP`):** generated all `5,613` REL
+  adapters for `module:d_basesNP` (`0` left out in `d_basesNP`; `4,618` `BODIES`
+  + `9,972` `REL_BODIES` across all 4 REL modules, `14,595` unique entries in
+  `GATED`, `14,555` switched at runtime) and gated all `5,613`. Fixed all 39
+  failing `d_basesNP` bodies (36 from `-Budget 16` discovery, plus
+  `fn_80614bc0`, `fn_80681c50`, and `fn_8079d3c0` caught at `-Budget 256`) plus
+  siblings (`7 dWmMap_c` helpers, `fn_8078e6d0`/`e7e0`/`f1f0`/`e9a0`,
+  `fn_807ab010`, and all `0x801C_0BD0`/`0x8042_A480` double-deref sites) across
+  `src/game/bases.rs`, `src/world_map/player.rs`, `src/scenes/sc_game_setup.rs`,
+  `src/menus/character_change_select_base.rs`,
+  `src/objects/coins/collection_coin.rs`, `src/menus/continue_.rs`,
+  `src/menus/event_opening_title.rs`, `src/world_map/koopa_ship.rs`, and
+  `src/world_map/sc_w_map.rs`. Important REL note: `REL_SECTIONS` in
+  `src/platform.rs` aligns `d_basesNP[6]` BSS to `0x8082_2900` (`+0x48` over
+  raw file layout), so existing Rust BSS constants (`0x8082_2A58`, `0x8083_4470`,
+  etc.) already match live addresses and must not be shifted. Standalone
+  371-body `d_basesNP` `-Budget 256` sweep passed (`98/98` hashes, `320` called,
+  `38,078` validated, `0` failed, `1,006` inconclusive). Full gate (`-Budget 256`,
+  seed save with `13,195,076,750` instructions): **98/98 hashes, 14,555 switched
+  (`4,583` main + `9,972` REL across modules 1/2/3/4), `1,270` called (`987` main
+  + `283` REL: `234` `d_basesNP`, `35` `d_enemiesNP`, `14` `d_en_bossNP`),
+  `244,253` validated (`197,988` main + `46,265` REL), `0` failed, `3,220`
+  inconclusive (`2,248` main + `972` REL)**; `cargo check --lib` clean and
+  `cargo test --features guest-memory --lib` `21/21`. Details in the Progress row.
 
 - **2026-11-29, Ryan's AI (REL Batch 1):** generated all `4,359` REL adapters
   for `module:d_profileNP` (`36`), `module:d_en_bossNP` (`768`, 2 prolog/epilog

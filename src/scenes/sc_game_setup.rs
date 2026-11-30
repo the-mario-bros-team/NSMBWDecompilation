@@ -205,7 +205,7 @@ pub unsafe fn fn_807aabb0(object: usize, free: i32) -> usize {
 /// from the copy pattern.
 pub unsafe fn fn_807aadd0(actor: usize) {
     let plane = platform::read_u32(crate::platform::rel(0x807D_0738));
-    for i in 0..4usize {
+    for i in 0..3usize {
         let block = platform::read_u32(actor + 0xDC + i * 4) as usize;
         if platform::read_u8(block + 0xE49) != 0 {
             let dest = platform::read_u32(block + 0xDDC) as usize;
@@ -296,11 +296,8 @@ pub unsafe fn fn_807aaf40() {
 
     for i in 1..4usize {
         if abi_call1!(0x800B_4710, i as u32) == 0 {
-            let manager = platform::read_u32(managers + (i - 1) * 4) as usize;
-            let factory = ptr_at(ptr_at(manager + 8) + 0x5C);
-            // observed: the factory is called with no arguments and returns an
-            // actor view.
-            let object = call0_ret(factory) as usize;
+            let manager = platform::read_u32(managers + 4 + i * 4) as usize;
+            let object = vmethod0(manager + 0x5C, 0x28) as usize;
             let matches = vmethod1(object, 0x10, 0x8037_1870);
             platform::write_u32(
                 screen + 0x388 + (i - 1) * 4,
@@ -335,7 +332,7 @@ pub unsafe fn fn_807aaf40() {
 /// medium - the virtual slots and descriptor are literal; their roles are
 /// inferred from the surrounding screen.
 pub unsafe fn fn_807ab010(screen: usize) {
-    let result = call0_ret(ptr_at(ptr_at(platform::read_u32(0x8042_A440) as usize) + 0x10));
+    let result = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
     // observed: clz(x - 1) >> 5 is the compiler's test for x == 1.
     if (result.wrapping_sub(1).leading_zeros() >> 5) != 0 {
         vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_3620));
@@ -503,7 +500,7 @@ pub unsafe fn fn_807ab290() {
 /// # Confidence
 /// medium - the slot and descriptor are literal; their roles are inferred.
 pub unsafe fn fn_807ab2d0(screen: usize) {
-    let result = call0_ret(ptr_at(ptr_at(platform::read_u32(0x8042_A440) as usize) + 0x10));
+    let result = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
     // observed: clz(x) >> 5 is the compiler's test for x == 0.
     if (result.leading_zeros() >> 5) != 0 {
         vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_36A0));
@@ -758,7 +755,7 @@ pub unsafe fn fn_807abb10() {
 /// high - byte-for-byte the [`fn_807ab010`] shape with an extra `+0x108` mode
 /// test selecting the second descriptor.
 pub unsafe fn fn_807ab3a0(screen: usize) {
-    let result = call0_ret(ptr_at(ptr_at(platform::read_u32(0x8042_A440) as usize) + 0x10));
+    let result = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
     // observed: clz(x - 1) >> 5 is the compiler's test for x == 1.
     if (result.wrapping_sub(1).leading_zeros() >> 5) != 0 {
         if platform::read_u8(screen + 0x108) == 0 {

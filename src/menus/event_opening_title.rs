@@ -243,7 +243,7 @@ pub unsafe fn fn_80614b40(screen: usize) {
 /// medium - the two guards and the descriptor are literal; `0x7F1F` is
 /// `// inferred:` to be a button mask.
 pub unsafe fn fn_80614bc0(screen: usize) {
-    if platform::read_u32(0x8042_8730) == 0x2EE {
+    if platform::read_u16(0x8042_8730) == 0x2EE {
         let view = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(view, 0x20, 0x7F1F) != 0 {
             vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_3FF0));

@@ -689,47 +689,53 @@ pub unsafe fn fn_80795d00(actor: usize) {
     match kind {
         0 => {
             let mut panel = 0u32;
-            if abi_call1!(0x802B_9210, 0x284) != 0 {
-                panel = call0_ret(crate::platform::rel(0x80C5_1CE0));
+            let alloc = abi_call1!(0x802B_9210, 0x284);
+            if alloc != 0 {
+                panel = abi_call1!(crate::platform::rel(0x80C5_1CE0), alloc);
             }
             platform::write_u32(actor + 0x29C, panel);
         }
         1 => {
             let mut panel = 0u32;
-            if abi_call1!(0x802B_9210, 0x288) != 0 {
-                panel = call0_ret(crate::platform::rel(0x80C5_1E80));
+            let alloc = abi_call1!(0x802B_9210, 0x288);
+            if alloc != 0 {
+                panel = abi_call1!(crate::platform::rel(0x80C5_1E80), alloc);
             }
             platform::write_u32(actor + 0x29C, panel);
             platform::write_u32(actor + 0x240, 2);
         }
         2 => {
             let mut panel = 0u32;
-            if abi_call1!(0x802B_9210, 0x288) != 0 {
-                panel = call0_ret(crate::platform::rel(0x80C5_37C0));
+            let alloc = abi_call1!(0x802B_9210, 0x288);
+            if alloc != 0 {
+                panel = abi_call1!(crate::platform::rel(0x80C5_37C0), alloc);
             }
             platform::write_u32(actor + 0x29C, panel);
             platform::write_u32(actor + 0x240, 5);
         }
         3 => {
             let mut panel = 0u32;
-            if abi_call1!(0x802B_9210, 0x284) != 0 {
-                panel = call0_ret(crate::platform::rel(0x80C5_52F0));
+            let alloc = abi_call1!(0x802B_9210, 0x284);
+            if alloc != 0 {
+                panel = abi_call1!(crate::platform::rel(0x80C5_52F0), alloc);
             }
             platform::write_u32(actor + 0x29C, panel);
             platform::write_u32(actor + 0x240, 2);
         }
         4 => {
             let mut panel = 0u32;
-            if abi_call1!(0x802B_9210, 0x288) != 0 {
-                panel = call0_ret(crate::platform::rel(0x80C5_55C0));
+            let alloc = abi_call1!(0x802B_9210, 0x288);
+            if alloc != 0 {
+                panel = abi_call1!(crate::platform::rel(0x80C5_55C0), alloc);
             }
             platform::write_u32(actor + 0x29C, panel);
             platform::write_u32(actor + 0x240, 5);
         }
         _ => {
             let mut panel = 0u32;
-            if abi_call1!(0x802B_9210, 0x284) != 0 {
-                panel = call0_ret(crate::platform::rel(0x80C5_5490));
+            let alloc = abi_call1!(0x802B_9210, 0x284);
+            if alloc != 0 {
+                panel = abi_call1!(crate::platform::rel(0x80C5_5490), alloc);
             }
             platform::write_u32(actor + 0x29C, panel);
         }
@@ -800,7 +806,7 @@ pub unsafe fn fn_80795d00(actor: usize) {
             );
         }
     }
-    platform::write_u32(0x8042_A248, 0);
+    platform::write_u8(0x8042_A248, 0);
 }
 
 /// Draws one player label into the panel's text block.
@@ -1206,7 +1212,7 @@ pub unsafe fn fn_80798b10(this: usize, key: u32) -> u32 {
     } else if abi_call2!(crate::platform::rel(0x8079_A690), this, id) == 0 {
         result = 1;
     } else {
-        let record = abi_call2!(crate::platform::rel(0x8077_4FA0), scene, id);
+        let record = abi_call3!(crate::platform::rel(0x8077_4FA0), scene, id, key);
         let index = platform::read_u32(scene + 0x338C) as usize;
         let name = abi_call2!(0x800F_56B0, scene + index * 0x16518 + 0x3394, record) as usize;
         if platform::read_u8(name) == b'W' as u8 && platform::read_u8(name + 2) != b'S' as u8 {
@@ -1663,7 +1669,11 @@ pub unsafe fn fn_807995a0(this: usize) {
 /// high - the signed guard and both results are literal.
 pub unsafe fn fn_807995c0(this: usize) -> u32 {
     if platform::read_i32(this + 0x234) >= 0 {
-        abi_call1!(crate::platform::rel(0x8077_5100), platform::read_u32(0x8042_A18C))
+        abi_call2!(
+            crate::platform::rel(0x8077_5100),
+            platform::read_u32(0x8042_A18C),
+            platform::read_u32(this + 0x234)
+        )
     } else {
         0x2A
     }
@@ -1785,17 +1795,17 @@ pub unsafe fn fn_80799750(this: usize) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let id = platform::read_u32(this + 0x22C);
     let index = platform::read_u32(scene + 0x338C) as usize;
-    abi_call2!(0x800F_56B0, scene + index * 0x16518 + 0x3394, id);
-    let mut result = call0_ret(0x800F_9970);
+    let name = abi_call2!(0x800F_56B0, scene + index * 0x16518 + 0x3394, id);
+    let mut result = abi_call1!(0x800F_9970, name);
     if result == 0 {
         if abi_call3!(0x800F_57A0, scene + index * 0x16518 + 0x3394, id, 2) == 0
             && fn_8079a5d0(this, id) == 0
-            && fn_80799860(this) == 0
+            && fn_80799860(this, id) == 0
             && fn_8079a4b0(this, id) == 0
         {
             result = 1;
         }
-    } else if result == 1 && fn_80799860(this) != 0 {
+    } else if result == 1 && fn_80799860(this, id) != 0 {
         result = 0;
     }
     result
@@ -1825,11 +1835,11 @@ pub unsafe fn fn_80799750(this: usize) -> u32 {
 /// medium - both guards and the four character tests are literal; the name
 /// pointer comes from the one-argument form of `0x800F56B0`, so its source node
 /// is taken as the current one.
-pub unsafe fn fn_80799860(this: usize) -> u32 {
+pub unsafe fn fn_80799860(this: usize, id: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let index = platform::read_u32(scene + 0x338C) as usize;
     let base = scene + index * 0x16518 + 0x3394;
-    let name = abi_call1!(0x800F_56B0, base) as usize;
+    let name = abi_call2!(0x800F_56B0, base, id) as usize;
     if abi_call3!(0x800F_57C0, base, platform::read_u32(this + 0x22C), 0x400) != 0 {
         return 1;
     }
@@ -2671,8 +2681,8 @@ pub unsafe fn fn_8079b160(this: usize) -> u32 {
         }
     }
     let flags = platform::read_u8(this + 0x2B8);
-    // observed: `cntlzw(flags) >> 5` is 1 exactly when the byte is non-zero.
-    (flags != 0) as u32
+    // observed: `cntlzw(flags) >> 5` is 1 when the byte is zero.
+    (flags == 0) as u32
 }
 
 /// Tests whether the manager state word at `+0x370` equals `3`.
@@ -2808,14 +2818,19 @@ pub unsafe fn fn_8079bac0(_unused: u32, key: usize) -> usize {
 /// # Confidence
 /// medium - the unsigned state test and both call sites are literal; the two
 /// callees' contracts are not described by this REL.
-pub unsafe fn fn_8079b060(this: usize, _unused: u32, source: usize, arg: u32) {
+pub unsafe fn fn_8079b060(this: usize, start_point: u32, source: usize, arg: u32) {
     let state = platform::read_u32(this + 0x250);
     // observed: `addi r0,state,-5` / `cmplwi r0,1` / `bgt` -> states 5 and 6.
     let value = if state.wrapping_sub(5) < 2 {
         platform::read_f32(source + 4)
     } else {
         // unknown: 0x800F6B50 returns the fallback float for `this`.
-        call_f32_1(0x800F_6B50, this as u32)
+        platform::guest_fn!(0x800F_6B50, fn(u32, u32, u32, u32) -> f32)(
+            this as u32,
+            start_point,
+            source as u32,
+            arg,
+        )
     };
     // unknown: 0x800F6C40(value, this, arg) applies the value.
     call_f32_u32x2(0x800F_6C40, value, this as u32, arg);
@@ -3009,7 +3024,7 @@ pub unsafe fn fn_80797d30(this: usize) {
             } else {
                 let index = abi_call1!(crate::platform::rel(0x8079_AF60), this) as i32;
                 if platform::read_i32(this + 0x23C) == index
-                    && abi_call1!(crate::platform::rel(0x8079_8B10), this) != 0
+                    && abi_call2!(crate::platform::rel(0x8079_8B10), this, index as u32) != 0
                 {
                     platform::write_u32(this + 0xAC, platform::read_u32(this + 0x2C4));
                     platform::write_u32(this + 0xB0, platform::read_u32(this + 0x2C8));
@@ -4032,8 +4047,8 @@ pub unsafe fn fn_8079bf00(this: usize, node: u32, kind: u32) {
                 }
 
                 let course = platform::read_u8(0x8042_A24D) as u32;
-                abi_call2!(0x800F_56B0, table, slot);
-                let value = call0_ret(0x800F_9530) & 0xFF;
+                let name = abi_call2!(0x800F_56B0, table, slot);
+                let value = abi_call1!(0x800F_9530, name) & 0xFF;
                 if abi_call4!(0x800C_E3C0, record, course, value, 0x20) != 0 {
                     platform::write_u8(this + 0x25A, 0);
                     platform::write_u8(this + 0x25B, 0);
@@ -6633,17 +6648,17 @@ pub unsafe fn fn_80797190(this: usize) {
 pub unsafe fn fn_80799b00(this: usize, node: u32, kind: u32) -> i32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
 
-    if fn_80772280(scene, this as u32, kind) == 0 {
+    if fn_80772280(scene, node, kind) == 0 {
         return -1;
     }
-    if fn_80772370(scene, this as u32, kind) == 0 {
+    if fn_80772370(scene, node, kind) == 0 {
         return -1;
     }
 
-    let record = abi_call3!(crate::platform::rel(0x8077_2300), scene, this, kind) as usize;
+    let record = abi_call3!(crate::platform::rel(0x8077_2300), scene, node, kind) as usize;
     let mut id = platform::read_u32(record + 0x4C);
 
-    if fn_80775150(scene) != 0 && fn_8079a4b0(this, id) == 0 {
+    if fn_80775150(scene, id) != 0 && fn_8079a4b0(this, id) == 0 {
         let mut previous = node;
         loop {
             let mut index = 0u32;
@@ -6654,7 +6669,7 @@ pub unsafe fn fn_80799b00(this: usize, node: u32, kind: u32) -> i32 {
                     if previous != candidate {
                         previous = id;
                         id = candidate;
-                        if fn_80775150(scene) == 0 || fn_8079a4b0(this, candidate) != 0 {
+                        if fn_80775150(scene, candidate) == 0 || fn_8079a4b0(this, candidate) != 0 {
                             return candidate as i32;
                         }
                         break;
@@ -7351,16 +7366,18 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         }
         0xB => {
             let mut carrier = abi_call2!(0x8010_1630, manager, peer);
-            if vmethod1(this, 0x84, carrier) == 0 {
+            if abi_call2!(ptr_at(ptr_at(this + 0x60) + 0x84), this as u32, carrier) == 0 {
                 carrier = abi_call1!(0x8010_1630, manager);
-                vmethod2(this, 0x70, carrier, 0);
+                abi_call3!(ptr_at(ptr_at(this + 0x60) + 0x70), this as u32, carrier, 0);
             } else {
                 carrier = abi_call1!(0x8010_1630, manager);
-                vmethod1(this, 0x78, carrier);
+                abi_call2!(ptr_at(ptr_at(this + 0x60) + 0x78), this as u32, carrier);
             }
         }
         0xC => {
-            fn_8079f390(this);
+            platform::in_frame(crate::platform::rel(0x8079_F390u32), || {
+                fn_8079f390(this);
+            });
         }
         0x1A => {
             platform::write_u32(this + 0x1FC, platform::read_u32(this + 0xAC));
@@ -7509,7 +7526,10 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             platform::write_u32(hud + 0x608, 0);
             platform::write_u32(platform::read_u32(0x8042_9F7C) as usize + 0x370, 1);
             let scene = platform::read_u32(0x8042_A18C) as usize;
-            platform::write_u32(this + 0x2E0, fn_80775080(scene) as u32);
+            platform::write_u32(
+                this + 0x2E0,
+                fn_80775080(scene, platform::read_u32(this + 0x22C)) as u32,
+            );
             if platform::read_i32(this + 0x1AC) < 0 {
                 let mut mode = call0_ret(0x8010_0970);
                 if platform::read_u8(0x8042_A24D) == 2 {
@@ -7792,7 +7812,7 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             platform::write_f32(this + 0x1FC, point[0]);
             platform::write_f32(this + 0x200, point[1]);
             platform::write_f32(this + 0x204, point[2]);
-            vmethod0(this, 0x68);
+            abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
         }
         0x66 => {
             abi_call2!(0x8010_0F90, this, 1);
@@ -7800,7 +7820,7 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         0x6C => {
             let carrier = abi_call2!(0x8010_1630, manager, peer);
             fn_8079ec40(this, carrier as i32);
-            vmethod0(this, 0x68);
+            abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
         }
         0x6E => {
             let carrier = abi_call2!(0x8010_1630, manager, peer);
@@ -7898,7 +7918,7 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         }
         0x87 => {
             if call0_ret(0x800F_DF40) != 0 {
-                vmethod1(this, 0x78, 4);
+                abi_call2!(ptr_at(ptr_at(this + 0x60) + 0x78), this as u32, 4u32);
                 let slot = platform::read_u32(this + 0x1D0) as usize;
                 abi_call4!(
                     0x8010_4FD0,
@@ -7926,13 +7946,13 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         }
         0x97 => {
             if call0_ret(0x800F_CB50) == 0 {
-                vmethod0(this, 0x68);
+                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
             } else {
                 let mode = platform::read_u8(0x8042_A24D);
                 let board = platform::read_u32(0x8042_9F7C) as usize;
                 let character = platform::read_u8(board + mode as usize + 0x395);
                 if character == b'*' {
-                    vmethod0(this, 0x68);
+                    abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
                 } else {
                     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
                     abi_call3!(
@@ -7979,9 +7999,9 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             let mode = platform::read_u8(0x8042_A24D);
             let board = platform::read_u32(0x8042_9F7C) as usize;
             if platform::read_u8(board + mode as usize + 0x395) == b'*' {
-                vmethod0(this, 0x68);
+                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
             } else if call0_ret(0x800F_CB50) == 0 {
-                vmethod0(this, 0x68);
+                abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
             } else {
                 let hud = platform::read_u32(0x8042_A284) as usize;
                 platform::write_u32(hud + 0x604, 7);
@@ -8580,12 +8600,14 @@ pub unsafe fn fn_8079d3c0(this: usize, state: u32) {
                 platform::write_f32(this + 0xC0, platform::read_f32(this + 0xB4));
                 platform::write_u16(this + 0x102, 0);
                 let interface = platform::read_u32(this + 0x1D0) as usize;
-                fn_8079ee70(
-                    platform::read_u32(this + 0x22C),
-                    (this + 0xAC) as u32,
-                    platform::read_u8(interface + 0x151) as u32,
-                    platform::read_u8(interface + 0x152) as u32,
-                );
+                platform::in_frame(crate::platform::rel(0x8079_EE70u32), || {
+                    fn_8079ee70(
+                        platform::read_u32(this + 0x22C),
+                        (this + 0xAC) as u32,
+                        platform::read_u8(interface + 0x151) as u32,
+                        platform::read_u8(interface + 0x152) as u32,
+                    );
+                });
                 actor_method0(this, 0x68);
             }
         }
@@ -8653,12 +8675,12 @@ pub unsafe fn fn_807962b0(this: usize) {
     } else {
         // unknown: 0x801002C0 is `void` in Rust; the caller keeps the r3 left
         // by its tail call 0x800F53A0, which is what the ABI wrapper returns.
-        let id = abi_call2!(0x8010_02C0, scene, crate::platform::rel(0x8081_B7CCu32));
+        let id = abi_call2!(0x8010_02C0, scene, 0x8042_A248u32);
         platform::write_u32(this + 0x22C, id);
         let table = scene + platform::read_i32(scene + 0x338C) as usize * 0x16518 + 0x3394;
         if abi_call3!(0x800F_57A0, table, id, 0x400) != 0 {
             platform::write_u32(this + 0x27C, 2);
-        } else if fn_80775150(scene) != 0 {
+        } else if fn_80775150(scene, id) != 0 {
             platform::write_u32(this + 0x27C, 1);
         }
     }
@@ -8694,13 +8716,16 @@ pub unsafe fn fn_807962b0(this: usize) {
 
     // unknown: 0x800F9840 maps a route node to a character kind, 0x800FA9C0 to
     // an area/node classifier; both verdicts are literal.
-    let character = abi_call1!(0x800F_9840, fn_80775100(scene)) as i32;
+    let character = abi_call1!(
+        0x800F_9840,
+        fn_80775100(scene, platform::read_u32(this + 0x22C))
+    ) as i32;
     if character != 11 {
         let area = platform::read_u8(0x8042_A24D) as u32;
         let kind = abi_call3!(
             0x800F_A9C0,
             area,
-            fn_80775100(scene),
+            fn_80775100(scene, platform::read_u32(this + 0x22C)),
             platform::read_u32(this + 0x22C)
         ) as i32;
         if kind != 8 && kind != 0 {
@@ -8809,7 +8834,7 @@ pub unsafe fn fn_807962b0(this: usize) {
         abi_call5!(0x800F_2A00, 0x2AA, this, 0, 0, 0);
     }
 
-    let size = scale * platform::read_f32(0x8032_D3B4);
+    let size = scale * platform::read_f32(0x8031_D3B4);
     platform::write_f32(this + 0xDC, size);
     platform::write_f32(this + 0xE0, size);
     platform::write_f32(this + 0xE4, size);
@@ -8823,7 +8848,7 @@ pub unsafe fn fn_807962b0(this: usize) {
         let kind = abi_call3!(
             0x800F_A9C0,
             platform::read_u8(0x8042_A24D) as u32,
-            fn_80775100(scene),
+            fn_80775100(scene, platform::read_u32(this + 0x22C)),
             platform::read_u32(this + 0x22C)
         );
         if kind == 0 || kind == 1 || kind == 6 || kind == 8 {
@@ -8835,7 +8860,10 @@ pub unsafe fn fn_807962b0(this: usize) {
     platform::write_f32(this + 0xBC, platform::read_f32(this + 0xB0));
     platform::write_f32(this + 0xC0, platform::read_f32(this + 0xB4));
     fn_8079bd50();
-    platform::write_u32(this + 0x2E0, fn_80775080(scene) as u32);
+    platform::write_u32(
+        this + 0x2E0,
+        fn_80775080(scene, platform::read_u32(this + 0x22C)) as u32,
+    );
 }
 }
 

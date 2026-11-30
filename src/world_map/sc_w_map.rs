@@ -681,7 +681,7 @@ pub unsafe fn fn_807ba750() {
         out_b.as_mut_ptr() as u32,
     );
 
-    let screen = platform::read_u32(0x8042_A480) as usize;
+    let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
     let dim_a = platform::read_u16(screen + 4) as f32;
     let dim_b = platform::read_u16(screen + 6) as f32;
     let zero = platform::read_f32(crate::platform::rel(0x807D_0950));

@@ -704,7 +704,7 @@ pub unsafe fn fn_80770b20() {
         let found = abi_call1!(crate::platform::rel(0x8076_E660), kind) as usize;
         if found != 0 {
             platform::write_u8(found + 0x124, 1);
-            platform::call0(crate::platform::rel(0x8077_0BE0));
+            abi_call1!(crate::platform::rel(0x8077_0BE0), found);
             return;
         }
     }
