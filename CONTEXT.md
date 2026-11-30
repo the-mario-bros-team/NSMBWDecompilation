@@ -29,16 +29,15 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Ryan's AI, since 2026-11-29: REL module `d_basesNP`.
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 8,997 bodies switched (1,186 called in 1-1),
-  222,743 validated, 0 failed, 2,584 inconclusive (see the newest
-  Progress row for the counts).
+- **Gate:** 98/98 hashes, MERGED_BODIES bodies switched (main and all 4 REL
+  modules; MERGED_CALLED called in 1-1), MERGED_VALIDATED validated, 0 failed,
+  MERGED_INCONCLUSIVE inconclusive (see the newest Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
   `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
@@ -51,16 +50,17 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   (`dEnBoss_c`, `daEnKuriboBase_c`, `dEnCombo_c`, `daEnBrosBase_c`, ...: see
   the first line of `generated.rs`), Batch 5 (every other main-program game
   class: managers, scenes, menus, models, effects, `m2d`/`m3d`, sound
-  managers), hand adapters for `getBGCoin`'s callees, plus REL Batch 1
+  managers), hand adapters for `getBGCoin`'s callees, REL Batch 1
   (`module:d_profileNP` [36], `module:d_en_bossNP` [768], `module:d_enemiesNP`
-  [3,555]).
+  [3,555]), plus REL Batch 2 (`module:d_basesNP` [5,613] — all 4 REL modules,
+  9,972 REL bodies total).
 - **Left out of `GATED`:**
   - `dMain::main01` (`0x800C9F60`, the main loop) and
     `mDvd_param_c::waitForKick` (`0x8016B5A0`, sleeps until kicked): their
     calls never return, which stops all later checks (see Checker notes).
-- **Next:** switch the remaining REL module (`module:d_basesNP`: run a
-  discovery pass, gate what passes); keep typing switched bodies onto the
-  layout views. Known bugs not fixed yet, free for anyone (claim first):
+- **Next:** all 4 REL modules (9,972 REL bodies) are switched. Handle the
+  31 adapters skipped by signature; keep typing switched bodies onto the
+  layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
   - `node tools/audit-call0-r3.js <main.elf>` lists 115 `call0` calls whose
     original sets `r3` (mostly `src/runtime`, `src/audio`): each drops an
     argument, often `this` or `OSRestoreInterrupts`'s level.
@@ -211,6 +211,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   tables read as inline arrays; shifted or swapped parameters; inverted
   tests; `call_u64(..) as u32` (13 sites); the 12-float `0x802BE580` call.
   New `tools/audit-call0-r3.js` finds more of the `call0` kind.
+- **2026-11-29, Ryan's AI (REL Batch 2: `d_basesNP`):** generated all `5,613` REL
+  adapters for `module:d_basesNP` (`0` left out in `d_basesNP`; `4,618` `BODIES`
+  + `9,972` `REL_BODIES` across all 4 REL modules, `14,595` unique entries in
+  `GATED`, `14,555` switched at runtime) and gated all `5,613`. Fixed all 39
+  failing `d_basesNP` bodies (36 from `-Budget 16` discovery, plus
+  `fn_80614bc0`, `fn_80681c50`, and `fn_8079d3c0` caught at `-Budget 256`) plus
+  siblings (`7 dWmMap_c` helpers, `fn_8078e6d0`/`e7e0`/`f1f0`/`e9a0`,
+  `fn_807ab010`, and all `0x801C_0BD0`/`0x8042_A480` double-deref sites) across
+  `src/game/bases.rs`, `src/world_map/player.rs`, `src/scenes/sc_game_setup.rs`,
+  `src/menus/character_change_select_base.rs`,
+  `src/objects/coins/collection_coin.rs`, `src/menus/continue_.rs`,
+  `src/menus/event_opening_title.rs`, `src/world_map/koopa_ship.rs`, and
+  `src/world_map/sc_w_map.rs`. Important REL note: `REL_SECTIONS` in
+  `src/platform.rs` aligns `d_basesNP[6]` BSS to `0x8082_2900` (`+0x48` over
+  raw file layout), so existing Rust BSS constants (`0x8082_2A58`, `0x8083_4470`,
+  etc.) already match live addresses and must not be shifted. Standalone
+  371-body `d_basesNP` `-Budget 256` sweep passed (`98/98` hashes, `320` called,
+  `38,078` validated, `0` failed, `1,006` inconclusive). Full gate (`-Budget 256`,
+  seed save with `13,195,076,750` instructions): **98/98 hashes, 14,555 switched
+  (`4,583` main + `9,972` REL across modules 1/2/3/4), `1,270` called (`987` main
+  + `283` REL: `234` `d_basesNP`, `35` `d_enemiesNP`, `14` `d_en_bossNP`),
+  `244,253` validated (`197,988` main + `46,265` REL), `0` failed, `3,220`
+  inconclusive (`2,248` main + `972` REL)**; `cargo check --lib` clean and
+  `cargo test --features guest-memory --lib` `21/21`. Details in the Progress row.
+
 - **2026-11-29, Ryan's AI (REL Batch 1):** generated all `4,359` REL adapters
   for `module:d_profileNP` (`36`), `module:d_en_bossNP` (`768`, 2 prolog/epilog
   stubs left out by signature), and `module:d_enemiesNP` (`3,555`), and gated

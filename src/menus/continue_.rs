@@ -272,7 +272,7 @@ pub unsafe fn fn_8060a840(screen: usize) {
         let coins = platform::read_u32(0x8035_4E90 + slot * 4);
         platform::write_u32(screen + 0x2B8 + index * 4, coins);
 
-        let present = call0_ret(0x800B_4710);
+        let present = abi_call1!(0x800B_4710, player);
         let pane_index = platform::read_u32(crate::platform::rel(0x807C_68F8) + index * 4) as usize;
         let pane = ptr_at(screen + pane_index * 4 + 0x24C);
         if present == 0 || coins as i32 > 0 {

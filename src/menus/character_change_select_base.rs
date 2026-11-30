@@ -43,7 +43,7 @@ mod from_bases {
 /// high - all stores and calls are visible; vtable addresses are raw data
 /// pointers.
 pub unsafe fn fn_80601d80(object: usize) -> usize {
-    platform::call0(0x8006_C420);
+    abi_call1!(0x8006_C420, object);
     platform::write_u32(object + 0x60, crate::platform::rel(0x807D_1430));
 
     abi_call1!(0x800C_8950, object + 0x90);
