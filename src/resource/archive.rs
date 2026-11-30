@@ -32233,12 +32233,8 @@ pub unsafe fn fn_802c0e30(
             shifted += 1;
             index += 1;
         }
-        if first != 0 {
-            core::ptr::copy_nonoverlapping(
-                stage as *const u8,
-                work as *mut u8,
-                (first as usize) * 4,
-            );
+        for i in 0..(first as usize) {
+            platform::write_u32(work + i * 4, platform::read_u32(stage + i * 4));
         }
     }
 
@@ -32247,13 +32243,15 @@ pub unsafe fn fn_802c0e30(
     let mut y = start;
     while (y & 0xFFFF) < (stop & 0xFFFF) {
         let mut x = 0u32;
-        while x < second {
-            let mut value = crate::platform::GuestLocal::new( platform::read_u32(work + (y as usize) * 4));
+        while (x & 0xFFFF) < second {
+            let mut value = crate::platform::GuestLocal::new(
+                platform::read_u32(work + ((y & 0xFFFF) as usize) * 4),
+            );
             let cell = (value.as_mut_ptr() as *mut u32) as u32;
             if wide {
-                fn_802c1280(tex, y & 0xFFFF, x, cell);
+                fn_802c1280(tex, y & 0xFFFF, x & 0xFFFF, cell);
             } else {
-                fn_802c1280(tex, x, y & 0xFFFF, cell);
+                fn_802c1280(tex, x & 0xFFFF, y & 0xFFFF, cell);
             }
             x += 1;
         }

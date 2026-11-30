@@ -15003,6 +15003,162 @@ unsafe fn d_rot_shake_init(
     })
 }
 
+/// `m3d::create` (`0x801645F0`): 9 integer args (`r3..r10`, `sp+0x08`).
+unsafe fn m3d_create(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let sp = gprs[1] as usize;
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let count_b = nsmbw::platform::read_u32(sp + 8);
+        nsmbw::resource::registry::fn_801645f0(
+            gprs[3],
+            gprs[4],
+            gprs[5] as usize,
+            gprs[6],
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            count_b,
+        )
+    })
+}
+
+/// `m3d::capture_c::captureEx` (`0x80169440`): 10 integer args (`r3..r10`,
+/// `u16` at `sp+0x0A`, `u8` at `sp+0x0F`).
+unsafe fn m3d_capture_ex(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let sp = gprs[1] as usize;
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let arg9 = nsmbw::platform::read_u16(sp + 0x0A) as u32;
+        let arg10 = nsmbw::platform::read_u8(sp + 0x0F) as u32;
+        nsmbw::resource::registry::fn_80169440(
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5],
+            gprs[6],
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            arg9,
+            arg10,
+        );
+        0
+    })
+}
+
+/// `mMtx_c::__ct` (`0x8016EBA0`): `this` in `r3` (preserved as return value),
+/// 8 floats in `f1..f8`, 4 single floats at `sp+0x08..sp+0x14`.
+unsafe fn m_mtx_ctor_12f(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let sp = gprs[1] as usize;
+    let dst = gprs[3] as usize;
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let values = [
+            fprs[1][0] as f32,
+            fprs[2][0] as f32,
+            fprs[3][0] as f32,
+            fprs[4][0] as f32,
+            fprs[5][0] as f32,
+            fprs[6][0] as f32,
+            fprs[7][0] as f32,
+            fprs[8][0] as f32,
+            nsmbw::platform::read_f32(sp + 0x08),
+            nsmbw::platform::read_f32(sp + 0x0C),
+            nsmbw::platform::read_f32(sp + 0x10),
+            nsmbw::platform::read_f32(sp + 0x14),
+        ];
+        nsmbw::resource::registry::fn_8016eba0(dst, values);
+        gprs[3]
+    })
+}
+
+/// `mPrint::MyPrintBase<char>::Register` (`0x8016FD30`): 9 integer args
+/// (`r3..r10`, `sp+0x08`) and 1 float (`f1`).
+unsafe fn m_print_char_register(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let sp = gprs[1] as usize;
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let len = nsmbw::platform::read_u32(sp + 8);
+        nsmbw::resource::registry::fn_8016fd30(
+            gprs[3] as usize,
+            gprs[4] as u16,
+            gprs[5] as u16,
+            gprs[6],
+            gprs[7],
+            gprs[8] as u8,
+            fprs[1][0] as f32,
+            gprs[9] as i32,
+            gprs[10],
+            len,
+        );
+        0
+    })
+}
+
+/// `mPrint::MyPrintBase<wchar_t>::Register` (`0x801704D0`): 9 integer args
+/// (`r3..r10`, `sp+0x08`) and 1 float (`f1`).
+unsafe fn m_print_wchar_register(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let sp = gprs[1] as usize;
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let size = nsmbw::platform::read_u32(sp + 8);
+        nsmbw::ui::menu::fn_801704d0(
+            gprs[3] as usize,
+            gprs[4] as u16,
+            gprs[5] as u16,
+            gprs[6],
+            gprs[7],
+            gprs[8] as u8,
+            gprs[9] as i32,
+            gprs[10],
+            size,
+            fprs[1][0] as f32,
+        );
+        0
+    })
+}
+
+/// `mTexture_c::makeLinearGradient` (`0x802C0E30`): 9 integer args (`r3..r10`,
+/// `u8` at `sp+0x0B`).
+unsafe fn m_texture_make_linear_gradient(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let sp = gprs[1] as usize;
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let whole = nsmbw::platform::read_u8(sp + 0x0B);
+        nsmbw::resource::archive::fn_802c0e30(
+            gprs[3],
+            gprs[4],
+            gprs[5],
+            gprs[6],
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10] as i32,
+            whole,
+        );
+        0
+    })
+}
+
 #[derive(Clone, Copy)]
 enum HandKind {
     Word,
@@ -15027,6 +15183,12 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
     (0x800C_9A60, lyt_text_box_set_message, HandKind::Void),
     (0x800C_9DF0, lyt_text_box_set_text, HandKind::Void),
     (0x800D_F860, d_rot_shake_init, HandKind::Void),
+    (0x8016_45F0, m3d_create, HandKind::Word),
+    (0x8016_9440, m3d_capture_ex, HandKind::Void),
+    (0x8016_EBA0, m_mtx_ctor_12f, HandKind::Word),
+    (0x8016_FD30, m_print_char_register, HandKind::Void),
+    (0x8017_04D0, m_print_wchar_register, HandKind::Void),
+    (0x802C_0E30, m_texture_make_linear_gradient, HandKind::Void),
 ];
 
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
