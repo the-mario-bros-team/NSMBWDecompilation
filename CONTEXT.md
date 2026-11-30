@@ -29,6 +29,7 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
+- Ryan's AI, since 2026-11-30: display.rs call0_r audit + REL indirect call0 / bosses::vcall0 / bases::player_actor audit (including fn_806be160, fn_80c53f90, and fn_80060c10 verification).
 
 
 ## Current state (keep this true)
