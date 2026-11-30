@@ -22,6 +22,10 @@ mod generated;
 /// Left out: `dMain::main01` (0x800C9F60), which never returns,
 /// and `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked.
 const GATED: &[u32] = &[
+    // KPAD reads (`addr:` adapters): KPADRead, KPADReadEx, KPADiRead.
+    0x801E_D3A0,
+    0x801E_D3B0,
+    0x801E_D3C0,
     // Passed once the shadow ran guest calls on the original's stack
     // (`setChange` with `platform::in_frame` around its Rust callee).
     0x8003_8360,

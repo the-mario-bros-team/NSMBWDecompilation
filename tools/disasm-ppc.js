@@ -186,10 +186,10 @@ function dec(w, addr) {
 for (const a of addrs) {
   console.log('===== ' + a.toString(16));
   let n = 0;
-  // read up to 1400 bytes, stop after blr/bctr with depth heuristic (just dump 64 words)
-  const b = readAt(a, 0x500);
+  // LEN words at most (default 60); STOP=0 keeps going past blr/bctr/b.
   const maxw = parseInt(process.env.LEN || '60', 10);
-  for (let i = 0; i < 320; i += 4) {
+  const b = readAt(a, maxw * 4);
+  for (let i = 0; i < maxw * 4; i += 4) {
     const w = b.readUInt32BE(i);
     const text = dec(w, a + i);
     console.log((a + i).toString(16) + ': ' + w.toString(16).padStart(8, '0') + '  ' + text);

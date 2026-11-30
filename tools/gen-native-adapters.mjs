@@ -4,9 +4,12 @@
 // signature. Output: crates/native-hooks/src/generated.rs (do not edit by hand).
 //
 //   node tools/gen-native-adapters.mjs dActor_c dEn_c ... [module:<rel> ...] [not:<class> ...]
+//                                      [addr:<hex> ...]
 //
 // `module:<rel>` (d_profileNP, d_basesNP, d_enemiesNP, d_en_bossNP) adds every
 // function of that REL with a Rust body, except those of the `not:` classes.
+// `addr:<hex>` adds one main-program function with no class (OS/SDK code such
+// as `addr:801ed3c0`).
 // They go to REL_BODIES by their location in the module's text section, and
 // native-hooks switches them in when the module links.
 //
@@ -24,7 +27,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'crates', 'native-hooks', 'src', 'generated.rs');
 const argv = process.argv.slice(2);
-const classes = new Set(argv.filter((a) => !/^(module|not):/.test(a)));
+const classes = new Set(argv.filter((a) => !/^(module|not|addr):/.test(a)));
+const addrs = new Set(argv.filter((a) => a.startsWith('addr:')).map((a) => a.slice(5).toLowerCase().replace(/^0x/, '')));
 const modules = new Set(argv.filter((a) => a.startsWith('module:')).map((a) => a.slice(7)));
 const except = new Set(argv.filter((a) => a.startsWith('not:')).map((a) => a.slice(4)));
 // Each REL's text section (index 1) at its placeholder address: module id, start.
@@ -34,8 +38,8 @@ const REL_TEXT = {
   d_enemiesNP: [3, 0x80a000f0],
   d_en_bossNP: [4, 0x80c000f0],
 };
-if (!classes.size && !modules.size) {
-  console.error('usage: node tools/gen-native-adapters.mjs <class>... [module:<rel>...] [not:<class>...]');
+if (!classes.size && !modules.size && !addrs.size) {
+  console.error('usage: node tools/gen-native-adapters.mjs <class>... [module:<rel>...] [not:<class>...] [addr:<hex>...]');
   process.exit(1);
 }
 
@@ -65,8 +69,8 @@ const bodies = (rustFile) => (fileCache[rustFile] ??= new Map(
 for (const r of rows) {
   const [, module, address, , rustFile, currentName, , display, owner] = r;
   const rel = modules.has(module) && !except.has(owner);
-  if (!rel && (module !== 'main' || !classes.has(owner))) continue;
   const addr = address.replace(/^0x/, '').toLowerCase();
+  if (!rel && (module !== 'main' || !(classes.has(owner) || addrs.has(addr)))) continue;
   if (HAND.has(addr)) continue;
   const m = bodies(rustFile).get(currentName);
   if (!m) { skipped.push(`${address} ${display}: no public body ${currentName}`); continue; }

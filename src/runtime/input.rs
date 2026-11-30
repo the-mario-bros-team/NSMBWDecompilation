@@ -26191,36 +26191,34 @@ pub unsafe fn fn_801edaf0(status_bank: u32, size: u32) {
     platform::call1(WPAD_ARG_HOOK, platform::read_u32(SDA_KPAD_5E60));
 }
 
-/// Forwards to the long WPAD command writer at `0x801ED3C0`.
+/// `KPADReadEx`: [`fn_801ed3c0`] with `keep` set.
 ///
-/// The 8-byte body is `bl 0x801ED3C0; blr`, so every argument register reaches
-/// the callee unchanged. `0x801ED3C0` is still untranslated (see
-/// `docs/COVERAGE_WAVE103_INPUT.md`), so the five words are forwarded by
-/// address.
+/// The body is `li r7,1; b 0x801ED3C0`: the caller's channel, buffer, length
+/// and status pointer pass through and the caller's leading record is kept.
 ///
 /// # Original
 /// - Ghidra: `FUN_801ed3b0` at `0x801ED3B0` (8 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801ed3b0_FUN_801ed3b0.c`
 ///
 /// # Arguments
-/// * `channel`, `record`, `mode` - the three words every caller supplies.
-/// * `arg3`, `arg4` - the remaining two words `0x801ED3C0` declares.
+/// * `channel` - the `0..=3` KPAD channel.
+/// * `buffer` - destination for the `0xB0`-byte status records.
+/// * `length` - maximum number of records to read.
+/// * `status_out` - optional word that receives the result code.
 ///
 /// # Returns
-/// `()`.
+/// The number of records read.
 ///
 /// # Side effects
-/// Exactly those of `0x801ED3C0` (it queues `0x30`-byte command records).
+/// Everything [`fn_801ed3c0`] does.
 ///
 /// # Safety
-/// `record` must be the structure `0x801ED3C0` expects for `channel`.
+/// Same contract as [`fn_801ed3c0`].
 ///
 /// # Confidence
-/// medium - the single call and the return are literal; the argument list is
-/// the callee's five-word signature, which the only caller
-/// (`0x802D71F0`, passing three words) fills.
-pub unsafe fn fn_801ed3b0(channel: u32, record: u32, mode: u32, arg3: u32, arg4: u32) {
-    platform::call5(0x801E_D3C0, channel, record, mode, arg3, arg4);
+/// high - two instructions.
+pub unsafe fn fn_801ed3b0(channel: u32, buffer: u32, length: u32, status_out: u32) -> u32 {
+    platform::call5(0x801E_D3C0, channel, buffer, length, status_out, 1)
 }
 
 /// Refreshes one channel's sensor-bar samples and runs the pointer matcher.
@@ -26832,12 +26830,10 @@ pub unsafe fn fn_801ecad0(block: usize, sample: usize) {
 // and the ring/flush path they feed.
 // ===========================================================================
 
-/// Forwards to the ring-flush routine at `0x801ED3C0`.
+/// `KPADRead`: [`fn_801ed3c0`] with no status pointer and `keep` clear.
 ///
-/// The export is a bare tail call with no visible arguments; the three callers
-/// (for example the console loop at `0x802D71F0`) pass `(channel, buffer,
-/// length)` and expect the buffer to be filled, so the five words are forwarded
-/// unchanged exactly like the sibling [`fn_801ed3b0`].
+/// The body is `li r6,0; li r7,0; b 0x801ED3C0`: the caller's channel, buffer
+/// and length pass through.
 ///
 /// # Original
 /// - Ghidra: `FUN_801ed3a0` at `0x801ED3A0` (12 bytes)
@@ -26845,13 +26841,11 @@ pub unsafe fn fn_801ecad0(block: usize, sample: usize) {
 ///
 /// # Arguments
 /// * `channel` - the `0..=3` KPAD channel.
-/// * `buffer` - destination for the flushed `0xB0`-byte status records.
-/// * `length` - maximum number of records to flush.
-/// * `status_out` - optional word that receives the result code.
-/// * `keep` - non-zero preserves the caller's leading record.
+/// * `buffer` - destination for the `0xB0`-byte status records.
+/// * `length` - maximum number of records to read.
 ///
 /// # Returns
-/// `()`; the status travels through `0x802DCDA4` inside the callee.
+/// The number of records read.
 ///
 /// # Side effects
 /// Everything [`fn_801ed3c0`] does.
@@ -26860,10 +26854,9 @@ pub unsafe fn fn_801ecad0(block: usize, sample: usize) {
 /// Same contract as [`fn_801ed3c0`].
 ///
 /// # Confidence
-/// high - the single call is the whole body; the five-word signature is the
-/// same recovery the sibling forwarder already uses.
-pub unsafe fn fn_801ed3a0(channel: u32, buffer: u32, length: u32, status_out: u32, keep: u32) {
-    platform::call5(0x801E_D3C0, channel, buffer, length, status_out, keep);
+/// high - three instructions.
+pub unsafe fn fn_801ed3a0(channel: u32, buffer: u32, length: u32) -> u32 {
+    platform::call5(0x801E_D3C0, channel, buffer, length, 0, 0)
 }
 
 /// Returns the ring slot for `index`, wrapping the `0x10`-slot inline bank and
@@ -26899,8 +26892,8 @@ unsafe fn kpad_ring_slot(block: usize, index: i32) -> usize {
 /// bytes, and the caller's leading record is restored when `keep` is non-zero.
 ///
 /// # Original
-/// - Removed: the `_restgpr_20` epilogue call (`0x802DCDA4`).
-///   The epilogue `bl` returns no value; the argument it was passed is the routine's `r3` return.
+/// - Removed: the `_restgpr_20` epilogue call (`0x802DCDA4`); `r3` set just
+///   before it is this routine's return value.
 /// - Ghidra: `FUN_801ed3c0` at `0x801ED3C0` (1,836 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801ed3c0_FUN_801ed3c0.c`
 ///
@@ -26914,9 +26907,9 @@ unsafe fn kpad_ring_slot(block: usize, index: i32) -> usize {
 ///   `+0x5E` clear for non-sample records.
 ///
 /// # Returns
-/// `()`; the code is `0` (flushed), `-1` (nothing pending), `-2` (probe
-/// failed), `-3` (link down), `-4` (busy) or `-5` (layer not initialised), and
-/// travels back through `0x802DCDA4`.
+/// The number of records read (`r22`). The status code goes to `status_out`:
+/// `0` (flushed), `-1` (nothing pending), `-2` (probe failed), `-3` (link
+/// down), `-4` (busy) or `-5` (layer not initialised).
 ///
 /// # Side effects
 /// The caller's buffer, the ring status bytes, the block bytes
@@ -26933,14 +26926,15 @@ unsafe fn kpad_ring_slot(block: usize, index: i32) -> usize {
 /// `0xB0`-record layout is `// inferred:` from the two symmetric copies, the
 /// first ring pass leaves its two sentinel words undefined for report kinds
 /// other than `0`, `-2` and `-7` (the export's only consistent reading is the
-/// `0xFFFF` default), and the inner lock pair discards its token in the export.
+/// `0xFFFF` default); the export drops the inner lock pair's level, which the
+/// listing keeps in `r3`.
 pub unsafe fn fn_801ed3c0(
     channel: u32,
     buffer: u32,
     length: u32,
     status_out: u32,
     keep: u32,
-) {
+) -> u32 {
     let block = KPAD_BLOCK_BASE + channel as usize * KPAD_BLOCK_STRIDE;
     let buffer = buffer as usize;
     let mut status: i32 = 0;
@@ -26982,9 +26976,9 @@ pub unsafe fn fn_801ed3c0(
                 platform::call3(MEMCPY, image.as_mut_ptr() as u32, buffer as u32, 0xB0);
 
                 if platform::read_u8(block + 0x13B) > 1 && buffer != 0 && length != 0 {
-                    // observed: the inner pair discards both the token and the
-                    // restore value, so it is called by address.
-                    platform::call0(0x801B_1140);
+                    // observed 0x801ED548..0x801ED754: the inner pair keeps
+                    // the level in `r3` (nothing in between writes it).
+                    let level = call0_ret(0x801B_1140);
                     let ring = platform::read_u8(block + 0x13B) as u32;
                     let count = if length < ring { length } else { ring };
                     let total = platform::read_u32(block + 0x4C0) as i32 + 0x10;
@@ -27042,7 +27036,7 @@ pub unsafe fn fn_801ed3c0(
                         cursor -= 0xB0;
                         left -= 1;
                     }
-                    platform::call0(0x801B_1180);
+                    platform::call1(0x801B_1180, level);
 
                     if platform::read_u8(block + 0x55F) == 1 {
                         // observed: newest record first, each one decoded on
@@ -27227,6 +27221,8 @@ pub unsafe fn fn_801ed3c0(
     if status_out != 0 {
         platform::write_i32(status_out as usize, status);
     }
+    // observed 0x801EDAD4: `mr r3,r22`, the number of records read.
+    copied as u32
 }
 
 /// Forwards the IOS USB error trace when its gate byte is clear.

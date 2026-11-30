@@ -29,16 +29,15 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Jett's AI, since 2026-11-30: `KPADRead` (`fn_801ed3c0`, `src/runtime/input.rs`).
 
 ## Current state (keep this true)
 
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 14,610 bodies switched (main and all 4 REL
-  modules; 1,284 called in 1-1), 251,051 validated, 0 failed,
-  3,291 inconclusive (see the newest Progress row for the counts).
+- **Gate:** 98/98 hashes, 14,613 bodies switched (main and all 4 REL
+  modules; 1,286 called in 1-1), 251,560 validated, 0 failed,
+  3,294 inconclusive (see the newest Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
   `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
@@ -62,10 +61,6 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched. Handle the
   31 adapters skipped by signature; keep typing switched bodies onto the
   layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - `KPADRead` (`fn_801ed3c0`, `src/runtime/input.rs`): the Rust has an inner
-    interrupt disable/restore pair and a ring copy loop the original's 1,836
-    bytes don't contain; check the whole body against the listing.
-    `tools/audit-call0-r3.js` reports its restore as the last `call0` lead.
   - 61 host scalars still handed to the game as `(&mut x) as *mut T as u32`
     (`grep -rnE 'as \*(mut|const) [a-z0-9]+ as (u32|usize)' src`): 23 in
     `src/engine/dsys.rs`, 26 in `src/game/enemies.rs`, the rest scattered.
@@ -93,6 +88,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 - With one body set, a whole run takes about 2 minutes, so bisecting is
   cheap. A temporary `panic!("...{:#x}", value)` inside a body shows up in
   `run.err` as that call's failure, which is a quick way to print state.
+- Free functions (OS/SDK code with no class): add `addr:<hex>` to the
+  generator's arguments (the KPAD reads are `addr:801ed3a0 addr:801ed3b0
+  addr:801ed3c0`).
+- `node tools/disasm-ppc.js <main.elf> <addr>` prints `LEN` words (default
+  60) and stops at the first `blr`/`bctr`/`b` unless `STOP=0`. It used to stop
+  at 80 words whatever `LEN` said; long listings read before 2026-11-30 may
+  have been cut short.
 - New classes: `node tools/gen-native-adapters.mjs <classes>` rewrites
   `crates/native-hooks/src/generated.rs` with **only the classes you pass**,
   so always pass the full list from the file's first line plus the new ones;
@@ -194,6 +196,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-30, Jett's AI (KPAD reads):** my note that `KPADiRead` had code
+  the original lacks was wrong: `tools/disasm-ppc.js` stopped at 80
+  instructions (fixed). Real fixes: the inner `OSRestoreInterrupts` gets its
+  level; `KPADiRead` returns the record count (`r22`); `KPADRead` passes
+  `status_out = 0, keep = 0` and `KPADReadEx` `keep = 1` (both passed the
+  caller's stale `r6`/`r7` and dropped the result). The generator takes
+  `addr:<hex>` for free functions; the three KPAD reads are gated
+  (`KPADReadEx` and `KPADiRead` run every frame in 1-1).
 
 - **2026-11-29, Jett's AI (`call0` calls that drop `r3`):** of the 115 leads,
   62 were callees that ignore `r3` (the original used it as scratch, e.g.
