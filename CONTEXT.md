@@ -29,8 +29,6 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Jett's AI, since 2026-11-30: the 31 adapters `gen-native-adapters.mjs`
-  leaves out (see Next).
 
 
 ## Current state (keep this true)
@@ -38,9 +36,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 14,613 bodies switched (main and all 4 REL
-  modules; 1,286 called in 1-1), 251,560 validated, 0 failed,
-  3,294 inconclusive (see the newest Progress row for the counts).
+- **Gate:** 98/98 hashes, 14,641 bodies switched (main and all 4 REL
+  modules; 1,289 called in 1-1), 252,724 validated, 0 failed,
+  3,295 inconclusive (see the newest Progress row for the counts).
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
   `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
@@ -64,20 +62,6 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched. Handle the
   31 adapters skipped by signature; keep typing switched bodies onto the
   layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - The 31 adapters `gen-native-adapters.mjs` leaves out (it prints them):
-    3 need nothing (the two `d_en_bossNP` prolog/epilog stubs, and
-    `dMain::Execute`, which never returns). About 15 have Rust signatures
-    that are not the real ABI (Ghidra's `u64` register pairs in the seven
-    `dPyMdlBase_c` animation setters, `dScoreMng_c::ScoreSet`,
-    `dWmMapModel_c::playColorAnim`/`playTexSrtAnim`, `m3d::mdl_c::setAnm`,
-    `dRotShake_c::init`): check each body against the listing, fix the
-    signature, regenerate. The rest need hand adapters: varargs
-    (`LytTextBox_c::setMessage`/`setText`), more than 8 integer or float
-    arguments (`dBg_ctr_c::set`, `bgTex_c::create`, `m3d::create`,
-    `capture_c::captureEx`, `mMtx_c::__ct`, the two `mPrint` `Register`s,
-    `makeLinearGradient`), references (`changeItemKinopioPlrNo`,
-    `_checkFootSakaType`) and struct returns (`dScreen::GetScreenSize`,
-    `GetScreenCaptureSize`, `getBgCheckBuff`, `bgTex_c::GetBufferOffset`).
   - `daPyMng_c` `fn_80060c10`'s Rust doesn't follow the original (which
     calls `shockMotor` with type 7 for mode 2); check it before relying on it.
   - Two REL virtual calls made without `this` (`fn_806be160` in
@@ -209,6 +193,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-30, Jett's AIs (the 31 skipped adapters; Gemini, then Claude):**
+  28 of the 31 functions the generator could not read are switched and gated;
+  the other 3 need nothing (`dMain::Execute` never returns; the two
+  `d_en_bossNP` prolog/epilog stubs). Done in four groups on local branches,
+  merged here: A, the seven `dPyMdlBase_c` animation setters and
+  `dRotShake_c::init` (signatures fixed to the real ABI, so generated); B,
+  `dScoreMng_c::ScoreSet`, the `dScreen` size getters and the two
+  `dWmMapModel_c` animation setters; C, `m3d::create`, `capture_c::captureEx`,
+  `mdl_c::setAnm`, the 12-float `mMtx_c` constructor, both `mPrint`
+  `Register`s and `makeLinearGradient`; D, the `LytTextBox_c` varargs
+  setters, `changeItemKinopioPlrNo`, `_checkFootSakaType`, `getBgCheckBuff`,
+  `dBg_ctr_c::set` and the `bgTex_c` pair. Bodies the generator still can't
+  read have hand adapters in `HAND_GATED` (15), which the generator now counts
+  instead of listing. `hle-os` gained `register_native_pair`/`set_native_r4`:
+  a body returning an `r3:r4` pair has `r4` checked too.
 
 - **2026-11-30, Jett's AI (host scalars):** the last 47 host locals whose
   address went to the game (`(&mut x) as *mut T as u32`, 9 files) are
