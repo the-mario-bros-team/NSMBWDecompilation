@@ -86,6 +86,9 @@ pub unsafe fn bg_tilemap_construct(tilemap: usize) -> usize {
 ///   `+0x14`; the only caller passes `&DAT_80377C48`.
 /// - `a9`: `u16` stored at `+0x34`.
 ///
+/// # Returns
+/// Always `1` (`r3 = 1`).
+///
 /// # Side effects
 /// Allocates and zeroes up to two arrays, calls the buffer-owner and flag
 /// helpers, and writes seven fields.
@@ -95,8 +98,10 @@ pub unsafe fn bg_tilemap_construct(tilemap: usize) -> usize {
 /// allocator object; the virtual slot must be callable.
 ///
 /// # Confidence
-/// medium - all stores and calls are observed; the hidden `r4` argument and
-/// the allocator's exact type are inferred from the call site.
+/// high - verified against `0x80082410..0x80082560` disassembly (including the
+/// vtable dereference at `*allocator + 0x14`, the stack `u16` at `r1+0x2A`,
+/// and the `li r3, 1` return).
+#[allow(clippy::too_many_arguments)]
 pub unsafe fn bg_tilemap_init(
     tilemap: usize,
     a2: u16,
@@ -106,7 +111,8 @@ pub unsafe fn bg_tilemap_init(
     fill_a: i32,
     fill_b: i32,
     allocator: usize,
-    a9: u16,) {
+    a9: u16,
+) -> u32 {
     write_u16(tilemap + 0x24, a2);
     write_u16(tilemap + 0x26, a3);
     write_u16(tilemap + 0x34, a9);
@@ -125,11 +131,12 @@ pub unsafe fn bg_tilemap_init(
         0,
     );
     let bytes = width.wrapping_mul(height).wrapping_mul(2) as u32;
-    let allocate = read_u32(allocator + 0x14) as usize;
     let fill_a = if fill_a < 0 {
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 6, 1);
         0
     } else {
+        let vtable = read_u32(allocator) as usize;
+        let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
         write_u32(tilemap + 0x28, array);
         platform::call3(MEMSET_WRAPPER, array, 0, bytes);
@@ -140,6 +147,8 @@ pub unsafe fn bg_tilemap_init(
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 7, 1);
         0
     } else {
+        let vtable = read_u32(allocator) as usize;
+        let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
         write_u32(tilemap + 0x2c, array);
         platform::call3(MEMSET_WRAPPER, array, 0, bytes);
@@ -147,6 +156,7 @@ pub unsafe fn bg_tilemap_init(
         fill_b
     };
     platform::call3(TILEMAP_APPLY_FILLS, tilemap as u32, fill_a as u32, fill_b as u32);
+    1
 }
 
 /// Releases a BG tile map's arrays when it no longer uses the current heap.

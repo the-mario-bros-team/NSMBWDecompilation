@@ -101,19 +101,20 @@ pub unsafe fn fn_800c9e80(this: usize, format: u32, a3: u32, a4: u32, a5: u32) {
 ///
 /// # Arguments
 /// - `this`: `r3`, the animation owner (a pane of the message object).
-/// - `handle`: `r4`, the animation handle.
+/// - `handle`: `r4`, the animation handle (`MsgRes_c*`).
 /// - `start`: `r5`, first frame word; stored at message state `+0x3D0`.
 /// - `end`: `r6`, second frame word; stored at message state `+0x3D4`.
-/// - `tail`: `r7`, the fifth and last named word (`0` at every call site).
+/// - `tail`: `r7`, the fifth and last named word (`long`, arg count).
 /// - `gpr`: `r8..r10`, the remaining register varargs.
 /// - `fpr`: `f1..f8`, the floating-point varargs.
+/// - `overflow_arg_area`: `r1 + 8` at entry (caller's stacked varargs).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the two message-state words, fills the `va_list` save areas on the
-/// stack, and calls the message worker.
+/// Writes the two message-state words, fills the `va_list` save areas in guest
+/// memory, and calls `0x800C9B50(this, handle, start, end, tail, &va_list)`.
 ///
 /// # Safety
 /// The message state pointer at `r13-0x5704` must be live and writable at
@@ -121,10 +122,9 @@ pub unsafe fn fn_800c9e80(this: usize, format: u32, a3: u32, a4: u32, a5: u32) {
 /// integer ABI.
 ///
 /// # Confidence
-/// low - the save areas, the `0x0500_0000` `va_list` word, the two state stores
-/// and the register set are literal, but the export prints the worker call with
-/// no argument list, so the forwarded words are the caller's registers rather
-/// than a proven prototype.
+/// high - verified against `0x800C9A60..0x800C9B00` disassembly: `r8` is the
+/// address of the `va_list` struct `{0x0500_0000, r1_entry + 8, &save}`.
+#[allow(clippy::too_many_arguments)]
 pub unsafe fn fn_800c9a60(
     this: u32,
     handle: u32,
@@ -133,10 +133,11 @@ pub unsafe fn fn_800c9a60(
     tail: u32,
     gpr: [u32; 3],
     fpr: [f64; 8],
+    overflow_arg_area: u32,
 ) {
-    // -0x78: the eight saved GPRs (r3..r10); the eight FPRs follow at -0x58,
-    // which is `reg_save_area + 0x20`, the offset the MSL va_list expects.
-    let mut save = crate::platform::GuestLocal::new( [0u32; 24]);
+    // 0x08(r1): the eight saved GPRs (r3..r10); the eight FPRs follow at
+    // 0x28(r1) (`reg_save_area + 0x20`), the offset the MSL va_list expects.
+    let mut save = crate::platform::GuestLocal::new([0u32; 24]);
     save[0] = this;
     save[1] = handle;
     save[2] = start;
@@ -145,37 +146,32 @@ pub unsafe fn fn_800c9a60(
     save[5..8].copy_from_slice(&gpr);
     let mut index = 0;
     while index < 8 {
-        w112_write_f64(save.as_mut_ptr().add(8 + index * 2) as usize, fpr[index]);
+        let bits = fpr[index].to_bits();
+        save[8 + index * 2] = (bits >> 32) as u32;
+        save[8 + index * 2 + 1] = bits as u32;
         index += 1;
     }
 
-    // -0x18: the va_list {register word, input_arg_area, register_save_area}.
+    // 0x68(r1): the va_list {register word, overflow_arg_area, reg_save_area}.
     // 0x0500_0000 = gpr index 5 (five named words), fpr index 0.
-    let mut va = [0u32; 3];
-    va[0] = 0x0500_0000;
-    // observed: `local_14 = &stack0x00000008` - the caller's stacked arguments.
-    // The reconstruction has no stack-argument area of its own, so it is null.
-    va[1] = 0;
-    va[2] = save.as_mut_ptr() as u32;
-    // The original builds the list for the worker's own `va_arg` reads, which
-    // the export does not show; keeping the block is what makes the save-area
-    // layout literal. Nothing in this reconstruction consumes it.
-    let _ = va;
+    let va = crate::platform::GuestLocal::new([
+        0x0500_0000,
+        overflow_arg_area,
+        save.as_mut_ptr() as u32,
+    ]);
 
     let state = read_u32(W112_G_MESSAGE_STATE) as usize;
     write_u32(state + 0x3D0, start);
     write_u32(state + 0x3D4, end);
 
-    w112_call8(
+    platform::call6(
         W112_CALL_800C9B50,
         this,
         handle,
         start,
         end,
         tail,
-        gpr[0],
-        gpr[1],
-        gpr[2],
+        va.as_mut_ptr() as u32,
     );
 }
 
@@ -188,37 +184,28 @@ pub unsafe fn fn_800c9a60(
 /// The second variadic front-end of the message system. It homes the eight
 /// incoming argument words (`r3..r10`) and the eight argument doubles
 /// (`f1..f8`) into the `va_list` save areas, tags the list `0x0300_0000`
-/// (`gpr = 3`, `fpr = 0`), and calls [`fn_800c9e80`] with the three named words
-/// plus the first two register varargs, which is exactly the five arguments
-/// that formatter takes.
+/// (`gpr = 3`, `fpr = 0`), and calls [`fn_800c9e80`] with
+/// `(this, format, a3, &va_list, 0)`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c9df0` at `0x800C9DF0` (144 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800c9df0_FUN_800c9df0.c`
-/// - observed: the `if ((bool)(in_cr1 >> 1 & 1)) { local_58 = param_1; ... }`
-///   guard, the eight word stores `local_78 .. local_5c = param_9 .. param_16`,
-///   `local_14 = &stack0x00000008`, `local_10 = &local_78`,
-///   `local_18 = 0x3000000`, then `FUN_800c9e80();`.
-/// - observed: `FUN_800c9e80` is already translated here as
-///   `(this, format, a3, a4, a5)`, and the one call site in the image,
-///   `FUN_800c9df0(param_3, auStack_28, 0)` from `0x800B3B60`, passes three
-///   named words - the same count the `0x0300_0000` tag records.
-/// - inferred: with `gpr = 3` the first vararg is `r6`, so the formatter's
-///   `a3/a4/a5` are `r5`, `r6`, `r7`.
+/// - observed: `0x800C9E38: li r7,0`, `0x800C9E40: mr r6,r31` (`r31 = r1+0x68`),
+///   `0x800C9E68: bl 0x800C9E80`.
 ///
 /// # Arguments
 /// - `this`: `r3`, the message/text writer.
 /// - `format`: `r4`, the format string handed to the formatter.
-/// - `a3`: `r5`, first substitution word.
-/// - `gpr`: `r6..r10`, the remaining register varargs; the first two are the
-///   formatter's second and third substitution words.
+/// - `a3`: `r5`, argument count (`long`).
+/// - `gpr`: `r6..r10`, the remaining register varargs.
 /// - `fpr`: `f1..f8`, the floating-point varargs.
+/// - `overflow_arg_area`: `r1 + 8` at entry (caller's stacked varargs).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Fills the `va_list` save areas on the stack, formats into the shared
+/// Fills the `va_list` save areas in guest memory, formats into the shared
 /// `0x80359538` buffer and draws one string through the writer's `+0x80` slot.
 ///
 /// # Safety
@@ -226,40 +213,39 @@ pub unsafe fn fn_800c9a60(
 /// the shared text buffer and the formatter must be live.
 ///
 /// # Confidence
-/// medium - the save areas, the `0x0300_0000` word and the callee are literal,
-/// and the five forwarded words follow from the callee's arity plus the gpr
-/// index in the tag; the export prints the call with no argument list.
+/// high - verified against `0x800C9DF0..0x800C9E80` disassembly: `r6 = &va_list`,
+/// `r7 = 0`, then `bl 0x800C9E80`.
 pub unsafe fn fn_800c9df0(
     this: u32,
     format: u32,
     a3: u32,
     gpr: [u32; 5],
     fpr: [f64; 8],
+    overflow_arg_area: u32,
 ) {
-    // -0x78: the eight saved GPRs; the eight FPRs follow at -0x58.
-    let mut save = crate::platform::GuestLocal::new( [0u32; 24]);
+    // 0x08(r1): the eight saved GPRs; the eight FPRs follow at 0x28(r1).
+    let mut save = crate::platform::GuestLocal::new([0u32; 24]);
     save[0] = this;
     save[1] = format;
     save[2] = a3;
     save[3..8].copy_from_slice(&gpr);
     let mut index = 0;
     while index < 8 {
-        w112_write_f64(save.as_mut_ptr().add(8 + index * 2) as usize, fpr[index]);
+        let bits = fpr[index].to_bits();
+        save[8 + index * 2] = (bits >> 32) as u32;
+        save[8 + index * 2 + 1] = bits as u32;
         index += 1;
     }
 
-    // -0x18: the va_list {register word, input_arg_area, register_save_area}.
+    // 0x68(r1): the va_list {register word, overflow_arg_area, reg_save_area}.
     // 0x0300_0000 = gpr index 3 (three named words), fpr index 0.
-    let mut va = [0u32; 3];
-    va[0] = 0x0300_0000;
-    // observed: `local_14 = &stack0x00000008`; no stack-argument area exists in
-    // the reconstruction, so it stays null.
-    va[1] = 0;
-    va[2] = save.as_mut_ptr() as u32;
-    // Built and never read, exactly as in the export (see [`fn_800c9a60`]).
-    let _ = va;
+    let va = crate::platform::GuestLocal::new([
+        0x0300_0000,
+        overflow_arg_area,
+        save.as_mut_ptr() as u32,
+    ]);
 
-    fn_800c9e80(this as usize, format, a3, gpr[0], gpr[1]);
+    fn_800c9e80(this as usize, format, a3, va.as_mut_ptr() as u32, 0);
 }
 
 // ---------------------------------------------------------------------------

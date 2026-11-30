@@ -1568,7 +1568,8 @@ pub unsafe fn fn_80060110(character: u32) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80060170_FUN_80060170.c`
 ///
 /// # Arguments
-/// - `handle`: slot handle, read *and* written through the pointer.
+/// - `handle`: guest address of the slot handle word (`int&`), read *and*
+///   written through guest memory.
 ///
 /// # Returns
 /// `1` when the handle resolved to an actor whose vtable entry `0xE0` returned
@@ -1579,8 +1580,8 @@ pub unsafe fn fn_80060110(character: u32) -> u32 {
 /// it first, which is why they all keep the handle in a stack word.
 ///
 /// # Safety
-/// `handle` must be dereferenceable; `0x8005F900` must return a live actor (or
-/// zero) for the index.
+/// `handle` must be a readable and writable 4-byte guest address; `0x8005F900`
+/// must return a live actor (or zero) for the index.
 ///
 /// # Confidence
 /// high - the export is literal; only the two early returns needed reading.
@@ -1588,15 +1589,15 @@ pub unsafe fn fn_80060110(character: u32) -> u32 {
 /// [`call_actor_slot1`]. Extent checked against the `blr` at `0x800601D0`:
 /// 100 bytes, matching `functions.tsv`; the four bytes at `0x800601D4` are
 /// padding in front of the untranslated `0x800601E0` getter.
-pub unsafe fn fn_80060170(handle: &mut u32) -> u32 {
-    let actor = fn_8005f900(*handle as usize) as usize;
+pub unsafe fn fn_80060170(handle: usize) -> u32 {
+    let actor = fn_8005f900(platform::read_u32(handle) as usize) as usize;
     if actor == 0 {
         return 0;
     }
     if call_actor_slot1(actor, W210_ALIVE_SLOT) == 0 {
         return 0;
     }
-    *handle = 0;
+    platform::write_u32(handle, 0);
     1
 }
 
@@ -1694,8 +1695,10 @@ pub unsafe fn fn_80060200() -> i32 {
 /// matching `functions.tsv`; the four bytes at `0x80060458` are alignment
 /// padding.
 pub unsafe fn fn_80060250(slot: u32) {
-    let mut handle = slot;
-    fn_80060170(&mut handle);
+    let slot_local = crate::platform::GuestLocal::new(slot);
+    let slot_addr = slot_local.as_mut_ptr() as usize;
+    fn_80060170(slot_addr);
+    let handle = platform::read_u32(slot_addr);
 
     platform::call2(
         W210_SOUND_MANAGER_BUMP_800CE9D0_A,
@@ -1840,8 +1843,10 @@ pub unsafe fn fn_80060250(slot: u32) {
 /// descriptor ids are literal. The real extent is
 /// `0x80060460..0x80060588` (296 bytes, matching `functions.tsv`).
 pub unsafe fn fn_80060460(slot: u32, amount: i32, flag: i32) {
-    let mut handle = slot;
-    fn_80060170(&mut handle);
+    let slot_local = crate::platform::GuestLocal::new(slot);
+    let slot_addr = slot_local.as_mut_ptr() as usize;
+    fn_80060170(slot_addr);
+    let handle = platform::read_u32(slot_addr);
 
     if flag == 1 {
         let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
@@ -1961,8 +1966,10 @@ pub unsafe fn fn_80060590(flag: u32) {
 /// high - the `< 1` guard, the store and the `character == 0` side effect are
 /// literal.
 pub unsafe fn fn_80060600(slot: u32) -> i32 {
-    let mut handle = slot;
-    fn_80060170(&mut handle);
+    let slot_local = crate::platform::GuestLocal::new(slot);
+    let slot_addr = slot_local.as_mut_ptr() as usize;
+    fn_80060170(slot_addr);
+    let handle = platform::read_u32(slot_addr);
 
     platform::call3(
         W210_SOUND_CALL_80195380_A,
@@ -2025,8 +2032,10 @@ pub unsafe fn fn_80060690(amount: i32, slot: u32) {
     platform::write_u32(W88_WORD_80429CC0, value as u32);
 
     if slot < 4 {
-        let mut handle = slot;
-        fn_80060170(&mut handle);
+        let slot_local = crate::platform::GuestLocal::new(slot);
+        let slot_addr = slot_local.as_mut_ptr() as usize;
+        fn_80060170(slot_addr);
+        let handle = platform::read_u32(slot_addr);
         platform::call3(
             W210_SOUND_MANAGER_ADD_800CE950_A,
             platform::read_u32(W18_SOUND_80429FB0),

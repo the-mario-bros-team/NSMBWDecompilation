@@ -143279,6 +143279,18 @@ unsafe fn n_80060110(
     })
 }
 
+/// `daPyMng_c::changeItemKinopioPlrNo( int& )` (`0x80060170`).
+unsafe fn n_80060170(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::py_mng::fn_80060170(gprs[3] as usize) as u32
+    })
+}
+
 /// `daPyMng_c::getCoinAll( void )` (`0x80060200`).
 unsafe fn n_80060200(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -146263,6 +146275,18 @@ unsafe fn n_8006e490(
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
         nsmbw::stage::bc::fn_8006e490(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as u32) as u32
+    })
+}
+
+/// `dBc_c::_checkFootSakaType( float, float, unsigned long*, unsigned long* )` (`0x8006e620`).
+unsafe fn n_8006e620(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::stage::bc::fn_8006e620(fprs[1][0] as f32, fprs[2][0] as f32, gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
     })
 }
 
@@ -185184,6 +185208,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8005_FFB0, n_8005ffb0, Kind::Word),
     (0x8006_0010, n_80060010, Kind::Word),
     (0x8006_0110, n_80060110, Kind::Word),
+    (0x8006_0170, n_80060170, Kind::Word),
     (0x8006_0200, n_80060200, Kind::Word),
     (0x8006_0250, n_80060250, Kind::Void),
     (0x8006_0460, n_80060460, Kind::Void),
@@ -185424,6 +185449,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8006_DE10, n_8006de10, Kind::Word),
     (0x8006_DFC0, n_8006dfc0, Kind::Word),
     (0x8006_E490, n_8006e490, Kind::Word),
+    (0x8006_E620, n_8006e620, Kind::Word),
     (0x8006_E720, n_8006e720, Kind::Word),
     (0x8006_EDB0, n_8006edb0, Kind::Word),
     (0x8006_EF40, n_8006ef40, Kind::Word),

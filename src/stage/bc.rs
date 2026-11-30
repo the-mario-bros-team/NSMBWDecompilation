@@ -6949,31 +6949,33 @@ pub unsafe fn fn_8006e490(x: f32, y: f32, this: usize, flags: u32) -> u32 {
 ///
 /// # Arguments
 /// - `x`, `y`: world point (`f1`, `f2`).
-/// - `this`: gameplay actor, only `+0xEC` (the terrain layer) is read.
-/// - `out_a`: receives the `0x80070C40` mask word.
-/// - `out_b`: receives the `0x80070C60` class word.
+/// - `this`: gameplay actor (`r3`), only `+0xEC` (the terrain layer) is read.
+/// - `out_a`: guest address (`r4`) receiving the `0x80070C40` mask word.
+/// - `out_b`: guest address (`r5`) receiving the `0x80070C60` class word.
 ///
 /// # Returns
 /// The mode `0..=3` described above.
 ///
 /// # Side effects
-/// Two stores through the output pointers only.
+/// Two stores through the guest output pointers only.
 ///
 /// # Safety
-/// `this` must be live and both output pointers writable.
+/// `this` must be live and both guest output addresses writable.
 ///
 /// # Confidence
 /// high - the export and the disassembly agree on every comparison.
-pub unsafe fn fn_8006e620(x: f32, y: f32, this: usize, out_a: &mut u32, out_b: &mut u32) -> u32 {
+pub unsafe fn fn_8006e620(x: f32, y: f32, this: usize, out_a: usize, out_b: usize) -> u32 {
     let layer = platform::read_u8(this + 0xEC) as u32;
     let tile_x = ((x as i32) & 0xFFF0) as u32;
     let tile_y = ((y as i32) & 0xFFF0) as u32;
 
     let solid = platform::call3(FN_80070C40_E, tile_x, tile_y, layer);
-    *out_a = solid;
+    platform::write_u32(out_a, solid);
+    let layer = platform::read_u8(this + 0xEC) as u32;
     let class = platform::call3(FN_80070C60_E, tile_x, tile_y, layer);
-    *out_b = class;
+    platform::write_u32(out_b, class);
 
+    let solid = platform::read_u32(out_a);
     if (solid & 0x20) == 0 {
         if (solid & 0x8899) != 0 {
             return if (solid & 0x0010_0000) != 0 { 3 } else { 1 };
@@ -7073,18 +7075,30 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
     let mut py = -(platform::read_f32(pos + 4) + offset);
     let layer = platform::read_u8(this + 0xEC) as u32;
 
-    let mut a1 = 0u32;
-    let mut b1 = 0u32;
+    let a1_local = crate::platform::GuestLocal::new(0u32);
+    let b1_local = crate::platform::GuestLocal::new(0u32);
+    let a2_local = crate::platform::GuestLocal::new(0u32);
+    let b2_local = crate::platform::GuestLocal::new(0u32);
+    let (a1_addr, b1_addr, a2_addr, b2_addr) = (
+        a1_local.as_mut_ptr() as usize,
+        b1_local.as_mut_ptr() as usize,
+        a2_local.as_mut_ptr() as usize,
+        b2_local.as_mut_ptr() as usize,
+    );
+
+    let mut mode = fn_8006e620(px, py, this, a1_addr, b1_addr);
+    let mut a1 = platform::read_u32(a1_addr);
+    let mut b1 = platform::read_u32(b1_addr);
     let mut a2 = 0u32;
     let mut b2 = 0u32;
-
-    let mut mode = fn_8006e620(px, py, this, &mut a1, &mut b1);
     let mut candidate = py;
     let mut wall = false;
 
     if mode == 0 {
         candidate = ((py as i32) & !0x0F) as f32 + read_f32(F32_SIXTEEN_8042BC58_E);
-        fn_8006e620(px, candidate, this, &mut a2, &mut b2);
+        fn_8006e620(px, candidate, this, a2_addr, b2_addr);
+        a2 = platform::read_u32(a2_addr);
+        b2 = platform::read_u32(b2_addr);
         if (a2 & 0x8899) != 0
             && (platform::read_u32(this + 0x88) & 0x4000) != 0
             && (flags & 0x0001_0000) == 0
@@ -7097,7 +7111,9 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
         }
     } else if mode == 1 || mode == 3 {
         candidate = ((py as i32) & !0x0F) as f32 + read_f32(F32_TWO_8042BC60_E);
-        fn_8006e620(px, candidate, this, &mut a2, &mut b2);
+        fn_8006e620(px, candidate, this, a2_addr, b2_addr);
+        a2 = platform::read_u32(a2_addr);
+        b2 = platform::read_u32(b2_addr);
         if (a2 & 0x20) != 0 && (a2 & 0x8000) != 0 && mode != 3 {
             a2 &= !0x20;
         }
