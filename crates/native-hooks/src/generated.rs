@@ -175696,7 +175696,7 @@ unsafe fn n_80169c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::registry::fn_80169c80(gprs[3] as usize);
+        nsmbw::resource::registry::fn_80169c80(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -175747,6 +175747,19 @@ unsafe fn n_80169d90(
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
         nsmbw::resource::registry::fn_80169d90(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32, gprs[7] as u32, gprs[8] as usize) as u32
+    })
+}
+
+/// `m3d::mdl_c::setAnm( m3d::banm_c&, float )` (`0x80169f80`).
+unsafe fn n_80169f80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::resource::registry::fn_80169f80(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32);
+        0
     })
 }
 
@@ -187677,6 +187690,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8016_9CD0, n_80169cd0, Kind::Word),
     (0x8016_9D20, n_80169d20, Kind::Word),
     (0x8016_9D90, n_80169d90, Kind::Word),
+    (0x8016_9F80, n_80169f80, Kind::Void),
     (0x8016_A000, n_8016a000, Kind::Void),
     (0x8016_A010, n_8016a010, Kind::Void),
     (0x8016_A030, n_8016a030, Kind::Word),

@@ -8442,18 +8442,25 @@ pub unsafe fn fn_80167ba0(value: f64, this: usize, index: i32) {
 }
 
 /// Calls `FUN_80168BD0` on `this + 4`.
+/// Forwards `(this + 4, blend)` to `m3d::calcRatio_c::set` (`0x80168BD0`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80169c80` at `0x80169c80` (8 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80169c80_FUN_80169c80.c`
+/// - Evidence: `main.elf` disassembly (`addi r3,r3,4; b 0x80168bd0`)
+///
+/// # Arguments
+/// - `this` (`r3`): `m3d::mdl_c::mdlCallback_c*` whose embedded `calcRatio_c`
+///   sits at `+0x04`.
+/// - `blend` (`f1`): blend frame count forwarded unchanged to `0x80168BD0`.
 ///
 /// # Safety
-/// `this + 4` must be acceptable to `FUN_80168BD0`.
+/// `this + 4` must be acceptable to `0x80168BD0`.
 ///
 /// # Confidence
-/// high - one literal address computation and call.
-pub unsafe fn fn_80169c80(this: usize) {
-    platform::call1(0x8016_8BD0, (this + 4) as u32);
+/// high - verified against `main.elf` disassembly.
+pub unsafe fn fn_80169c80(this: usize, blend: f32) {
+    let f = crate::platform::guest_fn!(0x8016_8BD0, fn(u32, f32));
+    f((this + 4) as u32, blend);
 }
 
 /// Stores `value` at `this + 0x38`.
@@ -14739,24 +14746,24 @@ pub unsafe fn fn_80168c10(this: usize) {
 ///   0) { FUN_80169c80(param_1,param_2 + 0xc); } FUN_80168280(param_2,param_3);`
 ///
 /// # Arguments
-/// - `token`: two-word token; only `r3` reaches the one-argument `0x80169C80`.
-/// - `object`: destination object.
-/// - `descriptor`: the pane/descriptor being attached.
+/// - `object` (`r3`): `m3d::mdl_c*` (`this`).
+/// - `descriptor` (`r4`): `m3d::banm_c&` being attached.
+/// - `blend` (`f1`): blend frame count forwarded to `0x80169C80` with
+///   `object + 0x0C` when `descriptor`'s `+0x0C` vtable query returns `0`.
 ///
 /// # Side effects
-/// One virtual query and, when it answers zero, one attach call plus one
-/// filing call.
+/// One virtual query and, when it answers zero, one blend-ratio setup call plus
+/// one `m3d::bmdl_c::setAnm` (`0x80168280`) call.
 ///
 /// # Safety
 /// `descriptor` must be a live object with a valid `+0x0C` slot.
 ///
 /// # Confidence
-/// medium - the three calls are literal; that `0x80169C80` takes one argument
-/// is visible in its own export, so the second word of `param_1` is dropped.
-pub unsafe fn fn_80169f80(token: u64, object: usize, descriptor: usize) {
+/// high - verified against `main.elf` disassembly (`r3`/`r4`/`f1`).
+pub unsafe fn fn_80169f80(object: usize, descriptor: usize, blend: f32) {
     let query = platform::read_u32(platform::read_u32(descriptor) as usize + 0x0C) as usize;
     if platform::call1(query, descriptor as u32) == 0 {
-        fn_80169c80(token as u32 as usize);
+        fn_80169c80(object + 0x0C, blend);
     }
     fn_80168280(object, descriptor);
 }
@@ -18398,15 +18405,15 @@ pub unsafe fn fn_801693f0(record: usize, arg2: u32, arg3: u32, arg4: u32) {
 ///   FUN_801c5f40(*(undefined1 *)(iVar2 + 0x19),iVar2 + 0x1a,1,iVar2 + 0x32);`
 ///
 /// # Arguments
-/// - `this`: texture record (the prologue's high word).
-/// - `width`, `height`: size, halved when `halve` is set (the low word is the
-///   width, the first explicit parameter the height).
-/// - `arg4`: source rectangle word for `0x801C59D0`.
-/// - `arg5`: `// unknown:` never read by the export.
-/// - `arg6`: blend word passed to the draw twice.
-/// - `halve`: non-zero to halve both dimensions and set the alpha byte.
-/// - `arg8`: destination word for `0x801C5960`.
-/// - `arg9`, `arg10`: source rectangle halfword and texture filter byte.
+/// - `this` (`r3`): texture record (`m3d::capture_c*`).
+/// - `width` (`r4`), `height` (`r5`): size, halved when `halve` is set.
+/// - `arg4` (`r6`): `_GXTexFmt` for `GXSetTexCopyDst` (`0x801C59D0`).
+/// - `arg5` (`r7`): `_GXTexFmt` forwarded to `GXInitTexObj` (`0x801C6D90`).
+/// - `arg6` (`r8`): `_GXTexFilter` passed twice to `GXInitTexObjLOD` (`0x801C6FF0`).
+/// - `halve` (`r9`): non-zero to halve both dimensions and set mipmap/scale flag.
+/// - `arg8` (`r10`): source X (`u16`) for `GXSetTexCopySrc` (`0x801C5960`).
+/// - `arg9` (`sp+0x0A`): source Y (`u16`) for `GXSetTexCopySrc` (`0x801C5960`).
+/// - `arg10` (`sp+0x0F`): clear flag (`bool`) for `GXCopyTex` (`0x801C6290`).
 ///
 /// # Returns
 /// Nothing.
@@ -18418,8 +18425,8 @@ pub unsafe fn fn_801693f0(record: usize, arg2: u32, arg3: u32, arg4: u32) {
 /// The record must be live and the global display object readable at `+0x19`.
 ///
 /// # Confidence
-/// medium - every call and argument slot is literal; `arg5` is unused and the
-/// graphics callee names are `// inferred:` from their argument shapes.
+/// high - verified against `main.elf` disassembly, including all 8 arguments to
+/// `0x801C6D90` (`r3..r10`).
 pub unsafe fn fn_80169440(
     this: usize,
     width: u32,
@@ -18432,19 +18439,25 @@ pub unsafe fn fn_80169440(
     arg9: u32,
     arg10: u32,
 ) {
-    let _ = arg5; // unknown: the export never reads the fifth parameter.
     let mut w = width;
     let mut h = height;
     if halve != 0 {
         w = (width >> 1) & 0x7FFF;
         h = (height >> 1) & 0x7FFF;
     }
-    platform::call4(
+    let init_tex_obj = crate::platform::guest_fn!(
         W97_FN_801C6D90,
+        fn(u32, u32, u32, u32, u32, u32, u32, u32)
+    );
+    init_tex_obj(
         (this + 4) as u32,
         platform::read_u32(this + 0x24),
         w & 0xFFFF,
         h & 0xFFFF,
+        arg5,
+        0,
+        0,
+        0,
     );
     let zero = platform::read_f32(W97_F32_ZERO_53C0);
     w97_call_f32x3_u32x6(
@@ -18462,7 +18475,7 @@ pub unsafe fn fn_80169440(
     platform::call4(W97_FN_801C5F40, 0, 0, 0, 0);
     platform::call4(W97_FN_801C5960, arg8, arg9 & 0xFFFF, width, height);
     platform::call4(W97_FN_801C59D0, w & 0xFFFF, h & 0xFFFF, arg4, halve & 0xFF);
-    platform::call2(W97_FN_801C6290, platform::read_u32(this + 0x24), arg10);
+    platform::call2(W97_FN_801C6290, platform::read_u32(this + 0x24), arg10 & 0xFF);
     let object = platform::read_u32(platform::read_u32(W97_GLOBAL_DISPLAY_5200) as usize) as usize;
     platform::call4(
         W97_FN_801C5F40,
@@ -19059,11 +19072,12 @@ pub unsafe fn fn_801644f0() {}
 ///   [`fn_80164770`] reads, so this is that factory's initialiser.
 ///
 /// # Arguments
-/// - `param_1`: heap/owner word forwarded to `0x802D2610` and `0x80164500`.
-/// - `heap`: heap the two tables come from (`uVar1`, the prologue's `r4`).
-/// - `colour`: pointer to the 4-byte colour word copied into `local_58`.
-/// - `param_4`..`param_7`: forwarded to [`fn_80164500`].
-/// - `count_a`, `count_b`: entry counts of the two tables.
+/// - `heap` (`r3`): `EGG::Heap*` forwarded to `0x802C1710`, `0x802CB930`,
+///   `0x802B9270`, and `0x80164500`.
+/// - `pixel_fmt` (`r4`): `_GXPixelFmt` forwarded as the 4th arg of `0x802D2610`.
+/// - `colour` (`r5`): pointer to the 4-byte `_GXColor` copied into a stack word.
+/// - `param_4`..`param_7` (`r6`..`r9`): forwarded to `0x80164500`.
+/// - `count_a` (`r10`), `count_b` (`sp+0x08`): entry counts of the two tables.
 ///
 /// # Returns
 /// `1` when the tables and the reader view were built, `0` otherwise.
@@ -19076,12 +19090,10 @@ pub unsafe fn fn_801644f0() {}
 /// `colour` must be readable for four bytes and the heap must be initialised.
 ///
 /// # Confidence
-/// medium - every call, argument slot and guard is literal; the callee roles
-/// are `// inferred:` from their effects, and `local_48`/`local_46` are fields
-/// of the descriptor `0x802C78F0` fills, not uninitialised stack.
+/// high - verified against `main.elf` disassembly (`r3` = heap, `r4` = pixel_fmt).
 pub unsafe fn fn_801645f0(
-    param_1: u32,
     heap: u32,
+    pixel_fmt: u32,
     colour: usize,
     param_4: u32,
     param_5: u32,
@@ -19093,10 +19105,10 @@ pub unsafe fn fn_801645f0(
     if platform::read_u32(W97_GLOBAL_TEXT_TABLE_A) == 0
         || platform::read_u32(W97_GLOBAL_TEXT_TABLE_B) == 0
     {
-        let mut mode = crate::platform::GuestLocal::new( [0u32; 8]);
-        let mut pair_a = crate::platform::GuestLocal::new( [0u16; 2]);
-        let mut pair_b = crate::platform::GuestLocal::new( [0u16; 2]);
-        let mut word = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut mode = crate::platform::GuestLocal::new([0u32; 9]);
+        let mut pair_a = crate::platform::GuestLocal::new([0u16; 2]);
+        let mut pair_b = crate::platform::GuestLocal::new([0u16; 2]);
+        let mut word = crate::platform::GuestLocal::new([0u32; 1]);
         platform::call1(W103_FN_802C78F0, mode.as_mut_ptr() as u32);
         let mode_base = mode.as_ptr() as usize;
         pair_a[0] = platform::read_u16(mode_base + 0x14);
@@ -19109,7 +19121,7 @@ pub unsafe fn fn_801645f0(
             platform::read_u16(mode_base) as u32,
             platform::read_u16(mode_base + 2) as u32,
             word.as_ptr() as u32,
-            param_1,
+            pixel_fmt,
         );
         platform::call3(
             W103_FN_802D0AE0,
@@ -19132,7 +19144,7 @@ pub unsafe fn fn_801645f0(
                 platform::call3(FN_MEMSET, table_b, 0, count_b << 2);
                 if platform::call5(
                     W103_FN_80164500,
-                    param_1,
+                    heap,
                     param_4,
                     param_5,
                     param_6,
@@ -19977,8 +19989,8 @@ pub unsafe fn fn_8016eba0(dst: usize, values: [f32; 12]) {
 /// `len` bytes.
 ///
 /// # Confidence
-/// medium - every field offset, both alignment values, the clear and the copy
-/// are literal; the record's field roles are `// inference:` from their widths.
+/// high - verified against `main.elf` disassembly, including the final list
+/// append (`0x80228DF0`) at `handle + 8`.
 pub unsafe fn fn_8016fd30(
     handle: usize,
     tag: u16,
@@ -20007,6 +20019,7 @@ pub unsafe fn fn_8016fd30(
         platform::write_u8(base + 0x1C, param_6);
         platform::call3(FN_MEMSET, (base + 0x1D) as u32, 0, len);
         platform::call3(MEMCPY, (base + 0x1D) as u32, source, len);
+        platform::call2(0x8022_8DF0, (handle + 8) as u32, record);
     }
 }
 
