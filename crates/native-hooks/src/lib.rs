@@ -22,6 +22,13 @@ mod generated;
 /// Left out: `dMain::main01` (0x800C9F60), which never returns,
 /// and `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked.
 const GATED: &[u32] = &[
+    // Skip-31 Group B: dScoreMng_c::ScoreSet, dScreen::GetScreenSize/GetScreenCaptureSize,
+    // dWmMapModel_c::playColorAnim/playTexSrtAnim.
+    0x800E_20A0,
+    0x800E_2580,
+    0x800E_28A0,
+    0x800E_F890,
+    0x800E_F940,
     // KPAD reads (`addr:` adapters): KPADRead, KPADReadEx, KPADiRead.
     0x801E_D3A0,
     0x801E_D3B0,
@@ -14806,14 +14813,49 @@ unsafe fn coin_effect_word(
     nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_80069530(slot))
 }
 
+/// `0x800E2580`: `dScreen::GetScreenSize(void)` returns two `f32`s in `r3:r4`.
+unsafe fn d_screen_get_screen_size(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    _gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let pair = nsmbw::engine::dsys::fn_800e2580();
+        hle_os::set_native_r4(pair as u32);
+        (pair >> 32) as u32
+    })
+}
+
+/// `0x800E28A0`: `dScreen::GetScreenCaptureSize(void)` returns two `f32`s in `r3:r4`.
+unsafe fn d_screen_get_screen_capture_size(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    _gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let pair = nsmbw::engine::dsys::fn_800e28a0();
+        hle_os::set_native_r4(pair as u32);
+        (pair >> 32) as u32
+    })
+}
+
+#[derive(Clone, Copy)]
+enum HandKind {
+    Word,
+    Void,
+    Pair,
+}
+
 /// The hand adapters above that are gated like the generated bodies.
-const HAND_GATED: &[(u32, hle_os::NativeBody, bool)] = &[
-    (0x8006_A4B0, coin_project, true),
-    (0x8009_4370, coin_kira_remove, true),
-    (0x8009_4390, bluecoin_kira_remove, true),
-    (0x8008_8970, actor_place_effect, true),
-    (0x8008_8B30, actor_mirror_effect, true),
-    (0x8006_9530, coin_effect_word, false),
+const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
+    (0x8006_A4B0, coin_project, HandKind::Void),
+    (0x8009_4370, coin_kira_remove, HandKind::Void),
+    (0x8009_4390, bluecoin_kira_remove, HandKind::Void),
+    (0x8008_8970, actor_place_effect, HandKind::Void),
+    (0x8008_8B30, actor_mirror_effect, HandKind::Void),
+    (0x8006_9530, coin_effect_word, HandKind::Word),
+    (0x800E_2580, d_screen_get_screen_size, HandKind::Pair),
+    (0x800E_28A0, d_screen_get_screen_capture_size, HandKind::Pair),
 ];
 
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
@@ -14872,12 +14914,12 @@ pub fn install(system: &mut System) {
             }
         }
     }
-    for &(addr, body, void) in HAND_GATED {
+    for &(addr, body, kind) in HAND_GATED {
         if (all || GATED.contains(&addr)) && !skipped(addr) {
-            if void {
-                system.register_native_void(addr, body);
-            } else {
-                system.register_native(addr, body);
+            match kind {
+                HandKind::Void => system.register_native_void(addr, body),
+                HandKind::Word => system.register_native(addr, body),
+                HandKind::Pair => system.register_native_pair(addr, body),
             }
         }
     }

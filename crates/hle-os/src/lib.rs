@@ -377,6 +377,8 @@ std::thread_local! {
     static RUNNING_BODY: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
     /// The `f1` a body returns (see [`set_native_f1`]).
     static NATIVE_F1: std::cell::Cell<Option<f64>> = const { std::cell::Cell::new(None) };
+    /// The `r4` a body returns alongside `r3` (see [`set_native_r4`]).
+    static NATIVE_R4: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
 }
 
 /// Called by a body registered with [`System::register_native_float`]: the
@@ -387,6 +389,16 @@ pub fn set_native_f1(value: f64) {
 
 fn take_native_f1() -> Option<f64> {
     NATIVE_F1.with(|f| f.take())
+}
+
+/// Called by a body registered with [`System::register_native_pair`]: the
+/// second word it returns in `r4` alongside `r3`.
+pub fn set_native_r4(value: u32) {
+    NATIVE_R4.with(|r| r.set(Some(value)));
+}
+
+fn take_native_r4() -> Option<u32> {
+    NATIVE_R4.with(|r| r.take())
 }
 
 /// Runs a switched body, naming its address if the body panics (release
@@ -736,6 +748,8 @@ pub struct System {
     native_void: Vec<u32>,
     /// Bodies of functions that return a float: checked on `f1`, not `r3`.
     native_float: Vec<u32>,
+    /// Bodies of functions that return an `r3:r4` pair: checked on both `r3` and `r4`.
+    native_pair: Vec<u32>,
     /// Run the original guest function first and validate the body against it
     /// (lockstep), instead of replacing it directly.
     native_lockstep: bool,
@@ -1011,7 +1025,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_inconclusive: 0, cpu, mem, hw, ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -1042,6 +1056,16 @@ impl System {
         self.register_native_void(addr, body);
         if !self.native_float.contains(&addr) {
             self.native_float.push(addr);
+        }
+    }
+
+    /// Registers a body for a function that returns an `r3:r4` pair (the body
+    /// returns `r3` and reports `r4` with [`set_native_r4`]). Its checks
+    /// compare RAM, `r3`, and `r4`.
+    pub fn register_native_pair(&mut self, addr: u32, body: NativeBody) {
+        self.register_native(addr, body);
+        if !self.native_pair.contains(&addr) {
+            self.native_pair.push(addr);
         }
     }
 
@@ -1179,6 +1203,9 @@ impl System {
         if let Some(f1) = take_native_f1().filter(|_| self.native_float.contains(&pc)) {
             self.cpu.fpr[1][0] = f1;
         }
+        if let Some(r4) = take_native_r4().filter(|_| self.native_pair.contains(&pc)) {
+            self.cpu.gpr[4] = r4;
+        }
         self.cpu.pc = self.cpu.lr;
         true
     }
@@ -1258,9 +1285,13 @@ impl System {
             (at, read(&shadow.mem), read(&self.mem))
         });
         let f1 = take_native_f1();
+        let r4 = take_native_r4();
         let f1_ok = !self.native_float.contains(&pending.addr)
             || f1.map(f64::to_bits) == Some(self.cpu.fpr[1][0].to_bits());
-        let r3_ok = (self.native_void.contains(&pending.addr) || r3 == self.cpu.gpr[3]) && f1_ok;
+        let r4_ok = !self.native_pair.contains(&pending.addr)
+            || r4 == Some(self.cpu.gpr[4]);
+        let r3_ok =
+            (self.native_void.contains(&pending.addr) || r3 == self.cpu.gpr[3]) && f1_ok && r4_ok;
         if diff.is_none() && r3_ok {
             self.native_validated += 1;
             self.body_stats(pending.addr)[1] += 1;
@@ -1271,8 +1302,8 @@ impl System {
             let orig_f1 = self.cpu.fpr[1][0];
             if self.body_stats(pending.addr)[2] == 1 {
                 eprintln!(
-                    "native lockstep mismatch at {:#010x}: first_diff={diff:?} r3 body={r3:#010x} orig={:#010x} f1 body={f1:?} orig={orig_f1} (call r3={:#010x} r4={:#010x} sp={:#010x}; bytes at {:?} body={:?} orig={:?})",
-                    pending.addr, self.cpu.gpr[3], pending.cpu.gpr[3], pending.cpu.gpr[4], pending.sp,
+                    "native lockstep mismatch at {:#010x}: first_diff={diff:?} r3 body={r3:#010x} orig={:#010x} r4 body={r4:?} orig={:#010x} f1 body={f1:?} orig={orig_f1} (call r3={:#010x} r4={:#010x} sp={:#010x}; bytes at {:?} body={:?} orig={:?})",
+                    pending.addr, self.cpu.gpr[3], self.cpu.gpr[4], pending.cpu.gpr[3], pending.cpu.gpr[4], pending.sp,
                     around.as_ref().map(|t| format!("{:#010x}", t.0)), around.as_ref().and_then(|t| t.1.clone()), around.as_ref().and_then(|t| t.2.clone()),
                 );
             }
@@ -1305,11 +1336,13 @@ impl System {
         self.native_frame = (pc, pre_cpu.gpr[1], 0);
         let r3 = unsafe { run_native(pc, body, self, &pre_cpu.gpr, &pre_cpu.fpr) };
         let f1 = take_native_f1();
+        let r4 = take_native_r4();
         self.in_native = false;
         let diff = first_ram_difference(&self.mem, &shadow.mem, &ignore, Some(pre_cpu.gpr[1]));
         let f1_ok = !self.native_float.contains(&pc)
             || f1.map(f64::to_bits) == Some(shadow_cpu.fpr[1][0].to_bits());
-        if diff.is_none() && f1_ok && (self.native_void.contains(&pc) || r3 == shadow_cpu.gpr[3]) {
+        let r4_ok = !self.native_pair.contains(&pc) || r4 == Some(shadow_cpu.gpr[4]);
+        if diff.is_none() && f1_ok && r4_ok && (self.native_void.contains(&pc) || r3 == shadow_cpu.gpr[3]) {
             // The body's RAM is byte-identical; take the original's stack and
             // scratch so the full-RAM hash is exactly the original's.
             copy_ranges(&shadow.mem, &mut self.mem, &ignore);

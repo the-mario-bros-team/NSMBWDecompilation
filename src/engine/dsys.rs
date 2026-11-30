@@ -6713,42 +6713,39 @@ pub unsafe fn fn_800e24b0(param_1: u32, param_2: u32, param_3: u32, param_4: u32
 /// None.
 ///
 /// # Returns
-/// `(first << 32) | second`, each half an `f32` bit pattern.
+/// `(r3 << 32) | r4`, each half an `f32` bit pattern (the `r3:r4` struct return).
 ///
 /// # Side effects
-/// Only the probe call; no stores.
+/// Only the `0x800B54B0` mode probe call; no stores.
 ///
 /// # Safety
-/// The display-info pointer at [`G_DISPLAY_5200`] must be live and the table
-/// must be readable.
+/// The display-info pointer chain at [`G_DISPLAY_5200`] must be live and
+/// [`TBL_802F2FB8`] must be readable.
 ///
 /// # Confidence
-/// medium - every conversion and table index is literal; the pairing of the two
-/// returned floats with the two `CONCAT44` halves is the module's established
-/// reading of that Ghidra idiom.
+/// high - verified instruction-for-instruction against `main.elf` `0x800E2580`:
+/// calls `0x800B54B0`, double-dereferences `G_DISPLAY_5200`, uses single-precision
+/// arithmetic, and returns the two `f32` words in `r3:r4`.
 pub unsafe fn fn_800e2580() -> u64 {
-    if call0_ret(THUNK_801DD1D0) as u8 == 1 {
+    if (call0_ret(0x800B_54B0) as u8) == 1 {
         let first = read_f32(G_5628);
         let second = read_f32(G_5624);
         return ((first.to_bits() as u64) << 32) | second.to_bits() as u64;
     }
 
-    let display = platform::read_u32(G_DISPLAY_5200) as usize;
-    let metric = platform::read_u16(display + 4) as f64;
-    let fraction =
-        ((metric - read_f64(F_BIAS_63E8)) as f32) / read_f32(G_5628);
-    let phase = (read_f32(G_5624) * fraction) as i32 as f64;
+    let display = platform::read_u32(platform::read_u32(G_DISPLAY_5200) as usize) as usize;
+    let fb_width = platform::read_u16(display + 4) as f32;
+    let fraction = fb_width / read_f32(G_5628);
+    let phase = (read_f32(G_5624) * fraction) as i32 as f32;
 
-    // observed: the phase loses its parity bit before the table correction;
-    // the second value starts from the raw `G_5620` word.
-    let second_base = read_f32(G_5620) as i32;
-    let second = second_base as f32
-        + platform::read_u32(TBL_802F2FB8 + ((second_base & 3) as usize) * 4) as i32 as f32;
-    let corrected = (phase as f32 - ((phase as i32 & 1) as f32)) as i32;
-    let first = corrected as f32
-        + platform::read_u32(TBL_802F2FB8 + ((corrected & 3) as usize) * 4) as i32 as f32;
+    let first_base = read_f32(G_5620) as i32;
+    let first = (first_base as f32)
+        + (platform::read_u32(TBL_802F2FB8 + ((first_base & 3) as usize) * 4) as i32 as f32);
+    let corrected = (phase - ((phase as i32 & 1) as f32)) as i32;
+    let second = (corrected as f32)
+        + (platform::read_u32(TBL_802F2FB8 + ((corrected & 3) as usize) * 4) as i32 as f32);
 
-    ((second.to_bits() as u64) << 32) | first.to_bits() as u64
+    ((first.to_bits() as u64) << 32) | second.to_bits() as u64
 }
 
 // ---------------------------------------------------------------------------
@@ -8861,57 +8858,64 @@ unsafe fn call_u64_f64_u32x2(addr: usize, a: u64, b: f64, c: u32, d: u32) {
 ///   spill only), so the pair is the incoming `r3:r4`, i.e. `handle`.
 ///
 /// # Arguments
-/// - `handle`: 64-bit first argument, printed as `undefined8`; its low half is
-///   the notification object, its high half is forwarded to [`fn_800e1f80`].
-/// - `x`, `y`: the two incoming floats (`f1`/`f2` in the original).
-/// - `index`: table index, also forwarded to [`fn_800e1f80`].
-/// - `param_6`: notification key.
+/// - `this` (`r3`): `dScoreMng_c*`, forwarded to `0x800E1F80`.
+/// - `actor` (`r4`): `dActor_c*` supplying position (`+0xAC`/`+0xB0`), kind
+///   (`+0x38C`), flags (`+0x4FC`), and profile id (`+0x08`).
+/// - `score_type` (`r5`): score table index, also forwarded to `0x800E1F80`.
+/// - `player_no` (`r6`): player index, also forwarded to `0x800E1F80`.
+/// - `x`, `y` (`f1`, `f2`): single-precision position offsets added to
+///   `actor->pos.{x,y}`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Two float stores on the stack, up to two calls per live table entry, one
-/// band pass and its two virtual/band calls.
+/// Builds a three-float stack position (`x`, `y`, `F_CONST_63F0`), optionally
+/// posts `0x800CEA70` and a `0x80198C30` sound event, then calls `0x800E1F80`.
 ///
 /// # Safety
-/// The notification object must be live through `+0x4FC`, the stage object at
-/// [`G_STAGE_57E8`] readable, and `index` must stay inside the ten-entry table.
+/// `actor` must be live through `+0x4FC`, and `score_type` must index within
+/// the ten-entry table at [`TBL_802F2EE0`].
 ///
 /// # Confidence
-/// medium - every guard, table read and call is literal; the second incoming
-/// float is only reachable through Ghidra's `extraout_f1`, and the two unused
-/// printed arguments are dropped from the signature.
-pub unsafe fn fn_800e20a0(handle: u64, x: f64, y: f64, index: i32, param_6: u32) {
-    let base = handle as u32 as usize;
-    let key = (handle >> 32) as u32;
-
-    let mut point = crate::platform::GuestLocal::new( [0f32; 2]);
-    point[1] = (y + read_f32(base + 0xB0) as f64) as f32;
-    point[0] = (x + read_f32(base + 0xAC) as f64) as f32;
-    // observed: `local_58 = *(r2 - 0x63F0)` is stored but never read; omitted.
+/// high - verified instruction-for-instruction against `main.elf` `0x800E20A0`:
+/// real EABI signature `(r3, r4, r5, r6, f1, f2)`, single-precision adds, and
+/// three-float `GuestLocal` position.
+pub unsafe fn fn_800e20a0(
+    this: u32,
+    actor: usize,
+    score_type: u32,
+    player_no: i32,
+    x: f32,
+    y: f32,
+) {
+    let point = crate::platform::GuestLocal::new([
+        x + read_f32(actor + 0xAC),
+        y + read_f32(actor + 0xB0),
+        read_f32(F_CONST_63F0),
+    ]);
 
     let flags = platform::read_u32(G_FLAGS_5700);
-    if (flags & 0x10) != 0 && (flags & 0x40) != 0 && platform::read_u8(base + 0x38C) == 3 {
+    if (flags & 0x10) != 0 && (flags & 0x40) != 0 && platform::read_u8(actor + 0x38C) == 3 {
         let mut table = [0u32; 10];
         for (slot, word) in table.iter_mut().enumerate() {
             *word = platform::read_u32(TBL_802F2EE0 + slot * 4);
         }
-        let id = platform::read_u16(base + 8);
-        let armed = (platform::read_u32(base + 0x4FC) & 0x10) != 0
+        let id = platform::read_u16(actor + 8);
+        let armed = (platform::read_u32(actor + 0x4FC) & 0x10) != 0
             || id == 0x22
             || id == 0x4B
             || id == 0x4C;
-        let live = armed && table[index as usize] != 0;
+        let live = armed && table[score_type as usize] != 0;
         if live {
             platform::call3(
                 FN_800CEA70,
                 platform::read_u32(G_56D0),
-                param_6,
-                table[index as usize],
+                player_no as u32,
+                table[score_type as usize],
             );
-            if platform::read_u16(base + 8) != 0x22 {
-                let mut copy = crate::platform::GuestLocal::new( [0u32; 2]);
+            if platform::read_u16(actor + 8) != 0x22 {
+                let mut copy = crate::platform::GuestLocal::new([0u32; 2]);
                 platform::call2(
                     FN_8006A4B0,
                     copy.as_mut_ptr() as u32,
@@ -8928,7 +8932,14 @@ pub unsafe fn fn_800e20a0(handle: u64, x: f64, y: f64, index: i32, param_6: u32)
         }
     }
 
-    fn_800e1f80(key, point.as_ptr() as u32, index as u32, param_6 as i32, 1);
+    platform::call5(
+        0x800E_1F80,
+        this,
+        point.as_ptr() as u32,
+        score_type,
+        player_no as u32,
+        1,
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -8952,49 +8963,44 @@ pub unsafe fn fn_800e20a0(handle: u64, x: f64, y: f64, index: i32, param_6: u32)
 /// None.
 ///
 /// # Returns
-/// A `u64` whose high word is the first `f32` and whose low word the second,
-/// exactly as the export's `CONCAT44` shows.
+/// A `u64` whose high word is `r3` (width `f32` bits) and whose low word is
+/// `r4` (height `f32` bits).
 ///
 /// # Side effects
-/// One mode probe and two table reads; no stores.
+/// One `0x800B54B0` mode probe and two table reads; no stores.
 ///
 /// # Safety
-/// [`G_DISPLAY_5200`] must point at a live record and both tables readable.
+/// [`G_DISPLAY_5200`] must point at a live record and [`TBL_802F2FC8`] must be
+/// readable.
 ///
 /// # Confidence
-/// medium - the guards, widenings and both table corrections are literal; the
-/// `dVar4` reuse in the export is resolved as "second value", which is what the
-/// final `CONCAT44` consumes.
+/// high - verified instruction-for-instruction against `main.elf` `0x800E28A0`:
+/// calls `0x800B54B0`, converts `u16` and signed `i32` table deltas cleanly in
+/// single-precision, and returns the two `f32` words in `r3:r4`.
 pub unsafe fn fn_800e28a0() -> u64 {
     let display = platform::read_u32(G_DISPLAY_5200) as usize;
     let record = platform::read_u32(display) as usize;
-    let bias = read_f64(F_BIAS_63E8);
-    let first = ((platform::read_u16(record + 4) as u32 as f64) - bias) as f32 as f64;
-    let second = ((platform::read_u16(record + 6) as u32 as f64) - bias) as f32 as f64;
+    let first = platform::read_u16(record + 4) as f32;
+    let second = platform::read_u16(record + 6) as f32;
 
-    let first_value;
-    let second_value;
-    if call0_ret(THUNK_801DD1D0) as u8 == 0 {
-        first_value = ((first as i32 & 0xFFFF) as f64) - bias;
-        // observed: `(f32)(first / divisor) * (f32)(span - bias)`, truncated and
-        // masked back to 16 bits before the widening.
-        let quotient = (first / read_f32(F_CONST_63CC) as f64) as f32;
-        let span = ((platform::read_u16(G_803504EE) as u32 as f64) - bias) as f32;
-        second_value = ((((quotient * span) as i32) & 0xFFFF) as f64) - bias;
+    let (first_value, second_value) = if (call0_ret(0x800B_54B0) as u8) == 0 {
+        let fv = ((first as i32) & 0xFFFF) as u16 as f32;
+        let quotient = first / read_f32(F_CONST_63CC);
+        let span = platform::read_u16(G_803504EE) as f32;
+        let sv = (((quotient * span) as i32) & 0xFFFF) as u16 as f32;
+        (fv, sv)
     } else {
-        first_value = ((first as i32 & 0xFFFF) as f64) - bias;
-        second_value = ((second as i32 & 0xFFFF) as f64) - bias;
-    }
+        let fv = ((first as i32) & 0xFFFF) as u16 as f32;
+        let sv = ((second as i32) & 0xFFFF) as u16 as f32;
+        (fv, sv)
+    };
 
-    let low_bias = read_f64(F_BIAS_63E0);
-    let x = (first_value as f32)
-        + ((platform::read_u32(TBL_802F2FC8 + ((first_value as i32 & 3) as usize) * 4)
-            ^ 0x8000_0000) as f64
-            - low_bias) as f32;
-    let y = (second_value as f32)
-        + ((platform::read_u32(TBL_802F2FC8 + ((second_value as i32 & 3) as usize) * 4)
-            ^ 0x8000_0000) as f64
-            - low_bias) as f32;
+    let x = first_value
+        + (platform::read_u32(TBL_802F2FC8 + ((first_value as i32 & 3) as usize) * 4) as i32
+            as f32);
+    let y = second_value
+        + (platform::read_u32(TBL_802F2FC8 + ((second_value as i32 & 3) as usize) * 4) as i32
+            as f32);
 
     ((x.to_bits() as u64) << 32) | y.to_bits() as u64
 }
@@ -10272,42 +10278,45 @@ pub unsafe fn fn_800ef770(param_1: usize, param_2: u32) {
 /// # Arguments
 /// - `handle`: 64-bit first argument, printed as `undefined8` and forwarded.
 /// - `frame`: the requested frame value (`f1`).
-/// - `param_1`: sprite object; the track handle is at `+0x70`.
-/// - `param_2`: track name / index word.
+/// - `this` (`r3`): `dWmMapModel_c*`; the color animation track is at `+0x70`.
+/// - `idx` (`r4`): animation child index.
+/// - `rate` (`f1`): playback rate passed to `0x80166310`.
+/// - `frame` (`f2`): start frame passed to `0x801662F0` (when `< 0.0`, uses
+///   `getNumFrame(track, idx) - 1.0`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// One track read and two track writes.
+/// One track read (`0x80166360`) and two track writes (`0x80166310`,
+/// `0x801662F0`).
 ///
 /// # Safety
-/// The track at `param_1 + 0x70` must be live.
+/// The track at `this + 0x70` must be live.
 ///
 /// # Confidence
-/// medium - the guard and both writes are literal; the leading `u64` is printed
-/// only at this call site, so the mixed argument order is transcribed as shown.
-pub unsafe fn fn_800ef890(handle: u64, frame: f64, param_1: usize, param_2: u32) {
-    let track = (param_1 + 0x70) as u32;
-    let position = call_ptr_f32_ret(FN_80166360, track) as f64;
-    let mut frame = frame;
-    if frame < read_f32(F_CONST_61AC) as f64 {
-        frame = (position - read_f32(F_CONST_61B0) as f64) as f32 as f64;
-    }
-    call_u64_f64_u32x2(
-        FN_80166310,
-        handle,
-        read_f32(F_CONST_61B0) as f64,
-        track,
-        param_2,
-    );
-    call_f64_u32x2(FN_801662F0, frame, track, param_2);
+/// high - verified instruction-for-instruction against `main.elf` `0x800EF890`:
+/// real EABI signature `(r3, r4, f1, f2)` and all three calls pass `(track,
+/// idx[, float])` in `r3`, `r4`, `f1`.
+pub unsafe fn fn_800ef890(this: usize, idx: i32, rate: f32, frame: f32) {
+    let track = (this + 0x70) as u32;
+    let get_num_frame = platform::guest_fn!(FN_80166360, fn(u32, i32) -> f32);
+    let position = get_num_frame(track, idx);
+    let chosen = if frame < read_f32(F_CONST_61AC) {
+        position - read_f32(F_CONST_61B0)
+    } else {
+        frame
+    };
+    let set_rate = platform::guest_fn!(FN_80166310, fn(u32, i32, f32));
+    set_rate(track, idx, rate);
+    let set_frame = platform::guest_fn!(FN_801662F0, fn(u32, i32, f32));
+    set_frame(track, idx, chosen);
 }
 
 /// Snaps one `+0x9C` track frame, wrapping it to the previous frame.
 ///
-/// The `+0x9C` twin of [`fn_800ef890`]: same guard, same bias write, but the
-/// position reader and the two writers are the `0x80167B80`/`0x80167B40`/
+/// The `+0x9C` twin of [`fn_800ef890`]: same guard, same rate/frame writes, but
+/// the position reader and the two writers are the `0x80167B80`/`0x80167B40`/
 /// `0x80167B20` family.
 ///
 /// # Original
@@ -10321,29 +10330,27 @@ pub unsafe fn fn_800ef890(handle: u64, frame: f64, param_1: usize, param_2: u32)
 /// Nothing.
 ///
 /// # Side effects
-/// One track read and two track writes.
+/// One track read (`0x80167B80`) and two track writes (`0x80167B40`,
+/// `0x80167B20`).
 ///
 /// # Safety
-/// The track at `param_1 + 0x9C` must be live.
+/// The track at `this + 0x9C` must be live.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_800ef890`]; only the handle offset and the three
-/// callees differ.
-pub unsafe fn fn_800ef940(handle: u64, frame: f64, param_1: usize, param_2: u32) {
-    let track = (param_1 + 0x9C) as u32;
-    let position = call_ptr_f32_ret(FN_80167B80, track) as f64;
-    let mut frame = frame;
-    if frame < read_f32(F_CONST_61AC) as f64 {
-        frame = (position - read_f32(F_CONST_61B0) as f64) as f32 as f64;
-    }
-    call_u64_f64_u32x2(
-        FN_80167B40,
-        handle,
-        read_f32(F_CONST_61B0) as f64,
-        track,
-        param_2,
-    );
-    call_f64_u32x2(FN_80167B20, frame, track, param_2);
+/// high - verified instruction-for-instruction against `main.elf` `0x800EF940`.
+pub unsafe fn fn_800ef940(this: usize, idx: i32, rate: f32, frame: f32) {
+    let track = (this + 0x9C) as u32;
+    let get_num_frame = platform::guest_fn!(FN_80167B80, fn(u32, i32) -> f32);
+    let position = get_num_frame(track, idx);
+    let chosen = if frame < read_f32(F_CONST_61AC) {
+        position - read_f32(F_CONST_61B0)
+    } else {
+        frame
+    };
+    let set_rate = platform::guest_fn!(FN_80167B40, fn(u32, i32, f32));
+    set_rate(track, idx, rate);
+    let set_frame = platform::guest_fn!(FN_80167B20, fn(u32, i32, f32));
+    set_frame(track, idx, chosen);
 }
 
 // ---------------------------------------------------------------------------

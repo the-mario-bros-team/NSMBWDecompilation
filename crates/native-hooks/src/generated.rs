@@ -6144,6 +6144,19 @@ unsafe fn n_800e1f80(
     })
 }
 
+/// `dScoreMng_c::ScoreSet( dActor_c*, unsigned long, int, float, float )` (`0x800e20a0`).
+unsafe fn n_800e20a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::dsys::fn_800e20a0(gprs[3] as u32, gprs[4] as usize, gprs[5] as u32, gprs[6] as i32, fprs[1][0] as f32, fprs[2][0] as f32);
+        0
+    })
+}
+
 /// `dScoreMng_c::Pl_Score_Set( unsigned long, int, int )` (`0x800e24b0`).
 unsafe fn n_800e24b0(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -7721,6 +7734,32 @@ unsafe fn n_800ef770(
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
         nsmbw::engine::dsys::fn_800ef770(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dWmMapModel_c::playColorAnim( int, float, float )` (`0x800ef890`).
+unsafe fn n_800ef890(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::dsys::fn_800ef890(gprs[3] as usize, gprs[4] as i32, fprs[1][0] as f32, fprs[2][0] as f32);
+        0
+    })
+}
+
+/// `dWmMapModel_c::playTexSrtAnim( int, float, float )` (`0x800ef940`).
+unsafe fn n_800ef940(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::dsys::fn_800ef940(gprs[3] as usize, gprs[4] as i32, fprs[1][0] as f32, fprs[2][0] as f32);
         0
     })
 }
@@ -184170,6 +184209,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8015_FE40, n_8015fe40, Kind::Void),
     (0x800E_0540, n_800e0540, Kind::Void),
     (0x800E_1F80, n_800e1f80, Kind::Void),
+    (0x800E_20A0, n_800e20a0, Kind::Void),
     (0x800E_24B0, n_800e24b0, Kind::Void),
     (0x800E_26F0, n_800e26f0, Kind::Void),
     (0x800E_27C0, n_800e27c0, Kind::Float),
@@ -184293,6 +184333,8 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x800E_F230, n_800ef230, Kind::Void),
     (0x800E_F570, n_800ef570, Kind::Void),
     (0x800E_F770, n_800ef770, Kind::Void),
+    (0x800E_F890, n_800ef890, Kind::Void),
+    (0x800E_F940, n_800ef940, Kind::Void),
     (0x800E_F9F0, n_800ef9f0, Kind::Word),
     (0x800E_FAA0, n_800efaa0, Kind::Word),
     (0x800E_FB50, n_800efb50, Kind::Void),
