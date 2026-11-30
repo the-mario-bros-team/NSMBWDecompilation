@@ -29,6 +29,7 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
+- Jett's AI, since 2026-11-30: `KPADRead` (`fn_801ed3c0`, `src/runtime/input.rs`).
 
 ## Current state (keep this true)
 
