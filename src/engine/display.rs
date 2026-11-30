@@ -12088,31 +12088,31 @@ pub unsafe fn fn_800d5730(object: usize, first: u32, second: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/800d5c10_FUN_800d5c10.c`
 ///
 /// # Arguments
-/// * `first` - 64-bit operand printed before the object; the export types it
-///   `undefined8`, so it is carried as two words.
-/// * `object` - owner of the node and receiver of slot `+0x88`.
+/// * `object` - owner of the node at `+0x28` and receiver of slot `+0x88` (incoming `r3`).
+/// * `frame` - frame value passed to `0x80168FE0` and slot `+0x88` (incoming `f1`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// One node release and, when ready, one virtual call.
+/// One `setFrame` call on `object + 0x28` and, when `0x800D5BE0` returns zero,
+/// one virtual call through slot `+0x88`.
 ///
 /// # Safety
 /// `object + 0x28` must be a live node, and the vtable must be readable when
 /// the readiness query returns zero.
 ///
 /// # Confidence
-/// medium - the release, the readiness test and the slot number are literal;
-/// the export prints the call as `(param_1, param_2)` with the receiver
-/// implicit, so the receiver is restored as `object` and `first` is split into
-/// its two words.
-pub unsafe fn fn_800d5c10(first: u64, object: usize) {
-    let _ = platform::call1(W89_FN_80168FE0, (object + 0x28) as u32);
+/// high - verified against `0x800D5C10` disassembly: `r3 = object`, `f1 = frame`,
+/// forwarded unchanged to `0x80168FE0(object + 0x28, frame)` and vtable slot `+0x88`.
+pub unsafe fn fn_800d5c10(object: usize, frame: f32) {
+    let set_frame = crate::platform::guest_fn!(W89_FN_80168FE0, fn(u32, f32));
+    set_frame((object + 0x28) as u32, frame);
     if platform::call1(W89_FN_800D5BE0, object as u32) == 0 {
         let vtable = read_word(object, 0) as usize;
         let entry = read_word(vtable, 0x88) as usize;
-        let _ = platform::call3(entry, object as u32, first as u32, (first >> 32) as u32);
+        let vcall = crate::platform::guest_fn!(entry, fn(u32, f32));
+        vcall(object as u32, frame);
     }
 }
 
@@ -12153,28 +12153,30 @@ pub unsafe fn fn_800d5c80(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/800d5c90_FUN_800d5c90.c`
 ///
 /// # Arguments
-/// * `first` - 64-bit operand forwarded to slot `+0x90`.
-/// * `object` - owner of the node and receiver of slot `+0x90`.
+/// * `object` - owner of the node at `+0x28` and receiver of slot `+0x90` (incoming `r3`).
+/// * `rate` - rate value passed to `0x801680E0` and slot `+0x90` (incoming `f1`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// One node release and, when ready, one virtual call.
+/// One `setRate` call on `object + 0x28` and, when `0x800D5BE0` returns zero,
+/// one virtual call through slot `+0x90`.
 ///
 /// # Safety
 /// `object + 0x28` must be a live node and the vtable readable.
 ///
 /// # Confidence
-/// medium - every operand is literal; the export drops the receiver of the
-/// final call, so it is restored as `object` and `first` is split into two
-/// words.
-pub unsafe fn fn_800d5c90(first: u64, object: usize) {
-    let _ = platform::call1(W76_FN_801680E0, (object + 0x28) as u32);
+/// high - verified against `0x800D5C90` disassembly: `r3 = object`, `f1 = rate`,
+/// forwarded unchanged to `0x801680E0(object + 0x28, rate)` and vtable slot `+0x90`.
+pub unsafe fn fn_800d5c90(object: usize, rate: f32) {
+    let set_rate = crate::platform::guest_fn!(W76_FN_801680E0, fn(u32, f32));
+    set_rate((object + 0x28) as u32, rate);
     if platform::call1(W89_FN_800D5BE0, object as u32) == 0 {
         let vtable = read_word(object, 0) as usize;
         let entry = read_word(vtable, 0x90) as usize;
-        let _ = platform::call3(entry, object as u32, first as u32, (first >> 32) as u32);
+        let vcall = crate::platform::guest_fn!(entry, fn(u32, f32));
+        vcall(object as u32, rate);
     }
 }
 
@@ -15285,8 +15287,8 @@ pub unsafe fn fn_800d5330(object: usize, variant: u8) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/800d6940_FUN_800d6940.c`
 ///
 /// # Arguments
-/// * `first` - 64-bit value forwarded unchanged.
-/// * `object` - object whose `+0x28` transform and `+0x154` mode are read.
+/// * `object` - object whose `+0x28` animation node and `+0x154` mode are read (incoming `r3`).
+/// * `blend_duration` - float forwarded as `f2` to `0x800D69B0` (incoming `f1`).
 ///
 /// # Returns
 /// Nothing; the callee returns nothing.
@@ -15295,26 +15297,21 @@ pub unsafe fn fn_800d5330(object: usize, variant: u8) -> usize {
 /// Only the callee's writes.
 ///
 /// # Safety
-/// `object + 0x28` must be a valid transform and `0x800D69B0` must accept the
-/// five-argument ABI printed by the export.
+/// `object + 0x28` must be a valid animation node.
 ///
 /// # Confidence
-/// medium - the two accessor calls and the five forwarded operands are literal;
-/// the export prints both accessors with no argument and both results as
-/// `undefined8`, so the 64-bit register-pair ABI is `// inferred:`.
-pub unsafe fn fn_800d6940(first: u64, object: usize) {
-    // observed: FUN_80168080(param_2 + 0x28) and FUN_801680c0(param_2 + 0x28);
-    // the first argument is dropped by the export and inferred to be the same
-    // address.
-    let a = call_u64_ret(W93_FN_80168080, (object + 0x28) as u32);
-    let b = call_u64_ret(W93_FN_801680C0, (object + 0x28) as u32);
-    call_u64_u64_u64_u32_u32(
-        W93_FN_800D69B0,
-        b,
-        first,
-        a,
-        object as u32,
-        read_word(object, 0x154),
+/// high - verified against `0x800D6940` disassembly: reads frame (`0x80168080`)
+/// and rate (`0x801680C0`) from `object + 0x28` as `f32`, then calls
+/// `0x800D69B0(object, *(object + 0x154), rate, blend_duration, frame)`.
+pub unsafe fn fn_800d6940(object: usize, blend_duration: f32) {
+    let frame = w99_call1_f32_u32(W93_FN_80168080, (object + 0x28) as u32);
+    let rate = w99_call1_f32_u32(W93_FN_801680C0, (object + 0x28) as u32);
+    fn_800d69b0(
+        object,
+        read_word(object, 0x154) as i32,
+        rate,
+        blend_duration,
+        frame,
     );
 }
 
@@ -19089,13 +19086,12 @@ pub unsafe fn fn_800d57f0(
 /// - Evidence: `work/ghidra/main-gb/export/800d5dd0_FUN_800d5dd0.c`
 ///
 /// # Arguments
-/// * `first` - first `f64` operand forwarded to the effect calls.
-/// * `payload` - the 64-bit operand forwarded to the effect calls; the export
-///   types it `undefined8` and never interprets it.
-/// * `speed` - requested animation speed.
-/// * `this` - the marker; `+0x152` route byte, `+0x154` mode, `+0x158` pending
-///   mode, `+0x160/+0x164` row timers, `+0x17C` flags.
-/// * `mode` - the selector index, stride `0x24` into `0x802F1350`.
+/// * `this` - the model (incoming `r3`); `+0x152` route byte, `+0x154` mode,
+///   `+0x158` body mode, `+0x15C` ride mode, `+0x160/+0x164` flags, `+0x17C` flags.
+/// * `mode` - animation id (incoming `r4`), stride `0x24` into `0x802F1350`.
+/// * `rate` - playback rate (incoming `f1`).
+/// * `blend_duration` - blend duration (incoming `f2`).
+/// * `frame` - starting frame (incoming `f3`).
 ///
 /// # Returns
 /// Nothing.
@@ -19104,32 +19100,27 @@ pub unsafe fn fn_800d57f0(
 /// Up to ten virtual calls, one name resolution and five word stores.
 ///
 /// # Safety
-/// `this` must be a live marker whose vtable implements slots `+0x5C` through
-/// `+0x100`, and the `0x802F1350` record table must be readable.
+/// `this` must be a live model whose vtable implements slots `+0x2C` through
+/// `+0x8C`, and the `0x802F1350` record table must be readable.
 ///
 /// # Confidence
-/// medium - the state table, the timer clamp, the byte/word stores and every
-/// branch are literal; the three `+0x70/+0x74/+0x100` calls print a raw 64-bit
-/// middle operand, so whether it is a double in an FPR pair or two GPR words is
-/// `// inferred:` from the `0x800D6940` family, and the paired-single stubs are
-/// no-ops.
+/// high - verified against `0x800D5DD0` disassembly: real ABI `(r3=this,
+/// r4=mode, f1=rate, f2=blend_duration, f3=frame)`, passes `&handle` to slots
+/// `+0x70`/`+0x74`, `this + 0x60` to `0x80168080`/`0x801680C0`, and `mode` to
+/// `0x800D69B0`.
 pub unsafe fn fn_800d5dd0(
-    first: f64,
-    payload: u64,
-    speed: f64,
     this: usize,
     mode: i32,
+    rate: f32,
+    blend_duration: f32,
+    frame: f32,
 ) {
-    let zero = read_const_f32(W99_F32_6608) as f64;
+    let zero = read_const_f32(W99_F32_6608);
 
     if read_byte(this, 0x152) == 3 && mode == 6 {
         let entry = w99_slot(this, 0x5C);
-        let _ = w99_call_f64_u32_u32(
-            entry,
-            read_const_f32(W99_F32_80370E68) as f64,
-            this as u32,
-            0xD,
-        );
+        let f = crate::platform::guest_fn!(entry, fn(u32, u32, f32));
+        f(this as u32, 0xD, read_const_f32(W99_F32_80370E68));
         return;
     }
 
@@ -19142,10 +19133,12 @@ pub unsafe fn fn_800d5dd0(
         let id = read_global_word(W99_TABLE_802F1360 + index) as u8;
         write_byte(this, 0x5C, id);
         let entry = w99_slot(this, 0x8C);
-        let _ = w99_call_f64_u32(entry, first, this as u32);
-        if read_const_f32(W99_F32_6608) as f64 != speed {
+        let f = crate::platform::guest_fn!(entry, fn(u32, f32));
+        f(this as u32, rate);
+        if read_const_f32(W99_F32_6608) != frame {
             let entry = w99_slot(this, 0x84);
-            let _ = w99_call_f64_u32(entry, speed, this as u32);
+            let f = crate::platform::guest_fn!(entry, fn(u32, f32));
+            f(this as u32, frame);
         }
         return;
     }
@@ -19155,7 +19148,7 @@ pub unsafe fn fn_800d5dd0(
     write_word(this, 0x160, timer);
 
     let manager = vcall0(this, 0x2C);
-    let mut handle = crate::platform::GuestLocal::new( platform::call2(
+    let mut handle = crate::platform::GuestLocal::new(platform::call2(
         W93_FN_8023A0B0,
         manager,
         read_global_word(W99_TABLE_802F1350 + index),
@@ -19164,45 +19157,43 @@ pub unsafe fn fn_800d5dd0(
     let entry = w99_slot(this, 0x60);
     let _ = platform::call4(entry, this as u32, read_word(this, 0x154), handle_ptr, 0);
 
-    let mut current = speed;
-    if current == zero {
-        if first < zero {
+    let mut current = zero;
+    if frame != zero {
+        current = frame;
+    } else {
+        if rate < zero {
             let raw = read_half(*handle as usize, 0x20);
-            current = (w99_u16_to_f64(raw) as f32 - read_const_f32(W99_F32_6604)) as f64;
+            current = w99_u16_to_f64(raw) as f32 - read_const_f32(W99_F32_6604);
         }
         if read_word(this, 0x160) & 0x40 != 0
             && read_global_word(W99_TABLE_802F1370 + previous as usize * 0x24) & 0x40 != 0
         {
-            current = w99_call1_f32_u32(W93_FN_80168080, (this + 0x28) as u32) as f64;
+            current = w99_call1_f32_u32(W93_FN_80168080, (this + 0x28) as u32);
         }
     }
 
     let span = w99_u16_to_f64(read_half(*handle as usize, 0x20)) as f32;
-    if span as f64 <= current {
-        current = (span - read_const_f32(W99_F32_6604)) as f64;
+    if current >= span {
+        current = span - read_const_f32(W99_F32_6604);
     }
 
     if read_word(this, 0x17C) & 6 != 0 {
         if read_word(this, 0x17C) & 4 != 0 {
-            fn_800d69b0(
-                first.to_bits(),
-                payload,
-                current.to_bits(),
-                this,
-            );
+            fn_800d69b0(this, mode, rate, blend_duration, current);
         }
         if read_word(this, 0x164) & 2 == 0 {
             let entry = w99_slot(this, 0x70);
-            let _ = w99_call_f64x3_u32x3(
-                entry,
-                first,
-                current,
-                f64::from_bits(payload),
+            let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, f32, f32, f32));
+            f(
                 this as u32,
-                *handle,
+                handle_ptr,
                 read_global_word(W99_TABLE_802F1360 + index),
+                rate,
+                current,
+                blend_duration,
             );
-            let _ = fn_800d6460(f64::from_bits(payload), this);
+            let carry = crate::platform::guest_fn!(0x800D_6460usize, fn(u32, f32));
+            carry(this as u32, blend_duration);
             return;
         }
     }
@@ -19214,25 +19205,25 @@ pub unsafe fn fn_800d5dd0(
     {
         if read_word(this, 0x164) & 0x1000 == 0 {
             let entry = w99_slot(this, 0x70);
-            let _ = w99_call_f64x3_u32x3(
-                entry,
-                first,
-                current,
-                f64::from_bits(payload),
+            let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, f32, f32, f32));
+            f(
                 this as u32,
-                *handle,
+                handle_ptr,
                 read_global_word(W99_TABLE_802F1360 + index),
+                rate,
+                current,
+                blend_duration,
             );
             write_word(this, 0x158, 0xFFFF_FFFF);
             let entry = w99_slot(this, 0x74);
-            let _ = w99_call_f64x3_u32x3(
-                entry,
-                first,
-                current,
-                f64::from_bits(payload),
+            let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, f32, f32, f32));
+            f(
                 this as u32,
-                *handle,
+                handle_ptr,
                 read_global_word(W99_TABLE_802F1360 + index),
+                rate,
+                current,
+                blend_duration,
             );
             let entry = w99_slot(this, 0x78);
             let _ = platform::call1(entry, this as u32);
@@ -19244,38 +19235,38 @@ pub unsafe fn fn_800d5dd0(
             );
         } else {
             let entry = w99_slot(this, 0x70);
-            let _ = w99_call_f64x3_u32x3(
-                entry,
-                first,
-                current,
-                f64::from_bits(payload),
+            let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, f32, f32, f32));
+            f(
                 this as u32,
-                *handle,
+                handle_ptr,
                 read_global_word(W99_TABLE_802F1360 + index),
+                rate,
+                current,
+                blend_duration,
             );
-            let _ = w99_call_u64_u32(W99_FN_800D6550, payload, this as u32);
+            fn_800d6550(this, blend_duration);
         }
     } else {
         let entry = w99_slot(this, 0x70);
-        let _ = w99_call_f64x3_u32x3(
-            entry,
-            first,
+        let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, f32, f32, f32));
+        f(
+            this as u32,
+            handle_ptr,
+            read_global_word(W99_TABLE_802F1360 + index),
+            rate,
             current,
             zero,
-            this as u32,
-            *handle,
-            read_global_word(W99_TABLE_802F1360 + index),
         );
-        let word_a = call_u64_ret(W93_FN_80168080, (this + 0x18) as u32);
-        let word_b = call_u64_ret(W93_FN_801680C0, (this + 0x18) as u32);
+        let body_frame = w99_call1_f32_u32(W93_FN_80168080, (this + 0x60) as u32);
+        let body_rate = w99_call1_f32_u32(W93_FN_801680C0, (this + 0x60) as u32);
         let entry = w99_slot(this, 0x64);
-        let _ = w99_call_f64x3_u32x2(
-            entry,
-            f64::from_bits(word_b),
-            f64::from_bits(word_a),
-            zero,
+        let f = crate::platform::guest_fn!(entry, fn(u32, u32, f32, f32, f32));
+        f(
             this as u32,
             read_word(this, 0x158),
+            body_rate,
+            body_frame,
+            zero,
         );
     }
 }
@@ -19353,12 +19344,12 @@ pub unsafe fn fn_800d6460(payload: f64, this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/800d65e0_FUN_800d65e0.c`
 ///
 /// # Arguments
-/// * `first` - left operand of the speed comparison.
-/// * `payload` - forwarded 64-bit operand.
-/// * `requested` - requested speed; zero selects the row's span.
-/// * `this` - the marker; `+0x154` active mode, `+0x158` pending mode,
-///   `+0x160/+0x164` timers.
-/// * `mode` - the row index, stride `0x24` into `0x802F1354`/`0x802F1360`.
+/// * `this` - the model (incoming `r3`); `+0x154` body mode, `+0x15C` ride mode,
+///   `+0x160/+0x164` flags.
+/// * `mode` - ride animation id (incoming `r4`), stride `0x24` into `0x802F1354`.
+/// * `rate` - playback rate (incoming `f1`).
+/// * `blend_duration` - blend duration (incoming `f2`).
+/// * `frame` - starting frame (incoming `f3`).
 ///
 /// # Returns
 /// Nothing.
@@ -19370,29 +19361,31 @@ pub unsafe fn fn_800d6460(payload: f64, this: usize) {
 /// `this` and the `0x802F1350` record table must be live.
 ///
 /// # Confidence
-/// medium - the two row branches, the span clamp and the `u16 -> double`
-/// conversion are literal; the bare `+0x2C`/`+0x8C` calls print no receiver and
-/// are `// inferred:` to take `this`, and the paired-single stubs are no-ops.
+/// high - verified against `0x800D65E0` disassembly: real ABI `(r3=this,
+/// r4=mode, f1=rate, f2=blend_duration, f3=frame)`, reads/writes `+0x15C`,
+/// and forwards `f1=rate` to slot `+0x8C`.
 pub unsafe fn fn_800d65e0(
-    first: f64,
-    payload: u64,
-    requested: f64,
     this: usize,
     mode: i32,
+    rate: f32,
+    blend_duration: f32,
+    frame: f32,
 ) {
     let index = mode as usize * 0x24;
-    let previous = read_word(this, 0x154) as i32;
+    let previous = read_word(this, 0x15C) as i32;
     write_word(this, 0x154, 0xFFFF_FFFF);
-    write_word(this, 0x158, mode as u32);
+    write_word(this, 0x15C, mode as u32);
 
     if previous == mode {
         let id = read_global_word(W99_TABLE_802F1360 + index) as u8;
         write_byte(this, 0x5C, id);
         let entry = w99_slot(this, 0x8C);
-        let _ = platform::call1(entry, this as u32);
-        if requested != read_const_f32(W99_F32_6608) as f64 {
+        let f = crate::platform::guest_fn!(entry, fn(u32, f32));
+        f(this as u32, rate);
+        if frame != read_const_f32(W99_F32_6608) {
             let entry = w99_slot(this, 0x84);
-            let _ = w99_call_f64_u32(entry, requested, this as u32);
+            let f = crate::platform::guest_fn!(entry, fn(u32, f32));
+            f(this as u32, frame);
         }
         return;
     }
@@ -19400,7 +19393,7 @@ pub unsafe fn fn_800d65e0(
     write_word(this, 0x164, 0);
     write_word(this, 0x160, 0);
     let manager = platform::call1(w99_slot(this, 0x2C), this as u32);
-    let mut handle = crate::platform::GuestLocal::new( platform::call2(
+    let mut handle = crate::platform::GuestLocal::new(platform::call2(
         W93_FN_8023A0B0,
         manager,
         read_global_word(W99_TABLE_802F1354),
@@ -19418,36 +19411,38 @@ pub unsafe fn fn_800d65e0(
         );
     }
 
-    let zero = read_const_f32(W99_F32_6608) as f64;
-    let span = w99_u16_to_f64(read_half(*handle as usize, 0x20)) as f32;
+    let zero = read_const_f32(W99_F32_6608);
     let mut current = zero;
-    if requested == zero {
-        if first < zero {
-            current = (span - read_const_f32(W99_F32_6604)) as f64;
+    if frame != zero {
+        let span = w99_u16_to_f64(read_half(*handle as usize, 0x20)) as f32;
+        if frame < span {
+            current = frame;
         }
-    } else if requested < span as f64 {
-        current = requested;
+    } else if rate < zero {
+        let span = w99_u16_to_f64(read_half(*handle as usize, 0x20)) as f32;
+        current = span - read_const_f32(W99_F32_6604);
     }
 
+    let handle_ptr = (handle.as_mut_ptr() as *mut u32) as u32;
     let entry = w99_slot(this, 0x70);
-    let _ = w99_call_f64x3_u32x3(
-        entry,
-        first,
-        current,
-        f64::from_bits(payload),
+    let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, f32, f32, f32));
+    f(
         this as u32,
-        (handle.as_mut_ptr() as *mut u32) as u32,
+        handle_ptr,
         read_global_word(W99_TABLE_802F1360 + index),
+        rate,
+        current,
+        blend_duration,
     );
     let entry = w99_slot(this, 0x74);
-    let _ = w99_call_f64x3_u32x3(
-        entry,
-        first,
-        current,
-        f64::from_bits(payload),
+    let f = crate::platform::guest_fn!(entry, fn(u32, u32, u32, f32, f32, f32));
+    f(
         this as u32,
-        (handle.as_mut_ptr() as *mut u32) as u32,
+        handle_ptr,
         read_global_word(W99_TABLE_802F1360 + index),
+        rate,
+        current,
+        blend_duration,
     );
     let entry = w99_slot(this, 0x80);
     let _ = platform::call2(
@@ -19470,9 +19465,11 @@ pub unsafe fn fn_800d65e0(
 /// - Evidence: `work/ghidra/main-gb/export/800d69b0_FUN_800d69b0.c`
 ///
 /// # Arguments
-/// * `first`, `second`, `third` - the three 64-bit operands forwarded by
-///   [`fn_800d5dd0`] and [`fn_800d6940`].
-/// * `this` - the owner; `+0x24` is the animated object.
+/// * `this` - the owner (incoming `r3`); `+0x24` is the linked model.
+/// * `mode` - animation id forwarded in `r4` to slots `+0x64`/`+0x68` (incoming `r4`).
+/// * `rate` - playback rate forwarded in `f1` to slot `+0x64` (incoming `f1`).
+/// * `blend_duration` - blend duration forwarded in `f3` to slot `+0x64` or `f1` to slot `+0x68` (incoming `f2`).
+/// * `frame` - frame forwarded in `f2` to slot `+0x64` (incoming `f3`).
 ///
 /// # Returns
 /// Nothing.
@@ -19485,10 +19482,17 @@ pub unsafe fn fn_800d65e0(
 /// called slots.
 ///
 /// # Confidence
-/// medium - the guards, the `+0x168` copy and the two slots are literal; the
-/// operand typing follows the `0x800D6940` family convention, which the export
-/// leaves as `undefined8`.
-pub unsafe fn fn_800d69b0(first: u64, second: u64, third: u64, this: usize) {
+/// high - verified against `0x800D69B0` disassembly: real ABI `(r3=this,
+/// r4=mode, f1=rate, f2=blend_duration, f3=frame)`, tail-calls vtable `+0x64`
+/// with `(object, mode, rate, frame, blend_duration)` or `+0x68` with
+/// `(object, mode, blend_duration)`.
+pub unsafe fn fn_800d69b0(
+    this: usize,
+    mode: i32,
+    rate: f32,
+    blend_duration: f32,
+    frame: f32,
+) {
     let object = read_word(this, 0x24) as usize;
     if object == 0 {
         return;
@@ -19501,12 +19505,14 @@ pub unsafe fn fn_800d69b0(first: u64, second: u64, third: u64, this: usize) {
     if flags & 2 == 0 && flags & 0x10 == 0 && flags & 0xC000 == 0 {
         write_word(object, 0x168, read_word(this, 0x168));
         let entry = w99_slot(object, 0x64);
-        let _ = w99_call3_u64_u32(entry, first, third, second, object as u32);
+        let f = crate::platform::guest_fn!(entry, fn(u32, i32, f32, f32, f32));
+        f(object as u32, mode, rate, frame, blend_duration);
         return;
     }
 
     let entry = w99_slot(object, 0x68);
-    let _ = w99_call_u64_u32_u32(entry, second, object as u32, 0);
+    let f = crate::platform::guest_fn!(entry, fn(u32, i32, f32));
+    f(object as u32, mode, blend_duration);
 }
 
 /// Builds and submits the 0x80-byte view command packet.
@@ -23389,10 +23395,8 @@ pub unsafe fn fn_800d3380(context: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/800d6550_FUN_800d6550.c`
 ///
 /// # Arguments
-/// * `value` - 64-bit word forwarded unchanged as the third vtable argument
-///   (incoming `r3:r4`).
-/// * `this` - object (incoming `r5`): the selector word at `+0x154` and the
-///   vtable at `+0x00`.
+/// * `this` - the model (incoming `r3`); `+0x154` selector, `+0x00` vtable.
+/// * `blend_duration` - blend duration forwarded in `f3` to slot `+0x64` (incoming `f1`).
 ///
 /// # Returns
 /// Nothing.
@@ -23404,16 +23408,16 @@ pub unsafe fn fn_800d3380(context: usize) {
 /// `this` must expose a live vtable with a callable `+0x64` entry.
 ///
 /// # Confidence
-/// medium - the selector arithmetic, the `0x80370DCC` row read and the vtable
-/// slot are literal. The export's "could not recover jumptable" warning refers
-/// to the `countLeadingZeros` branch, which resolves to exactly two rows; the
-/// slot's own parameter names are not claimed.
-pub unsafe fn fn_800d6550(value: u64, this: usize) {
+/// high - verified against `0x800D6550` disassembly: tail-calls vtable `+0x64`
+/// with `r3 = this`, `r4 = row`, `f1 = table[row]`, `f2 = 0.0f`, `f3 = blend_duration`.
+pub unsafe fn fn_800d6550(this: usize, blend_duration: f32) {
     let selector = read_word(this, 0x154);
     let row = ((selector.wrapping_sub(0x97).leading_zeros() >> 5) + 0x98) & 0xFF;
     let x = read_const_f32(W108_TABLE_80370DCC + row as usize * 12);
     let y = read_const_f32(W93_F32_SDA2_6608);
-    w108_vcall_f64x2_u64(this, 0x64, x as f64, y as f64, value);
+    let entry = w99_slot(this, 0x64);
+    let f = crate::platform::guest_fn!(entry, fn(u32, u32, f32, f32, f32));
+    f(this as u32, row, x, y, blend_duration);
 }
 
 /// Samples the highest ground band under a point.
@@ -25523,7 +25527,7 @@ pub unsafe fn fn_800d62f0(this: usize, payload: f32) {
     if read_word(this, 0x17c) & 0x6 != 0 && read_word(this, 0x164) & 0x2 == 0 {
         fn_800d6460(f64::from(payload), this);
     } else if read_word(this, 0x164) & 0x1000 != 0 {
-        fn_800d6550(f64::from(payload).to_bits(), this);
+        fn_800d6550(this, payload);
     } else {
         let sample = w99_call1_f32_u32(C267_FN_80168080, (this + 0x28) as u32);
         let limit = f32::from_bits(read_global_word(row + 0x20));

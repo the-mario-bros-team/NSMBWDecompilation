@@ -2655,6 +2655,19 @@ unsafe fn n_800d5be0(
     })
 }
 
+/// `dPyMdlBase_c::setFrame( float )` (`0x800d5c10`).
+unsafe fn n_800d5c10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d5c10(gprs[3] as usize, fprs[1][0] as f32);
+        0
+    })
+}
+
 /// `dPyMdlBase_c::setBodyFrame( float )` (`0x800d5c80`).
 unsafe fn n_800d5c80(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -2664,6 +2677,19 @@ unsafe fn n_800d5c80(
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
         nsmbw::engine::display::fn_800d5c80(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dPyMdlBase_c::setRate( float )` (`0x800d5c90`).
+unsafe fn n_800d5c90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d5c90(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -2694,6 +2720,19 @@ unsafe fn n_800d5d10(
     })
 }
 
+/// `dPyMdlBase_c::setAnm( int, float, float, float )` (`0x800d5dd0`).
+unsafe fn n_800d5dd0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d5dd0(gprs[3] as usize, gprs[4] as i32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32);
+        0
+    })
+}
+
 /// `dPyMdlBase_c::setCarryBodyAnm( float )` (`0x800d6460`).
 unsafe fn n_800d6460(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -2707,6 +2746,32 @@ unsafe fn n_800d6460(
     })
 }
 
+/// `dPyMdlBase_c::setSlopeBodyAnm( float )` (`0x800d6550`).
+unsafe fn n_800d6550(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d6550(gprs[3] as usize, fprs[1][0] as f32);
+        0
+    })
+}
+
+/// `dPyMdlBase_c::setRideAnm( int, float, float, float )` (`0x800d65e0`).
+unsafe fn n_800d65e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d65e0(gprs[3] as usize, gprs[4] as i32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32);
+        0
+    })
+}
+
 /// `dPyMdlBase_c::VT_0x58()` (`0x800d6840`).
 unsafe fn n_800d6840(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -2716,6 +2781,32 @@ unsafe fn n_800d6840(
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
         nsmbw::engine::display::fn_800d6840(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+    })
+}
+
+/// `dPyMdlBase_c::copyLinkAnm( float )` (`0x800d6940`).
+unsafe fn n_800d6940(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d6940(gprs[3] as usize, fprs[1][0] as f32);
+        0
+    })
+}
+
+/// `dPyMdlBase_c::setLinkAnm( int, float, float, float )` (`0x800d69b0`).
+unsafe fn n_800d69b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d69b0(gprs[3] as usize, gprs[4] as i32, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32);
+        0
     })
 }
 
@@ -183958,11 +184049,18 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x800D_57F0, n_800d57f0, Kind::Void),
     (0x800D_5B90, n_800d5b90, Kind::Void),
     (0x800D_5BE0, n_800d5be0, Kind::Word),
+    (0x800D_5C10, n_800d5c10, Kind::Void),
     (0x800D_5C80, n_800d5c80, Kind::Void),
+    (0x800D_5C90, n_800d5c90, Kind::Void),
     (0x800D_5D00, n_800d5d00, Kind::Void),
     (0x800D_5D10, n_800d5d10, Kind::Void),
+    (0x800D_5DD0, n_800d5dd0, Kind::Void),
     (0x800D_6460, n_800d6460, Kind::Void),
+    (0x800D_6550, n_800d6550, Kind::Void),
+    (0x800D_65E0, n_800d65e0, Kind::Void),
     (0x800D_6840, n_800d6840, Kind::Word),
+    (0x800D_6940, n_800d6940, Kind::Void),
+    (0x800D_69B0, n_800d69b0, Kind::Void),
     (0x800D_6A30, n_800d6a30, Kind::Void),
     (0x800D_6AB0, n_800d6ab0, Kind::Word),
     (0x800D_6CC0, n_800d6cc0, Kind::Word),

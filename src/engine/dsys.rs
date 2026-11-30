@@ -31751,11 +31751,11 @@ pub unsafe fn fn_800d6c90() {}
 /// - Evidence: `work/wave269/d_dis.txt`, `work/wave269/d_shared.txt`
 ///
 /// # Arguments
-/// * `first` - first `f64` operand, forwarded verbatim.
-/// * `payload` - 64-bit operand, forwarded verbatim.
-/// * `speed` - requested animation speed, forwarded verbatim.
-/// * `this` - the marker actor, forwarded verbatim.
-/// * `mode` - the selector index, forwarded verbatim.
+/// * `this` - the model (incoming `r3`), forwarded verbatim.
+/// * `mode` - the animation id (incoming `r4`), forwarded verbatim.
+/// * `rate` - playback rate (incoming `f1`), forwarded verbatim.
+/// * `blend_duration` - blend duration (incoming `f2`), forwarded verbatim.
+/// * `frame` - starting frame (incoming `f3`), forwarded verbatim.
 ///
 /// # Returns
 /// Nothing.
@@ -31765,14 +31765,20 @@ pub unsafe fn fn_800d6c90() {}
 ///
 /// # Safety
 /// Same contract as [`crate::engine::display::fn_800d5dd0`]: `this` must be a
-/// live marker whose vtable implements slots `+0x5C` through `+0x100`, and the
+/// live model whose vtable implements slots `+0x2C` through `+0x8C`, and the
 /// `0x802F1350` record table must be readable.
 ///
 /// # Confidence
 /// high - the body is a single unconditional branch and the target is already
 /// translated with the same observed register layout.
-pub unsafe fn fn_800fea90(first: f64, payload: u64, speed: f64, this: usize, mode: i32) {
-    crate::engine::display::fn_800d5dd0(first, payload, speed, this, mode);
+pub unsafe fn fn_800fea90(
+    this: usize,
+    mode: i32,
+    rate: f32,
+    blend_duration: f32,
+    frame: f32,
+) {
+    crate::engine::display::fn_800d5dd0(this, mode, rate, blend_duration, frame);
 }
 
 // ---------------------------------------------------------------------------

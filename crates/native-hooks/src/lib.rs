@@ -38,6 +38,15 @@ const GATED: &[u32] = &[
     0x8008_26E0,
     0x800C_9A60,
     0x800C_9DF0,
+    // Group A: dPyMdlBase_c animation setters (generated) and dRotShake_c::init (HAND_GATED).
+    0x800D_5C10,
+    0x800D_5C90,
+    0x800D_5DD0,
+    0x800D_6550,
+    0x800D_65E0,
+    0x800D_6940,
+    0x800D_69B0,
+    0x800D_F860,
     // KPAD reads (`addr:` adapters): KPADRead, KPADReadEx, KPADiRead.
     0x801E_D3A0,
     0x801E_D3B0,
@@ -14971,6 +14980,29 @@ unsafe fn lyt_text_box_set_text(
     })
 }
 
+/// `dRotShake_c::init(short x8)` (`0x800DF860`): 9th integer arg spills to `r1 + 0xA`.
+unsafe fn d_rot_shake_init(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let a9 = nsmbw::platform::read_u16(gprs[1].wrapping_add(0xA) as usize);
+        nsmbw::engine::display::fn_800df860(
+            gprs[3] as usize,
+            gprs[4] as u16,
+            gprs[5] as u16,
+            gprs[6] as u16,
+            gprs[7] as u16,
+            gprs[8] as u16,
+            gprs[9] as u16,
+            gprs[10] as u16,
+            a9,
+        );
+        0
+    })
+}
+
 #[derive(Clone, Copy)]
 enum HandKind {
     Word,
@@ -14994,6 +15026,7 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
     (0x8008_26E0, bg_tex_get_buffer_offset, HandKind::Pair),
     (0x800C_9A60, lyt_text_box_set_message, HandKind::Void),
     (0x800C_9DF0, lyt_text_box_set_text, HandKind::Void),
+    (0x800D_F860, d_rot_shake_init, HandKind::Void),
 ];
 
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
