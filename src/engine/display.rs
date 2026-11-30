@@ -6016,11 +6016,11 @@ pub unsafe fn water_actor_set_mode(actor: usize, mode: u32) {
 /// literal; the export prints the 12-byte key buffer as `auStack_1c`, which
 /// the Rust models as an opaque byte array.
 pub unsafe fn save_banner_set_slot_visible(banner: usize, slot: i32, visible: u32) {
-    let mut descriptor = DESC_802F8FF0;
+    let mut descriptor = crate::platform::GuestLocal::new(DESC_802F8FF0);
     let mut manager = read_word(banner, 4) as usize;
     let mut found = false;
     if manager != 0 {
-        if vcall1(manager, 8, (&mut descriptor) as *mut usize as u32) != 0 {
+        if vcall1(manager, 8, descriptor.as_mut_ptr() as u32) != 0 {
             found = true;
         }
     }
@@ -6040,17 +6040,17 @@ pub unsafe fn save_banner_set_slot_visible(banner: usize, slot: i32, visible: u3
         slot as u32,
     );
 
-    let mut container_a = read_word(manager, 0xE8);
+    let mut container_a = crate::platform::GuestLocal::new(read_word(manager, 0xE8));
     let first = platform::call2(
         FN_8023B2A0,
-        (&mut container_a) as *mut u32 as u32,
+        container_a.as_mut_ptr() as u32,
         slot as u32,
     );
     if first != 0 {
-        let mut container_b = read_word(manager, 0xE8);
+        let mut container_b = crate::platform::GuestLocal::new(read_word(manager, 0xE8));
         let record = platform::call2(
             FN_8023B2A0,
-            (&mut container_b) as *mut u32 as u32,
+            container_b.as_mut_ptr() as u32,
             slot as u32,
         );
         if record != 0 {

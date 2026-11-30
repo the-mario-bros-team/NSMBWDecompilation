@@ -19545,7 +19545,7 @@ pub unsafe fn fn_802ae9c0(
     );
     let mut carriage = 0.0f32;
     let mut previous_offset = 0i32;
-    let mut code_state = 0i32;
+    let mut code_state = crate::platform::GuestLocal::new(0i32);
 
     loop {
         if limit < (state[0] - start) / 2 {
@@ -19568,7 +19568,7 @@ pub unsafe fn fn_802ae9c0(
                 object as u32,
                 run.as_mut_ptr() as u32,
                 code,
-                (&mut code_state) as *mut i32 as u32,
+                code_state.as_mut_ptr() as u32,
             ) as i32;
             state[0] = old_state;
 

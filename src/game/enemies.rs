@@ -119133,11 +119133,11 @@ pub unsafe fn fn_80ab1510(this: usize) {
     );
     platform::write_u32(this + 0x540, model);
 
-    let mut node = call2(W129_FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W129_STR_FISHBONE));
+    let mut node = crate::platform::GuestLocal::new(call2(W129_FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W129_STR_FISHBONE)));
     call6(
         W129_FN_80169D90,
         (this + 0x544) as u32,
-        (&mut node) as *mut u32 as u32,
+        node.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0x128,
         1,
@@ -119146,12 +119146,12 @@ pub unsafe fn fn_80ab1510(this: usize) {
     call1(W129_FN_80064BD0, (this + 0x544) as u32);
     call1(crate::platform::rel(W129_FN_80AB13E0), this as u32);
 
-    let mut anim = call2(W129_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W129_STR_SWIM));
+    let mut anim = crate::platform::GuestLocal::new(call2(W129_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W129_STR_SWIM)));
     call5(
         W129_FN_801650D0,
         (this + 0x704) as u32,
-        (&node) as *const u32 as u32,
-        (&mut anim) as *mut u32 as u32,
+        node.as_ptr() as u32,
+        anim.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0,
     );
@@ -119159,7 +119159,7 @@ pub unsafe fn fn_80ab1510(this: usize) {
         W129_FN_801651F0,
         (this + 0x704) as u32,
         (this + 0x544) as u32,
-        (&anim) as *const u32 as u32,
+        anim.as_ptr() as u32,
         0,
     );
     call3_f64(
@@ -119169,12 +119169,12 @@ pub unsafe fn fn_80ab1510(this: usize) {
         (this + 0x704) as u32,
     );
 
-    let mut clip = call2(W129_FN_8023A190, (this + 0x540) as u32, crate::platform::rel(W129_STR_ATTACK_ST));
+    let mut clip = crate::platform::GuestLocal::new(call2(W129_FN_8023A190, (this + 0x540) as u32, crate::platform::rel(W129_STR_ATTACK_ST)));
     call6(
         W129_FN_80165C30,
         (this + 0x73C) as u32,
-        (&node) as *const u32 as u32,
-        (&mut clip) as *mut u32 as u32,
+        node.as_ptr() as u32,
+        clip.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0,
         1,
@@ -119194,30 +119194,30 @@ pub unsafe fn fn_80ab1510(this: usize) {
     );
 
     if platform::read_u32(this + 0x988) == 1 {
-        let mut eye = call2(
+        let mut eye = crate::platform::GuestLocal::new(call2(
             W129_FN_80239E30,
             (this + 0x540) as u32,
             crate::platform::rel(W129_STR_FISH_BONE_EYE_LIGHT),
-        );
+        ));
         call6(
             W129_FN_80169D90,
             (this + 0x6C4) as u32,
-            (&mut eye) as *mut u32 as u32,
+            eye.as_mut_ptr() as u32,
             (this + 0x524) as u32,
             0x128,
             1,
             0,
         );
-        let mut eye_clip = call2(
+        let mut eye_clip = crate::platform::GuestLocal::new(call2(
             W129_FN_8023A190,
             (this + 0x540) as u32,
             crate::platform::rel(W129_STR_FISH_BONE_EYE_LIGHT),
-        );
+        ));
         call6(
             W129_FN_80165C30,
             (this + 0x794) as u32,
-            (&eye) as *const u32 as u32,
-            (&mut eye_clip) as *mut u32 as u32,
+            eye.as_ptr() as u32,
+            eye_clip.as_mut_ptr() as u32,
             (this + 0x524) as u32,
             0,
             1,
@@ -119236,15 +119236,15 @@ pub unsafe fn fn_80ab1510(this: usize) {
             0,
         );
 
-        let mut mask = call2(
+        let mut mask = crate::platform::GuestLocal::new(call2(
             W129_FN_80239E30,
             (this + 0x540) as u32,
             crate::platform::rel(W129_STR_FISH_BONE_EYE_LIGHT_MASK),
-        );
+        ));
         call6(
             W129_FN_80169D90,
             (this + 0x684) as u32,
-            (&mut mask) as *mut u32 as u32,
+            mask.as_mut_ptr() as u32,
             (this + 0x524) as u32,
             0x120,
             1,
@@ -120252,11 +120252,11 @@ pub unsafe fn fn_80b292d0(this: usize) {
     platform::write_u32(this + 0x6B4, model);
     let variant = platform::read_u32(this + 0x730) as usize;
     let name = platform::read_u32(crate::platform::rel(W129_TABLE_80B6DAC0) + variant * 4);
-    let mut node = call2(W129_FN_80239E30, (this + 0x6B4) as u32, name);
+    let mut node = crate::platform::GuestLocal::new(call2(W129_FN_80239E30, (this + 0x6B4) as u32, name));
     call6(
         W129_FN_80169D90,
         (this + 0x6B8) as u32,
-        (&mut node) as *mut u32 as u32,
+        node.as_mut_ptr() as u32,
         (this + 0x698) as u32,
         0x20,
         1,
@@ -130096,11 +130096,11 @@ pub unsafe fn fn_80b29390(this: usize) {
     platform::write_u32(this + 0x6B4, model);
     let variant = platform::read_u32(this + 0x730) as usize;
     let name = platform::read_u32(crate::platform::rel(W137_TABLE_80B6DB30) + variant * 4);
-    let mut node = call2(W137_FN_80239E30, (this + 0x6B4) as u32, name);
+    let mut node = crate::platform::GuestLocal::new(call2(W137_FN_80239E30, (this + 0x6B4) as u32, name));
     call6(
         W137_FN_80169D90,
         (this + 0x6B8) as u32,
-        (&mut node) as *mut u32 as u32,
+        node.as_mut_ptr() as u32,
         (this + 0x698) as u32,
         0x20,
         1,
@@ -130439,15 +130439,15 @@ pub unsafe fn fn_80b29ee0(this: usize) {
         crate::platform::rel(W137_STR_ARROW_BRRES) as u32,
     );
     platform::write_u32(this + 0x540, model);
-    let mut node = call2(
+    let mut node = crate::platform::GuestLocal::new(call2(
         W137_FN_80239E30,
         (this + 0x540) as u32,
         crate::platform::rel(W137_STR_ARROW) as u32,
-    );
+    ));
     call6(
         W137_FN_8016A3A0,
         (this + 0x544) as u32,
-        (&mut node) as *mut u32 as u32,
+        node.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0x20,
         1,

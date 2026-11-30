@@ -82,15 +82,15 @@ pub unsafe fn fn_80b27c10(this: usize) {
         crate::platform::rel(W129_STR_KANAAMI_BRRES),
     );
     platform::write_u32(this + 0x540, model);
-    let mut node = call2(
+    let mut node = crate::platform::GuestLocal::new(call2(
         W129_FN_80239E30,
         (this + 0x540) as u32,
         crate::platform::rel(W129_STR_KANAAMI_SMALL),
-    );
+    ));
     call6(
         W129_FN_80169D90,
         (this + 0x544) as u32,
-        (&mut node) as *mut u32 as u32,
+        node.as_mut_ptr() as u32,
         (this + 0x524) as u32,
         0x20,
         1,

@@ -19198,8 +19198,8 @@ pub unsafe fn fn_801645f0(
 /// literal; the two slot calls Ghidra prints with an empty argument list pass
 /// the receiver in `r3`, which is `// inferred:` from the `bctrl` setup.
 pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) {
-    let mut tag_a: u32 = W103_TYPE_802F86A0;
-    let mut tag_b: u32 = W103_TYPE_802F86C8;
+    let mut tag_a = crate::platform::GuestLocal::new(W103_TYPE_802F86A0 as u32);
+    let mut tag_b = crate::platform::GuestLocal::new(W103_TYPE_802F86C8 as u32);
     let old = platform::read_u32(platform::read_u32(owner + 4) as usize + 4) as usize;
     let mut renderer = 0usize;
     let mut saved = 0.0f32;
@@ -19209,7 +19209,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
         if platform::call2(
             platform::read_u32(vtable + 0x08) as usize,
             old as u32,
-            (&mut tag_a) as *mut u32 as u32,
+            tag_a.as_mut_ptr() as u32,
         ) != 0
         {
             renderer = old;
@@ -19269,7 +19269,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
             if platform::call2(
                 platform::read_u32(vtable + 0x08) as usize,
                 current as u32,
-                (&mut tag_b) as *mut u32 as u32,
+                tag_b.as_mut_ptr() as u32,
             ) != 0
             {
                 candidate = current;
@@ -19600,12 +19600,12 @@ pub unsafe fn fn_80169d90(
     let sub = platform::read_u32(this + 4) as usize;
     let mut target = 0usize;
     if sub != 0 {
-        let mut tag: u32 = W103_TYPE_802F8FD8;
+        let mut tag = crate::platform::GuestLocal::new(W103_TYPE_802F8FD8 as u32);
         let vtable = platform::read_u32(sub) as usize;
         if platform::call2(
             platform::read_u32(vtable + 0x08) as usize,
             sub as u32,
-            (&mut tag) as *mut u32 as u32,
+            tag.as_mut_ptr() as u32,
         ) != 0
         {
             target = sub;

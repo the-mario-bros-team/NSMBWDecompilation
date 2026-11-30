@@ -26211,13 +26211,13 @@ pub unsafe fn fn_80264cd0(this: usize, pool: u32, p3: u32, p4: u32) -> usize {
     if platform::read_u32(this + 0x0C) == 0 {
         platform::call1(IRQ_RESTORE, mask2);
     } else {
-        let mut cursor = platform::read_u32(this + 0x10);
+        let mut cursor = crate::platform::GuestLocal::new(platform::read_u32(this + 0x10));
         platform::call2(
             FN_802290C0,
             (this + 0x0C) as u32,
-            (&mut cursor) as *mut u32 as u32,
+            cursor.as_mut_ptr() as u32,
         );
-        let record = (cursor as usize).wrapping_sub(0x40);
+        let record = (*cursor as usize).wrapping_sub(0x40);
         if record != 0 {
             fn_80261d60(record);
             result = record;
@@ -26227,7 +26227,7 @@ pub unsafe fn fn_80264cd0(this: usize, pool: u32, p3: u32, p4: u32) -> usize {
             FN_80229160,
             this as u32,
             link.as_ptr() as u32,
-            cursor as u32,
+            *cursor as u32,
         );
         platform::call1(IRQ_RESTORE, mask2);
     }

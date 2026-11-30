@@ -7228,42 +7228,42 @@ pub unsafe fn fn_800ead90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
         if index >= platform::call1(FN_8023B8C0, handle.as_ptr() as u32) {
             break;
         }
-        let mut entry = platform::call2(FN_80168480, (base + 0x20) as u32, index) as i32;
-        let link = platform::read_i32(entry as usize + 0x3C);
-        entry = if link == 0 { 0 } else { entry + link };
-        entry += 0x20;
+        let mut entry = crate::platform::GuestLocal::new(platform::call2(FN_80168480, (base + 0x20) as u32, index) as i32);
+        let link = platform::read_i32(*entry as usize + 0x3C);
+        *entry = if link == 0 { 0 } else { *entry + link };
+        *entry += 0x20;
 
-        let mut value = 0u32;
+        let mut value = crate::platform::GuestLocal::new(0u32);
         platform::call3(
             FN_8023D300,
-            (&mut entry) as *mut i32 as u32,
+            entry.as_mut_ptr() as u32,
             key,
-            (&mut value) as *mut u32 as u32,
+            value.as_mut_ptr() as u32,
         );
-        let stamped = (value & 0xFFFF_FF00) | param_4 as u32;
-        let mut first = stamped;
+        let stamped = (*value & 0xFFFF_FF00) | param_4 as u32;
+        let mut first = crate::platform::GuestLocal::new(stamped);
         platform::call5(
             FN_801685E0,
             (base + 0x20) as u32,
             index,
             key,
-            (&mut first) as *mut u32 as u32,
+            first.as_mut_ptr() as u32,
             0,
         );
 
-        let mut second = 0u32;
+        let mut second = crate::platform::GuestLocal::new(0u32);
         platform::call3(
             FN_8023D460,
-            (&mut entry) as *mut i32 as u32,
+            entry.as_mut_ptr() as u32,
             param_3,
-            (&mut second) as *mut u32 as u32,
+            second.as_mut_ptr() as u32,
         );
         platform::call5(
             FN_80168880,
             (base + 0x20) as u32,
             index,
             param_3,
-            (&mut second) as *mut u32 as u32,
+            second.as_mut_ptr() as u32,
             0,
         );
         index += 1;
@@ -7306,42 +7306,42 @@ pub unsafe fn fn_800eae90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
         if index >= platform::call1(FN_8023B8C0, handle.as_ptr() as u32) {
             break;
         }
-        let mut entry = platform::call2(FN_80168480, (base + 0x60) as u32, index) as i32;
-        let link = platform::read_i32(entry as usize + 0x3C);
-        entry = if link == 0 { 0 } else { entry + link };
-        entry += 0x20;
+        let mut entry = crate::platform::GuestLocal::new(platform::call2(FN_80168480, (base + 0x60) as u32, index) as i32);
+        let link = platform::read_i32(*entry as usize + 0x3C);
+        *entry = if link == 0 { 0 } else { *entry + link };
+        *entry += 0x20;
 
-        let mut value = 0u32;
+        let mut value = crate::platform::GuestLocal::new(0u32);
         platform::call3(
             FN_8023D300,
-            (&mut entry) as *mut i32 as u32,
+            entry.as_mut_ptr() as u32,
             key,
-            (&mut value) as *mut u32 as u32,
+            value.as_mut_ptr() as u32,
         );
-        let stamped = (value & 0xFFFF_FF00) | param_4 as u32;
-        let mut first = stamped;
+        let stamped = (*value & 0xFFFF_FF00) | param_4 as u32;
+        let mut first = crate::platform::GuestLocal::new(stamped);
         platform::call5(
             FN_801685E0,
             (base + 0x60) as u32,
             index,
             key,
-            (&mut first) as *mut u32 as u32,
+            first.as_mut_ptr() as u32,
             0,
         );
 
-        let mut second = 0u32;
+        let mut second = crate::platform::GuestLocal::new(0u32);
         platform::call3(
             FN_8023D460,
-            (&mut entry) as *mut i32 as u32,
+            entry.as_mut_ptr() as u32,
             param_3,
-            (&mut second) as *mut u32 as u32,
+            second.as_mut_ptr() as u32,
         );
         platform::call5(
             FN_80168880,
             (base + 0x60) as u32,
             index,
             param_3,
-            (&mut second) as *mut u32 as u32,
+            second.as_mut_ptr() as u32,
             0,
         );
         index += 1;
@@ -7412,11 +7412,11 @@ pub unsafe fn fn_800eb040(param_1: u32, param_2: u32) {
         (base + 0x1C) as u32,
         platform::read_u32(TBL_WATERFULL_C + variant_index * 4),
     );
-    let mut node_slot = node;
+    let mut node_slot = crate::platform::GuestLocal::new(node);
     platform::call6(
         FN_80169D90,
         (base + 0x20) as u32,
-        (&mut node_slot) as *mut u32 as u32,
+        node_slot.as_mut_ptr() as u32,
         base as u32,
         platform::read_u32(TBL_802F3038 + variant_index * 4),
         1,
@@ -7428,13 +7428,13 @@ pub unsafe fn fn_800eb040(param_1: u32, param_2: u32) {
         (base + 0x1C) as u32,
         platform::read_u32(TBL_WATERFULL_D + variant_index * 4),
     );
-    let mut first_arg = node;
-    let mut second_arg = second;
+    let mut first_arg = crate::platform::GuestLocal::new(node);
+    let mut second_arg = crate::platform::GuestLocal::new(second);
     platform::call6(
         FN_80167420,
         (base + 0xA0) as u32,
-        (&mut first_arg) as *mut u32 as u32,
-        (&mut second_arg) as *mut u32 as u32,
+        first_arg.as_mut_ptr() as u32,
+        second_arg.as_mut_ptr() as u32,
         base as u32,
         0,
         1,
@@ -7467,24 +7467,24 @@ pub unsafe fn fn_800eb040(param_1: u32, param_2: u32) {
             STR_POISONWATER_FOG
         };
         let layer = platform::call2(FN_80239E30, (base + 0x1C) as u32, name as u32);
-        let mut layer_slot = layer;
+        let mut layer_slot = crate::platform::GuestLocal::new(layer);
         platform::call6(
             FN_80169D90,
             (base + 0x60) as u32,
-            (&mut layer_slot) as *mut u32 as u32,
+            layer_slot.as_mut_ptr() as u32,
             base as u32,
             0x125,
             1,
             0,
         );
         let layer_node = platform::call2(FN_8023A270, (base + 0x1C) as u32, name as u32);
-        let mut first_arg = layer;
-        let mut second_arg = layer_node;
+        let mut first_arg = crate::platform::GuestLocal::new(layer);
+        let mut second_arg = crate::platform::GuestLocal::new(layer_node);
         platform::call6(
             FN_80167420,
             (base + 0xCC) as u32,
-            (&mut first_arg) as *mut u32 as u32,
-            (&mut second_arg) as *mut u32 as u32,
+            first_arg.as_mut_ptr() as u32,
+            second_arg.as_mut_ptr() as u32,
             base as u32,
             0,
             1,
@@ -7567,7 +7567,7 @@ pub unsafe fn fn_800eb6e0(
     let position = param_2 as usize;
 
     let record = base + (param_3 as usize) * 0x1C;
-    let dx = read_f32(position) - read_f32(record);
+    let mut dx = crate::platform::GuestLocal::new(read_f32(position) - read_f32(record));
     let dy = read_f32(position + 4) - read_f32(record + 4);
     let radius_x = read_f32(record + 0x0C);
     let radius_y = read_f32(record + 0x10);
@@ -7588,7 +7588,7 @@ pub unsafe fn fn_800eb6e0(
         ),
     };
 
-    let dx64 = dx as f64;
+    let dx64 = *dx as f64;
     let normalised_y = (dy as f64 / scale_y) as f32;
     let normalised_x = (dx64 / scale_x) as f32;
     if read_f32(F_CONST_626C) <= normalised_x * normalised_x + normalised_y * normalised_y {
@@ -7624,7 +7624,7 @@ pub unsafe fn fn_800eb6e0(
             let ratio = (squared_product / denominator) as f32;
             shift = (ratio * call_f32_arg_ret(FN_80237BA0, ratio)) as f64;
         }
-        if dx < read_f32(F_CONST_6278) {
+        if *dx < read_f32(F_CONST_6278) {
             shift = -shift;
         }
 
@@ -7648,7 +7648,7 @@ pub unsafe fn fn_800eb6e0(
         );
     }
 
-    let angle = fn_800eb6b0(base as u32, (&dx) as *const f32 as usize);
+    let angle = fn_800eb6b0(base as u32, dx.as_ptr() as usize);
     platform::write_u16(param_6, angle as u16);
     platform::read_u8(record + 0x18) as i32
 }
@@ -7727,14 +7727,14 @@ pub unsafe fn fn_800eb930(
                 }
             } else if kind < 6 {
                 let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-                let mut altitude = 0u32;
+                let mut altitude = crate::platform::GuestLocal::new(0u32);
                 let mut angle = crate::platform::GuestLocal::new( [0u16; 2]);
                 let result = fn_800eb6e0(
                     base as u32,
                     context as u32,
                     index,
                     point.as_mut_ptr() as usize,
-                    (&mut altitude) as *mut u32 as usize,
+                    altitude.as_mut_ptr() as usize,
                     angle.as_mut_ptr() as usize,
                 );
                 if (result as u8) != 0xFF {
@@ -7744,7 +7744,7 @@ pub unsafe fn fn_800eb930(
                     }
                     if param_4 != 0 {
                         let floor = read_f32(context + 4);
-                        let value = f32::from_bits(altitude);
+                        let value = f32::from_bits(*altitude);
                         platform::write_f32(param_4, if floor <= value { value } else { floor });
                     }
                     if param_5 != 0 {
@@ -10046,7 +10046,7 @@ pub unsafe fn fn_800ef570(param_1: u32, param_2: u32, param_3: i32, param_4: i32
     let mode = param_2;
 
     let sound_name = platform::read_u32(TBL_8031BB08 + param_3 as usize * 4);
-    let mut extra = platform::call1(FN_80168400, (base + 8) as u32);
+    let mut extra = crate::platform::GuestLocal::new(platform::call1(FN_80168400, (base + 8) as u32));
 
     let mut child = 0usize;
     let candidate = platform::read_u32(base + 0xC) as usize;
@@ -10065,7 +10065,7 @@ pub unsafe fn fn_800ef570(param_1: u32, param_2: u32, param_3: i32, param_4: i32
 
     let object = platform::call2(
         FN_8023B760,
-        (&mut extra) as *mut u32 as u32,
+        extra.as_mut_ptr() as u32,
         sound_name,
     ) as usize;
     let mut record = crate::platform::GuestLocal::new( [0u32; 0x15]); // observed: 84-byte stack record.
@@ -36551,14 +36551,14 @@ pub unsafe fn fn_800ebab0(
         return -1;
     }
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-    let mut altitude = 0u32;
+    let mut altitude = crate::platform::GuestLocal::new(0u32);
     let mut angle = crate::platform::GuestLocal::new( [0u16; 2]);
     let result = fn_800eb6e0(
         base,
         context,
         index as i32,
         point.as_mut_ptr() as usize,
-        (&mut altitude) as *mut u32 as usize,
+        altitude.as_mut_ptr() as usize,
         angle.as_mut_ptr() as usize,
     );
     if (result as u8) == 0xFF {

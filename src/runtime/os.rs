@@ -26134,8 +26134,14 @@ pub unsafe fn fn_80258f10(this: usize) {
 /// # Safety
 /// The target sine table must be live.
 #[inline]unsafe fn wave101_sin_cos(angle: f64, sin_out: &mut f32, cos_out: &mut f32) {
+    // The callee writes through guest addresses, so the two results live in
+    // guest memory and are copied back.
+    let sin = crate::platform::GuestLocal::new(0f32);
+    let cos = crate::platform::GuestLocal::new(0f32);
     let f = crate::platform::guest_fn!(0x8023_7ca0usize, fn(f64, u32, u32));
-    f(angle, sin_out as *mut f32 as u32, cos_out as *mut f32 as u32, );
+    f(angle, sin.as_ptr() as u32, cos.as_ptr() as u32);
+    *sin_out = *sin;
+    *cos_out = *cos;
 }
 
 /// Rebuilds one palette matrix from the three per-axis angles.

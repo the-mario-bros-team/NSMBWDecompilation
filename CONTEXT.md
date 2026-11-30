@@ -61,10 +61,20 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched. Handle the
   31 adapters skipped by signature; keep typing switched bodies onto the
   layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - 61 host scalars still handed to the game as `(&mut x) as *mut T as u32`
-    (`grep -rnE 'as \*(mut|const) [a-z0-9]+ as (u32|usize)' src`): 23 in
-    `src/engine/dsys.rs`, 26 in `src/game/enemies.rs`, the rest scattered.
-    Each needs a `GuestLocal`.
+  - The 31 adapters `gen-native-adapters.mjs` leaves out (it prints them):
+    3 need nothing (the two `d_en_bossNP` prolog/epilog stubs, and
+    `dMain::Execute`, which never returns). About 15 have Rust signatures
+    that are not the real ABI (Ghidra's `u64` register pairs in the seven
+    `dPyMdlBase_c` animation setters, `dScoreMng_c::ScoreSet`,
+    `dWmMapModel_c::playColorAnim`/`playTexSrtAnim`, `m3d::mdl_c::setAnm`,
+    `dRotShake_c::init`): check each body against the listing, fix the
+    signature, regenerate. The rest need hand adapters: varargs
+    (`LytTextBox_c::setMessage`/`setText`), more than 8 integer or float
+    arguments (`dBg_ctr_c::set`, `bgTex_c::create`, `m3d::create`,
+    `capture_c::captureEx`, `mMtx_c::__ct`, the two `mPrint` `Register`s,
+    `makeLinearGradient`), references (`changeItemKinopioPlrNo`,
+    `_checkFootSakaType`) and struct returns (`dScreen::GetScreenSize`,
+    `GetScreenCaptureSize`, `getBgCheckBuff`, `bgTex_c::GetBufferOffset`).
   - `daPyMng_c` `fn_80060c10`'s Rust doesn't follow the original (which
     calls `shockMotor` with type 7 for mode 2); check it before relying on it.
   - Two REL virtual calls made without `this` (`fn_806be160` in
@@ -196,6 +206,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-30, Jett's AI (host scalars):** the last 47 host locals whose
+  address went to the game (`(&mut x) as *mut T as u32`, 9 files) are
+  `GuestLocal`s now, and the `wave101_sin_cos` helper copies its results
+  through guest memory. `grep -rnE 'as \*(mut|const) [a-z0-9]+ as (u32|usize)'
+  src` now only finds `GuestLocal::as_mut_ptr()` casts (`ax.rs` x2,
+  `bases.rs`, `boot_scene.rs`), which are already guest addresses.
 
 - **2026-11-30, Jett's AI (KPAD reads):** my note that `KPADiRead` had code
   the original lacks was wrong: `tools/disasm-ppc.js` stopped at 80

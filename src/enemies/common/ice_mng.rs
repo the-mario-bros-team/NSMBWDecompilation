@@ -922,16 +922,16 @@ pub unsafe fn fn_800b8cf0(this: usize) -> u32 {
                 return 1;
             }
             let mut point = crate::platform::GuestLocal::new( [limit, y, z]);
-            let mut hit = scratch;
+            let mut hit = crate::platform::GuestLocal::new(scratch);
             let found = platform::call5(
                 W104_PROBE_RAY,
                 point.as_mut_ptr() as u32,
-                (&mut hit) as *mut f32 as u32,
+                hit.as_mut_ptr() as u32,
                 layer,
                 1,
                 0xffff_ffff,
             );
-            if found == 0 || reach < (y - hit).abs() {
+            if found == 0 || reach < (y - *hit).abs() {
                 return 0;
             }
             return 1;
@@ -940,16 +940,16 @@ pub unsafe fn fn_800b8cf0(this: usize) -> u32 {
             return 1;
         }
         let mut point = crate::platform::GuestLocal::new( [x, y, z]);
-        let mut hit = scratch;
+        let mut hit = crate::platform::GuestLocal::new(scratch);
         let found = platform::call5(
             W104_PROBE_RAY,
             point.as_mut_ptr() as u32,
-            (&mut hit) as *mut f32 as u32,
+            hit.as_mut_ptr() as u32,
             layer,
             1,
             0xffff_ffff,
         );
-        if found != 0 && (y - hit).abs() <= reach {
+        if found != 0 && (y - *hit).abs() <= reach {
             return 1;
         }
         x += step;
