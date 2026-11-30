@@ -18,7 +18,8 @@
 // guest runtime and returns its value for r3; a float result is reported as
 // f1 (`hle_os::set_native_f1`), which the checker then compares. Bodies whose
 // signature has a type the adapter cannot read are left out, and so are the
-// addresses listed in HAND below, which lib.rs registers itself.
+// addresses listed in HAND below, which lib.rs registers itself. Bodies left
+// out that have a HAND_GATED adapter are counted, not listed.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,6 +51,16 @@ const HAND = new Set(
     .map((m) => (m[1] + m[2]).toLowerCase()),
 );
 
+// Gated by hand in lib.rs's HAND_GATED: not reported as left out when the
+// generator cannot read their signature.
+const HAND_GATED = new Set(
+  [...fs.readFileSync(path.join(ROOT, 'crates', 'native-hooks', 'src', 'lib.rs'), 'utf8')
+    .matchAll(/^\s+\(0x([0-9A-F]{4})_([0-9A-F]{4}), \w+, HandKind::/gm)]
+    .map((m) => (m[1] + m[2]).toLowerCase()),
+);
+let byHand = 0;
+const skip = (addr, msg) => { if (HAND_GATED.has(addr)) byHand++; else skipped.push(msg); };
+
 const INT = new Set(['u32', 'i32', 'usize', 'isize', 'u16', 'i16', 'u8', 'i8', 'bool']);
 const FLOAT = new Set(['f32', 'f64']);
 const rows = fs.readFileSync(path.join(ROOT, 'docs', 'rust-plan', 'phase1-name-table.tsv'), 'utf8')
@@ -73,13 +84,13 @@ for (const r of rows) {
   if (!rel && (module !== 'main' || !(classes.has(owner) || addrs.has(addr)))) continue;
   if (HAND.has(addr)) continue;
   const m = bodies(rustFile).get(currentName);
-  if (!m) { skipped.push(`${address} ${display}: no public body ${currentName}`); continue; }
+  if (!m) { skip(addr, `${address} ${display}: no public body ${currentName}`); continue; }
   const params = m[1].split(',').map((s) => s.trim()).filter(Boolean).map((p) => {
     const i = p.indexOf(':');
     return { name: p.slice(0, i).trim(), ty: p.slice(i + 1).trim() };
   });
   const ret = (m[3] || '()').trim();
-  if (ret !== '()' && !INT.has(ret) && !FLOAT.has(ret)) { skipped.push(`${address} ${display}: returns ${ret}`); continue; }
+  if (ret !== '()' && !INT.has(ret) && !FLOAT.has(ret)) { skip(addr, `${address} ${display}: returns ${ret}`); continue; }
   let g = 3, f = 1, ok = true;
   const args = params.map((p) => {
     if (INT.has(p.ty)) return p.ty === 'bool' ? `gprs[${g++}] & 0xFF != 0` : `gprs[${g++}] as ${p.ty}`;
@@ -88,7 +99,7 @@ for (const r of rows) {
     ok = false;
     return '';
   });
-  if (!ok || g > 11 || f > 9) { skipped.push(`${address} ${display}: arguments (${m[1].replace(/\s+/g, ' ')})`); continue; }
+  if (!ok || g > 11 || f > 9) { skip(addr, `${address} ${display}: arguments (${m[1].replace(/\s+/g, ' ')})`); continue; }
   const mod = rustFile.replace(/^src\//, '').replace(/\.rs$/, '').replace(/\//g, '::');
   const call = `nsmbw::${mod}::${currentName}(${args.join(', ')})`;
   const body = ret === '()' ? `${call};\n        0`
@@ -124,5 +135,5 @@ const text =
   `/// the module's text section (index 1), adapter, and what it returns.\n` +
   `pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[\n${relRegs.join('\n')}\n];\n`;
 fs.writeFileSync(OUT, text);
-console.log(`${regs.length} adapters, ${relRegs.length} REL adapters, ${skipped.length} left out`);
+console.log(`${regs.length} adapters, ${relRegs.length} REL adapters, ${byHand} by hand (HAND_GATED), ${skipped.length} left out`);
 for (const s of skipped) console.log('  left out: ' + s);

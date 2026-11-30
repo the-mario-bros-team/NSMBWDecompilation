@@ -51,6 +51,16 @@ const GATED: &[u32] = &[
     0x801E_D3A0,
     0x801E_D3B0,
     0x801E_D3C0,
+    // Skip-31 Group C: m3d::create, m3d::capture_c::captureEx,
+    // m3d::mdl_c::setAnm (generated), mMtx_c::__ct,
+    // mPrint::MyPrintBase<char|wchar_t>::Register, mTexture_c::makeLinearGradient.
+    0x8016_45F0,
+    0x8016_9440,
+    0x8016_9F80,
+    0x8016_EBA0,
+    0x8016_FD30,
+    0x8017_04D0,
+    0x802C_0E30,
     // Passed once the shadow ran guest calls on the original's stack
     // (`setChange` with `platform::in_frame` around its Rust callee).
     0x8003_8360,
