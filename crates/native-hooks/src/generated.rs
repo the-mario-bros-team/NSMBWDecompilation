@@ -4425,7 +4425,7 @@ unsafe fn n_800e0180(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::display::save_image_create();
+        nsmbw::engine::display::save_image_create(gprs[3] as u32);
         0
     })
 }
@@ -147094,7 +147094,7 @@ unsafe fn n_800cfab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game_data::nand_thread::save_task_create();
+        nsmbw::game_data::nand_thread::save_task_create(gprs[3] as u32);
         0
     })
 }

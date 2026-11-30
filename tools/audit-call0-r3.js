@@ -61,6 +61,60 @@ const isBranch = (w) => {
   return op === 18 || op === 16 || (op === 19 && [16, 528].includes((w >>> 1) & 0x3ff));
 };
 
+// Whether the function at `addr` reads `r3` before it writes it (an argument).
+// Follows both sides of conditional branches and unconditional branches, up to
+// 64 instructions per path; anything it can't follow (an indirect branch, an
+// unreadable word) counts as a read, so the answer errs towards reporting.
+const usesR3 = new Map();
+function readsR3(addr) {
+  if (usesR3.has(addr)) return usesR3.get(addr);
+  usesR3.set(addr, true); // recursion guard: assume used meanwhile
+  const result = pathReadsR3(addr, new Set(), 0);
+  usesR3.set(addr, result);
+  return result;
+}
+
+function pathReadsR3(pc, seen, depth) {
+  if (depth > 8) return true;
+  for (let n = 0; n < 64; n++, pc += 4) {
+    if (seen.has(pc)) return false; // a loop back to code already checked
+    seen.add(pc);
+    let w;
+    try { w = mod.readAt(pc, 4).readUInt32BE(0); } catch { return true; }
+    const op = w >>> 26;
+    if (w === 0x4e800020) return false; // returns without reading r3
+    if (op === 18) {
+      const dst = (pc + (((w & 0x3fffffc) << 6) >> 6)) >>> 0;
+      if ((w & 1) === 0) { pc = dst - 4; continue; } // b: follow it
+      // The compiler's register save helpers (`_savegpr_14`..) store r14-r31.
+      if (dst >= 0x802dcd40 && dst < 0x802dcdd0) continue;
+      // A call: r3 is an argument if the callee reads it, else its result.
+      return readsR3(dst);
+    }
+    if (op === 16) {
+      const dst = (pc + (((w & 0xfffc) << 16) >> 16)) >>> 0;
+      if (pathReadsR3(dst, new Set(seen), depth + 1)) return true;
+      continue; // and the fall-through
+    }
+    if (isBranch(w)) return true; // bcctr / conditional bclr: can't follow
+    if (w === 0x44000002) continue; // sc: no register operands
+    // mfmsr / mfspr / mftb / mfcr write rD and read no GPR; the decoder prints
+    // them as X31_n.
+    if (op === 31 && [19, 83, 339, 371].includes((w >>> 1) & 0x3ff)) {
+      if (((w >>> 21) & 31) === 3) return false;
+      continue;
+    }
+    const t = mod.dec(w, pc);
+    const ops = t.replace(/^\S+\s*/, '').split(',').map((s) => s.trim());
+    const regs = ops.map((o) => (/\((r\d+)\)$/.exec(o) || [null, o])[1]);
+    const store = /^(st|cmp|mt|tw|dc|ic)/.test(t);
+    const sources = store ? regs : regs.slice(1);
+    if (sources.includes('r3')) return true;
+    if (!store && regs[0] === 'r3' && !/^(lf|f|psq)/.test(t)) return false;
+  }
+  return true;
+}
+
 const out = [];
 for (const [f, t] of text) {
   const local = new Map();
@@ -84,7 +138,7 @@ for (const [f, t] of text) {
     if (!orig) continue;
     for (const c of l.matchAll(/\b(?:platform::)?call0(?:_r|_ret)?\(([^()]*(?:\([^()]*\))?[^()]*)\)/g)) {
       const target = resolve(c[1], local);
-      if (target === undefined) continue;
+      if (target === undefined || !readsR3(target)) continue;
       let buf;
       try { buf = mod.readAt(orig, Math.min(size || 0x400, 0x2000)); } catch { continue; }
       for (let o = 0; o + 4 <= buf.length; o += 4) {

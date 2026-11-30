@@ -1445,7 +1445,8 @@ pub unsafe fn fn_8011f630(object: usize) {
 /// medium - the branch structure, masks and calls are literal; state roles are
 /// inferred from the sibling handlers.
 pub unsafe fn fn_8011f700(object: usize) {
-    platform::call0(FUN_8006CDE0);
+    // observed 0x8011F71C: `r3` is still the object.
+    platform::call1(FUN_8006CDE0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
     let below = (!(read_f32(object + 0xE8) >= 0.0)) as u32;
     if read_f32(object + 0xEC) <= 0.0 {
@@ -2643,7 +2644,8 @@ pub unsafe fn fn_80121760(object: usize) {
 /// medium - every branch is literal; the `+0x184` store is a code pointer and
 /// the two probe meanings are inferred from the sibling handlers.
 pub unsafe fn fn_801217c0(object: usize) {
-    platform::call0(FUN_8006CDE0);
+    // observed 0x801217D8: `r3` is still the object.
+    platform::call1(FUN_8006CDE0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
     platform::call1(FUN_80162590, object as u32);
     let child = fn_8011dce0(object) as usize;

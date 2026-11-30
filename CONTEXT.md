@@ -61,9 +61,10 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched. Handle the
   31 adapters skipped by signature; keep typing switched bodies onto the
   layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - `node tools/audit-call0-r3.js <main.elf>` lists 115 `call0` calls whose
-    original sets `r3` (mostly `src/runtime`, `src/audio`): each drops an
-    argument, often `this` or `OSRestoreInterrupts`'s level.
+  - `KPADRead` (`fn_801ed3c0`, `src/runtime/input.rs`): the Rust has an inner
+    interrupt disable/restore pair and a ring copy loop the original's 1,836
+    bytes don't contain; check the whole body against the listing.
+    `tools/audit-call0-r3.js` reports its restore as the last `call0` lead.
   - 61 host scalars still handed to the game as `(&mut x) as *mut T as u32`
     (`grep -rnE 'as \*(mut|const) [a-z0-9]+ as (u32|usize)' src`): 23 in
     `src/engine/dsys.rs`, 26 in `src/game/enemies.rs`, the rest scattered.
@@ -101,7 +102,9 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 ## Bug classes found so far (check every new body for these)
 
 - **Fewer registers than the original sets.** `call2` where the original also
-  sets r5; `call0` virtual calls with no `this`; a callee that reads a
+  sets r5; `call0` virtual calls with no `this`; `call0` of a function whose
+  own `r3` the original passes straight through (`node tools/audit-call0-r3.js
+  <main.elf>` finds these: it follows the callee to see whether it reads `r3`); a callee that reads a
   register the caller left set, e.g. `0x80083380` stores r6 (the tile id), and
   `0x802610B0` loads through the r3 that `0x80260860` just returned.
 - **`call_u64(..) as u32`** passes no arguments and reads r4.
@@ -190,6 +193,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-11-29, Jett's AI (`call0` calls that drop `r3`):** of the 115 leads,
+  62 were callees that ignore `r3` (the original used it as scratch, e.g.
+  before `OSDisableInterrupts`); `tools/audit-call0-r3.js` now follows the
+  callee, its branches and its calls, and reports only callees that read it
+  (checked on 20 known functions). Fixed the real ones: `OSRestoreInterrupts`
+  without its level (`archive.rs`, `lyt.rs`, `os.rs`), the object or `this`
+  dropped (`ice.rs` x2, `player.rs`, `se_manager.rs`, the KPAD tests in
+  `input.rs`), constants and table words dropped (`bt.rs`, `os.rs` x3,
+  `dvd.rs`), and two heap setters that pass their own `r3` on
+  (`save_image_create`, `save_task_create` now take `heap`). One lead is
+  left: `KPADRead` (see Next).
 
 - **2026-11-29, Jett's AI (stack-slot locals):** a Rust local can now sit at
   the original's own stack slot, so the last three Batch 5 bodies

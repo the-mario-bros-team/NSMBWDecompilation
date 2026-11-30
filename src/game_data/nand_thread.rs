@@ -297,7 +297,7 @@ pub unsafe fn save_task_submit(task: usize, buffer: usize) -> bool {
 ///   [`crate::engine::startup::game_startup`]).
 ///
 /// # Arguments
-/// None.
+/// * `heap` - `r3`: the heap made current while the object is allocated.
 ///
 /// # Returns
 /// Nothing.
@@ -312,10 +312,10 @@ pub unsafe fn save_task_submit(task: usize, buffer: usize) -> bool {
 /// # Confidence
 /// high for the call order; `medium` for "thread at `task + 8`" (inferred from
 /// the task constructor and the `OSResumeThread`-shaped call).
-pub unsafe fn save_task_create() {
-    let lock = call0_ret(0x8016_E4F0); // thunk_FUN_802b9170 (allocator lock)
-    // unknown: Ghidra prints no argument for the lock call; the thunk stores
-    // its r3 into 0x80423890-related state and returns the previous value.
+pub unsafe fn save_task_create(heap: u32) {
+    // observed 0x800CFAC4: `0x8016E4F0` (makes a heap current, returns the
+    // previous one) gets this function's own `r3`, which Ghidra drops.
+    let lock = platform::call1(0x8016_E4F0, heap);
     let memory = platform::call1(0x802B_9210, 0x80);
     let mut task = 0usize;
     if memory != 0 {

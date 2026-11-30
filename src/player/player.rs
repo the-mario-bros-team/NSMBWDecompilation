@@ -9872,10 +9872,11 @@ pub unsafe fn fn_80140cd0(object: usize) {
 /// `object` and its `+0x60` vtable must be live.
 ///
 /// # Confidence
-/// medium - the event post and the name call are literal, but Ghidra prints
-/// `0x8004E100()` without the actor that the sibling calls pass.
+/// high - the event post and the name call are literal; Ghidra prints
+/// `0x8004E100()` without the actor, which the listing passes in `r3`.
 pub unsafe fn fn_80140db0(object: usize) {
-    platform::call0(FUN_8004E100);
+    // observed 0x80140DC4: `r3` is still the actor.
+    platform::call1(FUN_8004E100, object as u32);
     let vtable = platform::read_u32(object + 0x60) as usize;
     let slot = platform::read_u32(vtable + 0x294) as usize;
     let post = crate::platform::guest_fn!(slot, fn(usize, u32, u32));

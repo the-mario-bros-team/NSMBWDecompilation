@@ -15263,25 +15263,27 @@ const VTABLE_8034E9B8: usize = 0x8034_E9B8;
 /// be writable through `+0x99`.
 ///
 /// # Confidence
-/// medium - every guard, store and call is literal; the restore-mask arguments
-/// are missing from the export and are kept as bare calls.
+/// high - every guard, store and call is literal; the export drops the
+/// restore levels, the listing passes them.
 pub unsafe fn fn_80262200(this: usize, value: u16) {
+    // observed: each `OSRestoreInterrupts` gets the level its own disable
+    // returned (still in `r3`, or `r31` for the outer one).
     let outer = call0_u32(IRQ_DISABLE);
     if platform::read_u32(this) == 0 {
-        platform::call0(IRQ_RESTORE);
+        platform::call1(IRQ_RESTORE, outer);
         return;
     }
-    let _ = call0_u32(IRQ_DISABLE);
+    let inner = call0_u32(IRQ_DISABLE);
     let handle = platform::read_u32(this) as usize;
     if handle == 0 {
-        platform::call0(IRQ_RESTORE);
+        platform::call1(IRQ_RESTORE, inner);
     } else {
         platform::write_u16(handle + 0x96, value);
         let flags = platform::read_u32(handle + 0x1C);
         if (flags & 0x400) == 0 {
             platform::write_u32(handle + 0x1C, flags | 0x800);
         }
-        platform::call0(IRQ_RESTORE);
+        platform::call1(IRQ_RESTORE, inner);
     }
     platform::call1(IRQ_RESTORE, outer);
 }
@@ -15507,7 +15509,8 @@ pub unsafe fn fn_80262fe0(this: usize, other: usize) -> u32 {
 pub unsafe fn fn_80263110(this: usize, src: usize) {
     let outer = call0_u32(IRQ_DISABLE);
     if platform::read_u32(this) == 0 {
-        platform::call0(IRQ_RESTORE);
+        // observed 0x80263144: `r3` is still the level just returned.
+        platform::call1(IRQ_RESTORE, outer);
         return;
     }
     let block = crate::platform::GuestLocal::<[u16; 3]>::new( if platform::read_u32(this + 0x14) == 3 {
@@ -15522,7 +15525,7 @@ pub unsafe fn fn_80263110(this: usize, src: usize) {
     let inner = call0_u32(IRQ_DISABLE);
     let handle = platform::read_u32(this) as usize;
     if handle == 0 {
-        platform::call0(IRQ_RESTORE);
+        platform::call1(IRQ_RESTORE, inner);
     } else {
         platform::call3(
             FN_80004364,

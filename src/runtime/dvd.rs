@@ -32438,9 +32438,10 @@ pub unsafe fn fn_801deb70() {
                 platform::call0(WPAD_POST_RECONNECT_EVENT);
                 platform::call1(WPAD_ALARM_STOP, WPAD_RECONNECT_TIMER_OBJECT);
                 platform::call1(BT_SET_CALLBACK, 0);
-                // observed: the `bl` leaves `link_state` in r3, but
-                // `0x801F3310` is `void FUN_801f3310(void)`.
-                platform::call0(BT_WUD_SHUTDOWN);
+                // observed 0x801DEC18: `mr r3,r17`, the link state; the
+                // callee keeps it (`mr r28,r3`), although Ghidra prints
+                // `FUN_801f3310(void)`.
+                platform::call1(BT_WUD_SHUTDOWN, link_state as u32);
             }
         } else {
             if platform::read_u16(SDA_WPAD_PERIOD_60000) == 0xEA60 {

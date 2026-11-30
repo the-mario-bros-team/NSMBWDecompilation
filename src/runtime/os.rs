@@ -15037,18 +15037,20 @@ pub unsafe fn fn_8024a150(source: usize, arg: u32) {
 /// `0x803DEE00` must exist.
 ///
 /// # Confidence
-/// medium - the guards, ids, strides and stores are literal. The export also
-/// prints three argument-less `0x801C7710`/`0x801C7730` calls next to the
-/// registered ones; they are kept as printed and marked `// unknown:` because
-/// their argument lists were not recovered.
+/// high - the guards, ids, strides and stores are literal. The export prints
+/// the second `0x801C7710`/`0x801C7730` calls without arguments; the listing
+/// passes each the value the first returned.
 pub unsafe fn fn_8024a1d0(mode: u32) {
     if read_u32(sda(-0x49d8)) == 0 {
-        write_u32(sda(-0x49d8), call1(0x801c_7710, 0x8024_a2d0));
-// unknown: the export prints a second, argument-less call here.
-        call0(0x801c_7710);
-        write_u32(sda(-0x49d4), call1(0x801c_7730, 0x8024_a3a0));
-// unknown: the export prints a second, argument-less call here.
-        call0(0x801c_7730);
+        // observed 0x8024A204..0x8024A220: each setter returns the previous
+        // callback, which is stored and then passed straight back in (`r3`
+        // is unchanged), so the old callback stays installed.
+        let previous = call1(0x801c_7710, 0x8024_a2d0);
+        write_u32(sda(-0x49d8), previous);
+        call1(0x801c_7710, previous);
+        let previous = call1(0x801c_7730, 0x8024_a3a0);
+        write_u32(sda(-0x49d4), previous);
+        call1(0x801c_7730, previous);
     }
     if read_u32(sda(-0x49d8)) != 0 {
         write_u32(sda(-0x49e0), mode);
@@ -21426,7 +21428,8 @@ pub unsafe fn fn_801b7280() {
 pub unsafe fn fn_801b7750() -> i32 {
     write_u32(0x8038_f620, 0x801b_7a20);
     write_u32(0x8038_f624, 0x6e);
-    call0(0x801b_32d0);
+    // observed 0x801B7764: `r3` is the record just filled.
+    call1(0x801b_32d0, 0x8038_f620);
     let mut result = 0i32;
     if read_i32(sda(-0x6138)) < 0 {
 // unknown: the export also tests `unaff_r13 == 0x6138`, which cannot
@@ -22377,14 +22380,15 @@ pub unsafe fn fn_801b9f80(raw_0x0: u32, raw_0x4: u32, answer: usize) -> u32 {
         } else {
             call1(0x801b_1180, mask);
         }
-        let _ = call0_ret(0x801b_1140);
+        let level = call0_ret(0x801b_1140);
         let current = read_u32(W98_SI_COUNTER + channel as usize * 4);
         let diff = current.wrapping_sub(saved) | saved.wrapping_sub(current);
         if !fail && (diff as i32) >= 0 {
             write_u32(record + 0x1c, read_u32(answer));
             write_u32(record + EXI_BUSY, saved);
         }
-        call0(0x801b_1180);
+        // observed 0x801BA2EC: `r3` is still the level from 0x801BA2B4.
+        call1(0x801b_1180, level);
         let result = if !fail && (diff as i32) >= 0 {
             read_u32(record + EXI_BUSY)
         } else {
@@ -32409,7 +32413,9 @@ pub unsafe fn fn_80251930(instance: u32, secondary: u32, context: usize) {
                     let inner = read_u32(secondary as usize) as usize;
                     let inner_index = if inner == 0 { 0 } else { read_u32(inner + 0x10) as usize };
                     if selector as usize == inner_index {
-                        let row = call0_ret(0x8024_d140) as usize;
+                        // observed 0x80251B10: `r3` is `[[context] + 8]`,
+                        // re-read at the call.
+                        let row = call1(0x8024_d140, read_u32(read_u32(context) as usize + 8)) as usize;
                         let mut word = 0usize;
                         while word < 9 {
                             write_u32(matrix_ptr + word * 4, read_u32(row + word * 4));

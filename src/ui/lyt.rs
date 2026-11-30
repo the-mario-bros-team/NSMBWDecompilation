@@ -11661,11 +11661,13 @@ pub unsafe fn fn_80192ae0(object: usize, table: usize, value: u32) {
         }
     }
 
-    platform::call0(FN_801B1140);
+    // observed 0x80192C20/0x80192C4C: the restore gets the level the
+    // disable returned (`r3` is untouched in between).
+    let level = call0_r(FN_801B1140);
     let head = read_u32(WND_LIST_HEAD);
     write_u32(object, head);
     write_u32(WND_LIST_HEAD, object as u32);
-    platform::call0(FN_801B1180);
+    platform::call1(FN_801B1180, level);
 }
 
 /// Unlinks one message from every window record and from the global list.
@@ -11699,7 +11701,8 @@ pub unsafe fn fn_80192ae0(object: usize, table: usize, value: u32) {
 /// medium - every offset and call is explicit; the hidden `this` operand is
 /// recovered from the register-save helper, as in the wave-5 teardown bodies.
 pub unsafe fn fn_80192c70(message: usize) {
-    platform::call0(FN_801B1140);
+    // observed 0x80192C90: the level is kept in `r27` for the restore.
+    let level = call0_r(FN_801B1140);
     if read_u32(message + 0x404) != 0 {
         for index in 0..16 {
             let record = read_u32(WND_MESSAGE_TABLE) as usize + index * 0x4C;
@@ -11713,7 +11716,7 @@ pub unsafe fn fn_80192c70(message: usize) {
         }
     }
     fn_80192900(message);
-    platform::call0(FN_801B1180);
+    platform::call1(FN_801B1180, level);
 }
 
 /// Seeds the sixteen per-column position/colour tables of a message object.

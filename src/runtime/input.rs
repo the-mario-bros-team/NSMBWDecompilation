@@ -26355,23 +26355,26 @@ pub unsafe fn fn_801ec2f0(block: usize, sample: usize) {
     if platform::read_f32(SDA_KPAD_5E1C) < platform::read_f32(block + 0x54) {
         let mode = platform::read_u8(block + 0x5E) as i8;
         let count = platform::read_u16(block + 0x138) as i16;
+        // observed 0x801EC554..0x801EC610: every test gets `r3 = r31`, the
+        // block.
+        let test = |addr: usize| platform::call1(addr, block as u32);
         if mode == 2 || mode == -2 {
-            if count > 1 && call0_ret(0x801E_B7B0) != 0 {
+            if count > 1 && test(0x801E_B7B0) != 0 {
                 verdict = 2;
             } else if count > 0 {
-                verdict = call0_ret(0x801E_BBA0);
+                verdict = test(0x801E_BBA0);
             }
         } else if mode == 1 || mode == -1 {
-            if count > 1 && call0_ret(0x801E_B5C0) != 0 {
+            if count > 1 && test(0x801E_B5C0) != 0 {
                 verdict = 2;
             } else if count > 0 {
-                verdict = call0_ret(0x801E_BBA0);
+                verdict = test(0x801E_BBA0);
             }
         } else {
-            if count > 1 && call0_ret(0x801E_B5C0) != 0 {
+            if count > 1 && test(0x801E_B5C0) != 0 {
                 verdict = 2;
             } else if count == 1 {
-                verdict = call0_ret(0x801E_B9E0);
+                verdict = test(0x801E_B9E0);
             }
         }
     }

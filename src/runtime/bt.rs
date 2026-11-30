@@ -40217,7 +40217,8 @@ pub unsafe fn fn_80205350(status: usize) {
                 platform::write_u16(BTM_INQ_USED, 0);
                 platform::write_u16(BTM_INQ_CAP, 0);
 
-                let buffer = call0_ret(HCI_GETBUF);
+                // observed 0x80205504: `li r3,1800`, the buffer size.
+                let buffer = platform::call1(HCI_GETBUF, 1800);
                 platform::write_u32(BTM_INQ_BUFFER_3254, buffer);
                 if buffer != 0 {
                     platform::write_u16(BTM_INQ_CAP, 0x96);

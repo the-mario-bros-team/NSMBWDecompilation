@@ -31,14 +31,14 @@ use crate::game::worldmap::*;
 /// May call `0x802B9280`.
 ///
 /// # Safety
-/// `0x802B9280` must be callable in the state established by this wrapper. If
-/// the real ABI expects `base` in `r3`, callers must provide it themselves.
+/// `base` must be an object `0x802B9280` can free.
 ///
 /// # Confidence
-/// medium - control flow is clear, the callee argument is not.
+/// high - control flow is clear and `r3` is `base` at the call.
 pub unsafe fn fn_80103ed0(base: usize, count: i32) -> usize {
     if base != 0 && count > 0 {
-        platform::call0(FUN_802B9280);
+        // observed 0x80103EF4: `r3` is still `base` (the delete takes it).
+        platform::call1(FUN_802B9280, base as u32);
     }
     base
 }

@@ -4678,7 +4678,7 @@ pub unsafe fn water_node_release(node: usize, free: i32) -> usize {
 ///   [`crate::engine::dsys`]).
 ///
 /// # Arguments
-/// None.
+/// * `heap` - `r3`: the heap made current while the object is allocated.
 ///
 /// # Returns
 /// Nothing. The object is published by [`save_image_construct`].
@@ -4691,8 +4691,10 @@ pub unsafe fn water_node_release(node: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the allocation size, alignment and lock/unlock pair are literal.
-pub unsafe fn save_image_create() {
-    let previous = call0_r(FN_8016E4F0);
+pub unsafe fn save_image_create(heap: u32) {
+    // observed 0x800E0190: the first `0x8016E4F0` gets this function's own
+    // `r3` (the heap to make current) and returns the previous one.
+    let previous = platform::call1(FN_8016E4F0, heap);
     let memory = platform::call2(FN_802B9230, 0x3FC0, 0x20);
     if memory != 0 {
         let _ = save_image_construct(memory as usize);
