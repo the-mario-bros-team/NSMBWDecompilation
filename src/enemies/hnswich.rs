@@ -38,9 +38,9 @@ pub unsafe fn fn_80a77ec0(actor: usize) {
     let zero = platform::read_u32(crate::platform::rel(DAT_80B2DD70));
 
     if platform::read_i32(actor + 0x888) != 0 {
-        platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(DAT_80B2DDC4)));
-        platform::write_u32(actor + 0xE8, zero);
-        platform::write_u32(actor + 0xEC, zero);
+        crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2DDC4))));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(zero));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
         call5(
             FN_8006D090,
             (actor + 0x1EC) as u32,
@@ -98,7 +98,7 @@ pub unsafe fn fn_80a77f50(actor: usize) {
             call1(FN_8006CDE0, actor as u32);
             call1(FN_800955F0, actor as u32);
             if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-                platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(DAT_80B2DD70)));
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2DD70))));
             }
         }
     } else if variant == 1 {
@@ -204,8 +204,8 @@ pub unsafe fn fn_80a78000(actor: usize) {
 /// # Confidence
 /// high - the position, the offset and the null scale are explicit.
 pub unsafe fn fn_80a78140(actor: usize) {
-    let x = platform::read_u32(actor + 0xAC);
-    let mut y = read_f32(actor + 0xB0);
+    let x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
+    let mut y = crate::game::layouts::DBaseActor::at(actor as usize).pos().y();
     if platform::read_i32(actor + 0x874) != 1 {
         y += read_f32(crate::platform::rel(DAT_80B2DD74));
     }
@@ -358,7 +358,7 @@ pub unsafe fn fn_80a785e0(actor: usize) {
 /// constructor `0x80A76450`, so this may be a HimanBros cleanup rather than a
 /// `switch`-model one.
 pub unsafe fn fn_80a786a0(actor: usize) {
-    platform::write_u8(actor + 0x124, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(false);
     call1(FN_8008C380, (actor + 0x148) as u32);
     call1(FN_8007F950, (actor + 0x754) as u32);
 }

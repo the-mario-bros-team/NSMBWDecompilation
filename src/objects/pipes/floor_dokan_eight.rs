@@ -51,7 +51,7 @@ pub unsafe fn fn_80680fd0(this: usize) {
     fn_80680e80(this);
 
     let step = platform::read_u16(this + 0x3732) as i16;
-    if crate::game::layouts::DActor::at(this as usize).unk_348() != 0 {
+    if crate::game::layouts::DActor::at(this as usize).facing() != 0 {
         let yaw = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((yaw.wrapping_sub(step) as u16) as i16);
         for block in 0..3usize {

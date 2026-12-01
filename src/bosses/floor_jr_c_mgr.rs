@@ -51,7 +51,7 @@ pub unsafe fn fn_806856e0(actor: usize) {
     // `this`; it has no Rust-visible effect beyond supplying `actor`.
     abi_call1!(0x8006_4110, actor);
     platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFE8));
-    platform::write_u32(actor + 0x60, 0x8030_EBB8);
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, 0x8030_EBB8);
     platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E058));
     platform::write_u32(actor + 0x39C, crate::platform::rel(0x807D_1018));
     platform::write_u32(actor + 0x3A0, crate::platform::rel(0x807E_E088));
@@ -85,7 +85,7 @@ pub unsafe fn fn_806856e0(actor: usize) {
     platform::write_u32(actor + 0x410, (actor + 0x398) as u32);
     platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFA8));
     platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E028));
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_DE64));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_DE64));
     platform::write_u32(actor + 0x464, 0x8035_0068);
     platform::write_u32(actor + 0x460, (actor + 0x464) as u32);
     platform::write_u32(actor + 0x45C, 0);
@@ -555,7 +555,7 @@ pub unsafe fn fn_80685ba0(element: usize, free: i32) -> usize {
 /// labels the return `double` only because of the `lfd` pair; the value is
 /// produced by `fsubs f1,f0,f1`, so it is returned as `f32`.
 pub unsafe fn fn_806861e0(this: usize, out: usize) -> f32 {
-    let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let offset = platform::read_u8(0x8042_C1A0 + index) as i8 as f32;
     platform::read_f32(out) - offset * 48.0
 }

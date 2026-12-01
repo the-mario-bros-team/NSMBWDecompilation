@@ -99,7 +99,7 @@ pub unsafe fn fn_80a7e9b0(actor: usize) {
     let effect = platform::read_u32(actor + 0x5EC);
     if effect != 0 && call1(FN_80162D00, effect) == 0 {
         platform::write_u32(actor + 0x5EC, 0);
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,
@@ -135,7 +135,7 @@ pub unsafe fn fn_80a7ea40(actor: usize) {
         platform::write_u32(actor + 0x618, 1);
         fn_80a7e720(actor, 1);
         platform::write_u16(actor + 0x500, 0xF0);
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,

@@ -93,7 +93,7 @@ pub unsafe fn fn_807320f0(actor: usize) {
             }
             let base = platform::read_u16(actor + 0x9D6) as i16;
             let sweep = platform::read_u16(actor + 0x9E2) as i16;
-            let angle = if platform::read_u8(actor + 0x348) == 0 {
+            let angle = if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
                 base.wrapping_add(sweep)
             } else {
                 base.wrapping_sub(sweep)
@@ -155,7 +155,7 @@ pub unsafe fn fn_80732230(actor: usize) {
         }
         let base = platform::read_u16(actor + 0x9D6) as i16;
         let sweep = platform::read_u16(actor + 0x9E2) as i16;
-        let angle = if platform::read_u8(actor + 0x348) == 0 {
+        let angle = if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
             base.wrapping_add(sweep)
         } else {
             base.wrapping_sub(sweep)

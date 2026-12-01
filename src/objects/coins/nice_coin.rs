@@ -54,9 +54,9 @@ pub unsafe fn fn_80705080(owner: usize) {
         abi_call4!(
             0x8007_77B0,
             platform::read_u32(0x8042_9DD0),
-            (platform::read_f32(owner + 0xAC) as i32 as u32) & 0xFFFF,
-            ((-platform::read_f32(owner + 0xB0)) as i32 as u32) & 0xFFFF,
-            platform::read_u8(owner + 0x38F) as u32
+            (crate::game::layouts::DBaseActor::at(owner as usize).pos().x() as i32 as u32) & 0xFFFF,
+            ((-crate::game::layouts::DBaseActor::at(owner as usize).pos().y()) as i32 as u32) & 0xFFFF,
+            crate::game::layouts::DActor::at(owner as usize).layer() as u32
         );
         vmethod1(owner + 0x394, 0x18, crate::platform::rel(0x8082_F320));
     }

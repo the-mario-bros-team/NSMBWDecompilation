@@ -76,13 +76,13 @@ pub unsafe fn fn_80afdcf0(actor: usize) {
 /// high - the two sign tests and the two byte stores are literal.
 pub unsafe fn fn_80afde80(actor: usize) {
     call1(W119_FN_8008C380, (actor + 0x148) as u32);
-    let side = if (platform::read_u16(actor + 0x102) as i16) < 0 {
+    let side = if ((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16) < 0 {
         1
     } else {
         0
     };
-    platform::write_u8(actor + 0x348, side);
-    let landing = if read_f32(actor + 0xE8) < read_f32(crate::platform::rel(W119_DAT_80B317A8)) {
+    crate::game::layouts::DActor::at(actor as usize).set_facing(side);
+    let landing = if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() < read_f32(crate::platform::rel(W119_DAT_80B317A8)) {
         1
     } else {
         0
@@ -110,13 +110,13 @@ pub unsafe fn fn_80afde80(actor: usize) {
 /// high - byte-for-byte the same body as [`fn_80afde80`].
 pub unsafe fn fn_80afdf20(actor: usize) {
     call1(W119_FN_8008C380, (actor + 0x148) as u32);
-    let side = if (platform::read_u16(actor + 0x102) as i16) < 0 {
+    let side = if ((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16) < 0 {
         1
     } else {
         0
     };
-    platform::write_u8(actor + 0x348, side);
-    let landing = if read_f32(actor + 0xE8) < read_f32(crate::platform::rel(W119_DAT_80B317A8)) {
+    crate::game::layouts::DActor::at(actor as usize).set_facing(side);
+    let landing = if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() < read_f32(crate::platform::rel(W119_DAT_80B317A8)) {
         1
     } else {
         0
@@ -146,7 +146,7 @@ pub unsafe fn fn_80afdf20(actor: usize) {
 /// read as a signed halfword and its physical meaning is not established.
 pub unsafe fn fn_80afdfb0(actor: usize) {
     let landing = platform::read_u8(actor + 0x459) as usize;
-    let same_side = platform::read_u8(actor + 0x348) as usize == landing;
+    let same_side = crate::game::layouts::DActor::at(actor as usize).facing() as usize == landing;
     let table = platform::read_u16(crate::platform::rel(W119_DAT_80B317FC) + landing * 2) as i16;
     let (yaw_step, roll_step);
     if same_side {
@@ -164,14 +164,8 @@ pub unsafe fn fn_80afdfb0(actor: usize) {
         yaw_step = -0x700i16;
         roll_step = table;
     }
-    platform::write_u16(
-        actor + 0x100,
-        (platform::read_u16(actor + 0x100) as i16).wrapping_add(yaw_step) as u16,
-    );
-    platform::write_u16(
-        actor + 0x102,
-        (platform::read_u16(actor + 0x102) as i16).wrapping_add(roll_step) as u16,
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16) as i16).wrapping_add(yaw_step) as u16) as i16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16).wrapping_add(roll_step) as u16) as i16);
     call1(W119_FN_8006CDE0, actor as u32);
     call1(W119_FN_800955F0, actor as u32);
     call3_f64(
@@ -205,16 +199,16 @@ pub unsafe fn fn_80afdfb0(actor: usize) {
 /// literal; the role of the effect itself is inferred from its position.
 pub unsafe fn fn_80afe1d0(actor: usize) {
     call1(W119_FN_8008C380, (actor + 0x148) as u32);
-    let side = platform::read_u8(actor + 0x348) as usize * 4;
+    let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize * 4;
     let high = platform::read_u32(crate::platform::rel(W119_DAT_80B31808) + side);
-    platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(W119_DAT_80B31800) + side));
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(W119_DAT_80B31810)));
-    platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(W119_DAT_80B317E4)));
-    platform::write_u32(actor + 0xF4, high);
-    platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(W119_DAT_80B31814)));
-    platform::write_u32(actor + 0xFC, platform::read_u32(crate::platform::rel(W119_DAT_80B317A8)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W119_DAT_80B31800) + side)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W119_DAT_80B31810))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W119_DAT_80B317E4))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(high));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W119_DAT_80B31814))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W119_DAT_80B317A8))));
 
-    let player_index = platform::read_u8(actor + 0x38D);
+    let player_index = crate::game::layouts::DActor::at(actor as usize).owner_player() as u8;
     if platform::read_i32(actor + 0x604) == 0 && player_index < 4 {
         call6_f64x2(
             W119_FN_800E20A0,
@@ -226,9 +220,9 @@ pub unsafe fn fn_80afe1d0(actor: usize) {
             (player_index as i8 as i32) as u32,
         );
     }
-    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(W119_DAT_80B31818)));
-    platform::write_u32(actor + 0x11C, platform::read_u32(crate::platform::rel(W119_DAT_80B3181C)));
-    platform::write_u32(actor + 0x120, platform::read_u32(actor + 0x120) & 0xFFFF_FFCF);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(W119_DAT_80B31818))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(W119_DAT_80B3181C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_flags_120(crate::game::layouts::DBaseActor::at(actor as usize).flags_120() & 0xFFFF_FFCF);
 }
 
 /// Applies the reverse roll step and integrates the actor position.
@@ -254,14 +248,8 @@ pub unsafe fn fn_80afe1d0(actor: usize) {
 pub unsafe fn fn_80afe2c0(actor: usize) {
     let landing = platform::read_u8(actor + 0x459) as usize;
     let roll = platform::read_u16(crate::platform::rel(W119_DAT_80B31820) + landing * 2) as i16;
-    platform::write_u16(
-        actor + 0x100,
-        (platform::read_u16(actor + 0x100) as i16).wrapping_add(0x700) as u16,
-    );
-    platform::write_u16(
-        actor + 0x102,
-        (platform::read_u16(actor + 0x102) as i16).wrapping_sub(roll) as u16,
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16) as i16).wrapping_add(0x700) as u16) as i16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16).wrapping_sub(roll) as u16) as i16);
     call1(W119_FN_8006CDE0, actor as u32);
     call1(W119_FN_800955F0, actor as u32);
     call3_f64(

@@ -867,7 +867,7 @@ pub unsafe fn fn_800a5210(this: usize) {
 
     let state = read_u32(this + 0xD38);
     if state == 0 {
-        let variant = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let variant = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let step = read_u8(W223B_STEP_TABLE + variant) as i8 as i32;
         let next_timer = (read_u32(this + 0xD3C) as i32).wrapping_sub(1);
 
@@ -895,7 +895,7 @@ pub unsafe fn fn_800a5210(this: usize) {
             reach = -reach;
         }
 
-        let vtable = read_u32(this + 0x60) as usize;
+        let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let reported = signed_to_f32(
             platform::call1(read_u32(vtable + 0x374) as usize, this as u32) as i16 as i32,
         );
@@ -914,7 +914,7 @@ pub unsafe fn fn_800a5210(this: usize) {
             (f64::from(sign) * f64::from(magnitude)) as i32 as u16,
         );
 
-        let vtable = read_u32(this + 0x60) as usize;
+        let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         platform::call1(read_u32(vtable + 0x370) as usize, this as u32);
 
         if (read_u16(this + 0xD14) as i16) < 0xB01 {
@@ -980,19 +980,19 @@ pub unsafe fn fn_800a5210(this: usize) {
 pub unsafe fn fn_800a62f0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(W223B_F_ZERO));
 
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
     let child = read_u32(owner + 0x5F8) as usize;
     let child_vtable = read_u32(child) as usize;
     let child_state = platform::call1(read_u32(child_vtable + 0x14) as usize, child as u32);
 
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let set_state = read_u32(vtable + 0x378) as usize;
     platform::call2(set_state, this as u32, u32::from(child_state != 0));
 
     write_f32(this + 0x76C, read_f32(W223B_F_32) + read_f32(this + 0x754));
 
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
     let owner_vtable = read_u32(owner + 0x60) as usize;
     platform::call2(
@@ -1001,7 +1001,7 @@ pub unsafe fn fn_800a62f0(this: usize) {
         W223B_BIND_RECORD as u32,
     );
 
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(platform::call1(0x800A_4DF0, this as u32) as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(platform::call1(0x800A_4DF0, this as u32) as u8);
 }
 
 // ---------------------------------------------------------------------------
@@ -1057,7 +1057,7 @@ pub unsafe fn fn_800a4990(this: usize) {
     position[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
     position[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
 
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let scale_of = crate::platform::guest_fn!(read_u32(vtable + 0x3ac) as usize, fn(u32) -> f64);
     let scale = scale_of(this as u32) as f32;
     let mut scales = crate::platform::GuestLocal::new( [scale; 3]);
@@ -1192,13 +1192,13 @@ pub unsafe fn fn_800a65e0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(SDA2_BASE - 0x6CD4));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(SDA2_BASE - 0x6CD0));
 
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let value_of = crate::platform::guest_fn!(read_u32(vtable + 0x384) as usize, fn(u32) -> f64);
     write_f32(this + 0x774, value_of(this as u32) as f32);
 
     let below = read_f32(this + 0x750) <= crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let flag = if below { 1u32 } else { 0u32 };
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(flag as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(flag as u8);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W84_VARIANT_TABLE + flag as usize * 4));
 
     platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x148) as u32);
@@ -1447,14 +1447,14 @@ pub unsafe fn fn_800a3ae0(this: usize) {
 
     let mut descriptor = crate::platform::GuestLocal::new( [0u16; 3]);
     descriptor[0] = 0x600;
-    descriptor[2] = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
+    descriptor[2] = crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16;
 
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let first_scale = vtable_f32_e(read_u32(vtable + 0x2fc) as usize, this as u32);
     position[0] += -vector[0] * first_scale;
     position[1] += -vector[1] * first_scale;
@@ -1521,12 +1521,12 @@ pub unsafe fn fn_800a4b20(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let uniform = vtable_f32_e(read_u32(vtable + 0x3ac) as usize, this as u32);
     let mut scale = crate::platform::GuestLocal::new( [uniform; 3]);
 
     let mut descriptor = crate::platform::GuestLocal::new( [0u16; 3]);
-    descriptor[2] = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
+    descriptor[2] = crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16;
 
     let mut sub = this + 0x798;
     for _ in 0..2 {
@@ -1731,13 +1731,13 @@ pub unsafe fn fn_800a3d30(this: usize) {
 /// high - all three slot numbers, both field offsets and the dirty flag are
 /// literal.
 pub unsafe fn fn_800a4150(this: usize, position: usize) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let scale_x = call1_f32(read_u32(vtable + 0x35C) as usize, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(position) / scale_x);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let scale_y = call1_f32(read_u32(vtable + 0x35C) as usize, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(position + 4) / scale_y);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x37C) as usize, this as u32);
     platform::call1(FN_800A4740_F, this as u32);
     write_u8(this + 0xD28, 1);
@@ -1774,7 +1774,7 @@ pub unsafe fn fn_800a4150(this: usize, position: usize) {
 /// # Confidence
 /// high - one slot, one `extsh` and one helper call.
 pub unsafe fn fn_800a4480(this: usize, step: u32) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let target = platform::call1(read_u32(vtable + 0x370) as usize, this as u32);
     let target = (target as u16 as i16) as i32;
     platform::call3(

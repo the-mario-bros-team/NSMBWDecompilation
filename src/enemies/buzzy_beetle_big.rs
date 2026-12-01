@@ -40,7 +40,7 @@ pub unsafe fn fn_80a14090(this: usize) {
     call1(FN_8006CD40, this as u32);
     let flags = call1(FN_80096E60, this as u32);
     if flags & 4 != 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -96,7 +96,7 @@ pub unsafe fn fn_80a14140(this: usize) {
         pair.as_mut_ptr() as u32,
     );
     if hit != 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,

@@ -44,12 +44,12 @@ pub unsafe fn fn_80a90250(actor: usize) {
         call1(FN_800955F0, actor as u32);
         // observed: 0x80072BC0 is the ground/airborne query on +0x1EC.
         if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-            platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(DAT_80B2E974)));
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E974))));
         }
     }
 
     let facing = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
-    platform::write_u8(actor + 0x348, facing);
+    crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
     fn_80a90110(actor);
 
     let timer = platform::read_u32(actor + 0x770).wrapping_sub(1);
@@ -96,7 +96,7 @@ pub unsafe fn fn_80a90330(actor: usize) {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
         if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(DAT_80B2E974)));
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2E974)));
         }
     }
 

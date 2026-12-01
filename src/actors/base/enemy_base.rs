@@ -621,7 +621,7 @@ pub unsafe fn fn_80096330(this: usize, other: usize) -> bool {
     if found != 0 {
         let vtable = read_u32(other + 0x60) as usize;
         let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
-        DActor::at(this as usize).set_unk_38d((read_u8(name)) as i8);
+        DActor::at(this as usize).set_owner_player((read_u8(name)) as i8);
     }
     found != 0
 }
@@ -1910,7 +1910,7 @@ pub unsafe fn fn_800978c0(range_x: f64, range_y: f64, this: usize) -> u32 {
 /// medium - every call and offset is literal; the three matrices are only
 /// inferred to be 48-byte transforms from their use with `0x801C0BD0`.
 pub unsafe fn fn_80097a20(out: usize, this: usize, point: usize) {
-    let slot = (DActor::at(this as usize).unk_38d() as u8) as i8 as i32;
+    let slot = (DActor::at(this as usize).owner_player() as u8) as i8 as i32;
     let player = platform::call1(0x8005_F900, slot as u32) as usize;
     if platform::call2(0x8005_6CF0, player as u32, 4) == 0 {
         let mut origin = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -2174,7 +2174,7 @@ pub unsafe fn fn_800a1190(this: usize, other: usize) {
 pub unsafe fn fn_800a1830(this: usize) {
     let variant = DEn::at(this as usize).unk_459() as usize;
     let entry = read_u16(W223_A_REPEAT_TABLE + variant * 2) as i16 as i32;
-    let (mut step, target) = if DActor::at(this as usize).unk_348() == variant as u8 {
+    let (mut step, target) = if DActor::at(this as usize).facing() == variant as u8 {
         (0xC00i32, -entry)
     } else {
         (-0xC00i32, entry)
@@ -2551,7 +2551,7 @@ pub unsafe fn fn_800a0700(this: usize, target: usize, source: usize) -> u32 {
 /// high - the null guard, the four `0x802F06E0` words, the three tail words and
 /// the two bytes are all literal.
 pub unsafe fn fn_800a0dc0(this: usize, other: usize) {
-    let mut variant = (DActor::at(this as usize).unk_38d() as u8);
+    let mut variant = (DActor::at(this as usize).owner_player() as u8);
     if other != 0 {
         let vtable = read_u32(other + 0x60) as usize;
         let kind_ptr = platform::call1(read_u32(vtable + 0x6c) as usize, other as u32) as usize;
@@ -3035,7 +3035,7 @@ pub unsafe fn fn_800a0c70(this: usize, mode: u32) {
     DEn::at(this as usize).set_death_state(read_u32(REC_B_802F06C0_D + 0x10));
     DEn::at(this as usize).set_death_unk_428(frame);
     DEn::at(this as usize).set_death_unk_42c(read_u32(REC_B_802F06C0_D + 0x18));
-    DEn::at(this as usize).set_death_variant(DActor::at(this as usize).unk_348());
+    DEn::at(this as usize).set_death_variant(DActor::at(this as usize).facing());
     DEn::at(this as usize).set_death_killer_slot(read_u8(REC_B_802F06C0_D + 0x1D));
 }
 
@@ -3081,7 +3081,7 @@ pub unsafe fn fn_800a12a0(this: usize) {
     DEn::at(this as usize).set_death_unk_428(read_u32(REC_C_802F0780_D + 0x14));
     DEn::at(this as usize).set_death_unk_42c(read_u32(REC_C_802F0780_D + 0x18));
     DEn::at(this as usize).set_death_variant(variant);
-    DEn::at(this as usize).set_death_killer_slot((DActor::at(this as usize).unk_38d() as u8));
+    DEn::at(this as usize).set_death_killer_slot((DActor::at(this as usize).owner_player() as u8));
 }
 
 // ---------------------------------------------------------------------------
@@ -3213,7 +3213,7 @@ pub unsafe fn fn_800a1370(this: usize) {
         );
     }
     DEn::at(this as usize).set_death_variant(DEn::at(this as usize).unk_459());
-    DEn::at(this as usize).set_death_killer_slot((DActor::at(this as usize).unk_38d() as u8));
+    DEn::at(this as usize).set_death_killer_slot((DActor::at(this as usize).owner_player() as u8));
 }
 
 // ---------------------------------------------------------------------------
@@ -3297,11 +3297,11 @@ pub unsafe fn fn_800a16a0(this: usize) {
     DBaseActor::at(this as usize).set_accel(zero);
     DBaseActor::at(this as usize).set_gravity(DEn::at(this as usize).death_accel());
     if ((DBaseActor::at(this as usize).angle().y() as u16) as i16) < 0 {
-        DActor::at(this as usize).set_unk_348(1);
+        DActor::at(this as usize).set_facing(1);
     } else {
-        DActor::at(this as usize).set_unk_348(0);
+        DActor::at(this as usize).set_facing(0);
     }
-    let seed_index = DActor::at(this as usize).unk_348() as usize;
+    let seed_index = DActor::at(this as usize).facing() as usize;
     DBaseActor::at(this as usize).angle().set_y((read_u16(W223_ANGLE_SEEDS + seed_index * 2)) as i16);
     if (DEn::at(this as usize).death_unk_428() as i32) >= 0 {
         let kind = DEn::at(this as usize).death_killer_slot();

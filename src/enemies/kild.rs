@@ -63,12 +63,12 @@ pub unsafe fn fn_80aad770(actor: usize) {
 /// # Confidence
 /// high - the six copies and the constant are literal.
 pub unsafe fn fn_80aad7c0(actor: usize) {
-    platform::write_u32(actor + 0xDC8, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0xDCC, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0xDD0, platform::read_u32(actor + 0xB4));
-    platform::write_u32(actor + 0xDD4, platform::read_u32(actor + 0xDC));
-    platform::write_u32(actor + 0xDD8, platform::read_u32(actor + 0xE0));
-    platform::write_u32(actor + 0xDDC, platform::read_u32(actor + 0xE4));
+    platform::write_u32(actor + 0xDC8, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+    platform::write_u32(actor + 0xDCC, crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits());
+    platform::write_u32(actor + 0xDD0, crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
+    platform::write_u32(actor + 0xDD4, crate::game::layouts::DBaseActor::at(actor as usize).scale().x().to_bits());
+    platform::write_u32(actor + 0xDD8, crate::game::layouts::DBaseActor::at(actor as usize).scale().y().to_bits());
+    platform::write_u32(actor + 0xDDC, crate::game::layouts::DBaseActor::at(actor as usize).scale().z().to_bits());
     fn_80aacd20(actor);
     platform::write_u32(actor + 0xE2C, 2);
 }

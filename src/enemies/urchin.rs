@@ -82,7 +82,7 @@ pub unsafe fn fn_80b17860(this: usize) {
 /// medium - every store is exact; `0x800A16A0` prints no arguments in the
 /// export, so its `r3` is taken from the untouched incoming register.
 pub unsafe fn fn_80b17cb0(this: usize) {
-    let yaw = read_i16(this + 0x102);
+    let yaw = crate::game::layouts::DBaseActor::at(this as usize).angle().y();
     call1(W131_FN_800A16A0, this as u32);
 
     let factor = read_f32(crate::platform::rel(W131_DAT_80B32354));
@@ -241,7 +241,7 @@ pub unsafe fn fn_80b179d0(this: usize) {
         if band == 0 {
             if platform::read_i32(this + 0x648) != 0 {
                 let step = platform::read_u16(this + 0x61C);
-                let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
+                let angle = crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16;
                 if platform::read_i32(this + 0x65C) == 0 {
                     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((angle.wrapping_sub(step)) as i16);
                 } else {
@@ -285,7 +285,7 @@ pub unsafe fn fn_80b179d0(this: usize) {
                     platform::write_u16(this + 0x61C, step);
                     platform::write_i32(this + 0x65C, up as i32);
                 }
-                let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
+                let angle = crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16;
                 let saved = platform::read_u16(this + 0x61C);
                 if up == 0 {
                     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((angle.wrapping_sub(saved)) as i16);
@@ -299,9 +299,9 @@ pub unsafe fn fn_80b179d0(this: usize) {
 
     if platform::read_i32(this + 0x648) == 0 {
         if platform::read_i32(this + 0x640) == 0 {
-            let yaw = (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16);
+            let yaw = crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16;
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((yaw.wrapping_add(platform::read_u16(this + 0x664))) as i16);
-            let pitch = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
+            let pitch = crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16;
             let drift = platform::read_u16(this + 0x666);
             if platform::read_u8(this + 0x66B) == 0 {
                 crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((pitch.wrapping_sub(drift)) as i16);

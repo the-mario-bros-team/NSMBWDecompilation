@@ -89,8 +89,8 @@ pub unsafe fn fn_80a65f90(actor: usize) {
     if (platform::read_u32(DAT_8042A200) & 7) == 0 {
         let y_index = platform::read_u8(actor + 0x5BF) as usize;
         let y_limit = read_f32(crate::platform::rel(DAT_80B2D4C0) + y_index * 4);
-        let y_speed = read_f32(actor + 0xEC) - read_f32(crate::platform::rel(DAT_80B2D4B8) + y_index * 4);
-        write_f32(actor + 0xEC, y_speed);
+        let y_speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(crate::platform::rel(DAT_80B2D4B8) + y_index * 4);
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(y_speed);
         if y_speed == -y_limit {
             let next = platform::read_u8(actor + 0x5BF).wrapping_add(1) & 1;
             platform::write_u8(actor + 0x5BF, next);
@@ -98,8 +98,8 @@ pub unsafe fn fn_80a65f90(actor: usize) {
 
         let x_index = platform::read_u8(actor + 0x5BE) as usize;
         let x_limit = read_f32(crate::platform::rel(DAT_80B2D4C0) + x_index * 4);
-        let x_speed = read_f32(actor + 0xE8) + read_f32(crate::platform::rel(DAT_80B2D4B8) + x_index * 4);
-        write_f32(actor + 0xE8, x_speed);
+        let x_speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().x() + read_f32(crate::platform::rel(DAT_80B2D4B8) + x_index * 4);
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(x_speed);
         if x_speed == x_limit {
             let next = platform::read_u8(actor + 0x5BE).wrapping_add(1) & 1;
             platform::write_u8(actor + 0x5BE, next);
@@ -110,15 +110,15 @@ pub unsafe fn fn_80a65f90(actor: usize) {
 
     // observed: the export keeps the `s16` sign test and only clamps the
     // negative branch to zero after adding the half-turn step.
-    let angle = platform::read_u16(actor + 0x102) as i16;
+    let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16;
     if angle < 0 {
         let next = angle.wrapping_add(0x800);
-        platform::write_u16(actor + 0x102, next as u16);
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((next as u16) as i16);
         if next > 0 {
-            platform::write_u16(actor + 0x102, 0);
+            crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
         }
     } else if angle > 0 {
-        platform::write_u16(actor + 0x102, angle.wrapping_add(0x800) as u16);
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((angle.wrapping_add(0x800) as u16) as i16);
     }
 
     let holder = platform::read_u32(actor + 0x544) as usize;

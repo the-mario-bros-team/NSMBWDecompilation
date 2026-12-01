@@ -137,8 +137,8 @@ pub unsafe fn fn_806f7a40(actor: usize) {
     // observed: Ghidra sizes the scratch value as two words; the NW4R
     // translation call reads a VEC3, so three words are reserved here.
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
         0.0f32,
     ]);
     let variant = (platform::read_u32(actor + 4) & 1) as usize;
@@ -184,8 +184,8 @@ pub unsafe fn fn_806f7ab0(actor: usize) {
     // observed: three words reserved for the VEC3 the getter writes.
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call2!(0x800C_12B0, position.as_mut_ptr() as u32, actor + 0x628);
-    platform::write_f32(actor + 0xB0, position[1]);
-    platform::write_f32(actor + 0xAC, position[0]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(position[1]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(position[0]);
 }
 
 /// Three-mode oscillation driver.

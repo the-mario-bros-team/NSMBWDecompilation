@@ -522,12 +522,12 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
 /// translated in wave 5, and the GQR preamble is decompiler noise.
 pub unsafe fn fn_80c23fd0(actor: usize) {
     if platform::read_i32(actor + 0x76C) == 0 {
-        let mut direction = platform::read_u8(actor + 0x348) as i8 as i32 as u32;
+        let mut direction = crate::game::layouts::DActor::at(actor as usize).facing() as i8 as i32 as u32;
 
         let target = platform::call1(crate::platform::rel(0x80C2_3B60), actor as u32) as usize;
         if target != 0 {
-            if platform::read_f32(actor + 0xAC) <= platform::read_f32(target + 0xAC) {
-                if platform::read_f32(actor + 0xAC) <= platform::read_f32(target + 0xAC) {
+            if crate::game::layouts::DBaseActor::at(actor as usize).pos().x() <= platform::read_f32(target + 0xAC) {
+                if crate::game::layouts::DBaseActor::at(actor as usize).pos().x() <= platform::read_f32(target + 0xAC) {
                     direction = 0;
                 }
             } else {
@@ -535,7 +535,7 @@ pub unsafe fn fn_80c23fd0(actor: usize) {
             }
         }
 
-        if direction == platform::read_u8(actor + 0x348) as u32 {
+        if direction == crate::game::layouts::DActor::at(actor as usize).facing() as u32 {
             if platform::read_i32(actor + 0x784) < 1 {
                 if platform::read_i32(actor + 0x788) < 1 {
                     platform::write_u32(actor + 0x784, 1);
@@ -549,7 +549,7 @@ pub unsafe fn fn_80c23fd0(actor: usize) {
 
                     let now = f32::from_bits(call0_ret(0x800B_2EF0)) as f64;
                     let base = platform::read_f32(crate::platform::rel(0x80C5_7CE8)) as f64;
-                    let side = platform::read_u8(actor + 0x348);
+                    let side = crate::game::layouts::DActor::at(actor as usize).facing();
                     let side_function = platform::call1(crate::platform::rel(0x80C2_43F0), actor as u32) as u8;
 
                     let difference = (side_function as i8 as i32 as u32)
@@ -601,7 +601,7 @@ pub unsafe fn fn_80c23fd0(actor: usize) {
             }
         } else {
             platform::write_u32(actor + 0x784, 0);
-            platform::write_u8(actor + 0x348, direction as u8);
+            crate::game::layouts::DActor::at(actor as usize).set_facing(direction as u8);
             vcall2(actor + 0x60, 0xD4, actor as u32, crate::platform::rel(0x80C6_EC4C));
         }
     } else if platform::read_i32(actor + 0x76C) == 1 {
@@ -641,7 +641,7 @@ pub unsafe fn fn_80c23fd0(actor: usize) {
                 let slot_offset = platform::read_i32(actor + 0x770) as usize * 4;
                 let slot_height = platform::read_f32(actor + 0x758 + slot_offset);
                 if platform::read_f32(crate::platform::rel(0x80C6_1C94)) + slot_height
-                    <= platform::read_f32(actor + 0xAC)
+                    <= crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
                 {
                     vcall2(actor + 0x60, 0xD4, actor as u32, crate::platform::rel(0x80C6_EF0C));
                     platform::write_u32(actor + 0x774, 6);
@@ -715,7 +715,7 @@ pub unsafe fn fn_80c23680(actor: usize) {
         0x8037_7DC8,
     );
 
-    let side = platform::read_u8(actor + 0x348);
+    let side = crate::game::layouts::DActor::at(actor as usize).facing();
     if have_target
         && ((aim[0] < anchor[0] && side == 1) || (anchor[0] <= aim[0] && side == 0))
     {
@@ -888,13 +888,13 @@ pub unsafe fn fn_80c239c0(actor: usize) {
         let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
         // observed: the export passes only the output pointer here.
         platform::call1(0x8006_CED0, probe.as_mut_ptr() as u32);
-        if probe[0] < anchor[0] && platform::read_u8(actor + 0x348) == 1 {
+        if probe[0] < anchor[0] && crate::game::layouts::DActor::at(actor as usize).facing() == 1 {
             crossed = true;
         }
         if !crossed {
             let mut probe_target = crate::platform::GuestLocal::new( [0f32; 3]);
             platform::call2(0x8006_CED0, probe_target.as_mut_ptr() as u32, target);
-            if anchor[0] <= probe_target[0] && platform::read_u8(actor + 0x348) == 0 {
+            if anchor[0] <= probe_target[0] && crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
                 crossed = true;
             }
             if !crossed {
@@ -1910,7 +1910,7 @@ pub unsafe fn fn_80c23cd0(actor: usize) -> u32 {
         if platform::read_u32(0x8042_9CA8) & (1u32 << (index & 0xFF)) != 0 {
             let player = platform::call1(0x8005_F900, index) as usize;
             let offset =
-                (platform::read_f32(player + 0xAC) - platform::read_f32(actor + 0xAC)) as f64;
+                (platform::read_f32(player + 0xAC) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x()) as f64;
             if threshold <= offset && (best == 0 || best_offset <= offset) {
                 best = player;
                 best_offset = offset;
@@ -2021,7 +2021,7 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(base);
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y((lift as f64 * scale as f64) as f32);
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(base);
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(1);
+    crate::game::layouts::DActor::at(this as usize).set_facing(1);
 
     // observed: the signed halfword 0x3000 at 0x80C613E0 scaled by the
     // direction byte at 0x8042C1A1; the same expression is translated in

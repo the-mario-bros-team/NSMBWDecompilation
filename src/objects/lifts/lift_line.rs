@@ -60,9 +60,9 @@ pub unsafe fn fn_806cc870(actor: usize) {
 /// # Confidence
 /// high - the three copies and the two calls are explicit.
 pub unsafe fn fn_806cc8b0(actor: usize) {
-    platform::write_u32(actor + 0xAC, platform::read_u32(actor + 0x660));
-    platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0x664));
-    platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0x668));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x660)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x664)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x668)));
     abi_call1!(0x800D_AE80, actor + 0x508);
     abi_call1!(0x800B_FF90, actor + 0x654);
 }

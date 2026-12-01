@@ -114,10 +114,10 @@ pub unsafe fn fn_80ae26c0(this: usize) {
         fn_80ae2410(this);
         call1(FN_8006CD40, this as u32);
         if crate::game::layouts::DBaseActor::at(this as usize).speed().y() == read_f32(crate::platform::rel(W89_F32_ZERO)) {
-            platform::write_u16(this + 0x500, 0x1E);
+            crate::game::layouts::DEn::at(this as usize).set_timer_0(0x1E);
             crate::game::layouts::DActor::at(this as usize).set_unk_360(3);
         }
-    } else if phase == 3 && read_i16(this + 0x500) == 0 {
+    } else if phase == 3 && (crate::game::layouts::DEn::at(this as usize).timer_0() as i16) == 0 {
         platform::write_u16(this + 0xA96, 0x80);
         let side = platform::read_u8(this + 0xA94) ^ 1;
         platform::write_u8(this + 0xA94, side);
@@ -172,7 +172,7 @@ pub unsafe fn fn_80ae2800(this: usize) {
     } else {
         let side = (platform::read_u8(this + 0xA94) ^ 1) as usize;
         platform::write_u8(this + 0xA94, side as u8);
-        crate::game::layouts::DActor::at(this as usize).set_unk_348(side as u8);
+        crate::game::layouts::DActor::at(this as usize).set_facing(side as u8);
         let speed = read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4 * side);
         platform::write_u16(this + 0xA96, 0x80);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W89_F32_ZERO)));
@@ -240,7 +240,7 @@ pub unsafe fn fn_80ae2910(this: usize) {
             crate::game::layouts::DActor::at(this as usize).set_unk_360(3);
             let side = platform::read_u8(this + 0xA94) ^ 1;
             platform::write_u8(this + 0xA94, side);
-            crate::game::layouts::DActor::at(this as usize).set_unk_348(side);
+            crate::game::layouts::DActor::at(this as usize).set_facing(side);
         }
     } else if phase == 3 && w89_class_slot(this, 0x2E4) != 0 {
         platform::write_u16(this + 0xA96, 0x80);
@@ -288,7 +288,7 @@ pub unsafe fn fn_80ae2a70(this: usize) {
     }
     platform::write_u32(this + 0x77C, 2);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(0x80B3_0DC0))); // -0.140625
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W89_SIDE_OFFSET) + 4 * side));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(0x80B3_0DC4))); // -4.0
     write_f32(this + 0x168, read_f32(crate::platform::rel(0x80B3_0D88))); // 8.0
@@ -362,7 +362,7 @@ pub unsafe fn fn_80ae2b50(this: usize) {
     if (mask & 0x3C00_0000) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W89_F32_ZERO)));
     }
-    if (mask & (0x15u32 << crate::game::layouts::DActor::at(this as usize).unk_348())) != 0 {
+    if (mask & (0x15u32 << crate::game::layouts::DActor::at(this as usize).facing())) != 0 {
         if read_i16(this + 0xA9A) < 1 {
             switch_state(this, crate::platform::rel(W89_STATE_B));
             invoke_slot(this + 0x394, 0x1C);
@@ -428,14 +428,14 @@ pub unsafe fn fn_80ae2d00(this: usize) {
     if (mask & 0x3C00_0000) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W89_F32_ZERO)));
     }
-    if (mask & (0x15u32 << crate::game::layouts::DActor::at(this as usize).unk_348())) == 0 {
+    if (mask & (0x15u32 << crate::game::layouts::DActor::at(this as usize).facing())) == 0 {
         if w89_class_slot(this, 0x2E4) != 0 {
             switch_state(this, crate::platform::rel(W89_STATE_A));
             invoke_slot(this + 0x394, 0x1C);
         }
     } else {
-        let side = crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1;
-        crate::game::layouts::DActor::at(this as usize).set_unk_348(side);
+        let side = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
+        crate::game::layouts::DActor::at(this as usize).set_facing(side);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
     }
 }

@@ -219,7 +219,7 @@ pub unsafe fn fn_80aa9ae0(this: usize) {
             let level = w90_u32_to_f32(platform::read_u32(this + 0x9F0));
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(crate::platform::rel(W107_F32_HEIGHT_LOW)) - read_f32(crate::platform::rel(W107_F32_LEVEL_STEP)) * level);
         }
-        let speed = read_f32(crate::platform::rel(W107_SIDE_SPEEDS) + crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 4);
+        let speed = read_f32(crate::platform::rel(W107_SIDE_SPEEDS) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 4);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
         crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(speed);
         call1(FN_8006CD40, this as u32);
@@ -292,7 +292,7 @@ pub unsafe fn fn_80aa9c70(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x9A0));
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0x9A4));
             platform::write_u8(this + 0xA19, 1);
-            crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(crate::platform::rel(W107_SIDE_SPEEDS) + crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 4));
+            crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(crate::platform::rel(W107_SIDE_SPEEDS) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 4));
             crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(crate::platform::rel(W107_ARRIVAL_RATE)));
         }
     } else if platform::read_u8(this + 0xA19) == 1 {

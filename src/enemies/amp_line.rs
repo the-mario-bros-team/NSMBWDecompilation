@@ -54,7 +54,7 @@ pub unsafe fn fn_80abca30(actor: usize) {
         read_f32(crate::platform::rel(W101_DAT_80B30060)) as f64,
         (actor + 0x584) as u32,
     );
-    platform::write_u32(actor + 0x360, 1);
+    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
 }
 
 /// Installs the twelve-byte zero pose record at `+0x148` and refreshes the
@@ -128,8 +128,8 @@ pub unsafe fn fn_80abcb10(actor: usize) {
         (actor + 0x544) as u32,
     );
 
-    let mut value = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0xDC)]);
-    if platform::read_u32(actor + 0x360) == 1 {
+    let mut value = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(actor as usize).scale().x().to_bits()]);
+    if crate::game::layouts::DActor::at(actor as usize).unk_360() == 1 {
         if call3_f64_f64(
             FN_8015F470,
             read_f32(crate::platform::rel(W101_DAT_80B30064)) as f64,
@@ -137,7 +137,7 @@ pub unsafe fn fn_80abcb10(actor: usize) {
             value.as_mut_ptr() as u32,
         ) != 0
         {
-            platform::write_u32(actor + 0x360, platform::read_u32(actor + 0x360) + 1);
+            crate::game::layouts::DActor::at(actor as usize).set_unk_360(crate::game::layouts::DActor::at(actor as usize).unk_360() + 1);
         }
     } else if call3_f64_f64(
         FN_8015F470,
@@ -146,10 +146,10 @@ pub unsafe fn fn_80abcb10(actor: usize) {
         value.as_mut_ptr() as u32,
     ) != 0
     {
-        platform::write_u32(actor + 0xDC, value[0]);
-        platform::write_u32(actor + 0xE0, value[0]);
-        platform::write_u32(actor + 0xE4, value[0]);
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(value[0]));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(value[0]));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(value[0]));
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,
@@ -158,8 +158,8 @@ pub unsafe fn fn_80abcb10(actor: usize) {
         return;
     }
 
-    platform::write_u32(actor + 0xDC, value[0]);
-    platform::write_u32(actor + 0xE0, value[0]);
-    platform::write_u32(actor + 0xE4, value[0]);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(value[0]));
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(value[0]));
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(value[0]));
     call1(crate::platform::rel(W101_FN_80A19EE0), actor as u32);
 }

@@ -38,7 +38,7 @@ use crate::game::enemies::*;
 /// unknown.
 pub unsafe fn fn_80af57a0(this: usize) -> usize {
     call1(FN_80094E80, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x80B6_3988));
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80B6_3988));
     call1(FN_80069020, (this + 0x524) as u32);
     platform::write_u32(this + 0x540, 0);
     call1(FN_8016A2F0, (this + 0x544) as u32);
@@ -75,7 +75,7 @@ pub unsafe fn fn_80af5be0(this: usize) {
     let target = fn_80af5e50(this);
     if target != 0 {
         fn_80af5ee0(this, target);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, crate::platform::rel(0x80B7_7BB0));
     }
 }

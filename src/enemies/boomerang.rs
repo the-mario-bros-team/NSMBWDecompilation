@@ -36,23 +36,14 @@ use crate::game::bases::*;
 pub unsafe fn fn_806599d0(actor: usize) {
     if platform::read_i32(actor + 0x434) < 1 {
         let seed = platform::read_u32(crate::platform::rel(0x807C_8A28));
-        platform::write_u32(actor + 0xDC, seed);
-        platform::write_u32(actor + 0xE0, seed);
-        platform::write_u32(actor + 0xE4, seed);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(seed));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(seed));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(seed));
     } else {
         platform::write_i32(actor + 0x434, platform::read_i32(actor + 0x434) - 1);
-        platform::write_f32(
-            actor + 0xDC,
-            platform::read_f32(actor + 0xDC) + platform::read_f32(actor + 0x428),
-        );
-        platform::write_f32(
-            actor + 0xE0,
-            platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x42C),
-        );
-        platform::write_f32(
-            actor + 0xE4,
-            platform::read_f32(actor + 0xE4) + platform::read_f32(actor + 0x430),
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(crate::game::layouts::DBaseActor::at(actor as usize).scale().x() + platform::read_f32(actor + 0x428));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + platform::read_f32(actor + 0x42C));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(crate::game::layouts::DBaseActor::at(actor as usize).scale().z() + platform::read_f32(actor + 0x430));
     }
 
     let player = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x470)) as usize;
@@ -168,30 +159,18 @@ pub unsafe fn fn_80659b60(actor: usize) {
 /// `// inferred:` from the paired handler [`fn_80659ea0`].
 pub unsafe fn fn_80659d30(actor: usize) {
     let mut delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x440) - platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0x444) - platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0x448) - platform::read_f32(actor + 0xB4),
+        platform::read_f32(actor + 0x440) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+        platform::read_f32(actor + 0x444) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        platform::read_f32(actor + 0x448) - crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
     ]);
-    platform::write_u16(
-        actor + 0x100,
-        platform::read_u16(actor + 0x100).wrapping_add(platform::read_u16(actor + 0x43C)),
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(platform::read_u16(actor + 0x43C))) as i16);
     // unknown: 0x80170980 normalizes a three-float vector in place.
     abi_call1!(0x8017_0980, delta.as_mut_ptr() as u32);
 
-    let speed = platform::read_f32(actor + 0x10C);
-    platform::write_f32(
-        actor + 0xAC,
-        platform::read_f32(actor + 0xAC) + speed * delta[0],
-    );
-    platform::write_f32(
-        actor + 0xB0,
-        platform::read_f32(actor + 0xB0) + speed * delta[1],
-    );
-    platform::write_f32(
-        actor + 0xB4,
-        platform::read_f32(actor + 0xB4) + speed * delta[2],
-    );
+    let speed = crate::game::layouts::DBaseActor::at(actor as usize).forward_speed();
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + speed * delta[0]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + speed * delta[1]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(crate::game::layouts::DBaseActor::at(actor as usize).pos().z() + speed * delta[2]);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor + 0xAC);
@@ -209,18 +188,9 @@ pub unsafe fn fn_80659d30(actor: usize) {
     if frames < 1 {
         abi_call1!(0x8016_2510, actor);
     } else {
-        platform::write_f32(
-            actor + 0xDC,
-            platform::read_f32(actor + 0xDC) - platform::read_f32(actor + 0x428),
-        );
-        platform::write_f32(
-            actor + 0xE0,
-            platform::read_f32(actor + 0xE0) - platform::read_f32(actor + 0x42C),
-        );
-        platform::write_f32(
-            actor + 0xE4,
-            platform::read_f32(actor + 0xE4) - platform::read_f32(actor + 0x430),
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(crate::game::layouts::DBaseActor::at(actor as usize).scale().x() - platform::read_f32(actor + 0x428));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() - platform::read_f32(actor + 0x42C));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(crate::game::layouts::DBaseActor::at(actor as usize).scale().z() - platform::read_f32(actor + 0x430));
     }
 }
 
@@ -334,10 +304,7 @@ pub unsafe fn fn_8065a0e0(actor: usize) {
     if next < 0x700 {
         platform::write_u16(actor + 0x43C, 0x700);
     }
-    platform::write_u16(
-        actor + 0x100,
-        platform::read_u16(actor + 0x100).wrapping_add(platform::read_u16(actor + 0x43C)),
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(platform::read_u16(actor + 0x43C))) as i16);
 
     abi_call1!(0x8006_CD90, actor);
     // observed: the export drops the `this` argument of 0x8006CDE0.

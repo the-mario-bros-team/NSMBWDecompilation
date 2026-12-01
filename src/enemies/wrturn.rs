@@ -502,7 +502,7 @@ pub unsafe fn fn_80b28480(this: usize) {
             );
         }
 
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let _ = call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,

@@ -43,13 +43,13 @@ pub unsafe fn fn_80b21df0(actor: usize) {
     );
     call1(W94_FN_8006CD40, actor as u32);
 
-    platform::write_u32(actor + 0x5E0, platform::read_u32(actor + 0xE8));
-    platform::write_u32(actor + 0x5E4, platform::read_u32(actor + 0xEC));
-    platform::write_u32(actor + 0x5E8, platform::read_u32(actor + 0xF0));
+    platform::write_u32(actor + 0x5E0, crate::game::layouts::DBaseActor::at(actor as usize).speed().x().to_bits());
+    platform::write_u32(actor + 0x5E4, crate::game::layouts::DBaseActor::at(actor as usize).speed().y().to_bits());
+    platform::write_u32(actor + 0x5E8, crate::game::layouts::DBaseActor::at(actor as usize).speed().z().to_bits());
     let grounded = call1(W94_FN_80096E60, actor as u32);
-    platform::write_u32(actor + 0xE8, platform::read_u32(actor + 0x5E0));
-    platform::write_u32(actor + 0xEC, platform::read_u32(actor + 0x5E4));
-    platform::write_u32(actor + 0xF0, platform::read_u32(actor + 0x5E8));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(actor + 0x5E0)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(actor + 0x5E4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(actor + 0x5E8)));
 
     if platform::read_u32(actor + 0x5F8) == 0 {
         if grounded == 0 {

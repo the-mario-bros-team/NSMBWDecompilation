@@ -45,7 +45,7 @@ mod from_actor {
 pub unsafe fn fn_8001e0b0(this: usize, _param_2: u32, hit: usize) -> u32 {
     // observed 0x8001E0C0..0x8001E0CC.
     if platform::read_u8(hit + 0x2D) == 3 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let entry = platform::read_u32(vtable + 0x158) as usize;
         // observed: `bctrl` with r3 = this and r4 = hit.
         if call2(entry, this as u32, hit as u32) != 0 {
@@ -84,7 +84,7 @@ pub unsafe fn fn_8001e0b0(this: usize, _param_2: u32, hit: usize) -> u32 {
 /// high for the dispatch; medium for the meaning of kind `3`.
 pub unsafe fn fn_8001e100(this: usize, _param_2: u32, hit: usize) -> u32 {
     if platform::read_u8(hit + 0x2D) == 3 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let entry = platform::read_u32(vtable + 0x158) as usize;
         if call2(entry, this as u32, hit as u32) != 0 {
             return 1;
@@ -301,7 +301,7 @@ pub unsafe fn fn_8001e400(this: usize, hit: usize) -> u32 {
 /// high for the arithmetic and stores; medium for the meaning of `+0x348`.
 pub unsafe fn fn_8001e520(this: usize) -> u32 {
     // observed 0x8001E548: `lbz +0x348; xori 1`.
-    let flag = (crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1) as u32;
+    let flag = (crate::game::layouts::DActor::at(this as usize).facing() ^ 1) as u32;
     platform::write_u32(this + 0x3F0, flag);
 
     let mut scale = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -309,7 +309,7 @@ pub unsafe fn fn_8001e520(this: usize) -> u32 {
     scale[1] = read_f32(SDA_ACTOR_SCALE_Y_ALT);
     scale[2] = read_f32(SDA_ZERO_F32_B);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let set_scale = platform::read_u32(vtable + 0x150) as usize;
     let _ = call3(set_scale, this as u32, scale.as_mut_ptr() as u32, 0x600);
     platform::write_u32(this + 0x3F4, 1);

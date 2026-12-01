@@ -43,8 +43,8 @@ pub unsafe fn fn_80b20550(actor: usize) {
     call1(FN_8006CD40, actor as u32);
     let countdown = (3 - platform::read_i32(actor + 0x568)) as f32;
     let target = read_f32(actor + 0x560) - read_f32(crate::platform::rel(W79_F32_80B3274C)) * countdown;
-    if read_f32(actor + 0xB0) <= target {
-        write_f32(actor + 0xB0, target);
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= target {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(target);
         if platform::read_i32(actor + 0x568) < 1 {
             fn_80b20450(actor);
             fn_80b204a0(actor);

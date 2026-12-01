@@ -37,7 +37,7 @@ use crate::game::stage::*;
 /// literal; the export prints the receiver dropped, so the body restores
 /// `r3 = this`.
 pub unsafe fn fn_8009b980(this: usize, value: u32) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let raw = platform::call1(read_u32(vtable + 0x408) as usize, this as u32) as u16;
     platform::call3(
         0x8015_F4F0,
@@ -456,7 +456,7 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
     let offset = read_f32(this + 0x788);
     let threshold = read_f32(W92_F_FALL_STEP);
     crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let target = platform::call1(read_u32(vtable + 0x3F4) as usize, this as u32);
     platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 2);
 }
@@ -521,7 +521,7 @@ pub unsafe fn fn_8009c530(this: usize, other: usize) {
     let offset = read_f32(this + 0x788);
     let threshold = read_f32(W92_F_FALL_STEP);
     crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let target = platform::call1(read_u32(vtable + 0x3F4) as usize, this as u32);
     platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 0);
 }
@@ -978,7 +978,7 @@ pub unsafe fn fn_8009d540(this: usize) {
     );
     write_u32(this + 0x7AC, 1);
     let side = platform::call1(0x8009_BD10, this as u32);
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(side as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(side as u8);
     crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
     write_u8(this + 0x7B7, 0);
 }
@@ -1279,7 +1279,7 @@ pub unsafe fn fn_8009af40(this: usize, count: i32) -> usize {
 /// high - both slots, both receivers and the constant return are literal.
 pub unsafe fn fn_8009b540(this: usize) -> u32 {
     call_vtable_slot1(this + 0x394, 0x10);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x3FC) as usize, this as u32);
     1
 }
@@ -1430,7 +1430,7 @@ pub unsafe fn fn_8009b070(this: usize) {
         (this + 0x67C) as u32,
         0,
     );
-    let actor_vtable = read_u32(this + 0x60) as usize;
+    let actor_vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(actor_vtable + 0x2E0) as usize, this as u32);
     if fn_8009bce0(this) != 0 {
         let archive = read_u32(G_ARC_MANAGER) as usize;
@@ -1607,10 +1607,10 @@ pub unsafe fn fn_8009bad0(this: usize) {
             - ((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32
                 + read_u16(partner + 0x104) as i16 as i32);
     write_u16(this + 0x762, pitch as u16);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let lowest = platform::call1(read_u32(vtable + 0x400) as usize, this as u32) as i16 as i32;
     if pitch < lowest {
-        let vtable = read_u32(this + 0x60) as usize;
+        let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let clamped =
             platform::call1(read_u32(vtable + 0x400) as usize, this as u32) as i16;
         write_u16(this + 0x762, clamped as u16);
@@ -1619,7 +1619,7 @@ pub unsafe fn fn_8009bad0(this: usize) {
     }
     let mut yaw = call2_f64_i16(0x8016_11C0, dx as f64, constant as f64) as i32;
     write_u16(this + 0x760, yaw as u16);
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let table = [
         read_u8(W69_SIDE_TABLE + 1) as i16,
         0x3000i16,

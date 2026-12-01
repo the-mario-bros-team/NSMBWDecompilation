@@ -36,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806eebc0(this: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80064110.
     abi_call1!(0x8006_4110, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x807F_E7E0));
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_E7E0));
     let mut offset = 0x394;
     while offset <= 0x3BC {
         platform::write_u32(this + offset, 0);

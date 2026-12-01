@@ -74,7 +74,7 @@ pub unsafe fn fn_80a7bb00(actor: usize) {
     );
     platform::write_u8(actor + 0xEA8, 3);
 
-    let class_vtable = platform::read_u32(actor + 0x60) as usize;
+    let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(
         platform::read_u32(class_vtable + 0x9C) as usize,
         actor as u32,
@@ -148,7 +148,7 @@ pub unsafe fn fn_80a7bbf0(actor: usize) {
             fn_80a7a030(actor);
             call1(crate::platform::rel(FN_80A7A170), actor as u32);
         } else {
-            let class_vtable = platform::read_u32(actor + 0x60) as usize;
+            let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(class_vtable + 0xD4) as usize,
                 actor as u32,
@@ -190,7 +190,7 @@ pub unsafe fn fn_80a7bbf0(actor: usize) {
 /// medium - the index arithmetic is literal (`mulli 0x90/0x48/0x18`, `slwi 3`);
 /// the field roles come from the sibling `pukupuku` block.
 pub unsafe fn fn_80a7bd30(this: usize) {
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let sub1 = platform::read_u8(this + 0xEA1) as usize;
     let sub2 = platform::read_u8(this + 0xEA2) as usize;
     let sub3 = platform::read_u8(this + 0xEA3) as usize;
@@ -282,7 +282,7 @@ pub unsafe fn fn_80a7c600(this: usize) {
 
     let phase = read_i16(this + 0xE98).wrapping_add(0x800);
     platform::write_u16(this + 0xE98, phase as u16);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((read_i16(this + 0x100).wrapping_add(0x300) as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((crate::game::layouts::DBaseActor::at(this as usize).angle().x().wrapping_add(0x300) as u16) as i16);
 
     let _ = call1(0x8006_CDE0, this as u32);
     let _ = call1(0x8009_55F0, this as u32);
@@ -389,17 +389,17 @@ pub unsafe fn fn_80a7bec0(this: usize) {
             let pair = platform::read_u8(this + 0xEA1).wrapping_add(1) & 1;
             platform::write_u8(this + 0xEA1, pair);
             // observed: the `+0x348` toggle, then the `+0xEA2`/`+0xEA3` swap.
-            if crate::game::layouts::DActor::at(this as usize).unk_348() == 0 {
-                crate::game::layouts::DActor::at(this as usize).set_unk_348(1);
+            if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
+                crate::game::layouts::DActor::at(this as usize).set_facing(1);
             } else {
-                crate::game::layouts::DActor::at(this as usize).set_unk_348(0);
+                crate::game::layouts::DActor::at(this as usize).set_facing(0);
             }
             let old_a2 = platform::read_u8(this + 0xEA2);
             let old_a3 = platform::read_u8(this + 0xEA3);
             platform::write_u8(this + 0xEA3, old_a2);
             platform::write_u8(this + 0xEA2, old_a3);
             // observed: `mulli 144` / `mulli 72` / `mulli 24` / `rlwinm 3`.
-            let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+            let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
             let index = side * 18 + pair as usize * 9 + old_a3 as usize * 3 + old_a2 as usize;
             // `+0x614` starts on the *end* name of the record (record + 4).
             platform::write_u32(
@@ -444,7 +444,7 @@ pub unsafe fn fn_80a7bec0(this: usize) {
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(neutral);
                 platform::write_u8(this + 0xEA8, 3);
                 // observed: `lwz r12,0x60` / `lwz r12,0x9C` / `mtspr 9`.
-                let vtable = platform::read_u32(this + 0x60) as usize;
+                let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
                 call1(
                     platform::read_u32(vtable + 0x9C) as usize,
                     this as u32,
@@ -463,7 +463,7 @@ pub unsafe fn fn_80a7bec0(this: usize) {
                 );
                 // observed: the smoke point is the `(side, pair)` `0x688` record
                 // with its y biased by `0x80B2E154`.
-                let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+                let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
                 let pair = platform::read_u8(this + 0xEA1) as usize;
                 let bit = platform::read_u8(crate::platform::rel(W157_TBL_80B2DE38) + side * 2 + pair);
                 let record = this + bit as usize * 0xC + 0x688;
@@ -518,7 +518,7 @@ pub unsafe fn fn_80a7bec0(this: usize) {
                     } else {
                         // observed: the start name of the current record, the
                         // `1` flag, and the `45.0`/`40.0` blend pair.
-                        let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+                        let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
                         let pair = platform::read_u8(this + 0xEA1) as usize;
                         let old_a2 = platform::read_u8(this + 0xEA2) as usize;
                         let old_a3 = platform::read_u8(this + 0xEA3) as usize;

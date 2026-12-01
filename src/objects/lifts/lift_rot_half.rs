@@ -44,7 +44,7 @@ use crate::game::enemies::*;
 /// established (only the highest field, `+0x680`, is).
 pub unsafe fn fn_80aba290(object: usize) -> usize {
     call1(FN_80094E80, object as u32);
-    platform::write_u32(object + 0x60, crate::platform::rel(W101_VT_80B56A88));
+    platform::write_u32(object + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(W101_VT_80B56A88));
     call1(FN_80069020, (object + 0x524) as u32);
     platform::write_u32(object + 0x540, 0);
     call1(FN_80169CD0, (object + 0x544) as u32);
@@ -163,7 +163,7 @@ pub unsafe fn fn_80aba630(actor: usize) -> u32 {
     let scale = read_f32(crate::platform::rel(W101_DAT_80B2FF88));
     let count = ((platform::read_u32(actor + 4) >> 8) & 0x1F) + 1;
 
-    platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(W101_DAT_80B2FF8C)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W101_DAT_80B2FF8C))));
     platform::write_u8(actor + 0x600, platform::read_u8(actor + 4));
     write_f32(actor + 0x5F4, scale * (count as f64 - bias) as f32);
     fn_80aba8a0(actor);
@@ -171,19 +171,19 @@ pub unsafe fn fn_80aba630(actor: usize) -> u32 {
     let height = read_f32(crate::platform::rel(W101_DAT_80B2FF90));
     let steps = count as f64 - read_f64(crate::platform::rel(W101_DAT_80B2FF98));
     let grown = read_f32(crate::platform::rel(W101_DAT_80B2FF88)) + read_f32(actor + 0x5F4);
-    write_f32(actor + 0xE0, height);
-    write_f32(actor + 0xE4, height);
-    write_f32(actor + 0xDC, height * steps as f32);
-    write_f32(actor + 0x318, grown);
-    write_f32(actor + 0x31C, grown);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(height);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(height);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(height * steps as f32);
+    crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(grown);
+    crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(grown);
 
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
         platform::read_u32(vtable + 0xD4) as usize,
         actor as u32,
         crate::platform::rel(W101_DAT_80B75590) as u32,
     );
-    platform::write_u8(actor + 0x38E, platform::read_u8(actor + 0x38E) & 0xF7);
+    crate::game::layouts::DActor::at(actor as usize).set_exec_stop_mask(crate::game::layouts::DActor::at(actor as usize).exec_stop_mask() & 0xF7);
     1
 }
 
@@ -343,7 +343,7 @@ pub unsafe fn fn_80abaad0(actor: usize) {
     let record = fn_80aba9f0(actor);
     fn_80abac40(actor, record);
     if platform::read_u32(actor + 0x5F0) != 0 {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,
@@ -436,7 +436,7 @@ pub unsafe fn fn_80abab50(this: usize) {
 /// high - both trig calls, the two store offsets and the radius reads are
 /// literal; the `f31` park across the sine is the documented spill pair.
 pub unsafe fn fn_80aba950(this: usize) {
-    let heading = (read_i16(this + 0x104) as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FFA0));
+    let heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FFA0));
     let radius = read_f32(this + 0x5F8);
     let cos = w141_cos16(heading);
     let sin = w141_sin16(heading);

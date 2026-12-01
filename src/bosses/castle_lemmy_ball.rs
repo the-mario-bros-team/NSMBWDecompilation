@@ -39,7 +39,7 @@ use crate::game::bases::*;
 /// are assumed to be `this`, and the `0x8015F470` float ABI is inferred from its
 /// call sites.
 pub unsafe fn fn_80671620(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x370) as usize, this);
     vmethod0(this + 0x840, 0x14);
 
@@ -49,7 +49,7 @@ pub unsafe fn fn_80671620(this: usize) {
         platform::read_f32(crate::platform::rel(0x807C_90AC)),
         (this + 0x8A0) as u32,
     );
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
     fn_806b53f0(this);
 
@@ -178,11 +178,11 @@ pub unsafe fn fn_80671740(this: usize) {
 /// `CONCAT44(0x43300000, ...)` blocks are Ghidra's byte-to-float conversion, and
 /// the vtable arguments are inferred.
 pub unsafe fn fn_80671810(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x370) as usize, this);
     vmethod0(this + 0x840, 0x14);
 
-    let state = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
+    let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
     if state == 1 {
         let flag = call_f32x2_u32(
             0x8015_F470,
@@ -190,7 +190,7 @@ pub unsafe fn fn_80671810(this: usize) {
             platform::read_f32(crate::platform::rel(0x807C_90AC)),
             (this + 0x8A0) as u32,
         );
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
         fn_806b53f0(this);
 
@@ -228,7 +228,7 @@ pub unsafe fn fn_80671810(this: usize) {
             frame.as_ptr() as usize
         );
         if flag != 0 {
-            let step = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
+            let step = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
             crate::game::layouts::DActor::at(this as usize).set_unk_360((step + 1) as u32);
         }
     } else if state == 2 {
@@ -334,7 +334,7 @@ pub unsafe fn fn_80671bd0(this: usize) {
         (this + 0x8B0) as u32,
     );
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let scale = call_f32_1(platform::read_u32(vtable + 0x284) as usize, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(platform::read_f32(this + 0x8AC) * scale);
     let scale = call_f32_1(platform::read_u32(vtable + 0x284) as usize, this as u32);
@@ -422,7 +422,7 @@ pub unsafe fn fn_80671d70(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
 
-    let state = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
+    let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
     if state == 1 {
         let _ = call_f32x2_u32(
             0x8015_F470,

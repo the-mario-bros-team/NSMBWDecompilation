@@ -38,12 +38,9 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - three copies, one multiply-add and the `0.5f` are literal.
 pub unsafe fn fn_800c0540(actor: usize) {
-    write_u32(actor + 0xf0, read_u32(actor + 0xe4));
-    write_u32(actor + 0xf4, read_u32(actor + 0xe8));
-    write_f32(
-        actor + 0xec,
-        read_f32(actor + 0xe0) + read_f32(W71_F_687C) * read_f32(actor + 0x128),
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).scale().z().to_bits()));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).speed().x().to_bits()));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + read_f32(W71_F_687C) * read_f32(actor + 0x128));
 }
 
 // ---------------------------------------------------------------------------

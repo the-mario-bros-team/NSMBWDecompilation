@@ -44,7 +44,7 @@ use crate::game::enemies::*;
 /// layout is read directly from the body.
 pub unsafe fn fn_80a66a70(actor: usize) -> usize {
     call1(FN_80094E80, actor as u32);
-    platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B49418) as u32);
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(DAT_80B49418) as u32);
     platform::write_u32(actor + 0x524, crate::platform::rel(DAT_80B49698) as u32);
     platform::write_u32(actor + 0x528, actor as u32);
     call1(FN_80069020, (actor + 0x52C) as u32);
@@ -457,9 +457,9 @@ pub unsafe fn fn_80a67e70(actor: usize) {
         return;
     }
     let mut point = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC) - read_f32(crate::platform::rel(W124_F32_80B2D628)),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(W124_F32_80B2D628)),
         0.0,
-        read_f32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
     ]);
     let mut index = 0usize;
     while (index as i32) < count {
@@ -521,8 +521,8 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
     // observed: the export recovers `actor`, `target`, `player` and `bucket`
     // from the four live incoming registers `r3..r6`; the `0x802DCD70`
     // prologue is the `_savegpr_26` pair and returns nothing.
-    let mut z = read_f32(actor + 0xB4);
-    let mut x = read_f32(actor + 0xAC);
+    let mut z = crate::game::layouts::DBaseActor::at(actor as usize).pos().z();
+    let mut x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x();
     // observed: the export loads `+0xB0` into the y slot of the spawn vector
     // and overwrites it before the spawn, so only the recomputed y is used.
     let height = read_f32(actor + 0xA88) - read_f32(target + 0xB0);
@@ -622,13 +622,13 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
 pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
     let mut point = crate::platform::GuestLocal::new( [
         read_f32(crate::platform::rel(W124_F32_80B2D5B8)) + read_f32(actor + 0xA84),
-        read_f32(crate::platform::rel(W124_F32_80B2D5B8)) + read_f32(crate::platform::rel(W124_F32_80B2D684)) + read_f32(actor + 0xB0),
+        read_f32(crate::platform::rel(W124_F32_80B2D5B8)) + read_f32(crate::platform::rel(W124_F32_80B2D684)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
         read_f32(crate::platform::rel(W124_F32_80B2D5CC)),
     ]);
     let vtable = platform::read_u32(target + 0x60) as usize;
     let found = call4_f64(
         platform::read_u32(vtable + 0x130) as usize,
-        (read_f32(crate::platform::rel(W124_F32_80B2D5DC)) + read_f32(actor + 0xAC) - read_f32(crate::platform::rel(W124_F32_80B2D5B8)))
+        (read_f32(crate::platform::rel(W124_F32_80B2D5DC)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(W124_F32_80B2D5B8)))
             as f64,
         target as u32,
         point.as_mut_ptr() as u32,
@@ -673,8 +673,8 @@ pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
 /// medium - the scan is literal; the export's dead `ldexpf`/GQR prologue and
 /// epilogue artefacts are elided and hide no value.
 pub unsafe fn fn_80a682a0(actor: usize) -> u32 {
-    let left = read_f32(actor + 0xAC) - read_f32(crate::platform::rel(W124_F32_80B4939C));
-    let right = read_f32(actor + 0xAC) + read_f32(crate::platform::rel(W124_F32_80B4939C));
+    let left = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(W124_F32_80B4939C));
+    let right = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(crate::platform::rel(W124_F32_80B4939C));
     let mut bit = 1u8;
     let mut index = 0u32;
     loop {
@@ -875,7 +875,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
                     platform::write_u32(actor + 0xA98, 1);
                     fn_80a68170(actor, player, index & 0xFF);
                     if fn_80a68460(actor, player) == 0 {
-                        platform::write_u8(actor + 0x38E, 0);
+                        crate::game::layouts::DActor::at(actor as usize).set_exec_stop_mask(0);
                         platform::write_u8(actor + 0xAAC, platform::read_u8(actor + 0xAAC) | bit);
                         platform::write_u16(actor + 0xAA8, 0x5A);
                     } else {
@@ -918,7 +918,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
             );
             fn_80a67b40(actor);
             fn_80a683d0(actor);
-            let vtable = platform::read_u32(actor + 0x60) as usize;
+            let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
                 actor as u32,
@@ -944,7 +944,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
                 fn_80a68170(actor, player, index & 0xFF);
                 let vtable = platform::read_u32(player + 0x60) as usize;
                 if call1(platform::read_u32(vtable + 0xE0) as usize, player as u32) == 0 {
-                    platform::write_u8(actor + 0x38E, 0);
+                    crate::game::layouts::DActor::at(actor as usize).set_exec_stop_mask(0);
                     platform::write_u8(actor + 0xAAC, platform::read_u8(actor + 0xAAC) | bit);
                 }
             }
@@ -971,7 +971,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
                 platform::read_u32(W124_DAT_80429C94 + 0x10) | 4,
             );
             fn_80a67b40(actor);
-            let vtable = platform::read_u32(actor + 0x60) as usize;
+            let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
                 actor as u32,
@@ -1140,7 +1140,7 @@ pub unsafe fn fn_80a68a50(actor: usize) {
                 W124_DAT_80429C94 + 0x10,
                 platform::read_u32(W124_DAT_80429C94 + 0x10) | 2,
             );
-            let vtable = platform::read_u32(actor + 0x60) as usize;
+            let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
                 actor as u32,

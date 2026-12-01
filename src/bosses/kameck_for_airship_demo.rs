@@ -337,7 +337,7 @@ pub unsafe fn fn_806aab90(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(this + 0x6B8));
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6B4) + rise);
     crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(1);
+    crate::game::layouts::DActor::at(this as usize).set_facing(1);
     // observed: lbz at 0x8042C1A1 + extsb, then sth.
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((platform::read_u8(0x8042_C1A1) as i8 as i32) as u16) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).set_draw_enabled(true);

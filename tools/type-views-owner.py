@@ -15,7 +15,7 @@ for line in lay.split('\n'):
     if m and cur:
         owner.setdefault(m.group(1), set()).add(cur)
 # most-derived first is wrong here; pick the class that defines it (bases define their own fields)
-views = ['DEn', 'DActorMultiState', 'DActorState', 'DActor', 'DBaseActor', 'DBase', 'FBase']
+views = ['DaPlBase', 'DEn', 'DActorMultiState', 'DActorState', 'DActor', 'DBaseActor', 'DBase', 'FBase']
 n = 0
 for path in sys.argv[1:]:
     t = open(root + path, encoding='utf-8').read()

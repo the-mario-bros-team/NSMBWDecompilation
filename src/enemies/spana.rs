@@ -76,9 +76,9 @@ pub unsafe fn fn_8073bb50(actor: usize) {
 /// return the camera-derived height from its single `0x80429D48` argument.
 pub unsafe fn fn_8073bc00(actor: usize) {
     let height = call_f32_1(0x8006_8BC0, platform::read_u32(0x8042_9D48));
-    platform::write_f32(actor + 0xB4, height);
-    platform::write_f32(actor + 0x448, platform::read_f32(actor + 0xAC));
-    platform::write_f32(actor + 0x44C, platform::read_f32(actor + 0xB0));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(height);
+    platform::write_f32(actor + 0x448, crate::game::layouts::DBaseActor::at(actor as usize).pos().x());
+    platform::write_f32(actor + 0x44C, crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
     platform::write_f32(actor + 0x450, height);
 
     let step = if platform::read_i32(actor + 0x454) == 0 {
@@ -86,9 +86,9 @@ pub unsafe fn fn_8073bc00(actor: usize) {
     } else {
         platform::read_u32(crate::platform::rel(0x807C_DD20)) // observed: -1.2f
     };
-    platform::write_u32(actor + 0xE8, step);
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_DD08))); // 0.5f
-    platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(0x807C_DD24))); // 2.0f
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(step));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD08)))); // 0.5f
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DD24)))); // 2.0f
     platform::write_u8(actor + 0x458, 0);
 
     let scene = platform::read_u32(0x8042_9E00) as usize;
@@ -142,13 +142,13 @@ pub unsafe fn fn_8073bcc0(actor: usize) {
     if platform::read_u8(actor + 0x458) == 0 {
         if platform::read_u32(actor + 0x454) == 0 {
             if threshold
-                <= platform::read_f32(actor + 0xAC) - platform::read_f32(actor + 0x448)
+                <= crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - platform::read_f32(actor + 0x448)
             {
                 platform::write_u8(actor + 0x458, 1);
                 abi_call1!(0x8008_C330, actor + 0x148);
             }
         } else if threshold
-            <= platform::read_f32(actor + 0x448) - platform::read_f32(actor + 0xAC)
+            <= platform::read_f32(actor + 0x448) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
         {
             platform::write_u8(actor + 0x458, 1);
             abi_call1!(0x8008_C330, actor + 0x148);
@@ -161,21 +161,21 @@ pub unsafe fn fn_8073bcc0(actor: usize) {
     let camera_y = platform::read_f32(scene + 0x3C);
     platform::write_f32(actor + 0x45C, camera_y);
 
-    let y = platform::read_f32(actor + 0xB0) + (camera_y - previous_camera_y);
-    platform::write_f32(actor + 0xB0, y);
+    let y = crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + (camera_y - previous_camera_y);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(y);
     if platform::read_f32(crate::platform::rel(0x807C_DD2C)) + platform::read_f32(actor + 0x44C) <= y {
-        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_DCE8))); // 0.0f
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_DCE8)))); // 0.0f
     }
     let ceiling = platform::read_f32(crate::platform::rel(0x807C_DD30)); // observed: 3000.0f
-    if ceiling <= platform::read_f32(actor + 0xB4) {
-        platform::write_f32(actor + 0xB4, ceiling);
+    if ceiling <= crate::game::layouts::DBaseActor::at(actor as usize).pos().z() {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(ceiling);
     }
 
-    let angle = platform::read_u16(actor + 0x104) as i16;
+    let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16;
     let step = if platform::read_u32(actor + 0x454) == 0 {
         -0x800i16
     } else {
         0x800i16
     };
-    platform::write_u16(actor + 0x104, angle.wrapping_add(step) as u16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle.wrapping_add(step) as u16) as i16);
 }

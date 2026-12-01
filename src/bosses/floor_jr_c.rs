@@ -133,9 +133,9 @@ pub unsafe fn fn_80684a30(actor: usize) -> usize {
 pub unsafe fn fn_80684d90(actor: usize) {
     // observed: DAT_807c9878 is 1.0f; it resets the model scale.
     let mut scale = crate::platform::GuestLocal::new( [1.0f32, 1.0f32, 1.0f32]);
-    platform::write_f32(actor + 0xDC, scale[0]);
-    platform::write_f32(actor + 0xE0, scale[0]);
-    platform::write_f32(actor + 0xE4, scale[0]);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(scale[0]);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(scale[0]);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(scale[0]);
 
     // observed: -16, 8, 16, -64 (DAT_807c987c/9880/9884/9888), then the
     // 0x80684680 callback and two zero words.
@@ -155,7 +155,7 @@ pub unsafe fn fn_80684d90(actor: usize) {
         actor,
         probe.as_mut_ptr() as u32,
         3,
-        platform::read_u8(actor + 0x38F) as u32,
+        crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         scale.as_mut_ptr() as u32
     );
     platform::write_u32(actor + 0x654, 1);
@@ -193,28 +193,28 @@ pub unsafe fn fn_80684e40(actor: usize) {
     // observed: 0x801C0BD0 builds a translation matrix from three floats.
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
         matrix as u32,
     );
 
     // observed: the setters receive a pointer to a copied halfword angle.
-    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
+    let mut angle_y = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16)]);
     abi_call2!(0x8016_EDD0, matrix, angle_y.as_mut_ptr() as u32);
 
     let mut offset_y = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, 0.0, 16.0, 0.0, offset_y.as_mut_ptr() as u32);
     abi_call3!(0x801C_0540, matrix, offset_y.as_mut_ptr() as u32, matrix);
 
-    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
+    let mut angle_x = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16)]);
     abi_call2!(0x8016_ECB0, matrix, angle_x.as_mut_ptr() as u32);
 
     let mut offset_x = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, 0.0, -16.0, 0.0, offset_x.as_mut_ptr() as u32);
     abi_call3!(0x801C_0540, matrix, offset_x.as_mut_ptr() as u32, matrix);
 
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, matrix, angle_z.as_mut_ptr() as u32);
 
     abi_call2!(0x8016_A170, actor + 0x544, matrix);

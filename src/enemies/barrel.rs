@@ -33,11 +33,11 @@ use crate::game::enemies::*;
 /// high - both branches and the switch are literal.
 pub unsafe fn fn_80a08ff0(actor: usize) {
     if fn_80a08dc0(actor) == 0 {
-        platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0x550));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x550)));
     } else {
         call4_f64x2(
             EN112_FN_80078410,
-            read_f32(actor + 0xAC) as f64,
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().x() as f64,
             read_f32(actor + 0x550) as f64,
             platform::read_u32(EN112_DAT_80429DD0),
             0x16,
@@ -116,16 +116,13 @@ pub unsafe fn fn_80a091b0(actor: usize) {
         switch_state(actor, crate::platform::rel(EN112_STATE_80B6EAD8));
     } else {
         let floor = read_f32(actor + 0x550) - read_f32(crate::platform::rel(EN112_DAT_80B2AB5C));
-        platform::write_f32(
-            actor + 0xEC,
-            read_f32(actor + 0xEC) - read_f32(actor + 0x558),
-        );
-        if read_f32(actor + 0xB0) < floor {
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(actor + 0x558));
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
             if platform::read_u8(actor + 0x567) == 3 {
                 switch_state(actor, crate::platform::rel(EN112_STATE_80B6EAD8));
             } else {
-                platform::write_f32(actor + 0xB0, floor);
-                platform::write_u32(actor + 0xEC, crate::platform::rel(EN112_DAT_80B2AB4C) as u32);
+                crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(floor);
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(crate::platform::rel(EN112_DAT_80B2AB4C) as u32));
                 switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB18));
             }
         }
@@ -155,12 +152,9 @@ pub unsafe fn fn_80a091b0(actor: usize) {
 /// medium - the three branch tails are literal, the state roles are inferred.
 pub unsafe fn fn_80a09310(actor: usize) {
     if fn_80a08dc0(actor) == 0 {
-        platform::write_f32(
-            actor + 0xEC,
-            read_f32(actor + 0xEC) + read_f32(actor + 0x558),
-        );
-        if read_f32(actor + 0xB0) > read_f32(actor + 0x550) {
-            platform::write_f32(actor + 0xB0, read_f32(actor + 0x550));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + read_f32(actor + 0x558));
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x550));
             if platform::read_u8(actor + 0x567) == 3 {
                 platform::write_u16(actor + 0x560, 0x14);
                 switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA58));
@@ -170,12 +164,9 @@ pub unsafe fn fn_80a09310(actor: usize) {
             }
         }
     } else if platform::read_u8(actor + 0x567) == 3 {
-        platform::write_f32(
-            actor + 0xEC,
-            read_f32(actor + 0xEC) + read_f32(actor + 0x558),
-        );
-        if read_f32(actor + 0xB0) > read_f32(actor + 0x550) {
-            platform::write_f32(actor + 0xB0, read_f32(actor + 0x550));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + read_f32(actor + 0x558));
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x550));
             switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA58));
         }
     } else {
@@ -283,26 +274,20 @@ pub unsafe fn fn_80a09460(actor: usize) {
 pub unsafe fn fn_80a09650(actor: usize) {
     let has_rider = fn_80a08dc0(actor) != 0;
     if !has_rider || platform::read_u8(actor + 0x567) == 3 {
-        if read_f32(actor + 0xEC) < read_f32(crate::platform::rel(EN112_DAT_80B2ABB0)) {
-            platform::write_f32(
-                actor + 0xEC,
-                read_f32(actor + 0xEC) - read_f32(actor + 0x554),
-            );
+        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(EN112_DAT_80B2ABB0)) {
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(actor + 0x554));
         }
-        if read_f32(actor + 0xB0) > read_f32(actor + 0x550) {
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
             switch_state(actor, crate::platform::rel(EN112_STATE_80B6EC18));
         }
         return;
     }
     let floor = read_f32(actor + 0x550) - read_f32(crate::platform::rel(EN112_DAT_80B2AB50));
     platform::write_u32(actor + 0x5B4, platform::read_u32(actor + 0x5B4) & !0x40);
-    if read_f32(actor + 0xB0) < floor {
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
         switch_state(actor, crate::platform::rel(EN112_STATE_80B6EBD8));
     } else {
-        platform::write_f32(
-            actor + 0xEC,
-            read_f32(actor + 0xEC) * read_f32(crate::platform::rel(EN112_DAT_80B2ABA8)),
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * read_f32(crate::platform::rel(EN112_DAT_80B2ABA8)));
         switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB18));
         platform::write_u32(actor + 0x554, crate::platform::rel(EN112_DAT_80B2ABAC));
     }
@@ -335,25 +320,25 @@ pub unsafe fn fn_80a09650(actor: usize) {
 pub unsafe fn fn_80a09880(actor: usize) {
     let has_rider = fn_80a08dc0(actor) != 0;
     if !has_rider || platform::read_u8(actor + 0x567) == 3 {
-        let reduced = read_f32(actor + 0xEC) - read_f32(actor + 0x554);
+        let reduced = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(actor + 0x554);
         let slow = read_f32(actor + 0x554) <= read_f32(crate::platform::rel(EN112_DAT_80B2AB4C));
-        platform::write_f32(actor + 0xEC, reduced);
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(reduced);
         if slow {
-            if read_f32(actor + 0xB0) > read_f32(actor + 0x550) {
+            if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
                 let scaled = reduced * read_f32(crate::platform::rel(EN112_DAT_80B2ABA8));
                 platform::write_u32(actor + 0x554, crate::platform::rel(EN112_DAT_80B2ABC4));
-                platform::write_f32(actor + 0xEC, scaled);
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scaled);
                 if platform::read_u8(actor + 0x566) == 0 {
-                    platform::write_f32(actor + 0xB0, read_f32(actor + 0x550));
+                    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x550));
                     switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA18));
                 }
             }
-        } else if read_f32(actor + 0xB0)
+        } else if crate::game::layouts::DBaseActor::at(actor as usize).pos().y()
             < read_f32(actor + 0x550) - platform::read_u8(actor + 0x566) as f32
         {
             let scaled = reduced * read_f32(crate::platform::rel(EN112_DAT_80B2AB94));
             platform::write_u32(actor + 0x554, crate::platform::rel(EN112_DAT_80B2ABA4));
-            platform::write_f32(actor + 0xEC, scaled);
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scaled);
             platform::write_u8(
                 actor + 0x566,
                 platform::read_u8(actor + 0x566) >> 2,

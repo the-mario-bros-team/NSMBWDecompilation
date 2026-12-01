@@ -144,7 +144,7 @@ pub unsafe fn fn_80656f60(object: usize) -> usize {
     // observed: `func_0x80094e80()` prints no argument; the sibling
     // constructors pass the new object in `r3`.
     abi_call1!(0x8009_4E80, object);
-    platform::write_u32(object + 0x60, crate::platform::rel(0x807E_6144));
+    platform::write_u32(object + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_6144));
     abi_call1!(0x8006_9020, object + 0x524);
     platform::write_u32(object + 0x540, 0);
     abi_call1!(0x8016_9CD0, object + 0x544);
@@ -372,7 +372,7 @@ pub unsafe fn fn_806573b0(actor: usize) -> u32 {
 /// high - the single load, the constant `0x807C89B0` = `24.0f` and the
 /// multiply are literal.
 pub unsafe fn fn_80657fe0(actor: usize) -> f32 {
-    platform::read_f32(crate::platform::rel(0x807C_89B0)) * platform::read_f32(actor + 0xDC)
+    platform::read_f32(crate::platform::rel(0x807C_89B0)) * crate::game::layouts::DBaseActor::at(actor as usize).scale().x()
 }
 
 /// Emits the `Wm_en_landsmoke` puff one fuse radius below the actor.
@@ -400,9 +400,9 @@ pub unsafe fn fn_80657fe0(actor: usize) -> f32 {
 /// `0x807E6100` are literal.
 pub unsafe fn fn_80657bb0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(actor + 0xAC);
-    position[1] = (platform::read_f32(actor + 0xB0) - fn_80657fe0(actor)).to_bits();
-    position[2] = platform::read_u32(actor + 0xB4);
+    position[0] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
+    position[1] = (crate::game::layouts::DBaseActor::at(actor as usize).pos().y() - fn_80657fe0(actor)).to_bits();
+    position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
     // observed: `0x807E6100` is "Wm_en_landsmoke".
     abi_call5!(
         0x8016_C890,
@@ -501,9 +501,9 @@ pub unsafe fn fn_80657b30(actor: usize) {
 pub unsafe fn fn_80657ea0(actor: usize) {
     let radius = fn_80657fe0(actor);
     // observed: 0.0f is `0x807C8988`.
-    if platform::read_f32(actor + 0x680) + radius <= platform::read_f32(actor + 0xAC) {
+    if platform::read_f32(actor + 0x680) + radius <= crate::game::layouts::DBaseActor::at(actor as usize).pos().x() {
         let radius = fn_80657fe0(actor);
-        if platform::read_f32(actor + 0x67C) - radius < platform::read_f32(actor + 0xAC) {
+        if platform::read_f32(actor + 0x67C) - radius < crate::game::layouts::DBaseActor::at(actor as usize).pos().x() {
             let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
             abi_call4!(
@@ -514,12 +514,12 @@ pub unsafe fn fn_80657ea0(actor: usize) {
                 0
             );
             let radius = fn_80657fe0(actor);
-            let velocity = platform::read_f32(actor + 0xE8);
+            let velocity = crate::game::layouts::DBaseActor::at(actor as usize).speed().x();
             let flip = velocity <= 0.0;
-            platform::write_f32(actor + 0xAC, platform::read_f32(actor + 0x67C) - radius);
+            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(platform::read_f32(actor + 0x67C) - radius);
             let velocity = if flip { -velocity } else { velocity };
-            platform::write_u8(actor + 0x348, 1);
-            platform::write_f32(actor + 0xE8, -velocity);
+            crate::game::layouts::DActor::at(actor as usize).set_facing(1);
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-velocity);
         }
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -532,12 +532,12 @@ pub unsafe fn fn_80657ea0(actor: usize) {
             0
         );
         let radius = fn_80657fe0(actor);
-        let velocity = platform::read_f32(actor + 0xE8);
+        let velocity = crate::game::layouts::DBaseActor::at(actor as usize).speed().x();
         let flip = velocity <= 0.0;
-        platform::write_f32(actor + 0xAC, platform::read_f32(actor + 0x680) + radius);
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(platform::read_f32(actor + 0x680) + radius);
         let velocity = if flip { -velocity } else { velocity };
-        platform::write_f32(actor + 0xE8, velocity);
-        platform::write_u8(actor + 0x348, 0);
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(velocity);
+        crate::game::layouts::DActor::at(actor as usize).set_facing(0);
     }
 }
 
@@ -751,11 +751,11 @@ pub unsafe fn fn_806584b0(actor: usize) {
 pub unsafe fn fn_806587b0(actor: usize) {
     // observed: 1.0f is `0x807C8964`, 0.8f `0x807C89C8`, 24.0f `0x807C89B0`
     // and 2.2f `0x807C894C`.
-    let scale = platform::read_f32(actor + 0xDC) * platform::read_f32(crate::platform::rel(0x807C_8964));
+    let scale = crate::game::layouts::DBaseActor::at(actor as usize).scale().x() * platform::read_f32(crate::platform::rel(0x807C_8964));
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(actor + 0xAC);
-    position[1] = platform::read_u32(actor + 0xB0);
-    position[2] = platform::read_u32(actor + 0xB4);
+    position[0] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
+    position[1] = crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits();
+    position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
     let mut size = crate::platform::GuestLocal::new( [scale, scale, scale]);
 
     // observed: the three strings are "Wm_jr_bomb", "Wm_ob_cmnboxsmoke" and
@@ -937,7 +937,7 @@ pub unsafe fn fn_80658080(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_8928))); // -0.15
     platform::write_u16(this + 0x5F4, 0);
-    platform::write_u16(this + 0x500, 800);
+    crate::game::layouts::DEn::at(this as usize).set_timer_0(800);
 }
 
 /// Re-arms the fuse: derives the fuse step from the actor radius and stores the
@@ -980,7 +980,7 @@ pub unsafe fn fn_806583e0(this: usize) {
                 / (platform::read_f32(crate::platform::rel(0x807C_89B4)) * (two * radius))));
     let step = turn * platform::read_f32(crate::platform::rel(0x807C_8938));
 
-    let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let facing = platform::read_u8(0x8042_C1A0 + index) as i8;
 
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(facing as f32 * platform::read_f32(crate::platform::rel(0x807C_8930)));
@@ -1142,7 +1142,7 @@ pub unsafe fn fn_80658690(this: usize) {
     if (crate::game::layouts::DBaseActor::at(this as usize).speed().y() as f64) < 0.0 {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_89E0));
     }
-    if platform::read_u16(this + 0x500) == 0 {
+    if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_8AA0));
     }
 }

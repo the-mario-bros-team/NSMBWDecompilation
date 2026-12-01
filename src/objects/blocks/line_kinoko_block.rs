@@ -36,8 +36,8 @@ pub unsafe fn fn_806ea410(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x4E0);
     let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
     abi_call2!(0x800C_12B0, position.as_mut_ptr() as u32, actor + 0x4E0);
-    platform::write_f32(actor + 0xAC, position[0] - platform::read_f32(actor + 0xD0));
-    platform::write_f32(actor + 0xB0, position[1] - platform::read_f32(actor + 0xD4));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(position[0] - crate::game::layouts::DBaseActor::at(actor as usize).center_offset().x());
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(position[1] - crate::game::layouts::DBaseActor::at(actor as usize).center_offset().y());
 
     let mover = vmethod0(actor + 0x54C, 0x28) as usize;
     if vmethod1(mover, 0x10, 0x8035_8E50) == 0 {
@@ -146,6 +146,6 @@ pub unsafe fn fn_806ea5c0(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x4E0);
     let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
     abi_call2!(0x800C_12B0, position.as_mut_ptr() as u32, actor + 0x4E0);
-    platform::write_f32(actor + 0xAC, position[0] - platform::read_f32(actor + 0xD0));
-    platform::write_f32(actor + 0xB0, position[1] - platform::read_f32(actor + 0xD4));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(position[0] - crate::game::layouts::DBaseActor::at(actor as usize).center_offset().x());
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(position[1] - crate::game::layouts::DBaseActor::at(actor as usize).center_offset().y());
 }

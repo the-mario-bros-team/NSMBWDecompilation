@@ -100,7 +100,7 @@ pub unsafe fn fn_80b25e20(actor: usize) {
 /// # Confidence
 /// high - the four table addresses and the byte test are literal.
 pub unsafe fn fn_80b25eb0(actor: usize, mode: i32, slot: i32) -> f64 {
-    let band = (read_f32(actor + 0x724) - read_f32(actor + 0xB0)).abs() as i32;
+    let band = (read_f32(actor + 0x724) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y()).abs() as i32;
     let band = band as usize;
 
     let value = if mode == 0 {
@@ -523,7 +523,7 @@ pub unsafe fn fn_80b264c0(actor: usize) {
 /// # Confidence
 /// high - the single register pair and the tail call are literal.
 pub unsafe fn fn_80b265a0(this: usize) {
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let _ = call2(
         platform::read_u32(vtable + 0xD4) as usize,
         this as u32,
@@ -684,7 +684,7 @@ pub unsafe fn fn_80b266a0(this: usize) -> u32 {
 /// high - the conditional vtable call is the whole body.
 pub unsafe fn fn_80b266e0(this: usize) {
     if call1(crate::platform::rel(W129_FN_80B266A0), this as u32) != 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let _ = call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -729,7 +729,7 @@ pub unsafe fn fn_80b26a10(this: usize) {
         platform::write_u8(this + 0x72F, 0);
         platform::write_u8(this + 0x730, 0);
         platform::write_u8(this + 0x736, 0);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let _ = call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,

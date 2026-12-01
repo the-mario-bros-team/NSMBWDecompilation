@@ -47,7 +47,7 @@ pub unsafe fn fn_80ace000(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw) as i16);
         let _ = w134_class_slot2(this, 0xD4, crate::platform::rel(W134_TOKEN_80B761E0));
     } else if remaining == platform::read_u32(this + 0x5FC) >> 1 {
-        let side = crate::game::layouts::DActor::at(this as usize).unk_348();
+        let side = crate::game::layouts::DActor::at(this as usize).facing();
         let other = platform::read_u8(this + 0x391);
         let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().x();
         let sign = platform::read_u8(W134_TABLE_8042C1A0 + (side ^ 1) as usize) as i8;
@@ -55,7 +55,7 @@ pub unsafe fn fn_80ace000(this: usize) {
         // observed: `lfsx f0,r4,r3` with `r4 = 0x8042BB20` and `r3 = 4 * side`.
         let z = read_f32(W134_TABLE_8042BB20 + 4 * (other ^ 1) as usize);
 
-        crate::game::layouts::DActor::at(this as usize).set_unk_348(side ^ 1);
+        crate::game::layouts::DActor::at(this as usize).set_facing(side ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw) as i16);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-speed);
         platform::write_u8(this + 0x391, other ^ 1);
@@ -101,13 +101,13 @@ pub unsafe fn fn_80acde00(this: usize) {
     let _ = call1(W141_FN_8006CD40, this as u32);
     let _ = call2(W141_FN_8006FA40, (this + 0x1EC) as u32, 0);
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348();
+    let side = crate::game::layouts::DActor::at(this as usize).facing();
     // observed: `li r0,0x15` / `slw r0,r0,side` / `and.` - bits 0, 2 and 4.
     // `slw` masks the shift count to five bits, which is `wrapping_shl` here.
     let mask = 0x15u32.wrapping_shl(side as u32);
     if platform::read_u32(this + 0x274) & mask != 0 {
         let flipped = side ^ 1;
-        crate::game::layouts::DActor::at(this as usize).set_unk_348(flipped);
+        crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
         write_f32(this + 0x5F4, 0.0);
         platform::write_u8(this + 0x5F8, flipped);
@@ -224,7 +224,7 @@ pub unsafe fn fn_80acdcc0(this: usize) {
         return;
     }
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     if platform::read_u32(this + 0x5F0) == 1 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W145_TABLE_8042B538 + side * 4));
         call2_f64(

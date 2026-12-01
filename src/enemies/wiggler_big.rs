@@ -114,7 +114,7 @@ pub unsafe fn fn_80a10880(this: usize) {
 
     // observed: `lbz r0,0x348` / `lfsx f1,r4,r0` on 0x80B35230 / `stfs f1,0xE8`
     // then, on a zero slot result, `lfs f0,0xC8(r31)` (0.5) / `fmuls` / `stfs`.
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let speed = read_f32(crate::platform::rel(W156_F32_80B35230) + side * 4);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
     if slot_result == 0 {
@@ -130,8 +130,8 @@ pub unsafe fn fn_80a10880(this: usize) {
     // observed: `bl 0x8006FA40` / `cmpwi r3,0` / `beq` skip; then
     // `xori r0,r0,1` / `stb`.
     if call2(FN_8006FA40, (this + 0x1EC) as u32, 0) != 0 {
-        let flipped = crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1;
-        crate::game::layouts::DActor::at(this as usize).set_unk_348(flipped);
+        let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
+        crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
     }
 
     // observed: three `lfs`/`stfs` pairs copying +0xAC/B0/B4 to +0x5C4/5C8/5CC.
@@ -148,7 +148,7 @@ pub unsafe fn fn_80a10880(this: usize) {
     let mut angle = w156_call_ff(FN_801611C0, dy, dx) as u16 as i16;
     // observed: `lbz r0,0x348` / `cmpli r0,1` / `bne` skip / `subfic r0,r4,-0x8000`
     // / `extsh r4,r0`.
-    if crate::game::layouts::DActor::at(this as usize).unk_348() == 1 {
+    if crate::game::layouts::DActor::at(this as usize).facing() == 1 {
         angle = (angle as i32).wrapping_neg().wrapping_sub(0x8000) as i16;
     }
     let _ = call2(W156_FN_800B7510, (this + 0x544) as u32, angle as i32 as u32);

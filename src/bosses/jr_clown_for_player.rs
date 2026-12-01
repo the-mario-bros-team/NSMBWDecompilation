@@ -1024,7 +1024,7 @@ pub unsafe fn fn_806a5340(this: usize) {
         abi_call2!(0x8005_6CB0, rider, 0x94);
     }
     platform::write_u8(this + 0xEA8, 0);
-    platform::write_u16(this + 0x500, 0x78);
+    crate::game::layouts::DEn::at(this as usize).set_timer_0(0x78);
 }
 
 /// Advances the two-state carried-object update.
@@ -1091,7 +1091,7 @@ pub unsafe fn fn_806a53e0(this: usize) {
         abi_call3!(0x8015_F4F0, this + 0x102, 0, 0x600);
     }
 
-    match (crate::game::layouts::DActor::at(this as usize).unk_360() as i32) {
+    match crate::game::layouts::DActor::at(this as usize).unk_360() as i32 {
         1 => {
             if platform::read_u32(this + 0x738) != 0 {
                 let mut values = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -1129,7 +1129,7 @@ pub unsafe fn fn_806a53e0(this: usize) {
                 crate::game::layouts::DActor::at(this as usize).set_unk_360(((crate::game::layouts::DActor::at(this as usize).unk_360() as i32) + 1) as u32);
             }
 
-            if platform::read_u16(this + 0x500) == 0 {
+            if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
                 abi_call1!(crate::platform::rel(0x806A_3CD0), this);
                 crate::game::layouts::DActor::at(this as usize).set_unk_360(((crate::game::layouts::DActor::at(this as usize).unk_360() as i32) + 1) as u32);
             }

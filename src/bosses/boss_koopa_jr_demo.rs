@@ -298,7 +298,7 @@ pub unsafe fn fn_80662e10(this: usize) {
     }
 
     let last = this + 0x408 + ((count - 1) as u32).wrapping_mul(4) as usize;
-    platform::write_u32(this + 0x470, platform::read_u32(last));
+    crate::game::layouts::DEn::at(this as usize).set_boyo_unk_0c(f32::from_bits(platform::read_u32(last)));
 }
 
 /// Scores each player's x offset against the ladder and reports the verdict.

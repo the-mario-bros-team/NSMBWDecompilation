@@ -42,20 +42,20 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the seven source words, the two bytes and all ten stores are literal.
 pub unsafe fn fn_8009ec30(this: usize, other: usize) {
-    let variant = crate::game::layouts::DActor::at(this as usize).unk_348();
+    let variant = crate::game::layouts::DActor::at(this as usize).facing();
     let vtable = read_u32(other + 0x60) as usize;
     let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let kind = read_u8(kind_ptr);
-    write_u8(this + 0x432, 1);
-    write_u32(this + 0x414, read_u32(W92_W_RECORD_414));
-    write_u32(this + 0x418, read_u32(W92_W_RECORD_414 + 4));
-    write_u32(this + 0x41C, read_u32(W92_W_RECORD_414 + 8));
-    write_u32(this + 0x420, read_u32(W92_W_RECORD_414 + 0xC));
-    write_u32(this + 0x424, read_u32(W92_W_RECORD_414 + 0x10));
-    write_u32(this + 0x428, read_u32(W92_W_RECORD_414 + 0x14));
-    write_u32(this + 0x42C, read_u32(W92_W_RECORD_414 + 0x18));
-    write_u8(this + 0x430, variant);
-    write_u8(this + 0x431, kind);
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(read_u32(W92_W_RECORD_414)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(read_u32(W92_W_RECORD_414 + 4)));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(read_u32(W92_W_RECORD_414 + 8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(read_u32(W92_W_RECORD_414 + 0xC)));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(read_u32(W92_W_RECORD_414 + 0x10));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(read_u32(W92_W_RECORD_414 + 0x14));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(read_u32(W92_W_RECORD_414 + 0x18));
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(variant);
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(kind);
 }
 
 // ---------------------------------------------------------------------------
@@ -91,7 +91,7 @@ pub unsafe fn fn_8009ec30(this: usize, other: usize) {
 /// medium - every statement is literal; the meaning of the `0x8042BB18` bytes
 /// is unknown.
 pub unsafe fn fn_8009ed10(this: usize) {
-    let slot = (crate::game::layouts::DActor::at(this as usize).unk_38d() as u8) as i8 as i32 as u32;
+    let slot = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32;
     let player = platform::call1(0x8005_F900, slot) as usize;
     let mode = if read_u8(player + 0x1035) == 1 { 0 } else { 1 };
     write_u8(this + 0x391, mode);

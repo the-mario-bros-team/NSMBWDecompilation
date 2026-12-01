@@ -42,7 +42,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806068e0(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_23F0));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807D_23F0));
     abi_call1!(0x800C_8950, actor + 0xE0);
     // unknown: 0x80006AA0 initialises a small helper/array object.
     abi_call1!(0x8000_6AA0, actor + 0x278);
@@ -65,8 +65,8 @@ pub unsafe fn fn_806068e0(actor: usize) -> usize {
     platform::write_u32(actor + 0x420, crate::platform::rel(0x807D_2440));
     platform::write_u8(actor + 0xB4F, 0);
     platform::write_u8(actor + 0xB50, 0);
-    platform::write_u32(actor + 0x74, 0);
-    platform::write_u32(actor + 0x78, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_next(0);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_owner(0);
     platform::write_u32(actor + 0x7C, 0);
     platform::write_u32(actor + 0x80, 0);
     platform::write_u32(actor + 0x84, 0);
@@ -79,18 +79,18 @@ pub unsafe fn fn_806068e0(actor: usize) -> usize {
     platform::write_u32(actor + 0xA0, 0);
     platform::write_u32(actor + 0xA4, 0);
     platform::write_u32(actor + 0xA8, 0);
-    platform::write_u32(actor + 0xAC, 0);
-    platform::write_u32(actor + 0xB0, 0);
-    platform::write_u32(actor + 0xB4, 0);
-    platform::write_u32(actor + 0xB8, 0);
-    platform::write_u32(actor + 0xBC, 0);
-    platform::write_u32(actor + 0xC0, 0);
-    platform::write_u32(actor + 0xC4, 0);
-    platform::write_u32(actor + 0xC8, 0);
-    platform::write_u32(actor + 0xCC, 0);
-    platform::write_u32(actor + 0xD0, 0);
-    platform::write_u32(actor + 0xD4, 0);
-    platform::write_u32(actor + 0xD8, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().set_x(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().set_y(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().set_z(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos_change().set_x(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos_change().set_y(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos_change().set_z(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_x(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_y(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_z(f32::from_bits(0));
     actor
 }
 

@@ -38,7 +38,7 @@ pub unsafe fn fn_80a42bc0(actor: usize) {
     let target = fn_80a42810(actor);
     if target != 0 {
         fn_80a428b0(actor, target);
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,
@@ -84,13 +84,13 @@ pub unsafe fn fn_80a42c20(actor: usize) {
     );
 
     let shared = platform::read_u32(crate::platform::rel(0x80B2_C6D8));
-    platform::write_u32(actor + 0xE8, shared);
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x80B2_C6E8)));
-    platform::write_u32(actor + 0xF0, shared);
-    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x80B2_C6EC)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(shared));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_C6E8))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(shared));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_C6EC))));
 
     call2(0x8002_7470, actor as u32, 0);
-    platform::write_u8(actor + 0x348, call1(0x800B_2EE0, 2) as u8);
+    crate::game::layouts::DActor::at(actor as usize).set_facing(call1(0x800B_2EE0, 2) as u8);
     platform::write_u32(actor + 0xAD8, 0);
 }
 
@@ -138,20 +138,20 @@ pub unsafe fn fn_80a42cc0(actor: usize) {
     if grounded == 1 && platform::read_u32(actor + 0x740) == 1 {
         let jitter = call1_f64_ret_f32(0x800B_2F10, read_f32(crate::platform::rel(0x80B2_C6F4)) as f64) as f64;
         let mut speed = (read_f32(crate::platform::rel(0x80B2_C6F0)) as f64 + jitter) as f32;
-        if platform::read_u8(actor + 0x348) != 0 {
+        if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
             speed = -speed;
         }
-        write_f32(actor + 0xE8, speed);
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
         platform::write_u32(actor + 0xAD8, 1);
     }
 
     if platform::read_u32(actor + 0xAD8) != 0 {
-        let mut yaw = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+        let mut yaw = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)]);
         if call3(0x8015_F4F0, yaw.as_mut_ptr() as u32, 0, 0x400) != 0 {
             platform::write_u32(actor + 0xAD8, 0);
             yaw[0] = 0;
         }
-        platform::write_u16(actor + 0x104, yaw[0]);
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((yaw[0]) as i16);
     }
 
     call1(0x8002_7D70, actor as u32);

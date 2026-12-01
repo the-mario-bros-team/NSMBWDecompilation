@@ -95,9 +95,9 @@ pub unsafe fn fn_806d7b70(actor: usize) {
 pub unsafe fn fn_806d7be0(actor: usize) {
     abi_call1!(0x800D_AE80, actor + 0x508);
     let value = platform::read_u32(crate::platform::rel(0x807C_B768));
-    platform::write_u32(actor + 0xE8, value);
-    platform::write_u32(actor + 0xEC, value);
-    platform::write_u32(actor + 0xF0, value);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(value));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(value));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(value));
 }
 
 /// Advances the two-slot rider cycle of the `0x5A0`-byte copy.

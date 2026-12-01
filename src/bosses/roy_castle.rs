@@ -95,7 +95,7 @@ pub unsafe fn fn_80c12fe0(actor: usize) {
     vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
 
     let facing = platform::call2(0x8009_6240, actor as u32, (actor + 0xAC) as u32) as u8;
-    platform::write_u8(actor + 0x348, facing);
+    crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
 
     let poll = platform::call2(0x800A_A620, actor as u32, 0x400);
     if platform::read_i32(actor + 0x110C) < 1 {
@@ -139,7 +139,7 @@ pub unsafe fn fn_80c13730(actor: usize) {
 
     let grounded = platform::call1(0x8007_2BC0, (actor + 0x1EC) as u32);
     if grounded != 0 {
-        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x80C5_7770)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7770))));
     }
 
     if platform::read_u16(actor + 0x500) == 0

@@ -168,7 +168,7 @@ pub unsafe fn fn_807195a0(this: usize) {
             abi_call1!(0x800D_8A80, platform::read_u32(0x8042_A008));
             platform::write_f32(this + 0xA08, platform::read_f32(crate::platform::rel(0x807C_CE00)));
             abi_call2!(
-                platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize,
+                platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize,
                 this,
                 crate::platform::rel(0x8082_FFA8u32)
             );

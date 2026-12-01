@@ -38,7 +38,7 @@ use crate::game::enemies::*;
 /// high - the size, the vtable and every call are literal.
 pub unsafe fn fn_80adab80(this: usize) -> usize {
     call1(W95_FN_80094E80, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(W95_VT_80B5E240));
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(W95_VT_80B5E240));
     call1(W95_FN_8007F7A0, (this + 0x548) as u32);
     call1(W95_FN_80069020, (this + 0x648) as u32);
     call5(
@@ -95,7 +95,7 @@ pub unsafe fn fn_80adac20(this: usize) {
     let dy = W95_CELL_PITCH as f64 * w95_signed_byte(this + 0x4B9B);
     fn_80ada6f0(dx, dy, this, *index);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let wide = call1(platform::read_u32(vtable + 0x294) as usize, this as u32);
     let narrow = call1(platform::read_u32(vtable + 0x290) as usize, this as u32);
     w95_call6_f64(
@@ -108,7 +108,7 @@ pub unsafe fn fn_80adac20(this: usize) {
         wide,
     );
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
         platform::read_u32(vtable + 0xD4) as usize,
         this as u32,
@@ -117,7 +117,7 @@ pub unsafe fn fn_80adac20(this: usize) {
     // unknown: `0x80ADA6E0` decompiles to bad instruction data; it is called
     // with `this` by every step of this actor.
     call1(crate::platform::rel(W95_FN_80ADA6E0), this as u32);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x288) as usize, this as u32);
 
     platform::write_u32(this + 0x4B84, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
@@ -152,7 +152,7 @@ pub unsafe fn fn_80adac20(this: usize) {
 pub unsafe fn fn_80adad80(this: usize) {
     fn_80ada640(this);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call3_f64_f64(
         platform::read_u32(vtable + 0x284) as usize,
         W95_CELL_PITCH as f64 * w95_signed_byte(this + 0x4B9A),
@@ -214,7 +214,7 @@ pub unsafe fn fn_80adae60(this: usize) {
         crate::platform::rel(W95_NAME_80B76B68),
     );
     if answer != 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -223,7 +223,7 @@ pub unsafe fn fn_80adae60(this: usize) {
     }
 
     call1(crate::platform::rel(W95_FN_80ADA6E0), this as u32);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x288) as usize, this as u32);
 
     platform::write_u32(this + 0x4B84, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
@@ -257,7 +257,7 @@ pub unsafe fn fn_80adaf50(this: usize) {
     platform::write_u32(this + 0x63C, 0);
     platform::write_u32(this + 0x644, crate::platform::rel(W95_DESC_80ADA9E0));
     call1(W95_FN_8007F950, (this + 0x548) as u32);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x28C) as usize, this as u32);
 }
 
@@ -306,7 +306,7 @@ pub unsafe fn fn_80adafc0(this: usize) {
         crate::platform::rel(W95_NAME_80B76B68),
     );
     if answer == 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -315,7 +315,7 @@ pub unsafe fn fn_80adafc0(this: usize) {
     }
 
     call1(crate::platform::rel(W95_FN_80ADA6E0), this as u32);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x288) as usize, this as u32);
 
     platform::write_u32(this + 0x4B84, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());

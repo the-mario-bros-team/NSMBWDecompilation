@@ -155,15 +155,15 @@ pub unsafe fn fn_8010fe20(object: usize, free: i32) -> usize {
 /// `+0x104`) is preserved and the roles are inferred from the three setters.
 pub unsafe fn fn_8010f980(object: usize) -> u32 {
     let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
-    block[0] = platform::read_u32(object + 0xDC);
-    block[1] = platform::read_u32(object + 0xE0);
-    block[2] = platform::read_u32(object + 0xE4);
-    block[3] = platform::read_u32(object + 0xAC);
-    block[4] = platform::read_u32(object + 0xB0);
-    block[5] = platform::read_u32(object + 0xB4);
-    let axis_100 = platform::read_u16(object + 0x100);
-    let axis_102 = platform::read_u16(object + 0x102);
-    let axis_104 = platform::read_u16(object + 0x104);
+    block[0] = crate::game::layouts::DBaseActor::at(object as usize).scale().x().to_bits();
+    block[1] = crate::game::layouts::DBaseActor::at(object as usize).scale().y().to_bits();
+    block[2] = crate::game::layouts::DBaseActor::at(object as usize).scale().z().to_bits();
+    block[3] = crate::game::layouts::DBaseActor::at(object as usize).pos().x().to_bits();
+    block[4] = crate::game::layouts::DBaseActor::at(object as usize).pos().y().to_bits();
+    block[5] = crate::game::layouts::DBaseActor::at(object as usize).pos().z().to_bits();
+    let axis_100 = crate::game::layouts::DBaseActor::at(object as usize).angle().x() as u16;
+    let axis_102 = crate::game::layouts::DBaseActor::at(object as usize).angle().y() as u16;
+    let axis_104 = crate::game::layouts::DBaseActor::at(object as usize).angle().z() as u16;
     platform::call1(W103_FUN_801C0BD0, (object + 0x584) as u32);
     let mut half = crate::platform::GuestLocal::new( [axis_102, 0u16]);
     platform::call2(

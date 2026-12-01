@@ -352,16 +352,16 @@ pub unsafe fn fn_80024720(this: usize, _arg: u32, target: usize) -> u32 {
     let digit_ptr = platform::call1(digit_slot, p32(player)) as usize;
     let digit = platform::read_u8(digit_ptr);
 
-    platform::write_f32(this + 0x414, colour);
-    platform::write_f32(this + 0x418, platform::read_f32(F32_SDA2_6DAC));
-    platform::write_f32(this + 0x41C, platform::read_f32(F32_SDA2_6DA8));
-    platform::write_f32(this + 0x420, platform::read_f32(F32_SDA2_6DB0));
-    platform::write_u32(this + 0x424, shared_424);
-    platform::write_u32(this + 0x428, resolved);
-    platform::write_u32(this + 0x42C, shared_42c);
-    platform::write_u8(this + 0x430, side);
-    platform::write_u8(this + 0x431, digit);
-    platform::write_u8(this + 0x432, 1);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(colour);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(platform::read_f32(F32_SDA2_6DAC));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(platform::read_f32(F32_SDA2_6DA8));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(platform::read_f32(F32_SDA2_6DB0));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(shared_424);
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(resolved);
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(shared_42c);
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(side);
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(digit);
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
     1
 }
 
@@ -392,7 +392,7 @@ pub unsafe fn fn_80024720(this: usize, _arg: u32, target: usize) -> u32 {
 /// high - the index scaling, both `lhax` loads, the store and the compare are
 /// literal; only the meaning of the two tables is inferred.
 pub unsafe fn fn_80024c60(this: usize) -> bool {
-    let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 2;
+    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize * 2;
     let limit = platform::read_u16(TABLE_ANGLE_LIMITS + index) as i16;
     let step = platform::read_u16(TABLE_ANGLE_STEPS + index) as i16;
     let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
@@ -606,7 +606,7 @@ pub unsafe fn fn_80024f40(this: usize) {
 pub unsafe fn fn_80024f60(this: usize) {
     let pose = platform::read_u8(this + 0x714);
     platform::write_u32(this + 0x6F4, 0);
-    let walk = if pose == crate::game::layouts::DActor::at(this as usize).unk_348() {
+    let walk = if pose == crate::game::layouts::DActor::at(this as usize).facing() {
         0
     } else {
         1
@@ -696,7 +696,7 @@ pub unsafe fn fn_80025800(this: usize) {
         }
     }
 
-    match (crate::game::layouts::DActor::at(this as usize).unk_360() as i32) {
+    match crate::game::layouts::DActor::at(this as usize).unk_360() as i32 {
         1 => {
             let limit = call_u32_f32(vtable_method(this, 0x60, 0x2C8), p32(this));
             let elapsed = call_u32_f32(FN_80168080, p32(this + 0x584));

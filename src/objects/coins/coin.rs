@@ -113,7 +113,7 @@ pub unsafe fn fn_80a40390(actor: usize) {
     }
 
     let step = read_f32(crate::platform::rel(W77_DAT_80B2C610) + count as usize * 4);
-    let x = if platform::read_u8(actor + 0x348) == 0 {
+    let x = if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
         read_f32(actor + 0x6E8) - step
     } else {
         read_f32(actor + 0x6E8) + step
@@ -161,7 +161,7 @@ pub unsafe fn fn_80a40390(actor: usize) {
 /// high - the lookup, the branch and the vtable call are literal.
 pub unsafe fn fn_80a404a0(actor: usize) {
     if call1(FN_80162D00, platform::read_u32(actor + 0xA54)) == 0 {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,
@@ -319,12 +319,9 @@ pub unsafe fn fn_80a40740(actor: usize) {
 
     let forward = platform::read_u32(crate::platform::rel(W77_DAT_80B2C630));
     let stop = platform::read_u32(crate::platform::rel(W77_DAT_80B2C53C));
-    platform::write_u32(
-        actor + 0xE8,
-        platform::read_u32(crate::platform::rel(W77_DAT_80B2C628) + platform::read_u8(actor + 0x348) as usize * 4),
-    );
-    platform::write_u32(actor + 0xEC, forward);
-    platform::write_u32(actor + 0xF0, stop);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W77_DAT_80B2C628) + crate::game::layouts::DActor::at(actor as usize).facing() as usize * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(forward));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(stop));
     call2(W77_FN_80027470, actor as u32, 0);
     platform::write_u16(actor + 0xA8E, 0);
     platform::write_u16(actor + 0xA8C, 6);
@@ -409,7 +406,7 @@ pub unsafe fn fn_80a3fc20(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(W117_DAT_80B2C57C))));
 
     call2(W117_FN_80027470, this as u32, 1);
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(call1(W117_FN_800B2EE0, 2) as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(call1(W117_FN_800B2EE0, 2) as u8);
 }
 
 /// Ground-follow step: runs the two base updates, queries the ground and
@@ -448,7 +445,7 @@ pub unsafe fn fn_80a3fcc0(this: usize) {
     if grounded == 1 && platform::read_u32(this + 0x740) == 1 {
         let jitter = call1_f64_ret_f32(W117_FN_800B2F10, read_f32(crate::platform::rel(W117_DAT_80B2C584)) as f64) as f64;
         let mut speed = (read_f32(crate::platform::rel(W117_DAT_80B2C580)) as f64 + jitter) as f32;
-        if crate::game::layouts::DActor::at(this as usize).unk_348() != 0 {
+        if crate::game::layouts::DActor::at(this as usize).facing() != 0 {
             speed = -speed;
         }
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
@@ -485,7 +482,7 @@ pub unsafe fn fn_80a3fd70(this: usize) {
     let bits = platform::read_u32(this + 4) >> 4;
     if platform::read_i32(this + 0xA7C) == 5 {
         let row = ((bits & 0xF) >> 1 & 0xC) as usize;
-        let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W117_DAT_80B2C588) + ((bits & 6) as usize + side) * 4)));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W117_DAT_80B2C5A8) + row * 4)));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
@@ -1142,7 +1139,7 @@ pub unsafe fn fn_80a40290(this: usize) {
 
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(amplitude * w141_cos16(angle));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-amplitude * w141_sin16(angle));
-    if crate::game::layouts::DActor::at(this as usize).unk_348() != 0 {
+    if crate::game::layouts::DActor::at(this as usize).facing() != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
     }
 
@@ -1190,7 +1187,7 @@ pub unsafe fn fn_80a40290(this: usize) {
 /// high - the `fcmpo`/`cror` predicate, both `0x400` steps, the `4.0` margin and
 /// amplitude from one word, and the `1/256` `qr3` widening are literal.
 pub unsafe fn fn_80a40ca0(this: usize) {
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((read_i16(this + 0x102).wrapping_add(0x400) as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(0x400) as u16) as i16);
     let _ = fn_80a3f450(this);
 
     let water = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_C4);

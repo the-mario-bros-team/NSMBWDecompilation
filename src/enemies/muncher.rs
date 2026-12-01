@@ -49,9 +49,9 @@ pub unsafe fn fn_80a1bbd0(actor: usize) {
 
     if classification == 2 {
         let one = read_f32(crate::platform::rel(W100_DAT_80B2B590)).to_bits();
-        platform::write_u32(actor + 0xDC, one);
-        platform::write_u32(actor + 0xE0, one);
-        platform::write_u32(actor + 0xE4, one);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(one));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(one));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(one));
         if platform::read_i32(actor + 0x5F4) == 1 {
             call3_f64(
                 FN_80166EF0,
@@ -68,12 +68,12 @@ pub unsafe fn fn_80a1bbd0(actor: usize) {
             platform::read_u32(DAT_80429DD0),
             (read_f32(actor + 0x5E8) as i32 as u32) & 0xFFFF,
             ((-read_f32(actor + 0x5EC)) as i32 as u32) & 0xFFFF,
-            platform::read_u8(actor + 0x38F) as u32,
+            crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         );
         fn_80a1bb30(actor);
         fn_80a1b910(actor);
 
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let switch = platform::read_u32(vtable + 0xD4) as usize;
         // inferred: the class vtable slot +0xD4 selects the state descriptor.
         call2(switch, actor as u32, crate::platform::rel(W100_DAT_80B6F658) as u32);

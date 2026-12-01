@@ -69,9 +69,9 @@ pub unsafe fn fn_806d4b50(actor: usize) {
     {
         abi_call1!(0x800B_FF90, actor + 0x57C);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D6D0));
-        platform::write_u32(actor + 0xAC, platform::read_u32(actor + 0x588));
-        platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0x58C));
-        platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0x590));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x588)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x58C)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x590)));
         abi_call1!(crate::platform::rel(0x806D_4A20), actor);
     }
 }

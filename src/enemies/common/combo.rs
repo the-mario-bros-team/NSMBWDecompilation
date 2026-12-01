@@ -69,9 +69,9 @@ pub unsafe fn fn_8009f5f0(this: usize) -> i32 {
 /// # Confidence
 /// high - both slot numbers, the `8` and the sign extension are literal.
 pub unsafe fn fn_8009f630(this: usize) -> i32 {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call2(read_u32(vtable + 0x3EC) as usize, this as u32, 8);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let value = platform::call1(read_u32(vtable + 0x3E8) as usize, this as u32);
     value as u8 as i8 as i32
 }

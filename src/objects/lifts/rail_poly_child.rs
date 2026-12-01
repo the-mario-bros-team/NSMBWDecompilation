@@ -44,7 +44,7 @@ pub unsafe fn fn_80aeba30(actor: usize) -> usize {
     call1(FN_80094E80, actor as u32);
 
     platform::write_u32(actor + 0x524, crate::platform::rel(0x80B6_1530));
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x80B6_1270));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80B6_1270));
     platform::write_u32(actor + 0x528, crate::platform::rel(0x80B6_15A0));
     platform::write_u32(actor + 0x52C, crate::platform::rel(0x80B5_6E48));
     platform::write_u32(actor + 0x530, crate::platform::rel(0x80B6_15D0));

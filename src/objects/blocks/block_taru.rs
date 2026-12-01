@@ -39,10 +39,10 @@ pub unsafe fn fn_806551d0(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
 
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0 {
-        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_8850)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8850))));
     }
     if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
-        platform::write_u32(actor + 0xAC, platform::read_u32(actor + 0xB8));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).prev_pos().x().to_bits()));
     }
 
     let mut axes = crate::platform::GuestLocal::new( [
@@ -350,9 +350,9 @@ pub unsafe fn fn_806556b0(actor: usize) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_8840));
         return;
     } else {
-        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_8850)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8850))));
         let identity = platform::read_u32(actor);
-        let frames = (platform::read_f32(actor + 0xE8)
+        let frames = (crate::game::layouts::DBaseActor::at(actor as usize).speed().x()
             * (platform::read_f32(crate::platform::rel(0x807C_88B8))
                 / (platform::read_f32(crate::platform::rel(0x807C_88BC)) * platform::read_f32(crate::platform::rel(0x8082_8750)))))
             as i32;
@@ -384,10 +384,7 @@ pub unsafe fn fn_806556b0(actor: usize) {
     }
 
     let frames = platform::read_u16(actor + 0x69C);
-    platform::write_u16(
-        actor + 0x102,
-        platform::read_u16(actor + 0x102).wrapping_add(frames),
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_add(frames)) as i16);
 
     // observed: `(int)(-u | u) < 0` is the sign test of the mover result.
     if moved != 0 {

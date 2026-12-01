@@ -237,8 +237,8 @@ pub unsafe fn fn_80af03a0(actor: usize) {
 pub unsafe fn fn_80af0440(actor: usize) {
     call5_f64x2(
         FN_800B1100,
-        read_f32(actor + 0xAC) as f64,
-        read_f32(actor + 0xB0) as f64,
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() as f64,
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y() as f64,
         platform::read_u32(DAT_80429F30),
         platform::read_u8(DAT_8042A1C8 + 0x120E) as u32,
         1,
@@ -322,7 +322,7 @@ pub unsafe fn fn_80af04a0(actor: usize) {
                     0,
                     0,
                 );
-                let class_vtable = platform::read_u32(actor + 0x60) as usize;
+                let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
                 call2(
                     platform::read_u32(class_vtable + 0xD4) as usize,
                     actor as u32,
@@ -369,26 +369,23 @@ pub unsafe fn fn_80af0660(actor: usize) {
     invoke_slot(actor + 0x544, 0x1C);
     invoke_slot(actor + 0x5C0, 0x14);
 
-    let next = read_f32(actor + 0xDC) - read_f32(crate::platform::rel(0x80B3_12B8)); // 0.03515625
+    let next = crate::game::layouts::DBaseActor::at(actor as usize).scale().x() - read_f32(crate::platform::rel(0x80B3_12B8)); // 0.03515625
     if read_f32(crate::platform::rel(0x80B3_12A0)) <= next {
-        write_f32(actor + 0xDC, next);
-        write_f32(actor + 0xE0, next);
-        write_f32(actor + 0xE4, next);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(next);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(next);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(next);
         let step = platform::read_u16(actor + 0x6D4);
-        platform::write_u16(
-            actor + 0x102,
-            platform::read_u16(actor + 0x102).wrapping_add(step),
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_add(step)) as i16);
         if platform::read_u16(actor + 0x500) == 0 {
             // observed: the signed table byte is scaled by 0x300 and truncated
             // to a 16-bit angle before the 0x8015F340 call.
-            let side = platform::read_u8(actor + 0x348) ^ 1;
+            let side = crate::game::layouts::DActor::at(actor as usize).facing() ^ 1;
             let signed = platform::read_u8(DAT_8042C1A0 + side as usize) as i8 as i32;
             let delta = signed.wrapping_mul(0x300) as i16 as i32;
             call3(FN_8015F340, (actor + 0x6D4) as u32, delta as u32, 0x20);
         }
     } else {
-        let class_vtable = platform::read_u32(actor + 0x60) as usize;
+        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(class_vtable + 0xD4) as usize,
             actor as u32,

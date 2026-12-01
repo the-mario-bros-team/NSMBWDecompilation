@@ -37,35 +37,29 @@ pub unsafe fn fn_806b2df0(actor: usize) {
     // observed: the C prints `FUN_806b29c0();`; `r3` still holds the actor.
     fn_806b29c0(actor);
 
-    let speed = platform::read_f32(actor + 0x10C);
-    platform::write_f32(
-        actor + 0xAC,
-        platform::read_f32(actor + 0xAC) + speed * platform::read_f32(actor + 0x3D0),
-    );
-    platform::write_f32(
-        actor + 0xB0,
-        platform::read_f32(actor + 0xB0) + speed * platform::read_f32(actor + 0x3D4),
-    );
+    let speed = crate::game::layouts::DBaseActor::at(actor as usize).forward_speed();
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + speed * platform::read_f32(actor + 0x3D0));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + speed * platform::read_f32(actor + 0x3D4));
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_A9F8));
     if platform::read_u8(actor + 0x50C) != 0 {
         let growth = platform::read_f32(actor + 0x3D8) + platform::read_f32(crate::platform::rel(0x807C_AA10));
         platform::write_f32(actor + 0x3D8, growth);
         let limit = platform::read_f32(crate::platform::rel(0x807C_A9F4));
-        let mut scale = platform::read_f32(actor + 0xDC) + growth;
+        let mut scale = crate::game::layouts::DBaseActor::at(actor as usize).scale().x() + growth;
         if growth <= zero && scale <= limit {
             platform::write_u8(actor + 0x50C, 0);
             scale = limit;
         }
-        platform::write_f32(actor + 0xDC, scale);
-        platform::write_f32(actor + 0xE0, scale);
-        platform::write_f32(actor + 0xE4, scale);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(scale);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(scale);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(scale);
     }
 
     let position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
     ]);
     if abi_call1!(0x8006_DB30, actor + 0x1EC) != 0 {
         fn_806b2930(actor, position.as_ptr() as usize);

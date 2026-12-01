@@ -226,16 +226,16 @@ pub unsafe fn fn_80031b70(this: usize) {
     platform::call2(FN_8006A4B0, p32(screen_ptr), p32(this + 0xAC));
     platform::call4(FN_80197F00_B, manager, 0x17B, p32(screen_ptr), 0);
 
-    platform::write_u8(this + 0x432, 1);
-    write_f32(this + 0x414, read_f32(TABLE_HIT_COLOURS + side * 4));
-    write_f32(this + 0x418, read_f32(F32_SDA2_6DAC));
-    write_f32(this + 0x41C, read_f32(F32_SDA2_6DA8));
-    write_f32(this + 0x420, read_f32(F32_SDA2_6DB0));
-    platform::write_u32(this + 0x424, platform::read_u32(TABLE_EFFECT_DESC_B + 0x10));
-    platform::write_u32(this + 0x428, platform::read_u32(TABLE_EFFECT_DESC_B + 0x14));
-    platform::write_u32(this + 0x42C, platform::read_u32(TABLE_EFFECT_DESC_B + 0x18));
-    platform::write_u8(this + 0x430, side as u8);
-    platform::write_u8(this + 0x431, platform::read_u8(TABLE_EFFECT_DESC_B + 0x1D));
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(read_f32(TABLE_HIT_COLOURS + side * 4));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(read_f32(F32_SDA2_6DAC));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(read_f32(F32_SDA2_6DA8));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(read_f32(F32_SDA2_6DB0));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(TABLE_EFFECT_DESC_B + 0x10));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(platform::read_u32(TABLE_EFFECT_DESC_B + 0x14));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(TABLE_EFFECT_DESC_B + 0x18));
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(platform::read_u8(TABLE_EFFECT_DESC_B + 0x1D));
 }
 
 /// Classifies the two ground cells either side of the object into `+0x1E7`.

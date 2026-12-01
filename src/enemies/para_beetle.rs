@@ -35,16 +35,16 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the clamp, the three calls and the slot dispatch are literal.
 pub unsafe fn fn_80ae1080(actor: usize) {
-    let acceleration = read_f32(actor + 0x114);
-    let mut speed = read_f32(actor + 0xEC) + acceleration;
+    let acceleration = crate::game::layouts::DBaseActor::at(actor as usize).gravity();
+    let mut speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + acceleration;
     if acceleration < read_f32(crate::platform::rel(W89_F32_ZERO_BODY)) {
-        if speed < read_f32(actor + 0xF8) {
-            speed = read_f32(actor + 0xF8);
+        if speed < crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y() {
+            speed = crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y();
         }
-    } else if read_f32(actor + 0xF8) < speed {
-        speed = read_f32(actor + 0xF8);
+    } else if crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y() < speed {
+        speed = crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y();
     }
-    write_f32(actor + 0xEC, speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
 
     call1(FN_8006CD40, actor as u32);
     fn_80ae0d30(actor);

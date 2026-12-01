@@ -165,7 +165,7 @@ pub unsafe fn fn_80a1a3a0(this: usize) {
                 platform::read_u32(node_vtable + 0x2C) as usize,
                 (this + 0x394) as u32,
             );
-            let own = platform::read_u32(this + 0x60) as usize;
+            let own = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(platform::read_u32(own + 0xD4) as usize, this as u32, state);
         }
     }

@@ -353,16 +353,16 @@ pub unsafe fn fn_806c49e0(actor: usize) {
     let player = abi_call1!(0x8016_2590, actor) as usize;
     if player == 0 {
         let drawn = abi_call1!(0x800B_2EE0, 2) as u8;
-        platform::write_u8(actor + 0x348, drawn);
+        crate::game::layouts::DActor::at(actor as usize).set_facing(drawn);
     } else {
-        platform::write_u8(actor + 0x348, platform::read_u8(player + 0x348));
+        crate::game::layouts::DActor::at(actor as usize).set_facing(platform::read_u8(player + 0x348));
     }
 
-    let variant = platform::read_u8(actor + 0x348) as usize;
-    platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(0x807C_B060) + variant * 4));
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_B068)));
-    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x807C_B03C)));
-    platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_B040)));
+    let variant = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_B060) + variant * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_B068))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_B03C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_B040))));
     abi_call1!(0x8007_F950, actor + 0x5E0);
     platform::write_u32(actor + 0x6F8, 0);
     vmethod0(actor, 0x98);
@@ -398,7 +398,7 @@ pub unsafe fn fn_806c4aa0(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
 
-    let height = platform::read_f32(crate::platform::rel(0x807C_B06C)) + platform::read_f32(actor + 0xB0);
+    let height = platform::read_f32(crate::platform::rel(0x807C_B06C)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y();
     let floor = platform::read_f32(0x8042_9E00 + 0x3C)
         - platform::read_f32(0x8042_9E00 + 0x44);
     if height < floor {

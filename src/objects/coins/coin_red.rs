@@ -106,7 +106,7 @@ pub unsafe fn fn_80af18b0(actor: usize) {
         {
             platform::write_u8(actor + 0x69C, 4);
             platform::write_u16(actor + 0x674, 0);
-            let class_vtable = platform::read_u32(actor + 0x60) as usize;
+            let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(class_vtable + 0xD4) as usize,
                 actor as u32,
@@ -154,7 +154,7 @@ pub unsafe fn fn_80af19b0(actor: usize) {
     if phase == 0 {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
-        if read_f32(actor + 0xEC) <= read_f32(crate::platform::rel(0x80B3_1348)) {
+        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() <= read_f32(crate::platform::rel(0x80B3_1348)) {
             platform::write_u16(actor + 0x672, 8);
             platform::write_u16(actor + 0x670, 1);
         }

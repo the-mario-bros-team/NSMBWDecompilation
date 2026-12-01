@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 /// high - the table values were read from the image and both comparisons are
 /// literal.
 pub unsafe fn fn_80ad9b70(this: usize) {
-    let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 2;
+    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize * 2;
     let limit = read_i16(crate::platform::rel(EN80_DAT_80B30A3C) + index);
     let step = read_i16(crate::platform::rel(EN80_DAT_80B30A38) + index);
 
@@ -52,7 +52,7 @@ pub unsafe fn fn_80ad9b70(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((total as u16) as i16);
 
     if limit_abs <= stepped_abs {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -85,13 +85,13 @@ pub unsafe fn fn_80ad9b70(this: usize) {
 /// medium - the guard and the state key are literal; the callee is a
 /// not-translated helper whose GQR-noise export prevents a faithful body.
 pub unsafe fn fn_80ad9c80(this: usize) {
-    if read_i16(this + 0x500) != 0 {
+    if (crate::game::layouts::DEn::at(this as usize).timer_0() as i16) != 0 {
         return;
     }
     if call1(crate::platform::rel(EN80_FN_80AD98B0), this as u32) == 0 {
         return;
     }
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
         platform::read_u32(vtable + 0xD4) as usize,
         this as u32,
@@ -125,7 +125,7 @@ pub unsafe fn fn_80ad9c80(this: usize) {
 /// high - the mirrored table values were read from the image and the state key
 /// is literal.
 pub unsafe fn fn_80ad9d10(this: usize) {
-    let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 2;
+    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize * 2;
     let limit = read_i16(crate::platform::rel(EN80_DAT_80B30A44) + index);
     let step = read_i16(crate::platform::rel(EN80_DAT_80B30A40) + index);
 
@@ -142,7 +142,7 @@ pub unsafe fn fn_80ad9d10(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((total as u16) as i16);
 
     if limit_abs <= stepped_abs {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,

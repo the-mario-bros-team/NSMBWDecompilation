@@ -62,7 +62,7 @@ pub unsafe fn fn_80ad10a0(this: usize) {
         );
     }
 
-    let direction = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let forward = platform::read_u32(crate::platform::rel(DAT_80B30810) + direction * 4);
     let turn = platform::read_u32(crate::platform::rel(DAT_80B30884));
     let clamp = platform::read_u32(crate::platform::rel(DAT_80B30888));
@@ -116,7 +116,7 @@ pub unsafe fn fn_80ad1240(this: usize) {
         (this + 0x7FC) as u32,
     );
 
-    let direction = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let distance = fn_80ad0e00(this);
     if distance.abs() <= read_f32(crate::platform::rel(DAT_80B30890)) {
         crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B30810) + direction * 4)));
@@ -146,8 +146,8 @@ pub unsafe fn fn_80ad1240(this: usize) {
             && platform::read_u8(this + 0x45D) == 0
             && crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= read_f32(crate::platform::rel(DAT_80B30824))
         {
-            let raised = read_f32(this + 0x44C) + crate::game::layouts::DActor::at(this as usize).unk_310().x();
-            write_f32(this + 0x44C, raised);
+            let raised = crate::game::layouts::DEn::at(this as usize).unk_44c().x() + crate::game::layouts::DActor::at(this as usize).unk_310().x();
+            crate::game::layouts::DEn::at(this as usize).unk_44c().set_x(raised);
         }
     } else {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B30824)));
@@ -235,7 +235,7 @@ pub unsafe fn fn_80ad16a0(this: usize) {
         (this + 0xAC) as u32,
     );
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let contact = call1(platform::read_u32(vtable + 0x2E4) as usize, this as u32);
     if contact != 0 {
         switch_state(this, crate::platform::rel(DAT_80B763B0));
@@ -278,7 +278,7 @@ pub unsafe fn fn_80ad17a0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B30824)));
     }
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x2E4) as usize, this as u32);
 
     if fn_80ad0e00(this).abs() < read_f32(crate::platform::rel(DAT_80B30894)) {
@@ -311,7 +311,7 @@ pub unsafe fn fn_80ad1860(this: usize) {
         crate::platform::rel(STR_WALK_A) as u32,
         0,
     );
-    platform::write_u16(this + 0x500, 0x28);
+    crate::game::layouts::DEn::at(this as usize).set_timer_0(0x28);
     call1(FN_8008C380, (this + 0x148) as u32);
 }
 
@@ -355,7 +355,7 @@ pub unsafe fn fn_80ad1920(this: usize) {
                 platform::read_u32(vtable + 0x6C) as usize,
                 source as u32,
             ) as usize;
-            crate::game::layouts::DActor::at(this as usize).set_unk_38d((platform::read_u8(byte)) as i8);
+            crate::game::layouts::DActor::at(this as usize).set_owner_player((platform::read_u8(byte)) as i8);
             switch_state(this, STATE_80353A64);
         }
     }
@@ -396,7 +396,7 @@ pub unsafe fn fn_80ad19c0(this: usize) {
 
     let magnitude = call1(
         FN_802DE514,
-        read_i16(this + 0x102) as i32 as u32,
+        crate::game::layouts::DBaseActor::at(this as usize).angle().y() as i32 as u32,
     ) as i32;
     let divisor = platform::read_i32(this + 0x8CC);
     platform::write_u16(this + 0x8D0, (magnitude / divisor) as i16 as u16);
@@ -486,7 +486,7 @@ pub unsafe fn fn_80ad1b20(this: usize) {
     );
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B30824))));
 
-    let direction = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let target = read_i16(crate::platform::rel(DAT_80B3081C) + direction * 2);
     platform::write_u32(this + 0x8CC, 4);
 
@@ -534,7 +534,7 @@ pub unsafe fn fn_80ad1bb0(this: usize) {
         let remaining = platform::read_i32(this + 0x8CC) - 1;
         platform::write_i32(this + 0x8CC, remaining);
 
-        let direction = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let target = read_i16(crate::platform::rel(DAT_80B3081C) + direction * 2);
         call3(
             FN_8015F4F0,

@@ -759,22 +759,19 @@ pub unsafe fn fn_8002dcb0(this: usize) -> u32 {
 /// of the word at `0x802EE554`) map one-to-one.
 pub unsafe fn fn_8002de80(this: usize) {
     platform::write_u32(this + 0x6AC, 1);
-    platform::write_u8(this + 0x432, 1);
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
 
-    write_f32(this + 0x414, read_f32(DAT_802EE538_E));
-    write_f32(this + 0x418, read_f32(DAT_802EE538_E + 0x04));
-    write_f32(this + 0x41C, read_f32(DAT_802EE538_E + 0x08));
-    write_f32(this + 0x420, read_f32(DAT_802EE538_E + 0x0C));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(read_f32(DAT_802EE538_E));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(read_f32(DAT_802EE538_E + 0x04));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(read_f32(DAT_802EE538_E + 0x08));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(read_f32(DAT_802EE538_E + 0x0C));
 
-    platform::write_u32(this + 0x424, platform::read_u32(DAT_802EE538_E + 0x10));
-    platform::write_u32(this + 0x428, platform::read_u32(DAT_802EE538_E + 0x14));
-    platform::write_u32(this + 0x42C, platform::read_u32(DAT_802EE538_E + 0x18));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(DAT_802EE538_E + 0x10));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(platform::read_u32(DAT_802EE538_E + 0x14));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(DAT_802EE538_E + 0x18));
 
-    platform::write_u8(this + 0x430, crate::game::layouts::DActor::at(this as usize).unk_348());
-    platform::write_u8(
-        this + 0x431,
-        (platform::read_u32(DAT_802EE538_E + 0x1C) >> 16) as u8,
-    );
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(crate::game::layouts::DActor::at(this as usize).facing());
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot((platform::read_u32(DAT_802EE538_E + 0x1C) >> 16) as u8);
 }
 
 /// Runs virtual slot `+0x2D8` of the member at `+0x60`, then virtual slot
@@ -849,7 +846,7 @@ pub unsafe fn fn_8002e440(this: usize) {
     platform::call1(FN_8006CDE0, p32(this));
     platform::call1(FN_800955F0, p32(this));
 
-    let index = platform::read_u8(this + 0x459) as usize;
+    let index = crate::game::layouts::DEn::at(this as usize).unk_459() as usize;
 
     let step_6d4 = platform::read_u16(TABLE_S16_6D4_E + index * 2) as i16;
     let animator = platform::read_u16(this + 0x6D4) as i16;
@@ -857,7 +854,7 @@ pub unsafe fn fn_8002e440(this: usize) {
 
     let step_102 = platform::read_u16(TABLE_S16_102_E + index * 2) as i16;
     let current = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
-    if crate::game::layouts::DActor::at(this as usize).unk_348() as usize == index {
+    if crate::game::layouts::DActor::at(this as usize).facing() as usize == index {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((current.wrapping_sub(step_102) as u16) as i16);
     } else {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((current.wrapping_add(step_102) as u16) as i16);

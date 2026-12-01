@@ -35,8 +35,8 @@ pub unsafe fn fn_80a6c2f0(actor: usize) {
     if platform::read_u32(actor + 0x628) != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
-        platform::write_u32(base, platform::read_u32(actor + 0xAC));
-        write_f32(base + 4, read_f32(actor + 0xB0) + read_f32(crate::platform::rel(DAT_80B2D880)));
+        platform::write_u32(base, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+        write_f32(base + 4, crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + read_f32(crate::platform::rel(DAT_80B2D880)));
         platform::write_u32(base + 8, platform::read_u32(crate::platform::rel(DAT_80B2D8A8)));
         call5(
             FN_8016C890,
@@ -59,8 +59,8 @@ pub unsafe fn fn_80a6c2f0(actor: usize) {
             out.as_ptr() as usize as u32,
             0,
         );
-        platform::write_u8(actor + 0x124, 1);
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(true);
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,

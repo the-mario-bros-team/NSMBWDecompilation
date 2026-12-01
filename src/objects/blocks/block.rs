@@ -250,7 +250,7 @@ pub unsafe fn fn_80a1cdf0(this: usize) {
 /// # Confidence
 /// high - the two table reads, the mask and the flag word are literal.
 pub unsafe fn fn_80a1cea0(this: usize) {
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let mut position = crate::platform::GuestLocal::new( [
         (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(EN116_DAT_80B2B678) + side * 4)).to_bits(),
         (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN116_DAT_80B2B680))).to_bits(),
@@ -287,7 +287,7 @@ pub unsafe fn fn_80a1cea0(this: usize) {
 /// # Confidence
 /// high - the table read, the shift and the constant `10` are literal.
 pub unsafe fn fn_80a1cf30(this: usize) {
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let mut position = crate::platform::GuestLocal::new( [
         (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(EN116_DAT_80B2B688) + side * 4)).to_bits(),
         (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN116_DAT_80B2B680))).to_bits(),
@@ -587,7 +587,7 @@ pub unsafe fn fn_80a1d4f0(this: usize) {
 /// that is not translated in this pass, so it is called by address.
 pub unsafe fn fn_80a1d600(this: usize) {
     platform::write_u32(this + 0x7F0, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let lift = read_f32(crate::platform::rel(EN116_DAT_80B2B6B0) + side * 4);
     platform::write_u16(this + 0x818, 0);
     platform::write_u16(this + 0x81A, 0);
@@ -682,7 +682,7 @@ pub unsafe fn fn_80a1d690(this: usize) {
 pub unsafe fn fn_80a1d530(this: usize) {
     let source = read_i16(this + 0x81A);
     let working;
-    if crate::game::layouts::DActor::at(this as usize).unk_348() == 0 {
+    if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
         platform::write_u16(this + 0x816, source as u16);
         // observed: `subfic r0,r0,-32768` is an exact `s16` half-turn mirror.
         working = (-0x8000i32 - source as i32) as i16;

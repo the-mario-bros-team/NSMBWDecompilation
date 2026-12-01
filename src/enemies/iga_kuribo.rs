@@ -387,7 +387,7 @@ pub unsafe fn fn_80a81150(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_E330))));
     }
     if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < zero {
-        let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         call3(
             0x8015_F4F0,
             (this + 0x102) as u32,
@@ -404,7 +404,7 @@ pub unsafe fn fn_80a81150(this: usize) {
         let vtable = platform::read_u32(this + 0x5F4) as usize;
         let handle = call1(platform::read_u32(vtable + 0xC) as usize, (this + 0x5F4) as u32);
         call2(0x8016_8520, (this + 0x544) as u32, handle);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, crate::platform::rel(0x80B7_34B8));
     }
 }
@@ -480,7 +480,7 @@ pub unsafe fn fn_80a80f40(this: usize) {
     let next = (platform::read_u32(this + 0x65C) as i32).wrapping_sub(1);
     platform::write_u32(this + 0x65C, next as u32);
     if next < 1 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
         call2(switch_state, this as u32, crate::platform::rel(W153_STATE_80B733B8));
     }

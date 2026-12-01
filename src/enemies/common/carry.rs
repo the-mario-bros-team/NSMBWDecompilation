@@ -84,7 +84,7 @@ pub unsafe fn fn_80026c00(this: usize, other: usize) -> i32 {
     let answer = platform::call2(test_slot, p32(owner), p32(DAT_80352DB4));
 
     let raw = if answer != 0 {
-        (crate::game::layouts::DActor::at(this as usize).unk_38d() as u8)
+        crate::game::layouts::DActor::at(this as usize).owner_player() as u8
     } else {
         let digit_slot = vtable_method(other, 0x60, 0x6C);
         let digit = platform::call1(digit_slot, p32(other)) as usize;
