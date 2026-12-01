@@ -697,16 +697,16 @@ pub unsafe fn fn_80709ec0(this: usize) -> usize {
     abi_call1!(0x8009_4E80, this);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_5210));
     abi_call1!(0x8006_9020, this + 0x524);
-    platform::write_u32(this + 0x540, 0);
+    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_540(0);
     abi_call1!(0x8016_9CD0, this + 0x544);
     abi_call1!(0x8016_8D10, this + 0x584);
-    platform::write_u32(this + 0x584, crate::platform::rel(0x807E_3E98));
+    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_584(crate::platform::rel(0x807E_3E98));
     abi_call1!(0x8007_F7A0, this + 0x5BC);
     abi_call1!(0x800E_3280, this + 0x6AC);
-    platform::write_u32(this + 0x704, crate::platform::rel(0x8080_5490));
-    platform::write_u32(this + 0x708, this as u32);
+    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_704(crate::platform::rel(0x8080_5490));
+    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_708(this as u32);
     abi_call1!(0x802D_7AA0, this + 0x70C);
-    platform::write_u16(this + 0x820, 0);
-    platform::write_u32(this + 0x70C, crate::platform::rel(0x807E_2740));
+    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_820(0);
+    crate::game::layouts::DaObjIggySled::at(this as usize).set_unk_70c(crate::platform::rel(0x807E_2740));
     this
 }

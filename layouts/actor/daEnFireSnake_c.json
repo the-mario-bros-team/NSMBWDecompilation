@@ -1,0 +1,38 @@
+{
+  "name": "daEnFireSnake_c",
+  "base": "dEn_c",
+  "size": 5344,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 4420,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1144"
+    },
+    {
+      "offset": 4422,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1146"
+    },
+    {
+      "offset": 4424,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1148"
+    },
+    {
+      "offset": 4428,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_114c"
+    }
+  ]
+}

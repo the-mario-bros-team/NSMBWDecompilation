@@ -130,7 +130,7 @@ pub unsafe fn fn_806b7b70(this: usize, value: f32) {
         close = true;
     }
     let mut flag = 0u32;
-    if platform::read_u8(this + 0x1040) == 0 && close {
+    if crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() == 0 && close {
         flag = 1;
     }
 
@@ -148,7 +148,7 @@ pub unsafe fn fn_806b7b70(this: usize, value: f32) {
         colour.as_ptr() as usize
     );
 
-    let slot = if platform::read_u8(this + 0x1040) != 0 {
+    let slot = if crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() != 0 {
         6
     } else {
         7
@@ -168,7 +168,7 @@ pub unsafe fn fn_806b7b70(this: usize, value: f32) {
         platform::read_u32(0x8042_9D60),
         0x282,
         line.as_ptr() as usize,
-        (platform::read_u8(this + 0x1040) as i8) as i32 as u32,
+        (crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() as i8) as i32 as u32,
         0
     );
 }
@@ -216,7 +216,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
     } else {
         platform::read_f32(crate::platform::rel(0x807C_AB54))
     };
-    platform::write_f32(this + 0x100C, rate);
+    crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_100c(rate);
 
     // Block R - `(120 - period) % 120` for the five slot periods. The stream
     // uses the signed `% 120` idiom (`mulhw 0x88888889`, `srawi 6`, sign fix),
@@ -240,7 +240,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ];
-    let weight = platform::read_f32(this + 0x100C);
+    let weight = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_100c();
     for slot in 0..120usize {
         let vector = this + 0x540 + slot * 12;
         platform::write_f32(vector, position[0]);
@@ -255,7 +255,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
     let radius = platform::read_f32(crate::platform::rel(0x807C_AB7C) + variant * 4);
     // observed: `rlwinm r0,r0,13,0,18` is `slwi r0,r0,13`, so only the low three
     // bits of `+0x1048` survive in the halfword that `sth`/`extsh` handle.
-    let half = (platform::read_u32(this + 0x1048) << 13) as u16;
+    let half = (crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1048() << 13) as u16;
     let radians = (half as i16) as f32 * platform::read_f32(crate::platform::rel(0x807C_AB68));
     // inferred: 0x80237C40 is the cosine helper and 0x80237BD0 the sine helper
     // (they feed the x/z pair here and the z/x pair in fn_807669b0).
@@ -270,7 +270,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
 
     // Block U - one 0xA4-byte record per `+0x53C` entry, with the weight table at
     // `0x807CAB84` (0.75, 0.70, 0.42, 0.28, 0.20) scaled by 10.0.
-    let records = platform::read_u32(this + 0x53C);
+    let records = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_53c();
     for record in 0..records as usize {
         let base = this + 0xCD4 + record * 0xA4;
         abi_call3!(0x8008_C3E0, base, this, crate::platform::rel(0x807F_5D94u32));
@@ -285,9 +285,9 @@ pub unsafe fn fn_806b7cd0(this: usize) {
 
     // Block V - twelve counters. Three are copied raw from the `0x807F5DB8..`
     // block; the other nine go through the 0x43300000 signed-int ladder.
-    platform::write_u32(this + 0x1010, platform::read_u32(crate::platform::rel(0x807F_5DB8)));
-    platform::write_u32(this + 0x1020, platform::read_u32(crate::platform::rel(0x807F_5DC8)));
-    platform::write_u32(this + 0x1030, platform::read_u32(crate::platform::rel(0x807F_5DD8)));
+    crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1010(platform::read_u32(crate::platform::rel(0x807F_5DB8)));
+    crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1020(platform::read_u32(crate::platform::rel(0x807F_5DC8)));
+    crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1030(platform::read_u32(crate::platform::rel(0x807F_5DD8)));
     let ladder = platform::read_f32(crate::platform::rel(0x807C_AB6C)); // 4096.0
     let weight = platform::read_f32(crate::platform::rel(0x807C_AB84)); // 0.75
     let sources = [
@@ -330,7 +330,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
         crate::game::layouts::DActor::at(this as usize).layer() as u32,
         0,
     );
-    platform::write_u8(this + 0x1040, (hit == 1) as u8);
+    crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1040((hit == 1) as u8);
     fn_806b7340(this);
 
     // Block X - the two ring effects. Each is a `+0xA0` virtual of a distinct
@@ -388,7 +388,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
     }
 
     // Block Z.
-    platform::write_u32(this + 0x1044, 0);
+    crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1044(0);
 }
 
 /// Samples the `wendy` ring trail once per frame.
@@ -451,7 +451,7 @@ pub unsafe fn fn_806b8380(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(saved[1]));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(saved[2]));
 
-    let mut target = crate::platform::GuestLocal::new( (platform::read_f32(crate::platform::rel(0x807C_AB54)) - platform::read_f32(this + 0x100C))
+    let mut target = crate::platform::GuestLocal::new( (platform::read_f32(crate::platform::rel(0x807C_AB54)) - crate::game::layouts::DaKokoopaRing::at(this as usize).unk_100c())
         * platform::read_f32(crate::platform::rel(0x807C_ABC4)));
     if probe == 1 {
         *target *= platform::read_f32(crate::platform::rel(0x807C_ABD0));
@@ -462,9 +462,9 @@ pub unsafe fn fn_806b8380(this: usize) {
         (this + 0x1008) as u32,
         (target.as_mut_ptr() as *mut f32) as u32,
     );
-    platform::write_f32(this + 0x1008, spacing);
+    crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1008(spacing);
 
-    let mut blended = crate::platform::GuestLocal::new( platform::read_f32(this + 0x100C) + spacing);
+    let mut blended = crate::platform::GuestLocal::new( crate::game::layouts::DaKokoopaRing::at(this as usize).unk_100c() + spacing);
     let normalised = call_f32_u32x2_f32(
         crate::platform::rel(0x8065_C210),
         platform::read_f32(crate::platform::rel(0x807C_ABC0)),
@@ -475,18 +475,18 @@ pub unsafe fn fn_806b8380(this: usize) {
         let next = platform::read_u32(this + 0xCC0 + k * 4).wrapping_add(1);
         platform::write_u32(this + 0xCC0 + k * 4, next % 120);
     }
-    platform::write_f32(this + 0x100C, normalised);
+    crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_100c(normalised);
 
-    let cursor0 = platform::read_u32(this + 0xCC0) as usize;
+    let cursor0 = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_cc0() as usize;
     let sample = this + 0x540 + cursor0 * 12;
     platform::write_u32(sample, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
     platform::write_u32(sample + 4, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
     platform::write_u32(sample + 8, crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
-    platform::write_u32(this + 0xAE0 + cursor0 * 4, platform::read_u32(this + 0x100C));
+    platform::write_u32(this + 0xAE0 + cursor0 * 4, crate::game::layouts::DaKokoopaRing::at(this as usize).unk_100c().to_bits());
 
     let mut node = this;
     let mut cursor = this;
-    let count = platform::read_u32(this + 0x53C) as usize;
+    let count = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_53c() as usize;
     for i in 0..count {
         let index = platform::read_u32(cursor + 0xCC0) as usize;
         cursor += 4;
@@ -518,10 +518,10 @@ pub unsafe fn fn_806b8380(this: usize) {
             && abi_call1!(0x8006_DB30, this + 0x1EC) != 0);
     if bounced {
         let negated = -crate::game::layouts::DBaseActor::at(this as usize).speed().y();
-        let next = platform::read_f32(this + 0x1008) + platform::read_f32(crate::platform::rel(0x807C_ABB8));
+        let next = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1008() + platform::read_f32(crate::platform::rel(0x807C_ABB8));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(negated);
-        platform::write_f32(this + 0x1008, next);
-        let mut offset = platform::read_f32(this + 0xCF8);
+        crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1008(next);
+        let mut offset = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_cf8();
         if platform::read_f32(crate::platform::rel(0x807C_AB48)) <= negated {
             offset = -offset;
         }
@@ -547,7 +547,7 @@ pub unsafe fn fn_806b8380(this: usize) {
             platform::read_u32(0x8042_9D60),
             0x54E,
             snapshot.as_mut_ptr(),
-            platform::read_u8(this + 0x1040) as u32,
+            crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() as u32,
             0
         );
     }
@@ -555,11 +555,11 @@ pub unsafe fn fn_806b8380(this: usize) {
     let wall = abi_call2!(0x8006_FA40, this + 0x1EC, 0);
     if wall != 0 {
         let old = crate::game::layouts::DBaseActor::at(this as usize).speed().x();
-        let next = platform::read_f32(this + 0x1008) + platform::read_f32(crate::platform::rel(0x807C_ABB8));
+        let next = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1008() + platform::read_f32(crate::platform::rel(0x807C_ABB8));
         crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-old);
-        platform::write_f32(this + 0x1008, next);
-        let mut offset = platform::read_f32(this + 0xCF8);
+        crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1008(next);
+        let mut offset = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_cf8();
         if platform::read_f32(crate::platform::rel(0x807C_AB48)) <= -old {
             offset = -offset;
         }
@@ -587,16 +587,16 @@ pub unsafe fn fn_806b8380(this: usize) {
             platform::read_u32(0x8042_9D60),
             0x54E,
             snapshot.as_mut_ptr(),
-            platform::read_u8(this + 0x1040) as u32,
+            crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() as u32,
             0
         );
     }
 
-    if platform::read_u8(this + 0x1040) == 0 && probe == 1 {
-        platform::write_u8(this + 0x1040, 1);
+    if crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() == 0 && probe == 1 {
+        crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1040(1);
         fn_806b7b70(this, *height);
-    } else if platform::read_u8(this + 0x1040) != 0 && probe == 0 {
-        platform::write_u8(this + 0x1040, 0);
+    } else if crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() != 0 && probe == 0 {
+        crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1040(0);
         let surface = call_f32x2_u32x2(
             0x8007_5270,
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
@@ -617,7 +617,7 @@ pub unsafe fn fn_806b8380(this: usize) {
         crate::platform::rel(0x807F_5E00u32),
         0x8037_7DC8
     );
-    let vtable = platform::read_u32(this + 0x1604) as usize;
+    let vtable = crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1604() as usize;
     abi_call6!(
         platform::read_u32(vtable + 0xA0) as usize,
         this + 0x1604,
@@ -629,7 +629,7 @@ pub unsafe fn fn_806b8380(this: usize) {
     );
 
     if crate::game::layouts::DBaseActor::at(this as usize).pos().x() < platform::read_f32(crate::platform::rel(0x807C_AB78))
-        || (fn_806b7860(this) == 0 && platform::read_i32(this + 0x1044) > 999)
+        || (fn_806b7860(this) == 0 && (crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1044() as i32) > 999)
     {
         fn_806b7690(this);
     }

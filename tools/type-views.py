@@ -22,12 +22,20 @@ path, cls = sys.argv[1], sys.argv[2]
 first_param = sys.argv[4] if sys.argv[3:4] == ['--first-param'] else None
 names = [] if first_param else (sys.argv[3:] or ['this'])
 layouts = {}
-for c in ['fBase_c', 'dBase_c', 'dBaseActor_c', 'dActor_c', 'dActorState_c', 'dActorMultiState_c', 'dEn_c',
-          'daPlBase_c']:
-    layouts[c] = json.load(open(root + 'layouts/actor/' + c + '.json', encoding='utf-8'))
-view = {'fBase_c': 'FBase', 'dBase_c': 'DBase', 'dBaseActor_c': 'DBaseActor', 'dActor_c': 'DActor',
-        'dActorState_c': 'DActorState', 'dActorMultiState_c': 'DActorMultiState', 'dEn_c': 'DEn',
-        'daPlBase_c': 'DaPlBase'}[cls]
+for fn in sorted(os.listdir(root + 'layouts/actor')):
+    if fn.endswith('.json'):
+        j = json.load(open(root + 'layouts/actor/' + fn, encoding='utf-8'))
+        layouts[j['name']] = j
+
+
+def struct_ident(name):  # as tools/gen-layout-views.mjs names the views
+    parts = name.split('_')
+    if len(parts) > 1 and parts[-1] == 'c':
+        parts.pop()
+    return ''.join(w[0].upper() + w[1:] for w in re.split(r'[^A-Za-z0-9]+', '_'.join(parts)) if w)
+
+
+view = struct_ident(cls)
 
 
 def snake(s):
@@ -151,6 +159,8 @@ def rewrite(text, names):
             lit = re.fullmatch(r'\s*(0x[0-9A-Fa-f_]+|\d+)\s*', arg)
             if k in ('i8', 'i16') and lit and int(lit.group(1).replace('_', ''), 0) >= (0x80 if k == 'i8' else 0x8000):
                 val = f'({lit.group(1)} as u{k[1:]}) as {k}'  # keeps the bit pattern; a plain cast is a lint error
+            if k in ('u8', 'u16', 'u32') and re.fullmatch(r'\s*-\s*(0x[0-9A-Fa-f_]+|\d+)\s*', arg):
+                val = f'(({arg.strip()}) as i{k[1:]}) as {k}'  # an unsigned literal cannot be negated
             out.append(f'{view}::at({v} as usize).{setter(nm)}({val})')
             count[1] += 1
         i = j

@@ -717,7 +717,7 @@ pub unsafe fn fn_8068cb40(this: usize) {
     platform::call1(0x8006_CDE0, this as u32);
     abi_call1!(0x8006_CD40, this);
 
-    let height = platform::read_f32(this + 0x4A8);
+    let height = crate::game::layouts::DaGabonRock::at(this as usize).unk_4a8();
     let raised = platform::read_f32(crate::platform::rel(0x807C_9B40)) + height;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16).wrapping_add(0x338)) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(0x80)) as i16);
@@ -773,7 +773,7 @@ pub unsafe fn fn_8068cb40(this: usize) {
         height - platform::read_f32(crate::platform::rel(0x807C_9B80)),
         this as u32,
     );
-    platform::write_f32(this + 0x4A8, f32::from_bits(next));
+    crate::game::layouts::DaGabonRock::at(this as usize).set_unk_4a8(f32::from_bits(next));
 }
 
 /// Clears the actor's three speed words, runs the `+0x98` class slot and sets
@@ -860,7 +860,7 @@ pub unsafe fn fn_8068d2c0(this: usize) {
 /// `status == 0` (they only differ at `0x80000000`), and the roles of
 /// `0x80162510`/`0x8008C330` are `// unknown:`.
 pub unsafe fn fn_8068c940(this: usize) {
-    let owner = abi_call1!(0x8016_2D00, crate::game::layouts::DEn::at(this as usize).boyo_scale().y().to_bits()) as usize;
+    let owner = abi_call1!(0x8016_2D00, crate::game::layouts::DaGabonRock::at(this as usize).unk_468()) as usize;
     if owner != 0 && platform::read_u8(owner + 0x390) == 0 {
         let view = vmethod0(owner + 0x394, 0x28) as usize;
         let status = vmethod1(view, 0x14, 0x8035_8004);
@@ -868,12 +868,9 @@ pub unsafe fn fn_8068c940(this: usize) {
         if (status.wrapping_neg() | status) & 0x4000_0000 == 0
             && platform::read_u8(owner + 0x36C) != 1
         {
-            if platform::read_f32(crate::platform::rel(0x807C_9A70)) <= platform::read_f32(this + 0x4A8) {
+            if platform::read_f32(crate::platform::rel(0x807C_9A70)) <= crate::game::layouts::DaGabonRock::at(this as usize).unk_4a8() {
                 // observed: 0x807CB9C8-era `8.0` is loaded from 0x807C9B80.
-                platform::write_f32(
-                    this + 0x4A8,
-                    platform::read_f32(owner + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_9B80)),
-                );
+                crate::game::layouts::DaGabonRock::at(this as usize).set_unk_4a8(platform::read_f32(owner + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_9B80)));
             }
             let frame = call_f32_1(0x8016_8080, (owner + 0x584) as u32);
             call_f32_u32(0x8016_8FE0, frame, (this + 0x430) as u32);

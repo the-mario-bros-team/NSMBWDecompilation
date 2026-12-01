@@ -752,8 +752,8 @@ pub unsafe fn fn_80a92ed0(actor: usize) {
 pub unsafe fn fn_80a92f40(this: usize) {
     // observed: `lwz r0,0x70C(r3)` / `cmpwi` / `bne` then `lbz r3,0x726` /
     // `extsb r3,r3` / `bl 0x8005F900` or `bl 0x8005FA60`.
-    let player_index = (platform::read_u8(this + 0x726) as i8 as i32) as u32;
-    let player = if platform::read_u32(this + 0x70C) == 0 {
+    let player_index = (crate::game::layouts::DaEnJugem::at(this as usize).unk_726() as i8 as i32) as u32;
+    let player = if crate::game::layouts::DaEnJugem::at(this as usize).unk_70c() == 0 {
         call1(FN_8005F900, player_index)
     } else {
         call1(FN_8005FA60, player_index)
@@ -875,7 +875,7 @@ pub unsafe fn fn_80a92f40(this: usize) {
     // observed: `lwz r0,0x70C` / `cmpwi` / `bne`; the free arm indexes
     // 0x80B2EB2C by `+0x348` and passes 0x200, the attached arm indexes
     // 0x80B2EB30 by `+0x348` (or the player's `+0x1540`) and passes 0x400/0x800.
-    if platform::read_u32(this + 0x70C) == 0 {
+    if crate::game::layouts::DaEnJugem::at(this as usize).unk_70c() == 0 {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let target = platform::read_u16(crate::platform::rel(W156_TABLE_80B2EB2C) + side * 2) as i16;
         let _ = call3(FN_8015F340, (this + 0x102) as u32, target as i32 as u32, 0x200);
@@ -948,7 +948,7 @@ pub unsafe fn fn_80a92f40(this: usize) {
 
     // observed: `lwz r12,0x548(r29)` / `addi r3,r29,0x548` /
     // `lwz r12,0x1C(r12)` / `bctrl`.
-    let child = platform::read_u32(this + 0x548) as usize;
+    let child = crate::game::layouts::DaEnJugem::at(this as usize).unk_548() as usize;
     let step = platform::read_u32(child + 0x1C) as usize;
     let _ = call1(step, (this + 0x548) as u32);
 }

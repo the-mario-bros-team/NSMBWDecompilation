@@ -610,7 +610,7 @@ pub unsafe fn fn_8070d1f0(this: usize) {
     abi_call1!(0x8009_55F0, this);
     abi_call1!(crate::platform::rel(0x8070_C6D0), this);
 
-    let index = platform::read_u32(this + 0x628) as usize;
+    let index = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_628() as usize;
     abi_call3!(
         0x8015_F4F0,
         this + 0x104,
@@ -621,21 +621,21 @@ pub unsafe fn fn_8070d1f0(this: usize) {
     if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
         && abi_call1!(crate::platform::rel(0x8070_C340), this) != 0
     {
-        platform::write_u32(this + 0x628, platform::read_u32(this + 0x628) ^ 1);
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_628(crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_628() ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_C9E4)));
     }
 
     // observed: 1024.0 through the `0x4330` ladder, scaled by 1.5 or 2.0.
     let mut duration: i32 = 0x400;
-    if platform::read_u8(this + 0x6ED) != 0 {
+    if crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6ed() != 0 {
         duration = (1024.0f32 * platform::read_f32(crate::platform::rel(0x807C_C924))) as i32 as i16 as i32;
     }
-    if platform::read_u8(this + 0x791) != 0 {
+    if crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_791() != 0 {
         duration = (1024.0f32 * platform::read_f32(crate::platform::rel(0x807C_C97C))) as i32 as i16 as i32;
     }
 
-    let direction = platform::read_u32(this + 0x6DC) as usize;
-    let mode = platform::read_u32(this + 0x6E0);
+    let direction = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6dc() as usize;
+    let mode = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e0();
     let mut pressed = 0u32;
     if mode == 0 {
         if direction == 0 {
@@ -743,15 +743,15 @@ pub unsafe fn fn_8070d1f0(this: usize) {
         }
     }
 
-    if platform::read_u8(this + 0x6EC) == 0 {
-        if platform::read_u16(this + 0x794) == 0 && pressed != 0 {
-            let current = platform::read_u32(this + 0x6E0) as i32;
+    if crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6ec() == 0 {
+        if crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_794() == 0 && pressed != 0 {
+            let current = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e0() as i32;
             let next = if direction == 0 {
                 (current + 1) % 6
             } else {
                 (current + 5) % 6
             };
-            platform::write_u32(this + 0x6E0, next as u32);
+            crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6e0(next as u32);
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0x200) as i16);
             actor_method1(this, 0xD4, crate::platform::rel(0x8082_F630));
         }
@@ -802,18 +802,18 @@ pub unsafe fn fn_8070dc70(this: usize) {
 
     // observed: `lbz`/`cmpwi 253`/`bge` - the byte is zero-extended, so the test
     // is an unsigned `< 0xFD`.
-    let fade = platform::read_u8(this + 0x792);
+    let fade = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_792();
     if fade < 0xFD {
-        platform::write_u8(this + 0x792, fade.wrapping_add(2));
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_792(fade.wrapping_add(2));
         abi_call2!(crate::platform::rel(0x8070_C590), this, 0);
     } else {
-        platform::write_u8(this + 0x792, 0xFF);
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_792(0xFF);
         abi_call2!(crate::platform::rel(0x8070_C590), this, 1);
     }
 
     // observed: `lhax` from 0x807CC910 with index `side * 2`; the table holds
     // {0x1800, -0x1800}.
-    let side = platform::read_i32(this + 0x628);
+    let side = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_628() as i32;
     abi_call3!(
         0x8015_F4F0,
         this + 0x104,
@@ -824,12 +824,12 @@ pub unsafe fn fn_8070dc70(this: usize) {
     if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
         && abi_call1!(crate::platform::rel(0x8070_C340), this) != 0
     {
-        platform::write_u32(this + 0x628, platform::read_u32(this + 0x628) ^ 1);
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_628(crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_628() ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
     }
 
-    let state = platform::read_i32(this + 0x6E0);
-    let dir = platform::read_i32(this + 0x6DC);
+    let state = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e0() as i32;
+    let dir = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6dc() as i32;
     // observed: `subfic r0,r0,1` for the mirrored table index.
     let other = 1 - dir;
     match state {
@@ -973,15 +973,15 @@ pub unsafe fn fn_8070dc70(this: usize) {
 
     // observed: `lhz r0,1940(r30)` / `cmpwi cr0,r0,0` / `bne` - a plain
     // equality test on the halfword, not a sign test.
-    if platform::read_u16(this + 0x794) == 0 {
-        platform::write_u8(this + 0x6EC, 0);
-        let next_dir = platform::read_u32(this + 0x6DC) ^ 1;
-        platform::write_u32(this + 0x6DC, next_dir);
+    if crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_794() == 0 {
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6ec(0);
+        let next_dir = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6dc() ^ 1;
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6dc(next_dir);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0x200) as i16);
         // observed: 0x8070E094..0x8070E0E4 is the signed `% 6` magic
         // (`0x2AAAAAAB` + `mulhw`), which is Rust's `%` on `i32`.
         let step = if next_dir == 0 { 1 } else { 5 };
-        platform::write_i32(this + 0x6E0, (platform::read_i32(this + 0x6E0) + step) % 6);
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6e0((((crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e0() as i32) + step) % 6) as u32);
         let method = ptr_at(ptr_at(this + 0x60) + 0xD4);
         abi_call2!(method, this, crate::platform::rel(0x8082_F630u32));
     }
@@ -1022,21 +1022,21 @@ pub unsafe fn fn_8070d790(this: usize) {
     vmethod0(this + 0x5C0, 0x14);
     abi_call1!(crate::platform::rel(0x8070_C6D0), this);
 
-    if platform::read_u16(this + 0x794) == 0 {
-        platform::write_u8(this + 0x790, 1);
+    if crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_794() == 0 {
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_790(1);
     }
 
     let one = platform::read_f32(crate::platform::rel(0x807C_C92C)); // 1.0
-    let speed = if platform::read_u8(this + 0x6ED) == 0 {
-        platform::read_f32(this + 0x6E4) + one
+    let speed = if crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6ed() == 0 {
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e4() + one
     } else {
-        platform::read_f32(this + 0x6E4) + one * platform::read_f32(crate::platform::rel(0x807C_C924)) // 1.5
+        crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e4() + one * platform::read_f32(crate::platform::rel(0x807C_C924)) // 1.5
     };
     let limit = platform::read_f32(crate::platform::rel(0x807C_C928)); // 10.0
-    platform::write_f32(this + 0x6E4, if speed > limit { limit } else { speed });
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6e4(if speed > limit { limit } else { speed });
 
-    let lane = platform::read_i32(this + 0x6DC) as usize;
-    let cell = platform::read_i32(this + 0x6E0) as usize;
+    let lane = (crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6dc() as i32) as usize;
+    let cell = (crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e0() as i32) as usize;
     let base = this + lane * 0x48 + cell * 0x0C;
     let dx = platform::read_f32(base + 0x6F8) - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let dy = platform::read_f32(base + 0x6FC) - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
@@ -1046,7 +1046,7 @@ pub unsafe fn fn_8070d790(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(dz);
     abi_call1!(0x8017_0980, this + 0xE8);
 
-    let speed = platform::read_f32(this + 0x6E4);
+    let speed = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e4();
     let step_x = crate::game::layouts::DBaseActor::at(this as usize).speed().x() * speed;
     let step_y = crate::game::layouts::DBaseActor::at(this as usize).speed().y() * speed;
     let step_z = crate::game::layouts::DBaseActor::at(this as usize).speed().z() * speed;
@@ -1075,7 +1075,7 @@ pub unsafe fn fn_8070d790(this: usize) {
         );
     }
 
-    let grown = platform::read_f32(this + 0x6E8) + platform::read_f32(crate::platform::rel(0x807C_C950)); // 0.2
+    let grown = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e8() + platform::read_f32(crate::platform::rel(0x807C_C950)); // 0.2
     let ceiling = platform::read_f32(crate::platform::rel(0x807C_C94C)); // 0.5
-    platform::write_f32(this + 0x6E8, if grown > ceiling { ceiling } else { grown });
+    crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6e8(if grown > ceiling { ceiling } else { grown });
 }

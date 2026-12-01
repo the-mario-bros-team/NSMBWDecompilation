@@ -1,0 +1,122 @@
+{
+  "name": "daEnSnakeBlock_c",
+  "base": "dEn_c",
+  "size": 11072,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5fc"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_604"
+    },
+    {
+      "offset": 1952,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7a0"
+    },
+    {
+      "offset": 1956,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7a4"
+    },
+    {
+      "offset": 1960,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7a8"
+    },
+    {
+      "offset": 1976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b8"
+    },
+    {
+      "offset": 1980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7bc"
+    },
+    {
+      "offset": 1984,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c0"
+    },
+    {
+      "offset": 11032,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b18"
+    },
+    {
+      "offset": 11036,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b1c"
+    },
+    {
+      "offset": 11044,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2b24"
+    },
+    {
+      "offset": 11048,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b28"
+    },
+    {
+      "offset": 11060,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2b34"
+    },
+    {
+      "offset": 11064,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2b38"
+    }
+  ]
+}

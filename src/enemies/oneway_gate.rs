@@ -39,16 +39,16 @@ pub unsafe fn fn_80ad9b70(this: usize) {
     let limit = read_i16(crate::platform::rel(EN80_DAT_80B30A3C) + index);
     let step = read_i16(crate::platform::rel(EN80_DAT_80B30A38) + index);
 
-    let stepped = read_i16(this + 0x556).wrapping_add(step);
-    platform::write_u16(this + 0x556, stepped as u16);
+    let stepped = (crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_556() as i16).wrapping_add(step);
+    crate::game::layouts::DaEnOnewayGate::at(this as usize).set_unk_556(stepped as u16);
 
     let limit_abs = call1(EN80_FN_802DE514, limit as i32 as u32) as i32;
-    let stepped_abs = call1(EN80_FN_802DE514, read_i16(this + 0x556) as i32 as u32) as i32;
+    let stepped_abs = call1(EN80_FN_802DE514, (crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_556() as i16) as i32 as u32) as i32;
     if limit_abs <= stepped_abs {
-        platform::write_u16(this + 0x556, limit as u16);
+        crate::game::layouts::DaEnOnewayGate::at(this as usize).set_unk_556(limit as u16);
     }
 
-    let total = read_i16(this + 0x554).wrapping_add(read_i16(this + 0x556));
+    let total = crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_554().wrapping_add(crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_556() as i16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((total as u16) as i16);
 
     if limit_abs <= stepped_abs {
@@ -129,16 +129,16 @@ pub unsafe fn fn_80ad9d10(this: usize) {
     let limit = read_i16(crate::platform::rel(EN80_DAT_80B30A44) + index);
     let step = read_i16(crate::platform::rel(EN80_DAT_80B30A40) + index);
 
-    let stepped = read_i16(this + 0x556).wrapping_add(step);
-    platform::write_u16(this + 0x556, stepped as u16);
+    let stepped = (crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_556() as i16).wrapping_add(step);
+    crate::game::layouts::DaEnOnewayGate::at(this as usize).set_unk_556(stepped as u16);
 
     let limit_abs = call1(EN80_FN_802DE514, limit as i32 as u32) as i32;
-    let stepped_abs = call1(EN80_FN_802DE514, read_i16(this + 0x556) as i32 as u32) as i32;
+    let stepped_abs = call1(EN80_FN_802DE514, (crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_556() as i16) as i32 as u32) as i32;
     if limit_abs <= stepped_abs {
-        platform::write_u16(this + 0x556, limit as u16);
+        crate::game::layouts::DaEnOnewayGate::at(this as usize).set_unk_556(limit as u16);
     }
 
-    let total = read_i16(this + 0x554).wrapping_add(read_i16(this + 0x556));
+    let total = crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_554().wrapping_add(crate::game::layouts::DaEnOnewayGate::at(this as usize).unk_556() as i16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((total as u16) as i16);
 
     if limit_abs <= stepped_abs {

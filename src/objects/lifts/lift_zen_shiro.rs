@@ -38,22 +38,22 @@ use crate::game::bases::*;
 /// the registration table rather than from the local class, which is
 /// `// unknown:`.
 pub unsafe fn fn_806e6530(this: usize) {
-    let captured = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x468)) as usize;
+    let captured = abi_call1!(0x8016_2D00, crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_468()) as usize;
     if captured == 0 {
         abi_call2!(0x8006_4D10, this, 1);
         return;
     }
 
-    if platform::read_u32(platform::read_u32(this + 0x580) as usize + 0x0C) != 0 {
+    if platform::read_u32(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_580() as usize + 0x0C) != 0 {
         vmethod0(this + 0x3F0, 0x1C);
     }
     let lift = platform::read_f32(captured + 0x524);
-    if platform::read_u8(this + 0x593) == 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(this + 0x560) + lift);
+    if crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_593() == 0 {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_560() + lift);
     } else {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x564) + lift);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_564() + lift);
     }
-    platform::write_u32(this + 0x57C, platform::read_u32(captured + 0x528));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(platform::read_u32(captured + 0x528));
 
     if actor_state_is(captured, crate::platform::rel(0x80B7_6B68)) {
         set_actor_state(this, crate::platform::rel(0x8082_E2D0));
@@ -86,11 +86,11 @@ pub unsafe fn fn_806e6530(this: usize) {
 pub unsafe fn fn_806e6640(this: usize) {
     abi_call1!(0x8007_F950, this + 0x46C);
     let first = platform::read_u32(crate::platform::rel(0x807F_D570));
-    platform::write_u32(this + 0x588, platform::read_u32(crate::platform::rel(0x807F_D574)));
-    platform::write_u32(this + 0x584, first);
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_588(platform::read_u32(crate::platform::rel(0x807F_D574)));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_584(first);
     // observed: Ghidra names the third word `PTR_LAB_807fd578`, i.e. the
     // relocated pointer *stored at* that address, not the address itself.
-    platform::write_u32(this + 0x58C, platform::read_u32(crate::platform::rel(0x807F_D578)));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_58c(platform::read_u32(crate::platform::rel(0x807F_D578)));
 }
 
 /// Follows the captured actor and returns to the `Move` descriptor while it is
@@ -119,19 +119,19 @@ pub unsafe fn fn_806e6640(this: usize) {
 /// medium - every branch and offset is literal; the state id is named from the
 /// registration table rather than from the local class, which is `// unknown:`.
 pub unsafe fn fn_806e66a0(this: usize) {
-    let captured = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x468)) as usize;
+    let captured = abi_call1!(0x8016_2D00, crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_468()) as usize;
     if captured == 0 {
         abi_call2!(0x8006_4D10, this, 1);
         return;
     }
 
     let lift = platform::read_f32(captured + 0x524);
-    if platform::read_u8(this + 0x593) == 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(this + 0x560) + lift);
+    if crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_593() == 0 {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_560() + lift);
     } else {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x564) + lift);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_564() + lift);
     }
-    platform::write_u32(this + 0x57C, platform::read_u32(captured + 0x528));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_57c(platform::read_u32(captured + 0x528));
 
     if !actor_state_is(captured, crate::platform::rel(0x80B7_6B68)) {
         set_actor_state(this, crate::platform::rel(0x8082_E290));
@@ -177,7 +177,7 @@ pub unsafe fn fn_806e6450(this: usize) {
         abi_call3!(crate::platform::rel(0x806E_5DC0), this, peer, (state.as_mut_ptr() as *mut u32));
 
         // observed: `lwz r5,1408(r31)` then `lfs f1,0(r5)` / `lfs f2,4(r5)`.
-        let source = platform::read_u32(this + 0x580) as usize;
+        let source = crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_580() as usize;
         call_f32x2_u32x2(
             crate::platform::rel(0x806E_5FE0),
             platform::read_f32(source),
@@ -234,7 +234,7 @@ pub unsafe fn fn_806e64d0(this: usize) {
     fn_806e60d0(this);
 
     // observed: `lwzu r3,-0xd564(r4)` / `lwz r0,4(r4)` / `lwz r0,8(r4)`.
-    platform::write_u32(this + 0x584, 0);
-    platform::write_u32(this + 0x588, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x58C, crate::platform::rel(0x806E_5F30));
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_584(0);
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_588(0xFFFF_FFFF);
+    crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_58c(crate::platform::rel(0x806E_5F30));
 }

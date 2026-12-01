@@ -96,7 +96,7 @@ pub unsafe fn fn_80042650(this: usize, anim: usize) {
         W92_LIFT_NAME_80306F68 as u32,
         W92_LIFT_BRRES_80306F4C as u32,
     );
-    platform::write_u32(this + 0x3EC, model);
+    crate::game::layouts::DaIceAshibaBase::at(this as usize).set_unk_3ec(model);
 
     let mut node = crate::platform::GuestLocal::new( [0u32; 1]);
     node[0] = platform::call2(

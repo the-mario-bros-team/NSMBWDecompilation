@@ -70,7 +70,7 @@ pub unsafe fn fn_80b1b110(this: usize) {
             (this + 0x584) as u32,
         );
         let delay = call1(EN81_FN_800B2EE0, 2) as i32;
-        platform::write_u32(this + 0x5DC, delay.wrapping_mul(0x80).wrapping_add(0x78) as u32);
+        crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc(delay.wrapping_mul(0x80).wrapping_add(0x78) as u32);
     }
 
     let zero = platform::read_u32(crate::platform::rel(EN81_DAT_80B324B4));
@@ -79,14 +79,11 @@ pub unsafe fn fn_80b1b110(this: usize) {
     let speed = read_f32(crate::platform::rel(EN81_DAT_80B32520) + side * 4);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
-    platform::write_u32(
-        this + 0x5E0,
-        if speed < read_f32(crate::platform::rel(EN81_DAT_80B324B4)) {
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5e0(if speed < read_f32(crate::platform::rel(EN81_DAT_80B324B4)) {
             1
         } else {
             0
-        },
-    );
+        });
     crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
 }
 
@@ -120,14 +117,11 @@ pub unsafe fn fn_80b1b230(this: usize) {
     call1(EN81_FN_8006CDE0, this as u32);
     call1(EN81_FN_800955F0, this as u32);
 
-    platform::write_u32(
-        this + 0x5E0,
-        if crate::game::layouts::DBaseActor::at(this as usize).speed().x() < read_f32(crate::platform::rel(EN81_DAT_80B324B4)) {
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5e0(if crate::game::layouts::DBaseActor::at(this as usize).speed().x() < read_f32(crate::platform::rel(EN81_DAT_80B324B4)) {
             1
         } else {
             0
-        },
-    );
+        });
 
     call2(EN81_FN_80072CB0, (this + 0x1EC) as u32, 0);
     call1(EN81_FN_80072BC0, (this + 0x1EC) as u32);
@@ -138,14 +132,14 @@ pub unsafe fn fn_80b1b230(this: usize) {
     if fn_80b1a760(this) == 0 {
         let state = crate::game::layouts::DActor::at(this as usize).unk_360();
         if state == 1 {
-            let next = platform::read_i32(this + 0x5DC) - 1;
-            platform::write_i32(this + 0x5DC, next);
+            let next = (crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5dc() as i32) - 1;
+            crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc((next) as u32);
             if next < 1 {
                 crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
             }
         } else if state == 2 {
             let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-            let start = read_f32(this + 0x5C4);
+            let start = crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5c4();
             let bound = crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x();
             let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             if x < start || start <= bound {
@@ -225,7 +219,7 @@ pub unsafe fn fn_80b1b4f0(this: usize) {
     );
 
     // observed: the export also materialises `(int)+0x5AC` in a dead local.
-    let duration = read_f32(this + 0x5AC) as i32;
+    let duration = crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5ac() as i32;
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let angle = read_i16(crate::platform::rel(EN81_DAT_80B32488) + side * 2) as i32;
     let magnitude = call1(EN81_FN_802DE514, angle as u32) as i32;
@@ -234,7 +228,7 @@ pub unsafe fn fn_80b1b4f0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
-    platform::write_u16(this + 0x5D0, (magnitude / duration) as u16);
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d0((magnitude / duration) as u16);
 }
 
 /// `Attack` frame step: advance the clip, steer `+0x102` toward zero and fire
@@ -275,12 +269,12 @@ pub unsafe fn fn_80b1b5c0(this: usize) {
         EN81_FN_8015F4F0,
         (this + 0x102) as u32,
         0,
-        platform::read_u16(this + 0x5D0) as u32,
+        crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as u32,
     );
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let mirror = (platform::read_u8(EN81_DAT_8042C1A0 + side) as i8 as i32) * 0x3555
         - (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i32;
-    platform::write_u16(this + 0x5D2, mirror as u16);
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d2(mirror as u16);
 
     let blended = call2_f64(
         EN81_FN_801690E0,
@@ -357,7 +351,7 @@ pub unsafe fn fn_80b1b6f0(this: usize) {
         read_f32(crate::platform::rel(EN81_DAT_80B32498)) as f64,
         (this + 0x584) as u32,
     );
-    platform::write_u32(this + 0x5DC, 0xB4);
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc(0xB4);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
 }
 
@@ -393,8 +387,8 @@ pub unsafe fn fn_80b1b790(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN81_DAT_80B324B4))));
     }
 
-    let next = platform::read_i32(this + 0x5DC) - 1;
-    platform::write_i32(this + 0x5DC, next);
+    let next = (crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5dc() as i32) - 1;
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc((next) as u32);
     if next < 0 {
         let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
@@ -454,11 +448,11 @@ pub unsafe fn fn_80b1b830(this: usize) {
         (this + 0x584) as u32,
     );
 
-    let duration = read_f32(this + 0x5AC) as i32;
+    let duration = crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5ac() as i32;
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let angle = read_i16(crate::platform::rel(EN81_DAT_80B32488) + side * 2) as i32;
     let magnitude = call1(EN81_FN_802DE514, angle as u32) as i32;
-    platform::write_u16(this + 0x5D0, (magnitude / duration) as u16);
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d0((magnitude / duration) as u16);
 }
 
 /// `AttackEd` frame step: steer `+0x102` back to the side angle, fire sound
@@ -501,11 +495,11 @@ pub unsafe fn fn_80b1b8f0(this: usize) {
         EN81_FN_8015F4F0,
         (this + 0x102) as u32,
         target_angle as i32 as u32,
-        platform::read_u16(this + 0x5D0) as u32,
+        crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as u32,
     );
     let mirror = (platform::read_u8(EN81_DAT_8042C1A0 + side) as i8 as i32) * 0x3555
         - (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i32;
-    platform::write_u16(this + 0x5D2, mirror as u16);
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d2(mirror as u16);
 
     let blended = call2_f64(
         EN81_FN_801690E0,

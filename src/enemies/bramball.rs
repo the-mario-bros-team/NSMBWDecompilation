@@ -191,13 +191,13 @@ pub unsafe fn fn_80a7bbf0(actor: usize) {
 /// the field roles come from the sibling `pukupuku` block.
 pub unsafe fn fn_80a7bd30(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let sub1 = platform::read_u8(this + 0xEA1) as usize;
-    let sub2 = platform::read_u8(this + 0xEA2) as usize;
-    let sub3 = platform::read_u8(this + 0xEA3) as usize;
+    let sub1 = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea1() as usize;
+    let sub2 = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea2() as usize;
+    let sub3 = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea3() as usize;
 
     let entry = crate::platform::rel(W131_TABLE_80B2DE58) + side * 0x90 + sub1 * 0x48 + sub2 * 0x18 + sub3 * 0x08;
     let clip = platform::read_u32(entry);
-    platform::write_u32(this + 0x614, (entry + 4) as u32);
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_614((entry + 4) as u32);
 
     let anim = call2(W131_FN_8023A0B0, (this + 0x540) as u32, clip);
     let mut attach = crate::platform::GuestLocal::new( [anim]);
@@ -226,10 +226,10 @@ pub unsafe fn fn_80a7bd30(this: usize) {
         (this + 0x584) as u32,
     );
 
-    platform::write_u8(this + 0xE9B, 0);
-    platform::write_u8(this + 0xE9C, 0);
-    platform::write_u8(this + 0xEA6, platform::read_u8(this + 0xEA5));
-    platform::write_u32(this + 0x618, crate::platform::rel(W131_DAT_80B2DE44) as u32);
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9b(0);
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(0);
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea6(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea5());
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_618(crate::platform::rel(W131_DAT_80B2DE44) as u32);
 
     let rate = read_f32(crate::platform::rel(W131_DAT_80B2DE40));
     call2_f64(crate::platform::rel(W131_FN_80A7A2C0), rate as f64, this as u32);
@@ -237,7 +237,7 @@ pub unsafe fn fn_80a7bd30(this: usize) {
 
     // 0x80A7BE54: `lbzx` from the per-side index table, then clear that bit.
     let index = platform::read_u8(crate::platform::rel(W131_TABLE_80B2DE38) + side * 2 + sub1);
-    platform::write_u8(this + 0xEA8, platform::read_u8(this + 0xEA8) & !(1u8 << index));
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << index));
     call1(
         W131_FN_8008C380,
         (this + 0xD1C + index as usize * 0xA4) as u32,
@@ -280,8 +280,8 @@ pub unsafe fn fn_80a7bd30(this: usize) {
 pub unsafe fn fn_80a7c600(this: usize) {
     fn_80a79df0(this);
 
-    let phase = read_i16(this + 0xE98).wrapping_add(0x800);
-    platform::write_u16(this + 0xE98, phase as u16);
+    let phase = (crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e98() as i16).wrapping_add(0x800);
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e98(phase as u16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((crate::game::layouts::DBaseActor::at(this as usize).angle().x().wrapping_add(0x300) as u16) as i16);
 
     let _ = call1(0x8006_CDE0, this as u32);
@@ -291,8 +291,8 @@ pub unsafe fn fn_80a7c600(this: usize) {
 
     let sway = read_f32(crate::platform::rel(W144_F32_80B2E160))
         * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2DE24)));
-    write_f32(this + 0x6AC, read_f32(crate::platform::rel(W143_F32_80B2DE28)) + sway);
-    write_f32(this + 0x6B0, read_f32(crate::platform::rel(W143_F32_80B2DE28)) - sway);
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_6ac(read_f32(crate::platform::rel(W143_F32_80B2DE28)) + sway);
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_6b0(read_f32(crate::platform::rel(W143_F32_80B2DE28)) - sway);
 }
 
 /// Advances the `0xEB0` walker's clip chain for one frame.
@@ -355,77 +355,71 @@ pub unsafe fn fn_80a7bec0(this: usize) {
     fn_80a79df0(this);
 
     // observed: `lbz r24,0xEA6` - the loop count of the clip machine.
-    let frames = platform::read_u8(this + 0xEA6);
+    let frames = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea6();
     let mut mode = frames;
 
-    if platform::read_u8(this + 0xE9A) != 0 && platform::read_u8(this + 0xEA0) == 0 {
-        platform::write_u8(this + 0xEA0, 0x10);
+    if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9a() != 0 && crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea0() == 0 {
+        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea0(0x10);
         // observed: `addi r5,r0,2048` / `addi r5,r0,-2048` by the `+0xEA1` bit.
-        let mut step: i32 = if platform::read_u8(this + 0xEA1) != 0 {
+        let mut step: i32 = if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea1() != 0 {
             -0x800
         } else {
             0x800
         };
         // observed: `cmpl` of `+0x618` against `0x80B2DE48`.
         let at_end =
-            platform::read_u32(this + 0x618) as usize == crate::platform::rel(W157_CLIP_END_80B2DE48);
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_618() as usize == crate::platform::rel(W157_CLIP_END_80B2DE48);
         if at_end {
             step = -step;
         }
-        platform::write_u16(this + 0xE92, step as u16);
+        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e92(step as u16);
 
         if at_end {
             // observed: `lbz r0,0xE9B` / `beq` / the `+0xE80` frame restart.
-            if platform::read_u8(this + 0xE9B) != 0 {
+            if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9b() != 0 {
                 call2_f64(
                     FN_80168FE0,
-                    read_f32(this + 0xE80) as f64,
+                    crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e80() as f64,
                     (this + 0x584) as u32,
                 );
-                platform::write_u8(this + 0xE9B, 0);
+                crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9b(0);
             }
-            platform::write_u8(this + 0x5B8, 3);
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_5b8(3);
             // observed: `addi r3,r3,1` / `rlwinm r3,r3,0,31,31`.
-            let pair = platform::read_u8(this + 0xEA1).wrapping_add(1) & 1;
-            platform::write_u8(this + 0xEA1, pair);
+            let pair = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea1().wrapping_add(1) & 1;
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea1(pair);
             // observed: the `+0x348` toggle, then the `+0xEA2`/`+0xEA3` swap.
             if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
                 crate::game::layouts::DActor::at(this as usize).set_facing(1);
             } else {
                 crate::game::layouts::DActor::at(this as usize).set_facing(0);
             }
-            let old_a2 = platform::read_u8(this + 0xEA2);
-            let old_a3 = platform::read_u8(this + 0xEA3);
-            platform::write_u8(this + 0xEA3, old_a2);
-            platform::write_u8(this + 0xEA2, old_a3);
+            let old_a2 = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea2();
+            let old_a3 = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea3();
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea3(old_a2);
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea2(old_a3);
             // observed: `mulli 144` / `mulli 72` / `mulli 24` / `rlwinm 3`.
             let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
             let index = side * 18 + pair as usize * 9 + old_a3 as usize * 3 + old_a2 as usize;
             // `+0x614` starts on the *end* name of the record (record + 4).
-            platform::write_u32(
-                this + 0x614,
-                (crate::platform::rel(W157_TBL_80B2DE58) + index * 8 + 4) as u32,
-            );
-            platform::write_u32(this + 0x618, crate::platform::rel(W157_F32_80B2DE44) as u32);
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_614((crate::platform::rel(W157_TBL_80B2DE58) + index * 8 + 4) as u32);
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_618(crate::platform::rel(W157_F32_80B2DE44) as u32);
             fn_80a7a2c0(read_f32(crate::platform::rel(W157_F32_80B2DE44)) as f64, this);
-            platform::write_u8(this + 0xE9C, 1);
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(1);
             // observed: the `(side, pair)` collision-box bit and its `0xA4` box.
             let bit = platform::read_u8(crate::platform::rel(W157_TBL_80B2DE38) + side * 2 + pair as usize);
-            platform::write_u8(
-                this + 0xEA8,
-                platform::read_u8(this + 0xEA8) & !(1u8 << bit),
-            );
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
             call1(FN_8008C380, (this + 0xD1C + bit as usize * 0xA4) as u32);
         } else {
             mode = 2;
-            platform::write_u8(this + 0xEA6, 2);
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea6(2);
         }
 
         fn_80a79cc0(this, 0, 1);
         fn_80a7ae80(this);
     }
 
-    if platform::read_u8(this + 0xE9E) == 0 {
+    if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9e() == 0 {
         let neutral = read_f32(crate::platform::rel(W157_F32_80B2DE20));
         let smoke_scale = read_f32(crate::platform::rel(W157_F32_80B2E158));
         let smoke_lift = read_f32(crate::platform::rel(W157_F32_80B2E154));
@@ -434,22 +428,22 @@ pub unsafe fn fn_80a7bec0(this: usize) {
         loop {
             // observed: the landing block is gated by `+0xE9B`, the `+0xE7C`
             // countdown and the clip pointer being exactly at the end marker.
-            if platform::read_u8(this + 0xE9B) == 0
+            if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9b() == 0
                 && !fn_80a7a3c0(this)
-                && platform::read_u32(this + 0x618) as usize == crate::platform::rel(W157_CLIP_END_80B2DE48)
+                && crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_618() as usize == crate::platform::rel(W157_CLIP_END_80B2DE48)
             {
                 // observed: `lfs f1,+0xE80` / `bl 0x80168080` / `stfs +0xE80`.
                 let frame = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
-                write_f32(this + 0xE80, frame);
+                crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e80(frame);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(neutral);
-                platform::write_u8(this + 0xEA8, 3);
+                crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(3);
                 // observed: `lwz r12,0x60` / `lwz r12,0x9C` / `mtspr 9`.
                 let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
                 call1(
                     platform::read_u32(vtable + 0x9C) as usize,
                     this as u32,
                 );
-                platform::write_u8(this + 0xE9B, 1);
+                crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9b(1);
                 // observed: `lwz r19,-25252(0x80530000)` = `_DAT_80429D5C`.
                 let sound = platform::read_u32(DAT_80429D5C);
                 let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -464,7 +458,7 @@ pub unsafe fn fn_80a7bec0(this: usize) {
                 // observed: the smoke point is the `(side, pair)` `0x688` record
                 // with its y biased by `0x80B2E154`.
                 let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-                let pair = platform::read_u8(this + 0xEA1) as usize;
+                let pair = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea1() as usize;
                 let bit = platform::read_u8(crate::platform::rel(W157_TBL_80B2DE38) + side * 2 + pair);
                 let record = this + bit as usize * 0xC + 0x688;
                 let mut smoke = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -502,7 +496,7 @@ pub unsafe fn fn_80a7bec0(this: usize) {
             let busy = call1(FN_80169020, (this + 0x584) as u32);
             if busy == 0 {
                 // observed: the holder's `+0x1C` slot, then the matrix pair.
-                let holder = platform::read_u32(this + 0x544) as usize;
+                let holder = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_544() as usize;
                 call1(
                     platform::read_u32(holder + 0x1C) as usize,
                     (this + 0x544) as u32,
@@ -510,7 +504,7 @@ pub unsafe fn fn_80a7bec0(this: usize) {
                 fn_80a7a030(this);
                 fn_80a7a170(this);
             } else {
-                let cursor = platform::read_u32(this + 0x618) as usize;
+                let cursor = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_618() as usize;
                 if cursor >= crate::platform::rel(W157_CLIP_END_80B2DE48) {
                     // observed: `bl 0x80A7AB90` and the `+0xD4` refusal path.
                     if fn_80a7ab90(this) == 0 {
@@ -519,13 +513,13 @@ pub unsafe fn fn_80a7bec0(this: usize) {
                         // observed: the start name of the current record, the
                         // `1` flag, and the `45.0`/`40.0` blend pair.
                         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-                        let pair = platform::read_u8(this + 0xEA1) as usize;
-                        let old_a2 = platform::read_u8(this + 0xEA2) as usize;
-                        let old_a3 = platform::read_u8(this + 0xEA3) as usize;
+                        let pair = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea1() as usize;
+                        let old_a2 = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea2() as usize;
+                        let old_a3 = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea3() as usize;
                         let index = side * 18 + pair * 9 + old_a2 * 3 + old_a3;
                         let record = crate::platform::rel(W157_TBL_80B2DE58) + index * 8;
                         let name = platform::read_u32(record);
-                        platform::write_u32(this + 0x614, (record + 4) as u32);
+                        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_614((record + 4) as u32);
                         let mut clip = crate::platform::GuestLocal::new( call2(FN_8023A0B0,
                             (this + 0x540) as u32,
                             name,
@@ -548,31 +542,28 @@ pub unsafe fn fn_80a7bec0(this: usize) {
                             read_f32(crate::platform::rel(W157_F32_80B2DE28)) as f64,
                             (this + 0x584) as u32,
                         );
-                        let holder = platform::read_u32(this + 0x544) as usize;
+                        let holder = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_544() as usize;
                         call1(
                             platform::read_u32(holder + 0x1C) as usize,
                             (this + 0x544) as u32,
                         );
                         call2_f64(FN_80168FE0, neutral as f64, (this + 0x584) as u32);
-                        platform::write_u8(this + 0xE9B, 0);
-                        platform::write_u8(this + 0xE9C, 0);
-                        platform::write_u8(this + 0xEA6, platform::read_u8(this + 0xEA5));
-                        platform::write_u32(this + 0x618, crate::platform::rel(W157_F32_80B2DE44) as u32);
+                        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9b(0);
+                        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(0);
+                        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea6(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea5());
+                        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_618(crate::platform::rel(W157_F32_80B2DE44) as u32);
                         fn_80a7a2c0(read_f32(crate::platform::rel(W157_F32_80B2DE40)) as f64, this);
                         fn_80a7a360(read_f32(crate::platform::rel(W157_F32_80B2DE40)) as f64, this);
                         let bit = platform::read_u8(crate::platform::rel(W157_TBL_80B2DE38) + side * 2 + pair);
-                        platform::write_u8(
-                            this + 0xEA8,
-                            platform::read_u8(this + 0xEA8) & !(1u8 << bit),
-                        );
+                        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
                         call1(FN_8008C380, (this + 0xD1C + bit as usize * 0xA4) as u32);
                         fn_80a7a030(this);
                         fn_80a7a170(this);
                     }
                 } else {
                     // observed: play the next name of the current list.
-                    let name_cursor = platform::read_u32(this + 0x614) as usize;
-                    platform::write_u32(this + 0x614, (name_cursor + 4) as u32);
+                    let name_cursor = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_614() as usize;
+                    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_614((name_cursor + 4) as u32);
                     let name = platform::read_u32(name_cursor);
                     let mut clip = crate::platform::GuestLocal::new( call2(FN_8023A0B0, (this + 0x540) as u32, name));
                     call4(
@@ -593,23 +584,23 @@ pub unsafe fn fn_80a7bec0(this: usize) {
                         read_f32(crate::platform::rel(W157_F32_80B2DE28)) as f64,
                         (this + 0x584) as u32,
                     );
-                    let holder = platform::read_u32(this + 0x544) as usize;
+                    let holder = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_544() as usize;
                     call1(
                         platform::read_u32(holder + 0x1C) as usize,
                         (this + 0x544) as u32,
                     );
-                    if platform::read_u8(this + 0xE9C) == 0 {
+                    if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9c() == 0 {
                         call2_f64(FN_80168FE0, neutral as f64, (this + 0x584) as u32);
                     }
                     // observed: `lfs f28,0(r19)` / `addi r0,r19,4` / `stw +0x618`.
                     let frame = read_f32(cursor);
-                    platform::write_u32(this + 0x618, (cursor + 4) as u32);
+                    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_618((cursor + 4) as u32);
                     fn_80a7a2c0(frame as f64, this);
                     fn_80a7a360(frame as f64, this);
-                    if platform::read_u8(this + 0xE9C) != 0 {
+                    if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9c() != 0 {
                         let _ = fn_80a7a3c0(this);
                     }
-                    platform::write_u8(this + 0xE9C, 0);
+                    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(0);
                     fn_80a7a030(this);
                     fn_80a7a170(this);
                 }
@@ -623,8 +614,8 @@ pub unsafe fn fn_80a7bec0(this: usize) {
         }
     } else {
         // observed: `addi r0,r3,-1` / `stb` then only the matrix pair.
-        let next = platform::read_u8(this + 0xE9E).wrapping_sub(1);
-        platform::write_u8(this + 0xE9E, next);
+        let next = crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9e().wrapping_sub(1);
+        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9e(next);
         fn_80a7a030(this);
         fn_80a7a170(this);
     }

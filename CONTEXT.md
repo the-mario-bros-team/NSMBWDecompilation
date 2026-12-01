@@ -208,6 +208,42 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-01, Jett's AI (class layouts, part 1):** `dEn_c` is
+  `0x528` (`daEnBoyon_c` and three more allocate `0x528`, call only its
+  constructor and store only their vtable; its own code writes up to `0x520`).
+  64 new `layouts/actor/<class>.json` for the classes that derive directly
+  from `dEn_c` (bases from `phase1-class-bases.tsv`), each built from how the
+  class's own file accesses `this` in `[0x528, size)` (one field per offset
+  when every access has the same width; mixed widths stay raw; overlaps go to
+  the busiest field; all `unk_<offset>`), then typed with the class's view:
+  1,391 accesses (e.g. `DaEnRemoconCannon::at(this).unk_b58()`). The same
+  for the classes on the other bases with a proven size (`dActorState_c`
+  `0x3D0`: 31 classes, `dActor_c` `0x394`: 6): 37 layouts, 579 accesses;
+  and for classes on `dBase_c` (`0x70`: `dBg_c`, `dScene_c`,
+  `dWarningManager_c`, `dSmallScoreManager_c`, ...) and `dBaseActor_c`
+  (`da2DPlayer_c`): 10 layouts, 805 accesses (their inherited `fBase_c`/
+  `dBase_c` fields now go through the views too). 111 class layouts,
+  2,775 accesses in all. A class is only laid out when its base's size is
+  proven (a build function or Phase 1.3), so its own fields start at a known
+  offset; classes under an intermediate base with no size of its own
+  (`daEnKuriboBase_c`, `daEnShell_c`, `dEnBoss_c`, ...) are left: between the
+  base's last seen field and its smallest subclass a base field and a
+  subclass field cannot be told apart. Only `this`
+  is used for a class's own fields (an `actor` argument can be the player).
+  `tools/type-views.py` and `type-views-owner.py` now read every
+  `layouts/actor/*.json` (view names as the generator makes them), and the
+  owner pass only moves a field to a class in the view's own base chain.
+  Checked against the class table: `boss_koopa_jr_demo.rs`
+  (`daBossKoopaJrDemo_c`) and `spike_ball.rs` (`daGabonRock_c`) derive from
+  `dActorState_c`, not `dEn_c`; their two `dEn_c` accesses from the
+  width-match pass are raw again (`+0x470` chosen actor, `+0x468` owner
+  handle). `bill_blaster.rs` (`daEnKanon_c`), `chain_chomp.rs`
+  (`daEnWanWan_c`) and `mega_hammer.rs` (`daMegaHammer_c`) keep `dEn_c`
+  accesses but their classes have no build function or named constructor, so
+  their base is unproven. Next: classes under an intermediate base
+  (`daEnKuriboBase_c`, `daEnDpakkunBase_c`, ...: lay out the base first),
+  `dActorState_c` classes, naming `unk_*`.
+
 - **2026-12-01, Jett's AI (Phase 1.2: class sizes and base classes):**
   `docs/rust-plan/phase1-class-bases.tsv` (850 classes in `main.dol` and the
   four RELs; 422 sizes, 573 bases; evidence address per row), made by

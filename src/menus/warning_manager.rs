@@ -130,18 +130,18 @@ pub unsafe fn fn_8010d190() {
 /// high - every store, vtable and sub-object constructor is literal.
 pub unsafe fn fn_8010d1a0(this: usize) -> usize {
     platform::call0(FUN_8006C420);
-    platform::write_u32(this + 0x60, W92_DATA_803228B8 as u32);
+    platform::write_u32(this + crate::game::layouts::DWarningManager::OFFSET_VPTR, W92_DATA_803228B8 as u32);
     platform::call1(W92_FUN_80019990, (this + 0x74) as u32);
     platform::call1(W92_FUN_80018CA0, (this + 0x260) as u32);
     platform::call1(W92_FUN_8001A6B0, (this + 0x44C) as u32);
     platform::call1(W92_FUN_80015D60, (this + 0x638) as u32);
     platform::call1(W92_FUN_80016F70, (this + 0x8DC) as u32);
-    platform::write_u32(this + 0xB0C, W92_DATA_80322938 as u32);
-    platform::write_u32(this + 0xB10, W92_DATA_802FEAE8 as u32);
-    platform::write_u32(this + 0xB14, W92_DATA_80322968 as u32);
-    platform::write_u32(this + 0xB18, W92_DATA_80322980 as u32);
-    platform::write_u32(this + 0xB1C, this as u32);
-    platform::write_u32(this + 0xB20, 0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b0c(W92_DATA_80322938 as u32);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b10(W92_DATA_802FEAE8 as u32);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b14(W92_DATA_80322968 as u32);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b18(W92_DATA_80322980 as u32);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b1c(this as u32);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b20(0);
     platform::call4(
         FUN_8015FC90,
         (this + 0xB24) as u32,
@@ -149,12 +149,12 @@ pub unsafe fn fn_8010d1a0(this: usize) -> usize {
         (this + 0xB14) as u32,
         W92_DATA_80374C90 as u32,
     );
-    platform::write_u32(this + 0xB0C, W92_DATA_80322908 as u32);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b0c(W92_DATA_80322908 as u32);
     platform::write_u32(SDA_53A8_OBJECT, this as u32);
-    platform::write_u32(this + 0xB54, 0);
-    platform::write_u32(this + 0xB58, 0);
-    platform::write_u32(this + 0xB5C, 0);
-    platform::write_u32(this + 0xB60, 0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b54(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b58(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b5c(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b60(0);
     platform::write_u8(SDA_53A4_BYTE, 0);
     this
 }
@@ -462,7 +462,7 @@ pub unsafe fn fn_8010da20(object: usize, index: u32) {
 pub unsafe fn fn_8010dad0(this: usize) -> bool {
     let table = platform::read_u32(W92_SDA_5730) as usize;
     let record = platform::read_u32(
-        table + platform::read_u32(this + 0xB64) as usize * 4 + 4,
+        table + crate::game::layouts::DWarningManager::at(this as usize).unk_b64() as usize * 4 + 4,
     ) as usize;
     let busy = (platform::read_u32(record + 0x1C) & 0x7F1F) != 0;
     if busy {
@@ -533,11 +533,11 @@ pub unsafe fn fn_8010db90(this: usize) {
     let manager = platform::read_u32(SDA_5240_MANAGER) as usize;
     if vcall0(manager, 0x10) == 1
         && platform::read_u32(W92_SDA_53A0) == 0
-        && platform::read_u8(this + 0xB09) == 0
+        && crate::game::layouts::DWarningManager::at(this as usize).unk_b09() == 0
     {
         platform::write_u8(SDA_53A4_BYTE, 1);
-        let mode = platform::read_u32(this + 0xB50);
-        platform::write_u32(this + 0xB68, 4);
+        let mode = crate::game::layouts::DWarningManager::at(this as usize).unk_b50();
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(4);
         let mapped = if mode < 9 {
             match mode {
                 0 => 0,
@@ -551,7 +551,7 @@ pub unsafe fn fn_8010db90(this: usize) {
         } else {
             mode
         };
-        platform::write_u32(this + 0xAFC, mapped);
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_afc(mapped);
         let _ = vcall1(
             this + 0xB0C,
             0x18,
@@ -589,20 +589,20 @@ pub unsafe fn fn_8010dfe0(this: usize) {
         return;
     }
     platform::call1(W92_FUN_80019D70, (this + 0x74) as u32);
-    if platform::read_u8(this + 0x25A) != 0 {
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_25a() != 0 {
         return;
     }
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     let record = platform::read_u32(
-        table + platform::read_u32(this + 0xB64) as usize * 4 + 4,
+        table + crate::game::layouts::DWarningManager::at(this as usize).unk_b64() as usize * 4 + 4,
     ) as usize;
-    platform::write_u8(this + 0xB8C, 0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(0);
     if platform::read_i32(record + 0x10) == 2 {
         return;
     }
     platform::call1(W92_FUN_8010DB30, this as u32);
     platform::write_u32(
-        this + platform::read_u32(this + 0xB64) as usize * 4 + 0xB54,
+        this + crate::game::layouts::DWarningManager::at(this as usize).unk_b64() as usize * 4 + 0xB54,
         0,
     );
     platform::call1(W92_FUN_8001A0A0, (this + 0x74) as u32);
@@ -636,10 +636,10 @@ pub unsafe fn fn_8010e0a0(this: usize) {
         return;
     }
     platform::call1(W92_FUN_80019080, (this + 0x260) as u32);
-    if platform::read_u8(this + 0x446) != 0 {
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_446() != 0 {
         return;
     }
-    platform::write_u8(this + 0xB8C, 0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(0);
     if !fn_8010dad0(this) {
         return;
     }
@@ -675,10 +675,10 @@ pub unsafe fn fn_8010e130(this: usize) {
         return;
     }
     platform::call1(W92_FUN_8001AA90, (this + 0x44C) as u32);
-    if platform::read_u8(this + 0x632) != 0 {
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_632() != 0 {
         return;
     }
-    platform::write_u8(this + 0xB8C, 0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(0);
     if !fn_8010dad0(this) {
         return;
     }
@@ -714,19 +714,19 @@ pub unsafe fn fn_8010e1c0(this: usize) {
     if platform::call1(W92_FUN_8010DB50, this as u32) != 0 {
         return;
     }
-    if platform::read_u8(this + 0x25A) != 0 {
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_25a() != 0 {
         platform::call1(W92_FUN_80019D70, (this + 0x74) as u32);
         return;
     }
-    if platform::read_u8(this + 0x446) != 0 {
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_446() != 0 {
         platform::call1(W92_FUN_80019080, (this + 0x260) as u32);
         return;
     }
-    if platform::read_u8(this + 0x632) != 0 {
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_632() != 0 {
         platform::call1(W92_FUN_8001AA90, (this + 0x44C) as u32);
         return;
     }
-    platform::write_u32(this + 0xB68, 5);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(5);
     let _ = vcall1(
         this + 0xB0C,
         0x18,
@@ -757,13 +757,13 @@ pub unsafe fn fn_8010e1c0(this: usize) {
 /// high - the guard, copy, global clear and event post are literal.
 pub unsafe fn fn_8010e280(this: usize) {
     platform::call1(W92_FUN_80016210, (this + 0x638) as u32);
-    if platform::read_u8(this + 0x8BD) == 0 {
-        platform::write_u32(this + 0xB68, platform::read_u32(this + 0xB6C));
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_8bd() == 0 {
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(crate::game::layouts::DWarningManager::at(this as usize).unk_b6c());
         platform::write_u8(SDA_53A4_BYTE, 0);
         let _ = vcall1(
             this + 0xB0C,
             0x18,
-            platform::read_u32(this + 0xB48),
+            crate::game::layouts::DWarningManager::at(this as usize).unk_b48(),
         );
     }
 }
@@ -798,25 +798,25 @@ pub unsafe fn fn_8010e310(this: usize) {
         return;
     }
     platform::call1(W92_FUN_80017340, (this + 0x8DC) as u32);
-    if platform::read_u8(this + 0xB09) != 0 {
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_b09() != 0 {
         return;
     }
-    platform::write_u32(this + 0xB68, platform::read_u32(this + 0xB6C));
-    platform::write_u32(this + 0xB6C, platform::read_u32(this + 0xB70));
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(crate::game::layouts::DWarningManager::at(this as usize).unk_b6c());
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b6c(crate::game::layouts::DWarningManager::at(this as usize).unk_b70());
     platform::write_u8(SDA_53A4_BYTE, 0);
     platform::call0(W92_FUN_800B45A0);
     let _ = vcall1(
         this + 0xB0C,
         0x18,
-        platform::read_u32(this + 0xB48),
+        crate::game::layouts::DWarningManager::at(this as usize).unk_b48(),
     );
-    platform::write_u32(this + 0xB48, platform::read_u32(this + 0xB4C));
-    if platform::read_u32(this + 0xB7C) == 4
-        && platform::read_u32(this + 0xB80) == 4
-        && platform::read_u32(this + 0xB84) == 4
-        && platform::read_u32(this + 0xB88) == 4
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b48(crate::game::layouts::DWarningManager::at(this as usize).unk_b4c());
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_b7c() == 4
+        && crate::game::layouts::DWarningManager::at(this as usize).unk_b80() == 4
+        && crate::game::layouts::DWarningManager::at(this as usize).unk_b84() == 4
+        && crate::game::layouts::DWarningManager::at(this as usize).unk_b88() == 4
     {
-        platform::write_u8(this + 0xB8E, 0);
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8e(0);
     }
 }
 
@@ -846,12 +846,12 @@ pub unsafe fn fn_8010e400(this: usize) {
         return;
     }
     platform::call1(W92_FUN_80017340, (this + 0x8DC) as u32);
-    if platform::read_u8(this + 0xB09) != 0 {
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_b09() != 0 {
         return;
     }
     platform::write_u8(SDA_53A4_BYTE, 0);
-    platform::write_u8(this + 0xB8F, 0);
-    platform::write_u32(this + 0xB68, 5);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8f(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(5);
     let _ = vcall1(
         this + 0xB0C,
         0x18,
@@ -887,57 +887,57 @@ pub unsafe fn fn_8010e400(this: usize) {
 /// # Confidence
 /// high - every guard, offset and event id is literal.
 pub unsafe fn fn_8010e490(this: usize, keep_global: i32) {
-    platform::write_u32(this + 0xB74, 0);
-    platform::write_u32(this + 0xB78, 0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b74(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b78(0);
     platform::write_u8(SDA_53A4_BYTE, 0);
     if keep_global == 0 {
         platform::write_u32(W92_SDA_53A0, 0);
     }
-    platform::write_u8(this + 0xB8D, 0);
-    platform::write_u8(this + 0xB8E, 0);
-    platform::write_u8(this + 0xB90, 0);
-    platform::write_u32(this + 0xB68, 5);
-    platform::write_u32(this + 0xB6C, 5);
-    platform::write_u32(this + 0xB70, 5);
-    platform::write_u32(this + 0xB7C, 4);
-    platform::write_u32(this + 0xB80, 4);
-    platform::write_u32(this + 0xB84, 4);
-    platform::write_u32(this + 0xB88, 4);
-    if platform::read_u8(this + 0x259) != 0 {
-        platform::write_u8(this + 0x259, 0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8d(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8e(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b90(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b68(5);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b6c(5);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b70(5);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b7c(4);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b80(4);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b84(4);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b88(4);
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_259() != 0 {
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_259(0);
         let _ = vcall1(
             this + 0x210,
             0x18,
             W92_DATA_803523F8 as u32,
         );
     }
-    if platform::read_u8(this + 0x445) != 0 {
-        platform::write_u8(this + 0x445, 0);
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_445() != 0 {
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_445(0);
         let _ = vcall1(
             this + 0x3FC,
             0x18,
             W92_DATA_803522F8 as u32,
         );
     }
-    if platform::read_u8(this + 0x631) != 0 {
-        platform::write_u8(this + 0x631, 0);
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_631() != 0 {
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_631(0);
         let _ = vcall1(
             this + 0x5E8,
             0x18,
             W92_DATA_803524F8 as u32,
         );
     }
-    if platform::read_u8(this + 0x8BD) != 0 {
-        platform::write_u8(this + 0x8BD, 0);
-        platform::write_u8(this + 0x8C2, 1);
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_8bd() != 0 {
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_8bd(0);
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_8c2(1);
     }
-    if platform::read_u8(this + 0xB09) != 0 {
-        platform::write_u8(this + 0xB09, 0);
-        platform::write_u8(this + 0xB0A, 1);
+    if crate::game::layouts::DWarningManager::at(this as usize).unk_b09() != 0 {
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b09(0);
+        crate::game::layouts::DWarningManager::at(this as usize).set_unk_b0a(1);
         platform::call1(W92_FUN_80017340, (this + 0x8DC) as u32);
     }
-    platform::write_u8(this + 0xB8F, 0);
-    platform::write_u32(this + 0xB50, 0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8f(0);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b50(0);
     let _ = vcall1(
         this + 0xB0C,
         0x18,
@@ -968,7 +968,7 @@ pub unsafe fn fn_8010e490(this: usize, keep_global: i32) {
 /// about an unrecovered jump table at `0x8010DB4C`, but the indirect slot call
 /// is still printed.
 pub unsafe fn fn_8010db30(this: usize) {
-    platform::write_u8(this + 0xB8C, 1);
+    crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(1);
     let _ = vcall1(this + 0xB0C, 0x18, W97_EVENT_80374FC8 as u32);
 }
 

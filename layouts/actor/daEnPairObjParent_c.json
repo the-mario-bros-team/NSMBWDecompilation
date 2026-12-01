@@ -1,0 +1,32 @@
+{
+  "name": "daEnPairObjParent_c",
+  "base": "dEn_c",
+  "size": 1448,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_528"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    }
+  ]
+}

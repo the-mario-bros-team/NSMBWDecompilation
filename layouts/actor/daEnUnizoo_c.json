@@ -1,0 +1,86 @@
+{
+  "name": "daEnUnizoo_c",
+  "base": "dEn_c",
+  "size": 1648,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_610"
+    },
+    {
+      "offset": 1564,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_61c"
+    },
+    {
+      "offset": 1566,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_61e"
+    },
+    {
+      "offset": 1568,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_620"
+    },
+    {
+      "offset": 1600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_640"
+    },
+    {
+      "offset": 1604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_644"
+    },
+    {
+      "offset": 1608,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_648"
+    },
+    {
+      "offset": 1624,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_658"
+    },
+    {
+      "offset": 1628,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_65c"
+    },
+    {
+      "offset": 1636,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_664"
+    },
+    {
+      "offset": 1638,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_666"
+    },
+    {
+      "offset": 1643,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_66b"
+    }
+  ]
+}

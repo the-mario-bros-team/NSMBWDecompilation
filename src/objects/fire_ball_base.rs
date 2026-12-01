@@ -294,7 +294,7 @@ pub unsafe fn fn_80040ec0(this: usize) {
         0,
         0,
     );
-    platform::write_u32(this + 0x408, 1);
+    crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_408(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -337,10 +337,10 @@ pub unsafe fn fn_80040f70(this: usize) {
     let angle_slot = platform::read_u32(class_vtable + 0x134) as usize;
     let angle: f64 = crate::platform::guest_fn!(angle_slot, fn() -> f64)();
 
-    platform::write_u32(this + 0x3F0, x);
-    platform::write_u32(this + 0x3F4, y);
-    platform::write_u32(this + 0x3F8, z);
-    platform::write_f32(this + 0x3FC, angle as f32);
+    crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_3f0(x);
+    crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_3f4(y);
+    crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_3f8(z);
+    crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_3fc(angle as f32);
 
     // observed: slot +0x0C of the interface vtable, receiver `this + 0x3EC`.
     let interface = this + 0x3EC;
@@ -434,7 +434,7 @@ pub unsafe fn fn_800410f0(value: f64, this: usize) {
         platform::read_u32(W97_EFFECT_POS_80429DD0),
         0x12,
     );
-    platform::write_u32(this + 0x408, 1);
+    crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_408(1);
 }
 
 // ---------------------------------------------------------------------------

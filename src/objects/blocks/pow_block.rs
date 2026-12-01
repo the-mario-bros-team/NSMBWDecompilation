@@ -827,12 +827,12 @@ pub unsafe fn fn_80725170(this: usize) {
     // observed: 0x80065CB0(this) is `*(u32*)(this + 0x134) = 0`.
     abi_call1!(0x8006_5CB0, this);
 
-    platform::write_u32(this + 0x59C, platform::read_u32(this + 0x59C) | 0x1000);
+    crate::game::layouts::DaPowBlock::at(this as usize).set_unk_59c(crate::game::layouts::DaPowBlock::at(this as usize).unk_59c() | 0x1000);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-0.2); // observed: 0x807CD200
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(height);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-1.5); // observed: 0x807CD214
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0); // observed: 0x807CD1BC
-    platform::write_u32(this + 0x488, platform::read_u32(this + 0x488) | 0x0090_0000);
-    platform::write_u32(this + 0x494, platform::read_u32(this + 0x494) | 0x0090_0000);
-    platform::write_u32(this + 0x4BC, 0);
+    crate::game::layouts::DaPowBlock::at(this as usize).set_unk_488(crate::game::layouts::DaPowBlock::at(this as usize).unk_488() | 0x0090_0000);
+    crate::game::layouts::DaPowBlock::at(this as usize).set_unk_494(crate::game::layouts::DaPowBlock::at(this as usize).unk_494() | 0x0090_0000);
+    crate::game::layouts::DaPowBlock::at(this as usize).set_unk_4bc(0);
 }

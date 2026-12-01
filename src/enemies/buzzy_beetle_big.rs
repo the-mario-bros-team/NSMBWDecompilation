@@ -85,7 +85,7 @@ pub unsafe fn fn_80a14140(this: usize) {
     call1(FN_8006CD40, this as u32);
     let _ = call1(FN_80096E60, this as u32);
 
-    let magnitude = (read_f32(crate::platform::rel(DAT_80B2B064)) * read_f32(this + 0x790).abs()) as i32;
+    let magnitude = (read_f32(crate::platform::rel(DAT_80B2B064)) * crate::game::layouts::DaEnBigMet::at(this as usize).unk_790().abs()) as i32;
     // observed: the export also stores the same value in an unused `longlong`.
     let angle = magnitude as i16;
     let mut pair = crate::platform::GuestLocal::new( [angle, angle.wrapping_neg()]);
@@ -102,8 +102,8 @@ pub unsafe fn fn_80a14140(this: usize) {
             this as u32,
             crate::platform::rel(DESC_80B6F1D8) as u32,
         );
-        let rate = read_f32(this + 0x790);
-        platform::write_f32(this + 0x790, -rate);
+        let rate = crate::game::layouts::DaEnBigMet::at(this as usize).unk_790();
+        crate::game::layouts::DaEnBigMet::at(this as usize).set_unk_790(-rate);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-rate);
     }
 

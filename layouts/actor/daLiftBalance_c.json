@@ -1,0 +1,56 @@
+{
+  "name": "daLiftBalance_c",
+  "base": "dActorState_c",
+  "size": 1184,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1172,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_494"
+    },
+    {
+      "offset": 1174,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_496"
+    },
+    {
+      "offset": 1176,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_498"
+    },
+    {
+      "offset": 1178,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_49a"
+    },
+    {
+      "offset": 1179,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_49b"
+    },
+    {
+      "offset": 1182,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_49e"
+    },
+    {
+      "offset": 1183,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_49f"
+    }
+  ]
+}

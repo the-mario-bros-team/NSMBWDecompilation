@@ -1,0 +1,20 @@
+{
+  "name": "daEnChorobon_c",
+  "base": "dEn_c",
+  "size": 1728,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5ac"
+    }
+  ]
+}

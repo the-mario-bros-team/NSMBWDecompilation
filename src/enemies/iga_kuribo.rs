@@ -368,7 +368,7 @@ pub unsafe fn fn_80a81150(this: usize) {
         let vtable = platform::read_u32(this + holder) as usize;
         call1(platform::read_u32(vtable + 0x14) as usize, (this + holder) as u32);
     }
-    let vtable = platform::read_u32(this + 0x544) as usize;
+    let vtable = crate::game::layouts::DaEnIgaKuribo::at(this as usize).unk_544() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x544) as u32);
 
     call1(0x8006_CDE0, this as u32);
@@ -401,7 +401,7 @@ pub unsafe fn fn_80a81150(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_E2F8))));
         call2_f64(0x8016_80E0, read_f32(crate::platform::rel(0x80B2_E304)) as f64, (this + 0x584) as u32);
         fn_80a80860(this, crate::platform::rel(0x80B4_D760), 0);
-        let vtable = platform::read_u32(this + 0x5F4) as usize;
+        let vtable = crate::game::layouts::DaEnIgaKuribo::at(this as usize).unk_5f4() as usize;
         let handle = call1(platform::read_u32(vtable + 0xC) as usize, (this + 0x5F4) as u32);
         call2(0x8016_8520, (this + 0x544) as u32, handle);
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -447,27 +447,27 @@ pub unsafe fn fn_80a80f40(this: usize) {
     call1(FN_800955F0, this as u32);
     call1(FN_80096E60, this as u32);
 
-    let phase = platform::read_u16(this + 0x65A) as i16;
+    let phase = crate::game::layouts::DaEnIgaKuribo::at(this as usize).unk_65a() as i16;
     // observed: `addi r0,r3,0x4000`, `rlwinm 0,16,31`, `cmpli 0x7FFF`, and the
     // branch to the decay arm only when the result is above `0x7FFF`.
     if phase.wrapping_add(0x4000) as u16 <= 0x7FFF {
-        let raised = (platform::read_u16(this + 0x658) as i16).wrapping_add(16);
-        platform::write_u16(this + 0x658, raised as u16);
+        let raised = (crate::game::layouts::DaEnIgaKuribo::at(this as usize).unk_658() as i16).wrapping_add(16);
+        crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_658(raised as u16);
         // observed: `extsh` of the stored halfword, then `cmpwi 0x300`.
         if raised as i32 > 0x300 {
-            platform::write_u16(this + 0x658, 0x300);
+            crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_658(0x300);
         }
     } else {
-        let lowered = (platform::read_u16(this + 0x658) as i16).wrapping_sub(16);
-        platform::write_u16(this + 0x658, lowered as u16);
+        let lowered = (crate::game::layouts::DaEnIgaKuribo::at(this as usize).unk_658() as i16).wrapping_sub(16);
+        crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_658(lowered as u16);
         if (lowered as i32) < 0xD0 {
-            platform::write_u16(this + 0x658, 0xD0);
+            crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_658(0xD0);
         }
     }
 
-    let phase = (platform::read_u16(this + 0x65A) as i16)
-        .wrapping_add(platform::read_u16(this + 0x658) as i16);
-    platform::write_u16(this + 0x65A, phase as u16);
+    let phase = (crate::game::layouts::DaEnIgaKuribo::at(this as usize).unk_65a() as i16)
+        .wrapping_add(crate::game::layouts::DaEnIgaKuribo::at(this as usize).unk_658() as i16);
+    crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_65a(phase as u16);
 
     // observed: `sth r0,8(r1)` then `psq_l f1,0(r1+8),3,1`: with
     // `GQR3 = 0x00050005` this is exactly `(f32)(u16)phase`.
@@ -477,8 +477,8 @@ pub unsafe fn fn_80a80f40(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x(((amplitude as i32) as u16) as i16);
 
     // observed: `addic.` on the counter, the store, then the dispatch.
-    let next = (platform::read_u32(this + 0x65C) as i32).wrapping_sub(1);
-    platform::write_u32(this + 0x65C, next as u32);
+    let next = (crate::game::layouts::DaEnIgaKuribo::at(this as usize).unk_65c() as i32).wrapping_sub(1);
+    crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_65c(next as u32);
     if next < 1 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
@@ -530,8 +530,8 @@ pub unsafe fn fn_80a80e50(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 
-    platform::write_u16(this + 0x658, 0x00D0);
-    platform::write_u16(this + 0x65A, 0xC000);
+    crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_658(0x00D0);
+    crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_65a(0xC000);
 
     // observed: `sth r0,8(r1)` + `psq_l f1,0(r4),3,1` with `GQR3 = 0x00050005`
     // is the unsigned 16-bit widen, then `fmuls` by the `1/256` at `0x80B2E320`.
@@ -539,5 +539,5 @@ pub unsafe fn fn_80a80e50(this: usize) {
     let sine = w141_sin16(turns);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x(((read_f32(crate::platform::rel(W154_F32_80B2E324)) * sine) as i32 as u16) as i16);
 
-    platform::write_u32(this + 0x65C, call1(FN_800B2EE0, 90).wrapping_add(300));
+    crate::game::layouts::DaEnIgaKuribo::at(this as usize).set_unk_65c(call1(FN_800B2EE0, 90).wrapping_add(300));
 }

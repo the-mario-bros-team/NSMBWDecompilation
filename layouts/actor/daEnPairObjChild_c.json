@@ -1,0 +1,74 @@
+{
+  "name": "daEnPairObjChild_c",
+  "base": "dEn_c",
+  "size": 19360,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_528"
+    },
+    {
+      "offset": 1324,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_52c"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1596,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_63c"
+    },
+    {
+      "offset": 1600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_640"
+    },
+    {
+      "offset": 1604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_644"
+    },
+    {
+      "offset": 19332,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4b84"
+    },
+    {
+      "offset": 19336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4b88"
+    },
+    {
+      "offset": 19340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4b8c"
+    },
+    {
+      "offset": 19353,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4b99"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "daMiniGameWireMesh_c",
+  "base": "dEn_c",
+  "size": 2312,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e8"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_738"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_740"
+    },
+    {
+      "offset": 1908,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_774"
+    },
+    {
+      "offset": 2044,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7fc"
+    },
+    {
+      "offset": 2112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_840"
+    },
+    {
+      "offset": 2180,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_884"
+    },
+    {
+      "offset": 2232,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8b8"
+    }
+  ]
+}

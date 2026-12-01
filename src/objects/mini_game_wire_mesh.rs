@@ -845,7 +845,7 @@ pub unsafe fn fn_806fb540(this: usize, code: i32, value: f32) -> f32 {
     scale *= value;
     scale *= 0.0625; // observed: 0x807CC3E4
 
-    if platform::read_u16(this + 0x8B8) == 0 {
+    if crate::game::layouts::DaMiniGameWireMesh::at(this as usize).unk_8b8() == 0 {
         1.0 - scale // observed: 0x807CC3B4
     } else {
         1.0 + scale
@@ -903,11 +903,11 @@ pub unsafe fn fn_806fb610(this: usize, angle: i16, index: i32) {
 
     platform::write_f32(
         target + 0xAC,
-        platform::read_f32(this + 0x738) + cosine * a + sine * b,
+        crate::game::layouts::DaMiniGameWireMesh::at(this as usize).unk_738() + cosine * a + sine * b,
     );
     platform::write_f32(
         target + 0xB4,
-        platform::read_f32(this + 0x740) + (cosine * b - sine * a),
+        crate::game::layouts::DaMiniGameWireMesh::at(this as usize).unk_740() + (cosine * b - sine * a),
     );
 
     // observed: the lean helper is given `this`, not `target`, and the angle it

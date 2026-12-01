@@ -61,7 +61,7 @@ pub unsafe fn fn_80a0b910(this: usize) {
         (this + 0x5CC) as u32,
     );
 
-    if platform::read_u32(this + 0x750) == 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() == 0 {
         return;
     }
     let eye_clip = call2(W98_FN_8023A0B0, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_WAIT) as u32);
@@ -86,7 +86,7 @@ pub unsafe fn fn_80a0b910(this: usize) {
     );
 
     let track = call2(W98_FN_8023A200, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_WAIT) as u32);
-    platform::write_u32(this + 0x714, track);
+    crate::game::layouts::DaEnBasa::at(this as usize).set_unk_714(track);
     let mut track_slot = crate::platform::GuestLocal::new( [track]);
     call5(
         W98_FN_80166BD0,
@@ -152,7 +152,7 @@ pub unsafe fn fn_80a0ba80(this: usize) {
     }
 
     invoke_slot(this + 0x54C, 0x1C);
-    if platform::read_u32(this + 0x750) != 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         invoke_slot(this + 0x69C, 0x1C);
         invoke_slot(this + 0x718, 0x14);
     }
@@ -163,7 +163,7 @@ pub unsafe fn fn_80a0ba80(this: usize) {
         return;
     }
     let mut limit = read_f32(crate::platform::rel(W98_DAT_80B2AC88));
-    if platform::read_u32(this + 0x750) != 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         limit = read_f32(crate::platform::rel(W98_DAT_80B2AC8C));
     }
     if offset[1] < read_f32(crate::platform::rel(W98_DAT_80B2AC38)) && offset[0].abs() < limit {
@@ -174,7 +174,7 @@ pub unsafe fn fn_80a0ba80(this: usize) {
         };
         crate::game::layouts::DActor::at(this as usize).set_facing(side);
         let index = w89_class_slot(target, 0x6C) as usize;
-        platform::write_u8(this + 0x74C, platform::read_u8(index));
+        crate::game::layouts::DaEnBasa::at(this as usize).set_unk_74c(platform::read_u8(index));
         switch_state(this, crate::platform::rel(W98_STATE_80B6EC98));
     }
 }
@@ -221,7 +221,7 @@ pub unsafe fn fn_80a0bbe0(this: usize) {
         (this + 0x5CC) as u32,
     );
 
-    if platform::read_u32(this + 0x750) != 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         let eye_clip = call2(W98_FN_8023A0B0, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_WAIT) as u32);
         let mut eye_clip_slot = crate::platform::GuestLocal::new( [eye_clip]);
         call4(
@@ -244,7 +244,7 @@ pub unsafe fn fn_80a0bbe0(this: usize) {
         );
 
         let track = call2(W98_FN_8023A200, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_WAIT) as u32);
-        platform::write_u32(this + 0x714, track);
+        crate::game::layouts::DaEnBasa::at(this as usize).set_unk_714(track);
         let mut track_slot = crate::platform::GuestLocal::new( [track]);
         call5(
             W98_FN_80166BD0,
@@ -297,7 +297,7 @@ pub unsafe fn fn_80a0bbe0(this: usize) {
 /// medium - the clip name, the sound id and the two stores are literal; the
 /// `-2.0` word is quoted as raw data, its unit is not established.
 pub unsafe fn fn_80a0bef0(this: usize) {
-    if platform::read_u32(this + 0x750) != 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         let clip = call2(W98_FN_8023A0B0, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_FALL) as u32);
         let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
         call4(
@@ -375,7 +375,7 @@ pub unsafe fn fn_80a0bef0(this: usize) {
 /// medium - every branch and the table read are literal; the dropped argument
 /// of `0x8005F900` is inferred from [`fn_80a0b770`].
 pub unsafe fn fn_80a0bfe0(this: usize) {
-    if platform::read_u32(this + 0x750) != 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         invoke_slot(this + 0x69C, 0x1C);
         invoke_slot(this + 0x718, 0x14);
     }
@@ -386,7 +386,7 @@ pub unsafe fn fn_80a0bfe0(this: usize) {
     let delta = read_i16(W98_TBL_8042C1A8 + side * 2).wrapping_mul(4);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(delta as u16)) as i16);
 
-    let slot = platform::read_u8(this + 0x74C) as i8;
+    let slot = crate::game::layouts::DaEnBasa::at(this as usize).unk_74c() as i8;
     if slot >= 0 {
         let target = call1(W98_FN_8005F900, (slot as i32) as u32) as usize;
         if target != 0
@@ -463,7 +463,7 @@ pub unsafe fn fn_80a0c160(this: usize) {
         (this + 0x604) as u32,
     );
 
-    if platform::read_u32(this + 0x750) != 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         let eye_clip = call2(W98_FN_8023A0B0, (this + 0x548) as u32, crate::platform::rel(W98_STR_EYE_FLY) as u32);
         let mut eye_clip_slot = crate::platform::GuestLocal::new( [eye_clip]);
         call4(
@@ -544,7 +544,7 @@ pub unsafe fn fn_80a0c160(this: usize) {
 /// matrix builders, not because a name survives.
 pub unsafe fn fn_80a0c2d0(this: usize) {
     invoke_slot(this + 0x58C, 0x1C);
-    if platform::read_u32(this + 0x750) != 0 {
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
         invoke_slot(this + 0x69C, 0x1C);
         invoke_slot(this + 0x718, 0x14);
     }
@@ -563,7 +563,7 @@ pub unsafe fn fn_80a0c2d0(this: usize) {
     }
 
     let mut side = (call1(W98_FN_800B2EE0, 2) & 0xFF) as u8;
-    let slot = platform::read_u8(this + 0x74C);
+    let slot = crate::game::layouts::DaEnBasa::at(this as usize).unk_74c();
     if slot < 4 {
         let target = call1(W98_FN_8005F900, (slot as i8 as i32) as u32) as usize;
         if target != 0 {
@@ -658,12 +658,12 @@ pub unsafe fn fn_80a0bd20(this: usize) {
         return;
     }
 
-    let vtable = platform::read_u32(this + 0x54C) as usize;
+    let vtable = crate::game::layouts::DaEnBasa::at(this as usize).unk_54c() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x54C) as u32);
-    if platform::read_u32(this + 0x750) != 0 {
-        let vtable = platform::read_u32(this + 0x69C) as usize;
+    if crate::game::layouts::DaEnBasa::at(this as usize).unk_750() != 0 {
+        let vtable = crate::game::layouts::DaEnBasa::at(this as usize).unk_69c() as usize;
         let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x69C) as u32);
-        let vtable = platform::read_u32(this + 0x718) as usize;
+        let vtable = crate::game::layouts::DaEnBasa::at(this as usize).unk_718() as usize;
         let _ = call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x718) as u32);
     }
 
@@ -672,7 +672,7 @@ pub unsafe fn fn_80a0bd20(this: usize) {
         // 0x80A0BDDC: first try to latch the found object.
         let found = call2(crate::platform::rel(W130_FN_80A0B8A0), this as u32, 0) as usize;
         if found != 0 {
-            platform::write_u32(this + 0x75C, platform::read_u32(found));
+            crate::game::layouts::DaEnBasa::at(this as usize).set_unk_75c(platform::read_u32(found));
             crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
             return;
         }
@@ -687,7 +687,7 @@ pub unsafe fn fn_80a0bd20(this: usize) {
     }
     if state == 2 {
         // 0x80A0BE5C: the found object resolves the appear.
-        let other = call1(W130_FN_80162D00, platform::read_u32(this + 0x75C)) as usize;
+        let other = call1(W130_FN_80162D00, crate::game::layouts::DaEnBasa::at(this as usize).unk_75c()) as usize;
         if other == 0 {
             w130_state_call(this, crate::platform::rel(W130_TOKEN_80B6EC58));
             return;
@@ -695,7 +695,7 @@ pub unsafe fn fn_80a0bd20(this: usize) {
         if call1(crate::platform::rel(W130_FN_80A0B7F0), this as u32) == 0 {
             return;
         }
-        platform::write_u8(this + 0x74C, platform::read_u8(other + 0x74C));
+        crate::game::layouts::DaEnBasa::at(this as usize).set_unk_74c(platform::read_u8(other + 0x74C));
         crate::game::layouts::DActor::at(this as usize).set_facing(call1(crate::platform::rel(W130_FN_80A0B770), this as u32) as u8);
         w130_state_call(this, crate::platform::rel(W130_TOKEN_80B6EC98));
     }

@@ -105,11 +105,11 @@ pub unsafe fn fn_80734d70(actor: usize) {
 /// reinterpreted as an unsigned 16-bit sample.
 pub unsafe fn fn_80734e30(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_D8D0));
-    platform::write_u32(this + 0x518, 0);
-    platform::write_f32(this + 0x524, zero);
-    platform::write_f32(this + 0x528, zero);
-    platform::write_f32(this + 0x52C, zero);
-    platform::write_f32(this + 0x530, zero);
+    crate::game::layouts::DaShipGear::at(this as usize).set_unk_518(0);
+    crate::game::layouts::DaShipGear::at(this as usize).set_unk_524(zero);
+    crate::game::layouts::DaShipGear::at(this as usize).set_unk_528(zero);
+    crate::game::layouts::DaShipGear::at(this as usize).set_unk_52c(zero);
+    crate::game::layouts::DaShipGear::at(this as usize).set_unk_530(zero);
 
     let gain = platform::read_f32(crate::platform::rel(0x807C_D8CC));
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_D8E0));
@@ -120,24 +120,24 @@ pub unsafe fn fn_80734e30(this: usize) {
             && platform::read_u8(this + 0x534 + slot) == 0
         {
             // observed: `lha 0x51C` -> `sth` -> `psq_l f0,0x0(r30),1,3`.
-            let sample = platform::read_u16(this + 0x51C) as f32;
+            let sample = crate::game::layouts::DaShipGear::at(this as usize).unk_51c() as f32;
             let sine = f32_of_f32(0x8023_7BD0, inverse256 * sample);
-            let mut value = (gain * platform::read_f32(this + 0x520)) * sine;
-            if platform::read_u8(this + 0x348) == 0 {
+            let mut value = (gain * crate::game::layouts::DaShipGear::at(this as usize).unk_520()) * sine;
+            if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
                 value = -value;
             }
             platform::write_f32(this + 0x524 + slot * 4, half * value);
-            platform::write_u32(this + 0x518, 1);
+            crate::game::layouts::DaShipGear::at(this as usize).set_unk_518(1);
         }
     }
 
     // observed: all four bytes are read before the writes, then shifted up and
     // the pending bytes are cleared.
     let pending = [
-        platform::read_u8(this + 0x534),
-        platform::read_u8(this + 0x535),
-        platform::read_u8(this + 0x536),
-        platform::read_u8(this + 0x537),
+        crate::game::layouts::DaShipGear::at(this as usize).unk_534(),
+        crate::game::layouts::DaShipGear::at(this as usize).unk_535(),
+        crate::game::layouts::DaShipGear::at(this as usize).unk_536(),
+        crate::game::layouts::DaShipGear::at(this as usize).unk_537(),
     ];
     for slot in 0..4usize {
         platform::write_u8(this + 0x538 + slot, pending[slot]);

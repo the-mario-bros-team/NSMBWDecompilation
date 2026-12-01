@@ -1,0 +1,50 @@
+{
+  "name": "daEnMouse_c",
+  "base": "dEn_c",
+  "size": 1496,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1488,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1492,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5d4"
+    },
+    {
+      "offset": 1494,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5d6"
+    },
+    {
+      "offset": 1495,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5d7"
+    }
+  ]
+}

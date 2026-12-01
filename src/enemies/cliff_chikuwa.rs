@@ -85,11 +85,11 @@ pub unsafe fn fn_80a398c0(this: usize) {
 /// roles follow the already-translated [`fn_80a39560`] of the same class.
 pub unsafe fn fn_80a39650(this: usize) {
     if fn_80a395a0(this) == 0 {
-        platform::write_u32(this + 0x624, 0x10);
-        platform::write_u32(this + 0x620, 0x5A);
+        crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_624(0x10);
+        crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_620(0x5A);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
-        platform::write_u16(this + 0x628, 0);
-        platform::write_u32(this + 0x61C, 0);
+        crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_628(0);
+        crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(0);
         call3_f64(
             FN_80166EF0,
             read_f32(crate::platform::rel(W146_F32_80B2C26C)) as f64,
@@ -106,29 +106,29 @@ pub unsafe fn fn_80a39650(this: usize) {
         0,
     );
 
-    if platform::read_i32(this + 0x624) != 0 {
-        platform::write_i32(this + 0x624, platform::read_i32(this + 0x624) - 1);
+    if (crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_624() as i32) != 0 {
+        crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_624(((crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_624() as i32) - 1) as u32);
     }
-    let timer = platform::read_i32(this + 0x624);
+    let timer = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_624() as i32;
     if timer < 2 {
         if timer == 1 {
-            platform::write_u16(this + 0x628, 0);
-            platform::write_u32(this + 0x61C, 0);
+            crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_628(0);
+            crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(0);
         }
     } else {
         fn_80a39560(this);
     }
 
-    if platform::read_i32(this + 0x620) < 0x10 {
+    if (crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_620() as i32) < 0x10 {
         if platform::read_u32(W146_DAT_8042A200) & 2 != 0 {
-            let side = platform::read_u32(this + 0x61C) ^ 1;
-            platform::write_u32(this + 0x61C, side);
+            let side = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_61c() ^ 1;
+            crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(side);
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((platform::read_u16(crate::platform::rel(W146_DAT_80B2C28C) + side as usize * 2)) as i16);
         }
-        if platform::read_i32(this + 0x620) == 0 {
+        if (crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_620() as i32) == 0 {
             crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(W146_F32_80B2C290)));
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
-            platform::write_u32(this + 0x61C, 0);
+            crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(0);
             switch_state(this, crate::platform::rel(W146_STATE_80B70658));
         }
     }
@@ -186,9 +186,9 @@ pub unsafe fn fn_80a397b0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(reset);
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(reset);
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(reset);
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(platform::read_u32(this + 0x610)));
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(this + 0x614)));
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(this + 0x618)));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_610()));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_614()));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_618()));
         call1(W146_FN_800DAED0, (this + 0x5B0) as u32);
         call3_f64(FN_80166EF0, reset as f64, (this + 0x584) as u32, 0);
         switch_state(this, crate::platform::rel(W146_STATE_80B70698));

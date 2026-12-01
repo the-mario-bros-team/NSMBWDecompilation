@@ -98,7 +98,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
         return;
     }
 
-    platform::write_u32(this + 0x4D4, 0x1E);
+    crate::game::layouts::DaChukanPoint::at(this as usize).set_unk_4d4(0x1E);
     let handle = abi_call1!(0x8005_F900, slot as u32) as usize;
     let frame = platform::read_u32(handle + 0x14D4).wrapping_add(1) as f32;
     call_f32_u32x2(0x8016_6EF0, frame, (this + 0x46C) as u32, 0);
@@ -111,8 +111,8 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 
     call_f32x2_u32x3(
         0x800B_1100,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         platform::read_u32(0x8042_9F30),
         platform::read_u8(0x8042_A1C8 + 0x120E) as u32,
         (slot as u32).wrapping_add(1) & 0xFFFF,
@@ -399,7 +399,7 @@ pub unsafe fn fn_80675720(this: usize, name: usize, flag: u32) {
     // observed: the export prints `func_0x8023a270(param_1 + 0x3ec)` with one
     // argument although the neighbouring 0x8023A0B0 call takes the name.
     let pane = abi_call2!(0x8023_A270, this + 0x3EC, name);
-    platform::write_u32(this + 0x498, pane);
+    crate::game::layouts::DaChukanPoint::at(this as usize).set_unk_498(pane);
     let mut binding = crate::platform::GuestLocal::new( [pane]);
     abi_call5!(
         0x8016_7800,
@@ -476,7 +476,7 @@ pub unsafe fn fn_80675820(this: usize) {
     let mut clamped = crate::platform::GuestLocal::new( [progress]);
     call_f32x2_u32(
         0x8015_F470,
-        platform::read_f32(this + 0x4D8),
+        crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d8(),
         platform::read_f32(crate::platform::rel(0x807C_9278)),
         clamped.as_mut_ptr() as u32,
     );
@@ -567,7 +567,7 @@ pub unsafe fn fn_80675a60(this: usize) {
 /// # Confidence
 /// high - the field reads, the two writes and the two virtual calls are literal.
 pub unsafe fn fn_80675af0(this: usize) {
-    let scale = platform::read_f32(this + 0x4D8);
+    let scale = crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d8();
     call_f32_u32(0x8016_80E0, scale, (this + 0x430) as u32);
     call_f32_u32x2(0x8016_7B40, scale, (this + 0x49C) as u32, 0);
     vmethod0(this + 0x3F0, 0x1C);
@@ -678,7 +678,7 @@ pub unsafe fn fn_80675c10(this: usize) {
 /// `2^52` integer-to-float conversion and the call shapes were all read from
 /// the raw words; the `extsb` before `0x8005F900` is kept.
 pub unsafe fn fn_80675090(this: usize) {
-    platform::write_u8(this + 0x38D, 0xFF);
+    crate::game::layouts::DActor::at(this as usize).set_owner_player((0xFF as u8) as i8);
 
     let scene = platform::read_u32(0x8042_A1C8) as usize;
     let slot = platform::read_u8(scene + 0x120E) as u32;
@@ -693,33 +693,33 @@ pub unsafe fn fn_80675090(this: usize) {
         platform::read_u8(scene + 0x120D)
     ) != 0
     {
-        platform::write_u8(this + 0x38D, abi_call2!(0x8008_F070, base, flag) as u8);
+        crate::game::layouts::DActor::at(this as usize).set_owner_player((abi_call2!(0x8008_F070, base, flag) as u8) as i8);
     } else {
         // observed: 0x800B0FD0 returns a 16-bit lane id in r3.
         let lane = (call_f32x2_u32x2(
             0x800B_0FD0,
-            platform::read_f32(this + 0xAC),
-            platform::read_f32(this + 0xB0),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             platform::read_u32(0x8042_9F30),
             slot,
         ) as u16)
             .wrapping_sub(1);
         if lane < 4 {
-            platform::write_u8(this + 0x38D, lane as u8);
+            crate::game::layouts::DActor::at(this as usize).set_owner_player((lane as u8) as i8);
         }
     }
 
     let mut frame = platform::read_f32(crate::platform::rel(0x807C_924C));
-    if platform::read_u8(this + 0x38D) <= 3 {
+    if (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) <= 3 {
         // observed: `extsb r3,r0` sign-extends the lane byte before the lookup.
-        let lane = platform::read_u8(this + 0x38D) as i8 as u32;
+        let lane = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as u32;
         let player = abi_call1!(0x8005_F900, lane) as usize;
         let count = platform::read_u32(player + 0x14D4);
         frame = count.wrapping_add(1) as f32;
         call_f32x2_u32x3(
             0x800B_1100,
-            platform::read_f32(this + 0xAC),
-            platform::read_f32(this + 0xB0),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             platform::read_u32(0x8042_9F30),
             slot,
             lane.wrapping_add(1) & 0xFFFF,
@@ -774,7 +774,7 @@ pub unsafe fn fn_80675960(this: usize) {
     let frame = call_f32_1(0x8016_8080, (this + 0x430) as u32);
     if platform::read_f32(crate::platform::rel(0x807C_927C)) < frame {
         abi_call1!(0x8016_80C0, this + 0x430);
-        let scale = platform::read_f32(this + 0x4D8);
+        let scale = crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d8();
         call_f32_u32(0x8016_80E0, scale, (this + 0x430) as u32);
         call_f32_u32x2(0x8016_7B40, scale, (this + 0x49C) as u32, 0);
     }

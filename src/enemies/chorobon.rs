@@ -82,7 +82,7 @@ pub unsafe fn fn_80a35370(this: usize) {
     let jitter = call1(W133_FN_800B2ED0, 10);
     // observed: `fctiwz` of `+0x5AC`, then the signed divide-by-ten magic
     // (`mulhw 0x66666667` / `srawi 2` / sign fix) which truncates toward zero.
-    let frames = read_f32(this + 0x5AC) as i32;
+    let frames = crate::game::layouts::DaEnChorobon::at(this as usize).unk_5ac() as i32;
     let quotient = frames / 10;
     let offset = (quotient as f32) * (jitter as i32 as f32);
     call2_f64(W133_FN_80168FE0, offset as f64, (this + 0x584) as u32);

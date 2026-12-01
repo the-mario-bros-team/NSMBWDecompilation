@@ -33,14 +33,14 @@ use crate::game::bases::*;
 /// high - the three timer branches and the descriptor are literal; the
 /// `0x8072E520` body is out of scope and stays an address-only call.
 pub unsafe fn fn_8072ebc0(this: usize) {
-    if platform::read_i32(this + 0x930) != 0 {
-        let next = platform::read_i32(this + 0x930) - 1;
-        platform::write_u32(this + 0x930, next as u32);
+    if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) != 0 {
+        let next = (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) - 1;
+        crate::game::layouts::DaRotCannon::at(this as usize).set_unk_930(next as u32);
     }
-    if platform::read_i32(this + 0x930) == 3 {
+    if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) == 3 {
         fn_8072e7b0(this);
     }
-    if platform::read_i32(this + 0x930) == 0 {
+    if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) == 0 {
         if fn_8072eaa0(this) != 0 {
             // observed: 0x8072E520 is not translated in this pass.
             abi_call1!(crate::platform::rel(0x8072_E520), this);
@@ -73,15 +73,15 @@ pub unsafe fn fn_8072ebc0(this: usize) {
 /// # Confidence
 /// high - the clamp, descriptor and call are literal.
 pub unsafe fn fn_8072ec80(this: usize) {
-    if platform::read_i32(this + 0x930) != 0 {
-        let next = platform::read_i32(this + 0x930) - 1;
-        platform::write_u32(this + 0x930, next as u32);
+    if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) != 0 {
+        let next = (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) - 1;
+        crate::game::layouts::DaRotCannon::at(this as usize).set_unk_930(next as u32);
     }
-    if platform::read_i32(this + 0x930) == 0 {
-        let step = (platform::read_u16(this + 0x942) as i16).wrapping_add(0x200);
-        platform::write_u16(this + 0x942, step as u16);
+    if (crate::game::layouts::DaRotCannon::at(this as usize).unk_930() as i32) == 0 {
+        let step = (crate::game::layouts::DaRotCannon::at(this as usize).unk_942() as i16).wrapping_add(0x200);
+        crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(step as u16);
         if 0x25FF < step as u16 {
-            platform::write_u16(this + 0x942, 0x2600);
+            crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(0x2600);
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0A58));
         }
         fn_8072eb20(this);
@@ -112,10 +112,10 @@ pub unsafe fn fn_8072ec80(this: usize) {
 /// # Confidence
 /// high - the clamp, descriptor and call are literal.
 pub unsafe fn fn_8072ed30(this: usize) {
-    let step = (platform::read_u16(this + 0x942) as i16).wrapping_sub(0x200);
-    platform::write_u16(this + 0x942, step as u16);
+    let step = (crate::game::layouts::DaRotCannon::at(this as usize).unk_942() as i16).wrapping_sub(0x200);
+    crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(step as u16);
     if (step as u16) < 0x2001 {
-        platform::write_u16(this + 0x942, 0x2000);
+        crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(0x2000);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_09D8));
     }
     fn_8072eb20(this);

@@ -1,0 +1,32 @@
+{
+  "name": "daEnIcicle_c",
+  "base": "dEn_c",
+  "size": 1576,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_610"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_61c"
+    }
+  ]
+}

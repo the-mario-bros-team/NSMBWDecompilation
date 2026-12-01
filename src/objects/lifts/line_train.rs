@@ -219,7 +219,7 @@ pub unsafe fn fn_806edcd0(this: usize) {
 /// medium - the virtual chain is literal; the two dropped `this` arguments are
 /// restored from the containing objects.
 pub unsafe fn fn_806edd80(this: usize) {
-    let owner = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x1380)) as usize;
+    let owner = abi_call1!(0x8016_2D00, crate::game::layouts::DaLineTrain::at(this as usize).unk_1380()) as usize;
     if owner != 0 {
         let interface = platform::read_u32(owner + 0x394) as usize;
         let target =
@@ -266,11 +266,8 @@ pub unsafe fn fn_806edd80(this: usize) {
 pub unsafe fn fn_806ede10(this: usize) {
     let raw = (platform::read_u32(this + 4) >> 8) & 0xF;
     let converted = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - read_f64(crate::platform::rel(0x807C_BFA0));
-    platform::write_u8(this + 0x138D, 1);
-    platform::write_f32(
-        this + 0x1384,
-        platform::read_f32(crate::platform::rel(0x807C_BF7C)) * converted as f32,
-    );
+    crate::game::layouts::DaLineTrain::at(this as usize).set_unk_138d(1);
+    crate::game::layouts::DaLineTrain::at(this as usize).set_unk_1384(platform::read_f32(crate::platform::rel(0x807C_BF7C)) * converted as f32);
 }
 
 /// Nudges the `+0x1384` scalar toward the `+0x1024` sub-object's curve sample,
@@ -309,8 +306,8 @@ pub unsafe fn fn_806ede10(this: usize) {
 /// numeric role of `0x80237BD0` is `// unknown:`; it is modelled as a literal
 /// `f32 -> f32` call, matching the `fmuls` on its `f1` result.
 pub unsafe fn fn_806ede70(this: usize) {
-    let mut scalar = platform::read_f32(this + 0x1384);
-    let obj = platform::read_u32(this + 0x1024) as usize;
+    let mut scalar = crate::game::layouts::DaLineTrain::at(this as usize).unk_1384();
+    let obj = crate::game::layouts::DaLineTrain::at(this as usize).unk_1024() as usize;
     let vtable = platform::read_u32(obj + 0xEC) as usize;
     let target = platform::call1(
         platform::read_u32(vtable + 0x28) as usize,
@@ -341,7 +338,7 @@ pub unsafe fn fn_806ede70(this: usize) {
         }
     }
 
-    platform::write_f32(this + 0x1384, scalar);
+    crate::game::layouts::DaLineTrain::at(this as usize).set_unk_1384(scalar);
 
     let value = (platform::read_f32(crate::platform::rel(0x807C_BFA8)) * scalar) as i32;
     let manager = platform::read_u32(0x8042_9D5C);
@@ -392,8 +389,8 @@ pub unsafe fn fn_806ede70(this: usize) {
 /// the `x`/`y`-only copy-back are literal; the `GQR0` guards Ghidra prints are
 /// compiler noise. The `z` component is never loaded or compared.
 pub unsafe fn fn_806ed340(this: usize) {
-    let rate = platform::read_f32(this + 0x1384);
-    let first = platform::read_u32(this + 0x1024) as usize;
+    let rate = crate::game::layouts::DaLineTrain::at(this as usize).unk_1384();
+    let first = crate::game::layouts::DaLineTrain::at(this as usize).unk_1024() as usize;
     fn_806ec380(first, rate);
 
     let mut previous = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -403,7 +400,7 @@ pub unsafe fn fn_806ed340(this: usize) {
         (first + 0x80) as u32
     );
 
-    let end = platform::read_u32(this + 0x1388) as usize;
+    let end = crate::game::layouts::DaLineTrain::at(this as usize).unk_1388() as usize;
     let mut slot = this + 0x1028;
     while slot < end {
         let actor = platform::read_u32(slot) as usize;

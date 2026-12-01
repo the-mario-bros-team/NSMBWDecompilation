@@ -145,19 +145,19 @@ pub unsafe fn fn_806de1c0(actor: usize) {
 /// the reset target is a virtual call and `0x8082DDA8` is a BSS cell whose
 /// contents are never written by this REL.
 pub unsafe fn fn_806de0b0(this: usize) {
-    let remaining = platform::read_u8(this + 0x724).wrapping_sub(1);
-    platform::write_u8(this + 0x724, remaining);
+    let remaining = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_724().wrapping_sub(1);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_724(remaining);
 
     if remaining == 0 {
         // observed: `lwzu r12,916(r3)` moves the receiver to `this+0x394`.
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DDA8));
     } else {
-        let phase = platform::read_u16(this + 0x722);
+        let phase = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_722();
         let _discarded = f32_of_f32(
             0x8023_7BD0,
             phase as f32 * platform::read_f32(crate::platform::rel(0x807C_B9E0)),
         );
-        platform::write_u16(this + 0x722, phase.wrapping_add(0x800));
+        crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_722(phase.wrapping_add(0x800));
     }
 }
 
@@ -187,17 +187,17 @@ pub unsafe fn fn_806de0b0(this: usize) {
 /// medium - the two ranges differ in exactly two words; both are transcribed
 /// literally, and the reset descriptor is a BSS cell.
 pub unsafe fn fn_806de320(this: usize) {
-    let remaining = platform::read_u8(this + 0x724).wrapping_sub(1);
-    platform::write_u8(this + 0x724, remaining);
+    let remaining = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_724().wrapping_sub(1);
+    crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_724(remaining);
 
     if remaining == 0 {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DEA8));
     } else {
-        let phase = platform::read_u16(this + 0x722);
+        let phase = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_722();
         let _discarded = f32_of_f32(
             0x8023_7BD0,
             phase as f32 * platform::read_f32(crate::platform::rel(0x807C_B9E0)),
         );
-        platform::write_u16(this + 0x722, phase.wrapping_add(0x800));
+        crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_722(phase.wrapping_add(0x800));
     }
 }

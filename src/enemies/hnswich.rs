@@ -672,28 +672,28 @@ pub unsafe fn fn_80a78350(this: usize) {
     fn_80a77e60(this);
 
     let frame = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
-    let variant = platform::read_i32(this + 0x88C);
+    let variant = crate::game::layouts::DaEnHnswich::at(this as usize).unk_88c();
     if frame < read_f32(crate::platform::rel(W146_F32_80B2DD0C) + variant as usize * 4) {
         return;
     }
 
     let mut cue = false;
 
-    if platform::read_i32(this + 0x878) == 0 {
+    if crate::game::layouts::DaEnHnswich::at(this as usize).unk_878() == 0 {
         call5_f64x2(
             FN_800B1100,
-            read_f32(this + 0x844) as f64,
-            read_f32(this + 0x848) as f64,
+            crate::game::layouts::DaEnHnswich::at(this as usize).unk_844() as f64,
+            crate::game::layouts::DaEnHnswich::at(this as usize).unk_848() as f64,
             platform::read_u32(DAT_80429F30),
             platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
             1,
         );
     }
 
-    let mode = platform::read_i32(this + 0x884);
+    let mode = crate::game::layouts::DaEnHnswich::at(this as usize).unk_884();
     if mode != 0 {
         cue = true;
-        let value = (platform::read_i32(this + 0x87C) * 10) as u32;
+        let value = ((crate::game::layouts::DaEnHnswich::at(this as usize).unk_87c() as i32) * 10) as u32;
         if mode == 1 {
             call3(W146_FN_800D8800, platform::read_u32(DAT_8042A000), 0, value);
         } else if mode == 2 {
@@ -707,25 +707,25 @@ pub unsafe fn fn_80a78350(this: usize) {
     if platform::read_u8(this + 0x355) != 0 {
         platform::write_u8(
             platform::read_u32(DAT_8042A078) as usize + 0x6C8,
-            platform::read_u8(this + 0x8A6),
+            crate::game::layouts::DaEnHnswich::at(this as usize).unk_8a6(),
         );
-        let direction = if platform::read_i32(this + 0x880) == 0 { 1 } else { 0 };
+        let direction = if crate::game::layouts::DaEnHnswich::at(this as usize).unk_880() == 0 { 1 } else { 0 };
         platform::call7(
             FN_800E41C0,
             platform::read_u32(DAT_8042A078),
-            (platform::read_u16(this + 0x89E) & 0xFF) as u32,
-            platform::read_u32(this + 0x87C) & 0xFF,
+            (crate::game::layouts::DaEnHnswich::at(this as usize).unk_89e() & 0xFF) as u32,
+            crate::game::layouts::DaEnHnswich::at(this as usize).unk_87c() & 0xFF,
             direction,
             0,
-            platform::read_u32(this + 0x85C),
-            platform::read_u32(this + 0x86C),
+            crate::game::layouts::DaEnHnswich::at(this as usize).unk_85c(),
+            crate::game::layouts::DaEnHnswich::at(this as usize).unk_86c(),
         );
-        if platform::read_i32(this + 0x87C) != 0 {
+        if (crate::game::layouts::DaEnHnswich::at(this as usize).unk_87c() as i32) != 0 {
             cue = true;
         }
     }
 
-    if platform::read_i32(this + 0x86C) != 0 {
+    if (crate::game::layouts::DaEnHnswich::at(this as usize).unk_86c() as i32) != 0 {
         cue = false;
     }
     if platform::read_u32(W146_DAT_80429F80) & 8 != 0 {
@@ -739,9 +739,9 @@ pub unsafe fn fn_80a78350(this: usize) {
         );
     }
 
-    if platform::read_i32(this + 0x87C) == 0 {
+    if (crate::game::layouts::DaEnHnswich::at(this as usize).unk_87c() as i32) == 0 {
         switch_state(this, crate::platform::rel(W146_STATE_80B72EE8));
-    } else if platform::read_i32(this + 0x878) == 0 {
+    } else if crate::game::layouts::DaEnHnswich::at(this as usize).unk_878() == 0 {
         switch_state(this, crate::platform::rel(W146_STATE_80B72EE8));
     } else {
         switch_state(this, crate::platform::rel(W146_STATE_80B72F28));

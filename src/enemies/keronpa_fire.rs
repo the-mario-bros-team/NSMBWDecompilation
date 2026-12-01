@@ -101,17 +101,17 @@ pub unsafe fn fn_806b2bb0(this: usize) {
     let step = platform::read_f32(crate::platform::rel(0x807C_A9FC));
     let one = platform::read_f32(crate::platform::rel(0x807C_A9F4));
 
-    if platform::read_u8(this + 0x508) != 0 {
+    if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_508() != 0 {
         // observed: the virtual takes no explicit argument besides `this`.
         vmethod0(this, 0x98);
-        platform::write_u8(this + 0x508, 0);
-        platform::write_u8(this + 0x50A, 1);
+        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_508(0);
+        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_50a(1);
     }
 
-    if platform::read_u8(this + 0x50A) != 0 {
+    if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_50a() != 0 {
         let mut value = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + step;
         if value <= zero {
-            platform::write_u8(this + 0x50A, 0);
+            crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_50a(0);
             value = zero;
         }
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(value);
@@ -120,7 +120,7 @@ pub unsafe fn fn_806b2bb0(this: usize) {
     }
 
     // observed: `lha 0x506`; a negative post-increment is clamped to 0 and 1.0.
-    let mut angle = platform::read_u16(this + 0x506) as i16 as i32;
+    let mut angle = crate::game::layouts::DaKeronpaFire::at(this as usize).unk_506() as i16 as i32;
     if angle != 0 {
         angle += 0x800;
         if angle < 0 {
@@ -129,13 +129,13 @@ pub unsafe fn fn_806b2bb0(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
             crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(one);
         }
-        platform::write_u16(this + 0x506, angle as u16);
+        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_506(angle as u16);
     }
 
-    if platform::read_u8(this + 0x509) != 0 {
+    if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_509() != 0 {
         // observed: reload the flag, store 0x800 into the angle, then reuse it.
-        platform::write_u8(this + 0x509, 0);
-        platform::write_u16(this + 0x506, 0x800);
+        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_509(0);
+        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_506(0x800);
         angle = 0x800;
     }
 
@@ -150,7 +150,7 @@ pub unsafe fn fn_806b2bb0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(bob);
     }
 
-    if platform::read_u8(this + 0x50B) != 0 {
+    if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_50b() != 0 {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_C1D8));
     }
 }
@@ -186,19 +186,19 @@ pub unsafe fn fn_806b2d10(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(zero);
-    platform::write_f32(this + 0x3D8, platform::read_f32(crate::platform::rel(0x807C_AA08)));
+    crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_3d8(platform::read_f32(crate::platform::rel(0x807C_AA08)));
 
     // observed: plain class-vtable dispatch, no extra arguments.
     vmethod0(this, 0x9C);
 
     crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() | 0x80);
 
-    let phase = platform::read_u16(this + 0x504);
+    let phase = crate::game::layouts::DaKeronpaFire::at(this as usize).unk_504();
     let radians = phase as f32 * platform::read_f32(crate::platform::rel(0x807C_AA00));
-    platform::write_f32(this + 0x3D4, f32_of_f32(0x8023_7BD0, radians));
-    platform::write_f32(this + 0x3D0, f32_of_f32(0x8023_7C40, radians));
+    crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_3d4(f32_of_f32(0x8023_7BD0, radians));
+    crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_3d0(f32_of_f32(0x8023_7C40, radians));
 
     crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_AA0C)));
-    platform::write_u8(this + 0x50C, 1);
+    crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_50c(1);
     crate::game::layouts::DActor::at(this as usize).set_unk_36d(4);
 }

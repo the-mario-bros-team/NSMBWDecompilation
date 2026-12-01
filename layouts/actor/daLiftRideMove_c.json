@@ -1,0 +1,56 @@
+{
+  "name": "daLiftRideMove_c",
+  "base": "dActorState_c",
+  "size": 1424,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1304,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_518"
+    },
+    {
+      "offset": 1396,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_574"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_578"
+    },
+    {
+      "offset": 1408,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_580"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    }
+  ]
+}

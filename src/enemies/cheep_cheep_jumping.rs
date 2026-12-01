@@ -407,7 +407,7 @@ pub unsafe fn fn_80a99360(this: usize) {
 
     let height = fn_80a98dc0() as f32;
     let mut scale = read_f32(crate::platform::rel(0x80B2_EF18));
-    if read_i16(this + 0x5FE) == 1 {
+    if crate::game::layouts::DaEnJumpPuku::at(this as usize).unk_5fe() == 1 {
         if height.abs() < read_f32(crate::platform::rel(0x80B2_EF78)) {
             scale = read_f32(crate::platform::rel(0x80B2_EEB0));
         }

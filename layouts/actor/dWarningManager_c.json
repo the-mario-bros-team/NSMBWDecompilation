@@ -1,0 +1,248 @@
+{
+  "name": "dWarningManager_c",
+  "base": "dBase_c",
+  "size": 2964,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 601,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_259"
+    },
+    {
+      "offset": 602,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_25a"
+    },
+    {
+      "offset": 1093,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_445"
+    },
+    {
+      "offset": 1094,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_446"
+    },
+    {
+      "offset": 1585,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_631"
+    },
+    {
+      "offset": 1586,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_632"
+    },
+    {
+      "offset": 2237,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8bd"
+    },
+    {
+      "offset": 2242,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8c2"
+    },
+    {
+      "offset": 2812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_afc"
+    },
+    {
+      "offset": 2825,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b09"
+    },
+    {
+      "offset": 2826,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b0a"
+    },
+    {
+      "offset": 2828,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0c"
+    },
+    {
+      "offset": 2832,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b10"
+    },
+    {
+      "offset": 2836,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b14"
+    },
+    {
+      "offset": 2840,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b18"
+    },
+    {
+      "offset": 2844,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b1c"
+    },
+    {
+      "offset": 2848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b20"
+    },
+    {
+      "offset": 2888,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b48"
+    },
+    {
+      "offset": 2892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b4c"
+    },
+    {
+      "offset": 2896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b50"
+    },
+    {
+      "offset": 2900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b54"
+    },
+    {
+      "offset": 2904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b58"
+    },
+    {
+      "offset": 2908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b5c"
+    },
+    {
+      "offset": 2912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b60"
+    },
+    {
+      "offset": 2916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b64"
+    },
+    {
+      "offset": 2920,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b68"
+    },
+    {
+      "offset": 2924,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b6c"
+    },
+    {
+      "offset": 2928,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b70"
+    },
+    {
+      "offset": 2932,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b74"
+    },
+    {
+      "offset": 2936,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b78"
+    },
+    {
+      "offset": 2940,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b7c"
+    },
+    {
+      "offset": 2944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b80"
+    },
+    {
+      "offset": 2948,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b84"
+    },
+    {
+      "offset": 2952,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b88"
+    },
+    {
+      "offset": 2956,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8c"
+    },
+    {
+      "offset": 2957,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8d"
+    },
+    {
+      "offset": 2958,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8e"
+    },
+    {
+      "offset": 2959,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8f"
+    },
+    {
+      "offset": 2960,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b90"
+    }
+  ]
+}

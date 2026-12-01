@@ -1,0 +1,104 @@
+{
+  "name": "daKameckForAirshipDemo_c",
+  "base": "dEn_c",
+  "size": 2144,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1712,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6b0"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6b4"
+    },
+    {
+      "offset": 1720,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6b8"
+    },
+    {
+      "offset": 1724,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6bc"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f8"
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_708"
+    },
+    {
+      "offset": 1804,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_70c"
+    },
+    {
+      "offset": 1808,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_710"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_720"
+    },
+    {
+      "offset": 1828,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_724"
+    },
+    {
+      "offset": 1832,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_728"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_738"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_73c"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_740"
+    },
+    {
+      "offset": 2136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_858"
+    }
+  ]
+}

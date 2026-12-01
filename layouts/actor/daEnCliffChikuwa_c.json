@@ -1,0 +1,56 @@
+{
+  "name": "daEnCliffChikuwa_c",
+  "base": "dEn_c",
+  "size": 1584,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_610"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_614"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_618"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_61c"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_620"
+    },
+    {
+      "offset": 1572,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_624"
+    },
+    {
+      "offset": 1576,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_628"
+    }
+  ]
+}

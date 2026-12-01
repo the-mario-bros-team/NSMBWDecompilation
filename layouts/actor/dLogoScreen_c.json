@@ -1,0 +1,32 @@
+{
+  "name": "dLogoScreen_c",
+  "base": "dBase_c",
+  "size": 524,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 520,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_208"
+    },
+    {
+      "offset": 521,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_209"
+    }
+  ]
+}

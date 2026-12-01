@@ -1,0 +1,26 @@
+{
+  "name": "daRotCannon_c",
+  "base": "dActorState_c",
+  "size": 2392,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 2352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_930"
+    },
+    {
+      "offset": 2370,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_942"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "daLiftRideHMove_c",
+  "base": "dActorState_c",
+  "size": 1480,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_58c"
+    }
+  ]
+}

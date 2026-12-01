@@ -108,7 +108,7 @@ pub unsafe fn fn_8010c9a0(this: usize, source: usize, index: u32) {
 /// literal.
 pub unsafe fn fn_8010c050(this: usize) -> usize {
     platform::call0(FUN_8006C420);
-    platform::write_u32(this + 0x60, W97_VTABLE_803227B0 as u32);
+    platform::write_u32(this + crate::game::layouts::DSelectCursor::OFFSET_VPTR, W97_VTABLE_803227B0 as u32);
     platform::call1(W92_FUN_80006AA0, (this + 0x70) as u32);
     platform::call5(
         FUN_802DC9A0,
@@ -119,7 +119,7 @@ pub unsafe fn fn_8010c050(this: usize) -> usize {
         5,
     );
     platform::write_u32(W97_SDA_53B8, this as u32);
-    platform::write_u8(this + 0xD38, 0);
+    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_d38(0);
     this
 }
 
@@ -149,10 +149,10 @@ pub unsafe fn fn_8010c050(this: usize) -> usize {
 pub unsafe fn fn_8010c0c0(this: usize) -> usize {
     platform::call1(W97_FUN_800C8950, this as u32);
     let zero = platform::read_f32(W97_R2_5D78_ZERO);
-    write_f32(this + 0x228, zero);
-    write_f32(this + 0x22C, zero);
-    write_f32(this + 0x230, zero);
-    write_f32(this + 0x234, zero);
+    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_228(zero);
+    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_22c(zero);
+    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_230(zero);
+    crate::game::layouts::DSelectCursor::at(this as usize).set_unk_234(zero);
     this
 }
 
@@ -332,11 +332,11 @@ pub unsafe fn fn_8010c7f0(this: usize, source: usize, index: usize, mode: i32) {
     platform::write_u32(record + 0x3A0, 0xFF);
     platform::write_u8(record + 0x3A4, 0);
     if mode == 0 {
-        platform::write_u8(this + 0x150, 0x93);
-        platform::write_u8(this + 0x3B4, 0x93);
-        platform::write_u8(this + 0x618, 0x93);
-        platform::write_u8(this + 0x87C, 0x93);
-        platform::write_u8(this + 0xAE0, 0x0E);
+        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_150(0x93);
+        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_3b4(0x93);
+        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_618(0x93);
+        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_87c(0x93);
+        crate::game::layouts::DSelectCursor::at(this as usize).set_unk_ae0(0x0E);
     } else {
         platform::write_u8(record + 0x150, 0x98);
     }

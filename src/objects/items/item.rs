@@ -2963,7 +2963,7 @@ pub unsafe fn fn_80a85ef0(this: usize) {
 /// high - the nine words are decoded from the ELF and the tail branch is
 /// confirmed by the REL import addend `0x800D8B00`.
 pub unsafe fn fn_80a863d0(this: usize) {
-    let player = platform::read_u8(this + 0xDFF) as i8 as i32 as u32;
+    let player = crate::game::layouts::DaEnItem::at(this as usize).unk_dff() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);
     let _ = call6(W139_FN_800D8B00, object, player, 7, 2, 0, 0);
 }
@@ -2991,7 +2991,7 @@ pub unsafe fn fn_80a863d0(this: usize) {
 /// role is inferred from its position after `FUN_800d8c60` and its identical
 /// `extsb.` player test.
 pub unsafe fn fn_80a86400(this: usize) {
-    let player = platform::read_u8(this + 0xDFF) as i8 as i32 as u32;
+    let player = crate::game::layouts::DaEnItem::at(this as usize).unk_dff() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);
     // observed: the callee saves only r3..r6, so the r7 fill is documented but
     // not read; it is kept to mirror the shared call shape.
@@ -3034,22 +3034,22 @@ pub unsafe fn fn_80a86400(this: usize) {
 /// hit values are literal; only the `0x8005F900` slot argument is inferred from
 /// the `extsb` staged in `r3` at `0x80A85680`.
 pub unsafe fn fn_80a85650(this: usize) -> u32 {
-    if platform::read_u32(this + 0xBEC) == 0 {
+    if crate::game::layouts::DaEnItem::at(this as usize).unk_bec() == 0 {
         return 0;
     }
-    let slot = platform::read_u8(this + 0xDFF) as i8;
+    let slot = crate::game::layouts::DaEnItem::at(this as usize).unk_dff() as i8;
     if slot == -1 {
         return 0;
     }
 
     let player = call1(W145_FN_8005F900, slot as u32) as usize;
     if call1(W145_FN_8004DD00, player as u32) != 0 {
-        platform::write_u32(this + 0xBEC, 0);
-        platform::write_u8(this + 0xDFF, 0xFF);
+        crate::game::layouts::DaEnItem::at(this as usize).set_unk_bec(0);
+        crate::game::layouts::DaEnItem::at(this as usize).set_unk_dff(0xFF);
         return 0;
     }
 
-    let state = platform::read_u16(this + 0xDCA);
+    let state = crate::game::layouts::DaEnItem::at(this as usize).unk_dca();
     if state == 6 {
         fn_80a863d0(this);
         w141_vcall0(player as u32, 0x418);
@@ -3066,8 +3066,8 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
     }
 
     if w141_vcall0(player as u32, 0xE0) != 0 {
-        platform::write_u32(this + 0xBEC, 0);
-        platform::write_u8(this + 0xDFF, 0xFF);
+        crate::game::layouts::DaEnItem::at(this as usize).set_unk_bec(0);
+        crate::game::layouts::DaEnItem::at(this as usize).set_unk_dff(0xFF);
         return 0;
     }
 
@@ -3235,8 +3235,8 @@ pub unsafe fn fn_80a87030(this: usize) {
     let zero = read_f32(crate::platform::rel(W146_F32_80B2E4B4));
     let mut armed = false;
 
-    if platform::read_u16(this + 0xDD6) == 0 {
-        if platform::read_u32(this + 0xDA0) != 0 {
+    if crate::game::layouts::DaEnItem::at(this as usize).unk_dd6() == 0 {
+        if crate::game::layouts::DaEnItem::at(this as usize).unk_da0() != 0 {
             let level = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FEC4)
                 - read_f32(crate::platform::rel(W146_F32_80B2E58C));
             if level >= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
@@ -3247,41 +3247,41 @@ pub unsafe fn fn_80a87030(this: usize) {
                 // observed: the `qr3` load at `0x80A870F8` is one unsigned
                 // halfword (`GQR3 = 0x00050005`, `W = 1`, `I = 3`), so
                 // `psq_l f1,0(r4),1,qr3` is `f1 = (f32)*(u16 *)r4`.
-                let angle = platform::read_u16(this + 0xDF0);
+                let angle = crate::game::layouts::DaEnItem::at(this as usize).unk_df0();
                 let phase = angle as f32 * read_f32(crate::platform::rel(W146_F32_80B2E6A4));
                 let amplitude = read_f32(crate::platform::rel(W146_F32_80B2E5C0));
                 crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((level - amplitude) + amplitude * w141_sin16(phase));
-                platform::write_u16(this + 0xDF0, angle.wrapping_add(0x400));
+                crate::game::layouts::DaEnItem::at(this as usize).set_unk_df0(angle.wrapping_add(0x400));
             }
         } else {
             let flags = call1(FN_80096E60, this as u32);
             fn_80a86160(this);
             if flags & 1 != 0 {
                 armed = true;
-                platform::write_u8(this + 0xDF3, 1);
+                crate::game::layouts::DaEnItem::at(this as usize).set_unk_df3(1);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
-                if platform::read_u32(this + 0xE04) != 0
-                    || platform::read_u8(this + 0xDF4) == 0
+                if crate::game::layouts::DaEnItem::at(this as usize).unk_e04() != 0
+                    || crate::game::layouts::DaEnItem::at(this as usize).unk_df4() == 0
                 {
                     fn_80a86070(this);
                     fn_80a865e0(this);
                 }
             }
-            platform::write_u32(this + 0xE04, 0);
+            crate::game::layouts::DaEnItem::at(this as usize).set_unk_e04(0);
             if flags & 2 != 0 {
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W146_F32_80B2E5E8)));
             }
-            if read_i16(this + 0xDCA) == 14 && armed {
-                if platform::read_i32(this + 0xD6C) != 0 {
-                    platform::write_i32(this + 0xD6C, platform::read_i32(this + 0xD6C) - 1);
+            if (crate::game::layouts::DaEnItem::at(this as usize).unk_dca() as i16) == 14 && armed {
+                if crate::game::layouts::DaEnItem::at(this as usize).unk_d6c() != 0 {
+                    crate::game::layouts::DaEnItem::at(this as usize).set_unk_d6c(crate::game::layouts::DaEnItem::at(this as usize).unk_d6c() - 1);
                 }
-                if platform::read_i32(this + 0xD6C) == 0 {
+                if crate::game::layouts::DaEnItem::at(this as usize).unk_d6c() == 0 {
                     switch_state(this, crate::platform::rel(W146_STATE_80B737B8));
                 }
             }
             fn_80a86470(this);
-            if platform::read_u8(this + 0xDF3) == 0 && platform::read_i32(this + 0xDA4) == 2 {
+            if crate::game::layouts::DaEnItem::at(this as usize).unk_df3() == 0 && crate::game::layouts::DaEnItem::at(this as usize).unk_da4() == 2 {
                 fn_80a85cd0(this);
             }
         }
@@ -3292,26 +3292,23 @@ pub unsafe fn fn_80a87030(this: usize) {
         }
     }
 
-    if platform::read_u32(this + 0xDA0) == 0 {
+    if crate::game::layouts::DaEnItem::at(this as usize).unk_da0() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(fn_80a85d20(this));
     }
 
-    if platform::read_i32(this + 0xD94) == 3 {
-        if platform::read_i32(this + 0xD9C) == 0 {
+    if crate::game::layouts::DaEnItem::at(this as usize).unk_d94() == 3 {
+        if crate::game::layouts::DaEnItem::at(this as usize).unk_d9c() == 0 {
             if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= zero {
                 fn_80a85ef0(this);
-                platform::write_i32(this + 0xD94, 1);
+                crate::game::layouts::DaEnItem::at(this as usize).set_unk_d94(1);
             }
         } else {
-            if platform::read_u16(this + 0xDCC) != 0 {
-                platform::write_u16(
-                    this + 0xDCC,
-                    platform::read_u16(this + 0xDCC).wrapping_sub(1),
-                );
+            if crate::game::layouts::DaEnItem::at(this as usize).unk_dcc() != 0 {
+                crate::game::layouts::DaEnItem::at(this as usize).set_unk_dcc(crate::game::layouts::DaEnItem::at(this as usize).unk_dcc().wrapping_sub(1));
             }
-            if platform::read_u16(this + 0xDCC) == 1 {
+            if crate::game::layouts::DaEnItem::at(this as usize).unk_dcc() == 1 {
                 fn_80a85ef0(this);
-                platform::write_i32(this + 0xD94, 1);
+                crate::game::layouts::DaEnItem::at(this as usize).set_unk_d94(1);
             }
         }
     }
@@ -3321,7 +3318,7 @@ pub unsafe fn fn_80a87030(this: usize) {
     if fn_80a85650(this) == 0 {
         fn_80a85ad0(this);
     }
-    platform::write_u8(this + 0xDF4, armed as u8);
+    crate::game::layouts::DaEnItem::at(this as usize).set_unk_df4(armed as u8);
 }
 
 // --- 131b.12 `0x80A88BC0` 10-segment spiral position solver (`qr3`) ---------
@@ -3361,12 +3358,12 @@ pub unsafe fn fn_80a87030(this: usize) {
 /// the export shows.
 pub unsafe fn fn_80a88bc0(this: usize) {
     let zero = read_f32(crate::platform::rel(0x80B2_E4B4));
-    let scroll = read_f32(this + 0xD60) - read_f32(crate::platform::rel(0x80B2_E5DC));
-    write_f32(this + 0xD60, scroll);
+    let scroll = crate::game::layouts::DaEnItem::at(this as usize).unk_d60() - read_f32(crate::platform::rel(0x80B2_E5DC));
+    crate::game::layouts::DaEnItem::at(this as usize).set_unk_d60(scroll);
     if scroll < zero {
-        write_f32(this + 0xD60, zero);
+        crate::game::layouts::DaEnItem::at(this as usize).set_unk_d60(zero);
     }
-    write_f32(this + 0xD5C, read_f32(this + 0xD5C) + read_f32(this + 0xD60));
+    crate::game::layouts::DaEnItem::at(this as usize).set_unk_d5c(crate::game::layouts::DaEnItem::at(this as usize).unk_d5c() + crate::game::layouts::DaEnItem::at(this as usize).unk_d60());
 
     let unit = read_f32(crate::platform::rel(0x80B2_E6A4));
     let y_offset = read_f32(crate::platform::rel(0x80B2_E5AC));
@@ -3381,7 +3378,7 @@ pub unsafe fn fn_80a88bc0(this: usize) {
         let radians = (unit as f64 * angle) as f32;
         let cosine = w147_cos16(radians);
         let sine = w147_sin16(radians);
-        let phase = read_f32(this + 0xD5C);
+        let phase = crate::game::layouts::DaEnItem::at(this as usize).unk_d5c();
 
         write_f32(
             this + 0xC24 + i * 0xC,
@@ -3398,12 +3395,12 @@ pub unsafe fn fn_80a88bc0(this: usize) {
         );
     }
 
-    if read_f32(this + 0xD60) == zero {
-        let countdown = platform::read_u16(this + 0xDDA);
+    if crate::game::layouts::DaEnItem::at(this as usize).unk_d60() == zero {
+        let countdown = crate::game::layouts::DaEnItem::at(this as usize).unk_dda();
         if countdown != 0 {
-            platform::write_u16(this + 0xDDA, countdown - 1);
+            crate::game::layouts::DaEnItem::at(this as usize).set_unk_dda(countdown - 1);
         }
-        if platform::read_u16(this + 0xDDA) == 0 {
+        if crate::game::layouts::DaEnItem::at(this as usize).unk_dda() == 0 {
             call1(0x8016_2510, this as u32);
         }
     }

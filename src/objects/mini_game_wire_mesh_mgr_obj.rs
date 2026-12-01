@@ -190,14 +190,14 @@ pub unsafe fn fn_806fd6e0(manager: usize) {
 /// visible in this REL, so the first word and the height are taken from the
 /// three-word output block.
 pub unsafe fn fn_806fd820(this: usize) {
-    if platform::read_i32(this + 0x210) <= 1
-        || platform::read_u8(this + 0x220) == 0
-        || platform::read_u8(this + 0x1D5) != 0
-        || platform::read_u8(this + 0x1D6) != 0
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_210() <= 1
+        || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_220() == 0
+        || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0
+        || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0
     {
         return;
     }
-    let player = abi_call1!(0x8005_F900, platform::read_u32(this + 0x208)) as usize;
+    let player = abi_call1!(0x8005_F900, crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208()) as usize;
     if player == 0 {
         return;
     }
@@ -298,7 +298,7 @@ pub unsafe fn fn_806fd820(this: usize) {
     let channel = ptr_at(ptr_at(draw) + 0x60);
     abi_call5!(channel, draw, *primary & 0xFF, *secondary & 0xFF, 0, 3);
 
-    if platform::read_u8(this + 0x460) == 0 {
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_460() == 0 {
         let standby = this + 0x34C;
         let place = ptr_at(ptr_at(standby) + 0xA0);
         abi_call6!(
@@ -323,7 +323,7 @@ pub unsafe fn fn_806fd820(this: usize) {
         abi_call5!(channel, standby, *primary & 0xFF, *secondary & 0xFF, 0, 3);
         let commit = ptr_at(ptr_at(standby) + 0x94);
         abi_call1!(commit, standby);
-        platform::write_u8(this + 0x460, 1);
+        crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_460(1);
     }
 }
 
@@ -357,25 +357,25 @@ pub unsafe fn fn_806fd820(this: usize) {
 pub unsafe fn fn_806fe480(this: usize) {
     abi_call1!(crate::platform::rel(0x806F_D7A0), this);
 
-    match platform::read_i32(this + 0x21C) {
+    match crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_21c() as i32 {
         0 => {
-            platform::write_i32(this + 0x214, platform::read_i32(this + 0x214) - 1);
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1);
             let mut trigger = false;
-            if platform::read_u8(this + 0x1D6) != 0
+            if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0
                 && abi_call2!(0x8019_6600, platform::read_u32(0x8042_A488), 0x5EE) == 0
-                && platform::read_u8(this + 0x1D6) != 0
+                && crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0
                 && abi_call2!(0x8019_6600, platform::read_u32(0x8042_A488), 0x5EF) == 0
             {
                 trigger = true;
-            } else if platform::read_u8(this + 0x1D5) != 0
+            } else if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0
                 && abi_call2!(0x8019_6600, platform::read_u32(0x8042_A488), 0x5EC) == 0
             {
                 trigger = true;
             }
             if trigger {
-                if platform::read_u8(this + 0x1D6) == 0 {
+                if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() == 0 {
                     abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 7);
-                    platform::write_u8(this + 0x6A0, 1);
+                    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_6a0(1);
                     let mut index = 0usize;
                     while index < 0x12 {
                         let record = this + index * 0x10;
@@ -399,25 +399,25 @@ pub unsafe fn fn_806fe480(this: usize) {
                     }
                     slot += 1;
                 }
-                platform::write_i32(this + 0x214, 0x1E);
-                platform::write_i32(this + 0x21C, 1);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0x1E);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((1) as u32);
             }
         }
         1 => {
-            platform::write_i32(this + 0x214, platform::read_i32(this + 0x214) - 1);
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1);
             let mut trigger = false;
-            if platform::read_u8(this + 0x1D6) != 0
+            if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0
                 && abi_call2!(0x8019_6600, platform::read_u32(0x8042_A488), 0x75F) == 0
             {
                 trigger = true;
-            } else if platform::read_u8(this + 0x1D5) != 0
+            } else if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0
                 && abi_call2!(0x8019_6600, platform::read_u32(0x8042_A488), 0x760) == 0
             {
                 trigger = true;
             }
             if trigger {
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5F0, 1);
-                if platform::read_u8(this + 0x1D5) != 0 {
+                if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0 {
                     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5FE, 1);
                 }
                 let mut index = 0usize;
@@ -428,13 +428,13 @@ pub unsafe fn fn_806fe480(this: usize) {
                     }
                     index += 1;
                 }
-                platform::write_i32(this + 0x21C, 2);
-                platform::write_i32(this + 0x214, 0);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((2) as u32);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0);
             }
         }
         2 => {
-            let remaining = platform::read_i32(this + 0x214) - 1;
-            platform::write_i32(this + 0x214, remaining);
+            let remaining = crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1;
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(remaining);
             if remaining < 1 {
                 // observed: `mtspr CTR,2` + `bdnz`, so two passes over nine
                 // bytes at stride 0x10 starting `+0x7D` and `+0x7D + 0x90`.
@@ -453,16 +453,16 @@ pub unsafe fn fn_806fe480(this: usize) {
                 }
                 if filled == 0x12 {
                     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5F1, 1);
-                    platform::write_i32(this + 0x21C, 3);
-                    platform::write_i32(this + 0x214, 0x46);
+                    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((3) as u32);
+                    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0x46);
                 }
             }
         }
         3 => {
-            let remaining = platform::read_i32(this + 0x214) - 1;
-            platform::write_i32(this + 0x214, remaining);
+            let remaining = crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1;
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(remaining);
             if remaining < 1 {
-                platform::write_i32(this + 0x214, 0);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0);
                 vmethod1(this + 0x194, 0x18, crate::platform::rel(0x8082_F008));
             }
         }
@@ -503,31 +503,31 @@ pub unsafe fn fn_806fe480(this: usize) {
 /// high - the state numbers are literal stores and the fused timer/predicate
 /// test is reproduced as the two branch conditions it compiles to.
 pub unsafe fn fn_806fdd50(this: usize) {
-    match platform::read_i32(this + 0x21C) {
+    match crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_21c() as i32 {
         0 => {
-            let timer = platform::read_i32(this + 0x214) - 1;
-            platform::write_i32(this + 0x214, timer);
+            let timer = crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1;
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(timer);
             if timer < 1 {
                 let answer = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
                 if answer == 1 {
                     platform::call0(0x800B_4A40);
-                    platform::write_i32(this + 0x214, 150);
-                    platform::write_i32(this + 0x21C, 1);
+                    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(150);
+                    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((1) as u32);
                 }
             }
         }
         1 => {
-            let timer = platform::read_i32(this + 0x214) - 1;
-            platform::write_i32(this + 0x214, timer);
+            let timer = crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1;
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(timer);
             if timer < 1 {
                 platform::call0(0x800B_4B70);
-                platform::write_i32(this + 0x214, 0);
-                platform::write_i32(this + 0x21C, 2);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((2) as u32);
             }
         }
         2 => {
             if call0_ret(0x800B_4B40) == 0 {
-                if platform::read_u8(this + 0x704) != 0 {
+                if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_704() != 0 {
                     platform::call0(0x800B_4AA0);
                 } else {
                     platform::call0(0x800B_4A70);
@@ -535,26 +535,26 @@ pub unsafe fn fn_806fdd50(this: usize) {
                 abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 2);
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 1500, 1);
                 abi_call2!(crate::platform::rel(0x806F_DCA0), this, 45);
-                platform::write_i32(this + 0x214, 540);
-                platform::write_i32(this + 0x21C, 3);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(540);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((3) as u32);
             }
         }
         3 => {
-            let timer = platform::read_i32(this + 0x214) - 1;
-            platform::write_i32(this + 0x214, timer);
+            let timer = crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1;
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(timer);
             let flag = abi_call1!(crate::platform::rel(0x806F_DC50), this);
             if timer < 1 || flag != 0 {
                 let id = if flag != 0 { 1498 } else { 1499 };
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), id, 1);
                 platform::call0(0x800B_4BA0);
-                platform::write_i32(this + 0x214, 0);
-                platform::write_i32(this + 0x21C, 4);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((4) as u32);
             }
         }
         4 => {
             if call0_ret(0x800B_4B40) == 0 {
-                if platform::read_i32(this + 0x210) > 1 {
-                    let found = abi_call1!(0x8005_F900, platform::read_u32(this + 0x208));
+                if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_210() > 1 {
+                    let found = abi_call1!(0x8005_F900, crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208());
                     if found != 0 {
                         abi_call1!(
                             0x800B_4C30,
@@ -562,12 +562,12 @@ pub unsafe fn fn_806fdd50(this: usize) {
                         );
                     }
                 }
-                platform::write_i32(this + 0x21C, 5);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((5) as u32);
             }
         }
         5 => {
             vmethod1(this + 0x194, 0x18, crate::platform::rel(0x8082_EF88));
-            platform::write_i32(this + 0x21C, 6);
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((6) as u32);
         }
         _ => {}
     }
@@ -599,12 +599,12 @@ pub unsafe fn fn_806fdd50(this: usize) {
 /// high - the decrement, the `rlwinm`/`rlwimi` bit pair and the clamp are
 /// literal; the pad cell layout comes from the two loads.
 pub unsafe fn fn_806fdc50(this: usize) -> u32 {
-    let remaining = platform::read_i32(this + 0x218) - 1;
-    platform::write_i32(this + 0x218, remaining);
+    let remaining = (crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_218() as i32) - 1;
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218((remaining) as u32);
     let manager = platform::read_u32(0x8042_9F50) as usize;
     let pad = platform::read_u32(platform::read_u32(manager + 4) as usize + 0x1C);
     if (pad & 0x900) != 0 && remaining < 1 {
-        platform::write_i32(this + 0x218, 0);
+        crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218((0) as u32);
         return 1;
     }
     0
@@ -630,7 +630,7 @@ pub unsafe fn fn_806fdc50(this: usize) -> u32 {
 /// # Confidence
 /// high - a single store and `blr`.
 pub unsafe fn fn_806fdca0(this: usize, value: u32) {
-    platform::write_u32(this + 0x218, value);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218(value);
 }
 
 /// Clears the owner's `+0x1D4` latch, notifies `0x80429C94` and sets the
@@ -653,7 +653,7 @@ pub unsafe fn fn_806fdca0(this: usize, value: u32) {
 /// # Confidence
 /// high - the store, the call and the global write are literal.
 pub unsafe fn fn_806fdcb0(this: usize) {
-    platform::write_u8(this + 0x1D4, 0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(0);
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let target = platform::read_u32(0x8042_9FD8) as usize;
     platform::write_u8(target + 0x1D, 1);
@@ -700,7 +700,7 @@ pub unsafe fn fn_806fe020(this: usize) {
     fn_806fd6e0(this);
     abi_call1!(crate::platform::rel(0x806F_D7A0), this);
     abi_call1!(crate::platform::rel(0x806F_E310), this);
-    if platform::read_u8(this + 0x1D5) != 0 || platform::read_u8(this + 0x1D6) != 0 {
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0 || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0 {
         vmethod1(this + 0x194, 0x18, crate::platform::rel(0x8082_EFC8));
     }
 
@@ -749,9 +749,9 @@ pub unsafe fn fn_806fe860(this: usize) {
     // observed: the freeze of `FUN_806fd7a0` drops its `this` argument.
     abi_call1!(crate::platform::rel(0x806F_D7A0), this);
 
-    match platform::read_i32(this + 0x21C) {
+    match crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_21c() as i32 {
         0 => {
-            if platform::read_u8(this + 0x1D5) != 0 {
+            if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0 {
                 let mut slot = 0u32;
                 while slot < 4 {
                     let player = abi_call1!(0x8005_F900, slot);
@@ -763,33 +763,33 @@ pub unsafe fn fn_806fe860(this: usize) {
                 }
             }
             abi_call1!(0x800B_4AD0, this + 0x1EC);
-            if platform::read_i32(this + 0x1E8) < 1 {
+            if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1e8() < 1 {
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5F3, 1);
                 abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 9);
             } else {
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5F2, 1);
                 abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 8);
             }
-            platform::write_i32(this + 0x21C, 1);
-            platform::write_i32(this + 0x214, 0x12C);
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((1) as u32);
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0x12C);
         }
         1 => {
-            platform::write_i32(this + 0x214, platform::read_i32(this + 0x214) - 1);
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1);
             let hit = fn_806fdc50(this);
-            if platform::read_i32(this + 0x214) < 1 || hit != 0 {
+            if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() < 1 || hit != 0 {
                 if hit != 0 {
                     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DA, 1);
                 } else {
                     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DB, 1);
                 }
                 platform::call0(0x800B_4BD0);
-                platform::write_i32(this + 0x21C, 2);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((2) as u32);
             }
         }
         2 => {
             if call0_ret(0x800B_4B40) == 0 {
                 abi_call4!(0x8010_2260, 3, 0, 0, 4);
-                platform::write_i32(this + 0x21C, 3);
+                crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c((3) as u32);
             }
         }
         _ => {}
@@ -825,7 +825,7 @@ pub unsafe fn fn_806fe860(this: usize) {
 /// call arguments are literal; the probe results are typed with
 /// [`call_f32_0`] because the export casts them through `double`.
 pub unsafe fn fn_806fd7a0(this: usize) {
-    if platform::read_u8(this + 0x6A0) == 0 {
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_6a0() == 0 {
         return;
     }
 
@@ -877,17 +877,17 @@ pub unsafe fn fn_806fd7a0(this: usize) {
 /// high - the three guards, the `+0x208` store and both helper calls are
 /// literal; both helpers are already translated in this module.
 pub unsafe fn fn_806fe210(this: usize, player: u32) {
-    if platform::read_i32(this + 0x210) <= 1
-        || platform::read_u8(this + 0x1D5) != 0
-        || platform::read_u8(this + 0x1D6) != 0
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_210() <= 1
+        || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0
+        || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0
     {
         return;
     }
 
-    platform::write_u32(this + 0x208, player);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_208(player);
     fn_806fd3d0(this);
 
-    let resolved = abi_call1!(0x8005_F900, platform::read_u32(this + 0x208)) as usize;
+    let resolved = abi_call1!(0x8005_F900, crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208()) as usize;
     if resolved != 0 {
         abi_call1!(0x800B_4C70, platform::read_u32(resolved + 0x14D4));
         fn_806fd510(this);
@@ -958,8 +958,8 @@ pub unsafe fn fn_806fe290(_unused: u32, start: i32) -> i32 {
 /// high - both stores, both calls and the `0x2D` countdown are literal; the
 /// first callee has no Rust body yet, so it is called through `abi_call1!`.
 pub unsafe fn fn_806fe810(this: usize) {
-    platform::write_u8(this + 0x1D4, 0);
-    platform::write_u32(this + 0x21C, 0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c(0);
     // observed: r3 still holds `this` at this `bl`; 0x806F_DBB0 is not yet
     // translated in src/game/bases.rs.
     abi_call1!(crate::platform::rel(0x806F_DBB0), this);
@@ -997,7 +997,7 @@ pub unsafe fn fn_806fe810(this: usize) {
 /// (`X31_954`) are literal; the meaning of `0x800CE330` is `// unknown:`.
 pub unsafe fn fn_806fdbb0(this: usize) {
     let handle = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
-    if platform::read_i32(this + 0x1E8) <= 0 {
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1e8() <= 0 {
         return;
     }
     for row in 0..7usize {
@@ -1054,7 +1054,7 @@ pub unsafe fn fn_806fdf80(this: usize) {
     platform::write_f32(context + 0x90110, platform::read_f32(crate::platform::rel(0x807C_C408)));
 
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DD, 1);
-    platform::write_u8(this + 0x1D4, 1);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(1);
     abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 0);
     abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 3);
     fn_806fd440(this, 1);
@@ -1092,28 +1092,28 @@ pub unsafe fn fn_806fdf80(this: usize) {
 /// high - the two gates, the `> 3` wrap, the `0x8005F900` retry loop and both
 /// stores are literal.
 pub unsafe fn fn_806fe170(this: usize) {
-    if platform::read_i32(this + 0x210) <= 1
-        || platform::read_u8(this + 0x1D5) != 0
-        || platform::read_u8(this + 0x1D6) != 0
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_210() <= 1
+        || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0
+        || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0
     {
         return;
     }
 
-    if platform::read_i32(this + 0x20C) != platform::read_i32(this + 0x208) {
-        platform::write_i32(this + 0x208, platform::read_i32(this + 0x20C));
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_20c() != (crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208() as i32) {
+        crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_208((crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_20c()) as u32);
     }
 
     loop {
-        let next = platform::read_i32(this + 0x208) + 1;
-        platform::write_i32(this + 0x208, next);
+        let next = (crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208() as i32) + 1;
+        crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_208((next) as u32);
         if next > 3 {
-            platform::write_i32(this + 0x208, 0);
+            crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_208((0) as u32);
         }
-        if abi_call1!(0x8005_F900, platform::read_u32(this + 0x208)) != 0 {
+        if abi_call1!(0x8005_F900, crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208()) != 0 {
             break;
         }
     }
-    platform::write_i32(this + 0x20C, platform::read_u32(this + 0x208) as i32);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_20c(crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208() as i32);
 }
 
 /// Stops the mini-game round and arms the next countdown.
@@ -1148,17 +1148,17 @@ pub unsafe fn fn_806fe170(this: usize) {
 /// panel gate and the `+0x94 = 1` store are literal; `0x800B4C00` is emitted
 /// with `call0` because the export shows no argument registers set up for it.
 pub unsafe fn fn_806fe3f0(this: usize) {
-    platform::write_u8(this + 0x1D4, 0);
-    platform::write_u32(this + 0x21C, 0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(0);
+    crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_21c(0);
 
-    if platform::read_u8(this + 0x1D6) == 0 {
-        platform::write_i32(this + 0x214, 0x3C);
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() == 0 {
+        crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0x3C);
     } else {
         abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 6);
-        platform::write_i32(this + 0x214, 0x96);
+        crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(0x96);
     }
 
-    if platform::read_i32(this + 0x210) > 1 {
+    if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_210() > 1 {
         platform::call0(0x800B_4C00);
     }
 
@@ -1206,13 +1206,13 @@ pub unsafe fn fn_806fe310(this: usize) {
         let text = actor_method0(player, 0x6C) as usize;
         // observed: `lbz` + `extsb`, i.e. a signed character.
         let character = platform::read_u8(text) as i8 as i32;
-        if platform::read_i32(this + 0x208) != character {
+        if (crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208() as i32) != character {
             continue;
         }
-        if platform::read_u8(this + 0x220) == 0 {
+        if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_220() == 0 {
             continue;
         }
-        if platform::read_u8(this + 0x6A1) != 0 {
+        if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_6a1() != 0 {
             continue;
         }
         // unknown: 0x8005_4220 maps a player handle to its actor view.

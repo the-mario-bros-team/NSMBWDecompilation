@@ -29,9 +29,9 @@ use crate::game::enemies::*;
 /// medium - the stores are literal; the roles of the three source words are
 /// not established.
 pub unsafe fn fn_80ad5c40(this: usize) {
-    platform::write_u32(this + 0x6D0, crate::platform::rel(EN65_DAT_80B5C238));
-    platform::write_u32(this + 0x6D4, crate::platform::rel(EN65_DAT_80B5C23C));
-    platform::write_u32(this + 0x6D8, crate::platform::rel(EN65_PTR_80B5C240));
+    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d0(crate::platform::rel(EN65_DAT_80B5C238));
+    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d4(crate::platform::rel(EN65_DAT_80B5C23C));
+    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d8(crate::platform::rel(EN65_PTR_80B5C240));
     call1(EN65_FN_8007F950, (this + 0x5DC) as u32);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x288) as usize, this as u32);
@@ -79,8 +79,8 @@ pub unsafe fn fn_80ad5cd0(this: usize) {
 
     fn_80ad54a0(this);
     let scale = read_f32(crate::platform::rel(0x80B3_0964));
-    let side_left = scale * (platform::read_u8(this + 0x4C2C) as i8 as f32);
-    let side_right = scale * (platform::read_u8(this + 0x4C2D) as i8 as f32);
+    let side_left = scale * (crate::game::layouts::DaEnOP::at(this as usize).unk_4c2c() as i8 as f32);
+    let side_right = scale * (crate::game::layouts::DaEnOP::at(this as usize).unk_4c2d() as i8 as f32);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call3_f64_f64(
         platform::read_u32(vtable + 0x280) as usize,

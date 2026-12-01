@@ -37,24 +37,18 @@ use crate::ui::hud::*;
 /// medium - every load and store is literal; the roles of the two blocks and of
 /// the index are unknown.
 pub unsafe fn fn_8001ff90(this: usize) {
-    let index = platform::read_u32(this + 0x5E4) as usize;
+    let index = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5e4() as usize;
     let primary = TABLE_SCENE_PRIMARY + index * 0xC;
     let secondary = TABLE_SCENE_SECONDARY + index * 0xC;
 
-    platform::write_u32(
-        this + 0x5F8,
-        platform::read_u32(TABLE_SCENE_WORDS_A + index * 4),
-    );
-    platform::write_u32(
-        this + 0x5FC,
-        platform::read_u32(TABLE_SCENE_WORDS_B + index * 4),
-    );
-    platform::write_u32(this + 0x6AC, platform::read_u32(primary));
-    platform::write_u32(this + 0x6B0, platform::read_u32(primary + 4));
-    platform::write_u32(this + 0x6B4, platform::read_u32(primary + 8));
-    platform::write_u32(this + 0x6B8, platform::read_u32(secondary));
-    platform::write_u32(this + 0x6BC, platform::read_u32(secondary + 4));
-    platform::write_u32(this + 0x6C0, platform::read_u32(secondary + 8));
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_5f8(platform::read_u32(TABLE_SCENE_WORDS_A + index * 4));
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_5fc(platform::read_u32(TABLE_SCENE_WORDS_B + index * 4));
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_6ac(platform::read_u32(primary));
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_6b0(platform::read_u32(primary + 4));
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_6b4(platform::read_u32(primary + 8));
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_6b8(platform::read_u32(secondary));
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_6bc(platform::read_u32(secondary + 4));
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_6c0(platform::read_u32(secondary + 8));
 }
 
 /// Builds the `daikonbou` model and its two animation records.
@@ -103,7 +97,7 @@ pub unsafe fn fn_8001fa70(this: usize) {
         p32(S_DAIKONBOU),
         p32(S_G3D_DAIKONBOU_BRRES),
     );
-    platform::write_u32(this + 0x540, archive);
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_540(archive);
 
     let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_DAIKONBOU)));
     platform::call6(
@@ -118,7 +112,7 @@ pub unsafe fn fn_8001fa70(this: usize) {
     platform::call1(FN_80064BF0, p32(this + 0x544));
 
     let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_DAIKONBOU)));
-    platform::write_u32(this + 0x584, *animation);
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_584(*animation);
     platform::call6(
         FN_80166830,
         p32(this + 0x588),
@@ -135,7 +129,7 @@ pub unsafe fn fn_8001fa70(this: usize) {
         p32(this + 0x588),
     );
 
-    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x584));
+    let mut handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnBigPile::at(this as usize).unk_584());
     platform::call5(
         FN_80166BD0,
         p32(this + 0x588),
@@ -152,7 +146,7 @@ pub unsafe fn fn_8001fa70(this: usize) {
     call_f32_2u(FN_80166EF0, rate, p32(this + 0x588), 0);
 
     let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A270, p32(this + 0x540), p32(S_DAIKONBOU)));
-    platform::write_u32(this + 0x5B4, *second);
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_5b4(*second);
     platform::call6(
         FN_80167420,
         p32(this + 0x5B8),
@@ -170,7 +164,7 @@ pub unsafe fn fn_8001fa70(this: usize) {
         p32(this + 0x5B8),
     );
 
-    let mut second_handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5B4));
+    let mut second_handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5b4());
     platform::call5(
         FN_80167800,
         p32(this + 0x5B8),
@@ -333,18 +327,18 @@ pub unsafe fn fn_80020000() -> u32 {
 pub unsafe fn fn_80020020(this: usize) {
     let flags = platform::read_u32(this + 4);
     if (flags >> 0x18) & 3 == 2 {
-        let sum = platform::read_u32(this + 0x5F4).wrapping_add(platform::read_u32(this + 0x5F8));
-        platform::write_u32(this + 0x600, sum);
+        let sum = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4().wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8());
+        crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_600(sum);
         return;
     }
     if (flags >> 0x1B) & 1 == 1 {
-        platform::write_u32(this + 0x600, 0);
-        platform::write_u32(this + 0x604, 0);
+        crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_600(0);
+        crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_604(0);
         return;
     }
-    let base = platform::read_u32(this + 0x5F4);
-    platform::write_u32(this + 0x600, base);
-    platform::write_u32(this + 0x604, base);
+    let base = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4();
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_600(base);
+    crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_604(base);
 }
 
 /// Re-probes or releases every populated slot when the manager word changes.
@@ -447,28 +441,28 @@ pub unsafe fn fn_80020070() {
 pub unsafe fn fn_80020100(this: usize) -> u32 {
     let step;
     if (platform::read_u32(this + 4) >> 0x18) & 3 == 0 {
-        let total = platform::read_u32(this + 0x5FC)
-            .wrapping_add(platform::read_u32(this + 0x5F8))
-            .wrapping_add(platform::read_u32(this + 0x5F0))
-            .wrapping_add(platform::read_u32(this + 0x5F4));
-        let index = platform::read_u32(this + 0x5E4) as usize;
-        let elapsed = platform::read_u32(this + 0x604)
+        let total = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5fc()
+            .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8())
+            .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f0())
+            .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4());
+        let index = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5e4() as usize;
+        let elapsed = crate::game::layouts::DaEnBigPile::at(this as usize).unk_604()
             .wrapping_add(platform::read_u32(SDA_BASE - 0x5480))
             .wrapping_sub(platform::read_u32(TABLE_SCENE_REGISTRY + index * 0x3C + 8));
         step = elapsed % total;
     } else {
-        let total = platform::read_u32(this + 0x5FC)
-            .wrapping_add(platform::read_u32(this + 0x5F8))
-            .wrapping_add(platform::read_u32(this + 0x5F0))
-            .wrapping_add(platform::read_u32(this + 0x5F4));
-        let advanced = platform::read_u32(this + 0x600).wrapping_add(1);
+        let total = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5fc()
+            .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8())
+            .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f0())
+            .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4());
+        let advanced = crate::game::layouts::DaEnBigPile::at(this as usize).unk_600().wrapping_add(1);
         step = advanced % total;
-        platform::write_u32(this + 0x600, step);
+        crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_600(step);
     }
 
     // observed: the segment boundary is tested against the first two lengths,
     // not against the total, so the effect fires at the start of segment 2.
-    if step == platform::read_u32(this + 0x5F4).wrapping_add(platform::read_u32(this + 0x5F8)) {
+    if step == crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4().wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8()) {
         fn_800204d0();
 
         if (platform::read_u32(this + 4) >> 0x10) & 1 != 0 {
@@ -611,10 +605,10 @@ pub unsafe fn fn_800203c0(this: usize, value: usize) {
 /// high - the stack table, the four unsigned `cmpl` interval tests and the `-1`
 /// fallback are literal.
 pub unsafe fn fn_80020440(this: usize, out: usize, value: u32) -> i32 {
-    let first = platform::read_u32(this + 0x5F4);
-    let second = platform::read_u32(this + 0x5F8);
-    let third = platform::read_u32(this + 0x5F0);
-    let fourth = platform::read_u32(this + 0x5FC);
+    let first = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4();
+    let second = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8();
+    let third = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f0();
+    let fourth = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5fc();
 
     let mut bounds = [0u32; 5];
     bounds[1] = first;
@@ -696,6 +690,6 @@ pub unsafe fn fn_800204d0() {
 /// truncation order is inferred from that rendering.
 pub unsafe fn fn_80020640(this: usize, value: u32) -> f32 {
     let full = read_f32(F32_SDA2_7E10);
-    let span = platform::read_u32(this + 0x5FC) as f32;
+    let span = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5fc() as f32;
     full - (full / span) * (value as f32)
 }

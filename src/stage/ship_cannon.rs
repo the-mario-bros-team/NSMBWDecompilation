@@ -39,15 +39,15 @@ use crate::game::bases::*;
 /// high - the countdown, mode branch, both burst targets and the event address
 /// are explicit in the raw words.
 pub unsafe fn fn_80734170(this: usize) {
-    let mut remaining = platform::read_i32(this + 0x63C);
+    let mut remaining = crate::game::layouts::DaShipCannon::at(this as usize).unk_63c();
     if remaining != 0 {
         remaining -= 1;
-        platform::write_i32(this + 0x63C, remaining);
+        crate::game::layouts::DaShipCannon::at(this as usize).set_unk_63c(remaining);
     }
 
     if remaining == 0 {
         if fn_80733d90(this) != 0 {
-            if platform::read_i32(this + 0x640) == 0 {
+            if crate::game::layouts::DaShipCannon::at(this as usize).unk_640() == 0 {
                 // unknown: 0x80733B00 is the alternate burst builder; it has no
                 // Rust body yet, so it is called by address.
                 abi_call1!(crate::platform::rel(0x8073_3B00), this);
@@ -91,31 +91,28 @@ pub unsafe fn fn_80734170(this: usize) {
 /// `addis`/`addi`/`neg` mirror sequence are decoded from the raw words, and the
 /// mirror matches the sibling at [`fn_80733a40`].
 pub unsafe fn fn_80734340(this: usize) {
-    let row = (platform::read_u32(this + 0x634) << 1) & 0xFFFF_FFFE;
+    let row = (crate::game::layouts::DaShipCannon::at(this as usize).unk_634() << 1) & 0xFFFF_FFFE;
     let index = ((row
-        .wrapping_add(platform::read_u8(this + 0x348) as u32)
+        .wrapping_add(crate::game::layouts::DActor::at(this as usize).facing() as u32)
         << 1)
         & 0x1FE) as usize;
 
-    let tilt = (platform::read_u16(this + 0x644) as i16)
+    let tilt = (crate::game::layouts::DaShipCannon::at(this as usize).unk_644() as i16)
         .wrapping_add(platform::read_u16(crate::platform::rel(0x807C_D890) + index) as i16);
-    platform::write_u16(this + 0x644, tilt as u16);
+    crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(tilt as u16);
 
     if (-0x2000..=0x2000).contains(&tilt) {
-        platform::write_u16(this + 0x644, platform::read_u16(crate::platform::rel(0x807C_D7E0) + index));
+        crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(platform::read_u16(crate::platform::rel(0x807C_D7E0) + index));
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0E60));
     }
 
-    if platform::read_u32(this + 0x634) == 1 {
+    if crate::game::layouts::DaShipCannon::at(this as usize).unk_634() == 1 {
         // observed: `addis +1` / `addi -0x8000` / `neg`, i.e. `0x8000 - tilt`
         // after the 16-bit wrap.
-        platform::write_u16(
-            this + 0x646,
-            0x8000u16.wrapping_sub(platform::read_u16(this + 0x644)),
-        );
+        crate::game::layouts::DaShipCannon::at(this as usize).set_unk_646(0x8000u16.wrapping_sub(crate::game::layouts::DaShipCannon::at(this as usize).unk_644()));
     } else {
-        let negated = (platform::read_u16(this + 0x644) as i16).wrapping_neg();
-        platform::write_u16(this + 0x646, negated as u16);
+        let negated = (crate::game::layouts::DaShipCannon::at(this as usize).unk_644() as i16).wrapping_neg();
+        crate::game::layouts::DaShipCannon::at(this as usize).set_unk_646(negated as u16);
     }
 }
 
@@ -155,29 +152,29 @@ pub unsafe fn fn_80734340(this: usize) {
 /// the test, and both table values were read from the image; the mirror
 /// `0x8000 - tilt` matches the translated sibling at `0x80733A40`.
 pub unsafe fn fn_80734240(this: usize) {
-    let delay = platform::read_i32(this + 0x63C);
+    let delay = crate::game::layouts::DaShipCannon::at(this as usize).unk_63c();
     if delay != 0 {
-        platform::write_i32(this + 0x63C, delay - 1);
+        crate::game::layouts::DaShipCannon::at(this as usize).set_unk_63c(delay - 1);
     }
-    if platform::read_i32(this + 0x63C) == 0 {
-        let mode = platform::read_i32(this + 0x634);
-        let slot = ((mode * 2 + platform::read_u8(this + 0x348) as i32) * 2 & 0x1FE) as usize;
+    if crate::game::layouts::DaShipCannon::at(this as usize).unk_63c() == 0 {
+        let mode = crate::game::layouts::DaShipCannon::at(this as usize).unk_634() as i32;
+        let slot = ((mode * 2 + crate::game::layouts::DActor::at(this as usize).facing() as i32) * 2 & 0x1FE) as usize;
 
         let step = platform::read_u16(crate::platform::rel(0x807C_D880) + slot) as i16 as i32;
-        let sum = (platform::read_u16(this + 0x644) as i16 as i32 + step) as u16;
-        platform::write_u16(this + 0x644, sum);
+        let sum = (crate::game::layouts::DaShipCannon::at(this as usize).unk_644() as i16 as i32 + step) as u16;
+        crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(sum);
 
         let tilt = sum as i16 as i32;
         if tilt > 0x25FF || tilt < -0x25FF {
-            platform::write_u16(this + 0x644, platform::read_u16(crate::platform::rel(0x807C_D888) + slot));
+            crate::game::layouts::DaShipCannon::at(this as usize).set_unk_644(platform::read_u16(crate::platform::rel(0x807C_D888) + slot));
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0EE0));
         }
 
-        let tilt = platform::read_u16(this + 0x644) as i16;
+        let tilt = crate::game::layouts::DaShipCannon::at(this as usize).unk_644() as i16;
         if mode == 1 {
-            platform::write_u16(this + 0x646, 0x8000u16.wrapping_sub(tilt as u16));
+            crate::game::layouts::DaShipCannon::at(this as usize).set_unk_646(0x8000u16.wrapping_sub(tilt as u16));
         } else {
-            platform::write_u16(this + 0x646, (tilt as u16).wrapping_neg());
+            crate::game::layouts::DaShipCannon::at(this as usize).set_unk_646((tilt as u16).wrapping_neg());
         }
     }
 }

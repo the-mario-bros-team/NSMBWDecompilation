@@ -56,8 +56,8 @@ use crate::ui::hud::*;
 pub unsafe fn fn_80020910(this: usize, child: usize) {
     if platform::read_u8(child + 0x38C) == 3 {
         let idle = platform::call1(FN_800979B0, p32(child)) == 0;
-        let not_started = platform::read_u8(this + 0x689) == 0;
-        let gated = platform::read_u8(this + 0x67F) != 0;
+        let not_started = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() == 0;
+        let gated = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_67f() != 0;
         if idle && not_started && gated {
             let digit_slot = vtable_method(this, 0x60, 0x6C);
             let digit = platform::read_u8(platform::call1(digit_slot, p32(this)) as usize);
@@ -98,13 +98,13 @@ pub unsafe fn fn_80020910(this: usize, child: usize) {
             if platform::read_u16(child + 8) == 0x3C {
                 let animation = platform::read_u16(child + 0xDCA);
                 if animation == 0xE || animation == 0xB || animation == 1 {
-                    platform::write_u8(this + 0x667, 1);
+                    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_667(1);
                 }
             }
         }
     } else if platform::read_u16(child + 8) == 0x19B
-        && platform::read_u8(this + 0x689) == 0
-        && platform::read_u8(this + 0x67F) != 0
+        && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() == 0
+        && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_67f() != 0
     {
         let slot = vtable_method(this, 0x60, 0x6C);
         let digit = platform::read_u8(platform::call1(slot, p32(this)) as usize);
@@ -162,7 +162,7 @@ pub unsafe fn fn_80020aa0(this: usize, child: usize) -> usize {
         return 0;
     }
 
-    let input = platform::read_u32(this + 0x60C);
+    let input = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_60c();
     let primary = input & 8 != 0;
     let secondary = input & 0x20 != 0;
     if !primary && !secondary {
@@ -170,11 +170,11 @@ pub unsafe fn fn_80020aa0(this: usize, child: usize) -> usize {
     }
 
     if primary {
-        platform::write_u32(this + 0x64C, 1);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_64c(1);
     }
-    if platform::read_u16(this + 0x660) != 0 && platform::read_u8(this + 0x689) == 1 {
-        let mask = platform::read_u8(this + 0x68A);
-        platform::write_u8(this + 0x68A, mask | 2);
+    if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_660() != 0 && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() == 1 {
+        let mask = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68a();
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68a(mask | 2);
     }
 
     let slot = vtable_method(child, 0x60, 0x6C);
@@ -202,7 +202,7 @@ pub unsafe fn fn_80020aa0(this: usize, child: usize) -> usize {
     // observed: `add` with the sign-extended digit, then the fixup stores.
     let record = this.wrapping_add(0x66C).wrapping_add(digit as i32 as isize as usize);
     platform::write_u8(record, digit as u8);
-    platform::write_u8(this + 0x680, 1);
+    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(1);
     crate::game::layouts::DActor::at(this as usize).set_owner_player((digit as u8) as i8);
     this
 }
@@ -250,15 +250,15 @@ pub unsafe fn fn_80020aa0(this: usize, child: usize) -> usize {
 pub unsafe fn fn_80020bf0(this: usize, child: usize) {
     let state = platform::read_u8(child + 0x38C);
     if (state == 1 || state == 2) && child != 0 {
-        if platform::read_u8(this + 0x689) == 0 && platform::read_u16(this + 0x660) != 0 {
+        if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() == 0 && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_660() != 0 {
             let pressed = if platform::call2(FN_80056CF0, p32(child), 0x1C) != 0 {
                 true
             } else {
                 platform::call2(FN_80056CF0, p32(child), 0x1F) != 0
             };
             if pressed {
-                let mask = platform::read_u8(this + 0x68A);
-                platform::write_u8(this + 0x68A, mask | 1);
+                let mask = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68a();
+                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68a(mask | 1);
             }
         }
 
@@ -275,15 +275,15 @@ pub unsafe fn fn_80020bf0(this: usize, child: usize) {
         let idle = mode == 0 || mode == 3;
 
         if platform::call2(FN_80056CF0, p32(child), 0x1F) != 0 {
-            platform::write_u8(this + 0x680, 2);
+            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(2);
         }
 
-        if platform::read_u8(this + 0x68B) != 1 || idle {
+        if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68b() != 1 || idle {
             if platform::call2(FN_80056CF0, p32(child), 0x1C) != 0 {
-                platform::write_u8(this + 0x680, 2);
+                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(2);
             }
         } else if platform::call2(FN_80056CF0, p32(child), 0x1E) != 0 {
-            platform::write_u8(this + 0x680, 2);
+            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(2);
         }
     }
 
@@ -388,16 +388,16 @@ pub unsafe fn fn_80020ea0(this: usize, child: usize) {
 /// high - the virtual chain, the `0xFF` sentinel test and all three stores are
 /// literal in the raw words and the export.
 pub unsafe fn fn_80020ed0(this: usize, child: usize, mode: u8) {
-    platform::write_u8(this + 0x680, 3);
+    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_680(3);
 
     let digit_slot = vtable_method(child, 0x60, 0x6C);
     let digit = platform::read_u8(platform::call1(digit_slot, p32(child)) as usize);
     if digit != 0xFF {
         platform::write_u8(this + 0x670 + digit as usize, digit);
-        platform::write_u8(this + 0x674, digit);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_674(digit);
     }
 
-    platform::write_u8(this + 0x68D, mode);
+    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68d(mode);
 }
 
 /// Consumes a state-`3` child when the owner test accepts it.
@@ -481,16 +481,16 @@ pub unsafe fn fn_80021100(this: usize, _arg2: u32, flag: u8) {
         return;
     }
 
-    let input = platform::read_u32(this + 0x60C);
+    let input = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_60c();
     if (input & 2) != 0 {
-        platform::write_u8(this + 0x67D, 1);
-        platform::write_u8(this + 0x67E, flag);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_67d(1);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_67e(flag);
         return;
     }
     if (input & 0x28) == 0 {
         return;
     }
-    platform::write_u8(this + 0x67F, 1);
+    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_67f(1);
 }
 
 /// Selects the active manager digit group and returns its mode.
@@ -532,44 +532,44 @@ pub unsafe fn fn_80021100(this: usize, _arg2: u32, flag: u8) {
 pub unsafe fn fn_800212c0(this: usize) -> u32 {
     let mut mode: u32 = 0;
 
-    if platform::read_u8(this + 0x67F) != 0 || platform::read_u32(this + 0x64C) != 0 {
-        platform::write_u8(this + 0x694, 0);
+    if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_67f() != 0 || crate::game::layouts::DaEnBlockMain::at(this as usize).unk_64c() != 0 {
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(0);
         for offset in [0x66Cusize, 0x66D, 0x66E, 0x66F] {
             let digit = platform::read_u8(this + offset);
             if digit != 0xFF {
-                platform::write_u8(this + 0x694, digit);
+                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(digit);
                 platform::write_u8(this + 0x284, digit);
             }
         }
-        platform::write_u8(this + 0x68D, 2);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68d(2);
         mode = 1;
-        if platform::read_u32(this + 0x64C) != 0 {
+        if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_64c() != 0 {
             mode = 3;
         }
     }
 
-    let button = platform::read_u8(this + 0x680);
+    let button = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_680();
     if button == 2 {
-        platform::write_u8(this + 0x694, 0);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(0);
         for offset in [0x668usize, 0x669, 0x66A, 0x66B] {
             let digit = platform::read_u8(this + offset);
             if digit != 0xFF {
-                platform::write_u8(this + 0x694, digit);
+                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(digit);
             }
         }
-        platform::write_u8(this + 0x68D, 3);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68d(3);
         mode = 2;
     } else if button == 3 {
-        platform::write_u8(this + 0x694, 0);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(0);
         mode = 1;
-        if platform::read_u32(this + 0x64C) != 0 {
+        if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_64c() != 0 {
             mode = 3;
         }
-        platform::write_u8(this + 0x68D, 2);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_68d(2);
         for offset in [0x670usize, 0x671, 0x672, 0x673] {
             let digit = platform::read_u8(this + offset);
             if digit != 0xFF {
-                platform::write_u8(this + 0x694, digit);
+                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_694(digit);
                 platform::write_u8(this + 0x284, digit);
             }
         }
@@ -609,7 +609,7 @@ pub unsafe fn fn_800212c0(this: usize) -> u32 {
 /// are literal; the original passes the slot byte (not the loop index) in `r4`.
 pub unsafe fn fn_800214f0(this: usize) {
     if read_f32(SDA2_BASE - 0x7DEC) < crate::game::layouts::DBaseActor::at(this as usize).speed().y()
-        && platform::read_u8(this + 0x689) != 1
+        && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() != 1
     {
         for index in 0..4usize {
             if platform::read_u8(this + index + 0x675) == 0 {
@@ -647,7 +647,7 @@ pub unsafe fn fn_800214f0(this: usize) {
 /// high - the body is the same as [`fn_800214f0`] with the alternate callee.
 pub unsafe fn fn_80021600(this: usize) {
     if read_f32(SDA2_BASE - 0x7DEC) < crate::game::layouts::DBaseActor::at(this as usize).speed().y()
-        && platform::read_u8(this + 0x689) != 1
+        && crate::game::layouts::DaEnBlockMain::at(this as usize).unk_689() != 1
     {
         for index in 0..4usize {
             if platform::read_u8(this + index + 0x675) == 0 {
@@ -688,9 +688,9 @@ pub unsafe fn fn_80021600(this: usize) {
 /// literal.
 pub unsafe fn fn_80021740(this: usize) {
     platform::write_u32(this + 0x524, 0x8002_0001);
-    platform::write_u32(this + 0x528, 0xFFFF_9000);
-    platform::write_u32(this + 0x52C, 0x0000_7000);
-    platform::write_u32(this + 0x530, 0x0001_0000);
+    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_528(0xFFFF_9000);
+    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_52c(0x0000_7000);
+    crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_530(0x0001_0000);
     platform::call5(
         FN_8006D090,
         p32(this + 0x1EC),
@@ -772,14 +772,14 @@ pub unsafe fn fn_80021780(this: usize) -> u32 {
 pub unsafe fn fn_800217f0(this: usize) {
     // observed: `b = (+0x68D - 2) & 0xFF`, sign-extended; a negative value is
     // replaced by `1`, and `b * 4` indexes both lift tables.
-    let mut bias = platform::read_u8(this + 0x68D).wrapping_sub(2) as i8;
+    let mut bias = crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d().wrapping_sub(2) as i8;
     if bias < 0 {
         bias = 1;
     }
     let row = bias as usize;
 
     // observed: the third component is chosen before the vectors are built.
-    let z = if platform::read_i32(this + 0x690) == 2 || crate::game::layouts::DActor::at(this as usize).layer() != 0 {
+    let z = if (crate::game::layouts::DaEnBlockMain::at(this as usize).unk_690() as i32) == 2 || crate::game::layouts::DActor::at(this as usize).layer() != 0 {
         platform::read_f32(F32_SDA2_BURST_Z_ALT)
     } else {
         platform::read_f32(F32_SDA2_BURST_Z)
@@ -1382,7 +1382,7 @@ pub unsafe fn fn_800221e0(this: usize, mode: i32) {
 
     let players = platform::call1(FN_80022390, p32(this)) as i32 + 1;
     if players == 1 {
-        platform::write_i32(this + 0x650, mode);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_650(mode);
         return;
     }
 
@@ -1398,7 +1398,7 @@ pub unsafe fn fn_800221e0(this: usize, mode: i32) {
     // observed: the zero mode becomes `9` only after the ready-player scan.
     let mode = if mode == 0 { 9 } else { mode };
     if ready == 0 {
-        platform::write_i32(this + 0x650, mode);
+        crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_650(mode);
         return;
     }
     let mut written = 0usize;
@@ -1668,7 +1668,7 @@ pub unsafe fn fn_80022490(
 /// surrounding sound block, and the pair of `0x80066740`/`0x800667B0` calls is
 /// reproduced without knowing whether they drive rumble or a camera shake.
 pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
-    if platform::read_u32(this + 0x648) != 0 {
+    if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_648() != 0 {
         return;
     }
 
@@ -1711,11 +1711,11 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
     match state {
         0xC => {
             fn_800223c0(this, 0);
-            platform::write_u32(this + 0x648, 1);
+            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
         }
         0xD => {
             platform::call1(W203_FN_800217F0, p32(this));
-            platform::write_u32(this + 0x648, 1);
+            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
         }
         5 => {
             let mut position = crate::platform::GuestLocal::new([
@@ -1727,7 +1727,7 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
             let mut vector = crate::platform::GuestLocal::new([0u32; 2]);
             let vector_ptr = vector.as_mut_ptr() as usize;
 
-            if platform::read_u8(this + 0x68D) == 2 {
+            if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d() == 2 {
                 // observed: `lfs`/`fadds`/`stfs` on the y word at `+0xB0`.
                 platform::write_f32(
                     position_ptr + 4,
@@ -1756,16 +1756,16 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
                     0,
                 );
             }
-            platform::write_u32(this + 0x648, 1);
+            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
         }
         0xA => {
             platform::call3(
                 W203_FN_80021A20,
                 p32(this),
                 1,
-                platform::read_u8(this + 0x68D) as u32,
+                crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d() as u32,
             );
-            platform::write_u32(this + 0x648, 1);
+            crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
         }
         _ => {
             let mut role = platform::read_u8(info + 0x15);
@@ -1778,7 +1778,7 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
                 platform::read_f32(W203_F32_ZERO),
             ]);
             let position_ptr = position.as_mut_ptr() as usize;
-            if platform::read_u32(this + 0x690) == 2
+            if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_690() == 2
                 || crate::game::layouts::DActor::at(this as usize).layer() != 0
             {
                 platform::write_f32(position_ptr + 8, platform::read_f32(W203_F32_DEPTH));
@@ -1791,7 +1791,7 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
 
             let owner_bits = (platform::read_u8(info + 0xC) as u32) << 16;
             let mut mask = if role == 0 {
-                ((platform::read_u8(this + 0x68D) as u32) << 18)
+                ((crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d() as u32) << 18)
                     | owner_bits
                     | state
                     | high
@@ -1826,7 +1826,7 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
             );
 
             if state != 4 {
-                platform::write_u32(this + 0x648, 1);
+                crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
             }
         }
     }

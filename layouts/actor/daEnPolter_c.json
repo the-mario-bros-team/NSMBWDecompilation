@@ -1,0 +1,50 @@
+{
+  "name": "daEnPolter_c",
+  "base": "dEn_c",
+  "size": 1736,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1672,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_688"
+    },
+    {
+      "offset": 1692,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_69c"
+    },
+    {
+      "offset": 1696,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6a0"
+    },
+    {
+      "offset": 1712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b0"
+    },
+    {
+      "offset": 1722,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6ba"
+    },
+    {
+      "offset": 1724,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6bc"
+    }
+  ]
+}

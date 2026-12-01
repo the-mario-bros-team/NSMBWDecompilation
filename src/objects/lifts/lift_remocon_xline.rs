@@ -806,30 +806,30 @@ pub unsafe fn fn_806d3c20(this: usize) {
         if abi_call2!(
             crate::platform::rel(0x806D_3900),
             this,
-            (platform::read_u8(this + 0x430) as i8 as i32) as u32
+            (crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8 as i32) as u32
         ) != 0
         {
-            platform::write_u8(this + 0x430, 0xFF);
+            crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(0xFF);
         }
     } else {
-        let slot = platform::read_u8(this + 0x430) as i8;
+        let slot = crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8;
         let bit = platform::read_u8((crate::platform::rel(0x807C_B608u32) as isize + slot as isize) as usize);
         if (mask & bit) == 0
             && slot != -1
             && abi_call1!(crate::platform::rel(0x806D_3900), this) != 0
         {
-            platform::write_u8(this + 0x430, 0xFF);
+            crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(0xFF);
         }
-        if (platform::read_u8(this + 0x430) as i8) < 0 {
-            platform::write_u8(this + 0x430, *slot_out);
+        if (crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8) < 0 {
+            crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(*slot_out);
             abi_call1!(crate::platform::rel(0x806D_39E0), this);
         }
-        if platform::read_u8(this + 0x430) as i8 == *slot_out as i8 {
-            platform::write_u16(this + 0x750, 1);
+        if crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8 == *slot_out as i8 {
+            crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_750(1);
         }
     }
 
-    if (platform::read_u8(this + 0x430) as i8) < 0 || platform::read_u8(this + 0x772) == 0 {
+    if (crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8) < 0 || crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_772() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_B5C8)));
         abi_call2!(crate::platform::rel(0x806D_3840), this, 0);
         return;
@@ -874,11 +874,8 @@ pub unsafe fn fn_806d3c20(this: usize) {
     }
 
     let scaled = (crate::game::layouts::DBaseActor::at(this as usize).speed().x() * platform::read_f32(crate::platform::rel(0x807C_B618))) as i32;
-    platform::write_u16(this + 0x764, scaled as u16);
-    platform::write_u16(
-        this + 0x762,
-        (platform::read_u16(this + 0x762) as i16).wrapping_add(scaled as i16) as u16,
-    );
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_764(scaled as u16);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_762((crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_762() as i16).wrapping_add(scaled as i16) as u16);
     abi_call1!(crate::platform::rel(0x806D_3AC0), this);
 }
 
@@ -924,7 +921,7 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(1.0);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(1.0);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(1.0);
-    platform::write_u32(this + 0x748, 0);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_748(0);
 
     // observed: bits 0..3 through the standard biased u32 ladder; the value is
     // at most 15 so the round trip is exact.
@@ -933,9 +930,9 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
         * (platform::read_f32(crate::platform::rel(0x807C_B5A8)) + count);
     let scale = (platform::read_f32(crate::platform::rel(0x807C_B5B0)) as f64) * -(span as f64)
         - platform::read_f32(crate::platform::rel(0x807C_B5B8)) as f64;
-    platform::write_f32(this + 0x774, scale as f32);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_774(scale as f32);
 
-    platform::write_u8(this + 0x41A, platform::read_u8(0x8042_9D28));
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_41a(platform::read_u8(0x8042_9D28));
 
     call_f64x4_u32x5(
         0x800D_B180,
@@ -950,8 +947,8 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
         0u32,
     );
 
-    platform::write_f32(this + 0x438, platform::read_f32(this + 0x774));
-    platform::write_u32(this + 0x434, 1);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_438(crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_774());
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_434(1);
 
     if (packed & 0x10_0000) != 0 {
         let global = platform::read_u32(0x8042_9F7C) as usize;
@@ -960,8 +957,8 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
         }
     }
 
-    platform::write_u8(this + 0x430, 0xFF);
-    platform::write_u32(this + 0x43C, 0);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(0xFF);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_43c(0);
     crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_B5C8)));
     crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_B5C8)));
     crate::game::layouts::DActor::at(this as usize).visible_size().set_x(platform::read_f32(crate::platform::rel(0x807C_B5CC)));
@@ -969,23 +966,23 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
     abi_call1!(0x800D_AE80, this + 0x3D0);
 
-    platform::write_u8(this + 0x770, platform::read_u8(this + 0x770) & 0x7F);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_770(crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_770() & 0x7F);
 
     let variant_a = (packed >> 4) & 3;
     if variant_a == 0 {
-        platform::write_u8(this + 0x76A, 1);
+        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76a(1);
     } else if variant_a == 1 {
-        platform::write_u8(this + 0x76A, platform::read_u8(0x8042_9CA0));
+        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76a(platform::read_u8(0x8042_9CA0));
     }
-    platform::write_u32(this + 0x748, (packed >> 8) & 1);
-    platform::write_u8(this + 0x76E, 0);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_748((packed >> 8) & 1);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76e(0);
 
     let variant_b = (packed >> 12) & 3;
-    platform::write_u8(this + 0x76B, variant_b as u8);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76b(variant_b as u8);
     if variant_b == 2 {
-        platform::write_u8(this + 0x76C, 1);
+        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76c(1);
     } else if variant_b == 3 {
-        platform::write_u8(this + 0x76C, platform::read_u8(0x8042_9CA0));
+        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76c(platform::read_u8(0x8042_9CA0));
     }
 
     let mut nibble = (packed >> 16) & 0xF;
@@ -993,10 +990,10 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
         nibble = 5;
     }
     let half = (nibble << 6) as u16;
-    platform::write_u16(this + 0x766, half);
-    platform::write_u16(this + 0x768, half);
-    platform::write_u8(this + 0x76D, 0);
-    platform::write_u8(this + 0x76F, 0);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_766(half);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_768(half);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76d(0);
+    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76f(0);
 
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
@@ -1048,7 +1045,7 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
 /// # Confidence
 /// high - `lbz`+`extsb`, the four literals and the tail branch are literal.
 pub unsafe fn fn_806d38d0(this: usize) -> u32 {
-    let id = platform::read_u8(this + 0x430) as i8 as i32;
+    let id = crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8 as i32;
     abi_call6!(
         0x800D_8B00,
         platform::read_u32(0x8042_A008),
@@ -1088,11 +1085,11 @@ pub unsafe fn fn_806d38d0(this: usize) -> u32 {
 /// high - the tail branch `b 0x800B3600` at `0x806D3B34` and the `cmpwi
 /// cr0,0,r0,13` gate are literal.
 pub unsafe fn fn_806d3ac0(this: usize) {
-    let slot = platform::read_u8(this + 0x430) as i8;
+    let slot = crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8;
     let mut release = false;
     if slot == -1 {
-        platform::write_u32(this + 0x75C, 0);
-    } else if platform::read_u32(this + 0x75C) != 0 {
+        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_75c(0);
+    } else if crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_75c() != 0 {
         let players = platform::read_u32(0x8042_A320) as usize;
         let record = players + slot as i32 as usize * 0x23C;
         if platform::read_u8(record + 0x381) == 0 {

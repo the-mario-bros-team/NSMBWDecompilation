@@ -43,7 +43,7 @@ pub unsafe fn fn_80b0f760(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(crate::platform::rel(EN115_DAT_80B31F80)));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31FAC)));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(read_f32(crate::platform::rel(EN115_DAT_80B31F80)));
-    platform::write_u32(this + 0x5F4, 1);
+    crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f4(1);
 }
 
 /// Water-wave timered state machine.
@@ -75,12 +75,12 @@ pub unsafe fn fn_80b0f760(this: usize) {
 pub unsafe fn fn_80b0f800(this: usize) {
     let stage = platform::read_u32(W130_PTR_80429DD0) as usize;
 
-    if platform::read_u32(this + 0x5F0) != 0 {
+    if crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f0() != 0 {
         // 0x80B0F828: tick the countdown and keep the slot glued to the surface.
-        platform::write_u32(this + 0x5F0, platform::read_u32(this + 0x5F0) - 1);
+        crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f0(crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f0() - 1);
         let surface = read_f32(stage + 0x8FEC4);
-        write_f32(this + 0x5FC, read_f32(crate::platform::rel(W130_DAT_80B31FB0)) + surface);
-        let vtable = platform::read_u32(this + 0x604) as usize;
+        crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(W130_DAT_80B31FB0)) + surface);
+        let vtable = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_604() as usize;
         let _ = call4_f64(
             platform::read_u32(vtable + 0xB0) as usize,
             surface as f64,
@@ -95,28 +95,28 @@ pub unsafe fn fn_80b0f800(this: usize) {
 
     // 0x80B0F884: the two-state selector at `+0x5EC`.
     let mut event = 0u32;
-    let state = platform::read_u32(this + 0x5EC) as i32;
+    let state = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5ec() as i32;
     if state == 0 {
         if read_f32(crate::platform::rel(W130_DAT_80B31FB4)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= read_f32(stage + 0x8FEC4) {
-            platform::write_u32(this + 0x5EC, 1);
+            crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5ec(1);
             event = 1;
         }
     } else if state == 1
         && crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(W130_DAT_80B31F80))
         && read_f32(crate::platform::rel(W130_DAT_80B31FB8)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < read_f32(stage + 0x8FEC4)
     {
-        platform::write_u32(this + 0x5EC, 2);
+        crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5ec(2);
         event = 2;
     }
 
     if event != 0 {
         // 0x80B0F914: arm the effect record and pick the sound/water arm.
-        platform::write_u32(this + 0x5F0, 0x50);
+        crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f0(0x50);
         let surface = read_f32(stage + 0x8FEC4);
-        platform::write_u32(this + 0x5F8, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
-        write_f32(this + 0x5FC, read_f32(crate::platform::rel(W130_DAT_80B31FB0)) + surface);
-        platform::write_u32(this + 0x600, platform::read_u32(crate::platform::rel(W130_DAT_80B31FBC)));
-        let vtable = platform::read_u32(this + 0x604) as usize;
+        crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f8(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits()));
+        crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(W130_DAT_80B31FB0)) + surface);
+        crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_600(platform::read_u32(crate::platform::rel(W130_DAT_80B31FBC)));
+        let vtable = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_604() as usize;
         let _ = call6(
             platform::read_u32(vtable + 0xA0) as usize,
             (this + 0x604) as u32,
@@ -129,14 +129,14 @@ pub unsafe fn fn_80b0f800(this: usize) {
 
         let sound = platform::read_u32(W130_PTR_80429D5C);
         let (slot, id, mode) = if event == 1 { (0, 0x1DB, 7) } else { (1, 0x1DC, 6) };
-        platform::write_u32(this + 0x5F4, slot);
+        crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f4(slot);
         let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(W130_FN_8006A4B0, record.as_mut_ptr() as u32, (this + 0x5F8) as u32);
         call4(W130_FN_80197F00, sound, id, record.as_ptr() as u32, 0);
         let _ = call2_f64_2u32(
             W130_FN_80078410,
-            read_f32(this + 0x5F8) as f64,
-            read_f32(this + 0x5FC) as f64,
+            crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f8() as f64,
+            crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5fc() as f64,
             stage as u32,
             mode,
         );

@@ -936,7 +936,7 @@ pub unsafe fn fn_80658080(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_8928))); // -0.15
-    platform::write_u16(this + 0x5F4, 0);
+    crate::game::layouts::DaBombJrC::at(this as usize).set_unk_5f4(0);
     crate::game::layouts::DEn::at(this as usize).set_timer_0(800);
 }
 
@@ -984,7 +984,7 @@ pub unsafe fn fn_806583e0(this: usize) {
     let facing = platform::read_u8(0x8042_C1A0 + index) as i8;
 
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(facing as f32 * platform::read_f32(crate::platform::rel(0x807C_8930)));
-    platform::write_u16(this + 0x5F6, (step as i32 as i16) as u16);
+    crate::game::layouts::DaBombJrC::at(this as usize).set_unk_5f6((step as i32 as i16) as u16);
 }
 
 /// Runs the model's `+0x298` slot and retires the 14 deferred bytes on state 2.
@@ -1121,7 +1121,7 @@ pub unsafe fn fn_80658690(this: usize) {
     abi_call3!(
         0x8015_F4F0,
         this + 0x5F4,
-        platform::read_u16(this + 0x5F6) as i16,
+        crate::game::layouts::DaBombJrC::at(this as usize).unk_5f6() as i16,
         0x30
     );
 
@@ -1130,7 +1130,7 @@ pub unsafe fn fn_80658690(this: usize) {
     } else {
         platform::read_f32(crate::platform::rel(0x807C_899C)) // -1.0
     };
-    let amount = (rate as i32 as i16 as i32) * (platform::read_u16(this + 0x5F4) as i16 as i32);
+    let amount = (rate as i32 as i16 as i32) * (crate::game::layouts::DaBombJrC::at(this as usize).unk_5f4() as i16 as i32);
     let current = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z(((current - (amount as i16 as i32)) as i16 as u16) as i16);
 

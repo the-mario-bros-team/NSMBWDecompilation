@@ -123,12 +123,12 @@ pub unsafe fn fn_806db6e0(this: usize) {
     // observed: the C keeps fourteen words here, but only the first four can be
     // written because the index is a player slot byte.
     let mut flags = [0u32; 14];
-    platform::write_u8(this + 0x588, 0);
-    platform::write_u32(this + 0x56C, 0);
-    platform::write_f32(this + 0x57C, platform::read_f32(crate::platform::rel(0x807C_B8E8)));
+    crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_588(0);
+    crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(0);
+    crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_57c(platform::read_f32(crate::platform::rel(0x807C_B8E8)));
     fn_806db9d0(this);
 
-    let mut node = platform::read_u32(this + 0x500) as usize;
+    let mut node = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_500() as usize;
     while node != 0 {
         let rider = platform::read_u32(node + 4) as usize;
         let kind = platform::read_u8(rider + 0x38C);
@@ -138,20 +138,20 @@ pub unsafe fn fn_806db6e0(this: usize) {
             // `0xFFFFFFFF` in the C.
             let index = platform::read_u8(pointer) as i8;
             if index == -1 {
-                let count = platform::read_u32(this + 0x56C) + 1;
-                platform::write_u32(this + 0x56C, count);
+                let count = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_56c() + 1;
+                crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(count);
             } else {
-                let base = platform::read_u32(this + 0x56C);
-                platform::write_u32(this + 0x56C, base + 1);
+                let base = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_56c();
+                crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(base + 1);
                 if kind == 2 {
-                    platform::write_u32(this + 0x56C, base + 2);
+                    crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(base + 2);
                     if abi_call1!(0x8016_2D00, platform::read_u32(rider + 0x1520)) != 0 {
-                        let count = platform::read_u32(this + 0x56C) + 1;
-                        platform::write_u32(this + 0x56C, count);
+                        let count = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_56c() + 1;
+                        crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(count);
                     }
                 } else if actor_method0(rider, 0x3C8) != 0 {
-                    let count = platform::read_u32(this + 0x56C) + 1;
-                    platform::write_u32(this + 0x56C, count);
+                    let count = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_56c() + 1;
+                    crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(count);
                 }
 
                 let plain = abi_call2!(0x8005_6CF0, rider, 0x1C) == 0
@@ -165,14 +165,14 @@ pub unsafe fn fn_806db6e0(this: usize) {
                 }
             }
         } else {
-            let count = platform::read_u32(this + 0x56C) + 1;
-            platform::write_u32(this + 0x56C, count);
+            let count = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_56c() + 1;
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(count);
         }
 
-        platform::write_u8(this + 0x588, 1);
+        crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_588(1);
         let distance = platform::read_f32(node + 0x24);
-        let span = platform::read_f32(this + 0x57C) + (distance - platform::read_f32(this + 0x578));
-        platform::write_f32(this + 0x57C, span);
+        let span = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_57c() + (distance - crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_578());
+        crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_57c(span);
         node = platform::read_u32(node + 0xC) as usize;
     }
 
@@ -193,22 +193,22 @@ pub unsafe fn fn_806db6e0(this: usize) {
 
     if change != 0 {
         if change == 2 {
-            let frame = platform::read_u16(this + 0x4C8).wrapping_add(0x100);
-            platform::write_u16(this + 0x4C8, frame);
-            let second = platform::read_u16(this + 0x4DC).wrapping_add(0x80);
-            platform::write_u16(this + 0x4DC, second);
-            platform::write_u16(this + 0x4CC, 0x20);
-            platform::write_u16(this + 0x4E0, 4);
+            let frame = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_4c8().wrapping_add(0x100);
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4c8(frame);
+            let second = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_4dc().wrapping_add(0x80);
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4dc(second);
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4cc(0x20);
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4e0(4);
         } else {
-            let frame = platform::read_u16(this + 0x4C8).wrapping_add(0x80);
-            platform::write_u16(this + 0x4C8, frame);
-            let second = platform::read_u16(this + 0x4DC).wrapping_add(0x40);
-            platform::write_u16(this + 0x4DC, second);
-            platform::write_u16(this + 0x4CC, 0x10);
-            platform::write_u16(this + 0x4E0, 0x10);
+            let frame = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_4c8().wrapping_add(0x80);
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4c8(frame);
+            let second = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_4dc().wrapping_add(0x40);
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4dc(second);
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4cc(0x10);
+            crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4e0(0x10);
         }
-        platform::write_u16(this + 0x4D0, 0x100);
-        platform::write_u16(this + 0x4E4, 0x80);
+        crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4d0(0x100);
+        crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_4e4(0x80);
     }
 }
 
@@ -414,7 +414,7 @@ pub unsafe fn fn_806dbb80(this: usize) {
 /// in `r3`.
 pub unsafe fn fn_806dbbd0(this: usize) {
     abi_call1!(crate::platform::rel(0x806D_B6E0), this);
-    platform::write_u16(this + 0x530, crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
+    crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_530(crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
     vmethod0(this + 0x4F0, 0xC);
 }
 

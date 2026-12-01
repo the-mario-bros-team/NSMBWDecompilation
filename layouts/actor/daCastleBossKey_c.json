@@ -1,0 +1,32 @@
+{
+  "name": "daCastleBossKey_c",
+  "base": "dEn_c",
+  "size": 2416,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ac"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1520,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5f0"
+    }
+  ]
+}

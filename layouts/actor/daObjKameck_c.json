@@ -1,0 +1,80 @@
+{
+  "name": "daObjKameck_c",
+  "base": "dEn_c",
+  "size": 5664,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1672,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_688"
+    },
+    {
+      "offset": 1684,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_694"
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6a4"
+    },
+    {
+      "offset": 1704,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6a8"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6ac"
+    },
+    {
+      "offset": 1968,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b0"
+    },
+    {
+      "offset": 2556,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_9fc"
+    },
+    {
+      "offset": 5596,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_15dc"
+    },
+    {
+      "offset": 5640,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1608"
+    },
+    {
+      "offset": 5648,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1610"
+    },
+    {
+      "offset": 5652,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1614"
+    }
+  ]
+}

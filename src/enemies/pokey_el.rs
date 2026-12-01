@@ -302,12 +302,12 @@ pub unsafe fn fn_80afdac0(this: usize) {
 
     // observed: `0x80B317CC` = 8.0 and `0x80B317F0` = 16.0; the `+0x608` word is
     // converted through the `2^52 + 2^31` bias.
-    let offset = platform::read_u32(this + 0x608) as i32 as f32;
+    let offset = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_608() as i32 as f32;
     let y_target = 8.0 + read_f32(player + 0xB0) + 16.0 * offset;
 
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < y_target {
-        if platform::read_u32(this + 0x5D8) == 0 {
-            let index = platform::read_u32(this + 0x5D4) as i32;
+        if crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5d8() == 0 {
+            let index = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5d4() as i32;
             if index >= 0 {
                 let mut pos = crate::platform::GuestLocal::new( [0.0f32; 3]);
                 let _ = call2(
@@ -327,22 +327,22 @@ pub unsafe fn fn_80afdac0(this: usize) {
             }
         }
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(y_target);
-        platform::write_u32(this + 0x5D8, 1);
+        crate::game::layouts::DaEnSanboEl::at(this as usize).set_unk_5d8(1);
     } else {
         // observed: bit 0 of `+0x608` selects the bank direction.
-        let bank = read_i16(this + 0x5CA);
-        let bank = if platform::read_u32(this + 0x608) & 1 == 0 {
+        let bank = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5ca() as i16;
+        let bank = if crate::game::layouts::DaEnSanboEl::at(this as usize).unk_608() & 1 == 0 {
             bank.wrapping_sub(0xE00)
         } else {
             bank.wrapping_add(0xE00)
         };
-        platform::write_u16(this + 0x5CA, bank as u16);
+        crate::game::layouts::DaEnSanboEl::at(this as usize).set_unk_5ca(bank as u16);
         let sway = w141_sin16(bank as u16 as f32 * (1.0 / 256.0));
-        let x = read_i16(this + 0x5CC) as f32 + 3072.0 * sway;
+        let x = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5cc() as f32 + 3072.0 * sway;
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((x as i32 as i16 as u16) as i16);
     }
 
-    if arrived != 0 && platform::read_u32(this + 0x5D8) != 0 {
+    if arrived != 0 && crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5d8() != 0 {
         w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W141_MSG_80B78048));
     }
 }
@@ -383,7 +383,7 @@ pub unsafe fn fn_80afd910(this: usize) {
     let _ = call1(W141_FN_8006CDE0, this as u32);
     let _ = call1(W141_FN_800955F0, this as u32);
 
-    let offset = platform::read_u32(this + 0x608) as i32 as f32;
+    let offset = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_608() as i32 as f32;
     let y_target = 8.0 + read_f32(player + 0xB0) + 16.0 * offset;
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < y_target {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(y_target);
@@ -392,10 +392,10 @@ pub unsafe fn fn_80afd910(this: usize) {
     // observed: `player+0x52C` is doubled for the `i16` table; a non-zero
     // `+0x604` selects the second table and clips `(+0x604 - 1) & 3` to a row.
     let side = platform::read_u32(player + 0x52C) as usize;
-    let target = if platform::read_u32(this + 0x604) == 0 {
+    let target = if crate::game::layouts::DaEnSanboEl::at(this as usize).unk_604() == 0 {
         read_i16(crate::platform::rel(W141_TABLE_80B31750) + side * 2) as i32
     } else {
-        let row = (platform::read_u32(this + 0x604) - 1) & 3;
+        let row = (crate::game::layouts::DaEnSanboEl::at(this as usize).unk_604() - 1) & 3;
         read_i16(crate::platform::rel(W141_TABLE_80B31758) + row as usize * 4 + side * 2) as i32
     };
     let _ = call3(
@@ -405,16 +405,16 @@ pub unsafe fn fn_80afd910(this: usize) {
         0x100,
     );
 
-    let bank = read_i16(this + 0x5CA);
-    let bank = if platform::read_u32(this + 0x608) & 1 != 0 {
+    let bank = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5ca() as i16;
+    let bank = if crate::game::layouts::DaEnSanboEl::at(this as usize).unk_608() & 1 != 0 {
         bank.wrapping_add(0x800)
     } else {
         bank.wrapping_sub(0x800)
     };
-    platform::write_u16(this + 0x5CA, bank as u16);
+    crate::game::layouts::DaEnSanboEl::at(this as usize).set_unk_5ca(bank as u16);
 
     let sway = w141_sin16(bank as u16 as f32 * (1.0 / 256.0));
-    let x = read_i16(this + 0x5CC) as f32 + 1536.0 * sway;
+    let x = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5cc() as f32 + 1536.0 * sway;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((x as i32 as i16 as u16) as i16);
 }
 
@@ -455,11 +455,11 @@ pub unsafe fn fn_80afdd50(this: usize) {
     let height = read_f32(crate::platform::rel(W143_F32_80B317CC))
         + read_f32(child + 0xB0)
         + read_f32(crate::platform::rel(W143_F32_80B317F0))
-            * (platform::read_u32(this + 0x608) as i32 as f32);
+            * (crate::game::layouts::DaEnSanboEl::at(this as usize).unk_608() as i32 as f32);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(height);
 
     let index = platform::read_u32(child + 0x52C) as usize;
-    let mode = platform::read_u32(this + 0x604);
+    let mode = crate::game::layouts::DaEnSanboEl::at(this as usize).unk_604();
     let target = if mode == 0 {
         read_i16(crate::platform::rel(W141_TABLE_80B31750) + index * 2) as i32
     } else {
@@ -468,10 +468,10 @@ pub unsafe fn fn_80afdd50(this: usize) {
     };
     let _ = call3(W141_FN_8015F4F0, (this + 0x5CC) as u32, target as u32, 0x100);
 
-    let spin = read_i16(this + 0x5CA).wrapping_add(0x800);
-    platform::write_u16(this + 0x5CA, spin as u16);
+    let spin = (crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5ca() as i16).wrapping_add(0x800);
+    crate::game::layouts::DaEnSanboEl::at(this as usize).set_unk_5ca(spin as u16);
     let angle = (spin as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B317C8));
-    let pitch = (read_i16(this + 0x5CC) as f32)
+    let pitch = (crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5cc() as f32)
         + read_f32(crate::platform::rel(W143_F32_80B317F4)) * w141_sin16(angle);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((pitch as i32 as u16) as i16);
 }

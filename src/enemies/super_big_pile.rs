@@ -52,7 +52,7 @@ use crate::ui::hud::*;
 /// to the neighbouring bodies and the literal `li r3,1` are all explicit.
 pub unsafe fn fn_8003ccc0(this: usize) -> u32 {
     let query = vtable_method(this, 0x60, 0x2E0);
-    platform::write_u32(this + 0x694, platform::call1(query, p32(this)));
+    crate::game::layouts::DaEnSuperBigPile::at(this as usize).set_unk_694(platform::call1(query, p32(this)));
 
     let reset = vtable_method(this + 0x394, 0x00, 0x10);
     platform::call1(reset, p32(this + 0x394));

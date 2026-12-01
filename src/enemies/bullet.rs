@@ -302,7 +302,7 @@ pub unsafe fn fn_8001e400(this: usize, hit: usize) -> u32 {
 pub unsafe fn fn_8001e520(this: usize) -> u32 {
     // observed 0x8001E548: `lbz +0x348; xori 1`.
     let flag = (crate::game::layouts::DActor::at(this as usize).facing() ^ 1) as u32;
-    platform::write_u32(this + 0x3F0, flag);
+    crate::game::layouts::DaBullet::at(this as usize).set_unk_3f0(flag);
 
     let mut scale = crate::platform::GuestLocal::new( [0.0f32; 3]);
     scale[0] = read_f32(SDA_ACTOR_SCALE_X) * read_f32(SDA_SIGN_TABLE + flag as usize * 4);
@@ -312,7 +312,7 @@ pub unsafe fn fn_8001e520(this: usize) -> u32 {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let set_scale = platform::read_u32(vtable + 0x150) as usize;
     let _ = call3(set_scale, this as u32, scale.as_mut_ptr() as u32, 0x600);
-    platform::write_u32(this + 0x3F4, 1);
+    crate::game::layouts::DaBullet::at(this as usize).set_unk_3f4(1);
     1
 }
 

@@ -1,0 +1,20 @@
+{
+  "name": "daEnRedcoin_c",
+  "base": "dEn_c",
+  "size": 1704,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68c"
+    }
+  ]
+}

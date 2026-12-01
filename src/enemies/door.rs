@@ -147,13 +147,13 @@ pub unsafe fn fn_8002ac00(key: u32) {
 /// `this.pos - source.pos`, i.e. the direction *to* the reference actor.
 /// `This`'s `+0x5BC` is a plain word copy of `source[+0x00]`, not a float.
 pub unsafe fn fn_8002ac40(this: usize, source: usize) {
-    platform::write_u32(this + 0x5BC, platform::read_u32(source));
+    crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5bc(platform::read_u32(source));
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(source + 0xAC);
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(source + 0xB0);
     let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z() - read_f32(source + 0xB4);
-    write_f32(this + 0x5C0, x);
-    write_f32(this + 0x5C4, y);
-    write_f32(this + 0x5C8, z);
+    crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5c0(x);
+    crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5c4(y);
+    crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5c8(z);
 }
 
 /// Advances the orbit angle and rotates the stored offset onto the position.
@@ -206,15 +206,15 @@ pub unsafe fn fn_8002ac40(this: usize, source: usize) {
 pub unsafe fn fn_8002ac90(this: usize, reference: usize) {
     // observed: `lha`/`sth` pair, so the angle stays a 16-bit quantity.
     let phase = platform::read_u16(reference + 0x104).wrapping_add(0x4000);
-    let bias = platform::read_u16(this + 0x5D8);
+    let bias = crate::game::layouts::DaEnDoor::at(this as usize).unk_5d8();
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((phase.wrapping_add(bias)) as i16);
 
     let argument = phase as f32 * platform::read_f32(F32_SDA2_7CB8_A);
     let cosine = call_f32_f32_a(FN_80237C40_A, argument);
     let sine = call_f32_f32_a(FN_80237BD0_A, argument);
 
-    let dx = read_f32(this + 0x5C0);
-    let dy = read_f32(this + 0x5C4);
+    let dx = crate::game::layouts::DaEnDoor::at(this as usize).unk_5c0();
+    let dy = crate::game::layouts::DaEnDoor::at(this as usize).unk_5c4();
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x + (dx * cosine - dy * sine));
@@ -245,7 +245,7 @@ pub unsafe fn fn_8002ac90(this: usize, reference: usize) {
 /// `mr r3,r30` / `mr r4,r31` / `bl 0x8002ac90` / `mr r3,r31` are literal, and
 /// the result register is returned unchanged on both arms.
 pub unsafe fn fn_8002ad70(this: usize) -> usize {
-    let reference = platform::call1(FN_80162D00_A, platform::read_u32(this + 0x5BC)) as usize;
+    let reference = platform::call1(FN_80162D00_A, crate::game::layouts::DaEnDoor::at(this as usize).unk_5bc()) as usize;
     if reference != 0 {
         fn_8002ac90(this, reference);
     }
@@ -377,7 +377,7 @@ pub unsafe fn fn_8002afd0(this: usize) {
 /// `lwz r12`+`addi r3`+`bcctr` sequences are literal.
 pub unsafe fn fn_8002b110(this: usize) -> u32 {
     let current = call0_r(FN_8016A5D0_A);
-    if platform::read_u32(this + 0x538) != current {
+    if crate::game::layouts::DaEnDoor::at(this as usize).unk_538() != current {
         platform::call1(vtable_method(this, 0x584, 0x10), p32(this + 0x584));
         platform::call1(vtable_method(this, 0x544, 0x10), p32(this + 0x544));
     }
@@ -513,7 +513,7 @@ pub unsafe fn fn_8002b3c0(this: usize) -> u32 {
         p32(owner),
         p32(DAT_80353010_A),
     );
-    if answer != 0 && platform::read_u32(this + 0x5CC) == 1 {
+    if answer != 0 && crate::game::layouts::DaEnDoor::at(this as usize).unk_5cc() == 1 {
         1
     } else {
         0
@@ -578,8 +578,8 @@ pub unsafe fn fn_8002b490(this: usize) {
 pub unsafe fn fn_8002b510(this: usize) {
     platform::call1(vtable_method(this, 0x544, 0x1C), p32(this + 0x544));
     if platform::call1(FN_80169020, p32(this + 0x584)) != 0 {
-        platform::write_u32(this + 0x5D0, 1);
-        if platform::read_u32(this + 0x5CC) == 3 {
+        crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5d0(1);
+        if crate::game::layouts::DaEnDoor::at(this as usize).unk_5cc() == 3 {
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -764,8 +764,8 @@ pub unsafe fn fn_8002b780(this: usize) {
     platform::call1(update, p32(this));
 
     // (*(this + 0x5D4) != 0) && (*(this + 0x5CC) - 1U < 2)
-    if platform::read_u32(this + 0x5D4) != 0
-        && platform::read_u32(this + 0x5CC).wrapping_sub(1) < 2
+    if crate::game::layouts::DaEnDoor::at(this as usize).unk_5d4() != 0
+        && crate::game::layouts::DaEnDoor::at(this as usize).unk_5cc().wrapping_sub(1) < 2
     {
         let notify = vtable_method(this, 0x60, 0xD4);
         platform::call2(notify, p32(this), p32(DAT_80353010_B));

@@ -1,0 +1,74 @@
+{
+  "name": "daKeronpaFire_c",
+  "base": "dActorState_c",
+  "size": 1296,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3d4"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3d8"
+    },
+    {
+      "offset": 1284,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_504"
+    },
+    {
+      "offset": 1286,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_506"
+    },
+    {
+      "offset": 1288,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_508"
+    },
+    {
+      "offset": 1289,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_509"
+    },
+    {
+      "offset": 1290,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_50a"
+    },
+    {
+      "offset": 1291,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_50b"
+    },
+    {
+      "offset": 1292,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_50c"
+    }
+  ]
+}

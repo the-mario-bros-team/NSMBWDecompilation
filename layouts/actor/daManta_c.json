@@ -1,0 +1,50 @@
+{
+  "name": "daManta_c",
+  "base": "dActorState_c",
+  "size": 2408,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1780,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6f4"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6f8"
+    },
+    {
+      "offset": 1788,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6fc"
+    },
+    {
+      "offset": 1832,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_728"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_73c"
+    },
+    {
+      "offset": 1860,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_744"
+    }
+  ]
+}

@@ -45,10 +45,10 @@ use crate::game::scene::*;
 /// `0x800E19D0..D4`, the same word stored at `+0x60`).
 pub unsafe fn scene_base_construct(this: usize) -> usize {
     platform::call1(0x8006_C420, this as u32);
-    platform::write_u32(this + 0x60, VTABLE_BASE_SCENE);
-    let flags = platform::read_u8(this + 0x0F) | 5;
-    platform::write_u8(this + 0x0F, flags);
-    platform::write_u32(this + 0x70, 0);
+    platform::write_u32(this + crate::game::layouts::DScene::OFFSET_VPTR, VTABLE_BASE_SCENE);
+    let flags = crate::game::layouts::FBase::at(this as usize).proc_control() | 5;
+    crate::game::layouts::FBase::at(this as usize).set_proc_control(flags);
+    crate::game::layouts::DScene::at(this as usize).set_unk_70(0);
     platform::write_u8(G_SCENE_FLAG_5787, 0);
     platform::call1(0x800B_3A20, VTABLE_BASE_SCENE);
     platform::write_u8(G_SCENE_FLAG_5988, 0);
@@ -83,7 +83,7 @@ pub unsafe fn scene_base_construct(this: usize) -> usize {
 /// high for the stores and the guarded free.
 pub unsafe fn scene_base_destroy(this: usize, free: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 0x60, VTABLE_BASE_SCENE);
+        platform::write_u32(this + crate::game::layouts::DScene::OFFSET_VPTR, VTABLE_BASE_SCENE);
         let count = platform::read_i32(G_SCENE_REFCOUNT);
         if count > 0 {
             platform::write_u32(G_SCENE_REFCOUNT, count.wrapping_sub(1) as u32);
@@ -162,7 +162,7 @@ pub unsafe fn scene_base_update(this: usize) -> u32 {
         return 0;
     }
 
-    let substate = platform::read_u32(this + 0x70) as usize;
+    let substate = crate::game::layouts::DScene::at(this as usize).unk_70() as usize;
     if substate != 0 {
         let state = platform::call2(0x8015_F620, substate as u32, this as u32);
         if state != 2 {
@@ -171,7 +171,7 @@ pub unsafe fn scene_base_update(this: usize) -> u32 {
     }
 
     if platform::read_u16(G_SCENE_CURRENT) == 0x2EE {
-        if (platform::read_u8(this + 0x0F) & 1) == 0 {
+        if (crate::game::layouts::FBase::at(this as usize).proc_control() & 1) == 0 {
             let allowed = scene_manager_query();
             // The original tests countLeadingZeros(query) >> 5 != 0, i.e. query == 0.
             if allowed == 0 && platform::read_u8(G_SCENE_FINISHED_FLAG) != 0 {
@@ -188,8 +188,8 @@ pub unsafe fn scene_base_update(this: usize) -> u32 {
         } else {
             let done = platform::call1(0x8016_2A20, this as u32);
             if done == 0 {
-                let flags = platform::read_u8(this + 0x0F) & 0xFA;
-                platform::write_u8(this + 0x0F, flags);
+                let flags = crate::game::layouts::FBase::at(this as usize).proc_control() & 0xFA;
+                crate::game::layouts::FBase::at(this as usize).set_proc_control(flags);
             }
             0
         }
