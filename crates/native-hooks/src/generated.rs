@@ -186674,8 +186674,7 @@ unsafe fn n_8012caf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::fn_8012caf0(gprs[3] as usize);
-        0
+        nsmbw::game::worldmap::fn_8012caf0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -193768,7 +193767,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8012_C220, n_8012c220, Kind::Void),
     (0x8012_C980, n_8012c980, Kind::Void),
     (0x8012_C9B0, n_8012c9b0, Kind::Void),
-    (0x8012_CAF0, n_8012caf0, Kind::Void),
+    (0x8012_CAF0, n_8012caf0, Kind::Word),
     (0x8012_CB10, n_8012cb10, Kind::Void),
     (0x8012_CBA0, n_8012cba0, Kind::Void),
     (0x8012_CE40, n_8012ce40, Kind::Void),

@@ -15552,8 +15552,9 @@ pub unsafe fn fn_80049e10(player: usize) {
 ///   tail.
 /// * any other value: nothing.
 ///
-/// All paths end by calling the target's `+0x110` slot with
-/// `(+0x14AC, 5)` and incrementing `+0x14AC`.
+/// Every `+0x3FC` call returns straight away. All other paths (no effect
+/// call) end by calling the target's `+0x110` slot with `(+0x14AC, 5)` and
+/// incrementing `+0x14AC`.
 ///
 /// # Original (untabled)
 /// - Address: `0x80049FA0`, 620 B (prologue `0x80049FA0`; `bclr` at
@@ -15637,6 +15638,9 @@ pub unsafe fn fn_80049fa0(player: usize) {
                         0,
                     );
                 }
+                // 0x8004a108/144/170: `b 0x8004a1ec`, the epilogue; the
+                // target's +0x110 call and the counter increment are skipped.
+                return;
             } else if fn_8005e6f0(player + ACTOR_MOVE_STATE) {
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(1);
             }
@@ -15650,6 +15654,8 @@ pub unsafe fn fn_80049fa0(player: usize) {
                     E242_EFFECT_STRENGTH_8042B8F0
                 };
                 let _ = e242_call_effect_3fc(player, strength, W22_ZERO, 1, 2);
+                // 0x8004a1c0: `b 0x8004a1ec`, straight to the epilogue.
+                return;
             }
         }
         _ => {}
