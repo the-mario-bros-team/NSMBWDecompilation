@@ -12,9 +12,74 @@
     },
     {
       "offset": 1044,
-      "size": 32,
-      "type": "dDeathInfo_c",
-      "name": "death_info"
+      "size": 4,
+      "type": "f32",
+      "name": "death_speed_x",
+      "note": "dDeathInfo_c: the death motion, set from a record"
+    },
+    {
+      "offset": 1048,
+      "size": 4,
+      "type": "f32",
+      "name": "death_speed_y"
+    },
+    {
+      "offset": 1052,
+      "size": 4,
+      "type": "f32",
+      "name": "death_fall_limit",
+      "note": "e.g. -4.0"
+    },
+    {
+      "offset": 1056,
+      "size": 4,
+      "type": "f32",
+      "name": "death_accel"
+    },
+    {
+      "offset": 1060,
+      "size": 4,
+      "type": "u32",
+      "name": "death_state",
+      "note": "state ID passed to the change-state slot (+0xD4)"
+    },
+    {
+      "offset": 1064,
+      "size": 4,
+      "type": "u32",
+      "name": "death_unk_428"
+    },
+    {
+      "offset": 1068,
+      "size": 4,
+      "type": "u32",
+      "name": "death_unk_42c"
+    },
+    {
+      "offset": 1072,
+      "size": 1,
+      "type": "u8",
+      "name": "death_variant"
+    },
+    {
+      "offset": 1073,
+      "size": 1,
+      "type": "u8",
+      "name": "death_killer_slot",
+      "note": "first byte of the +0x6C callback name"
+    },
+    {
+      "offset": 1074,
+      "size": 1,
+      "type": "u8",
+      "name": "death_pending",
+      "note": "set when killed; execute changes to death_state and clears it"
+    },
+    {
+      "offset": 1075,
+      "size": 1,
+      "type": "pad",
+      "name": "padding"
     },
     {
       "offset": 1076,
@@ -96,15 +161,91 @@
     },
     {
       "offset": 1124,
-      "size": 24,
-      "type": "dEnBoyoMng_c",
-      "name": "boyo_mng"
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "boyo_scale",
+      "note": "dEnBoyoMng_c: set to the actor scale (copied from the owner's +0xDC)"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "f32",
+      "name": "boyo_unk_0c"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "u32",
+      "name": "boyo_unk_10"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "u32",
+      "name": "boyo_unk_14"
     },
     {
       "offset": 1148,
-      "size": null,
-      "type": "dIceMng_c",
-      "name": "ice_mng"
+      "size": 4,
+      "type": "u32",
+      "name": "ice_mng_owner",
+      "note": "dIceMng_c starts here; this word is set to the actor"
+    },
+    {
+      "offset": 1264,
+      "size": 4,
+      "type": "f32",
+      "name": "saved_gravity",
+      "note": "saved and restored with the next two"
+    },
+    {
+      "offset": 1268,
+      "size": 4,
+      "type": "f32",
+      "name": "saved_speed_target_y"
+    },
+    {
+      "offset": 1272,
+      "size": 4,
+      "type": "f32",
+      "name": "saved_fall_speed_limit"
+    },
+    {
+      "offset": 1280,
+      "size": 2,
+      "type": "u16",
+      "name": "timer_0",
+      "note": "counts down by one each execute"
+    },
+    {
+      "offset": 1282,
+      "size": 2,
+      "type": "u16",
+      "name": "timer_1"
+    },
+    {
+      "offset": 1284,
+      "size": 2,
+      "type": "u16",
+      "name": "timer_2"
+    },
+    {
+      "offset": 1286,
+      "size": 2,
+      "type": "u16",
+      "name": "timer_3"
+    },
+    {
+      "offset": 1288,
+      "size": 2,
+      "type": "u16",
+      "name": "timer_4"
+    },
+    {
+      "offset": 1290,
+      "size": 2,
+      "type": "u16",
+      "name": "timer_5"
     }
   ]
 }

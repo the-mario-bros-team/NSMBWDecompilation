@@ -50,56 +50,61 @@ use crate::game::player::*;
 /// meanings (position pair, angle pair, behaviour word) are `// inferred:`
 /// from the way the later `0x8006C8F0`/`0x8006C980` slab reads them.
 pub unsafe fn fn_8006c6d0(this: usize) -> usize {
+    let actor = DBaseActor { addr: this as u32 };
     platform::call1(W213F_FN_8006_C420, this as u32);
-    platform::write_u32(this + 0x60, W213F_VTABLE_8030F228);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u32(this + 0x74, 0);
-    platform::write_u32(this + 0x78, this as u32);
+    platform::write_u32(this + DBaseActor::OFFSET_VPTR, W213F_VTABLE_8030F228);
+    // The actor-list node: empty links, owned by this actor.
+    actor.set_actor_link_prev(0);
+    actor.set_actor_link_next(0);
+    actor.set_actor_link_owner(this as u32);
     platform::call2(
         LIST_PUSH_80160FE0_F,
         W213F_SDA_LIST_80429DA0 as u32,
-        (this + 0x70) as u32,
+        actor.addr + DBaseActor::OFFSET_ACTOR_LINK_PREV as u32,
     );
 
+    // The spawn position (`pos` and `prev_pos`) and angles (`angle` and
+    // `move_angle`) come from the SDA pointers the spawner sets.
     let position = platform::read_u32(W213F_SDA_POS_80429D98) as usize;
     if position != 0 {
-        write_f32(this + 0xAC, read_f32(position));
-        write_f32(this + 0xB0, read_f32(position + 4));
-        write_f32(this + 0xB4, read_f32(position + 8));
+        actor.pos().set_x(read_f32(position));
+        actor.pos().set_y(read_f32(position + 4));
+        actor.pos().set_z(read_f32(position + 8));
         // observed: the SDA pointer is reloaded before the second triplet.
         let position = platform::read_u32(W213F_SDA_POS_80429D98) as usize;
-        write_f32(this + 0xB8, read_f32(position));
-        write_f32(this + 0xBC, read_f32(position + 4));
-        write_f32(this + 0xC0, read_f32(position + 8));
+        actor.prev_pos().set_x(read_f32(position));
+        actor.prev_pos().set_y(read_f32(position + 4));
+        actor.prev_pos().set_z(read_f32(position + 8));
     }
 
     let angles = platform::read_u32(W213F_SDA_ANGLE_80429D9C) as usize;
     if angles != 0 {
         // observed: `lha` sign-extends into `r0` and `sth` truncates it again,
         // so the raw halfword is what lands in the object.
-        platform::write_u16(this + 0x100, platform::read_u16(angles));
-        platform::write_u16(this + 0x102, platform::read_u16(angles + 2));
-        platform::write_u16(this + 0x104, platform::read_u16(angles + 4));
+        actor.angle().set_x(platform::read_u16(angles) as i16);
+        actor.angle().set_y(platform::read_u16(angles + 2) as i16);
+        actor.angle().set_z(platform::read_u16(angles + 4) as i16);
         let angles = platform::read_u32(W213F_SDA_ANGLE_80429D9C) as usize;
-        platform::write_u16(this + 0x106, platform::read_u16(angles));
-        platform::write_u16(this + 0x108, platform::read_u16(angles + 2));
-        platform::write_u16(this + 0x10A, platform::read_u16(angles + 4));
+        actor.move_angle().set_x(platform::read_u16(angles) as i16);
+        actor.move_angle().set_y(platform::read_u16(angles + 2) as i16);
+        actor.move_angle().set_z(platform::read_u16(angles + 4) as i16);
     }
 
     let zero = read_f32(W213F_F32_ZERO_8042BC30);
     let one = read_f32(W213F_F32_ONE_8042BC34);
-    platform::write_u8(this + 0x124, 1);
-    write_f32(this + 0xD0, zero);
-    write_f32(this + 0xD4, zero);
-    write_f32(this + 0xD8, zero);
-    write_f32(this + 0xDC, one);
-    write_f32(this + 0xE0, one);
-    write_f32(this + 0xE4, one);
+    actor.set_draw_enabled(true);
+    actor.center_offset().set_x(zero);
+    actor.center_offset().set_y(zero);
+    actor.center_offset().set_z(zero);
+    actor.scale().set_x(one);
+    actor.scale().set_y(one);
+    actor.scale().set_z(one);
 
-    let id = platform::read_u16(this + 0x08) as usize;
+    // `flags_120` is word `+0x08` of the profile's descriptor.
+    let profile = actor.as_d_base().as_f_base().profile_name() as usize;
     let table = platform::read_u32(W213F_DESC_TABLE_8042A3B8) as usize;
-    let entry = platform::read_u32(table + id * 4) as usize;
-    platform::write_u32(this + 0x120, platform::read_u32(entry + 0x08));
+    let entry = platform::read_u32(table + profile * 4) as usize;
+    actor.set_flags_120(platform::read_u32(entry + 0x08));
 
     this
 }
@@ -139,7 +144,7 @@ pub unsafe fn fn_8006c6d0(this: usize) -> usize {
 /// is conventional (the usual `(this, flags)` deleting destructor shape).
 pub unsafe fn fn_8006c7f0(this: usize, mode: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 0x60, W213F_VTABLE_8030F228);
+        platform::write_u32(this + DBaseActor::OFFSET_VPTR, W213F_VTABLE_8030F228);
         platform::call2(
             W213F_FN_8016_0F60,
             W213F_SDA_LIST_80429DA0 as u32,
@@ -581,7 +586,7 @@ pub unsafe fn fn_8006cae0() {
             break;
         }
         cursor = object;
-        let vtable = platform::read_u32(object as usize + 0x60) as usize;
+        let vtable = platform::read_u32(object as usize + DBaseActor::OFFSET_VPTR) as usize;
         let method = platform::read_u32(vtable + 0x50) as usize;
         platform::call1(method, object);
     }
@@ -734,20 +739,13 @@ pub unsafe fn fn_8006cc00(object: usize) {
 /// `resource::registry`, and the `+0x102` field is the second of the
 /// `+0x100..+0x104` angle triple recorded for this actor family.
 pub unsafe fn fn_8006ccb0(object: usize) {
-    w211a_call_3f_1u(
-        FN_801C0BD0_A,
-        read_f32(object + 0xAC),
-        read_f32(object + 0xB0),
-        read_f32(object + 0xB4),
-        (object + 0x7C) as u32,
-    );
+    let actor = DBaseActor { addr: object as u32 };
+    let pos = actor.pos();
+    w211a_call_3f_1u(FN_801C0BD0_A, pos.x(), pos.y(), pos.z(), actor.matrix_addr());
 
-    let angle = crate::platform::GuestLocal::new( platform::read_u16(object + 0x102));
-    platform::call2(
-        FN_8016EDD0_B,
-        (object + 0x7C) as u32,
-        ((angle.as_ptr() as *const u16)) as usize as u32,
-    );
+    // The yaw (`angle.y`) goes through a stack halfword, as in the original.
+    let yaw = crate::platform::GuestLocal::new(actor.angle().y() as u16);
+    platform::call2(FN_8016EDD0_B, actor.matrix_addr(), yaw.as_ptr() as u32);
 }
 
 // ---------------------------------------------------------------------------

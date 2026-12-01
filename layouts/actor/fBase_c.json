@@ -67,8 +67,9 @@
     {
       "offset": 92,
       "size": 4,
-      "type": "EGG::FrmHeap *",
-      "name": "heap"
+      "type": "u32",
+      "name": "heap",
+      "note": "pointer: EGG::FrmHeap *"
     },
     {
       "offset": 96,

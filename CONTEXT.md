@@ -196,6 +196,33 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-11-30, Jett's AI (typed rewrite, base chain, in progress):**
+  the base-chain files read and write fields through the layout views
+  (`src/game/layouts.rs`): every view has `at(addr)`, so code reads
+  `DBaseActor::at(this).pos().x()`; a field is reached through the class
+  that owns it. Typed: the `dBaseActor_c` constructor and matrix update;
+  `dActor_c`'s constructor (collision sub-objects, `visible_size`/
+  `visible_offset`, `layer`), off-screen box and player-centre distance,
+  `spawn_flags_ptr`/`respawn_timer_ptr` (`0x34C`/`0x350`: pointers into the
+  spawn record; off screen, bit 0 of the flags is cleared, or bit `0x08` set
+  and the timer set to 300);
+  about 220 accesses in `dEn_c` (`enemy_base.rs`), including the death-info
+  block now split into fields (`death_speed_x/y`, `death_fall_limit`,
+  `death_accel`, `death_state` (passed to change-state), `death_variant`,
+  `death_killer_slot`, `death_pending`), `boyo_scale` (the actor scale,
+  `0x464`), `ice_mng_owner`, the saved `gravity`/`speed_target.y`/
+  `fall_speed_limit` copies (`saved_*`, `0x4F0`) and six `timer_*`
+  (`0x500`, counted down each execute); the vtable is
+  `FBase::OFFSET_VPTR`. Layout types: `int` is `i32`, pointers `u32`.
+  `tools/type-views.py <file> <Class>` then `tools/type-views-owner.py
+  <file>` do this (offset to accessor, same width and type only; float fields
+  copied as words go through `to_bits`/`from_bits`; bool fields are written
+  only for literal 0/1 and never read as `u8`); add fields to
+  `layouts/actor/*.json`, run `node tools/gen-layout-views.mjs`, then the
+  two tools, then the gate. Left: `dEn_c` fields not laid out yet (`0x394` state manager,
+  the rest of `dIceMng_c`, `0x50C`..`0x520`), the `dActorState_c` state
+  manager, and naming the remaining `unk_*` fields from how they are used.
+
 - **2026-11-30, Jett's AIs (the 31 skipped adapters; Gemini, then Claude):**
   28 of the 31 functions the generator could not read are switched and gated;
   the other 3 need nothing (`dMain::Execute` never returns; the two

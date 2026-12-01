@@ -134,50 +134,52 @@ mod from_player {
 pub unsafe fn fn_80064110(this: usize) -> usize {
     platform::call1(FN_8006C6D0_B, this as u32);
 
-    platform::write_u32(this + 0x60, DAT_80309F6C_B as u32);
-    platform::write_u8(this + 0x125, 0);
-    platform::write_u32(this + 0x128, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x13C, 0);
-    write_f32(this + 0x140, read_f32(F32_ONE_8042BB28_B));
+    platform::write_u32(this + DActor::OFFSET_VPTR, DAT_80309F6C_B as u32);
+    DBaseActor::at(this as usize).set_unk_125(0);
+    DActor::at(this as usize).set_unk_128(-1);
+    DActor::at(this as usize).set_unk_13c(0);
+    DActor::at(this as usize).set_unk_140(read_f32(F32_ONE_8042BB28_B));
 
-    platform::call1(FN_8008C200_B, (this + 0x148) as u32);
-    platform::call1(FN_8006CF40_B, (this + 0x1EC) as u32);
-    crate::engine::display::fn_800d9860(this + 0x2DC);
+    // The three collision sub-objects: `dCc_c`, `dBc_c`, `dRc_c`.
+    let actor = DActor { addr: this as u32 };
+    platform::call1(FN_8008C200_B, actor.cc_addr());
+    platform::call1(FN_8006CF40_B, actor.bc_addr());
+    crate::engine::display::fn_800d9860(actor.rc_addr() as usize);
 
     // observed 0x800641A0..0x800641B8: one `lfs` of `0.0f` reused for all
     // eight size floats before the eight scalar clears.
     let zero = read_f32(F32_ZERO_8042BB2C_B);
-    write_f32(this + 0x318, zero);
-    write_f32(this + 0x31C, zero);
-    write_f32(this + 0x320, zero);
-    write_f32(this + 0x324, zero);
-    write_f32(this + 0x328, zero);
-    write_f32(this + 0x32C, zero);
-    write_f32(this + 0x330, zero);
-    write_f32(this + 0x334, zero);
+    actor.visible_size().set_x(zero);
+    actor.visible_size().set_y(zero);
+    actor.visible_offset().set_x(zero);
+    actor.visible_offset().set_y(zero);
+    DActor::at(this as usize).unk_328().set_x(zero);
+    DActor::at(this as usize).unk_328().set_y(zero);
+    DActor::at(this as usize).unk_330().set_x(zero);
+    DActor::at(this as usize).unk_330().set_y(zero);
 
-    platform::write_u32(this + 0x34C, 0);
-    platform::write_u32(this + 0x350, 0);
-    platform::write_u32(this + 0x368, 0);
-    platform::write_u8(this + 0x36D, 2);
-    platform::write_u32(this + 0x380, 0);
-    platform::write_u8(this + 0x38D, 0xFF);
-    platform::write_u8(this + 0x390, 0);
+    DActor::at(this as usize).set_spawn_flags_ptr(0);
+    DActor::at(this as usize).set_respawn_timer_ptr(0);
+    DActor::at(this as usize).set_unk_368(0);
+    DActor::at(this as usize).set_unk_36d(2);
+    DActor::at(this as usize).set_unk_380(0);
+    DActor::at(this as usize).set_unk_38d(-1);
+    DActor::at(this as usize).set_unk_390(false);
 
     platform::call2(FN_800646E0_B, this as u32, 0);
 
     // observed 0x800641DC: the `+0x38E` byte is set before the eight size
     // stores (the `li r0,1` it uses is also the stored value).
-    platform::write_u8(this + 0x38E, 1);
+    DActor::at(this as usize).set_exec_stop_mask(1);
 
-    write_f32(this + 0x328, read_f32(F32_EIGHTY_8042BB08_B));
-    write_f32(this + 0x32C, read_f32(F32_256_8042BB0C_B));
-    write_f32(this + 0x330, read_f32(F32_128_8042BB10_B));
-    write_f32(this + 0x334, read_f32(F32_128_8042BB14_B));
-    write_f32(this + 0x338, read_f32(F32_256_8042BB30_B));
-    write_f32(this + 0x33C, read_f32(F32_256_8042BB30_B));
-    write_f32(this + 0x340, read_f32(F32_EIGHTY_8042BB34_B));
-    write_f32(this + 0x344, read_f32(F32_EIGHTY_8042BB34_B));
+    DActor::at(this as usize).unk_328().set_x(read_f32(F32_EIGHTY_8042BB08_B));
+    DActor::at(this as usize).unk_328().set_y(read_f32(F32_256_8042BB0C_B));
+    DActor::at(this as usize).unk_330().set_x(read_f32(F32_128_8042BB10_B));
+    DActor::at(this as usize).unk_330().set_y(read_f32(F32_128_8042BB14_B));
+    DActor::at(this as usize).set_unk_338(read_f32(F32_256_8042BB30_B));
+    DActor::at(this as usize).set_unk_33c(read_f32(F32_256_8042BB30_B));
+    DActor::at(this as usize).set_unk_340(read_f32(F32_EIGHTY_8042BB34_B));
+    DActor::at(this as usize).set_unk_344(read_f32(F32_EIGHTY_8042BB34_B));
 
     // observed 0x80064200: `lwz r3,r13-0x54B8`; `lwz r4,r13-0x57E8`;
     // `lbz r0,0x120E(r3)`; `mulli r0,r0,0x3B0`; `add r3,r4,r0`; then the
@@ -191,21 +193,23 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
     }
 
     let attach = platform::call2(FN_8008E770_B, record as u32, (this + 0xAC) as u32);
-    platform::write_u8(this + 0x349, attach as u8);
+    DActor::at(this as usize).set_unk_349(attach as u8);
     platform::write_u32(this + 0x23C, (this + 0x2DC) as u32);
     crate::engine::display::fn_800d98c0(this + 0x2DC, this, 1);
     platform::write_u32(this + 0x2F4, (this + 0x1EC) as u32);
-    platform::write_u8(this + 0x34A, 0);
-    platform::write_u32(this + 0x134, 0);
+    DActor::at(this as usize).set_unk_34a(0);
+    DActor::at(this as usize).set_unk_134(0);
 
-    let body = platform::read_u8(U8_80429D10_B);
-    platform::write_u8(this + 0x38F, body);
-    platform::write_u8(this + 0x1E8, body);
-    platform::write_u8(this + 0x2D8, body);
-    platform::write_u8(this + 0x30E, body);
+    // The spawn layer goes to the actor and to each collision sub-object's
+    // own layer byte (`cc + 0xA0`, `bc + 0xEC`, `rc + 0x32`).
+    let layer = platform::read_u8(U8_80429D10_B);
+    actor.set_layer(layer);
+    platform::write_u8(actor.cc_addr() as usize + 0xA0, layer);
+    platform::write_u8(actor.bc_addr() as usize + 0xEC, layer);
+    platform::write_u8(actor.rc_addr() as usize + 0x32, layer);
 
-    platform::write_u32(this + 0x37C, 0);
-    platform::write_u8(this + 0x366, 0);
+    DActor::at(this as usize).set_unk_37c(0);
+    DActor::at(this as usize).set_block_hit_pending(false);
 
     this
 }
@@ -244,7 +248,7 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
 /// in `functions.tsv` with the pad).
 pub unsafe fn fn_800642b0(this: usize, count: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 0x60, DAT_80309F6C_B as u32);
+        platform::write_u32(this + DActor::OFFSET_VPTR, DAT_80309F6C_B as u32);
         platform::call1(FN_8008C380_B, (this + 0x148) as u32);
         let _ = crate::engine::display::fn_800d9880(this + 0x2DC, -1);
         platform::call2(FN_8006CFA0_B, (this + 0x1EC) as u32, 0xFFFF_FFFF);
@@ -347,7 +351,7 @@ pub unsafe fn fn_800643f0(this: usize) -> u32 {
 
     if actor.block_hit_pending() {
         actor.set_block_hit_pending(false);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let method = platform::read_u32(vtable + 0x64) as usize;
         platform::call1(method, this as u32);
     }
@@ -481,7 +485,7 @@ pub unsafe fn fn_80064540(this: usize) -> u32 {
         return 1;
     }
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     let method = platform::read_u32(vtable + 0x60) as usize;
     if platform::call1(method, this as u32) == 0 {
         1
@@ -644,11 +648,11 @@ pub unsafe fn fn_80064680(arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: u32,
 /// high - the offsets, the call order and the sole argument are literal; only
 /// the "kind" reading of `+0x38C` is inferred, from `src/game/display.rs`.
 pub unsafe fn fn_800646e0(object: usize, kind: u8) {
-    platform::write_u8(object + 0x38C, kind);
-    let vtable = platform::read_u32(object + 0x60) as usize;
+    DActor::at(object as usize).set_kind(kind);
+    let vtable = platform::read_u32(object + DActor::OFFSET_VPTR) as usize;
     let method = platform::read_u32(vtable + 0x4C) as usize;
     let derived = platform::call1(method, object as u32);
-    platform::write_u32(object + 0x68, derived);
+    crate::game::layouts::DBase::at(object as usize).set_kind_string(derived);
 }
 
 // ---------------------------------------------------------------------------
@@ -837,9 +841,11 @@ pub unsafe fn fn_800647a0(out: *mut f32, origin: *const f32) -> u32 {
         let actor = fn_8005f900(index as usize) as usize;
         let bit = (1u8).checked_shl(index).unwrap_or(0);
         if actor != 0 && platform::read_u8(SDA_SLOT_MASK_80429CA8) & bit != 0 {
-            let dx = (platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0xD0))
+            // The player's centre: `pos + center_offset`.
+            let player = DBaseActor { addr: actor as u32 };
+            let dx = (player.pos().x() + player.center_offset().x())
                 - platform::read_f32(origin as usize);
-            let dy = (platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0xD4))
+            let dy = (player.pos().y() + player.center_offset().y())
                 - platform::read_f32(origin as usize + 4);
             let distance = dx * dx + dy * dy;
             if best > distance {
@@ -1221,18 +1227,18 @@ pub unsafe fn fn_80064c00(handle: u32) -> u32 {
 /// operation; the `300` constant is literal (`li r0,0x12C`).
 pub unsafe fn fn_80064d10(object: usize, flag: u32) {
     let _ = platform::call1(FN_80162510_B, object as u32);
-    let byte = platform::read_u32(object + 0x34C) as usize;
-    let word = platform::read_u32(object + 0x350) as usize;
-    if byte == 0 || word == 0 {
+    let flags = DActor::at(object as usize).spawn_flags_ptr() as usize;
+    let timer = DActor::at(object as usize).respawn_timer_ptr() as usize;
+    if flags == 0 || timer == 0 {
         return;
     }
     if flag == 0 {
-        let value = platform::read_u8(byte);
-        platform::write_u8(byte, value & 0xFE);
+        let value = platform::read_u8(flags);
+        platform::write_u8(flags, value & 0xFE);
     } else {
-        let value = platform::read_u8(byte);
-        platform::write_u8(byte, value | 0x08);
-        platform::write_u16(word, 300);
+        let value = platform::read_u8(flags);
+        platform::write_u8(flags, value | 0x08);
+        platform::write_u16(timer, 300);
     }
 }
 
@@ -1285,7 +1291,7 @@ pub unsafe fn fn_80064d10(object: usize, flag: u32) {
 /// high - the flag bits, the two box layouts and the call order all come from
 /// the disassembly; the only inference is the role name of the return value.
 pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
-    if platform::read_u8(object + 0x36C) == 2 {
+    if DActor::at(object as usize).unk_36c() == 2 {
         return 0;
     }
     if (flags & 0x08) == 0 {
@@ -1294,21 +1300,23 @@ pub unsafe fn fn_80064f50(object: usize, flags: u32) -> u32 {
             return 0;
         }
     }
+    // The visible box: its centre offset and half its size.
+    let actor = DActor { addr: object as u32 };
     let mut region = crate::platform::GuestLocal::new( [0u32; 4]);
-    region[0] = platform::read_u32(object + 0x320);
-    region[1] = platform::read_u32(object + 0x324);
-    region[2] = (W211_HALF_8042BB3C_D * platform::read_f32(object + 0x318)).to_bits();
-    region[3] = (W211_HALF_8042BB3C_D * platform::read_f32(object + 0x31C)).to_bits();
-    let owner = platform::read_u8(object + 0x349) as u32;
+    region[0] = actor.visible_offset().x().to_bits();
+    region[1] = actor.visible_offset().y().to_bits();
+    region[2] = (W211_HALF_8042BB3C_D * actor.visible_size().x()).to_bits();
+    region[3] = (W211_HALF_8042BB3C_D * actor.visible_size().y()).to_bits();
+    let owner = DActor::at(object as usize).unk_349() as u32;
     let mut hit = 0u32;
     if fn_80064da0(object, object + 0xAC, region.as_ptr() as usize, owner) != 0 {
         hit = 1;
     } else if (flags & 0x04) == 0 {
         let mut second = crate::platform::GuestLocal::new( [0u32; 4]);
-        second[0] = platform::read_u32(object + 0x338);
-        second[1] = platform::read_u32(object + 0x33C);
-        second[2] = platform::read_u32(object + 0x340);
-        second[3] = platform::read_u32(object + 0x344);
+        second[0] = DActor::at(object as usize).unk_338().to_bits();
+        second[1] = DActor::at(object as usize).unk_33c().to_bits();
+        second[2] = DActor::at(object as usize).unk_340().to_bits();
+        second[3] = DActor::at(object as usize).unk_344().to_bits();
         if platform::call4(
             W92_HIT_TEST_800B56E0,
             (object + 0xAC) as u32,

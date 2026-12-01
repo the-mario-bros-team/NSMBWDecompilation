@@ -56,10 +56,10 @@ pub unsafe fn fn_8006c420(this: usize) -> usize {
     platform::write_u32(this + 0x64, 0);
     platform::write_u32(this + 0x60, DAT_8030F1D8_E as u32);
     let name = call_actor_slot1(this, 0x4C);
-    platform::write_u32(this + 0x68, name);
+    crate::game::layouts::DBase::at(this as usize).set_kind_string(name);
     let kind = platform::read_u16(this + 8);
     let record = crate::engine::globals::fn_801017b0(kind as u32);
-    platform::write_u32(this + 0x6C, record);
+    crate::game::layouts::DBase::at(this as usize).set_profile_name_string(record);
     this
 }
 
@@ -349,7 +349,7 @@ pub unsafe fn fn_8006c5c0(this: usize) -> u32 {
     // observed: `lwz r12,0x60(r3)` / `lwz r12,0x4c(r12)` / `mtspr CTR` /
     // `bcctr`; `r3` is never rewritten, so the slot receives `this` and no
     // other argument (`r4` is untouched and therefore not part of the call).
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
     let method = platform::read_u32(vtable + 0x4C) as usize;
     platform::call1(method, this as u32);
     platform::call1(W213F_FN_8016_20E0, this as u32)

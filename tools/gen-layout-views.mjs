@@ -115,6 +115,7 @@ for (const c of classes) {
   if (c.size != null) src += `    pub const SIZE: usize = 0x${c.size.toString(16)};\n`;
   if (c.vptr != null) src += `    pub const OFFSET_VPTR: usize = 0x${c.vptr.toString(16)};\n`;
   src += '    #[inline] pub fn addr(&self) -> u32 { self.addr }\n';
+  src += '    /// The view of the object at `addr`.\n    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }\n';
   if (c.base && byName.has(c.base)) {
     const b = structIdent(c.base);
     src += `    #[inline] pub fn as_${snake(structIdent(c.base))}(&self) -> ${b} { ${b} { addr: self.addr } }\n`;

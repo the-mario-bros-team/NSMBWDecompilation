@@ -19,14 +19,16 @@
     {
       "offset": 104,
       "size": 4,
-      "type": "const char *",
-      "name": "kind_string"
+      "type": "u32",
+      "name": "kind_string",
+      "note": "pointer: const char *"
     },
     {
       "offset": 108,
       "size": 4,
-      "type": "const char *",
-      "name": "profile_name_string"
+      "type": "u32",
+      "name": "profile_name_string",
+      "note": "pointer: const char *"
     }
   ]
 }

@@ -12,9 +12,21 @@
     },
     {
       "offset": 112,
-      "size": 12,
-      "type": "fLiNdBaLink_c",
-      "name": "actor_link"
+      "size": 4,
+      "type": "u32",
+      "name": "actor_link_prev"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "actor_link_next"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "actor_link_owner"
     },
     {
       "offset": 124,
@@ -50,7 +62,7 @@
       "offset": 220,
       "size": 12,
       "type": "mVec3_c",
-      "name": "unk_dc"
+      "name": "scale"
     },
     {
       "offset": 232,
