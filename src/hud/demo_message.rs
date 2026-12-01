@@ -273,8 +273,8 @@ pub unsafe fn fn_80611270(screen: usize) -> bool {
 /// # Confidence
 /// medium - the flow and the `countLeadingZeros >> 5` fold are literal; the
 /// indicator meaning is `// inferred:` from [`fn_8060e900`].
-pub unsafe fn fn_80611330() -> u32 {
-    if call0_ret(0x8006_C5C0) == 0 {
+pub unsafe fn fn_80611330(this: u32) -> u32 {
+    if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
     // observed: countLeadingZeros(bool) >> 5 is 1 only when the bool is 0, so

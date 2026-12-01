@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// high - the three angle adds, both condition tests, the search call and the
 /// virtual dispatch are explicit.
 pub unsafe fn fn_806b2010(actor: usize) {
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
 
     let angle_x =
         (platform::read_u16(actor + 0x100) as i16).wrapping_add(
@@ -115,7 +115,7 @@ pub unsafe fn fn_806b2010(actor: usize) {
 /// high - the body is the sibling of `0x806B2010`; both differing constants
 /// and the extra flag test are explicit.
 pub unsafe fn fn_806b2230(actor: usize) {
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
 
     let angle_x =
         (platform::read_u16(actor + 0x100) as i16).wrapping_add(

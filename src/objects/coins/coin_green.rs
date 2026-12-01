@@ -92,7 +92,7 @@ pub unsafe fn fn_80a6c2f0(actor: usize) {
 /// # Confidence
 /// high - the flag test and all three vtable slots are explicit.
 pub unsafe fn fn_80a6c3e0(actor: usize) {
-    call0(crate::platform::rel(DAT_80A6BE90));
+    call1(crate::platform::rel(DAT_80A6BE90), actor as u32);
     if platform::read_u8(DAT_80429CFA) & 8 == 0 {
         let vtable = platform::read_u32(actor + 0x544) as usize;
         call1(

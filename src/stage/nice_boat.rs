@@ -335,7 +335,7 @@ pub unsafe fn fn_807045b0(owner: usize) -> u32 {
 /// meaning of `0x80429CA0` is `// unknown:`.
 pub unsafe fn fn_80704630(owner: usize) {
     let limit = platform::read_i32(0x8042_9CA0);
-    if limit <= call0_ret(crate::platform::rel(0x8070_3DC0)) as i32 {
+    if limit <= platform::call1(crate::platform::rel(0x8070_3DC0), owner as u32) as i32 {
         vmethod1(owner + 0x394, 0x18, crate::platform::rel(0x8082_F220));
     }
 }
@@ -363,7 +363,7 @@ pub unsafe fn fn_80704630(owner: usize) {
 /// medium - the store and the two calls are literal; the role of `+0xE8` is
 /// `// unknown:`.
 pub unsafe fn fn_807046b0(owner: usize) {
-    platform::call0(crate::platform::rel(0x8070_3DC0));
+    platform::call1(crate::platform::rel(0x8070_3DC0), owner as u32);
     platform::write_u32(owner + 0xE8, platform::read_u32(crate::platform::rel(0x807C_C588)));
     abi_call1!(0x8006_CD40, owner);
 }
@@ -392,7 +392,7 @@ pub unsafe fn fn_807046b0(owner: usize) {
 /// medium - identical shape to [`fn_80704630`]; only the event name differs.
 pub unsafe fn fn_80704710(owner: usize) {
     let limit = platform::read_i32(0x8042_9CA0);
-    if limit <= call0_ret(crate::platform::rel(0x8070_3DC0)) as i32 {
+    if limit <= platform::call1(crate::platform::rel(0x8070_3DC0), owner as u32) as i32 {
         vmethod1(owner + 0x394, 0x18, crate::platform::rel(0x8082_F2A0));
     }
 }

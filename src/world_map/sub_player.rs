@@ -1130,7 +1130,7 @@ pub unsafe fn fn_8077e760(actor: usize) {
 /// # Confidence
 /// high - all three calls, the flag, the state and the sentinel are literal.
 pub unsafe fn fn_8077e9d0(actor: usize) {
-    platform::call0(crate::platform::rel(0x8078_07E0));
+    platform::call1(crate::platform::rel(0x8078_07E0), actor as u32);
     fn_807806b0(actor);
     fn_80780510(actor);
     platform::write_u8(actor + 0x2A4, 1);
@@ -1741,7 +1741,7 @@ pub unsafe fn fn_8077fa10(actor: usize) {
 /// high - the flag, the call and the state store are literal.
 pub unsafe fn fn_8077fb20(actor: usize) {
     platform::write_u8(actor + 0x20C, 1);
-    platform::call0(crate::platform::rel(0x8078_07E0));
+    platform::call1(crate::platform::rel(0x8078_07E0), actor as u32);
     platform::write_i32(actor + 0x1D0, 5);
 }
 
@@ -2042,7 +2042,7 @@ pub unsafe fn fn_807807e0(this: usize) {
     let table = platform::read_u32(this + 0x294) as usize;
     let mut value = platform::read_u32(table + index as usize * 12 + 0x298);
 
-    if call0_ret(0x8010_0F70) != 0 {
+    if platform::call1(0x8010_0F70, index as u32) != 0 {
         let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
         abi_call3!(
             0x8010_0200,

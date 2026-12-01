@@ -84,7 +84,7 @@ pub unsafe fn fn_8073db80(actor: usize) {
 pub unsafe fn fn_8073dc50(actor: usize) {
     // unknown: 0x8006CDE0/0x8006CD40 are the shared per-frame prelude pair
     // (matrix/camera scope plus the actor update).
-    platform::call0(0x8006_CDE0);
+    platform::call1(0x8006_CDE0, actor as u32);
     abi_call1!(0x8006_CD40, actor);
 
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0 {

@@ -32,7 +32,7 @@ use crate::game::bases::*;
 /// high - `r31` preserves the actor across all three calls, and the single
 /// branch is the `fn_806ba5e0` result test.
 pub unsafe fn fn_806ba660(actor: usize) {
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
     fn_806ba630(actor);
     if fn_806ba5e0(actor) != 0 {
         abi_call1!(0x8016_2510, actor);

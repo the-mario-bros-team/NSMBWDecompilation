@@ -252,7 +252,7 @@ pub unsafe fn fn_807702a0(actor: usize) -> u32 {
         platform::write_u32(actor + 0x10C, platform::read_u32(crate::platform::rel(0x8081_6C74)));
         platform::write_i32(actor + 0x478, 10);
     } else if state == 10 {
-        platform::call0(0x8006_CC00);
+        platform::call1(0x8006_CC00, actor as u32);
         abi_call1!(0x8006_CD40, actor);
         platform::write_f32(
             actor + 0x10C,
@@ -416,7 +416,7 @@ pub unsafe fn fn_807706b0(actor: usize) {
             platform::write_i32(actor + 0x498, platform::read_i32(actor + 0x498) - 1);
         }
     } else if state == 7 {
-        platform::call0(0x8006_CC00);
+        platform::call1(0x8006_CC00, actor as u32);
         abi_call1!(0x8006_CD40, actor);
         let offset = platform::read_f32(actor + 0x10C) + platform::read_f32(crate::platform::rel(0x8081_6C78));
         platform::write_f32(actor + 0x10C, offset);
@@ -832,7 +832,7 @@ pub unsafe fn fn_8076fc60(this: usize) {
 
     let second = abi_call1!(0x802B_9210, 0x38) as usize;
     let value = if second != 0 {
-        call0_ret(0x8010_3AC0)
+        platform::call1(0x8010_3AC0, second as u32)
     } else {
         0
     };
@@ -1928,7 +1928,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
             let matched = if count > 0 { fn_80770840(this) } else { 0 };
             if (count > 0 && matched != 0) || abi_call1!(0x8010_1630, context) == 0 {
                 if fn_8076fe40() == 0 {
-                    platform::call0(0x8006_CC00);
+                    platform::call1(0x8006_CC00, this as u32);
                     abi_call1!(0x8006_CD40, this);
                 } else {
                     let mut buffer = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -2033,7 +2033,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
             }
             1 => {
                 if fn_8076fe40() == 0 {
-                    platform::call0(0x8006_CC00);
+                    platform::call1(0x8006_CC00, this as u32);
                     abi_call1!(0x8006_CD40, this);
                     let _ = call_f32x4_u32(
                         0x8015_F140,

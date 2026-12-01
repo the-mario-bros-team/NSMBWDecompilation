@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// medium - the guard, calls and constants are literal; the meaning of cue
 /// `0x271` and of the `+0xEC` timer is `// inferred:`.
 pub unsafe fn fn_80667f60(actor: usize) {
-    platform::call0(0x8006_CD90);
+    platform::call1(0x8006_CD90, actor as u32);
     abi_call1!(0x8006_CE70, actor);
     abi_call1!(0x8006_CD40, actor);
 

@@ -932,7 +932,7 @@ pub unsafe fn fn_80c04b30() -> usize {
     let object = platform::call1(0x8016_28C0, 0x1108) as usize;
     if object != 0 {
         let this = object as u32;
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, object as u32);
         platform::write_u32(object + 0x0E74, crate::platform::rel(0x80C6_5B68));
         platform::write_u32(object + 0x0E78, this);
         platform::write_u32(object + 0x60, crate::platform::rel(0x80C5_A280));
@@ -2995,7 +2995,7 @@ pub(crate) unsafe fn vcall_f64_ret(vtable_object: usize, slot: usize) -> f64 {
 pub unsafe fn fn_80c00240() -> usize {
     let actor = platform::call1(0x8016_28C0, 0x10A8) as usize;
     if actor != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, actor as u32);
         platform::write_u32(actor + 0xE74, crate::platform::rel(0x80C5_F838));
         platform::write_u32(actor + 0xE78, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(0x80C5_9570));
@@ -3053,9 +3053,9 @@ pub unsafe fn fn_80c00240() -> usize {
 /// call (the same pattern as [`fn_80c00200`]).
 pub unsafe fn fn_80c00380(this: usize, free_it: i32) -> usize {
     if this != 0 && free_it > 0 {
-        // unknown: the export shows `func_0x802b9280();`; the sibling release
-        // helpers pass the block pointer, this one does not.
-        platform::call0(0x802B_9280);
+        // the export shows `func_0x802b9280();`, but r3 still holds `this`
+        // (as in the sibling release helpers).
+        platform::call1(0x802B_9280, this as u32);
     }
     this
 }
@@ -3154,7 +3154,7 @@ pub unsafe fn fn_80c00550(this: usize, free_it: i32) -> usize {
 pub unsafe fn fn_80c005b0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, 0x8032_9958);
-        platform::call0(0x8016_D4B0);
+        platform::call1(0x8016_D4B0, this as u32);
         // observed: the export re-tests the same pointer before this call.
         platform::call2(0x802D_7B20, this as u32, 0);
         if free_it > 0 {
@@ -4556,7 +4556,7 @@ pub unsafe fn fn_80c067c0(this: usize, free_it: i32) -> usize {
 pub unsafe fn fn_80c06b80() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1138) as usize;
     if this != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_63E0));
         platform::write_u32(this + 0xE74, 0);
         platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_6A50));
@@ -4616,7 +4616,7 @@ pub unsafe fn fn_80c06c90(this: usize, free_it: i32) -> usize {
         platform::write_u32(sub, 0x8032_9958);
         // observed: the export prints this call with no argument; the receiver
         // is the sub-object address passed in `r3`.
-        platform::call0(0x8016_D4B0);
+        platform::call1(0x8016_D4B0, sub as u32);
         platform::call2(0x802D_7B20, sub as u32, 0);
         platform::call2(0x800A_8B10, this as u32, 0);
         if free_it > 0 {
@@ -4754,7 +4754,7 @@ pub unsafe fn fn_80c077c0(rate: f64, _actor: usize, heading: usize, target: i32)
 pub unsafe fn fn_80c0a0d0() -> usize {
     let this = platform::call1(0x8016_28C0, 0x12E8) as usize;
     if this != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_76C8));
         platform::write_u32(this + 0xE8C, this as u32);
         platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_7D78));
@@ -5338,7 +5338,7 @@ pub unsafe fn fn_80c0e350() {
 pub unsafe fn fn_80c15c20() -> usize {
     let this = platform::call1(0x8016_28C0, 0xFD0) as usize;
     if this != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_AC34));
         platform::write_u32(this + 0xE74, crate::platform::rel(0x80C5_E988));
         platform::write_u32(this + 0xE78, this as u32);
@@ -5802,7 +5802,7 @@ pub unsafe fn fn_80c191a0(actor: usize) {
         let target = if platform::read_u32(actor + 0x770) == 0 {
             0
         } else {
-            call0_ret(0x8016_2D00)
+            platform::call1(0x8016_2D00, platform::read_u32(actor + 0x770))
         };
         if target != 0 {
             let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -6207,7 +6207,7 @@ pub unsafe fn fn_80c1c690() {
 pub unsafe fn fn_80c37cb0() -> usize {
     let this = platform::call1(0x8016_28C0, 0xFF0) as usize;
     if this != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_63E0));
         platform::write_u32(this + 0xE74, 0);
         platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_6A50));
@@ -6257,7 +6257,7 @@ pub unsafe fn fn_80c37cb0() -> usize {
 pub unsafe fn fn_80c46840() -> usize {
     let this = platform::call1(0x8016_28C0, 0x10E8) as usize;
     if this != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_9A00));
         platform::write_u32(this + 0xE74, crate::platform::rel(0x80C6_A058));
         platform::write_u32(this + 0xE78, this as u32);
@@ -6313,7 +6313,7 @@ pub unsafe fn fn_80c46840() -> usize {
 pub unsafe fn fn_80c4a870() -> usize {
     let this = platform::call1(0x8016_28C0, 0xF98) as usize;
     if this != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_AC34));
         platform::write_u32(this + 0xE74, crate::platform::rel(0x80C5_E988));
         platform::write_u32(this + 0xE78, this as u32);
@@ -6691,7 +6691,7 @@ pub unsafe fn fn_80c38c30(actor: usize, other: usize) {
 
         let mut target = 0usize;
         if platform::read_u32(actor + 0x770) != 0 {
-            target = call0_ret(0x8016_2D00) as usize;
+            target = platform::call1(0x8016_2D00, platform::read_u32(actor + 0x770)) as usize;
         }
         if target != 0 {
             // observed 0x80C38D10: `r3` still holds the `0x80162D00` result.
@@ -6863,7 +6863,7 @@ pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
 pub unsafe fn fn_80c11c70() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1118) as usize;
     if this != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_9A00));
         platform::write_u32(this + 0xE74, crate::platform::rel(0x80C6_A058));
         platform::write_u32(this + 0xE78, this as u32);
@@ -7006,7 +7006,7 @@ pub unsafe fn fn_80c215c0() -> usize {
 pub unsafe fn fn_80c295c0() -> usize {
     let this = platform::call1(0x8016_28C0, 0x6B0) as usize;
     if this != 0 {
-        platform::call0(0x8009_4E80);
+        platform::call1(0x8009_4E80, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_2900));
         platform::call1(0x8006_9020, (this + 0x524) as u32);
         platform::write_u32(this + 0x544, 0);
@@ -7047,7 +7047,7 @@ pub unsafe fn fn_80c295c0() -> usize {
 pub unsafe fn fn_80c2c350() -> usize {
     let this = platform::call1(0x8016_28C0, 0x768) as usize;
     if this != 0 {
-        platform::call0(0x8009_4E80);
+        platform::call1(0x8009_4E80, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_34E8));
         platform::call1(0x8006_9020, (this + 0x524) as u32);
         platform::write_u32(this + 0x544, 0);
@@ -7100,7 +7100,7 @@ pub unsafe fn fn_80c2c350() -> usize {
 pub unsafe fn fn_80c3d5a0() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1118) as usize;
     if this != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_76C8));
         platform::write_u32(this + 0xE8C, this as u32);
         platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_7D78));
@@ -8459,8 +8459,9 @@ pub unsafe fn fn_80c05200(manager: usize) -> u32 {
 /// # Confidence
 /// high - the call order, the two stores and the descriptor argument are
 /// literal.
-pub unsafe fn fn_80c38b50(actor: usize) {
-    platform::call0(0x800A_9190);
+pub unsafe fn fn_80c38b50(actor: usize, r4: u32) {
+    // r3 and the caller's r4 reach 0x800A9190 unchanged.
+    platform::call2(0x800A_9190, actor as u32, r4);
     let phase = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
     if phase != 0 {
         vcall2(phase + 0x60, 0xD4, phase as u32, crate::platform::rel(0x8082_CDC8));
@@ -8494,8 +8495,9 @@ pub unsafe fn fn_80c38b50(actor: usize) {
 /// # Confidence
 /// high - the order is the only difference from [`fn_80c38b50`] and every call
 /// is literal.
-pub unsafe fn fn_80c38bc0(actor: usize) {
-    platform::call0(0x800A_9280);
+pub unsafe fn fn_80c38bc0(actor: usize, r4: u32) {
+    // r3 and the caller's r4 reach 0x800A9280 unchanged.
+    platform::call2(0x800A_9280, actor as u32, r4);
     fn_80c38fc0(actor);
     platform::write_u16(actor + 0xEB8, 0);
     let phase = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
@@ -8526,7 +8528,7 @@ pub unsafe fn fn_80c38bc0(actor: usize) {
 /// # Confidence
 /// high - the three calls and the optional notification are literal.
 pub unsafe fn fn_80c38ee0(actor: usize) {
-    platform::call0(0x800A_99D0);
+    platform::call1(0x800A_99D0, actor as u32);
     fn_80c38fc0(actor);
     let phase = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
     if phase != 0 {
@@ -8898,7 +8900,7 @@ pub unsafe fn fn_80c47750(actor: usize) {
 /// medium - `0x800A9EC0` is unnamed; the point layout, the subtraction and the
 /// one-way clamp are exact.
 pub unsafe fn fn_80c4b700(actor: usize) {
-    platform::call0(0x800A_9EC0);
+    platform::call1(0x800A_9EC0, actor as u32);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     platform::call4(
@@ -9278,7 +9280,7 @@ pub unsafe fn fn_80c00630(this: usize, free_it: i32) -> usize {
         platform::write_u32(this, 0x8032_9958);
         // unknown: the export prints `func_0x8016d4b0();`; the receiver is the
         // object by the destructor convention used by this family.
-        platform::call0(0x8016_D4B0);
+        platform::call1(0x8016_D4B0, this as u32);
         if this != 0 {
             platform::call2(0x802D_7B20, this as u32, 0);
         }
@@ -9429,7 +9431,7 @@ pub unsafe fn fn_80c43900(mut owner: usize) {
         if player != 0 && platform::read_u32(owner + 0xE80) != 0 {
             // unknown: the export prints `func_0x80137650();`; r3 still holds
             // the player at the call site.
-            platform::call0(0x8013_7650);
+            platform::call1(0x8013_7650, player as u32);
         }
         index += 1;
         owner += 4;
@@ -10678,7 +10680,7 @@ pub unsafe fn fn_80c300e0(handler: usize, object: usize) {
 pub unsafe fn fn_80c34cd0() -> usize {
     let object = platform::call1(0x8016_28C0, 0xE98) as usize;
     if object != 0 {
-        platform::call0(0x800A_88A0);
+        platform::call1(0x800A_88A0, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(0x80C6_5534));
         platform::write_u32(object + 0xE74, crate::platform::rel(0x80C6_5B68));
         platform::write_u32(object + 0xE78, object as u32);
@@ -11413,7 +11415,7 @@ pub unsafe fn fn_80c35640(actor: usize) {
         let partner = if platform::read_u32(actor + 0x770) == 0 {
             0
         } else {
-            call0_ret(0x8016_2D00) as usize
+            platform::call1(0x8016_2D00, platform::read_u32(actor + 0x770)) as usize
         };
         if partner != 0 {
             // observed: the export reserves `undefined1 auStack_18[16]`.
@@ -12041,7 +12043,7 @@ pub unsafe fn fn_80c43670(this: usize) {
         let target = if platform::read_u32(this + 0x770) == 0 {
             0
         } else {
-            call0_ret(0x8016_2D00)
+            platform::call1(0x8016_2D00, platform::read_u32(this + 0x770))
         };
         if target != 0 {
             let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -12133,7 +12135,7 @@ pub unsafe fn fn_80c51460(this: usize) {
 pub unsafe fn fn_80c516e0(this: usize, index: u32, value: u32) {
     let allocation = platform::call1(0x802B_9210, 0x38);
     let handle = if allocation != 0 {
-        call0_ret(0x8010_3AC0)
+        platform::call1(0x8010_3AC0, allocation)
     } else {
         0
     };
@@ -13291,7 +13293,7 @@ pub unsafe fn fn_80c47210(this: usize) {
         let target = if platform::read_u32(this + 0x770) == 0 {
             0
         } else {
-            call0_ret(0x8016_2D00)
+            platform::call1(0x8016_2D00, platform::read_u32(this + 0x770))
         };
         if target != 0 {
             let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);

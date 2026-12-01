@@ -1255,10 +1255,10 @@ pub unsafe fn fn_80798b10(this: usize, key: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the offsets and calls are literal; `0x8079BE80` is printed without
-/// arguments, so no `this` is supplied.
+/// arguments, but the original passes `this` and `flag` through (r3, r4).
 pub unsafe fn fn_80798c30(this: usize, flag: u32) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    call0_ret(crate::platform::rel(0x8079_BE80));
+    platform::call2(crate::platform::rel(0x8079_BE80), this as u32, flag);
     let index = platform::read_u32(scene + 0x338C) as usize;
     let value = abi_call3!(
         0x800F_3330,
@@ -3629,7 +3629,7 @@ pub unsafe fn fn_80798f10(this: usize, slot: u32) -> u32 {
     let manager = platform::read_u32(0x8042_A18C);
     let index = abi_call3!(crate::platform::rel(0x8077_5030), manager, platform::read_u32(this + 0x22C), slot);
     let mut pose = platform::read_u32(0x8031_D634 + index as usize * 12);
-    let mode = call0_ret(0x8010_0F70);
+    let mode = platform::call1(0x8010_0F70, index as u32);
 
     if mode == 0 {
         if index == 0x0E {
@@ -4391,7 +4391,7 @@ pub unsafe fn fn_80799d70(this: usize) -> u32 {
 /// high - the state windows `{4}`, `{2,3}`, `{6}` and `0xE..=0x1C` and the
 /// `0x4000` world query are literal.
 pub unsafe fn fn_80799200(this: usize, argument: u32, propagate: u32) {
-    platform::call0(crate::platform::rel(0x8079_8D40));
+    platform::call2(crate::platform::rel(0x8079_8D40), this as u32, argument);
     fn_80798e20(this, argument as i32);
     let state = abi_call2!(crate::platform::rel(0x8079_8F10), this, argument) as i32;
     platform::write_u32(this + 0x2E0, state as u32);
@@ -4462,7 +4462,7 @@ pub unsafe fn fn_80797810(this: usize) {
     platform::write_u8(this + 0x281, 0);
     platform::write_u8(this + 0x2A4, 0);
     platform::write_u32(this + 0x228, 2);
-    if call0_ret(crate::platform::rel(0x8079_9EB0)) != 0 {
+    if platform::call1(crate::platform::rel(0x8079_9EB0), this as u32) != 0 {
         let direction = platform::read_u32(this + 0x23C);
         let offset = platform::read_f32(0x8031_D39C + 0xBC);
         let mut x = platform::read_f32(this + 0xAC);
@@ -5552,7 +5552,7 @@ pub unsafe fn fn_80796850(this: usize) {
 /// the `0x80100200` result, exactly like the `0x80100D90` call in
 /// [`fn_8079f5f0`].
 pub unsafe fn fn_8079f040(this: usize) -> u32 {
-    if call0_ret(crate::platform::rel(0x8079_B260)) == 0 {
+    if platform::call1(crate::platform::rel(0x8079_B260), this as u32) == 0 {
         return 1;
     }
     match platform::read_i32(this + 0x2F4) {
@@ -6447,7 +6447,7 @@ pub unsafe fn fn_807985c0(this: usize) {
         platform::read_f32(anchor + 0xB4),
     ]);
 
-    platform::call0(0x8006_CC00);
+    platform::call1(0x8006_CC00, this as u32);
     abi_call1!(0x8006_CD40, this);
     fn_8079afb0(this, point.as_ptr() as usize, 6);
 
@@ -7531,7 +7531,7 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
                 fn_80775080(scene, platform::read_u32(this + 0x22C)) as u32,
             );
             if platform::read_i32(this + 0x1AC) < 0 {
-                let mut mode = call0_ret(0x8010_0970);
+                let mut mode = platform::call1(0x8010_0970, platform::read_u32(this + 0x2E0)); // observed: r3 is 0x80775080's result, stored at +0x2E0
                 if platform::read_u8(0x8042_A24D) == 2 {
                     mode = 5;
                 }

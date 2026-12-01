@@ -380,8 +380,8 @@ pub unsafe fn fn_80642250(this: usize) -> bool {
 /// # Confidence
 /// medium - the count-leading-zeros trick is literal; the identity of the two
 /// queries is `// inferred:` from their call sites in this class.
-pub unsafe fn fn_80642340() -> u32 {
-    if call0_ret(0x8006_C5C0) == 0 {
+pub unsafe fn fn_80642340(this: u32) -> u32 {
+    if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
     let free_id = abi_call1!(0x800B_3B50, 0xFFFF_FFFF);
@@ -1253,7 +1253,7 @@ pub unsafe fn fn_80643cd0(this: usize) {
 /// in this pass.
 pub unsafe fn fn_80643e50(this: usize) {
     // unknown: 0x80642A20 rebuilds the screen's column table.
-    platform::call0(crate::platform::rel(0x8064_2A20));
+    platform::call1(crate::platform::rel(0x8064_2A20), this as u32);
     fn_80642df0(this);
     abi_call3!(0x800C_92F0, this + 0x74, platform::read_i32(this + 0x8A0) + 0xF, 0);
 }

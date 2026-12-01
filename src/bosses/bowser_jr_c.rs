@@ -32,7 +32,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// high - exact constructor, strings and four stores.
 pub unsafe fn fn_80c32380(this: usize) -> usize {
-    platform::call0(0x8009_AD30);
+    platform::call1(0x8009_AD30, this as u32);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_4A58));
     platform::write_u32(this + 0x6A8, crate::platform::rel(0x80C6_4964));
     platform::write_u32(this + 0x6AC, crate::platform::rel(0x80C6_497C));
@@ -869,7 +869,7 @@ pub unsafe fn fn_80c34130(actor: usize) {
 /// of `+0x7AC` is unknown and kept as a raw gate.
 pub unsafe fn fn_80c33a90(actor: usize) {
     if platform::read_i32(actor + 0x7AC) == 0 {
-        platform::call0(0x8009_B5A0);
+        platform::call1(0x8009_B5A0, actor as u32);
         return;
     }
 
@@ -1106,7 +1106,7 @@ pub unsafe fn fn_80c34220(actor: usize) {
 /// medium - the slot numbers and the field writes are literal; the two slot
 /// roles are inferred from the `f32` return and the following apply call.
 pub unsafe fn fn_80c34360(actor: usize) {
-    platform::call0(0x8009_CC20);
+    platform::call1(0x8009_CC20, actor as u32);
     let scale = vcall_f32_arg1(actor + 0x60, 0x418, actor as u32) as f64;
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(scale as f32);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(scale as f32);
@@ -1147,7 +1147,7 @@ pub unsafe fn fn_80c339a0(actor: usize, point: usize) {
     let partner = if platform::read_u32(actor + 0x7B0) == 0 {
         0
     } else {
-        call0_ret(0x8016_2D00) as usize
+        platform::call1(0x8016_2D00, platform::read_u32(actor + 0x7B0)) as usize
     };
     if partner != 0 {
         let local = crate::platform::GuestLocal::new( [

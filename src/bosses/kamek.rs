@@ -86,7 +86,7 @@ pub unsafe fn fn_80c1ea60(actor: usize) {
 /// # Confidence
 /// high - every store, call and callback address is literal.
 pub unsafe fn fn_80c1c740(this: usize) -> usize {
-    platform::call0(0x800A_88A0);
+    platform::call1(0x800A_88A0, this as u32);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_01CC));
     platform::write_u32(this + 0xE74, 0);
     platform::write_u32(this + 0xE78, crate::platform::rel(0x80C6_0810));
@@ -196,7 +196,7 @@ pub unsafe fn fn_80c1cc80(actor: usize) -> u32 {
 pub unsafe fn fn_80c1d0b0(actor: usize) {
     let mut target = 0usize;
     if platform::read_u32(actor + 0x770) != 0 {
-        target = call0_ret(0x8016_2D00) as usize;
+        target = platform::call1(0x8016_2D00, platform::read_u32(actor + 0x770)) as usize;
     }
     if target != 0 {
         class_call1(target, 0x11C, target as u32);

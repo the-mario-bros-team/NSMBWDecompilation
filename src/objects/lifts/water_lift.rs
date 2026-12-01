@@ -72,7 +72,7 @@ pub unsafe fn fn_80751bd0(actor: usize) {
 /// the two constants are `0.00390625` at `0x807C_E7C0` and `2.0` at
 /// `0x807C_E7A4`, and `addis r3,r4,9` + `-0x13C` is `camera+0x8FEC4`.
 pub unsafe fn fn_80751c90(this: usize) {
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, this as u32);
 
     let angle = platform::read_u16(this + 0x568).wrapping_add(0x300);
     platform::write_u16(this + 0x568, angle);

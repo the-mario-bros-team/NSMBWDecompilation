@@ -32,7 +32,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// high - constructor shape and strings are exact; class role is inferred.
 pub unsafe fn fn_80c2e4d0(this: usize) -> usize {
-    platform::call0(0x8009_AD30);
+    platform::call1(0x8009_AD30, this as u32);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_3AA4));
     platform::call1(0x802D_7AA0, (this + 0xC60) as u32);
     platform::write_u32(this + 0xC60, crate::platform::rel(0x80C5_A938));
@@ -385,7 +385,7 @@ pub unsafe fn fn_80c2efe0(actor: usize) {
 /// three `fn_80c2e8d0`/`fn_80c2e980`/`fn_80c2eac0` callees are untranslated but
 /// are called at their original addresses.
 pub unsafe fn fn_80c2e5c0(actor: usize) -> i32 {
-    platform::call0(0x8009_B400);
+    platform::call1(0x8009_B400, actor as u32);
     let one_point_two_five = platform::read_f32(crate::platform::rel(0x80C5_7F34));
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(one_point_two_five);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(one_point_two_five);
@@ -783,7 +783,7 @@ pub unsafe fn fn_80c2ef60(actor: usize, point: usize) {
     let partner = if platform::read_u32(actor + 0x7B0) == 0 {
         0
     } else {
-        call0_ret(0x8016_2D00) as usize
+        platform::call1(0x8016_2D00, platform::read_u32(actor + 0x7B0)) as usize
     };
     if partner != 0 {
         let local = crate::platform::GuestLocal::new( [

@@ -184,8 +184,8 @@ pub unsafe fn fn_80606ec0(screen: usize) -> bool {
 /// # Confidence
 /// medium - the leading-zero test is literal; the meaning of the two callees is
 /// `// unknown:`, so the business rule behind the query stays unproven.
-pub unsafe fn fn_80606fb0() -> u32 {
-    if call0_ret(0x8006_C5C0) == 0 {
+pub unsafe fn fn_80606fb0(this: u32) -> u32 {
+    if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
     let value = abi_call1!(0x800B_3B50, 0xFFFF_FFFF);

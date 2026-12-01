@@ -95,7 +95,7 @@ pub unsafe fn fn_80afbbe0(actor: usize) {
 /// medium - every branch, call and store is literal; the flag roles at
 /// `+0x36D`/`+0x534` and the two base calls are inferred.
 pub unsafe fn fn_80afbd00(actor: usize) {
-    call0(FN_800955F0);
+    call1(FN_800955F0, actor as u32);
     call1(FN_8006CDE0, actor as u32);
 
     let mut turned = false;
@@ -177,7 +177,7 @@ pub unsafe fn fn_80afbd00(actor: usize) {
 /// medium - the branch, the walk and both state descriptors are literal; the
 /// descriptor names are `// unknown:`.
 pub unsafe fn fn_80afbeb0(actor: usize) {
-    call0(FN_800955F0);
+    call1(FN_800955F0, actor as u32);
     call1(FN_8006CDE0, actor as u32);
 
     if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0

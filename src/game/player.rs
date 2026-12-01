@@ -1534,7 +1534,10 @@ pub unsafe fn fn_800579c0(player: usize, param_2: u32, param_3: u32) -> u32 {
     }
 
     if platform::call1(0x8005_E6F0, (player + ACTOR_MOVE_STATE) as u32) != 0 {
-        let mut descriptor = crate::platform::GuestLocal::new( [0u32; 4]);
+        // 0x80057A7C: the block is at r1+8 of this frame; slot +0x294
+        // (changeState) keeps its address at +0x14A0, so it must be the
+        // original's own stack slot.
+        let mut descriptor = crate::platform::GuestLocal::at_frame(8, [0u32; 4]);
         descriptor[0] = ACTOR_DESC_803089B0;
         descriptor[1] = 0.0f32.to_bits();
         descriptor[2] = param_3;
@@ -15755,11 +15758,13 @@ pub unsafe fn fn_80049f50(player: usize) {
 /// `0x80307CA8`, every float and both boundary tests were read from the raw
 /// words.
 pub unsafe fn fn_8004a510(player: usize) {
-    let owner = DActor::at(player as usize).owner_player();
+    let owner = read_i8(player + ACTOR_OWNER);
     if owner >= 0 {
+        // 0x8004A528: `extsb. r3,r0` leaves the sign-extended owner index in r3,
+        // which is what 0x8008FBA0 gets.
         platform::call7(
             0x8008_FBA0,
-            platform::read_u32(OWNER_TABLE_8042A008),
+            owner as i32 as u32,
             (player + 0x6F8) as u32,
             0x8030_7CA8 /* "Wm_mr_sprisesmoke" in main.dol */,
             0,
@@ -15768,11 +15773,12 @@ pub unsafe fn fn_8004a510(player: usize) {
             0,
         );
 
-        if crate::game::layouts::DaPlBase::at(player as usize).unk_14a8() == 0 {
-            crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a8(8);
-            crate::engine::display::fn_800d8bb0(
-                platform::read_u32(OWNER_TABLE_8042A008) as usize,
-                owner as u8,
+        if platform::read_u32(player + W22_ACTION_STATE) == 0 {
+            platform::write_u32(player + W22_ACTION_STATE, 8);
+            platform::call5(
+                0x800D_8BB0,
+                platform::read_u32(OWNER_TABLE_8042A008),
+                owner as i32 as u32,
                 8,
                 0,
                 0,
@@ -15782,11 +15788,13 @@ pub unsafe fn fn_8004a510(player: usize) {
 
     let _ = call_actor_slot1(player, 0x448);
 
-    if crate::game::layouts::DaPlBase::at(player as usize).unk_14a4() == 1 {
-        fn_8004c480(player);
+    if platform::read_u32(player + W22_ATTACK_POSE) == 1 {
+        platform::call1(0x8004_C480, player as u32);
         let _ = call_actor_slot1(player, 0x44C);
-        if DBaseActor::at(player as usize).speed().y() <= W22_ZERO
-            || (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 2) == 0
+        // 0x8004A5C4..0x8004A5D8: `+0xEC <= 0`, or bit 1 of `+0x10D4` SET,
+        // takes the `+0x3A8` path.
+        if read_f32(player + 0xEC) <= W22_ZERO
+            || (platform::read_u32(player + ACTOR_FLAGS) & 2) != 0
         {
             let _ = call_actor_slot1(player, 0x3A8);
             return;
@@ -15794,18 +15802,26 @@ pub unsafe fn fn_8004a510(player: usize) {
     }
 
     let mut direction = crate::platform::GuestLocal::new( [0u32; 1]);
-    if fn_8005e7a0(player + ACTOR_MOVE_STATE, direction.as_mut_ptr() as usize) != 0 {
+    if platform::call2(
+        0x8005_E7A0,
+        (player + ACTOR_MOVE_STATE) as u32,
+        direction.as_mut_ptr() as u32,
+    ) != 0
+    {
         let facing = platform::read_u32(direction.as_ptr() as usize) as usize;
-        DBaseActor::at(player as usize).set_forward_speed_target(E242_SPEED_TARGET_035
-                * read_f32(W18_DIRECTION_TABLE_8042B840 + facing * 4));
+        write_f32(
+            player + ACTOR_SPEED_TARGET,
+            E242_SPEED_TARGET_035
+                * read_f32(W18_DIRECTION_TABLE_8042B840 + facing * 4),
+        );
     } else {
-        DBaseActor::at(player as usize).set_forward_speed_target(W22_ZERO);
+        write_f32(player + ACTOR_SPEED_TARGET, W22_ZERO);
     }
 
-    if DBaseActor::at(player as usize).forward_speed().abs() > E242_SPEED_TARGET_035 {
-        DBaseActor::at(player as usize).set_accel(W22_TENTH);
+    if read_f32(player + ACTOR_SPEED).abs() > E242_SPEED_TARGET_035 {
+        write_f32(player + ACTOR_ANIM_RATE, W22_TENTH);
     } else {
-        DBaseActor::at(player as usize).set_accel(E242_ANIM_RATE_LOW_004);
+        write_f32(player + ACTOR_ANIM_RATE, E242_ANIM_RATE_LOW_004);
     }
 }
 

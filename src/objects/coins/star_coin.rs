@@ -75,7 +75,7 @@ pub unsafe fn fn_80b07ed0(this: usize) {
 
     let state = platform::read_u16(this + 0x6C0);
     if state == 0 {
-        call0(EN82_FN_8006CDE0);
+        call1(EN82_FN_8006CDE0, this as u32);
         call1(EN82_FN_800955F0, this as u32);
         if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(EN82_DAT_80B31B7C))
             && crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(EN82_DAT_80B31BAC))
@@ -92,7 +92,7 @@ pub unsafe fn fn_80b07ed0(this: usize) {
         }
     } else {
         if platform::read_u8(this + 0x6C3) == 0 {
-            call0(EN82_FN_8006CDE0);
+            call1(EN82_FN_8006CDE0, this as u32);
         } else {
             let limit = crate::game::layouts::DBaseActor::at(this as usize).speed_target().y();
             let mut speed =
@@ -178,7 +178,7 @@ pub unsafe fn fn_80b08020(this: usize) {
 /// # Confidence
 /// high - the table, the counter and every store are literal.
 pub unsafe fn fn_80b080b0(this: usize) {
-    call0(EN82_FN_8006CDE0);
+    call1(EN82_FN_8006CDE0, this as u32);
     call1(EN82_FN_800955F0, this as u32);
     if call1(EN82_FN_80096F60, this as u32) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN82_DAT_80B31B7C))));

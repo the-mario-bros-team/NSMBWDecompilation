@@ -257,7 +257,7 @@ pub unsafe fn fn_80778500(this: usize) {
     let index = (platform::read_u32(this + 4) & 0xFF) as usize * 4;
     let lower = platform::read_f32(crate::platform::rel(0x807C_F534) + index);
     let upper = platform::read_f32(crate::platform::rel(0x807C_F54C) + index);
-    platform::call0(crate::platform::rel(0x8077_7F60));
+    platform::call1(crate::platform::rel(0x8077_7F60), this as u32);
 
     let height = platform::read_f32(this + 0xE0) + platform::read_f32(this + 0x4F4);
     platform::write_f32(this + 0xE0, height);
@@ -315,7 +315,7 @@ pub unsafe fn fn_80778320(this: usize) {
     if platform::read_i32(this + 0x4EC) == 1 {
         let previous = platform::read_f32(this + 0xE0);
         let step = platform::read_f32(this + 0x4F4);
-        platform::call0(crate::platform::rel(0x8077_7F60));
+        platform::call1(crate::platform::rel(0x8077_7F60), this as u32);
         let zero = platform::read_f32(crate::platform::rel(0x807C_F584));
         platform::write_f32(this + 0xE0, previous + step);
         if zero == step {

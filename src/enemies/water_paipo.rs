@@ -32,7 +32,7 @@ use crate::game::enemies::*;
 /// medium - the clamp and the state switch are literal; the `+0x8FEC4` field's
 /// role is `// inferred:` from its use as a floor.
 pub unsafe fn fn_80b22680(actor: usize) {
-    call0(W94_FN_8006CDE0);
+    call1(W94_FN_8006CDE0, actor as u32);
     call1(W94_FN_800955F0, actor as u32);
     let scene = platform::read_u32(W94_DAT_80429DD0) as usize;
     let floor = read_f32(scene + 0x8FEC4);

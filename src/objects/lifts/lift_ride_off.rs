@@ -31,7 +31,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the prolog, the gate and the state object are literal.
 pub unsafe fn fn_806d6e90(actor: usize) {
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
     if fn_806d6890(actor) != 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D7D0));
     }
@@ -64,7 +64,7 @@ pub unsafe fn fn_806d6e90(actor: usize) {
 /// `0x806D6680` is only identifiable as the panel updater from its `+0xF0B`
 /// read.
 pub unsafe fn fn_806d6f20(actor: usize) {
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
     let count = fn_806d6b70(actor);
     let previous = platform::read_u8(actor + 0xF0A);
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);
@@ -100,7 +100,7 @@ pub unsafe fn fn_806d6f20(actor: usize) {
 /// medium - identical to [`fn_806d6f20`] except for the sense of the
 /// comparison and the target state; both are literal.
 pub unsafe fn fn_806d6fd0(actor: usize) {
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
     let count = fn_806d6b70(actor);
     let previous = platform::read_u8(actor + 0xF0A);
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);

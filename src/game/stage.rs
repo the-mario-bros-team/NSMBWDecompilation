@@ -15264,7 +15264,11 @@ pub unsafe fn fn_80073290(
     let zero = read_f32(W91_F_ZERO);
     if read_i32(entry + 0xc8) == 1 {
         let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
-        probe[0] = (read_f32(point) + read_f32(point + 4)) * read_f32(W103_F_73F4);
+        // 0x800732F0/0x80073300: fadds then fmuls, both single precision.
+        probe[0] = platform::fmuls(
+            platform::fadds(read_f32(point) as f64, read_f32(point + 4) as f64) as f64,
+            read_f32(W103_F_73F4) as f64,
+        );
         probe[1] = read_f32(point + 8);
         probe[2] = zero;
         if call_f64_u32_u32(
@@ -15274,20 +15278,25 @@ pub unsafe fn fn_80073290(
             probe.as_mut_ptr() as u32,
         ) != 0
         {
-            let dx = read_f32(entry + 0x58) as f64 - probe[0] as f64;
+            // 0x80073324..0x80073350: fsubs, fmuls, fmuls, fsubs, and the root is a
+            // single-precision fmuls of the square by 0x80237BA0's result.
+            let dx = platform::fsubs(read_f32(entry + 0x58) as f64, probe[0] as f64) as f64;
             let radius = read_f32(entry + 0x90) as f64;
-            let square = radius * radius - dx * dx;
+            let square = platform::fsubs(
+                platform::fmuls(radius, radius) as f64,
+                platform::fmuls(dx, dx) as f64,
+            ) as f64;
             let mut root = zero as f64;
             if (zero as f64) < square {
-                let inverse = call1_f64(W100_RSQRT, square) as f32;
-                root = (square * inverse as f64) as f32 as f64;
+                let inverse = call1_f64(W100_RSQRT, square);
+                root = platform::fmuls(square, inverse) as f64;
             }
             let angle = call2_f64_i32(W103_ATAN2, dx, root) as i16;
             if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) {
                 write_u16(actor + 0xbe, angle as u16);
                 let source = read_u32(actor + 0x14) as usize;
                 write_u32(out_normal, read_u32(source));
-                write_f32(out_normal + 4, (root + read_f32(entry + 0x5c) as f64) as f32);
+                write_f32(out_normal + 4, platform::fadds(root, read_f32(entry + 0x5c) as f64));
                 write_u32(out_normal + 8, read_u32(source + 8));
                 return 1;
             }

@@ -999,7 +999,7 @@ pub unsafe fn fn_80af3b40(this: usize) {
 /// medium - the angle arithmetic is literal; `0x8006CD40` is shown with no
 /// argument in the export.
 pub unsafe fn fn_80af3c00(this: usize) {
-    call0(FN_8006CD40);
+    call1(FN_8006CD40, this as u32);
     platform::write_u16(
         this + 0x7AA,
         platform::read_u16(this + 0x7AA).wrapping_add(0x400),
@@ -1411,7 +1411,7 @@ pub unsafe fn fn_80af4210(this: usize) {
 /// # Confidence
 /// high - the mirrored arithmetic and the state switch are literal.
 pub unsafe fn fn_80af43c0(this: usize) {
-    call0(FN_8006CD40);
+    call1(FN_8006CD40, this as u32);
     platform::write_u16(
         this + 0x7AA,
         platform::read_u16(this + 0x7AA).wrapping_sub(0x400),

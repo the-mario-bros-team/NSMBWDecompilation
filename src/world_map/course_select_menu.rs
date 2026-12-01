@@ -283,8 +283,8 @@ pub unsafe fn fn_8060d4f0(actor: usize) -> bool {
 /// medium - the two-call shape and the `countLeadingZeros >> 5` fold are
 /// literal; the exact meaning of `0x800B3B50` is `// inferred:` from its use in
 /// `display.rs` (a controller/button query).
-pub unsafe fn fn_8060d5e0() -> u32 {
-    if call0_ret(0x8006_C5C0) == 0 {
+pub unsafe fn fn_8060d5e0(this: u32) -> u32 {
+    if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
     // unknown: 0x800B3B50 queries a controller record; -1 scans every pad.

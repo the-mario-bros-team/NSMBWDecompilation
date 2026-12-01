@@ -717,7 +717,7 @@ pub unsafe fn fn_80724cd0(this: usize) {
     ) as usize;
     let own = platform::read_u8(rider + 0x348);
 
-    let base = call0_ret(0x8012_9910) as u16 as i16;
+    let base = platform::call1(0x8012_9910, rider as u32) as u16 as i16;
     // observed: `lwzx` from 0x807CD1D0 with index `own * 4`, then
     // `mulli r4,r0,14336` (0x3800) on the full word.
     let step = platform::read_u32(crate::platform::rel(0x807C_D1D0) + own as usize * 4).wrapping_mul(0x3800);

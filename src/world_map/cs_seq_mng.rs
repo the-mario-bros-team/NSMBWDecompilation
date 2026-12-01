@@ -405,7 +405,7 @@ pub unsafe fn fn_807a7eb0(owner: usize) {
     if platform::read_u32(owner + 0x158) == platform::read_u32(owner + 0x15C) {
         platform::write_u8(owner + 0x164, 0);
     } else {
-        let _ = call0_ret(0x8010_15E0);
+        let _ = platform::call1(0x8010_15E0, owner as u32);
         fn_807a7df0(owner);
         platform::write_u8(owner + 0x164, 1);
         platform::write_u32(owner + 0x15C, platform::read_u32(owner + 0x158));
@@ -437,7 +437,7 @@ pub unsafe fn fn_807a7eb0(owner: usize) {
 /// medium - the event ids and the branch are literal; `0x801015E0` is known
 /// only by address.
 pub unsafe fn fn_807a7f10(owner: usize) {
-    let event = call0_ret(0x8010_15E0) as i32;
+    let event = platform::call1(0x8010_15E0, owner as u32) as i32;
     if event == 5 {
         fn_807a7550(owner);
     } else if event != 0x27 && fn_807a7d70() != 0 {
@@ -467,8 +467,8 @@ pub unsafe fn fn_807a7f10(owner: usize) {
 ///
 /// # Confidence
 /// high - the bit expression is reproduced literally.
-pub unsafe fn fn_807a7f80() -> u32 {
-    let value = call0_ret(0x8010_15E0);
+pub unsafe fn fn_807a7f80(this: u32) -> u32 {
+    let value = crate::platform::call1(0x8010_15E0, this);
     (value.wrapping_neg().wrapping_sub(1) | value.wrapping_add(1)) >> 31
 }
 

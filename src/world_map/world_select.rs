@@ -384,8 +384,8 @@ pub unsafe fn fn_807bbc30(screen: usize, flag: u8) {
     while index < count + 1 {
         let pane = platform::read_u32(slot) as usize;
         platform::write_u8(pane + 0x275, flag);
-        // unknown: the export shows no arguments for 0x80766F20.
-        platform::call0(crate::platform::rel(0x8076_6F20));
+        // the export shows no arguments for 0x80766F20; r3 holds the pane.
+        platform::call1(crate::platform::rel(0x8076_6F20), pane as u32);
         slot += 4;
         index += 1;
     }

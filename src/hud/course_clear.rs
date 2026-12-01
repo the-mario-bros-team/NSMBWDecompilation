@@ -37,7 +37,7 @@ pub unsafe fn fn_8060c0f0(element: usize, free: i32) -> usize {
         platform::write_u32(element, 0x8032_9958);
         // unknown: 0x8016D4B0 and 0x802D7B20 tear down main.dol sub-objects;
         // Ghidra drops the receiver of the first call.
-        platform::call0(0x8016_D4B0);
+        platform::call1(0x8016_D4B0, element as u32);
         if element != 0 {
             abi_call2!(0x802D_7B20, element, 0);
         }

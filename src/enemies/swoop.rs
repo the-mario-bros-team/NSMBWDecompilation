@@ -611,7 +611,7 @@ pub unsafe fn fn_80a0c2d0(this: usize) {
 /// medium - the call order and the single-argument shapes are literal; the two
 /// base helpers are identified by address only.
 pub unsafe fn fn_80a0c470(this: usize) {
-    call0(W98_FN_8006CE70);
+    call1(W98_FN_8006CE70, this as u32);
     call1(W98_FN_8006CD40, this as u32);
     invoke_slot(this + 0x58C, 0x1C);
 }

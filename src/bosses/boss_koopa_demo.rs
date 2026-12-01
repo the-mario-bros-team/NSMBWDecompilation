@@ -52,7 +52,7 @@ pub unsafe fn fn_8065f910(this: usize) {
     let skip = platform::read_u8(crate::platform::rel(0x807E_7364)) != 0;
     let state = platform::read_i32(this + 0x3E0);
 
-    platform::call0(crate::platform::rel(0x8065_C100));
+    platform::call1(crate::platform::rel(0x8065_C100), this as u32);
     abi_call1!(crate::platform::rel(0x8065_C260), this);
     match state {
         0 => {
@@ -774,14 +774,14 @@ pub unsafe fn fn_8065dd50(this: usize) {
                 // observed: `iVar6 != -0x1ec` is the `addic. r3,r20,0x1ec` test.
                 if platform::read_u32(object + 0x408) == 0
                     && object != 0xFFFF_FE14
-                    && call0_ret(0x8007_0CB0) != 0
+                    && platform::call1(0x8007_0CB0, (object + 0x1EC) as u32) != 0 // observed: r3 = r20 + 0x1EC
                 {
                     abi_call1!(0x8004_0EC0, object);
                 }
             } else if kind == 0x68
                 && platform::read_u32(object + 0x3D4) == 0
                 && object != 0xFFFF_FE14
-                && call0_ret(0x8007_0CB0) != 0
+                && platform::call1(0x8007_0CB0, (object + 0x1EC) as u32) != 0
             {
                 abi_call1!(0x8012_3A00, object);
                 platform::write_u32(object + 0x3D4, 1);

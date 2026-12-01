@@ -43,7 +43,7 @@ use crate::game::bosses::*;
 /// medium - the stores and branches are exact; the callee roles and the
 /// `0x80C18E40` argument are inferred.
 pub unsafe fn fn_80c198b0(actor: usize) {
-    platform::call0(0x8006_CD90);
+    platform::call1(0x8006_CD90, actor as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
 

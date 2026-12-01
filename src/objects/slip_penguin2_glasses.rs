@@ -37,8 +37,8 @@ use crate::game::bases::*;
 /// a matrix and whether the two angle words are pitch/yaw is `// inferred:`
 /// from the `0x8016EDD0`/`0x8016EEF0` pair.
 pub unsafe fn fn_8073a6e0(actor: usize) {
-    platform::call0(0x8006_CDE0);
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CDE0, actor as u32);
+    platform::call1(0x8006_CD40, actor as u32);
 
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16)).wrapping_add(0x200)) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)).wrapping_add(0x1000)) as i16);

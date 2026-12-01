@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// helper from its `(ptr, ctor, dtor, size, count)` shape, the same reading
 /// already used by [`fn_806f52b0`].
 pub unsafe fn fn_807429c0(actor: usize) -> usize {
-    platform::call0(0x8009_4E80);
+    platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_FF80));
     abi_call1!(0x8006_9020, actor + 0x524);
     platform::write_u32(actor + 0x540, 0);

@@ -503,10 +503,10 @@ pub unsafe fn fn_8069a910(actor: usize) {
 /// a no-argument routine (`// unknown:`).
 pub unsafe fn fn_8069a940(actor: usize, slot: usize) {
     let vtable = platform::read_u32(actor + 0x60) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor);
+    let returned = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor);
     // unknown: the export prints `func_0x80c30b10()` with no arguments; only
     // the address survives.
-    platform::call0(crate::platform::rel(0x80C3_0B10));
+    platform::call1(crate::platform::rel(0x80C3_0B10), returned); // observed: r3 is the virtual call's result
     abi_call2!(
         platform::read_u32(vtable + 0xD4) as usize,
         actor,
@@ -1144,7 +1144,7 @@ pub unsafe fn fn_8069aca0(this: usize) -> u32 {
 /// checked here. The export also copies `+0x750..+0x758` to `+0x768..+0x770`,
 /// which the wave-146 prose omitted.
 pub unsafe fn fn_80699380(this: usize) -> u32 {
-    platform::call0(0x800A_3430);
+    platform::call1(0x800A_3430, this as u32);
     let mut flag = 0u32;
     if abi_call2!(0x800F_AE40, 3u32, 0x25u32) != 0
         || abi_call2!(0x800F_AE40, 5u32, 0x25u32) != 0
@@ -1806,8 +1806,8 @@ pub unsafe fn fn_8069ace0(this: usize) {
 ///
 /// # Confidence
 /// high - the call, `li r3,1` and the frame restore are literal.
-pub unsafe fn fn_806998d0() -> u32 {
-    platform::call0(0x800A_3D00);
+pub unsafe fn fn_806998d0(this: u32) -> u32 {
+    platform::call1(0x800A_3D00, this);
     1
 }
 

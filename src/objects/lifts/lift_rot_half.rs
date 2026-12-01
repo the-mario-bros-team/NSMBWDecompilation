@@ -43,7 +43,7 @@ use crate::game::enemies::*;
 /// medium - every store and call is literal, but the object size is not
 /// established (only the highest field, `+0x680`, is).
 pub unsafe fn fn_80aba290(object: usize) -> usize {
-    call0(FN_80094E80);
+    call1(FN_80094E80, object as u32);
     platform::write_u32(object + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(W101_VT_80B56A88));
     call1(FN_80069020, (object + 0x524) as u32);
     platform::write_u32(object + 0x540, 0);

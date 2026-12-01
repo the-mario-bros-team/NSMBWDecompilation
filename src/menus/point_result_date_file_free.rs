@@ -305,8 +305,8 @@ pub unsafe fn fn_8063a960(this: usize) {
 /// high - the two guards, the `-1` scan argument and the
 /// `cntlzw`/`rlwinm r3,r0,27,5,31` fold are literal; the fold is `1` only for a
 /// zero probe value (identical in shape to `fn_80623260`).
-pub unsafe fn fn_8063a560() -> u32 {
-    if call0_ret(0x8006_C5C0) == 0 {
+pub unsafe fn fn_8063a560(this: u32) -> u32 {
+    if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
     // unknown: 0x800B3B50 queries a controller record; -1 scans every pad.

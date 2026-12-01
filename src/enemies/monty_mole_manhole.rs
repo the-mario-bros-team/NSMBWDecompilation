@@ -704,7 +704,7 @@ pub unsafe fn fn_80abf1a0(actor: usize) {
 /// medium - the guard and the call are literal; `0x800A81E0` has no
 /// established name.
 pub unsafe fn fn_80abf650(actor: usize) {
-    call0(W120_FN_800A81E0);
+    call1(W120_FN_800A81E0, actor as u32);
     if platform::read_u8(actor + 0x704) != 0 {
         let side = if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
             1

@@ -61,5 +61,5 @@ pub unsafe fn fn_8068ab60(actor: usize) {
 
     // partial: 0x8068AB10 is truncated to `halt_baddata()` by the export, so it
     // is called by address and its behaviour is not reproduced.
-    platform::call0(crate::platform::rel(0x8068_AB10));
+    platform::call1(crate::platform::rel(0x8068_AB10), actor as u32);
 }

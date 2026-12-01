@@ -152,7 +152,7 @@ pub unsafe fn fn_80af18b0(actor: usize) {
 pub unsafe fn fn_80af19b0(actor: usize) {
     let phase = platform::read_u16(actor + 0x670);
     if phase == 0 {
-        call0(FN_8006CDE0);
+        call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() <= read_f32(crate::platform::rel(0x80B3_1348)) {
             platform::write_u16(actor + 0x672, 8);

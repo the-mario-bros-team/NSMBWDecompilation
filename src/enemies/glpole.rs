@@ -1083,7 +1083,7 @@ pub unsafe fn fn_80a689c0(actor: usize) {
         call1(W124_FN_800CE8C0, platform::read_u32(W124_DAT_80429FB0));
     }
     if platform::read_u32(W124_DAT_8042A328) != 0 {
-        call0(W124_FN_80159D20);
+        call1(W124_FN_80159D20, platform::read_u32(W124_DAT_8042A328));
     }
 }
 

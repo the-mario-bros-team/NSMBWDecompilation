@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{DActor, DBaseActor};
 
 
 // ===========================================================================
@@ -1427,7 +1428,8 @@ pub unsafe fn wm_sealand_smoke_effect(actor: usize) {
         platform::read_u32(WM_SEALANDSMK_TABLE + (slot & 0xFF) as usize * 4) as usize;
     platform::call6(
         FUN_8008FC40,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        // 0x80130A40: `extsb r3,r3`.
+        platform::read_u8(actor + 0x38D) as i8 as i32 as u32,
         name as u32,
         0,
         (actor + 0xAC) as u32,
@@ -8512,16 +8514,19 @@ pub unsafe fn fn_80130500(actor: usize, mode: u32) {
 /// medium - the arithmetic and clamp are literal; the sound selection is
 /// inferred from the constant pairing used by the sibling bodies.
 pub unsafe fn fn_80130a70(actor: usize) {
-    let speed = crate::game::layouts::DBaseActor::at(actor as usize).forward_speed();
+    let speed = read_f32(actor + 0x10C);
     let controller = platform::read_u32(actor + 0x2A64) as usize;
     if speed != 0.0 {
-        let vertical = crate::game::layouts::DBaseActor::at(actor as usize).forward_speed_target();
+        let vertical = read_f32(actor + 0x110);
         let mut sample = 1.0f64;
-        if vertical != 0.0 && speed * vertical < 0.0 {
-            let candidate = (1.0f32 + (speed.abs() - read_f32(R2_782C_0_5625))) as f64;
+        // 0x80130AB8: `fmuls f0,f2,f0` (speed, vertical), then
+        // `fsubs`/`fadds`; a candidate not below 1.0 is clamped to 2.0.
+        if vertical != 0.0 && platform::fmuls(speed as f64, vertical as f64) < 0.0 {
+            let excess = platform::fsubs(speed.abs() as f64, read_f32(R2_782C_0_5625) as f64);
+            let candidate = platform::fadds(read_f32(R2_58FC_ONE) as f64, excess as f64) as f64;
             let limit = read_f32(R2_5918_TWO) as f64;
-            if 1.0 <= candidate {
-                sample = if limit < candidate { limit } else { candidate };
+            if !(candidate < 1.0) {
+                sample = if candidate > limit { limit } else { candidate };
             }
         }
         vcall_f64_f64_f64_u32(
@@ -8534,11 +8539,13 @@ pub unsafe fn fn_80130a70(actor: usize) {
         );
         return;
     }
-    vcall_f64_f64_u32(
+    // 0x80130A80: the tail call keeps `f3` = 0.0 (loaded at 0x80130A74).
+    vcall_f64_f64_f64_u32(
         controller,
         0x5C,
         read_f32(G_80370FA0) as f64,
         read_f32(G_80370FA4) as f64,
+        read_f32(R2_5928_ZERO) as f64,
         0x27,
     );
 }
@@ -8571,11 +8578,15 @@ pub unsafe fn fn_80130a70(actor: usize) {
 /// medium - the branch tree is literal; the effect call identity is taken from
 /// the existing `0x80130A00` translation.
 pub unsafe fn fn_80130b20(actor: usize, flag: u32) {
-    if crate::game::layouts::DaPlBase::at(actor as usize).unk_10dc() & 1 == 0 {
-        wm_sealand_smoke_effect(actor);
+    if platform::read_u32(actor + 0x10DC) & 1 == 0 {
+        // 0x80130A00 has its own 16-byte frame: its callees (0x8008FC40 ->
+        // 0x8008F9F0 builds the effect name in a 40-byte stack buffer that
+        // `strncpy` fills only 30 bytes of) must see the stack the original's
+        // did, or the leftover bytes they pass on differ.
+        platform::in_frame(0x8013_0A00, || wm_sealand_smoke_effect(actor));
     }
     platform::write_u8(actor + 0x2061, 0);
-    crate::game::layouts::DaPlBase::at(actor as usize).set_unk_14a4(1);
+    platform::write_u32(actor + 0x14A4, 1);
     if flag == 1 {
         fn_80130a70(actor);
         return;
@@ -17170,17 +17181,21 @@ pub unsafe fn fn_80128980(object: usize) {
 /// result is discarded.
 pub unsafe fn fn_80128d60(object: usize) {
     let speed = read_f32(W102_R2_58CC)
-        * read_f32(G_SIDE_TABLE_8042B840 + crate::game::layouts::DActor::at(object as usize).facing() as usize * 4);
-    crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(speed);
-    crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed_target(speed);
+        * read_f32(G_SIDE_TABLE_8042B840 + platform::read_u8(object + 0x348) as usize * 4);
+    write_f32(object + 0x10C, speed);
+    write_f32(object + 0x110, speed);
     platform::call2(FUN_80056C70, object as u32, 0x96);
-    let mut scale = read_f32(W102_R2_58C8) as f64;
+    let mut scale = read_f32(W102_R2_58C8);
     if platform::call1(W102_FUN_80056BD0, object as u32) != 0 {
-        scale = (scale * read_f32(W102_R2_590C) as f64) as f32 as f64;
+        // 0x80128DC0: fmuls f31,f31,f0
+        scale = platform::fmuls(scale as f64, read_f32(W102_R2_590C) as f64);
     }
-    let record = crate::platform::GuestLocal::new( [
+    // 0x80128DD4..0x80128DF0: the record is at r1+8 of this frame, and slot
+    // +0x294 (changeState) keeps its address at +0x14A0: use the original's
+    // own stack slot.
+    let record = crate::platform::GuestLocal::at_frame(8, [
         W102_DAT_803089B0 as u32,
-        (scale as f32).to_bits(),
+        scale.to_bits(),
         0,
         1,
     ]);

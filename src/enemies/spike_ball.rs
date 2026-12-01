@@ -714,7 +714,7 @@ pub unsafe fn fn_8068d060(actor: usize) {
 /// `10.0`/`1.5`/`5500.0`/`1.75`/`8.0` pool values and the `0x338`/`0x80`
 /// halfword steps are literal.
 pub unsafe fn fn_8068cb40(this: usize) {
-    platform::call0(0x8006_CDE0);
+    platform::call1(0x8006_CDE0, this as u32);
     abi_call1!(0x8006_CD40, this);
 
     let height = platform::read_f32(this + 0x4A8);

@@ -40,7 +40,7 @@ use crate::game::enemies::*;
 /// medium - the ramp arithmetic and both branches are literal; the role of
 /// `0x8006CD40` is `// unknown:`.
 pub unsafe fn fn_80b20550(actor: usize) {
-    call0(FN_8006CD40);
+    call1(FN_8006CD40, actor as u32);
     let countdown = (3 - platform::read_i32(actor + 0x568)) as f32;
     let target = read_f32(actor + 0x560) - read_f32(crate::platform::rel(W79_F32_80B3274C)) * countdown;
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= target {

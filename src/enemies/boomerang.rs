@@ -308,7 +308,7 @@ pub unsafe fn fn_8065a0e0(actor: usize) {
 
     abi_call1!(0x8006_CD90, actor);
     // observed: the export drops the `this` argument of 0x8006CDE0.
-    platform::call0(0x8006_CDE0);
+    platform::call1(0x8006_CDE0, actor as u32);
     abi_call1!(0x8006_CD40, actor);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);

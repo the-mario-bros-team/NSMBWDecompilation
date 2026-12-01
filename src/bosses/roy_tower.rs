@@ -244,7 +244,7 @@ pub unsafe fn fn_80c48a50(actor: usize) {
 /// medium - the arithmetic and all stores are literal; the two virtual slots'
 /// roles are inferred from their use as angle values.
 pub unsafe fn fn_80c484c0(actor: usize) {
-    platform::call0(0x800A_D9D0);
+    platform::call1(0x800A_D9D0, actor as u32);
 
     let side = platform::call2(0x8009_6240, actor as u32, (actor + 0xAC) as u32) as u8;
     crate::game::layouts::DActor::at(actor as usize).set_facing(side);

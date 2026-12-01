@@ -7144,13 +7144,16 @@ pub unsafe fn fn_800dc3f0(object: usize, free: i32) -> usize {
 /// the export prints the container construction without operands,
 /// so the allocation pointer is `// inferred:` from
 /// [`save_image_create`]'s identical shape.
-pub unsafe fn fn_800dc430() {
-    let previous = call0_r(FN_802B9170);
+pub unsafe fn fn_800dc430(heap: u32) -> u32 {
+    // The listing calls `0x8016E4F0` (not `0x802B9170`) with the caller's r3 (the
+    // heap) to make it current, and again with the previous heap afterwards; the
+    // last call's r3 is what the function returns.
+    let previous = platform::call1(0x8016_E4F0, heap);
     let allocation = platform::call1(FN_802B9210, 0x14);
     if allocation != 0 {
-        let _ = fn_800dbf50(allocation as usize);
+        platform::call1(0x800D_BF50, allocation);
     }
-    let _ = platform::call1(FN_802B9170, previous);
+    platform::call1(0x8016_E4F0, previous)
 }
 
 /// Ticks all four slots and reports whether every slot is ready.
@@ -16682,9 +16685,10 @@ pub unsafe fn fn_800df990(object: usize, owner: usize, name: usize, extra: u32) 
 /// medium - the guard, the self-relative offset and the id load are literal;
 /// the export drops `0x8023B2A0`'s operand and Ghidra removed an unreachable
 /// block at `0x800DFCB8`, so the query's receiver is `// unknown:`.
-pub unsafe fn fn_800dfc70(handle: usize) -> u32 {
+pub unsafe fn fn_800dfc70(handle: usize, arg: u32) -> u32 {
     if read_word(handle, 0) != 0 {
-        let node = call0_r(FN_8023B2A0) as usize;
+        // r3 (the handle) and r4 reach `0x8023B2A0` unchanged.
+        let node = platform::call2(FN_8023B2A0, handle as u32, arg) as usize;
         let offset = read_word(node, 0x60);
         let node = if offset == 0 {
             0
@@ -18597,8 +18601,14 @@ unsafe fn w99_descriptor_fields(base: usize) -> [u32; 9] {
 /// # Confidence
 /// medium - the call target and the empty body are literal; the operands are
 /// dropped by the decompiler and are documented in [`FN_800D16B0`].
-pub unsafe fn fn_800d16b0() {
-    let _ = platform::call0(FN_802DCBFC);
+pub unsafe fn fn_800d16b0(this: usize, arg: u32) -> u32 {
+    // `0x800D16B8`: r12 = 0x802F11F0 + 12 * byte(arg + 0x20), then `__ptmf_scall` with
+    // r3 = this and r4 = arg passed through. The call helpers cannot set r12, so the
+    // member pointer is resolved here and its target called directly.
+    let descriptor = 0x802F_11F0 + platform::read_u8(arg as usize + 0x20) as usize * 12;
+    let pmf = crate::runtime::cpp::Descriptor::new(descriptor);
+    let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(this, pmf);
+    platform::call2(target, receiver as u32, arg)
 }
 
 /// Tears down one actor and updates its two timers.
@@ -23599,11 +23609,11 @@ pub unsafe fn fn_800dfdd0(handle: usize, index: i32) -> usize {
 ///   result word directly.
 ///
 /// # Arguments
-/// * `this` - band record (incoming `r3`): flags at `+0x3C`, angle at `+0x40`,
+/// * `manager` - query record (incoming `r3`): owner at `+0x04`, point at
+///   `+0x08`, actor at `+0x18`, outputs at `+0x24`/`+0x28`/`+0x2C`.
+/// * `this` - band record (incoming `r4`): flags at `+0x3C`, angle at `+0x40`,
 ///   vertical ramp at `+0x14`/`+0x1C`/`+0x20`/`+0x24`/`+0x28`, lateral limits
 ///   at `+0x30`/`+0x38`.
-/// * `manager` - query record (incoming `r4`): owner at `+0x04`, point at
-///   `+0x08`, actor at `+0x18`, outputs at `+0x24`/`+0x28`/`+0x2C`.
 /// * `height_gate` - when non-zero the point must be strictly below the band.
 /// * `filter` - flag word; bit 0 rejects the record, bit 3 forces a rejection,
 ///   bits 10/11/19 modify the tolerance.
@@ -23626,9 +23636,12 @@ pub unsafe fn fn_800dfdd0(handle: usize, index: i32) -> usize {
 /// its pair is the incoming `r3:r4`; the body takes the two pointers directly.
 /// `0x80101AA0` is the x-snap helper already used by [`fn_800db620`], and its
 /// return is kept as the sampled x.
+// 0x800D9DB4..0x800D9DC8: r3 (r25) is the query (`+0x08` point, `+0x18`
+// actor, `+0x24..+0x2C` outputs) and r4 (r26) the band record (`+0x3C`
+// flags): the first argument is `manager`, the second `this`.
 pub unsafe fn fn_800d9d70(
-    this: usize,
     manager: usize,
+    this: usize,
     height_gate: i32,
     filter: u32,
     side: i32,
@@ -23652,7 +23665,8 @@ pub unsafe fn fn_800d9d70(
     let _sample_z = read_float(position, 0x08);
 
     let default = read_const_f32(W99_F32_6448);
-    let mut probe = crate::platform::GuestLocal::new( [default; 3]);
+    // 0x800D9E30: the probe vector is at r1+0x18 of this frame.
+    let mut probe = crate::platform::GuestLocal::at_frame(0x18, [default; 3]);
     if platform::call2(W108_FN_80072DB0, actor as u32, probe.as_mut_ptr() as u32) != 0 {
         sample_y += probe[2];
     }
@@ -23674,9 +23688,11 @@ pub unsafe fn fn_800d9d70(
 
     let mut side = side;
     if side != 0 {
-        let angle = read_half(this, 0x40) as i16 as f32 * read_const_f32(W108_F32_6420);
-        let sine = w108_call_f64(W108_FN_80237BD0, angle as f64) as f32;
+        // 0x800D9ED4: psq_l through GQR3 reads the halfword unsigned; the
+        // original calls 0x80237C40 first, then 0x80237BD0.
+        let angle = read_half(this, 0x40) as f32 * read_const_f32(W108_F32_6420);
         let cosine = w108_call_f64(W108_FN_80237C40, angle as f64) as f32;
+        let sine = w108_call_f64(W108_FN_80237BD0, angle as f64) as f32;
         let offset = read_const_f32(W108_F32_6434);
         let offset_x = offset * cosine;
         let offset_y = offset * sine;

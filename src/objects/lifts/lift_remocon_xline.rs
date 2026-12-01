@@ -740,7 +740,7 @@ pub unsafe fn fn_806d3890(value: f32) -> u32 {
 /// # Confidence
 /// high - every branch, store, constant and call argument is literal.
 pub unsafe fn fn_806d3900(actor: usize, slot: i8) -> u32 {
-    if platform::read_u16(actor + 0x750) != 0 && slot >= 0 && call0_ret(0x8004_3A30) != 0 {
+    if platform::read_u16(actor + 0x750) != 0 && slot >= 0 && platform::call2(0x8004_3A30, actor as u32, slot as i32 as u32) != 0 {
         platform::write_u16(actor + 0x750, 0);
     }
     if platform::read_u16(actor + 0x750) == 0 {

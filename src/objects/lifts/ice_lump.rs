@@ -36,7 +36,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80694110(actor: usize) {
     platform::write_i32(actor + 0x590, -1);
     if platform::read_u32(actor + 4) & 0xF != 0 {
-        let record = call0_ret(crate::platform::rel(0x8069_3F00)) as usize;
+        let record = platform::call2(crate::platform::rel(0x8069_3F00), actor as u32, platform::read_u32(actor + 4) & 0xF) as usize;
         if record != 0 {
             platform::write_u32(actor + 0x594, platform::read_u32(record));
         }

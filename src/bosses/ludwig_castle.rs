@@ -280,7 +280,7 @@ pub unsafe fn fn_80c0b900(actor: usize) {
 /// medium - every store and call is exact; `0x80C3F840` has no separate
 /// export and is called through its raw address.
 pub unsafe fn fn_80c0b9e0(actor: usize) {
-    platform::call0(crate::platform::rel(0x80C3_F840));
+    platform::call1(crate::platform::rel(0x80C3_F840), actor as u32);
     vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x4C8, 0);
     platform::write_u32(actor + 0x11C, platform::read_u32(crate::platform::rel(0x80C5_7474)));
     platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x80C5_B864)));
@@ -333,7 +333,7 @@ pub unsafe fn fn_80c0bea0(actor: usize) {
 /// # Confidence
 /// high - the three operations are literal.
 pub unsafe fn fn_80c0c9f0(actor: usize) {
-    platform::call0(0x800A_E420);
+    platform::call1(0x800A_E420, actor as u32);
     platform::call1(0x8008_C380, (actor + 0x148) as u32);
     crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
 }
