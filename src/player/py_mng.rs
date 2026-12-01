@@ -3059,3 +3059,172 @@ pub unsafe fn fn_80060010() -> u8 {
     }
     count
 }
+
+// ===========================================================================
+// daPyMng_c (player manager) -> src/player/py_mng.rs
+// ===========================================================================
+
+/// Resets the player manager for a new stage: clears the per-player slots,
+/// re-creates the players already entered, starts player 1 when nobody is in
+/// a one-player game, and zeroes the stage counters.
+///
+/// # Original
+/// - Address: `0x8005EB10`, 384 B
+/// - daPyMng_c::initStage
+/// - observed: `bl 0x80061160`; SDA `r13-0x59E0` (`0x80429CA0`),
+///   `r13-0x59DC` (`0x80429CA4`), byte `r13-0x59D8` (`0x80429CA8`); the loop
+///   `0x8005F8C0(i, 0)` then `sth 0` at `0x80429CB0 + 2i` and
+///   `0x80429CB8 + 2i`; the loop over `0x80354E50[i]` calling
+///   `0x8005FDB0(i)`; `bl 0x8005EC90`, `r13-0x5704` (`0x80429F7C`) `+0xAF4`
+///   signed, `bl 0x8005FFB0 == 1`, `+0x24` byte, the `ctr` loop calling
+///   `0x8005F570(0, i)` for the first empty `0x80354E50` slot; the zero
+///   stores to `0x80429CC8..0x80429CE0`, `0x80354EB0..EBC`,
+///   `0x80354EC0..ECC` and `0x80429CE4`; `bl 0x80060EF0`; `0x80429CEC = 0`;
+///   `0x8005B430(*0x80429C94)`; `0x800CE860(*0x80429FB0)`.
+///
+/// # Confidence
+/// high - every store, loop and call is literal; the callees with no
+/// argument set their own `r3`/`r4` before reading them.
+pub unsafe fn fn_8005eb10() {
+    crate::platform::call0(0x8006_1160);
+    crate::platform::write_u32(0x8042_9CA0, 0); // r13-0x59E0
+    crate::platform::write_u32(0x8042_9CA4, 0); // r13-0x59DC
+    crate::platform::write_u8(0x8042_9CA8, 0); // r13-0x59D8
+    for i in 0..4u32 {
+        crate::platform::call2(0x8005_F8C0, i, 0);
+        crate::platform::write_u16(0x8042_9CB0 + i as usize * 2, 0); // r13-0x59D0
+        crate::platform::write_u16(0x8042_9CB8 + i as usize * 2, 0); // r13-0x59C8
+    }
+    for i in 0..4u32 {
+        if crate::platform::read_u32(0x8035_4E50 + i as usize * 4) != 0 {
+            crate::platform::call1(0x8005_FDB0, i);
+        }
+    }
+
+    let flag = crate::platform::guest_fn!(0x8005_EC90, fn() -> u32)();
+    'start: {
+        if flag == 0 {
+            break 'start;
+        }
+        let info = crate::platform::read_u32(0x8042_9F7C) as usize; // r13-0x5704
+        if crate::platform::read_i32(info + 0xAF4) < 0 {
+            break 'start;
+        }
+        let count = crate::platform::guest_fn!(0x8005_FFB0, fn() -> u32)();
+        if count != 1 {
+            break 'start;
+        }
+        let info = crate::platform::read_u32(0x8042_9F7C) as usize;
+        if crate::platform::read_u8(info + 0x24) == 0 {
+            break 'start;
+        }
+        for i in 0..4u32 {
+            if crate::platform::read_u32(0x8035_4E50 + i as usize * 4) == 0 {
+                crate::platform::call2(0x8005_F570, 0, i);
+                break;
+            }
+        }
+    }
+
+    crate::platform::write_u32(0x8042_9CC8, 0); // r13-0x59B8
+    crate::platform::write_u32(0x8042_9CCC, 0);
+    crate::platform::write_u32(0x8042_9CD0, 0);
+    crate::platform::write_u32(0x8042_9CD4, 0);
+    crate::platform::write_u32(0x8042_9CD8, 0);
+    crate::platform::write_u32(0x8042_9CDC, 0);
+    crate::platform::write_u32(0x8042_9CE0, 0); // r13-0x59A0
+    crate::platform::write_u32(0x8035_4EB0, 0);
+    crate::platform::write_u32(0x8035_4EC0, 0);
+    crate::platform::write_u32(0x8035_4EB4, 0);
+    crate::platform::write_u32(0x8035_4EC4, 0);
+    crate::platform::write_u32(0x8035_4EB8, 0);
+    crate::platform::write_u32(0x8035_4EC8, 0);
+    crate::platform::write_u32(0x8035_4EBC, 0);
+    crate::platform::write_u32(0x8035_4ECC, 0);
+    crate::platform::write_u32(0x8042_9CE4, 0); // r13-0x599C
+    crate::platform::call0(0x8006_0EF0);
+    crate::platform::write_u32(0x8042_9CEC, 0); // r13-0x5994
+    crate::platform::call1(0x8005_B430, crate::platform::read_u32(0x8042_9C94)); // r13-0x59EC
+    crate::platform::call1(0x800C_E860, crate::platform::read_u32(0x8042_9FB0)); // r13-0x56D0
+}
+
+/// Does nothing.
+///
+/// # Original
+/// - Address: `0x8005ECA0`, 4 B
+/// - daPyMng_c::exitStage
+/// - observed: the single word `blr`.
+///
+/// # Confidence
+/// high - one `blr`.
+pub unsafe fn fn_8005eca0() {}
+
+/// Returns entry `index` of the word table `0x80354E30`.
+///
+/// # Original
+/// - Address: `0x800601E0`, 20 B
+/// - daPyMng_c::getCourseInListPlrNo
+/// - observed: `rlwinm r0,r3,2,0,29`, `lwzx r3,r4,r0` with
+///   `r4 = 0x80354E30`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800601e0(index: u32) -> u32 {
+    crate::platform::read_u32(0x8035_4E30u32.wrapping_add(index << 2) as usize)
+}
+
+/// Runs vtable slot `+0xD8` on every player found by the ids at
+/// `0x80354E20[0..4]`, then on the four players `0x8005F900(i)` returns.
+///
+/// # Original
+/// - Address: `0x80060970`, 152 B
+/// - daPyMng_c::executeLastPlayer
+/// - observed: `bl 0x80162D00` with `r3 = 0x80354E20[i]`; `lwz r12,0x60(r3)`,
+///   `lwz r12,0xD8(r12)`, `bctrl` with `r3` = the actor; second loop
+///   `bl 0x8005F900(i)`, same slot.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80060970() {
+    for i in 0..4usize {
+        let actor = crate::platform::call1(0x8016_2D00, crate::platform::read_u32(0x8035_4E20 + i * 4));
+        if actor != 0 {
+            let table = crate::platform::read_u32(actor as usize + 0x60) as usize;
+            crate::platform::call1(crate::platform::read_u32(table + 0xD8) as usize, actor);
+        }
+    }
+    for i in 0..4u32 {
+        let actor = crate::platform::call1(0x8005_F900, i);
+        if actor != 0 {
+            let table = crate::platform::read_u32(actor as usize + 0x60) as usize;
+            crate::platform::call1(crate::platform::read_u32(table + 0xD8) as usize, actor);
+        }
+    }
+}
+
+/// Runs vtable slot `+0xDC` on every player found by the ids at
+/// `0x80354E20[0..4]`, then on the four players `0x8005F900(i)` returns.
+///
+/// # Original
+/// - Address: `0x80060A10`, 152 B
+/// - daPyMng_c::executeLastAll
+/// - observed: the same two loops as `0x80060970` with `lwz r12,0xDC(r12)`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_80060a10() {
+    for i in 0..4usize {
+        let actor = crate::platform::call1(0x8016_2D00, crate::platform::read_u32(0x8035_4E20 + i * 4));
+        if actor != 0 {
+            let table = crate::platform::read_u32(actor as usize + 0x60) as usize;
+            crate::platform::call1(crate::platform::read_u32(table + 0xDC) as usize, actor);
+        }
+    }
+    for i in 0..4u32 {
+        let actor = crate::platform::call1(0x8005_F900, i);
+        if actor != 0 {
+            let table = crate::platform::read_u32(actor as usize + 0x60) as usize;
+            crate::platform::call1(crate::platform::read_u32(table + 0xDC) as usize, actor);
+        }
+    }
+}

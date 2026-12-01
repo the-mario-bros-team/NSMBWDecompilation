@@ -183839,6 +183839,5032 @@ unsafe fn n_80170cd0(
     })
 }
 
+/// `dBaseActor_c::finalUpdate( void )` (`0x8001d1b0`).
+unsafe fn n_8001d1b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8001d1b0();
+        0
+    })
+}
+
+/// `dBaseActor_c::GetActorType( void )` (`0x8001d1c0`).
+unsafe fn n_8001d1c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::enemies::fn_8001d1c0() as u32
+    })
+}
+
+/// `daPlBase_c::isItemKinopio( void )` (`0x80020be0`).
+unsafe fn n_80020be0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80020be0() as u32
+    })
+}
+
+/// `dAcPy_c::isItemKinopio( void )` (`0x80038fd0`).
+unsafe fn n_80038fd0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80038fd0(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::execute( void )` (`0x80046bb0`).
+unsafe fn n_80046bb0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80046bb0(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::executeMain( void )` (`0x80046df0`).
+unsafe fn n_80046df0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80046df0();
+        0
+    })
+}
+
+/// `daPlBase_c::preDraw( void )` (`0x800471f0`).
+unsafe fn n_800471f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800471f0(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::draw( void )` (`0x80047260`).
+unsafe fn n_80047260(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047260() as u32
+    })
+}
+
+/// `daPlBase_c::getMukiAngle( unsigned char )` (`0x80047480`).
+unsafe fn n_80047480(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047480(gprs[3] as usize, gprs[4] as u32) as u32
+    })
+}
+
+/// `daPlBase_c::initializeState_None( void )` (`0x800475b0`).
+unsafe fn n_800475b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800475b0();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_None( void )` (`0x800475c0`).
+unsafe fn n_800475c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800475c0();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_None( void )` (`0x800475d0`).
+unsafe fn n_800475d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800475d0();
+        0
+    })
+}
+
+/// `daPlBase_c::setWaitActionAnm(daPlBase_c::AnmBlend_e)` (`0x800475e0`).
+unsafe fn n_800475e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800475e0();
+        0
+    })
+}
+
+/// `daPlBase_c::setWalkActionAnm(daPlBase_c::AnmBlend_e)` (`0x800475f0`).
+unsafe fn n_800475f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800475f0();
+        0
+    })
+}
+
+/// `daPlBase_c::walkActionInit_Wait(daPlBase_c::AnmBlend_e)` (`0x80047600`).
+unsafe fn n_80047600(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047600();
+        0
+    })
+}
+
+/// `daPlBase_c::walkAction_Wait( void )` (`0x80047610`).
+unsafe fn n_80047610(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047610();
+        0
+    })
+}
+
+/// `daPlBase_c::walkActionInit_Move(daPlBase_c::AnmBlend_e)` (`0x80047620`).
+unsafe fn n_80047620(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047620();
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_Walk( void )` (`0x80047790`).
+unsafe fn n_80047790(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047790();
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_SitJump( void )` (`0x80047be0`).
+unsafe fn n_80047be0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047be0();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_SitJump( void )` (`0x80047bf0`).
+unsafe fn n_80047bf0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047bf0();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_SitJump( void )` (`0x80047c00`).
+unsafe fn n_80047c00(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047c00();
+        0
+    })
+}
+
+/// `daPlBase_c::setFallAction( void )` (`0x80047c10`).
+unsafe fn n_80047c10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047c10(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_Land( void )` (`0x80047d80`).
+unsafe fn n_80047d80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047d80();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_Land( void )` (`0x80047d90`).
+unsafe fn n_80047d90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047d90();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_Land( void )` (`0x80047da0`).
+unsafe fn n_80047da0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047da0();
+        0
+    })
+}
+
+/// `daPlBase_c::checkCrouch( void )` (`0x80047db0`).
+unsafe fn n_80047db0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80047db0() as u32
+    })
+}
+
+/// `daPlBase_c::getHeadBgPointData( void )` (`0x80048080`).
+unsafe fn n_80048080(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80048080() as u32
+    })
+}
+
+/// `daPlBase_c::getStandHeadBgPointY()` (`0x80048090`).
+unsafe fn n_80048090(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        hle_os::set_native_f1(nsmbw::game::player::fn_80048090() as f64);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_Crouch( void )` (`0x800480a0`).
+unsafe fn n_800480a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800480a0();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_Crouch( void )` (`0x800480b0`).
+unsafe fn n_800480b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800480b0();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_Crouch( void )` (`0x800480c0`).
+unsafe fn n_800480c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800480c0();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_Slip( void )` (`0x800481c0`).
+unsafe fn n_800481c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800481c0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_Turn( void )` (`0x80048c00`).
+unsafe fn n_80048c00(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80048c00();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_Turn( void )` (`0x80048c10`).
+unsafe fn n_80048c10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80048c10();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_Turn( void )` (`0x80048c20`).
+unsafe fn n_80048c20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80048c20();
+        0
+    })
+}
+
+/// `daPlBase_c::setHipAttackOnEnemy( mVec3_c* )` (`0x80048c30`).
+unsafe fn n_80048c30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80048c30() as u32
+    })
+}
+
+/// `daPlBase_c::getGravityData( void )` (`0x80049040`).
+unsafe fn n_80049040(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049040(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::HipAction_Ready( void )` (`0x800491f0`).
+unsafe fn n_800491f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800491f0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::HipAction_Ground( void )` (`0x800494d0`).
+unsafe fn n_800494d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800494d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_Swim( void )` (`0x80049a10`).
+unsafe fn n_80049a10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049a10();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_Swim( void )` (`0x80049a20`).
+unsafe fn n_80049a20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049a20();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_Swim( void )` (`0x80049a30`).
+unsafe fn n_80049a30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049a30();
+        0
+    })
+}
+
+/// `daPlBase_c::setJumpDaiRide( void )` (`0x80049a40`).
+unsafe fn n_80049a40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049a40(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::finalizeState_JumpDai( void )` (`0x80049b60`).
+unsafe fn n_80049b60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049b60(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_JumpDai( void )` (`0x80049bb0`).
+unsafe fn n_80049bb0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049bb0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::getHeadTopPosP( void )` (`0x80049d60`).
+unsafe fn n_80049d60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049d60() as u32
+    })
+}
+
+/// `daPlBase_c::initializeState_PlayerJumpDai( void )` (`0x80049e10`).
+unsafe fn n_80049e10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049e10(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_PlayerJumpDai( void )` (`0x80049f50`).
+unsafe fn n_80049f50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049f50(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_PlayerJumpDai( void )` (`0x80049fa0`).
+unsafe fn n_80049fa0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80049fa0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::releaseFunsuiAction( void )` (`0x8004a3e0`).
+unsafe fn n_8004a3e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004a3e0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_Funsui( void )` (`0x8004a510`).
+unsafe fn n_8004a510(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004a510(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_Kani( void )` (`0x8004a670`).
+unsafe fn n_8004a670(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004a670();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_Kani( void )` (`0x8004a680`).
+unsafe fn n_8004a680(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004a680();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_Kani( void )` (`0x8004a690`).
+unsafe fn n_8004a690(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004a690();
+        0
+    })
+}
+
+/// `daPlBase_c::getCloudOffsetY( void )` (`0x8004a7a0`).
+unsafe fn n_8004a7a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        hle_os::set_native_f1(nsmbw::game::player::fn_8004a7a0() as f64);
+        0
+    })
+}
+
+/// `daPlBase_c::getCloudPos( void )` (`0x8004a7b0`).
+unsafe fn n_8004a7b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004a7b0(gprs[3] as usize, gprs[4] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_Cloud( void )` (`0x8004aa50`).
+unsafe fn n_8004aa50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004aa50();
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_AnimePlay( void )` (`0x8004aa60`).
+unsafe fn n_8004aa60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004aa60(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_AnimePlay( void )` (`0x8004aa80`).
+unsafe fn n_8004aa80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004aa80(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_AnimePlay( void )` (`0x8004aac0`).
+unsafe fn n_8004aac0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004aac0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::checkWalkNextAction( void )` (`0x8004ab80`).
+unsafe fn n_8004ab80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004ab80() as u32
+    })
+}
+
+/// `daPlBase_c::initializeState_WaitJump( void )` (`0x8004afe0`).
+unsafe fn n_8004afe0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004afe0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_WaitJump( void )` (`0x8004b090`).
+unsafe fn n_8004b090(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004b090(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_WaitJump( void )` (`0x8004b0d0`).
+unsafe fn n_8004b0d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004b0d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::setSlipAction( void )` (`0x8004b220`).
+unsafe fn n_8004b220(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004b220(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::maxFallSpeedSet( void )` (`0x8004c470`).
+unsafe fn n_8004c470(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004c470(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::setLandSE( void )` (`0x8004c990`).
+unsafe fn n_8004c990(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004c990(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanUnder( void )` (`0x8004d820`).
+unsafe fn n_8004d820(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d820(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanUper( void )` (`0x8004d830`).
+unsafe fn n_8004d830(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d830(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanRight( void )` (`0x8004d840`).
+unsafe fn n_8004d840(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d840(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanLeft( void )` (`0x8004d850`).
+unsafe fn n_8004d850(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d850(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanUnderM( void )` (`0x8004d860`).
+unsafe fn n_8004d860(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d860(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanUperM( void )` (`0x8004d870`).
+unsafe fn n_8004d870(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d870(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanRightM( void )` (`0x8004d880`).
+unsafe fn n_8004d880(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d880(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanLeftM( void )` (`0x8004d890`).
+unsafe fn n_8004d890(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d890(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDokanDepth( void )` (`0x8004d8a0`).
+unsafe fn n_8004d8a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d8a0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialDoor( void )` (`0x8004d8b0`).
+unsafe fn n_8004d8b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d8b0();
+        0
+    })
+}
+
+/// `daPlBase_c::initialJumpRight( void )` (`0x8004d8c0`).
+unsafe fn n_8004d8c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d8c0();
+        0
+    })
+}
+
+/// `daPlBase_c::initialJumpLeft( void )` (`0x8004d8d0`).
+unsafe fn n_8004d8d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d8d0();
+        0
+    })
+}
+
+/// `daPlBase_c::initialVine( void )` (`0x8004d8e0`).
+unsafe fn n_8004d8e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d8e0();
+        0
+    })
+}
+
+/// `daPlBase_c::initialFall( void )` (`0x8004d8f0`).
+unsafe fn n_8004d8f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d8f0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialHipAttack( void )` (`0x8004d960`).
+unsafe fn n_8004d960(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d960(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialSlip( void )` (`0x8004d9c0`).
+unsafe fn n_8004d9c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004d9c0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialSwim( void )` (`0x8004da20`).
+unsafe fn n_8004da20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004da20();
+        0
+    })
+}
+
+/// `daPlBase_c::initialTorideBoss( void )` (`0x8004da30`).
+unsafe fn n_8004da30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004da30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initialBlockJump( void )` (`0x8004da70`).
+unsafe fn n_8004da70(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004da70();
+        0
+    })
+}
+
+/// `daPlBase_c::initialBlockJumpBelow( void )` (`0x8004da80`).
+unsafe fn n_8004da80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004da80();
+        0
+    })
+}
+
+/// `daPlBase_c::initialNormal( void )` (`0x8004da90`).
+unsafe fn n_8004da90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004da90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::isChange( void )` (`0x8004dcf0`).
+unsafe fn n_8004dcf0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004dcf0() as u32
+    })
+}
+
+/// `daPlBase_c::setTimeOverDemo( void )` (`0x8004e280`).
+unsafe fn n_8004e280(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004e280() as u32
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoNone( void )` (`0x8004e4c0`).
+unsafe fn n_8004e4c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004e4c0();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoNone( void )` (`0x8004e4d0`).
+unsafe fn n_8004e4d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004e4d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoStartWait( void )` (`0x8004e700`).
+unsafe fn n_8004e700(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004e700();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoStartWait( void )` (`0x8004e7a0`).
+unsafe fn n_8004e7a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004e7a0();
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoWait( void )` (`0x8004e7b0`).
+unsafe fn n_8004e7b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004e7b0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoWait( void )` (`0x8004e810`).
+unsafe fn n_8004e810(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004e810();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoWait( void )` (`0x8004e820`).
+unsafe fn n_8004e820(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004e820(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::endDemoInDokan( void )` (`0x8004ea20`).
+unsafe fn n_8004ea20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8004ea20(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoInDokanU( void )` (`0x8004f100`).
+unsafe fn n_8004f100(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f100(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoInDokanU( void )` (`0x8004f110`).
+unsafe fn n_8004f110(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f110(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoInDokanU( void )` (`0x8004f120`).
+unsafe fn n_8004f120(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f120(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoInDokanD( void )` (`0x8004f130`).
+unsafe fn n_8004f130(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f130(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoInDokanD( void )` (`0x8004f140`).
+unsafe fn n_8004f140(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f140(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoInDokanD( void )` (`0x8004f150`).
+unsafe fn n_8004f150(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f150(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoInDokanL( void )` (`0x8004f160`).
+unsafe fn n_8004f160(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f160(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoInDokanL( void )` (`0x8004f170`).
+unsafe fn n_8004f170(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f170(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoInDokanL( void )` (`0x8004f180`).
+unsafe fn n_8004f180(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f180(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoInDokanR( void )` (`0x8004f190`).
+unsafe fn n_8004f190(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f190(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoInDokanR( void )` (`0x8004f1a0`).
+unsafe fn n_8004f1a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f1a0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoInDokanR( void )` (`0x8004f1b0`).
+unsafe fn n_8004f1b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004f1b0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoOutDokanU( void )` (`0x8004fe70`).
+unsafe fn n_8004fe70(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004fe70(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoOutDokanU( void )` (`0x8004fe80`).
+unsafe fn n_8004fe80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004fe80(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoOutDokanU( void )` (`0x8004fe90`).
+unsafe fn n_8004fe90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004fe90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoOutDokanD( void )` (`0x8004fea0`).
+unsafe fn n_8004fea0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004fea0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoOutDokanD( void )` (`0x8004feb0`).
+unsafe fn n_8004feb0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004feb0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoOutDokanD( void )` (`0x8004fec0`).
+unsafe fn n_8004fec0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004fec0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoOutDokanL( void )` (`0x8004fed0`).
+unsafe fn n_8004fed0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004fed0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoOutDokanL( void )` (`0x8004fee0`).
+unsafe fn n_8004fee0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004fee0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoOutDokanL( void )` (`0x8004fef0`).
+unsafe fn n_8004fef0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004fef0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoOutDokanR( void )` (`0x8004ff00`).
+unsafe fn n_8004ff00(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004ff00(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoOutDokanR( void )` (`0x8004ff10`).
+unsafe fn n_8004ff10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004ff10(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoOutDokanR( void )` (`0x8004ff20`).
+unsafe fn n_8004ff20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004ff20(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoOutDokanRoll( void )` (`0x8004ff30`).
+unsafe fn n_8004ff30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004ff30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoOutDokanRoll( void )` (`0x8004ff90`).
+unsafe fn n_8004ff90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004ff90();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoOutDokanRoll( void )` (`0x8004ffa0`).
+unsafe fn n_8004ffa0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8004ffa0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoInWaterTank( void )` (`0x800502a0`).
+unsafe fn n_800502a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800502a0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoInWaterTank( void )` (`0x80050370`).
+unsafe fn n_80050370(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050370();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoInWaterTank( void )` (`0x80050380`).
+unsafe fn n_80050380(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050380(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoOutWaterTank( void )` (`0x80050530`).
+unsafe fn n_80050530(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050530();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoOutWaterTank( void )` (`0x80050540`).
+unsafe fn n_80050540(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050540(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoRailDokan( void )` (`0x80050870`).
+unsafe fn n_80050870(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050870(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoRailDokan( void )` (`0x800509f0`).
+unsafe fn n_800509f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800509f0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoRailDokan( void )` (`0x80050af0`).
+unsafe fn n_80050af0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050af0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoDown( void )` (`0x80050e30`).
+unsafe fn n_80050e30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050e30();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoDown( void )` (`0x80050e40`).
+unsafe fn n_80050e40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050e40();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoDown( void )` (`0x80050e50`).
+unsafe fn n_80050e50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80050e50();
+        0
+    })
+}
+
+/// `daPlBase_c::clearJumpActionInfo( int )` (`0x80051350`).
+unsafe fn n_80051350(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80051350();
+        0
+    })
+}
+
+/// `daPlBase_c::endStar( void )` (`0x80051360`).
+unsafe fn n_80051360(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80051360();
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoGoal( void )` (`0x80051400`).
+unsafe fn n_80051400(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80051400(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoGoal( void )` (`0x80051410`).
+unsafe fn n_80051410(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80051410(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeDemoGoal_Run( void )` (`0x80051a90`).
+unsafe fn n_80051a90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80051a90();
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoGoal( void )` (`0x80051ab0`).
+unsafe fn n_80051ab0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80051ab0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::updateDemoKimePose(daPlBase_c::ClearType_e)` (`0x80051cf0`).
+unsafe fn n_80051cf0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80051cf0() as u32
+    })
+}
+
+/// `daPlBase_c::isControlDemoWalk( void )` (`0x80052120`).
+unsafe fn n_80052120(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80052120(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::isControlDemoAnm( int )` (`0x80052220`).
+unsafe fn n_80052220(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80052220(gprs[3] as usize, gprs[4] as u32) as u32
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoControl( void )` (`0x80052730`).
+unsafe fn n_80052730(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80052730(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeDemoControl( void )` (`0x80052870`).
+unsafe fn n_80052870(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80052870();
+        0
+    })
+}
+
+/// `daPlBase_c::finalizeState_DemoControl( void )` (`0x80052880`).
+unsafe fn n_80052880(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80052880(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoControl( void )` (`0x80052900`).
+unsafe fn n_80052900(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80052900(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initializeState_DemoNextGotoBlock( void )` (`0x80052fe0`).
+unsafe fn n_80052fe0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80052fe0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeState_DemoNextGotoBlock( void )` (`0x80053090`).
+unsafe fn n_80053090(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80053090(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::isLiftUp( void )` (`0x80053de0`).
+unsafe fn n_80053de0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80053de0() as u32
+    })
+}
+
+/// `daPlBase_c::setReductionScale( void )` (`0x80053f90`).
+unsafe fn n_80053f90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80053f90(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::initStampReduction( void )` (`0x80053fe0`).
+unsafe fn n_80053fe0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80053fe0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::calcJumpDaiReductionScale( int, int )` (`0x80054070`).
+unsafe fn n_80054070(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80054070(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        0
+    })
+}
+
+/// `daPlBase_c::setReductionBoyon( void )` (`0x800540d0`).
+unsafe fn n_800540d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800540d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::checkBgCrossSub( void )` (`0x800544e0`).
+unsafe fn n_800544e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800544e0();
+        0
+    })
+}
+
+/// `daPlBase_c::getWallBgPointData( void )` (`0x80054ee0`).
+unsafe fn n_80054ee0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80054ee0() as u32
+    })
+}
+
+/// `daPlBase_c::getSandSinkRate( void )` (`0x800552c0`).
+unsafe fn n_800552c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        hle_os::set_native_f1(nsmbw::game::player::fn_800552c0() as f64);
+        0
+    })
+}
+
+/// `daPlBase_c::setFallDownDemo( void )` (`0x80055ee0`).
+unsafe fn n_80055ee0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80055ee0();
+        0
+    })
+}
+
+/// `daPlBase_c::setBalloonInDispOut( int )` (`0x80056360`).
+unsafe fn n_80056360(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80056360() as u32
+    })
+}
+
+/// `daPlBase_c::getFootBgPointData( void )` (`0x80056bb0`).
+unsafe fn n_80056bb0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80056bb0() as u32
+    })
+}
+
+/// `daPlBase_c::isLiftUpExceptMame()` (`0x80056c20`).
+unsafe fn n_80056c20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80056c20() as u32
+    })
+}
+
+/// `daPlBase_c::getTallType( signed char )` (`0x80056d40`).
+unsafe fn n_80056d40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80056d40() as u32
+    })
+}
+
+/// `daPlBase_c::setZPosition( void )` (`0x800576a0`).
+unsafe fn n_800576a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800576a0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::setZPosition( float )` (`0x80057760`).
+unsafe fn n_80057760(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80057760(gprs[3] as usize, fprs[1][0] as f32);
+        0
+    })
+}
+
+/// `daPlBase_c::offZPosSetNone( void )` (`0x80057810`).
+unsafe fn n_80057810(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80057810(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::isNoDamage( void )` (`0x80057b30`).
+unsafe fn n_80057b30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80057b30() as u32
+    })
+}
+
+/// `daPlBase_c::setDamage( dActor_c*, daPlBase_c::DamageType_e )` (`0x80057b40`).
+unsafe fn n_80057b40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80057b40() as u32
+    })
+}
+
+/// `daPlBase_c::setForcedDamage( dActor_c*, daPlBase_c::DamageType_e )` (`0x80057b50`).
+unsafe fn n_80057b50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80057b50() as u32
+    })
+}
+
+/// `daPlBase_c::setDamage2( dActor_c*, daPlBase_c::DamageType_e )` (`0x80057b60`).
+unsafe fn n_80057b60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80057b60() as u32
+    })
+}
+
+/// `daPlBase_c::setWaitJump( float )` (`0x80057b90`).
+unsafe fn n_80057b90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80057b90(gprs[3] as usize, fprs[1][0] as f32) as u32
+    })
+}
+
+/// `daPlBase_c::setSwimSpeed( float, float )` (`0x80057c30`).
+unsafe fn n_80057c30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80057c30() as u32
+    })
+}
+
+/// `daPlBase_c::onFollowMameKuribo( void )` (`0x80057c40`).
+unsafe fn n_80057c40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80057c40(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::setRideNat( float )` (`0x80057d30`).
+unsafe fn n_80057d30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80057d30(gprs[3] as usize, fprs[1][0] as f32);
+        0
+    })
+}
+
+/// `daPlBase_c::setStar( daPlBase_c::StarSet_e, int )` (`0x80058190`).
+unsafe fn n_80058190(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80058190();
+        0
+    })
+}
+
+/// `daPlBase_c::clearStarCount( void )` (`0x800581d0`).
+unsafe fn n_800581d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800581d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::calcStarCount( int )` (`0x800581e0`).
+unsafe fn n_800581e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800581e0(gprs[3] as usize, gprs[4] as u32) as u32
+    })
+}
+
+/// `daPlBase_c::setFlagGetEffect( void )` (`0x80058850`).
+unsafe fn n_80058850(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80058850();
+        0
+    })
+}
+
+/// `daPlBase_c::set1UpKinokoEffect( void )` (`0x80058860`).
+unsafe fn n_80058860(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80058860();
+        0
+    })
+}
+
+/// `daPlBase_c::setVirusStar( daPlBase_c* )` (`0x80058870`).
+unsafe fn n_80058870(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80058870();
+        0
+    })
+}
+
+/// `daPlBase_c::setRideJrCrownAnm( int )` (`0x80058880`).
+unsafe fn n_80058880(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80058880();
+        0
+    })
+}
+
+/// `daPlBase_c::setRideJrCrownMtx( const mMtx_c* )` (`0x80058890`).
+unsafe fn n_80058890(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80058890();
+        0
+    })
+}
+
+/// `daPlBase_c::isRideJrCrownOwn( const dActor_c* )` (`0x800588a0`).
+unsafe fn n_800588a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800588a0() as u32
+    })
+}
+
+/// `daPlBase_c::setRideJrCrown( const dActor_c* )` (`0x800588b0`).
+unsafe fn n_800588b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800588b0() as u32
+    })
+}
+
+/// `daPlBase_c::isWaitFrameCountMax( void )` (`0x800588c0`).
+unsafe fn n_800588c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800588c0() as u32
+    })
+}
+
+/// `daPlBase_c::setDemoCannonWarp( int, short, short )` (`0x800588d0`).
+unsafe fn n_800588d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800588d0() as u32
+    })
+}
+
+/// `daPlBase_c::executeLastAll( void )` (`0x800588e0`).
+unsafe fn n_800588e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800588e0();
+        0
+    })
+}
+
+/// `daPlBase_c::executeLastPlayer( void )` (`0x800588f0`).
+unsafe fn n_800588f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_800588f0();
+        0
+    })
+}
+
+/// `daPyDemoMng_c::setGoalDemoKimeAll( void )` (`0x8005c130`).
+unsafe fn n_8005c130(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8005c130(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPyMng_c::courseIn( void )` (`0x8005ecb0`).
+unsafe fn n_8005ecb0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8005ecb0();
+        0
+    })
+}
+
+/// `daPyMng_c::getItemKinopio( void )` (`0x80060090`).
+unsafe fn n_80060090(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_80060090() as u32
+    })
+}
+
+/// `dAcPy_c::isChange( void )` (`0x8006c400`).
+unsafe fn n_8006c400(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8006c400(gprs[3] as usize) as u32
+    })
+}
+
+/// `dBaseActor_c::draw2D( void )` (`0x8006ca50`).
+unsafe fn n_8006ca50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::enemies::fn_8006ca50();
+        0
+    })
+}
+
+/// `dBaseActor_c::draw2D_lyt2( void )` (`0x8006ca60`).
+unsafe fn n_8006ca60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::enemies::fn_8006ca60();
+        0
+    })
+}
+
+/// `dBaseActor_c::draw2DActorOnLyt2( void )` (`0x8006cb40`).
+unsafe fn n_8006cb40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::player::fn_8006cb40();
+        0
+    })
+}
+
+/// `dAcPy_c::getHeadTopPosP( void )` (`0x800e2550`).
+unsafe fn n_800e2550(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_800e2550(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setHipAttackOnEnemy( mVec3_c* )` (`0x80126510`).
+unsafe fn n_80126510(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80126510(gprs[3] as usize, gprs[4] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setHipAttack_AttackStart( void )` (`0x801267d0`).
+unsafe fn n_801267d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801267d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_HipAttack( void )` (`0x80126810`).
+unsafe fn n_80126810(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80126810(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_HipAttack( void )` (`0x80126860`).
+unsafe fn n_80126860(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80126860(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_HipAttack( void )` (`0x801268a0`).
+unsafe fn n_801268a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801268a0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Fall( void )` (`0x80127050`).
+unsafe fn n_80127050(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80127050(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_Jump( void )` (`0x80127170`).
+unsafe fn n_80127170(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80127170(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Jump( void )` (`0x80127240`).
+unsafe fn n_80127240(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80127240(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Land( void )` (`0x801282e0`).
+unsafe fn n_801282e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801282e0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_Land( void )` (`0x80128370`).
+unsafe fn n_80128370(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80128370(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setSpinHoldReq( float )` (`0x80128e60`).
+unsafe fn n_80128e60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::bases::fn_80128e60(gprs[3] as usize, fprs[1][0] as f32);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_SitJump( void )` (`0x80129ca0`).
+unsafe fn n_80129ca0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80129ca0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_SitJump( void )` (`0x80129ea0`).
+unsafe fn n_80129ea0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80129ea0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setSlipAction( void )` (`0x8012aa30`).
+unsafe fn n_8012aa30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012aa30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::slipActionMove( int )` (`0x8012ab80`).
+unsafe fn n_8012ab80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012ab80(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_Slip( void )` (`0x8012abf0`).
+unsafe fn n_8012abf0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012abf0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Slip( void )` (`0x8012ac40`).
+unsafe fn n_8012ac40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012ac40(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_Slip( void )` (`0x8012ac80`).
+unsafe fn n_8012ac80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012ac80(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::isWaitFrameCountMax( void )` (`0x8012bd70`).
+unsafe fn n_8012bd70(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012bd70(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::checkWalkNextAction( void )` (`0x8012bd90`).
+unsafe fn n_8012bd90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012bd90(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setWalkActionAnm(daPlBase_c::AnmBlend_e)` (`0x8012bf70`).
+unsafe fn n_8012bf70(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012bf70(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::setWaitActionAnm(daPlBase_c::AnmBlend_e)` (`0x8012c220`).
+unsafe fn n_8012c220(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012c220(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::walkActionInit_Wait(daPlBase_c::AnmBlend_e)` (`0x8012c980`).
+unsafe fn n_8012c980(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012c980(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::walkAction_Wait( void )` (`0x8012c9b0`).
+unsafe fn n_8012c9b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012c9b0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::walkActionInit_Move(daPlBase_c::AnmBlend_e)` (`0x8012caf0`).
+unsafe fn n_8012caf0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012caf0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::walkAction_Move( void )` (`0x8012cb10`).
+unsafe fn n_8012cb10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012cb10(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_Walk( void )` (`0x8012cba0`).
+unsafe fn n_8012cba0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012cba0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Walk( void )` (`0x8012ce40`).
+unsafe fn n_8012ce40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012ce40(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_Turn( void )` (`0x8012cf80`).
+unsafe fn n_8012cf80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012cf80(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_Turn( void )` (`0x8012d250`).
+unsafe fn n_8012d250(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012d250(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_Crouch( void )` (`0x8012d620`).
+unsafe fn n_8012d620(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012d620(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Crouch( void )` (`0x8012d7c0`).
+unsafe fn n_8012d7c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012d7c0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_Crouch( void )` (`0x8012da60`).
+unsafe fn n_8012da60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012da60(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setCancelCrouch( void )` (`0x8012db90`).
+unsafe fn n_8012db90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012db90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::isLiftUp( void )` (`0x8012dd10`).
+unsafe fn n_8012dd10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012dd10(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::isCarryMamePlayer( void )` (`0x8012dd70`).
+unsafe fn n_8012dd70(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012dd70(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::initializeThrowCommon( void )` (`0x8012e940`).
+unsafe fn n_8012e940(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012e940(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeThrowCommon( void )` (`0x8012e9a0`).
+unsafe fn n_8012e9a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012e9a0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::getWallBgPointData( void )` (`0x8012edc0`).
+unsafe fn n_8012edc0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012edc0(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::getHeadBgPointData( void )` (`0x8012edf0`).
+unsafe fn n_8012edf0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012edf0(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::initializeState_Throw( void )` (`0x8012f040`).
+unsafe fn n_8012f040(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012f040(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Throw( void )` (`0x8012f050`).
+unsafe fn n_8012f050(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012f050(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_PropelThrow( void )` (`0x8012f0d0`).
+unsafe fn n_8012f0d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012f0d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_PropelThrow( void )` (`0x8012f0e0`).
+unsafe fn n_8012f0e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012f0e0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::isSpinLiftUpEnable( void )` (`0x8012f1a0`).
+unsafe fn n_8012f1a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012f1a0(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setSpinLiftUpActor( dActor_c* )` (`0x8012f270`).
+unsafe fn n_8012f270(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8012f270(gprs[3] as usize, gprs[4] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_Swim( void )` (`0x801300e0`).
+unsafe fn n_801300e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801300e0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_Swim( void )` (`0x80131de0`).
+unsafe fn n_80131de0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80131de0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Swim( void )` (`0x80132230`).
+unsafe fn n_80132230(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80132230(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::HangActionWait( void )` (`0x80133e60`).
+unsafe fn n_80133e60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80133e60(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_Kani( void )` (`0x80134ed0`).
+unsafe fn n_80134ed0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80134ed0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Kani( void )` (`0x80134fe0`).
+unsafe fn n_80134fe0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80134fe0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::KaniAction_JumpHangInit( void )` (`0x801357b0`).
+unsafe fn n_801357b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801357b0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::KaniAction_HangUp( void )` (`0x80135ca0`).
+unsafe fn n_80135ca0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80135ca0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_Kani( void )` (`0x80135d30`).
+unsafe fn n_80135d30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80135d30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::TarzanRopeActionStart( void )` (`0x80136b60`).
+unsafe fn n_80136b60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80136b60(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::startQuakeAction(dAcPy_c::QuakeMode_e)` (`0x80137510`).
+unsafe fn n_80137510(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80137510(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::endQuakeAction( void )` (`0x80137650`).
+unsafe fn n_80137650(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80137650(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setBalloonInDispOut( int )` (`0x80139200`).
+unsafe fn n_80139200(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80139200(gprs[3] as usize, gprs[4] as u32) as u32
+    })
+}
+
+/// `dAcPy_c::initializeState_Cloud( void )` (`0x80139c50`).
+unsafe fn n_80139c50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80139c50(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_Cloud( void )` (`0x80139c90`).
+unsafe fn n_80139c90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80139c90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_Cloud( void )` (`0x80139f30`).
+unsafe fn n_80139f30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80139f30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setEatTongue( dActor_c* )` (`0x8013ac50`).
+unsafe fn n_8013ac50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013ac50(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setEatTongueOff( dActor_c* )` (`0x8013ac70`).
+unsafe fn n_8013ac70(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013ac70(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setEatMouth( dActor_c* )` (`0x8013ac90`).
+unsafe fn n_8013ac90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013ac90(gprs[3] as usize, gprs[4] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setEatSpitOut( dActor_c* )` (`0x8013ad30`).
+unsafe fn n_8013ad30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013ad30(gprs[3] as usize, gprs[4] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::eatMove( dActor_c* )` (`0x8013b180`).
+unsafe fn n_8013b180(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013b180(gprs[3] as usize, gprs[4] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::isRideJrCrownOwn( const dActor_c* )` (`0x8013b5b0`).
+unsafe fn n_8013b5b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013b5b0(gprs[3] as usize, gprs[4] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setRideJrCrownAnm( int )` (`0x8013b710`).
+unsafe fn n_8013b710(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013b710(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::setTimeOverDemo( void )` (`0x8013da60`).
+unsafe fn n_8013da60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013da60(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::initializeState_DemoDown( void )` (`0x8013db00`).
+unsafe fn n_8013db00(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013db00(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoDown( void )` (`0x8013dc20`).
+unsafe fn n_8013dc20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013dc20(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_DemoDown( void )` (`0x8013dc30`).
+unsafe fn n_8013dc30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013dc30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoFallDown( void )` (`0x8013df40`).
+unsafe fn n_8013df40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013df40(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoFireDown( void )` (`0x8013e160`).
+unsafe fn n_8013e160(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013e160(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoInDoor( void )` (`0x8013ea30`).
+unsafe fn n_8013ea30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013ea30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoInJump( void )` (`0x8013edf0`).
+unsafe fn n_8013edf0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013edf0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoInVine( void )` (`0x8013efe0`).
+unsafe fn n_8013efe0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013efe0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoOutDoor( void )` (`0x8013f4c0`).
+unsafe fn n_8013f4c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013f4c0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setDemoGoal(mVec3_c&, float, unsigned char)` (`0x8013fce0`).
+unsafe fn n_8013fce0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013fce0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32);
+        0
+    })
+}
+
+/// `dAcPy_c::setHideNotGoalPlayer( void )` (`0x8013fe00`).
+unsafe fn n_8013fe00(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013fe00(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::initDemoGoalBase( void )` (`0x8013fe80`).
+unsafe fn n_8013fe80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013fe80(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeDemoGoal_Run( void )` (`0x8013ff70`).
+unsafe fn n_8013ff70(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_8013ff70(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::updateDemoKimePose(daPlBase_c::ClearType_e)` (`0x80140300`).
+unsafe fn n_80140300(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80140300(gprs[3] as usize, gprs[4] as u32) as u32
+    })
+}
+
+/// `dAcPy_c::setDemoCannonWarp( int, short, short )` (`0x801405e0`).
+unsafe fn n_801405e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801405e0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoCannonWarp( void )` (`0x801406e0`).
+unsafe fn n_801406e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801406e0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::isEnableDokanInStatus( void )` (`0x80140a30`).
+unsafe fn n_80140a30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80140a30(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::initDemoOutDokan( void )` (`0x80140c30`).
+unsafe fn n_80140c30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80140c30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initialDoor( void )` (`0x80140c90`).
+unsafe fn n_80140c90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80140c90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initialJumpRight( void )` (`0x80140ca0`).
+unsafe fn n_80140ca0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80140ca0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initialJumpLeft( void )` (`0x80140cb0`).
+unsafe fn n_80140cb0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80140cb0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initialVine( void )` (`0x80140cc0`).
+unsafe fn n_80140cc0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80140cc0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initialBlockJump( void )` (`0x80140d50`).
+unsafe fn n_80140d50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80140d50(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::initializeState_DemoStartWait( void )` (`0x801415a0`).
+unsafe fn n_801415a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801415a0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeState_DemoStartWait( void )` (`0x801415b0`).
+unsafe fn n_801415b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801415b0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::getStandHeadBgPointY()` (`0x80142530`).
+unsafe fn n_80142530(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80142530(gprs[3] as usize) as f64);
+        0
+    })
+}
+
+/// `dAcPy_c::set1UpKinokoEffect( void )` (`0x80143580`).
+unsafe fn n_80143580(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80143580(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setFlagGetEffect( void )` (`0x80143590`).
+unsafe fn n_80143590(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80143590(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeMain( void )` (`0x801438a0`).
+unsafe fn n_801438a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801438a0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::checkBgCrossSub( void )` (`0x80143a90`).
+unsafe fn n_80143a90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80143a90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::postBgCross( void )` (`0x80143c30`).
+unsafe fn n_80143c30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80143c30(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::getSandSinkRate( void )` (`0x80144100`).
+unsafe fn n_80144100(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        hle_os::set_native_f1(nsmbw::game::worldmap::fn_80144100(gprs[3] as usize) as f64);
+        0
+    })
+}
+
+/// `dAcPy_c::doDelete( void )` (`0x80144aa0`).
+unsafe fn n_80144aa0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80144aa0(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::create( void )` (`0x80144d60`).
+unsafe fn n_80144d60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80144d60(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::postExecute( fBase_c::MAIN_STATE_e )` (`0x801450a0`).
+unsafe fn n_801450a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801450a0(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::executeLastPlayer( void )` (`0x80145440`).
+unsafe fn n_80145440(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80145440(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeLastAll( void )` (`0x80145520`).
+unsafe fn n_80145520(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80145520(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::draw( void )` (`0x80145a60`).
+unsafe fn n_80145a60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80145a60(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setStar( daPlBase_c::StarSet_e, int )` (`0x80145b50`).
+unsafe fn n_80145b50(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80145b50(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::setVirusStar( daPlBase_c* )` (`0x80145df0`).
+unsafe fn n_80145df0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80145df0(gprs[3] as usize, gprs[4] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::isNoDamage( void )` (`0x80146060`).
+unsafe fn n_80146060(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80146060(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setDamage( dActor_c*, daPlBase_c::DamageType_e )` (`0x801460f0`).
+unsafe fn n_801460f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801460f0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+    })
+}
+
+/// `dAcPy_c::setDamage2( dActor_c*, daPlBase_c::DamageType_e )` (`0x801462a0`).
+unsafe fn n_801462a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801462a0(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+    })
+}
+
+/// `dAcPy_c::getTallType( signed char )` (`0x80146580`).
+unsafe fn n_80146580(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80146580(gprs[3] as usize, gprs[4] as i32) as u32
+    })
+}
+
+/// `dAcPy_c::setSwimSpeed( float, float )` (`0x80146e90`).
+unsafe fn n_80146e90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80146e90(gprs[3] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
+    })
+}
+
+/// `dAcPy_c::startQuakeShock( dQuake_c::TYPE_SHOCK_e )` (`0x801473f0`).
+unsafe fn n_801473f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_801473f0(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::startPatternRumble( const char* )` (`0x80147450`).
+unsafe fn n_80147450(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80147450(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::getFootBgPointData( void )` (`0x80147bc0`).
+unsafe fn n_80147bc0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::worldmap::fn_80147bc0(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::HipAction_AttackStart( void )` (`0x80049250`).
+unsafe fn n_80049250(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_80049250(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::HipAction_AttackFall( void )` (`0x80049270`).
+unsafe fn n_80049270(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_80049270(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::setFunsui( void )` (`0x8004a210`).
+unsafe fn n_8004a210(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004a210(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::releaseFunsui( float )` (`0x8004a350`).
+unsafe fn n_8004a350(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004a350(gprs[3] as usize, fprs[1][0] as f32) as u32
+    })
+}
+
+/// `daPlBase_c::setCloudOn( dActor_c* )` (`0x8004a6a0`).
+unsafe fn n_8004a6a0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004a6a0(gprs[3] as usize, gprs[4] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::DemoAnmNormal( void )` (`0x8004ab90`).
+unsafe fn n_8004ab90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004ab90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::DemoAnmBossGlad( void )` (`0x8004ac90`).
+unsafe fn n_8004ac90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004ac90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::DemoAnmBossKeyGet( void )` (`0x8004af20`).
+unsafe fn n_8004af20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004af20(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::executeDemoInDokan( unsigned char )` (`0x8004ea80`).
+unsafe fn n_8004ea80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004ea80(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `daPlBase_c::initDemoInDokanUD( unsigned char )` (`0x8004ede0`).
+unsafe fn n_8004ede0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004ede0(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `daPlBase_c::initDemoInDokanLR( unsigned char )` (`0x8004efd0`).
+unsafe fn n_8004efd0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004efd0(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `daPlBase_c::executeDemoOutDokanUD( void )` (`0x8004f860`).
+unsafe fn n_8004f860(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004f860(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::initDemoOutDokanLR( unsigned char )` (`0x8004fa70`).
+unsafe fn n_8004fa70(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004fa70(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `daPlBase_c::executeDemoOutDokanLR( void )` (`0x8004fbb0`).
+unsafe fn n_8004fbb0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8004fbb0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::setObjDokanIn( dBg_ctr_c*, mVec3_c&, int )` (`0x80050d40`).
+unsafe fn n_80050d40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_80050d40(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32) as u32
+    })
+}
+
+/// `daPlBase_c::finalizeDemoGoalBase( void )` (`0x80051370`).
+unsafe fn n_80051370(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_80051370(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPlBase_c::getHipAttackDamagePlayer( void )` (`0x80054220`).
+unsafe fn n_80054220(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_80054220(gprs[3] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::setNoHitObjBg(dActor_c*, int)` (`0x800542c0`).
+unsafe fn n_800542c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_800542c0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        0
+    })
+}
+
+/// `daPlBase_c::isBgPress( dActor_c* )` (`0x800563c0`).
+unsafe fn n_800563c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_800563c0(gprs[3] as usize, gprs[4] as usize) as u32
+    })
+}
+
+/// `daPlBase_c::setItemCompleteVoice( void )` (`0x80058170`).
+unsafe fn n_80058170(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_80058170(gprs[3] as usize);
+        0
+    })
+}
+
+/// `daPyDemoMng_c::setEnemyStageClearDemo( int )` (`0x8005d6b0`).
+unsafe fn n_8005d6b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player_base::fn_8005d6b0(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `daPyMng_c::initStage( void )` (`0x8005eb10`).
+unsafe fn n_8005eb10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::py_mng::fn_8005eb10();
+        0
+    })
+}
+
+/// `daPyMng_c::exitStage( void )` (`0x8005eca0`).
+unsafe fn n_8005eca0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::py_mng::fn_8005eca0();
+        0
+    })
+}
+
+/// `daPyMng_c::getCourseInListPlrNo( int )` (`0x800601e0`).
+unsafe fn n_800601e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::py_mng::fn_800601e0(gprs[3] as u32) as u32
+    })
+}
+
+/// `daPyMng_c::executeLastPlayer( void )` (`0x80060970`).
+unsafe fn n_80060970(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::py_mng::fn_80060970();
+        0
+    })
+}
+
+/// `daPyMng_c::executeLastAll( void )` (`0x80060a10`).
+unsafe fn n_80060a10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::py_mng::fn_80060a10();
+        0
+    })
+}
+
+/// `dBc_c::clear( void )` (`0x8006d000`).
+unsafe fn n_8006d000(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::stage::bc::fn_8006d000(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dBc_c::_attrNormal( void )` (`0x8006ee90`).
+unsafe fn n_8006ee90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::stage::bc::fn_8006ee90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dBc_c::_attrNuma( void )` (`0x8006eea0`).
+unsafe fn n_8006eea0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::stage::bc::fn_8006eea0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dBc_c::_attrRight( void )` (`0x8006eee0`).
+unsafe fn n_8006eee0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::stage::bc::fn_8006eee0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dBc_c::_attrLeft( void )` (`0x8006ef10`).
+unsafe fn n_8006ef10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::stage::bc::fn_8006ef10(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dBc_c::setObjBgCheckFunc( int )` (`0x80072d00`).
+unsafe fn n_80072d00(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::stage::bc::fn_80072d00(gprs[3] as u32);
+        0
+    })
+}
+
+/// `dBc_c::_checkObjFootLoop( unsigned long, float )` (`0x80073210`).
+unsafe fn n_80073210(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::stage::bc::fn_80073210(gprs[3] as usize, gprs[4] as u32) as u32
+    })
+}
+
+/// `dRc_c::setRideCheckFunc( int )` (`0x800d9b30`).
+unsafe fn n_800d9b30(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d9b30(gprs[3] as u32);
+        0
+    })
+}
+
+/// `dRc_c::_rideCheckNormal( dRide_ctr_c*, unsigned long, unsigned long, unsigned long )` (`0x800d9b80`).
+unsafe fn n_800d9b80(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800d9b80(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32) as u32
+    })
+}
+
+/// `dRc_c::_rideCheckRoll2( dRide_ctr_c*, unsigned long, unsigned long, float, unsigned long )` (`0x800da130`).
+unsafe fn n_800da130(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800da130(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32, fprs[1][0] as f32) as u32
+    })
+}
+
+/// `dRc_c::_rideCheckCircle( dRide_ctr_c*, unsigned long, unsigned long, float, unsigned long )` (`0x800da6b0`).
+unsafe fn n_800da6b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::fn_800da6b0(gprs[3] as usize, gprs[4] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::CrouchActionGround( void )` (`0x8012d850`).
+unsafe fn n_8012d850(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8012d850(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::CrouchActionWater( void )` (`0x8012d940`).
+unsafe fn n_8012d940(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8012d940(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setUzuSpeedY(float)` (`0x8012f810`).
+unsafe fn n_8012f810(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8012f810(gprs[3] as usize, fprs[1][0] as f32);
+        0
+    })
+}
+
+/// `dAcPy_c::SwimAction_Swim( void )` (`0x801305b0`).
+unsafe fn n_801305b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_801305b0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::SwimAction_Penguin( void )` (`0x80131470`).
+unsafe fn n_80131470(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80131470(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::SwimAction_FireBall( void )` (`0x80131870`).
+unsafe fn n_80131870(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80131870(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::VineActionNet( void )` (`0x80132f60`).
+unsafe fn n_80132f60(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80132f60(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::VineActionAttack( void )` (`0x801332d0`).
+unsafe fn n_801332d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_801332d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::VineActionRoll( void )` (`0x801334f0`).
+unsafe fn n_801334f0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_801334f0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setAmiRollPos( short, float )` (`0x80133860`).
+unsafe fn n_80133860(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80133860(gprs[3] as usize, gprs[4] as u32, fprs[1][0] as f32);
+        0
+    })
+}
+
+/// `dAcPy_c::endAmiRollAction( short )` (`0x801339e0`).
+unsafe fn n_801339e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_801339e0(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::HangActionStart( void )` (`0x80133d90`).
+unsafe fn n_80133d90(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80133d90(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::PoleActionStart( void )` (`0x80134410`).
+unsafe fn n_80134410(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80134410(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::PoleActionWait( void )` (`0x80134520`).
+unsafe fn n_80134520(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80134520(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::PoleActionUp( void )` (`0x80134600`).
+unsafe fn n_80134600(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80134600(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::PoleActionDown( void )` (`0x80134740`).
+unsafe fn n_80134740(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80134740(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::KaniAction_Walk( void )` (`0x80135530`).
+unsafe fn n_80135530(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80135530(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::KaniAction_HangUpVine( void )` (`0x80135d20`).
+unsafe fn n_80135d20(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80135d20(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::TarzanRopeActionWait( void )` (`0x80136c10`).
+unsafe fn n_80136c10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80136c10(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::TarzanRopeActionUp( void )` (`0x80136cd0`).
+unsafe fn n_80136cd0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80136cd0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::TarzanRopeActionDown( void )` (`0x80136e10`).
+unsafe fn n_80136e10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80136e10(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::TarzanRopeActionHasigoMove()` (`0x80136eb0`).
+unsafe fn n_80136eb0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80136eb0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::TarzanRopeActionHasigoHangDown()` (`0x80137030`).
+unsafe fn n_80137030(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80137030(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setBalloonInDispOutBase(int, int)` (`0x80139210`).
+unsafe fn n_80139210(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80139210(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+    })
+}
+
+/// `dAcPy_c::PropelActionFly( void )` (`0x8013c6c0`).
+unsafe fn n_8013c6c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013c6c0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::PropelActionFall( void )` (`0x8013c850`).
+unsafe fn n_8013c850(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013c850(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setFallDownDemo( void )` (`0x8013ddd0`).
+unsafe fn n_8013ddd0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013ddd0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setEatDieHide( void )` (`0x8013e630`).
+unsafe fn n_8013e630(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013e630(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::setEatDieSpitOut( void )` (`0x8013e750`).
+unsafe fn n_8013e750(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013e750(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::exeDemoOutDoor_OpenDoor( void )` (`0x8013f4d0`).
+unsafe fn n_8013f4d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013f4d0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::exeDemoOutDoor_MoveCenter( void )` (`0x8013f620`).
+unsafe fn n_8013f620(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013f620(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::exeDemoOutDoor_MoveInter( void )` (`0x8013f750`).
+unsafe fn n_8013f750(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013f750(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::exeDemoOutDoor_WaitClose( void )` (`0x8013f8c0`).
+unsafe fn n_8013f8c0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013f8c0(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::endDemoDokanCannon( mVec3_c& )` (`0x8013faa0`).
+unsafe fn n_8013faa0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_8013faa0(gprs[3] as usize, gprs[4] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::executeChangeInit( void )` (`0x80140f40`).
+unsafe fn n_80140f40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80140f40(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::executeChangeNormal( void )` (`0x80141320`).
+unsafe fn n_80141320(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80141320(gprs[3] as usize) as u32
+    })
+}
+
+/// `dAcPy_c::finalizeState_DemoStartWait( void )` (`0x80141630`).
+unsafe fn n_80141630(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80141630(gprs[3] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::ccCallBack( dCc_c*, dCc_c* )` (`0x80141cd0`).
+unsafe fn n_80141cd0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80141cd0(gprs[3] as usize, gprs[4] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::atCcCallBack( dCc_c*, dCc_c* )` (`0x80142430`).
+unsafe fn n_80142430(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_80142430(gprs[3] as usize, gprs[4] as usize);
+        0
+    })
+}
+
+/// `dAcPy_c::setInvalidKeyTimer( int, int )` (`0x801472b0`).
+unsafe fn n_801472b0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_801472b0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
+        0
+    })
+}
+
+/// `dAcPy_c::setChukanPowerUpEffect( void )` (`0x801474d0`).
+unsafe fn n_801474d0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::player::player::fn_801474d0(gprs[3] as usize);
+        0
+    })
+}
+
 /// What a function returns, so the checker compares the right register.
 #[derive(Clone, Copy)]
 pub enum Kind {
@@ -188486,6 +193512,399 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8017_0980, n_80170980, Kind::Void),
     (0x8017_0C50, n_80170c50, Kind::Word),
     (0x8017_0CD0, n_80170cd0, Kind::Word),
+    (0x8001_D1B0, n_8001d1b0, Kind::Void),
+    (0x8001_D1C0, n_8001d1c0, Kind::Word),
+    (0x8002_0BE0, n_80020be0, Kind::Word),
+    (0x8003_8FD0, n_80038fd0, Kind::Word),
+    (0x8004_6BB0, n_80046bb0, Kind::Word),
+    (0x8004_6DF0, n_80046df0, Kind::Void),
+    (0x8004_71F0, n_800471f0, Kind::Word),
+    (0x8004_7260, n_80047260, Kind::Word),
+    (0x8004_7480, n_80047480, Kind::Word),
+    (0x8004_75B0, n_800475b0, Kind::Void),
+    (0x8004_75C0, n_800475c0, Kind::Void),
+    (0x8004_75D0, n_800475d0, Kind::Void),
+    (0x8004_75E0, n_800475e0, Kind::Void),
+    (0x8004_75F0, n_800475f0, Kind::Void),
+    (0x8004_7600, n_80047600, Kind::Void),
+    (0x8004_7610, n_80047610, Kind::Void),
+    (0x8004_7620, n_80047620, Kind::Void),
+    (0x8004_7790, n_80047790, Kind::Void),
+    (0x8004_7BE0, n_80047be0, Kind::Void),
+    (0x8004_7BF0, n_80047bf0, Kind::Void),
+    (0x8004_7C00, n_80047c00, Kind::Void),
+    (0x8004_7C10, n_80047c10, Kind::Void),
+    (0x8004_7D80, n_80047d80, Kind::Void),
+    (0x8004_7D90, n_80047d90, Kind::Void),
+    (0x8004_7DA0, n_80047da0, Kind::Void),
+    (0x8004_7DB0, n_80047db0, Kind::Word),
+    (0x8004_8080, n_80048080, Kind::Word),
+    (0x8004_8090, n_80048090, Kind::Float),
+    (0x8004_80A0, n_800480a0, Kind::Void),
+    (0x8004_80B0, n_800480b0, Kind::Void),
+    (0x8004_80C0, n_800480c0, Kind::Void),
+    (0x8004_81C0, n_800481c0, Kind::Void),
+    (0x8004_8C00, n_80048c00, Kind::Void),
+    (0x8004_8C10, n_80048c10, Kind::Void),
+    (0x8004_8C20, n_80048c20, Kind::Void),
+    (0x8004_8C30, n_80048c30, Kind::Word),
+    (0x8004_9040, n_80049040, Kind::Word),
+    (0x8004_91F0, n_800491f0, Kind::Void),
+    (0x8004_94D0, n_800494d0, Kind::Void),
+    (0x8004_9A10, n_80049a10, Kind::Void),
+    (0x8004_9A20, n_80049a20, Kind::Void),
+    (0x8004_9A30, n_80049a30, Kind::Void),
+    (0x8004_9A40, n_80049a40, Kind::Word),
+    (0x8004_9B60, n_80049b60, Kind::Void),
+    (0x8004_9BB0, n_80049bb0, Kind::Void),
+    (0x8004_9D60, n_80049d60, Kind::Word),
+    (0x8004_9E10, n_80049e10, Kind::Void),
+    (0x8004_9F50, n_80049f50, Kind::Void),
+    (0x8004_9FA0, n_80049fa0, Kind::Void),
+    (0x8004_A3E0, n_8004a3e0, Kind::Void),
+    (0x8004_A510, n_8004a510, Kind::Void),
+    (0x8004_A670, n_8004a670, Kind::Void),
+    (0x8004_A680, n_8004a680, Kind::Void),
+    (0x8004_A690, n_8004a690, Kind::Void),
+    (0x8004_A7A0, n_8004a7a0, Kind::Float),
+    (0x8004_A7B0, n_8004a7b0, Kind::Void),
+    (0x8004_AA50, n_8004aa50, Kind::Void),
+    (0x8004_AA60, n_8004aa60, Kind::Void),
+    (0x8004_AA80, n_8004aa80, Kind::Void),
+    (0x8004_AAC0, n_8004aac0, Kind::Void),
+    (0x8004_AB80, n_8004ab80, Kind::Word),
+    (0x8004_AFE0, n_8004afe0, Kind::Void),
+    (0x8004_B090, n_8004b090, Kind::Void),
+    (0x8004_B0D0, n_8004b0d0, Kind::Void),
+    (0x8004_B220, n_8004b220, Kind::Void),
+    (0x8004_C470, n_8004c470, Kind::Void),
+    (0x8004_C990, n_8004c990, Kind::Void),
+    (0x8004_D820, n_8004d820, Kind::Void),
+    (0x8004_D830, n_8004d830, Kind::Void),
+    (0x8004_D840, n_8004d840, Kind::Void),
+    (0x8004_D850, n_8004d850, Kind::Void),
+    (0x8004_D860, n_8004d860, Kind::Void),
+    (0x8004_D870, n_8004d870, Kind::Void),
+    (0x8004_D880, n_8004d880, Kind::Void),
+    (0x8004_D890, n_8004d890, Kind::Void),
+    (0x8004_D8A0, n_8004d8a0, Kind::Void),
+    (0x8004_D8B0, n_8004d8b0, Kind::Void),
+    (0x8004_D8C0, n_8004d8c0, Kind::Void),
+    (0x8004_D8D0, n_8004d8d0, Kind::Void),
+    (0x8004_D8E0, n_8004d8e0, Kind::Void),
+    (0x8004_D8F0, n_8004d8f0, Kind::Void),
+    (0x8004_D960, n_8004d960, Kind::Void),
+    (0x8004_D9C0, n_8004d9c0, Kind::Void),
+    (0x8004_DA20, n_8004da20, Kind::Void),
+    (0x8004_DA30, n_8004da30, Kind::Void),
+    (0x8004_DA70, n_8004da70, Kind::Void),
+    (0x8004_DA80, n_8004da80, Kind::Void),
+    (0x8004_DA90, n_8004da90, Kind::Void),
+    (0x8004_DCF0, n_8004dcf0, Kind::Word),
+    (0x8004_E280, n_8004e280, Kind::Word),
+    (0x8004_E4C0, n_8004e4c0, Kind::Void),
+    (0x8004_E4D0, n_8004e4d0, Kind::Void),
+    (0x8004_E700, n_8004e700, Kind::Void),
+    (0x8004_E7A0, n_8004e7a0, Kind::Void),
+    (0x8004_E7B0, n_8004e7b0, Kind::Void),
+    (0x8004_E810, n_8004e810, Kind::Void),
+    (0x8004_E820, n_8004e820, Kind::Void),
+    (0x8004_EA20, n_8004ea20, Kind::Void),
+    (0x8004_F100, n_8004f100, Kind::Void),
+    (0x8004_F110, n_8004f110, Kind::Void),
+    (0x8004_F120, n_8004f120, Kind::Void),
+    (0x8004_F130, n_8004f130, Kind::Void),
+    (0x8004_F140, n_8004f140, Kind::Void),
+    (0x8004_F150, n_8004f150, Kind::Void),
+    (0x8004_F160, n_8004f160, Kind::Void),
+    (0x8004_F170, n_8004f170, Kind::Void),
+    (0x8004_F180, n_8004f180, Kind::Void),
+    (0x8004_F190, n_8004f190, Kind::Void),
+    (0x8004_F1A0, n_8004f1a0, Kind::Void),
+    (0x8004_F1B0, n_8004f1b0, Kind::Void),
+    (0x8004_FE70, n_8004fe70, Kind::Void),
+    (0x8004_FE80, n_8004fe80, Kind::Void),
+    (0x8004_FE90, n_8004fe90, Kind::Void),
+    (0x8004_FEA0, n_8004fea0, Kind::Void),
+    (0x8004_FEB0, n_8004feb0, Kind::Void),
+    (0x8004_FEC0, n_8004fec0, Kind::Void),
+    (0x8004_FED0, n_8004fed0, Kind::Void),
+    (0x8004_FEE0, n_8004fee0, Kind::Void),
+    (0x8004_FEF0, n_8004fef0, Kind::Void),
+    (0x8004_FF00, n_8004ff00, Kind::Void),
+    (0x8004_FF10, n_8004ff10, Kind::Void),
+    (0x8004_FF20, n_8004ff20, Kind::Void),
+    (0x8004_FF30, n_8004ff30, Kind::Void),
+    (0x8004_FF90, n_8004ff90, Kind::Void),
+    (0x8004_FFA0, n_8004ffa0, Kind::Void),
+    (0x8005_02A0, n_800502a0, Kind::Void),
+    (0x8005_0370, n_80050370, Kind::Void),
+    (0x8005_0380, n_80050380, Kind::Void),
+    (0x8005_0530, n_80050530, Kind::Void),
+    (0x8005_0540, n_80050540, Kind::Void),
+    (0x8005_0870, n_80050870, Kind::Void),
+    (0x8005_09F0, n_800509f0, Kind::Void),
+    (0x8005_0AF0, n_80050af0, Kind::Void),
+    (0x8005_0E30, n_80050e30, Kind::Void),
+    (0x8005_0E40, n_80050e40, Kind::Void),
+    (0x8005_0E50, n_80050e50, Kind::Void),
+    (0x8005_1350, n_80051350, Kind::Void),
+    (0x8005_1360, n_80051360, Kind::Void),
+    (0x8005_1400, n_80051400, Kind::Void),
+    (0x8005_1410, n_80051410, Kind::Void),
+    (0x8005_1A90, n_80051a90, Kind::Void),
+    (0x8005_1AB0, n_80051ab0, Kind::Void),
+    (0x8005_1CF0, n_80051cf0, Kind::Word),
+    (0x8005_2120, n_80052120, Kind::Word),
+    (0x8005_2220, n_80052220, Kind::Word),
+    (0x8005_2730, n_80052730, Kind::Void),
+    (0x8005_2870, n_80052870, Kind::Void),
+    (0x8005_2880, n_80052880, Kind::Void),
+    (0x8005_2900, n_80052900, Kind::Void),
+    (0x8005_2FE0, n_80052fe0, Kind::Void),
+    (0x8005_3090, n_80053090, Kind::Void),
+    (0x8005_3DE0, n_80053de0, Kind::Word),
+    (0x8005_3F90, n_80053f90, Kind::Word),
+    (0x8005_3FE0, n_80053fe0, Kind::Void),
+    (0x8005_4070, n_80054070, Kind::Void),
+    (0x8005_40D0, n_800540d0, Kind::Void),
+    (0x8005_44E0, n_800544e0, Kind::Void),
+    (0x8005_4EE0, n_80054ee0, Kind::Word),
+    (0x8005_52C0, n_800552c0, Kind::Float),
+    (0x8005_5EE0, n_80055ee0, Kind::Void),
+    (0x8005_6360, n_80056360, Kind::Word),
+    (0x8005_6BB0, n_80056bb0, Kind::Word),
+    (0x8005_6C20, n_80056c20, Kind::Word),
+    (0x8005_6D40, n_80056d40, Kind::Word),
+    (0x8005_76A0, n_800576a0, Kind::Void),
+    (0x8005_7760, n_80057760, Kind::Void),
+    (0x8005_7810, n_80057810, Kind::Void),
+    (0x8005_7B30, n_80057b30, Kind::Word),
+    (0x8005_7B40, n_80057b40, Kind::Word),
+    (0x8005_7B50, n_80057b50, Kind::Word),
+    (0x8005_7B60, n_80057b60, Kind::Word),
+    (0x8005_7B90, n_80057b90, Kind::Word),
+    (0x8005_7C30, n_80057c30, Kind::Word),
+    (0x8005_7C40, n_80057c40, Kind::Void),
+    (0x8005_7D30, n_80057d30, Kind::Void),
+    (0x8005_8190, n_80058190, Kind::Void),
+    (0x8005_81D0, n_800581d0, Kind::Void),
+    (0x8005_81E0, n_800581e0, Kind::Word),
+    (0x8005_8850, n_80058850, Kind::Void),
+    (0x8005_8860, n_80058860, Kind::Void),
+    (0x8005_8870, n_80058870, Kind::Void),
+    (0x8005_8880, n_80058880, Kind::Void),
+    (0x8005_8890, n_80058890, Kind::Void),
+    (0x8005_88A0, n_800588a0, Kind::Word),
+    (0x8005_88B0, n_800588b0, Kind::Word),
+    (0x8005_88C0, n_800588c0, Kind::Word),
+    (0x8005_88D0, n_800588d0, Kind::Word),
+    (0x8005_88E0, n_800588e0, Kind::Void),
+    (0x8005_88F0, n_800588f0, Kind::Void),
+    (0x8005_C130, n_8005c130, Kind::Void),
+    (0x8005_ECB0, n_8005ecb0, Kind::Void),
+    (0x8006_0090, n_80060090, Kind::Word),
+    (0x8006_C400, n_8006c400, Kind::Word),
+    (0x8006_CA50, n_8006ca50, Kind::Void),
+    (0x8006_CA60, n_8006ca60, Kind::Void),
+    (0x8006_CB40, n_8006cb40, Kind::Void),
+    (0x800E_2550, n_800e2550, Kind::Word),
+    (0x8012_6510, n_80126510, Kind::Word),
+    (0x8012_67D0, n_801267d0, Kind::Void),
+    (0x8012_6810, n_80126810, Kind::Void),
+    (0x8012_6860, n_80126860, Kind::Void),
+    (0x8012_68A0, n_801268a0, Kind::Void),
+    (0x8012_7050, n_80127050, Kind::Void),
+    (0x8012_7170, n_80127170, Kind::Void),
+    (0x8012_7240, n_80127240, Kind::Void),
+    (0x8012_82E0, n_801282e0, Kind::Void),
+    (0x8012_8370, n_80128370, Kind::Void),
+    (0x8012_8E60, n_80128e60, Kind::Void),
+    (0x8012_9CA0, n_80129ca0, Kind::Void),
+    (0x8012_9EA0, n_80129ea0, Kind::Void),
+    (0x8012_AA30, n_8012aa30, Kind::Void),
+    (0x8012_AB80, n_8012ab80, Kind::Void),
+    (0x8012_ABF0, n_8012abf0, Kind::Void),
+    (0x8012_AC40, n_8012ac40, Kind::Void),
+    (0x8012_AC80, n_8012ac80, Kind::Void),
+    (0x8012_BD70, n_8012bd70, Kind::Word),
+    (0x8012_BD90, n_8012bd90, Kind::Word),
+    (0x8012_BF70, n_8012bf70, Kind::Void),
+    (0x8012_C220, n_8012c220, Kind::Void),
+    (0x8012_C980, n_8012c980, Kind::Void),
+    (0x8012_C9B0, n_8012c9b0, Kind::Void),
+    (0x8012_CAF0, n_8012caf0, Kind::Void),
+    (0x8012_CB10, n_8012cb10, Kind::Void),
+    (0x8012_CBA0, n_8012cba0, Kind::Void),
+    (0x8012_CE40, n_8012ce40, Kind::Void),
+    (0x8012_CF80, n_8012cf80, Kind::Void),
+    (0x8012_D250, n_8012d250, Kind::Void),
+    (0x8012_D620, n_8012d620, Kind::Void),
+    (0x8012_D7C0, n_8012d7c0, Kind::Void),
+    (0x8012_DA60, n_8012da60, Kind::Void),
+    (0x8012_DB90, n_8012db90, Kind::Void),
+    (0x8012_DD10, n_8012dd10, Kind::Word),
+    (0x8012_DD70, n_8012dd70, Kind::Word),
+    (0x8012_E940, n_8012e940, Kind::Void),
+    (0x8012_E9A0, n_8012e9a0, Kind::Void),
+    (0x8012_EDC0, n_8012edc0, Kind::Word),
+    (0x8012_EDF0, n_8012edf0, Kind::Word),
+    (0x8012_F040, n_8012f040, Kind::Void),
+    (0x8012_F050, n_8012f050, Kind::Void),
+    (0x8012_F0D0, n_8012f0d0, Kind::Void),
+    (0x8012_F0E0, n_8012f0e0, Kind::Void),
+    (0x8012_F1A0, n_8012f1a0, Kind::Word),
+    (0x8012_F270, n_8012f270, Kind::Void),
+    (0x8013_00E0, n_801300e0, Kind::Void),
+    (0x8013_1DE0, n_80131de0, Kind::Void),
+    (0x8013_2230, n_80132230, Kind::Void),
+    (0x8013_3E60, n_80133e60, Kind::Void),
+    (0x8013_4ED0, n_80134ed0, Kind::Void),
+    (0x8013_4FE0, n_80134fe0, Kind::Void),
+    (0x8013_57B0, n_801357b0, Kind::Void),
+    (0x8013_5CA0, n_80135ca0, Kind::Void),
+    (0x8013_5D30, n_80135d30, Kind::Void),
+    (0x8013_6B60, n_80136b60, Kind::Void),
+    (0x8013_7510, n_80137510, Kind::Void),
+    (0x8013_7650, n_80137650, Kind::Void),
+    (0x8013_9200, n_80139200, Kind::Word),
+    (0x8013_9C50, n_80139c50, Kind::Void),
+    (0x8013_9C90, n_80139c90, Kind::Void),
+    (0x8013_9F30, n_80139f30, Kind::Void),
+    (0x8013_AC50, n_8013ac50, Kind::Word),
+    (0x8013_AC70, n_8013ac70, Kind::Word),
+    (0x8013_AC90, n_8013ac90, Kind::Void),
+    (0x8013_AD30, n_8013ad30, Kind::Word),
+    (0x8013_B180, n_8013b180, Kind::Void),
+    (0x8013_B5B0, n_8013b5b0, Kind::Word),
+    (0x8013_B710, n_8013b710, Kind::Void),
+    (0x8013_DA60, n_8013da60, Kind::Word),
+    (0x8013_DB00, n_8013db00, Kind::Void),
+    (0x8013_DC20, n_8013dc20, Kind::Void),
+    (0x8013_DC30, n_8013dc30, Kind::Void),
+    (0x8013_DF40, n_8013df40, Kind::Void),
+    (0x8013_E160, n_8013e160, Kind::Void),
+    (0x8013_EA30, n_8013ea30, Kind::Void),
+    (0x8013_EDF0, n_8013edf0, Kind::Void),
+    (0x8013_EFE0, n_8013efe0, Kind::Void),
+    (0x8013_F4C0, n_8013f4c0, Kind::Void),
+    (0x8013_FCE0, n_8013fce0, Kind::Void),
+    (0x8013_FE00, n_8013fe00, Kind::Word),
+    (0x8013_FE80, n_8013fe80, Kind::Void),
+    (0x8013_FF70, n_8013ff70, Kind::Void),
+    (0x8014_0300, n_80140300, Kind::Word),
+    (0x8014_05E0, n_801405e0, Kind::Word),
+    (0x8014_06E0, n_801406e0, Kind::Void),
+    (0x8014_0A30, n_80140a30, Kind::Word),
+    (0x8014_0C30, n_80140c30, Kind::Void),
+    (0x8014_0C90, n_80140c90, Kind::Void),
+    (0x8014_0CA0, n_80140ca0, Kind::Void),
+    (0x8014_0CB0, n_80140cb0, Kind::Void),
+    (0x8014_0CC0, n_80140cc0, Kind::Void),
+    (0x8014_0D50, n_80140d50, Kind::Void),
+    (0x8014_15A0, n_801415a0, Kind::Void),
+    (0x8014_15B0, n_801415b0, Kind::Void),
+    (0x8014_2530, n_80142530, Kind::Float),
+    (0x8014_3580, n_80143580, Kind::Void),
+    (0x8014_3590, n_80143590, Kind::Void),
+    (0x8014_38A0, n_801438a0, Kind::Void),
+    (0x8014_3A90, n_80143a90, Kind::Void),
+    (0x8014_3C30, n_80143c30, Kind::Void),
+    (0x8014_4100, n_80144100, Kind::Float),
+    (0x8014_4AA0, n_80144aa0, Kind::Word),
+    (0x8014_4D60, n_80144d60, Kind::Word),
+    (0x8014_50A0, n_801450a0, Kind::Void),
+    (0x8014_5440, n_80145440, Kind::Void),
+    (0x8014_5520, n_80145520, Kind::Void),
+    (0x8014_5A60, n_80145a60, Kind::Word),
+    (0x8014_5B50, n_80145b50, Kind::Void),
+    (0x8014_5DF0, n_80145df0, Kind::Void),
+    (0x8014_6060, n_80146060, Kind::Word),
+    (0x8014_60F0, n_801460f0, Kind::Word),
+    (0x8014_62A0, n_801462a0, Kind::Word),
+    (0x8014_6580, n_80146580, Kind::Word),
+    (0x8014_6E90, n_80146e90, Kind::Word),
+    (0x8014_73F0, n_801473f0, Kind::Void),
+    (0x8014_7450, n_80147450, Kind::Void),
+    (0x8014_7BC0, n_80147bc0, Kind::Word),
+    (0x8004_9250, n_80049250, Kind::Void),
+    (0x8004_9270, n_80049270, Kind::Void),
+    (0x8004_A210, n_8004a210, Kind::Word),
+    (0x8004_A350, n_8004a350, Kind::Word),
+    (0x8004_A6A0, n_8004a6a0, Kind::Word),
+    (0x8004_AB90, n_8004ab90, Kind::Void),
+    (0x8004_AC90, n_8004ac90, Kind::Void),
+    (0x8004_AF20, n_8004af20, Kind::Void),
+    (0x8004_EA80, n_8004ea80, Kind::Void),
+    (0x8004_EDE0, n_8004ede0, Kind::Void),
+    (0x8004_EFD0, n_8004efd0, Kind::Void),
+    (0x8004_F860, n_8004f860, Kind::Void),
+    (0x8004_FA70, n_8004fa70, Kind::Void),
+    (0x8004_FBB0, n_8004fbb0, Kind::Void),
+    (0x8005_0D40, n_80050d40, Kind::Word),
+    (0x8005_1370, n_80051370, Kind::Void),
+    (0x8005_4220, n_80054220, Kind::Word),
+    (0x8005_42C0, n_800542c0, Kind::Void),
+    (0x8005_63C0, n_800563c0, Kind::Word),
+    (0x8005_8170, n_80058170, Kind::Void),
+    (0x8005_D6B0, n_8005d6b0, Kind::Void),
+    (0x8005_EB10, n_8005eb10, Kind::Void),
+    (0x8005_ECA0, n_8005eca0, Kind::Void),
+    (0x8006_01E0, n_800601e0, Kind::Word),
+    (0x8006_0970, n_80060970, Kind::Void),
+    (0x8006_0A10, n_80060a10, Kind::Void),
+    (0x8006_D000, n_8006d000, Kind::Void),
+    (0x8006_EE90, n_8006ee90, Kind::Void),
+    (0x8006_EEA0, n_8006eea0, Kind::Void),
+    (0x8006_EEE0, n_8006eee0, Kind::Void),
+    (0x8006_EF10, n_8006ef10, Kind::Void),
+    (0x8007_2D00, n_80072d00, Kind::Void),
+    (0x8007_3210, n_80073210, Kind::Word),
+    (0x800D_9B30, n_800d9b30, Kind::Void),
+    (0x800D_9B80, n_800d9b80, Kind::Word),
+    (0x800D_A130, n_800da130, Kind::Word),
+    (0x800D_A6B0, n_800da6b0, Kind::Word),
+    (0x8012_D850, n_8012d850, Kind::Void),
+    (0x8012_D940, n_8012d940, Kind::Void),
+    (0x8012_F810, n_8012f810, Kind::Void),
+    (0x8013_05B0, n_801305b0, Kind::Void),
+    (0x8013_1470, n_80131470, Kind::Void),
+    (0x8013_1870, n_80131870, Kind::Void),
+    (0x8013_2F60, n_80132f60, Kind::Void),
+    (0x8013_32D0, n_801332d0, Kind::Void),
+    (0x8013_34F0, n_801334f0, Kind::Void),
+    (0x8013_3860, n_80133860, Kind::Void),
+    (0x8013_39E0, n_801339e0, Kind::Void),
+    (0x8013_3D90, n_80133d90, Kind::Void),
+    (0x8013_4410, n_80134410, Kind::Void),
+    (0x8013_4520, n_80134520, Kind::Void),
+    (0x8013_4600, n_80134600, Kind::Void),
+    (0x8013_4740, n_80134740, Kind::Void),
+    (0x8013_5530, n_80135530, Kind::Void),
+    (0x8013_5D20, n_80135d20, Kind::Void),
+    (0x8013_6C10, n_80136c10, Kind::Void),
+    (0x8013_6CD0, n_80136cd0, Kind::Void),
+    (0x8013_6E10, n_80136e10, Kind::Void),
+    (0x8013_6EB0, n_80136eb0, Kind::Void),
+    (0x8013_7030, n_80137030, Kind::Void),
+    (0x8013_9210, n_80139210, Kind::Word),
+    (0x8013_C6C0, n_8013c6c0, Kind::Void),
+    (0x8013_C850, n_8013c850, Kind::Void),
+    (0x8013_DDD0, n_8013ddd0, Kind::Void),
+    (0x8013_E630, n_8013e630, Kind::Word),
+    (0x8013_E750, n_8013e750, Kind::Word),
+    (0x8013_F4D0, n_8013f4d0, Kind::Void),
+    (0x8013_F620, n_8013f620, Kind::Void),
+    (0x8013_F750, n_8013f750, Kind::Void),
+    (0x8013_F8C0, n_8013f8c0, Kind::Void),
+    (0x8013_FAA0, n_8013faa0, Kind::Void),
+    (0x8014_0F40, n_80140f40, Kind::Word),
+    (0x8014_1320, n_80141320, Kind::Word),
+    (0x8014_1630, n_80141630, Kind::Void),
+    (0x8014_1CD0, n_80141cd0, Kind::Void),
+    (0x8014_2430, n_80142430, Kind::Void),
+    (0x8014_72B0, n_801472b0, Kind::Void),
+    (0x8014_74D0, n_801474d0, Kind::Void),
 ];
 
 /// REL functions: placeholder address (`docs/REL.md`), module id, offset in

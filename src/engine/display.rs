@@ -27520,3 +27520,496 @@ pub unsafe fn fn_80157960(this: usize, destroy: i32) -> usize {
     }
     this
 }
+
+// ===========================================================================
+// dRc_c (ride checks) -> the dRc_c file
+// ===========================================================================
+
+/// Selects the ride-check functions: copies the 12-byte member-function
+/// pointer at `0x80318D88` to `0x80371810` and stores `value` at the SDA word
+/// `0x8042A018` (the retry switch read by `_rideCheckNormal`).
+///
+/// # Original
+/// - Address: `0x800D9B30`, 40 B
+/// - dRc_c::setRideCheckFunc
+/// - observed: `lwzu r4,-0x7278(r5)` (`0x80318D88`), `stwu r4,0x1810(r6)`
+///   (`0x80371810`), `lwz r0,8(r5)`, `stw r3,-0x5668(r13)` (`0x8042A018`),
+///   `lwz r3,4(r5)`, `stw r3,4(r6)`, `stw r0,8(r6)`; the order is kept.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_800d9b30(value: u32) {
+    let word0 = crate::platform::read_u32(0x8031_8D88);
+    crate::platform::write_u32(0x8037_1810, word0);
+    let word2 = crate::platform::read_u32(0x8031_8D90);
+    crate::platform::write_u32(0x8042_A018, value); // r13-0x5668
+    let word1 = crate::platform::read_u32(0x8031_8D8C);
+    crate::platform::write_u32(0x8037_1814, word1);
+    crate::platform::write_u32(0x8037_1818, word2);
+}
+
+/// The normal ride check: dispatches the member function picked by the ride
+/// object's kind (`rc + 0x42`) and the `0x80429CFA` bit `0x08`, at x offset
+/// `0.0`, then (with the `0x8042A018` switch on) at `+step`/`-step`. On a hit
+/// it records the kind at `+0x2F` and may set the collision owner's hit kind
+/// through `0x80070600`.
+///
+/// # Original
+/// - Address: `0x800D9B80`, 380 B
+/// - dRc_c::_rideCheckNormal
+/// - observed: `lbz r0,-0x5986(r13)` (`0x80429CFA`) `& 8`, `mulli r8,r0,12`,
+///   `mulli r0,r26,24`, table `0x80318D98`; `lfs f1,r2-0x6448`
+///   (`0x8042CC38`); three `bl 0x802DCBFC` with `r12` = the descriptor and
+///   `r3..r7` = the entry arguments; `lwz r0,-0x5668(r13)` (`0x8042A018`);
+///   step from `*(0x80429DD0) + 0x90000 - 0x160`.
+/// - observed: the tail tests `lbz r4,0x47(rc)`, `rc+0x3C` bit `0x10000`,
+///   `r6 & 0x20`, `lha 0x2C(this)` through `0x802DE514` (abs), `>= 0x3000`
+///   signed, then `0x80070600(owner, 7)`.
+///
+/// # Confidence
+/// high - every call and test is literal; the member-function call is
+/// resolved with `runtime::cpp::fn_802dcbfc_target`.
+pub unsafe fn fn_800d9b80(this: usize, rc: usize, r5: u32, r6: u32, r7: u32) -> u32 {
+    let flag = u32::from(crate::platform::read_u8(0x8042_9CFA) & 8 != 0); // r13-0x5986
+    let kind = crate::platform::read_u8(rc + 0x42);
+    let descriptor = 0x8031_8D98u32
+        .wrapping_add(u32::from(kind) * 24)
+        .wrapping_add(flag * 12) as usize;
+    let dispatch = |offset: f32| -> u32 {
+        let (target, receiver) = crate::runtime::cpp::fn_802dcbfc_target(
+            this,
+            crate::runtime::cpp::Descriptor::new(descriptor),
+        );
+        let call = crate::platform::guest_fn!(target, fn(u32, u32, u32, u32, u32, f32) -> u32);
+        call(receiver as u32, rc as u32, r5, r6, r7, offset)
+    };
+
+    let mut result = dispatch(crate::platform::read_f32(0x8042_CC38)); // r2-0x6448
+    if crate::platform::read_u32(0x8042_A018) != 0 {
+        // r13-0x5668
+        if result == 0 {
+            let base = crate::platform::read_u32(0x8042_9DD0); // r13-0x58B0
+            let step = crate::platform::read_f32(base.wrapping_add(0x9_0000).wrapping_sub(0x160) as usize);
+            result = dispatch(step);
+        }
+        if result == 0 {
+            let base = crate::platform::read_u32(0x8042_9DD0); // r13-0x58B0
+            let step = crate::platform::read_f32(base.wrapping_add(0x9_0000).wrapping_sub(0x160) as usize);
+            result = dispatch(-step);
+        }
+    }
+
+    if result != 0 {
+        let owner = crate::platform::read_u32(this + 0x18);
+        crate::platform::write_u8(this + 0x2F, kind);
+        if owner != 0 {
+            let hit = crate::platform::read_u8(rc + 0x47);
+            if hit != 0 {
+                crate::platform::call2(0x8007_0600, owner, u32::from(hit));
+            } else if crate::platform::read_u32(rc + 0x3C) & 0x1_0000 == 0 {
+                let angle = crate::platform::read_u16(this + 0x2C) as i16 as i32;
+                if r6 & 0x20 == 0 {
+                    // 0x802DE514 is the integer abs; it reads only r3.
+                    let magnitude = crate::platform::call1(0x802D_E514, angle as u32) as i32;
+                    if magnitude >= 0x3000 {
+                        crate::platform::call2(0x8007_0600, owner, 7);
+                    }
+                }
+            }
+        }
+    }
+    result
+}
+
+/// The rolling-hill ride check: rotates the actor's position into the ride
+/// object's frame, decides whether it stands on the top edge, and on a hit
+/// stores the angle (`+0x2C`), the along-edge distance (`+0x24`), the offset
+/// (`+0x28`) and the snapped position; otherwise falls back to the
+/// collision box's own span test.
+///
+/// # Original
+/// - Address: `0x800DA130`, 1304 B
+/// - dRc_c::_rideCheckRoll2
+/// - observed: `rlwinm r28,r0,0,16,31` of `rc+0x3C`; `bl 0x800D9D40(this,
+///   flags)`; the `0x4000`/`0x8000` owner test; `bl 0x80101AA0` (f1 = pos.x);
+///   the stack vector at `r1+0x28` filled with `r2-0x6448` (`0x8042CC38`)
+///   and passed to `0x80072DB0`; `f31 = f1 + rc[0x1C]`, `f30 = f1 + rc[0x14]`,
+///   `f29 = rc[0x20]`, `f28 = r2-0x6434` (`0x8042CC4C`) or `r2-0x6424`
+///   (`0x8042CC5C`) with `0x2000`, `f27 = r2-0x6430` (`0x8042CC50`).
+/// - observed: angles go through `sth`/`psq_l ...,1,3` (GQR3 = u16) times
+///   `r2-0x6420` (`0x8042CC60`) into `0x80237C40`/`0x80237BD0`; the rotations
+///   `0x800B3000(out, extsh(-angle), f1, f2)` write `r1+0x20`, `r1+0x18` and
+///   `r1+0x10`; `r13-0x566C` (`0x8042A014`) is compared with `rc`;
+///   `r2-0x641C` (`0x8042CC64`); the fallback divides the box's two ints by
+///   `r2-0x6418` (`0x8042CC68`).
+///
+/// # Confidence
+/// medium - every branch, constant and call is transcribed from the listing,
+/// but the body is long; the `fdivs` are plain `f32` divisions (correctly
+/// rounded, as the interpreter's double divide rounded once to single is).
+pub unsafe fn fn_800da130(this: usize, rc: usize, r5: u32, r6: u32, r7: u32, f1: f32) -> u32 {
+    use crate::platform::{fadds, fmuls, fsubs, read_f32, read_u16, read_u32, read_u8, write_f32, write_u16};
+    let cos = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f64);
+    let sin = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f64);
+    let rotate = crate::platform::guest_fn!(0x800B_3000, fn(u32, u32, f32, f32));
+    let wrap = crate::platform::guest_fn!(0x8010_1AA0, fn(f32) -> f32);
+    let shape_offset = crate::platform::guest_fn!(0x8007_2DB0, fn(u32, u32) -> u32);
+
+    let mut flags = read_u32(rc + 0x3C) & 0xFFFF; // r28
+    let pos = read_u32(this + 0x08) as usize; // r29
+    let r24 = r5;
+    let mut r25 = r6;
+    let mut r26 = r7;
+
+    if crate::platform::call2(0x800D_9D40, this as u32, flags) != 0 {
+        return 0;
+    }
+    if flags & 0x4000 != 0 {
+        let owner = read_u32(this + 0x18);
+        if owner != 0 {
+            let shape = read_u32(owner as usize + 0x08) as usize;
+            if read_u32(shape) & 0x8000 == 0 {
+                return 0;
+            }
+        }
+    }
+
+    // Stack copy of the position (r1+0x34/+0x38/+0x3C); only x and y are read.
+    let mut x = read_f32(pos);
+    let mut y = read_f32(pos + 4);
+    x = wrap(x);
+    let zero = read_f32(0x8042_CC38); // r2-0x6448
+    let offset = crate::platform::GuestLocal::<[f32; 3]>::at_frame(0x28, [zero, zero, zero]);
+    if shape_offset(read_u32(this + 0x18), offset.as_ptr() as u32) != 0 {
+        y = fadds(y.into(), (*offset)[2].into());
+    }
+
+    let mut f31 = fadds(f1.into(), read_f32(rc + 0x1C).into());
+    let mut f30 = fadds(f1.into(), read_f32(rc + 0x14).into());
+    let mut f29 = read_f32(rc + 0x20);
+    let angle = read_u16(rc + 0x40) as i16 as i32; // r31
+    let mut f28 = read_f32(0x8042_CC4C); // r2-0x6434
+    let f27 = read_f32(0x8042_CC50); // r2-0x6430
+    if flags & 0x2000 != 0 {
+        f28 = read_f32(0x8042_CC5C); // r2-0x6424
+    }
+
+    if r26 != 0 {
+        // GQR3 is u16: the halfword is read back unsigned.
+        let a = angle as u16 as f32;
+        let c = cos(fmuls(read_f32(0x8042_CC60).into(), a.into())); // r2-0x6420
+        let f26 = fmuls(read_f32(0x8042_CC4C).into(), c);
+        let s = sin(fmuls(read_f32(0x8042_CC60).into(), a.into()));
+        let f0 = fmuls(read_f32(0x8042_CC4C).into(), s);
+        if flags & 0x800 == 0 {
+            f31 = fsubs(f31.into(), f26.into());
+            f29 = fsubs(f29.into(), f0.into());
+        } else {
+            r26 = 0;
+        }
+        if flags & 0x400 == 0 {
+            f30 = fadds(f30.into(), f26.into());
+        }
+    }
+
+    // r4 = extsh(-r31) for every rotation.
+    let back = (angle.wrapping_neg() as i16) as i32 as u32;
+    let span = crate::platform::GuestLocal::<[f32; 2]>::at_frame_unwritten(0x20, [0.0; 2]);
+    let edge_x = read_f32(rc + 0x18);
+    rotate(
+        span.as_ptr() as u32,
+        back,
+        fsubs(f30.into(), f31.into()),
+        fsubs(edge_x.into(), f29.into()),
+    );
+    let local = crate::platform::GuestLocal::<[f32; 2]>::at_frame_unwritten(0x18, [0.0; 2]);
+    rotate(
+        local.as_ptr() as u32,
+        back,
+        fsubs(x.into(), f31.into()),
+        fsubs(y.into(), f29.into()),
+    );
+
+    let mut r27 = false;
+    'test: {
+        if crate::platform::call2(0x800D_9D00, this as u32, rc as u32) == 0 {
+            break 'test;
+        }
+        let along = (*local)[0];
+        if !(along >= read_f32(0x8042_CC38)) {
+            break 'test;
+        }
+        if !(along < (*span)[0]) {
+            break 'test;
+        }
+        if read_u32(0x8042_A014) == rc as u32 {
+            // r13-0x566C
+            flags &= 0xFFFD;
+        }
+        if flags & 1 != 0 {
+            let height = (*local)[1];
+            if !(height <= read_f32(0x8042_CC50)) {
+                break 'test;
+            }
+            if r24 != 0 && !(height < read_f32(0x8042_CC38)) {
+                break 'test;
+            }
+            r27 = true;
+            break 'test;
+        }
+        if flags & 2 != 0 && read_u8(this + 0x31) == 0 {
+            if !((*local)[1] <= read_f32(0x8042_CC38)) {
+                break 'test;
+            }
+            let actor = read_u32(this + 0x04) as usize;
+            let limit = read_f32(rc + 0x30);
+            if !(read_f32(actor + 0xBC) >= limit) {
+                break 'test;
+            }
+            r27 = true;
+            break 'test;
+        }
+        if flags & 8 != 0 {
+            r25 &= !1;
+        } else if flags & 4 != 0 {
+            let actor = read_u32(this + 0x04) as usize;
+            if read_f32(rc + 0x38) > read_f32(actor + 0xEC) {
+                r25 &= !1;
+            }
+        }
+        if r25 & 1 != 0 {
+            let actor = read_u32(this + 0x04) as usize;
+            let other = crate::platform::GuestLocal::<[f32; 2]>::at_frame_unwritten(0x10, [0.0; 2]);
+            rotate(
+                other.as_ptr() as u32,
+                back,
+                fsubs(read_f32(actor + 0xB8).into(), f31.into()),
+                fsubs(read_f32(actor + 0xBC).into(), f29.into()),
+            );
+            if (*other)[1] >= read_f32(0x8042_CC64) {
+                // r2-0x641C
+                r25 &= !1;
+            }
+        }
+        if r25 & 1 != 0 {
+            break 'test;
+        }
+        let height = (*local)[1];
+        if !(height <= f27) {
+            break 'test;
+        }
+        if !(height >= -f28) {
+            break 'test;
+        }
+        if r24 != 0 && !(height < read_f32(0x8042_CC38)) {
+            break 'test;
+        }
+        r27 = true;
+    }
+
+    if r27 {
+        write_u16(this + 0x2C, read_u16(rc + 0x40));
+        let along = (*local)[0];
+        write_f32(this + 0x24, along);
+        write_f32(this + 0x28, (*offset)[2]);
+        if r26 != 0 {
+            write_f32(this + 0x24, fsubs(along.into(), read_f32(0x8042_CC4C).into()));
+        }
+        let a = angle as u16 as f32;
+        let c = cos(fmuls(read_f32(0x8042_CC60).into(), a.into()));
+        let w = read_f32(this + 0x24);
+        write_f32(pos, fadds(f31.into(), fmuls(w.into(), c).into()));
+        let s = sin(fmuls(read_f32(0x8042_CC60).into(), a.into()));
+        let w = read_f32(this + 0x24);
+        let lift = (*offset)[2];
+        let top = fadds(f29.into(), fmuls(w.into(), s).into());
+        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        return 1;
+    }
+
+    if flags & 0x4000 == 0 {
+        return 0;
+    }
+    let owner = read_u32(this + 0x18);
+    if owner == 0 {
+        return 0;
+    }
+    let shape = read_u32(owner as usize + 0x08) as usize;
+    // `xoris`/`lfd`/`fsubs` against the 2^52 + 2^31 bias (`0x8042CC40`):
+    // the signed int rounded once to single.
+    let left = crate::platform::read_i32(shape + 4) as f32;
+    let right = crate::platform::read_i32(shape + 8) as f32;
+    let scale = read_f32(0x8042_CC68); // r2-0x6418
+    let first = fadds(x.into(), (left / scale).into());
+    let second = fadds(x.into(), (right / scale).into());
+    let mut inside = false;
+    if first >= f31 && first <= f30 {
+        inside = true;
+    }
+    if second >= f31 && second <= f30 {
+        inside = true;
+    }
+    if !inside {
+        return 0;
+    }
+    let height = (*local)[1];
+    if !(height <= f27) {
+        return 0;
+    }
+    if !(height >= -f28) {
+        return 0;
+    }
+    let along = (*local)[0];
+    write_f32(this + 0x24, along);
+    if r26 != 0 {
+        write_f32(this + 0x24, fsubs(along.into(), read_f32(0x8042_CC4C).into()));
+    }
+    1
+}
+
+/// The circle ride check: measures the actor's distance from the ride
+/// object's centre (`rc + 0x54/+0x58`, radius `rc + 0x64`) and, for the top
+/// (bit `1` of `rc + 0x3C`) or within the arc limits, snaps the position onto
+/// the circle and records the contact through `0x800D9B60`.
+///
+/// # Original
+/// - Address: `0x800DA6B0`, 864 B
+/// - dRc_c::_rideCheckCircle
+/// - observed: `bl 0x800D9D40(this, flags & 0xFFFF)`; the `+0x2E`/`+0x45`
+///   mask test with the `3` exceptions; `+0x32` vs `+0x4A`; `+0x04` vs
+///   `rc+0x04`; the stack vector at `r1+0x18` (`r2-0x6448`, `0x8042CC38`)
+///   passed to `0x80072DB0`; `0x802BE470` (sqrtf); `0x800DA650(this, f31,
+///   dx)`; `0x801611C0(f1, f2)` (atan2 to an angle); `r13-0x5670`
+///   (`0x8042A010`) and `r13-0x566C` (`0x8042A014`); `r2-0x6430`
+///   (`0x8042CC50`), `r2-0x6434` (`0x8042CC4C`), `r2-0x6420` (`0x8042CC60`);
+///   `0x800D9B60(this, extsh(angle - 0x4000), flags & 0xFFFF)`.
+///
+/// # Confidence
+/// medium - transcribed branch by branch; only `r3`/`r4` are read on entry
+/// (`r5..r7` and `f1` from the dispatcher are not used).
+pub unsafe fn fn_800da6b0(this: usize, rc: usize) -> u32 {
+    use crate::platform::{fadds, fmuls, fsubs, read_f32, read_u16, read_u32, read_u8, write_f32};
+    let shape_offset = crate::platform::guest_fn!(0x8007_2DB0, fn(u32, u32) -> u32);
+    let sqrt = crate::platform::guest_fn!(0x802B_E470, fn(f32) -> f32);
+    let height_at = crate::platform::guest_fn!(0x800D_A650, fn(u32, f32, f32) -> f32);
+    let atan = crate::platform::guest_fn!(0x8016_11C0, fn(f32, f32) -> u32);
+    let set_angle = crate::platform::guest_fn!(0x800D_9B60, fn(u32, u32, u32));
+    let cos = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f64);
+    let sin = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f64);
+
+    let flags = read_u32(rc + 0x3C); // r31
+    let pos = read_u32(this + 0x08) as usize; // r30
+    if crate::platform::call2(0x800D_9D40, this as u32, flags & 0xFFFF) != 0 {
+        return 0;
+    }
+    let theirs = u32::from(read_u8(rc + 0x45));
+    let mine = u32::from(read_u8(this + 0x2E));
+    if mine & theirs == 0 && mine != 3 && theirs != 3 {
+        return 0;
+    }
+    if read_u8(this + 0x32) != read_u8(rc + 0x4A) {
+        return 0;
+    }
+    if read_u32(this + 0x04) == read_u32(rc + 0x04) {
+        return 0;
+    }
+
+    let mut dx = read_f32(pos);
+    let mut dy = read_f32(pos + 4);
+    let zero = read_f32(0x8042_CC38); // r2-0x6448
+    let offset = crate::platform::GuestLocal::<[f32; 3]>::at_frame(0x18, [zero, zero, zero]);
+    if shape_offset(read_u32(this + 0x18), offset.as_ptr() as u32) != 0 {
+        dy = fadds(dy.into(), (*offset)[2].into());
+    }
+    dx = fsubs(dx.into(), read_f32(rc + 0x54).into());
+    dy = fsubs(dy.into(), read_f32(rc + 0x58).into());
+    let square = fadds(fmuls(dx.into(), dx.into()).into(), fmuls(dy.into(), dy.into()).into());
+    let distance = sqrt(square);
+    let radius = read_f32(rc + 0x64); // f31
+
+    if flags & 1 != 0 {
+        if !(distance <= radius) {
+            return 0;
+        }
+        if !(dy >= read_f32(0x8042_CC38)) {
+            return 0;
+        }
+        let height = height_at(this as u32, radius, dx);
+        let top = fadds(height.into(), read_f32(rc + 0x58).into());
+        let feet = fadds(read_f32(pos + 4).into(), (*offset)[2].into());
+        if !(feet <= top) {
+            return 0;
+        }
+        if !(read_f32(0x8042_A010) < top) {
+            // r13-0x5670
+            return 0;
+        }
+        write_f32(this + 0x1C, dx);
+        write_f32(this + 0x20, height);
+        let top = fadds(height.into(), read_f32(rc + 0x58).into());
+        let lift = (*offset)[2];
+        write_f32(0x8042_A010, top);
+        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        let a = atan(height, dx);
+        set_angle(this as u32, (a.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
+        write_f32(this + 0x28, (*offset)[2]);
+        return 1;
+    }
+
+    if !(distance <= fadds(read_f32(0x8042_CC50).into(), radius.into())) {
+        // r2-0x6430
+        return 0;
+    }
+    if !(distance > fsubs(radius.into(), read_f32(0x8042_CC4C).into())) {
+        // r2-0x6434
+        return 0;
+    }
+    let r27 = (atan(dy, dx) as i16) as i32;
+    if r27 < 0 {
+        return 0;
+    }
+    let base = (read_u16(rc + 0x40) as i16 as i32).wrapping_sub(crate::platform::read_i32(rc + 0x68));
+    let relative = (r27.wrapping_sub(base) as u32) & 0xFFFF;
+    if !((relative as i32) < crate::platform::read_i32(rc + 0x6C)) {
+        return 0;
+    }
+
+    if read_u32(0x8042_A014) == rc as u32 {
+        // r13-0x566C
+        let height = height_at(this as u32, radius, dx);
+        let top = fadds(height.into(), read_f32(rc + 0x58).into());
+        if read_f32(0x8042_A010) >= top {
+            return 0;
+        }
+        write_f32(this + 0x1C, dx);
+        write_f32(this + 0x20, height);
+        let top = fadds(height.into(), read_f32(rc + 0x58).into());
+        let lift = (*offset)[2];
+        write_f32(0x8042_A010, top);
+        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        let a = atan(height, dx);
+        set_angle(this as u32, (a.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
+    } else {
+        // GQR3 is u16: the halfword is read back unsigned.
+        let a = r27 as u16 as f32;
+        let c = cos(fmuls(read_f32(0x8042_CC60).into(), a.into())); // r2-0x6420
+        let across = fmuls(radius.into(), c); // f30
+        let s = sin(fmuls(read_f32(0x8042_CC60).into(), a.into()));
+        let up = fmuls(radius.into(), s); // f2
+        let top = fadds(up.into(), read_f32(rc + 0x58).into());
+        if read_f32(0x8042_A010) >= top {
+            return 0;
+        }
+        write_f32(this + 0x1C, across);
+        write_f32(this + 0x20, up);
+        write_f32(pos, fadds(across.into(), read_f32(rc + 0x54).into()));
+        let top = fadds(up.into(), read_f32(rc + 0x58).into());
+        let lift = (*offset)[2];
+        write_f32(0x8042_A010, top);
+        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        set_angle(this as u32, (r27.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
+    }
+    write_f32(this + 0x28, (*offset)[2]);
+    1
+}
+
