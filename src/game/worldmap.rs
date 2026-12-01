@@ -28841,7 +28841,7 @@ pub unsafe fn fn_80129ea0(this: usize) {
         }
         write_f32(this + 0x10C, read_f32(R2_5928_ZERO));
     }
-    let _ = fn_801278e0(this);
+    let _ = platform::in_frame(0x8012_78E0, || fn_801278e0(this));
     if read_f32(this + 0xEC) < 0.0 {
         crate::game::player::fn_80056cb0(this, 0xAA);
         if crate::game::player::fn_8005e830(this + 0xEA4) == 0

@@ -8252,7 +8252,7 @@ pub unsafe fn fn_8012e6e0(object: usize) -> u32 {
 /// [`fn_8012e6e0`] is dropped by the export, and the actor is the only object
 /// in scope.
 pub unsafe fn fn_8012e760(object: usize) -> u32 {
-    if fn_8012e6e0(object) == 0 {
+    if platform::in_frame(0x8012_E6E0, || fn_8012e6e0(object)) == 0 {
         return 0;
     }
     let record = vcall1(
@@ -10996,7 +10996,10 @@ pub unsafe fn fn_80127340(object: usize) {
     platform::call1(FUN_8004B730, object as u32);
     platform::call1(FUN_8004C310, object as u32);
     if platform::call1(FUN_80134B10, object as u32) == 0 {
-        fn_801278e0(object);
+        // Run in 0x801278E0's own frame so its guest calls sit at the
+        // original's depth: 0x800579C0, reached below it, stores the address
+        // of a record at its own `r1+8` in +0x14A0.
+        platform::in_frame(0x8012_78E0, || fn_801278e0(object));
     }
 }
 
@@ -11023,10 +11026,10 @@ pub unsafe fn fn_80127340(object: usize) {
 /// medium - the call order and stores are literal; the two state values are
 /// inferred from the sibling action helpers.
 pub unsafe fn fn_801278e0(object: usize) -> u32 {
-    if fn_8012e760(object) != 0 {
+    if platform::in_frame(0x8012_E760, || fn_8012e760(object)) != 0 {
         return 1;
     }
-    if fn_801266b0(object) != 0 {
+    if platform::in_frame(0x8012_66B0, || fn_801266b0(object)) != 0 {
         return 1;
     }
     if (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 0x60) != 0 {
