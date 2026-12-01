@@ -246,7 +246,7 @@ pub unsafe fn fn_80a83200(this: usize) {
         fn_80a82a30(this, 0x200);
     }
 
-    if (crate::game::layouts::DActor::at(this as usize).unk_360() as i32) == 1 {
+    if (crate::game::layouts::DActor::at(this as usize).action_state() as i32) == 1 {
         if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(0x80B2_E394))
             && crate::game::layouts::DBaseActor::at(this as usize).pos().y() < crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e0()
         {
@@ -254,9 +254,9 @@ pub unsafe fn fn_80a83200(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(0x80B2_E3FC))); // -0.253125
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(damped);
             crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(read_f32(crate::platform::rel(0x80B2_E394))); // 0.0
-            crate::game::layouts::DActor::at(this as usize).set_unk_360((2) as u32);
+            crate::game::layouts::DActor::at(this as usize).set_action_state((2) as u32);
         }
-    } else if (crate::game::layouts::DActor::at(this as usize).unk_360() as i32) == 2
+    } else if (crate::game::layouts::DActor::at(this as usize).action_state() as i32) == 2
         && crate::game::layouts::DBaseActor::at(this as usize).speed().y().abs() < read_f32(crate::platform::rel(0x80B2_E404))
     {
         // 0.1

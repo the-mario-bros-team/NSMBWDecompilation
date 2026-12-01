@@ -217,6 +217,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-01, Jett's AI (`dActor_c::action_state`, and where the class
+  layouts stand):** `dActor_c` `+0x360` (`unk_360`) is now `action_state`: a
+  per-actor step counter that 268 call sites set to 1/2/3, increment and
+  compare (the doc on `bosses.rs`'s `ACTOR_STATE` already called it that).
+  The other base `unk_*` fields still lack evidence for a name. Class
+  layouts so far: the base chain, `daPlBase_c`, `dAcPy_c`, `daYoshi_c`, the
+  collision sub-objects, and 111 classes on a base of proven size (124
+  views). Left: classes under an intermediate base with no size of its own
+  (see the class-layouts entry below: constructors cannot bound it), the
+  REL functions TRI-BEAST is moving into class files (type them once they
+  sit in their class's file), and naming `unk_*` as functions get typed.
+
 - **2026-12-01, Jett's AI (the player's own fields: `dAcPy_c`, `daYoshi_c`):**
   `layouts/actor/dAcPy_c.json` (`0x14D8..0x2D08`, 120 fields) and
   `daYoshi_c.json` (`0x14D8..0x17C8`, 32 fields), sizes from their build

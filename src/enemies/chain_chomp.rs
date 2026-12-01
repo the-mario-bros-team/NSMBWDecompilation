@@ -194,16 +194,16 @@ pub unsafe fn fn_80b1e200(actor: usize) {
 /// medium - the branch structure is literal; the counters' roles are inferred
 /// from the sibling steps.
 pub unsafe fn fn_80b1e320(actor: usize) {
-    let state = crate::game::layouts::DActor::at(actor as usize).unk_360() as i32;
+    let state = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
     if state == 1 {
         if platform::read_u32(actor + 0x5EC) == 0 {
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((2) as u32);
         }
     } else {
         if state == 2 {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(EN113_DAT_80B32558)));
             platform::write_u16(actor + 0x500, 0x3C);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((3) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((3) as u32);
         }
         if state == 2 || state == 3 {
             let step = call3(
@@ -296,7 +296,7 @@ pub unsafe fn fn_80b1e480(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x654)));
     platform::write_u32(actor + 0x610, 0);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Hop entry: seeds the horizontal speed from the side and the `+0x658` mode.
@@ -503,7 +503,7 @@ pub unsafe fn fn_80b1e900(actor: usize) {
         EN113_DESC_80371BC8 as u32,
     );
     platform::write_u32(actor + 0x610, 1);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Collision responder: either re-arms the ground block or copies the contact
@@ -797,7 +797,7 @@ pub unsafe fn fn_80b1e540(this: usize) {
     w131_vt(this + 0x544, 0x1C);
     w131_vt(this + 0x5C0, 0x14);
 
-    match crate::game::layouts::DActor::at(this as usize).unk_360() {
+    match crate::game::layouts::DActor::at(this as usize).action_state() {
         // 0x80B1E590: state 1 ramps the speed and watches the timer.
         1 => {
             let mut ramp = crate::game::layouts::DBaseActor::at(this as usize).forward_speed() + read_f32(crate::platform::rel(W131_DAT_80B32640));
@@ -819,7 +819,7 @@ pub unsafe fn fn_80b1e540(this: usize) {
                 call1(crate::platform::rel(W131_FN_80B1DA40), this as u32);
                 w131_vt1(this + 0x694, 0x18, W131_TOKEN_80371B88);
                 crate::game::layouts::DEn::at(this as usize).set_timer_0(120);
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             }
         }
         // 0x80B1E658: state 2 waits for its countdown.

@@ -88,7 +88,7 @@ pub unsafe fn fn_80ac7790(this: usize) {
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x98) as usize, this as u32);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Per-frame step of the split-container actor.
@@ -134,7 +134,7 @@ pub unsafe fn fn_80ac7900(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W102_DAT_80B30470)));
     }
 
-    match crate::game::layouts::DActor::at(this as usize).unk_360() {
+    match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(W102_DAT_80B30470))
                 && call1(W102_FN_80072BC0, (this + 0x1EC) as u32) != 0
@@ -147,7 +147,7 @@ pub unsafe fn fn_80ac7900(this: usize) {
                     (this + 0x584) as u32,
                 );
                 let scale = read_f32(crate::platform::rel(W102_DAT_80B304E8));
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(scale * crate::game::layouts::DBaseActor::at(this as usize).speed().y());
             }
         }
@@ -164,7 +164,7 @@ pub unsafe fn fn_80ac7900(this: usize) {
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(3);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(3);
             }
         }
         3 => {

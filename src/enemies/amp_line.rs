@@ -54,7 +54,7 @@ pub unsafe fn fn_80abca30(actor: usize) {
         read_f32(crate::platform::rel(W101_DAT_80B30060)) as f64,
         (actor + 0x584) as u32,
     );
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Installs the twelve-byte zero pose record at `+0x148` and refreshes the
@@ -129,7 +129,7 @@ pub unsafe fn fn_80abcb10(actor: usize) {
     );
 
     let mut value = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(actor as usize).scale().x().to_bits()]);
-    if crate::game::layouts::DActor::at(actor as usize).unk_360() == 1 {
+    if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         if call3_f64_f64(
             FN_8015F470,
             read_f32(crate::platform::rel(W101_DAT_80B30064)) as f64,
@@ -137,7 +137,7 @@ pub unsafe fn fn_80abcb10(actor: usize) {
             value.as_mut_ptr() as u32,
         ) != 0
         {
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(crate::game::layouts::DActor::at(actor as usize).unk_360() + 1);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(crate::game::layouts::DActor::at(actor as usize).action_state() + 1);
         }
     } else if call3_f64_f64(
         FN_8015F470,

@@ -838,7 +838,7 @@ pub unsafe fn fn_80c34130(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(0x8042_C230)));
     vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x4E3, 0);
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8200))));
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Rebuilds the model matrix from the rig at `+0x604` and refreshes the two

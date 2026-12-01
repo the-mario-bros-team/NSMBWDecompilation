@@ -629,5 +629,5 @@ pub unsafe fn fn_80a5e590(this: usize) {
     crate::game::layouts::DaEnGabon::at(this as usize).set_unk_638(first as u32);
     let second = (call1(FN_800B2EE0, 60) as i32).wrapping_add(90);
     crate::game::layouts::DaEnGabon::at(this as usize).set_unk_5fc(second as u32);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }

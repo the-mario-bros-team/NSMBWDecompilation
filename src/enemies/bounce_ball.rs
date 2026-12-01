@@ -58,5 +58,5 @@ pub unsafe fn fn_80a2c300(this: usize) {
     platform::write_f32(this + 0x6D8, height);
     platform::write_u32(this + 0x6B4, 0);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((sign * -0x1000) as i16 as u16) as i16);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(0);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(0);
 }

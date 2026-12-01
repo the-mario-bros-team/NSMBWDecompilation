@@ -807,7 +807,7 @@ pub unsafe fn fn_80a29500(this: usize) {
     call1(W105_FN_80065CB0, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-0.1875);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// `Wakidashi` release: clear the clip index.
@@ -884,11 +884,11 @@ pub unsafe fn fn_80a295d0(this: usize) {
         (this + 0xAC) as u32,
     );
 
-    let phase = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
+    let phase = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
     if phase == 1 {
         if ground != 0 {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(1.0);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
         }
     } else if phase == 2 && ground != 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -1071,7 +1071,7 @@ pub unsafe fn fn_80a298a0(actor: usize) {
         crate::platform::rel(W123_MASK_80B2B8F8) as u32,
     );
     platform::write_u32(actor + 0x5FC, 8);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// `daEnBomhei_c` two-phase frame step that starts in mode 1 and reaches
@@ -1102,7 +1102,7 @@ pub unsafe fn fn_80a299b0(actor: usize) {
     call1(W123_FN_8006CDE0, actor as u32);
     call1(W123_FN_800955F0, actor as u32);
 
-    if crate::game::layouts::DActor::at(actor as usize).unk_360() == 1 {
+    if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         call2(W123_FN_8006FA40, (actor + 0x1EC) as u32, 0);
         call2(W123_FN_8006EF40, (actor + 0x1EC) as u32, 0);
         let timer = platform::read_u32(actor + 0x5FC).wrapping_sub(1);
@@ -1116,9 +1116,9 @@ pub unsafe fn fn_80a299b0(actor: usize) {
                 crate::platform::rel(W123_MASK_80B2B87C) as u32,
                 crate::platform::rel(W123_MASK_80B2B898) as u32,
             );
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
-    } else if crate::game::layouts::DActor::at(actor as usize).unk_360() == 2 {
+    } else if crate::game::layouts::DActor::at(actor as usize).action_state() == 2 {
         if call1(W123_FN_80072BC0, (actor + 0x1EC) as u32) == 0 {
             if call2(W123_FN_8006FA40, (actor + 0x1EC) as u32, 0) != 0 {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
@@ -1209,7 +1209,7 @@ pub unsafe fn fn_80a29af0(actor: usize) {
         crate::platform::rel(W123_MASK_80B2B8C8) as u32,
         crate::platform::rel(W123_MASK_80B2B8F8) as u32,
     );
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Second copy of the two-phase `daEnBomhei_c` frame step; byte-identical to
@@ -1240,7 +1240,7 @@ pub unsafe fn fn_80a29bf0(actor: usize) {
     call1(W123_FN_8006CDE0, actor as u32);
     call1(W123_FN_800955F0, actor as u32);
 
-    if crate::game::layouts::DActor::at(actor as usize).unk_360() == 1 {
+    if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         call2(W123_FN_8006FA40, (actor + 0x1EC) as u32, 0);
         call2(W123_FN_8006EF40, (actor + 0x1EC) as u32, 0);
         let timer = platform::read_u32(actor + 0x5FC).wrapping_sub(1);
@@ -1254,9 +1254,9 @@ pub unsafe fn fn_80a29bf0(actor: usize) {
                 crate::platform::rel(W123_MASK_80B2B87C) as u32,
                 crate::platform::rel(W123_MASK_80B2B898) as u32,
             );
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
-    } else if crate::game::layouts::DActor::at(actor as usize).unk_360() == 2 {
+    } else if crate::game::layouts::DActor::at(actor as usize).action_state() == 2 {
         if call1(W123_FN_80072BC0, (actor + 0x1EC) as u32) == 0 {
             if call2(W123_FN_8006FA40, (actor + 0x1EC) as u32, 0) != 0 {
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
@@ -1312,7 +1312,7 @@ pub unsafe fn fn_80a29d30(actor: usize) {
         (actor + 0x5C0) as u32,
         0,
     );
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// `daEnBomhei_c` `Turn` frame step: waits for the probe, rebinds `walk`, and
@@ -1348,7 +1348,7 @@ pub unsafe fn fn_80a29d90(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
     }
 
-    if crate::game::layouts::DActor::at(actor as usize).unk_360() == 1 {
+    if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         if call1(W123_FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
             let mut clip = crate::platform::GuestLocal::new( [call2(W123_FN_8023A0B0, (actor + 0x544) as u32, crate::platform::rel(W123_STR_WALK) as u32)]);
             call4(
@@ -1374,9 +1374,9 @@ pub unsafe fn fn_80a29d90(actor: usize) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(zero));
             crate::game::layouts::DActor::at(actor as usize).set_facing(call2(W123_FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
-    } else if crate::game::layouts::DActor::at(actor as usize).unk_360() == 2 {
+    } else if crate::game::layouts::DActor::at(actor as usize).action_state() == 2 {
         let holder_vtable = platform::read_u32(actor + 0x548) as usize;
         call1(platform::read_u32(holder_vtable + 0x1C) as usize, (actor + 0x548) as u32);
         if call1(W123_FN_80072BC0, (actor + 0x1EC) as u32) != 0 {

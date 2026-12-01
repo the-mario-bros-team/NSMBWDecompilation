@@ -46,7 +46,7 @@ use crate::game::bases::*;
 /// handle, the reverse of the wave-149 prose.
 pub unsafe fn fn_8064f0a0(this: usize) {
     let player = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360();
+    let state = crate::game::layouts::DActor::at(this as usize).action_state();
     if state == 1 {
         if player == 0 {
             return;

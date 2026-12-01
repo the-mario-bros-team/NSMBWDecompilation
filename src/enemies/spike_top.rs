@@ -209,7 +209,7 @@ pub unsafe fn fn_80b11ec0(this: usize) {
 /// high - the phase word, both indices and all three stores are literal.
 pub unsafe fn fn_80b11f80(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
-    let phase = crate::game::layouts::DActor::at(this as usize).unk_360();
+    let phase = crate::game::layouts::DActor::at(this as usize).action_state();
     if phase == 1 {
         let index = (crate::game::layouts::DActor::at(this as usize).facing() ^ 1) as usize;
         let step = read_i16(W96_DATA_8042C1A4 + index * 2) as i32;
@@ -220,7 +220,7 @@ pub unsafe fn fn_80b11f80(this: usize) {
             0x400,
         );
         if w96_abs(crate::game::layouts::DaEnTogeMet::at(this as usize).unk_7ec()) < 0.25 {
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
         }
     } else if phase == 2 {
         let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;

@@ -188,7 +188,7 @@ pub unsafe fn fn_80a58eb0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(zero));
     crate::game::layouts::DEn::at(actor as usize).set_timer_0(10);
     platform::write_u32(actor + 0x1150, 1);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// `daEnFireSnake_c` wait frame step.

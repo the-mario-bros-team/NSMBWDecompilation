@@ -60,7 +60,7 @@ pub unsafe fn fn_80a36b10(this: usize) {
 /// high - the two stores, the bit test and the sound id are literal.
 pub unsafe fn fn_80a36b90(this: usize) {
     crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_5c0(0x1E);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     if platform::read_u32(this + 4) & 1 == 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -199,7 +199,7 @@ pub unsafe fn fn_80a37690(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Six-state drop/bounce handler of an enemy actor.
@@ -247,7 +247,7 @@ pub unsafe fn fn_80a37830(this: usize) {
                 read_f32(crate::platform::rel(W129_DAT_80B2C1B4)) as f64,
                 (this + 0x584) as u32,
             );
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(6);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(6);
         } else {
             call2_f64(
                 W129_FN_801680E0,
@@ -267,10 +267,10 @@ pub unsafe fn fn_80a37830(this: usize) {
             (this + 0x584) as u32,
         );
         crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_864(0);
-        crate::game::layouts::DActor::at(this as usize).set_unk_360(6);
+        crate::game::layouts::DActor::at(this as usize).set_action_state(6);
     }
 
-    match crate::game::layouts::DActor::at(this as usize).unk_360() {
+    match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             // 0x80A37964: start the drop.
             if call1(crate::platform::rel(W129_FN_80A36A50), this as u32) == 0 {
@@ -279,7 +279,7 @@ pub unsafe fn fn_80a37830(this: usize) {
             let fall = crate::game::layouts::DBaseActor::at(this as usize).speed().x();
             let slope = fall / read_f32(crate::platform::rel(W129_DAT_80B2C1DC));
             crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_854(0);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_844(fall);
             crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_84c(0.0);
             crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_850(0.0);
@@ -359,7 +359,7 @@ pub unsafe fn fn_80a37830(this: usize) {
             if (target > 0.0 && crate::game::layouts::DBaseActor::at(this as usize).speed().x() <= target)
                 || (target <= 0.0 && target <= crate::game::layouts::DBaseActor::at(this as usize).speed().x())
             {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(3);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(3);
                 let frame = call1_ret_f32(W129_FN_801680C0, (this + 0x584) as u32);
                 crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_5c4(frame);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(0.0);
@@ -380,7 +380,7 @@ pub unsafe fn fn_80a37830(this: usize) {
                 (this + 0x584) as u32,
             );
             if done != 0 {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(4);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(4);
             }
         }
         4 => {
@@ -389,12 +389,12 @@ pub unsafe fn fn_80a37830(this: usize) {
             crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_86c(old);
             let side = call2(W129_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
             crate::game::layouts::DActor::at(this as usize).set_facing(side);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(if side == old { 6 } else { 5 });
+            crate::game::layouts::DActor::at(this as usize).set_action_state(if side == old { 6 } else { 5 });
         }
         5 => {
             // 0x80A37C4C: wait for the turn predicate, then settle.
             if call1(crate::platform::rel(W129_FN_80A36A50), this as u32) != 0 {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(6);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(6);
             }
         }
         6 => {
@@ -435,7 +435,7 @@ pub unsafe fn fn_80a37830(this: usize) {
 /// tile helpers `0x80077810`/`0x800777B0` and the three globals are `main.dol`
 /// data whose roles are inferred from the call shape.
 pub unsafe fn fn_80a36c10(this: usize) {
-    match crate::game::layouts::DActor::at(this as usize).unk_360() {
+    match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             let immediate = platform::read_u32(this + 4) & 1 != 0;
             if immediate {
@@ -443,7 +443,7 @@ pub unsafe fn fn_80a36c10(this: usize) {
                 call1(W129_FN_8008C330, (this + 0x148) as u32);
                 crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_5bc(0);
                 crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_5c0(0);
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
                 return;
             }
 
@@ -529,7 +529,7 @@ pub unsafe fn fn_80a36c10(this: usize) {
             call1(W129_FN_8008C330, (this + 0x148) as u32);
             crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_5bc(0);
             crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_5c0(0);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
         }
         2 => {
             let next = crate::game::layouts::DaEnChoropu::at(this as usize).unk_5c0().wrapping_sub(1);
@@ -656,7 +656,7 @@ pub unsafe fn fn_80a370d0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W132_DAT_80B2C160)));
     }
 
-    match crate::game::layouts::DActor::at(this as usize).unk_360() {
+    match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             // 0x80A37140 `addi` + store before `cmpwi`/`bgt`.
             let left = crate::game::layouts::DaEnChoropu::at(this as usize).unk_5c0().wrapping_sub(1);
@@ -668,7 +668,7 @@ pub unsafe fn fn_80a370d0(this: usize) {
                     (this + 0xAC) as u32,
                 ) & 0xFF) as u8;
                 crate::game::layouts::DActor::at(this as usize).set_facing(side);
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             }
         }
         2 => {
@@ -734,17 +734,17 @@ pub unsafe fn fn_80a37700(this: usize) {
     }
 
     // observed: the case order is a compare chain, not a jump table.
-    match crate::game::layouts::DActor::at(this as usize).unk_360() {
+    match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             let previous = crate::game::layouts::DActor::at(this as usize).facing();
             crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_86c(previous);
             let current = call2(W132_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
             crate::game::layouts::DActor::at(this as usize).set_facing(current);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(if current == previous { 3 } else { 2 });
+            crate::game::layouts::DActor::at(this as usize).set_action_state(if current == previous { 3 } else { 2 });
         }
         2 => {
             if call1(crate::platform::rel(W133_FN_80A36A50), this as u32) != 0 {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(3);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(3);
             }
         }
         3 => w130_state_call(this, crate::platform::rel(W132_TOKEN_80B70498)),
@@ -825,7 +825,7 @@ pub unsafe fn fn_80a36fc0(this: usize) {
     );
 
     crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_5c0(10);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Emits the `Wm_en_comattack` puff and the `0x21C` player sound at the actor.

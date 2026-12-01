@@ -635,7 +635,7 @@ pub unsafe fn fn_80aa5390(actor: usize) {
 /// as a mode word because only the `1`/`2` comparison is visible here, and the
 /// `0x80AA35E0` call is by address.
 pub unsafe fn fn_80aa54e0(actor: usize) {
-    let mode = crate::game::layouts::DActor::at(actor as usize).unk_360();
+    let mode = crate::game::layouts::DActor::at(actor as usize).action_state();
     if mode == 1 {
         let holder = actor + 0x544;
         let vtable = platform::read_u32(holder) as usize;
@@ -695,7 +695,7 @@ pub unsafe fn fn_80aa54e0(actor: usize) {
             crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(read_f32(crate::platform::rel(0x80B2_F57C)));
             crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(read_f32(crate::platform::rel(0x80B2_F57C)));
             platform::write_u16(actor + 0x500, 0x10);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         } else {
             let id = platform::read_u32(actor);
             let mut position = crate::platform::GuestLocal::new( [0u8; 12]);

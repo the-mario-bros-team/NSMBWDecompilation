@@ -57,7 +57,7 @@ pub unsafe fn fn_80a7d6b0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E198))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E1C8))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E198))));
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Three-phase throw frame handler of the `daEnIcicle_c` class.
@@ -97,7 +97,7 @@ pub unsafe fn fn_80a7d760(actor: usize) {
         (actor + 0x544) as u32,
     );
 
-    let phase = crate::game::layouts::DActor::at(actor as usize).unk_360() as i32;
+    let phase = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
     if phase == 1 {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
@@ -120,7 +120,7 @@ pub unsafe fn fn_80a7d760(actor: usize) {
                 (actor + 0x584) as u32,
             );
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2E198)));
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((2) as u32);
         }
     } else if phase == 2 {
         call1(FN_8006CDE0, actor as u32);
@@ -140,7 +140,7 @@ pub unsafe fn fn_80a7d760(actor: usize) {
                 platform::read_u32(class_vtable + 0x2F0) as usize,
                 actor as u32,
             );
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((3) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((3) as u32);
         }
     } else if phase == 3 {
         call1(FN_8006CDE0, actor as u32);

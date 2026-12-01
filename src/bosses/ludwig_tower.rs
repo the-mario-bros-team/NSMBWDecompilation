@@ -426,5 +426,5 @@ pub unsafe fn fn_80c3ff40(actor: usize) {
 /// arguments, so its inputs are unknown.
 pub unsafe fn fn_80c3fd90(this: usize) {
     platform::call1(0x800A_C7A0, this as u32);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }

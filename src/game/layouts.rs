@@ -518,9 +518,9 @@ impl DActor {
     #[inline] pub fn unk_354_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_354 as u32 }
     pub const OFFSET_UNK_358: usize = 0x358;
     #[inline] pub fn unk_358_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_358 as u32 }
-    pub const OFFSET_UNK_360: usize = 0x360;
-    #[inline] pub unsafe fn unk_360(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_360) }
-    #[inline] pub unsafe fn set_unk_360(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_360, v) }
+    pub const OFFSET_ACTION_STATE: usize = 0x360;
+    #[inline] pub unsafe fn action_state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ACTION_STATE) }
+    #[inline] pub unsafe fn set_action_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ACTION_STATE, v) }
     pub const OFFSET_UNK_364: usize = 0x364;
     #[inline] pub unsafe fn unk_364(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_364) }
     #[inline] pub unsafe fn set_unk_364(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_364, v) }
@@ -6674,7 +6674,7 @@ mod tests {
         assert_eq!(DActor::OFFSET_RESPAWN_TIMER_PTR, 0x350);
         assert_eq!(DActor::OFFSET_UNK_354, 0x354);
         assert_eq!(DActor::OFFSET_UNK_358, 0x358);
-        assert_eq!(DActor::OFFSET_UNK_360, 0x360);
+        assert_eq!(DActor::OFFSET_ACTION_STATE, 0x360);
         assert_eq!(DActor::OFFSET_UNK_364, 0x364);
         assert_eq!(DActor::OFFSET_BLOCK_HIT_PENDING, 0x366);
         assert_eq!(DActor::OFFSET_UNK_368, 0x368);

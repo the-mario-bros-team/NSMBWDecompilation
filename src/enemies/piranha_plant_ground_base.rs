@@ -977,7 +977,7 @@ pub unsafe fn fn_80030440(this: usize) {
         }
     }
 
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Posts sound `0x1A8` at the actor position.

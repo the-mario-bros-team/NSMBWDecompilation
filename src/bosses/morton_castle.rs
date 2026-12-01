@@ -62,7 +62,7 @@ pub unsafe fn fn_80c10610(actor: usize) {
         platform::write_u8(object + 0x664, ((converted as f32) * scale) as i32 as u8);
     }
 
-    match crate::game::layouts::DActor::at(actor as usize).unk_360() as i32 {
+    match crate::game::layouts::DActor::at(actor as usize).action_state() as i32 {
         1 => {
             platform::call1(crate::platform::rel(0x80C0_EBF0), actor as u32);
 
@@ -71,7 +71,7 @@ pub unsafe fn fn_80c10610(actor: usize) {
             let finished = platform::call1(0x8016_9020, (actor + 0x644) as u32);
             if finished != 0 && contact != 0 {
                 vcall1(actor + 0x60, 0x3B4, actor as u32);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
             }
         }
         2 => {
@@ -89,7 +89,7 @@ pub unsafe fn fn_80c10610(actor: usize) {
                 && (crate::game::layouts::DBaseActor::at(actor as usize).speed().y() as f64) <= threshold
             {
                 vcall1(actor + 0x60, 0x5E4, actor as u32);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(3);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(3);
             }
         }
         3 => {
@@ -97,13 +97,13 @@ pub unsafe fn fn_80c10610(actor: usize) {
             if platform::read_u16(actor + 0x500) == 0 {
                 crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((0) as i16);
                 vcall1(actor + 0x60, 0x5F0, actor as u32);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(4);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(4);
             }
         }
         4 => {
             if platform::read_u16(actor + 0x500) == 0 {
                 vcall1(actor + 0x60, 0x5FC, actor as u32);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(5);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(5);
             }
         }
         5 => {
@@ -117,7 +117,7 @@ pub unsafe fn fn_80c10610(actor: usize) {
                 platform::call1(crate::platform::rel(0x80C4_3EF0), actor as u32);
                 vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x50A, 0);
                 vcall1(actor + 0x60, 0x608, actor as u32);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(6);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(6);
             }
         }
         6 => {
@@ -266,7 +266,7 @@ pub unsafe fn fn_80c0f830(actor: usize) {
     platform::write_u32(actor + 0x794, 1);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((direction as i32 * scale as i32) as i16 as u16) as i16);
     vcall1(actor + 0x60, 0x598, actor as u32);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// State entry that copies a `f64` virtual result into the vertical

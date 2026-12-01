@@ -696,13 +696,13 @@ pub unsafe fn fn_80025800(this: usize) {
         }
     }
 
-    match crate::game::layouts::DActor::at(this as usize).unk_360() as i32 {
+    match crate::game::layouts::DActor::at(this as usize).action_state() as i32 {
         1 => {
             let limit = call_u32_f32(vtable_method(this, 0x60, 0x2C8), p32(this));
             let elapsed = call_u32_f32(FN_80168080, p32(this + 0x584));
             if limit <= elapsed {
                 platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             }
         }
         2 => {

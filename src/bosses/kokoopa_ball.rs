@@ -106,7 +106,7 @@ pub unsafe fn fn_806b5e00(this: usize) {
     let probe = abi_call2!(0x8006_FA40, this + 0x1EC, 0);
 
     if probe == 0 {
-        let state = crate::game::layouts::DActor::at(this as usize).unk_360();
+        let state = crate::game::layouts::DActor::at(this as usize).action_state();
         if state == 1 {
             abi_call1!(0x8006_CDE0, this);
             abi_call1!(0x8009_55F0, this);
@@ -142,7 +142,7 @@ pub unsafe fn fn_806b5e00(this: usize) {
                     0xFFFF_FFFF
                 );
                 abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
                 let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
                 abi_call4!(
@@ -173,7 +173,7 @@ pub unsafe fn fn_806b5e00(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6C4) + crate::game::layouts::DBaseActor::at(this as usize).scale().y() * (span / ratio));
             if platform::read_f32(crate::platform::rel(0x8082_C38C)) <= platform::read_f32(this + 0x6DC) {
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(this + 0x6D8));
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(1);
                 platform::write_f32(
                     this + 0x6D8,
                     platform::read_f32(this + 0x6D8) * actor_method0_f32(this, 0x290),

@@ -1211,7 +1211,7 @@ pub unsafe fn fn_800a65e0(this: usize) {
     }
 
     platform::call1(read_u32(vtable + 0x394) as usize, this as u32);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 // ---------------------------------------------------------------------------
