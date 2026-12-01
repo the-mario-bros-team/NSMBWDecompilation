@@ -168,9 +168,9 @@ pub unsafe fn fn_80724c00(actor: usize) {
     let bias = platform::read_f32(crate::platform::rel(0x807C_D1B4));
     let half_x = platform::read_f32(crate::platform::rel(0x807C_D1B8)) * platform::read_f32(actor + 0x474);
     let half_z = platform::read_f32(crate::platform::rel(0x807C_D1B8)) * platform::read_f32(actor + 0x478);
-    platform::write_u8(actor + 0x175, 9);
-    platform::write_f32(actor + 0x170, bias + half_x);
-    platform::write_f32(actor + 0x16C, bias + half_z);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_2d(9);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(bias + half_x);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(bias + half_z);
 
     // observed: Ghidra prints `FUN_80724320()` without the `this` argument.
     abi_call1!(crate::platform::rel(0x8072_4320), actor);

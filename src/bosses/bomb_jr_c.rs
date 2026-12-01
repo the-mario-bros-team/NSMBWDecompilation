@@ -807,16 +807,16 @@ pub unsafe fn fn_806587b0(actor: usize) {
     // observed: `0x807C8988` read as a word is 0.
     let zero = platform::read_u32(crate::platform::rel(0x807C_8988));
     let reach = platform::read_f32(crate::platform::rel(0x807C_89B0)) * platform::read_f32(crate::platform::rel(0x807C_894C));
-    platform::write_u32(actor + 0x164, zero);
-    platform::write_u32(actor + 0x168, zero);
-    platform::write_f32(actor + 0x16C, reach);
-    platform::write_f32(actor + 0x170, reach);
-    platform::write_u8(actor + 0x175, 0x14);
-    platform::write_u32(actor + 0x178, platform::read_u32(actor + 0x178) | 0xCF);
-    platform::write_u32(actor + 0x17C, 0);
-    platform::write_u16(actor + 0x180, platform::read_u16(actor + 0x180) | 1);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_1c(f32::from_bits(zero));
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(f32::from_bits(zero));
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(reach);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(reach);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_2d(0x14);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_30(crate::game::layouts::DActor::at(actor as usize).cc().unk_30() | 0xCF);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(0);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_38(crate::game::layouts::DActor::at(actor as usize).cc().unk_38() | 1);
     // observed: 0x80656EB0 is the class's per-frame callback.
-    platform::write_u32(actor + 0x184, crate::platform::rel(0x8065_6EB0));
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_3c(crate::platform::rel(0x8065_6EB0));
     platform::write_u16(actor + 0x500, 0x10);
     abi_call3!(0x8016_A0F0, actor + 0x544, 1, 1);
 

@@ -208,7 +208,7 @@ pub unsafe fn fn_806f1210(this: usize) {
 
     fn_806f1110(this);
 
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 

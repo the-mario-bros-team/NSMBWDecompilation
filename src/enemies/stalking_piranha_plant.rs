@@ -84,7 +84,7 @@ pub unsafe fn fn_80b1b110(this: usize) {
         } else {
             0
         });
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// `Walk` state step: runs the base updates, watches the walk gate and either
@@ -130,12 +130,12 @@ pub unsafe fn fn_80b1b230(this: usize) {
     }
 
     if fn_80b1a760(this) == 0 {
-        let state = crate::game::layouts::DActor::at(this as usize).unk_360();
+        let state = crate::game::layouts::DActor::at(this as usize).action_state();
         if state == 1 {
             let next = (crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5dc() as i32) - 1;
             crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc((next) as u32);
             if next < 1 {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             }
         } else if state == 2 {
             let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();

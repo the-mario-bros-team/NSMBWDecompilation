@@ -42,12 +42,12 @@ pub unsafe fn fn_80641d20(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_2660));
     abi_call1!(0x800C_8950, actor + 0x74);
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807E_26E0));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_2710));
-    platform::write_u32(actor + 0x218, crate::platform::rel(0x807E_2728));
-    platform::write_u32(actor + 0x21C, actor as u32);
-    platform::write_u32(actor + 0x220, 0);
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_20(f32::from_bits(crate::platform::rel(0x807E_26E0)));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_24(f32::from_bits(crate::platform::rel(0x807D_1018)));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_28(f32::from_bits(crate::platform::rel(0x807E_2710)));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_2c(f32::from_bits(crate::platform::rel(0x807E_2728)));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_30(f32::from_bits(actor as u32));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_34(f32::from_bits(0));
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -56,7 +56,7 @@ pub unsafe fn fn_80641d20(actor: usize) -> usize {
         actor + 0x214,
         crate::platform::rel(0x8082_78E8u32)
     );
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807E_26B0));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_20(f32::from_bits(crate::platform::rel(0x807E_26B0)));
     // unknown: 0x802DC9A0 builds a fixed array of 4 elements of 0x114 bytes.
     abi_call5!(
         0x802D_C9A0,
@@ -244,7 +244,7 @@ pub unsafe fn fn_806420b0(this: usize) -> u32 {
         let pointer = platform::read_u32(this + 0x280 + pane * 4) as usize;
         platform::write_u8(pointer + 0xBB, platform::read_u8(pointer + 0xBB) & 0xFE);
     }
-    let first = platform::read_u32(this + 0x280) as usize;
+    let first = crate::game::layouts::DActor::at(this as usize).bc().unk_94() as usize;
     platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE);
 
     platform::write_u32(this + 0x8A8, 0);
@@ -257,7 +257,7 @@ pub unsafe fn fn_806420b0(this: usize) -> u32 {
     platform::write_u32(this + 0x8D0, 0xE);
     platform::write_u8(this + 0x80, 0xF);
 
-    let root = platform::read_u32(this + 0x248) as usize;
+    let root = crate::game::layouts::DActor::at(this as usize).bc().unk_5c() as usize;
     platform::write_u8(root + 0xBB, platform::read_u8(root + 0xBB) & 0xFE);
     1
 }
@@ -337,7 +337,7 @@ pub unsafe fn fn_80642250(this: usize) -> bool {
         // animation names.
         abi_call3!(0x800C_8FB0, this + 0x74, crate::platform::rel(0x807E_21E0u32), 6);
         abi_call4!(0x800C_90F0, this + 0x74, crate::platform::rel(0x807E_2278u32), crate::platform::rel(0x807C_8280u32), 0x1E);
-        platform::write_u32(this + 0x248, abi_call1!(0x8000_7220, this + 0x74));
+        crate::game::layouts::DActor::at(this as usize).bc().set_unk_5c(abi_call1!(0x8000_7220, this + 0x74));
         abi_call4!(0x800C_8D60, this + 0x74, crate::platform::rel(0x807E_23D0u32), this + 0x24C, 0xE);
         abi_call5!(
             0x800C_8F20,
@@ -481,7 +481,7 @@ pub unsafe fn fn_80642470(this: usize) {
 
     platform::write_u32(this + 0x8D4, 0x1E);
     let one = platform::read_f32(crate::platform::rel(0x807C_8300));
-    let pane = platform::read_u32(this + 0x2A0) as usize;
+    let pane = crate::game::layouts::DActor::at(this as usize).bc().unk_b4() as usize;
     if platform::read_f32(pane + 0x44) != one || platform::read_f32(pane + 0x48) != one {
         platform::write_f32(pane + 0x44, one);
         platform::write_f32(pane + 0x48, one);
@@ -1507,8 +1507,8 @@ pub unsafe fn fn_80642540(this: usize) {
         pane += 1;
     }
 
-    let first = platform::read_u32(this + 0x278) as usize;
-    let second = platform::read_u32(this + 0x27C) as usize;
+    let first = crate::game::layouts::DActor::at(this as usize).bc().unk_8c() as usize;
+    let second = crate::game::layouts::DActor::at(this as usize).bc().unk_90() as usize;
     let output = platform::read_u32(crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize + 0x208) as usize;
     platform::write_u32(output + 0x2C, platform::read_u32(first + 0x90));
     platform::write_u32(output + 0x30, platform::read_u32(first + 0xA0));
@@ -1762,7 +1762,7 @@ pub unsafe fn fn_80643470(this: usize) {
     // unknown: 0x800C92F0 starts channel 0.
     abi_call3!(0x800C_92F0, this + 0x74, 0, 0);
 
-    let flags = platform::read_u32(this + 0x248) as usize;
+    let flags = crate::game::layouts::DActor::at(this as usize).bc().unk_5c() as usize;
     // observed: `lbz` / `rlwinm ...,0,24,30` / `ori ...,1` / `stb`.
     platform::write_u8(flags + 0xBB, (platform::read_u8(flags + 0xBB) & 0xFE) | 1);
 

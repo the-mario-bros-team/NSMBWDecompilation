@@ -754,7 +754,7 @@ pub unsafe fn fn_8069f640(this: usize) {
     let angle = actor_method0(this, 0x374) as u16 as i16;
     abi_call3!(0x8015_F4F0, this + 0x102, 0, angle as i32);
 
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360();
+    let state = crate::game::layouts::DActor::at(this as usize).action_state();
     if state == 1 {
         if (gate_a & 1 & gate_b) != 0 {
             let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x807F_1AECu32))]);
@@ -784,14 +784,14 @@ pub unsafe fn fn_8069f640(this: usize) {
                 position.as_mut_ptr() as u32,
                 0
             );
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(state + 1);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 2 {
         if abi_call2!(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_A244)), this + 0x584) != 0 {
             call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_A244)), (this + 0x584) as u32);
             call_f32_u32(0x8016_80E0, zero, (this + 0x584) as u32);
             crate::game::layouts::DEn::at(this as usize).set_timer_0(0x14);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(state + 1);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 3 {
         if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
@@ -808,7 +808,7 @@ pub unsafe fn fn_8069f640(this: usize) {
                 0
             );
             call_f32_u32(0x8016_80E0, one, (this + 0x584) as u32);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(state + 1);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 4 {
         abi_call1!(crate::platform::rel(0x8069_E5F0), this);
@@ -898,7 +898,7 @@ pub unsafe fn fn_8069fab0(this: usize) {
     let angle = actor_method0(this, 0x374) as u16 as i16;
     abi_call2!(0x800A_4480, this, angle as i32);
 
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360();
+    let state = crate::game::layouts::DActor::at(this as usize).action_state();
     if state == 1 {
         if (gate_a & 1 & gate_b) != 0 {
             let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x807F_1B28u32))]);
@@ -928,14 +928,14 @@ pub unsafe fn fn_8069fab0(this: usize) {
                 position.as_mut_ptr() as u32,
                 0
             );
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(state + 1);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 2 {
         if abi_call2!(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_A24C)), this + 0x584) != 0 {
             call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_A24C)), (this + 0x584) as u32);
             call_f32_u32(0x8016_80E0, zero, (this + 0x584) as u32);
             crate::game::layouts::DEn::at(this as usize).set_timer_0(0x14);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(state + 1);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 3 {
         if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
@@ -952,7 +952,7 @@ pub unsafe fn fn_8069fab0(this: usize) {
                 0
             );
             call_f32_u32(0x8016_80E0, one, (this + 0x584) as u32);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(state + 1);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(state + 1);
         }
     } else if state == 4 {
         abi_call1!(crate::platform::rel(0x8069_E5F0), this);
@@ -1129,7 +1129,7 @@ pub unsafe fn fn_8069f560(this: usize) {
         matrix[8 + i] = column[2];
     }
 
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Rebuilds and normalises the 3x3 basis - the relocated copy of `0x8069F560`.

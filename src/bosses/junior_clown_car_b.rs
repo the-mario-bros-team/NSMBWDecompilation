@@ -752,14 +752,14 @@ pub unsafe fn fn_8069b750(this: usize) {
         actor_method0(this, 0x380);
     }
 
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360();
+    let state = crate::game::layouts::DActor::at(this as usize).action_state();
     if state == 1 {
         let carried = abi_call1!(crate::platform::rel(0x8069_9A30), this);
         platform::write_u32(this + 0xDAC, carried);
         if carried == 0 {
             actor_method1(this, 0xD4, crate::platform::rel(0x8082_B5AC));
         } else {
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(state + 1);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(state + 1);
             // observed: +0x738 object, its +0x60 vtable, slot +0x6C returns the
             // character byte pointer.
             let reader = ptr_at(carried as usize + 0x738);
@@ -851,7 +851,7 @@ pub unsafe fn fn_8069b750(this: usize) {
             }
 
             if actor_method0(this, 0x3A0) != 0 {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(1);
             }
         }
     }
@@ -1178,7 +1178,7 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
     platform::write_f32(crate::platform::rel(0x807F_1414), actor_method0_f32(this, 0x314));
 
     abi_call3!(0x8008_C3E0, this + 0x148, this, crate::platform::rel(0x807F_1408u32));
-    platform::write_u8(this + 0x1E6, 1);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9e(1);
     abi_call1!(0x8008_C330, this + 0x148);
 
     // observed: 0x807CA090 = 0.85, 0x807CA08C = 0.0.
@@ -1328,7 +1328,7 @@ pub unsafe fn fn_8069c2c0(this: usize) {
         platform::write_u8(this + 0xD34, 1);
     }
 
-    match crate::game::layouts::DActor::at(this as usize).unk_360() {
+    match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             let model = actor_method0(this, 0x2DC) as usize;
             let clip = platform::read_u32(model + 0x5F8) as usize;
@@ -1336,7 +1336,7 @@ pub unsafe fn fn_8069c2c0(this: usize) {
                 platform::write_u8(this + 0xD30, 1);
             }
             crate::game::layouts::DEn::at(this as usize).set_timer_0(30);
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
         }
         2 => {
             if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
@@ -1446,7 +1446,7 @@ pub unsafe fn fn_8069be20(this: usize) {
         _ => {}
     }
 
-    match crate::game::layouts::DActor::at(this as usize).unk_360() as i32 {
+    match crate::game::layouts::DActor::at(this as usize).action_state() as i32 {
         1 => {
             if crate::game::layouts::DEn::at(this as usize).timer_0() == 0
                 && abi_call1!(0x800A_4C10, this) != 0
@@ -1454,12 +1454,12 @@ pub unsafe fn fn_8069be20(this: usize) {
                 platform::write_u8(this + 0xD30, 1);
                 // observed: `lwz r4,[0x807F13D8]; sth r4,0x500` = 0x50.
                 crate::game::layouts::DEn::at(this as usize).set_timer_0(platform::read_u16(crate::platform::rel(0x807F_13D8)));
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             }
         }
         2 => {
             if actor_method0(this, 0x3A0) != 0 {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(1);
             }
         }
         _ => {}
@@ -1862,7 +1862,7 @@ pub unsafe fn fn_8069c170(this: usize) {
         let mode = actor_method0(child as usize, 0x6C) as usize;
         fn_8069acd0(this, platform::read_u8(mode) as u32);
     }
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Ticks the `+0xDB0` gate and toggles the `0xD4` callback between the two
@@ -1969,7 +1969,7 @@ pub unsafe fn fn_8069c620(this: usize) {
         let mode = actor_method0(child as usize, 0x6C) as usize;
         fn_8069acd0(this, platform::read_u8(mode) as i8 as i32 as u32);
     }
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     crate::game::layouts::DEn::at(this as usize).set_timer_0(platform::read_u32(crate::platform::rel(0x807F_13C4)) as u16);
 }
 

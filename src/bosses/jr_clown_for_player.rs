@@ -135,8 +135,8 @@ pub unsafe fn fn_806a3100(this: usize) -> u32 {
     platform::write_u32(crate::platform::rel(0x807F_2768), radius_again.to_bits());
 
     abi_call3!(0x8008_C3E0, this + 0x148, this, crate::platform::rel(0x807F_275Cu32));
-    platform::write_u8(this + 0x1E6, 1);
-    platform::write_u8(this + 0x1E8, crate::game::layouts::DActor::at(this as usize).layer());
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9e(1);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_a0(crate::game::layouts::DActor::at(this as usize).layer());
     abi_call1!(0x8008_C330, this + 0x148);
 
     let rate = actor_method0_f32(this, 0x314);
@@ -199,7 +199,7 @@ pub unsafe fn fn_806a3100(this: usize) -> u32 {
     platform::write_u8(this + 0xEA8, 1);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
     actor_method0(this, 0x330);
-    platform::write_u32(this + 0x200, (this + 0xAC) as u32);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_14((this + 0xAC) as u32);
     1
 }
 
@@ -1018,7 +1018,7 @@ pub unsafe fn fn_806a5340(this: usize) {
     platform::write_u8(this + 0xE8C, 1);
     abi_call1!(0x8007_F950, this + 0xD78);
     platform::write_u8(this + 0xE94, 0);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     let rider = platform::read_u32(this + 0x738) as usize;
     if rider != 0 {
         abi_call2!(0x8005_6CB0, rider, 0x94);
@@ -1091,7 +1091,7 @@ pub unsafe fn fn_806a53e0(this: usize) {
         abi_call3!(0x8015_F4F0, this + 0x102, 0, 0x600);
     }
 
-    match crate::game::layouts::DActor::at(this as usize).unk_360() as i32 {
+    match crate::game::layouts::DActor::at(this as usize).action_state() as i32 {
         1 => {
             if platform::read_u32(this + 0x738) != 0 {
                 let mut values = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -1126,12 +1126,12 @@ pub unsafe fn fn_806a53e0(this: usize) {
                     platform::read_f32(this + 0x740) * platform::read_f32(crate::platform::rel(0x807C_A3E8)),
                 );
                 abi_call1!(crate::platform::rel(0x806A_3CD0), this);
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(((crate::game::layouts::DActor::at(this as usize).unk_360() as i32) + 1) as u32);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(((crate::game::layouts::DActor::at(this as usize).action_state() as i32) + 1) as u32);
             }
 
             if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
                 abi_call1!(crate::platform::rel(0x806A_3CD0), this);
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(((crate::game::layouts::DActor::at(this as usize).unk_360() as i32) + 1) as u32);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(((crate::game::layouts::DActor::at(this as usize).action_state() as i32) + 1) as u32);
             }
             abi_call1!(crate::platform::rel(0x806A_3BE0), this);
         }

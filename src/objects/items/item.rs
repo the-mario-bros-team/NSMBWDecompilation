@@ -1230,7 +1230,7 @@ pub unsafe fn fn_80a86bf0(actor: usize) {
         // partial: 0x80A85200 writes eight render fields, then its export ends
         // in halt_baddata(); only the two stores are modelled by the callee.
         call2(crate::platform::rel(0x80A8_5200), actor as u32, 1);
-        platform::write_u32(actor + 0x238, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+        crate::game::layouts::DActor::at(actor as usize).bc().set_unk_4c(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits()));
         call1(crate::platform::rel(0x80A8_6600), actor as u32);
         fn_80a86420(actor);
     }
@@ -1964,7 +1964,7 @@ pub unsafe fn fn_80a87cc0(actor: usize) {
     platform::write_u8(actor + 0xDFA, 1);
     platform::write_u8(actor + 0xDF4, 0);
     call2(crate::platform::rel(0x80A8_5200), actor as u32, 1);
-    platform::write_u32(actor + 0x238, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_4c(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits()));
 }
 
 /// Per-frame update of the reset state: waits for the fall to reach the floor.
@@ -2204,7 +2204,7 @@ pub unsafe fn fn_80a88090(actor: usize) {
         crate::platform::rel(DAT_80B2E518) as u32,
         crate::platform::rel(DAT_80B2E530) as u32,
     );
-    platform::write_u32(actor + 0x238, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_4c(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits()));
     platform::write_u32(actor + 0xD74, 0);
 }
 
@@ -2280,7 +2280,7 @@ pub unsafe fn fn_80a881d0(actor: usize) {
             crate::platform::rel(DAT_80B2E524) as u32,
             0,
         );
-        platform::write_u32(actor + 0x238, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+        crate::game::layouts::DActor::at(actor as usize).bc().set_unk_4c(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits()));
         crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E688))));
         platform::write_u32(actor + 0xD7C, 0x20);
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5C8))));
@@ -2300,7 +2300,7 @@ pub unsafe fn fn_80a881d0(actor: usize) {
             crate::platform::rel(DAT_80B2E524) as u32,
             crate::platform::rel(DAT_80B2E530) as u32,
         );
-        platform::write_u32(actor + 0x238, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+        crate::game::layouts::DActor::at(actor as usize).bc().set_unk_4c(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits()));
         crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5B4))));
         call1(crate::platform::rel(0x80A8_6600), actor as u32);
     }
@@ -2938,7 +2938,7 @@ pub unsafe fn fn_80a86510() -> i32 {
 /// import table names the callee as `0x8008C330`, the register counterpart of
 /// the ledgered `0x8008C380`.
 pub unsafe fn fn_80a85ef0(this: usize) {
-    platform::write_u32(this + 0x17C, platform::read_u32(this + 0x17C) | 0x8000);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_34(crate::game::layouts::DActor::at(this as usize).cc().unk_34() | 0x8000);
     let _ = call1(W139_FN_8008C330, (this + 0x148) as u32);
 }
 

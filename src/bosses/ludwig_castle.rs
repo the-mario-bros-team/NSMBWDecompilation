@@ -71,7 +71,7 @@ pub unsafe fn fn_80c0cf60(actor: usize) {
     let elapsed = f32::from_bits(call0_ret(0x800B_30E0));
     platform::write_f32(actor + 0x113C, elapsed);
 
-    if (crate::game::layouts::DActor::at(actor as usize).unk_360() as i32) == 1 {
+    if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 1 {
         fn_80c0ab10(actor);
 
         let mut limit = platform::read_f32(actor + 0x112C) + platform::read_f32(actor + 0x1130);
@@ -122,7 +122,7 @@ pub unsafe fn fn_80c0cf60(actor: usize) {
                 (actor + 0x114C) as u32,
             );
             platform::write_u32(actor + 0x1194, platform::read_u32(actor + 0x1194) + 1);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(crate::game::layouts::DActor::at(actor as usize).unk_360() + 1);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(crate::game::layouts::DActor::at(actor as usize).action_state() + 1);
         }
 
         let height = platform::read_f32(actor + 0x1128) + platform::read_f32(crate::platform::rel(0x80C5_B870));
@@ -335,7 +335,7 @@ pub unsafe fn fn_80c0bea0(actor: usize) {
 pub unsafe fn fn_80c0c9f0(actor: usize) {
     platform::call1(0x800A_E420, actor as u32);
     platform::call1(0x8008_C380, (actor + 0x148) as u32);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Runs the three landing/attack states stored at `+0x360`.
@@ -371,7 +371,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
     platform::call1(0x8009_55F0, actor as u32);
 
     let zero = platform::read_f32(crate::platform::rel(0x80C5_7474)); // 0.0
-    let state = crate::game::layouts::DActor::at(actor as usize).unk_360() as i32;
+    let state = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
 
     if state == 1 {
         let mut speed = platform::read_f32(actor + 0x11AC)
@@ -395,7 +395,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
         if fall < platform::read_f32(crate::platform::rel(0x80C5_B8C4)) {
             // 1.5
             platform::write_f32(actor + 0x11B4, platform::read_f32(crate::platform::rel(0x80C5_B8C4)));
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((state + 1) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((state + 1) as u32);
         }
     } else if state == 2 {
         let mut speed = platform::read_f32(actor + 0x11AC)
@@ -410,7 +410,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
             );
             platform::write_u32(actor + 0x112C, platform::read_u32(actor + 0x11B4));
             platform::call2(crate::platform::rel(0x806F_53E0), platform::read_u32(actor + 0x1178), 0);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((state + 1) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((state + 1) as u32);
         }
     } else if state == 3 {
         let drop = (platform::read_f32(actor + 0x11B0)

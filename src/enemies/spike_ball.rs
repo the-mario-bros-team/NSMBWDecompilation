@@ -93,7 +93,7 @@ pub unsafe fn fn_8068c8b0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x480)));
     abi_call2!(0x8016_F050, actor + 0x7C, actor + 0x100);
     abi_call3!(0x8008_C3E0, actor + 0x148, actor, crate::platform::rel(0x807C_9AB0u32));
-    platform::write_u8(actor + 0x1E6, 1);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_9e(1);
     abi_call1!(0x8008_C330, actor + 0x148);
     crate::game::layouts::DBaseActor::at(actor as usize).set_flags_120(crate::game::layouts::DBaseActor::at(actor as usize).flags_120() | 2);
 }
@@ -213,7 +213,7 @@ pub unsafe fn fn_8068cc90(actor: usize) {
 
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(platform::read_f32(crate::platform::rel(0x807C_9AEC)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(platform::read_f32(crate::platform::rel(0x807C_9AE8)));
-    platform::write_u8(actor + 0x175, 0);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_2d(0);
 }
 
 /// Applies gravity and the vertical clamp, then reports the landing.
@@ -331,7 +331,7 @@ pub unsafe fn fn_8068ce50(actor: usize) {
 
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(platform::read_f32(crate::platform::rel(0x807C_9AEC)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(platform::read_f32(crate::platform::rel(0x807C_9AE8)));
-    platform::write_u8(actor + 0x175, 0);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_2d(0);
 }
 
 /// Steps the two spin angles without the floor test.

@@ -911,14 +911,14 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
 /// medium - the state machine is literal; `0x8005F900`/`0x8013FAC0` have
 /// their arguments inferred, as in [`fn_80af2ff0`].
 pub unsafe fn fn_80af3a90(this: usize) {
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
+    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
     if state == 1 {
         let head = platform::read_i32(this + 0x778);
         if head != -1 {
             // inferred: the export drops both arguments.
             let player = call1(FN_8005F900, head as u32);
             if call1(BURST_FN_8013FAC0, player) != 0 {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             }
         }
     } else if state == 2 {
@@ -1039,7 +1039,7 @@ pub unsafe fn fn_80af3c00(this: usize) {
 pub unsafe fn fn_80af3c80(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0x8000 as u16) as i16);
     crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b8(0xD);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     fn_80af2bf0(this);
 
     let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_CHANGE_MARK));
@@ -1099,17 +1099,17 @@ pub unsafe fn fn_80af3c80(this: usize) {
 pub unsafe fn fn_80af3d60(this: usize) {
     let refresh = platform::read_u32(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize + 0x1C) as usize;
     call1(refresh, (this + 0x544) as u32);
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
+    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
     let previous = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
 
     if state == 1 {
         fn_80af2520(this + 0x7BC);
-        crate::game::layouts::DActor::at(this as usize).set_unk_360((2) as u32);
+        crate::game::layouts::DActor::at(this as usize).set_action_state((2) as u32);
     } else if state == 2 {
         let timer = (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7b8() as i32) - 1;
         crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b8((timer) as u32);
         if timer < 1 {
-            crate::game::layouts::DActor::at(this as usize).set_unk_360((3) as u32);
+            crate::game::layouts::DActor::at(this as usize).set_action_state((3) as u32);
         }
     } else if state == 3 {
         let steer = call1(crate::platform::rel(BURST_FN_80AF3850), this as u32) as i16;
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_80af3f70(this: usize) {
         0,
     );
 
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     let shoot = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_SHOOT));
     let mut shoot_word = crate::platform::GuestLocal::new( [shoot]);
     call4(
@@ -1327,14 +1327,14 @@ pub unsafe fn fn_80af3f70(this: usize) {
 pub unsafe fn fn_80af4150(this: usize) {
     let update = platform::read_u32(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize + 0x1C) as usize;
     call1(update, (this + 0x544) as u32);
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
+    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
     if state == 1 {
         if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
             if fn_80af33a0(this) == 0 {
                 crate::game::layouts::DEn::at(this as usize).set_timer_0(3);
             } else {
                 crate::game::layouts::DEn::at(this as usize).set_timer_0(0x78);
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             }
         }
     } else if state == 2 && crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {

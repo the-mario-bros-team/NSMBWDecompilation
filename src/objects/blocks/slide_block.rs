@@ -98,8 +98,8 @@ pub unsafe fn fn_80738ff0(actor: usize) {
 
     platform::write_u32(actor + 0x578, 2);
     platform::write_u32(actor + 0x47C, platform::read_u32(actor + 0x47C) | 0x90_0000);
-    platform::write_f32(actor + 0x170, 1.0f32 + half_y);
-    platform::write_f32(actor + 0x16C, 1.0f32 + half_x);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(1.0f32 + half_y);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(1.0f32 + half_x);
     abi_call3!(0x8006_5480, actor, 7, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as u32);
 }
 
@@ -191,13 +191,13 @@ pub unsafe fn fn_80739300(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(-1.0f32);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(0.0f32);
     platform::write_u32(actor + 0x460, 0);
-    platform::write_f32(actor + 0x164, sway);
-    platform::write_f32(actor + 0x168, span);
-    platform::write_f32(actor + 0x16C, half_x);
-    platform::write_f32(actor + 0x170, half_y);
-    platform::write_u8(actor + 0x175, 9);
-    platform::write_u32(actor + 0x178, platform::read_u32(actor + 0x178) | 0xB0);
-    platform::write_u32(actor + 0x17C, platform::read_u32(actor + 0x17C) | 0x200);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_1c(sway);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(span);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(half_x);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(half_y);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_2d(9);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_30(crate::game::layouts::DActor::at(actor as usize).cc().unk_30() | 0xB0);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(crate::game::layouts::DActor::at(actor as usize).cc().unk_34() | 0x200);
     abi_call1!(0x8006_5CB0, actor);
     platform::write_u32(actor + 0x57C, platform::read_u32(actor + 0x57C) | 0x1000);
     platform::write_u32(actor + 0x47C, platform::read_u32(actor + 0x47C) | 0x9C_0000);
@@ -595,7 +595,7 @@ pub unsafe fn fn_807390d0(this: usize) {
         return;
     }
 
-    platform::write_u8(this + 0x175, 9);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
     // unknown: 0x8006FA40 is the point-in-motion test at the character position.
     let hit = abi_call2!(0x8006_FA40, this + 0x1EC, sample.as_mut_ptr() as u32);
     if hit != 0 {

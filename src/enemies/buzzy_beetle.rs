@@ -113,7 +113,7 @@ pub unsafe fn fn_80ac57e0(this: usize) {
     call2(
         FN_8006EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(FN_80097050, this as u32);
 
@@ -143,7 +143,7 @@ pub unsafe fn fn_80ac57e0(this: usize) {
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (platform::read_u32(this + 0x274) & (0x15u32 << side)) != 0 || fn_80ac5220(this) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 || fn_80ac5220(this) != 0 {
         switch_state(this, crate::platform::rel(EN84_DAT_80B75C30));
     }
 }
@@ -231,7 +231,7 @@ pub unsafe fn fn_80ac5a30(this: usize) {
     let mut probe = crate::platform::GuestLocal::new( [0f32; 5]);
     let other = call2(FN_80064740, this as u32, probe.as_mut_ptr() as u32) as usize;
 
-    let mask = platform::read_u32(this + 0x274);
+    let mask = crate::game::layouts::DActor::at(this as usize).bc().unk_88();
     if (mask & 0x3C00_0000) == 0 {
         if platform::read_u32(this + 0x874) == 0 {
             if other != 0 {
@@ -288,7 +288,7 @@ pub unsafe fn fn_80ac5bc0(this: usize) {
     call2(
         FN_8006EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(FN_80097050, this as u32);
 
@@ -339,11 +339,11 @@ pub unsafe fn fn_80ac5d00(this: usize) {
     call2(
         FN_8006EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(FN_80097050, this as u32);
 
-    if (platform::read_u32(this + 0x274) & 0x3C00_0000) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x3C00_0000) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN84_FLOAT_80B303F4)));
     }
 

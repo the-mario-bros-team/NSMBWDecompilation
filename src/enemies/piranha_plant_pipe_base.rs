@@ -804,7 +804,7 @@ pub unsafe fn fn_8002de80(this: usize) {
 pub unsafe fn fn_8002e250(this: usize) {
     platform::call1(vtable_method(this, 0x60, 0x2D8), p32(this));
     platform::call1(vtable_method(this, 0x60, 0x98), p32(this));
-    platform::write_u32(this + 0x274, 0);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(0);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
 }
 

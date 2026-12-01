@@ -45,30 +45,45 @@ def snake(s):
 
 # offset -> (accessor expr suffix, kind): kind in u8,i8,u16,i16,u32,i32,f32
 fields = {}
-c = cls
-chain = []
-while c:
-    chain.append(c)
-    c = layouts[c].get('base')
-for c in chain:
-    for f in layouts[c]['fields']:
-        o, ty, nm = f['offset'], f['type'], snake(f['name'])
-        if o in fields:
-            continue
-        if ty == 'bool':
-            fields[o] = (nm, 'bool', None)
-        elif ty in ('u8', 'u16', 'u32', 'i32', 'f32') or ty in ('s8', 'i8', 's16', 'i16'):
-            k = {'s8': 'i8', 's16': 'i16'}.get(ty, ty)
-            fields[o] = (nm, k, None)
-        elif ty == 'mVec3_c':
-            for i, comp in enumerate('xyz'):
-                fields[o + 4 * i] = (f'{nm}().{comp}', 'f32', 'vec')
-        elif ty == 'mVec2_c':
-            for i, comp in enumerate('xy'):
-                fields[o + 4 * i] = (f'{nm}().{comp}', 'f32', 'vec')
-        elif ty == 'mAng3_c':
-            for i, comp in enumerate('xyz'):
-                fields[o + 2 * i] = (f'{nm}().{comp}', 'i16', 'vec')
+
+
+def class_chain(c):
+    out = []
+    while c:
+        out.append(c)
+        c = layouts[c].get('base')
+    return out
+
+
+def collect(cname, off0, prefix):
+    """The class's fields (derived first) at off0; a field whose type has its
+    own layout (an embedded sub-object) is expanded through its accessor."""
+    for c in class_chain(cname):
+        for f in layouts[c]['fields']:
+            o, ty, nm = off0 + f['offset'], f['type'], prefix + snake(f['name'])
+            if ty in layouts:
+                collect(ty, o, nm + '().')
+                continue
+            if o in fields:
+                continue
+            if ty == 'bool':
+                fields[o] = (nm, 'bool', None)
+            elif ty in ('u8', 'u16', 'u32', 'i32', 'f32') or ty in ('s8', 'i8', 's16', 'i16'):
+                k = {'s8': 'i8', 's16': 'i16'}.get(ty, ty)
+                fields[o] = (nm, k, None)
+            elif ty == 'mVec3_c':
+                for i, comp in enumerate('xyz'):
+                    fields[o + 4 * i] = (f'{nm}().{comp}', 'f32', 'vec')
+            elif ty == 'mVec2_c':
+                for i, comp in enumerate('xy'):
+                    fields[o + 4 * i] = (f'{nm}().{comp}', 'f32', 'vec')
+            elif ty == 'mAng3_c':
+                for i, comp in enumerate('xyz'):
+                    fields[o + 2 * i] = (f'{nm}().{comp}', 'i16', 'vec')
+
+
+chain = class_chain(cls)
+collect(cls, 0, '')
 vptr = next((f['offset'] for c in chain for f in layouts[c]['fields'] if f['type'] == 'vptr'), None)
 
 WIDTH = {'bool': 'u8', 'u8': 'u8', 'i8': 'u8', 'u16': 'u16', 'i16': 'u16', 'u32': 'u32', 'i32': 'u32', 'f32': 'f32'}
@@ -90,7 +105,7 @@ def offset(tok):
 
 def setter(nm):
     if '().' in nm:
-        a, b = nm.split('().')
+        a, b = nm.rsplit('().', 1)
         return f'{a}().set_{b}'
     return f'set_{nm}'
 
@@ -117,8 +132,8 @@ def rd_sub(m):
 
 def rewrite(text, names):
     var = '|'.join(names)
-    rd = re.compile(r'(?:platform::)?read_(u8|i8|u16|i16|u32|i32|f32)\(\s*(' + var + r')(?: as usize)? \+ (0x[0-9A-Fa-f_]+|[A-Z][A-Z0-9_]*\b)\s*\)')
-    wr = re.compile(r'(?:platform::)?write_(u8|u16|i16|u32|i32|f32)\(\s*(' + var + r')(?: as usize)? \+ (0x[0-9A-Fa-f_]+|[A-Z][A-Z0-9_]*\b),\s*')
+    rd = re.compile(r'(?:(?:crate::)?platform::)?read_(u8|i8|u16|i16|u32|i32|f32)\(\s*(' + var + r')(?: as usize)? \+ (0x[0-9A-Fa-f_]+|[A-Z][A-Z0-9_]*\b)\s*\)')
+    wr = re.compile(r'(?:(?:crate::)?platform::)?write_(u8|u16|i16|u32|i32|f32)\(\s*(' + var + r')(?: as usize)? \+ (0x[0-9A-Fa-f_]+|[A-Z][A-Z0-9_]*\b),\s*')
     out = []
     i = 0
     while True:

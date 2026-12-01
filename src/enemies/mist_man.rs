@@ -197,7 +197,7 @@ pub unsafe fn fn_80ac97f0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
     crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f4(0);
     crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f0(0xB4);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Enters the end attack: `attack_*_ed` at rate `0.0` and stop the motion.

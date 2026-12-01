@@ -336,7 +336,7 @@ pub unsafe fn fn_8070d9e0(owner: usize) {
     platform::write_u32(owner + 0x6E4, platform::read_u32(crate::platform::rel(0x807C_C900)));
     fn_8070cd30(owner);
     platform::write_u16(owner + 0x794, 0);
-    crate::game::layouts::DActor::at(owner as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(owner as usize).set_action_state(1);
 }
 
 /// Advances the sled's three-state landing sequence.
@@ -370,12 +370,12 @@ pub unsafe fn fn_8070da40(owner: usize) {
     fn_8070c4f0(owner);
     fn_8070c6d0(owner);
 
-    let state = crate::game::layouts::DActor::at(owner as usize).unk_360() as i32;
+    let state = crate::game::layouts::DActor::at(owner as usize).action_state() as i32;
     if state == 1 {
         if platform::read_u16(owner + 0x794) == 0 {
             fn_8070cc40(owner);
             platform::write_u16(owner + 0x794, 0);
-            crate::game::layouts::DActor::at(owner as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(owner as usize).set_action_state(2);
         }
     } else if state == 2 {
         if platform::read_u16(owner + 0x794) == 0 {
@@ -389,7 +389,7 @@ pub unsafe fn fn_8070da40(owner: usize) {
             crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C974))));
             crate::game::layouts::DBaseActor::at(owner as usize).speed().set_x(speed);
             crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_C978)));
-            crate::game::layouts::DActor::at(owner as usize).set_unk_360(3);
+            crate::game::layouts::DActor::at(owner as usize).set_action_state(3);
         }
     } else if state == 3 {
         abi_call1!(0x8006_CDE0, owner);

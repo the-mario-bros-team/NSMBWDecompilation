@@ -33,7 +33,7 @@ pub unsafe fn fn_80a8cc20(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E768))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E774))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E768))));
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
     platform::write_u32(actor + 0x898, platform::read_u32(crate::platform::rel(DAT_80B2E7EC)));
 
     let mut clip = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(STR_80B4F630) as u32);
@@ -95,7 +95,7 @@ pub unsafe fn fn_80a8ccd0(actor: usize) {
 
     call1(FN_800955F0, actor as u32);
 
-    let state = crate::game::layouts::DActor::at(actor as usize).unk_360();
+    let state = crate::game::layouts::DActor::at(actor as usize).action_state();
     if state == 1 {
         let step = read_f32(actor + 0x898) * read_f32(crate::platform::rel(DAT_80B2E7F8));
         write_f32(actor + 0x898, step);
@@ -103,12 +103,12 @@ pub unsafe fn fn_80a8ccd0(actor: usize) {
         write_f32(actor + 0x828, total);
         if total < read_f32(crate::platform::rel(DAT_80B2E768)) {
             fn_80a8c1c0(actor + 0x6A8);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
     } else if state == 2 {
         let rate = crate::game::layouts::DBaseActor::at(actor as usize).speed().y();
         let half = rate / read_f32(crate::platform::rel(DAT_80B2E7C8));
-        crate::game::layouts::DActor::at(actor as usize).set_unk_360(3);
+        crate::game::layouts::DActor::at(actor as usize).set_action_state(3);
         write_f32(actor + 0x884, rate);
         write_f32(actor + 0x88C, read_f32(crate::platform::rel(DAT_80B2E768)));
         let gap = read_f32(actor + 0x688) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y();
@@ -167,7 +167,7 @@ pub unsafe fn fn_80a8ccd0(actor: usize) {
                     (actor + 0x584) as u32,
                 );
                 platform::write_u8(actor + 0x894, 0);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(4);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(4);
             }
         }
     } else if state == 4 && call1(FN_80169020, (actor + 0x584) as u32) != 0 {
@@ -213,7 +213,7 @@ pub unsafe fn fn_80a8cf60(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E768))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E768))));
     }
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
     fn_80a8c1c0(actor + 0x6A8);
     if platform::read_u8(actor + 0x89D) == 0 {
         fn_80a8c3b0(
@@ -259,7 +259,7 @@ pub unsafe fn fn_80a8cf60(actor: usize) {
 /// condition.
 pub unsafe fn fn_80a8d020(actor: usize) {
     if platform::read_u8(actor + 0x89D) == 0 {
-        if crate::game::layouts::DActor::at(actor as usize).unk_360() == 1 {
+        if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
             let target = fn_80a8db70(actor);
             platform::write_u8(actor + 0x89C, (target != 0) as u8);
             if target != 0 {
@@ -275,7 +275,7 @@ pub unsafe fn fn_80a8d020(actor: usize) {
 
     call1(FN_800955F0, actor as u32);
 
-    let state = crate::game::layouts::DActor::at(actor as usize).unk_360();
+    let state = crate::game::layouts::DActor::at(actor as usize).action_state();
     if state == 1 {
         fn_80a8c310(actor + 0x6A8);
         if crate::game::layouts::DBaseActor::at(actor as usize).pos().y()
@@ -297,7 +297,7 @@ pub unsafe fn fn_80a8d020(actor: usize) {
                 (actor + 0x544) as u32,
                 (actor + 0x584) as u32,
             );
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
         let draw = read_f32(actor + 0x8C4) - read_f32(crate::platform::rel(DAT_80B2E818));
         write_f32(actor + 0x8C4, draw);
@@ -326,7 +326,7 @@ pub unsafe fn fn_80a8d020(actor: usize) {
             read_f32(crate::platform::rel(DAT_80B2E828)) as f64,
             actor + 0x6A8,
         );
-        crate::game::layouts::DActor::at(actor as usize).set_unk_360(3);
+        crate::game::layouts::DActor::at(actor as usize).set_action_state(3);
     } else if state == 3 {
         if read_f32(actor + 0x888).abs() < crate::game::layouts::DBaseActor::at(actor as usize).speed().y().abs() {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + read_f32(actor + 0x88C));
@@ -349,9 +349,9 @@ pub unsafe fn fn_80a8d020(actor: usize) {
                     (actor + 0x584) as u32,
                 );
                 platform::write_u8(actor + 0x894, 1);
-                write_f32(actor + 0x168, read_f32(crate::platform::rel(DAT_80B2E81C)));
-                write_f32(actor + 0x16C, read_f32(crate::platform::rel(DAT_80B2E82C)));
-                write_f32(actor + 0x170, read_f32(crate::platform::rel(DAT_80B2E830)));
+                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(read_f32(crate::platform::rel(DAT_80B2E81C)));
+                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(read_f32(crate::platform::rel(DAT_80B2E82C)));
+                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(read_f32(crate::platform::rel(DAT_80B2E830)));
             }
             let draw = read_f32(actor + 0x8C4) - read_f32(crate::platform::rel(DAT_80B2E7F4));
             write_f32(actor + 0x8C4, draw);
@@ -363,7 +363,7 @@ pub unsafe fn fn_80a8d020(actor: usize) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2E768)));
             crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x688) - read_f32(actor + 0x880));
             platform::write_u32(actor + 0x890, 0xF);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(4);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(4);
         }
     } else if state == 4 {
         let remaining = (platform::read_u32(actor + 0x890) as i32) - 1;
@@ -373,9 +373,9 @@ pub unsafe fn fn_80a8d020(actor: usize) {
             platform::write_u8(actor + 0x894, 0);
             platform::write_u8(actor + 0x89C, 0);
             platform::write_u8(actor + 0x89D, 0);
-            write_f32(actor + 0x168, read_f32(crate::platform::rel(DAT_80B2E7C0)));
-            write_f32(actor + 0x16C, read_f32(crate::platform::rel(DAT_80B2E834)));
-            write_f32(actor + 0x170, read_f32(crate::platform::rel(DAT_80B2E838)));
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(read_f32(crate::platform::rel(DAT_80B2E7C0)));
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(read_f32(crate::platform::rel(DAT_80B2E834)));
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(read_f32(crate::platform::rel(DAT_80B2E838)));
             let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,

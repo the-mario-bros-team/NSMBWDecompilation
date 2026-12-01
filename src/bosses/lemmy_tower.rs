@@ -127,7 +127,7 @@ pub unsafe fn fn_80c39eb0(actor: usize) {
 
     platform::write_u16(actor + 0x500, 10);
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_859C))));
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// State entry with a conditional clip rebind that starts the `+0x520`

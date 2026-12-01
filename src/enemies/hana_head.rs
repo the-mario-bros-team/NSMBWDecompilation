@@ -47,7 +47,7 @@ pub unsafe fn fn_800b6df0(this: usize) {
         (this + 0x248) as u32,
         block.as_mut_ptr() as u32,
     );
-    let vtable = read_u32(this + 0x2b0) as usize;
+    let vtable = crate::game::layouts::DActor::at(this as usize).bc().unk_c4() as usize;
     platform::call6(
         read_u32(vtable + 0xa0) as usize,
         (this + 0x2b0) as u32,
@@ -159,7 +159,7 @@ pub unsafe fn fn_800b7db0(this: usize, count: i32) -> usize {
 pub unsafe fn fn_800b6e50(scale: f64, this: usize) {
     let vtable = read_u32(this + 8) as usize;
     platform::call1(read_u32(vtable + 0x1C) as usize, (this + 8) as u32);
-    let source = read_u32(this + 0x224) as usize;
+    let source = crate::game::layouts::DActor::at(this as usize).bc().unk_38().to_bits() as usize;
     let mut position = crate::platform::GuestLocal::new( [
         read_u32(source + 0xAC),
         read_u32(source + 0xB0),

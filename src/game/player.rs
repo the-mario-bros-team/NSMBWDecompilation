@@ -15772,7 +15772,7 @@ pub unsafe fn fn_80049f50(player: usize) {
 /// `0x80307CA8`, every float and both boundary tests were read from the raw
 /// words.
 pub unsafe fn fn_8004a510(player: usize) {
-    let owner = read_i8(player + ACTOR_OWNER);
+    let owner = DActor::at(player as usize).owner_player();
     if owner >= 0 {
         // 0x8004A528: `extsb. r3,r0` leaves the sign-extended owner index in r3,
         // which is what 0x8008FBA0 gets.
@@ -15807,7 +15807,7 @@ pub unsafe fn fn_8004a510(player: usize) {
         let _ = call_actor_slot1(player, 0x44C);
         // 0x8004A5C4..0x8004A5D8: `+0xEC <= 0`, or bit 1 of `+0x10D4` SET,
         // takes the `+0x3A8` path.
-        if read_f32(player + 0xEC) <= W22_ZERO
+        if DBaseActor::at(player as usize).speed().y() <= W22_ZERO
             || (platform::read_u32(player + ACTOR_FLAGS) & 2) != 0
         {
             let _ = call_actor_slot1(player, 0x3A8);
@@ -15823,19 +15823,16 @@ pub unsafe fn fn_8004a510(player: usize) {
     ) != 0
     {
         let facing = platform::read_u32(direction.as_ptr() as usize) as usize;
-        write_f32(
-            player + ACTOR_SPEED_TARGET,
-            E242_SPEED_TARGET_035
-                * read_f32(W18_DIRECTION_TABLE_8042B840 + facing * 4),
-        );
+        DBaseActor::at(player as usize).set_forward_speed_target(E242_SPEED_TARGET_035
+                * read_f32(W18_DIRECTION_TABLE_8042B840 + facing * 4));
     } else {
-        write_f32(player + ACTOR_SPEED_TARGET, W22_ZERO);
+        DBaseActor::at(player as usize).set_forward_speed_target(W22_ZERO);
     }
 
-    if read_f32(player + ACTOR_SPEED).abs() > E242_SPEED_TARGET_035 {
-        write_f32(player + ACTOR_ANIM_RATE, W22_TENTH);
+    if DBaseActor::at(player as usize).forward_speed().abs() > E242_SPEED_TARGET_035 {
+        DBaseActor::at(player as usize).set_accel(W22_TENTH);
     } else {
-        write_f32(player + ACTOR_ANIM_RATE, E242_ANIM_RATE_LOW_004);
+        DBaseActor::at(player as usize).set_accel(E242_ANIM_RATE_LOW_004);
     }
 }
 

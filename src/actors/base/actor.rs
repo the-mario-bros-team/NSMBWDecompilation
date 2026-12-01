@@ -142,9 +142,9 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
 
     // The three collision sub-objects: `dCc_c`, `dBc_c`, `dRc_c`.
     let actor = DActor { addr: this as u32 };
-    platform::call1(FN_8008C200_B, actor.cc_addr());
-    platform::call1(FN_8006CF40_B, actor.bc_addr());
-    crate::engine::display::fn_800d9860(actor.rc_addr() as usize);
+    platform::call1(FN_8008C200_B, actor.cc().addr);
+    platform::call1(FN_8006CF40_B, actor.bc().addr);
+    crate::engine::display::fn_800d9860(actor.rc().addr as usize);
 
     // observed 0x800641A0..0x800641B8: one `lfs` of `0.0f` reused for all
     // eight size floats before the eight scalar clears.
@@ -204,9 +204,9 @@ pub unsafe fn fn_80064110(this: usize) -> usize {
     // own layer byte (`cc + 0xA0`, `bc + 0xEC`, `rc + 0x32`).
     let layer = platform::read_u8(U8_80429D10_B);
     actor.set_layer(layer);
-    platform::write_u8(actor.cc_addr() as usize + 0xA0, layer);
-    platform::write_u8(actor.bc_addr() as usize + 0xEC, layer);
-    platform::write_u8(actor.rc_addr() as usize + 0x32, layer);
+    platform::write_u8(actor.cc().addr as usize + 0xA0, layer);
+    platform::write_u8(actor.bc().addr as usize + 0xEC, layer);
+    platform::write_u8(actor.rc().addr as usize + 0x32, layer);
 
     crate::game::layouts::DActor::at(this as usize).set_unk_37c(0);
     crate::game::layouts::DActor::at(this as usize).set_block_hit_pending(false);
@@ -347,7 +347,7 @@ pub unsafe fn fn_800643f0(this: usize) -> u32 {
         return 0;
     }
 
-    crate::engine::display::fn_800d9ac0(actor.rc_addr() as usize);
+    crate::engine::display::fn_800d9ac0(actor.rc().addr as usize);
 
     if actor.block_hit_pending() {
         actor.set_block_hit_pending(false);
@@ -407,11 +407,11 @@ pub unsafe fn fn_80064490(this: usize, mode: u32) {
             pos.set_x(crate::game::worldmap::fn_80101aa0(pos.x() as f64) as f32);
         }
 
-        platform::call1(FN_8008C2C0_B, actor.cc_addr()); // dCc_c::clear
+        platform::call1(FN_8008C2C0_B, actor.cc().addr); // dCc_c::clear
 
         if !base.as_d_base().as_f_base().delete_request() {
-            crate::game::stage::fn_80075090(actor.bc_addr() as usize); // dBc_c::checkLink
-            let _ = crate::engine::display::fn_800d9ad0(actor.rc_addr() as usize); // dRc_c::chkLink
+            crate::game::stage::fn_80075090(actor.bc().addr as usize); // dBc_c::checkLink
+            let _ = crate::engine::display::fn_800d9ad0(actor.rc().addr as usize); // dRc_c::chkLink
         }
 
         if base.flags_120() & 8 != 0 {

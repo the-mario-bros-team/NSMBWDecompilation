@@ -193,13 +193,13 @@ pub unsafe fn fn_80a7eb60(this: usize) {
     let high = read_f32(table + 12);
 
     // observed: the three extents are stored out of the order they are read.
-    write_f32(this + 0x16C, mid * ramp);
-    write_f32(this + 0x170, high * ramp);
-    write_f32(this + 0x168, low * ramp);
-    write_f32(this + 0x188, read_f32(crate::platform::rel(W133_DAT_80B2E254)) * ramp);
-    write_f32(this + 0x18C, read_f32(crate::platform::rel(W133_DAT_80B2E258)) * ramp);
-    write_f32(this + 0x190, read_f32(crate::platform::rel(W133_DAT_80B2E25C)));
-    write_f32(this + 0x194, ceiling);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_24(mid * ramp);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_28(high * ramp);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_20(low * ramp);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_40(read_f32(crate::platform::rel(W133_DAT_80B2E254)) * ramp);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_44(read_f32(crate::platform::rel(W133_DAT_80B2E258)) * ramp);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_48(read_f32(crate::platform::rel(W133_DAT_80B2E25C)));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_4c(ceiling);
 
     call1(W133_FN_8008C330, (this + 0x148) as u32);
 }

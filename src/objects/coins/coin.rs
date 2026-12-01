@@ -653,7 +653,7 @@ pub unsafe fn fn_80a3fff0(this: usize) {
             let angle = if flags & 0x8000 == 0 {
                 call2(W117_FN_800708C0, (this + 0x1EC) as u32, 0) as i16
             } else {
-                read_i16(this + 0x308)
+                crate::game::layouts::DActor::at(this as usize).rc().unk_2c()
             };
             let index = call1(W117_FN_802DE514, angle as i32 as u32) as u16;
             // 0x9FF - ((0x9FA < index) + 0x9FB): four classes, 0..3.

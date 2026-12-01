@@ -191,7 +191,8 @@
       "offset": 864,
       "size": 4,
       "type": "u32",
-      "name": "unk_360"
+      "name": "action_state",
+      "note": "per-actor step counter: set to 1/2/3, incremented, compared (268 uses across the actor classes)"
     },
     {
       "offset": 868,

@@ -252,7 +252,7 @@ pub unsafe fn fn_80c446f0(actor: usize) {
     platform::write_u16(actor + 0x500, 200);
     crate::game::layouts::DBaseActor::at(actor as usize).set_accel(f32::from_bits(rate));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(entry));
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Chooses one of two aim heights and forwards it to the clamp.

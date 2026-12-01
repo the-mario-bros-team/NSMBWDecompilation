@@ -96,10 +96,10 @@ pub unsafe fn fn_8009ed10(this: usize) {
     let mode = if read_u8(player + 0x1035) == 1 { 0 } else { 1 };
     write_u8(this + 0x391, mode);
     let value = read_u8(W92_B_MODE_TABLE + mode as usize);
-    write_u8(this + 0x1E7, value);
-    write_u8(this + 0x2D1, value);
-    write_u32(this + 0x178, read_u32(this + 0x178) | 0x80);
-    write_u8(this + 0x175, 9);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(value);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(value);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_30(crate::game::layouts::DActor::at(this as usize).cc().unk_30() | 0x80);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
     platform::call2(0x800D_98F0, (this + 0x2DC) as u32, 0);
     write_u8(this + 0x524, 0);
 }

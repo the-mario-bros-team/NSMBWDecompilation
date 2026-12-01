@@ -44,7 +44,7 @@ pub unsafe fn fn_80c05d80(actor: usize) {
     platform::call1(0x8009_55F0, actor as u32);
     vcall1(actor + 0x60, 0x54C, actor as u32);
 
-    let state = crate::game::layouts::DActor::at(actor as usize).unk_360() as i32;
+    let state = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
     if state == 1 {
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x80C5_72D8))
             && platform::call1(0x8007_2BC0, (actor + 0x1EC) as u32) != 0
@@ -53,10 +53,10 @@ pub unsafe fn fn_80c05d80(actor: usize) {
             let velocity = platform::read_f32(crate::platform::rel(0x80C5_A274)) * -crate::game::layouts::DBaseActor::at(actor as usize).speed().y();
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(velocity);
             crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_A278))));
-            platform::write_u32(actor + 0x274, 0);
+            crate::game::layouts::DActor::at(actor as usize).bc().set_unk_88(0);
             vcall_f64_1(actor + 0x60, 0x550, impulse, actor as u32);
             vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x523, 0);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
     } else if state == 2 {
         platform::call2(0x8006_4F50, actor as u32, 0);

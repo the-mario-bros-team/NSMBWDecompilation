@@ -299,8 +299,8 @@ pub unsafe fn fn_8002f3f0(actor: usize) {
 /// high - the fsubs/fadds order, the `fabs`+`frsp` clamp and the
 /// `-28.0`/`+28.0` select are all read directly from the instruction words.
 pub unsafe fn fn_8002f540(actor: usize) {
-    write_f32(actor + 0x164, read_f32(actor + 0x730) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x());
-    write_f32(actor + 0x168, read_f32(actor + 0x734) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_1c(read_f32(actor + 0x730) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x());
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(read_f32(actor + 0x734) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
 
     // observed: `+0x764 == 1` selects -28.0f, every other value +28.0f.
     let direction = if platform::read_i32(actor + 0x764) == 1 {
@@ -977,7 +977,7 @@ pub unsafe fn fn_80030440(this: usize) {
         }
     }
 
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Posts sound `0x1A8` at the actor position.
@@ -1085,7 +1085,7 @@ pub unsafe fn fn_80030680(this: usize) {
     let f418 = crate::game::layouts::DEn::at(this as usize).death_speed_y();
     let f41c = crate::game::layouts::DEn::at(this as usize).death_fall_limit();
     let zero = read_f32(F32_SDA2_7C14_F);
-    platform::write_u32(this + 0x274, f41c.to_bits());
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(f41c.to_bits());
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f414);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f418);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);

@@ -853,7 +853,7 @@ pub unsafe fn fn_8009d010(this: usize) {
         (this + 0x644) as u32,
     );
     platform::call1(0x8009_BA50, this as u32);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -979,7 +979,7 @@ pub unsafe fn fn_8009d540(this: usize) {
     write_u32(this + 0x7AC, 1);
     let side = platform::call1(0x8009_BD10, this as u32);
     crate::game::layouts::DActor::at(this as usize).set_facing(side as u8);
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     write_u8(this + 0x7B7, 0);
 }
 

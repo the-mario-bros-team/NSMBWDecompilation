@@ -47,7 +47,7 @@ pub unsafe fn fn_80c08390(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7390))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7390))));
     platform::write_u16(actor + 0x500, platform::read_u16(crate::platform::rel(0x80C5_ACF0)));
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Two-state handler that waits for a sub-object's animation value and then

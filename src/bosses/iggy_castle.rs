@@ -730,7 +730,7 @@ pub unsafe fn fn_80c02770(actor: usize) {
         platform::write_u8(rider + 0x6ED, 1);
     }
 
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     platform::write_u16(actor + 0x500, 300);
 }
@@ -769,7 +769,7 @@ pub unsafe fn fn_80c02850(actor: usize) {
         fn_80c00ea0(actor);
     }
 
-    match crate::game::layouts::DActor::at(actor as usize).unk_360() as i32 {
+    match crate::game::layouts::DActor::at(actor as usize).action_state() as i32 {
         1 => {
             if platform::call1(0x8016_9020, (actor + 0x644) as u32) != 0 {
                 let mut clip = crate::platform::GuestLocal::new(
@@ -792,7 +792,7 @@ pub unsafe fn fn_80c02850(actor: usize) {
                     platform::read_f32(crate::platform::rel(0x80C5_722C)) as f64,
                     (actor + 0x644) as u32,
                 );
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
             }
         }
         2 => {
@@ -822,7 +822,7 @@ pub unsafe fn fn_80c02850(actor: usize) {
                     (actor + 0x644) as u32,
                 );
                 vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x50C, 0);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(3);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(3);
             }
         }
         3 => {
@@ -900,7 +900,7 @@ pub unsafe fn fn_80c02dc0(actor: usize) {
     vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
     fn_80c00d50(actor);
 
-    match crate::game::layouts::DActor::at(actor as usize).unk_360() as i32 {
+    match crate::game::layouts::DActor::at(actor as usize).action_state() as i32 {
         1 => {
             fn_80c012e0(actor);
 
@@ -911,7 +911,7 @@ pub unsafe fn fn_80c02dc0(actor: usize) {
             let vtable = platform::read_u32(linked) as usize;
             let function = platform::read_u32(vtable + 0x18) as usize;
             if platform::call2(function, linked as u32, crate::platform::rel(0x8082_F6F0)) != 0 {
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360(crate::game::layouts::DActor::at(actor as usize).unk_360() + 1);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state(crate::game::layouts::DActor::at(actor as usize).action_state() + 1);
             }
         }
         2 => {

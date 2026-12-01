@@ -267,7 +267,7 @@ pub unsafe fn fn_80a0bbe0(this: usize) {
             0,
         );
     }
-    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
 /// Starts the dive: binds the `eye_fall` clip, plays sound `0x1F0` and turns
@@ -492,7 +492,7 @@ pub unsafe fn fn_80a0c160(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0x4000) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(W98_DAT_80B2AC08) + side as usize * 2)) as i16);
-    write_f32(this + 0x168, read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_20(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC90))));
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
@@ -667,13 +667,13 @@ pub unsafe fn fn_80a0bd20(this: usize) {
         let _ = call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x718) as u32);
     }
 
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360();
+    let state = crate::game::layouts::DActor::at(this as usize).action_state();
     if state == 1 {
         // 0x80A0BDDC: first try to latch the found object.
         let found = call2(crate::platform::rel(W130_FN_80A0B8A0), this as u32, 0) as usize;
         if found != 0 {
             crate::game::layouts::DaEnBasa::at(this as usize).set_unk_75c(platform::read_u32(found));
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             return;
         }
         let mut offset = crate::platform::GuestLocal::new( [0u32; 1]);

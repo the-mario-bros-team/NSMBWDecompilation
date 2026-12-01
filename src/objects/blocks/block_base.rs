@@ -726,7 +726,7 @@ pub unsafe fn fn_80021740(this: usize) {
 /// # Confidence
 /// high - the guard, the two operands and the tail return are literal.
 pub unsafe fn fn_80021780(this: usize) -> u32 {
-    if platform::read_u32(this + 0x1F8) == 0 {
+    if crate::game::layouts::DActor::at(this as usize).bc().unk_c() == 0 {
         return 0;
     }
     platform::call2(FN_8006EF40, p32(this + 0x1EC), 0)

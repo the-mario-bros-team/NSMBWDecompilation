@@ -248,7 +248,7 @@ pub unsafe fn fn_80c17550(actor: usize) {
 
     platform::write_u32(actor + 0xFBC, 2);
     platform::write_u32(actor + 0xFC0, 0xFFFF_FFFF);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 

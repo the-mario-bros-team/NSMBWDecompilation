@@ -233,7 +233,7 @@ pub unsafe fn fn_80a74ac0(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((limit as u16) as i16);
     }
 
-    let phase = crate::game::layouts::DActor::at(actor as usize).unk_360() as i32;
+    let phase = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
     if phase == 1 {
         let at_attack = call2_f64(
             FN_801690E0,
@@ -245,12 +245,12 @@ pub unsafe fn fn_80a74ac0(actor: usize) {
             if effect == 0 {
                 platform::write_i32(actor + 0x740, 0);
                 platform::write_i32(actor + 0x68C, 0);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360((3) as u32);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state((3) as u32);
             } else {
                 platform::write_u32(effect + 0x410, platform::read_u32(actor));
                 platform::write_u32(actor + 0x740, platform::read_u32(effect));
                 platform::write_i32(actor + 0x68C, 1);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state((2) as u32);
             }
         }
     } else if phase == 2 {
@@ -258,7 +258,7 @@ pub unsafe fn fn_80a74ac0(actor: usize) {
         if target == 0 {
             platform::write_i32(actor + 0x740, 0);
             platform::write_i32(actor + 0x68C, 0);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((3) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((3) as u32);
         } else {
             let at_hit = call2_f64(
                 FN_801690E0,
@@ -268,7 +268,7 @@ pub unsafe fn fn_80a74ac0(actor: usize) {
             if at_hit != 0 {
                 platform::write_u32(target + 0x414, 1);
                 platform::write_i32(actor + 0x68C, 0);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360((3) as u32);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state((3) as u32);
             }
         }
     } else if phase == 3 {
@@ -432,7 +432,7 @@ pub unsafe fn fn_80a74fc0(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2DC48))));
     }
 
-    let state = crate::game::layouts::DActor::at(actor as usize).unk_360() as i32;
+    let state = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
     if state == 1 {
         let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
         let limit = read_i16(crate::platform::rel(DAT_80B2DC34) + side * 2);
@@ -446,7 +446,7 @@ pub unsafe fn fn_80a74fc0(actor: usize) {
         let target = fn_80a73ed0(actor);
         if target == 0 {
             platform::write_i32(actor + 0x68C, 0);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((2) as u32);
         } else {
             let at_hit = call2_f64(
                 FN_801690E0,
@@ -456,7 +456,7 @@ pub unsafe fn fn_80a74fc0(actor: usize) {
             if at_hit != 0 {
                 platform::write_u32(target + 0x414, 1);
                 platform::write_i32(actor + 0x68C, 0);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state((2) as u32);
             }
         }
     } else if state == 2 {
@@ -571,7 +571,7 @@ pub unsafe fn fn_80a75360(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2DC48)));
     }
 
-    let phase = crate::game::layouts::DActor::at(actor as usize).unk_360() as i32;
+    let phase = crate::game::layouts::DActor::at(actor as usize).action_state() as i32;
     if phase == 1 {
         if grounded != 0 {
             call4_f64(
@@ -598,7 +598,7 @@ pub unsafe fn fn_80a75360(actor: usize) {
 
             fn_80a740a0(actor);
             platform::write_u16(actor + 0x500, 0x3C);
-            crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
+            crate::game::layouts::DActor::at(actor as usize).set_action_state((2) as u32);
         }
     } else if phase == 2 && platform::read_u16(actor + 0x500) == 0 {
         switch_state(actor, crate::platform::rel(DESC_HIMAN_QUAKE_ED));
@@ -720,7 +720,7 @@ pub unsafe fn fn_80a74a20(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360((1) as u32);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state((1) as u32);
 }
 
 /// `daEnHimanBros_c` `jump_st` entry: plays the `jump_st` clip.
@@ -788,7 +788,7 @@ pub unsafe fn fn_80a74f20(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W121_DAT_80B2DCD0)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_360((1) as u32);
+    crate::game::layouts::DActor::at(actor as usize).set_action_state((1) as u32);
 }
 
 /// `daEnHimanBros_c` `jump_ed` entry: plays the `jump_ed` clip.

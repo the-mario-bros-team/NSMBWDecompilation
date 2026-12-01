@@ -121,7 +121,7 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
         }
     }
 
-    let state = crate::game::layouts::DActor::at(this as usize).unk_360();
+    let state = crate::game::layouts::DActor::at(this as usize).action_state();
     if state == 1 {
         let limit = call1_ret_f32(
             platform::read_u32(vtable + 0x2C8) as usize,
@@ -132,7 +132,7 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
                 platform::read_u32(vtable + 0x2EC) as usize,
                 this as u32,
             );
-            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
+            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
         }
     } else if state == 2 {
         let limit = call1_ret_f32(

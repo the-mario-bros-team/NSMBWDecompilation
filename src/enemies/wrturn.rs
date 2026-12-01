@@ -378,7 +378,7 @@ pub unsafe fn fn_80b28480(this: usize) {
     if (crate::game::layouts::DaEnWrturn::at(this as usize).unk_60c() & 0x0E) != 0 {
         attached = true;
     }
-    if (platform::read_u8(this + 0x2CC) & 0x04) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_e0() & 0x04) != 0 {
         attached = true;
     }
     if !attached {

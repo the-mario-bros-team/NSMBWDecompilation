@@ -442,7 +442,7 @@ pub unsafe fn fn_80c30240(actor: usize) -> i32 {
         actor as u32,
         crate::platform::rel(0x80C5_8038),
     );
-    platform::write_u8(actor + 0x1E6, 0);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_9e(0);
     platform::call1(0x8008_C330, (actor + 0x148) as u32);
     platform::call3(0x8000_D660, (actor + 0x604) as u32, 3, 0);
 

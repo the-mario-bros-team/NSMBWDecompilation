@@ -196,23 +196,23 @@ pub unsafe fn fn_80b13e60(actor: usize) {
         if call2(
             FN_8006EF40,
             (actor + 0x1EC) as u32,
-            platform::read_u32(actor + 0x274),
+            crate::game::layouts::DActor::at(actor as usize).bc().unk_88(),
         ) != 0
         {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
         }
     } else {
         let mut probe = crate::platform::GuestLocal::new( [zero, read_f32(crate::platform::rel(DAT_80B32118)), zero]);
-        platform::write_u32(actor + 0x208, probe.as_mut_ptr() as u32);
+        crate::game::layouts::DActor::at(actor as usize).bc().set_unk_1c(probe.as_mut_ptr() as u32);
         if call2(
             FN_8006EF40,
             (actor + 0x1EC) as u32,
-            platform::read_u32(actor + 0x274),
+            crate::game::layouts::DActor::at(actor as usize).bc().unk_88(),
         ) != 0
         {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
         }
-        platform::write_u32(actor + 0x208, (actor + 0xE8) as u32);
+        crate::game::layouts::DActor::at(actor as usize).bc().set_unk_1c((actor + 0xE8) as u32);
     }
 
     call2(FN_8006FA40, (actor + 0x1EC) as u32, 0);
@@ -220,7 +220,7 @@ pub unsafe fn fn_80b13e60(actor: usize) {
     let side = crate::game::layouts::DActor::at(actor as usize).facing();
     // observed: the byte is always 0 or 1; the mask below mirrors the PPC
     // `slw` five-bit shift count.
-    if (platform::read_u32(actor + 0x274) & (0x15u32 << (side & 0x1F))) != 0 {
+    if (crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & (0x15u32 << (side & 0x1F))) != 0 {
         if call1(FN_80070CB0, (actor + 0x1EC) as u32) != 0 {
             platform::write_u8(actor + 0x554, 1);
         }

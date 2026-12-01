@@ -86,7 +86,7 @@ pub unsafe fn fn_806a74a0(actor: usize) {
 /// is `0..255`, not a signed byte as the wave-131 prose states.
 pub unsafe fn fn_806a75b0(this: usize) {
     let mut finished_early = false;
-    match crate::game::layouts::DActor::at(this as usize).unk_360() {
+    match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             let two = platform::read_f32(crate::platform::rel(0x807C_A44C)); // 2.0
             let mut lane = 0usize;
@@ -104,7 +104,7 @@ pub unsafe fn fn_806a75b0(this: usize) {
             let threshold = crate::game::layouts::DBaseActor::at(this as usize).pos().x()
                 + platform::read_f32(crate::platform::rel(0x807C_A448)) * platform::read_f32(crate::platform::rel(0x807C_A460));
             if threshold < platform::read_f32(this + 0x6E0) {
-                crate::game::layouts::DActor::at(this as usize).set_unk_360(crate::game::layouts::DActor::at(this as usize).unk_360() + 1);
+                crate::game::layouts::DActor::at(this as usize).set_action_state(crate::game::layouts::DActor::at(this as usize).action_state() + 1);
                 platform::write_u32(this + 0x6D8, platform::read_u16(this + 0x714) as u32);
             }
         }

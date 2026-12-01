@@ -503,7 +503,7 @@ pub unsafe fn fn_8066cb40(actor: usize) {
 /// # Confidence
 /// high - the phase gate and both comparisons are literal.
 pub unsafe fn fn_8066cc90(actor: usize) {
-    if (crate::game::layouts::DActor::at(actor as usize).unk_360() as i32) != 1 {
+    if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) != 1 {
         return;
     }
 
@@ -517,7 +517,7 @@ pub unsafe fn fn_8066cc90(actor: usize) {
         && crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_8F10))
     {
         crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(false);
-        crate::game::layouts::DActor::at(actor as usize).set_unk_360(((crate::game::layouts::DActor::at(actor as usize).unk_360() as i32) + 1) as u32);
+        crate::game::layouts::DActor::at(actor as usize).set_action_state(((crate::game::layouts::DActor::at(actor as usize).action_state() as i32) + 1) as u32);
     }
 }
 
@@ -565,13 +565,13 @@ pub unsafe fn fn_8066cd70(actor: usize) {
         );
     }
 
-    match crate::game::layouts::DActor::at(actor as usize).unk_360() as i32 {
+    match crate::game::layouts::DActor::at(actor as usize).action_state() as i32 {
         1 => {
             let timer = platform::read_u16(actor + 0x5A8) as i16 - 1;
             platform::write_u16(actor + 0x5A8, timer as u16);
             if timer < 0 {
                 crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(true);
-                crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
+                crate::game::layouts::DActor::at(actor as usize).set_action_state((2) as u32);
             }
         }
         2 => {
