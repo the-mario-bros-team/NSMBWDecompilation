@@ -254,9 +254,10 @@ pub unsafe fn fn_800cfc10() {
 /// # Confidence
 /// medium - the guard and three stores are literal; `0x800CFD00` is called
 /// with no recoverable argument list, so it is emitted as a no-argument call.
-pub unsafe fn fn_800cfca0(this: usize, _a2: u32, _a3: u32, value: u32) {
+pub unsafe fn fn_800cfca0(this: usize, a2: u32, a3: u32, value: u32) {
     if read_u8(this + 0x18) == 0 {
-        platform::call0(0x800C_FD00);
+        // 0x800CFCC8: r3..r6 reach 0x800CFD00 unchanged (it builds an address from them).
+        platform::call4(0x800C_FD00, this as u32, a2, a3, value);
         write_u8(this + 0x18, 1);
         write_u8(this + 0x1a, 0);
         write_u32(this + 0x20, value);

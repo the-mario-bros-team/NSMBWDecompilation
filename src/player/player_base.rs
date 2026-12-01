@@ -82,12 +82,11 @@ pub unsafe fn fn_80048c40(actor: usize) {
 /// The "on ground" reading of bit 2 is inferred.
 pub unsafe fn fn_8004b160(player: usize) -> u32 {
     // observed 0x8004B160: f1 = [player+0x10C]; 0x8004B164: f0 = [0x8042B8C4]
-    // = 0.5f; fabs(f1); `fcmpu` + `bge` skips the body when |speed| >= 0.5.
-    // `fcmpu` is unordered on NaN and `bge` is not taken there, so the original
-    // takes the "slow" path for NaN; `!(speed >= threshold)` preserves that.
+    // = 0.5f; fabs(f1); `fcmpo` + `bc 4,0` (branch if not less) skips the
+    // body unless |speed| < 0.5, so NaN returns 0.
     let speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
     let threshold = 0.5; // observed: 0x8042B8C4 (r2-0x77BC)
-    if !(speed >= threshold) && (platform::read_u8(player + 0x2A8) & 0x04) != 0 {
+    if speed < threshold && (platform::read_u8(player + 0x2A8) & 0x04) != 0 {
         1
     } else {
         0
@@ -7949,7 +7948,7 @@ pub unsafe fn fn_80053540(player: usize) {
 /// records 1 and 2, and derives their mode words from `+0x178`.
 ///
 /// Record 2 (`+0x12C8`) receives the transform, the caller's byte at
-/// `+0x12D9`, and `+0x12DC = [+0x178] + 7`. Record 1 (`+0x1224`) receives the
+/// `+0x12D9`, and `+0x12DC = 7`. Record 1 (`+0x1224`) receives the
 /// same transform and byte, and `+0x1238 = [+0x178] & ~7`.
 ///
 /// # Original
@@ -7971,9 +7970,8 @@ pub unsafe fn fn_80053540(player: usize) {
 /// `player` must be writable through `+0x1238`.
 ///
 /// # Confidence
-/// high - the byte stream stores `[+0x178] + 7`, while the Ghidra C prints a
-/// constant `7`; the Rust follows the instruction (`addi r5, r0, 7` after
-/// loading `+0x178`).
+/// high - `addi r5,0,7` is `li r5,7` (rA = 0 reads as zero), so `+0x12DC`
+/// is the constant `7`, as the Ghidra C prints it.
 pub unsafe fn fn_80053650(player: usize, mode: u8) {
     let value = platform::read_u32(player + 0x178);
 
@@ -7982,7 +7980,8 @@ pub unsafe fn fn_80053650(player: usize, mode: u8) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12d0(platform::read_u32(player + 0x16C));
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12d4(platform::read_u32(player + 0x170));
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12d9(mode);
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12dc(value.wrapping_add(7));
+    // observed: `li r5,7` (`addi r5,0,7`: rA = 0 is the literal zero, not r0).
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12dc(7);
 
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1224(platform::read_u32(player + 0x164));
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1228(platform::read_u32(player + 0x168));
@@ -8859,10 +8858,14 @@ pub unsafe fn fn_80055620(player: usize) -> u32 {
 }
 
 // ---------------------------------------------------------------------------
-// 0x800557E0 - flag-word mask test from the 0x8042BAE8 table
+// 0x800557E0 - flag-word mask test from the 0x8042B9E8 table
 // ---------------------------------------------------------------------------
 
-/// Tests `+0x10D4` against [`FLAG_MASK_TABLE_8042BAE8`][`(index & 0xFF)`] and
+/// `0x8042B9E8` - flag-mask `u32` table at `r2 - 0x7698` read by
+/// [`fn_800557e0`].
+const FLAG_MASK_TABLE_8042B9E8: usize = 0x8042_B9E8;
+
+/// Tests `+0x10D4` against [`FLAG_MASK_TABLE_8042B9E8`][`(index & 0xFF)`] and
 /// returns `1` when the masked value is non-zero (`(-v | v) >> 31`), else `0`.
 ///
 /// # Original
@@ -8886,7 +8889,9 @@ pub unsafe fn fn_80055620(player: usize) -> u32 {
 /// high - the table address (`r2 - 0x7698`), the mask test and the sign-fold
 /// shift are exact; table contents were re-read from `work/dol/main.elf`.
 pub unsafe fn fn_800557e0(player: usize, index: u32) -> u32 {
-    let mask = platform::read_u32(FLAG_MASK_TABLE_8042BAE8 + (index & 0xFF) as usize * 4);
+    // observed: `addi r4,r2,-30360`: r2 - 0x7698 = 0x8042B9E8 (the shared
+    // `FLAG_MASK_TABLE_8042BAE8` constant is 0x100 too high).
+    let mask = platform::read_u32(FLAG_MASK_TABLE_8042B9E8 + (index & 0xFF) as usize * 4);
     let value = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & mask;
     (0u32.wrapping_sub(value) | value) >> 31
 }
@@ -13497,8 +13502,8 @@ pub unsafe fn fn_80059290(first: u32, second: u32) {
 ///
 /// The body first sets event flag `0x30` and refreshes the ground contact
 /// ([`fn_800536b0`] in stage mode `5`, [`fn_800536a0`] otherwise) whenever the
-/// speed is non-zero. A pending ground-angle record (`+0x10D4 & 1`, positive
-/// `+0x112A`, and a non-positive `+0x112C * +0x112E`) is consumed once: the
+/// speed is non-zero. A pending ground-angle record (`+0x10DC & 1`, positive
+/// `+0x112A`, and a non-positive `+0x112C * +0x112E`) clears `+0x10D4` bit 0: the
 /// current speed is copied to `+0x110`, scaled by the cosine of `+0x112A` into
 /// `+0x10C`, and `fabs(speed)` scaled by the sine lands in the vertical speed
 /// `+0xEC`.
@@ -13530,7 +13535,7 @@ pub unsafe fn fn_80059290(first: u32, second: u32) {
 /// `+0x114`, `+0x11C`, `+0xEC`, `+0x10D4`, `+0x48C` and `+0x14A8`, and may call
 /// [`fn_800484b0`], [`fn_80048410`], [`fn_80048550`], [`fn_800485a0`],
 /// [`fn_800536a0`], [`fn_800536b0`], [`fn_8004b160`], [`fn_8004b460`],
-/// [`fn_800557e0`] and `crate::game::stage::fn_80070820`.
+/// [`fn_800557e0`] and the guest `0x80070820`.
 ///
 /// # Safety
 /// `player` must be a live player actor with an animation controller at
@@ -13550,7 +13555,9 @@ pub unsafe fn fn_80048630(player: usize, flag: u32) {
         }
     }
 
-    if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 != 0 {
+    // observed: `lwz r0,0x10DC(r30)` bit 0 gates the angle record (not
+    // `+0x10D4`, which is only cleared inside).
+    if crate::game::layouts::DaPlBase::at(player as usize).unk_10dc() & 1 != 0 {
         // observed: `lha` of the three halfwords, `mullw.` plus `bgt`.
         let angle = crate::game::layouts::DaPlBase::at(player as usize).unk_112a() as i16;
         let left = crate::game::layouts::DaPlBase::at(player as usize).unk_112c() as i16 as i32;
@@ -13560,21 +13567,26 @@ pub unsafe fn fn_80048630(player: usize, flag: u32) {
             let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
             crate::game::layouts::DaPlBase::at(player as usize).set_flags_10d4(flags & !1);
 
-            let argument = angle as f32 * W103_ANGLE_SCALE_8042B8C0;
-            let cosine = w103_sin_cos(W103_COS_80237C40, argument);
+            // observed: `sth` + `psq_l ...,1,3`: GQR3 = 0x00050005 reads the
+            // halfword back unsigned; the cosine stays double in f1 and
+            // `fmuls f0,f31,f1` rounds the product once.
+            let argument = angle as u16 as f32 * W103_ANGLE_SCALE_8042B8C0;
+            let cosine = w103_sin_cos_f1(W103_COS_80237C40, argument);
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(speed);
-            crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(speed * cosine);
+            crate::game::layouts::DBaseActor::at(player as usize)
+                .set_forward_speed(platform::fmuls(f64::from(speed), cosine));
 
             // observed: the halfword is reloaded for the sine pass.
-            let angle = crate::game::layouts::DaPlBase::at(player as usize).unk_112a() as i16;
+            let angle = crate::game::layouts::DaPlBase::at(player as usize).unk_112a();
             let argument = angle as f32 * W103_ANGLE_SCALE_8042B8C0;
-            let sine = w103_sin_cos(W103_SIN_80237BD0, argument);
-            crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(speed.abs() * sine);
+            let sine = w103_sin_cos_f1(W103_SIN_80237BD0, argument);
+            crate::game::layouts::DBaseActor::at(player as usize)
+                .speed()
+                .set_y(platform::fmuls(f64::from(speed.abs()), sine));
         }
     }
 
     let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
-    let speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed();
     if flags & 1 == 0 {
         if crate::game::layouts::DaPlBase::at(player as usize).unk_14a8() == 0 {
             fn_80056cb0(player, 0x98);
@@ -13582,7 +13594,10 @@ pub unsafe fn fn_80048630(player: usize, flag: u32) {
             crate::game::layouts::DBaseActor::at(player as usize).set_gravity(ACTOR_ZERO);
             fn_80056c70(player, 0x98);
         }
-    } else if speed > ACTOR_ZERO || (flags & 0x0008_0000) == 0 {
+    } else if !(crate::game::layouts::DBaseActor::at(player as usize).forward_speed() <= ACTOR_ZERO)
+        || (flags & 0x0008_0000) == 0
+    {
+        // observed: `fcmpo` + `cror eq,lt,eq` + `bne`: NaN takes this path.
         if fn_8004b160(player) != 0 {
             fn_80048550(player);
         } else if crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 0x80 != 0 {
@@ -13590,29 +13605,40 @@ pub unsafe fn fn_80048630(player: usize, flag: u32) {
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a8(8);
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(fn_8004b460(player));
             let direction = crate::game::layouts::DActor::at(player as usize).facing() as u32;
-            if crate::game::stage::fn_80070820(player + ACTOR_ANIM, direction) == 0 {
+            // observed: `bl 0x80070820` with r3 = this + 0x1EC, r4 = the facing byte.
+            if platform::call2(0x8007_0820, (player + ACTOR_ANIM) as u32, direction) == 0 {
                 if flag == 0 {
                     let rate = crate::game::layouts::DBaseActor::at(player as usize).accel();
                     crate::game::layouts::DBaseActor::at(player as usize).set_accel(W106_HALF_8042B8C4 * rate);
                 }
-                // `+0x198` is only compared against zero: it is a remembered
-                // // unknown: signed speed, not a position.
-                let previous = read_f32(player + 0x198);
-                let crossed = (previous < ACTOR_ZERO && ACTOR_ZERO <= speed)
-                    || (ACTOR_ZERO < previous && speed <= ACTOR_ZERO);
-                if speed.abs() < W106_ONE_8042B874 && crossed {
-                    fn_80048550(player);
+                // observed: `+0x10C` is re-read at 0x800487B8, after the calls
+                // above (`0x8004B160`, `0x8004B460`, `0x80070820`).
+                let speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed();
+                if speed.abs() < W106_ONE_8042B874 {
+                    // `+0x198` is only compared against zero: it is a remembered
+                    // // unknown: signed speed, not a position.
+                    let crossed = (read_f32(player + 0x198) < ACTOR_ZERO && speed >= ACTOR_ZERO)
+                        || (ACTOR_ZERO < read_f32(player + 0x198)
+                            && crate::game::layouts::DBaseActor::at(player as usize).forward_speed() <= ACTOR_ZERO);
+                    if crossed {
+                        fn_80048550(player);
+                    }
                 }
-                if speed == ACTOR_ZERO
+                // observed: re-read at 0x80048814, after the possible 0x80048550.
+                if crate::game::layouts::DBaseActor::at(player as usize).forward_speed() == ACTOR_ZERO
                     && fn_800557e0(player, crate::game::layouts::DActor::at(player as usize).facing() as u32) != 0
                 {
                     fn_80048550(player);
                 }
             }
         } else {
+            let pose = crate::game::layouts::DaPlBase::at(player as usize).unk_48c();
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a8(0);
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(ACTOR_ZERO);
-            if crate::game::layouts::DaPlBase::at(player as usize).unk_48c() == 0 && speed.abs() < W106_ONE_POINT_ONE_8042B8C8
+            // observed: re-read at 0x80048860, after `0x8004B160`.
+            if pose == 0
+                && crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs()
+                    < W106_ONE_POINT_ONE_8042B8C8
             {
                 let state = (player + ACTOR_MOVE_STATE) as u32;
                 if platform::call1(0x8005_E830, state) == 0 {
@@ -13726,19 +13752,27 @@ pub unsafe fn fn_800544f0(player: usize) {
             crate::game::layouts::DBaseActor::at(player as usize).pos().z(),
         ]);
         let mut blocked = crate::platform::GuestLocal::new( [0f32; 1]);
-        let hit = crate::game::stage::fn_80072440(
-            player + ACTOR_ANIM,
-            from.as_ptr() as usize,
-            to.as_ptr() as usize,
-            blocked.as_mut_ptr() as usize,
-        );
+        // observed: direct Rust callees with their own frame run in that frame
+        // (`stwu r1,-0xB0` here), so their guest calls sit at the original depth.
+        let hit = platform::in_frame(0x8007_2440, || {
+            crate::game::stage::fn_80072440(
+                player + ACTOR_ANIM,
+                from.as_ptr() as usize,
+                to.as_ptr() as usize,
+                blocked.as_mut_ptr() as usize,
+            )
+        });
         if hit != 0 && blocked[0] != from[0] {
             crate::game::layouts::DBaseActor::at(player as usize).pos().set_x(blocked[0] - step);
         }
     }
 
     fn_80056c70(player, 0x80);
-    let mask = crate::game::stage::fn_80071210(player + ACTOR_ANIM, player);
+    // observed: `0x80071210` opens a 0x40 frame; without it a spawn below it
+    // records a stack position 0x40 too high in `0x80429D98`.
+    let mask = platform::in_frame(0x8007_1210, || {
+        crate::game::stage::fn_80071210(player + ACTOR_ANIM, player)
+    });
     fn_80056cb0(player, 0x80);
 
     if fn_80056cf0(player, 0x7F) != 0 {
@@ -14012,13 +14046,13 @@ pub unsafe fn fn_800544f0(player: usize) {
         }
         if mask & 0x80 != 0 {
             w109_or32(player, ACTOR_FLAGS, 0x80);
-            if fn_80054ef0(player, 1) != 0 {
+            if platform::in_frame(0x8005_4EF0, || fn_80054ef0(player, 1)) != 0 {
                 w109_or32(player, ACTOR_FLAGS, 0x200);
             }
         }
         if mask & 0x40 != 0 {
             w109_or32(player, ACTOR_FLAGS, 0x100);
-            if fn_80054ef0(player, 0) != 0 {
+            if platform::in_frame(0x8005_4EF0, || fn_80054ef0(player, 0)) != 0 {
                 w109_or32(player, ACTOR_FLAGS, 0x400);
             }
         }
@@ -14037,7 +14071,7 @@ pub unsafe fn fn_800544f0(player: usize) {
     }
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x0800_0000 != 0 {
-        fn_800556f0(player);
+        platform::in_frame(0x8005_56F0, || fn_800556f0(player));
     }
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 == 0 {

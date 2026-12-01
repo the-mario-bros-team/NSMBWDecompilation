@@ -18135,8 +18135,8 @@ pub unsafe fn fn_8004e7b0(this: usize) {
 /// Runs the two-state recovery machine while the manager is in a live mode.
 ///
 /// The manager at `r13-0x5240` (`0x8042A440`) is asked for its mode through
-/// virtual `+0x10`; modes `0` and `1` return immediately (the `addi -1`,
-/// `cntlzw`, `rlwinm 27,5,31` idiom is an unsigned `> 1` test).
+/// virtual `+0x10`; every mode but `1` returns immediately (the `addi -1`,
+/// `cntlzw`, `rlwinm. 27,5,31` idiom is an `== 1` test).
 ///
 /// With the manager live, `+0x1458` selects the state:
 ///
@@ -18176,8 +18176,10 @@ pub unsafe fn fn_8004e7b0(this: usize) {
 /// direction is literal; the "recovery" reading is `// inferred:` from the
 /// `+0x1458`/`+0x145C` pair shared with slots 77, 82 and 86/89.
 pub unsafe fn fn_8004e820(this: usize) {
+    // `0x8004E848`: `addi -1; cntlzw; rlwinm. 27,5,31` is `mode == 1`, and
+    // `bc 12,2` leaves when that is false: only mode 1 runs the machine.
     let manager = platform::read_u32(F234_SDA_5240_MANAGER) as usize;
-    if vcall0(manager, 0x10) <= 1 {
+    if vcall0(manager, 0x10) != 1 {
         return;
     }
 
@@ -21333,8 +21335,8 @@ pub unsafe fn fn_80052fe0(this: usize) {
 /// Starts the path hand-off once the state and countdown are clear.
 ///
 /// The body returns while `+0x1458` or `+0x145C` is non-zero. Otherwise it
-/// decodes the owner mode word `+0x1454`: the high byte selects the argument
-/// `5` when it is `3` and `3` otherwise, the low byte is forwarded as the
+/// decodes the owner mode word `+0x1454`: bits 8-15 select the argument
+/// `5` when they are `3` and `3` otherwise, the low byte is forwarded as the
 /// third argument. It then calls
 /// `0x800CFCA0(*r13-0x56C0, level_byte, low, kind)`, calls virtual `+0x124`
 /// with `0` and raises `+0x1458` to `1`.
@@ -21370,12 +21372,16 @@ pub unsafe fn fn_80053090(this: usize) {
         return;
     }
     let mode = platform::read_u32(this + 0x1454);
-    let high = (mode >> 24) & 0xFF;
+    // `rlwinm r0,r3,24,24,31` is bits 8-15 (`(mode >> 8) & 0xFF`), not the top byte.
+    let high = (mode >> 8) & 0xFF;
     let low = mode & 0xFF;
     let kind = if high == 3 { 5 } else { 3 };
     let config = platform::read_u32(C237_LEVEL_CONFIG) as usize;
-    crate::game::stage::fn_800cfca0(
-        platform::read_u32(C237_GLOBAL_80429FC0) as usize,
+    // A guest call with all four registers: the Rust `fn_800cfca0` calls
+    // `0x800CFD00` with no `r3`/`r4`/`r5` and faulted there (sweep 06-06).
+    platform::call4(
+        W98_FUN_800CFCA0,
+        platform::read_u32(C237_GLOBAL_80429FC0),
         platform::read_u8(config + 0x120E) as u32,
         low,
         kind,
@@ -31290,7 +31296,10 @@ pub unsafe fn fn_8012ab80(this: usize, arg: u32) {
     {
         fn_8012ab40(this);
     }
-    crate::game::player::fn_80048630(this, arg);
+    // `0x8012ABC4..0x8012ABCC`: `r3 = this`, `r4 = arg`, `bl 0x80048630`. A guest
+    // call: the Rust `player_base::fn_80048630` left `+0x12DC` different from the
+    // original (sweep 06-06, sliding), so the original body runs here.
+    platform::call2(W102_FUN_80048630, this as u32, arg);
 }
 
 // ---------------------------------------------------------------------------

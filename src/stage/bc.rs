@@ -3710,14 +3710,19 @@ pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
     } else if delta_y < read_f32(W91_F_ONE) {
         write_f32(this + 0x30, read_f32(W91_F_ONE));
     }
-    let mut flags = fn_80070e70(this as u32, owner as u32);
+    // The Rust callees run their guest calls one original frame lower, as
+    // the original's do (`0x8006CA70` records a stack address deep under
+    // `0x80070E70`/`0x80070EF0` into `0x80429D98`).
+    let mut flags = platform::in_frame(0x8007_0E70, || fn_80070e70(this as u32, owner as u32));
     // 0x800712BC: +0x14 is read again after the first pass.
     let old_x = read_f32(read_u32(this + 0x14) as usize);
-    flags |= fn_80070ef0(this, owner);
+    flags |= platform::in_frame(0x8007_0EF0, || fn_80070ef0(this, owner));
     let now_x = read_f32(read_u32(this + 0x14) as usize);
     if flags & 0x1_8000 != 0 && now_x != old_x {
         let moved_down = now_x < old_x;
-        let angle = fn_80070920(this as u32, moved_down as u32) as u32 & 0xffff;
+        let angle = platform::in_frame(0x8007_0920, || fn_80070920(this as u32, moved_down as u32))
+            as u32
+            & 0xffff;
         if angle != 0 {
             // 0x80071318: psq_l through GQR3 reads the halfword unsigned.
             let radians = platform::fmuls(read_f32(W33_F_TRIG_SCALE) as f64, angle as f64);
@@ -3729,7 +3734,7 @@ pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
             write_f32(current + 4, platform::fadds(read_f32(current + 4) as f64, rise as f64));
         }
     }
-    fn_800713b0(this, owner as u32, flags);
+    platform::in_frame(0x8007_13B0, || fn_800713b0(this, owner as u32, flags));
     flags
 }
 
@@ -4550,7 +4555,7 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
 /// bits (`4`, `0x40`, `0x10`, `0x200`, `0x100`, `1 << lane`), stores the entry
 /// into `+0x60` and `+0x64 + lane*4`, and finally runs the per-player hooks.
 /// When anything matched, the actor x is pulled back inside
-/// `±1.0f` of its wrapped position.
+/// `±8.0f` (`r2-0x743C`) of its wrapped position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80074af0` at `0x80074AF0` (1280 bytes)
@@ -4590,7 +4595,8 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
     let actor = owner as usize;
     let mut decoded = crate::platform::GuestLocal::new( [0f32; 3]);
     let mut result = 0u32;
-    if fn_80073070(actor, decoded.as_mut_ptr() as usize, 0) == 0 {
+    // `r5` (the lane) passes straight through to `0x80073070` as its mirror flag.
+    if fn_80073070(actor, decoded.as_mut_ptr() as usize, lane) == 0 {
         return 0;
     }
     let position = read_u32(actor + 0x14) as usize;
@@ -4598,14 +4604,18 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
     let pos_y = read_f32(position + 4);
     let half = read_f32(W103_F_73F4);
     let zero = read_f32(W91_F_ZERO);
-    let push = read_f32(W107_F_73F0);
+    // `f29 = lfs r2-0x7380` (`0x8042BD00`, 0.9f).
+    let push = read_f32(SDA2_BASE - 0x7380);
     let one = read_f32(W91_F_ONE);
     let mut x = pos_x;
     let mut item = read_u32(W33_G_SCROLL_HEAD) as usize;
     while item != 0 {
         if platform::call4(W101_ACTOR_FILTER, item as u32, actor as u32, token, lane & 0xff) != 0 {
+            // The x is the working x at `0x48(r1)` (already pulled back by an
+            // earlier entry); the original keeps its own copy at `0x3C(r1)`.
+            let point_x = decoded[0] + x;
             let mut point = crate::platform::GuestLocal::new( [
-                decoded[0] + pos_x,
+                point_x,
                 decoded[1] + pos_y,
                 decoded[2] + pos_y,
             ]);
@@ -4664,12 +4674,12 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
                             }
                             if platform::call2(W107_CALL_80081030, item as u32, token) != 0 {
                                 if lane == 0 {
-                                    let delta = point[0] - (push + out[0]);
+                                    let delta = point_x - (push + out[0]);
                                     if 0.0f32 <= delta {
                                         x -= delta;
                                     }
                                 } else {
-                                    let delta = point[0] - (out[0] - one);
+                                    let delta = point_x - (out[0] - one);
                                     if delta <= 0.0f32 {
                                         x -= delta;
                                     }
@@ -4698,14 +4708,15 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
                 result |= answer;
                 let mut player = read_u32(actor + 4);
                 if read_u8(actor + 0x99) != 0xff && hit == 2 {
-                    let index = crate::game::actor::call0_r(0x8007_0530) as u8;
+                    // `extsb r3,r0` of `actor[+0x99]` goes straight to `0x8005F900`.
                     player = platform::call1(
                         W83_CALL_8005F900,
-                        index as i8 as i32 as u32,
+                        read_u8(actor + 0x99) as i8 as i32 as u32,
                     );
                 }
                 if player != 0 {
-                    let kind = read_i32(item + 0xcc);
+                    // `cntlzw` of `kind`, `kind-1`, `kind-2`: exactly 0, 1 or 2.
+                    let kind = read_u32(item + 0xcc);
                     if kind <= 2
                         && platform::call3(
                             W107_CALL_80080D80,
@@ -4720,7 +4731,8 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
                             write_u8(
                                 player as usize + 0x34a,
                                 read_u8(player as usize + 0x34a)
-                                    | read_u8(SDA_BASE - 0x7d38 + (lane as usize & 1) * 4),
+                                    // `lwzx` of a word table, low byte kept.
+                                    | read_u32(SDA_BASE - 0x7d38 + (lane as usize & 1) * 4) as u8,
                             );
                         }
                     }
@@ -4735,14 +4747,18 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
         item = read_u32(item + 4) as usize;
     }
     if result != 0 {
+        let position = read_u32(actor + 0x14) as usize;
         let wrapped = call1_f64(W107_CALL_80101AA0, read_f32(position) as f64) as f32;
-        if wrapped + one <= x {
-            x = wrapped + one;
+        // `lfs r2-0x743C` (`0x8042BC44`, 8.0f) bounds the pull-back.
+        let reach = read_f32(W96_F_STEP_TIER);
+        if reach + wrapped <= x {
+            x = reach + wrapped;
         }
-        if x <= wrapped - one {
-            x = wrapped - one;
+        if x <= wrapped - reach {
+            x = wrapped - reach;
         }
         write_f32(position, x);
+        let position = read_u32(actor + 0x14) as usize;
         write_f32(position + 4, pos_y);
     }
     result
@@ -6407,6 +6423,8 @@ pub unsafe fn fn_8006db30(node: usize) -> u32 {
             platform::read_u16(W214D_NODE_CONST_802EF55C),
         );
         platform::write_u8(node + 0xe2, 2);
+        // The original re-reads `node[+0x08]` (`lwz r4,0x8(r30)`) after `0x8006E720`.
+        let block = platform::read_u32(node + 0x08) as usize;
         if movement & 1 == 0 {
             flags = fn_8006dd50(node, block, movement);
         } else {
@@ -6434,7 +6452,9 @@ pub unsafe fn fn_8006db30(node: usize) -> u32 {
     if flags & 0x0001_0000 == 0 {
         write_f32(node + 0xd8, read_f32(W214D_F_ZERO_8042BC40));
     } else if platform::read_u8(node + 0xa4) == 1 && movement & 0x10 == 0 {
-        if movement & 0x20 == 0 {
+        // `rlwinm. r0,r29,0,26,26` / `beq`: 0x20 set steps by 0.03
+        // (`0x8042BC6C`), clear by 0.01 (`0x8042BC70`).
+        if movement & 0x20 != 0 {
             call_move_f32(
                 node + 0xd8,
                 read_f32(W214D_F_ONE_8042BC68),
@@ -7896,7 +7916,8 @@ pub unsafe fn fn_8006f600(x: f32, y: f32, this: usize, flags: u32) -> u32 {
 /// the two flag bits and of the `0.1f` tolerance is `// inferred:` from
 /// [`fn_8006f7e0`], which uses the same constant for the same snap test.
 pub unsafe fn fn_8006f750(this: usize, value: f32, flags_a: u32, flags_b: u32) {
-    if flags_b & 1 != 0 {
+    // 0x8006F750: `rlwinm. r0,r5,0,0,0` tests the top bit of r5 (bit 0 is the MSB).
+    if flags_b & 0x8000_0000 != 0 {
         return;
     }
     if flags_a & 0x1400_0000 == 0 {
@@ -7939,7 +7960,7 @@ pub unsafe fn fn_8006f750(this: usize, value: f32, flags_a: u32, flags_b: u32) {
 ///    body compares `height` with
 ///    `16 * trunc(height/16) - ([table].offset + fmod(x, 19.0) * [table].scale) - 0.1`.
 ///    If the height is below that limit the body returns `0`;
-/// 5. otherwise, unless the caller's bit `0` is set, the height is stored as
+/// 5. otherwise, unless the caller's top bit (`0x80000000`) is set, the height is stored as
 ///    the same expression without the `0.1` subtraction, and the kind byte and
 ///    its `0x802EF570` angle go to `+0xC0`/`+0xC2`;
 /// 6. `0x800706A0(this, kind)` runs and the body returns `0x0400_0000` for kind
@@ -7964,7 +7985,8 @@ pub unsafe fn fn_8006f750(this: usize, value: f32, flags_a: u32, flags_b: u32) {
 /// # Arguments
 /// - `this`: actor; `+0x0C` is the cell record, `+0x14` the position pointer,
 ///   `+0xEC` the layer byte, `+0xC0`/`+0xC2` the latched kind and angle.
-/// - `flags`: caller word (`r4`); bit `0` suppresses the position/kind store.
+/// - `flags`: caller word (`r4`); the top bit (`0x80000000`, `rlwinm. r0,r31,0,0,0`)
+///   suppresses the position/kind store.
 ///
 /// # Returns
 /// `0x0400_0000` for surface kind `10`, `0x0800_0000` otherwise, or `0` when
@@ -7991,7 +8013,8 @@ pub unsafe fn fn_8006f7e0(this: usize, flags: u32) -> u32 {
     let position = platform::read_u32(this + 0x14) as usize;
     let layer = platform::read_u8(this + 0xEC) as u32;
     let x = read_f32(position);
-    let mut y = read_f32(position + 4) + delta;
+    // observed: `fadds f30,f0,f31` at `0x8006F898`.
+    let mut y = platform::fadds(read_f32(position + 4) as f64, delta as f64);
 
     let mut code = call_f32x2_u32_F(FN_80070BA0_F, x, y, layer);
     if code & 1 != 0 {
@@ -8023,19 +8046,30 @@ pub unsafe fn fn_8006f7e0(this: usize, flags: u32) -> u32 {
         w92_read_f64(F64_19_8042BC50_F),
     ) as f32;
     // observed: `fctiwz` of `height * 0.0625f` at `0x8006F950`/`0x8006F960`.
-    let sixteenths = (y * read_f32(F32_SIXTEENTH_8042BCAC_F)) as i32;
-    let snapped = read_f32(F32_CELL_8042BC58_F) * (sixteenths as f32)
-        - (offset + reduced * table_scale);
-    let limit = snapped - read_f32(F32_TOLERANCE_8042BC78_F);
+    let sixteenths =
+        platform::fmuls(y as f64, read_f32(F32_SIXTEENTH_8042BCAC_F) as f64) as i32;
+    // observed: `fmuls f1,f3,f0` / `fadds f1,f0,f1` / `fneg f1,f1`, then
+    // `fmuls f2,f2,f3` (16 * n, signed conversion) / `fadds f2,f2,f1`.
+    let surface = platform::fadds(
+        offset as f64,
+        platform::fmuls(reduced as f64, table_scale as f64) as f64,
+    );
+    let snapped = platform::fadds(
+        platform::fmuls(read_f32(F32_CELL_8042BC58_F) as f64, sixteenths as f32 as f64) as f64,
+        -surface as f64,
+    );
+    let limit = platform::fsubs(snapped as f64, read_f32(F32_TOLERANCE_8042BC78_F) as f64);
 
     // observed: `cror 2,1,2` + `bne` at `0x8006F9A8`/`0x8006F9AC`.
     if !(y >= limit) {
         return 0;
     }
 
-    if flags & 1 == 0 {
+    // observed: `rlwinm. r0,r31,0,0,0` at `0x8006F9B0` tests the top bit
+    // (`0x80000000`), not bit 0.
+    if flags & 0x8000_0000 == 0 {
         // observed: `fsubs f0,f2,f31` at `0x8006F9B8` then the `stfs`.
-        write_f32(position + 4, snapped - delta);
+        write_f32(position + 4, platform::fsubs(snapped as f64, delta as f64));
         let angle = platform::read_u16(TBL_802EF570_F + kind as usize * 2);
         platform::write_u8(this + 0xC0, kind as u8);
         platform::write_u16(this + 0xC2, angle);
