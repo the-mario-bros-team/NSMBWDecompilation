@@ -1,0 +1,122 @@
+{
+  "name": "daEnKiller_c",
+  "base": "dEn_c",
+  "size": 2592,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 2440,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_988"
+    },
+    {
+      "offset": 2444,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_98c"
+    },
+    {
+      "offset": 2464,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9a0"
+    },
+    {
+      "offset": 2468,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9a4"
+    },
+    {
+      "offset": 2476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9ac"
+    },
+    {
+      "offset": 2480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9b0"
+    },
+    {
+      "offset": 2508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9cc"
+    },
+    {
+      "offset": 2512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9d0"
+    },
+    {
+      "offset": 2520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9d8"
+    },
+    {
+      "offset": 2528,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9e0"
+    },
+    {
+      "offset": 2532,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9e4"
+    },
+    {
+      "offset": 2540,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9ec"
+    },
+    {
+      "offset": 2544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9f0"
+    },
+    {
+      "offset": 2548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9f4"
+    },
+    {
+      "offset": 2562,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a02"
+    },
+    {
+      "offset": 2570,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a0a"
+    },
+    {
+      "offset": 2572,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a0c"
+    },
+    {
+      "offset": 2585,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a19"
+    }
+  ]
+}

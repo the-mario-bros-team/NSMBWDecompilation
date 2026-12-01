@@ -1,0 +1,56 @@
+{
+  "name": "daEnTobiPuku_c",
+  "base": "dEn_c",
+  "size": 1816,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5f8"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5fc"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_604"
+    }
+  ]
+}

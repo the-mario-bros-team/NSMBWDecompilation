@@ -221,17 +221,17 @@ pub unsafe fn fn_806dfdb0(actor: usize) {
 /// high - the timer, both slide clamps, the three-way state split and the
 /// sound id are literal; only `0x8006_CD40` and virtual `+0xE4` are unnamed.
 pub unsafe fn fn_806e0110(this: usize) {
-    let timer = platform::read_u32(this + 0x660);
+    let timer = crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_660();
     if timer != 0 {
-        platform::write_u32(this + 0x660, timer - 1);
+        crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_660(timer - 1);
     }
 
-    if platform::read_u32(this + 0x660) == 0 {
+    if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_660() == 0 {
         // observed: 0x807C_BA54 is 0.0 and 0x807C_BAAC is 0.08.
         let mut value = crate::game::layouts::DBaseActor::at(this as usize).speed().y();
-        let target = platform::read_f32(this + 0x64C);
+        let target = crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_64c();
         if value != target {
-            if platform::read_u32(this + 0x658) == 0 {
+            if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_658() == 0 {
                 value += platform::read_f32(crate::platform::rel(0x807C_BAAC));
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(value);
                 if value >= target {
@@ -252,35 +252,35 @@ pub unsafe fn fn_806e0110(this: usize) {
     let state = actor_method0(this, 0xE4);
 
     let mut arrived = false;
-    if platform::read_u32(this + 0x658) == 0 {
-        if platform::read_f32(this + 0x624) >= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
+    if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_658() == 0 {
+        if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_624() >= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
             arrived = true;
         }
-    } else if platform::read_f32(this + 0x624) <= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
+    } else if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_624() <= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
         arrived = true;
     }
 
     if arrived {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x624));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_624());
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
-        platform::write_u8(this + 0x6A9, 0);
+        crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_6a9(0);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DEE8));
     } else if state == 2 {
-        if platform::read_u8(this + 0x6A9) == 0 {
+        if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6a9() == 0 {
             fn_806dfc40(
                 this,
-                (platform::read_u16(this + 0x6AA) as i16).wrapping_neg(),
+                (crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6aa() as i16).wrapping_neg(),
             );
-            platform::write_u16(this + 0x5F4, platform::read_u16(this + 0x602));
+            crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_5f4(crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_602());
         }
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DF28));
     } else {
-        let debounce = platform::read_u8(this + 0x6A9);
+        let debounce = crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6a9();
         if debounce != 0 {
-            platform::write_u8(this + 0x6A9, debounce - 1);
+            crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_6a9(debounce - 1);
         }
-        if platform::read_u8(this + 0x6A9) == 0 {
-            if platform::read_u32(this + 0x654) == 0 {
+        if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6a9() == 0 {
+            if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_654() == 0 {
                 let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
                 abi_call5!(

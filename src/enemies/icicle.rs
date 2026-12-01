@@ -183,7 +183,7 @@ pub unsafe fn fn_80a7eb60(this: usize) {
 
     call1(crate::platform::rel(W133_FN_80A7E630), this as u32);
 
-    let table = if platform::read_u32(this + 0x610) == 0 {
+    let table = if crate::game::layouts::DaEnIcicle::at(this as usize).unk_610() == 0 {
         crate::platform::rel(W133_TABLE_80B2E200)
     } else {
         crate::platform::rel(W133_TABLE_80B2E224)
@@ -227,7 +227,7 @@ pub unsafe fn fn_80a7eb60(this: usize) {
 /// high - the two dispatches, the `0x2D9` id, the owner word and the `+0xAC`
 /// position copy are literal.
 pub unsafe fn fn_80a7ed20(this: usize) {
-    let sub_object = platform::read_u32(this + 0x548) as usize;
+    let sub_object = crate::game::layouts::DaEnIcicle::at(this as usize).unk_548() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
         (this + 0x548) as u32,
@@ -281,7 +281,7 @@ pub unsafe fn fn_80a7ed20(this: usize) {
 /// high - the dispatch loads the sub-object vtable before computing the
 /// receiver, and the six-call order is straight-line.
 pub unsafe fn fn_80a7ee20(this: usize) {
-    let sub_object = platform::read_u32(this + 0x548) as usize;
+    let sub_object = crate::game::layouts::DaEnIcicle::at(this as usize).unk_548() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
         (this + 0x548) as u32,
@@ -326,7 +326,7 @@ pub unsafe fn fn_80a7ee20(this: usize) {
 /// and the `mr r3,r31` + `bl` are literal; the `+0xD4` shape is exactly
 /// [`w134_class_slot2`].
 pub unsafe fn fn_80a7eca0(this: usize) {
-    if platform::read_u32(this + 0x61C) != 0 {
+    if crate::game::layouts::DaEnIcicle::at(this as usize).unk_61c() != 0 {
         w134_class_slot2(this, 0xD4, crate::platform::rel(W138_TOKEN_80B73338));
     }
     // observed: the thunk at 0x80A7E630 is `addi r3,r3,0x5FC` + `b 0x800944C0`;

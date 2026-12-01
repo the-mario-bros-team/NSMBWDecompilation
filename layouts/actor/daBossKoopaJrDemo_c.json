@@ -1,0 +1,44 @@
+{
+  "name": "daBossKoopaJrDemo_c",
+  "base": "dActorState_c",
+  "size": 1168,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3e4"
+    },
+    {
+      "offset": 1000,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3e8"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_408"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_470"
+    }
+  ]
+}

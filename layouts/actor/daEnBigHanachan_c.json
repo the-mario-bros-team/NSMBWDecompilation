@@ -1,0 +1,74 @@
+{
+  "name": "daEnBigHanachan_c",
+  "base": "dEn_c",
+  "size": 2360,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_77c"
+    },
+    {
+      "offset": 2344,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_928"
+    },
+    {
+      "offset": 2348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_92c"
+    },
+    {
+      "offset": 2356,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_934"
+    },
+    {
+      "offset": 2357,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_935"
+    }
+  ]
+}

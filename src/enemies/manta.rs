@@ -191,17 +191,17 @@ pub unsafe fn fn_806f1210(this: usize) {
     const TABLE: [f32; 6] = [0.6, -0.6, 0.88, 0.95, 1.02, 1.02];
 
     let selection = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let variant = platform::read_i32(this + 0x73C) as usize;
+    let variant = crate::game::layouts::DaManta::at(this as usize).unk_73c() as usize;
     let zero = platform::read_f32(crate::platform::rel(0x807C_C088));
 
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    platform::write_u32(this + 0x728, 0x10);
-    platform::write_f32(this + 0x6F4, *TABLE.get_unchecked(selection) / 16.0);
-    platform::write_f32(this + 0x6FC, zero);
-    platform::write_f32(this + 0x6F8, *TABLE.get_unchecked(2 + variant) / 16.0);
-    platform::write_u16(this + 0x744, 0);
+    crate::game::layouts::DaManta::at(this as usize).set_unk_728(0x10);
+    crate::game::layouts::DaManta::at(this as usize).set_unk_6f4(*TABLE.get_unchecked(selection) / 16.0);
+    crate::game::layouts::DaManta::at(this as usize).set_unk_6fc(zero);
+    crate::game::layouts::DaManta::at(this as usize).set_unk_6f8(*TABLE.get_unchecked(2 + variant) / 16.0);
+    crate::game::layouts::DaManta::at(this as usize).set_unk_744(0);
     crate::game::layouts::DBaseActor::at(this as usize).set_accel(zero);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-0.002);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0xED00 as u16) as i16);

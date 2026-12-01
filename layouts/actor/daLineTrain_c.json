@@ -1,0 +1,44 @@
+{
+  "name": "daLineTrain_c",
+  "base": "dActorState_c",
+  "size": 5016,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 4132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1024"
+    },
+    {
+      "offset": 4992,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1380"
+    },
+    {
+      "offset": 4996,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1384"
+    },
+    {
+      "offset": 5000,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1388"
+    },
+    {
+      "offset": 5005,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_138d"
+    }
+  ]
+}

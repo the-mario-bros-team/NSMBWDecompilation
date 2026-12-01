@@ -44,12 +44,12 @@ pub unsafe fn fn_80696ea0(this: usize) {
     abi_call1!(0x8006_CD40, this);
     fn_80696e00(this);
 
-    if platform::read_u8(this + 0x443) != 0 && platform::read_u8(this + 0x442) != 0xFF {
+    if crate::game::layouts::DaItemKey::at(this as usize).unk_443() != 0 && crate::game::layouts::DaItemKey::at(this as usize).unk_442() != 0xFF {
         abi_call4!(
             0x8007_77B0,
             platform::read_u32(0x8042_9DD0),
-            (platform::read_f32(this + 0x430) as i32 as u32) & 0xFFFF,
-            ((-platform::read_f32(this + 0x434)) as i32 as u32) & 0xFFFF,
+            (crate::game::layouts::DaItemKey::at(this as usize).unk_430() as i32 as u32) & 0xFFFF,
+            ((-crate::game::layouts::DaItemKey::at(this as usize).unk_434()) as i32 as u32) & 0xFFFF,
             crate::game::layouts::DActor::at(this as usize).layer() as u32
         );
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_B3A0));

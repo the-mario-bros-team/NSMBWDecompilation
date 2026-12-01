@@ -274,7 +274,7 @@ pub unsafe fn fn_80af16a0(this: usize) {
         call5(
             FN_80064610,
             60,
-            platform::read_u32(this + 0x68C) | ((slot as u32) << 16) | 0x2080,
+            crate::game::layouts::DaEnRedcoin::at(this as usize).unk_68c() | ((slot as u32) << 16) | 0x2080,
             record.as_ptr() as u32,
             0,
             0,

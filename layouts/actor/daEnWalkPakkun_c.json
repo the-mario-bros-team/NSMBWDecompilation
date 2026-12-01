@@ -1,0 +1,50 @@
+{
+  "name": "daEnWalkPakkun_c",
+  "base": "dEn_c",
+  "size": 1528,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5ac"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1488,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5d0"
+    },
+    {
+      "offset": 1490,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5d2"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5dc"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e0"
+    }
+  ]
+}

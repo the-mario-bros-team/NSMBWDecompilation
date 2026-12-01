@@ -39,13 +39,13 @@ use crate::game::worldmap::*;
 /// names in `0x8010B890`.
 pub unsafe fn fn_8010af70(this: usize) -> usize {
     platform::call0(FUN_8006C420);
-    platform::write_u32(this + 0x60, W97_VTABLE_803222F0 as u32);
-    platform::write_u32(this + 0x74, W97_TABLE_80322370 as u32);
-    platform::write_u32(this + 0x78, W97_TABLE_802FEAF8 as u32);
-    platform::write_u32(this + 0x7C, W97_TABLE_803223A0 as u32);
-    platform::write_u32(this + 0x80, W97_TABLE_803223B8 as u32);
-    platform::write_u32(this + 0x84, this as u32);
-    platform::write_u32(this + 0x88, 0);
+    platform::write_u32(this + crate::game::layouts::DGoalManager::OFFSET_VPTR, W97_VTABLE_803222F0 as u32);
+    crate::game::layouts::DGoalManager::at(this as usize).set_unk_74(W97_TABLE_80322370 as u32);
+    crate::game::layouts::DGoalManager::at(this as usize).set_unk_78(W97_TABLE_802FEAF8 as u32);
+    crate::game::layouts::DGoalManager::at(this as usize).set_unk_7c(W97_TABLE_803223A0 as u32);
+    crate::game::layouts::DGoalManager::at(this as usize).set_unk_80(W97_TABLE_803223B8 as u32);
+    crate::game::layouts::DGoalManager::at(this as usize).set_unk_84(this as u32);
+    crate::game::layouts::DGoalManager::at(this as usize).set_unk_88(0);
     platform::call4(
         FUN_8015FC90,
         (this + 0x8C) as u32,
@@ -53,7 +53,7 @@ pub unsafe fn fn_8010af70(this: usize) -> usize {
         (this + 0x7C) as u32,
         W97_STATE_TABLE_80374C90 as u32,
     );
-    platform::write_u32(this + 0x74, W97_TABLE_80322340 as u32);
+    crate::game::layouts::DGoalManager::at(this as usize).set_unk_74(W97_TABLE_80322340 as u32);
     platform::write_u32(W97_SDA_53BC, this as u32);
     this
 }
@@ -181,7 +181,7 @@ pub unsafe fn fn_8010b2c0(this: usize) {
         }
         slot += 1;
         if slot > 3 {
-            let owner = platform::read_u32(this + 0xB0) as usize;
+            let owner = crate::game::layouts::DGoalManager::at(this as usize).unk_b0() as usize;
             platform::write_u8(owner + 0x375, 1);
             let _ = vcall1(this + 0x74, 0x18, W97_STATE_80374CD0 as u32);
             return;
@@ -256,7 +256,7 @@ pub unsafe fn fn_8010b370(this: usize) {
 /// medium - the loop and its `slot == 1` skip are literal; the animation and
 /// state roles are inferred.
 pub unsafe fn fn_8010b420(this: usize) {
-    let owner = platform::read_u32(this + 0xB0) as usize;
+    let owner = crate::game::layouts::DGoalManager::at(this as usize).unk_b0() as usize;
     let mut slot = 0usize;
     let mut finished = true;
     loop {
@@ -302,7 +302,7 @@ pub unsafe fn fn_8010b420(this: usize) {
 /// medium - every store and call is literal; the flag/owner roles are
 /// inferred from the state handlers.
 pub unsafe fn fn_8010b570(this: usize) {
-    let owner = platform::read_u32(this + 0xB0) as usize;
+    let owner = crate::game::layouts::DGoalManager::at(this as usize).unk_b0() as usize;
     if platform::read_u8(owner + 0x376) != 0 {
         platform::call1(W97_FUN_8005C1A0, platform::read_u32(SDA_59EC_PTR));
         let player = platform::read_u32(W97_SDA_5358) as usize;

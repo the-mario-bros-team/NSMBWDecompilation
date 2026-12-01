@@ -173,6 +173,6 @@ pub unsafe fn fn_80651a60(this: usize) {
     // the original; the factory fills it.
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 5]);
     let created = fn_806514d0(this, scratch.as_mut_ptr() as usize, descriptor.as_ptr() as usize);
-    platform::write_u32(this + 0x3D8, created);
+    crate::game::layouts::DaBigHanaMgr::at(this as usize).set_unk_3d8(created);
     fn_80651830(this, descriptor.as_ptr() as usize);
 }

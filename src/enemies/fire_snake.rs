@@ -1133,27 +1133,24 @@ pub unsafe fn fn_80a58d70(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B2_CF08)));
 
     if grounded == 0 || crate::game::layouts::DEn::at(this as usize).timer_0() != 0 {
-        let mut step = read_i16(this + 0x1146).wrapping_add(0x200);
+        let mut step = (crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1146() as i16).wrapping_add(0x200);
         if step > 0x1800 {
             step = 0x1800;
         }
-        platform::write_u16(this + 0x1146, step as u16);
+        crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_1146(step as u16);
 
-        let mut amplitude = read_f32(this + 0x1148) + read_f32(crate::platform::rel(0x80B2_D018));
+        let mut amplitude = crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1148() + read_f32(crate::platform::rel(0x80B2_D018));
         if amplitude > read_f32(crate::platform::rel(0x80B2_CFD8)) {
             amplitude = read_f32(crate::platform::rel(0x80B2_CFD8));
         }
-        write_f32(this + 0x1148, amplitude);
-        platform::write_u16(
-            this + 0x1144,
-            read_i16(this + 0x1144).wrapping_add(read_i16(this + 0x1146)) as u16,
-        );
+        crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_1148(amplitude);
+        crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_1144((crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1144() as i16).wrapping_add(crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1146() as i16) as u16);
 
-        let phase = (read_i16(this + 0x1144) as u16) as f32 * read_f32(crate::platform::rel(0x80B2_CFE8));
+        let phase = ((crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1144() as i16) as u16) as f32 * read_f32(crate::platform::rel(0x80B2_CFE8));
         let sine = w147_sin16(phase);
         let mut tilt = crate::game::layouts::DBaseActor::at(this as usize).scale().y() - read_f32(crate::platform::rel(0x80B2_D01C));
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(tilt);
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x114C) + read_f32(this + 0x1148) * sine);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnFireSnake::at(this as usize).unk_114c() + crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1148() * sine);
         if tilt < read_f32(crate::platform::rel(0x80B2_D020)) {
             tilt = read_f32(crate::platform::rel(0x80B2_D020));
             crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(tilt);
@@ -1165,6 +1162,6 @@ pub unsafe fn fn_80a58d70(this: usize) {
         }
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(scale);
     } else {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x114C));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnFireSnake::at(this as usize).unk_114c());
     }
 }

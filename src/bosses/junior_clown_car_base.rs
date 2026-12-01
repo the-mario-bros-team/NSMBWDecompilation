@@ -79,7 +79,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         S_KOOPAJR_CLOWN_A223 as u32,
         S_KOOPAJR_BRRES_A223 as u32,
     );
-    write_u32(this + 0x540, model);
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_540(model);
     let handle = platform::call2(
         J3D_LOAD_ANM,
         (this + 0x540) as u32,
@@ -95,7 +95,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         1,
         0,
     );
-    let mut holder = read_u32(this + 0x548) as usize;
+    let mut holder = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_548() as usize;
     let mut matched = false;
     if holder != 0 {
         let mut type_word = crate::platform::GuestLocal::<u32>::new( W62_EFFECT_TYPE as u32);
@@ -164,7 +164,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         (this + 0x540) as u32,
         S_FACE_A223 as u32,
     );
-    write_u32(this + 0x5E8, face);
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_5e8(face);
     let mut face_pair = crate::platform::GuestLocal::new( [handle, face]);
     let face_pair_ptr = face_pair.as_mut_ptr() as u32;
     platform::call6(
@@ -176,7 +176,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         0,
         1,
     );
-    let mut face_single = crate::platform::GuestLocal::new( [read_u32(this + 0x5E8)]);
+    let mut face_single = crate::platform::GuestLocal::new( [crate::game::layouts::DEnJrClownBase::at(this as usize).unk_5e8()]);
     platform::call5(
         W104_ANM_ATTACH,
         (this + 0x5EC) as u32,
@@ -185,7 +185,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         0,
         1,
     );
-    let vtable = read_u32(this + 0x544) as usize;
+    let vtable = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_544() as usize;
     platform::call2(
         read_u32(vtable + 0x18) as usize,
         (this + 0x544) as u32,
@@ -199,7 +199,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         (this + 0x540) as u32,
         S_FACE_A223 as u32,
     );
-    write_u32(this + 0x618, face2);
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_618(face2);
     let mut face2_pair = crate::platform::GuestLocal::new( [handle, face2]);
     let face2_pair_ptr = face2_pair.as_mut_ptr() as u32;
     platform::call5(
@@ -210,7 +210,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         (this + 0x524) as u32,
         0,
     );
-    let mut face2_single = crate::platform::GuestLocal::new( [read_u32(this + 0x618)]);
+    let mut face2_single = crate::platform::GuestLocal::new( [crate::game::layouts::DEnJrClownBase::at(this as usize).unk_618()]);
     platform::call4(
         FN_80167D60_A223,
         (this + 0x61C) as u32,
@@ -218,7 +218,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         face2_single.as_mut_ptr() as u32,
         1,
     );
-    let vtable2 = read_u32(this + 0x544) as usize;
+    let vtable2 = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_544() as usize;
     platform::call2(
         read_u32(vtable2 + 0x18) as usize,
         (this + 0x544) as u32,
@@ -243,7 +243,7 @@ pub unsafe fn fn_800a3100(this: usize) {
         0,
         1,
     );
-    let vtable3 = read_u32(this + 0x544) as usize;
+    let vtable3 = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_544() as usize;
     platform::call2(
         read_u32(vtable3 + 0x18) as usize,
         (this + 0x544) as u32,
@@ -743,14 +743,14 @@ pub unsafe fn fn_800a4740(this: usize) {
 /// # Confidence
 /// high - the `lwzu` and the three-instruction toggle are literal.
 pub unsafe fn fn_800a4ac0(this: usize) {
-    let index = read_u32(this + 0x78C) as usize;
+    let index = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_78c() as usize;
     let record = this + index * 0x114 + 0x798;
     let vtable = read_u32(record) as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, record as u32);
 
-    let next = read_u32(this + 0x78C).wrapping_add(1);
+    let next = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_78c().wrapping_add(1);
     let sign = next >> 31;
-    write_u32(this + 0x78C, ((next & 1) ^ sign).wrapping_sub(sign));
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_78c(((next & 1) ^ sign).wrapping_sub(sign));
 }
 
 // ---------------------------------------------------------------------------
@@ -782,7 +782,7 @@ pub unsafe fn fn_800a4ac0(this: usize) {
 /// high - three statements, all observed.
 pub unsafe fn fn_800a4c10(this: usize) -> u32 {
     let mut idle = 0;
-    if read_u32(this + 0xD2C) == 0 && read_u32(this + 0x74C) == 0 {
+    if crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d2c() == 0 && crate::game::layouts::DEnJrClownBase::at(this as usize).unk_74c() == 0 {
         idle = 1;
     }
     idle
@@ -848,12 +848,12 @@ pub unsafe fn fn_800a4c10(this: usize) -> u32 {
 /// every branch condition were read from the code bytes; the state names are
 /// descriptive only.
 pub unsafe fn fn_800a5210(this: usize) {
-    write_u8(this + 0x794, 0);
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_794(0);
 
-    if read_u8(this + 0xD29) != 0 {
-        write_u32(this + 0xD38, 0);
-        write_u32(this + 0xD3C, 30);
-        write_u32(this + 0x788, 1);
+    if crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d29() != 0 {
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d38(0);
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d3c(30);
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_788(1);
         platform::call1(0x800A_4990, this as u32);
     }
 
@@ -865,31 +865,31 @@ pub unsafe fn fn_800a5210(this: usize) {
             - read_f64(W223B_D_SIGNED_BIAS)) as f32
     };
 
-    let state = read_u32(this + 0xD38);
+    let state = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d38();
     if state == 0 {
         let variant = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let step = read_u8(W223B_STEP_TABLE + variant) as i8 as i32;
-        let next_timer = (read_u32(this + 0xD3C) as i32).wrapping_sub(1);
+        let next_timer = (crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d3c() as i32).wrapping_sub(1);
 
-        let delta = read_u16(this + 0xD14) as i16 as i32;
+        let delta = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d14() as i16 as i32;
         let accumulator = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32).wrapping_add(delta);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((accumulator as u16) as i16);
-        write_u32(this + 0xD3C, next_timer as u32);
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d3c(next_timer as u32);
 
         // observed: the table byte is sign-extended, converted and multiplied
         // by 8192.0f, then truncated through `fctiwz`.
         let angle = signed_to_f32(step) * read_f32(W223B_F_ANGLE_STEP);
-        write_u16(this + 0xD14, (angle as i32) as u16);
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d14((angle as i32) as u16);
 
         if next_timer < 1 {
-            write_u32(this + 0xD38, 1);
+            crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d38(1);
         }
     } else if state == 1 {
         let decayed =
-            signed_to_f32(read_u16(this + 0xD14) as i16 as i32) * read_f32(W223B_F_ANGLE_DECAY);
-        write_u16(this + 0xD14, (decayed as i32) as u16);
+            signed_to_f32(crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d14() as i16 as i32) * read_f32(W223B_F_ANGLE_DECAY);
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d14((decayed as i32) as u16);
 
-        let stored = read_u16(this + 0xD14) as i16;
+        let stored = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d14() as i16;
         let mut reach = signed_to_f32(stored as i32);
         if reach <= read_f32(W223B_F_ZERO) {
             reach = -reach;
@@ -909,20 +909,17 @@ pub unsafe fn fn_800a5210(this: usize) {
         } else {
             read_f32(W223B_F_ONE)
         };
-        write_u16(
-            this + 0xD14,
-            (f64::from(sign) * f64::from(magnitude)) as i32 as u16,
-        );
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d14((f64::from(sign) * f64::from(magnitude)) as i32 as u16);
 
         let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         platform::call1(read_u32(vtable + 0x370) as usize, this as u32);
 
-        if (read_u16(this + 0xD14) as i16) < 0xB01 {
-            write_u32(this + 0xD38, state + 1);
+        if (crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d14() as i16) < 0xB01 {
+            crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d38(state + 1);
         }
     } else {
-        write_u8(this + 0x794, 1);
-        write_u32(this + 0x788, 0);
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_794(1);
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_788(0);
     }
 
     platform::call1(0x800A_4B20, this as u32);
@@ -990,7 +987,7 @@ pub unsafe fn fn_800a62f0(this: usize) {
     let set_state = read_u32(vtable + 0x378) as usize;
     platform::call2(set_state, this as u32, u32::from(child_state != 0));
 
-    write_f32(this + 0x76C, read_f32(W223B_F_32) + read_f32(this + 0x754));
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_76c(read_f32(W223B_F_32) + crate::game::layouts::DEnJrClownBase::at(this as usize).unk_754());
 
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
@@ -1070,7 +1067,7 @@ pub unsafe fn fn_800a4990(this: usize) {
     let refresh = crate::platform::guest_fn!(W223C_SPIN_REFRESH, fn(u32));
     refresh(this as u32);
 
-    let mut object = (this + read_u32(this + 0x78c) as usize * 0x114 + 0x798) as u32;
+    let mut object = (this + crate::game::layouts::DEnJrClownBase::at(this as usize).unk_78c() as usize * 0x114 + 0x798) as u32;
     let object_vtable = read_u32(object as usize) as usize;
     platform::call6(
         read_u32(object_vtable + 0xa0) as usize,
@@ -1083,7 +1080,7 @@ pub unsafe fn fn_800a4990(this: usize) {
     );
 
     let kind = platform::call1(read_u32(vtable + 0x3a8) as usize, this as u32);
-    object = (this + read_u32(this + 0x78c) as usize * 0x114 + 0x798) as u32;
+    object = (this + crate::game::layouts::DEnJrClownBase::at(this as usize).unk_78c() as usize * 0x114 + 0x798) as u32;
     let object_vtable = read_u32(object as usize) as usize;
     platform::call3(
         read_u32(object_vtable + 0x30) as usize,
@@ -1126,7 +1123,7 @@ pub unsafe fn fn_800a4990(this: usize) {
 /// # Confidence
 /// high - the three arms and the float compare are literal.
 pub unsafe fn fn_800a4df0(this: usize) -> u32 {
-    let index = read_i32(this + 0xd10);
+    let index = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_d10();
     if index < 0 {
         return 0;
     }
@@ -1194,9 +1191,9 @@ pub unsafe fn fn_800a65e0(this: usize) {
 
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let value_of = crate::platform::guest_fn!(read_u32(vtable + 0x384) as usize, fn(u32) -> f64);
-    write_f32(this + 0x774, value_of(this as u32) as f32);
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_774(value_of(this as u32) as f32);
 
-    let below = read_f32(this + 0x750) <= crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let below = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_750() <= crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let flag = if below { 1u32 } else { 0u32 };
     crate::game::layouts::DActor::at(this as usize).set_facing(flag as u8);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W84_VARIANT_TABLE + flag as usize * 4));
@@ -1292,11 +1289,8 @@ pub unsafe fn fn_800a43e0(this: usize) {
     if depth > threshold {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(depth * factor);
     }
-    let counter = read_u16(this + 0x744) as i16 as f32;
-    write_u16(
-        this + 0x744,
-        (counter * read_f32(F_STEP_802F0810_D)) as i32 as u16,
-    );
+    let counter = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_744() as i16 as f32;
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_744((counter * read_f32(F_STEP_802F0810_D)) as i32 as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -1333,8 +1327,8 @@ pub unsafe fn fn_800a43e0(this: usize) {
 /// # Confidence
 /// high - both stores and the destination are literal.
 pub unsafe fn fn_800a5440(this: usize) {
-    write_u32(this + 0xD38, 2);
-    write_u32(this + 0x788, 0);
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d38(2);
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_788(0);
     platform::call1(0x800A_4AC0, this as u32);
 }
 
@@ -1655,20 +1649,20 @@ pub unsafe fn fn_800a3d30(this: usize) {
     } else {
         mask = (rounded_one as i32 + 1) as u32;
     }
-    let mut angle = read_f32(this + 0x73C);
+    let mut angle = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_73c();
     if angle <= read_f32(W223_F_ZERO) {
         angle = -angle;
     }
     let int_angle = angle as i32;
-    let mut speed = read_f32(this + 0x740);
+    let mut speed = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_740();
     if speed <= read_f32(W223_F_ZERO) {
         speed = -speed;
     }
     if speed > read_f32(W223_F_ONE) {
-        let pending = read_f32(this + 0x73C);
-        let rate = read_f32(this + 0x740);
-        write_f32(this + 0x73C, pending + rate);
-        write_f32(this + 0x740, rate * read_f32(W223_F_DECAY));
+        let pending = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_73c();
+        let rate = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_740();
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_73c(pending + rate);
+        crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_740(rate * read_f32(W223_F_DECAY));
         return;
     }
     let quotient = int_angle / 180;
@@ -1680,7 +1674,7 @@ pub unsafe fn fn_800a3d30(this: usize) {
         return;
     }
     let period = read_f32(W223_F_180);
-    let ratio = read_f32(this + 0x73C) / period;
+    let ratio = crate::game::layouts::DEnJrClownBase::at(this as usize).unk_73c() / period;
     let whole = if ratio < read_f32(W223_F_ZERO) {
         ratio as i32 - 1
     } else {
@@ -1740,7 +1734,7 @@ pub unsafe fn fn_800a4150(this: usize, position: usize) {
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x37C) as usize, this as u32);
     platform::call1(FN_800A4740_F, this as u32);
-    write_u8(this + 0xD28, 1);
+    crate::game::layouts::DEnJrClownBase::at(this as usize).set_unk_d28(1);
 }
 
 // ---------------------------------------------------------------------------

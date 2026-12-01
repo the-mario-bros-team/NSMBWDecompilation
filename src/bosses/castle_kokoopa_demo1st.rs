@@ -179,7 +179,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
     let slots = count as usize;
     let step = platform::read_f32(crate::platform::rel(0x807C_8F58))
         / (platform::read_f32(crate::platform::rel(0x807C_8FA0)) + count as f32);
-    let base = platform::read_f32(this + 0x3EC)
+    let base = crate::game::layouts::DaCastleKokoopaDemo1st::at(this as usize).unk_3ec()
         - platform::read_f32(crate::platform::rel(0x807C_8F58)) * platform::read_f32(crate::platform::rel(0x807C_8F94));
     let near = platform::read_f32(crate::platform::rel(0x807C_8F54)); // 24.0
     let target = platform::read_f32(crate::platform::rel(0x807C_8F60)); // 2.5
@@ -250,7 +250,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
                                 cell,
                                 (smoothed.as_ptr() as *const f32) as u32
                             );
-                            if platform::read_i32(this + 0x410) == 2 && *smoothed == target {
+                            if crate::game::layouts::DaCastleKokoopaDemo1st::at(this as usize).unk_410() == 2 && *smoothed == target {
                                 platform::write_i32(state, platform::read_i32(state) + 1);
                             }
                         }
@@ -328,7 +328,7 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
         }
 
         let mut alive = 0u32;
-        let left_limit = platform::read_f32(this + 0x3E8) - plane;
+        let left_limit = crate::game::layouts::DaCastleKokoopaDemo1st::at(this as usize).unk_3e8() - plane;
         let height = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
         let state_address = this + 0x41C + index as usize * 4;
         let state = platform::read_u32(state_address);

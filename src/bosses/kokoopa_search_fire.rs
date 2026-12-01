@@ -182,12 +182,12 @@ pub unsafe fn fn_806b9a30(this: usize) {
     abi_call3!(
         0x8015_F4F0,
         this + 0x47E,
-        platform::read_u16(this + 0x47C) as i16 as i32,
+        crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_47c() as i16 as i32,
         target_angle as i32
     );
 
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_AC50));
-    let angle = platform::read_u16(this + 0x47E);
+    let angle = crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_47e();
     let radius = crate::game::layouts::DBaseActor::at(this as usize).forward_speed();
     let cosine = f32_of_f32(0x8023_7C40, angle as f32 * inverse256);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(radius * cosine);
@@ -195,33 +195,33 @@ pub unsafe fn fn_806b9a30(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(radius * sine);
 
     abi_call1!(0x8006_CD40, this);
-    if platform::read_i32(this + 0x470) > 0 {
-        platform::write_u32(this + 0x470, platform::read_u32(this + 0x470).wrapping_sub(1));
+    if (crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_470() as i32) > 0 {
+        crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_470(crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_470().wrapping_sub(1));
         fn_806b96f0(this);
     }
     fn_806b96c0(this);
 
     if fn_806b94e0(this) == 0 {
-        let remaining = platform::read_i32(this + 0x480) - 1;
-        platform::write_u32(this + 0x480, remaining as u32);
+        let remaining = (crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_480() as i32) - 1;
+        crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_480(remaining as u32);
         if remaining < 1 {
             vmethod0(this, 0xE4);
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_C700));
         } else {
             let period = abi_call1!(crate::platform::rel(0x80C3_DFB0), global) as i32;
             if remaining % period == 0 {
-                let selector = platform::read_u32(this + 0x484);
+                let selector = crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_484();
                 // observed: `lbz` of the main.dol bitmask at 0x80429CA8.
                 let mask = platform::read_u8(0x8042_9CA8) as u32;
                 if abi_call1!(0x8005_F900, selector) == 0
                     || (mask & (1u32 << (selector & 0xFF))) == 0
                 {
-                    platform::write_u32(this + 0x484, fn_806b9740(this));
+                    crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_484(fn_806b9740(this));
                 }
-                if platform::read_u32(this + 0x484) < 4 {
+                if crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_484() < 4 {
                     // unknown: 0x806B9800 is the untranslated next-angle picker;
                     // its result is stored as a halfword.
-                    platform::write_u16(this + 0x47C, abi_call1!(crate::platform::rel(0x806B_9800), this) as u16);
+                    crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_47c(abi_call1!(crate::platform::rel(0x806B_9800), this) as u16);
                 }
             }
         }

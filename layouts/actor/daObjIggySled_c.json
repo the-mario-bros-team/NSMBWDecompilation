@@ -1,0 +1,50 @@
+{
+  "name": "daObjIggySled_c",
+  "base": "dEn_c",
+  "size": 2088,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_704"
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_708"
+    },
+    {
+      "offset": 1804,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70c"
+    },
+    {
+      "offset": 2080,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_820"
+    }
+  ]
+}

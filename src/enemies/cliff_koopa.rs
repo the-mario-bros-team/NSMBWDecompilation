@@ -521,6 +521,6 @@ pub unsafe fn fn_80a600b0(this: usize) {
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
         let mode = platform::read_u32(crate::platform::rel(W133_TABLE_80B2D230) + flipped as usize * 4);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
-        platform::write_u8(this + 0x5B8, mode as u8);
+        crate::game::layouts::DaEnGakeNoko::at(this as usize).set_unk_5b8(mode as u8);
     }
 }

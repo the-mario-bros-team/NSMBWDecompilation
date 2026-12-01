@@ -1,0 +1,20 @@
+{
+  "name": "daEnBigMet_c",
+  "base": "dEn_c",
+  "size": 1944,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1936,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_790"
+    }
+  ]
+}

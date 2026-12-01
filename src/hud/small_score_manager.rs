@@ -32,7 +32,7 @@ use crate::game::worldmap::*;
 /// high - all stores and both array initialisers are literal.
 pub unsafe fn fn_8010ca00(this: usize) -> usize {
     platform::call0(FUN_8006C420);
-    platform::write_u32(this + 0x60, W92_DATA_80322830 as u32);
+    platform::write_u32(this + crate::game::layouts::DSmallScoreManager::OFFSET_VPTR, W92_DATA_80322830 as u32);
     platform::call1(W92_FUN_80006AA0, (this + 0x74) as u32);
     platform::call5(
         FUN_802DC9A0,
@@ -127,7 +127,7 @@ pub unsafe fn fn_8010ca90(this: usize, free_base: i32) -> usize {
 /// medium - the stores and the wrap are literal; the two floats are inferred
 /// to be fade values.
 pub unsafe fn fn_8010cef0(this: usize) {
-    let index = platform::read_u32(this + 0x4A10) as usize;
+    let index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a10() as usize;
     let record = this + index * 0x224;
     platform::call1(W92_FUN_80015CE0, (record + 0x148) as u32);
     let value = if call0_u32(W92_FUN_801DD1D0) == 0 {
@@ -138,9 +138,9 @@ pub unsafe fn fn_8010cef0(this: usize) {
     platform::write_f32(record + 0x304, value);
     platform::write_f32(record + 0x308, value);
     let next = index + 1;
-    platform::write_u32(this + 0x4A10, next as u32);
+    crate::game::layouts::DSmallScoreManager::at(this as usize).set_unk_4a10(next as u32);
     if next > 0x1D {
-        platform::write_u32(this + 0x4A10, 0);
+        crate::game::layouts::DSmallScoreManager::at(this as usize).set_unk_4a10(0);
     }
 }
 
@@ -168,7 +168,7 @@ pub unsafe fn fn_8010cef0(this: usize) {
 /// medium - the scan, stores and constants are literal; the fade role is
 /// inferred from the neighbouring [`fn_8010cef0`].
 pub unsafe fn fn_8010cfa0(this: usize) {
-    let mut index = platform::read_u32(this + 0x4A14) as usize;
+    let mut index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a14() as usize;
     let record = loop {
         if index > 3 {
             return;
@@ -178,7 +178,7 @@ pub unsafe fn fn_8010cfa0(this: usize) {
             break candidate;
         }
         index += 1;
-        platform::write_u32(this + 0x4A14, index as u32);
+        crate::game::layouts::DSmallScoreManager::at(this as usize).set_unk_4a14(index as u32);
     };
     platform::call1(W92_FUN_80015CE0, (record + 0x4180) as u32);
     platform::write_u8(record + 0x439C, 1);

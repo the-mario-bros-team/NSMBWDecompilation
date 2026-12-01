@@ -274,7 +274,7 @@ pub unsafe fn fn_80b06120(actor: usize) {
 /// and the two state words are literal; the closed `for` reproduces the
 /// original's `i < *(s32 *)(this+0x2B34)` loop.
 pub unsafe fn fn_80b058a0(this: usize) {
-    let rail = platform::read_u32(this + 0x2B1C);
+    let rail = crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b1c();
     let probed_left = fn_80b04680(this + 0x540, rail as usize);
     let probed_right = fn_80b04680(this + 0x6FC, rail as usize);
 
@@ -282,8 +282,8 @@ pub unsafe fn fn_80b058a0(this: usize) {
     let mut advanced_right = 0u32;
     if probed_left != 0 || probed_right != 0 {
         // observed: the payload pointer is re-read for each advance.
-        advanced_left = fn_80b04740(this + 0x540, platform::read_u32(this + 0x2B1C) as usize);
-        advanced_right = fn_80b04740(this + 0x6FC, platform::read_u32(this + 0x2B1C) as usize);
+        advanced_left = fn_80b04740(this + 0x540, crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b1c() as usize);
+        advanced_right = fn_80b04740(this + 0x6FC, crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b1c() as usize);
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -300,12 +300,12 @@ pub unsafe fn fn_80b058a0(this: usize) {
         );
         fn_80b054d0(this);
 
-        let cap = platform::read_i32(this + 0x2B38);
-        let mut count = platform::read_i32(this + 0x2B34) + 1;
-        platform::write_i32(this + 0x2B34, count);
+        let cap = crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b38();
+        let mut count = crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b34() + 1;
+        crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b34(count);
         if count > cap {
             count = cap;
-            platform::write_i32(this + 0x2B34, count);
+            crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b34(count);
         }
 
         let word = platform::read_u32(this + 4);
@@ -331,7 +331,7 @@ pub unsafe fn fn_80b058a0(this: usize) {
     }
 
     if advanced_left != 0 || advanced_right != 0 {
-        let parameter = platform::read_u32(this + 0x2B28) as usize;
+        let parameter = crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b28() as usize;
         let parameter_vtable = platform::read_u32(parameter) as usize;
         let found = call2(
             platform::read_u32(parameter_vtable + 0x10) as usize,
@@ -391,7 +391,7 @@ pub unsafe fn fn_80b05740(this: usize) {
     fn_80b04120(this + 0x6FC);
     fn_80b04120(this + 0x8B8);
 
-    let segments = platform::read_i32(this + 0x2B18);
+    let segments = crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() as i32;
     let mut i = 1;
     while i < segments {
         fn_80b04120(this + 0xA70 + (i as usize - 1) * 0x1B8);
@@ -403,19 +403,16 @@ pub unsafe fn fn_80b05740(this: usize) {
     // observed: `fctiwz` on `16.0 / divisor`; `16.0/1.4` truncates to 11.
     let step = (read_f32(crate::platform::rel(0x80B3_1A74)) / divisor) as i32;
 
-    platform::write_u32(this + 0x5FC, platform::read_u32(this + 0x5E4));
-    platform::write_u32(this + 0x600, platform::read_u32(this + 0x5E8));
-    platform::write_u32(this + 0x604, platform::read_u32(this + 0x5EC));
-    platform::write_u32(this + 0x7B8, platform::read_u32(this + 0x7A0));
-    platform::write_u32(this + 0x7BC, platform::read_u32(this + 0x7A4));
-    platform::write_u32(this + 0x7C0, platform::read_u32(this + 0x7A8));
-    platform::write_i32(this + 0x2B34, 0);
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_5fc(crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_5e4());
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_600(crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_5e8());
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_604(crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_5ec());
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_7b8(crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_7a0());
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_7bc(crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_7a4());
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_7c0(crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_7a8());
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b34(0);
 
     let frame = call2_ret_f32(W150_FN_80166360, (this + 0x588) as u32, 0);
-    platform::write_i32(
-        this + 0x2B38,
-        (frame as f64 / (step as f32) as f64) as i32,
-    );
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b38((frame as f64 / (step as f32) as f64) as i32);
 }
 
 // --- 136b.10 `0x80B05A80` `daEnSnakeBlock_c` clip binder ---------------------
@@ -454,7 +451,7 @@ pub unsafe fn fn_80b05a80(this: usize) {
     call3_f64(FN_80166310, read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64, (this + 0x744) as u32, 0);
 
     let mut k = 0u32;
-    while k < platform::read_u32(this + 0x2B18) {
+    while k < crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() {
         let segment = this + 0x8B8 + k as usize * 0x1B8;
         fn_80b04120(segment);
         call3_f64(
@@ -466,10 +463,7 @@ pub unsafe fn fn_80b05a80(this: usize) {
         k += 1;
     }
 
-    platform::write_u16(
-        this + 0x2B24,
-        platform::read_u32(this + 0x2B18).wrapping_add(60) as u16,
-    );
+    crate::game::layouts::DaEnSnakeBlock::at(this as usize).set_unk_2b24(crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18().wrapping_add(60) as u16);
 }
 
 // --- 136c.1 `0x80B05B80` snake-block binder without the timer ----------------
@@ -506,7 +500,7 @@ pub unsafe fn fn_80b05b80(this: usize) {
     call3_f64(FN_80166310, read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64, (this + 0x744) as u32, 0);
 
     let mut k = 0u32;
-    while k < platform::read_u32(this + 0x2B18) {
+    while k < crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() {
         let segment = this + 0x8B8 + k as usize * 0x1B8;
         fn_80b04120(segment);
         call3_f64(

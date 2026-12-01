@@ -143,7 +143,7 @@ pub unsafe fn fn_80acc520(this: usize) {
         0,
     );
 
-    let vtable = platform::read_u32(this + 0x548) as usize;
+    let vtable = crate::game::layouts::DaEnMouse::at(this as usize).unk_548() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x548) as u32);
     call1(W130_FN_8006CDE0, this as u32);
     call1(W130_FN_800955F0, this as u32);
@@ -162,10 +162,10 @@ pub unsafe fn fn_80acc520(this: usize) {
     let flag = call1(W130_FN_80070CB0, (this + 0x1EC) as u32);
     call2(crate::platform::rel(W130_FN_80ACAE70), this as u32, flag);
     if flag != 0 {
-        let counter = platform::read_u16(this + 0x5D4);
+        let counter = crate::game::layouts::DaEnMouse::at(this as usize).unk_5d4();
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W130_DAT_80B306B0)));
         if counter != 0xFFFF {
-            platform::write_u16(this + 0x5D4, counter + 1);
+            crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d4(counter + 1);
         }
     }
     call2(
@@ -489,7 +489,7 @@ pub unsafe fn fn_80acc8f0(this: usize) {
         return;
     }
 
-    let other = fn_80acb000(platform::read_u32(this + 0x5C0) as usize) as usize;
+    let other = fn_80acb000(crate::game::layouts::DaEnMouse::at(this as usize).unk_5c0() as usize) as usize;
     if other == 0 {
         return;
     }
@@ -532,7 +532,7 @@ pub unsafe fn fn_80acc8f0(this: usize) {
         }
     }
 
-    if platform::read_u8(this + 0x5D7) != platform::read_u8(other + 0x5D7) {
+    if crate::game::layouts::DaEnMouse::at(this as usize).unk_5d7() != platform::read_u8(other + 0x5D7) {
         call5_f64x2(
             crate::platform::rel(0x80AC_ADD0),
             read_f32(crate::platform::rel(W145_F32_80B30648)) as f64,
@@ -572,14 +572,11 @@ pub unsafe fn fn_80acc8f0(this: usize) {
 
     let facing = crate::game::layouts::DActor::at(this as usize).facing();
     let mask = 0x15u32 << facing;
-    platform::write_u8(
-        this + 0x5D6,
-        if platform::read_u32(this + 0x274) & mask == 0 {
+    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d6(if platform::read_u32(this + 0x274) & mask == 0 {
             0
         } else {
             1
-        },
-    );
+        });
 
     if clamped {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);

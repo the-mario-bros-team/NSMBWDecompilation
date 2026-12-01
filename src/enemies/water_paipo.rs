@@ -75,12 +75,12 @@ pub unsafe fn fn_80b22750(this: usize) {
     call1(FN_8006CD90, this as u32);
     call1(FN_800955F0, this as u32);
 
-    let angle = platform::read_u16(this + 0x550).wrapping_add(0x300);
-    platform::write_u16(this + 0x550, angle);
+    let angle = crate::game::layouts::DaEnWaterPaipo::at(this as usize).unk_550().wrapping_add(0x300);
+    crate::game::layouts::DaEnWaterPaipo::at(this as usize).set_unk_550(angle);
 
     // observed: `psq_l f1,0(r1+0xA),qr3,W=1` re-reads the halfword just stored;
     // `GQR3 = 0x00050005` makes it `(f32)(u16)` with scale 1.
-    let widened = platform::read_u16(this + 0x550) as f32;
+    let widened = crate::game::layouts::DaEnWaterPaipo::at(this as usize).unk_550() as f32;
     let warped = call1_f64_ret_f64(FN_80237BD0, (read_f32(crate::platform::rel(0x80B3_2874)) * widened) as f64);
 
     let stage = platform::read_u32(0x8042_9DD0) as usize;

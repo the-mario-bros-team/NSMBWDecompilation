@@ -45,7 +45,7 @@ pub unsafe fn fn_80a107b0(this: usize) {
         read_f32(crate::platform::rel(EN85_FLOAT_80B2ADAC)),
         platform::read_u32(crate::platform::rel(EN85_WORD_80B2ADB0)) as f32,
     ];
-    let count = platform::read_i32(this + 0x540) + 1;
+    let count = (crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32) + 1;
     let mut segment = this + 0x544;
     let mut index = 0i32;
     while index < count {
@@ -108,7 +108,7 @@ pub unsafe fn fn_80a107b0(this: usize) {
 pub unsafe fn fn_80a10880(this: usize) {
     // observed: `lwz r12,0x544(r3)` / `lwz r12,0x2C(r12)` / `mtspr CTR` /
     // `bctrl` with r3 = this+0x544 and r4 = 0.
-    let trail = platform::read_u32(this + 0x544) as usize;
+    let trail = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_544() as usize;
     let slot = platform::read_u32(trail + 0x2C) as usize;
     let slot_result = call2(slot, (this + 0x544) as u32, 0);
 
@@ -135,14 +135,14 @@ pub unsafe fn fn_80a10880(this: usize) {
     }
 
     // observed: three `lfs`/`stfs` pairs copying +0xAC/B0/B4 to +0x5C4/5C8/5CC.
-    platform::write_u32(this + 0x5C4, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
-    platform::write_u32(this + 0x5C8, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
-    platform::write_u32(this + 0x5CC, crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
+    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5c4(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
+    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5c8(crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
+    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_5cc(crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
     let _ = call1(crate::platform::rel(W156_FN_80A10410), this as u32);
 
     // observed: `lwz r3,0x92C` then `lfs f3,0(r3)` / `lfs f2,0x1C(r3)` /
     // `lfs f1,4(r3)` / `lfs f0,0x20(r3)` / two `fsubs` / `bl 0x801611C0`.
-    let ring = platform::read_u32(this + 0x92C) as usize;
+    let ring = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_92c() as usize;
     let dy = read_f32(ring + 4) - read_f32(ring + 0x20);
     let dx = read_f32(ring) - read_f32(ring + 0x1C);
     let mut angle = w156_call_ff(FN_801611C0, dy, dx) as u16 as i16;
@@ -155,14 +155,14 @@ pub unsafe fn fn_80a10880(this: usize) {
 
     // observed: `lbz r0,0x935` / `stb r0,0x934`; `lfs f1,0(r31)` = 0.0f stored
     // as the probe output seed.
-    platform::write_u8(this + 0x934, platform::read_u8(this + 0x935));
+    crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_934(crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_935());
     let mut probe = crate::platform::GuestLocal::new( read_f32(crate::platform::rel(W156_F32_80B2AD90)));
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(W156_F32_80B2AE5C));
     let layer = crate::game::layouts::DActor::at(this as usize).layer() as u32;
     // observed: `bl 0x80075270` / `cmpwi r3,0` / `beq`.
     if w156_call_ffuu(FN_80075270, x, y, layer, ((probe.as_mut_ptr() as *mut f32)) as u32) == 0 {
-        platform::write_u8(this + 0x935, 0);
+        crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_935(0);
         let _ = w156_call_ffuu(
             W156_FN_80075560,
             x,
@@ -171,12 +171,12 @@ pub unsafe fn fn_80a10880(this: usize) {
             ((probe.as_mut_ptr() as *mut f32)) as u32,
         );
     } else {
-        platform::write_u8(this + 0x935, 1);
+        crate::game::layouts::DaEnBigHanachan::at(this as usize).set_unk_935(1);
     }
 
     // observed: `lbz r3,0x935` / `lbz r0,0x934` / `cmp` / `beq` skip, then
     // `lfs f2,8(r1)` / `fcmpo cr0,f2,f0` against 0.0f / `bge` skip.
-    if platform::read_u8(this + 0x935) != platform::read_u8(this + 0x934)
+    if crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_935() != crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_934()
         && *probe < read_f32(crate::platform::rel(W156_F32_80B2AD90))
     {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -223,14 +223,14 @@ pub unsafe fn fn_80a10880(this: usize) {
     // observed: `lwz r30,0x77C(r28)` / `li r29,0` / loop test
     // `cmp r29,*(0x540)` / `blt`.
     let per_node = read_f32(crate::platform::rel(W156_F32_80B2AD9C));
-    let mut node = platform::read_u32(this + 0x77C) as usize;
-    let node_count = platform::read_u32(this + 0x540) as i32;
+    let mut node = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_77c() as usize;
+    let node_count = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32;
     let mut index = 0i32;
     while index < node_count {
         // observed: `lwz r3,0x928` / `addi r0,r29,1` / `xoris r0,r0,0x8000` /
         // `lfd f0,0x68` / `fsubs f0,f0,f30` / `fmuls f0,f31,f0`.
-        let ring_count = platform::read_i32(this + 0x928);
-        let ring = platform::read_u32(this + 0x92C) as usize;
+        let ring_count = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_928();
+        let ring = crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_92c() as usize;
         let target = per_node * ((index + 1) as f32);
         let mut accumulated = 0.0f32;
         let mut record = ring;

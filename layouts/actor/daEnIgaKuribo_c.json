@@ -1,0 +1,44 @@
+{
+  "name": "daEnIgaKuribo_c",
+  "base": "dEn_c",
+  "size": 1944,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4"
+    },
+    {
+      "offset": 1624,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_658"
+    },
+    {
+      "offset": 1626,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_65a"
+    },
+    {
+      "offset": 1628,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_65c"
+    }
+  ]
+}

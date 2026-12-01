@@ -1,0 +1,68 @@
+{
+  "name": "daLiftSpinRotation_c",
+  "base": "dActorState_c",
+  "size": 1792,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1524,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5f4"
+    },
+    {
+      "offset": 1538,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_602"
+    },
+    {
+      "offset": 1572,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_624"
+    },
+    {
+      "offset": 1612,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_64c"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_654"
+    },
+    {
+      "offset": 1624,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_658"
+    },
+    {
+      "offset": 1632,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_660"
+    },
+    {
+      "offset": 1705,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6a9"
+    },
+    {
+      "offset": 1706,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6aa"
+    }
+  ]
+}

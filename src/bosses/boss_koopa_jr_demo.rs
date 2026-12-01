@@ -279,7 +279,7 @@ pub unsafe fn fn_80662e10(this: usize) {
 
     for index in 0..4i32 {
         if index < count {
-            let level = platform::read_f32(this + 0x3E8) - step * index as f32;
+            let level = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3e8() - step * index as f32;
             platform::write_f32(this + 0x3EC + index as usize * 4, level);
             let slot = this + 0x408 + ((count - (index + 1)) as u32).wrapping_mul(4) as usize;
             let player = platform::read_u32(slot) as usize;
@@ -292,13 +292,13 @@ pub unsafe fn fn_80662e10(this: usize) {
         } else {
             platform::write_f32(
                 this + 0x3EC + index as usize * 4,
-                platform::read_f32(this + 0x3E4),
+                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3e4(),
             );
         }
     }
 
     let last = this + 0x408 + ((count - 1) as u32).wrapping_mul(4) as usize;
-    crate::game::layouts::DEn::at(this as usize).set_boyo_unk_0c(f32::from_bits(platform::read_u32(last)));
+    crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_470(platform::read_u32(last));
 }
 
 /// Scores each player's x offset against the ladder and reports the verdict.

@@ -1,0 +1,38 @@
+{
+  "name": "daEnChochinAnkoh_c",
+  "base": "dEn_c",
+  "size": 1760,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1640,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_668"
+    },
+    {
+      "offset": 1644,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_66c"
+    },
+    {
+      "offset": 1648,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_670"
+    },
+    {
+      "offset": 1656,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_678"
+    }
+  ]
+}

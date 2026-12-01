@@ -100,17 +100,17 @@ pub unsafe fn fn_806c7c20(this: usize) {
 
     // observed: `addi r0,r4,-2` + `cmpli r0,1` is an unsigned range test, so both
     // mode 2 and mode 3 take the first arm.
-    let mode2 = platform::read_u8(this + 0x49A);
+    let mode2 = crate::game::layouts::DaLiftBalance::at(this as usize).unk_49a();
     if mode2.wrapping_sub(2) <= 1 {
-        if count < platform::read_u8(this + 0x49B) as i32 {
-            let v = platform::read_u16(this + 0x496) as i16;
-            platform::write_u16(this + 0x496, v.wrapping_sub(1) as u16);
+        if count < crate::game::layouts::DaLiftBalance::at(this as usize).unk_49b() as i32 {
+            let v = crate::game::layouts::DaLiftBalance::at(this as usize).unk_496() as i16;
+            crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_496(v.wrapping_sub(1) as u16);
         } else {
-            platform::write_u16(this + 0x496, platform::read_u16(this + 0x494));
+            crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_496(crate::game::layouts::DaLiftBalance::at(this as usize).unk_494());
         }
     } else if mode2 == 1 {
-        let v = platform::read_u16(this + 0x496) as i16;
-        platform::write_u16(this + 0x496, v.wrapping_sub(1) as u16);
+        let v = crate::game::layouts::DaLiftBalance::at(this as usize).unk_496() as i16;
+        crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_496(v.wrapping_sub(1) as u16);
     }
 
     let mut speed = platform::read_f32(crate::platform::rel(0x807C_B104));
@@ -127,7 +127,7 @@ pub unsafe fn fn_806c7c20(this: usize) {
     }
 
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + speed);
-    match platform::read_u8(this + 0x498) {
+    match crate::game::layouts::DaLiftBalance::at(this as usize).unk_498() {
         0 => {
             let v = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807C_B138));
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(v);
@@ -138,26 +138,26 @@ pub unsafe fn fn_806c7c20(this: usize) {
         }
         2 => {
             if *flags & 1 != 0 {
-                platform::write_u8(this + 0x49E, 0x78);
-                let f = platform::read_u8(this + 0x49F) | 0x80;
-                platform::write_u8(this + 0x49F, f);
-            } else if *hit != 0 && platform::read_u8(this + 0x49F) & 0x80 != 0 {
-                let f = platform::read_u8(this + 0x49F) & 0x7F;
-                platform::write_u8(this + 0x49F, f);
-                platform::write_u8(this + 0x49E, 0);
+                crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_49e(0x78);
+                let f = crate::game::layouts::DaLiftBalance::at(this as usize).unk_49f() | 0x80;
+                crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_49f(f);
+            } else if *hit != 0 && crate::game::layouts::DaLiftBalance::at(this as usize).unk_49f() & 0x80 != 0 {
+                let f = crate::game::layouts::DaLiftBalance::at(this as usize).unk_49f() & 0x7F;
+                crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_49f(f);
+                crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_49e(0);
             }
-            let t = platform::read_u8(this + 0x49E);
+            let t = crate::game::layouts::DaLiftBalance::at(this as usize).unk_49e();
             if t != 0 {
                 let t = t - 1;
-                platform::write_u8(this + 0x49E, t);
+                crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_49e(t);
                 if t == 0 {
-                    let f = platform::read_u8(this + 0x49F) & 0x7F;
-                    platform::write_u8(this + 0x49F, f);
+                    let f = crate::game::layouts::DaLiftBalance::at(this as usize).unk_49f() & 0x7F;
+                    crate::game::layouts::DaLiftBalance::at(this as usize).set_unk_49f(f);
                 }
             }
             // observed: `rlwinm r0,r0,27,29,29` extracts flag bit 7 into the
             // `+0.25` / `-0.25` slot pair at `0x807CB128`.
-            let idx = if platform::read_u8(this + 0x49F) & 0x80 != 0 {
+            let idx = if crate::game::layouts::DaLiftBalance::at(this as usize).unk_49f() & 0x80 != 0 {
                 4
             } else {
                 0

@@ -57,7 +57,7 @@ pub unsafe fn fn_800356d0(this: usize) -> u32 {
     fn_80035820(this);
 
     let flags = platform::read_u32(this + 4);
-    platform::write_u32(this + 0x5F0, flags & 1);
+    crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_5f0(flags & 1);
 
     platform::call4(FN_800B86F0_F, p32(this + 0x484), 0, 3, 3);
 
@@ -168,7 +168,7 @@ pub unsafe fn fn_80035820(this: usize) {
         p32(S_NOKONOKO_B_F),
         p32(S_NOKONOKO_B_BRRES_F),
     );
-    platform::write_u32(this + 0x544, archive);
+    crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_544(archive);
 
     let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x544), p32(S_NOKONOKO_B_F)));
     platform::call6(
@@ -193,7 +193,7 @@ pub unsafe fn fn_80035820(this: usize) {
     );
 
     let damage = platform::call2(FN_8023A200, p32(this + 0x544), p32(S_NOKONOKO_B_F));
-    platform::write_u32(this + 0x5C0, damage);
+    crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_5c0(damage);
     let mut damage_word = crate::platform::GuestLocal::new( [damage]);
     platform::call6(
         FN_80166830,
@@ -205,7 +205,7 @@ pub unsafe fn fn_80035820(this: usize) {
         1,
     );
 
-    let mut start_word = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5C0)]);
+    let mut start_word = crate::platform::GuestLocal::new( [crate::game::layouts::DaEnNetNoko::at(this as usize).unk_5c0()]);
     platform::call5(
         FN_80166BD0,
         p32(this + 0x5C4),
@@ -258,7 +258,7 @@ pub unsafe fn fn_80035820(this: usize) {
 /// `0x80166F40`/`0x80166F10` come from the neighbouring track setters
 /// already documented in `crate::engine::dsys`.
 pub unsafe fn fn_80035b10(this: usize) {
-    let rate = platform::read_u32(this + 0x5F0) as f32;
+    let rate = crate::game::layouts::DaEnNetNoko::at(this as usize).unk_5f0() as f32;
 
     platform::call3(FN_80166F40_F, p32(this + 0x5C4), 1, 0);
     call_f32_2u(

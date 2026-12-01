@@ -1,0 +1,50 @@
+{
+  "name": "daEnIgaPuku_c",
+  "base": "dEn_c",
+  "size": 2120,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1492,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5d4"
+    },
+    {
+      "offset": 1493,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5d5"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e0"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5ec"
+    }
+  ]
+}

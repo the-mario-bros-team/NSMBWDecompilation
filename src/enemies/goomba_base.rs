@@ -151,7 +151,7 @@ pub unsafe fn fn_80031b30(this: usize) {
     if crate::game::layouts::DActor::at(this as usize).layer() == 0 {
         let index = platform::read_u8(this + 0x391) as usize;
         let offset = read_f32(TABLE_GROUND_Z_B + index * 4);
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(this + 0x5EC) + offset);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(crate::game::layouts::DaEnKuriboBase::at(this as usize).unk_5ec() + offset);
     } else {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(F32_SDA2_7BA0_B));
     }

@@ -76,7 +76,7 @@ pub unsafe fn fn_80033310(this: usize) {
         p32(S_KURIBO_BIG_D),
         p32(S_G3D_KURIBO_BIG_BRRES_D),
     );
-    platform::write_u32(this + 0x540, archive);
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_540(archive);
 
     let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
     platform::call6(
@@ -105,7 +105,7 @@ pub unsafe fn fn_80033310(this: usize) {
     );
 
     let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
-    platform::write_u32(this + 0x5BC, *second);
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_5bc(*second);
     platform::call6(
         FN_80166830,
         p32(this + 0x5C0),
@@ -118,7 +118,7 @@ pub unsafe fn fn_80033310(this: usize) {
 
     // observed: the start call re-reads the handle from `+0x5BC` instead of
     // reusing the local, exactly as in `0x80023F80`.
-    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5BC));
+    let mut handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_5bc());
     platform::call5(
         FN_80166BD0,
         p32(this + 0x5C0),
@@ -264,9 +264,9 @@ pub unsafe fn fn_800334f0(this: usize) {
     // displacement, summed per component from `+0xDC`/`+0x75C`,
     // `+0xE0`/`+0x760` and `+0xE4`/`+0x764`.
     let mut translation = crate::platform::GuestLocal::new([
-        crate::game::layouts::DBaseActor::at(this as usize).scale().x() + platform::read_f32(this + 0x75C),
-        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + platform::read_f32(this + 0x760),
-        crate::game::layouts::DBaseActor::at(this as usize).scale().z() + platform::read_f32(this + 0x764),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().x() + crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_75c(),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_760(),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_764(),
     ]);
     platform::call2(
         FN_8016A150,
@@ -463,8 +463,8 @@ pub unsafe fn fn_80033a30(this: usize, _unused: u32, contact: usize) -> u32 {
         contact_object + 0xE8,
     ))) as u32;
 
-    let remaining = platform::read_u16(this + 0x748) as i16 - 1;
-    platform::write_u16(this + 0x748, remaining as u16);
+    let remaining = crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_748() as i16 - 1;
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_748(remaining as u16);
 
     if remaining < 1 {
         let name = platform::call1(vtable_method(contact_object, 0x60, 0x6C), p32(contact_object));
@@ -707,14 +707,14 @@ pub unsafe fn fn_80033f10(this: usize) {
 /// (`{0, -1, 0x80034120}`).
 pub unsafe fn fn_80034060(this: usize, record: usize) {
     if platform::call1(FN_802DCB90_E, (this + 0x74C) as u32) != 0 {
-        platform::write_u32(this + 0x758, 2);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_758(2);
         interface_call(this, this as u32, 0x74C);
     }
 
-    platform::write_u32(this + 0x750, platform::read_u32(record + 0x04));
-    platform::write_u32(this + 0x74C, platform::read_u32(record));
-    platform::write_u32(this + 0x754, platform::read_u32(record + 0x08));
-    platform::write_u32(this + 0x758, 0);
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_750(platform::read_u32(record + 0x04));
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_74c(platform::read_u32(record));
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_754(platform::read_u32(record + 0x08));
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_758(0);
     interface_call(this, this as u32, 0x74C);
 }
 
@@ -762,35 +762,35 @@ pub unsafe fn fn_80034060(this: usize, record: usize) {
 /// (`bge` after `addic.`) are literal. The float order
 /// `0.5 * (weight * (1.0 + sin))` keeps the original's two multiplications.
 pub unsafe fn fn_80034140(this: usize) {
-    let state = platform::read_u32(this + 0x758);
+    let state = crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_758();
 
     if state == 0 {
         let zero = read_f32(F32_SDA2_7B74_E);
-        write_f32(this + 0x75C, zero);
-        write_f32(this + 0x760, zero);
-        write_f32(this + 0x764, zero);
-        platform::write_u16(this + 0x76C, 0);
-        platform::write_u32(this + 0x768, 2);
-        platform::write_u32(this + 0x758, 1);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_75c(zero);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_760(zero);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_764(zero);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_76c(0);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_768(2);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_758(1);
     } else if state == 1 {
-        let angle = platform::read_u16(this + 0x76C) as i16;
-        platform::write_u16(this + 0x76C, angle.wrapping_add(0x2000) as u16);
+        let angle = crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_76c() as i16;
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_76c(angle.wrapping_add(0x2000) as u16);
 
         let wave = call_f32_f32_a(FN_80237BD0_A, read_f32(F32_SDA2_7B6C_E) * angle as f32);
 
         let mut weight = read_f32(F32_SDA2_7B64_E);
-        if (platform::read_u32(this + 0x768) as i32) < 2 {
+        if (crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_768() as i32) < 2 {
             weight *= read_f32(F32_SDA2_7B60_E);
         }
         let scale = read_f32(F32_SDA2_7B60_E) * (weight * (read_f32(F32_SDA2_7B68_E) + wave));
 
-        write_f32(this + 0x75C, scale);
-        write_f32(this + 0x760, scale);
-        write_f32(this + 0x764, scale);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_75c(scale);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_760(scale);
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_764(scale);
 
-        if platform::read_u16(this + 0x76C) as i16 == 0 {
-            let next = platform::read_u32(this + 0x768).wrapping_sub(1);
-            platform::write_u32(this + 0x768, next);
+        if crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_76c() as i16 == 0 {
+            let next = crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_768().wrapping_sub(1);
+            crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_768(next);
             if (next as i32) < 1 {
                 let mut record = crate::platform::GuestLocal::new([
                     platform::read_u32(DAT_80304DF8_E),
@@ -1023,12 +1023,12 @@ pub unsafe fn fn_80034380(this: usize, other: usize) {
 /// high - the resolver, the slot, the receiver and the three loads (in their
 /// unusual order) are literal.
 pub unsafe fn fn_800344c0(this: usize) {
-    let owner = platform::call1(FN_8005F900, platform::read_u32(this + 0x744)) as usize;
+    let owner = platform::call1(FN_8005F900, crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_744()) as usize;
 
     let mut vector = crate::platform::GuestLocal::new([
-        read_f32(this + 0x73C),
-        read_f32(this + 0x734),
-        read_f32(this + 0x738),
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_73c(),
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_734(),
+        crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_738(),
     ]);
 
     let method = vtable_method(owner, 0x60, 0x408);

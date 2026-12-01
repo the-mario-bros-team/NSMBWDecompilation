@@ -31,9 +31,9 @@ use crate::game::worldmap::*;
 /// high - the three actions and the vtable address are literal.
 pub unsafe fn fn_8010efa0(this: usize) -> usize {
     platform::call0(FUN_8006C420);
-    platform::write_u32(this + 0x60, W97_VTABLE_80322DD0 as u32);
+    platform::write_u32(this + crate::game::layouts::DLogoScreen::OFFSET_VPTR, W97_VTABLE_80322DD0 as u32);
     platform::call1(W97_FUN_800C8950, (this + 0x70) as u32);
-    platform::write_u8(this + 0x208, 0);
+    crate::game::layouts::DLogoScreen::at(this as usize).set_unk_208(0);
     this
 }
 
@@ -61,9 +61,9 @@ pub unsafe fn fn_8010efa0(this: usize) -> usize {
 /// vtable pointer is read from `+0x78` while the receiver is `+0x70`, exactly
 /// as printed.
 pub unsafe fn fn_8010f340(this: usize) -> u32 {
-    if platform::read_u8(this + 0x208) != 0 && platform::read_u8(this + 0x209) != 0 {
+    if crate::game::layouts::DLogoScreen::at(this as usize).unk_208() != 0 && crate::game::layouts::DLogoScreen::at(this as usize).unk_209() != 0 {
         platform::call1(W97_FUN_800C9560, (this + 0x70) as u32);
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = crate::game::layouts::DLogoScreen::at(this as usize).unk_78() as usize;
         let entry = platform::read_u32(vtable + 0x10) as usize;
         platform::call1(entry, (this + 0x70) as u32);
     }
@@ -93,7 +93,7 @@ pub unsafe fn fn_8010f340(this: usize) -> u32 {
 /// callee through its `thunk_FUN_80163850` alias, so the target address is
 /// used directly.
 pub unsafe fn fn_8010f3a0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x208) != 0 && platform::read_u8(this + 0x209) != 0 {
+    if crate::game::layouts::DLogoScreen::at(this as usize).unk_208() != 0 && crate::game::layouts::DLogoScreen::at(this as usize).unk_209() != 0 {
         platform::call1(W97_FUN_80163850, (this + 0x70) as u32);
     }
     1

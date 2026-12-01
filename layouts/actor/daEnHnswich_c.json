@@ -1,0 +1,80 @@
+{
+  "name": "daEnHnswich_c",
+  "base": "dEn_c",
+  "size": 2224,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_844"
+    },
+    {
+      "offset": 2120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_848"
+    },
+    {
+      "offset": 2140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_85c"
+    },
+    {
+      "offset": 2156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_86c"
+    },
+    {
+      "offset": 2168,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_878"
+    },
+    {
+      "offset": 2172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_87c"
+    },
+    {
+      "offset": 2176,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_880"
+    },
+    {
+      "offset": 2180,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_884"
+    },
+    {
+      "offset": 2188,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_88c"
+    },
+    {
+      "offset": 2206,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_89e"
+    },
+    {
+      "offset": 2214,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8a6"
+    }
+  ]
+}

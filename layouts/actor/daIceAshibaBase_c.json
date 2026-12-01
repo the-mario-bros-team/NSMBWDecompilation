@@ -1,0 +1,20 @@
+{
+  "name": "daIceAshibaBase_c",
+  "base": "dActorState_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    }
+  ]
+}

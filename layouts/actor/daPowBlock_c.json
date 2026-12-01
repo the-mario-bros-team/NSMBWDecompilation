@@ -1,0 +1,38 @@
+{
+  "name": "daPowBlock_c",
+  "base": "dActorState_c",
+  "size": 1464,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_488"
+    },
+    {
+      "offset": 1172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_494"
+    },
+    {
+      "offset": 1212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4bc"
+    },
+    {
+      "offset": 1436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_59c"
+    }
+  ]
+}

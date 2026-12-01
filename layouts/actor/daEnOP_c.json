@@ -1,0 +1,44 @@
+{
+  "name": "daEnOP_c",
+  "base": "dEn_c",
+  "size": 19504,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d0"
+    },
+    {
+      "offset": 1748,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d4"
+    },
+    {
+      "offset": 1752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d8"
+    },
+    {
+      "offset": 19500,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4c2c"
+    },
+    {
+      "offset": 19501,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4c2d"
+    }
+  ]
+}

@@ -216,75 +216,75 @@ pub unsafe fn fn_806f7ab0(actor: usize) {
 /// and every branch is literal; the mode-3 `0x4330` ladder is a signed
 /// short-to-float conversion.
 pub unsafe fn fn_806f7bb0(this: usize) {
-    let mode = platform::read_u32(this + 0x56C);
+    let mode = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_56c();
     if mode == 1 {
         let step = platform::read_f32(crate::platform::rel(0x807C_C300)); // 0.04
-        if platform::read_u8(this + 0x579) == 0 {
-            platform::write_f32(this + 0x580, step);
-            platform::write_f32(this + 0x57C, platform::read_f32(this + 0x57C) - step);
+        if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_579() == 0 {
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_580(step);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57c() - step);
         } else {
-            let velocity = platform::read_f32(this + 0x580) + platform::read_f32(crate::platform::rel(0x807C_C2FC));
-            platform::write_f32(this + 0x580, velocity);
-            platform::write_f32(this + 0x57C, platform::read_f32(this + 0x57C) + velocity);
+            let velocity = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_580() + platform::read_f32(crate::platform::rel(0x807C_C2FC));
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_580(velocity);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57c() + velocity);
         }
-        if platform::read_f32(this + 0x57C) < platform::read_f32(crate::platform::rel(0x807C_C304))
-            || platform::read_u8(this + 0x579) == 0
+        if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57c() < platform::read_f32(crate::platform::rel(0x807C_C304))
+            || crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_579() == 0
         {
-            if platform::read_f32(this + 0x57C) <= platform::read_f32(crate::platform::rel(0x807C_C2E0))
-                && platform::read_u8(this + 0x579) == 0
+            if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57c() <= platform::read_f32(crate::platform::rel(0x807C_C2E0))
+                && crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_579() == 0
             {
-                platform::write_f32(this + 0x57C, platform::read_f32(crate::platform::rel(0x807C_C2E0)));
-                platform::write_f32(this + 0x580, platform::read_f32(crate::platform::rel(0x807C_C2E4)));
-                platform::write_u8(this + 0x579, 1);
+                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(platform::read_f32(crate::platform::rel(0x807C_C2E0)));
+                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_580(platform::read_f32(crate::platform::rel(0x807C_C2E4)));
+                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_579(1);
             }
         } else {
-            platform::write_f32(this + 0x57C, platform::read_f32(crate::platform::rel(0x807C_C304)));
-            platform::write_f32(this + 0x580, platform::read_f32(crate::platform::rel(0x807C_C2E4)));
-            platform::write_u8(this + 0x579, 0);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(platform::read_f32(crate::platform::rel(0x807C_C304)));
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_580(platform::read_f32(crate::platform::rel(0x807C_C2E4)));
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_579(0);
         }
     } else if mode == 2 {
         let limit = platform::read_f32(crate::platform::rel(0x807C_C310)); // 25.6
         let fast = platform::read_f32(crate::platform::rel(0x807C_C308)); // 1.07
         let slow = platform::read_f32(crate::platform::rel(0x807C_C30C)); // 0.94
-        if platform::read_u8(this + 0x578) == 0 {
+        if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_578() == 0 {
             let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
-            let rate = platform::read_f32(this + 0x584) * if angle < 0 { slow } else { fast };
-            platform::write_f32(this + 0x584, rate);
+            let rate = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_584() * if angle < 0 { slow } else { fast };
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_584(rate);
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle.wrapping_sub(rate as i32 as i16) as u16) as i16);
         } else {
             let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
-            let rate = platform::read_f32(this + 0x584) * if angle < 1 { fast } else { slow };
-            platform::write_f32(this + 0x584, rate);
+            let rate = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_584() * if angle < 1 { fast } else { slow };
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_584(rate);
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle.wrapping_add(rate as i32 as i16) as u16) as i16);
         }
         if (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 >= 0x4000
-            && platform::read_u8(this + 0x578) != 0
+            && crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_578() != 0
         {
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0x4000) as i16);
-            platform::write_f32(this + 0x584, limit);
-            platform::write_u8(this + 0x578, 0);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_584(limit);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_578(0);
         } else if ((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16) < -0x3FFF
-            && platform::read_u8(this + 0x578) == 0
+            && crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_578() == 0
         {
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0xC000 as u16) as i16);
-            platform::write_f32(this + 0x584, limit);
-            platform::write_u8(this + 0x578, 1);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_584(limit);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_578(1);
         }
     } else if mode == 3 {
         let damp = platform::read_f32(crate::platform::rel(0x807C_C318)); // 0.95
         let gain = platform::read_f32(crate::platform::rel(0x807C_C314)); // 1.06
         let cap = platform::read_f32(crate::platform::rel(0x807C_C2F8)); // 2000.0
-        if platform::read_u8(this + 0x57A) == 0 {
-            let raw = platform::read_f32(this + 0x588) * damp;
+        if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57a() == 0 {
+            let raw = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_588() * damp;
             let step = raw as i32 as i16;
-            platform::write_f32(this + 0x588, step as f32);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_588(step as f32);
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16).wrapping_add(step) as u16) as i16);
         } else {
-            let mut raw = platform::read_f32(this + 0x588) * gain;
+            let mut raw = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_588() * gain;
             if cap <= raw {
                 raw = cap;
             }
-            platform::write_f32(this + 0x588, raw);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_588(raw);
             let step = raw as i32 as i16;
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16).wrapping_add(step) as u16) as i16);
         }
@@ -292,7 +292,7 @@ pub unsafe fn fn_806f7bb0(this: usize) {
         // by the imported constant.
         let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as f32
             * platform::read_f32(0x8042_DCD8);
-        let forward = platform::read_u8(this + 0x57A) != 0;
+        let forward = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57a() != 0;
         if angle < platform::read_f32(crate::platform::rel(0x807C_C2E4))
             || platform::read_f32(crate::platform::rel(0x807C_C31C)) <= angle
             || !forward
@@ -301,11 +301,11 @@ pub unsafe fn fn_806f7bb0(this: usize) {
                 && platform::read_f32(crate::platform::rel(0x807C_C320)) <= angle
                 && !forward
             {
-                platform::write_f32(this + 0x588, platform::read_f32(crate::platform::rel(0x807C_C324)));
-                platform::write_u8(this + 0x57A, 1);
+                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_588(platform::read_f32(crate::platform::rel(0x807C_C324)));
+                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57a(1);
             }
         } else {
-            platform::write_u8(this + 0x57A, 0);
+            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57a(0);
         }
     }
 
@@ -350,7 +350,7 @@ pub unsafe fn fn_806f7bb0(this: usize) {
 /// `r1+8..r1+0x14` are dead and omitted.
 pub unsafe fn fn_806f7500(this: usize) -> u32 {
     let flags = crate::game::layouts::FBase::at(this as usize).params();
-    platform::write_u32(this + 0x574, (flags >> 4) & 1);
+    crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_574((flags >> 4) & 1);
 
     abi_call1!(crate::platform::rel(0x806F_7690), this);
 
@@ -370,7 +370,7 @@ pub unsafe fn fn_806f7500(this: usize) -> u32 {
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(one);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(one);
-    platform::write_f32(this + 0x57C, one);
+    crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(one);
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(zero);
@@ -390,11 +390,11 @@ pub unsafe fn fn_806f7500(this: usize) -> u32 {
     crate::game::layouts::DActor::at(this as usize).visible_size().set_y(forty_eight);
     crate::game::layouts::DActor::at(this as usize).unk_328().set_x(base);
     crate::game::layouts::DActor::at(this as usize).unk_328().set_y(other);
-    platform::write_u32(this + 0x570, quadrant);
-    platform::write_u32(this + 0x56C, mode);
+    crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_570(quadrant);
+    crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_56c(mode);
 
-    if platform::read_u32(this + 0x574) != 0 && mode != 0 {
-        platform::write_u32(this + 0x56C, 0);
+    if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_574() != 0 && mode != 0 {
+        crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_56c(0);
     }
 
     let step = platform::read_f32(crate::platform::rel(0x807C_C2F0)); // 8.0
@@ -408,7 +408,7 @@ pub unsafe fn fn_806f7500(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x806F_7830), this);
     abi_call1!(crate::platform::rel(0x806F_80D0), this);
     let state = abi_call1!(crate::platform::rel(0x806F_8050), this);
-    platform::write_u32(this + 0x568, state);
+    crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_568(state);
     abi_call1!(crate::platform::rel(0x806F_8160), this);
 
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_EBB0));

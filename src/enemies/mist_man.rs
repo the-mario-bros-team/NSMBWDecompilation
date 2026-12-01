@@ -33,7 +33,7 @@ pub unsafe fn fn_80ac9380(this: usize) {
         crate::platform::rel(W102_STR_80B59C94) as u32,
         0,
     );
-    platform::write_u32(this + 0x5EC, 0xB4);
+    crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5ec(0xB4);
 }
 
 /// Per-frame step of the huhu actor: facing, breath effects and the timer.
@@ -84,11 +84,11 @@ pub unsafe fn fn_80ac93e0(this: usize) {
     // observed: local_1c holds {+0x610, +0x614, 5500.0} and is passed to the
     // +0x878 haze object; local_28 holds {+0x604, +0x608, 5500.0}.
     let haze_point = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x610),
-        platform::read_u32(this + 0x614),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_610().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_614().to_bits(),
         platform::read_u32(crate::platform::rel(W102_DAT_80B305F8)),
     ]);
-    let haze_vtable = platform::read_u32(this + 0x878) as usize;
+    let haze_vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_878() as usize;
     call6(
         platform::read_u32(haze_vtable + 0xA0) as usize,
         (this + 0x878) as u32,
@@ -100,11 +100,11 @@ pub unsafe fn fn_80ac93e0(this: usize) {
     );
 
     let float_point = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x604),
-        platform::read_u32(this + 0x608),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_604().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_608().to_bits(),
         platform::read_u32(crate::platform::rel(W102_DAT_80B305F8)),
     ]);
-    let float_vtable = platform::read_u32(this + 0x9A0) as usize;
+    let float_vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_9a0() as usize;
     call6(
         platform::read_u32(float_vtable + 0xA0) as usize,
         (this + 0x9A0) as u32,
@@ -115,8 +115,8 @@ pub unsafe fn fn_80ac93e0(this: usize) {
         0,
     );
 
-    let timer = platform::read_i32(this + 0x5EC) - 1;
-    platform::write_i32(this + 0x5EC, timer);
+    let timer = (crate::game::layouts::DaEnMistMan::at(this as usize).unk_5ec() as i32) - 1;
+    crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5ec((timer) as u32);
     if timer < 1 && turned != 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
@@ -195,8 +195,8 @@ pub unsafe fn fn_80ac97f0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    platform::write_u32(this + 0x5F4, 0);
-    platform::write_u32(this + 0x5F0, 0xB4);
+    crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f4(0);
+    crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f0(0xB4);
     crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
 }
 
@@ -257,10 +257,10 @@ pub unsafe fn fn_80ac9c20(this: usize) {
         crate::platform::rel(EN114_STR_80B59D58) as u32,
         1,
     );
-    platform::write_u32(this + 0x5F4, 1);
+    crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f4(1);
     let point = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x604),
-        platform::read_u32(this + 0x608),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_604().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_608().to_bits(),
         platform::read_u32(crate::platform::rel(W102_DAT_80B305F8)),
     ]);
     call5(
@@ -358,7 +358,7 @@ pub unsafe fn fn_80ac9d60(this: usize) {
         1,
     );
     fn_80ac90b0(this, crate::platform::rel(W102_STR_80B59CA0) as u32, 1);
-    platform::write_u32(this + 0x5F4, 1);
+    crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f4(1);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x98) as usize, this as u32);
@@ -393,8 +393,8 @@ pub unsafe fn fn_80ac9d60(this: usize) {
     }
 
     let point = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x604),
-        platform::read_u32(this + 0x608),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_604().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_608().to_bits(),
         platform::read_u32(crate::platform::rel(W102_DAT_80B305F8)),
     ]);
     let slot = this + 0xAC8;
@@ -462,8 +462,8 @@ pub unsafe fn fn_80ac9f10(this: usize) {
     );
 
     let point = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x604),
-        platform::read_u32(this + 0x608),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_604().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_608().to_bits(),
         platform::read_u32(crate::platform::rel(W102_DAT_80B305F8)),
     ]);
     let slot = this + 0xAC8;
@@ -525,7 +525,7 @@ pub unsafe fn fn_80ac9ff0(this: usize) {
     call2_f64(W102_FN_801680E0, blend, (this + 0x584) as u32);
     call3_f64(W102_FN_80166310, blend, (this + 0x5BC) as u32, 0);
 
-    platform::write_u32(this + 0x5F4, 1);
+    crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f4(1);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x98) as usize, this as u32);
 
@@ -548,8 +548,8 @@ pub unsafe fn fn_80ac9ff0(this: usize) {
     }
 
     let point = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x604),
-        platform::read_u32(this + 0x608),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_604().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_608().to_bits(),
         platform::read_u32(crate::platform::rel(W102_DAT_80B305F8)),
     ]);
     let slot = this + 0xAC8;
@@ -648,7 +648,7 @@ pub unsafe fn fn_80aca1d0(this: usize) {
 /// the dead `mullw` product that Ghidra reconstructed.
 pub unsafe fn fn_80ac95d0(this: usize) {
     // 0x80AC9600: the model holder's per-frame slot.
-    let vtable = platform::read_u32(this + 0x544) as usize;
+    let vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_544() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x544) as u32);
     call1(W130_FN_8006CDE0, this as u32);
     call1(W130_FN_800955F0, this as u32);
@@ -660,7 +660,7 @@ pub unsafe fn fn_80ac95d0(this: usize) {
     ) != 0
     {
         // 0x80AC9638: `r4` is 0x30 when `+0x624` is set, 0x10 otherwise.
-        let mode = if platform::read_u32(this + 0x624) != 0 { 0x30 } else { 0x10 };
+        let mode = if crate::game::layouts::DaEnMistMan::at(this as usize).unk_624() != 0 { 0x30 } else { 0x10 };
         let effect = call5(W130_FN_80064610, 0x148, mode, (this + 0xAC) as u32, 0, 0) as usize;
         if effect != 0 {
             platform::write_u32(effect + 0x9A4C, platform::read_u32(this));
@@ -669,7 +669,7 @@ pub unsafe fn fn_80ac95d0(this: usize) {
 
     // 0x80AC9698 / 0x80AC96C0: the two breath slots share the record at
     // `+0x5F8` and the angle block at `+0x100`.
-    let vtable = platform::read_u32(this + 0x628) as usize;
+    let vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_628() as usize;
     let _ = call6(
         platform::read_u32(vtable + 0xA0) as usize,
         (this + 0x628) as u32,
@@ -679,7 +679,7 @@ pub unsafe fn fn_80ac95d0(this: usize) {
         (this + 0x100) as u32,
         0,
     );
-    let vtable = platform::read_u32(this + 0x750) as usize;
+    let vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_750() as usize;
     let _ = call6(
         platform::read_u32(vtable + 0xA0) as usize,
         (this + 0x750) as u32,
@@ -703,16 +703,16 @@ pub unsafe fn fn_80ac95d0(this: usize) {
 
     // 0x80AC9708: two haze vectors; the second pair is `+0x610/+0x614`.
     let mut haze = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x610),
-        platform::read_u32(this + 0x614),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_610().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_614().to_bits(),
         platform::read_u32(crate::platform::rel(W130_DAT_80B305F8)),
     ]);
     let mut float = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x604),
-        platform::read_u32(this + 0x608),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_604().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_608().to_bits(),
         platform::read_u32(crate::platform::rel(W130_DAT_80B305F8)),
     ]);
-    let vtable = platform::read_u32(this + 0x878) as usize;
+    let vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_878() as usize;
     let _ = call6(
         platform::read_u32(vtable + 0xA0) as usize,
         (this + 0x878) as u32,
@@ -722,7 +722,7 @@ pub unsafe fn fn_80ac95d0(this: usize) {
         0,
         0,
     );
-    let vtable = platform::read_u32(this + 0x9A0) as usize;
+    let vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_9a0() as usize;
     let _ = call6(
         platform::read_u32(vtable + 0xA0) as usize,
         (this + 0x9A0) as u32,
@@ -788,16 +788,16 @@ pub unsafe fn fn_80ac9aa0(this: usize) {
 
     // 0x80AC9B50: first effect record, from `+0x610/+0x614`.
     let mut first = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x610),
-        platform::read_u32(this + 0x614),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_610().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_614().to_bits(),
         platform::read_u32(crate::platform::rel(W131_DAT_80B305F8)),
     ]);
     w131_emit_effect(this + 0x878, crate::platform::rel(W131_TOKEN_80B59D08), first.as_mut_ptr() as u32);
 
     // 0x80AC9B84: second effect record, from `+0x604/+0x608`.
     let mut second = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0x604),
-        platform::read_u32(this + 0x608),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_604().to_bits(),
+        crate::game::layouts::DaEnMistMan::at(this as usize).unk_608().to_bits(),
         platform::read_u32(crate::platform::rel(W131_DAT_80B305F8)),
     ]);
     w131_emit_effect(this + 0x9A0, crate::platform::rel(W131_TOKEN_80B59D18), second.as_mut_ptr() as u32);
@@ -889,8 +889,8 @@ pub unsafe fn fn_80ac9870(this: usize) {
     );
 
     let mut haze = crate::platform::GuestLocal::new( [0f32; 3]);
-    haze[0] = read_f32(this + 0x610);
-    haze[1] = read_f32(this + 0x614);
+    haze[0] = crate::game::layouts::DaEnMistMan::at(this as usize).unk_610();
+    haze[1] = crate::game::layouts::DaEnMistMan::at(this as usize).unk_614();
     haze[2] = read_f32(crate::platform::rel(W145_F32_80B305F8));
     let haze_holder = this + 0x878;
     let haze_vtable = platform::read_u32(haze_holder) as usize;
@@ -906,8 +906,8 @@ pub unsafe fn fn_80ac9870(this: usize) {
     );
 
     let mut float = crate::platform::GuestLocal::new( [0f32; 3]);
-    float[0] = read_f32(this + 0x604);
-    float[1] = read_f32(this + 0x608);
+    float[0] = crate::game::layouts::DaEnMistMan::at(this as usize).unk_604();
+    float[1] = crate::game::layouts::DaEnMistMan::at(this as usize).unk_608();
     float[2] = read_f32(crate::platform::rel(W145_F32_80B305F8));
     let float_holder = this + 0x9A0;
     let float_vtable = platform::read_u32(float_holder) as usize;
@@ -922,8 +922,8 @@ pub unsafe fn fn_80ac9870(this: usize) {
         0,
     );
 
-    let remaining = platform::read_u32(this + 0x5F0).wrapping_sub(1);
-    platform::write_u32(this + 0x5F0, remaining);
+    let remaining = crate::game::layouts::DaEnMistMan::at(this as usize).unk_5f0().wrapping_sub(1);
+    crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f0(remaining);
     let remaining = remaining as i32;
     if remaining <= 0 {
         w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B75EF0));

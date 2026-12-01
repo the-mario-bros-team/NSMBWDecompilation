@@ -1,0 +1,44 @@
+{
+  "name": "daKokoopaSearchFire_c",
+  "base": "dActorState_c",
+  "size": 1752,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_470"
+    },
+    {
+      "offset": 1148,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_47c"
+    },
+    {
+      "offset": 1150,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_47e"
+    },
+    {
+      "offset": 1152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_480"
+    },
+    {
+      "offset": 1156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_484"
+    }
+  ]
+}

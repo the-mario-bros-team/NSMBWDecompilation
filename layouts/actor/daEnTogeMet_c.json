@@ -1,0 +1,44 @@
+{
+  "name": "daEnTogeMet_c",
+  "base": "dEn_c",
+  "size": 2040,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1482,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5ca"
+    },
+    {
+      "offset": 1484,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1772,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6ec"
+    },
+    {
+      "offset": 1776,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6f0"
+    },
+    {
+      "offset": 2028,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7ec"
+    }
+  ]
+}

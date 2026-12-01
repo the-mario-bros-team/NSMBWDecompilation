@@ -118,20 +118,20 @@ pub unsafe fn fn_80720890(this: usize, free: i32) -> usize {
 /// is printed with no arguments, so its role stays `// unknown:`, and the call is
 /// emitted address-only exactly as the export shows.
 pub unsafe fn fn_80720a90(this: usize) {
-    if platform::read_i32(this + 0xAC) == 0 {
-        if platform::read_u8(this + 0xB4) != 0 {
-            platform::write_u32(this + 0xB0, 0x14);
-            platform::write_u32(this + 0xAC, 1);
+    if (crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).unk_ac() as i32) == 0 {
+        if crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).unk_b4() != 0 {
+            crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b0(0x14);
+            crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_ac(1);
         }
-    } else if platform::read_i32(this + 0xAC) == 1 {
-        let remaining = platform::read_i32(this + 0xB0) - 1;
-        platform::write_u32(this + 0xB0, remaining as u32);
+    } else if (crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).unk_ac() as i32) == 1 {
+        let remaining = (crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).unk_b0() as i32) - 1;
+        crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b0(remaining as u32);
         if remaining < 1 {
             // unknown: 0x800B4F80; no argument survives in the export.
             platform::call0(0x800B_4F80);
-            platform::write_u8(this + 0xB4, 0);
-            platform::write_u32(this + 0xB0, 0);
-            platform::write_u32(this + 0xAC, 0);
+            crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b4(0);
+            crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b0(0);
+            crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_ac(0);
         }
     }
 }
@@ -260,7 +260,7 @@ pub unsafe fn fn_80720920(this: usize) -> u32 {
 /// pair written by the already-translated [`fn_8073dc50`].
 pub unsafe fn fn_807209b0(this: usize) {
     if platform::read_u16(0x8042_8730) == 0x2EE {
-        platform::write_u8(this + 0xB4, 1);
+        crate::game::layouts::DaPeachCastleSequenceMgrObj::at(this as usize).set_unk_b4(1);
         fn_80720980(this, 0);
         let pool = platform::read_u32(0x8042_9C94) as usize;
         platform::write_u32(pool + 0x58, 1);

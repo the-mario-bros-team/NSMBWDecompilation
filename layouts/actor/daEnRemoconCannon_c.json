@@ -1,0 +1,152 @@
+{
+  "name": "daEnRemoconCannon_c",
+  "base": "dEn_c",
+  "size": 2912,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_77c"
+    },
+    {
+      "offset": 1920,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_780"
+    },
+    {
+      "offset": 1924,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_784"
+    },
+    {
+      "offset": 1928,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_788"
+    },
+    {
+      "offset": 1932,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78c"
+    },
+    {
+      "offset": 1936,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_790"
+    },
+    {
+      "offset": 1940,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_794"
+    },
+    {
+      "offset": 1956,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7a4"
+    },
+    {
+      "offset": 1958,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7a6"
+    },
+    {
+      "offset": 1962,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7aa"
+    },
+    {
+      "offset": 1972,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b4"
+    },
+    {
+      "offset": 1976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b8"
+    },
+    {
+      "offset": 2184,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_888"
+    },
+    {
+      "offset": 2196,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_894"
+    },
+    {
+      "offset": 2892,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b4c"
+    },
+    {
+      "offset": 2893,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b4d"
+    },
+    {
+      "offset": 2894,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b4e"
+    },
+    {
+      "offset": 2895,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b4f"
+    },
+    {
+      "offset": 2896,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b50"
+    },
+    {
+      "offset": 2900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b54"
+    },
+    {
+      "offset": 2904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b58"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "daEndingMain_c",
+  "base": "dActorState_c",
+  "size": 1048,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40c"
+    }
+  ]
+}

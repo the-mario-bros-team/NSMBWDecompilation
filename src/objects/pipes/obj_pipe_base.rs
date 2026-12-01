@@ -263,7 +263,7 @@ pub unsafe fn fn_80045710(angle: f64, model: usize) {
 /// medium - the multiply and the two offsets are literal; the SDA factor is
 /// known only by address.
 pub unsafe fn fn_800459f0(this: usize) {
-    DBaseActor::at(this as usize).scale().set_y(read_f32(W92_SPEED_SCALE_8042B820) * read_f32(this + 0x5C8));
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(read_f32(W92_SPEED_SCALE_8042B820) * crate::game::layouts::DaObjPipeBase::at(this as usize).unk_5c8());
 }
 
 // ---------------------------------------------------------------------------
@@ -325,7 +325,7 @@ pub unsafe fn fn_80045b10(this: usize) -> u32 {
 /// medium - the store and the call are literal; the bias word is known only by
 /// address.
 pub unsafe fn fn_80045d00(speed: f64, this: usize) {
-    platform::write_f32(this + 0x5C8, speed as f32);
+    crate::game::layouts::DaObjPipeBase::at(this as usize).set_unk_5c8(speed as f32);
     w92_call_f64_u32_u32(
         W92_TRACK_RETIME_8007FD10,
         read_f32(W92_SPEED_BIAS_8042B828) as f64 + speed,

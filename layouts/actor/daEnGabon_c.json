@@ -1,0 +1,50 @@
+{
+  "name": "daEnGabon_c",
+  "base": "dEn_c",
+  "size": 1640,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5fc"
+    },
+    {
+      "offset": 1592,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_638"
+    },
+    {
+      "offset": 1596,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_63c"
+    },
+    {
+      "offset": 1604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_644"
+    }
+  ]
+}

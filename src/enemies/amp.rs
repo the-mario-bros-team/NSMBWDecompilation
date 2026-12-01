@@ -71,10 +71,10 @@ pub unsafe fn fn_80a1a200(this: usize) {
 /// # Confidence
 /// high - the effect name, the slot and the matrix argument are literal.
 pub unsafe fn fn_80a1a290(this: usize) {
-    let clip_vtable = platform::read_u32(this + 0x544) as usize;
+    let clip_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_544() as usize;
     call1(platform::read_u32(clip_vtable + 0x1C) as usize, (this + 0x544) as u32);
     fn_80a19ee0(this);
-    let effect_vtable = platform::read_u32(this + 0x5F4) as usize;
+    let effect_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_5f4() as usize;
     call6(
         platform::read_u32(effect_vtable + 0xA0) as usize,
         (this + 0x5F4) as u32,
@@ -126,7 +126,7 @@ pub unsafe fn fn_80a1a300(this: usize) {
         read_f64(crate::platform::rel(EN116_DAT_80B2B4F8)),
         (this + 0x584) as u32,
     );
-    platform::write_u32(this + 0x71C, 0x78);
+    crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_71c(0x78);
     crate::game::layouts::DActor::at(this as usize).set_exec_stop_mask(crate::game::layouts::DActor::at(this as usize).exec_stop_mask() & 0xF7);
 }
 
@@ -154,11 +154,11 @@ pub unsafe fn fn_80a1a300(this: usize) {
 pub unsafe fn fn_80a1a3a0(this: usize) {
     // inferred: the export drops the argument of FUN_80a19ee0; r3 holds `this`.
     fn_80a19ee0(this);
-    let clip_vtable = platform::read_u32(this + 0x544) as usize;
+    let clip_vtable = crate::game::layouts::DaEnBirikyu::at(this as usize).unk_544() as usize;
     call1(platform::read_u32(clip_vtable + 0x1C) as usize, (this + 0x544) as u32);
     if call1(FN_80169020, (this + 0x584) as u32) != 0 {
-        let remaining = platform::read_i32(this + 0x71C) - 1;
-        platform::write_i32(this + 0x71C, remaining);
+        let remaining = (crate::game::layouts::DaEnBirikyu::at(this as usize).unk_71c() as i32) - 1;
+        crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_71c((remaining) as u32);
         if remaining == 0 {
             let node_vtable = platform::read_u32(this + 0x394) as usize;
             let state = call1(

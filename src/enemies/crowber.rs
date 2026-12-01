@@ -474,23 +474,23 @@ pub unsafe fn fn_80a4bd70(actor: usize) {
 /// `+0x5BC`), and the two `i16` side tables run `{+, -}` not `{-, +}`.
 pub unsafe fn fn_80a4b740(this: usize) {
     let _ = w141_vcall0((this + 0x544) as u32, 0x1C);
-    let idx = platform::read_u16(this + 0x5C8) as usize;
+    let idx = crate::game::layouts::DaEnCrow::at(this as usize).unk_5c8() as usize;
 
     // 1. phase accumulators (top 16 bits are the turn units).
-    let mut phase = platform::read_u32(this + 0x5BC);
+    let mut phase = crate::game::layouts::DaEnCrow::at(this as usize).unk_5bc();
     if phase < 0x1000_0000 {
         let step = read_i16(crate::platform::rel(W142_TABLE_80B2C9B0) + 0xD0 + 2 * idx) as i32;
         phase = phase.wrapping_add(step.wrapping_mul(0x1000) as u32);
     }
-    platform::write_u32(this + 0x5BC, phase);
+    crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5bc(phase);
 
     let step2 = read_i16(crate::platform::rel(W142_TABLE_80B2C9B0) + 0xE0 + 2 * idx) as i32;
-    let mut orbit = platform::read_u32(this + 0x5C0)
+    let mut orbit = crate::game::layouts::DaEnCrow::at(this as usize).unk_5c0()
         .wrapping_add(step2.wrapping_mul(0x1000) as u32);
     if orbit > 0x800_0000 {
         orbit = 0x800_0000;
     }
-    platform::write_u32(this + 0x5C0, orbit);
+    crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5c0(orbit);
 
     // 2. facing.
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
@@ -527,7 +527,7 @@ pub unsafe fn fn_80a4b740(this: usize) {
     // 6. lateral give-up test.
     let player = call1(
         FN_8005F900,
-        platform::read_u8(this + 0x5D0) as i8 as i32 as u32,
+        crate::game::layouts::DaEnCrow::at(this as usize).unk_5d0() as i8 as i32 as u32,
     ) as usize;
     let px = read_f32(player + 0xAC);
     let window = read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0xF0);
@@ -588,8 +588,8 @@ pub unsafe fn fn_80a4b420(this: usize) {
     let _ = w142_step_f32(target as f64, step as f64, (this + 0x10C) as u32);
 
     // 2. phase and yaw.
-    let phase = platform::read_u32(this + 0x5BC).wrapping_add(0x0A_0000);
-    platform::write_u32(this + 0x5BC, phase);
+    let phase = crate::game::layouts::DaEnCrow::at(this as usize).unk_5bc().wrapping_add(0x0A_0000);
+    crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5bc(phase);
     let hi = (phase >> 12) as u16 as i16;
     let offset = read_i16(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x40 + 2 * side);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((hi.wrapping_add(offset) as u16) as i16);
@@ -610,10 +610,10 @@ pub unsafe fn fn_80a4b420(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (gy - refh));
 
     // 4. landing probe once the dive is past a quarter turn.
-    if platform::read_u32(this + 0x5BC) > 0x0BFF_FFFF {
+    if crate::game::layouts::DaEnCrow::at(this as usize).unk_5bc() > 0x0BFF_FFFF {
         let player = call1(
             FN_8005F900,
-            platform::read_u8(this + 0x5D0) as i8 as i32 as u32,
+            crate::game::layouts::DaEnCrow::at(this as usize).unk_5d0() as i8 as i32 as u32,
         ) as usize;
         let mut hit = false;
         let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -626,9 +626,9 @@ pub unsafe fn fn_80a4b420(this: usize) {
         if hit {
             let mut landing = crate::platform::GuestLocal::new( [0f32; 3]);
             call2(FN_8006CED0, landing.as_mut_ptr() as u32, player as u32);
-            write_f32(this + 0x5D4, landing[0]);
-            write_f32(this + 0x5D8, landing[1]);
-            write_f32(this + 0x5DC, landing[2]);
+            crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5d4(landing[0]);
+            crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5d8(landing[1]);
+            crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5dc(landing[2]);
             w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B710B0));
         } else {
             w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B71130));
@@ -671,11 +671,11 @@ pub unsafe fn fn_80a4b420(this: usize) {
 pub unsafe fn fn_80a4bbd0(this: usize) {
     let _ = w141_vcall0((this + 0x544) as u32, 0x1C);
 
-    let mut phase = platform::read_u32(this + 0x5BC).wrapping_add(0x10_0000);
+    let mut phase = crate::game::layouts::DaEnCrow::at(this as usize).unk_5bc().wrapping_add(0x10_0000);
     if phase > 0x1000_0000 {
         phase = 0x1000_0000;
     }
-    platform::write_u32(this + 0x5BC, phase);
+    crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5bc(phase);
     let hi = (phase >> 12) as u16;
 
     let theta = hi as f32 * read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x94);

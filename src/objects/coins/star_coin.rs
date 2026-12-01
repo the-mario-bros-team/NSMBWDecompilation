@@ -73,7 +73,7 @@ pub unsafe fn fn_80b07ed0(this: usize) {
     let heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(7000);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((heading) as i16);
 
-    let state = platform::read_u16(this + 0x6C0);
+    let state = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c0();
     if state == 0 {
         call1(EN82_FN_8006CDE0, this as u32);
         call1(EN82_FN_800955F0, this as u32);
@@ -83,15 +83,15 @@ pub unsafe fn fn_80b07ed0(this: usize) {
             call1(EN82_FN_80162510, this as u32);
         }
     } else if state == 1 {
-        let timer = platform::read_u16(this + 0x6BA);
+        let timer = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6ba();
         if timer != 0 {
-            platform::write_u16(this + 0x6BA, timer.wrapping_sub(1));
+            crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6ba(timer.wrapping_sub(1));
         }
-        if platform::read_u16(this + 0x6BA) == 0 {
+        if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6ba() == 0 {
             call1(EN82_FN_80162510, this as u32);
         }
     } else {
-        if platform::read_u8(this + 0x6C3) == 0 {
+        if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c3() == 0 {
             call1(EN82_FN_8006CDE0, this as u32);
         } else {
             let limit = crate::game::layouts::DBaseActor::at(this as usize).speed_target().y();
@@ -111,7 +111,7 @@ pub unsafe fn fn_80b07ed0(this: usize) {
         block[3] = platform::read_u32(crate::platform::rel(EN82_DAT_80B31BBC));
 
         if fn_80b07c20(this as u32, this + 0xAC, block.as_ptr() as usize) {
-            platform::write_u16(this + 0x6BE, 0);
+            crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6be(0);
             call1(EN82_FN_80162510, this as u32);
         }
     }
@@ -182,7 +182,7 @@ pub unsafe fn fn_80b080b0(this: usize) {
     call1(EN82_FN_800955F0, this as u32);
     if call1(EN82_FN_80096F60, this as u32) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN82_DAT_80B31B7C))));
-        let index = platform::read_i32(this + 0x694);
+        let index = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_694();
         if (0..3).contains(&index) {
             let next = index + 1;
             let table = [
@@ -192,7 +192,7 @@ pub unsafe fn fn_80b080b0(this: usize) {
                 platform::read_u32(crate::platform::rel(EN82_DAT_80B31BD4)),
             ];
             let chosen = table[next as usize];
-            platform::write_i32(this + 0x694, next);
+            crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_694(next);
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(chosen));
         }
     }
@@ -233,18 +233,18 @@ pub unsafe fn fn_80b080b0(this: usize) {
 /// address and their internal behaviour is unknown.
 pub unsafe fn fn_80b07d70(this: usize) {
     let _ = call1(crate::platform::rel(W142_FN_80B07880), this as u32);
-    if platform::read_u32(this + 0x690) == 2 {
+    if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_690() == 2 {
         let _ = call1(crate::platform::rel(W142_FN_80B07250), this as u32);
     }
 
     let surface = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_C4)
         - read_f32(crate::platform::rel(W142_F32_80B31B68));
-    if platform::read_u32(this + 0x6B4) != 0 && crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= surface {
+    if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6b4() != 0 && crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= surface {
         let target = surface - read_f32(crate::platform::rel(W142_F32_80B31B98));
-        let phase = read_i16(this + 0x6B8);
+        let phase = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6b8() as i16;
         let drift = read_f32(platform::read_u32(W142_PTR_8042A100) as usize + 0x8C0);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + drift);
-        platform::write_u16(this + 0x6B8, phase.wrapping_add(0x400) as u16);
+        crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6b8(phase.wrapping_add(0x400) as u16);
         // observed: the sine consumes the *old* phase, then `+0x6B8` advances.
         let lift = read_f32(crate::platform::rel(W142_F32_80B31B98))
             * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W142_F32_80B31B9C)));

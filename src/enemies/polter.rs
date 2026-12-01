@@ -554,12 +554,12 @@ pub unsafe fn fn_80ae4a50(this: usize) {
     let _ = w141_vcall0((this + 0x62C) as u32, 0x14);
 
     // 1. vertical bob.
-    let bob = read_i16(this + 0x6BA).wrapping_add(0x240);
-    platform::write_u16(this + 0x6BA, bob as u16);
+    let bob = (crate::game::layouts::DaEnPolter::at(this as usize).unk_6ba() as i16).wrapping_add(0x240);
+    crate::game::layouts::DaEnPolter::at(this as usize).set_unk_6ba(bob as u16);
     let theta = w142_qr3_u16(this + 0x6BA) * read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0xC0);
-    let ramp = read_f32(this + 0x6A0)
+    let ramp = crate::game::layouts::DaEnPolter::at(this as usize).unk_6a0()
         + read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0xAC) * w141_sin16(theta);
-    write_f32(this + 0x688, ramp);
+    crate::game::layouts::DaEnPolter::at(this as usize).set_unk_688(ramp);
     let base_y = read_f32(platform::read_u32(DAT_80429E00) as usize + 0x3C);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(base_y - ramp);
 
@@ -572,31 +572,31 @@ pub unsafe fn fn_80ae4a50(this: usize) {
     let ty = read_f32(target + 0xB0);
     let tz = read_f32(target + 0xB4);
 
-    let mode = platform::read_u32(this + 0x6B0);
+    let mode = crate::game::layouts::DaEnPolter::at(this as usize).unk_6b0();
     let step = if mode == 0 {
         read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0xD4)
     } else {
         read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0x44)
     };
-    let steer = read_f32(this + 0x69C);
+    let steer = crate::game::layouts::DaEnPolter::at(this as usize).unk_69c();
     if (steer - tx).abs() > read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0xAC) {
         if steer <= tx {
-            write_f32(this + 0x69C, steer + step);
+            crate::game::layouts::DaEnPolter::at(this as usize).set_unk_69c(steer + step);
         } else {
-            write_f32(this + 0x69C, steer - step);
+            crate::game::layouts::DaEnPolter::at(this as usize).set_unk_69c(steer - step);
         }
     }
 
     // 3. lateral sweep.
-    let sweep = read_i16(this + 0x6BC).wrapping_add(0x300);
-    platform::write_u16(this + 0x6BC, sweep as u16);
+    let sweep = (crate::game::layouts::DaEnPolter::at(this as usize).unk_6bc() as i16).wrapping_add(0x300);
+    crate::game::layouts::DaEnPolter::at(this as usize).set_unk_6bc(sweep as u16);
     let theta2 = w142_qr3_u16(this + 0x6BC) * read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0xC0);
     let amp = if mode == 0 {
         read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0xD0)
     } else {
         read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0x40)
     };
-    let x = read_f32(this + 0x69C) + amp * w141_cos16(theta2);
+    let x = crate::game::layouts::DaEnPolter::at(this as usize).unk_69c() + amp * w141_cos16(theta2);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
 
     // 4. pitch pair or full follow.

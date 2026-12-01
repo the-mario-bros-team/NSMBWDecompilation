@@ -131,12 +131,12 @@ pub unsafe fn fn_807a5bc0(actor: usize) {
 /// high - the guarded decrement, the four sound arguments, the flag store and
 /// the vtable slot are all literal in the raw words.
 pub unsafe fn fn_807a5cc0(this: usize) {
-    if platform::read_u32(this + 0x3FC) != 0 {
-        platform::write_u32(this + 0x3FC, platform::read_u32(this + 0x3FC) - 1);
+    if crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() != 0 {
+        crate::game::layouts::DaEndingMain::at(this as usize).set_unk_3fc(crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() - 1);
     }
-    if platform::read_u32(this + 0x3FC) == 0 {
+    if crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() == 0 {
         abi_call4!(0x8010_2260, 8, 3, 2, 1);
-        platform::write_u32(this + 0x40C, 1);
+        crate::game::layouts::DaEndingMain::at(this as usize).set_unk_40c(1);
         let vtable = platform::read_u32(this + 0x394) as usize;
         abi_call2!(ptr_at(vtable + 0x18), this + 0x394, crate::platform::rel(0x8083_3360u32));
     }

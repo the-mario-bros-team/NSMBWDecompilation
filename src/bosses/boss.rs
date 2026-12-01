@@ -179,7 +179,7 @@ pub unsafe fn fn_800983c0(this: usize) -> usize {
     platform::call1(0x8009_4E80, this as u32);
     write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, W84_VT_80311F88 as u32);
     platform::call1(0x8006_9020, (this + 0x524) as u32);
-    write_u32(this + 0x540, 0);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_540(0);
     let list = this + 0x544;
     let manager = read_u32(W84_G_RESOURCE_MANAGER) as usize;
     platform::call3(
@@ -191,10 +191,10 @@ pub unsafe fn fn_800983c0(this: usize) -> usize {
     let vec_a = read_u32(W84_W_VEC_A);
     let vec_b = read_u32(W84_W_VEC_B);
     write_u32(list, W84_VT_80308A40 as u32);
-    write_u32(this + 0x5A8, vec_a);
-    write_u32(this + 0x5AC, 0);
-    write_u32(this + 0x5B0, vec_a);
-    write_u32(this + 0x5B4, vec_b);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5a8(f32::from_bits(vec_a));
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5ac(0);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5b0(vec_a);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5b4(f32::from_bits(vec_b));
     platform::call5(
         0x802D_C9A0,
         (this + 0x5B8) as u32,
@@ -204,12 +204,12 @@ pub unsafe fn fn_800983c0(this: usize) -> usize {
         6,
     );
     platform::call3(0x8027_5570, list as u32, 0, 4);
-    write_u32(this + 0x598, 6);
-    write_u32(this + 0x59C, 1);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_598(6);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_59c(1);
     write_u32(list, W84_VT_80312318 as u32);
-    write_u16(this + 0x5F0, 0);
-    write_u32(this + 0x5F4, 0);
-    write_u32(this + 0x5F8, 0);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5f0(0);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5f4(0);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_5f8(0);
     this
 }
 
@@ -339,9 +339,9 @@ pub unsafe fn fn_80098830(this: usize) -> u32 {
     if fn_80095240(this) == 0 {
         return 0;
     }
-    if read_i32(this + 0x540) > 0 {
-        let next = read_i32(this + 0x540) - 1;
-        write_u32(this + 0x540, next as u32);
+    if (crate::game::layouts::DEnBoss::at(this as usize).unk_540() as i32) > 0 {
+        let next = (crate::game::layouts::DEnBoss::at(this as usize).unk_540() as i32) - 1;
+        crate::game::layouts::DEnBoss::at(this as usize).set_unk_540(next as u32);
         let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         if next < 1 {
             platform::call1(read_u32(vtable + 0x2E0) as usize, this as u32);
@@ -349,10 +349,10 @@ pub unsafe fn fn_80098830(this: usize) -> u32 {
             platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32);
         }
     }
-    if read_u32(this + 0x5F4) != 0 {
+    if crate::game::layouts::DEnBoss::at(this as usize).unk_5f4() != 0 {
         let input = read_u32(W69_G_INPUT_STATE) as usize;
         if read_u32(input + 0x30) & 2 == 0 {
-            write_u32(this + 0x5F4, 0);
+            crate::game::layouts::DEnBoss::at(this as usize).set_unk_5f4(0);
         }
     }
     1
@@ -392,7 +392,7 @@ pub unsafe fn fn_80098830(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, both slots, the descriptor and the sign test are literal.
 pub unsafe fn fn_80098ad0(this: usize) -> u32 {
-    if read_u32(this + 0x5F4) != 0 {
+    if crate::game::layouts::DEnBoss::at(this as usize).unk_5f4() != 0 {
         return 0;
     }
     let interface = this + 0x394;
@@ -445,7 +445,7 @@ pub unsafe fn fn_80098ad0(this: usize) -> u32 {
 /// role of the `r2-0x3498` byte and of the `+0x540` count is `// inferred:`
 /// from the two branches they select.
 pub unsafe fn fn_80098d90(this: usize, other: usize) {
-    let source = read_u32(this + 0x5F8) as usize;
+    let source = crate::game::layouts::DEnBoss::at(this as usize).unk_5f8() as usize;
     if read_u8(W84_B_DRAIN_MODE) == 0 {
         let source_vtable = read_u32(source) as usize;
         let amount = platform::call1(read_u32(source_vtable + 0x20) as usize, source as u32) as i32;
@@ -463,9 +463,9 @@ pub unsafe fn fn_80098d90(this: usize, other: usize) {
     }
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let count = platform::call1(read_u32(vtable + 0x2EC) as usize, this as u32);
-    write_u32(this + 0x540, count);
+    crate::game::layouts::DEnBoss::at(this as usize).set_unk_540(count);
     platform::call1(read_u32(vtable + 0x2D8) as usize, this as u32);
-    let source = read_u32(this + 0x5F8) as usize;
+    let source = crate::game::layouts::DEnBoss::at(this as usize).unk_5f8() as usize;
     if read_i32(source + 4) < 1 {
         platform::call1(read_u32(vtable + 0x34C) as usize, this as u32);
         platform::call1(read_u32(vtable + 0x360) as usize, this as u32);
@@ -747,8 +747,8 @@ pub unsafe fn fn_80098900(this: usize, mode: u32) {
             point.as_mut_ptr() as u32,
             (this + 0xAC) as u32,
         );
-        write_u32(this + 0x5E8, point[0]);
-        write_u32(this + 0x5EC, point[1]);
+        crate::game::layouts::DEnBoss::at(this as usize).set_unk_5e8(point[0]);
+        crate::game::layouts::DEnBoss::at(this as usize).set_unk_5ec(point[1]);
 
         let mut slot = 0u32;
         while slot < 4 {
@@ -757,13 +757,13 @@ pub unsafe fn fn_80098900(this: usize, mode: u32) {
             if found > 0 {
                 platform::call4(
                     W113_CALL_8019ECE0,
-                    read_u32(this + 0x5A0),
+                    crate::game::layouts::DEnBoss::at(this as usize).unk_5a0(),
                     (this + 0x5A8) as u32,
                     (this + 0x5E8) as u32,
                     0,
                 );
                 let manager = read_u32(W113_G_51F8);
-                let count = read_u32(this + 0x598) as usize;
+                let count = crate::game::layouts::DEnBoss::at(this as usize).unk_598() as usize;
                 let mut index = 0usize;
                 while index < count {
                     let object = read_u32(this + 0x5B8 + index * 8) as usize;
@@ -777,11 +777,11 @@ pub unsafe fn fn_80098900(this: usize, mode: u32) {
                             let state = read_u32(W113_G_51D8) as usize;
                             let kind = read_u32(state + 0x14);
                             if kind == 3 || (kind == 2 && read_u32(state + 0x10) == 3) {
-                                let value = read_f32(this + 0x5A8) as f64;
+                                let value = crate::game::layouts::DEnBoss::at(this as usize).unk_5a8() as f64;
                                 call1_f64_ptr2(W113_CALL_80267420, value, object as u32, 0);
                             }
                         } else {
-                            let value = read_f32(this + 0x5A8) as f64;
+                            let value = crate::game::layouts::DEnBoss::at(this as usize).unk_5a8() as f64;
                             call1_f64_ptr2(W113_CALL_80267420, value, object as u32, 0);
                         }
                         if mask & 8 != 0 {
@@ -795,7 +795,7 @@ pub unsafe fn fn_80098900(this: usize, mode: u32) {
                                 id,
                                 out.as_mut_ptr() as u32,
                             );
-                            let offset = read_i32(this + 0x5AC);
+                            let offset = crate::game::layouts::DEnBoss::at(this as usize).unk_5ac() as i32;
                             let layer = if offset < 0 {
                                 (out[0] as i32).wrapping_add(offset) as u8
                             } else {
@@ -810,7 +810,7 @@ pub unsafe fn fn_80098900(this: usize, mode: u32) {
                         if mask & 2 != 0 {
                             call1_f64_ptr(
                                 W113_CALL_802674C0,
-                                read_f32(this + 0x5B4) as f64,
+                                crate::game::layouts::DEnBoss::at(this as usize).unk_5b4() as f64,
                                 object as u32,
                             );
                         }

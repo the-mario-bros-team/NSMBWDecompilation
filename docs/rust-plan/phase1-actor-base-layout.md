@@ -142,7 +142,7 @@ dActor_c -> dActorMultiState_c -> dEn_c   (multi-state branch)
 ## dActorState_c
 
 - Constructor: `0x80066FC0`, this = r31
-- Object size: 0x3D4 (980)
+- Object size: 0x3D0 (976). Size corrected 2026-12-01 from 0x3D4: the state manager is 0x3C bytes (its last sub-object, sStateMethodUsr_FI_c at +0x3AC, is 0x24: sStateMethod_c::__ct 0x8015F9A0 writes up to +0x20), and daIwaoRock_c, daMtHanachan_c, daRemoconBalanceClinch_c, daRiverBarrel_c and daShipWindow_c allocate exactly 0x3D0 and call only dActorState_c::__ct (see phase1-class-bases.tsv).
 - vtable pointer: 0x60
 
 > Own field starts at 916 (0x394). The constructor writes vtable words at 916,920,924,928,932,936 and constructs a sub-object at 940 (0x3AC). The state manager is 64 bytes: in dActorMultiState_c the second manager's vtable block starts exactly 64 bytes after the first (980 vs 916), proving the stride. Class size 0x3D4 follows.
@@ -150,7 +150,7 @@ dActor_c -> dActorMultiState_c -> dEn_c   (multi-state branch)
 | Offset | Size | Type | Name | Evidence |
 |---|---|---|---|---|
 | 0x60 | 0x04 | `vptr` | vtable | ctor store (4B) |
-| 0x394 | 0x40 | `sFStateMgr_c<dActorState_c, sStateMethodUsr_FI_c>` | state_mgr | ctor call 0x8015FC90 at +940 |
+| 0x394 | 0x3C | `sFStateMgr_c<dActorState_c, sStateMethodUsr_FI_c>` | state_mgr | ctor call 0x8015FC90 at +940 |
 
 ## dActorMultiState_c
 

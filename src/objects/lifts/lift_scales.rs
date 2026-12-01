@@ -38,7 +38,7 @@ pub unsafe fn fn_806da220(this: usize) {
     let pressed = (platform::read_u32(0x8042_A07C) & platform::read_u32(this + 0x35C)) != 0
         || (platform::read_u32(0x8042_A078) & platform::read_u32(this + 0x358)) != 0;
     if pressed {
-        platform::write_u32(this + 0x5AC, platform::read_u32(this + 0x5A0));
+        crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5ac(f32::from_bits(crate::game::layouts::DaLiftScales::at(this as usize).unk_5a0()));
         fn_806d9e80(this);
         // unknown: 0x806D9FC0 rebuilds the same matrix; its export contains
         // unrecovered GQR lane extraction, so it is invoked by address.
@@ -77,7 +77,7 @@ pub unsafe fn fn_806da220(this: usize) {
 pub unsafe fn fn_806da2e0(this: usize) {
     let quiet = (platform::read_u32(0x8042_A07C) & platform::read_u32(this + 0x35C)) == 0
         && (platform::read_u32(0x8042_A078) & platform::read_u32(this + 0x358)) == 0;
-    if platform::read_u32(this + 0x5B4) != 0 && quiet {
+    if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
         fn_806d9f70(this);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D9E8));
         return;
@@ -129,7 +129,7 @@ pub unsafe fn fn_806da2e0(this: usize) {
 pub unsafe fn fn_806da410(this: usize) {
     let quiet = (platform::read_u32(0x8042_A07C) & platform::read_u32(this + 0x35C)) == 0
         && (platform::read_u32(0x8042_A078) & platform::read_u32(this + 0x358)) == 0;
-    if platform::read_u32(this + 0x5B4) != 0 && quiet {
+    if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
         fn_806d9f70(this);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D9E8));
         return;
@@ -142,8 +142,8 @@ pub unsafe fn fn_806da410(this: usize) {
         return;
     }
 
-    let next = platform::read_u8(this + 0x5BC).wrapping_sub(1);
-    platform::write_u8(this + 0x5BC, next);
+    let next = crate::game::layouts::DaLiftScales::at(this as usize).unk_5bc().wrapping_sub(1);
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5bc(next);
     if next == 0 {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DAA8));
     }
@@ -176,7 +176,7 @@ pub unsafe fn fn_806da410(this: usize) {
 /// difference from [`fn_806da410`] (no matrix rebuild, no early return) is
 /// `// observed:`.
 pub unsafe fn fn_806da890(this: usize) {
-    if platform::read_u32(this + 0x5B4) != 0 {
+    if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 {
         let quiet = (platform::read_u32(0x8042_A07C) & platform::read_u32(this + 0x35C)) == 0
             && (platform::read_u32(0x8042_A078) & platform::read_u32(this + 0x358)) == 0;
         if quiet {
@@ -185,8 +185,8 @@ pub unsafe fn fn_806da890(this: usize) {
         }
     }
 
-    let next = platform::read_u8(this + 0x5BC).wrapping_sub(1);
-    platform::write_u8(this + 0x5BC, next);
+    let next = crate::game::layouts::DaLiftScales::at(this as usize).unk_5bc().wrapping_sub(1);
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5bc(next);
     if next == 0 {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DB28));
     }
@@ -240,7 +240,7 @@ pub unsafe fn fn_806da890(this: usize) {
 /// `load == 1` / `load == 2` rate arms are `fsubs`/`fadds` of the same
 /// `0.020751953125` literal, and the `else` arm is the `0.078125` decay.
 pub unsafe fn fn_806da520(this: usize) {
-    let present = platform::read_u32(this + 0x5B4);
+    let present = crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4();
     let mut hit = false;
     if present != 0 {
         // `0x8042A078` holds a pointer to a two-word rider mask in main.dol BSS.
@@ -255,7 +255,7 @@ pub unsafe fn fn_806da520(this: usize) {
     }
 
     let load = fn_806da120(this);
-    let mut rate = platform::read_f32(this + 0x5B0);
+    let mut rate = crate::game::layouts::DaLiftScales::at(this as usize).unk_5b0();
     if load == 1 {
         rate -= platform::read_f32(crate::platform::rel(0x807C_B8C0)); // 0.020751953125
     } else if load == 2 {
@@ -285,21 +285,21 @@ pub unsafe fn fn_806da520(this: usize) {
 
     // observed: the previous rate is still at `+0x5B0` here, so a sign change
     // against it is suppressed before the accumulation.
-    let previous = platform::read_f32(this + 0x5B0);
+    let previous = crate::game::layouts::DaLiftScales::at(this as usize).unk_5b0();
     if (rate > 0.0 && previous < 0.0) || (rate < 0.0 && previous > 0.0) {
         rate = 0.0;
     }
 
-    let ceiling = platform::read_f32(this + 0x5A8);
-    let sum = platform::read_f32(this + 0x5AC) + rate;
-    platform::write_f32(this + 0x5AC, sum);
+    let ceiling = crate::game::layouts::DaLiftScales::at(this as usize).unk_5a8();
+    let sum = crate::game::layouts::DaLiftScales::at(this as usize).unk_5ac() + rate;
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5ac(sum);
     let mut stop = 0u32;
     if sum > ceiling {
-        platform::write_f32(this + 0x5AC, ceiling);
+        crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5ac(ceiling);
         stop = load & 2;
         rate = 0.0;
     } else if sum < 0.0 {
-        platform::write_f32(this + 0x5AC, 0.0);
+        crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5ac(0.0);
         stop = load & 1;
         rate = 0.0;
     }
@@ -308,7 +308,7 @@ pub unsafe fn fn_806da520(this: usize) {
         let mut out = crate::platform::GuestLocal::new( [0u8; 8]);
         let mut cue = crate::platform::GuestLocal::new( [
             crate::game::layouts::DBaseActor::at(this as usize).pos().x()
-                + platform::read_f32(crate::platform::rel(0x807C_B88C)) * platform::read_f32(this + 0x5A4),
+                + platform::read_f32(crate::platform::rel(0x807C_B88C)) * crate::game::layouts::DaLiftScales::at(this as usize).unk_5a4(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
         ]);
@@ -323,14 +323,14 @@ pub unsafe fn fn_806da520(this: usize) {
         );
     }
 
-    platform::write_f32(this + 0x5B0, rate);
+    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5b0(rate);
     fn_806d9fc0(this);
 
     if stop != 0 {
-        platform::write_f32(this + 0x530, 0.0);
-        platform::write_f32(this + 0x534, 0.0);
-        platform::write_f32(this + 0x538, 0.0);
-        platform::write_u8(this + 0x5BD, 0xFF);
+        crate::game::layouts::DaLiftScales::at(this as usize).set_unk_530(0.0);
+        crate::game::layouts::DaLiftScales::at(this as usize).set_unk_534(0.0);
+        crate::game::layouts::DaLiftScales::at(this as usize).set_unk_538(0.0);
+        crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5bd(0xFF);
         let mut node = abi_call1!(0x8016_25B0, this) as usize;
         while node != 0 {
             for slot in 0..4usize {
@@ -340,23 +340,23 @@ pub unsafe fn fn_806da520(this: usize) {
                     let z = platform::read_f32(node + 0xB4);
                     // observed: the two absolute stores at `0x806DA77C`/`0x806DA788`
                     // are overwritten two instructions later; kept for fidelity.
-                    platform::write_f32(this + 0x530, x);
-                    platform::write_f32(this + 0x534, y);
-                    platform::write_f32(this + 0x530, x - crate::game::layouts::DBaseActor::at(this as usize).pos().x());
-                    platform::write_f32(this + 0x534, y - crate::game::layouts::DBaseActor::at(this as usize).pos().y());
-                    platform::write_f32(this + 0x538, z - crate::game::layouts::DBaseActor::at(this as usize).pos().z());
-                    platform::write_u8(this + 0x5BD, slot as u8);
+                    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_530(x);
+                    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_534(y);
+                    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_530(x - crate::game::layouts::DBaseActor::at(this as usize).pos().x());
+                    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_534(y - crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+                    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_538(z - crate::game::layouts::DBaseActor::at(this as usize).pos().z());
+                    crate::game::layouts::DaLiftScales::at(this as usize).set_unk_5bd(slot as u8);
                     break;
                 }
             }
-            if platform::read_u8(this + 0x5BD) as i8 >= 0 {
+            if crate::game::layouts::DaLiftScales::at(this as usize).unk_5bd() as i8 >= 0 {
                 break;
             }
             // observed: `0x801625D0` is entered with the node still in `r3`.
             node = abi_call1!(0x8016_25D0, node) as usize;
         }
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DAE8));
-    } else if platform::read_f32(this + 0x5B0) == 0.0 && load == 0 {
+    } else if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b0() == 0.0 && load == 0 {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DA28));
     }
 }

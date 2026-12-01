@@ -143,7 +143,7 @@ pub unsafe fn fn_80656570(this: usize) {
     let interface = this + 0x394;
     let vtable = platform::read_u32(interface) as usize;
     let entry = platform::read_u32(vtable + 0x18) as usize;
-    let tag = if platform::read_i32(this + 0x3E8) == 1 {
+    let tag = if crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e8() == 1 {
         crate::platform::rel(0x8082_8920u32)
     } else {
         crate::platform::rel(0x8082_88E0u32)
@@ -184,24 +184,21 @@ pub unsafe fn fn_80656610(this: usize) {
     if fn_80656080(this) == 0 {
         return;
     }
-    let timer = platform::read_u32(this + 0x3E0);
+    let timer = crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e0();
     if timer != 0 {
-        platform::write_u32(this + 0x3E0, timer - 1);
+        crate::game::layouts::DaBlockWindTag::at(this as usize).set_unk_3e0(timer - 1);
     }
-    if platform::read_u32(this + 0x3E0) != 0 {
+    if crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e0() != 0 {
         return;
     }
 
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let screen = platform::read_u32(0x8042_9DD0) as usize;
     let gap = platform::read_f32(camera + 0x38) - platform::read_f32(screen + 0x8FEA8);
-    platform::write_u32(
-        this + 0x3E0,
-        if gap < platform::read_f32(crate::platform::rel(0x807C_8910)) {
+    crate::game::layouts::DaBlockWindTag::at(this as usize).set_unk_3e0(if gap < platform::read_f32(crate::platform::rel(0x807C_8910)) {
             0x20
         } else {
             8
-        },
-    );
+        });
     fn_80656310(this, 1);
 }

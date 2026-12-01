@@ -171,7 +171,7 @@ pub unsafe fn fn_8002cd70(this: usize) {
         p32(NAME_PAKKUN_D),
         p32(S_G3D_PAKKUN_BRRES_D),
     );
-    platform::write_u32(this + 0x540, archive);
+    crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_540(archive);
 
     let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(NAME_PAKKUN_D)));
     platform::call6(
@@ -362,7 +362,7 @@ pub unsafe fn fn_8002d0c0(this: usize) {
         p32(this + 0x7C),
     );
 
-    let mut extra = crate::platform::GuestLocal::new([platform::read_u16(this + 0x6D4)]);
+    let mut extra = crate::platform::GuestLocal::new([crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_6d4()]);
     platform::call2(
         FN_8016EEF0,
         p32(this + 0x7C),
@@ -449,7 +449,7 @@ pub unsafe fn fn_8002d0c0(this: usize) {
 /// read again (dead stores kept as `_position`), and the roles of the manager
 /// words are inferred from their callees.
 pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
-    if platform::read_u32(this + 0x6AC) != 0 {
+    if crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_6ac() != 0 {
         return 1;
     }
     if (crate::game::layouts::FBase::at(this as usize).params() >> 16) & 1 != 0 {
@@ -596,7 +596,7 @@ pub unsafe fn fn_8002dab0() -> u32 {
 /// `FUN_800cea20(global)` with one operand although `r4` still holds the class
 /// byte, which the callee reads as its slot index.
 pub unsafe fn fn_8002db10(this: usize, player: usize) {
-    platform::write_u32(this + 0x6AC, 1);
+    crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_6ac(1);
 
     let class_ptr = platform::call1(vtable_method(player, 0x60, 0x6C), p32(player)) as usize;
     let class = platform::read_u8(class_ptr);
@@ -698,7 +698,7 @@ pub unsafe fn fn_8002dcb0(this: usize) -> u32 {
     let position_ptr = position.as_mut_ptr() as usize;
     platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
 
-    let player = platform::read_u32(this + 0x6A8) as usize;
+    let player = crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_6a8() as usize;
     let offset_x = read_f32(TABLE_CORNER_OFFSETS_E + player * 8);
     let offset_y = read_f32(TABLE_CORNER_OFFSETS_E + player * 8 + 4);
 
@@ -758,7 +758,7 @@ pub unsafe fn fn_8002dcb0(this: usize) -> u32 {
 /// floats, the `stw`/`stfs`/`stb` field order and `lbz r0,0x25(r1)` (byte 16..23
 /// of the word at `0x802EE554`) map one-to-one.
 pub unsafe fn fn_8002de80(this: usize) {
-    platform::write_u32(this + 0x6AC, 1);
+    crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_6ac(1);
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
 
     crate::game::layouts::DEn::at(this as usize).set_death_speed_x(read_f32(DAT_802EE538_E));
@@ -849,8 +849,8 @@ pub unsafe fn fn_8002e440(this: usize) {
     let index = crate::game::layouts::DEn::at(this as usize).unk_459() as usize;
 
     let step_6d4 = platform::read_u16(TABLE_S16_6D4_E + index * 2) as i16;
-    let animator = platform::read_u16(this + 0x6D4) as i16;
-    platform::write_u16(this + 0x6D4, animator.wrapping_add(step_6d4) as u16);
+    let animator = crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_6d4() as i16;
+    crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_6d4(animator.wrapping_add(step_6d4) as u16);
 
     let step_102 = platform::read_u16(TABLE_S16_102_E + index * 2) as i16;
     let current = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
@@ -1124,12 +1124,9 @@ pub unsafe fn fn_8002d260(this: usize) {
 
     // observed: a verbatim triple copy with the `z` component shortened by
     // `48.0` (`fsubs f0,f1,f0`), not a matrix operation.
-    write_f32(this + 0x5DC, read_f32(this + 0x5F4));
-    write_f32(this + 0x5E0, read_f32(this + 0x5F8));
-    write_f32(
-        this + 0x5E4,
-        read_f32(this + 0x5FC) - read_f32(F32_SDA2_48_7C60_F222),
-    );
+    crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_5dc(crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_5f4());
+    crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_5e0(crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_5f8());
+    crate::game::layouts::DaEnDpakkunBase::at(this as usize).set_unk_5e4(crate::game::layouts::DaEnDpakkunBase::at(this as usize).unk_5fc() - read_f32(F32_SDA2_48_7C60_F222));
 
     platform::call3(FN_80168180, p32(this + 0x544), 5, node_ptr);
     platform::call2(FN_8016F130_D, node_ptr, p32(this + 0x5E8));

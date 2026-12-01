@@ -333,9 +333,9 @@ pub unsafe fn fn_806aab90(this: usize) {
     // observed: fmuls f0,f0,f1 with f0 = 16.0 and f1 = the magic-converted 2.0.
     let rise = platform::read_f32(crate::platform::rel(0x807C_A524)) * 2.0;
 
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(this + 0x6B0));
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(this + 0x6B8));
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6B4) + rise);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_6b0());
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_6b8());
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_6b4() + rise);
     crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
     crate::game::layouts::DActor::at(this as usize).set_facing(1);
     // observed: lbz at 0x8042C1A1 + extsb, then sth.
@@ -369,7 +369,7 @@ pub unsafe fn fn_806aab90(this: usize) {
     call_f32_u32x2(0x8016_9F80, zero, (this + 0x5BC) as u32, (this + 0x5FC) as u32);
     call_f32_u32(0x8016_80E0, one, (this + 0x5FC) as u32);
 
-    platform::write_u16(this + 0x6BC, 25);
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_6bc(25);
     call_f32_u32x2(0x800E_81C0, one, (this + 0x6C8) as u32, 2);
 
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_A54C)));
@@ -379,7 +379,7 @@ pub unsafe fn fn_806aab90(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(flat);
     let lift = platform::read_f32(crate::platform::rel(0x807C_A530))
         + platform::read_f32(crate::platform::rel(0x807C_A534)) * platform::read_f32(crate::platform::rel(0x807C_A510));
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(this + 0x6B0) + lift);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_6b0() + lift);
 }
 
 /// Seeds the rider's three effect entries and its vertical timer.
@@ -417,26 +417,26 @@ pub unsafe fn fn_806aab90(this: usize) {
 /// `(+64.0, +1.0, +70.0)`; the timer is `0x807CA530 (32.0) + 0x807CA534 (0.5) *
 /// 0x807CA510 (480.0) = 272.0`, negated and divided by `0x807CA518 (35.0)`.
 pub unsafe fn fn_806a9f50(this: usize) {
-    platform::write_f32(this + 0x710, platform::read_f32(crate::platform::rel(0x807C_A514)));
-    platform::write_f32(this + 0x728, platform::read_f32(crate::platform::rel(0x807C_A518)));
-    platform::write_f32(this + 0x740, platform::read_f32(crate::platform::rel(0x807C_A51C)));
-    platform::write_f32(this + 0x708, platform::read_f32(crate::platform::rel(0x807C_A520)));
-    platform::write_f32(this + 0x720, platform::read_f32(crate::platform::rel(0x807C_A524)));
-    platform::write_f32(this + 0x738, platform::read_f32(crate::platform::rel(0x807C_A520)));
-    platform::write_f32(this + 0x70C, platform::read_f32(crate::platform::rel(0x807C_A528)));
-    platform::write_f32(this + 0x724, platform::read_f32(crate::platform::rel(0x807C_A514)));
-    platform::write_f32(this + 0x73C, platform::read_f32(crate::platform::rel(0x807C_A52C)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_710(platform::read_f32(crate::platform::rel(0x807C_A514)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_728(platform::read_f32(crate::platform::rel(0x807C_A518)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_740(platform::read_f32(crate::platform::rel(0x807C_A51C)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_708(platform::read_f32(crate::platform::rel(0x807C_A520)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_720(platform::read_f32(crate::platform::rel(0x807C_A524)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_738(platform::read_f32(crate::platform::rel(0x807C_A520)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_70c(platform::read_f32(crate::platform::rel(0x807C_A528)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_724(platform::read_f32(crate::platform::rel(0x807C_A514)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_73c(platform::read_f32(crate::platform::rel(0x807C_A52C)));
 
     let mut entry = this + 0x6FC;
     for _ in 0..3 {
         abi_call2!(0x802B_E800, this + 0x6EC, entry);
         entry += 0x18;
-        platform::write_u32(this + 0x6F8, platform::read_u32(this + 0x6F8) + 1);
+        crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_6f8(crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_6f8() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
-        platform::read_f32(this + 0x710),
-        platform::read_f32(this + 0x740),
+        crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_710(),
+        crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_740(),
         (this + 0x6C8) as u32,
     );
 
@@ -482,33 +482,27 @@ pub unsafe fn fn_806aa040(this: usize) {
     let span = platform::read_f32(crate::platform::rel(0x807C_A530))
         + platform::read_f32(crate::platform::rel(0x807C_A534)) * platform::read_f32(crate::platform::rel(0x807C_A510));
 
-    platform::write_f32(this + 0x710, platform::read_f32(crate::platform::rel(0x807C_A514)));
-    platform::write_f32(this + 0x740, platform::read_f32(crate::platform::rel(0x807C_A538)));
-    platform::write_f32(this + 0x708, platform::read_f32(crate::platform::rel(0x807C_A520)));
-    platform::write_f32(
-        this + 0x720,
-        platform::read_f32(crate::platform::rel(0x807C_A524)) * platform::read_f32(crate::platform::rel(0x807C_A508)),
-    );
-    platform::write_f32(this + 0x738, platform::read_f32(crate::platform::rel(0x807C_A520)));
-    platform::write_f32(this + 0x70C, platform::read_f32(crate::platform::rel(0x807C_A528)));
-    platform::write_f32(this + 0x724, platform::read_f32(crate::platform::rel(0x807C_A514)));
-    platform::write_f32(
-        this + 0x728,
-        (platform::read_f32(this + 0x858) - (platform::read_f32(this + 0x6B0) - span))
-            / platform::read_f32(crate::platform::rel(0x807C_A504)),
-    );
-    platform::write_f32(this + 0x73C, platform::read_f32(crate::platform::rel(0x807C_A52C)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_710(platform::read_f32(crate::platform::rel(0x807C_A514)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_740(platform::read_f32(crate::platform::rel(0x807C_A538)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_708(platform::read_f32(crate::platform::rel(0x807C_A520)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_720(platform::read_f32(crate::platform::rel(0x807C_A524)) * platform::read_f32(crate::platform::rel(0x807C_A508)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_738(platform::read_f32(crate::platform::rel(0x807C_A520)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_70c(platform::read_f32(crate::platform::rel(0x807C_A528)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_724(platform::read_f32(crate::platform::rel(0x807C_A514)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_728((crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_858() - (crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_6b0() - span))
+            / platform::read_f32(crate::platform::rel(0x807C_A504)));
+    crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_73c(platform::read_f32(crate::platform::rel(0x807C_A52C)));
 
     let mut entry = this + 0x6FC;
     for _ in 0..3 {
         abi_call2!(0x802B_E800, this + 0x6EC, entry);
         entry += 0x18;
-        platform::write_u32(this + 0x6F8, platform::read_u32(this + 0x6F8) + 1);
+        crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).set_unk_6f8(crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_6f8() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
-        platform::read_f32(this + 0x710),
-        platform::read_f32(this + 0x740),
+        crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_710(),
+        crate::game::layouts::DaKameckForAirshipDemo::at(this as usize).unk_740(),
         (this + 0x6C8) as u32,
     );
 

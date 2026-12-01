@@ -1,0 +1,80 @@
+{
+  "name": "daMiniGameBalloonStick_c",
+  "base": "dEn_c",
+  "size": 1816,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_568"
+    },
+    {
+      "offset": 1388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_56c"
+    },
+    {
+      "offset": 1392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_570"
+    },
+    {
+      "offset": 1396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_574"
+    },
+    {
+      "offset": 1400,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_578"
+    },
+    {
+      "offset": 1401,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_579"
+    },
+    {
+      "offset": 1402,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_57a"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_57c"
+    },
+    {
+      "offset": 1408,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_580"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_588"
+    }
+  ]
+}

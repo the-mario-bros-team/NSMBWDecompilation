@@ -182,12 +182,12 @@ pub unsafe fn fn_80a0e450(this: usize) {
     call1(W132_FN_8008C380, (this + 0x148) as u32);
 
     // observed: `lbz` + `extsb` of `+0x614`, then `0x8005F900(index)`.
-    let index = (platform::read_u8(this + 0x614) as i8) as i32 as u32;
+    let index = (crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_614() as i8) as i32 as u32;
     let player = call1(W132_FN_8005F900, index) as usize;
 
     let player_y = read_f32(player + 0xB0);
     let mut best = (player_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y()).abs();
-    write_f32(this + 0x5E8, best);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(best);
 
     // observed: the `+0x3C0` slot of the player's class vtable (`+0x60`) is
     // called with `r3 = player`.
@@ -196,7 +196,7 @@ pub unsafe fn fn_80a0e450(this: usize) {
     let near = ((read_f32(probe + 4) - read_f32(crate::platform::rel(W133_DAT_80B2AD10))) - player_y).abs();
     if best >= near {
         best = near;
-        write_f32(this + 0x5E8, best);
+        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(best);
     }
 
     let pad = call3(
@@ -205,16 +205,16 @@ pub unsafe fn fn_80a0e450(this: usize) {
         platform::read_u32(this),
         index,
     );
-    platform::write_u16(this + 0x610, pad as u16);
-    platform::write_u8(this + 0x615, 0);
-    write_f32(this + 0x5EC, read_f32(crate::platform::rel(W133_DAT_80B2AD60)));
-    platform::write_u16(this + 0x612, 0);
-    platform::write_u32(this + 0x5F4, 0);
-    platform::write_u32(this + 0x5F8, 0);
-    platform::write_u32(this + 0x5FC, 0);
-    platform::write_u32(this + 0x600, 0);
-    platform::write_u32(this + 0x604, 0);
-    platform::write_u32(this + 0x608, 0);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_610(pad as u16);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_615(0);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5ec(read_f32(crate::platform::rel(W133_DAT_80B2AD60)));
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_612(0);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5f4(0);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5f8(0);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5fc(0);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_600(0);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_604(0);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_608(0);
 
     call1(crate::platform::rel(W133_FN_80A0E160), this as u32);
 }
@@ -261,35 +261,35 @@ pub unsafe fn fn_80a0e450(this: usize) {
 /// the two `qr3` loads are the pinned u16 widening.
 pub unsafe fn fn_80a0e580(this: usize) {
     let owner = platform::read_u32(this);
-    let slot = platform::read_u8(this + 0x614) as i8;
+    let slot = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_614() as i8;
     let player = call1(FN_8005F900, slot as i32 as u32) as usize;
     let px = read_f32(player + 0xAC);
     let py = read_f32(player + 0xB0);
     let pz = read_f32(player + 0xB4);
 
     // 1. hop integrator + target height.
-    write_f32(this + 0x5E8, read_f32(this + 0x5E8) + read_f32(this + 0x5EC));
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5e8() + crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5ec());
     let probe = w141_vcall0(player as u32, 0x3C0) as usize;
     let qy = read_f32(probe + 4) - read_f32(crate::platform::rel(W142_F32_80B2AD10));
     let dy = (qy - py).abs();
-    let hop = read_f32(this + 0x5E8);
+    let hop = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5e8();
     if hop >= dy {
-        write_f32(this + 0x5E8, dy);
-        platform::write_u8(this + 0x615, platform::read_u8(this + 0x615) ^ 1);
-        write_f32(this + 0x5EC, -read_f32(this + 0x5EC));
+        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(dy);
+        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_615(crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_615() ^ 1);
+        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5ec(-crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5ec());
     } else if hop < read_f32(crate::platform::rel(W142_F32_80B2AD18)) {
-        write_f32(this + 0x5E8, read_f32(crate::platform::rel(W142_F32_80B2AD18)));
-        platform::write_u8(this + 0x615, platform::read_u8(this + 0x615) ^ 1);
-        write_f32(this + 0x5EC, -read_f32(this + 0x5EC));
+        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(read_f32(crate::platform::rel(W142_F32_80B2AD18)));
+        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_615(crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_615() ^ 1);
+        crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5ec(-crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5ec());
     }
 
     // 2. orbit around the player.
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(0x400) as u16) as i16);
-    let orbit = read_i16(this + 0x612).wrapping_add(0x400);
-    platform::write_u16(this + 0x612, orbit as u16);
+    let orbit = (crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_612() as i16).wrapping_add(0x400);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_612(orbit as u16);
     let a = w142_qr3_u16(this + 0x612) * read_f32(crate::platform::rel(W142_F32_80B2AD64));
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(px + read_f32(crate::platform::rel(W142_F32_80B2AD68)) * w141_cos16(a));
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(py + read_f32(this + 0x5E8));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(py + crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5e8());
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(pz + read_f32(crate::platform::rel(W142_F32_80B2AD68)) * w141_sin16(a));
 
     // 3. contact mode, pad bookkeeping and the touch cue.
@@ -328,7 +328,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
     if call1(W110_FN_8005E780, (player + 0xEA4) as u32) != 0
         || fn_80a0df00(this, player) != 0
     {
-        let pad = platform::read_u16(this + 0x610) as u32;
+        let pad = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_610() as u32;
         if call5(
             W142_FN_80076DC0,
             platform::read_u32(W142_PTR_80429DC0),
@@ -340,8 +340,8 @@ pub unsafe fn fn_80a0e580(this: usize) {
         {
             flags = 1;
         } else {
-            let count = platform::read_u32(this + 0x5F4);
-            platform::write_u32(this + 0x5F4, count.wrapping_add(1));
+            let count = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5f4();
+            crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5f4(count.wrapping_add(1));
             if mode <= count.wrapping_add(1) {
                 flags = 1;
             }
@@ -377,10 +377,10 @@ pub unsafe fn fn_80a0e580(this: usize) {
     }
     call2(FN_8006A4B0, pos.as_mut_ptr() as u32, (this + 0xAC) as u32);
     let _ = call4(FN_80197F00, platform::read_u32(DAT_80429D5C), 0x1FA, pos.as_mut_ptr() as u32, 0);
-    let pad = platform::read_u16(this + 0x610);
+    let pad = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_610();
     if pad != 0xFFFF {
         let _ = call2(W142_FN_80076FB0, platform::read_u32(W142_PTR_80429DC0), pad as u32);
     }
-    platform::write_u16(this + 0x610, 0xFFFF);
+    crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_610(0xFFFF);
     fn_80a0def0(this);
 }

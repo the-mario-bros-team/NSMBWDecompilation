@@ -1,0 +1,56 @@
+{
+  "name": "daEnBasa_c",
+  "base": "dEn_c",
+  "size": 2216,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54c"
+    },
+    {
+      "offset": 1692,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_69c"
+    },
+    {
+      "offset": 1812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_714"
+    },
+    {
+      "offset": 1816,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_718"
+    },
+    {
+      "offset": 1868,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74c"
+    },
+    {
+      "offset": 1872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_750"
+    },
+    {
+      "offset": 1884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_75c"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "daShipCannon_c",
+  "base": "dActorState_c",
+  "size": 1632,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_634"
+    },
+    {
+      "offset": 1596,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_63c"
+    },
+    {
+      "offset": 1600,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_640"
+    },
+    {
+      "offset": 1604,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_644"
+    },
+    {
+      "offset": 1606,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_646"
+    }
+  ]
+}

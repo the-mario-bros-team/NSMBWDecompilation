@@ -55,7 +55,7 @@ pub unsafe fn fn_80023f80(this: usize) {
         p32(S_BROS),
         p32(S_G3D_BROS_BRRES),
     );
-    platform::write_u32(this + 0x540, archive);
+    crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_540(archive);
 
     let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_BROS)));
     platform::call6(
@@ -80,7 +80,7 @@ pub unsafe fn fn_80023f80(this: usize) {
     );
 
     let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_BROS)));
-    platform::write_u32(this + 0x5BC, *second);
+    crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_5bc(*second);
     platform::call6(
         FN_80166830,
         p32(this + 0x5C0),
@@ -93,7 +93,7 @@ pub unsafe fn fn_80023f80(this: usize) {
     platform::call1(FN_800690E0, p32(this + 0x524));
 
     // observed: the handle is re-read from `+0x5BC`, not taken from the local.
-    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5BC));
+    let mut handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnBrosBase::at(this as usize).unk_5bc());
     platform::call5(
         FN_80166BD0,
         p32(this + 0x5C0),
@@ -535,7 +535,7 @@ pub unsafe fn fn_80024e80(this: usize, name: usize, flag: u32, scale: f32) {
 /// # Confidence
 /// high - the branch, both name addresses and the zero flag are literal.
 pub unsafe fn fn_80024f10(this: usize, scale: f32) {
-    if platform::read_u32(this + 0x6E8) == 0 {
+    if crate::game::layouts::DaEnBrosBase::at(this as usize).unk_6e8() == 0 {
         fn_80024e80(this, S_WALK, 0, scale);
     } else {
         fn_80024e80(this, S_WALK_BACK, 0, scale);
@@ -604,15 +604,15 @@ pub unsafe fn fn_80024f40(this: usize) {
 /// forward/walk-back meaning of the two `0x80024F10` arms is inferred from that
 /// callee's own two string arguments.
 pub unsafe fn fn_80024f60(this: usize) {
-    let pose = platform::read_u8(this + 0x714);
-    platform::write_u32(this + 0x6F4, 0);
+    let pose = crate::game::layouts::DaEnBrosBase::at(this as usize).unk_714();
+    crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_6f4(0);
     let walk = if pose == crate::game::layouts::DActor::at(this as usize).facing() {
         0
     } else {
         1
     };
-    platform::write_u32(this + 0x6E8, walk);
-    platform::write_u32(this + 0x6EC, 0);
+    crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_6e8(walk);
+    crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_6ec(0);
 
     call_f32_arg_u32(FN_80024F10, read_f32(F32_SDA2_7D80), p32(this));
     if u32::from(pose) != walk {
@@ -713,8 +713,8 @@ pub unsafe fn fn_80025800(this: usize) {
                 let elapsed = call_u32_f32(FN_80168080, p32(this + 0x584));
                 if limit <= elapsed {
                     if platform::call1(FN_80169020, p32(this + 0x584)) != 0 {
-                        let left = platform::read_i32(this + 0x6F0) - 1;
-                        platform::write_i32(this + 0x6F0, left);
+                        let left = crate::game::layouts::DaEnBrosBase::at(this as usize).unk_6f0() - 1;
+                        crate::game::layouts::DaEnBrosBase::at(this as usize).set_unk_6f0(left);
                         if left < 1 {
                             if walked {
                                 platform::call2(

@@ -74,8 +74,8 @@ pub unsafe fn fn_80751bd0(actor: usize) {
 pub unsafe fn fn_80751c90(this: usize) {
     platform::call1(0x8006_CD40, this as u32);
 
-    let angle = platform::read_u16(this + 0x568).wrapping_add(0x300);
-    platform::write_u16(this + 0x568, angle);
+    let angle = crate::game::layouts::DaWaterLift::at(this as usize).unk_568().wrapping_add(0x300);
+    crate::game::layouts::DaWaterLift::at(this as usize).set_unk_568(angle);
 
     let radians = platform::read_f32(crate::platform::rel(0x807C_E7C0)) * angle as f32;
     let sine = f32_of_f32(0x8023_7BD0, radians);

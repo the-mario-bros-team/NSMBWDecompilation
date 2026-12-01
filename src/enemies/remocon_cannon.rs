@@ -49,10 +49,10 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the three copies and the `-1` sentinel store are literal.
 pub unsafe fn fn_80af3540(this: usize) {
-    platform::write_u32(this + 0x778, platform::read_u32(this + 0x77C));
-    platform::write_u32(this + 0x77C, platform::read_u32(this + 0x780));
-    platform::write_u32(this + 0x780, platform::read_u32(this + 0x784));
-    platform::write_u32(this + 0x784, 0xFFFF_FFFF);
+    platform::write_u32(this + 0x778, crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_77c());
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_77c(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_780());
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_780(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_784());
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_784(0xFFFF_FFFF);
 }
 
 /// Rebinds the `guide_wait` clip on the guide sub-object.
@@ -213,7 +213,7 @@ pub unsafe fn fn_80af2810(this: usize) {
         crate::platform::rel(BURST_NAME_MODEL),
         crate::platform::rel(BURST_MODEL_RESOURCE),
     );
-    platform::write_u32(this + 0x540, resource);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_540(resource);
     let node = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_MODEL));
     let mut node_word = crate::platform::GuestLocal::new( [node]);
     call6(
@@ -237,7 +237,7 @@ pub unsafe fn fn_80af2810(this: usize) {
         0,
     );
     let node2 = call2(FN_8023A200, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_MODEL));
-    platform::write_u32(this + 0x894, node2);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_894(node2);
     let mut node_pair = crate::platform::GuestLocal::new( [node, node2]);
     let mut node2_word = crate::platform::GuestLocal::new( [node2]);
     call6(
@@ -249,7 +249,7 @@ pub unsafe fn fn_80af2810(this: usize) {
         0,
         1,
     );
-    let mut node2_copy = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x894)]);
+    let mut node2_copy = crate::platform::GuestLocal::new( [crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_894()]);
     call5(
         FN_80166BD0,
         (this + 0x898) as u32,
@@ -258,19 +258,19 @@ pub unsafe fn fn_80af2810(this: usize) {
         0,
         1,
     );
-    let attach = platform::read_u32(platform::read_u32(this + 0x544) as usize + 0x18) as usize;
+    let attach = platform::read_u32(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize + 0x18) as usize;
     call2(attach, (this + 0x544) as u32, (this + 0x898) as u32);
 
     let zero = read_f32(crate::platform::rel(0x80B3_13A0));
     call3_f64(FN_80166EF0, zero as f64, (this + 0x898) as u32, 0);
     call3_f64(FN_80166F10, zero as f64, (this + 0x898) as u32, 0);
     fn_80af22f0(this + 0x7BC, this + 0x524);
-    platform::write_u8(this + 0xB4C, 0);
-    platform::write_u8(this + 0xB4D, 0);
-    platform::write_u8(this + 0xB4E, 0);
-    platform::write_u8(this + 0xB4F, 0);
-    platform::write_u8(this + 0x888, 0);
-    platform::write_u8(this + 0xB50, 0);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4c(0);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4d(0);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4e(0);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4f(0);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_888(0);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b50(0);
     call1(FN_800690E0, (this + 0x524) as u32);
 }
 
@@ -320,8 +320,8 @@ pub unsafe fn fn_80af2bf0(this: usize) {
             call3(0x8005_7E70, player as u32, 0x2A6, 0);
         }
         call2(crate::platform::rel(BURST_FN_80AF2400), (this + 0x7BC) as u32, id as u32);
-        platform::write_u8(this + 0x888, 1);
-        platform::write_u32(this + 0xB54, id as u32);
+        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_888(1);
+        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b54(id as u32);
         call2(BURST_FN_800B3600, id as u32, 0xF);
     }
 }
@@ -513,7 +513,7 @@ pub unsafe fn fn_80af3130(this: usize) -> u32 {
     if fn_80af2ff0(this) == 0 {
         return 0;
     }
-    if platform::read_i32(this + 0x7B4) < 1 {
+    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7b4() as i32) < 1 {
         return 1;
     }
     let filled = fn_80af3300(this);
@@ -610,7 +610,7 @@ pub unsafe fn fn_80af3210(_this: usize, out: *mut u32) -> u32 {
 /// # Confidence
 /// high - the reset, the `-1` test and the store are literal.
 pub unsafe fn fn_80af32b0(this: usize, value: u32) -> u32 {
-    platform::write_u32(this + 0x7B4, 0);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b4(0);
     for i in 0..4usize {
         if platform::read_i32(this + i * 4 + 0x778) == -1 {
             platform::write_u32(this + i * 4 + 0x778, value);
@@ -645,13 +645,13 @@ pub unsafe fn fn_80af3300(this: usize) -> u32 {
     if platform::read_i32(this + 0x778) == -1 {
         return 0;
     }
-    if platform::read_i32(this + 0x77C) == -1 {
+    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_77c() as i32) == -1 {
         return 1;
     }
-    if platform::read_i32(this + 0x780) == -1 {
+    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_780() as i32) == -1 {
         return 2;
     }
-    if platform::read_i32(this + 0x784) == -1 {
+    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_784() as i32) == -1 {
         return 3;
     }
     4
@@ -787,9 +787,9 @@ pub unsafe fn fn_80af3640(this: usize) {
 /// medium - the thirteen-by-three unrolled probes are literal; the argument
 /// shape of `0x80AF3840` is taken from this call site.
 pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
-    let before = platform::read_u16(this + 0x7A4) as i16;
+    let before = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
     call2(crate::platform::rel(BURST_FN_80AF3840), this as u32, target as i32 as u32);
-    let after = platform::read_u16(this + 0x7A4) as i16;
+    let after = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
 
     if before < after {
         let mut step: i32 = -0x3CE0;
@@ -798,7 +798,7 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
             for _ in 0..3 {
                 let probe = step as i16;
                 if before < probe && probe <= after {
-                    platform::write_u16(this + 0x7A4, probe as u16);
+                    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7a4(probe as u16);
                     return 1;
                 }
                 step += 800;
@@ -818,7 +818,7 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
             for _ in 0..3 {
                 let probe = step as i16;
                 if probe < before && after <= probe {
-                    platform::write_u16(this + 0x7A4, probe as u16);
+                    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7a4(probe as u16);
                     return 1;
                 }
                 step -= 800;
@@ -865,7 +865,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
     let owner_test = platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize;
     let matched = call2(owner_test, owner as u32, crate::platform::rel(BURST_STATE_FIRST));
     if matched != 0
-        && platform::read_u8(this + 0xB50) == 0
+        && crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b50() == 0
         && call1(BURST_FN_8005E500, (player + 0xEA4) as u32) != 0
         && fn_80af30c0(this, player) != 0
     {
@@ -886,7 +886,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
                 platform::read_u32(platform::read_u32(player + 0x60) as usize + 0x6C) as usize;
             let slot = call1(slot_fn, player as u32) as usize;
             fn_80af32b0(this, platform::read_u8(slot) as u32);
-            platform::write_u8(this + 0xB50, 1);
+            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b50(1);
         }
     }
 }
@@ -923,7 +923,7 @@ pub unsafe fn fn_80af3a90(this: usize) {
         }
     } else if state == 2 {
         if fn_80af3060() != 0 {
-            platform::write_u32(this + 0x7B4, 0);
+            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b4(0);
         }
         if fn_80af3130(this) != 0 {
             let set_state =
@@ -973,7 +973,7 @@ pub unsafe fn fn_80af3b40(this: usize) {
 
     let ticks = interval as i32;
     crate::game::layouts::DEn::at(this as usize).set_timer_0(ticks as u16);
-    platform::write_u16(this + 0x788, (0x8000 / ticks) as u16);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_788((0x8000 / ticks) as u16);
 }
 
 /// Advances the spin angle by `+0x400` and returns to the first state when the
@@ -1000,11 +1000,8 @@ pub unsafe fn fn_80af3b40(this: usize) {
 /// argument in the export.
 pub unsafe fn fn_80af3c00(this: usize) {
     call1(FN_8006CD40, this as u32);
-    platform::write_u16(
-        this + 0x7AA,
-        platform::read_u16(this + 0x7AA).wrapping_add(0x400),
-    );
-    let step = platform::read_u16(this + 0x788) as i16 as i32 as u32;
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7aa(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7aa().wrapping_add(0x400));
+    let step = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_788() as i16 as i32 as u32;
     let done = call3(
         FN_8015F4F0,
         (this + 0x102) as u32,
@@ -1041,7 +1038,7 @@ pub unsafe fn fn_80af3c00(this: usize) {
 /// `0x8016C890` is typed as a vec3 from its use.
 pub unsafe fn fn_80af3c80(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0x8000 as u16) as i16);
-    platform::write_u32(this + 0x7B8, 0xD);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b8(0xD);
     crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
     fn_80af2bf0(this);
 
@@ -1071,7 +1068,7 @@ pub unsafe fn fn_80af3c80(this: usize) {
         0,
         0,
     );
-    platform::write_u32(this + 0xB58, 0x46);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(0x46);
 }
 
 /// Main per-frame step of the `Wm_en_burst_m` actor.
@@ -1100,31 +1097,28 @@ pub unsafe fn fn_80af3c80(this: usize) {
 /// medium - every branch and store is literal; three callees (`0x80AF3850`,
 /// `0x800B3720`/`0x800B3750`) have inferred roles.
 pub unsafe fn fn_80af3d60(this: usize) {
-    let refresh = platform::read_u32(platform::read_u32(this + 0x544) as usize + 0x1C) as usize;
+    let refresh = platform::read_u32(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize + 0x1C) as usize;
     call1(refresh, (this + 0x544) as u32);
     let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
-    let previous = platform::read_u16(this + 0x7A4) as i16;
+    let previous = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
 
     if state == 1 {
         fn_80af2520(this + 0x7BC);
         crate::game::layouts::DActor::at(this as usize).set_unk_360((2) as u32);
     } else if state == 2 {
-        let timer = platform::read_i32(this + 0x7B8) - 1;
-        platform::write_i32(this + 0x7B8, timer);
+        let timer = (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7b8() as i32) - 1;
+        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b8((timer) as u32);
         if timer < 1 {
             crate::game::layouts::DActor::at(this as usize).set_unk_360((3) as u32);
         }
     } else if state == 3 {
         let steer = call1(crate::platform::rel(BURST_FN_80AF3850), this as u32) as i16;
-        platform::write_u16(this + 0x7A6, steer as u16);
+        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7a6(steer as u16);
         fn_80af3690(this, steer);
-        let current = platform::read_u16(this + 0x7A4) as i16;
+        let current = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
 
         if current < previous {
-            platform::write_u16(
-                this + 0x7AA,
-                platform::read_u16(this + 0x7AA).wrapping_sub(0x300),
-            );
+            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7aa(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7aa().wrapping_sub(0x300));
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
             call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
             call5(
@@ -1135,12 +1129,9 @@ pub unsafe fn fn_80af3d60(this: usize) {
                 position.as_mut_ptr() as u32,
                 0,
             );
-            platform::write_i32(this + 0xB58, platform::read_i32(this + 0xB58) - 1);
+            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(((crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b58() as i32) - 1) as u32);
         } else if previous < current {
-            platform::write_u16(
-                this + 0x7AA,
-                platform::read_u16(this + 0x7AA).wrapping_add(0x300),
-            );
+            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7aa(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7aa().wrapping_add(0x300));
             let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
             call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
             call5(
@@ -1151,7 +1142,7 @@ pub unsafe fn fn_80af3d60(this: usize) {
                 position.as_mut_ptr() as u32,
                 0,
             );
-            platform::write_i32(this + 0xB58, platform::read_i32(this + 0xB58) - 1);
+            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(((crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b58() as i32) - 1) as u32);
         }
 
         call1(
@@ -1159,14 +1150,14 @@ pub unsafe fn fn_80af3d60(this: usize) {
             (current as i32 - previous as i32) as u32,
         );
 
-        if platform::read_i32(this + 0xB58) == 0 {
+        if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b58() as i32) == 0 {
             call3(
                 BURST_FN_800B3720,
-                platform::read_u32(this + 0xB54),
+                crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b54(),
                 0xF,
                 0x3C,
             );
-            platform::write_i32(this + 0xB58, -1);
+            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(((-1) as i32) as u32);
         }
 
         if fn_80af3350(this) != 0 {
@@ -1179,15 +1170,15 @@ pub unsafe fn fn_80af3d60(this: usize) {
                 0,
                 0,
             );
-            if platform::read_i32(this + 0xB58) > 0 {
+            if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b58() as i32) > 0 {
                 call3(
                     BURST_FN_800B3750,
-                    platform::read_u32(this + 0xB54),
+                    crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b54(),
                     0xF,
                     0,
                 );
             }
-            platform::write_u32(this + 0xB54, 0xFFFF_FFFF);
+            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b54(0xFFFF_FFFF);
             let set_state =
                 platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
             call2(set_state, this as u32, crate::platform::rel(BURST_STATE_THIRD));
@@ -1226,9 +1217,9 @@ pub unsafe fn fn_80af3f70(this: usize) {
 
     let mut sampled = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(crate::platform::rel(BURST_FN_80AF3570), sampled.as_mut_ptr() as u32, this as u32);
-    platform::write_u32(this + 0x78C, sampled[0]);
-    platform::write_u32(this + 0x790, sampled[1]);
-    platform::write_u32(this + 0x794, sampled[2]);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_78c(sampled[0]);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_790(sampled[1]);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_794(sampled[2]);
     let mut world = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(FN_8006A4B0, world.as_mut_ptr() as u32, (this + 0x78C) as u32);
     call4(
@@ -1270,7 +1261,7 @@ pub unsafe fn fn_80af3f70(this: usize) {
         read_f32(crate::platform::rel(0x80B3_13C8)).to_bits(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [0u16; 3]);
-    rotation[2] = (platform::read_u16(this + 0x7A6) as i16).wrapping_neg() as u16;
+    rotation[2] = (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a6() as i16).wrapping_neg() as u16;
 
     call5(
         0x8016_C890,
@@ -1310,7 +1301,7 @@ pub unsafe fn fn_80af3f70(this: usize) {
         );
     }
 
-    platform::write_u8(this + 0x888, 0);
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_888(0);
 }
 
 /// Final frame step: waits out the sweep timer, then switches to the last
@@ -1334,7 +1325,7 @@ pub unsafe fn fn_80af3f70(this: usize) {
 /// high - the two states, the timer values `3`/`0x78` and both transitions are
 /// literal.
 pub unsafe fn fn_80af4150(this: usize) {
-    let update = platform::read_u32(platform::read_u32(this + 0x544) as usize + 0x1C) as usize;
+    let update = platform::read_u32(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize + 0x1C) as usize;
     call1(update, (this + 0x544) as u32);
     let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
     if state == 1 {
@@ -1412,11 +1403,8 @@ pub unsafe fn fn_80af4210(this: usize) {
 /// high - the mirrored arithmetic and the state switch are literal.
 pub unsafe fn fn_80af43c0(this: usize) {
     call1(FN_8006CD40, this as u32);
-    platform::write_u16(
-        this + 0x7AA,
-        platform::read_u16(this + 0x7AA).wrapping_sub(0x400),
-    );
-    let step = platform::read_u16(this + 0x788) as i16 as i32 as u32;
+    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7aa(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7aa().wrapping_sub(0x400));
+    let step = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_788() as i16 as i32 as u32;
     let done = call3(FN_8015F4F0, (this + 0x102) as u32, 0, step);
     if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 && done != 0 {
         let set_state = platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
@@ -1621,7 +1609,7 @@ pub unsafe fn fn_80af3400(this: usize, slot: u32) {
 
     let radius_index = (platform::read_u32(this + 4) & 3) as usize;
     let radius = read_f32(crate::platform::rel(0x80B3_138C) + radius_index * 4);
-    let angle = platform::read_u16(this + 0x7A4) as f32 * read_f32(crate::platform::rel(0x80B3_13D4));
+    let angle = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as f32 * read_f32(crate::platform::rel(0x80B3_13D4));
     let sine = w141_sin16(angle);
     let cosine = w141_cos16(angle);
 
@@ -1791,13 +1779,13 @@ pub unsafe fn fn_80af3570(out: usize, src: usize) {
 /// has no export row and is decoded as the 16-byte `0x8015F4F0` tail thunk
 /// (`extsh r4` / `li r5,0x400` / `+0x7A4`).
 pub unsafe fn fn_80af42c0(this: usize) {
-    let owner = platform::read_u32(this + 0x544) as usize;
+    let owner = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize;
     call1(platform::read_u32(owner + 0x1C) as usize, (this + 0x544) as u32);
 
     let arrived = call2(crate::platform::rel(W154_FN_80AF3840), this as u32, 0);
     if arrived != 0 && call1(FN_80169020, (this + 0x8C4) as u32) != 0 {
         w130_state_call(this, crate::platform::rel(W154_STATE_80B779F0));
-        platform::write_u8(this + 0xB50, 0);
+        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b50(0);
     }
 }
 

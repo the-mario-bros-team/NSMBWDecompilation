@@ -800,7 +800,7 @@ pub unsafe fn fn_80716590(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    platform::write_u16(this + 0x7C4, 20); // observed: `li r0,20` / `sth`
+    crate::game::layouts::DaObjMorton::at(this as usize).set_unk_7c4(20); // observed: `li r0,20` / `sth`
     fn_80715ed0(this);
 
     // observed: 0x8006A4B0(&dst[3], this+0xAC) copies three floats.
@@ -927,7 +927,7 @@ pub unsafe fn fn_80716b60(this: usize) {
     abi_call1!(0x8009_55F0, this);
     // observed: the ceiling at +0x670 is the shipped clamp value; its meaning
     // is // unknown: beyond "height limit".
-    let ceiling = platform::read_f32(this + 0x670);
+    let ceiling = crate::game::layouts::DaObjMorton::at(this as usize).unk_670();
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < ceiling {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(ceiling);
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_FAE0));

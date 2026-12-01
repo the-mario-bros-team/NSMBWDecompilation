@@ -1,0 +1,92 @@
+{
+  "name": "daKoopaShipForAirshipDemo_c",
+  "base": "dActor_c",
+  "size": 1584,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_474"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_478"
+    },
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_47c"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_57c"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1428,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_594"
+    },
+    {
+      "offset": 1444,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5a4"
+    },
+    {
+      "offset": 1452,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5ac"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e0"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5f8"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_608"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_610"
+    }
+  ]
+}

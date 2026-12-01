@@ -350,7 +350,7 @@ pub unsafe fn fn_80686550(this: usize) {
     let mut current = scan_collision_flags(array, 0);
 
     loop {
-        let found = scan_collision_flags(array, platform::read_i32(this + 0x4D8));
+        let found = scan_collision_flags(array, crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4d8());
         if current != found {
             // Not the element we were parked on: shift it and re-park.
             if !(-1 < current && current < platform::read_i32(array + 4)) {
@@ -366,10 +366,10 @@ pub unsafe fn fn_80686550(this: usize) {
                 platform::read_f32(element) + weight * five,
             );
             current = advance_collision_flags(array, current);
-            if platform::read_f32(element) < platform::read_f32(this + 0x4F4)
-                || platform::read_f32(this + 0x4F0) < platform::read_f32(element)
+            if platform::read_f32(element) < crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4f4()
+                || crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4f0() < platform::read_f32(element)
             {
-                let notify = ptr_at(platform::read_u32(this + 0x4D4) as usize + 0x24);
+                let notify = ptr_at(crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4d4() as usize + 0x24);
                 abi_call2!(notify, this + 0x4D4, element);
             }
             continue;
@@ -386,7 +386,7 @@ pub unsafe fn fn_80686550(this: usize) {
             let mut height = platform::read_f32(crate::platform::rel(0x807C_98C0)); // 0.0
             let mut inner = scan_collision_flags(array, 0);
             loop {
-                let resume = scan_collision_flags(array, platform::read_i32(this + 0x4D8));
+                let resume = scan_collision_flags(array, crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_4d8());
                 if inner != resume {
                     let element = platform::read_u32(array + 8) as usize + inner as usize * 0x14;
                     let anchor = platform::read_f32(player_object + 0xAC);
@@ -587,14 +587,14 @@ pub unsafe fn fn_806861e0(this: usize, out: usize) -> f32 {
 pub unsafe fn fn_806860e0(this: usize) {
     // observed: one shared `0.0` value is reused for four of the stores.
     let zero = platform::read_f32(crate::platform::rel(0x807C_98C0));
-    platform::write_f32(this + 0x488, zero);
-    platform::write_f32(this + 0x480, zero);
-    platform::write_f32(this + 0x4A0, platform::read_f32(crate::platform::rel(0x807C_98D8)));
-    platform::write_f32(this + 0x498, zero);
-    platform::write_f32(this + 0x4B8, platform::read_f32(crate::platform::rel(0x807C_989C)));
-    platform::write_f32(this + 0x4B0, platform::read_f32(crate::platform::rel(0x807C_98C4)));
-    platform::write_f32(this + 0x4D0, platform::read_f32(crate::platform::rel(0x807C_98DC)));
-    platform::write_f32(this + 0x4C8, zero);
+    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_488(zero);
+    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_480(zero);
+    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4a0(platform::read_f32(crate::platform::rel(0x807C_98D8)));
+    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_498(zero);
+    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4b8(platform::read_f32(crate::platform::rel(0x807C_989C)));
+    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4b0(platform::read_f32(crate::platform::rel(0x807C_98C4)));
+    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4d0(platform::read_f32(crate::platform::rel(0x807C_98DC)));
+    crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_4c8(zero);
 
     for index in 0..4u32 {
         abi_call2!(
@@ -602,8 +602,8 @@ pub unsafe fn fn_806860e0(this: usize) {
             this + 0x464,
             this + 0x474 + index as usize * 0x18
         );
-        let count = platform::read_u32(this + 0x470);
-        platform::write_u32(this + 0x470, count + 1);
+        let count = crate::game::layouts::DaFloorJrCMgr::at(this as usize).unk_470();
+        crate::game::layouts::DaFloorJrCMgr::at(this as usize).set_unk_470(count + 1);
     }
 }
 

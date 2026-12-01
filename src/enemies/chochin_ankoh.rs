@@ -31,7 +31,7 @@ pub unsafe fn fn_80a33b20(this: usize) {
     fn_80a33ab0(read_f32(crate::platform::rel(W99_F32_80B2BF50)) as f64, this, crate::platform::rel(W99_STR_80B3D538));
 
     let zero = read_f32(crate::platform::rel(W99_F32_80B2BF50));
-    let table = if platform::read_i32(this + 0x678) == 0 {
+    let table = if crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_678() == 0 {
         crate::platform::rel(W99_TABLE_80B3D510)
     } else {
         crate::platform::rel(W99_TABLE_80B3D518)
@@ -121,7 +121,7 @@ pub unsafe fn fn_80a33c70(this: usize) {
     }
 
     let zero = read_f32(crate::platform::rel(W99_F32_80B2BF50));
-    let table = if platform::read_i32(this + 0x678) == 0 {
+    let table = if crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_678() == 0 {
         crate::platform::rel(W99_TABLE_80B3D510)
     } else {
         crate::platform::rel(W99_TABLE_80B3D518)
@@ -135,8 +135,8 @@ pub unsafe fn fn_80a33c70(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(W99_F32_80B2C018))));
 
     let steps = (((platform::read_u32(this + 4) >> 8) & 0xF) as i32 + 1) as f32;
-    write_f32(this + 0x668, read_f32(crate::platform::rel(W99_F32_80B2BFCC)) * steps);
-    write_f32(this + 0x66C, read_f32(crate::platform::rel(W99_F32_80B2BFCC)) * -steps);
+    crate::game::layouts::DaEnChochinAnkoh::at(this as usize).set_unk_668(read_f32(crate::platform::rel(W99_F32_80B2BFCC)) * steps);
+    crate::game::layouts::DaEnChochinAnkoh::at(this as usize).set_unk_66c(read_f32(crate::platform::rel(W99_F32_80B2BFCC)) * -steps);
 }
 
 /// Steps the holders and turns around when the position crosses either bound.
@@ -171,10 +171,10 @@ pub unsafe fn fn_80a33dc0(this: usize) {
 
     let position = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     if crate::game::layouts::DActor::at(this as usize).facing() == 1 {
-        if position < read_f32(this + 0x670) + read_f32(this + 0x66C) {
+        if position < crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_670() + crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_66c() {
             switch_state(this, crate::platform::rel(W99_STATE_80B70258));
         }
-    } else if read_f32(this + 0x670) + read_f32(this + 0x668) < position {
+    } else if crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_670() + crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_668() < position {
         switch_state(this, crate::platform::rel(W99_STATE_80B70258));
     }
 }
