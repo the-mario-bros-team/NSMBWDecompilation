@@ -1,4 +1,4 @@
-//! `dCourseSelectMenu_c`: 17 functions.
+//! `dCourseSelectMenu_c`: 21 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -673,4 +673,237 @@ pub unsafe fn fn_8060dc10(actor: usize) {
         // observed: slot +0x18 of the `+0x208` interface takes the state object.
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_36D0));
     }
+}
+
+
+/// Registers the six `dCourseSelectMenu_c` state descriptors.
+///
+/// The states are `InitWait`, `OpenAnimeEndWait`,
+/// `ButtonChangeAnimeEndWait`, `PauseDisp`, `HitAnimeEndWait` and
+/// `ClouseAnimeEndWait` (the `Clouse` spelling is in the original string). All
+/// use the shared state vtable `0x807D42A8` and the destructor
+/// [`fn_8060e390`].
+///
+/// The function first copies four shared data words and links the class-name
+/// node through `0x8060E370`, then copies one more main.dol word before the
+/// first descriptor, mirroring the `dStockItem_c` prelude.
+///
+/// # Original
+/// `FUN_8060de60`, `0x8060DE60`, 1,292 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8060de60_FUN_8060de60.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0x807D3C24` and `0x807D3C30..0x807D3C38`, pushes the class node at
+/// `0x808236B0`, writes `0x808236BC`, then builds six descriptors from
+/// `0x808236D0` (stride 0x40) with nodes at `-0x10`.
+///
+/// # Safety
+/// The REL data and BSS must be writable; run once during boot.
+///
+/// # Confidence
+/// high - all six state strings, the prelude stores and the shared vtable are
+/// explicit.
+pub unsafe fn fn_8060de60() {
+    // observed: four shared data words copied from main.dol/REL data.
+    platform::write_u32(crate::platform::rel(0x807D_3C24), platform::read_u32(0x8042_CF6C));
+    platform::write_u32(crate::platform::rel(0x807D_3C30), platform::read_u32(crate::platform::rel(0x807C_69D0)));
+    platform::write_u32(crate::platform::rel(0x807D_3C34), platform::read_u32(crate::platform::rel(0x807C_69D4)));
+    platform::write_u32(crate::platform::rel(0x807D_3C38), platform::read_u32(crate::platform::rel(0x807C_69D8)));
+    // unknown: 0x8060E370 is the class-name node callback; no exported body.
+    fn_80600160(0, crate::platform::rel(0x8060_E370), crate::platform::rel(0x8082_36B0));
+    // observed: one main.dol word copied into the shared data block.
+    platform::write_u32(crate::platform::rel(0x8082_36BC), platform::read_u32(0x8042_CF84));
+    register_state_desc(
+        crate::platform::rel(0x8082_36D0),
+        crate::platform::rel(0x807D_4190), // dCourseSelectMenu_c::StateID_InitWait
+        crate::platform::rel(0x807D_42A8),
+        crate::platform::rel(0x807D_40B8),
+        crate::platform::rel(0x8060_E390),
+        crate::platform::rel(0x8082_36C0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3710),
+        crate::platform::rel(0x807D_41B8), // dCourseSelectMenu_c::StateID_OpenAnimeEndWait
+        crate::platform::rel(0x807D_42A8),
+        crate::platform::rel(0x807D_40DC),
+        crate::platform::rel(0x8060_E390),
+        crate::platform::rel(0x8082_3700),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3750),
+        crate::platform::rel(0x807D_41E8), // dCourseSelectMenu_c::StateID_ButtonChangeAnimeEndWait
+        crate::platform::rel(0x807D_42A8),
+        crate::platform::rel(0x807D_4100),
+        crate::platform::rel(0x8060_E390),
+        crate::platform::rel(0x8082_3740),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3790),
+        crate::platform::rel(0x807D_4220), // dCourseSelectMenu_c::StateID_PauseDisp
+        crate::platform::rel(0x807D_42A8),
+        crate::platform::rel(0x807D_4124),
+        crate::platform::rel(0x8060_E390),
+        crate::platform::rel(0x8082_3780),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_37D0),
+        crate::platform::rel(0x807D_4248), // dCourseSelectMenu_c::StateID_HitAnimeEndWait
+        crate::platform::rel(0x807D_42A8),
+        crate::platform::rel(0x807D_4148),
+        crate::platform::rel(0x8060_E390),
+        crate::platform::rel(0x8082_37C0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3810),
+        crate::platform::rel(0x807D_4278), // dCourseSelectMenu_c::StateID_ClouseAnimeEndWait
+        crate::platform::rel(0x807D_42A8),
+        crate::platform::rel(0x807D_416C),
+        crate::platform::rel(0x8060_E390),
+        crate::platform::rel(0x8082_3800),
+    );
+}
+
+/// Destroys one registered `dCourseSelectMenu_c` state object.
+///
+/// # Original
+/// `FUN_8060e390`, `0x8060E390`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8060e390_FUN_8060e390.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_8060e390(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060de00` at `0x8060DE00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060de00_FUN_8060de00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060de00` at `0x8060DE00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060de00_FUN_8060de00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8060de00(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060de30` at `0x8060DE30` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060de30_FUN_8060de30.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8060de30` at `0x8060DE30` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8060de30_FUN_8060de30.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8060de30(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

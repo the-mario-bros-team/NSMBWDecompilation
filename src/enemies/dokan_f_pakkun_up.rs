@@ -1,0 +1,302 @@
+//! `daEnDokanFPakkunUp_c`: 9 functions.
+//!
+//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::enemies::*;
+
+
+/// Allocates and constructs the third `0x760`-byte actor of this run.
+///
+/// Same three steps as [`fn_80a4d8e0`]; the class vtable is `0x80B43EB4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a4ef80` at `0x80A4EF80` (76 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4ef80_FUN_80a4ef80.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Allocates `0x760` bytes and installs one vtable.
+///
+/// # Safety
+/// The allocator and the base constructor must be callable.
+///
+/// # Confidence
+/// medium - the size and the vtable store are literal; the base constructor's
+/// receiver is only implicit in `r3`.
+pub unsafe fn fn_80a4ef80() -> usize {
+    let actor = call1(FN_801628C0, 0x760) as usize;
+    if actor != 0 {
+        // inferred: 0x800281C0 receives the new actor in r3 with no printed
+        // argument.
+        call1(0x8002_81C0, actor as u32);
+        platform::write_u32(actor + 0x60, crate::platform::rel(EN93_VT_80B43EB4));
+    }
+    actor
+}
+
+/// Classifies the actor's contact into one of four quadrants.
+///
+/// `0x80064740` fills the two words of the record passed as its second
+/// argument; a zero return means "no contact" and answers `1`. Otherwise the
+/// first word's magnitude is compared with `80.0f` (`0x80B2CB90`) and the
+/// second with `0.0f` (`0x80B2CB78`), which yields the index `0`, `1`, `2` or
+/// `3` reported by the export.
+///
+/// # Original
+/// - Ghidra: `FUN_80a4f250` at `0x80A4F250` (148 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4f250_FUN_80a4f250.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the actor whose contact is classified.
+///
+/// # Returns
+/// `1` for no contact or "near, above"; `0` for "near, below"; `3` for "far,
+/// above"; `2` for "far, below".
+///
+/// # Side effects
+/// Only the contact query's own effects.
+///
+/// # Safety
+/// `actor` must be a live actor and `0x80064740` callable.
+///
+/// # Confidence
+/// medium - the four-way branch and both threshold reads are literal; the two
+/// record words' roles are inferred as an x offset and a second offset.
+pub unsafe fn fn_80a4f250(actor: usize) -> u32 {
+    let mut record = crate::platform::GuestLocal::new( [0f32; 2]);
+    let contact = call2(FN_80064740, actor as u32, record.as_mut_ptr() as u32);
+
+    if contact == 0 {
+        return 1;
+    }
+
+    let far = read_f32(crate::platform::rel(EN93_DAT_80B2CB90)) <= record[0].abs();
+    let above = read_f32(crate::platform::rel(EN93_DAT_80B2CB78)) <= record[1];
+
+    match (far, above) {
+        (true, true) => 3,
+        (true, false) => 2,
+        (false, true) => 1,
+        (false, false) => 0,
+    }
+}
+
+/// Folds a fresh transform's two axes into the actor's stored offsets.
+///
+/// `0x80152480` fills an eight-float record from the passed value; the export
+/// then rewrites `+0xAC` and `+0xB0` as `record[3] - (stored - current)` and
+/// `record[7] - (stored - current)`, i.e. the current offset plus the delta
+/// between the new transform and the stored reference at `+0x5E8`/`+0x5EC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a4f4b0` at `0x80A4F4B0` (140 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4f4b0_FUN_80a4f4b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor with the live offsets `+0xAC`/`+0xB0` and the stored
+///   reference `+0x5E8`/`+0x5EC`.
+/// - `source`: the value handed to `0x80152480`; its role is not printed.
+///
+/// # Side effects
+/// Writes `+0xAC` and `+0xB0`.
+///
+/// # Safety
+/// `this` must be a live actor and `0x80152480` callable.
+///
+/// # Confidence
+/// medium - both arithmetic expressions are literal; the record layout and the
+/// `0x80152480` contract are inferred from the two words that are read.
+pub unsafe fn fn_80a4f4b0(this: usize, source: u32) {
+    // inferred: an eight-float record; the export reads only its words 3 and 7.
+    let mut record = crate::platform::GuestLocal::new( [0f32; 8]);
+    call2(EN93_FN_80152480, source, record.as_mut_ptr() as u32);
+
+    write_f32(
+        this + 0xAC,
+        record[3] - (read_f32(this + 0x5E8) - read_f32(this + 0xAC)),
+    );
+    write_f32(
+        this + 0xB0,
+        record[7] - (read_f32(this + 0x5EC) - read_f32(this + 0xB0)),
+    );
+}
+
+/// Deleting destructor of the fourth state skeleton of this run.
+///
+/// Byte-identical to [`fn_80a4d590`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a4f8e0` at `0x80A4F8E0` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4f8e0_FUN_80a4f8e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the descriptor object being destroyed; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - the guard and both calls are literal.
+pub unsafe fn fn_80a4f8e0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Fourth copy of the shared base-class descriptor producer.
+///
+/// # Original
+/// - Ghidra: `FUN_80a4f940` at `0x80A4F940` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4f940_FUN_80a4f940.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80358084`, the same word as [`fn_80a4d5f0`].
+///
+/// # Safety
+/// Safe; the address is a link-time constant.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80a4f940() -> u32 {
+    W78_STATE_80358084
+}
+
+/// Fourth copy of the `+0x30` owner-chain walker.
+///
+/// # Original
+/// - Ghidra: `FUN_80a4fa30` at `0x80A4FA30` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4fa30_FUN_80a4fa30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: first object of the chain.
+///
+/// # Returns
+/// The last object whose owner still reported zero, or the recursive result.
+///
+/// # Side effects
+/// Invokes the `+0xC` predicate of every owner visited.
+///
+/// # Safety
+/// Every owner and its vtable must be valid until the walk leaves it.
+///
+/// # Confidence
+/// medium - identical to [`fn_80a4d6e0`]; the `+0xC` argument is inferred.
+pub unsafe fn fn_80a4fa30(object: usize) -> usize {
+    let mut current = object;
+    let mut step = 0;
+    while step < 5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        // inferred: the +0xC slot takes the owner in r3 with no printed
+        // argument.
+        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+            return current;
+        }
+        current = owner;
+        step += 1;
+    }
+    fn_80a4fa30(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Fourth copy of the `:`-suffix name predicate.
+///
+/// # Original
+/// - Ghidra: `FUN_80a4fb10` at `0x80A4FB10` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4fb10_FUN_80a4fb10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: object whose `+0x20` vtable slot supplies its name.
+/// - `name`: candidate `char*`.
+///
+/// # Returns
+/// `true` when the two suffixes compare equal.
+///
+/// # Side effects
+/// One vtable call and two string calls; no writes.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the object's vtable valid.
+///
+/// # Confidence
+/// medium - identical to [`fn_80a4d7c0`].
+pub unsafe fn fn_80a4fb10(object: usize, name: usize) -> bool {
+    let mut suffix = name;
+    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    if colon != 0 {
+        suffix = colon as usize + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
+    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+
+    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+}
+
+/// First argument-swapping forwarder of the fourth skeleton.
+///
+/// # Original
+/// - Ghidra: `FUN_80a4fbd0` at `0x80A4FBD0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4fbd0_FUN_80a4fbd0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a4d880`].
+pub unsafe fn fn_80a4fbd0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second argument-swapping forwarder of the fourth skeleton.
+///
+/// # Original
+/// - Ghidra: `FUN_80a4fc00` at `0x80A4FC00` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a4fc00_FUN_80a4fc00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a4d880`].
+pub unsafe fn fn_80a4fc00(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
+}

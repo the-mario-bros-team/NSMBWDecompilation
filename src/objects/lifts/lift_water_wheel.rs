@@ -1,4 +1,4 @@
-//! `daLiftWaterWheel_c`: 2 functions.
+//! `daLiftWaterWheel_c`: 10 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -212,4 +212,370 @@ pub unsafe fn fn_806e3090(this: usize) {
 
     abi_call1!(crate::platform::rel(0x806E_2BF0), this);
     abi_call1!(crate::platform::rel(0x806E_27A0), this);
+}
+
+
+/// Registers the two `daLiftWaterWheel_c` states.
+///
+/// The names start `StateID_NoDi...` and `StateID_Move...`; both share the
+/// state vtable `0x807FCD88`, the destructor `0x806E37F0`, and the parameter
+/// blocks at `0x807FCCF8` and `0x807FCD1C`.
+///
+/// # Original
+/// `FUN_806E3630`, `0x806E3630`, 448 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806e3630_FUN_806e3630.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds and links two state-name nodes; the save/restore thunk is omitted.
+///
+/// # Safety
+/// The REL data and BSS descriptors must be readable/writable; run once.
+///
+/// # Confidence
+/// high - every name, descriptor and parameter address is explicit.
+pub unsafe fn fn_806e3630() {
+    register_state_desc(
+        crate::platform::rel(0x8082_E0B0),
+        crate::platform::rel(0x807F_CD40),
+        crate::platform::rel(0x807F_CD88),
+        crate::platform::rel(0x807F_CCF8),
+        crate::platform::rel(0x806E_37F0),
+        crate::platform::rel(0x8082_E0A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_E0F0),
+        crate::platform::rel(0x807F_CD64),
+        crate::platform::rel(0x807F_CD88),
+        crate::platform::rel(0x807F_CD1C),
+        crate::platform::rel(0x806E_37F0),
+        crate::platform::rel(0x8082_E0E0),
+    );
+}
+
+/// Destroys one registered `daLiftWaterWheel_c` state object.
+///
+/// # Original
+/// `FUN_806E37F0`, `0x806E37F0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806e37f0_FUN_806e37f0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_806e37f0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Loads one `lift_suisha` `ashiba` sub-block (accessor at the block base).
+///
+/// # Original
+/// `FUN_806E3480`, `0x806E3480`, 168 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806e3480_FUN_806e3480.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `block` - one `0xE0`-byte sub-block; accessor at `+0x00`, resource at
+///   `+0x1C`, model at `+0x20`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens `s_lift_suisha_807fcbcc` from `s_g3d_lift_suisha_brres_807fcbb4`,
+/// binds the `s_lift_suisha_ashiba_807fcc04` pane at `+0x20` with priority
+/// `0x20`, and releases the block accessor.
+///
+/// # Safety
+/// `block` must point to a writable `0xE0`-byte block and the resource manager
+/// must be initialised.
+///
+/// # Confidence
+/// high - all three strings, the offsets and the bind call are explicit.
+pub unsafe fn fn_806e3480(block: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        block,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807F_CBCCu32),
+        crate::platform::rel(0x807F_CBB4u32)
+    );
+    platform::write_u32(block + 0x1C, resource);
+
+    let model = abi_call2!(0x8023_9E30, block + 0x1C, crate::platform::rel(0x807F_CC04u32));
+    let mut model_slot = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_9D90,
+        block + 0x20,
+        model_slot.as_mut_ptr() as u32,
+        block,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, block + 0x20);
+    abi_call1!(0x8006_90E0, block);
+}
+
+// ---------------------------------------------------------------------------
+// Wave 137: `0x806E` planner-bucket bodies (0x806E0720..0x806E9CF0)
+// ---------------------------------------------------------------------------
+
+/// Copies a three-float vector into the object at `+0x60`.
+///
+/// # Original
+/// - Ghidra: `FUN_806e3380` at `0x806E3380` (28 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3380_FUN_806e3380.c`
+///
+/// # Arguments
+/// * `this` - destination object; the three floats land at `+0x60`.
+/// * `src` - three consecutive `f32` values.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `this+0x60`, `this+0x64` and `this+0x68`.
+///
+/// # Safety
+/// `src..src+12` and `this+0x60..this+0x6C` must be readable/writable floats.
+///
+/// # Confidence
+/// high - three `lfs`/`stfs` pairs; Ghidra prints the operands as `undefined4`,
+/// but the raw words are float loads and stores.
+pub unsafe fn fn_806e3380(this: usize, src: usize) {
+    platform::write_f32(this + 0x60, platform::read_f32(src));
+    platform::write_f32(this + 0x64, platform::read_f32(src + 4));
+    platform::write_f32(this + 0x68, platform::read_f32(src + 8));
+}
+
+/// Tail-branches to [`fn_806e3480`].
+///
+/// # Original
+/// - Ghidra: `FUN_806e3370` at `0x806E3370` (4 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3370_thunk_FUN_806e3480.c`
+///
+/// # Arguments
+/// * `block` - forwarded unchanged in `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// The callee's effects.
+///
+/// # Safety
+/// `block` must be live.
+///
+/// # Confidence
+/// high - the body is the single tail branch `b 0x806E3480`.
+pub unsafe fn fn_806e3370(block: usize) {
+    fn_806e3480(block)
+}
+
+/// Resets one plank node transform from the node origin, with zero angles and a
+/// unit scale.
+///
+/// # Original
+/// - Ghidra: `FUN_806e33a0` at `0x806E33A0` (224 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e33a0_FUN_806e33a0.c`
+///
+/// # Arguments
+/// * `this` - plank node; origin `+0x60..+0x68`, NW4R node `+0x20`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds a transform from `+0x60/+0x64/+0x68`, writes three zero rotation
+/// halfwords, copies it and a `1.0` scale vector into the `+0x20` node through
+/// `0x8016A170`/`0x8016A150`/`0x8016A1A0`, then calls the node's `virtual
+/// +0x14`.
+///
+/// # Safety
+/// `this` must be live and `+0x20` a constructed NW4R node.
+///
+/// # Confidence
+/// high - the origin fields, the zero angle array, the `0x807CBBF0 = 1.0` scale
+/// word (Ghidra's `DAT_807cbbf0` locals), the setter order (`+0x16` to
+/// `0x8016EDD0`, `+0x14` to `0x8016ECB0`, `+0x18` to `0x8016EEF0`) and the
+/// `virtual +0x14` slot are literal.
+pub unsafe fn fn_806e33a0(this: usize) {
+    let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(this + 0x60),
+        platform::read_f32(this + 0x64),
+        platform::read_f32(this + 0x68),
+        transform.as_mut_ptr() as u32,
+    );
+
+    let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
+    abi_call2!(
+        0x8016_EDD0,
+        transform.as_mut_ptr() as u32,
+        (angles.as_mut_ptr().add(1) as *mut u16) as u32
+    );
+    abi_call2!(
+        0x8016_ECB0,
+        transform.as_mut_ptr() as u32,
+        (angles.as_mut_ptr().add(0) as *mut u16) as u32
+    );
+    abi_call2!(
+        0x8016_EEF0,
+        transform.as_mut_ptr() as u32,
+        (angles.as_mut_ptr().add(2) as *mut u16) as u32
+    );
+
+    let mut scale = crate::platform::GuestLocal::new( [
+        platform::read_f32(crate::platform::rel(0x807C_BBF0)),
+        platform::read_f32(crate::platform::rel(0x807C_BBF0)),
+        platform::read_f32(crate::platform::rel(0x807C_BBF0)),
+    ]);
+    abi_call2!(0x8016_A170, this + 0x20, transform.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A150, this + 0x20, scale.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A1A0, this + 0x20, 0);
+    vmethod0(this + 0x20, 0x14);
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806e3910` at `0x806E3910` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3910_FUN_806e3910.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806e3910` at `0x806E3910` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3910_FUN_806e3910.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806e3910(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806e3940` at `0x806E3940` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3940_FUN_806e3940.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806e3940` at `0x806E3940` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3940_FUN_806e3940.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806e3940(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

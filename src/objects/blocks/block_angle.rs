@@ -1,4 +1,4 @@
-//! `daEnBlockAngle_c`: 3 functions.
+//! `daEnBlockAngle_c`: 6 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -104,4 +104,91 @@ pub unsafe fn fn_80a1ee80(this: usize) {
 pub unsafe fn fn_80a1ef30(this: usize) {
     fn_80a1e2a0(this);
     call1(W133_FN_80021780, this as u32);
+}
+
+
+/// Releases a resource object and, when the count is positive, frees its
+/// buffer.
+///
+/// # Original
+/// - Ghidra: `FUN_80a1f390` at `0x80A1F390` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1f390_FUN_80a1f390.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the object pointer; a null pointer skips both calls.
+/// - `count`: when positive, the buffer is freed through `0x802B9280`.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// `0x8015F800(this, 0)` always runs when the pointer is non-null; the free
+/// only runs when `count > 0` (the comma in the export makes the release
+/// unconditional).
+///
+/// # Safety
+/// A non-null `this` must be an allocated object.
+///
+/// # Confidence
+/// high - the null gate, the comma-separated release and the count test are
+/// literal.
+pub unsafe fn fn_80a1f390(this: u32, count: i32) -> u32 {
+    if this != 0 {
+        call2(W133_FN_8015F800, this, 0);
+        if count > 0 {
+            call1(W133_FN_802B9280, this);
+        }
+    }
+    this
+}
+
+// --- 133b.8 `0x80A1F4B0` deleting-destructor forwarder -----------------------
+
+/// Forwards to the deleting destructor `0x802DCBFC(mem, mem, size)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a1f4b0` at `0x80A1F4B0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1f4b0_FUN_80a1f4b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
+pub unsafe fn fn_80a1f4b0(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+// --- 133b.9 `0x80A1F4E0` deleting-destructor forwarder -----------------------
+
+/// Forwards to the deleting destructor `0x802DCBFC(mem, mem, size)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a1f4e0` at `0x80A1F4E0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a1f4e0_FUN_80a1f4e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
+pub unsafe fn fn_80a1f4e0(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0x24);
 }

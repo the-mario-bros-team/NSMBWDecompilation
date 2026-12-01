@@ -1,0 +1,40 @@
+//! `daEnTarzanrope_c`: 1 function.
+//!
+//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::enemies::*;
+
+
+/// Allocates and constructs the `0x528`-byte object of the bucket tail.
+///
+/// The body only installs the class vtable `0x80B67CB0`; every member is
+/// created by the per-frame helpers of the owning actor, so no holder
+/// constructor is called here.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0b810` at `0x80B0B810` (76 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0b810_FUN_80b0b810.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new object, or `0` when the allocation failed.
+///
+/// # Side effects
+/// Allocates `0x528` bytes and writes the vtable word at `+0x60`.
+///
+/// # Safety
+/// The allocator and the base initialiser must be callable.
+///
+/// # Confidence
+/// high - the size, the initialiser and the vtable are literal.
+pub unsafe fn fn_80b0b810() -> usize {
+    let object = call1(FN_801628C0, 0x528) as usize;
+    if object != 0 {
+        call1(FN_80094E80, object as u32);
+        platform::write_u32(object + 0x60, crate::platform::rel(EN115_VT_80B67CB0));
+    }
+    object
+}

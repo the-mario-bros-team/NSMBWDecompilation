@@ -1,4 +1,4 @@
-//! `dStaffCreditScore_c`: 20 functions.
+//! `dStaffCreditScore_c`: 24 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -816,4 +816,238 @@ pub unsafe fn fn_80640ac0(this: usize, column: usize) {
     // observed: r3 = this + column*4 + 0x288, r4 = &0x807E1C9C, r5 = pane, r6 = 1;
     // the `b` at 0x80640B30 makes this a tail call.
     abi_call4!(0x800B_3B60, this + column * 4 + 0x288, crate::platform::rel(0x807E_1C9Cu32), pane, 1);
+}
+
+
+/// Registers the eight `dStaffCreditScore_c` state descriptors.
+///
+/// The states are `OnStageWait`, `OnStageAnimeEndWait`, `NowDisp`,
+/// `HighScoreCheck`, `HighScoreAnimeEndWait`, `No1PlayerKiMeStartWait`,
+/// `No1PlayerKiMe` and `EndWait`. All use state vtable `0x807E2098` and
+/// destructor [`fn_80641c00`].
+///
+/// # Original
+/// `FUN_806415d0`, `0x806415D0`, 1,576 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806415d0_FUN_806415d0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds eight descriptors at `0x808276C0..0x808278AC` and pushes eight
+/// registry nodes at `-0x10`.
+///
+/// # Safety
+/// The REL data/BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - every state string, parameter block and the shared vtable is
+/// explicit.
+pub unsafe fn fn_806415d0() {
+    register_state_desc(
+        crate::platform::rel(0x8082_76C0),
+        crate::platform::rel(0x807E_1F28), // dStaffCreditScore_c::StateID_OnStageWait
+        crate::platform::rel(0x807E_2098),
+        crate::platform::rel(0x807E_1E08),
+        crate::platform::rel(0x8064_1C00),
+        crate::platform::rel(0x8082_76B0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7700),
+        crate::platform::rel(0x807E_1F54), // dStaffCreditScore_c::StateID_OnStageAnimeEndWait
+        crate::platform::rel(0x807E_2098),
+        crate::platform::rel(0x807E_1E2C),
+        crate::platform::rel(0x8064_1C00),
+        crate::platform::rel(0x8082_76F0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7740),
+        crate::platform::rel(0x807E_1F88), // dStaffCreditScore_c::StateID_NowDisp
+        crate::platform::rel(0x807E_2098),
+        crate::platform::rel(0x807E_1E50),
+        crate::platform::rel(0x8064_1C00),
+        crate::platform::rel(0x8082_7730),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7780),
+        crate::platform::rel(0x807E_1FB0), // dStaffCreditScore_c::StateID_HighScoreCheck
+        crate::platform::rel(0x807E_2098),
+        crate::platform::rel(0x807E_1E74),
+        crate::platform::rel(0x8064_1C00),
+        crate::platform::rel(0x8082_7770),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_77C0),
+        crate::platform::rel(0x807E_1FDC), // dStaffCreditScore_c::StateID_HighScoreAnimeEndWait
+        crate::platform::rel(0x807E_2098),
+        crate::platform::rel(0x807E_1E98),
+        crate::platform::rel(0x8064_1C00),
+        crate::platform::rel(0x8082_77B0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7800),
+        crate::platform::rel(0x807E_2010), // dStaffCreditScore_c::StateID_No1PlayerKiMeStartWait
+        crate::platform::rel(0x807E_2098),
+        crate::platform::rel(0x807E_1EBC),
+        crate::platform::rel(0x8064_1C00),
+        crate::platform::rel(0x8082_77F0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7840),
+        crate::platform::rel(0x807E_2044), // dStaffCreditScore_c::StateID_No1PlayerKiMe
+        crate::platform::rel(0x807E_2098),
+        crate::platform::rel(0x807E_1EE0),
+        crate::platform::rel(0x8064_1C00),
+        crate::platform::rel(0x8082_7830),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7880),
+        crate::platform::rel(0x807E_2070), // dStaffCreditScore_c::StateID_EndWait
+        crate::platform::rel(0x807E_2098),
+        crate::platform::rel(0x807E_1F04),
+        crate::platform::rel(0x8064_1C00),
+        crate::platform::rel(0x8082_7870),
+    );
+}
+
+/// Destroys one registered `dStaffCreditScore_c` state object.
+///
+/// # Original
+/// `FUN_80641c00`, `0x80641C00`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80641c00_FUN_80641c00.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_80641c00(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80641570` at `0x80641570` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80641570_FUN_80641570.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80641570` at `0x80641570` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80641570_FUN_80641570.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80641570(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_806415a0` at `0x806415A0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806415a0_FUN_806415a0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_806415a0` at `0x806415A0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806415a0_FUN_806415a0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806415a0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

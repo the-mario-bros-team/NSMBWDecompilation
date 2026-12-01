@@ -1,4 +1,4 @@
-//! `daWmKiller_c`: 1 function.
+//! `daWmKiller_c`: 15 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -42,4 +42,765 @@ pub unsafe fn fn_80767a60(actor: usize) -> usize {
     platform::write_u32(actor + 0x1B4, crate::platform::rel(0x807E_3E98));
     platform::write_u8(actor + 0x208, 0);
     actor
+}
+
+
+// ---------------------------------------------------------------------------
+// Wave 47: Killer projectile and its launcher (0x80767D60..0x80769600)
+//
+// Two cooperating objects. The projectile is the `cobKiller` / `cobRotary`
+// actor selected by the halfword at `+4 >> 16`: it owns a NW4R layout at
+// `+0x7C`, a model at `+0x1A8`, a second model/animation object at `+0x1B4`,
+// a ten-entry spawn array at `+0x214`, the spawn point at `+0x1EC..+0x1F4`,
+// the lookup anchor at `+0x1F8..+0x200` and the state word at `+0x20C`.
+// The launcher installs vtable `0x808161C0`, keeps its model at `+0x1A4`, a
+// pointer to the live projectile at `+0x1B4` and the fire/respawn state at
+// `+0x1B0`. All field roles are `// inferred:` from the shared accessors and
+// from the offsets the two objects copy between each other.
+// ---------------------------------------------------------------------------
+
+/// Initialises the projectile after the model/animation objects exist.
+///
+/// Reads the killer-anchor transform and the spawn anchor, clears the two
+/// trigger fields `+0x20C`/`+0x210`, and for the `cobKiller` variant (type 1)
+/// hands the offset from the live position to the anchor to `0x800F6410`.
+///
+/// # Original
+/// - Ghidra: `FUN_80767D60` at `0x80767D60` (168 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80767d60_FUN_80767d60.c`
+///
+/// # Arguments
+/// * `actor` - the projectile actor; model at `+0x1A8`, positions in `+0xAC`
+///   and `+0x1F8` families.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_807680a0`], [`fn_807681e0`], [`fn_807682b0`] and `0x800F6410`;
+/// writes `+0x20C`, `+0x210`.
+///
+/// # Safety
+/// `actor` and its model objects must be live.
+///
+/// # Confidence
+/// high - the calls, the two clears and the variant guard are literal; the
+/// Ghidra call to `fn_807680a0` lost its argument list, which is restored from
+/// the body of that function.
+pub unsafe fn fn_80767d60(actor: usize) {
+    fn_807680a0(actor);
+
+    let mut spawn = crate::platform::GuestLocal::new( [0f32; 3]);
+    fn_807681e0(spawn.as_mut_ptr() as usize, actor);
+    let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
+    fn_807682b0(anchor.as_mut_ptr() as usize, actor);
+
+    platform::write_u32(actor + 0x20C, 0);
+    platform::write_u8(actor + 0x210, 0);
+
+    if platform::read_u32(actor + 4) >> 16 == 1 {
+        // observed: the three float locals are the anchor words that
+        // fn_807682b0 just wrote; 0x800F6410 receives the offset from the
+        // live position.
+        let delta = crate::platform::GuestLocal::new( [
+            platform::read_f32(actor + 0x1F8) - platform::read_f32(actor + 0xAC),
+            platform::read_f32(actor + 0x1FC) - platform::read_f32(actor + 0xB0),
+            platform::read_f32(actor + 0x200) - platform::read_f32(actor + 0xB4),
+        ]);
+        abi_call2!(0x800F_6410, actor, delta.as_ptr() as u32);
+    }
+}
+
+/// Loads the `cobKiller` or `cobRotary` model pair and binds the animation.
+///
+/// Variant 0 loads `cobKiller`/`cobKillerShot`, variant 1 loads
+/// `cobRotary`/`cobRotaryShot`; both bind the model through `0x8016A3A0`, the
+/// clip through `0x801650D0`, set the visible byte `+0x1E8` and forward the
+/// animation to the model's `+0x18` virtual.
+///
+/// # Original
+/// - Ghidra: `FUN_80767E20` at `0x80767E20` (492 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80767e20_FUN_80767e20.c`
+///
+/// # Arguments
+/// * `actor` - the projectile actor; resource arena at `+0x18C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates the resource arena (`0x800690C0`), loads two BRRES resources,
+/// creates the model (`0x80239E30`), the clip table (`0x801650D0`), applies
+/// both speed constants (`0x801680E0`, `0x80168FE0`), sets `+0x1E8` and calls
+/// the model virtual; frees the arena with `0x800690E0`.
+///
+/// # Safety
+/// `actor` must be writable and the stage archive at `0x8042A038` loaded.
+///
+/// # Confidence
+/// medium - both resource strings and every call are literal, but the two
+/// local blocks are inferred from the matching loaders elsewhere in the file.
+pub unsafe fn fn_80767e20(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x18C,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    let variant = platform::read_u32(actor + 4) >> 16;
+    if variant == 0 {
+        let mut holder = crate::platform::GuestLocal::new( [abi_call3!(
+            0x800D_F180,
+            platform::read_u32(0x8042_A038) + 4,
+            crate::platform::rel(0x8081_5EB8u32),
+            crate::platform::rel(0x8081_5EA8u32)
+        )]);
+        let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_5EB8u32))]);
+        abi_call6!(
+            0x8016_A3A0,
+            actor + 0x1A8,
+            model.as_mut_ptr() as u32,
+            actor + 0x18C,
+            0x20,
+            1,
+            0
+        );
+        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_5E8Cu32))]);
+        let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
+        abi_call5!(
+            0x8016_50D0,
+            actor + 0x1B4,
+            model_copy.as_mut_ptr() as u32,
+            clip.as_mut_ptr() as u32,
+            actor + 0x18C,
+            0
+        );
+        platform::write_u8(actor + 0x1E8, 1);
+        call_f32_u32(
+            0x8016_80E0,
+            platform::read_f32(crate::platform::rel(0x807C_EFD4)),
+            (actor + 0x1B4) as u32,
+        );
+        call_f32_u32(
+            0x8016_8FE0,
+            platform::read_f32(crate::platform::rel(0x807C_EFD4)),
+            (actor + 0x1B4) as u32,
+        );
+        vmethod1(actor + 0x1A8, 0x18, (actor + 0x1B4) as u32);
+    } else if variant == 1 {
+        // observed: the rotary variant repeats the same sequence with the
+        // cobRotary / cobRotaryShot names.
+        let mut holder = crate::platform::GuestLocal::new( [abi_call3!(
+            0x800D_F180,
+            platform::read_u32(0x8042_A038) + 4,
+            crate::platform::rel(0x8081_5EC4u32),
+            crate::platform::rel(0x8081_5EA8u32)
+        )]);
+        let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_5EC4u32))]);
+        abi_call6!(
+            0x8016_A3A0,
+            actor + 0x1A8,
+            model.as_mut_ptr() as u32,
+            actor + 0x18C,
+            0x20,
+            1,
+            0
+        );
+        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_5EA0u32))]);
+        let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
+        abi_call5!(
+            0x8016_50D0,
+            actor + 0x1B4,
+            model_copy.as_mut_ptr() as u32,
+            clip.as_mut_ptr() as u32,
+            actor + 0x18C,
+            0
+        );
+        platform::write_u8(actor + 0x1E8, 1);
+        call_f32_u32(
+            0x8016_80E0,
+            platform::read_f32(crate::platform::rel(0x807C_EFD4)),
+            (actor + 0x1B4) as u32,
+        );
+        call_f32_u32(
+            0x8016_8FE0,
+            platform::read_f32(crate::platform::rel(0x807C_EFD4)),
+            (actor + 0x1B4) as u32,
+        );
+        vmethod1(actor + 0x1A8, 0x18, (actor + 0x1B4) as u32);
+    }
+
+    abi_call1!(0x800F_2A20, actor + 0x1A8);
+    abi_call1!(0x8006_90E0, actor + 0x18C);
+}
+
+/// Spawns ten `0x276` effect objects at the projectile anchor.
+///
+/// # Original
+/// - Ghidra: `FUN_80768010` at `0x80768010` (140 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768010_FUN_80768010.c`
+///
+/// # Arguments
+/// * `actor` - the projectile actor; anchor at `+0x1EC..+0x1F4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800F2A00` ten times and stores the handles at `+0x214 + i * 4`;
+/// the effect id' is `i | (type << 8)`.
+///
+/// # Safety
+/// `actor` must be writable and the effect manager initialised.
+///
+/// # Confidence
+/// high - the loop bound, the id composition and the ten stores are literal.
+pub unsafe fn fn_80768010(actor: usize) {
+    let actor_type = platform::read_u32(actor + 4) & 0xFF;
+    for index in 0..10u32 {
+        let mut position = crate::platform::GuestLocal::new( [
+            platform::read_f32(actor + 0x1EC),
+            platform::read_f32(actor + 0x1F0),
+            platform::read_f32(actor + 0x1F4),
+        ]);
+        let handle = abi_call5!(
+            0x800F_2A00,
+            0x276,
+            actor,
+            index | (actor_type << 8),
+            position.as_mut_ptr() as u32,
+            0
+        );
+        platform::write_u32(actor + 0x214 + index as usize * 4, handle);
+    }
+}
+
+/// Applies the projectile's matrix, angles and colour to the model.
+///
+/// Builds the matrix from `+0xAC..+0xB4`, applies the three halfword angles
+/// from `+0x100`, `+0x102`, `+0x104`, then binds `+0x7C` and `+0xDC` to the
+/// model at `+0x1A8`.
+///
+/// # Original
+/// - Ghidra: `FUN_807680A0` at `0x807680A0` (176 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807680a0_FUN_807680a0.c`
+///
+/// # Arguments
+/// * `actor` - the projectile actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x801C0BD0`, `0x8016EF50`, `0x8016A170`, `0x8016A150`, `0x8016A1A0`.
+///
+/// # Safety
+/// `actor` and the model at `+0x1A8` must be live.
+///
+/// # Confidence
+/// medium - the angle and matrix arguments are explicit, but the exact engine
+/// API of `0x8016EF50` is not named.
+pub unsafe fn fn_807680a0(actor: usize) {
+    let angle_x = platform::read_u16(actor + 0x100);
+    let angle_y = platform::read_u16(actor + 0x102);
+    let angle_z = platform::read_u16(actor + 0x104);
+
+    // observed: the three float locals in the C body are the position
+    // arguments of 0x801C0BD0; Ghidra printed only the matrix argument.
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+        (actor + 0x7C) as u32,
+    );
+
+    let mut x = crate::platform::GuestLocal::new( [0u16; 2]);
+    let mut y = crate::platform::GuestLocal::new( [0u16; 2]);
+    let mut z = crate::platform::GuestLocal::new( [0u16; 2]);
+    x[0] = angle_x;
+    y[0] = angle_y;
+    z[0] = angle_z;
+    abi_call4!(
+        0x8016_EF50,
+        actor + 0x7C,
+        x.as_mut_ptr() as u32,
+        y.as_mut_ptr() as u32,
+        z.as_mut_ptr() as u32
+    );
+
+    abi_call2!(0x8016_A170, actor + 0x1A8, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x1A8, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x1A8, 0);
+}
+
+/// Input callback that detonates or arms the projectile.
+///
+/// When the action is not `-1` and the owner is not already busy, pressing
+/// `0x38` refreshes the eligibility byte `+0x208` through [`fn_80768590`];
+/// the handler always sets the fired byte `+0x139`.
+///
+/// # Original
+/// - Ghidra: `FUN_80768150` at `0x80768150` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768150_FUN_80768150.c`
+///
+/// # Arguments
+/// * `actor` - the projectile actor.
+/// * `button` - the input id, `-1` when none.
+/// * `pressed` - non-zero for a fresh press.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call [`fn_80768590`] and writes `+0x208` and `+0x139`.
+///
+/// # Safety
+/// `actor` and its owner vtable must be live.
+///
+/// # Confidence
+/// high - the guard, the `0x38` constant and the two stores are literal.
+pub unsafe fn fn_80768150(actor: usize, button: i32, pressed: i32) {
+    if button != -1 && vmethod0(actor, 100) == 0 {
+        if pressed != 0 && button == 0x38 {
+            platform::write_u8(actor + 0x208, fn_80768590(actor, 1) as u8);
+        }
+        platform::write_u8(actor + 0x139, 1);
+    }
+}
+
+/// Computes the spawn point and stores the lookup anchor.
+///
+/// Starts from the live position with the `+0xB0` bias `0x807CEFD8`; when a
+/// `Killer` node exists in the model at `+0x1A8` the node position replaces
+/// it. The result is copied to `+0x1EC..+0x1F4`.
+///
+/// # Original
+/// - Ghidra: `FUN_807681E0` at `0x807681E0` (196 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807681e0_FUN_807681e0.c`
+///
+/// # Arguments
+/// * `out` - receives three `f32` position words.
+/// * `actor` - the projectile actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x80168400`, `0x80164F00`, optionally `0x800FC4F0`; writes `out`
+/// and `+0x1EC..+0x1F4`.
+///
+/// # Safety
+/// `out` must hold three floats and `actor` must be live.
+///
+/// # Confidence
+/// high - every step and both string addresses are explicit.
+pub unsafe fn fn_807681e0(out: usize, actor: usize) {
+    let mut holder = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x1A8)]);
+    let node = abi_call2!(0x8016_4F00, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_5ED0u32)) as i32;
+
+    let mut position = [
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(crate::platform::rel(0x807C_EFD8)) + platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ];
+    if node >= 0 {
+        let mut node_position = crate::platform::GuestLocal::new( [0f32; 3]);
+        abi_call3!(
+            0x800F_C4F0,
+            node_position.as_mut_ptr() as u32,
+            actor + 0x1A8,
+            crate::platform::rel(0x8081_5ED0u32)
+        );
+        position = *node_position;
+    }
+
+    platform::write_f32(actor + 0x1EC, position[0]);
+    platform::write_f32(actor + 0x1F0, position[1]);
+    platform::write_f32(actor + 0x1F4, position[2]);
+    platform::write_f32(out, position[0]);
+    platform::write_f32(out + 4, position[1]);
+    platform::write_f32(out + 8, position[2]);
+}
+
+/// Looks up the five-byte spawn key and stores the anchor position.
+///
+/// Copies the four-byte template at `0x80815E6C`, adds the actor type to its
+/// last byte, terminates the key and asks the scene table `0x8042A18C` for the
+/// matching transform; the result is stored at `+0x1F8..+0x200`.
+///
+/// # Original
+/// - Ghidra: `FUN_807682B0` at `0x807682B0` (148 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807682b0_FUN_807682b0.c`
+///
+/// # Arguments
+/// * `out` - receives three `f32` words.
+/// * `actor` - the projectile actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x80004364` (memcpy), `0x801006E0`; writes `out` and
+/// `+0x1F8..+0x200`.
+///
+/// # Safety
+/// `out` must hold three floats; the scene pointer must be valid.
+///
+/// # Confidence
+/// medium - the memcpy and key composition are literal, but the key semantics
+/// of `0x801006E0` are inferred from its transform output.
+pub unsafe fn fn_807682b0(out: usize, actor: usize) {
+    let template = platform::read_u32(crate::platform::rel(0x8081_5E6C)) as usize;
+    let mut key = crate::platform::GuestLocal::new( [0u8; 5]);
+    for index in 0..4 {
+        key[index] = platform::read_u8(template + index);
+    }
+    // observed: the C adds the low type byte to the last copied byte.
+    key[3] = key[3].wrapping_add((platform::read_u32(actor + 4) & 0xFF) as u8);
+    key[4] = 0;
+
+    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    abi_call3!(
+        0x8010_06E0,
+        platform::read_u32(0x8042_A18C),
+        key.as_ptr() as u32,
+        position.as_mut_ptr() as u32
+    );
+
+    platform::write_f32(actor + 0x1F8, position[0]);
+    platform::write_f32(actor + 0x1FC, position[1]);
+    platform::write_f32(actor + 0x200, position[2]);
+    platform::write_f32(out, position[0]);
+    platform::write_f32(out + 4, position[1]);
+    platform::write_f32(out + 8, position[2]);
+}
+
+/// Reports whether slot `index` is an armed projectile.
+///
+/// # Original
+/// - Ghidra: `FUN_80768350` at `0x80768350` (68 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768350_FUN_80768350.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; slot array at `+0x214`.
+/// * `index` - slot index, negative for "none".
+///
+/// # Returns
+/// `1` when the slot exists, is in state `2` and its `+0x1F9` byte is set;
+/// otherwise `0` (and `1` for a negative index).
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `actor` and the slot object must be live.
+///
+/// # Confidence
+/// high - the two tests and the two constants are literal.
+pub unsafe fn fn_80768350(actor: usize, index: i32) -> u32 {
+    if index < 0 {
+        return 1;
+    }
+    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
+    if platform::read_u32(slot + 0x1B0) == 2 && platform::read_u8(slot + 0x1F9) != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+/// Marks slot `index` as detonated.
+///
+/// # Original
+/// - Ghidra: `FUN_807683A0` at `0x807683A0` (32 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807683a0_FUN_807683a0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; slot array at `+0x214`.
+/// * `index` - slot index, negative is ignored.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets the slot byte `+0x204`.
+///
+/// # Safety
+/// `actor` and the slot object must be live.
+///
+/// # Confidence
+/// high - one guard and one store.
+pub unsafe fn fn_807683a0(actor: usize, index: i32) {
+    if index < 0 {
+        return;
+    }
+    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
+    platform::write_u8(slot + 0x204, 1);
+}
+
+/// Writes the per-slot flag byte at `+0x1F8`.
+///
+/// # Original
+/// - Ghidra: `FUN_807683C0` at `0x807683C0` (28 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807683c0_FUN_807683c0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; slot array at `+0x214`.
+/// * `index` - slot index, negative is ignored.
+/// * `value` - byte to store.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the slot byte `+0x1F8`.
+///
+/// # Safety
+/// `actor` and the slot object must be live.
+///
+/// # Confidence
+/// high - one guard and one store.
+pub unsafe fn fn_807683c0(actor: usize, index: i32, value: u8) {
+    if index < 0 {
+        return;
+    }
+    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
+    platform::write_u8(slot + 0x1F8, value);
+}
+
+/// Plays the projectile's burst: animation reset, smoke effect and sound.
+///
+/// # Original
+/// - Ghidra: `FUN_807683E0` at `0x807683E0` (132 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807683e0_FUN_807683e0.c`
+///
+/// # Arguments
+/// * `actor` - the projectile actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x801680E0`, `0x80168FE0`, `0x80103310` (the `smoke` effect) and
+/// `0x80105240` (sound `99`).
+///
+/// # Safety
+/// `actor`, the effect manager and the sound manager must be live.
+///
+/// # Confidence
+/// high - both effect arguments and the sound id are literal.
+pub unsafe fn fn_807683e0(actor: usize) {
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_EFDC)),
+        (actor + 0x1B4) as u32,
+    );
+    call_f32_u32(
+        0x8016_8FE0,
+        platform::read_f32(crate::platform::rel(0x807C_EFD4)),
+        (actor + 0x1B4) as u32,
+    );
+    abi_call6!(
+        0x8010_3310,
+        platform::read_u32(0x8042_A26C),
+        0x13,
+        actor + 0x1A8,
+        crate::platform::rel(0x8081_5ED8u32),
+        0,
+        0
+    );
+    abi_call4!(0x8010_5240, platform::read_u32(0x8042_A27C), 99, actor + 0xAC, 1);
+}
+
+/// Tests whether the projectile may arm at its current position.
+///
+/// Player slot 0 in state `0x38` returns the cached `+0x208` byte; the
+/// `cobKiller` variant (`type 0`) tests the collision sphere at `+0x128`;
+/// every other variant refuses while the player is in one of the four
+/// carrying states and otherwise uses [`fn_80768680`].
+///
+/// # Original
+/// - Ghidra: `FUN_80768590` at `0x80768590` (228 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768590_FUN_80768590.c`
+///
+/// # Arguments
+/// * `actor` - the projectile actor.
+/// * `immediate` - when zero, allows the `+0x208` cached answer.
+///
+/// # Returns
+/// Non-zero when arming is allowed.
+///
+/// # Side effects
+/// Calls `0x801015E0`, `0x800FE040`, `0x807995C0`, `0x807995A0` and
+/// [`fn_80768680`].
+///
+/// # Safety
+/// `actor` and the main.dol player objects must be live.
+///
+/// # Confidence
+/// medium - every call and constant is literal; the four state ids are the
+/// engine's carrying states, inferred from the surrounding player code.
+pub unsafe fn fn_80768590(actor: usize, immediate: i32) -> u32 {
+    if immediate == 0
+        && abi_call1!(0x8010_15E0, platform::read_u32(0x8042_A1AC)) == 0x38
+    {
+        return platform::read_u8(actor + 0x208) as u32;
+    }
+
+    if platform::read_u32(actor + 4) & 0xFF == 0 {
+        return abi_call2!(
+            0x800F_E040,
+            platform::read_u32(0x8042_A284) + 0x4F8,
+            actor + 0x128
+        );
+    }
+
+    let player = platform::read_u32(0x8042_A1A0);
+    let mut carrying = false;
+    if abi_call1!(crate::platform::rel(0x8079_95C0), player) == 0x17
+        || abi_call1!(crate::platform::rel(0x8079_95C0), player) == 0x25
+        || abi_call1!(crate::platform::rel(0x8079_95A0), player) == 0x25
+        || abi_call1!(crate::platform::rel(0x8079_95A0), player) == 0x17
+    {
+        carrying = true;
+    }
+
+    if !carrying && fn_80768680() != 0 {
+        1
+    } else {
+        0
+    }
+}
+
+/// Reports whether any non-`cobKiller` projectile overlaps the player.
+///
+/// Walks the `0x275` actor list from `0x80162D50` and stops at the first
+/// projectile with a non-zero type whose collision sphere at `+0x128` hits
+/// the player sphere at `0x8042A284 + 0x4F8`.
+///
+/// # Original
+/// - Ghidra: `FUN_80768680` at `0x80768680` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768680_FUN_80768680.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `1` when such a projectile exists, otherwise `0`.
+///
+/// # Side effects
+/// Calls `0x80162D50` and `0x800FE040`.
+///
+/// # Safety
+/// The actor list and the player collision manager must be initialised.
+///
+/// # Confidence
+/// high - the list walk and the type/collision guards are literal.
+pub unsafe fn fn_80768680() -> u32 {
+    let mut actor = abi_call2!(0x8016_2D50, 0x275, 0);
+    loop {
+        if actor == 0 {
+            return 0;
+        }
+        let candidate = actor as usize;
+        if platform::read_u32(candidate + 4) & 0xFF != 0
+            && abi_call2!(
+                0x800F_E040,
+                platform::read_u32(0x8042_A284) + 0x4F8,
+                candidate + 0x128
+            ) != 0
+        {
+            return 1;
+        }
+        actor = abi_call2!(0x8016_2D50, 0x275, actor);
+    }
+}
+
+/// Picks the nearest candidate actor of type `0x275` and latches its id.
+///
+/// Walks every live actor of type `0x275` with `0x8006C500`, converts each
+/// actor's `+0x1F8..+0x200` position into a camera-relative offset with
+/// `0x801C1650`, takes the magnitude through `0x802BE470` and keeps the low
+/// byte of the actor's `+0x4` id in `+0x204`.
+///
+/// # Original
+/// - Ghidra: `FUN_80768470` at `0x8076_8470` (276 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768470_FUN_80768470.c`
+/// - Raw words: `bl 0x8006C500` twice with `r3=0x275` and `r4=0`/`r4=actor`;
+///   `lfs`/`stfs` of the camera at `0x8042A1A0 + 0xAC..0xB4`; `bl 0x801C1650`
+///   with `r3=r1+0x14`, `r4=r1+8`; `fc00f840` + `mfcr` + `rlwinm.` fold the
+///   `fabs`/`frsp` result against `0x807CEFBC` (= 300.0).
+///
+/// # Arguments
+/// * `this` - actor whose scanning byte `+0x204` is written.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Reads the camera position at `0x8042A1A0 + 0xAC..0xB4` and the `0x275`
+/// actor list; writes `+0x204` (the id, or `0xFFFFFFFF`).
+///
+/// # Safety
+/// `this`, the camera global and every `0x275` actor must be live.
+///
+/// # Confidence
+/// high - the walk, the vector call, the `300.0` threshold, the `0xFF` mask and
+/// both `+0x204` arms are literal; `0x801C1650` returns its destination in `r3`,
+/// which the following argument-less `0x802BE470` consumes (same shape as
+/// [`fn_807691e0`] and [`fn_8079ba00`]).
+pub unsafe fn fn_80768470(this: usize) {
+    let mut actor = abi_call2!(0x8006_C500, 0x275, 0) as usize;
+    if actor == 0 {
+        return;
+    }
+
+    let camera = platform::read_u32(0x8042_A1A0) as usize;
+    let mut offset = crate::platform::GuestLocal::new( [
+        platform::read_f32(camera + 0xAC),
+        platform::read_f32(camera + 0xB0),
+        platform::read_f32(camera + 0xB4),
+    ]);
+
+    while actor != 0 {
+        let position = crate::platform::GuestLocal::new( [
+            platform::read_f32(actor + 0x1F8),
+            platform::read_f32(actor + 0x1FC),
+            platform::read_f32(actor + 0x200),
+        ]);
+        abi_call2!(
+            0x801C_1650,
+            offset.as_mut_ptr() as u32,
+            position.as_ptr() as u32
+        );
+        // observed: 0x802BE470 measures the vector 0x801C1650 returned in r3.
+        let distance = call0_f32(0x802B_E470).abs();
+        let id = platform::read_u32(actor + 4) & 0xFF;
+        if platform::read_f32(crate::platform::rel(0x807C_EFBC)) <= distance {
+            if platform::read_u32(this + 0x204) == id {
+                platform::write_u32(this + 0x204, 0xFFFF_FFFF);
+            }
+        } else {
+            platform::write_u32(this + 0x204, id);
+        }
+        actor = abi_call2!(0x8006_C500, 0x275, actor) as usize;
+    }
 }

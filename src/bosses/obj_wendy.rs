@@ -1,4 +1,4 @@
-//! `daObjWendy_c`: 5 functions.
+//! `daObjWendy_c`: 8 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -554,4 +554,144 @@ pub unsafe fn fn_8071e060(this: usize) {
     platform::write_u32(this + 0x1AC98, platform::read_u32(crate::platform::rel(0x8080_964C)));
     play_worldmap_sound(this, 0x554);
     platform::write_i32(this + 0x1A488, -1);
+}
+
+
+/// Destroys a registered object and optionally frees its storage.
+///
+/// # Original
+/// - Ghidra: `FUN_8071eaa0` at `0x8071_EAA0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8071eaa0_FUN_8071eaa0.c`
+///
+/// # Arguments
+/// * `object` - registered object, or 0.
+/// * `free` - free flag; only a positive value releases the storage.
+///
+/// # Returns
+/// `object` unchanged, matching the C's `return param_1`.
+///
+/// # Side effects
+/// Calls `0x8015_F800(object, 0)` and, when `free > 0`, `0x802B_9280(object)`.
+///
+/// # Safety
+/// `object` must be null or a live object owned by the allocator.
+///
+/// # Confidence
+/// high - the raw words at `0x8071EAA0` match the `0x80717960` template with
+/// only the `bl` displacements relocated.
+pub unsafe fn fn_8071eaa0(object: usize, free: i32) -> usize {
+    if object != 0 {
+        abi_call2!(0x8015_F800, object, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, object);
+        }
+    }
+    object
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8071ebc0` at `0x8071EBC0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8071ebc0_FUN_8071ebc0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8071ebc0` at `0x8071EBC0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8071ebc0_FUN_8071ebc0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8071ebc0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8071ebf0` at `0x8071EBF0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8071ebf0_FUN_8071ebf0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8071ebf0` at `0x8071EBF0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8071ebf0_FUN_8071ebf0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8071ebf0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

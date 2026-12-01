@@ -1,4 +1,4 @@
-//! `daEnLiftHammerBros_c`: 1 function.
+//! `daEnLiftHammerBros_c`: 4 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -54,4 +54,91 @@ pub unsafe fn fn_80ab9030(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(value);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(value);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(value);
+}
+
+
+/// Normaliser of the `0x548`-byte `lift_trampoline` actor block.
+///
+/// Runs the engine name callback `0x8015F800` on the descriptor and, for a
+/// positive mode, the heap release `0x802B9280`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab98b0` at `0x80AB98B0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab98b0_FUN_80ab98b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `descriptor`: state/name object; zero is accepted and returned unchanged.
+/// - `mode`: only a positive value triggers the release.
+///
+/// # Returns
+/// The same `descriptor` pointer.
+///
+/// # Side effects
+/// Writes the name vtable, string and id through `0x8015F800` and may call
+/// `0x802B9280` on the object.
+///
+/// # Safety
+/// `descriptor` must point at a writable state object.
+///
+/// # Confidence
+/// high - the guard, both calls and the argument order are literal.
+pub unsafe fn fn_80ab98b0(descriptor: usize, mode: i32) -> u32 {
+    if descriptor != 0 {
+        call2(FN_8015F800, descriptor as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, descriptor as u32);
+        }
+    }
+    descriptor as u32
+}
+
+/// 48-byte argument-swapping forwarder to `0x802DCBFC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab99d0` at `0x80AB99D0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab99d0_FUN_80ab99d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - only the literal argument reshuffle is certain; the hidden `r12`
+/// this-adjust pointer is modelled by `interface_call`.
+pub unsafe fn fn_80ab99d0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second, byte-identical copy of [`fn_80ab99d0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80ab9a00` at `0x80AB9A00` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab9a00_FUN_80ab9a00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - identical to [`fn_80ab99d0`]; the hidden `r12` operand is not
+/// modelled.
+pub unsafe fn fn_80ab9a00(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

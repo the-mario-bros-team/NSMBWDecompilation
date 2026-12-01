@@ -1,4 +1,4 @@
-//! `daLiftScales_c`: 5 functions.
+//! `daLiftScales_c`: 21 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -359,4 +359,897 @@ pub unsafe fn fn_806da520(this: usize) {
     } else if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b0() == 0.0 && load == 0 {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DA28));
     }
+}
+
+
+/// Loads `g3d/lift_tenbin.brres` and its four car/line panes.
+///
+/// # Original
+/// `FUN_806D96A0`, `0x806D96A0`, 356 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806d96a0_FUN_806d96a0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live lift actor; accessor `+0x3D0`, resource `+0x3EC`, parts
+///   `+0x3F0`, `+0x430`, `+0x470`, `+0x4B0`, `+0x4F0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens `s_lift_tenbin_807fb74c` from `s_g3d_lift_tenbin_brres_807fb734` and
+/// binds the `kassha` pane twice plus `lineA` twice and `lineB` once, with
+/// priorities `0x20`/`0x25`.
+///
+/// # Safety
+/// `actor` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - the five pane bindings and every string are explicit.
+pub unsafe fn fn_806d96a0(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x3D0,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807F_B74Cu32),
+        crate::platform::rel(0x807F_B734u32)
+    );
+    platform::write_u32(actor + 0x3EC, resource);
+
+    let kassha = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_B758u32));
+    let mut kassha_a = crate::platform::GuestLocal::new( [kassha]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x3F0,
+        kassha_a.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+
+    let mut kassha_b = crate::platform::GuestLocal::new( [kassha]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x430,
+        kassha_b.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x430);
+
+    let line_a = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_B76Cu32));
+    let mut line_a_first = crate::platform::GuestLocal::new( [line_a]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x470,
+        line_a_first.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x25,
+        1,
+        0
+    );
+    let mut line_a_second = crate::platform::GuestLocal::new( [line_a]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x4B0,
+        line_a_second.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x25,
+        1,
+        0
+    );
+
+    let line_b = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_B780u32));
+    let mut line_b_slot = crate::platform::GuestLocal::new( [line_b]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x4F0,
+        line_b_slot.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x25,
+        1,
+        0
+    );
+    abi_call1!(0x8006_90E0, actor + 0x3D0);
+}
+
+/// Allocates and constructs the unnamed `0x5C0`-byte lift actor.
+///
+/// # Original
+/// - Ghidra: `FUN_806d9260` at `0x806D9260` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9260_FUN_806d9260.c`
+///
+/// # Arguments
+/// None; the C signature is `int FUN_806d9260(void)`.
+///
+/// # Returns
+/// The new object, or `0` when the `0x5C0`-byte allocation fails.
+///
+/// # Side effects
+/// Runs the base constructor `0x80066FC0`, installs the vtable `0x807FB7B0` at
+/// `+0x60`, initialises the holder at `+0x3D0`, clears `+0x3EC` and builds four
+/// arrays: two `0x40`-stride blocks at `+0x3F0` (2 elements) and `+0x470`
+/// (3 elements) with the `0x80169CD0`/`0x80169D20` element helpers, and two
+/// twelve-byte blocks at `+0x53C` and `+0x560` with `0x80601E60`/`0x80601CD0`.
+///
+/// # Safety
+/// The heap allocator, the base constructor and the NW4R builders must be
+/// available.
+///
+/// # Confidence
+/// high - every allocation, store, element size and element count is explicit;
+/// the class identity is `// unknown:`.
+pub unsafe fn fn_806d9260() -> usize {
+    let actor = abi_call1!(0x8016_28C0, 0x5C0) as usize;
+    if actor != 0 {
+        abi_call1!(0x8006_6FC0, actor);
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_B7B0));
+        abi_call1!(0x8006_9020, actor + 0x3D0);
+        platform::write_u32(actor + 0x3EC, 0);
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0x3F0,
+            0x8016_9CD0,
+            0x8016_9D20,
+            0x40,
+            2,
+        );
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0x470,
+            0x8016_9CD0,
+            0x8016_9D20,
+            0x40,
+            3,
+        );
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0x53C,
+            crate::platform::rel(0x8060_1E60u32),
+            crate::platform::rel(0x8060_1CD0u32),
+            0x0C,
+            3,
+        );
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0x560,
+            crate::platform::rel(0x8060_1E60u32),
+            crate::platform::rel(0x8060_1CD0u32),
+            0x0C,
+            3,
+        );
+    }
+    actor
+}
+
+/// Releases one lift actor of the `0x608`-byte copy and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_806daf30` at `0x806DAF30` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806daf30_FUN_806daf30.c`
+///
+/// # Arguments
+/// * `actor` - object to release; may be null.
+/// * `free` - when positive, the storage is freed after teardown.
+///
+/// # Returns
+/// The same `actor` pointer, as the C does.
+///
+/// # Side effects
+/// Calls `0x8015F800(actor, 0)` when non-null and `0x802B9280(actor)` when
+/// `free > 0`.
+///
+/// # Safety
+/// `actor` must be a live object of the `0x608` family built by
+/// [`fn_806db0e0`].
+///
+/// # Confidence
+/// high - the null guard, both calls and the return value are explicit.
+pub unsafe fn fn_806daf30(actor: usize, free: i32) -> usize {
+    if actor != 0 {
+        abi_call2!(0x8015_F800, actor, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, actor);
+        }
+    }
+    actor
+}
+
+// ---------------------------------------------------------------------------
+// Wave 94: the `0x806D` rider-sensing lift island (0x806D9810..0x806DCE40)
+// ---------------------------------------------------------------------------
+//
+// Three neighbouring copies of the rideable-lift code island live between
+// `0x806D9810` and `0x806DCE40`. They share the `dBase_c` layout recorded by
+// waves 25 and 69: actor matrix at `+0x7C`, matrix source block at `+0xDC`,
+// heading at `+0x104`, position at `+0xAC`/`+0xB0`/`+0xB4`, state interface at
+// `+0x394`, and the `0x40`-stride NW4R model holders at `+0x3F0`, `+0x430`,
+// `+0x470`, `+0x4B0` and `+0x4F0`.
+//
+// The first copy (`0x806D9810..0x806DA9B0`) owns three rig records at `+0x53C`,
+// `+0x548` and `+0x554`, three matching matrix sources at `+0x560`, `+0x56C`
+// and `+0x578`, the per-player flags at `+0x584..+0x589` and the rider counters
+// at `+0x590`. Its handlers select a state by comparing those counters and
+// rebuild the model transforms with `0x8016ECB0`/`0x8016EDD0`/`0x8016EEF0`.
+//
+// The second copy (`0x806DB6E0..0x806DBBD0`) replaces the rig records with the
+// animation frames `+0x4C8`/`+0x4DC` and the `+0x55C`/`+0x560`/`+0x564`/`+0x568`
+// rider history that drives the two board-size steps.
+//
+// The third copy (`0x806DC5B0..0x806DCE40`) reuses the `g3d/test_lift.brres`
+// strings and adds the `+0x4A4`/`+0x4A5` steering pair: the child list at
+// `+0x440` and the per-player contact scan pick a lateral direction, and
+// `+0x4A0` clamps the heading.
+
+/// Rebuilds the two ramp-length words from the current span.
+///
+/// # Original
+/// - Ghidra: `FUN_806d9810` at `0x806D9810` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9810_FUN_806d9810.c`
+///
+/// # Arguments
+/// * `this` - lift actor; span endpoints `+0x5A8`/`+0x5AC`, base height `+0xB0`,
+///   outputs `+0x540`, `+0x54C`, `+0x564` and `+0x570`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the four scaled words. `+0x540`/`+0x54C` are the base height minus the
+/// near and far span ends; `+0x564`/`+0x570` are the same span scaled by the
+/// third constant.
+///
+/// # Safety
+/// `this` must be live.
+///
+/// # Confidence
+/// high - every load, product and store is literal; only the meaning of the
+/// three constants at `0x807CB88C..0x807CB894` is `// inferred:`.
+pub unsafe fn fn_806d9810(this: usize) {
+    let scale = platform::read_f32(crate::platform::rel(0x807C_B88C));
+    let bias = platform::read_f32(crate::platform::rel(0x807C_B890));
+    let ratio = platform::read_f32(crate::platform::rel(0x807C_B894));
+    let near = platform::read_f32(this + 0x5A8);
+    let far = platform::read_f32(this + 0x5AC);
+    let span = near - far;
+    let base = platform::read_f32(this + 0xB0);
+
+    platform::write_f32(this + 0x540, base - scale * far);
+    platform::write_f32(this + 0x54C, base - scale * span);
+    platform::write_f32(this + 0x564, scale * (bias + far) * ratio);
+    platform::write_f32(this + 0x570, scale * ((bias + span) * ratio));
+}
+
+/// Positions one player's model on the lift and shows it.
+///
+/// # Original
+/// - Ghidra: `FUN_806d9870` at `0x806D9870` (276 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9870_FUN_806d9870.c`
+///
+/// # Arguments
+/// * `this` - lift actor; model-holder array `+0x474` (stride `0x40`), player
+///   positions `+0x560` (stride `0xC`).
+/// * `slot` - player index; only the low byte is used.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Reads the holder's model word at element `+4`, rejects it unless the virtual
+/// `+8` type test accepts the tag `0x802F8FF0`, then binds a scoped NW4R handle,
+/// shows the node, and writes the player position through
+/// `0x801C0C60`/`0x8023CFA0`.
+///
+/// # Safety
+/// `this` must be live and `slot` must index an initialised holder.
+///
+/// # Confidence
+/// medium - the tag test, the null fallback and the two pointer arguments are
+/// literal; the roles of `0x8025C660`/`0x8025C420`/`0x8025C470` and
+/// `0x8023CC90`/`0x8023CFA0` are `// inferred:` from their call shape.
+pub unsafe fn fn_806d9870(this: usize, slot: u32) {
+    let element = this + (slot & 0xFF) as usize * 0x40 + 0x474;
+    let mut model = platform::read_u32(element) as usize;
+
+    let mut accepted = false;
+    if model != 0 {
+        let type_tag = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
+        let function = ptr_at(ptr_at(model) + 8);
+        if abi_call2!(function, model, (type_tag.as_ptr() as *const u32) as u32) != 0 {
+            accepted = true;
+        }
+    }
+    if !accepted {
+        model = 0;
+    }
+
+    // 56-byte scoped NW4R handle (`auStack_48`); the C never initialises it.
+    let mut handle = crate::platform::GuestLocal::new( [0u32; 14]);
+    abi_call3!(0x8025_C660, handle.as_mut_ptr() as u32, model, 0);
+    let mut model_word = crate::platform::GuestLocal::new( [abi_call2!(0x8025_C420, handle.as_mut_ptr() as u32, 0)]);
+    let node = abi_call2!(0x8023_CC90, model_word.as_mut_ptr() as u32, 0);
+    abi_call3!(0x801C_7100, node, 1, 1);
+
+    let mut pane_word = crate::platform::GuestLocal::new( [abi_call2!(0x8025_C470, handle.as_mut_ptr() as u32, 0)]);
+    // 48-byte transform (`auStack_78`).
+    let mut transform = crate::platform::GuestLocal::new( [0u32; 12]);
+    let base = this + slot as usize * 0xC;
+    call_f32x3_u32(
+        0x801C_0C60,
+        platform::read_f32(base + 0x560),
+        platform::read_f32(base + 0x564),
+        platform::read_f32(crate::platform::rel(0x807C_B87C)),
+        transform.as_mut_ptr() as u32,
+    );
+    abi_call3!(
+        0x8023_CFA0,
+        pane_word.as_mut_ptr() as u32,
+        0,
+        transform.as_mut_ptr() as u32
+    );
+}
+
+/// Positions both player slots on the lift.
+///
+/// # Original
+/// - Ghidra: `FUN_806d9990` at `0x806D9990` (60 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9990_FUN_806d9990.c`
+///
+/// # Arguments
+/// * `this` - lift actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_806d9870`] for slot `0` and slot `1`.
+///
+/// # Safety
+/// `this` must be live.
+///
+/// # Confidence
+/// high - the two calls and both slot constants are literal.
+pub unsafe fn fn_806d9990(this: usize) {
+    fn_806d9870(this, 0);
+    fn_806d9870(this, 1);
+}
+
+/// Places the lift's two mid-level parts from its position and heading.
+///
+/// # Original
+/// - Ghidra: `FUN_806d99d0` at `0x806D99D0` (516 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d99d0_FUN_806d99d0.c`
+///
+/// # Arguments
+/// * `this` - lift actor; heading `+0x100`/`+0x102`/`+0x5BA`, offset `+0x5A4`,
+///   model parts `+0x3F0` and `+0x430`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds the actor matrix twice (the second time at the `+0x5A4` offset) and
+/// pushes it into the two `0x40`-stride holders through
+/// `0x8016A170`/`0x8016A150`/`0x8016A1A0`, then advances each holder with
+/// virtual `+0x14`.
+///
+/// # Safety
+/// `this` must be live with both holders initialised.
+///
+/// # Confidence
+/// medium - every offset, angle and call order is literal, but
+/// `0x80064AF0(position, angles, 1)` is unresolved and its effect on the two
+/// records is `// unknown:`.
+pub unsafe fn fn_806d99d0(this: usize) {
+    let heading_x = platform::read_u16(this + 0x100);
+    let heading_y = platform::read_u16(this + 0x102);
+    let heading_z = platform::read_u16(this + 0x5BA);
+
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(crate::platform::rel(0x807C_B890)) + platform::read_f32(this + 0xAC),
+        platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_B890)),
+        (platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x807C_B8B4)))
+            - platform::read_f32(0x8042_BB90) * platform::read_f32(crate::platform::rel(0x807C_B8B8)),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [heading_x, heading_y, heading_z]);
+    // unknown: 0x80064AF0 consumes a position and a three-angle record.
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (this + 0x7C) as u32,
+    );
+    let mut yaw = crate::platform::GuestLocal::new( [angles[2]]);
+    abi_call2!(0x8016_EEF0, this + 0x7C, yaw.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
+    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
+    abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
+    vmethod0(this + 0x3F0, 0x14);
+
+    // Second pass: the same matrix shifted by the rider offset `+0x5A4`.
+    position[0] = (platform::read_f32(this + 0xAC) + platform::read_f32(this + 0x5A4))
+        - platform::read_f32(crate::platform::rel(0x807C_B890));
+    position[1] = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_B890));
+    position[2] = (platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x807C_B8B4)))
+        - platform::read_f32(0x8042_BB90) * platform::read_f32(crate::platform::rel(0x807C_B8B8));
+    let mut angles_second = crate::platform::GuestLocal::new( [heading_x, heading_y, heading_z]);
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles_second.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (this + 0x7C) as u32,
+    );
+    let mut yaw_second = crate::platform::GuestLocal::new( [angles_second[2]]);
+    abi_call2!(0x8016_EEF0, this + 0x7C, yaw_second.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x430, this + 0x7C);
+    abi_call2!(0x8016_A150, this + 0x430, this + 0xDC);
+    abi_call2!(0x8016_A1A0, this + 0x430, 0);
+    vmethod0(this + 0x430, 0x14);
+}
+
+/// Rebuilds the three rig points and their three model parts.
+///
+/// # Original
+/// - Ghidra: `FUN_806d9bf0` at `0x806D9BF0` (648 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9bf0_FUN_806d9bf0.c`
+///
+/// # Arguments
+/// * `this` - lift actor; rig records `+0x53C`, `+0x548`, `+0x554`, parts
+///   `+0x470`, `+0x4B0`, `+0x4F0`, matrix sources `+0x560`, `+0x56C`, `+0x578`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Refreshes the actor matrix ([`fn_806d99d0`]), then for each rig record builds
+/// the matrix from the record's x/y/z, installs the three angle lanes and pushes
+/// it into the matching part with virtual `+0x14`.
+///
+/// # Safety
+/// `this` must be live and all three parts initialised.
+///
+/// # Confidence
+/// medium - the three blocks and their offsets are literal; the height bias is
+/// applied to the first two records only, and the `0x80064AF0` call remains
+/// `// unknown:`.
+pub unsafe fn fn_806d9bf0(this: usize) {
+    fn_806d99d0(this);
+
+    // (rig record, model part, matrix source, add the height bias)
+    for (record, part, source, biased) in [
+        (0x53Cusize, 0x470usize, 0x560usize, true),
+        (0x548, 0x4B0, 0x56C, true),
+        (0x554, 0x4F0, 0x578, false),
+    ] {
+        let lift = if biased {
+            platform::read_f32(crate::platform::rel(0x807C_B8B4))
+        } else {
+            0.0
+        };
+        let mut position = crate::platform::GuestLocal::new( [
+            platform::read_f32(this + record),
+            platform::read_f32(this + record + 4),
+            platform::read_f32(this + record + 8) + lift,
+        ]);
+        let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
+        abi_call3!(
+            0x8006_4AF0,
+            position.as_mut_ptr() as u32,
+            angles.as_mut_ptr() as u32,
+            1
+        );
+        call_f32x3_u32(
+            0x801C_0BD0,
+            position[0],
+            position[1],
+            position[2],
+            (this + 0x7C) as u32,
+        );
+        abi_call2!(0x8016_EDD0, this + 0x7C, (angles.as_mut_ptr().add(1) as *mut u16) as u32);
+        abi_call2!(0x8016_ECB0, this + 0x7C, (angles.as_mut_ptr().add(0) as *mut u16) as u32);
+        abi_call2!(0x8016_EEF0, this + 0x7C, (angles.as_mut_ptr().add(2) as *mut u16) as u32);
+        abi_call2!(0x8016_A170, this + part, this + 0x7C);
+        abi_call2!(0x8016_A150, this + part, this + source);
+        abi_call2!(0x8016_A1A0, this + part, 0);
+        vmethod0(this + part, 0x14);
+    }
+}
+
+/// Requests the two contact volumes the lift places under its rig points.
+///
+/// # Original
+/// - Ghidra: `FUN_806d9e80` at `0x806D9E80` (240 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9e80_FUN_806d9e80.c`
+///
+/// # Arguments
+/// * `this` - lift actor; span `+0x5A4`/`+0x5A8`/`+0x5AC`, flag word `+0x5B8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x80064680` twice with id `0x1FB`: the first request carries the flag
+/// word with bit `0x10` set, the second the raw flag word. The second request
+/// reuses the z component built for the first one.
+///
+/// # Safety
+/// `this` must be live.
+///
+/// # Confidence
+/// medium - both six-argument calls, the id and the `0x10` mask are literal; the
+/// semantics of `0x80064680` are `// unknown:`.
+pub unsafe fn fn_806d9e80(this: usize) {
+    let mut point = crate::platform::GuestLocal::new( [
+        platform::read_f32(this + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_B89C)),
+        (platform::read_f32(this + 0xB0) - platform::read_f32(this + 0x5AC))
+            + platform::read_f32(crate::platform::rel(0x807C_B884)),
+        platform::read_f32(this + 0xB4) - platform::read_f32(crate::platform::rel(0x807C_B890)),
+    ]);
+    abi_call6!(
+        0x8006_4680,
+        0x1FB,
+        this,
+        (platform::read_u16(this + 0x5B8) | 0x10) as u32,
+        point.as_mut_ptr() as u32,
+        0,
+        0
+    );
+
+    point[0] = platform::read_f32(this + 0xAC) + platform::read_f32(this + 0x5A4);
+    point[1] = platform::read_f32(this + 0x5AC)
+        + (platform::read_f32(this + 0xB0) - platform::read_f32(this + 0x5A8))
+        + platform::read_f32(crate::platform::rel(0x807C_B884));
+    abi_call6!(
+        0x8006_4680,
+        0x1FB,
+        this,
+        platform::read_u16(this + 0x5B8) as u32,
+        point.as_mut_ptr() as u32,
+        0,
+        0
+    );
+}
+
+/// Drops every rider held by the lift.
+///
+/// # Original
+/// - Ghidra: `FUN_806d9f70` at `0x806D9F70` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9f70_FUN_806d9f70.c`
+///
+/// # Arguments
+/// * `this` - lift actor whose `+0x14` payload heads the rider list; its four
+///   callers forward their own `this` in `r3` (`work/rel-d_basesNP`,
+///   `0x806DA334`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Walks the player list returned by `0x801625B0` (next node `0x801625D0`) and
+/// calls `0x80162510` on every entry.
+///
+/// # Safety
+/// The player list must be initialised.
+///
+/// # Confidence
+/// medium - the loop shape is literal; the three list accessors are unnamed, so
+/// `0x80162510` is only known to take the node.
+pub unsafe fn fn_806d9f70(this: usize) {
+    let mut node = abi_call1!(0x8016_25B0, this) as usize;
+    while node != 0 {
+        abi_call1!(0x8016_2510, node);
+        node = abi_call1!(0x8016_25D0, node) as usize;
+    }
+}
+
+/// Advances the animation of every player standing on the lift.
+///
+/// # Original
+/// - Ghidra: `FUN_806da050` at `0x806DA050` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806da050_FUN_806da050.c`
+///
+/// # Arguments
+/// * `this` - lift actor whose `+0x14` payload heads the rider list; the class
+///   caller forwards its own `this` in `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Walks the player list (`0x801625B0`/`0x801625D0`) and calls [`fn_806db9f0`]
+/// on every entry, which steps each player's two frame counters.
+///
+/// # Safety
+/// The player list must be initialised.
+///
+/// # Confidence
+/// medium - the loop is literal; the list accessors are unnamed.
+pub unsafe fn fn_806da050(this: usize) {
+    let mut node = abi_call1!(0x8016_25B0, this) as usize;
+    while node != 0 {
+        fn_806db9f0(node);
+        node = abi_call1!(0x8016_25D0, node) as usize;
+    }
+}
+
+/// Classifies the lift's rider load as empty, single or mixed.
+///
+/// # Original
+/// - Ghidra: `FUN_806da120` at `0x806DA120` (204 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806da120_FUN_806da120.c`
+///
+/// # Arguments
+/// * `this` - lift actor; per-slot counters `+0x590`, presence words read from
+///   each player's `+0x56C`.
+///
+/// # Returns
+/// `0` when no rider is present, `3` when the first two recorded counters are
+/// equal, and otherwise `1` or `2` depending on the sign of the counter
+/// difference.
+///
+/// # Side effects
+/// Clears `+0x590`/`+0x594` first, then rewrites them (and any further slots) from
+/// the player list. Presence is gathered with [`fn_806dba30`] into a shift
+/// register.
+///
+/// # Safety
+/// `this` must be live and the player list initialised.
+///
+/// # Confidence
+/// medium - the stores, the shift register and the difference test are literal;
+/// the two counters are `// inferred:` to be rider counts per slot.
+pub unsafe fn fn_806da120(this: usize) -> u32 {
+    platform::write_u32(this + 0x590, 0);
+    platform::write_u32(this + 0x594, 0);
+
+    let mut mask = 0u32;
+    let mut slot = 0usize;
+    let mut node = abi_call1!(0x8016_25B0, this) as usize;
+    while node != 0 {
+        mask = (mask << 1) | fn_806dba30(node) as u32;
+        platform::write_u32(this + 0x590 + slot * 4, platform::read_u32(node + 0x56C));
+        slot += 1;
+        node = abi_call1!(0x8016_25D0, node) as usize;
+    }
+
+    if mask == 0 {
+        return 0;
+    }
+    let first = platform::read_u32(this + 0x590);
+    let second = platform::read_u32(this + 0x594);
+    if first == second {
+        return 3;
+    }
+    // observed: Ghidra folds "first < second" into the sign of
+    // `((first ^ second) >> 1) - (first & second)`.
+    let difference = first ^ second;
+    let sign = ((difference as i32) >> 1).wrapping_sub((difference & first) as i32) >> 31;
+    (1 - sign) as u32
+}
+
+/// Releases one lift actor of the first copy and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_806da9b0` at `0x806DA9B0` (200 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806da9b0_FUN_806da9b0.c`
+///
+/// # Arguments
+/// * `this` - object to release; may be null.
+/// * `free` - when positive, the storage is freed after teardown.
+///
+/// # Returns
+/// The same `this` pointer, as the C does.
+///
+/// # Side effects
+/// Releases the two `0xC`-stride rig arrays at `+0x560` and `+0x53C` with
+/// `0x80601CD0`, the `0x40`-stride part arrays at `+0x470` (3 elements) and
+/// `+0x3F0` (2 elements) with `0x80169D20`, then the accessor `+0x3D0` and the
+/// base object.
+///
+/// # Safety
+/// `this` must be a live object of this family.
+///
+/// # Confidence
+/// high - every array base, stride, element count and release call is literal.
+pub unsafe fn fn_806da9b0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call4!(0x802D_CA98, this + 0x560, crate::platform::rel(0x8060_1CD0u32), 0xC, 3);
+        abi_call4!(0x802D_CA98, this + 0x53C, crate::platform::rel(0x8060_1CD0u32), 0xC, 3);
+        abi_call4!(0x802D_CA98, this + 0x470, 0x8016_9D20, 0x40, 3);
+        abi_call4!(0x802D_CA98, this + 0x3F0, 0x8016_9D20, 0x40, 2);
+        abi_call2!(0x8006_9060, this + 0x3D0, 0xFFFF_FFFF);
+        abi_call2!(0x8006_71B0, this, 0);
+        if free > 0 {
+            abi_call1!(0x8016_2920, this);
+        }
+    }
+    this
+}
+
+/// Pushes every registered rider onto one of two height planes.
+///
+/// # Original
+/// - Ghidra: `FUN_806d9fc0` at `0x806D9FC0` (144 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d9fc0_FUN_806d9fc0.c`
+///
+/// # Arguments
+/// * `actor` - lift actor; height `+0xB0`, plane offsets `+0x5A8`/`+0x5AC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Computes two target heights through `0x807CB884` and walks the global rider
+/// list (`0x801625B0` / `0x801625D0`), writing the first height into `+0xB0` of
+/// every node whose `+0x589` byte is `1` and the second height otherwise.
+///
+/// # Safety
+/// `actor` must be live and the rider list initialised.
+///
+/// # Confidence
+/// high - both expressions, the list helpers and the two stores are literal; the
+/// paired-single prologue only widens the same `f32` loads.
+pub unsafe fn fn_806d9fc0(actor: usize) {
+    let lift = platform::read_f32(crate::platform::rel(0x807C_B884));
+    let height_a =
+        lift + (platform::read_f32(actor + 0xB0) - platform::read_f32(actor + 0x5AC));
+    let height_b = lift
+        + platform::read_f32(actor + 0x5AC)
+        + (platform::read_f32(actor + 0xB0) - platform::read_f32(actor + 0x5A8));
+
+    let mut node = abi_call1!(0x8016_25B0, actor) as usize;
+    while node != 0 {
+        if platform::read_u8(node + 0x589) == 1 {
+            platform::write_f32(node + 0xB0, height_a);
+        } else {
+            platform::write_f32(node + 0xB0, height_b);
+        }
+        node = platform::call1(0x8016_25D0, node as u32) as usize;
+    }
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806db050` at `0x806DB050` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806db050_FUN_806db050.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806db050` at `0x806DB050` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806db050_FUN_806db050.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806db050(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806db080` at `0x806DB080` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806db080_FUN_806db080.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806db080` at `0x806DB080` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806db080_FUN_806db080.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806db080(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

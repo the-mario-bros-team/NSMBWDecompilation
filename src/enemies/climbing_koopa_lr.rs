@@ -1,4 +1,4 @@
-//! `daEnNetNokoLR_c`: 4 functions.
+//! `daEnNetNokoLR_c`: 9 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -252,4 +252,212 @@ pub unsafe fn fn_80acdcc0(this: usize) {
     );
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(W134_TABLE_8042BB20 + other * 4));
     write_f32(this + 0x5F4, read_f32(crate::platform::rel(W145_F32_80B30748)));
+}
+
+
+/// Allocates and constructs the `0x608`-byte sibling of
+/// [`alloc_rail_poly_child_actor`].
+///
+/// The store sequence is that constructor's, one word at a time: base
+/// constructor `0x80094E80`, temporary vtable `0x8030533C`, a model block at
+/// `+0x528`, a model holder at `+0x548`, an animation holder at `+0x588`
+/// (`0x80B330E0`), a `0x803295D8`/`0x80329548` pair at `+0x5C4`, and the final
+/// vtable `0x80B5A808` (the `0x600` copy uses `0x80B5ABC0`).
+///
+/// The neighbouring handlers bind the `net_walk`/`net_turn` clips
+/// (`0x80ACDB00` binds `net_walk2` at `+0x544`), the same family as the
+/// `0x80ACE540` constructor's actor, which is why this is read as a second copy
+/// of that class rather than a new one.
+///
+/// # Original
+/// - Ghidra: `FUN_80acd9a0` at `0x80ACD9A0` (204 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80acd9a0_FUN_80acd9a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor address, or 0 when the allocator failed.
+///
+/// # Side effects
+/// Allocates `0x608` bytes and runs the base constructor plus five holder
+/// initialisers; the `+0x60` and `+0x5C4` vtable words are written twice.
+///
+/// # Safety
+/// The allocator and every constructor must be callable; the returned object
+/// must not be used before this function completes.
+///
+/// # Confidence
+/// medium - every size, offset and store is literal; the base constructor's
+/// receiver is inferred, and the class identity comes from the duplicated
+/// layout and the neighbouring `net_walk` binders, not from this export.
+pub unsafe fn fn_80acd9a0() -> usize {
+    let base = call1(FN_801628C0, 0x608) as usize;
+    if base != 0 {
+        // inferred: base-actor constructor, receiver in r3 (no visible args).
+        call1(FN_80094E80, base as u32);
+        platform::write_u32(base + 0x524, 0);
+        platform::write_u32(base + 0x60, 0x8030_533C);
+        call1(FN_80069020, (base + 0x528) as u32);
+        platform::write_u32(base + 0x544, 0);
+        call1(FN_80169CD0, (base + 0x548) as u32);
+        call1(FN_80168D10, (base + 0x588) as u32);
+        platform::write_u32(base + 0x588, crate::platform::rel(0x80B3_30E0));
+        platform::write_u32(base + 0x5C0, 0);
+        platform::write_u32(base + 0x5C4, 0x8032_95D8);
+        platform::write_u32(base + 0x5C8, 0);
+        platform::write_u32(base + 0x5CC, 0);
+        call1(FN_8016A5E0, (base + 0x5D0) as u32);
+        platform::write_u32(base + 0x5C4, 0x8032_9548);
+        platform::write_u32(base + 0x5EC, 0);
+        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_A808));
+    }
+    base
+}
+
+/// Detaches one chain link and, for a positive count, re-arms it (second
+/// copy).
+///
+/// Byte-for-byte the body of [`fn_80aca9a0`]; the two differ only in position,
+/// so the same five-entry skeleton owns both.
+///
+/// # Original
+/// - Ghidra: `FUN_80ace3c0` at `0x80ACE3C0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ace3c0_FUN_80ace3c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `node`: the link to detach; may be null.
+/// - `count`: only a positive value re-arms the node.
+///
+/// # Returns
+/// `node`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(node, 0)` and conditionally `0x802B9280(node)`.
+///
+/// # Safety
+/// `node` must be a live chain node when non-null.
+///
+/// # Confidence
+/// high - identical to the literal body of [`fn_80aca9a0`].
+pub unsafe fn fn_80ace3c0(node: usize, count: i32) -> usize {
+    if node != 0 {
+        call2(EN114_FN_8015F800, node as u32, 0);
+        if count > 0 {
+            call1(EN114_FN_802B9280, node as u32);
+        }
+    }
+    node
+}
+
+/// First 48-byte state-destructor forwarder of the closing block.
+///
+/// # Original
+/// - Ghidra: `FUN_80ace4e0` at `0x80ACE4E0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ace4e0_FUN_80ace4e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: node base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls the indirect jump stub `0x802DCBFC`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80ace4e0(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Second 48-byte state-destructor forwarder of the closing block.
+///
+/// # Original
+/// - Ghidra: `FUN_80ace510` at `0x80ACE510` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ace510_FUN_80ace510.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: node base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls the indirect jump stub `0x802DCBFC`.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80acaac0`].
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80ace510(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+// --- 137d.1 `0x80ACDB00` `daEnNetNokoLR_c` `net_walk2` binder ---------------
+
+/// Binds the `"net_walk2"` clip over `+0x548` into the animation element at
+/// `+0x588` and sets its frame.
+///
+/// The clip is looked up on the `+0x544` resource and stored in a stack word
+/// whose address is the third call argument. The attach mode is selected by the
+/// side byte `+0x348` from the `{0, 2}` table at `0x80B30750`, the descriptor
+/// blend is `1.0f` at `0x80B30758`, and the frame reaches `0x80168FE0` with no
+/// conversion at all: the stream moves `f31` with `fmr`, so the ABI here is
+/// `f32`, not the `f64` the older `call2_f64` sites use.
+///
+/// # Original
+/// - Ghidra: `FUN_80acdb00` at `0x80ACDB00` (148 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80acdb00_FUN_80acdb00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the net-Noko actor; `+0x544` resource, `+0x548` node, `+0x588`
+///   animation element, `+0x348` side byte.
+/// - `frame`: the clip frame, forwarded unchanged. The spawn-site caller at
+///   `0x80ACDA94` supplies `0.0f`; [`fn_80acde00`] forwards the live frame it
+///   reads from `0x80168080`.
+///
+/// # Side effects
+/// Calls `0x8023A0B0`, `0x801651F0`, `0x80169F80` and `0x80168FE0`; the last
+/// two write the element's blend and frame.
+///
+/// # Safety
+/// The resource handle, both holders and the clip returned by `0x8023A0B0`
+/// must be live.
+///
+/// # Confidence
+/// high - all 37 instructions decode; the only judgement call is the `f32`
+/// width, which the `lfs`/`stfd`/`fmr` sequence settles.
+pub unsafe fn fn_80acdb00(this: usize, frame: f32) {
+    // observed: `addi r3,r3,0x544` / `bl 0x8023A0B0` / `stw r3,8(r1)`.
+    let clip = crate::platform::GuestLocal::new( call1(FN_8023A0B0, (this + 0x544) as u32));
+    // observed: `lbz r0,0x348(r31)` / `slwi` / `lwzx` on `0x80B30750`.
+    let side = platform::read_u8(this + 0x348) as usize;
+    let mode = platform::read_u32(crate::platform::rel(W155_TABLE_80B30750) + side * 4);
+    // observed: r3 = +0x588, r4 = +0x548, r5 = &clip, r6 = mode.
+    let _ = call4(
+        FN_801651F0,
+        (this + 0x588) as u32,
+        (this + 0x548) as u32,
+        ((clip.as_ptr() as *const u32)) as u32,
+        mode,
+    );
+    // observed: `lfs f1,0x758(r4)` with r4 = 0x80B3, then r3 = +0x548,
+    // r4 = +0x588.
+    let _ = w155_call_fuu(
+        FN_80169F80,
+        read_f32(crate::platform::rel(W155_F32_80B30758)),
+        (this + 0x548) as u32,
+        (this + 0x588) as u32,
+    );
+    // observed: `fmr f1,f31` / `addi r3,r31,0x588` / `bl 0x80168FE0`.
+    let _ = w155_call_fu(FN_80168FE0, frame, (this + 0x588) as u32);
 }

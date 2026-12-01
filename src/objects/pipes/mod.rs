@@ -11,3 +11,6 @@ pub mod rot_dokan_cannon;
 pub mod sink_dokan;
 pub mod warp_cannon;
 pub mod zoom_pipe_base;
+pub mod dokan_wakidashi;
+pub mod fly_dokan_down;
+pub mod zoom_pipe;

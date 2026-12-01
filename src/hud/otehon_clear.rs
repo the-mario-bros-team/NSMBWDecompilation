@@ -1,4 +1,4 @@
-//! `dOtehonClear_c`: 7 functions.
+//! `dOtehonClear_c`: 11 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -336,4 +336,254 @@ pub unsafe fn fn_80635ea0(handler: usize) {
         // observed: `_DAT_80429F7C + 0xB5A`, i.e. 0x8042AAD6.
         platform::write_u8(0x8042_9F7C + 0xB5A, 1);
     }
+}
+
+
+/// Registers the eight `dOtehonClear_c` state descriptors.
+///
+/// The states are `OtehonCheck`, `YesNoWindowOnStageWait`,
+/// `YesNoWindowSelectWait`, `YesNoWindowHitAnimeEndWait`,
+/// `ClearConfirmationWindowOnStageWait`, `ClearConfirmationSelectWait`,
+/// `ClearConfirmationHitAnimeEndWait` and `SceneChangeWait`. All use the shared
+/// state vtable `0x807DE998` and the destructor [`fn_806367e0`].
+///
+/// The function first copies four shared data words and links the class-name
+/// node through `0x806367C0`, then copies one more main.dol word before the
+/// first descriptor. The first node sits at `descriptor - 0x0C`; the rest at
+/// `descriptor - 0x10`.
+///
+/// # Original
+/// `FUN_80636130`, `0x80636130`, 1,668 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80636130_FUN_80636130.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0x807DE564` and `0x807DE570..0x807DE578`, pushes the class node at
+/// `0x80826880`, writes `0x8082688C`, then builds eight descriptors from
+/// `0x808268A0`.
+///
+/// # Safety
+/// The REL data and BSS must be writable; run once during boot.
+///
+/// # Confidence
+/// high - all eight state strings, the prelude stores and the shared vtable
+/// are explicit.
+pub unsafe fn fn_80636130() {
+    // observed: four shared data words copied from main.dol/REL data.
+    platform::write_u32(crate::platform::rel(0x807D_E564), platform::read_u32(0x8042_CF6C));
+    platform::write_u32(crate::platform::rel(0x807D_E570), platform::read_u32(crate::platform::rel(0x807C_7D08)));
+    platform::write_u32(crate::platform::rel(0x807D_E574), platform::read_u32(crate::platform::rel(0x807C_7D0C)));
+    platform::write_u32(crate::platform::rel(0x807D_E578), platform::read_u32(crate::platform::rel(0x807C_7D10)));
+    // unknown: 0x806367C0 is the class-name node callback; no exported body.
+    fn_80600160(0, crate::platform::rel(0x8063_67C0), crate::platform::rel(0x8082_6880));
+    // observed: one main.dol word copied into the shared data block.
+    platform::write_u32(crate::platform::rel(0x8082_688C), platform::read_u32(0x8042_CF84));
+    register_state_desc(
+        crate::platform::rel(0x8082_68A0),
+        crate::platform::rel(0x807D_E808), // dOtehonClear_c::StateID_OtehonCheck
+        crate::platform::rel(0x807D_E998),
+        crate::platform::rel(0x807D_E6E8),
+        crate::platform::rel(0x8063_67E0),
+        crate::platform::rel(0x8082_6894),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_68E0),
+        crate::platform::rel(0x807D_E82C), // dOtehonClear_c::StateID_YesNoWindowOnStageWait
+        crate::platform::rel(0x807D_E998),
+        crate::platform::rel(0x807D_E70C),
+        crate::platform::rel(0x8063_67E0),
+        crate::platform::rel(0x8082_68D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_6920),
+        crate::platform::rel(0x807D_E85C), // dOtehonClear_c::StateID_YesNoWindowSelectWait
+        crate::platform::rel(0x807D_E998),
+        crate::platform::rel(0x807D_E730),
+        crate::platform::rel(0x8063_67E0),
+        crate::platform::rel(0x8082_6910),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_6960),
+        crate::platform::rel(0x807D_E88C), // dOtehonClear_c::StateID_YesNoWindowHitAnimeEndWait
+        crate::platform::rel(0x807D_E998),
+        crate::platform::rel(0x807D_E754),
+        crate::platform::rel(0x8063_67E0),
+        crate::platform::rel(0x8082_6950),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_69A0),
+        crate::platform::rel(0x807D_E8C0), // dOtehonClear_c::StateID_ClearConfirmationWindowOnStageWait
+        crate::platform::rel(0x807D_E998),
+        crate::platform::rel(0x807D_E778),
+        crate::platform::rel(0x8063_67E0),
+        crate::platform::rel(0x8082_6990),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_69E0),
+        crate::platform::rel(0x807D_E8FC), // dOtehonClear_c::StateID_ClearConfirmationSelectWait
+        crate::platform::rel(0x807D_E998),
+        crate::platform::rel(0x807D_E79C),
+        crate::platform::rel(0x8063_67E0),
+        crate::platform::rel(0x8082_69D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_6A20),
+        crate::platform::rel(0x807D_E930), // dOtehonClear_c::StateID_ClearConfirmationHitAnimeEndWait
+        crate::platform::rel(0x807D_E998),
+        crate::platform::rel(0x807D_E7C0),
+        crate::platform::rel(0x8063_67E0),
+        crate::platform::rel(0x8082_6A10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_6A60),
+        crate::platform::rel(0x807D_E970), // dOtehonClear_c::StateID_SceneChangeWait
+        crate::platform::rel(0x807D_E998),
+        crate::platform::rel(0x807D_E7E4),
+        crate::platform::rel(0x8063_67E0),
+        crate::platform::rel(0x8082_6A50),
+    );
+}
+
+/// Destroys one registered `dOtehonClear_c` state object.
+///
+/// # Original
+/// `FUN_806367e0`, `0x806367E0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806367e0_FUN_806367e0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_806367e0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806360d0` at `0x806360D0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806360d0_FUN_806360d0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806360d0` at `0x806360D0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806360d0_FUN_806360d0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806360d0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80636100` at `0x80636100` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80636100_FUN_80636100.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80636100` at `0x80636100` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80636100_FUN_80636100.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80636100(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

@@ -1,4 +1,4 @@
-//! `daReverseBlock_c`: 2 functions.
+//! `daReverseBlock_c`: 3 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -89,4 +89,42 @@ pub unsafe fn fn_8072ad60(actor: usize, rider: usize, slot: u32) {
     if write {
         platform::write_u8(rider + 0x38F, value);
     }
+}
+
+
+/// Allocates `0x5A8` bytes and constructs the actor whose vtable is
+/// `0x8080BA44`, with three `0x8008C200` subobjects.
+///
+/// # Original
+/// `FUN_8072A8E0`, `0x8072A8E0`, 100 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8072a8e0_FUN_8072a8e0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or zero when `0x801628C0` fails.
+///
+/// # Side effects
+/// Calls `0x801628C0`, `0x80064110` and `0x8008C200` three times; writes
+/// `+0x60`, `+0x394`, `+0x438` and `+0x4DC`.
+///
+/// # Safety
+/// The allocator, base constructor and `0x8008C200` initialiser must be
+/// initialised.
+///
+/// # Confidence
+/// high - allocation and every call offset are explicit; the class identity
+/// is `// unknown:`.
+pub unsafe fn fn_8072a8e0() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x5A8) as usize;
+    if object != 0 {
+        abi_call1!(0x8006_4110, object);
+        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_BA44));
+        abi_call1!(0x8008_C200, object + 0x394);
+        abi_call1!(0x8008_C200, object + 0x438);
+        abi_call1!(0x8008_C200, object + 0x4DC);
+    }
+    object
 }

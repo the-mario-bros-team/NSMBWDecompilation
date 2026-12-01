@@ -1,4 +1,4 @@
-//! `daKoopaShipForAirshipDemo_c`: 7 functions.
+//! `daKoopaShipForAirshipDemo_c`: 11 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -435,4 +435,180 @@ pub unsafe fn fn_806bf080(this: usize) -> u32 {
     abi_call1!(0x8007_F900, this + 0x480);
     abi_call1!(crate::platform::rel(0x806B_F1C0), this);
     1
+}
+
+
+/// Allocates `0x630` bytes and runs the constructor at `0x806BEB60`.
+///
+/// # Original
+/// - Ghidra: `FUN_806beb30` at `0x806BEB30` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806beb30_FUN_806beb30.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the allocated object is not returned.
+///
+/// # Side effects
+/// Calls `0x801628C0(0x630)` and, when the result is non-null, calls
+/// `0x806BEB60` with the new object in `r3`.
+///
+/// # Safety
+/// Must run on the target allocator, and `0x806BEB60` must accept the
+/// `0x630`-byte layout.
+///
+/// # Confidence
+/// high - the size literal, the allocator call, the null test and the
+/// constructor call are literal; the constructor itself stays address-only.
+pub unsafe fn fn_806beb30() {
+    let object = abi_call1!(0x8016_28C0, 0x630) as usize;
+    if object != 0 {
+        abi_call1!(crate::platform::rel(0x806B_EB60), object);
+    }
+}
+
+/// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.
+///
+/// One of the seven byte-identical deleting-destructor wrappers in the
+/// `0x806BF4B0`..`0x806CAA70` window (see also [`fn_806c6e40`],
+/// [`fn_806c6f00`], [`fn_806c8200`], [`fn_806c8f00`], [`fn_806ca820`]).
+///
+/// # Original
+/// - Ghidra: `FUN_806BF4B0` at `0x806BF4B0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/806bf4b0_FUN_806bf4b0.c`
+///
+/// # Arguments
+/// * `this` - object pointer, or `0` to skip the whole body.
+/// * `free` - positive when the storage must be returned to the allocator.
+///
+/// # Returns
+/// `this` unchanged, matching the C's `return param_1`.
+///
+/// # Side effects
+/// Calls `0x8015F800(this, 0)` and optionally `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object owned by the allocator that `free`
+/// describes.
+///
+/// # Confidence
+/// high - the two guards (`bc 12,2` on `this == 0`, `bc 4,1` on `free <= 0` at
+/// `0x806BF4D0`/`0x806BF4E0`) and both call targets are literal.
+pub unsafe fn fn_806bf4b0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call2!(0x8015_F800, this, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806bf5d0` at `0x806BF5D0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806bf5d0_FUN_806bf5d0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806bf5d0` at `0x806BF5D0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806bf5d0_FUN_806bf5d0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806bf5d0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806bf600` at `0x806BF600` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806bf600_FUN_806bf600.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806bf600` at `0x806BF600` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806bf600_FUN_806bf600.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806bf600(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

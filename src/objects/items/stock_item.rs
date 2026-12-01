@@ -1,4 +1,4 @@
-//! `dStockItem_c`: 36 functions.
+//! `dStockItem_c`: 40 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1939,4 +1939,261 @@ pub unsafe fn fn_80643260(this: usize, cursor: usize) {
     platform::write_i32(cursor, platform::read_i32(this + 0x8A0));
     // observed: the export ends in `b 0x80195380` (sound queue), not a return.
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
+}
+
+
+/// Registers the eight `dStockItem_c` state descriptors.
+///
+/// The states are `WindowOpenInit`, `WindowOpenAnimeEndWait`,
+/// `ButtonChangeAnimeEndWait`, `ItemSelectWait`,
+/// `SuccessionItemSelectWait`, `WindowCloseAnimeEndWait`,
+/// `HitAnimeEndWait` and `WindowCloseWait`. All use state vtable `0x807E2AF8`
+/// and destructor [`fn_806448c0`].
+///
+/// The body starts with the class registration and configuration block:
+/// `0x80600160(0, 0x806448A0, 0x808278B0)` links a class-name node whose
+/// callback `0x806448A0` has no exported body, then a one-time guard fills
+/// `0x808278C0/C4` and the byte `0x808278D6 = 0x78`.
+///
+/// # Original
+/// `FUN_806441e0`, `0x806441E0`, 1,716 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806441e0_FUN_806441e0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes configuration words at `0x807E20EC..0x807E2100` and
+/// `0x808278BC..0x808278D6`, links one class node, builds eight descriptors at
+/// `0x808278E8..0x80827AD4` and pushes eight state nodes at `-0x10`.
+///
+/// # Safety
+/// The REL data/BSS objects must be writable; run once during boot.
+///
+/// # Confidence
+/// high - every state string, parameter block, vtable and the class node are
+/// explicit; only the class callback's body is unavailable.
+pub unsafe fn fn_806441e0() {
+    // observed: class-name/configuration prelude.
+    platform::write_u32(crate::platform::rel(0x807E_20EC), 0x8042_CF6C);
+    platform::write_u32(crate::platform::rel(0x807E_20F8), crate::platform::rel(0x807C_83C4));
+    platform::write_u32(crate::platform::rel(0x807E_20FC), crate::platform::rel(0x807C_83C8));
+    platform::write_u32(crate::platform::rel(0x807E_2100), crate::platform::rel(0x807C_83CC));
+    // unknown: 0x806448A0 is the class-name callback; it has no exported body.
+    fn_80600160(0, crate::platform::rel(0x8064_48A0), crate::platform::rel(0x8082_78B0));
+    platform::write_u32(crate::platform::rel(0x8082_78BC), 0x8042_CF84);
+    // observed: one-time guard around the stock-item configuration words.
+    if platform::read_u8(crate::platform::rel(0x8082_7AD8)) == 0 {
+        platform::write_u32(crate::platform::rel(0x8082_78C0), crate::platform::rel(0x807C_8250));
+        platform::write_u32(crate::platform::rel(0x8082_78C4), crate::platform::rel(0x807C_8254));
+        platform::write_u8(crate::platform::rel(0x8082_78D6), 0x78);
+        platform::write_u8(crate::platform::rel(0x8082_7AD8), 1);
+    }
+
+    register_state_desc(
+        crate::platform::rel(0x8082_78E8),
+        crate::platform::rel(0x807E_2998), // dStockItem_c::StateID_WindowOpenInit
+        crate::platform::rel(0x807E_2AF8),
+        crate::platform::rel(0x807E_2878),
+        crate::platform::rel(0x8064_48C0),
+        crate::platform::rel(0x8082_78DC),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7928),
+        crate::platform::rel(0x807E_29C0), // dStockItem_c::StateID_WindowOpenAnimeEndWait
+        crate::platform::rel(0x807E_2AF8),
+        crate::platform::rel(0x807E_289C),
+        crate::platform::rel(0x8064_48C0),
+        crate::platform::rel(0x8082_7918),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7968),
+        crate::platform::rel(0x807E_29F0), // dStockItem_c::StateID_ButtonChangeAnimeEndWait
+        crate::platform::rel(0x807E_2AF8),
+        crate::platform::rel(0x807E_28C0),
+        crate::platform::rel(0x8064_48C0),
+        crate::platform::rel(0x8082_7958),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_79A8),
+        crate::platform::rel(0x807E_2A20), // dStockItem_c::StateID_ItemSelectWait
+        crate::platform::rel(0x807E_2AF8),
+        crate::platform::rel(0x807E_28E4),
+        crate::platform::rel(0x8064_48C0),
+        crate::platform::rel(0x8082_7998),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_79E8),
+        crate::platform::rel(0x807E_2A48), // dStockItem_c::StateID_SuccessionItemSelectWait
+        crate::platform::rel(0x807E_2AF8),
+        crate::platform::rel(0x807E_2908),
+        crate::platform::rel(0x8064_48C0),
+        crate::platform::rel(0x8082_79D8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7A28),
+        crate::platform::rel(0x807E_2A78), // dStockItem_c::StateID_WindowCloseAnimeEndWait
+        crate::platform::rel(0x807E_2AF8),
+        crate::platform::rel(0x807E_292C),
+        crate::platform::rel(0x8064_48C0),
+        crate::platform::rel(0x8082_7A18),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7A68),
+        crate::platform::rel(0x807E_2AA8), // dStockItem_c::StateID_HitAnimeEndWait
+        crate::platform::rel(0x807E_2AF8),
+        crate::platform::rel(0x807E_2950),
+        crate::platform::rel(0x8064_48C0),
+        crate::platform::rel(0x8082_7A58),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7AA8),
+        crate::platform::rel(0x807E_2AD0), // dStockItem_c::StateID_WindowCloseWait
+        crate::platform::rel(0x807E_2AF8),
+        crate::platform::rel(0x807E_2974),
+        crate::platform::rel(0x8064_48C0),
+        crate::platform::rel(0x8082_7A98),
+    );
+}
+
+/// Destroys one registered `dStockItem_c` state object.
+///
+/// # Original
+/// `FUN_806448c0`, `0x806448C0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806448c0_FUN_806448c0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_806448c0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80644180` at `0x80644180` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80644180_FUN_80644180.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80644180` at `0x80644180` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80644180_FUN_80644180.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80644180(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_806441b0` at `0x806441B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806441b0_FUN_806441b0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_806441b0` at `0x806441B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806441b0_FUN_806441b0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806441b0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

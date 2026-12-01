@@ -1,0 +1,481 @@
+//! `daEnBlockWater_c`: 10 functions.
+//!
+//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::enemies::*;
+
+
+/// Allocates and initialises block B's `0x720`-byte actor.
+///
+/// The same six-step body as [`fn_80a23300`], with the size `0x720` and the
+/// class vtable `0x80B3A154`. The class name `daEnBlockWater_c` is inferred
+/// from the vtable/state-string layout described in the section note.
+///
+/// # Original
+/// - Ghidra: `FUN_80a24040` at `0x80A24040` (116 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a24040_FUN_80a24040.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// None; the allocator takes the size.
+///
+/// # Returns
+/// The new actor, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Allocates `0x720` bytes and initialises two holders and two words.
+///
+/// # Safety
+/// The allocator and both holder constructors must be callable.
+///
+/// # Confidence
+/// high - the size, both vtable words and every call are literal; only the
+/// class name is inferred.
+pub unsafe fn fn_80a24040() -> usize {
+    let actor = call1(FN_801628C0, 0x720) as usize;
+    if actor != 0 {
+        call1(FN_80094E80, actor as u32);
+        platform::write_u32(actor + 0x60, W76_VT_CLASS_BASE);
+        call1(FN_8007F7A0, (actor + 0x534) as u32);
+        platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_WATER));
+        call1(FN_800145B0, (actor + 0x698) as u32);
+        platform::write_u32(actor + 0x6BC, 0);
+        platform::write_u32(actor + 0x6C0, 0);
+    }
+    actor
+}
+
+/// Places block B's model holder from the actor position and roll angle.
+///
+/// The position is passed to `0x800146B0` as `(x - 8.0, -(16.0 + y), z)` and
+/// the model holder `+0x698` immediately receives the `+0xDC` scale together
+/// with the negated `+0x104` roll through `0x800146F0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a24490` at `0x80A24490` (112 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a24490_FUN_80a24490.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: block B instance with position `+0xAC` and angles `+0x100`.
+///
+/// # Side effects
+/// Writes the `+0x698` holder transform.
+///
+/// # Safety
+/// `actor` and the holder must be live.
+///
+/// # Confidence
+/// high - both calls, the three constants and the negated roll are literal.
+pub unsafe fn fn_80a24490(actor: usize) {
+    call4_f64x3(
+        W76_FN_800146B0,
+        (read_f32(actor + 0xAC) - read_f32(crate::platform::rel(W76_DAT_80B2B824))) as f64,
+        -(read_f32(crate::platform::rel(W76_DAT_80B2B838)) + read_f32(actor + 0xB0)) as f64,
+        read_f32(actor + 0xB4) as f64,
+        (actor + 0x698) as u32,
+    );
+    call3_f64(
+        W76_FN_800146F0,
+        read_f32(actor + 0xDC) as f64,
+        (actor + 0x698) as u32,
+        (-(read_i16(actor + 0x104) as i32)) as u32,
+    );
+}
+
+/// Steps block B's turn band `+0x714` towards or away from the Ã‚±`0x3FF` limit.
+///
+/// `param_2` selects the side. On the side-0 path the band grows towards the
+/// positive limit when the roll `+0x104` exceeds `0x3FF`; on the side-1 path
+/// it grows towards the negative limit when the roll is below `-0x3FF`. When
+/// the condition holds the band falls by `0x10` and clamps at `0`; otherwise
+/// it rises by `0x10` and clamps at `0x100`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a24500` at `0x80A24500` (124 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a24500_FUN_80a24500.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: block B instance with roll `+0x104` and band `+0x714`.
+/// - `side`: `0` or `1`; selects which roll limit is tested.
+///
+/// # Side effects
+/// Writes the `i16` at `+0x714` (and clamps it).
+///
+/// # Safety
+/// `actor` must be a writable block B instance.
+///
+/// # Confidence
+/// high - both limits, the `0x10` step and the two clamps are literal.
+pub unsafe fn fn_80a24500(actor: usize, side: u32) {
+    let roll = read_i16(actor + 0x104);
+    let release = if side == 0 {
+        roll > 0x3FF
+    } else {
+        roll < -0x3FF
+    };
+
+    if release {
+        let step = (read_i16(actor + 0x714) as i32 - 0x10) as i16;
+        platform::write_u16(actor + 0x714, step as u16);
+        if step > 0 {
+            return;
+        }
+        platform::write_u16(actor + 0x714, 0);
+        return;
+    }
+
+    let step = (read_i16(actor + 0x714) as i32 + 0x10) as i16;
+    platform::write_u16(actor + 0x714, step as u16);
+    if step < 0x100 {
+        return;
+    }
+    platform::write_u16(actor + 0x714, 0x100);
+}
+
+/// Applies the `+0x714` turn band to the roll and flips `+0x716` at the end.
+///
+/// The band is first stepped by [`fn_80a24500`] with the current side byte
+/// `+0x716`. On side `0` the band is added to the roll `+0x104`, on side `1`
+/// it is subtracted. Whenever the band reaches zero the side byte flips, which
+/// makes the roll oscillate between the two limits.
+///
+/// # Original
+/// - Ghidra: `FUN_80a24580` at `0x80A24580` (128 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a24580_FUN_80a24580.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: block B instance.
+///
+/// # Side effects
+/// Updates the roll `+0x104`, the band `+0x714` and the side byte `+0x716`.
+///
+/// # Safety
+/// `actor` must be a writable block B instance.
+///
+/// # Confidence
+/// high - the add/subtract pair, the zero test and the side flip are literal.
+pub unsafe fn fn_80a24580(actor: usize) {
+    fn_80a24500(actor, platform::read_u8(actor + 0x716) as u32);
+
+    let band = read_i16(actor + 0x714);
+    if platform::read_u8(actor + 0x716) == 0 {
+        let roll = read_i16(actor + 0x104).wrapping_add(band);
+        platform::write_u16(actor + 0x104, roll as u16);
+        if band == 0 {
+            platform::write_u8(actor + 0x716, 1);
+        }
+    } else {
+        let roll = read_i16(actor + 0x104).wrapping_sub(band);
+        platform::write_u16(actor + 0x104, roll as u16);
+        if band == 0 {
+            platform::write_u8(actor + 0x716, 0);
+        }
+    }
+}
+
+/// Block B vanish predicate: raises the actor's effect record and retires it.
+///
+/// When the flag byte `+0x67D` is set the body copies the actor position
+/// offset by `(8.0, 8.0)` into a 12-byte record whose ninth byte is `+0x67E`,
+/// submits it through `0x80088030` with the `0x80429E18` context, advances the
+/// animation holder `+0x534` (`0x8007F950`) and retires the actor with
+/// `0x80064D10(actor, 1)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a24600` at `0x80A24600` (156 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a24600_FUN_80a24600.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: block B instance.
+///
+/// # Returns
+/// `true` when the flag byte was set, `false` otherwise.
+///
+/// # Side effects
+/// Submits one effect record, advances the holder and may retire the actor.
+///
+/// # Safety
+/// `actor` and the `0x80429E18` context must be valid when `+0x67D` is set.
+///
+/// # Confidence
+/// medium - the constants, calls and offsets are literal; the exact field
+/// meaning of the 12-byte record is inferred from the way `0x80088030`
+/// consumes it.
+pub unsafe fn fn_80a24600(actor: usize) -> bool {
+    let armed = platform::read_u8(actor + 0x67D) != 0;
+    if armed {
+        // observed: two floats, a mode byte and two zero bytes.
+        let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
+        record[0] = (read_f32(actor + 0xAC) - read_f32(crate::platform::rel(W76_DAT_80B2B824))).to_bits();
+        record[1] = (read_f32(crate::platform::rel(W76_DAT_80B2B824)) + read_f32(actor + 0xB0)).to_bits();
+        record[2] = (platform::read_u8(actor + 0x67E) as u32) << 24;
+
+        call3(
+            W76_FN_80088030,
+            platform::read_u32(W76_DAT_80429E18),
+            record.as_mut_ptr() as u32,
+            0,
+        );
+        call1(FN_8007F950, (actor + 0x534) as u32);
+        call2(FN_80064D10, actor as u32, 1);
+    }
+    armed
+}
+
+/// Block B state step: chooses the clip and arms the item request.
+///
+/// The actor's height `+0xB4` is copied from `+0x700` and the four bytes at
+/// `+0x675..+0x678` are cleared. When the mode word `+0x704` is `2` and the
+/// item id `+0x70C` is zero the `Wait` record `0x80B6FA28` is entered.
+///
+/// Otherwise the item gate `0x80022770(actor, item_id)` is queried; when it
+/// reports no item, the owner handle `0x80022390` and a position record
+/// carrying the actor position, the `+0x694` byte and the item id are
+/// submitted through `0x80022780` with the roll side `+0x104 > 0`. The id
+/// `0x11` returns to `Wait` and clears the id, the id `10` plays
+/// `0x80352B74` when `param_2` is 1 and `Wait` otherwise, and every other id
+/// enters `0x80B6FA68` with mode `3`, timer `0x32`, three zeroed effect words,
+/// the `0x80021100` callbacks and `+0x604` bit 9 cleared.
+///
+/// # Original
+/// - Ghidra: `FUN_80a248e0` at `0x80A248E0` (496 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a248e0_FUN_80a248e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: block B instance.
+/// - `param_2`: item-mode flag; only the value `1` selects the alternate clip.
+///
+/// # Side effects
+/// Writes the height and four flags, may submit an item request, and awards
+/// one of the three state records.
+///
+/// # Safety
+/// `actor`, its owner `+0x394` and the class vtable must be live; the item
+/// helpers must accept a block B actor.
+///
+/// # Confidence
+/// medium - every constant, index and offset is literal; the roles of the item
+/// gate, the handle query and the mode word are inferred from the flow.
+pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
+    platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0x700));
+    platform::write_u8(actor + 0x675, 0);
+    platform::write_u8(actor + 0x676, 0);
+    platform::write_u8(actor + 0x677, 0);
+    platform::write_u8(actor + 0x678, 0);
+
+    let item = platform::read_u32(actor + 0x70C);
+    if platform::read_u32(actor + 0x704) == 2 && item == 0 {
+        w76_set_state(actor, crate::platform::rel(W76_STATE_80B6FA28));
+        return;
+    }
+
+    if call2(W76_FN_80022770, actor as u32, item) as u8 == 0 {
+        let handle = call1(W76_FN_80022390, actor as u32);
+        // observed: position (3 words), the +0x694 byte, the item id and three
+        // trailing zero bytes.
+        let mut request = crate::platform::GuestLocal::new( [0u32; 6]);
+        request[0] = platform::read_u32(actor + 0xAC);
+        request[1] = platform::read_u32(actor + 0xB0);
+        request[2] = platform::read_u32(actor + 0xB4);
+        request[3] = (platform::read_u8(actor + 0x694) as u32) << 24;
+        request[4] = item;
+        call4(
+            W76_FN_80022780,
+            actor as u32,
+            request.as_mut_ptr() as u32,
+            handle,
+            (read_i16(actor + 0x104) > 0) as u32,
+        );
+    }
+
+    if item == 0x11 {
+        w76_set_state(actor, crate::platform::rel(W76_STATE_80B6FA28));
+        platform::write_u32(actor + 0x70C, 0);
+    } else if item == 10 {
+        if param_2 == 1 {
+            w76_set_state(actor, W76_CLIP_80352B74);
+        } else {
+            w76_set_state(actor, crate::platform::rel(W76_STATE_80B6FA28));
+        }
+    } else {
+        w76_set_state(actor, crate::platform::rel(W76_STATE_80B6FA68));
+        platform::write_u32(actor + 0x704, 3);
+        platform::write_u16(actor + 0x6A0, 0x32);
+        platform::write_u32(actor + 0x6D4, 0);
+        platform::write_u32(actor + 0x6D8, 0);
+        platform::write_u32(actor + 0x6DC, 0x8002_1100);
+        platform::write_u32(actor + 0x574, 0);
+        platform::write_u32(actor + 0x578, 0);
+        platform::write_u32(actor + 0x57C, 0x8002_1100);
+        platform::write_u32(
+            actor + 0x604,
+            platform::read_u32(actor + 0x604) & 0xFFFF_FDFF,
+        );
+    }
+    platform::write_u8(actor + 0x68A, 0);
+}
+
+/// Deleting destructor of the blue coin's state class.
+///
+/// The two-stage state destructor already seen twice in this run: the engine
+/// callback `0x8015F800` for any non-null record and the free callback
+/// `0x802B9280` for a positive flag.
+///
+/// # Original
+/// - Ghidra: `FUN_80a24f20` at `0x80A24F20` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a24f20_FUN_80a24f20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: state record to tear down; may be null.
+/// - `free_flag`: positive values release the block.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// `0x8015F800(state, 0)`, then `0x802B9280(state)` when the flag is positive.
+///
+/// # Safety
+/// `state` must be a live record of this class or null.
+///
+/// # Confidence
+/// high - the same three-step body as [`fn_80a23180`] and [`fn_80a23ec0`].
+pub unsafe fn fn_80a24f20(state: usize, free_flag: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if free_flag > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// First `0x802DCBFC` this-adjusting forwarder of the blue coin.
+///
+/// # Original
+/// - Ghidra: `FUN_80a25040` at `0x80A25040` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a25040_FUN_80a25040.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80aa6240`].
+///
+/// # Confidence
+/// medium - the call is literal; the `r12` receiver shuffle is outside the
+/// printed body.
+pub unsafe fn fn_80a25040(param_1: u32, param_2: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Second `0x802DCBFC` this-adjusting forwarder of the blue coin.
+///
+/// # Original
+/// - Ghidra: `FUN_80a25070` at `0x80A25070` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a25070_FUN_80a25070.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80aa6240`].
+///
+/// # Confidence
+/// medium - identical to [`fn_80a25040`]; the call itself is literal.
+pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+/// Rises to `player.y - 8` with an `8.0 * sin` bob while `+0x71C` is set.
+///
+/// The rise target is the player's height minus two `4.0` margins (i.e. `-8`).
+/// A zero manager word re-seeds the direction and phase. The bob angle `+0x712`
+/// steps by `Ã‚±0x400` (sign of `+0x71C`), the phase `+0x710` by `0x400` and wraps
+/// at `0x8000`, which clears the direction, the phase and the angle.
+///
+/// # Original
+/// - Ghidra: `FUN_80a24ad0` at `0x80A24AD0` (312 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a24ad0_FUN_80a24ad0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the balloon; `+0x61C` is its y offset, `+0x710` the phase, `+0x712`
+///   the bob angle, `+0x718` the one-frame manager shadow and `+0x71C` the signed
+///   bob direction.
+///
+/// # Side effects
+/// Writes `+0xB0`, `+0x710`, `+0x712`, `+0x718`, `+0x71C` and calls
+/// [`fn_80a24580`].
+///
+/// # Safety
+/// The manager pointer (`0x80429DD0`), the record manager (`0x80429D40`) and the
+/// actor must be live.
+///
+/// # Confidence
+/// high - the two `4.0` margins, both `0x400` steps, the `0x8000` wrap and the
+/// `8.0` bob amplitude are literal and agree with the export.
+pub unsafe fn fn_80a24ad0(this: usize) {
+    // observed: the manager pointer is dereferenced before the `0x8FEC4` add.
+    let player_y = read_f32(
+        platform::read_u32(W141_PTR_80429DD0) as usize + 0x8FE_C4,
+    );
+    let rise = (player_y - 4.0) - 4.0;
+
+    let manager = platform::read_u32(W141_PTR_80429D40);
+    if platform::read_u32(manager as usize + 0x2C) == 0
+        && platform::read_u32(this + 0x718) != 0
+    {
+        platform::write_u32(this + 0x71C, platform::read_u32(this + 0x718));
+        platform::write_u16(this + 0x712, 0);
+        platform::write_u16(this + 0x710, 0);
+    }
+
+    let mut bob = 0.0f32;
+    if platform::read_u32(this + 0x71C) != 0 {
+        let angle = read_i16(this + 0x712);
+        // observed: a signed test on the direction word selects the step sign.
+        let angle = if (platform::read_u32(this + 0x71C) as i32) < 0 {
+            angle.wrapping_sub(0x400)
+        } else {
+            angle.wrapping_add(0x400)
+        };
+        platform::write_u16(this + 0x712, angle as u16);
+
+        let phase = platform::read_u16(this + 0x710).wrapping_add(0x400);
+        platform::write_u16(this + 0x710, phase);
+        if phase >= 0x8000 {
+            platform::write_u16(this + 0x710, 0);
+            platform::write_u32(this + 0x71C, 0);
+            platform::write_u16(this + 0x712, 0);
+        }
+        // observed: `0x80B2B844` = 1/256 and `0x80B2B824` = 8.0.
+        bob = 8.0
+            * w141_sin16(platform::read_u16(this + 0x712) as f32 * (1.0 / 256.0));
+    }
+
+    write_f32(this + 0xB0, bob + (rise + read_f32(this + 0x61C)));
+    fn_80a24580(this);
+    platform::write_u32(this + 0x718, platform::read_u32(manager as usize + 0x2C));
+}

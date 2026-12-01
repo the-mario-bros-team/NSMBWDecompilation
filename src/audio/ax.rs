@@ -19607,15 +19607,13 @@ pub unsafe fn fn_80196690(manager: u32) -> u16 {
             return 0;
         }
     }
+    // 0x80196750: r3 = the manager's `+0x100`, r4 = the sequence's `+0x58`.
     let sequence = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    if read_u32(sequence + 0x58) == 0 {
+    let tempo = read_u32(sequence + 0x58);
+    if tempo == 0 {
         return 0;
     }
-    platform::call2(
-        FN_80275760,
-        read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100),
-        manager,
-    ) as u16
+    platform::call2(FN_80275760, read_u32(m + 0x100), tempo) as u16
 }
 
 /// Allocates and publishes one eight-byte cue/stream row.

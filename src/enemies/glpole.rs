@@ -1,4 +1,4 @@
-//! `daEnGlpole_c`: 20 functions.
+//! `daEnGlpole_c`: 23 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1445,4 +1445,94 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
 
     call1(FN_800690E0, (this + 0x52C) as u32);
+}
+
+
+/// Disposes a `daikonbouBig` state record.
+///
+/// The first-variant registration callback: clear the record through
+/// `0x8015F800` and, when `mode` is positive, run the extra free
+/// `0x802B9280`. The record is returned unchanged, as every callback in this
+/// file does.
+///
+/// # Original
+/// - Ghidra: `FUN_80a69010` at `0x80A69010` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a69010_FUN_80a69010.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state record; zero is returned without a call.
+/// * `mode` - positive values run the second call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Up to two engine callbacks.
+///
+/// # Safety
+/// `state` must be null or a live state record.
+///
+/// # Confidence
+/// high - the guard and both calls are explicit in the export.
+pub unsafe fn fn_80a69010(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Forwards to the `0x802DCBFC` state destructor with a `+0x18` adjustor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a69130` at `0x80A69130` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a69130_FUN_80a69130.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object passed in `r3`.
+/// - `param_2`: object passed in `r4`; also the first two call arguments.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
+///
+/// # Safety
+/// The hidden `r12` this-adjustor must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80a69130(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Forwards to the `0x802DCBFC` state destructor with a `+0x24` adjustor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a69160` at `0x80A69160` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a69160_FUN_80a69160.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object passed in `r3`.
+/// - `param_2`: object passed in `r4`; also the first two call arguments.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
+///
+/// # Safety
+/// The hidden `r12` this-adjustor must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80a69160(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
 }

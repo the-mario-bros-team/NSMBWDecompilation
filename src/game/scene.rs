@@ -475,7 +475,8 @@ pub unsafe fn fn_800cf8f0(task: usize) -> u32 {
 pub(crate) unsafe fn scene_manager_query() -> u32 {
     let manager = platform::read_u32(G_SCENE_MANAGER_PTR) as usize;
     let vtable = platform::read_u32(manager) as usize;
-    call0_ret(platform::read_u32(vtable + 0x10) as usize)
+    // `this` = the manager in r3 (0x800E1C38: `lwz r3,-0x5240(r13)`).
+    platform::call1(platform::read_u32(vtable + 0x10) as usize, manager as u32)
 }
 
 

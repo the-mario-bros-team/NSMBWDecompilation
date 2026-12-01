@@ -1,4 +1,4 @@
-//! `daEnBarrel_c`: 7 functions.
+//! `daEnBarrel_c`: 16 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -346,5 +346,352 @@ pub unsafe fn fn_80a09880(actor: usize) {
         }
     } else {
         switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB18));
+    }
+}
+
+
+/// Allocates and initialises the `0x5D8`-byte `lift_taru` actor.
+///
+/// The class vtable written at `+0x60` is `0x80B34320`. The shell creates the
+/// `+0x524` transform object, leaves the `+0x540` model handle null, and
+/// initialises the `+0x544` holder through `0x8016A2F0` and the `+0x578`
+/// sub-object through `0x800DB130`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a08460` at `0x80A08460` (108 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a08460_FUN_80a08460.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Allocates `0x5D8` bytes and writes the vtable and the four holder offsets.
+///
+/// # Safety
+/// The allocator, the base constructor and both holder initialisers must be
+/// callable.
+///
+/// # Confidence
+/// high - allocation size, vtable and every store are literal.
+pub unsafe fn fn_80a08460() -> usize {
+    let object = call1(EN83_FN_801628C0, 0x5D8) as usize;
+    if object != 0 {
+        call1(EN83_FN_80094E80, object as u32);
+        platform::write_u32(object + 0x60, crate::platform::rel(EN83_VT_80B34320));
+        call1(EN83_FN_80069020, (object + 0x524) as u32);
+        platform::write_u32(object + 0x540, 0);
+        call1(EN83_FN_8016A2F0, (object + 0x544) as u32);
+        call1(EN83_FN_800DB130, (object + 0x578) as u32);
+    }
+    object
+}
+
+/// Tears down a `lift_taru` actor through the `+0x578` holder and returns it.
+///
+/// The teardown target is `0x800DAE00`, not the `0x8015F800` used by the plain
+/// family, so this variant owns the `0x578` sub-object that the sibling
+/// freeing helpers do not. The heap release `0x802B9280` still runs for a
+/// positive `mode`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a084d0` at `0x80A084D0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a084d0_FUN_80a084d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this` - object to tear down; may be null.
+/// - `mode` - when positive the object is also returned to the heap.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x800DAE00(this, 0)`, then `0x802B9280(this)` when `mode > 0`.
+///
+/// # Safety
+/// `this` must be a live object or null and must own the `+0x578` holder.
+///
+/// # Confidence
+/// high - guard, both calls and the returned pointer are literal.
+pub unsafe fn fn_80a084d0(this: usize, mode: i32) -> usize {
+    if this != 0 {
+        call2(EN83_FN_800DAE00, this as u32, 0);
+        if mode > 0 {
+            call1(EN83_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Binds `g3d/lift_taru.brres` to a `lift_taru` actor and commits its model
+/// and animation holders.
+///
+/// Steps, in export order:
+///
+/// 1. configure the `+0x524` transform with mask `0xFFFFFFFF`, the parameter
+///    word at `0x80377C48` and a `0x20`-byte zone;
+/// 2. load the resource through `0x800DF180(<res-manager word> + 4,
+///    "lift_taru", "g3d/lift_taru.brres")` and store the result at `+0x540`;
+/// 3. gather the `lift_taru` node into a four-word local and commit the
+///    `+0x544` holder with `0x8016A3A0(holder, &local, &transform, 0x20, 1,
+///    0)`;
+/// 4. finalise the holder with `0x80064BF0` and release the transform with
+///    `0x800690E0`.
+///
+/// The two strings are read from the export's own symbol names
+/// (`s_lift_taru_80b34310`, `s_g3d_lift_taru_brres_80b342fc`), so the identity
+/// is evidence, not inference. Only `local[0]` is written by the body; the
+/// other three words are whatever the stack held.
+///
+/// # Original
+/// - Ghidra: `FUN_80a086d0` at `0x80A086D0` (172 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a086d0_FUN_80a086d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor` - `lift_taru` instance whose `+0x524` transform is already
+///   initialised.
+///
+/// # Side effects
+/// Writes `+0x540` and the `+0x544` holder; allocates the model resource.
+///
+/// # Safety
+/// `actor` must be a live `lift_taru` actor and the resource manager word at
+/// `0x8042A038` must be valid.
+///
+/// # Confidence
+/// high - every call, argument and offset is literal, and the two strings come
+/// from named export symbols.
+pub unsafe fn fn_80a086d0(actor: usize) {
+    call5(
+        EN83_FN_800690C0,
+        (actor + 0x524) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(EN83_DAT_80377C48),
+        0,
+        0x20,
+    );
+
+    // observed: the loader receives the resource-manager word first, then the
+    // model name and the resource path, in that order.
+    let model = call3(
+        EN83_FN_800DF180,
+        platform::read_u32(EN83_DAT_8042A038) + 4,
+        crate::platform::rel(EN83_NAME_80B34310) as u32,
+        crate::platform::rel(EN83_PATH_80B342FC) as u32,
+    );
+    platform::write_u32(actor + 0x540, model);
+
+    // observed: only element 0 is written; the rest of the four-word local is
+    // passed as-is.
+    let mut node = crate::platform::GuestLocal::new( [0u32; 4]);
+    node[0] = call2(EN83_FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(EN83_NAME_80B34310) as u32);
+    call6(
+        EN83_FN_8016A3A0,
+        (actor + 0x544) as u32,
+        node.as_ptr() as u32,
+        (actor + 0x524) as u32,
+        0x20,
+        1,
+        0,
+    );
+    call1(EN83_FN_80064BF0, (actor + 0x544) as u32);
+    call1(EN83_FN_800690E0, (actor + 0x524) as u32);
+}
+
+/// Frees one object and returns it: `0x8015F800(object, 0)`, then the heap
+/// release for a positive mode.
+///
+/// The same helper opens every family of this REL; this copy belongs to the
+/// `basabasa` actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a0a240` at `0x80A0A240` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a0a240_FUN_80a0a240.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this` - object to tear down; may be null.
+/// - `mode` - when positive, the object is also released to the heap.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Runs `0x8015F800(this, 0)` and, for a positive `mode`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be a live object or null.
+///
+/// # Confidence
+/// high - the guard, the two calls and the return are literal.
+pub unsafe fn fn_80a0a240(this: usize, mode: i32) -> usize {
+    if this != 0 {
+        call2(W98_FN_8015F800, this as u32, 0);
+        if mode > 0 {
+            call1(W98_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// First 48-byte deleting-destructor forwarder of the `basabasa` actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a0a360` at `0x80A0A360` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a0a360_FUN_80a0a360.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first` - object whose embedded descriptor supplies the `r12` interface.
+/// - `second` - the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - the argument shuffle is literal and `interface_call` models the
+/// hidden `r12` this-adjust pointer.
+pub unsafe fn fn_80a0a360(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second copy of [`fn_80a0a360`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a0a390` at `0x80A0A390` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a0a390_FUN_80a0a390.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first` - object whose embedded descriptor supplies the `r12` interface.
+/// - `second` - the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - identical to [`fn_80a0a360`]; the hidden `r12` operand is not
+/// modelled.
+pub unsafe fn fn_80a0a390(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
+}
+
+/// Releases the `+0x578` sub-object and reports success.
+///
+/// # Original
+/// - Ghidra: `FUN_80a08cb0` at `0x80A08CB0` (40 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a08cb0_FUN_80a08cb0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor` - rider actor; `+0x578` is one of its sub-objects.
+///
+/// # Returns
+/// `1`, the export's unconditional success value.
+///
+/// # Side effects
+/// Runs the sub-object release `0x800DAED0(actor + 0x578)`.
+///
+/// # Safety
+/// `actor + 0x578` must be a live sub-object.
+///
+/// # Confidence
+/// high - one call and one constant.
+pub unsafe fn fn_80a08cb0(actor: usize) -> u32 {
+    call1(EN112_FN_800DAED0, (actor + 0x578) as u32);
+    1
+}
+
+/// Adopts the player slot of the first live rider in the `+0x588` list.
+///
+/// A rider is live while its `+0x38C` byte is `1`. For the first such rider the
+/// step copies the low byte of the rider's `+0x1090` word into `+0x567` and the
+/// byte returned by the rider's `vtable +0x6C` getter into `+0x38D` (the
+/// actor's signed player index).
+///
+/// # Original
+/// - Ghidra: `FUN_80a08dc0` at `0x80A08DC0` (124 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a08dc0_FUN_80a08dc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor` - rider actor; `+0x588` is the head of the rider list.
+///
+/// # Returns
+/// `1` when a live rider was found, `0` otherwise.
+///
+/// # Side effects
+/// Writes `+0x567` and `+0x38D`; calls the rider getter.
+///
+/// # Safety
+/// Every list node must belong to this actor and its payload must be live.
+///
+/// # Confidence
+/// medium - the two field roles are inferred from the three steps that read
+/// them, and no name in the export identifies the list.
+pub unsafe fn fn_80a08dc0(actor: usize) -> u32 {
+    let mut node = platform::read_u32(actor + 0x588) as usize;
+    while node != 0 {
+        let rider = platform::read_u32(node + 0x04) as usize;
+        if platform::read_u8(rider + 0x38C) == 1 {
+            platform::write_u8(
+                actor + 0x567,
+                platform::read_u32(rider + 0x1090) as u8,
+            );
+            let vtable = platform::read_u32(rider + 0x60) as usize;
+            let get_player = platform::read_u32(vtable + 0x6C) as usize;
+            let player = platform::read_u8(call1(get_player, rider as u32) as usize);
+            platform::write_u8(actor + 0x38D, player);
+            return 1;
+        }
+        node = platform::read_u32(node + 0x0C) as usize;
+    }
+    0
+}
+
+/// Builds the four-bit mask of player slots occupied by live riders.
+///
+/// # Original
+/// - Ghidra: `FUN_80a08e40` at `0x80A08E40` (152 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a08e40_FUN_80a08e40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor` - rider actor; `+0x588` is the rider list, `+0x568` the mask.
+///
+/// # Side effects
+/// Clears `+0x568`, then sets bit `n` for every live rider whose getter returns
+/// `n < 4`.
+///
+/// # Safety
+/// Every list node and rider must be live for the duration of the walk.
+///
+/// # Confidence
+/// high - the shift, the range test and the store are literal.
+pub unsafe fn fn_80a08e40(actor: usize) {
+    platform::write_u32(actor + 0x568, 0);
+    let mut node = platform::read_u32(actor + 0x588) as usize;
+    while node != 0 {
+        let rider = platform::read_u32(node + 0x04) as usize;
+        if platform::read_u8(rider + 0x38C) == 1 {
+            let vtable = platform::read_u32(rider + 0x60) as usize;
+            let get_player = platform::read_u32(vtable + 0x6C) as usize;
+            let player = platform::read_u8(call1(get_player, rider as u32) as usize);
+            if (player as u32) < 4 {
+                let mask = platform::read_u32(actor + 0x568) | (1u32 << player);
+                platform::write_u32(actor + 0x568, mask);
+            }
+        }
+        node = platform::read_u32(node + 0x0C) as usize;
     }
 }

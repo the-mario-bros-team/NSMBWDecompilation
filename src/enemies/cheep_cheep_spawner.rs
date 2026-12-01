@@ -1,4 +1,4 @@
-//! `daWakiPukuPuku_c`: 2 functions.
+//! `daWakiPukuPuku_c`: 12 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -204,4 +204,616 @@ pub unsafe fn fn_8074ca70(this: usize) {
             fn_8074c3d0(this, last, slot as u32);
         }
     }
+}
+
+
+/// Allocates and constructs a member of the `0x438`-byte family.
+///
+/// Requests `0x438` bytes from `0x801628C0`, runs `0x80066FC0` and installs
+/// vtable `0x808118B0` at `+0x60`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074c0b0` at `0x8074C0B0` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074c0b0_FUN_8074c0b0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or `0` when allocation fails.
+///
+/// # Side effects
+/// Allocates memory; calls `0x80066FC0`.
+///
+/// # Safety
+/// The allocator and base constructor must be initialised.
+///
+/// # Confidence
+/// high - size, vtable and the null guard are explicit.
+pub unsafe fn fn_8074c0b0() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x438) as usize;
+    if object != 0 {
+        abi_call1!(0x8006_6FC0, object);
+        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_18B0));
+    }
+    object
+}
+
+/// Releases the actor when its character byte is no longer used by a player.
+///
+/// Compares `+0x349` against the same byte of all four player slots returned by
+/// `0x8005F900`; when none matches, the actor is marked for removal through
+/// `0x80064D10(actor, 1)`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074c1f0` at `0x8074C1F0` (140 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074c1f0_FUN_8074c1f0.c`
+///
+/// # Arguments
+/// * `actor` - the owning actor; character byte at `+0x349`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to four `0x8005F900` calls and one `0x80064D10` call.
+///
+/// # Safety
+/// The player table and `actor` must be valid.
+///
+/// # Confidence
+/// high - the four-slot scan, the byte compare and the release call are
+/// literal.
+pub unsafe fn fn_8074c1f0(actor: usize) {
+    let character = platform::read_u8(actor + 0x349);
+    let mut duplicate = false;
+    for index in 0..4u32 {
+        let other = abi_call1!(0x8005_F900, index) as usize;
+        if other != 0 && platform::read_u8(other + 0x349) == character {
+            duplicate = true;
+        }
+    }
+
+    if !duplicate {
+        abi_call2!(0x8006_4D10, actor, 1);
+    }
+}
+
+/// Tests a player against the rectangle whose player index is at `+0x433`.
+///
+/// `0x8008E890` rebuilds the rectangle from the byte at `+0x433`; the player's
+/// `+0xAC`/`+0xB0` position must satisfy `left <= x <= right` and
+/// `bottom <= y <= top`, where `right = left + width` and `bottom = top -
+/// height`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074c280` at `0x8074C280` (196 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074c280_FUN_8074c280.c`
+///
+/// # Arguments
+/// * `actor` - the owning actor; player index byte at `+0x433`.
+/// * `player` - the player actor whose position is tested.
+///
+/// # Returns
+/// `1` when the player is inside, `0` otherwise.
+///
+/// # Side effects
+/// One `0x8008E890` call.
+///
+/// # Safety
+/// The view object, `actor` and `player` must be valid.
+///
+/// # Confidence
+/// medium - all four comparisons are literal; the rectangle field roles are
+/// inferred from the twin bodies [`fn_80749510`] and [`fn_8074b770`].
+pub unsafe fn fn_8074c280(actor: usize, player: usize) -> u32 {
+    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    abi_call3!(
+        0x8008_E890,
+        stage_view(),
+        platform::read_u8(actor + 0x433) as u32,
+        rect.as_mut_ptr() as u32
+    );
+
+    let x = platform::read_f32(player + 0xAC);
+    let y = platform::read_f32(player + 0xB0);
+    if x < rect[0] || rect[0] + rect[2] < x || y < rect[1] - rect[3] || rect[1] < y {
+        0
+    } else {
+        1
+    }
+}
+
+/// Compacts the two-entry slot array at `+0x3D0`, clearing a dead entry.
+///
+/// Walks at most two words; each non-zero word is resolved through
+/// `0x80162D00`. A null resolution clears that slot in place and returns its
+/// index; a live resolution advances to the next slot.
+///
+/// # Original
+/// - Ghidra: `FUN_8074c350` at `0x8074C350` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074c350_FUN_8074c350.c`
+///
+/// # Arguments
+/// * `actor` - the owning actor; slots at `+0x3D0` and `+0x3D4`.
+///
+/// # Returns
+/// The index of the first empty or dead slot.
+///
+/// # Side effects
+/// May clear one slot word; up to two `0x80162D00` calls.
+///
+/// # Safety
+/// `actor` must be live and the resolved actors valid.
+///
+/// # Confidence
+/// medium - the loop and the clear are literal; the export prints
+/// `0x80162D00()` without arguments, so the slot word is passed as the only
+/// plausible receiver (it is loaded immediately before the call).
+pub unsafe fn fn_8074c350(actor: usize) -> i32 {
+    let mut count = 0i32;
+    let mut slot = actor;
+    loop {
+        let stored = platform::read_u32(slot + 0x3D0);
+        if stored == 0 {
+            return count;
+        }
+
+        let resolved = abi_call1!(0x8016_2D00, stored) as usize;
+        if resolved == 0 {
+            break;
+        }
+
+        count += 1;
+        slot += 4;
+        if count > 1 {
+            return count;
+        }
+    }
+
+    platform::write_u32(actor + count as usize * 4 + 0x3D0, 0);
+    count
+}
+
+/// Draws one "join" portrait per frame: picks a random slot from each 4-bit
+/// occupancy mask, walks to the nearest free slot, draws id `159` through
+/// `0x80064610`, then commits the three slots into the masks.
+///
+/// The two LCG reads (`0x800B2EE0`) are pseudo-random byte indices, not scale
+/// setters: `0x80161460` advances a `record = record*A + C` generator and
+/// returns `high32(record * n)`, and `0x800B2EE0` is a 12-byte tail-call thunk,
+/// so `r3` survives. The "draw" flag is only ever set in the mode-6 arm, where
+/// it suppresses the draw and returns `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074c540` at `0x8074C540` (1,092 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074c540_FUN_8074c540.c`
+///
+/// # Arguments
+/// * `this` - the panel: state `+0x420`, confirmed mask `+0x422`, toggle
+///   `+0x424`, slot masks `+0x426`/`+0x428`, frame counter `+0x42C`, mode byte
+///   `+0x431`.
+/// * `player` - the player record: assigned byte `+0x348`, timer `+0x10C`.
+///
+/// # Returns
+/// `0` when the mode-6 arm suppressed the draw; otherwise the leftover `r3` of
+/// `0x80064610`.
+///
+/// # Side effects
+/// Writes the three masks, `+0x420`, `+0x424` and `+0x42C`, and draws sprite
+/// `159` at the computed position.
+///
+/// # Safety
+/// `this`, `player` and `[0x80429E00]` must be live. The draw helper reads a
+/// three-float position at `r1+8`.
+///
+/// # Confidence
+/// medium - the mask walks, the LCG indices and both position formulas are
+/// literal; `0x80064610` is unclaimed and is named by its five arguments. Two
+/// wave-143 prose claims were wrong on the raw words: the draw flag is bit 31 of
+/// the draw argument (not bit 0), and the draw path returns `0` after the LCG
+/// read rather than before it.
+pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
+    // observed: frame-local position starts at (0.0, 0.0, 1500.0).
+    let mut x = platform::read_f32(crate::platform::rel(0x807C_E624)); // 0.0
+    // unknown: 0x807CE628 is 1500.0, the fixed depth of the portrait quad.
+    let depth = platform::read_f32(crate::platform::rel(0x807C_E628));
+
+    // Slot A: random index into the 4-bit mask at +0x426, walked down to the
+    // lowest set bit with a wrap to 3.
+    let mut slot_a = abi_call1!(0x800B_2EE0, 4u32) as u8;
+    let mask_a = platform::read_u16(this + 0x426);
+    if (mask_a & (1u16 << slot_a)) != 0 {
+        for _ in 0..5 {
+            slot_a = slot_a.wrapping_sub(1);
+            if (slot_a as i8) < 0 {
+                slot_a = 3;
+            }
+            if (mask_a & (1u16 << slot_a)) == 0 {
+                break;
+            }
+        }
+    }
+
+    // Slot B: the horizontal count is the camera's +0x44 scaled by 0.0625.
+    let screen = platform::read_u32(0x8042_9E00) as usize;
+    let count = (platform::read_f32(screen + 0x44) * platform::read_f32(crate::platform::rel(0x807C_E648))) as i32;
+    let mut slot_b = abi_call1!(0x800B_2EE0, count) as u8;
+    let mask_b = platform::read_u16(this + 0x428);
+    if (mask_b & (1u16 << slot_b)) != 0 {
+        slot_b = slot_b.wrapping_sub(1);
+        if (slot_b as i8) < 0 {
+            slot_b = (count - 1) as u8;
+        }
+        let mut remaining = count - 1;
+        if remaining > 0 {
+            loop {
+                if (mask_b & (1u16 << slot_b)) == 0 {
+                    break;
+                }
+                slot_b = slot_b.wrapping_sub(1);
+                if (slot_b as i8) < 0 {
+                    slot_b = (count - 1) as u8;
+                }
+                remaining -= 1;
+                if remaining == 0 {
+                    break;
+                }
+            }
+        }
+    }
+
+    let mode_byte = platform::read_u8(this + 0x431);
+    let mut use_base = false;
+    let mut draw = false;
+    if mode_byte == 6 {
+        draw = platform::read_f32(player + 0x10C) <= platform::read_f32(crate::platform::rel(0x807C_E62C));
+        use_base = true;
+    } else if platform::read_u8(player + 0x348) == 0 {
+        use_base = true;
+    } else {
+        x = (platform::read_f32(screen + 0x38) - 16.0) - 16.0 * slot_a as f32;
+    }
+    if use_base {
+        x = 16.0 * slot_a as f32
+            + 8.0
+            + platform::read_f32(screen + 0x38)
+            + platform::read_f32(screen + 0x40);
+    }
+
+    // observed: the nine-slot LCG is read before the draw check, so it advances
+    // even when the frame is suppressed.
+    let mut slot_c = abi_call1!(0x800B_2EE0, 9u32) as u8;
+    if draw {
+        return 0;
+    }
+
+    let mut mode = 1u32;
+    let state = platform::read_u16(this + 0x420);
+    if state == 1 {
+        mode = 0;
+    } else if state == 2 {
+        mode = abi_call1!(0x800B_2EE0, 2u32) as u8 as u32;
+    }
+
+    // Walk the nine-bit confirmed mask down from two below the random index.
+    let confirmed = platform::read_u16(this + 0x422);
+    if (confirmed & (1u16 << slot_c)) != 0 {
+        slot_c = slot_c.wrapping_sub(2);
+        if (slot_c as i8) < 0 {
+            slot_c = 8;
+        }
+        for _ in 0..9 {
+            if (confirmed & (1u16 << slot_c)) == 0 {
+                break;
+            }
+            slot_c = slot_c.wrapping_sub(1);
+            if (slot_c as i8) < 0 {
+                slot_c = 8;
+            }
+        }
+    }
+
+    platform::write_u16(this + 0x426, mask_a | (1u16 << slot_a));
+    platform::write_u16(this + 0x428, mask_b | (1u16 << slot_b));
+    platform::write_u16(this + 0x422, confirmed | (1u16 << slot_c));
+
+    let y = (platform::read_f32(screen + 0x3C) - 16.0 * slot_b as f32) - 32.0;
+    let position = crate::platform::GuestLocal::new( [x, y, depth]);
+    // observed: (mode << 12) | (use_base << 31) | mode byte.
+    let draw_arg =
+        (mode << 12) | ((use_base as u32) << 31) | platform::read_u8(this + 0x431) as u32;
+    let result = abi_call5!(
+        0x8006_4610,
+        159u32,
+        draw_arg,
+        position.as_ptr(),
+        0u32,
+        0u32
+    );
+
+    let state = platform::read_u16(this + 0x420);
+    if state != 0 {
+        platform::write_u16(this + 0x420, state - 1);
+    }
+    if platform::read_u16(this + 0x420) == 0 {
+        let toggle = (platform::read_u16(this + 0x424) + 1) & 1;
+        platform::write_u16(this + 0x42C, platform::read_u16(this + 0x42C) + 1);
+        platform::write_u16(this + 0x424, toggle);
+        if toggle == 0 {
+            platform::write_u16(this + 0x422, 0);
+        }
+    }
+
+    result
+}
+
+/// Twin of [`fn_8074bf30`] (separate REL entry).
+///
+/// # Original
+/// - Ghidra: `FUN_8074d040` at `0x8074D040` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d040_FUN_8074d040.c`
+///
+/// # Arguments
+/// Same as [`fn_8074bf30`].
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Same as [`fn_8074bf30`].
+///
+/// # Safety
+/// Same as [`fn_8074bf30`].
+///
+/// # Confidence
+/// high - same instruction sequence as [`fn_8074bf30`] with only the branch
+/// displacements differing.
+pub unsafe fn fn_8074d040(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Places player-pane sprite `159` at the camera-relative portrait slot.
+///
+/// The X/height base is `8.0 + cam[+0x38] + cam[+0x40]`; the Y is either a
+/// random one of eight `16.0`-spaced rows below the camera floor (advancing the
+/// `+0x418` no-repeat latch) or `8.0 + player[+0xB0]` when `+0x430` is set.
+/// The depth is the fixed `1500.0` used by the neighbouring
+/// [`fn_8074c540`].
+///
+/// # Original
+/// - Ghidra: `FUN_8074c3d0` at `0x8074C3D0` (360 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d-basesNP/export/8074c3d0_FUN_8074c3d0.c`
+///
+/// # Arguments
+/// * `panel` - the pane owner: random row latch `+0x418`, arm byte `+0x430`,
+///   mode byte `+0x431` and the four sprite slots at `+0x3D0`.
+/// * `player` - player record: camera distance `+0x10C` and ground Y `+0xB0`.
+/// * `slot` - index into the `+0x3D0` word array.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Advances the `+0x418` latch on the random arm, may consume one
+/// `0x800B2EE0(8)` and one `0x800B2EE0(2)` draw, draws sprite `159` through
+/// `0x80064610` with `0x80000000 | (variant << 12) | panel[+0x431]`, and on a
+/// non-null return copies the sprite handle to `panel + slot*4 + 0x3D0`.
+///
+/// # Safety
+/// `panel`, `player` and `[0x80429E00]` must be live.
+///
+/// # Confidence
+/// high - every constant (`0.0`, `1500.0`, `8.0`, `16.0`, `32.0`, `-0.5` at
+/// `0x807CE624..0x807CE638`), the `(index + 2) & 7` retry, the `16.0 * index`
+/// multiply (A-form `fmuls` reads `FRC`, checked on the raw word) and the
+/// `cror`/`bc` folding of `player[+0x10C] <= -0.5` are literal; the draw-flag
+/// packing was cross-checked against [`fn_8074c540`].
+pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
+    let camera = platform::read_u32(0x8042_9E00) as usize;
+
+    // observed: `cror cr0.EQ,cr0.LT,cr0.EQ` folds `player[+0x10C] <= -0.5`;
+    // that state suppresses the variant draw.
+    let drawn = platform::read_f32(player + 0x10C) <= platform::read_f32(crate::platform::rel(0x807C_E62C));
+    let variant = if drawn {
+        0u32
+    } else {
+        abi_call1!(0x800B_2EE0, 2u32)
+    };
+
+    // observed: `fadds` then `fadds`; two rounded adds, not a folded constant.
+    let x = platform::read_f32(crate::platform::rel(0x807C_E630))
+        + (platform::read_f32(camera + 0x38) + platform::read_f32(camera + 0x40));
+    let depth = platform::read_f32(crate::platform::rel(0x807C_E628)); // 1500.0
+
+    let y = if platform::read_u8(panel + 0x430) == 0 {
+        let mut index = abi_call1!(0x800B_2EE0, 8u32);
+        if platform::read_u32(panel + 0x418) == index {
+            index = (index + 2) & 7;
+        }
+        platform::write_u32(panel + 0x418, index);
+        // observed: unsigned `index` widens through the `2^52` magic, then
+        // `16.0 * index` and a final `- 32.0`.
+        (platform::read_f32(camera + 0x3C) - platform::read_f32(crate::platform::rel(0x807C_E634)) * index as f32)
+            - platform::read_f32(crate::platform::rel(0x807C_E638))
+    } else {
+        platform::read_f32(crate::platform::rel(0x807C_E630)) + platform::read_f32(player + 0xB0)
+    };
+
+    let position = crate::platform::GuestLocal::new( [x, y, depth]);
+    let draw_arg = platform::read_u8(panel + 0x431) as u32 | (variant << 12) | 0x8000_0000;
+    // observed: `rlwinm r0,r30,12,0,19` + `oris 0x8000` = bit 31 plus bits 12+.
+    let created = abi_call5!(
+        0x8006_4610,
+        0x9Fu32,
+        draw_arg,
+        position.as_ptr() as u32,
+        0u32,
+        0u32
+    );
+    if created != 0 {
+        platform::write_u32(
+            panel + slot as usize * 4 + 0x3D0,
+            platform::read_u32(created as usize),
+        );
+    }
+}
+
+/// Accumulates one player's x travel into a per-slot odometer.
+///
+/// Asks the player's virtual slot `+0x6C` for a class byte, and when
+/// [`fn_8074c280`] reports an overlap adds `abs(last_x - player_x)` to the
+/// accumulator at `+0x408`; the last x is refreshed from `+0xAC` either way.
+///
+/// # Original
+/// - Ghidra: `FUN_8074c990` at `0x8074C990` (164 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/8074c990_FUN_8074c990.c`
+///
+/// # Arguments
+/// * `this` - owner of the two five-entry float arrays at `+0x3F8`/`+0x408`.
+/// * `player` - player actor whose class byte selects the slot.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes one `+0x3F8` word and possibly one `+0x408` word.
+///
+/// # Safety
+/// `player` must expose a vtable at `+0x60`; the slot byte must be in range.
+///
+/// # Confidence
+/// high - the `lbz`/`extsb` pair at `0x8074C9C4` makes the index a signed byte,
+/// and the `fsubs`/`fabs`/`fadds` sequence is literal.
+pub unsafe fn fn_8074c990(this: usize, player: usize) {
+    // observed: the byte returned through slot +0x6C is sign-extended by extsb.
+    let slot = platform::read_u8(actor_method0(player, 0x6C) as usize) as i8;
+    let base = (this as isize + slot as isize * 4) as usize;
+
+    if fn_8074c280(this, player) != 0 {
+        let travel = (platform::read_f32(base + 0x3F8) - platform::read_f32(player + 0xAC)).abs();
+        platform::write_f32(base + 0x408, platform::read_f32(base + 0x408) + travel);
+    }
+
+    platform::write_u32(base + 0x3F8, platform::read_u32(player + 0xAC));
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074d160` at `0x8074D160` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d160_FUN_8074d160.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074d160` at `0x8074D160` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d160_FUN_8074d160.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8074d160(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074d190` at `0x8074D190` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d190_FUN_8074d190.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074d190` at `0x8074D190` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d190_FUN_8074d190.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8074d190(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

@@ -1,4 +1,4 @@
-//! `daFlagObj_c`: 7 functions.
+//! `daFlagObj_c`: 11 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -798,4 +798,187 @@ pub unsafe fn fn_8067e160(this: usize) {
             abi_call1!(0x8016_2510, this as u32);
         }
     }
+}
+
+
+/// Releases an actor object through `0x8015F800` and, when asked, `0x802B9280`.
+///
+/// # Original
+/// - Ghidra: `FUN_8067F350` at `0x8067F350` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/8067f350_FUN_8067f350.c`
+///
+/// # Arguments
+/// * `actor` - actor pointer, or `0` to skip the whole body.
+/// * `free` - positive when the storage must be returned to the allocator.
+///
+/// # Returns
+/// `actor` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(actor, 0)` and optionally `0x802B9280(actor)`.
+///
+/// # Safety
+/// `actor` must be null or live; `free` must describe the owning allocator.
+///
+/// # Confidence
+/// high - byte-for-byte the same shape as [`fn_8067d140`].
+pub unsafe fn fn_8067f350(actor: usize, free: i32) -> usize {
+    if actor != 0 {
+        abi_call2!(0x8015_F800, actor, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, actor);
+        }
+    }
+    actor
+}
+
+/// Kills the actor when no player carries the same variant byte.
+///
+/// # Original
+/// - Ghidra: `FUN_8067ecc0` at `0x8067ECC0` (188 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067ecc0_FUN_8067ecc0.c`
+///
+/// # Arguments
+/// * `this` - actor killed through `0x80064D10(this, 0)` on mismatch.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Reads the word at `0x80429CA0`; when it is `1` the masked player from
+/// [`fn_8067dc50`] is compared, otherwise player slots `0..3` are scanned
+/// through `0x8005F900`. May call `0x80064D10`.
+///
+/// # Safety
+/// `this` and every resolved player must be live.
+///
+/// # Confidence
+/// high - the mode split, the four-slot scan and both kill calls are literal.
+pub unsafe fn fn_8067ecc0(this: usize) {
+    let variant = platform::read_u8(this + 0x349);
+    if platform::read_u32(0x8042_9CA0) == 1 {
+        let player = fn_8067dc50();
+        if variant != platform::read_u8(player + 0x349) {
+            abi_call2!(0x8006_4D10, this, 0);
+        }
+    } else {
+        let mut found = false;
+        for index in 0..4u32 {
+            let player = abi_call1!(0x8005_F900, index) as usize;
+            if player != 0 && variant == platform::read_u8(player + 0x349) {
+                found = true;
+            }
+        }
+        if !found {
+            abi_call2!(0x8006_4D10, this, 0);
+        }
+    }
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8067f470` at `0x8067F470` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067f470_FUN_8067f470.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8067f470` at `0x8067F470` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067f470_FUN_8067f470.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8067f470(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8067f4a0` at `0x8067F4A0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067f4a0_FUN_8067f4a0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8067f4a0` at `0x8067F4A0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067f4a0_FUN_8067f4a0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8067f4a0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

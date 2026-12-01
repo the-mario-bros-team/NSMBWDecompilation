@@ -1,4 +1,4 @@
-//! `daEnGessoChild_c`: 2 functions.
+//! `daEnGessoChild_c`: 15 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -132,4 +132,501 @@ pub unsafe fn fn_80a65f90(actor: usize) {
     if next == 0 {
         call1(FN_80162510, actor as u32);
     }
+}
+
+
+/// Allocates and constructs the `0x5C8`-byte `gessoMini` actor.
+///
+/// The body allocates `0x5C8` bytes, runs the base actor constructor
+/// (`0x80094E80`), installs the class table `0x80B48C98` at `+0x60`, then
+/// initialises the model holder at `+0x524`, the body holder at `+0x544` and
+/// the animation holder at `+0x584`. The holder's table is replaced with
+/// `0x80B330E0`, and the bytes `+0x5BC`, `+0x5BD` and `+0x5C1` are seeded with
+/// `1`, `1` and `0xFF`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a65700` at `0x80A65700` (152 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a65700_FUN_80a65700.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor, or zero on allocation failure.
+///
+/// # Side effects
+/// Allocates heap memory and runs the base constructors.
+///
+/// # Safety
+/// The allocator and base constructors must be live.
+///
+/// # Confidence
+/// high - size, table, holder offsets and all three seeded bytes are
+/// explicit; the `gessoMini` label comes from [`fn_80a65850`].
+pub unsafe fn fn_80a65700() -> usize {
+    let actor = call1(FN_801628C0, 0x5C8) as usize;
+    if actor != 0 {
+        call1(FN_80094E80, actor as u32);
+        platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B48C98) as u32);
+        call1(FN_80069020, (actor + 0x524) as u32);
+        platform::write_u32(actor + 0x540, 0);
+        call1(FN_80169CD0, (actor + 0x544) as u32);
+        call1(FN_80168D10, (actor + 0x584) as u32);
+        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
+        platform::write_u8(actor + 0x5BC, 1);
+        platform::write_u8(actor + 0x5BD, 1);
+        platform::write_u8(actor + 0x5C1, 0xFF);
+    }
+    actor
+}
+
+/// Binds the `gessoMini` model and its two clips.
+///
+/// The body resets the model holder at `+0x524`, loads `g3d/gessoMini.brres`
+/// under the name `gessoMini`, stores the model at `+0x540`, binds the
+/// `gessoMini` body clip to `+0x544`, looks up the `swim` clip, binds the body
+/// and `swim` clips into `+0x584`, and finishes the holder setup. This is the
+/// same sequence as [`fn_80a61830`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a65850` at `0x80A65850` (228 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a65850_FUN_80a65850.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `gessoMini` actor with the model block at `+0x524`.
+///
+/// # Side effects
+/// Loads one model, rewrites three holders and stores the model at `+0x540`.
+///
+/// # Safety
+/// The holders must be unbound or valid, and the resource manager at
+/// `0x8042A038` must be live.
+///
+/// # Confidence
+/// high - both asset names, the clip names and every bind call are explicit.
+pub unsafe fn fn_80a65850(actor: usize) {
+    call5(
+        FN_800690C0,
+        (actor + 0x524) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(DAT_80377C48),
+        0,
+        0x20,
+    );
+
+    let model = call3(
+        FN_800DF180,
+        platform::read_u32(DAT_8042A038) + 4,
+        crate::platform::rel(STR_GESSOMINI) as u32,
+        crate::platform::rel(STR_G3D_GESSOMINI_BRRES) as u32,
+    ) as usize;
+    platform::write_u32(actor + 0x540, model as u32);
+
+    let body_clip = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(STR_GESSOMINI) as u32) as usize;
+    let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
+    call6(
+        FN_80169D90,
+        (actor + 0x544) as u32,
+        body_slot.as_mut_ptr() as u32,
+        (actor + 0x524) as u32,
+        0x20,
+        1,
+        0,
+    );
+    call1(FN_80064BD0, (actor + 0x544) as u32);
+
+    let swim_clip = call2(
+        FN_8023A0B0,
+        (actor + 0x540) as u32,
+        crate::platform::rel(STR_SWIM_80B48C74) as u32,
+    ) as usize;
+    let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
+    let mut swim_slot = crate::platform::GuestLocal::new( [swim_clip as u32]);
+    call5(
+        FN_801650D0,
+        (actor + 0x584) as u32,
+        body_slot.as_mut_ptr() as u32,
+        swim_slot.as_mut_ptr() as u32,
+        (actor + 0x524) as u32,
+        0,
+    );
+    call1(FN_800690E0, (actor + 0x524) as u32);
+}
+
+/// Copies a spawn position into `+0xAC..+0xB4` with a per-index z offset.
+///
+/// The two leading words are copied unchanged; the third word is reduced by
+/// `10.0 * (index + 1)` where `index` is the byte at `+0x5C0`. The export
+/// reaches the conversion through the standard `2^52` integer-to-double
+/// constant, which is why the C shows a `CONCAT44` magic value.
+///
+/// # Original
+/// - Ghidra: `FUN_80a65ce0` at `0x80A65CE0` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a65ce0_FUN_80a65ce0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `gessoMini` actor with the spawn index at `+0x5C0`.
+/// * `position` - three-word position; only the third word is adjusted.
+///
+/// # Side effects
+/// Writes `+0xAC`, `+0xB0` and `+0xB4`.
+///
+/// # Safety
+/// `position` must point to at least three readable words.
+///
+/// # Confidence
+/// high - the copies, the index and the `10.0` scale are explicit.
+pub unsafe fn fn_80a65ce0(actor: usize, position: usize) {
+    platform::write_u32(actor + 0xAC, platform::read_u32(position));
+    platform::write_u32(actor + 0xB0, platform::read_u32(position + 4));
+    let index = platform::read_u8(actor + 0x5C0) as f64;
+    let z = read_f32(position + 8) - read_f32(crate::platform::rel(DAT_80B2D4D8)) * ((index + 1.0) as f32);
+    write_f32(actor + 0xB4, z);
+}
+
+/// Binds the `dead` clip at frame `0.0` and blend `1.0`.
+///
+/// The body attaches the `dead` clip to `+0x584`, applies frame `0.0` through
+/// `0x80169F80` and blend `1.0` through `0x801680E0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a65d40` at `0x80A65D40` (116 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a65d40_FUN_80a65d40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `gessoMini` actor.
+///
+/// # Side effects
+/// Rebinds `+0x584` and applies two animation rates.
+///
+/// # Safety
+/// The model and animation holders must be valid.
+///
+/// # Confidence
+/// high - the clip name, frame, blend and both calls are explicit.
+pub unsafe fn fn_80a65d40(actor: usize) {
+    let mut clip = call2(FN_8023A0B0,
+        (actor + 0x540) as u32,
+        crate::platform::rel(STR_DEAD_80B48C7C) as u32,
+    ) as usize;
+    let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
+    call4(
+        FN_801651F0,
+        (actor + 0x584) as u32,
+        (actor + 0x544) as u32,
+        clip_slot.as_mut_ptr() as u32,
+        0,
+    );
+    call3_f64(
+        FN_80169F80,
+        read_f32(crate::platform::rel(DAT_80B2D4C8)) as f64,
+        (actor + 0x544) as u32,
+        (actor + 0x584) as u32,
+    );
+    call2_f64(
+        FN_801680E0,
+        read_f32(crate::platform::rel(DAT_80B2D4E8)) as f64,
+        (actor + 0x584) as u32,
+    );
+}
+
+/// Releases the `gessoMini` holders and optionally frees the actor.
+///
+/// The body releases the animation holder `+0x584` (`0x80168D80`), the body
+/// holder `+0x544` (`0x80169D20`), the model holder `+0x524` (`0x80069060`)
+/// and the base actor (`0x80095130`); a positive `mode` also runs
+/// `0x80162920`, the shared free wrapper.
+///
+/// # Original
+/// - Ghidra: `FUN_80a66110` at `0x80A66110` (132 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a66110_FUN_80a66110.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `gessoMini` actor, or zero.
+/// * `mode` - positive values free the allocation.
+///
+/// # Returns
+/// `actor`, unchanged.
+///
+/// # Side effects
+/// Releases four holders and may free the actor.
+///
+/// # Safety
+/// After a positive `mode` the actor must not be used.
+///
+/// # Confidence
+/// high - the four release calls and the free guard are explicit; the
+/// `+0x584` non-null test is always true for a non-null actor, as printed.
+pub unsafe fn fn_80a66110(actor: usize, mode: i32) -> usize {
+    if actor != 0 {
+        if actor + 0x584 != 0 {
+            call2(FN_80168D80, (actor + 0x584) as u32, 0);
+        }
+        call2(FN_80169D20, (actor + 0x544) as u32, 0xFFFF_FFFF);
+        call2(FN_80069060, (actor + 0x524) as u32, 0xFFFF_FFFF);
+        call2(FN_80095130, actor as u32, 0);
+        if mode > 0 {
+            call1(FN_80162920, actor as u32);
+        }
+    }
+    actor
+}
+
+/// `gessoMini` registration callback (third variant).
+///
+/// Same flow as [`fn_80a65350`]; the class table installs this copy on
+/// another record of the `gessoMini` family.
+///
+/// # Original
+/// - Ghidra: `FUN_80a665c0` at `0x80A665C0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a665c0_FUN_80a665c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered `fState` record; zero is returned unchanged.
+/// * `mode` - positive values run the second call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Up to two engine callbacks.
+///
+/// # Safety
+/// `state` must be null or a live state record.
+///
+/// # Confidence
+/// high - the body is identical to [`fn_80a65350`].
+pub unsafe fn fn_80a665c0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// `gessoMini` registration callback (fourth variant).
+///
+/// Same flow as [`fn_80a65350`]; the fourth copy of the class callback.
+///
+/// # Original
+/// - Ghidra: `FUN_80a66620` at `0x80A66620` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a66620_FUN_80a66620.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered `fState` record; zero is returned unchanged.
+/// * `mode` - positive values run the second call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Up to two engine callbacks.
+///
+/// # Safety
+/// `state` must be null or a live state record.
+///
+/// # Confidence
+/// high - the body is identical to [`fn_80a65350`].
+pub unsafe fn fn_80a66620(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Returns the constant data word `0x80357C74`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a66680` at `0x80A66680` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a66680_FUN_80a66680.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The data-section word `0x80357C74`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// This function touches no memory.
+///
+/// # Confidence
+/// high - the export is a single constant return.
+pub unsafe fn fn_80a66680() -> u32 {
+    0x8035_7C74
+}
+
+/// Returns the constant data word `0x80357BF4`.
+///
+/// This is the same word as [`fn_80a65410`]; the table reuses the producer
+/// for a second record.
+///
+/// # Original
+/// - Ghidra: `FUN_80a66690` at `0x80A66690` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a66690_FUN_80a66690.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The data-section word `0x80357BF4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// This function touches no memory.
+///
+/// # Confidence
+/// high - the export is a single constant return.
+pub unsafe fn fn_80a66690() -> u32 {
+    0x8035_7BF4
+}
+
+/// Walks the `+0x30` owner chain of the next support object.
+///
+/// Five unrolled steps invoke the `+0x0C` slot of `owner = *(object + 0x30)`;
+/// when all five report zero the function re-enters on the fifth owner. Same
+/// shape as [`fn_80a2d0d0`] and [`fn_80a6b860`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a66780` at `0x80A66780` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a66780_FUN_80a66780.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` - first object of the chain.
+///
+/// # Returns
+/// The last object whose owner still reported zero, or the recursive result.
+///
+/// # Side effects
+/// Invokes the `+0x0C` predicate of every owner visited.
+///
+/// # Safety
+/// Every owner and its vtable must stay valid for the walk.
+///
+/// # Confidence
+/// medium - the five steps and the recursion are literal; the slot argument is
+/// inferred from the live `r3`.
+pub unsafe fn fn_80a66780(object: usize) -> usize {
+    let mut current = object;
+    let mut step = 0;
+    while step < 5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        // inferred: the +0xC slot takes the owner in r3.
+        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+            return current;
+        }
+        step += 1;
+        if step == 5 {
+            // observed: the export re-enters on the fifth owner itself.
+            return fn_80a66780(owner);
+        }
+        current = owner;
+    }
+    current
+}
+
+/// Compares the support object's `:`-suffixed name with a candidate.
+///
+/// Both strings are trimmed at their first `:`, the object name comes from its
+/// `+0x20` slot, and the suffixes are compared with `0x802E1AB4`. Same shape as
+/// [`fn_80a2d1b0`] and [`fn_80a6b940`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a66860` at `0x80A66860` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a66860_FUN_80a66860.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` - object whose `+0x20` slot returns its name.
+/// * `name` - candidate C string.
+///
+/// # Returns
+/// `1` when both suffixes compare equal, `0` otherwise.
+///
+/// # Side effects
+/// None beyond the two string walks and the `+0x20` slot.
+///
+/// # Safety
+/// Both name strings must be NUL-terminated; the object vtable must be live.
+///
+/// # Confidence
+/// high - the two trims, the slot and the compare are literal.
+pub unsafe fn fn_80a66860(object: usize, name: usize) -> u32 {
+    let mut candidate = name;
+    let found = call2(W124_FN_802E1C40, name as u32, 0x3A) as usize;
+    if found != 0 {
+        candidate = found + 1;
+    }
+    let vtable = platform::read_u32(object) as usize;
+    let own_name = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
+    let own_suffix = call2(W124_FN_802E1C40, own_name as u32, 0x3A) as usize;
+    // observed: the export adds 1 unconditionally, even when the search failed.
+    let result = call2(W124_FN_802E1AB4, (own_suffix + 1) as u32, candidate as u32);
+    (result == 0) as u32
+}
+
+/// First state destroying-destructor trampoline of the seventh skeleton.
+///
+/// # Original
+/// - Ghidra: `FUN_80a66920` at `0x80A66920` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a66920_FUN_80a66920.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `param_1` - state object passed in `r3`.
+/// * `param_2` - object passed in `r4`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` this-adjust operand must be valid; `interface_call` models
+/// it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80a66920(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Second state destroying-destructor trampoline; byte-identical to
+/// [`fn_80a66920`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a66950` at `0x80A66950` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a66950_FUN_80a66950.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `param_1` - state object passed in `r3`.
+/// * `param_2` - object passed in `r4`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` this-adjust operand must be valid; `interface_call` models
+/// it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80a66950(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
 }

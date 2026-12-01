@@ -1,4 +1,4 @@
-//! `daEnBossCastleLudwig_c`: 8 functions.
+//! `daEnBossCastleLudwig_c`: 37 functions.
 //!
 //! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -472,4 +472,1277 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
             class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_D328));
         }
     }
+}
+
+
+/// Constructs the 0x12E8-byte boss object and its two embedded arrays.
+///
+/// The object installs vtables `0x80C676C8`, `0x80C67D78` and `0x80C5B970`,
+/// links the back-pointer `+0xEC0`, and builds two arrays with `0x802DC9A0`:
+/// two elements of `0x128` bytes at `+0xEC4` (constructor [`fn_80c0a250`],
+/// destructor [`fn_80c005b0`]) and three elements of `0x10` bytes at
+/// `+0x114C` (constructor `0x80C0A330`, destructor [`fn_80c0a350`]).
+/// It also initializes the phase-effect object at `+0x11BC` and zeroes
+/// `+0x117C..+0x11A0` and `+0x12D0..+0x12E0`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0a0d0`, address `0x80C0A0D0`, size 312 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0a0d0_FUN_80c0a0d0.c`.
+///
+/// # Arguments
+/// None; the function allocates its own object.
+///
+/// # Returns
+/// The new object, or null when `0x801628C0` fails.
+///
+/// # Side effects
+/// Allocates `0x12E8` bytes, runs both array constructors and initializes the
+/// phase-effect sub-object.
+///
+/// # Safety
+/// Runtime allocator state must be initialized; `0x80C0A330` is not a
+/// separate export entry and is called through its raw address.
+///
+/// # Confidence
+/// medium - all stores, sizes and call arguments are literal; the element
+/// roles are inferred from their constructors and destructors.
+pub unsafe fn fn_80c0a0d0() -> usize {
+    let this = platform::call1(0x8016_28C0, 0x12E8) as usize;
+    if this != 0 {
+        platform::call1(0x800A_88A0, this as u32);
+        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_76C8));
+        platform::write_u32(this + 0xE8C, this as u32);
+        platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_7D78));
+        platform::write_u32(this + 0xEC0, this as u32);
+        platform::call5(
+            0x802D_C9A0,
+            (this + 0xEC4) as u32,
+            fn_80c0a250 as *const () as usize as u32,
+            fn_80c005b0 as *const () as usize as u32,
+            0x128,
+            2,
+        );
+        platform::write_u32(this + 0x60, crate::platform::rel(0x80C5_B970));
+        platform::call5(
+            0x802D_C9A0,
+            (this + 0x114C) as u32,
+            crate::platform::rel(0x80C0_A330),
+            fn_80c0a350 as *const () as usize as u32,
+            0x10,
+            3,
+        );
+        platform::write_u32(this + 0x1188, 0x8035_0068);
+        platform::write_u32(this + 0x1184, (this + 0x1188) as u32);
+        platform::write_u32(this + 0x1180, 0);
+        platform::write_u32(this + 0x118C, (this + 0x117C) as u32);
+        platform::write_u32(this + 0x1190, 0);
+        platform::write_u32(this + 0x1194, 0);
+        platform::write_u32(this + 0x117C, crate::platform::rel(0x80C5_C028));
+        platform::write_u32(this + 0x119C, 0);
+        platform::write_u32(this + 0x11A0, 0);
+        platform::write_u32(this + 0x1198, crate::platform::rel(0x80C5_C01C));
+        platform::call1(0x802D_7AA0, (this + 0x11BC) as u32);
+        platform::write_u32(this + 0x12D0, 0);
+        platform::write_u32(this + 0x12D4, 0);
+        platform::write_u8(this + 0x12D8, 0);
+        platform::write_u8(this + 0x12D9, 0);
+        platform::write_u32(this + 0x12DC, 0);
+        platform::write_u32(this + 0x12E0, 0);
+        platform::write_u32(this + 0x11BC, 0x8031_0ED8);
+    }
+    this
+}
+
+/// Initializes one 0x128-byte element of the array at `+0xEC4`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0a250`, address `0x80C0A250`, size 88 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0a250_FUN_80c0a250.c`.
+///
+/// # Arguments
+/// * `this` - element storage.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802D7AA0`, writes vtable `0x80329958`, and zeroes
+/// `+0x114..+0x124`.
+///
+/// # Safety
+/// `this` must point to writable storage of at least `0x128` bytes.
+///
+/// # Confidence
+/// medium - the export prints the `0x802D7AA0` call without its receiver; the
+/// receiver is inferred from the sibling constructors that always pass the
+/// sub-object address.
+pub unsafe fn fn_80c0a250(this: usize) -> usize {
+    platform::call1(0x802D_7AA0, this as u32);
+    platform::write_u32(this, 0x8032_9958);
+    platform::write_u32(this + 0x114, 0);
+    platform::write_u32(this + 0x118, 0);
+    platform::write_u8(this + 0x11C, 0);
+    platform::write_u8(this + 0x11D, 0);
+    platform::write_u32(this + 0x120, 0);
+    platform::write_u32(this + 0x124, 0);
+    this
+}
+
+/// Destroys one 0x10-byte element of the array at `+0x114C`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0a350`, address `0x80C0A350`, size 88 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0a350_FUN_80c0a350.c`.
+///
+/// # Arguments
+/// * `this` - element to destroy, or null.
+/// * `free_it` - positive means "release after teardown".
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802BE7C0(this, 0)` and optionally `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live element.
+///
+/// # Confidence
+/// high - guard and calls are literal.
+pub unsafe fn fn_80c0a350(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x802B_E7C0, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Spawns the three rig effects at `+0x1140..+0x1148`.
+///
+/// The nine-word offset table is built from the constants at
+/// `0x80C57474/80/84` and the scale `0x80C5B83C`; each effect is placed at
+/// `+0x1118/+0x111C/+0x1120` plus one triplet, stores its handle in the rig
+/// array, and receives the height `+0x1128 + 0x80C5B870` at `+0x758`. The
+/// per-rig z offsets `0x80C5B874/78/7C` are written to `+0x750`, all three
+/// rigs play clip `0x8082F9E0`, and the first two are linked to the third's
+/// `+0x6A0` block through `+0x74C`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0a6f0`, address `0x80C0A6F0`, size 412 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0a6f0_FUN_80c0a6f0.c`.
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`); the image reads the owner from
+///   the incoming `r3` (`mr r27,r3`) and has no return value.
+///
+/// # Arguments
+/// * `actor` - the boss actor; the incoming `r3`.
+///
+/// # Side effects
+/// Creates three effects, writes the rig array `+0x1140..+0x1148` and their
+/// `+0x750/+0x758/+0x74C` fields, and calls each rig's class slot `+0xD4`.
+///
+/// # Safety
+/// The object must be live and the effect factory must accept the
+/// five-argument form.
+///
+/// # Confidence
+/// high - the offset table, stores and call order are exact.
+pub unsafe fn fn_80c0a6f0(actor: usize) {
+    let spread = platform::read_f32(crate::platform::rel(0x80C5_7480)) * platform::read_f32(crate::platform::rel(0x80C5_B83C));
+    let mut offsets = [
+        -spread,
+        platform::read_f32(crate::platform::rel(0x80C5_7484)),
+        platform::read_f32(crate::platform::rel(0x80C5_7474)),
+        platform::read_f32(crate::platform::rel(0x80C5_7474)),
+        platform::read_f32(crate::platform::rel(0x80C5_7484)),
+        platform::read_f32(crate::platform::rel(0x80C5_7474)),
+        spread,
+        platform::read_f32(crate::platform::rel(0x80C5_7484)),
+        platform::read_f32(crate::platform::rel(0x80C5_7474)),
+    ];
+
+    let mut index = 0usize;
+    while index < 3 {
+        let mut position = crate::platform::GuestLocal::new( [
+            platform::read_f32(actor + 0x1118) + offsets[index * 3],
+            platform::read_f32(actor + 0x111C) + offsets[index * 3 + 1],
+            platform::read_f32(actor + 0x1120) + offsets[index * 3 + 2],
+        ]);
+        let effect = platform::call5(0x8006_4610, 0xFF, 0, position.as_mut_ptr() as u32, 0, 0);
+        platform::write_u32(actor + 0x1140 + index * 4, effect);
+        platform::write_f32(
+            effect as usize + 0x758,
+            platform::read_f32(actor + 0x1128) + platform::read_f32(crate::platform::rel(0x80C5_B870)),
+        );
+        index += 1;
+    }
+
+    let first = platform::read_u32(actor + 0x1140) as usize;
+    let second = platform::read_u32(actor + 0x1144) as usize;
+    let third = platform::read_u32(actor + 0x1148) as usize;
+    platform::write_u32(first + 0x750, platform::read_u32(crate::platform::rel(0x80C5_B874)));
+    platform::write_u32(second + 0x750, platform::read_u32(crate::platform::rel(0x80C5_B878)));
+    platform::write_u32(third + 0x750, platform::read_u32(crate::platform::rel(0x80C5_B87C)));
+    vcall2(first + 0x60, 0xD4, first as u32, crate::platform::rel(0x8082_F9E0));
+    vcall2(second + 0x60, 0xD4, second as u32, crate::platform::rel(0x8082_F9E0));
+    vcall2(third + 0x60, 0xD4, third as u32, crate::platform::rel(0x8082_F9E0));
+    platform::write_u32(first + 0x74C, (third + 0x6A0) as u32);
+    platform::write_u32(second + 0x74C, (third + 0x6A0) as u32);
+}
+
+/// Spawns effect `0x187` just above the object's position.
+///
+/// The stored position is `(+0x1118, 0x80C57488 + +0x111C, 0x80C5748C)` and
+/// the handle is kept at `+0x11A8`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0a890`, address `0x80C0A890`, size 124 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0a890_FUN_80c0a890.c`.
+///
+/// # Arguments
+/// * `actor` - owner of the spawn position.
+///
+/// # Side effects
+/// Calls `0x80064610(0x187, 0, &pos, 0, 0)` and writes `+0x11A8`.
+///
+/// # Safety
+/// `actor` must be valid.
+///
+/// # Confidence
+/// high - id, position and store are literal.
+pub unsafe fn fn_80c0a890(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0x1118),
+        (platform::read_f32(crate::platform::rel(0x80C5_7488)) + platform::read_f32(actor + 0x111C)).to_bits(),
+        platform::read_u32(crate::platform::rel(0x80C5_748C)),
+    ]);
+    let effect = platform::call5(0x8006_4610, 0x187, 0, position.as_mut_ptr() as u32, 0, 0);
+    platform::write_u32(actor + 0x11A8, effect);
+}
+
+/// Tests one collision cell and triggers the impact sound on a `0x30` result.
+///
+/// `// observed:` the floor grid is read from `0x80429DD0`; the query uses the
+/// signed x and negated y cast to 16 bits, the object's side byte at `+0x38F`
+/// and the "solid" flag 1. On result `0x30` the body clears the flag with
+/// `0x80077860` and plays the surface sound `0x800925F0(0x80429EE8, pos, 2, 0)`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0ac50`, address `0x80C0AC50`, size 264 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0ac50_FUN_80c0ac50.c`.
+///
+/// # Arguments
+/// * `x` - world x as a double.
+/// * `y` - world y as a double.
+/// * `actor` - owner providing the side byte `+0x38F`.
+///
+/// # Returns
+/// `true` when the grid query returns cell id `0x30`.
+///
+/// # Side effects
+/// Clears the solid flag of the touched cell and plays a surface sound.
+///
+/// # Safety
+/// The grid globals and the object must be live. Two dead local assignments
+/// in the export are omitted.
+///
+/// # Confidence
+/// medium - the query arguments and result test are exact; the meaning of
+/// `0x30` and of the global grids is inferred.
+pub unsafe fn fn_80c0ac50(x: f64, y: f64, actor: usize) -> bool {
+    let grid = platform::read_u32(0x8042_9DD0);
+    let side = platform::read_u8(actor + 0x38F) as u32;
+    let x_word = (x as i32) as u32 & 0xFFFF;
+    let y_word = (-(y as i32)) as u32 & 0xFFFF;
+
+    let cell = platform::call5(0x8007_75A0, grid, x_word, y_word, side, 1) as u16 as i16;
+    if cell == 0x30 {
+        platform::call5(0x8007_7860, grid, x_word, y_word, side, 0);
+        let mut position = crate::platform::GuestLocal::new( [x as f32, y as f32, platform::read_f32(crate::platform::rel(0x80C5_749C))]);
+        platform::call4(
+            0x8009_25F0,
+            platform::read_u32(0x8042_9EE8),
+            position.as_mut_ptr() as u32,
+            2,
+            0,
+        );
+    }
+    cell == 0x30
+}
+
+/// Returns the duration constant selected by two class-slot queries.
+///
+/// The two virtual calls are slots `+0xC` and `+0x10` of the object at
+/// `+0x5F8`. When both return 0 the short constant `0x80C5B88E` is used;
+/// otherwise the long constant `0x80C5B88C` is returned.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0b2c0`, address `0x80C0B2C0`, size 148 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0b2c0_FUN_80c0b2c0.c`.
+///
+/// # Arguments
+/// * `actor` - owner of the object at `+0x5F8`.
+///
+/// # Returns
+/// The selected signed 16-bit duration constant.
+///
+/// # Side effects
+/// Calls the two virtual slots; no stores.
+///
+/// # Safety
+/// `+0x5F8` must hold a readable object with a vtable.
+///
+/// # Confidence
+/// medium - the slot offsets and constants are exact; the virtual receivers
+/// are printed without arguments.
+pub unsafe fn fn_80c0b2c0(actor: usize) -> i32 {
+    let mut active = true;
+    let probe = platform::read_u32(actor + 0x5F8) as usize;
+    if vcall0(probe, 0xC) == 0 && vcall0(probe, 0x10) == 0 {
+        active = false;
+    }
+    if active {
+        read_i16(crate::platform::rel(0x80C5_B88C)) as i32
+    } else {
+        read_i16(crate::platform::rel(0x80C5_B88E)) as i32
+    }
+}
+
+/// Selects the rig object at `+0x1140/+0x1144/+0x1148` closest to `x`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0b440`, address `0x80C0B440`, size 156 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0b440_FUN_80c0b440.c`.
+///
+/// # Arguments
+/// * `x` - world x as a double.
+/// * `actor` - owner of the three rig pointers.
+///
+/// # Returns
+/// `0`, `1` or `2` for the closest rig, using the same abs/bound idiom as the
+/// export.
+///
+/// # Side effects
+/// Reads only.
+///
+/// # Safety
+/// The three rig pointers must be live.
+///
+/// # Confidence
+/// high - the three-distance selection is literal.
+pub unsafe fn fn_80c0b440(x: f64, actor: usize) -> u8 {
+    let zero = platform::read_f32(crate::platform::rel(0x80C5_7474));
+
+    let first = platform::read_u32(actor + 0x1140) as usize;
+    let mut delta = x as f32 - platform::read_f32(first + 0xAC);
+    if delta <= zero {
+        delta = -delta;
+    }
+    let mut best = platform::read_f32(crate::platform::rel(0x80C5_74A8));
+    if delta < platform::read_f32(crate::platform::rel(0x80C5_74A8)) {
+        best = delta;
+    }
+
+    let second = platform::read_u32(actor + 0x1144) as usize;
+    let mut delta = x as f32 - platform::read_f32(second + 0xAC);
+    if delta <= zero {
+        delta = -delta;
+    }
+    let mut index = (delta < best) as u8;
+    if index != 0 {
+        best = delta;
+    }
+
+    let third = platform::read_u32(actor + 0x1148) as usize;
+    let mut delta = x as f32 - platform::read_f32(third + 0xAC);
+    if delta <= zero {
+        delta = -delta;
+    }
+    if delta < best {
+        index = 2;
+    }
+    index
+}
+
+/// Spawns the `Wm_ob_witchcraftup` effect and starts its scale animation.
+///
+/// The spawn position is `(+0x1118, +0x111C + 0x80C57480 * 0x80C5B8D0,
+/// +0x1120)`. The phase-effect object at `+0x11BC` receives the name through
+/// slot `+0xA0`, three scale words through slot `+0x74`, and the blend value
+/// `0x80C5B8CC` through slot `+0x2C`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0b520`, address `0x80C0B520`, size 232 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0b520_FUN_80c0b520.c`.
+///
+/// # Arguments
+/// * `actor` - owner of the effect object at `+0x11BC`.
+///
+/// # Side effects
+/// Spawns and configures the effect.
+///
+/// # Safety
+/// `actor+0x11BC` must be a live effect object.
+///
+/// # Confidence
+/// high - mirrors the translated [`fn_80c07870`] with a different name,
+/// position source and scale table.
+pub unsafe fn fn_80c0b520(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0x1118),
+        (platform::read_f32(actor + 0x111C)
+            + platform::read_f32(crate::platform::rel(0x80C5_7480)) * platform::read_f32(crate::platform::rel(0x80C5_B8D0)))
+        .to_bits(),
+        platform::read_u32(actor + 0x1120),
+    ]);
+    vcall6(
+        actor + 0x11BC,
+        0xA0,
+        (actor + 0x11BC) as u32,
+        crate::platform::rel(0x80C5_B944), // s_Wm_ob_witchcraftup
+        0,
+        position.as_mut_ptr() as u32,
+        0,
+        0,
+    );
+
+    let mut scale = crate::platform::GuestLocal::new( [
+        platform::read_u32(crate::platform::rel(0x80C5_74AC)),
+        platform::read_u32(crate::platform::rel(0x80C5_74B0)),
+        platform::read_u32(crate::platform::rel(0x80C5_74B0)),
+    ]);
+    vcall4(
+        actor + 0x11BC,
+        0x74,
+        (actor + 0x11BC) as u32,
+        scale.as_mut_ptr() as u32,
+        0,
+        3,
+    );
+    vcall_f64_2(
+        actor + 0x11BC,
+        0x2C,
+        platform::read_f32(crate::platform::rel(0x80C5_B8CC)) as f64,
+        (actor + 0x11BC) as u32,
+        3,
+    );
+}
+
+/// Adds the selected rig's height to the actor's y position.
+///
+/// The signed index byte at `+0x1134` selects one of the three rig handles at
+/// `+0x1140/+0x1144/+0x1148`. The selected rig's `+0xB0` height is added to
+/// the reference height at `+0x1138` and stored as the actor's new `+0xB0`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0b4e0`, address `0x80C0B4E0`, size 40 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0b4e0_FUN_80c0b4e0.c`.
+///
+/// # Arguments
+/// * `actor` - actor with the rig table at `+0x1134..+0x1148`.
+///
+/// # Side effects
+/// Writes the actor's y position `+0xB0`.
+///
+/// # Safety
+/// `actor` must be valid and the selected rig handle must be non-null.
+///
+/// # Confidence
+/// high - the signed index scaling and both loads are literal.
+pub unsafe fn fn_80c0b4e0(actor: usize) {
+    let index = platform::read_u8(actor + 0x1134) as i8 as usize;
+    let rig = platform::read_u32(actor + 0x1140 + index * 4) as usize;
+    platform::write_f32(
+        actor + 0xB0,
+        platform::read_f32(actor + 0x1138) + platform::read_f32(rig + 0xB0),
+    );
+}
+
+/// Compares the actor's `:`-suffix name with a candidate string.
+///
+/// `// observed:` both strings are split with `0x802E1C40`; when each contains
+/// a `:` the comparison starts one byte after it. Slot `+0x20` supplies the
+/// actor's own name. `0x802E1AB4` compares the two suffixes and the result is
+/// inverted, so the function returns 1 on equality.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c0e230`, address `0x80C0E230`, size 136 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0e230_FUN_80c0e230.c`.
+///
+/// # Arguments
+/// * `this` - object whose vtable slot `+0x20` returns its name.
+/// * `candidate` - pointer to the C string to compare with.
+///
+/// # Returns
+/// `1` when the suffixes are equal, `0` otherwise.
+///
+/// # Side effects
+/// One virtual call and two string-helper calls; no stores.
+///
+/// # Safety
+/// `this` must hold a readable vtable and `candidate` must be a C string.
+///
+/// # Confidence
+/// medium - the flow and the `:` split are exact; the helper roles
+/// (`strchr`/`strcmp` shapes) are inferred from the arguments.
+pub unsafe fn fn_80c0e230(this: usize, candidate: u32) -> u32 {
+    let mut candidate = candidate;
+    let colon = platform::call2(0x802E_1C40, candidate, 0x3A);
+    if colon != 0 {
+        candidate = colon + 1;
+    }
+    let name = vcall1(this, 0x20, this as u32);
+    let colon = platform::call2(0x802E_1C40, name, 0x3A);
+    let equal = platform::call2(0x802E_1AB4, colon + 1, candidate) as i32;
+    (equal == 0) as u32
+}
+
+/// Spawns the `0x188` chain effects, the `0x189` tip effect and relinks the
+/// three-node list used by the `0x1118` effect rig.
+///
+/// The three nodes at `+0x114C`, `+0x115C` and `+0x116C` are appended to the
+/// list at `+0x1188` while the count at `+0x1194` advances. Each listed node
+/// then receives a `0x188` effect at `+0x0C`, laid out on a `256.0`-step line
+/// from `+0x11AC`. A `0x189` effect is spawned at `+0x11A4` and two callbacks
+/// (`0x806F53C0`, `0x806F53E0`) arm it. The doubly-linked pair at
+/// `+0x1150`/`+0x1154` is unlinked, and the `+0x1198` node is appended.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c0a910`, address `0x80C0A910`, size 504 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0a910_FUN_80c0a910.c`.
+/// - Removed: the modelled `_savegpr_26` prologue call (`0x802DCD70`) and the
+///   `_restgpr_26` epilogue call (`0x802DCDBC`); the image reads the actor from
+///   the incoming `r3` (`mr r31,r3`) and has no return value.
+///
+/// # Arguments
+/// * `actor` - the boss actor; the incoming `r3`.
+///
+/// # Side effects
+/// Writes `+0x11AC`, `+0x11B0`, `+0x11A4`, `+0x1150`, `+0x1154` and
+/// `+0x1194`; writes `+0x0C` of every listed node; spawns `0x188`/`0x189`
+/// effects.
+///
+/// # Safety
+/// The actor and every list node must be live; the `0x80064610` spawner must
+/// accept the three-float position.
+///
+/// # Confidence
+/// medium - the list walk, the three appends and the unlink are literal; the
+/// `0x802BE800` list role and the paired-single staging are inferred.
+pub unsafe fn fn_80c0a910(actor: usize) {
+    // The export stages local_68/local_64/local_60 as one three-float vector.
+    let mut node = crate::platform::GuestLocal::new( [0f32; 3]);
+    node[0] = platform::read_f32(actor + 0x1118);
+    node[1] = platform::read_f32(actor + 0x111C);
+    node[2] = platform::read_f32(crate::platform::rel(0x80C5_7474)); // 0.0
+
+    let raised = platform::read_f32(crate::platform::rel(0x80C5_7478)) + platform::read_f32(actor + 0x111C);
+    platform::write_f32(actor + 0x11AC, raised);
+    platform::write_f32(actor + 0x11B0, raised);
+
+    platform::call2(
+        0x802B_E800,
+        (actor + 0x1188) as u32,
+        (actor + 0x114C) as u32,
+    );
+    platform::write_i32(actor + 0x1194, platform::read_i32(actor + 0x1194) + 1);
+    platform::call2(
+        0x802B_E800,
+        (actor + 0x1188) as u32,
+        (actor + 0x115C) as u32,
+    );
+    platform::write_i32(actor + 0x1194, platform::read_i32(actor + 0x1194) + 1);
+    platform::call2(
+        0x802B_E800,
+        (actor + 0x1188) as u32,
+        (actor + 0x116C) as u32,
+    );
+    platform::write_i32(actor + 0x1194, platform::read_i32(actor + 0x1194) + 1);
+
+    let step = platform::read_f32(crate::platform::rel(0x80C5_7478)); // 256.0
+    let bias = read_f64(crate::platform::rel(0x80C5_7490)); // 2^52 + 2^31
+    let mut cursor = platform::read_u32(actor + 0x1184) as usize;
+    let mut index = 0u32;
+    while cursor != actor + 0x1188 {
+        node[2] = platform::read_f32(crate::platform::rel(0x80C5_748C)); // -100.0
+        let offset = int_to_double(index.wrapping_sub(1), bias) as f32;
+        node[1] = (platform::read_f32(actor + 0x11AC)
+            + (step as f64 * offset as f64) as f32) as f32;
+        let effect = platform::call5(0x8006_4610, 0x188, 0, node.as_ptr() as u32, 0, 0);
+        platform::write_u32(cursor + 0x0C, effect);
+        index += 1;
+        cursor = platform::read_u32(cursor + 8) as usize;
+    }
+
+    node[1] = platform::read_f32(actor + 0x11AC) - platform::read_f32(crate::platform::rel(0x80C5_7478));
+    node[2] = platform::read_f32(crate::platform::rel(0x80C5_748C));
+    let tip = platform::call5(0x8006_4610, 0x189, 0, node.as_ptr() as u32, 0, 0);
+    platform::write_u32(actor + 0x11A4, tip);
+    platform::call2(crate::platform::rel(0x806F_53C0), tip, 0);
+    platform::call2(crate::platform::rel(0x806F_53E0), platform::read_u32(actor + 0x1158), 0);
+
+    if platform::read_u32(actor + 0x1150) != 0 {
+        let link = platform::read_u32(actor + 0x1150) as usize;
+        platform::write_u32(link + 8, platform::read_u32(actor + 0x1154));
+    }
+    if platform::read_u32(actor + 0x1154) != 0 {
+        let link = platform::read_u32(actor + 0x1154) as usize;
+        platform::write_u32(link + 4, platform::read_u32(actor + 0x1150));
+    }
+    platform::write_u32(actor + 0x1150, 0);
+    platform::write_u32(actor + 0x1154, 0);
+
+    platform::write_i32(actor + 0x1194, platform::read_i32(actor + 0x1194) - 1);
+    platform::call2(
+        0x802B_E800,
+        platform::read_u32(actor + 0x1184),
+        (actor + 0x1198) as u32,
+    );
+    platform::write_i32(actor + 0x1194, platform::read_i32(actor + 0x1194) + 1);
+}
+
+/// Probes a `3 x 8` tile grid around three holder objects and fires sound
+/// `0x58A` once when any probe reports a solid tile.
+///
+/// The three holders live at `+0x1140`, `+0x1144` and `+0x1148`. For each
+/// holder the grid starts at `holder.x - 64.0` and advances by `16.0` for eight
+/// columns; every probe uses `holder.y + 16.0`. The result is OR-accumulated,
+/// so one hit arms the one-shot flag at `+0x11B8`.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c0ab10`, address `0x80C0AB10`, size 320 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0ab10_FUN_80c0ab10.c`.
+/// - Removed: the `_restgpr_26` epilogue call (`0x802DCDBC`); the image reads
+///   the actor from the incoming `r3` (`mr r26,r3`) and has no return value.
+///
+/// # Arguments
+/// * `actor` - actor with the `+0x1140` holder array and the `+0x11B8` flag.
+///
+/// # Side effects
+/// Up to 24 `0x80C0AC50` probes; on the first hit writes `+0x11B8 = 1` and
+/// plays sound `0x58A` through `0x80197BF0` with the `+0x1118` position.
+///
+/// # Safety
+/// The three holder pointers must be live and the hit flag must be writable.
+///
+/// # Confidence
+/// medium - the loop bounds, the `16.0`/`64.0` offsets and the sound call are
+/// literal; the `0x80C0AC50` tile semantics and the GQR staging are inferred.
+pub unsafe fn fn_80c0ab10(actor: usize) {
+    let mut hit = false;
+
+    let mut row = 0usize;
+    while row < 3 {
+        let holder = platform::read_u32(actor + 0x1140 + row * 4) as usize;
+        let base_x = platform::read_f32(holder + 0xAC) - platform::read_f32(crate::platform::rel(0x80C5_7498));
+        let base_y = platform::read_f32(holder + 0xB0) + platform::read_f32(crate::platform::rel(0x80C5_7480));
+        let mut column = 0u32;
+        loop {
+            let x = base_x + platform::read_f32(crate::platform::rel(0x80C5_7480)) * column as f32;
+            if call_ff_u(crate::platform::rel(0x80C0_AC50), x as f64, base_y as f64, actor as u32) != 0 {
+                hit = true;
+            }
+            column += 1;
+            if column >= 8 {
+                break;
+            }
+        }
+        row += 1;
+    }
+
+    if platform::read_u8(actor + 0x11B8) == 0 && hit {
+        let mut splash = crate::platform::GuestLocal::new( [0u32; 2]);
+        platform::call2(
+            0x8006_A4B0,
+            splash.as_mut_ptr() as u32,
+            (actor + 0x1118) as u32,
+        );
+        platform::call4(
+            0x8019_7BF0,
+            (actor + 0x544) as u32,
+            0x58A,
+            splash.as_ptr() as u32,
+            0,
+        );
+        platform::write_u8(actor + 0x11B8, 1);
+    }
+}
+
+/// Runs the phase-2 chain update of the `0x1118` effect rig.
+///
+/// When the context word is `2`, the function walks the chain linked from
+/// `+0x1184` to the sentinel at `+0x1188`, places every `+0x0C` effect on a
+/// `256.0`-step vertical ladder, and calls its slot `+0x288`. If the three
+/// `+0x394` probes all match (tags `0x80C6D4A4`, `0x80C6D2E8`, `0x80C6D328`)
+/// the rig drops by `+0x11B4`; below the `+0x11B0` floor the two holders at
+/// `+0x1158`/`+0x1168` exchange slots `+0x284`/`+0x280` and the rig is raised
+/// by `256.0`. The context release `0x800A8D90` runs on every path.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c0add0`, address `0x80C0ADD0`, size 508 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0add0_FUN_80c0add0.c`.
+/// - Removed: the modelled `_savegpr_25` prologue call (`0x802DCD6C`) and the
+///   `_restgpr_25` epilogue call (`0x802DCDB8`). The old `call_u64` split the
+///   helper's fake `r3:r4` return **reversed**: `r3` is the actor (`mr r25,r3`,
+///   `lwz r12,0x394(r25)`) and `r4` is the mode (`cmpwi cr0,r4,2`,
+///   `mr r26,r4`). They are now the explicit parameters `actor`/`mode`.
+///
+/// # Arguments
+/// * `actor` - the effect-rig context object; the incoming `r3`.
+/// * `mode` - the context word compared against `2`; the incoming `r4`.
+///
+/// # Side effects
+/// Writes `+0x11AC` and the `+0xAC/+0xB0/+0xB4` position of every chained
+/// effect; calls virtual slots `+0x28`, `+0x18`, `+0x284`, `+0x280`, `+0x288`
+/// and `0x800A8D90`.
+///
+/// # Safety
+/// The context object must be live and every chain node must own a valid
+/// effect object.
+///
+/// # Confidence
+/// medium - every field, tag and call is literal.
+pub unsafe fn fn_80c0add0(actor: usize, mode: u32) {
+    if mode == 2 {
+        // observed: the second and third calls in this same export print the
+        // receiver argument `(actor + 0x394)`; the first drops it.
+        let list = vcall1(actor + 0x394, 0x28, (actor + 0x394) as u32) as usize;
+        if vcall2(list, 0x18, list as u32, crate::platform::rel(0x80C6_D4A4)) != 0 {
+            let list = vcall1(actor + 0x394, 0x28, (actor + 0x394) as u32) as usize;
+            if vcall2(list, 0x18, list as u32, crate::platform::rel(0x80C6_D2E8)) != 0 {
+                let list = vcall1(actor + 0x394, 0x28, (actor + 0x394) as u32) as usize;
+                if vcall2(list, 0x18, list as u32, crate::platform::rel(0x80C6_D328)) != 0 {
+                    let height = platform::read_f32(actor + 0x11AC)
+                        - platform::read_f32(actor + 0x11B4);
+                    platform::write_f32(actor + 0x11AC, height);
+                    if height - platform::read_f32(actor + 0x11B0)
+                        < platform::read_f32(crate::platform::rel(0x80C5_7474))
+                    {
+                        let first = platform::read_u32(actor + 0x1158) as usize;
+                        let second = platform::read_u32(actor + 0x1168) as usize;
+                        vcall2(first + 0x60, 0x284, first as u32, second as u32);
+                        let second = platform::read_u32(actor + 0x1168) as usize;
+                        vcall1(second + 0x60, 0x280, second as u32);
+                        platform::write_f32(
+                            actor + 0x11AC,
+                            platform::read_f32(actor + 0x11AC)
+                                + platform::read_f32(crate::platform::rel(0x80C5_7478)),
+                        );
+                    }
+                }
+            }
+        }
+
+        let x = platform::read_u32(actor + 0x1118);
+        let z = platform::read_u32(crate::platform::rel(0x80C5_74A0)); // -3500.0
+        let step = platform::read_f32(crate::platform::rel(0x80C5_7478)); // 256.0
+        let bias = read_f64(crate::platform::rel(0x80C5_7490)); // 2^52 + 2^31
+        let mut index = 0u32;
+        let mut cursor = platform::read_u32(actor + 0x1184) as usize;
+        while cursor != actor + 0x1188 {
+            let effect = platform::read_u32(cursor + 0x0C) as usize;
+            platform::write_u32(effect + 0xAC, x);
+            let offset = int_to_double(index.wrapping_sub(1), bias) as f32;
+            let y = platform::read_f32(actor + 0x11AC)
+                + (step as f64 * offset as f64) as f32;
+            platform::write_f32(effect + 0xB0, y);
+            platform::write_u32(effect + 0xB4, z);
+            vcall1(effect + 0x60, 0x288, effect as u32);
+            index += 1;
+            cursor = platform::read_u32(cursor + 8) as usize;
+        }
+    }
+
+    platform::call2(0x800A_8D90, actor as u32, mode);
+}
+
+/// Resolves five `+0x30` links and recurses on the next one.
+///
+/// Identical control flow to [`fn_80c09ed0`]; the export differs only in the
+/// relocated link addresses.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c0e150`, address `0x80C0E150`, size 224 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0e150_FUN_80c0e150.c`.
+///
+/// # Arguments
+/// * `node` - first object of the chain.
+///
+/// # Returns
+/// The first object whose probe returned nonzero, or the recursive result.
+///
+/// # Side effects
+/// Five virtual calls per body; one recursive body when all probes fail.
+///
+/// # Safety
+/// Every `+0x30` link must be readable and hold a valid vtable pointer.
+///
+/// # Confidence
+/// high - the body is byte-identical to `0x80C11A70` and matches
+/// [`fn_80c09ed0`] instruction for instruction after relocation.
+pub unsafe fn fn_80c0e150(node: usize) -> usize {
+    let mut current = node;
+    let mut probes = 0;
+    while probes < 4 {
+        if chain_probe(current) != 0 {
+            return current;
+        }
+        current = platform::read_u32(current + 0x30) as usize;
+        probes += 1;
+    }
+    if chain_probe(current) != 0 {
+        current
+    } else {
+        fn_80c0e150(platform::read_u32(current + 0x30) as usize)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Wave 24 - actor constructor, aim clamp, collision/contact setup, the last
+// name comparators and the remaining release wrappers
+// ---------------------------------------------------------------------------
+
+/// Clears an object through the base teardown, then releases it if asked.
+///
+/// `0x8015F800(this, 0)` runs whenever `this` is non-null. The allocator
+/// release `0x802B9280(this)` runs only when `free_it` is positive. This is the
+/// shared shape of the remaining 88/92-byte release wrappers in the module.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c0df20`, address `0x80C0DF20`, size 88 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0df20_FUN_80c0df20.c`.
+///
+/// # Arguments
+/// * `this` - object to release, or null.
+/// * `free_it` - positive to release the block.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(this, 0)` and, when `free_it > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object whose base teardown is valid.
+///
+/// # Confidence
+/// high - the comma expression and both guards are literal.
+pub unsafe fn fn_80c0df20(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Clears an object through the base teardown, then releases it if asked.
+///
+/// Same shape as [`fn_80c09cc0`].
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c0df80`, address `0x80C0DF80`, size 92 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0df80_FUN_80c0df80.c`.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80c0df20`] after relocation.
+pub unsafe fn fn_80c0df80(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Forwards a state-object destructor through `0x802DCBFC`.
+///
+/// Same shape as [`fn_80c04ad0`].
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c0e2f0`, address `0x80C0E2F0`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0e2f0_FUN_80c0e2f0.c`.
+///
+/// # Arguments
+/// * `param_1` - state object base.
+/// * `param_2` - forwarded destructor argument.
+///
+/// # Side effects
+/// Reads the descriptor at `param_1 + 0x18` and dispatches it with `param_2`
+/// as the receiver.
+///
+/// # Safety
+/// `param_1 + 0x18` must hold a live `{self_adjust, index, table}`
+/// descriptor and `param_2`'s vtable chain must be live.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
+/// `bl 0x802DCBFC` are the entire body.
+pub unsafe fn fn_80c0e2f0(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Forwards a state-object destructor through `0x802DCBFC`.
+///
+/// Same shape as [`fn_80c04ad0`].
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c0e320`, address `0x80C0E320`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c0e320_FUN_80c0e320.c`.
+///
+/// # Arguments
+/// * `param_1` - state object base.
+/// * `param_2` - forwarded destructor argument.
+///
+/// # Side effects
+/// Reads the descriptor at `param_1 + 0x24` and dispatches it with `param_2`
+/// as the receiver.
+///
+/// # Safety
+/// `param_1 + 0x24` must hold a live `{self_adjust, index, table}`
+/// descriptor and `param_2`'s vtable chain must be live.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
+/// `bl 0x802DCBFC` are the entire body.
+pub unsafe fn fn_80c0e320(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+/// Returns the fixed address of the module-image word `DAT_80c7027c`.
+///
+/// `// inferred:` first of the 9-entry 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060`; the previous inventory entry is `FUN_80c0df80`
+/// at `0x80C0DF80` (92 bytes); the next is `FUN_80c0dff0` at `0x80C0DFF0` (12
+/// bytes).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0dfe0` at `0x80C0DFE0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0dfe0_FUN_80c0dfe0.c`
+///
+/// # Returns
+/// `0x80C7027C`, the address of `DAT_80c7027c`. The export returns the
+/// address and never dereferences it. No other single-return export in this
+/// module returns this address.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal data-address return and the
+/// 12-byte size matches `functions.tsv`.
+pub unsafe fn fn_80c0dfe0() -> usize {
+    crate::platform::rel(0x80C7_027C)
+}
+
+/// Returns the fixed address of the module-image word `DAT_80c7023c`.
+///
+/// `// inferred:` entry 2 of 9 in the 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0dff0` at `0x80C0DFF0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0dff0_FUN_80c0dff0.c`
+///
+/// # Returns
+/// `0x80C7023C`, the address of `DAT_80c7023c`. The export returns the
+/// address and never dereferences it. No other single-return export in this
+/// module returns this address.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal data-address return and the
+/// 12-byte size matches `functions.tsv`.
+pub unsafe fn fn_80c0dff0() -> usize {
+    crate::platform::rel(0x80C7_023C)
+}
+
+/// Returns the opaque state word `0x80358704`.
+///
+/// `// inferred:` entry 3 of 9 in the 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0e000` at `0x80C0E000` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0e000_FUN_80c0e000.c`
+///
+/// # Returns
+/// `0x80358704`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 10 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c0e000() -> u32 {
+    0x8035_8704
+}
+
+/// Returns the opaque state word `0x803586C4`.
+///
+/// `// inferred:` entry 4 of 9 in the 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0e010` at `0x80C0E010` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0e010_FUN_80c0e010.c`
+///
+/// # Returns
+/// `0x803586C4`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 8 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c0e010() -> u32 {
+    0x8035_86C4
+}
+
+/// Returns the fixed address of the module-image word `DAT_80c701fc`.
+///
+/// `// inferred:` entry 5 of 9 in the 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0e020` at `0x80C0E020` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0e020_FUN_80c0e020.c`
+///
+/// # Returns
+/// `0x80C701FC`, the address of `DAT_80c701fc`. The export returns the
+/// address and never dereferences it. No other single-return export in this
+/// module returns this address.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal data-address return and the
+/// 12-byte size matches `functions.tsv`.
+pub unsafe fn fn_80c0e020() -> usize {
+    crate::platform::rel(0x80C7_01FC)
+}
+
+/// Returns the opaque state word `0x80358584`.
+///
+/// `// inferred:` entry 6 of 9 in the 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0e030` at `0x80C0E030` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0e030_FUN_80c0e030.c`
+///
+/// # Returns
+/// `0x80358584`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 8 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c0e030() -> u32 {
+    0x8035_8584
+}
+
+/// Returns the opaque state word `0x803583C4`.
+///
+/// `// inferred:` entry 7 of 9 in the 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0e040` at `0x80C0E040` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0e040_FUN_80c0e040.c`
+///
+/// # Returns
+/// `0x803583C4`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 5 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c0e040() -> u32 {
+    0x8035_83C4
+}
+
+/// Returns the fixed address of the module-image word `DAT_80c7017c`.
+///
+/// `// inferred:` entry 8 of 9 in the 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0e050` at `0x80C0E050` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0e050_FUN_80c0e050.c`
+///
+/// # Returns
+/// `0x80C7017C`, the address of `DAT_80c7017c`. The export returns the
+/// address and never dereferences it. No other single-return export in this
+/// module returns this address.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal data-address return and the
+/// 12-byte size matches `functions.tsv`.
+pub unsafe fn fn_80c0e050() -> usize {
+    crate::platform::rel(0x80C7_017C)
+}
+
+/// Returns the fixed address of the module-image word `DAT_80c6ffbc`.
+///
+/// `// inferred:` entry 9 of 9 in the 12-byte constant-return run at
+/// `0x80C0DFE0..0x80C0E060` (head: [`fn_80c0dfe0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c0e060` at `0x80C0E060` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0e060_FUN_80c0e060.c`
+///
+/// # Returns
+/// `0x80C6FFBC`, the address of `DAT_80c6ffbc`. The export returns the
+/// address and never dereferences it. No other single-return export in this
+/// module returns this address.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal data-address return and the
+/// 12-byte size matches `functions.tsv`.
+pub unsafe fn fn_80c0e060() -> usize {
+    crate::platform::rel(0x80C6_FFBC)
+}
+
+// ---------------------------------------------------------------------------
+// Handle accessor (0x80C00000 bucket, wave 117)
+// ---------------------------------------------------------------------------
+//
+// The last untranslated entry of the `0x80C00000` bucket is the eight-byte
+// accessor below. It sits just past the rig height adder `0x80C0B4E0`
+// (`fn_80c0b4e0`), whose 40 bytes end at `0x80C0B508`; Ghidra's C export for
+// `0x80C0B510` stops at `halt_baddata()`, so the body was decoded from the raw
+// REL text (`lwz r3,0x770(r3)` / `b`) and the branch field was resolved from
+// the REL relocation stream (module 0, `R_PPC_REL24`, addend `0x80162D00`).
+
+/// Resolves the actor handle stored at `+0x770` through the `main.dol` lookup.
+///
+/// `// observed:` the raw REL text is two instructions: `lwz r3,0x770(r3)` and
+/// `b 0x80162D00`. The 8-byte size in `functions.tsv` covers exactly the load
+/// and the branch. The branch field carries an `R_PPC_REL24` relocation to
+/// `main.dol` (module 0, addend `0x80162D00`), so the loaded word becomes the
+/// single argument of `0x80162D00`, the bank lookup that selects its bucket
+/// with `id & 7` and returns the node's `+0x08` descriptor word (or zero on a
+/// miss; see [`crate::resource::registry::fn_80162d00`]).
+///
+/// `// inferred:` `+0x770` holds a handle, not a pointer: the four callers in
+/// this REL (`0x80C0B194`, `0x80C0C24C`, `0x80C0C2CC`, `0x80C0C3E4`) reach
+/// this body with `bl`, and the first one clears `+0x770` right after the
+/// lookup. Two of them pass the lookup result together with `this + 0x774` to
+/// `0x806EEE20`, so `+0x770` and the three floats at `+0x774..+0x77C` form a
+/// handle/vector pair. The same read-then-lookup chain appears inline in
+/// [`fn_80c191a0`] and [`fn_80c43670`], which is why the shape is certain even
+/// though this copy is out of line.
+///
+/// # Original
+/// - Ghidra: `FUN_80c0b510` at `0x80C0B510` (8 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c0b510_FUN_80c0b510.c`
+///
+/// # Arguments
+/// * `this` - object holding the handle word at `+0x770`.
+///
+/// # Returns
+/// The descriptor word of the resolved bank node, or `0` when the handle does
+/// not resolve.
+///
+/// # Side effects
+/// None in this body. The callee reads the eight-bucket hash table at
+/// `0x80377A70`.
+///
+/// # Safety
+/// `this + 0x770` must be readable, and the loaded handle must be one the
+/// `main.dol` lookup accepts.
+///
+/// # Confidence
+/// high - both instructions decode from the raw text, the tail target is
+/// relocation-backed and resolves to `0x80162D00`, and the inline siblings in
+/// this file prove the `(handle) -> descriptor` shape.
+pub unsafe fn fn_80c0b510(this: usize) -> u32 {
+    // observed: lwz r3,0x770(r3) ; b 0x80162D00 - the loaded handle is r3.
+    platform::call1(0x8016_2D00, platform::read_u32(this + 0x770))
 }

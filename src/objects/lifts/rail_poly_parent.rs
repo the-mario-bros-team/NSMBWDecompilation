@@ -1,4 +1,4 @@
-//! `daEnRailPolyParent_c`: 1 function.
+//! `daEnRailPolyParent_c`: 6 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -162,4 +162,160 @@ pub unsafe fn fn_80aedd40(this: usize) {
         }
         platform::write_u32(this + 0x3D4, next);
     }
+}
+
+
+/// Deleting destructor of the RailPolyParent `test_lift` class vtable.
+///
+/// # Original
+/// - Ghidra: `FUN_80aee6d0` at `0x80AEE6D0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aee6d0_FUN_80aee6d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: slot 0 of the vtable at `0x80B61DC4`; `0` is a no-op.
+/// - `free_count`: signed; only a positive value frees the actor.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// `0x8015F800(this, 0)` and, for `free_count > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live RailPolyParent actor.
+///
+/// # Confidence
+/// high - the 22 words are rank 1's body at base `0x80AEE6D0`; both branch
+/// targets (`0x80AEE70C`) and both callees are literal.
+pub unsafe fn fn_80aee6d0(this: usize, free_count: i32) -> usize {
+    if this != 0 {
+        call2(W138_FN_8015F800, this as u32, 0);
+        if free_count > 0 {
+            call1(W138_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Forwards to the `+0x10` slot of the `+0x394` sub-object and returns `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aedc90` at `0x80AEDC90` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aedc90_FUN_80aedc90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the parent actor; `+0x394` holds the sub-object pointer.
+///
+/// # Returns
+/// Always `1`: the `li r3,1` after the virtual call overwrites the callee's
+/// return value.
+///
+/// # Side effects
+/// Calls `*(u32*)(*(u32*)(this + 0x394) + 0x10)` with `r3 = this + 0x394`.
+///
+/// # Safety
+/// The sub-object pointer and its vtable must be valid.
+///
+/// # Confidence
+/// medium - the receiver chain, the `lwzu` write-back and the `li r3,1` are
+/// literal, but slot `+0x10`'s argument list is not established: the port
+/// passes only the receiver and cannot model the original's live `r4..r10`.
+pub unsafe fn fn_80aedc90(this: usize) -> u32 {
+    let sub = this + 0x394;
+    // observed: `lwzu r12,0x394(r3)` loads the pointer and leaves r3 = this+0x394.
+    let object = platform::read_u32(sub) as usize;
+    let slot = platform::read_u32(object + 0x10) as usize;
+    let method = crate::platform::guest_fn!(slot, fn(u32) -> u32);
+    let _ = method(sub as u32);
+    1
+}
+
+// --- 136c.11 `0x80AEDB90` `0x408`-byte allocator of the bucket --------------
+
+/// Allocates and constructs one `0x408`-byte bucket object.
+///
+/// This is the same skeleton as [`alloc_puku_actor`]: `0x801628C0(0x408)`, the
+/// base constructor `0x80066FC0` with the receiver in `r3`, then the vtable
+/// `0x80B61BA8` at `+0x60`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aedb90` at `0x80AEDB90` (76 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aedb90_FUN_80aedb90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new object, or `0` on allocation failure.
+///
+/// # Side effects
+/// Allocates heap memory and runs the class base constructor.
+///
+/// # Safety
+/// Same requirements as [`alloc_puku_actor`].
+///
+/// # Confidence
+/// high - the size, the constructor address and the vtable are literal.
+pub unsafe fn fn_80aedb90() -> usize {
+    let object = call1(FN_801628C0, 0x408) as usize;
+    if object != 0 {
+        call1(FN_80066FC0, object as u32);
+        platform::write_u32(object + 0x60, crate::platform::rel(W154_VT_80B61BA8));
+    }
+    object
+}
+
+// --- 136c.12 `0x80AEE7F0` deleting-destructor forwarder, `+0x18` ------------
+
+/// Second `+0x18` forwarder of the `0x80AE0000` bucket.
+///
+/// Byte-identical to [`fn_80aeda60`]; the two belong to different classes that
+/// happen to share the same sub-object offset.
+///
+/// # Original
+/// - Ghidra: `FUN_80aee7f0` at `0x80AEE7F0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aee7f0_FUN_80aee7f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: object whose `+0x18` sub-object is being released.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// `param_1 + 0x18` must be a valid sub-object.
+///
+/// # Confidence
+/// medium - the visible call and the `+0x18` adjust are literal; the hidden
+/// `r12` operand is modelled by `interface_call`.
+pub unsafe fn fn_80aee7f0(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+// --- 136c.13 `0x80AEE820` deleting-destructor forwarder, `+0x24` ------------
+
+/// Third forwarder of the bucket, with the `+0x24` sub-object adjust.
+///
+/// # Original
+/// - Ghidra: `FUN_80aee820` at `0x80AEE820` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aee820_FUN_80aee820.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: object whose `+0x24` sub-object is being released.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// `param_1 + 0x24` must be a valid sub-object.
+///
+/// # Confidence
+/// medium - the visible call and the `+0x24` adjust are literal; the hidden
+/// `r12` operand is modelled by `interface_call`.
+pub unsafe fn fn_80aee820(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0x24);
 }

@@ -1,4 +1,4 @@
-//! `daWmCannon_c`: 1 function.
+//! `daWmCannon_c`: 6 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -39,4 +39,206 @@ pub unsafe fn fn_8075e900(actor: usize) -> usize {
     abi_call1!(0x8006_9020, actor + 0x188);
     abi_call1!(0x8016_A2F0, actor + 0x1A4);
     actor
+}
+
+
+/// Per-frame execute of the `cobCannon` actor.
+///
+/// # Original
+/// - Ghidra: `FUN_8075ea40` at `0x8075ea40` (144 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075ea40_FUN_8075ea40.c`
+///
+/// # Arguments
+/// * `actor` - the cannon object; stage id at `+0x184`, model at `+0x1A4`,
+///   position at `+0xAC`.
+///
+/// # Returns
+/// `1`, matching the C.
+///
+/// # Side effects
+/// Reads the scene manager `0x8042A1AC`, queries `0x801015E0` for the current
+/// value and calls the class virtual at vtable `+0x60` slot `0x60` with
+/// `(actor, value, manager[0x164])`; runs virtual `+0x1C` on the model node
+/// `+0x1A4`; places the actor with
+/// `0x801006C0(0x8042A18C, actor[0x184], position)`; then rebuilds the
+/// transform through [`fn_8075ebf0`].
+///
+/// # Safety
+/// `actor` must be live, its vtable valid and the scene manager initialised.
+///
+/// # Confidence
+/// medium - both virtual slot numbers, the scene pointer and the argument
+/// triple are literal; the meaning of the `+0x60` slot is inferred from the
+/// three-argument shape.
+pub unsafe fn fn_8075ea40(actor: usize) -> u32 {
+    let manager = platform::read_u32(0x8042_A1AC);
+    let value = abi_call1!(0x8010_15E0, manager);
+    let vtable = platform::read_u32(actor + 0x60) as usize;
+    abi_call3!(
+        platform::read_u32(vtable + 0x60) as usize,
+        actor,
+        value,
+        platform::read_u8(manager as usize + 0x164)
+    );
+    vmethod0(actor + 0x1A4, 0x1C);
+    abi_call3!(
+        0x8010_06C0,
+        platform::read_u32(0x8042_A18C),
+        platform::read_u32(actor + 0x184),
+        actor + 0xAC
+    );
+    fn_8075ebf0(actor);
+    1
+}
+
+/// Advances the `cobCannon` model animation.
+///
+/// # Original
+/// - Ghidra: `FUN_8075ead0` at `0x8075ead0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075ead0_FUN_8075ead0.c`
+///
+/// # Arguments
+/// * `actor` - the cannon object; model node at `+0x1A4`.
+///
+/// # Returns
+/// `1`, matching the C.
+///
+/// # Side effects
+/// Calls virtual slot `+0x14` on the node at `+0x1A4` with no extra argument.
+///
+/// # Safety
+/// `+0x1A4` must hold a constructed model node.
+///
+/// # Confidence
+/// high - the slot number and the constant return are literal.
+pub unsafe fn fn_8075ead0(actor: usize) -> u32 {
+    vmethod0(actor + 0x1A4, 0x14);
+    1
+}
+
+/// Copies the cannon position into its previous-position block.
+///
+/// # Original
+/// - Ghidra: `FUN_8075eb10` at `0x8075eb10` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075eb10_FUN_8075eb10.c`
+///
+/// # Arguments
+/// * `actor` - the cannon object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies `+0xAC`/`+0xB0`/`+0xB4` to `+0x128`/`+0x12C`/`+0x130` and stores the
+/// word at `0x807CECD4` in `+0x134`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - four literal word copies.
+pub unsafe fn fn_8075eb10(actor: usize) {
+    platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
+    platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
+    platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
+    platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_ECD4)));
+}
+
+/// Loads `cobCannon` from `g3d/model.brres` and binds its node.
+///
+/// # Original
+/// - Ghidra: `FUN_8075eb40` at `0x8075eb40` (172 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075eb40_FUN_8075eb40.c`
+///
+/// # Arguments
+/// * `actor` - the cannon object; render block at `+0x188`, node at `+0x1A4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens the render block, loads `g3d/model.brres`, binds the `cobCannon` pane
+/// with `0x8016A3A0` (pass `0x20`), runs `0x800F2A20` on the node and closes
+/// the render block.
+///
+/// # Safety
+/// `actor` must be live and the resource manager at `0x8042A038` initialised.
+///
+/// # Confidence
+/// high - both strings, the pass id and all four calls are literal.
+pub unsafe fn fn_8075eb40(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x188,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+    let mut archive = crate::platform::GuestLocal::new( [abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_4B48u32), // observed: "cobCannon"
+        crate::platform::rel(0x8081_4B38u32)  // observed: "g3d/model.brres"
+    )]);
+    let mut pane = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, archive.as_mut_ptr() as u32, crate::platform::rel(0x8081_4B48u32)));
+    abi_call6!(
+        0x8016_A3A0,
+        actor + 0x1A4,
+        (pane.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x188,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x800F_2A20, actor + 0x1A4);
+    abi_call1!(0x8006_90E0, actor + 0x188);
+}
+
+/// Rebuilds the `cobCannon` transform and binds its scale.
+///
+/// # Original
+/// - Ghidra: `FUN_8075ebf0` at `0x8075ebf0` (176 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075ebf0_FUN_8075ebf0.c`
+///
+/// # Arguments
+/// * `actor` - the cannon object; position at `+0xAC`, angles at `+0x100`,
+///   matrix at `+0x7C`, node at `+0x1A4`, scale at `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds the matrix with `0x801C0BD0`, applies the three u16 angles with
+/// `0x8016EF50`, then binds the matrix and the scale onto node `+0x1A4`.
+///
+/// # Safety
+/// `actor` must be live and node `+0x1A4` constructed by [`fn_8075eb40`].
+///
+/// # Confidence
+/// high - identical to [`fn_8075c930`] except for the node offset, which is
+/// literal.
+pub unsafe fn fn_8075ebf0(actor: usize) {
+    let x = platform::read_f32(actor + 0xAC);
+    let y = platform::read_f32(actor + 0xB0);
+    let z = platform::read_f32(actor + 0xB4);
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
+    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
+    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    abi_call4!(
+        0x8016_EF50,
+        actor + 0x7C,
+        angle_x.as_mut_ptr(),
+        angle_y.as_mut_ptr(),
+        angle_z.as_mut_ptr()
+    );
+    abi_call2!(0x8016_A170, actor + 0x1A4, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x1A4, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x1A4, 0);
 }

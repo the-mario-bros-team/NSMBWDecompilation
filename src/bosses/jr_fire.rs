@@ -1,4 +1,4 @@
-//! `daJrFire_c`: 2 functions.
+//! `daJrFire_c`: 22 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -132,4 +132,953 @@ pub unsafe fn fn_806a75b0(this: usize) {
             0
         );
     }
+}
+
+
+/// Allocates `0x738` bytes and constructs an unnamed actor with two
+/// transform blocks, a model pair and a two-entry callback table.
+///
+/// # Original
+/// `FUN_806A60E0`, `0x806a60e0`, 336 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806a60e0_FUN_806a60e0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or zero when `0x801628C0` fails. The C prototype is `void`;
+/// the pointer is returned for the factory chain.
+///
+/// # Side effects
+/// Writes the intermediate vtable `0x807F7D88` and then the final vtable
+/// `0x807F2F58` at `+0x60`; initialises the accessor `+0x3D0` and the model
+/// holder `+0x3F0`; builds the helper pair `+0x434`/`+0x460`; creates the
+/// transform blocks `+0x488` and `+0x5B0`; builds the `0xC`-stride callback
+/// table at `+0x6E0` (2 entries, `0x80601E60`/`0x80601CD0`); and writes the
+/// interface vtables `0x807F30C8`/`0x807EE144` at `+0x718`/`+0x724`.
+///
+/// # Safety
+/// The allocator, base constructor, table builder and helpers must be ready.
+///
+/// # Confidence
+/// high - every allocation, vtable, table geometry and field offset is
+/// explicit; the class name is `// unknown:`.
+pub unsafe fn fn_806a60e0() -> usize {
+    let actor = abi_call1!(0x8016_28C0, 0x738) as usize;
+    if actor != 0 {
+        // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
+        // observed: Ghidra drops the `this` argument of 0x80066FC0.
+        abi_call1!(0x8006_6FC0, actor);
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_7D88));
+        abi_call1!(0x8006_9020, actor + 0x3D0);
+        platform::write_u32(actor + 0x3EC, 0);
+        abi_call1!(0x8016_9CD0, actor + 0x3F0);
+        platform::write_u32(actor + 0x430, 0);
+        platform::write_u32(actor + 0x434, 0x8032_95D8);
+        platform::write_u32(actor + 0x438, 0);
+        platform::write_u32(actor + 0x43C, 0);
+        abi_call1!(0x8016_A5E0, actor + 0x440);
+        platform::write_u32(actor + 0x434, 0x8032_9578);
+        platform::write_u32(actor + 0x45C, 0);
+        platform::write_u32(actor + 0x460, 0);
+        abi_call1!(0x802D_7AA0, actor + 0x488);
+        platform::write_u32(actor + 0x488, 0x8032_9958);
+        platform::write_u32(actor + 0x59C, 0);
+        platform::write_u32(actor + 0x5A0, 0);
+        platform::write_u8(actor + 0x5A4, 0);
+        platform::write_u8(actor + 0x5A5, 0);
+        platform::write_u32(actor + 0x5A8, 0);
+        platform::write_u32(actor + 0x5AC, 0);
+        abi_call1!(0x802D_7AA0, actor + 0x5B0);
+        platform::write_u32(actor + 0x5B0, 0x8032_9958);
+        platform::write_u32(actor + 0x6C4, 0);
+        platform::write_u32(actor + 0x6C8, 0);
+        platform::write_u8(actor + 0x6CC, 0);
+        platform::write_u8(actor + 0x6CD, 0);
+        platform::write_u32(actor + 0x6D0, 0);
+        platform::write_u32(actor + 0x6D4, 0);
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_2F58));
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0x6E0,
+            crate::platform::rel(0x8060_1E60u32),
+            crate::platform::rel(0x8060_1CD0u32),
+            0x0C,
+            2
+        );
+        platform::write_u32(actor + 0x71C, 0);
+        platform::write_u32(actor + 0x720, 0);
+        platform::write_u32(actor + 0x718, crate::platform::rel(0x807F_30C8));
+        platform::write_u32(actor + 0x724, crate::platform::rel(0x807E_E144));
+        platform::write_u32(actor + 0x728, 0);
+        platform::write_u32(actor + 0x72C, 0);
+        platform::write_u32(actor + 0x730, 0);
+    }
+    // observed: 0x802DCDC0 is the matching save/restore epilogue; omitted.
+    actor
+}
+
+/// Destroys an object built by [`fn_806a60e0`].
+///
+/// # Original
+/// `FUN_806A6230`, `0x806a6230`, 232 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806a6230_FUN_806a6230.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live object.
+/// * `free` - when greater than zero, release `actor` through `0x80162920`.
+///
+/// # Returns
+/// The same `actor` pointer.
+///
+/// # Side effects
+/// Tears down the transform blocks at `+0x5B0` and `+0x488` (vtable
+/// `0x80329958`, `0x8016D4B0`, `0x802D7B20`), destroys the clip holder at
+/// `+0x434`, the model holder at `+0x3F0` and the resource accessor at
+/// `+0x3D0`, runs the base destructor `0x800671B0`, and optionally frees the
+/// object.
+///
+/// # Safety
+/// `actor` must be zero or a fully constructed instance of the matching
+/// class, and the teardown helpers must be initialised.
+///
+/// # Confidence
+/// high - every destructor call and field offset is explicit; the class name
+/// is `// unknown:`.
+pub unsafe fn fn_806a6230(actor: usize, free: i32) -> usize {
+    if actor != 0 {
+        platform::write_u32(actor + 0x5B0, 0x8032_9958);
+        abi_call1!(0x8016_D4B0, actor + 0x5B0);
+        abi_call2!(0x802D_7B20, actor + 0x5B0, 0);
+
+        platform::write_u32(actor + 0x488, 0x8032_9958);
+        abi_call1!(0x8016_D4B0, actor + 0x488);
+        abi_call2!(0x802D_7B20, actor + 0x488, 0);
+
+        abi_call2!(0x8016_76A0, actor + 0x434, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, actor + 0x3F0, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, actor + 0x3D0, 0xFFFF_FFFF);
+        abi_call2!(0x8006_71B0, actor, 0);
+        if free > 0 {
+            abi_call1!(0x8016_2920, actor);
+        }
+    }
+    actor
+}
+
+/// Advances the model-frame state of an actor whose holder is at `+0x3F0`.
+///
+/// # Original
+/// `FUN_806A6980`, `0x806a6980`, 76 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806a6980_FUN_806a6980.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - owner actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// `0x8016A110` fills a five-word frame record from the model holder
+/// `+0x3F0`; when its first word is zero the actor is finalised through
+/// `0x80065660`.
+///
+/// # Safety
+/// `actor` must own a live model holder at `+0x3F0`.
+///
+/// # Confidence
+/// medium - the body and the five-word stack record are explicit, but the
+/// meaning of the frame record is `// unknown:`.
+pub unsafe fn fn_806a6980(actor: usize) {
+    let mut frame = crate::platform::GuestLocal::new( [0u32; 5]);
+    abi_call3!(
+        0x8016_A110,
+        actor + 0x3F0,
+        1,
+        frame.as_mut_ptr() as u32
+    );
+    if frame[0] == 0 {
+        abi_call1!(0x8006_5660, actor);
+    }
+}
+
+/// Handles one collision for the actor that owns `record`.
+///
+/// When the other actor's `+0x38C` byte is `1`, its vtable slot `+0x3F4`
+/// receives `(other, owner, 0)` and the owner then runs its `+0x150` handler;
+/// when the owner's state machine answers the name `0x8082BAC8`, its `+0x12C`
+/// handler follows. Otherwise a `+0x2D` event byte of `2` sets bit `1` of the
+/// owner's `+0xA1` flags and calls `0x806C2140`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a6450` at `0x806A6450` (236 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a6450_FUN_806a6450.c`
+///
+/// # Arguments
+/// * `record` - the owner's collision record; `+0x04` holds the owner actor,
+///   `+0xA1` the collision flag byte.
+/// * `event` - the collision event; `+0x04` holds the other actor, `+0x2D` the
+///   event kind.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Up to four virtual calls, one interface query, one flag-byte update and the
+/// `0x806C2140` call.
+///
+/// # Safety
+/// Both records must be live and both actors must have a valid class vtable at
+/// `+0x60`; the owner's `+0x394` interface must be initialised.
+///
+/// # Confidence
+/// medium - every offset, branch and call slot is literal; that `+0x04` holds
+/// the actor on both records is inferred from the two dereferences and from
+/// [`fn_806a8b90`], which is the same body with a different state name.
+pub unsafe fn fn_806a6450(record: usize, event: usize) {
+    let other = platform::read_u32(event + 4) as usize;
+    let owner = platform::read_u32(record + 4) as usize;
+
+    if platform::read_u8(other + 0x38C) == 1 {
+        let other_vtable = platform::read_u32(other + 0x60) as usize;
+        abi_call3!(
+            platform::read_u32(other_vtable + 0x3F4) as usize,
+            other,
+            owner,
+            0
+        );
+
+        let interface = platform::read_u32(owner + 0x394) as usize;
+        let machine =
+            abi_call1!(platform::read_u32(interface + 0x28) as usize, owner + 0x394) as usize;
+        let machine_vtable = platform::read_u32(machine) as usize;
+        let matched = abi_call2!(
+            platform::read_u32(machine_vtable + 0x18) as usize,
+            machine,
+            crate::platform::rel(0x8082_BAC8u32)
+        );
+
+        let owner_vtable = platform::read_u32(owner + 0x60) as usize;
+        let hit = platform::read_u32(owner_vtable + 0x150) as usize;
+        abi_call1!(hit, owner);
+        if matched != 0 {
+            abi_call1!(platform::read_u32(owner_vtable + 0x12C) as usize, owner);
+        }
+    } else if platform::read_u8(event + 0x2D) == 2 {
+        platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
+        abi_call1!(crate::platform::rel(0x806C_2140), owner);
+    }
+}
+
+/// Takes the first free slot of the `+0x04`-count bit container.
+///
+/// The container keeps its count at `+0x04`, its element array at `+0x08`, its
+/// virtual interface at `+0x0C` (the receiver is `this + 0x0C`), a capacity at
+/// `+0x10`, the occupancy bitmap at `+0x14` and a live count at `+0x18`. The
+/// loop skips every slot whose bit `0` is set, marking the first clear one and
+/// returning `elements + index * 4`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a6b10` at `0x806A6B10` (304 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a6b10_FUN_806a6b10.c`
+///
+/// # Arguments
+/// * `this` - the container; layout above.
+///
+/// # Returns
+/// The address of the newly marked element, or `0` when every slot is taken.
+///
+/// # Side effects
+/// Sets one bitmap bit, adds one to `+0x18`, and may call the `+0x18` slot of the
+/// interface at `+0x0C` (twice: once for the scan, once after the mark) or the
+/// `+0x18` slot of the container's own vtable.
+///
+/// # Safety
+/// `this` must be a live container; the bitmap must cover `+0x04` bytes.
+///
+/// # Confidence
+/// medium - the loop, the bit test, the three writes and the returned offset are
+/// literal; the meaning of the `+0x18` virtual calls (a bounds/grow notification)
+/// is inferred from the three identical guards.
+pub unsafe fn fn_806a6b10(this: usize) -> usize {
+    let interface = platform::read_u32(this + 0x0C) as usize;
+    let grow = platform::read_u32(interface + 0x18) as usize;
+    let count = platform::read_i32(this + 4);
+    let capacity = platform::read_i32(this + 0x10);
+    let bits = platform::read_u32(this + 0x14) as usize;
+
+    let mut index: i32 = 0;
+    while index < count {
+        if !(index >= 0 && index < capacity) {
+            abi_call1!(grow, this + 0x0C);
+        }
+        if platform::read_u8(bits + index as usize) & 1 == 0 {
+            break;
+        }
+        index += 1;
+    }
+    if index >= count {
+        return 0;
+    }
+
+    if !(index >= 0 && index < capacity) {
+        abi_call1!(grow, this + 0x0C);
+    }
+    platform::write_u8(bits + index as usize, platform::read_u8(bits + index as usize) | 1);
+    platform::write_i32(this + 0x18, platform::read_i32(this + 0x18) + 1);
+    if !(index >= 0 && index < count) {
+        let vtable = platform::read_u32(this) as usize;
+        abi_call1!(platform::read_u32(vtable + 0x18) as usize, this);
+    }
+    platform::read_u32(this + 8) as usize + index as usize * 4
+}
+
+/// Reports whether the `+0x730` word is zero.
+///
+/// `countLeadingZeros(x) >> 5` is `1` exactly when `x == 0` and `0` otherwise;
+/// the container sweep of `0x806A6C50` uses it as the "no live elements" test.
+///
+/// # Original
+/// - Ghidra: `FUN_806a70c0` at `0x806A70C0` (16 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a70c0_FUN_806a70c0.c`
+///
+/// # Arguments
+/// * `this` - object whose `+0x730` word is tested.
+///
+/// # Returns
+/// `1` when the word is zero, `0` otherwise.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this` must be readable.
+///
+/// # Confidence
+/// high - the single load and the `>> 5` of `countLeadingZeros` are literal.
+pub unsafe fn fn_806a70c0(this: usize) -> u32 {
+    platform::read_u32(this + 0x730).leading_zeros() >> 5
+}
+
+/// Selects the landing animation and state from three status probes.
+///
+/// The `+0x1EC` status block is queried in order: `0x8006DB30` (no argument
+/// value), then `0x8006EF40`, then `0x8006FA40`. A non-zero answer picks the
+/// class slot `+0x158` with the tag `0`, `1` or `2` when the matching `+0x16C`
+/// test returns zero; otherwise the actor leaves through the `0x8082BAC8`
+/// interface transition. Only a clear `0x8006DB30` and a clear `0x8006EF40`
+/// and a clear `0x8006FA40` return `0` without touching the state.
+///
+/// # Original
+/// - Ghidra: `FUN_806a72e0` at `0x806A72E0` (372 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a72e0_FUN_806a72e0.c`
+///
+/// # Arguments
+/// * `actor` - live actor; class vtable `+0x60`, status block `+0x1EC`,
+///   state interface `+0x394`.
+///
+/// # Returns
+/// `1` when a landing tag was applied, `0` otherwise.
+///
+/// # Side effects
+/// Up to three status probes, one or two class virtual calls and the interface
+/// transition `set(0x8082BAC8)` followed by `leave`.
+///
+/// # Safety
+/// The class vtable, the status block and the interface must all be live.
+///
+/// # Confidence
+/// medium - every branch and call slot is literal; the three `0x8006xxxx`
+/// probes are unprototyped, so which landing stage each reports stays
+/// `// unknown:` (the `+0x1EC` block is the same one [`fn_806a4ca0`] polls).
+pub unsafe fn fn_806a72e0(actor: usize) -> u32 {
+    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let test = platform::read_u32(vtable + 0x16C) as usize;
+    let select = platform::read_u32(vtable + 0x158) as usize;
+
+    if abi_call1!(0x8006_DB30, actor + 0x1EC) != 0 {
+        if abi_call2!(test, actor, 0) == 0 {
+            abi_call2!(select, actor, 0);
+            return 1;
+        }
+        set_actor_state(actor, crate::platform::rel(0x8082_BAC8));
+        actor_state_leave(actor);
+        return 0;
+    }
+
+    if abi_call2!(0x8006_EF40, actor + 0x1EC, 0) != 0 {
+        abi_call2!(select, actor, 1);
+        return 1;
+    }
+
+    if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) == 0 {
+        return 0;
+    }
+    if abi_call2!(test, actor, 2) == 0 {
+        abi_call2!(select, actor, 2);
+        return 1;
+    }
+    set_actor_state(actor, crate::platform::rel(0x8082_BAC8));
+    actor_state_leave(actor);
+    0
+}
+
+/// Clears every occupancy bit of the slot container and resets its live count.
+///
+/// The interface at `+0x0C` receives `(count, value, 0)` through slot `+0x10`;
+/// `+0x18` is zeroed; then each of the `+0x04` slots has bit `0` of its bitmap
+/// byte cleared, with the `+0x18` interface slot called whenever the index leaves
+/// the `+0x10` capacity.
+///
+/// # Original
+/// - Ghidra: `FUN_806a7cc0` at `0x806A7CC0` (184 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a7cc0_FUN_806a7cc0.c`
+///
+/// # Arguments
+/// * `this` - the container; layout described in [`fn_806a6b10`].
+/// * `value` - third argument of the `+0x10` interface call, forwarded unchanged.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One interface call, one word store and one bitmap byte store per slot.
+///
+/// # Safety
+/// `this` must be a live container and `0x14` a bitmap covering `+0x04` bytes.
+///
+/// # Confidence
+/// medium - every offset, guard and store is literal; the role of `value` and of
+/// the `+0x18` notification stays `// unknown:`.
+pub unsafe fn fn_806a7cc0(this: usize, value: u32) {
+    let vtable = platform::read_u32(this + 0x0C) as usize;
+    abi_call4!(
+        platform::read_u32(vtable + 0x10) as usize,
+        this + 0x0C,
+        platform::read_u32(this + 4),
+        value,
+        0
+    );
+    platform::write_u32(this + 0x18, 0);
+
+    let count = platform::read_i32(this + 4);
+    let capacity = platform::read_i32(this + 0x10);
+    let bits = platform::read_u32(this + 0x14) as usize;
+    let mut index: i32 = 0;
+    while index < count {
+        if !(index >= 0 && index < capacity) {
+            abi_call1!(platform::read_u32(vtable + 0x18) as usize, this + 0x0C);
+        }
+        platform::write_u8(
+            bits + index as usize,
+            platform::read_u8(bits + index as usize) & 0xFE,
+        );
+        index += 1;
+    }
+}
+
+/// Allocates the element array of the `+0x04`-count manager.
+///
+/// `count` goes to `+0x04`, `0x802B9270(count * 4, heap, 4)` to `+0x08`, and the
+/// manager's own vtable slot `+0x14` receives the heap handle.
+///
+/// # Original
+/// - Ghidra: `FUN_806a7f30` at `0x806A7F30` (120 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a7f30_FUN_806a7f30.c`
+///
+/// # Arguments
+/// * `this` - the manager; `+0x04` count, `+0x08` array, vtable at `+0x00`.
+/// * `count` - element count; the array is `count * 4` bytes.
+/// * `heap` - heap handle, or `0` to use the default `0x8042AE10`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One heap allocation and one virtual call.
+///
+/// # Safety
+/// `count` must be positive and `this` must own a valid vtable.
+///
+/// # Confidence
+/// medium - the allocation size, the `4`-byte alignment and the forwarded heap
+/// are literal; that `0x8042AE10` is the default game heap is inferred from the
+/// neighbouring allocators in this module.
+pub unsafe fn fn_806a7f30(this: usize, count: i32, heap: usize) {
+    platform::write_i32(this + 4, count);
+    let heap = if heap == 0 {
+        platform::read_u32(0x8042_AE10) as usize
+    } else {
+        heap
+    };
+    let array = abi_call3!(0x802B_9270, (count as u32) << 2, heap, 4) as usize;
+    platform::write_u32(this + 8, array as u32);
+
+    let vtable = platform::read_u32(this) as usize;
+    abi_call2!(platform::read_u32(vtable + 0x14) as usize, this, heap);
+}
+
+/// Walks at most five `+0x30` child links and returns the last node that failed
+/// the child probe.
+///
+/// Third instantiation of the walk written as [`fn_806a13c0`]; this copy belongs
+/// to the class whose registered destructor is `0x806A93D0` and whose
+/// `0x5F0`-byte constructor is [`fn_806a8560`].
+///
+/// # Original
+/// - Ghidra: `FUN_806a8360` at `0x806A8360` (224 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8360_FUN_806a8360.c`
+///
+/// # Arguments
+/// * `node` - head of the `+0x30` chain.
+///
+/// # Returns
+/// The parent of the child whose `+0xC` probe answered non-zero.
+///
+/// # Side effects
+/// Five or more virtual calls; no stores.
+///
+/// # Safety
+/// Every node must be a live object whose first word is a valid vtable.
+///
+/// # Confidence
+/// medium - same reason as [`fn_806a13c0`].
+pub unsafe fn fn_806a8360(node: usize) -> usize {
+    let mut current = node;
+    let mut level = 0;
+    while level < 5 {
+        let child = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(child) as usize;
+        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+            return current;
+        }
+        current = child;
+        level += 1;
+    }
+    fn_806a8360(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Compares the object's name with `name` after trimming both at the first `:`.
+///
+/// Third instantiation of the compare written as [`fn_806a14a0`].
+///
+/// # Original
+/// - Ghidra: `FUN_806a8440` at `0x806A8440` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8440_FUN_806a8440.c`
+///
+/// # Arguments
+/// * `this` - object whose vtable slot `+0x20` returns its class/instance name.
+/// * `name` - `"Class:Name"` string; the comparison uses the part after `:`.
+///
+/// # Returns
+/// `true` when the trimmed strings are equal.
+///
+/// # Side effects
+/// One virtual call, two `strchr` scans and one `strcmp`.
+///
+/// # Safety
+/// `this` and `name` must be live; the vtable slot must return a C string.
+///
+/// # Confidence
+/// medium - both library helpers are identified only by argument shape.
+pub unsafe fn fn_806a8440(this: usize, mut name: u32) -> bool {
+    let colon = abi_call2!(0x802E_1C40, name, 0x3A);
+    if colon != 0 {
+        name = colon + 1;
+    }
+    let vtable = platform::read_u32(this) as usize;
+    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
+    abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
+}
+
+/// Erases and filters the intrusive list embedded at `+0x718`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a6c50` at `0x806A6C50` (780 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a6c50_FUN_806a6c50.c`
+///
+/// # Arguments
+/// * `this` - owner: list `+0x718`, count `+0x71C`, element array `+0x720`,
+///   iterator owner `+0x724`, bound `+0x728`, flag bytes `+0x72C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Walks the list twice, removes the first live element through virtual `+0x24`
+/// and repeats until the scan index reaches the count; refreshes run through
+/// virtual `+0x18` on `+0x718`/`+0x724`.
+///
+/// # Safety
+/// `this` must be a live owner with a valid `+0x718` list and a `+0x72C` byte
+/// array at least as long as `+0x71C`.
+///
+/// # Confidence
+/// medium - the emitted `for (j = count; j < count; j++)` at `0x806A6E98` is
+/// provably dead (start and bound read the same field) and is reproduced as a
+/// single comparison, and the first scan increments before the back-edge test.
+pub unsafe fn fn_806a6c50(this: usize) {
+    // observed: `test -> (refresh if out of range) -> flag test -> increment`.
+    let mut index: i32 = 0;
+    while index < platform::read_i32(this + 0x71C) {
+        if !(index >= 0 && index < platform::read_i32(this + 0x728)) {
+            vmethod0(this + 0x724, 0x18);
+        }
+        if (platform::read_u8(ptr_at(this + 0x72C) + index as usize) & 1) != 0 {
+            break;
+        }
+        index += 1;
+    }
+
+    loop {
+        // observed: the emitted inner loop `for (j = count; j < count; j++)` can
+        // never execute, so the reconvergence test is the plain comparison.
+        let bound = platform::read_i32(this + 0x71C);
+        if index == bound {
+            return;
+        }
+
+        if !(index >= 0 && index < platform::read_i32(this + 0x71C)) {
+            vmethod0(this + 0x718, 0x18);
+        }
+        let element = ptr_at(ptr_at(this + 0x720) + index as usize * 4);
+        if abi_call1!(0x8016_2D00, element) != 0 {
+            loop {
+                index += 1;
+                if platform::read_i32(this + 0x71C) <= index {
+                    break;
+                }
+                if !(index >= 0 && index < platform::read_i32(this + 0x728)) {
+                    vmethod0(this + 0x724, 0x18);
+                }
+                if (platform::read_u8(ptr_at(this + 0x72C) + index as usize) & 1) != 0 {
+                    break;
+                }
+            }
+        } else {
+            if !(index >= 0 && index < platform::read_i32(this + 0x71C)) {
+                vmethod0(this + 0x718, 0x18);
+            }
+            let array = ptr_at(this + 0x720);
+            vmethod1(this + 0x718, 0x24, (array + index as usize * 4) as u32);
+
+            let mut rescan: i32 = 0;
+            while rescan < platform::read_i32(this + 0x71C) {
+                if !(rescan >= 0 && rescan < platform::read_i32(this + 0x728)) {
+                    vmethod0(this + 0x724, 0x18);
+                }
+                if (platform::read_u8(ptr_at(this + 0x72C) + rescan as usize) & 1) != 0 {
+                    break;
+                }
+                rescan += 1;
+            }
+            index = rescan;
+        }
+    }
+}
+
+/// Requests effect/actor id `0x136` and returns its result.
+///
+/// # Original
+/// - Ghidra: `FUN_806a6a70` at `0x806A6A70` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a6a70_FUN_806a6a70.c`
+///
+/// # Arguments
+/// None; the body overwrites `r3`/`r4` itself.
+///
+/// # Returns
+/// The word returned by `0x80162D50(0x136, 0)`.
+///
+/// # Side effects
+/// Calls the `main.dol` factory at `0x80162D50`.
+///
+/// # Safety
+/// The factory's global state must be initialised.
+///
+/// # Confidence
+/// high - `li r3,0x136; li r4,0; b 0x80162D50`; the export's
+/// `halt_baddata` is the tail branch, not a truncation.
+pub unsafe fn fn_806a6a70() -> u32 {
+    abi_call2!(0x8016_2D50, 0x136, 0)
+}
+
+/// Builds the scaled velocity pair and forwards it with two records.
+///
+/// # Original
+/// - Ghidra: `FUN_806a6a80` at `0x806A6A80` (32 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a6a80_FUN_806a6a80.c`
+///
+/// # Arguments
+/// * `this` - object with vectors at `+0xAC` and `+0xB0`, record pointer at
+///   `+0x6FC`.
+///
+/// # Returns
+/// The callee's return value.
+///
+/// # Side effects
+/// No writes; tail-calls `0x801611C0(this, record, x, y)`.
+///
+/// # Safety
+/// `+0x6FC` must hold a live two-float record.
+///
+/// # Confidence
+/// high - the two `fmuls` operands and the tail branch are literal; the export
+/// truncates at `halt_baddata`.
+pub unsafe fn fn_806a6a80(this: usize) -> u32 {
+    let record = platform::read_u32(this + 0x6FC) as usize;
+    let y = platform::read_f32(record) * platform::read_f32(this + 0xAC);
+    let x = platform::read_f32(record + 4) * platform::read_f32(this + 0xB0);
+    call_u32x2_f32x2(0x8016_11C0, this as u32, record as u32, x, y)
+}
+
+/// Requests id `0x136`, asks the `+0x718` interface for a slot, and stores the
+/// combination result through it.
+///
+/// # Original
+/// - Ghidra: `FUN_806a6aa0` at `0x806A6AA0` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a6aa0_FUN_806a6aa0.c`
+///
+/// # Arguments
+/// * `this` - object with the interface at `+0x718` and a `i16` at `+0x714`.
+/// * `arg` - forwarded as the second argument of `0x806A8980`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x806A6A70`, invokes vtable slot `+0x1C` on `+0x718`, then calls
+/// `0x806A8980` and writes its result through the returned pointer.
+///
+/// # Safety
+/// The `+0x718` interface and its `+0x1C` slot must be live, and the slot must
+/// return a writable word pointer.
+///
+/// # Confidence
+/// medium - every word decodes; the interface type is address-only.
+pub unsafe fn fn_806a6aa0(this: usize, arg: u32) {
+    let requested = fn_806a6a70();
+    let slot = vmethod0(this + 0x718, 0x1C) as usize;
+    let value = abi_call3!(
+        crate::platform::rel(0x806A_8980),
+        requested,
+        arg,
+        (platform::read_u16(this + 0x714) as i16) as i32 as u32
+    );
+    platform::write_u32(slot, value);
+}
+
+/// Returns the shared object at `0x8082_CB44`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a8270` at `0x806A8270` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8270_FUN_806a8270.c`
+///
+/// # Returns
+/// `0x8082_CB44`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Confidence
+/// high - `lis`/`addi`/`blr`; no loads or branches.
+pub unsafe fn fn_806a8270() -> u32 {
+    crate::platform::rel(0x8082_CB44)
+}
+
+/// Destroys one registered `daJrFire_c` state object of vtable `0x807F31E8`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a81b0` at `0x806A81B0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a81b0_FUN_806a81b0.c`
+///
+/// # Arguments
+/// * `state` - registered state object, or 0.
+/// * `free` - free flag; only a positive value releases the storage.
+///
+/// # Returns
+/// `state` unchanged, matching the C's `return param_1`.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live state object; `free` must describe the
+/// allocator that owns it.
+///
+/// # Confidence
+/// high - the null guard, the `(state, 0)` teardown and the positive-free test
+/// are literal in the raw words. The class attribution is inferred: the word
+/// at `0x807F31E8` holds this destructor as vtable slot 0, and the
+/// `daJrFire_c::StateID_*` names at `0x807F3170`/`0x807F3190` are the strings
+/// emitted for that vtable cluster.
+pub unsafe fn fn_806a81b0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Destroys one registered `daJrFire_c` state object of vtable `0x807F31B4`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a8210` at `0x806A8210` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/806a8210_FUN_806a8210.c`
+///
+/// # Arguments
+/// * `state` - registered state object, or 0.
+/// * `free` - free flag; only a positive value releases the storage.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live state object; `free` must describe the
+/// allocator that owns it.
+///
+/// # Confidence
+/// high - identical shape to [`fn_806a81b0`]. The 92-byte body carries the
+/// compiler's duplicated `cmpi cr0,3,r3,0` / `bc 12,2` null re-test at
+/// `0x806A8234`, which is always false on the taken path, so the teardown is
+/// unconditional inside the outer guard. Class attribution inferred from the
+/// same `daJrFire_c` name cluster.
+pub unsafe fn fn_806a8210(state: usize, free: i32) -> usize {
+    if state != 0 {
+        // observed: redundant inner null re-test at `0x806A8234`; both
+        // branches test cr0.eq, so control always reaches the call.
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a8500` at `0x806A8500` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8500_FUN_806a8500.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a8500` at `0x806A8500` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8500_FUN_806a8500.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806a8500(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a8530` at `0x806A8530` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8530_FUN_806a8530.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806a8530` at `0x806A8530` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806a8530_FUN_806a8530.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806a8530(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

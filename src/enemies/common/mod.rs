@@ -17,3 +17,4 @@ pub mod non_unique_fumi_check;
 pub mod pair_obj_child;
 pub mod pair_obj_parent;
 pub mod snd_objct_emy;
+pub mod pair_obj_child_toride;

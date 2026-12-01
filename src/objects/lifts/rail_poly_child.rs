@@ -1,4 +1,4 @@
-//! `daEnRailPolyChild_c`: 9 functions.
+//! `daEnRailPolyChild_c`: 20 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -451,4 +451,370 @@ pub unsafe fn fn_80aec4e0(rec: usize) {
 
         index = index.wrapping_add(1);
     }
+}
+
+
+/// Registers the two `daEnRailPolyChild_c` states.
+///
+/// States, in link order: `Wait` and `Move`. Both share vtable `0x80B61718`
+/// and callback `0x80AECF00`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aecd40` at `0x80AECD40` (448 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aecd40_FUN_80aecd40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates two `fState` records and link nodes; pushes each onto the global
+/// state list.
+///
+/// # Safety
+/// Writable BSS and data; parameter blocks and names must be readable.
+///
+/// # Confidence
+/// high - both `daEnRailPolyChild_c::StateID_*` strings appear verbatim.
+pub unsafe fn register_rail_poly_child_states() {
+    register_state(
+        crate::platform::rel(0x80B7_75C0),
+        crate::platform::rel(0x80B7_75D0),
+        crate::platform::rel(0x80B6_16C8),
+        crate::platform::rel(0x80B6_1718),
+        crate::platform::rel(0x80B6_1680),
+        crate::platform::rel(0x80AE_CF00),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_7600),
+        crate::platform::rel(0x80B7_7610),
+        crate::platform::rel(0x80B6_16F4),
+        crate::platform::rel(0x80B6_1718),
+        crate::platform::rel(0x80B6_16A4),
+        crate::platform::rel(0x80AE_CF00),
+        None,
+    );
+}
+
+/// Allocates `0x730` bytes and runs the constructor [`fn_80aeba30`].
+///
+/// # Original
+/// - Ghidra: `FUN_80aeba00` at `0x80AEBA00` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aeba00_FUN_80aeba00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Allocates from the engine pool and constructs the object in place.
+///
+/// # Safety
+/// The allocator and every address written by the constructor must be valid.
+///
+/// # Confidence
+/// high - the size, the null guard and the constructor call are literal.
+pub unsafe fn fn_80aeba00() {
+    let actor = call1(FN_801628C0, 0x730) as usize;
+    if actor != 0 {
+        fn_80aeba30(actor);
+    }
+}
+
+/// Third state destroying-destructor trampoline; byte-identical to
+/// [`fn_80aeb9a0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80aecce0` at `0x80AECCE0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aecce0_FUN_80aecce0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `param_1` - state object passed in `r3`.
+/// * `param_2` - object passed in `r4`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80aecce0(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Fourth state destroying-destructor trampoline; byte-identical to
+/// [`fn_80aeb9a0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80aecd10` at `0x80AECD10` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aecd10_FUN_80aecd10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `param_1` - state object passed in `r3`.
+/// * `param_2` - object passed in `r4`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0xc` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80aecd10(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0xc);
+}
+
+/// Deleting destructor of the two-member `+0x694` actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80aedac0` at `0x80AEDAC0` (208 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aedac0_FUN_80aedac0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor; `+0x524`/`+0x544`/`+0x584` are the model, record and
+///   clip holders, `+0x694` is the embedded sub-object with the `+0x6B0` and
+///   `+0x6EC` members.
+/// - `flag`: the deleting flag; only `flag > 0` frees the storage.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Releases the two embedded members, the three holders, the base object, and
+/// deletes the storage when `flag > 0`.
+///
+/// # Safety
+/// A non-null `this` must be a live instance; the `addic.`/`beq` guards are
+/// compile-time sub-object null tests that are never false at run time.
+///
+/// # Confidence
+/// high - every guard and all seven calls are literal; the two consecutive
+/// `beq` after the single `cmpi` are the two inlined `if (this)` copies and are
+/// reproduced as the same test.
+pub unsafe fn fn_80aedac0(this: usize, flag: i32) -> usize {
+    if this == 0 {
+        return this;
+    }
+
+    // observed: two `beq` test the same `cr0` from one `cmpi r3,0`.
+    if this != 0 {
+        // observed: `addic. r31,r3,0x694` / `beq` - the inlined `if (&member)`.
+        if this + 0x694 != 0 {
+            if this + 0x6D4 != 0 && this + 0x6EC != 0 {
+                let _ = call2(W134_FN_8015F9F0, (this + 0x6EC) as u32, 0);
+            }
+            if this + 0x698 != 0 && this + 0x6B0 != 0 {
+                let _ = call2(W134_FN_8015F9F0, (this + 0x6B0) as u32, 0);
+            }
+        }
+        let _ = call2(W134_FN_8007F810, (this + 0x584) as u32, 0xFFFF_FFFF);
+        let _ = call2(W134_FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
+        let _ = call2(W134_FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
+        let _ = call2(W134_FN_80095130, this as u32, 0);
+        if flag > 0 {
+            let _ = call1(W134_FN_80162920, this as u32);
+        }
+    }
+    this
+}
+
+/// Deleting destructor of the `+0x18` sub-object.
+///
+/// # Original
+/// - Ghidra: `FUN_80aed1b0` at `0x80AED1B0` (96 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aed1b0_FUN_80aed1b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor, possibly null.
+/// - `free_count`: signed; only a positive value frees the actor.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// `0x8015F9F0(this+0x18, 0)` then, for a positive count, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this`, when non-zero, must be a live actor with a `+0x18` sub-object.
+///
+/// # Confidence
+/// high - the `addic.` null test, the sign test and both calls are literal.
+pub unsafe fn fn_80aed1b0(this: usize, free_count: i32) -> usize {
+    if this != 0 {
+        if this + 0x18 != 0 {
+            let _ = call2(W137_FN_8015F9F0, (this + 0x18) as u32, 0);
+        }
+        if free_count > 0 {
+            let _ = call1(W137_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Deleting destructor of the `+0x18` sub-object, with one dead guard.
+///
+/// # Original
+/// - Ghidra: `FUN_80aed210` at `0x80AED210` (100 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aed210_FUN_80aed210.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor, possibly null.
+/// - `free_count`: signed; only a positive value frees the actor.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// `0x8015F9F0(this+0x18, 0)` then, for a positive count, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this`, when non-zero, must be a live actor with a `+0x18` sub-object.
+///
+/// # Confidence
+/// high - the only difference from [`fn_80aed1b0`] is the second `beq` at
+/// `0x80AED234`, which re-tests the same `CR0` and is never taken.
+pub unsafe fn fn_80aed210(this: usize, free_count: i32) -> usize {
+    if this != 0 {
+        // observed: `0x80AED234` repeats the `0x80AED230` `beq` on the same
+        // compare; the live path is identical to `fn_80aed1b0`.
+        if this + 0x18 != 0 {
+            let _ = call2(W137_FN_8015F9F0, (this + 0x18) as u32, 0);
+        }
+        if free_count > 0 {
+            let _ = call1(W137_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Deleting destructor of the RailPolyChild `ice` class vtable.
+///
+/// # Original
+/// - Ghidra: `FUN_80aecf00` at `0x80AECF00` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aecf00_FUN_80aecf00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: slot 0 of the vtable at `0x80B61720`; `0` is a no-op.
+/// - `free_count`: signed; only a positive value frees the actor.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// `0x8015F800(this, 0)` and, for `free_count > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live RailPolyChild actor.
+///
+/// # Confidence
+/// high - the 22 words are rank 1's body at base `0x80AECF00`; both branch
+/// targets (`0x80AECF3C`) and both callees are literal.
+pub unsafe fn fn_80aecf00(this: usize, free_count: i32) -> usize {
+    if this != 0 {
+        call2(W138_FN_8015F800, this as u32, 0);
+        if free_count > 0 {
+            call1(W138_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+// --- 136c.8 `0x80AED170` sized free helper of the `0x80AE0000` bucket --------
+
+/// Releases one allocation when both the pointer and the count are live.
+///
+/// Unlike [`fn_80aba5b0`] this variant has no separate first call: a non-null
+/// `state` with a positive `mode` goes straight to `0x802B9280(state)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aed170` at `0x80AED170` (64 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aed170_FUN_80aed170.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: allocation to release; may be null.
+/// - `mode`: positive values request the free.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// One allocator call.
+///
+/// # Safety
+/// `state` must be null or a live heap block.
+///
+/// # Confidence
+/// high - the two guards, the call and the returned register are literal.
+pub unsafe fn fn_80aed170(state: u32, mode: i32) -> u32 {
+    if state != 0 && mode > 0 {
+        let _ = call1(FN_802B9280, state);
+    }
+    state
+}
+
+// --- 136c.9 `0x80AEDA60` deleting-destructor forwarder, `+0x18` -------------
+
+/// Forwards to the deleting destructor `0x802DCBFC` with the `+0x18` adjust.
+///
+/// The raw stream stages `r5 = param_1`, `r3 = param_2`, leaves `r4 = param_2`
+/// and sets the hidden `r12 = param_1 + 0x18`. The hidden register cannot be
+/// passed by this translation, exactly like the four wave-152 forwarders.
+///
+/// # Original
+/// - Ghidra: `FUN_80aeda60` at `0x80AEDA60` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aeda60_FUN_80aeda60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: object whose `+0x18` sub-object is being released.
+/// - `param_2`: forwarded destructor argument, used as both memory words.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// `param_1 + 0x18` must be a valid sub-object.
+///
+/// # Confidence
+/// medium - the visible call and the `+0x18` adjust are literal; the hidden
+/// `r12` operand is modelled by `interface_call`.
+pub unsafe fn fn_80aeda60(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+// --- 136c.10 `0x80AEDA90` deleting-destructor forwarder, `+0x0C` ------------
+
+/// Same forwarder as [`fn_80aeda60`] with the `+0x0C` sub-object adjust.
+///
+/// # Original
+/// - Ghidra: `FUN_80aeda90` at `0x80AEDA90` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aeda90_FUN_80aeda90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: object whose `+0x0C` sub-object is being released.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// `param_1 + 0x0C` must be a valid sub-object.
+///
+/// # Confidence
+/// medium - the visible call and the `+0x0C` adjust are literal; the hidden
+/// `r12` operand is modelled by `interface_call`.
+pub unsafe fn fn_80aeda90(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0xc);
 }

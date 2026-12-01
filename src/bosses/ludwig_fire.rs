@@ -1,4 +1,4 @@
-//! `daLudwigFire_c`: 1 function.
+//! `daLudwigFire_c`: 9 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -43,4 +43,386 @@ pub unsafe fn fn_806eebc0(this: usize) -> usize {
         offset += 4;
     }
     this
+}
+
+
+/// Releases one registered state object.
+///
+/// # Original
+/// - Ghidra: `FUN_806ef350` at `0x806ef350` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ef350_FUN_806ef350.c`
+///
+/// # Arguments
+/// * `state` - registered state object, or 0.
+/// * `free` - only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - the standard registered-state destructor shape is literal.
+pub unsafe fn fn_806ef350(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Returns the shared default state descriptor `0x8082CB44`.
+///
+/// # Original
+/// - Ghidra: `FUN_806ef3b0` at `0x806ef3b0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ef3b0_FUN_806ef3b0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x8082CB44` (the shared idle/`<null>` state descriptor used by
+/// many actors).
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The returned descriptor must still be initialised by the caller.
+///
+/// # Confidence
+/// high - the single constant return is literal.
+pub unsafe fn fn_806ef3b0() -> usize {
+    crate::platform::rel(0x8082_CB44)
+}
+
+/// Descends a `+0x30` parent chain until one node's child reports active.
+///
+/// Each node tests the object at `node + 0x30` through its vtable `+0xC`. After
+/// four failed descents it recurses once more on the next child, mirroring the
+/// five nested `if` blocks in the export.
+///
+/// # Original
+/// - Ghidra: `FUN_806ef4a0` at `0x806ef4a0` (224 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ef4a0_FUN_806ef4a0.c`
+///
+/// # Arguments
+/// * `this` - head of the chain.
+///
+/// # Returns
+/// The first node whose child reports active, or the recursion result.
+///
+/// # Side effects
+/// Calls the child virtual `+0xC`.
+///
+/// # Safety
+/// Every `+0x30` link must point to a live object with a valid vtable.
+///
+/// # Confidence
+/// medium - the five checks and the recursion are literal; the `+0xC` return
+/// meaning is `// inferred:` from the surrounding state helpers.
+pub unsafe fn fn_806ef4a0(this: usize) -> usize {
+    let mut current = this;
+    let mut descents = 0u32;
+    loop {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        if abi_call1!(platform::read_u32(vtable + 0xC) as usize, owner) != 0 {
+            return current;
+        }
+        if descents == 4 {
+            return fn_806ef4a0(platform::read_u32(current + 0x30) as usize);
+        }
+        current = platform::read_u32(current + 0x30) as usize;
+        descents += 1;
+    }
+}
+
+/// Compares the portion of `name` after its last `:` with this object's own
+/// name.
+///
+/// # Original
+/// - Ghidra: `FUN_806ef580` at `0x806ef580` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ef580_FUN_806ef580.c`
+///
+/// # Arguments
+/// * `this` - live object with a `+0x20` virtual name getter.
+/// * `name` - candidate name string.
+///
+/// # Returns
+/// `true` when both suffixes compare equal.
+///
+/// # Side effects
+/// Calls `0x802E1C40` (strrchr) twice and `0x802E1AB4` (strcmp) once.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the `+0x20` virtual callable.
+///
+/// # Confidence
+/// medium - the string helpers are `// inferred:` from their prototypes; the
+/// export uses `iVar1 + 1` even when the second search returns 0, which is
+/// preserved literally.
+pub unsafe fn fn_806ef580(this: usize, name: usize) -> bool {
+    let mut other = name;
+    let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
+    if colon != 0 {
+        other = colon + 1;
+    }
+    let vtable = platform::read_u32(this) as usize;
+    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own_colon = abi_call2!(0x802E_1C40, own, 0x3A) as usize;
+    abi_call2!(0x802E_1AB4, own_colon + 1, other) == 0
+}
+
+/// Copies one source position into every live rider of the owner and into the
+/// owner itself.
+///
+/// The owner and the source pointer are the routine's two incoming arguments,
+/// `r3` and `r4`.
+///
+/// # Original
+/// - Ghidra: `FUN_806eee20` at `0x806EEE20` (200 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806eee20_FUN_806eee20.c`
+/// - Removed: the modelled `_savegpr_26` prologue call (`0x802DCD70`) and the
+///   `_restgpr_26` epilogue call (`0x802DCDBC`). The prologue `bl` returns no
+///   value; `mr r26,r3` / `mr r27,r4` right after it are the owner and the
+///   source, and the epilogue `bl` passes nothing (`void` routine). The former
+///   `call_u64` split (high = owner, low = source) is replaced by the two
+///   parameters; the resulting values are unchanged.
+///
+/// # Arguments
+/// - `owner`: the actor whose riders are moved, incoming `r3`.
+/// - `source`: the three-word position, incoming `r4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xAC`/`+0xB0`/`+0xB4` on the owner and on every handle that
+/// resolves through `0x80162D00` and reports state `0x8082CB04`.
+///
+/// # Safety
+/// `owner` and `source` must be live; the handle array at `owner + 0x398` must
+/// hold `owner + 0x394` readable entries and every resolved rider must be
+/// readable.
+///
+/// # Confidence
+/// medium - the loop, the three stores and the state test are literal; the
+/// identity of `0x8082CB04` is `// inferred:` from the sibling usage in this
+/// module.
+pub unsafe fn fn_806eee20(owner: usize, source: usize) {
+    let position = [
+        platform::read_u32(source),
+        platform::read_u32(source + 4),
+        platform::read_u32(source + 8),
+    ];
+
+    let count = platform::read_i32(owner + 0x394);
+    let mut handles = owner + 0x398;
+    let mut index = 0;
+    while index < count {
+        let rider = abi_call1!(0x8016_2D00, platform::read_u32(handles)) as usize;
+        if rider != 0 && actor_state_is(rider, crate::platform::rel(0x8082_CB04)) {
+            platform::write_u32(rider + 0xAC, position[0]);
+            platform::write_u32(rider + 0xB0, position[1]);
+            platform::write_u32(rider + 0xB4, position[2]);
+        }
+        handles += 4;
+        index += 1;
+    }
+    platform::write_u32(owner + 0xAC, position[0]);
+    platform::write_u32(owner + 0xB0, position[1]);
+    platform::write_u32(owner + 0xB4, position[2]);
+}
+
+/// Builds the `daLineTrain_c` cart chain from a spawn descriptor.
+///
+/// # Original
+/// - Ghidra: `FUN_806eeca0` at `0x806E_ECA0` (384 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/806eeca0_FUN_806eeca0.c`
+///
+/// # Arguments
+/// * `this` - live descriptor: `+0x00..+0x08` spawn position, `+0x0C`/`+0x10`
+///   two payload words, `+0x14`/`+0x16` the spacing span and child count,
+///   `+0x18`/`+0x1C`/`+0x1E`/`+0x20`/`+0x24` the remaining record fields and
+///   `+0x28` the owner forwarded to `0x80064680`.
+///
+/// # Returns
+/// The first word of the allocated chain object. Ghidra prints `void`, but the
+/// tail loads `*object` into `r3` before the `_restgpr` helper.
+///
+/// # Side effects
+/// Allocates one `0x116` object plus `count` `0x115` children, copies the
+/// spawn position into `+0xAC..+0xB4`, stores the count at `+0x394` and each
+/// child's first word at `+0x398 + i*4`.
+///
+/// # Safety
+/// `this` must be readable for `0x2C` bytes and the resource system live.
+///
+/// # Confidence
+/// high - both `0x80064680` argument sets, every offset and the `0x806ee8f0`
+/// record layout are literal. The `psq_st`/`ldexpf` block is the GQR0 guard
+/// (`0x807C_BFCC` = 0.0, `0x807C_BFD0` = 4.0 are staged into `f30`/`f31` but
+/// their only stores are overwritten before the call), so it is dropped. The
+/// spacing step is the low half of `divw` then `extsh`; `checked_div` keeps the
+/// zero-divisor case from panicking even though the loop would not run.
+pub unsafe fn fn_806eeca0(this: usize) -> u32 {
+    let span = platform::read_u16(this + 0x14) as i16 as i32;
+    let count = platform::read_u16(this + 0x16) as i16 as i32;
+    let step = span.checked_div(count).unwrap_or(0) as i16 as i32;
+    // observed: `rlwinm r0,r5,1,31,31` is always zero, so `add` + `srawi`
+    // folds to an arithmetic `>> 1`.
+    let half = span >> 1;
+
+    let object = abi_call6!(0x8006_4680, 0x116, this + 0x28, 0, 0, 0, 0) as usize;
+    platform::write_u32(object + 0x394, count as u32);
+    platform::write_f32(object + 0xAC, platform::read_f32(this));
+    platform::write_f32(object + 0xB0, platform::read_f32(this + 4));
+    platform::write_f32(object + 0xB4, platform::read_f32(this + 8));
+
+    let mut offset = 0i32;
+    let mut index = 0i32;
+    // observed: the bound is re-read from `+0x394` each iteration.
+    while index < platform::read_i32(object + 0x394) {
+        let child = abi_call6!(0x8006_4680, 0x115, this + 0x28, 0x400, this, 0, 0) as usize;
+        // observed: `[u8; 0x20]` written with the big-endian helpers so the
+        // reader `0x806ee8f0` sees the same byte order on any host.
+        let mut record = crate::platform::GuestLocal::new( [0u8; 0x20]);
+        let rec = record.as_mut_ptr() as usize;
+        platform::write_u32(rec, index as u32);
+        platform::write_u32(rec + 0x04, platform::read_u32(this + 0x0C));
+        platform::write_u32(rec + 0x08, platform::read_u32(this + 0x10));
+        platform::write_u16(rec + 0x0C, (offset - half) as u16);
+        platform::write_u32(rec + 0x10, platform::read_u32(this + 0x18));
+        platform::write_u16(rec + 0x14, platform::read_u16(this + 0x1C));
+        platform::write_u16(rec + 0x16, platform::read_u16(this + 0x1E));
+        platform::write_u32(rec + 0x18, platform::read_u32(this + 0x20));
+        platform::write_u32(rec + 0x1C, platform::read_u32(this + 0x24));
+        fn_806ee8f0(child, rec);
+        offset += step;
+        platform::write_u32(
+            object + 0x398 + index as usize * 4,
+            platform::read_u32(child),
+        );
+        index += 1;
+    }
+    platform::read_u32(object)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806ef640` at `0x806EF640` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ef640_FUN_806ef640.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806ef640` at `0x806EF640` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ef640_FUN_806ef640.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806ef640(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806ef670` at `0x806EF670` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ef670_FUN_806ef670.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806ef670` at `0x806EF670` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806ef670_FUN_806ef670.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806ef670(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

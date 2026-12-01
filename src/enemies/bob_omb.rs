@@ -1,4 +1,4 @@
-//! `daEnBomhei_c`: 25 functions.
+//! `daEnBomhei_c`: 34 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1506,4 +1506,398 @@ pub unsafe fn fn_80a2a180(actor: usize) {
         .wrapping_add(-0x4000);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((pitch as u16) as i16);
     call1(W123_FN_8008C380, (actor + 0x148) as u32);
+}
+
+
+/// Registers the fourteen `daEnBomhei_c` (Bob-omb) states.
+///
+/// States, in link order: `Walk`, `Sleep`, `Carry`, `Slide`, `Kick`,
+/// `KickBom`, `Wakidashi` (cannon spawn), `Explode`, `Turn`,
+/// `CannonHop_*` (two variants), `AfterIce`, `InIceLump`, `EatOut`.
+/// `Carry` and `EatOut` use a different state vtable and callback and carry an
+/// extra callback word; the other twelve share one vtable/callback pair.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2a350` at `0x80A2A350` (2,748 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2a350_FUN_80a2a350.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates fourteen `fState` records and link nodes, and pushes them onto the
+/// global state list.
+///
+/// # Safety
+/// Writable BSS/data; parameter blocks and name strings must be readable.
+///
+/// # Confidence
+/// high - fourteen distinct `daEnBomhei_c::StateID_*` strings.
+pub unsafe fn register_bomhei_states() {
+    register_state(
+        crate::platform::rel(0x80B6_FB18),
+        crate::platform::rel(0x80B6_FB28),
+        crate::platform::rel(0x80B3_B3A8),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B1B0),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FB58),
+        crate::platform::rel(0x80B6_FB68),
+        crate::platform::rel(0x80B3_B3C4),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B1D4),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FB98),
+        crate::platform::rel(0x80B6_FBA4),
+        crate::platform::rel(0x80B3_B3E0),
+        crate::platform::rel(0x80B3_B568),
+        crate::platform::rel(0x80B3_B1F8),
+        crate::platform::rel(0x80A2_AE70),
+        Some(call0_ret_u32(crate::platform::rel(0x80A2_AEE0))),
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FBD8),
+        crate::platform::rel(0x80B6_FBE8),
+        crate::platform::rel(0x80B3_B3FC),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B21C),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FC18),
+        crate::platform::rel(0x80B6_FC28),
+        crate::platform::rel(0x80B3_B418),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B240),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FC58),
+        crate::platform::rel(0x80B6_FC68),
+        crate::platform::rel(0x80B3_B434),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B264),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FC98),
+        crate::platform::rel(0x80B6_FCA8),
+        crate::platform::rel(0x80B3_B458),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B288),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FCD8),
+        crate::platform::rel(0x80B6_FCE8),
+        crate::platform::rel(0x80B3_B478),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B2AC),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FD18),
+        crate::platform::rel(0x80B6_FD28),
+        crate::platform::rel(0x80B3_B498),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B2D0),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FD58),
+        crate::platform::rel(0x80B6_FD68),
+        crate::platform::rel(0x80B3_B4B4),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B2F4),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FD98),
+        crate::platform::rel(0x80B6_FDA8),
+        crate::platform::rel(0x80B3_B4DC),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B318),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FDD8),
+        crate::platform::rel(0x80B6_FDE8),
+        crate::platform::rel(0x80B3_B504),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B33C),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FE18),
+        crate::platform::rel(0x80B6_FE28),
+        crate::platform::rel(0x80B3_B528),
+        crate::platform::rel(0x80B3_B59C),
+        crate::platform::rel(0x80B3_B360),
+        crate::platform::rel(0x80A2_AE10),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_FE58),
+        crate::platform::rel(0x80B6_FE64),
+        crate::platform::rel(0x80B3_B548),
+        crate::platform::rel(0x80B3_B568),
+        crate::platform::rel(0x80B3_B384),
+        crate::platform::rel(0x80A2_AE70),
+        Some(call0_ret_u32(crate::platform::rel(0x80A2_AED0))),
+    );
+}
+
+/// Deleting destructor of the `daEnBomhei_c` state skeleton.
+///
+/// Same guard/teardown shape as the other skeletons in this file:
+/// `0x8015F800(state, 0)` clears the record and a positive `mode` also releases
+/// the storage through `0x802B9280`. `register_bomhei_states` passes this
+/// address as the destructor of eleven of its fourteen records.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2ae10` at `0x80A2AE10` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2ae10_FUN_80a2ae10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the state record being destroyed; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - the guard and both calls are literal.
+pub unsafe fn fn_80a2ae10(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Second deleting destructor of the same skeleton, 4 bytes longer.
+///
+/// The printed body is identical to [`fn_80a2ae10`]; the size difference is
+/// alignment padding. This is the destructor of the three records whose
+/// fourth argument is `0x80B3B568` (including `Carry`).
+///
+/// # Original
+/// - Ghidra: `FUN_80a2ae70` at `0x80A2AE70` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2ae70_FUN_80a2ae70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the state record being destroyed; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - same literal sequence as [`fn_80a2ae10`].
+pub unsafe fn fn_80a2ae70(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Returns the shared `main.dol` word `0x80358104`.
+///
+/// The same word is produced by the other skeletons' first constant producer,
+/// so it names no individual class.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2aed0` at `0x80A2AED0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2aed0_FUN_80a2aed0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80358104`, the same word on every call.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80a2aed0() -> u32 {
+    DAT_80358104 as u32
+}
+
+/// Returns the constant `0x80352DB4` (`main.dol`).
+///
+/// `register_bomhei_states` stores this word as the "extra" member of the
+/// `Carry` record, so it is a shared descriptor rather than a per-class one.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2aee0` at `0x80A2AEE0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2aee0_FUN_80a2aee0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80352DB4`, the same word on every call.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80a2aee0() -> u32 {
+    W92_STATE_80352DB4
+}
+
+/// Walks the `+0x30` owner chain of the `daEnBomhei_c` state skeleton.
+///
+/// Five unrolled steps invoke the `+0xC` slot of `owner = *(object + 0x30)`;
+/// when all five report zero the function re-enters on the fifth owner itself
+/// (`// observed:` the export recurses on the checked object, not on a sixth
+/// link). Same algorithm as [`fn_80a54dc0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a2afd0` at `0x80A2AFD0` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2afd0_FUN_80a2afd0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: first object of the chain.
+///
+/// # Returns
+/// The last object whose owner still reported zero, or the recursive result.
+///
+/// # Side effects
+/// Invokes the `+0xC` predicate of every owner visited.
+///
+/// # Safety
+/// Every owner and its vtable must be valid until the walk leaves it.
+///
+/// # Confidence
+/// medium - the five steps and the recursion are literal; the slot argument is
+/// inferred from the live `r3`.
+pub unsafe fn fn_80a2afd0(object: usize) -> usize {
+    let mut current = object;
+    let mut step = 0;
+    while step < 5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        // inferred: the +0xC slot takes the owner in r3.
+        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+            return current;
+        }
+        step += 1;
+        if step == 5 {
+            // observed: the export re-enters on the fifth owner itself.
+            return fn_80a2afd0(owner);
+        }
+        current = owner;
+    }
+    current
+}
+
+/// Compares the `daEnBomhei_c` skeleton object's `:`-suffixed name with a
+/// candidate.
+///
+/// Both strings are trimmed at their first `:` (`0x3A`) by `0x802E1C40`; the
+/// object's own name comes from its `+0x20` vtable slot and the two suffixes
+/// are compared with `0x802E1AB4`. Same trim-then-compare shape as
+/// [`fn_80a54ea0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a2b0b0` at `0x80A2B0B0` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2b0b0_FUN_80a2b0b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: object whose `+0x20` vtable slot supplies its name.
+/// - `name`: candidate `char*`.
+///
+/// # Returns
+/// `true` when the two suffixes compare equal.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the object's vtable valid.
+///
+/// # Confidence
+/// medium - the shape is literal; the two `main.dol` callee roles are inferred.
+pub unsafe fn fn_80a2b0b0(object: usize, name: usize) -> bool {
+    let mut suffix = name;
+    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    if colon != 0 {
+        suffix = colon as usize + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
+    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+
+    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+}
+
+/// First argument-swapping forwarder of the `daEnBomhei_c` skeleton.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2b170` at `0x80A2B170` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2b170_FUN_80a2b170.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - only the argument reshuffle is certain.
+pub unsafe fn fn_80a2b170(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second forwarder of the same skeleton, identical to [`fn_80a2b170`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a2b1a0` at `0x80A2B1A0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2b1a0_FUN_80a2b1a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a2b170`].
+pub unsafe fn fn_80a2b1a0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

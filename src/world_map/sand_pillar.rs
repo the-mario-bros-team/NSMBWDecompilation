@@ -1,4 +1,4 @@
-//! `daWmSandPillar_c`: 19 functions.
+//! `daWmSandPillar_c`: 25 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -927,4 +927,370 @@ pub unsafe fn fn_80778880(this: usize) {
 
     let index = (platform::read_u32(this + 4) & 0xFF) as usize * 4;
     platform::write_f32(this + 0xE0, platform::read_f32(crate::platform::rel(0x807C_F534) + index)); // 2.0
+}
+
+
+/// Registers the nine `daWmSandPillar_c` states and their tuning block.
+///
+/// The states are `Ready`, `Bottom`, `MoveRe...`, `MoveUp`, `TopWai...`,
+/// `MoveDo...`, a second `Bottom`, a second `TopWai...` and a third
+/// `TopWai...`. All descriptors use the state vtable `0x80817D48`, the
+/// destructor `0x80779380`, and nine-word parameter blocks from `0x80817AA0`
+/// to `0x80817BC0` (stride `0x24`).
+///
+/// Before the registrations the function copies four tuning words into
+/// `0x808177FC..0x80817810` and pushes the class-name node whose callback is
+/// the unexported `0x80779360`; after that node it copies one more word into
+/// `0x8083294C`.
+///
+/// # Original
+/// `FUN_80778C20`, `0x80778C20`, 1856 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80778c20_FUN_80778c20.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies five configuration words, builds nine state descriptors at
+/// `0x80832960..0x80832B60`, and pushes ten registry nodes.
+///
+/// # Safety
+/// The REL data/BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - all nine names, parameter blocks, vtable and config words are
+/// explicit; only the role of `0x80779360` is unknown.
+pub unsafe fn fn_80778c20() {
+    platform::write_u32(crate::platform::rel(0x8081_77FC), platform::read_u32(0x8042_CF6C));
+    platform::write_u32(crate::platform::rel(0x8081_7808), platform::read_u32(crate::platform::rel(0x807C_F588)));
+    platform::write_u32(crate::platform::rel(0x8081_780C), platform::read_u32(crate::platform::rel(0x807C_F58C)));
+    platform::write_u32(crate::platform::rel(0x8081_7810), platform::read_u32(crate::platform::rel(0x807C_F590)));
+
+    // unknown: 0x80779360 has no exported function body; it is the class-name
+    // node callback and receives `(0, 0xFFFFFFFF)` on teardown.
+    fn_80600160(0, crate::platform::rel(0x8077_9360), crate::platform::rel(0x8083_2940));
+    platform::write_u32(crate::platform::rel(0x8083_294C), platform::read_u32(0x8042_CF84));
+
+    register_state_desc(
+        crate::platform::rel(0x8083_2960),
+        crate::platform::rel(0x8081_7BE8),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7AA0),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_2950),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_29A0),
+        crate::platform::rel(0x8081_7C08),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7AC4),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_2990),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_29E0),
+        crate::platform::rel(0x8081_7C30),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7AE8),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_29D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2A20),
+        crate::platform::rel(0x8081_7C54),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7B0C),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_2A10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2A60),
+        crate::platform::rel(0x8081_7C78),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7B30),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_2A50),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2AA0),
+        crate::platform::rel(0x8081_7C9C),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7B54),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_2A90),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2AE0),
+        crate::platform::rel(0x8081_7CC0),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7B78),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_2AD0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2B20),
+        crate::platform::rel(0x8081_7CEC),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7B9C),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_2B10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2B60),
+        crate::platform::rel(0x8081_7D18),
+        crate::platform::rel(0x8081_7D48),
+        crate::platform::rel(0x8081_7BC0),
+        crate::platform::rel(0x8077_9380),
+        crate::platform::rel(0x8083_2B50),
+    );
+}
+
+/// Destroys one registered `daWmSandPillar_c` state object.
+///
+/// # Original
+/// `FUN_80779380`, `0x80779380`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80779380_FUN_80779380.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - every sand-pillar state registration names this callback.
+pub unsafe fn fn_80779380(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Inserts `item` into a singly linked list head stored at `+0x0C`.
+///
+/// Probes the candidate through its own vtable slot `+0x0C`. When that predicate
+/// returns `0` the candidate is accepted: it is stored at `owner + 0x0C` and the
+/// *link* address `owner + 4` is returned so the caller can splice it. A
+/// non-zero predicate result rejects the candidate and returns null.
+///
+/// # Original
+/// - Ghidra: `FUN_80778a50` at `0x80778A50` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/80778a50_FUN_80778a50.c`
+///
+/// # Arguments
+/// * `owner` - node whose `+0x0C` slot receives the accepted candidate.
+/// * `item` - candidate object; its vtable lives at offset `0`, slot `+0x0C` is
+///   the acceptance predicate.
+///
+/// # Returns
+/// `owner + 4` when `item` is accepted, `0` otherwise.
+///
+/// # Side effects
+/// Calls `item`'s vtable slot `+0x0C` and, on acceptance, writes `item` to
+/// `owner + 0x0C`.
+///
+/// # Safety
+/// `item` must point to a live object whose vtable has a valid slot `+0x0C`;
+/// `owner` must be writable at `+0x0C`.
+///
+/// # Confidence
+/// high - `lwz r12,0x0(r31)` / `lwz r12,0xc(r12)` / `bcctr`, the `cmpwi` of the
+/// result, the `stw r31,0xc(r30)` and the two return values (`addi r3,r30,4`
+/// versus `li r3,0`) are all explicit in the raw words.
+pub unsafe fn fn_80778a50(owner: usize, item: usize) -> usize {
+    if vmethod0(item, 0xC) == 0 {
+        platform::write_u32(owner + 0xC, item as u32);
+        owner + 4
+    } else {
+        0
+    }
+}
+
+/// Starts the sand-pillar effect on both effect objects.
+///
+/// # Original
+/// - Ghidra: `FUN_807789A0` at `0x807789A0` (176 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807789a0_FUN_807789a0.c`
+///
+/// # Arguments
+/// * `this` - `daWmSandPillar_c` actor; model `+0x1AC`, effect objects
+///   `+0x260` and `+0x388`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds the `ef_cobSandPillar` handle from the `+0x1AC` model, derives a
+/// 12-byte placement record, then calls the `+0xA0` virtual on both effect
+/// objects with `Wm_cs_sandpillar01` and `Wm_cs_sandpillar02`.
+///
+/// # Safety
+/// `this` must be live and both effect objects must expose a vtable at their
+/// own address.
+///
+/// # Confidence
+/// high - all three strings and the three call targets are explicit; the two
+/// `+0xA0` slots are reached through the load-and-call form because the vtable
+/// pointer sits at `+0x260`/`+0x388`, not at offset 0.
+pub unsafe fn fn_807789a0(this: usize) {
+    let mut handle = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, this + 0x1AC)]);
+    let name = abi_call2!(
+        0x8016_4F00,
+        handle.as_mut_ptr() as u32,
+        crate::platform::rel(0x8081_7848u32) // "ef_cobSandPillar"
+    );
+    let mut placement = crate::platform::GuestLocal::new( [0u32; 3]); // 12-byte stack record
+    abi_call3!(
+        0x8016_8230,
+        this + 0x1AC,
+        name,
+        placement.as_mut_ptr() as u32
+    );
+
+    let first = this + 0x260;
+    let first_spawn = ptr_at(ptr_at(first) + 0xA0);
+    abi_call6!(
+        first_spawn,
+        first,
+        crate::platform::rel(0x8081_785Cu32), // "Wm_cs_sandpillar01"
+        0,
+        placement.as_mut_ptr() as u32,
+        0,
+        0
+    );
+
+    let second = this + 0x388;
+    let second_spawn = ptr_at(ptr_at(second) + 0xA0);
+    abi_call6!(
+        second_spawn,
+        second,
+        crate::platform::rel(0x8081_7870u32), // "Wm_cs_sandpillar02"
+        0,
+        placement.as_mut_ptr() as u32,
+        0,
+        0
+    );
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80778bc0` at `0x80778BC0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80778bc0_FUN_80778bc0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80778bc0` at `0x80778BC0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80778bc0_FUN_80778bc0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80778bc0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80778bf0` at `0x80778BF0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80778bf0_FUN_80778bf0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80778bf0` at `0x80778BF0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80778bf0_FUN_80778bf0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80778bf0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

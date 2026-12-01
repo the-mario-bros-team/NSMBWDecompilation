@@ -1,4 +1,4 @@
-//! `dCollectionCoinDate_c`: 10 functions.
+//! `dCollectionCoinDate_c`: 15 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -541,4 +541,313 @@ pub unsafe fn fn_80609260(this: usize) -> bool {
     abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x807D_2A48u32), this + 0x268, 4);
     abi_call4!(0x800C_8DD0, this + 0x70, crate::platform::rel(0x807D_2A68u32), this + 0x278, 1);
     true
+}
+
+
+// ---------------------------------------------------------------------------
+// State-table example: dCollectionCoinDate_c (0x80609B70)
+// ---------------------------------------------------------------------------
+
+/// Registers the three `dCollectionCoinDate_c` state objects.
+///
+/// The strings in the C name the class and three states abbreviated `O`, `N`,
+/// and `E`. Each state object is 0x30 bytes: a name vtable plus nine data
+/// words. All three link to callback `0x80609E70`. The function also initialises the
+/// shared data words at `0x807D294C`/`0x807D2958..0x807D2960` and the node at
+/// `0x808231E0`.
+///
+/// # Original
+/// `FUN_80609B70`, `0x80609B70`, 636 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80609b70_FUN_80609b70.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes REL data (`0x807D294C`, `0x807D2958..0x807D2960`) and three BSS state
+/// objects (`0x80823200`, `0x80823240`, `0x80823280`), then calls
+/// [`fn_80600160`] for each. Calls `0x8015F7C0` to build each name object.
+///
+/// # Safety
+/// Run once after the registry head is initialised and the REL data is
+/// readable.
+///
+/// # Confidence
+/// high - the three state strings, data addresses, and store sequence are
+/// explicit.
+pub unsafe fn fn_80609b70() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; omitted.
+    // unknown: 0x8042CF6C/0x8042CF84 are main.dol globals copied into the REL
+    // state table; 0x807C680C..0x807C6814 are REL data words.
+    platform::write_u32(crate::platform::rel(0x807D_294C), platform::read_u32(0x8042_CF6C));
+    platform::write_u32(crate::platform::rel(0x807D_2958), platform::read_u32(crate::platform::rel(0x807C_680C)));
+    platform::write_u32(crate::platform::rel(0x807D_295C), platform::read_u32(crate::platform::rel(0x807C_6810)));
+    platform::write_u32(crate::platform::rel(0x807D_2960), platform::read_u32(crate::platform::rel(0x807C_6814)));
+
+    // The class-name node uses callback 0x80609E50 and context 0.
+    fn_80600160(0, crate::platform::rel(0x8060_9E50), crate::platform::rel(0x8082_31E0));
+
+    // State "O" at 0x80823200.
+    let o1 = platform::read_u32(crate::platform::rel(0x807D_2BF0));
+    let o2 = platform::read_u32(crate::platform::rel(0x807D_2BF4));
+    let o3 = platform::read_u32(crate::platform::rel(0x807D_2BF8));
+    let o4 = platform::read_u32(crate::platform::rel(0x807D_2BFC));
+    let o5 = platform::read_u32(crate::platform::rel(0x807D_2C00));
+    let o6 = platform::read_u32(crate::platform::rel(0x807D_2C04));
+    let o7 = platform::read_u32(crate::platform::rel(0x807D_2C08));
+    let o8 = platform::read_u32(crate::platform::rel(0x807D_2C0C));
+    let o9 = platform::read_u32(crate::platform::rel(0x807D_2C10));
+
+    platform::write_u32(crate::platform::rel(0x8082_31EC), platform::read_u32(0x8042_CF84));
+    abi_call2!(0x8015_F7C0, crate::platform::rel(0x8082_3200u32), crate::platform::rel(0x807D_2C5Cu32));
+    platform::write_u32(crate::platform::rel(0x8082_3200), crate::platform::rel(0x807D_2CD4));
+    platform::write_u32(crate::platform::rel(0x8082_320C), o7);
+    platform::write_u32(crate::platform::rel(0x8082_3210), o8);
+    platform::write_u32(crate::platform::rel(0x8082_3214), o9);
+    platform::write_u32(crate::platform::rel(0x8082_3218), o4);
+    platform::write_u32(crate::platform::rel(0x8082_321C), o5);
+    platform::write_u32(crate::platform::rel(0x8082_3220), o6);
+    platform::write_u32(crate::platform::rel(0x8082_3224), o1);
+    platform::write_u32(crate::platform::rel(0x8082_3228), o2);
+    platform::write_u32(crate::platform::rel(0x8082_322C), o3);
+    fn_80600160(crate::platform::rel(0x8082_3200), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_31F0));
+
+    // State "N" at 0x80823240.
+    let n1 = platform::read_u32(crate::platform::rel(0x807D_2C14));
+    let n2 = platform::read_u32(crate::platform::rel(0x807D_2C18));
+    let n3 = platform::read_u32(crate::platform::rel(0x807D_2C1C));
+    let n4 = platform::read_u32(crate::platform::rel(0x807D_2C20));
+    let n5 = platform::read_u32(crate::platform::rel(0x807D_2C24));
+    let n6 = platform::read_u32(crate::platform::rel(0x807D_2C28));
+    let n7 = platform::read_u32(crate::platform::rel(0x807D_2C2C));
+    let n8 = platform::read_u32(crate::platform::rel(0x807D_2C30));
+    let n9 = platform::read_u32(crate::platform::rel(0x807D_2C34));
+
+    abi_call2!(0x8015_F7C0, crate::platform::rel(0x8082_3240u32), crate::platform::rel(0x807D_2C88u32));
+    platform::write_u32(crate::platform::rel(0x8082_3240), crate::platform::rel(0x807D_2CD4));
+    platform::write_u32(crate::platform::rel(0x8082_324C), n7);
+    platform::write_u32(crate::platform::rel(0x8082_3250), n8);
+    platform::write_u32(crate::platform::rel(0x8082_3254), n9);
+    platform::write_u32(crate::platform::rel(0x8082_3258), n4);
+    platform::write_u32(crate::platform::rel(0x8082_325C), n5);
+    platform::write_u32(crate::platform::rel(0x8082_3260), n6);
+    platform::write_u32(crate::platform::rel(0x8082_3264), n1);
+    platform::write_u32(crate::platform::rel(0x8082_3268), n2);
+    platform::write_u32(crate::platform::rel(0x8082_326C), n3);
+    fn_80600160(crate::platform::rel(0x8082_3240), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_3230));
+
+    // State "E" at 0x80823280.
+    let e1 = platform::read_u32(crate::platform::rel(0x807D_2C38));
+    let e2 = platform::read_u32(crate::platform::rel(0x807D_2C3C));
+    let e3 = platform::read_u32(crate::platform::rel(0x807D_2C40));
+    let e4 = platform::read_u32(crate::platform::rel(0x807D_2C44));
+    let e5 = platform::read_u32(crate::platform::rel(0x807D_2C48));
+    let e6 = platform::read_u32(crate::platform::rel(0x807D_2C4C));
+    let e7 = platform::read_u32(crate::platform::rel(0x807D_2C50));
+    let e8 = platform::read_u32(crate::platform::rel(0x807D_2C54));
+    let e9 = platform::read_u32(crate::platform::rel(0x807D_2C58));
+
+    abi_call2!(0x8015_F7C0, crate::platform::rel(0x8082_3280u32), crate::platform::rel(0x807D_2CB0u32));
+    platform::write_u32(crate::platform::rel(0x8082_3280), crate::platform::rel(0x807D_2CD4));
+    platform::write_u32(crate::platform::rel(0x8082_328C), e7);
+    platform::write_u32(crate::platform::rel(0x8082_3290), e8);
+    platform::write_u32(crate::platform::rel(0x8082_3294), e9);
+    platform::write_u32(crate::platform::rel(0x8082_3298), e4);
+    platform::write_u32(crate::platform::rel(0x8082_329C), e5);
+    platform::write_u32(crate::platform::rel(0x8082_32A0), e6);
+    platform::write_u32(crate::platform::rel(0x8082_32A4), e1);
+    platform::write_u32(crate::platform::rel(0x8082_32A8), e2);
+    platform::write_u32(crate::platform::rel(0x8082_32AC), e3);
+    fn_80600160(crate::platform::rel(0x8082_3280), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_3270));
+}
+
+/// Links `item` into the four-byte slot container at `+0xC`.
+///
+/// The item must accept the link protocol: its vtable slot `+0xC` is called
+/// with the item as receiver and must return `0`. On success the item pointer
+/// is stored at `owner + 0xC` and `owner + 4` is returned; otherwise `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_806099a0` at `0x806099a0` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806099a0_FUN_806099a0.c`
+///
+/// # Arguments
+/// * `owner` - the container header; the slot cell is at `owner + 0xC`.
+/// * `item` - candidate object with a vtable at offset 0.
+///
+/// # Returns
+/// `owner + 4` on success, `0` when the item's link test fails.
+///
+/// # Side effects
+/// Writes the item pointer to `owner + 0xC` (success path only) and invokes the
+/// item's virtual slot `+0xC`.
+///
+/// # Safety
+/// `item` must point at a live vtable whose `+0xC` entry accepts a single
+/// receiver argument; `owner` must be writable at `+0xC`.
+///
+/// # Confidence
+/// high - the vtable slot, the `+0xC` store and the two return values are
+/// literal in the raw words.
+pub unsafe fn fn_806099a0(owner: usize, item: usize) -> usize {
+    // observed: r3 = item for the virtual call; the result is compared to 0.
+    if vmethod0(item, 0xC) == 0 {
+        platform::write_u32(owner + 0xC, item as u32);
+        owner + 4
+    } else {
+        0
+    }
+}
+
+/// Destroys one `dCollectionCoinDate_c` state descriptor.
+///
+/// Registered by [`fn_80609b70`] as the delete callback of the `OnStageSetup`,
+/// `NowDisp` and `Exit` state objects. Releases the object through
+/// `0x8015F800(this, 0)` and, when the count is positive, returns the storage
+/// to the heap through `0x802B9280`. Always yields `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_80609e70` at `0x80609e70` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80609e70_FUN_80609e70.c`
+///
+/// # Arguments
+/// * `this` - the state descriptor, or `0`.
+/// * `amount` - delete count; the heap release runs only when it is above zero
+///   (signed compare `cmpi cr7,...,0` + `bgt`).
+///
+/// # Returns
+/// `this`, so callers can chain the null test.
+///
+/// # Side effects
+/// The two-argument destructor call `0x8015F800(this, 0)` and, for a positive
+/// count, the heap release `0x802B9280(this)`.
+///
+/// # Safety
+/// A non-null `this` must be a live descriptor accepted by both callees.
+///
+/// # Confidence
+/// high - same shape as the already translated [`fn_8060a040`] plus the extra
+/// `0x8015F800` destructor call; every branch is literal.
+pub unsafe fn fn_80609e70(this: usize, amount: i32) -> usize {
+    if this != 0 {
+        // unknown: 0x8015F800 is the two-argument destructor entry of this family.
+        abi_call2!(0x8015_F800, this, 0);
+        if amount > 0 {
+            // unknown: 0x802B9280 is the heap release entry used by this family.
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80609b10` at `0x80609B10` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80609b10_FUN_80609b10.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80609b10` at `0x80609B10` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80609b10_FUN_80609b10.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80609b10(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80609b40` at `0x80609B40` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80609b40_FUN_80609b40.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80609b40` at `0x80609B40` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80609b40_FUN_80609b40.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80609b40(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

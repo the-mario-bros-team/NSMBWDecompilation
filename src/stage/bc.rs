@@ -4436,11 +4436,13 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
     let half = read_f32(W103_F_73F4);
     let zero = read_f32(W91_F_ZERO);
     let mut top = pos_y;
-    // 0x800740A0: the original's own `0x80073BC0` (f1 = the angle as received,
-    // r3 = actor, r4 = entry, r5 = point, r6 = normal). The Rust port of it in
-    // `game/stage.rs` differs (its segment arm hands `0x80080670` a one-float
-    // probe instead of `[x, point.z, 0]`, and its circle arm works in f64).
-    let probe = crate::platform::guest_fn!(0x8007_3BC0usize, fn(f64, u32, u32, u32, u32) -> u32);
+    // 0x800740A0: `0x80073BC0` (f1 = the angle as received, r3 = actor,
+    // r4 = entry, r5 = point, r6 = normal), in its own frame.
+    let probe = |angle: f64, actor: u32, entry: u32, point: u32, normal: u32| {
+        platform::in_frame(0x8007_3BC0, || unsafe {
+            crate::game::stage::fn_80073bc0(angle as f32, actor as usize, entry as usize, point as usize, normal as usize)
+        })
+    };
     let mut entry = read_u32(W33_G_SCROLL_HEAD) as usize;
     while entry != 0 {
         if platform::call4(W101_ACTOR_FILTER, entry as u32, actor as u32, token, 2) != 0
@@ -4616,14 +4618,13 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
     let push = read_f32(SDA2_BASE - 0x7380);
     let one = read_f32(W91_F_ONE);
     let mut x = pos_x;
-    // 0x80074C0C: the original's own `0x80074470` (f1 = the angle, r3 = actor,
-    // r4 = entry, r5 = lane, r6 = point, r7 = out). The Rust port of it in
-    // `game/stage.rs` differs: it hands `0x80080670` the actor in r3 where the
-    // original passes the entry (circle and segment arms), reads the `+0xE0`
-    // tag as the byte at `+0xE0` where the original sign-extends the word's
-    // low byte (`+0xE3`), and keeps the circle arm's radius in f64 without
-    // resetting it to `0.0f` per step.
-    let solve = crate::platform::guest_fn!(0x8007_4470usize, fn(f64, u32, u32, u32, u32, u32) -> u32);
+    // 0x80074C0C: `0x80074470` (f1 = the angle, r3 = actor, r4 = entry,
+    // r5 = lane, r6 = point, r7 = out), in its own frame.
+    let solve = |angle: f64, actor: u32, entry: u32, lane: u32, point: u32, out: u32| {
+        platform::in_frame(0x8007_4470, || unsafe {
+            crate::game::stage::fn_80074470(angle, actor as usize, entry as usize, lane, point as usize, out as usize)
+        })
+    };
     let mut item = read_u32(W33_G_SCROLL_HEAD) as usize;
     while item != 0 {
         if platform::call4(W101_ACTOR_FILTER, item as u32, actor as u32, token, lane & 0xff) != 0 {

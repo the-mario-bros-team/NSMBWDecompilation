@@ -1,4 +1,4 @@
-//! `daEnBossKameck_c`: 15 functions.
+//! `daEnBossKameck_c`: 45 functions.
 //!
 //! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -728,4 +728,825 @@ pub unsafe fn fn_80c1df40(a: usize, b: usize) {
     let tmp = platform::read_u32(a);
     platform::write_u32(a, platform::read_u32(b));
     platform::write_u32(b, tmp);
+}
+
+
+/// Allocates `0x1238` bytes and constructs the actor.
+///
+/// `// observed:` the allocation result is tested for null and the constructor
+/// [`fn_80c1c740`] runs only on success. The export prints the constructor with
+/// no argument, but the receiver is the freshly allocated object.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c1c690`, address `0x80C1C690`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c1c690_FUN_80c1c690.c`.
+///
+/// # Arguments
+/// None.
+///
+/// # Side effects
+/// Allocates `0x1238` bytes through `0x801628C0` and initializes the object.
+///
+/// # Safety
+/// The runtime allocator must be ready.
+///
+/// # Confidence
+/// medium - allocation and guard are literal; the dropped receiver of
+/// `FUN_80c1c740` is reconstructed as the allocated object.
+pub unsafe fn fn_80c1c690() {
+    let this = platform::call1(0x8016_28C0, 0x1238) as usize;
+    if this != 0 {
+        fn_80c1c740(this);
+    }
+}
+
+/// Resolves five `+0x30` links and recurses on the sixth.
+///
+/// See [`fn_80c18390`] for the shared shape.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c213c0`, address `0x80C213C0`, size 224 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c213c0_FUN_80c213c0.c`.
+///
+/// # Arguments
+/// * `node` - first object of the chain.
+///
+/// # Returns
+/// The first object whose probe returned nonzero, or the recursive result.
+///
+/// # Side effects
+/// Five virtual calls per body; one recursive body when all probes fail.
+///
+/// # Safety
+/// Every `+0x30` link must be readable and hold a valid vtable pointer.
+///
+/// # Confidence
+/// high - the body matches the translated [`fn_80c18390`] after relocation.
+pub unsafe fn fn_80c213c0(node: usize) -> usize {
+    let mut current = node;
+    let mut probes = 0;
+    while probes < 4 {
+        if chain_probe(current) != 0 {
+            return current;
+        }
+        current = platform::read_u32(current + 0x30) as usize;
+        probes += 1;
+    }
+    if chain_probe(current) != 0 {
+        current
+    } else {
+        fn_80c213c0(platform::read_u32(current + 0x30) as usize)
+    }
+}
+
+/// Compares the `:` suffix of an object name with a candidate suffix.
+///
+/// See [`fn_80c18470`] for the shared shape.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c214a0`, address `0x80C214A0`, size 136 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c214a0_FUN_80c214a0.c`.
+///
+/// # Arguments
+/// * `object` - object whose vtable slot `+0x20` returns its name string.
+/// * `name` - candidate `C` string.
+///
+/// # Returns
+/// `true` when the two suffixes compare equal.
+///
+/// # Side effects
+/// One virtual call and two string scans.
+///
+/// # Safety
+/// `object` must hold a valid vtable and `name` must be a readable C string.
+///
+/// # Confidence
+/// medium - `0x802E1C40`/`0x802E1AB4` are named from their calling shape only.
+pub unsafe fn fn_80c214a0(object: usize, name: usize) -> bool {
+    let mut rhs = name;
+    let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
+    if colon != 0 {
+        rhs = colon + 1;
+    }
+
+    let lhs_text = vcall1(object, 0x20, object as u32) as usize;
+    let lhs_colon = platform::call2(0x802E_1C40, lhs_text as u32, 0x3A) as usize;
+    platform::call2(0x802E_1AB4, (lhs_colon + 1) as u32, rhs as u32) == 0
+}
+
+/// Clears an object through the base teardown, then releases it if asked.
+///
+/// Same shape as [`fn_80c09cc0`].
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c21180`, address `0x80C21180`, size 92 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c21180_FUN_80c21180.c`.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80c0df20`] after relocation.
+pub unsafe fn fn_80c21180(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
+///
+/// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
+/// bytes before the `0x15C8`-byte actor constructor [`fn_80c215c0`]; the second
+/// half [`fn_80c21590`] is `0x30` bytes further on.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c21560`, address `0x80C21560`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c21560_FUN_80c21560.c`.
+///
+/// # Arguments
+/// * `param_1` - state object base; `r12` receives `param_1 + 0x18`.
+/// * `param_2` - forwarded destructor argument; the C passes it twice.
+///
+/// # Side effects
+/// Reads the descriptor at `param_1 + 0x18` and dispatches it with `param_2`
+/// as the receiver.
+///
+/// # Safety
+/// `param_1 + 0x18` must hold a live `{self_adjust, index, table}`
+/// descriptor and `param_2`'s vtable chain must be live.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
+/// `bl 0x802DCBFC` are the entire body.
+pub unsafe fn fn_80c21560(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
+///
+/// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
+/// bytes before the `0x15C8`-byte actor constructor [`fn_80c215c0`]; the first
+/// half [`fn_80c21560`] is `0x30` bytes earlier.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c21590`, address `0x80C21590`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c21590_FUN_80c21590.c`.
+///
+/// # Arguments
+/// * `param_1` - state object base; `r12` receives `param_1 + 0x24`.
+/// * `param_2` - forwarded destructor argument; the C passes it twice.
+///
+/// # Side effects
+/// Reads the descriptor at `param_1 + 0x24` and dispatches it with `param_2`
+/// as the receiver.
+///
+/// # Safety
+/// `param_1 + 0x24` must hold a live `{self_adjust, index, table}`
+/// descriptor and `param_2`'s vtable chain must be live.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
+/// `bl 0x802DCBFC` are the entire body.
+pub unsafe fn fn_80c21590(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+/// Returns the opaque state word `0x80358804`.
+///
+/// `// inferred:` first entry of the sixteen-body run at
+/// `0x80C211E0..0x80C212D0`. No decompiled caller and no relocation in this
+/// module names the slot, so the owning registrar stays unknown. See
+/// [`fn_80c211e0`] for the run's common shape.
+///
+/// # Original
+/// - Ghidra: `FUN_80c211e0` at `0x80C211E0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c211e0_FUN_80c211e0.c`
+///
+/// # Returns
+/// `0x80358804`, an opaque `main.dol`-range word the export never
+/// dereferences.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return and the 12-byte size matches
+/// `functions.tsv`.
+pub unsafe fn fn_80c211e0() -> u32 {
+    0x8035_8804
+}
+
+/// Returns the opaque state word `0x803576F4`.
+///
+/// `// inferred:` second entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c211f0` at `0x80C211F0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c211f0_FUN_80c211f0.c`
+///
+/// # Returns
+/// `0x803576F4`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c211f0() -> u32 {
+    0x8035_76F4
+}
+
+/// Returns the opaque state word `0x80358604`.
+///
+/// `// inferred:` third entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21200` at `0x80C21200` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21200_FUN_80c21200.c`
+///
+/// # Returns
+/// `0x80358604`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21200() -> u32 {
+    0x8035_8604
+}
+
+/// Returns the opaque state word `0x803577F4`.
+///
+/// `// inferred:` fourth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21210` at `0x80C21210` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21210_FUN_80c21210.c`
+///
+/// # Returns
+/// `0x803577F4`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21210() -> u32 {
+    0x8035_77F4
+}
+
+/// Returns the opaque state word `0x803577B4`.
+///
+/// `// inferred:` fifth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21220` at `0x80C21220` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21220_FUN_80c21220.c`
+///
+/// # Returns
+/// `0x803577B4`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21220() -> u32 {
+    0x8035_77B4
+}
+
+/// Returns the opaque state word `0x80357734`.
+///
+/// `// inferred:` sixth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21230` at `0x80C21230` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21230_FUN_80c21230.c`
+///
+/// # Returns
+/// `0x80357734`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21230() -> u32 {
+    0x8035_7734
+}
+
+/// Returns the opaque state word `0x80358504`.
+///
+/// `// inferred:` seventh entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21240` at `0x80C21240` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21240_FUN_80c21240.c`
+///
+/// # Returns
+/// `0x80358504`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21240() -> u32 {
+    0x8035_8504
+}
+
+/// Returns the opaque state word `0x80358444`.
+///
+/// `// inferred:` eighth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21250` at `0x80C21250` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21250_FUN_80c21250.c`
+///
+/// # Returns
+/// `0x80358444`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21250() -> u32 {
+    0x8035_8444
+}
+
+/// Returns the opaque state word `0x80358404`.
+///
+/// `// inferred:` ninth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21260` at `0x80C21260` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21260_FUN_80c21260.c`
+///
+/// # Returns
+/// `0x80358404`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21260() -> u32 {
+    0x8035_8404
+}
+
+/// Returns the opaque state word `0x803583C4`.
+///
+/// `// inferred:` tenth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21270` at `0x80C21270` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21270_FUN_80c21270.c`
+///
+/// # Returns
+/// `0x803583C4`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21270() -> u32 {
+    0x8035_83C4
+}
+
+/// Returns the opaque state word `0x80358384`.
+///
+/// `// inferred:` eleventh entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21280` at `0x80C21280` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21280_FUN_80c21280.c`
+///
+/// # Returns
+/// `0x80358384`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21280() -> u32 {
+    0x8035_8384
+}
+
+/// Returns the opaque state word `0x80358344`.
+///
+/// `// inferred:` twelfth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c21290` at `0x80C21290` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c21290_FUN_80c21290.c`
+///
+/// # Returns
+/// `0x80358344`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c21290() -> u32 {
+    0x8035_8344
+}
+
+/// Returns the opaque state word `0x80358304`.
+///
+/// `// inferred:` thirteenth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c212a0` at `0x80C212A0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c212a0_FUN_80c212a0.c`
+///
+/// # Returns
+/// `0x80358304`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c212a0() -> u32 {
+    0x8035_8304
+}
+
+/// Returns the opaque state word `0x80358744`.
+///
+/// `// inferred:` fourteenth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c212b0` at `0x80C212B0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c212b0_FUN_80c212b0.c`
+///
+/// # Returns
+/// `0x80358744`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c212b0() -> u32 {
+    0x8035_8744
+}
+
+/// Returns the opaque state word `0x80358704`.
+///
+/// `// inferred:` fifteenth entry of the sixteen-body `0x80C211E0` run (see
+/// [`fn_80c211e0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c212c0` at `0x80C212C0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c212c0_FUN_80c212c0.c`
+///
+/// # Returns
+/// `0x80358704`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c212c0() -> u32 {
+    0x8035_8704
+}
+
+/// Returns the opaque state word `0x803586C4`.
+///
+/// `// inferred:` sixteenth and last entry of the run at
+/// `0x80C211E0..0x80C212D0`. The next function is [`fn_80c213c0`],
+/// `0xF0` bytes later, which fixes the run's upper boundary.
+///
+/// # Original
+/// - Ghidra: `FUN_80c212d0` at `0x80C212D0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c212d0_FUN_80c212d0.c`
+///
+/// # Returns
+/// `0x803586C4`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c212d0() -> u32 {
+    0x8035_86C4
+}
+
+/// Returns the opaque state word `0x80377A04`.
+///
+/// `// inferred:` first of the 8-entry 12-byte constant-return run at
+/// `0x80C1C6C0..0x80C1C730`; the previous inventory entry is `FUN_80c1c690`
+/// at `0x80C1C690` (48 bytes); the next is `FUN_80c1c6d0` at `0x80C1C6D0` (12
+/// bytes).
+///
+/// # Original
+/// - Ghidra: `FUN_80c1c6c0` at `0x80C1C6C0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c1c6c0_FUN_80c1c6c0.c`
+///
+/// # Returns
+/// `0x80377A04`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 105 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c1c6c0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the opaque state word `0x80377A04`.
+///
+/// `// inferred:` entry 2 of 8 in the 12-byte constant-return run at
+/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c1c6d0` at `0x80C1C6D0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c1c6d0_FUN_80c1c6d0.c`
+///
+/// # Returns
+/// `0x80377A04`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 105 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c1c6d0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the opaque state word `0x80377A04`.
+///
+/// `// inferred:` entry 3 of 8 in the 12-byte constant-return run at
+/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c1c6e0` at `0x80C1C6E0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c1c6e0_FUN_80c1c6e0.c`
+///
+/// # Returns
+/// `0x80377A04`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 105 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c1c6e0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the opaque state word `0x80377A04`.
+///
+/// `// inferred:` entry 4 of 8 in the 12-byte constant-return run at
+/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c1c6f0` at `0x80C1C6F0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c1c6f0_FUN_80c1c6f0.c`
+///
+/// # Returns
+/// `0x80377A04`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 105 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c1c6f0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the opaque state word `0x80377A04`.
+///
+/// `// inferred:` entry 5 of 8 in the 12-byte constant-return run at
+/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c1c700` at `0x80C1C700` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c1c700_FUN_80c1c700.c`
+///
+/// # Returns
+/// `0x80377A04`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 105 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c1c700() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the opaque state word `0x80377A04`.
+///
+/// `// inferred:` entry 6 of 8 in the 12-byte constant-return run at
+/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c1c710` at `0x80C1C710` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c1c710_FUN_80c1c710.c`
+///
+/// # Returns
+/// `0x80377A04`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 105 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c1c710() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the opaque state word `0x80377A04`.
+///
+/// `// inferred:` entry 7 of 8 in the 12-byte constant-return run at
+/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c1c720` at `0x80C1C720` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c1c720_FUN_80c1c720.c`
+///
+/// # Returns
+/// `0x80377A04`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 105 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c1c720() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the opaque state word `0x80377A04`.
+///
+/// `// inferred:` entry 8 of 8 in the 12-byte constant-return run at
+/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80c1c730` at `0x80C1C730` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c1c730_FUN_80c1c730.c`
+///
+/// # Returns
+/// `0x80377A04`, an opaque `main.dol`-range word stored in an object field,
+/// never called or dereferenced by the exports. 105 single-return exports in
+/// this module return this word, this one included.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is a single literal constant return and the 12-byte
+/// size matches `functions.tsv`.
+pub unsafe fn fn_80c1c730() -> u32 {
+    0x8037_7A04
 }

@@ -1,4 +1,4 @@
-//! `daEnBossKoopaJrA_c`: 12 functions.
+//! `daEnBossKoopaJrA_c`: 21 functions.
 //!
 //! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -855,4 +855,270 @@ pub unsafe fn fn_80c2ebe0(manager: usize) {
             break;
         }
     }
+}
+
+
+/// Allocates and constructs the W4 flying-boss actor.
+///
+/// `0x801628C0(0xD98)` returns the new block; on success
+/// [`fn_80c2e4d0`] initializes it.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c2e490`, address `0x80C2E490`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c2e490_FUN_80c2e490.c`.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the C declaration is `void`.
+///
+/// # Side effects
+/// Allocates `0xD98` bytes and runs the constructor when allocation succeeds.
+///
+/// # Safety
+/// The allocator and constructor must be valid.
+///
+/// # Confidence
+/// medium - the size and call order are literal; the export drops the
+/// constructor argument, which is the allocated block in `r3`.
+pub unsafe fn fn_80c2e490() {
+    let this = platform::call1(0x8016_28C0, 0xD98) as usize;
+    if this != 0 {
+        fn_80c2e4d0(this);
+    }
+}
+
+/// Resolves five `+0x30` links and recurses on the sixth.
+///
+/// See [`fn_80c18390`] for the shared shape.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c2feb0`, address `0x80C2FEB0`, size 224 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c2feb0_FUN_80c2feb0.c`.
+///
+/// # Arguments
+/// * `node` - first object of the chain.
+///
+/// # Returns
+/// The first object whose probe returned nonzero, or the recursive result.
+///
+/// # Side effects
+/// Five virtual calls per body; one recursive body when all probes fail.
+///
+/// # Safety
+/// Every `+0x30` link must be readable and hold a valid vtable pointer.
+///
+/// # Confidence
+/// high - the body matches the translated [`fn_80c18390`] after relocation.
+pub unsafe fn fn_80c2feb0(node: usize) -> usize {
+    let mut current = node;
+    let mut probes = 0;
+    while probes < 4 {
+        if chain_probe(current) != 0 {
+            return current;
+        }
+        current = platform::read_u32(current + 0x30) as usize;
+        probes += 1;
+    }
+    if chain_probe(current) != 0 {
+        current
+    } else {
+        fn_80c2feb0(platform::read_u32(current + 0x30) as usize)
+    }
+}
+
+/// Compares the `:` suffix of an object name with a candidate suffix.
+///
+/// See [`fn_80c18470`] for the shared shape.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c2ff90`, address `0x80C2FF90`, size 136 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c2ff90_FUN_80c2ff90.c`.
+///
+/// # Arguments
+/// * `object` - object whose vtable slot `+0x20` returns its name string.
+/// * `name` - candidate `C` string.
+///
+/// # Returns
+/// `true` when the two suffixes compare equal.
+///
+/// # Side effects
+/// One virtual call and two string scans.
+///
+/// # Safety
+/// `object` must hold a valid vtable and `name` must be a readable C string.
+///
+/// # Confidence
+/// medium - `0x802E1C40`/`0x802E1AB4` are named from their calling shape only.
+pub unsafe fn fn_80c2ff90(object: usize, name: usize) -> bool {
+    let mut rhs = name;
+    let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
+    if colon != 0 {
+        rhs = colon + 1;
+    }
+
+    let lhs_text = vcall1(object, 0x20, object as u32) as usize;
+    let lhs_colon = platform::call2(0x802E_1C40, lhs_text as u32, 0x3A) as usize;
+    platform::call2(0x802E_1AB4, (lhs_colon + 1) as u32, rhs as u32) == 0
+}
+
+/// Clears an object through the base teardown, then releases it if asked.
+///
+/// Same shape as [`fn_80c09cc0`].
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c2fcf0`, address `0x80C2FCF0`, size 88 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c2fcf0_FUN_80c2fcf0.c`.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80c0df20`] after relocation.
+pub unsafe fn fn_80c2fcf0(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Clears an object through the base teardown, then releases it if asked.
+///
+/// Same shape as [`fn_80c09cc0`].
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c2fd50`, address `0x80C2FD50`, size 92 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c2fd50_FUN_80c2fd50.c`.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80c0df20`] after relocation.
+pub unsafe fn fn_80c2fd50(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
+///
+/// `// inferred:` first half of the W6 flying-boss destructor pair; it sits
+/// immediately before the `0xD78`-allocation factory [`fn_80c300b0`] and the W6
+/// constructor [`fn_80c30150`]. The sibling [`fn_80c30080`] differs only in
+/// the hidden `r12` adjustment (`+0x24` there, `+0x18` here).
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c30050`, address `0x80C30050`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c30050_FUN_80c30050.c`.
+///
+/// # Arguments
+/// * `param_1` - state object base; `r12` receives `param_1 + 0x18`.
+/// * `param_2` - forwarded destructor argument; the C passes it twice.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
+///
+/// # Safety
+/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80c30050(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
+///
+/// `// inferred:` second half of the W6 flying-boss destructor pair; it sits
+/// immediately before the `0xD78`-allocation factory [`fn_80c300b0`] and the W6
+/// constructor [`fn_80c30150`]. The sibling [`fn_80c30050`] differs only in
+/// the hidden `r12` adjustment (`+0x18` there, `+0x24` here).
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c30080`, address `0x80C30080`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c30080_FUN_80c30080.c`.
+///
+/// # Arguments
+/// * `param_1` - state object base; `r12` receives `param_1 + 0x24`.
+/// * `param_2` - forwarded destructor argument; the C passes it twice.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
+///
+/// # Safety
+/// Same hidden-`r12` this-adjust convention as `game::bases::fn_806512f0`.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80c30080(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+/// Returns the opaque state word `0x80357AB4`.
+///
+/// `// inferred:` first of two adjacent factories. [`fn_80c2fd50`] ends
+/// immediately before it and [`fn_80c2feb0`] starts `0xF0` bytes after the
+/// pair. No caller or module relocation names the slot.
+///
+/// # Original
+/// - Ghidra: `FUN_80c2fdb0` at `0x80C2FDB0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c2fdb0_FUN_80c2fdb0.c`
+///
+/// # Returns
+/// `0x80357AB4`, an opaque `main.dol`-range word the export never
+/// dereferences.
+///
+/// # Side effects
+/// None. No memory is read or written.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return and the 12-byte size matches
+/// `functions.tsv`.
+pub unsafe fn fn_80c2fdb0() -> u32 {
+    0x8035_7AB4
+}
+
+/// Returns the opaque state word `0x803578B4`.
+///
+/// `// inferred:` second of the two adjacent factories that start at
+/// [`fn_80c2fdb0`]. The next function is [`fn_80c2feb0`], `0xF0` bytes later.
+///
+/// # Original
+/// - Ghidra: `FUN_80c2fdc0` at `0x80C2FDC0` (12 bytes)
+/// - Synthetic base: `0x80C00000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_en_bossNP/export/80c2fdc0_FUN_80c2fdc0.c`
+///
+/// # Returns
+/// `0x803578B4`, an opaque `main.dol`-range word.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c2fdc0() -> u32 {
+    0x8035_78B4
 }

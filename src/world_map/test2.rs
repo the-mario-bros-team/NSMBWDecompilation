@@ -1,0 +1,86 @@
+//! `daWmTest2_c`: 2 functions.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Zeroes the `+0xAC`, `+0xB0` and `+0xB4` floats, then runs `0x807C5EA0`.
+///
+/// # Original
+/// - Ghidra: `FUN_807c5e60` at `0x807C5E60` (56 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807c5e60_FUN_807c5e60.c`
+///
+/// # Arguments
+/// * `this` - object whose three floats are cleared.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// Three stores of `0x807D0BD8` (`0.0`) and the follow-up call.
+///
+/// # Safety
+/// `this + 0xAC..+0xB7` must be writable.
+///
+/// # Confidence
+/// high - the three stores, the zero constant and the `li r3,1` return are
+/// literal.
+pub unsafe fn fn_807c5e60(this: usize) -> u32 {
+    let zero = platform::read_f32(crate::platform::rel(0x807D_0BD8));
+    platform::write_f32(this + 0xAC, zero);
+    platform::write_f32(this + 0xB0, zero);
+    platform::write_f32(this + 0xB4, zero);
+    abi_call1!(crate::platform::rel(0x807C_5EA0), this);
+    1
+}
+
+/// Allocates and constructs the `0x160`-byte `+0x138`-family object.
+///
+/// The factory half of the pair whose in-place constructor is the translated
+/// [`fn_80764350`]/[`fn_8077b110`] shape: `0x801628C0` supplies `0x160` bytes,
+/// the shared base constructor `0x800F2710` runs on it, the class vtable
+/// `0x80822858` is stored at `+0x60`, and the two members at `+0x138` and
+/// `+0x154` are initialised. The only difference from those bodies is the
+/// `+0x154` initialiser: this class uses `0x800D6CC0(member, 0)` instead of
+/// `0x8016A2F0(member)`.
+///
+/// # Original
+/// - Ghidra: `FUN_807c5e00` at `0x807C_5E00` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807c5e00_FUN_807c5e00.c`
+///
+/// # Arguments
+/// None; the size is the immediate `li r3,0x160`.
+///
+/// # Returns
+/// The new object, or `0` when the allocator answered null (the C tests
+/// `iVar1 != 0` before the constructor calls).
+///
+/// # Side effects
+/// Allocates `0x160` bytes and, on success, runs three constructors and writes
+/// the vtable word.
+///
+/// # Safety
+/// `0x801628C0` must be the live allocator and the class vtable
+/// `0x80822858` must be a valid `+0x60` vtable for this class.
+///
+/// # Confidence
+/// high - the allocation size, the vtable literal, both member offsets and all
+/// three call targets are literal in the raw words; `0x800F2710` is entered
+/// with `r3` still holding the allocated object, exactly as in
+/// [`fn_80764350`].
+pub unsafe fn fn_807c5e00() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x160) as usize;
+    if object != 0 {
+        abi_call1!(0x800F_2710, object);
+        platform::write_u32(object + 0x60, crate::platform::rel(0x8082_2858));
+        abi_call1!(0x8006_9020, object + 0x138);
+        abi_call2!(0x800D_6CC0, object + 0x154, 0);
+    }
+    object
+}

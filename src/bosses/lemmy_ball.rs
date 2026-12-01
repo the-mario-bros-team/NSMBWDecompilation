@@ -1,4 +1,4 @@
-//! `daLemmyBall_c`: 10 functions.
+//! `daLemmyBall_c`: 17 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -404,4 +404,247 @@ pub unsafe fn fn_806c4aa0(actor: usize) {
     if height < floor {
         abi_call1!(0x8016_2510, actor);
     }
+}
+
+
+// ---------------------------------------------------------------------------
+// `boss_lemmy_ashiba` helper tail (0x806C59D0..0x806C6770)
+// ---------------------------------------------------------------------------
+
+/// Destroys one registered state object of the Lemmy axle family.
+///
+/// # Original
+/// - Ghidra: `FUN_806c59d0` at `0x806c59d0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c59d0_FUN_806c59d0.c`
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - the standard registered-state destructor shape is literal.
+pub unsafe fn fn_806c59d0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Destroys the sibling registered state object of the Lemmy axle family.
+///
+/// # Original
+/// - Ghidra: `FUN_806c5a30` at `0x806c5a30` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c5a30_FUN_806c5a30.c`
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - identical to [`fn_806c59d0`]; only the owning descriptor differs.
+pub unsafe fn fn_806c5a30(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Returns the `boss_lemmy_ashiba` interface object.
+///
+/// # Original
+/// - Ghidra: `FUN_806c5a90` at `0x806c5a90` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c5a90_FUN_806c5a90.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The static interface object at `0x8082C43C`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The REL data section must be loaded.
+///
+/// # Confidence
+/// high - the body is one constant address.
+pub unsafe fn fn_806c5a90() -> u32 {
+    crate::platform::rel(0x8082_C43C)
+}
+
+/// Walks the axle's `+0x30` child chain until a child reports itself active.
+///
+/// # Original
+/// - Ghidra: `FUN_806c5b80` at `0x806c5b80` (224 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c5b80_FUN_806c5b80.c`
+///
+/// # Arguments
+/// * `node` - first object of the `+0x30` chain.
+///
+/// # Returns
+/// The node whose child answered non-zero on virtual slot `+0x0C`, or the last
+/// node in the chain.
+///
+/// # Side effects
+/// One virtual call per node.
+///
+/// # Safety
+/// Every `+0x30` link on the walked prefix must be live.
+///
+/// # Confidence
+/// high - the export is the same five-fold unrolled recursion as
+/// [`fn_806c0970`]; the loop form is exact.
+pub unsafe fn fn_806c5b80(node: usize) -> usize {
+    let mut current = node;
+    loop {
+        let child = platform::read_u32(current + 0x30) as usize;
+        if vmethod0(child, 0x0C) != 0 {
+            return current;
+        }
+        current = child;
+    }
+}
+
+/// Compares two axle object names after their first `:` separator.
+///
+/// # Original
+/// - Ghidra: `FUN_806c5c60` at `0x806c5c60` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c5c60_FUN_806c5c60.c`
+///
+/// # Arguments
+/// * `object` - object whose vtable slot `+0x20` returns its name string.
+/// * `name` - NUL-terminated name to compare.
+///
+/// # Returns
+/// `true` when both suffixes match.
+///
+/// # Side effects
+/// Two string scans and one virtual call.
+///
+/// # Safety
+/// Both strings must be NUL-terminated; `object` must have a live vtable.
+///
+/// # Confidence
+/// medium - the body matches [`fn_806c0a50`] literally; the helper identities
+/// are inferred from the argument order.
+pub unsafe fn fn_806c5c60(object: usize, name: u32) -> bool {
+    let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
+    let tail = if colon != 0 { colon + 1 } else { name as usize };
+
+    let vtable = platform::read_u32(object) as usize;
+    let own_name = abi_call1!(platform::read_u32(vtable + 0x20) as usize, object);
+    let own_colon = abi_call2!(0x802E_1C40, own_name, 0x3A) as usize;
+
+    abi_call2!(0x802E_1AB4, own_colon + 1, tail as u32) == 0
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806c5d20` at `0x806C5D20` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c5d20_FUN_806c5d20.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806c5d20(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806c5d50` at `0x806C5D50` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c5d50_FUN_806c5d50.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806c5d50` at `0x806C5D50` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c5d50_FUN_806c5d50.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806c5d50(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

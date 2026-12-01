@@ -1,4 +1,4 @@
-//! `daMegaHammer_c`: 3 functions.
+//! `daMegaHammer_c`: 6 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -167,4 +167,124 @@ pub unsafe fn fn_806f4c80(this: usize) {
         position.as_mut_ptr() as u32,
         0
     );
+}
+
+
+/// Standard registered-state destructor (second copy).
+///
+/// Byte-for-byte the same store/teardown shape as [`fn_806f2cd0`]; the class is
+/// the `0x768`-byte screen whose constructor is [`fn_806f52b0`].
+///
+/// # Original
+/// - Ghidra: `FUN_806F50A0` at `0x806F50A0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f50a0_FUN_806f50a0.c`
+///
+/// # Arguments
+/// * `this` - state object, or `0`.
+/// * `free` - when positive, the storage is released as well.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x8015F800(this, 0)` and optionally `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object of the owning class.
+///
+/// # Confidence
+/// high - the guards and both callees are literal.
+pub unsafe fn fn_806f50a0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call2!(0x8015_F800, this, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Dispatches the interface embedded at `interface + 0x18` for `object`.
+///
+/// # Original
+/// - Ghidra: `FUN_806F51C0` at `0x806F51C0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f51c0_FUN_806f51c0.c`
+///
+/// # Arguments
+/// * `interface` - object carrying the `{self_adjust, index, table}` descriptor
+///   at `+0x18`.
+/// * `object` - receiver forwarded to the dispatched method in `r3`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a live descriptor and the receiver's vtable
+/// chain must be valid.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802DCBFC` is the
+/// whole body.
+pub unsafe fn fn_806f51c0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Second copy of the `+0x24` interface forwarder.
+///
+/// # Original
+/// - Ghidra: `FUN_806F51F0` at `0x806F51F0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f51f0_FUN_806f51f0.c`
+///
+/// # Arguments
+/// * `interface` - object carrying the `{self_adjust, index, table}` descriptor
+///   at `+0x24`.
+/// * `object` - receiver forwarded to the dispatched method in `r3`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a live descriptor and the receiver's vtable
+/// chain must be valid.
+///
+/// # Confidence
+/// high - `addi r12,r5,0x24` is the only difference from [`fn_806f51c0`], whose
+/// `+0x18` setup is likewise literal; both bodies end in `bl 0x802DCBFC`.
+
+/// Second copy of the `+0x24` interface forwarder.
+///
+/// # Original
+/// - Ghidra: `FUN_806F51F0` at `0x806F51F0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f51f0_FUN_806f51f0.c`
+///
+/// # Arguments
+/// * `interface` - object carrying the `{self_adjust, index, table}` descriptor
+///   at `+0x24`.
+/// * `object` - receiver forwarded to the dispatched method in `r3`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a live descriptor and the receiver's vtable
+/// chain must be valid.
+///
+/// # Confidence
+/// high - `addi r12,r5,0x24` is the only difference from [`fn_806f51c0`], whose
+/// `+0x18` setup is likewise literal; both bodies end in `bl 0x802DCBFC`.
+pub unsafe fn fn_806f51f0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

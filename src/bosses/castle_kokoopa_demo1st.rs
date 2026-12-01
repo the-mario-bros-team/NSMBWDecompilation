@@ -1,4 +1,4 @@
-//! `daCastleKokoopaDemo1st_c`: 6 functions.
+//! `daCastleKokoopaDemo1st_c`: 19 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -369,4 +369,659 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
         keep &= alive;
     }
     keep
+}
+
+
+// ---------------------------------------------------------------------------
+// Wave 11: castle-demo, Lemmy-ball, clown, collection-coin and wire-mesh actors
+// (0x8066F000..0x806FF900)
+// ---------------------------------------------------------------------------
+
+// The five clusters below were selected from the remaining exported state
+// tables: the four class-named `da*` tables plus the `dCollectionCoin_c` menu
+// table. Each table uses the shared 0x30-byte descriptor template implemented
+// by [`register_state_desc`]; the per-state handler word at `descriptor + 0x30`
+// comes from the little constant getters translated beside each table.
+// The compiler save/restore thunks 0x802DCD68/70/74 and 0x802DCDB4/BC/C0 are
+// omitted; they only spill and restore registers and have no Rust-visible
+// effect.
+
+/// Registers the three `daCastleKokoopaDemo1st_c` states.
+///
+/// The class-name node is registered first, then three state descriptors are
+/// built. The state strings are `..._c__State_...` (truncated), `...StateI...`
+/// and `...StateI...`; the export does not expose enough characters to name the
+/// suffixes, so only the string addresses are recorded. All three descriptors
+/// use the state vtable `0x807E9B44` and the destructor `0x8066F390`.
+///
+/// # Original
+/// `FUN_8066f000`, `0x8066F000`, 776 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066f000_FUN_8066f000.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies the configuration words, builds three state descriptors at
+/// `0x80829904`/`0x80829944`/`0x80829984`, installs their handler words, and
+/// pushes three registry nodes at `-0x10`.
+///
+/// # Safety
+/// The REL data/BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - the class string, three names, parameter blocks, vtable and
+/// destructor are explicit in the export.
+pub unsafe fn fn_8066f000() {
+    platform::write_u32(crate::platform::rel(0x807E_97B4), platform::read_u32(0x8042_CF6C));
+    // observed: three configuration words copied from main.dol data.
+    platform::write_u32(crate::platform::rel(0x807E_97C0), platform::read_u32(crate::platform::rel(0x807C_8FE4)));
+    platform::write_u32(crate::platform::rel(0x807E_97C4), platform::read_u32(crate::platform::rel(0x807C_8FE8)));
+    platform::write_u32(crate::platform::rel(0x807E_97C8), platform::read_u32(crate::platform::rel(0x807C_8FEC)));
+
+    // unknown: 0x8066F310 has no exported body; it is stored as the callback
+    // of the class-name node and receives `(0, 0xFFFFFFFF)` on teardown.
+    fn_80600160(0, crate::platform::rel(0x8066_F310), crate::platform::rel(0x8082_98E8));
+    platform::write_u32(crate::platform::rel(0x8082_98F4), platform::read_u32(0x8042_CF84));
+
+    // observed: each getter is called before the descriptor is constructed and
+    // its return value is stored at descriptor + 0x30.
+    let handler0 = fn_8066f410();
+    register_state_desc(
+        crate::platform::rel(0x8082_9904),
+        crate::platform::rel(0x807E_9AB8),
+        crate::platform::rel(0x807E_9B44),
+        crate::platform::rel(0x807E_9A4C),
+        crate::platform::rel(0x8066_F390),
+        crate::platform::rel(0x8082_98F8),
+    );
+    platform::write_u32(crate::platform::rel(0x8082_9904) + 0x30, handler0);
+
+    let handler1 = fn_8066f400();
+    register_state_desc(
+        crate::platform::rel(0x8082_9944),
+        crate::platform::rel(0x807E_9AE8),
+        crate::platform::rel(0x807E_9B44),
+        crate::platform::rel(0x807E_9A70),
+        crate::platform::rel(0x8066_F390),
+        crate::platform::rel(0x8082_9938),
+    );
+    platform::write_u32(crate::platform::rel(0x8082_9944) + 0x30, handler1);
+
+    let handler2 = fn_8066f3f0();
+    register_state_desc(
+        crate::platform::rel(0x8082_9984),
+        crate::platform::rel(0x807E_9B14),
+        crate::platform::rel(0x807E_9B44),
+        crate::platform::rel(0x807E_9A94),
+        crate::platform::rel(0x8066_F390),
+        crate::platform::rel(0x8082_9978),
+    );
+    platform::write_u32(crate::platform::rel(0x8082_9984) + 0x30, handler2);
+}
+
+/// Destroys one registered `daCastleKokoopaDemo1st_c` state object.
+///
+/// # Original
+/// `FUN_8066f390`, `0x8066F390`, 92 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066f390_FUN_8066f390.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_8066f390(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Returns the constant handler object `0x80352730` for a Kokoopa demo state.
+///
+/// # Original
+/// `FUN_8066f3f0`, `0x8066F3F0`, 12 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066f3f0_FUN_8066f3f0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80352730` (a main.dol handler object).
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No pointer is dereferenced.
+///
+/// # Confidence
+/// high - the body is a single constant return.
+pub unsafe fn fn_8066f3f0() -> u32 {
+    0x8035_2730
+}
+
+/// Returns the constant handler object `0x803526F0` for a Kokoopa demo state.
+///
+/// # Original
+/// `FUN_8066f400`, `0x8066F400`, 12 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066f400_FUN_8066f400.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x803526F0` (a main.dol handler object).
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No pointer is dereferenced.
+///
+/// # Confidence
+/// high - the body is a single constant return.
+pub unsafe fn fn_8066f400() -> u32 {
+    0x8035_26F0
+}
+
+/// Returns the constant handler object `0x803526B0` for a Kokoopa demo state.
+///
+/// # Original
+/// `FUN_8066f410`, `0x8066F410`, 12 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066f410_FUN_8066f410.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x803526B0` (a main.dol handler object).
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No pointer is dereferenced.
+///
+/// # Confidence
+/// high - the body is a single constant return.
+pub unsafe fn fn_8066f410() -> u32 {
+    0x8035_26B0
+}
+
+/// Allocates and constructs the `0x590`-byte key-gate actor.
+///
+/// # Original
+/// - Ghidra: `FUN_8066D590` at `0x8066D590` (148 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066d590_FUN_8066d590.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Allocates 0x590 bytes, runs the base constructor `0x80066FC0`, installs
+/// class vtable `0x807E9910`, initialises the message/string object at `+0x460`
+/// (then overwrites its vtable with `0x80310ED8`), and clears `+0x3D8`,
+/// `+0x574`/`+0x578`, the two bytes `+0x57C`/`+0x57D` and `+0x580`/`+0x584`.
+///
+/// # Safety
+/// The heap and the base constructor must be ready.
+///
+/// # Confidence
+/// high - the allocation size, vtable and every store are literal.
+pub unsafe fn fn_8066d590() -> usize {
+    let actor = abi_call1!(0x8016_28C0, 0x590) as usize;
+    if actor != 0 {
+        // observed: the export drops the `this` argument of 0x80066FC0.
+        abi_call1!(0x8006_6FC0, actor);
+        platform::write_u32(actor + 0x3D8, 0);
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_9910));
+        abi_call1!(0x802D_7AA0, actor + 0x460);
+        platform::write_u32(actor + 0x574, 0);
+        platform::write_u32(actor + 0x578, 0);
+        platform::write_u8(actor + 0x57C, 0);
+        platform::write_u8(actor + 0x57D, 0);
+        platform::write_u32(actor + 0x580, 0);
+        platform::write_u32(actor + 0x584, 0);
+        platform::write_u32(actor + 0x460, 0x8031_0ED8);
+    }
+    actor
+}
+
+/// Starts the key-gate actor: places the four spawned objects and arms them.
+///
+/// The variant word at `+0x04` (masked to four bits) selects one row of the
+/// 0x1C-stride table at `0x807E97D8`. The row supplies the height offset, the
+/// gap to the second object and the two vertical lanes.
+///
+/// # Original
+/// - Ghidra: `FUN_8066D800` at `0x8066D800` (668 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066d800_FUN_8066d800.c`
+///
+/// # Arguments
+/// * `actor` - live key-gate actor. Ghidra loses this argument after the
+///   `0x802DCD74` register-save thunk; it is the incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the transform fields `+0x3E8`/`+0x3EC`/`+0x3F0`/`+0x400`/`+0x440`,
+/// the four spawn results at `+0x444`/`+0x448`/`+0x44C`/`+0x450` (types `0x1E`,
+/// `0x21`, `0x21`, `0x22` through `0x80064680`), patches the first spawn's
+/// position, publishes `DAT_80829888` to the type-`0x22` object, and sets the
+/// thirteen state words at `+0x408..+0x438`.
+///
+/// # Safety
+/// The actor must be live, the table readable, and the object factory working.
+///
+/// # Confidence
+/// high - every table offset, constant, store and spawn call is literal; the
+/// lost `this` is reconstructed from the `0x802DCD74` save thunk.
+pub unsafe fn fn_8066d800(actor: usize) {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
+    let variant = platform::read_u32(actor + 4) & 0xF;
+    platform::write_u32(actor + 0x3E0, variant);
+
+    let table = crate::platform::rel(0x807E_97D8) + variant as usize * 0x1C;
+    let step = platform::read_f32(crate::platform::rel(0x807C_8F8C));
+    let bias = platform::read_f32(crate::platform::rel(0x807C_8F90));
+    let scale = platform::read_f32(crate::platform::rel(0x807C_8F94));
+    let three = platform::read_u32(crate::platform::rel(0x807C_8F98));
+    let above = platform::read_f32(crate::platform::rel(0x807C_8F9C));
+    let near = platform::read_f32(crate::platform::rel(0x807C_8FA0));
+    let plane = platform::read_u32(crate::platform::rel(0x807C_8FA4));
+    let lift = platform::read_f32(crate::platform::rel(0x807C_8FA8));
+    let extra = platform::read_f32(crate::platform::rel(0x807C_8FAC));
+    let pad = platform::read_u32(crate::platform::rel(0x807C_8FB0));
+
+    let base_x = platform::read_f32(actor + 0xAC);
+    let base_y = platform::read_f32(actor + 0xB0);
+
+    let center = base_x + step * (bias + platform::read_f32(table)) * scale;
+    platform::write_f32(actor + 0x3E8, center);
+
+    let depth = platform::read_f32(table + 0x0C);
+    platform::write_u32(actor + 0x3F0, three);
+    platform::write_u32(actor + 0x3F4, three);
+    platform::write_u32(actor + 0x3F8, three);
+    platform::write_f32(actor + 0x3EC, center + step * depth);
+    platform::write_u32(actor + 0x3FC, three);
+
+    let ceiling = platform::read_f32(0x8042_9E00 + 0x40);
+    platform::write_f32(actor + 0x400, above + center);
+    platform::write_u8(actor + 0x404, 0);
+    platform::write_u32(actor + 0x43C, three);
+    platform::write_f32(actor + 0x440, center - ceiling * scale);
+    platform::write_u32(actor + 0x454, 0);
+    platform::write_u32(actor + 0x458, 0);
+    platform::write_u32(actor + 0x45C, 0);
+    platform::write_u32(actor + 0x3E4, 0);
+
+    let lane_a = base_y + step * platform::read_f32(table + 0x14);
+    let half_gap = step * (near + platform::read_f32(table) * scale);
+    let left_x = center - half_gap;
+    let right_x = center + half_gap;
+
+    let mut left = crate::platform::GuestLocal::new( [left_x.to_bits(), lane_a.to_bits(), plane]);
+    let first = abi_call6!(
+        0x8006_4680,
+        0x21,
+        actor,
+        0,
+        left.as_mut_ptr() as u32,
+        0,
+        0
+    ) as usize;
+    platform::write_u32(actor + 0x448, first as u32);
+
+    let mut right = crate::platform::GuestLocal::new( [right_x.to_bits(), lane_a.to_bits(), plane]);
+    let second = abi_call6!(
+        0x8006_4680,
+        0x21,
+        actor,
+        0,
+        right.as_mut_ptr() as u32,
+        0,
+        0
+    ) as usize;
+    platform::write_u32(actor + 0x44C, second as u32);
+
+    if first != 0 {
+        platform::write_f32(first + 0xAC, left_x);
+        platform::write_f32(first + 0xB0, lane_a + lift);
+        platform::write_u32(first + 0xB4, plane);
+    }
+
+    let offset = fn_8066e350(actor);
+    let mut middle = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0x3E8),
+        (base_y + step * (extra + offset)).to_bits(),
+        three,
+    ]);
+    let third = abi_call6!(
+        0x8006_4680,
+        0x22,
+        actor,
+        0,
+        middle.as_mut_ptr() as u32,
+        0,
+        0
+    ) as usize;
+    platform::write_u32(actor + 0x450, third as u32);
+    if third != 0 {
+        // observed: the class vtable at +0x60 supplies slot +0xD4.
+        let function = ptr_at(ptr_at(third + 0x60) + 0xD4);
+        let publish = crate::platform::guest_fn!(function, fn(u32, u32) -> u32);
+        publish(third as u32, crate::platform::rel(0x8082_9888));
+    }
+
+    let mut low = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0x3E8),
+        (base_y + step * platform::read_f32(table + 0x10)).to_bits(),
+        pad,
+    ]);
+    let fourth = abi_call6!(
+        0x8006_4680,
+        0x1E,
+        actor,
+        0,
+        low.as_mut_ptr() as u32,
+        0,
+        0
+    ) as usize;
+    platform::write_u32(actor + 0x444, fourth as u32);
+
+    platform::write_u32(actor + 0x40C, 1);
+    platform::write_u32(actor + 0x410, 1);
+    platform::write_u32(actor + 0x414, 1);
+    platform::write_u32(actor + 0x418, 1);
+    platform::write_u32(actor + 0x41C, 1);
+    platform::write_u32(actor + 0x420, 1);
+    platform::write_u32(actor + 0x424, 1);
+    platform::write_u32(actor + 0x428, 1);
+    platform::write_u32(actor + 0x42C, 0);
+    platform::write_u32(actor + 0x430, 0);
+    platform::write_u32(actor + 0x434, 0);
+    platform::write_u32(actor + 0x438, 0);
+    platform::write_u32(actor + 0x408, 1);
+}
+
+/// Gate that keeps the key-gate actor active while a player is present.
+///
+/// # Original
+/// - Ghidra: `FUN_8066DAF0` at `0x8066DAF0` (108 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066daf0_FUN_8066daf0.c`
+///
+/// # Arguments
+/// * `actor` - live key-gate actor; variant `+0x3E0`.
+///
+/// # Returns
+/// `0` only when a player controller exists, the variant is not in state
+/// `0x17`, and the global flag word `0x80429F80` bit 4 is clear; `1` otherwise.
+///
+/// # Safety
+/// The player-manager globals must be initialised.
+///
+/// # Confidence
+/// high - the three conditions and the two returns are literal.
+pub unsafe fn fn_8066daf0(actor: usize) -> u32 {
+    let variant = platform::read_u32(actor + 0x3E0);
+    if call0_ret(0x800F_BFB0) != 0 {
+        if abi_call2!(0x800F_AE40, variant, 0x17) == 0
+            && (platform::read_u32(0x8042_9F80) & 0x10) == 0
+        {
+            return 0;
+        }
+    }
+    1
+}
+
+/// Pushes the running second count into the number-sprite slot for the variant.
+///
+/// # Original
+/// - Ghidra: `FUN_8066DCF0` at `0x8066DCF0` (172 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066dcf0_FUN_8066dcf0.c`
+///
+/// # Arguments
+/// * `actor` - live key-gate actor; first spawn `+0x448`, variant `+0x3E0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Selects sprite id `0x314 + variant`, subtracts the first spawn's `x` from the
+/// scene clock (`0x800B30C0`) and pushes the truncated difference through the
+/// sprite manager's virtual `+0x2C` at `0x80429D64`.
+///
+/// # Safety
+/// The sprite manager must be live and `+0x3E0` must index the seven ids.
+///
+/// # Confidence
+/// medium - the ids, the subtraction and the virtual call are literal; the
+/// manager's role is `// inferred:` from the `0x2C` slot.
+pub unsafe fn fn_8066dcf0(actor: usize) {
+    const IDS: [u32; 7] = [0x314, 0x315, 0x316, 0x317, 0x318, 0x319, 0x31A];
+
+    let clock = call0_f32(0x800B_30C0) as f64;
+    let first = platform::read_u32(actor + 0x448) as usize;
+    let origin = platform::read_f32(first + 0xAC) as f64;
+    let value = (clock - origin) as i32;
+
+    let index = platform::read_u32(actor + 0x3E0) as usize;
+    // observed: the original indexes its seven-word stack array without a
+    // bounds check; callers only take this path for variants 0..6.
+    let sprite = *IDS.get_unchecked(index);
+
+    let manager = platform::read_u32(0x8042_9D64) as usize;
+    let function = ptr_at(ptr_at(manager) + 0x2C);
+    let push = crate::platform::guest_fn!(function, fn(u32, u32, u32, u32) -> u32);
+    push(manager as u32, sprite, (value as i16) as i32 as u32, 0);
+}
+
+/// Compares the part of `name` after the first `:` with the object's own name.
+///
+/// Same body as [`fn_806628d0`]; this is the fifth of five copies in the
+/// `0x8066` block.
+///
+/// # Original
+/// - Ghidra: `FUN_8066f5e0` at `0x8066F5E0` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066f5e0_FUN_8066f5e0.c`
+///
+/// # Arguments
+/// * `object` - object whose vtable provides the name through slot `+0x20`.
+/// * `name` - NUL-terminated string to compare.
+///
+/// # Returns
+/// `true` when both strings match after the first `:` of each.
+///
+/// # Side effects
+/// Two string scans and one virtual call.
+///
+/// # Safety
+/// Both strings must be NUL-terminated; `object` must have a live vtable.
+///
+/// # Confidence
+/// high - the instruction words are identical to `0x806628d0` except for the
+/// three branch displacements, which land on the same relative targets.
+pub unsafe fn fn_8066f5e0(object: usize, name: usize) -> bool {
+    let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
+    let tail = if colon != 0 { colon + 1 } else { name };
+
+    let own_name = vmethod0(object, 0x20) as usize;
+    let own_colon = abi_call2!(0x802E_1C40, own_name, 0x3A) as usize;
+
+    abi_call2!(0x802E_1AB4, own_colon + 1, tail) == 0
+}
+
+/// Walks the `+0x30` child chain and returns the parent of the first match.
+///
+/// # Original
+/// - Ghidra: `FUN_8066f500` at `0x8066f500` (224 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066f500_FUN_8066f500.c`
+///
+/// # Arguments
+/// * `node` - head of a chain linked through `+0x30`.
+///
+/// # Returns
+/// The node whose child answers the virtual query `+0xC` with a non-zero value,
+/// after five unrolled steps and one self-recursive continuation.
+///
+/// # Side effects
+/// Only the virtual query calls; nothing is written.
+///
+/// # Safety
+/// Every object on the chain must be live and expose vtable slot `+0xC`.
+///
+/// # Confidence
+/// medium - identical byte pattern to `0x806627F0`; the query's `this` argument
+/// is dropped by Ghidra and inferred to be the child object.
+pub unsafe fn fn_8066f500(node: usize) -> usize {
+    let mut current = node;
+    // observed: five unrolled probe/advance steps, then the self-recursive tail.
+    for _ in 0..5 {
+        let child = platform::read_u32(current + 0x30) as usize;
+        if vmethod0(child, 0xC) != 0 {
+            return current;
+        }
+        current = child;
+    }
+    fn_8066f500(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8066f6a0` at `0x8066F6A0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066f6a0_FUN_8066f6a0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8066f6a0` at `0x8066F6A0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066f6a0_FUN_8066f6a0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8066f6a0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8066f6d0` at `0x8066F6D0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066f6d0_FUN_8066f6d0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8066f6d0` at `0x8066F6D0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066f6d0_FUN_8066f6d0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8066f6d0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

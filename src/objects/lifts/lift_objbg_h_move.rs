@@ -1,4 +1,4 @@
-//! `daLiftObjbgHMove_c`: 1 function.
+//! `daLiftObjbgHMove_c`: 7 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -62,4 +62,268 @@ pub unsafe fn fn_806cd950(actor: usize) {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D3D0));
         }
     }
+}
+
+
+/// Allocates and constructs the unnamed `0x9B38`-byte lift actor.
+///
+/// # Original
+/// `FUN_806CD050`, `0x806CD050`, 196 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806cd050_FUN_806cd050.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None; the export prints `int FUN_806CD050(void)`.
+///
+/// # Returns
+/// The new object, or `0` when the `0x9B38`-byte allocation fails.
+///
+/// # Side effects
+/// Runs the base constructor, clears the byte at `+0x3D0`, installs vtable
+/// `0x807FA1A8`, builds the model accessor `+0x3D4`, the two array blocks at
+/// `+0x3F0` (`0x60`-byte entries, `0x100`) and `+0x63F4` (`0x0C`-byte entries,
+/// `0x400`), and constructs the callback block at `+0x9A0C`.
+///
+/// # Safety
+/// The heap allocator and the main.dol constructors must be available.
+///
+/// # Confidence
+/// high - size, vtable, both array strides/counts and every call are explicit.
+/// The class name is `// unknown:`; [`fn_806cd120`] is its first array
+/// constructor.
+pub unsafe fn fn_806cd050() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x9B38) as usize;
+    if object != 0 {
+        abi_call1!(0x8006_6FC0, object);
+        platform::write_u8(object + 0x3D0, 0);
+        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_A1A8));
+        abi_call1!(0x8006_9020, object + 0x3D4);
+        abi_call5!(
+            0x802D_C9A0,
+            object + 0x3F0,
+            crate::platform::rel(0x806C_D120u32),
+            crate::platform::rel(0x806C_D190u32),
+            0x60,
+            0x100
+        );
+        platform::write_u32(object + 0x63F0, 0);
+        abi_call5!(
+            0x802D_C9A0,
+            object + 0x63F4,
+            crate::platform::rel(0x8060_1E60u32),
+            crate::platform::rel(0x8060_1CD0u32),
+            0x0C,
+            0x400
+        );
+        abi_call1!(0x8007_F7A0, object + 0x9A0C);
+    }
+    object
+}
+
+/// Constructs one `0x60`-byte element of the `0x9B38` actor's model array.
+///
+/// # Original
+/// `FUN_806CD120`, `0x806CD120`, 108 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806cd120_FUN_806cd120.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `part` - storage for one array element.
+///
+/// # Returns
+/// `part`, for chaining.
+///
+/// # Side effects
+/// Runs the base constructor `0x8016A010` on the element, installs vtable
+/// `0x807FA290`, builds a four-entry `0x0C`-stride array at `+0x28`, and seeds
+/// `+0x58` with `-1` and `+0x5C` with `0xFF`.
+///
+/// # Safety
+/// `part` must point to at least `0x60` writable bytes.
+///
+/// # Confidence
+/// high - the vtable, array descriptor and both seed words are explicit.
+/// `// observed:` the C drops the receiver of `0x8016A010`; the element is the
+/// receiver, as in every other constructor in this module.
+pub unsafe fn fn_806cd120(part: usize) -> usize {
+    abi_call1!(0x8016_A010, part);
+    platform::write_u32(part, crate::platform::rel(0x807F_A290));
+    abi_call5!(0x802D_C9A0, part + 0x28, crate::platform::rel(0x8060_1E60u32), crate::platform::rel(0x8060_1CD0u32), 0x0C, 4);
+    platform::write_u32(part + 0x58, 0xFFFF_FFFF);
+    platform::write_u32(part + 0x5C, 0xFF);
+    part
+}
+
+/// Destroys one `0x60`-byte element of the `0x9B38` actor's model array.
+///
+/// # Original
+/// `FUN_806CD190`, `0x806CD190`, 128 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806cd190_FUN_806cd190.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `part` - element to destroy.
+/// * `mode` - delete flag; a positive value frees the element.
+///
+/// # Returns
+/// `part`, matching the C.
+///
+/// # Side effects
+/// Tears down the four-entry array at `+0x28`, runs the base destructor
+/// `0x8016A030`, and calls `0x802B9280` when `mode > 0`.
+///
+/// # Safety
+/// `part` must be `0` or a live element from [`fn_806cd120`].
+///
+/// # Confidence
+/// high - the null gates, array descriptor and delete branch are explicit.
+pub unsafe fn fn_806cd190(part: usize, mode: i32) -> usize {
+    if part != 0 {
+        abi_call4!(0x802D_CA98, part + 0x28, crate::platform::rel(0x8060_1CD0u32), 0x0C, 4);
+        if part != 0 {
+            abi_call2!(0x8016_A030, part, 0);
+        }
+        if mode > 0 {
+            abi_call1!(0x802B_9280, part);
+        }
+    }
+    part
+}
+
+/// Releases one `remo_lift_up` actor and optionally frees its storage.
+///
+/// # Original
+/// `FUN_806CDCE0`, `0x806CDCE0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806cdce0_FUN_806cdce0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `object` - actor to release, or `0`.
+/// * `mode` - delete flag; a positive value frees `object`.
+///
+/// # Returns
+/// `object`, matching the C.
+///
+/// # Side effects
+/// Runs `0x8015F800(object, 0)`, then `0x802B9280(object)` when `mode > 0`.
+///
+/// # Safety
+/// `object` must be `0` or a live actor.
+///
+/// # Confidence
+/// high - the null gate, the two calls and the comma expression are explicit.
+pub unsafe fn fn_806cdce0(object: usize, mode: i32) -> usize {
+    if object != 0 {
+        abi_call2!(0x8015_F800, object, 0);
+        if mode > 0 {
+            abi_call1!(0x802B_9280, object);
+        }
+    }
+    object
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806cde00` at `0x806CDE00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806cde00_FUN_806cde00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806cde00` at `0x806CDE00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806cde00_FUN_806cde00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806cde00(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806cde30` at `0x806CDE30` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806cde30_FUN_806cde30.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806cde30` at `0x806CDE30` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806cde30_FUN_806cde30.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806cde30(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

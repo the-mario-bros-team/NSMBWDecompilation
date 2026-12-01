@@ -1,0 +1,224 @@
+//! `daEnDokanPakkunLeft_c`: 7 functions.
+//!
+//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::enemies::*;
+
+
+/// Allocates and constructs the first `0x6E8`-byte actor of the bucket.
+///
+/// `0x801628C0(0x6E8)`, the base constructor `0x80094E80`, the intermediate
+/// vtable `0x80303F48`, then the four embedded holders: the render/model block
+/// at `+0x524` (`0x80069020`), the cleared word at `+0x540`, the owner object
+/// at `+0x544` (`0x80169CD0`), the animation holder at `+0x584` whose vtable is
+/// replaced by `0x80B330E0`, the `+0x600` block (`0x8008C200`) and the
+/// `+0x6D8` sub-object (`0x80304228`, back-pointer at `+0x6DC`). The class
+/// vtable `0x80B4463C` is written to `+0x60` last.
+///
+/// # Original
+/// - Ghidra: `FUN_80a50780` at `0x80A50780` (168 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a50780_FUN_80a50780.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Allocates `0x6E8` bytes, initialises four holders and installs two vtables.
+///
+/// # Safety
+/// The allocator and every holder constructor must be callable.
+///
+/// # Confidence
+/// medium - the size, all stores and the call order are literal; the base
+/// constructor's receiver is only implicit in `r3`.
+pub unsafe fn fn_80a50780() -> usize {
+    let actor = call1(FN_801628C0, 0x6E8) as usize;
+    if actor != 0 {
+        call1(FN_80094E80, actor as u32);
+        platform::write_u32(actor + 0x60, W78_VT_80303F48);
+        call1(FN_80069020, (actor + 0x524) as u32);
+        platform::write_u32(actor + 0x540, 0);
+        call1(FN_80169CD0, (actor + 0x544) as u32);
+        call1(FN_80168D10, (actor + 0x584) as u32);
+        platform::write_u32(actor + 0x584, crate::platform::rel(W77_VT_80B330E0));
+        call1(FN_8008C200, (actor + 0x600) as u32);
+        platform::write_u32(actor + 0x6D8, W78_VT_80304228);
+        platform::write_u32(actor + 0x6DC, actor as u32);
+        platform::write_u32(actor + 0x60, crate::platform::rel(W78_VT_80B4463C));
+    }
+    actor
+}
+
+/// Deleting destructor of the second `0x80A50000`-bucket state skeleton.
+///
+/// Byte-identical to [`fn_80a50430`]; only the class vtable of the object it
+/// destroys differs.
+///
+/// # Original
+/// - Ghidra: `FUN_80a50f30` at `0x80A50F30` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a50f30_FUN_80a50f30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the descriptor object being destroyed; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - the guard and both calls are literal.
+pub unsafe fn fn_80a50f30(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Returns the shared state descriptor `0x80358084`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a50f90` at `0x80A50F90` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a50f90_FUN_80a50f90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80358084`, the same word on every call.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80a50f90() -> u32 {
+    W78_STATE_80358084
+}
+
+/// Walks the `+0x30` owner chain of the second skeleton.
+///
+/// Same five unrolled steps plus recursion as [`fn_80a50580`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a51080` at `0x80A51080` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a51080_FUN_80a51080.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: first object of the chain.
+///
+/// # Returns
+/// The last object whose owner still reported zero, or the recursive result.
+///
+/// # Side effects
+/// Invokes the `+0xC` predicate of every owner visited.
+///
+/// # Safety
+/// Every owner and its vtable must be valid until the walk leaves it.
+///
+/// # Confidence
+/// medium - the shape is literal; the slot argument is inferred from `r3`.
+pub unsafe fn fn_80a51080(object: usize) -> usize {
+    let mut current = object;
+    let mut step = 0;
+    while step < 5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        // inferred: the +0xC slot takes the owner in r3.
+        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+            return current;
+        }
+        current = owner;
+        step += 1;
+    }
+    fn_80a51080(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Compares the second skeleton object's `:`-suffixed name with a candidate.
+///
+/// Same body as [`fn_80a50660`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a51160` at `0x80A51160` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a51160_FUN_80a51160.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: object whose `+0x20` vtable slot supplies its name.
+/// - `name`: candidate `char*`.
+///
+/// # Returns
+/// `true` when the two suffixes compare equal.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the object's vtable valid.
+///
+/// # Confidence
+/// medium - the shape is literal; the callee roles are inferred.
+pub unsafe fn fn_80a51160(object: usize, name: usize) -> bool {
+    let mut suffix = name;
+    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    if colon != 0 {
+        suffix = colon as usize + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
+    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+
+    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+}
+
+/// First forwarder of the second skeleton, identical to [`fn_80a50720`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a51220` at `0x80A51220` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a51220_FUN_80a51220.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - only the argument reshuffle is certain.
+pub unsafe fn fn_80a51220(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second forwarder of the second skeleton, identical to [`fn_80a51220`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a51250` at `0x80A51250` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a51250_FUN_80a51250.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a51220`].
+pub unsafe fn fn_80a51250(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
+}

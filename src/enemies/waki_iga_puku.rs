@@ -1,4 +1,4 @@
-//! `daEnWakiIgaPuku_c`: 4 functions.
+//! `daEnWakiIgaPuku_c`: 7 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -154,4 +154,87 @@ pub unsafe fn fn_80b196a0(this: usize) {
             switch_state(this, crate::platform::rel(DAT_80B79078));
         }
     }
+}
+
+
+/// Frees/looks up a `0x530` spawn marker (`main.dol`), or releases it with the
+/// shared base teardown when the second argument is positive.
+///
+/// # Original
+/// - Ghidra: `FUN_80b19a20` at `0x80B19A20` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b19a20_FUN_80b19a20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - marker object, may be null.
+/// * `mode` - when positive, the object is also released.
+///
+/// # Returns
+/// `this`, so the caller can chain the free.
+///
+/// # Side effects
+/// Runs the base teardown and, for a positive `mode`, the heap release.
+///
+/// # Safety
+/// `this` must be a live marker or null, and both callees must be callable.
+///
+/// # Confidence
+/// high - the guard, the two calls and the returned pointer are literal.
+pub unsafe fn fn_80b19a20(this: usize, mode: i32) -> usize {
+    if this != 0 {
+        call2(EN81_FN_8015F800, this as u32, 0);
+        if mode > 0 {
+            call1(EN81_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// 48-byte argument-swapping forwarder to `0x802DCBFC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b19b40` at `0x80B19B40` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b19b40_FUN_80b19b40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `first` - object whose embedded descriptor supplies the `r12` interface.
+/// * `second` - the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - only the literal argument reshuffle is certain; the hidden `r12`
+/// this-adjust pointer is modelled by `interface_call`.
+pub unsafe fn fn_80b19b40(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second copy of the 48-byte argument-swapping forwarder.
+///
+/// # Original
+/// - Ghidra: `FUN_80b19b70` at `0x80B19B70` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b19b70_FUN_80b19b70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `first` - object whose embedded descriptor supplies the `r12` interface.
+/// * `second` - the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - identical to [`fn_80b19b40`]; only the address differs.
+pub unsafe fn fn_80b19b70(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

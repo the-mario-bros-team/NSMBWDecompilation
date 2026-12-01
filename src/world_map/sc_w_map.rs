@@ -1,4 +1,4 @@
-//! `dScWMap_c`: 20 functions.
+//! `dScWMap_c`: 23 functions.
 //!
 //! Moved from `src/game/bases.rs`, `src/game/worldmap.rs`, `src/ui/hud.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1082,6 +1082,142 @@ pub unsafe fn fn_807baa30(_unused: u32, world: u32, character: u32, mode: u32) {
             0x8037_3D7C,
             0
         );
+    }
+}
+
+/// Returns the constant zero.
+///
+/// # Original
+/// - Ghidra: `FUN_807bb0c0` at `0x807bb0c0` (8 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807bb0c0_FUN_807bb0c0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Always `0`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No requirements.
+///
+/// # Confidence
+/// high - the body is the literal `return 0`.
+pub unsafe fn fn_807bb0c0() -> u32 {
+    0
+}
+
+/// Returns immediately.
+///
+/// # Original
+/// - Ghidra: `FUN_807bb0d0` at `0x807bb0d0` (4 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807bb0d0_FUN_807bb0d0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// None. The whole body is the `blr`.
+///
+/// # Safety
+/// No requirements.
+///
+/// # Confidence
+/// high - the export is a bare `return`.
+pub unsafe fn fn_807bb0d0() {}
+
+/// Fills the world-map manager's nine-by-three zone table and sets the per-world
+/// kind flags.
+///
+/// Guarded by the `0x8042A24F` "already built" byte: on the first call it walks
+/// the nine per-world counters at `0x803748A8`, allocates
+/// `0x16518`-byte scene objects through `0x802B9210`, installs vtable
+/// `0x8031BE20` plus zeroed `+0xC`/`+0x10`/`+0x14`, stores each handle at
+/// `manager + 0x80 + (slot + 3 * world) * 4`, initialises it with
+/// `0x800F35A0(object, world, slot)` and finally walks its elements: for every
+/// element of kind `3` (`0x800F9970`), the value returned by `0x800F9530` is
+/// published through `0x801026D0` with mask `0x10` when `0x800F5770(object, 1,
+/// i)` is positive and mask `0x20` when `0x800F5770(object, 0, i)` is positive.
+///
+/// # Original
+/// - Ghidra: `FUN_807baf50` at `0x807BAF50` (356 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807baf50_FUN_807baf50.c`
+///
+/// # Arguments
+/// None; `this`/`r4` are never read. The manager comes from `0x8042A234`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates up to 27 scene objects, writes the `manager + 0x80` pointer array,
+/// and sets `0x803741F0`-style flag bits through `0x801026D0`.
+///
+/// # Safety
+/// `0x8042A234` must hold the live world-map manager created by `0x807B9E40`,
+/// `0x803748A8..0x803748CC` must hold the loaded per-world counts, and the
+/// allocator must succeed (the shipped body dereferences the result
+/// unconditionally).
+///
+/// # Confidence
+/// high - the nine-world loop, the `+3` slot stride, the `0x16518` size, the
+/// `0x80` array offset, both kind-`3` gates, the two `0x800F5770` selectors and
+/// the `0x10`/`0x20` masks are literal; only the roles of `0x800F9530` and
+/// `0x801026D0` are `// inferred:` from their neighbouring uses.
+pub unsafe fn fn_807baf50() {
+    let manager = platform::read_u32(0x8042_A234) as usize;
+    if platform::read_u8(0x8042_A24F) != 0 {
+        return;
+    }
+
+    let mut world = 0usize;
+    let mut counters = 0x8037_48A8usize;
+    let mut slot_base = 0usize;
+    while world < 9 {
+        let mut slot = 0usize;
+        let count = platform::read_i32(counters);
+        while slot < count as usize {
+            let object = abi_call1!(0x802B_9210, 0x16518) as usize;
+            if object != 0 {
+                platform::write_u32(object, 0x8031_BE20);
+                platform::write_u32(object + 0xC, 0);
+                platform::write_u32(object + 0x10, 0);
+                platform::write_u32(object + 0x14, 0);
+            }
+            let cell = manager + 0x80 + (slot + slot_base) * 4;
+            platform::write_u32(cell, object as u32);
+            abi_call3!(0x800F_35A0, object, world, slot);
+
+            let object = platform::read_u32(cell) as usize;
+            let mut index = 0usize;
+            let elements = platform::read_i32(object + 0xC);
+            while index < elements as usize {
+                let element = abi_call2!(0x800F_56B0, object, index) as usize;
+                if abi_call1!(0x800F_9970, element) == 3 {
+                    let element = abi_call2!(0x800F_56B0, object, index) as usize;
+                    let value = abi_call1!(0x800F_9530, element);
+                    if abi_call3!(0x800F_5770, object, 1, index) > 0 {
+                        abi_call3!(0x8010_26D0, world, value, 0x10);
+                    }
+                    if abi_call3!(0x800F_5770, object, 0, index) > 0 {
+                        abi_call3!(0x8010_26D0, world, value, 0x20);
+                    }
+                }
+                index += 1;
+            }
+            slot += 1;
+        }
+        world += 1;
+        counters += 4;
+        slot_base += 3;
     }
 }
 }

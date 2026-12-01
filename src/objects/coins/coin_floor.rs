@@ -1,4 +1,4 @@
-//! `daEnCoinFloor_c`: 2 functions.
+//! `daEnCoinFloor_c`: 12 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -96,4 +96,426 @@ pub unsafe fn fn_80a43a40(actor: usize) {
 
     call1(0x8007_FDA0, (actor + 0x534) as u32);
     fn_80a43910(actor);
+}
+
+
+/// Registers the two `daEnCoinFloor_c` states.
+///
+/// Visible names are `FloorSe...` and `AngleMo...`, both truncated by the
+/// export's 16-character symbol limit. Both share state vtable `0x80B406BC`
+/// and callback [`CB_COIN_FLOOR`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a43c00` at `0x80A43C00` (448 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43c00_FUN_80a43c00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates two `fState` records and link nodes.
+///
+/// # Safety
+/// Writable BSS/data; both parameter blocks must be readable.
+///
+/// # Confidence
+/// high - two explicit registrations; both names are truncated.
+pub unsafe fn register_coin_floor_states() {
+    register_state(
+        crate::platform::rel(0x80B7_0B58),
+        crate::platform::rel(0x80B7_0B68),
+        crate::platform::rel(0x80B4_0670),
+        crate::platform::rel(0x80B4_06BC),
+        crate::platform::rel(0x80B4_0628),
+        crate::platform::rel(CB_COIN_FLOOR),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0B98),
+        crate::platform::rel(0x80B7_0BA8),
+        crate::platform::rel(0x80B4_0698),
+        crate::platform::rel(0x80B4_06BC),
+        crate::platform::rel(0x80B4_064C),
+        crate::platform::rel(CB_COIN_FLOOR),
+        None,
+    );
+}
+
+/// Allocates and constructs a `0x918`-byte coin-family actor.
+///
+/// The constructor chain installs temporary vtables `0x80301EA8`,
+/// `0x80B3A828` and `0x80302D78`, initialises the model block at `+0x74C`,
+/// three holders at `+0x76C/+0x7AC/+0x7EC`, two colour holders at
+/// `+0x82C/+0x864`, the sub-object at `+0x8A8`, and finishes with the class
+/// vtable `0x80B40034` plus a model block at `+0x8D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a432d0` at `0x80A432D0` (276 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a432d0_FUN_80a432d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Allocates heap memory and runs the class base constructor.
+///
+/// # Safety
+/// Same requirements as [`alloc_crasher_actor`]; `0x801628C0` must be the
+/// allocator for the running heap.
+///
+/// # Confidence
+/// medium - the construction flow is explicit, but the profile registry is the
+/// authority for which coin class owns vtable `0x80B40034`; the name therefore
+/// stays address-based.
+pub unsafe fn fn_80a432d0() {
+    let base = call1(FN_801628C0, 0x918) as usize;
+    if base != 0 {
+        call1(FN_80094E80, base as u32);
+        platform::write_u32(base + 0x60, 0x8030_1EA8);
+        call1(FN_8007F7A0, (base + 0x534) as u32);
+        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_A828));
+        call1(FN_800145B0, (base + 0x698) as u32);
+        platform::write_u32(base + 0x60, 0x8030_2D78);
+        call1(FN_80069020, (base + 0x74C) as u32);
+        platform::write_u32(base + 0x768, 0);
+        call1(FN_80169CD0, (base + 0x76C) as u32);
+        call1(FN_80169CD0, (base + 0x7AC) as u32);
+        call1(FN_80169CD0, (base + 0x7EC) as u32);
+        call1(FN_80168D10, (base + 0x82C) as u32);
+        platform::write_u32(base + 0x82C, crate::platform::rel(0x80B3_30E0));
+        call1(FN_80168D10, (base + 0x864) as u32);
+        platform::write_u32(base + 0x864, crate::platform::rel(0x80B3_30E0));
+        platform::write_u32(base + 0x89C, 0x8032_95D8);
+        platform::write_u32(base + 0x8A0, 0);
+        platform::write_u32(base + 0x8A4, 0);
+        call1(FN_8016A5E0, (base + 0x8A8) as u32);
+        platform::write_u32(base + 0x89C, 0x8032_9578);
+        platform::write_u32(base + 0x8C4, 0);
+        platform::write_u32(base + 0x60, crate::platform::rel(0x80B4_0034));
+        call1(FN_800145B0, (base + 0x8D0) as u32);
+        platform::write_u32(base + 0x8F4, 0);
+        platform::write_u32(base + 0x8F8, 0);
+    }
+}
+
+/// Writes the coin model position and facing into the `+0x8D0` block.
+///
+/// The model block receives `x - 0x80B2C70C`, `-(z + 0x80B2C70C)` and `y`
+/// through `0x800146B0`, then the yaw `-*(i16 *)(+0x104)` through
+/// `0x800146F0`. This is the same pair used by [`fn_80a426f0`] for the
+/// `+0x698` block.
+///
+/// # Original
+/// - Ghidra: `FUN_80a43910` at `0x80A43910` (104 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43910_FUN_80a43910.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - coin actor with model block `+0x8D0`.
+///
+/// # Side effects
+/// Writes the model transform.
+///
+/// # Safety
+/// The block at `+0x8D0` must be an initialised model transform.
+///
+/// # Confidence
+/// high - both calls and every arithmetic term are explicit.
+pub unsafe fn fn_80a43910(actor: usize) {
+    call4_f64x3(
+        0x8001_46B0,
+        (read_f32(actor + 0xAC) - read_f32(crate::platform::rel(0x80B2_C70C))) as f64,
+        -(read_f32(crate::platform::rel(0x80B2_C70C)) + read_f32(actor + 0xB0)) as f64,
+        read_f32(actor + 0xB4) as f64,
+        (actor + 0x8D0) as u32,
+    );
+    let yaw = -(platform::read_u16(actor + 0x104) as i16) as i32;
+    call3_f64(
+        0x8001_46F0,
+        read_f32(actor + 0xDC) as f64,
+        (actor + 0x8D0) as u32,
+        yaw as u32,
+    );
+}
+
+/// Ticks the `+0x394` holder and reports success.
+///
+/// The export prints no argument for the `+0x10` slot, which is a plain
+/// "release the holder" call on the object stored at `+0x394`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a435c0` at `0x80A435C0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a435c0_FUN_80a435c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: the object owning the `+0x394` holder.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// Runs the holder's `+0x10` virtual slot.
+///
+/// # Safety
+/// The holder and its vtable must be live.
+///
+/// # Confidence
+/// medium - the slot and the constant return are literal; the slot's argument
+/// is implicit in the live `r3`.
+pub unsafe fn fn_80a435c0(object: usize) -> u32 {
+    let holder = platform::read_u32(object + 0x394) as usize;
+    // inferred: the +0x10 slot receives the holder in r3 with no printed
+    // argument.
+    call1(platform::read_u32(holder + 0x10) as usize, holder as u32);
+    1
+}
+
+/// Finds the class-`0x261` object whose `+0x4F4` byte matches `+0x912`.
+///
+/// `0x80162D50(0x261, index)` walks the registered objects. The first entry
+/// whose `+0x4F4` byte equals this actor's `+0x912` is returned; an exhausted
+/// list returns zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80a43660` at `0x80A43660` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43660_FUN_80a43660.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the actor whose `+0x912` selector byte is matched.
+///
+/// # Returns
+/// The matching object, or zero.
+///
+/// # Side effects
+/// Only the registry walk; no writes.
+///
+/// # Safety
+/// The actor must be readable and every registry entry must be a full object.
+///
+/// # Confidence
+/// high - the loop, the byte compare and the two exits are literal.
+pub unsafe fn fn_80a43660(actor: usize) -> usize {
+    let mut index = 0u32;
+    loop {
+        let found = call2(FN_80162D50, 0x261, index);
+        if found == 0 {
+            return 0;
+        }
+        if platform::read_u8(actor + 0x912) == platform::read_u8(found as usize + 0x4F4) {
+            return found as usize;
+        }
+        index = found;
+    }
+}
+
+// --- The twelve specification bodies ----------------------------------------
+
+/// Deleting destructor of the `Wm_ob_coin` CoinFloor class vtable.
+///
+/// # Original
+/// - Ghidra: `FUN_80a43dc0` at `0x80A43DC0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43dc0_FUN_80a43dc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: slot 0 of the vtable at `0x80B406C4`; `0` is a no-op.
+/// - `free_count`: signed; only a positive value frees the actor.
+///
+/// # Returns
+/// `this`, unchanged - the epilogue copies `r30` back into `r3` on both paths.
+///
+/// # Side effects
+/// Releases the state object with `0x8015F800(this, 0)`; for `free_count > 0`
+/// it also frees the block with `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live CoinFloor actor.
+///
+/// # Confidence
+/// high - the guard, the two calls, the `bgt` and the saved-register return are
+/// literal; the 22 words match the ledgered `fn_80a1f390` once the branch
+/// displacements are normalised.
+pub unsafe fn fn_80a43dc0(this: usize, free_count: i32) -> usize {
+    if this != 0 {
+        call2(W138_FN_8015F800, this as u32, 0);
+        if free_count > 0 {
+            call1(W138_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Rotates a 3-vector into screen space and clips it.
+///
+/// The angle is `0x4000 - +0x910` (a mirror about the +90Ã‚° axis); the radius is
+/// `8.0 + +0x8FC + other+0x4D4`. The rotated point
+/// `(other+0x4B8 + radius*cos, other+0x4BC + radius*sin)` lands in
+/// `+0x908`/`+0x90C` and is passed to the clip test as
+/// `((int)x & 0xFFFF, (int)-y & 0xFFFF)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a436c0` at `0x80A436C0` (328 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a436c0_FUN_80a436c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the effect record; `+0x900` receives `*other`, `+0x904` the radius,
+///   `+0x908`/`+0x90C` the rotated x/y and `+0x910` the source angle.
+/// - `other`: the owner; `+0x4B8`/`+0x4BC`/`+0x4C0` is its anchor and `+0x4D4`
+///   its radius bias.
+///
+/// # Returns
+/// `1` when the clip test missed, `0` when it hit (the polarity is inverted).
+///
+/// # Side effects
+/// Writes the four record words and, on a hit, sets bit 0 of the BSS byte
+/// `0x80429D14`.
+///
+/// # Safety
+/// Both records must be live and the clip manager must exist.
+///
+/// # Confidence
+/// high - both `subfic`/`extsh` conversions, the two `psq_l` angle loads, the
+/// `fneg` of the y term and the inverted return are literal.
+pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
+    // observed: `subfic r0,r0,0x4000` then `extsh`.
+    let angle = 0x4000u16.wrapping_sub(read_i16(this + 0x910) as u16);
+    platform::write_u32(this + 0x900, platform::read_u32(other));
+    let radius = 8.0 + read_f32(this + 0x8FC) + read_f32(other + 0x4D4);
+    write_f32(this + 0x904, radius);
+
+    let cos = w141_cos16(angle as f32 * (1.0 / 256.0));
+    let sin = w141_sin16(angle as f32 * (1.0 / 256.0));
+    let x = read_f32(other + 0x4B8) + radius * cos;
+    let y = read_f32(other + 0x4BC) + radius * sin;
+    write_f32(this + 0x908, x);
+    write_f32(this + 0x90C, y);
+
+    let manager = platform::read_u32(W141_PTR_80429DD0);
+    let layer = platform::read_u8(W141_DAT_80429D28) as u32;
+    let hit = call4(
+        W141_FN_80077810,
+        manager,
+        (x as i32 as u32) & 0xFFFF,
+        (-y as i32 as u32) & 0xFFFF,
+        layer,
+    );
+    if hit != 0 {
+        platform::write_u8(
+            W141_DAT_80429D14,
+            platform::read_u8(W141_DAT_80429D14) | 1,
+        );
+        return 0;
+    }
+    1
+}
+
+// --- 125d. `0x80A43810` follow a sub-actor at a fixed radius -----------------
+
+/// Places the actor behind a sub-actor at the `+0x904` radius.
+///
+/// The sub-actor id `+0x900` is resolved; a miss runs `0x80064D10(this, 0)`
+/// (the detach/hide path) and returns. Otherwise the angle is the sub-actor's
+/// heading plus a quarter turn minus `+0x910`, the position is the sub-actor's
+/// `+0x4B8/+0x4BC` anchor plus the radius times `(cos, sin)`, z is copied, and
+/// the actor's own heading becomes that angle minus the same quarter turn.
+///
+/// # Original
+/// - Ghidra: `FUN_80a43810` at `0x80A43810` (252 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43810_FUN_80a43810.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the follower; `+0x900` the sub-actor id, `+0x904` the radius,
+///   `+0x910` the heading offset.
+///
+/// # Side effects
+/// Writes the position and `+0x104`; on a missed id it calls `0x80064D10`.
+///
+/// # Safety
+/// A resolved sub-actor must stay live for the duration of the call.
+///
+/// # Confidence
+/// high - the id test, the `+0x4000` arithmetic and both trig calls are literal
+/// in the export; the z copy is a raw 32-bit store.
+pub unsafe fn fn_80a43810(this: usize) {
+    let sub = call1(W141_FN_80162D00, platform::read_u32(this + 0x900)) as usize;
+    if sub == 0 {
+        let _ = call2(W140_FN_80064D10, this as u32, 0);
+        return;
+    }
+
+    let angle16 = read_i16(sub + 0x104)
+        .wrapping_add(0x4000)
+        .wrapping_sub(read_i16(this + 0x910));
+    let radius = read_f32(this + 0x904);
+    let angle = (angle16 as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2C718));
+
+    write_f32(
+        this + 0xAC,
+        read_f32(sub + 0x4B8) + radius * w141_cos16(angle),
+    );
+    write_f32(
+        this + 0xB0,
+        read_f32(sub + 0x4BC) + radius * w141_sin16(angle),
+    );
+    write_f32(this + 0xB4, read_f32(sub + 0x4C0));
+    platform::write_u16(this + 0x104, angle16.wrapping_sub(0x4000) as u16);
+}
+
+// --- 137e.4 `0x80A43EE0` `Wm_ob_coin` destructor thunk, `+0x18` ------------
+
+/// World-map coin object this-adjust destructor, descriptor at `object + 0x18`.
+///
+/// Installed by `0x80B406E8`, slot `+0x18` of the table at `0x80B406D0`. The
+/// class string `"Wm_ob_coin"` lives at `0x80B406FC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a43ee0` at `0x80A43EE0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43ee0_FUN_80a43ee0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: coin object whose `+0x18` sub-object owns the descriptor.
+/// - `param_2`: receiver.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// `param_1 + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// medium - the offset and the vtable slot are literal and `interface_call`
+/// models the hidden `r12` operand.
+pub unsafe fn fn_80a43ee0(param_1: u32, param_2: u32) {
+    // observed: `addi r12,r5,0x18` at 0x80A43EF4.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+// --- 137e.5 `0x80A43F10` `Wm_ob_coin` destructor thunk, `+0x24` ------------
+
+/// World-map coin object this-adjust destructor, descriptor at `object + 0x24`.
+///
+/// Installed by `0x80B406EC`, slot `+0x1C` of the table at `0x80B406D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a43f10` at `0x80A43F10` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43f10_FUN_80a43f10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: coin object whose `+0x24` sub-object owns the descriptor.
+/// - `param_2`: receiver.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// `param_1 + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// medium - the offset and the vtable slot are literal and `interface_call`
+/// models the hidden `r12` operand.
+pub unsafe fn fn_80a43f10(param_1: u32, param_2: u32) {
+    // observed: `addi r12,r5,0x24` at 0x80A43F24.
+    interface_call(param_1 as usize, param_2, 0x24);
 }

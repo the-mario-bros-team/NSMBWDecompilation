@@ -1,4 +1,4 @@
-//! `dOtasukeInfo_c`: 21 functions.
+//! `dOtasukeInfo_c`: 26 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -820,4 +820,296 @@ pub unsafe fn fn_807a9970(actor: usize) {
         abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
     }
     platform::write_u8(actor + 0x26D, 0);
+}
+
+
+/// Registers the eight `dOtasukeInfo_c` state descriptors.
+///
+/// The Otasuke-info panel uses `Initial`, the open and button-change
+/// animations, `Select`, the hit and close animations and the Otehon-
+/// course exit (`Clouse` is the original spelling). All use the shared
+/// state vtable `0x8081DA38` and the destructor [`fn_807aa1f0`].
+///
+/// # Original
+/// `FUN_807a9bc0`, `0x807A9BC0`, 1,576 bytes,
+/// `work/ghidra/rel-d_basesNP/export/807a9bc0_FUN_807a9bc0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds 8 0x30-byte descriptors from `0x808333E0` through
+/// `0x808335A0` (stride 0x40) and pushes each registry node with
+/// [`fn_80600160`].
+///
+/// # Safety
+/// The REL data and BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - all eight state strings, the parameter blocks and the
+/// shared vtable are explicit.
+pub unsafe fn fn_807a9bc0() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
+    // have no Rust-visible effect and are omitted.
+    register_state_desc(
+        crate::platform::rel(0x8083_33E0),
+        crate::platform::rel(0x8081_D8E0), // dOtasukeInfo_c::StateID_Initial
+        crate::platform::rel(0x8081_DA38),
+        crate::platform::rel(0x8081_D7C0),
+        crate::platform::rel(0x807A_A1F0),
+        crate::platform::rel(0x8083_33D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3420),
+        crate::platform::rel(0x8081_D900), // dOtasukeInfo_c::StateID_OpenAnimeEndWait
+        crate::platform::rel(0x8081_DA38),
+        crate::platform::rel(0x8081_D7E4),
+        crate::platform::rel(0x807A_A1F0),
+        crate::platform::rel(0x8083_3410),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3460),
+        crate::platform::rel(0x8081_D92C), // dOtasukeInfo_c::StateID_FirstButtonChangeAnimeEndWait
+        crate::platform::rel(0x8081_DA38),
+        crate::platform::rel(0x8081_D808),
+        crate::platform::rel(0x807A_A1F0),
+        crate::platform::rel(0x8083_3450),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_34A0),
+        crate::platform::rel(0x8081_D964), // dOtasukeInfo_c::StateID_Select
+        crate::platform::rel(0x8081_DA38),
+        crate::platform::rel(0x8081_D82C),
+        crate::platform::rel(0x807A_A1F0),
+        crate::platform::rel(0x8083_3490),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_34E0),
+        crate::platform::rel(0x8081_D984), // dOtasukeInfo_c::StateID_ButtonChangeAnimeEndWait
+        crate::platform::rel(0x8081_DA38),
+        crate::platform::rel(0x8081_D850),
+        crate::platform::rel(0x807A_A1F0),
+        crate::platform::rel(0x8083_34D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3520),
+        crate::platform::rel(0x8081_D9B8), // dOtasukeInfo_c::StateID_HitAnimeEndWait
+        crate::platform::rel(0x8081_DA38),
+        crate::platform::rel(0x8081_D874),
+        crate::platform::rel(0x807A_A1F0),
+        crate::platform::rel(0x8083_3510),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3560),
+        crate::platform::rel(0x8081_D9E0), // dOtasukeInfo_c::StateID_ClouseAnimeEndWait
+        crate::platform::rel(0x8081_DA38),
+        crate::platform::rel(0x8081_D898),
+        crate::platform::rel(0x807A_A1F0),
+        crate::platform::rel(0x8083_3550),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_35A0),
+        crate::platform::rel(0x8081_DA0C), // dOtasukeInfo_c::StateID_OtehonCourseOutWait
+        crate::platform::rel(0x8081_DA38),
+        crate::platform::rel(0x8081_D8BC),
+        crate::platform::rel(0x807A_A1F0),
+        crate::platform::rel(0x8083_3590),
+    );
+}
+
+/// Destroys one registered `dOtasukeInfo_c` state object.
+///
+/// # Original
+/// `FUN_807aa1f0`, `0x807AA1F0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/807aa1f0_FUN_807aa1f0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_807aa1f0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Rebuilds the shared screen display list.
+///
+/// # Original
+/// - Ghidra: `FUN_807AA310` at `0x807AA310` (216 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807aa310_FUN_807aa310.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs the `0x8016xxxx` display-list prologue, resets the eight font slots
+/// `0xB..0xE`/`0x7..0xA` when the byte at `0x80429F7C + 0xAFC` is set, clears
+/// font slot `2`, and runs the matching epilogue.
+///
+/// # Safety
+/// The NW4R display list and the global screen object must be initialised.
+///
+/// # Confidence
+/// high - the call order, both loops and the global byte are literal.
+pub unsafe fn fn_807aa310() {
+    platform::call0(0x8016_3220);
+    platform::call0(0x8000_67B0);
+    platform::call0(0x801C_4EA0);
+    platform::call0(0x8016_4E70);
+    platform::call0(0x8016_4EC0);
+    abi_call1!(0x8016_4B50, 1);
+    platform::call0(0x8006_CAE0);
+    abi_call1!(0x8016_4C10, 1);
+    abi_call1!(0x8016_4CD0, 1);
+    abi_call1!(0x8016_4D60, 1);
+    platform::call0(0x8016_4D50);
+    platform::call0(0x8016_4E30);
+    platform::call0(0x8016_4E40);
+
+    let screen = platform::read_u32(0x8042_9F7C) as usize;
+    if platform::read_u8(screen + 0xAFC) != 0 {
+        for i in 0..4u32 {
+            abi_call2!(0x8009_3F10, 0, i + 0xB);
+        }
+        for i in 0..4u32 {
+            abi_call2!(0x8009_3F10, 0, i + 7);
+        }
+    }
+    abi_call2!(0x8009_3F10, 0, 2);
+
+    platform::call0(0x8000_67C0);
+    platform::call0(0x8016_3170);
+    abi_call1!(0x8016_4B90, 1);
+    abi_call1!(0x8016_4B50, 0);
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a9b60` at `0x807A9B60` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a9b60_FUN_807a9b60.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a9b60` at `0x807A9B60` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a9b60_FUN_807a9b60.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807a9b60(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a9b90` at `0x807A9B90` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a9b90_FUN_807a9b90.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a9b90` at `0x807A9B90` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a9b90_FUN_807a9b90.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807a9b90(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

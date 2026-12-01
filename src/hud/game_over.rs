@@ -1,4 +1,4 @@
-//! `dGameOver_c`: 13 functions.
+//! `dGameOver_c`: 17 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -633,4 +633,217 @@ pub unsafe fn fn_8061b530(this: usize) {
         0,
         0
     );
+}
+
+
+/// Registers the four `dGameOver_c` states.
+///
+/// The names are `FadeInEndWait`, `OnStageAnimeEndWait`, `DispEndWait` and
+/// `ExitAnimeEndWait`. The prelude copies configuration words from main.dol and
+/// REL data, then links the class-name node whose callback `0x8061C080` has no
+/// exported body.
+///
+/// # Original
+/// `FUN_8061bce0`, `0x8061BCE0`, 916 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8061bce0_FUN_8061bce0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0x807D77D4`, `0x807D77E0..0x807D77E8`, `0x80824B2C`, four
+/// descriptors at `0x80824B40..0x80824C2C`, and five registry nodes.
+///
+/// # Safety
+/// The REL data/BSS objects must be writable; run once during boot.
+///
+/// # Confidence
+/// high - state strings and shared vtable `0x807D7D64` are explicit; the
+/// class-name callback is kept as `// unknown:`.
+pub unsafe fn fn_8061bce0() {
+    platform::write_u32(crate::platform::rel(0x807D_77D4), platform::read_u32(0x8042_CF6C));
+    // observed: three configuration words copied from REL data.
+    platform::write_u32(crate::platform::rel(0x807D_77E0), platform::read_u32(crate::platform::rel(0x807C_6C5C)));
+    platform::write_u32(crate::platform::rel(0x807D_77E4), platform::read_u32(crate::platform::rel(0x807C_6C60)));
+    platform::write_u32(crate::platform::rel(0x807D_77E8), platform::read_u32(crate::platform::rel(0x807C_6C64)));
+
+    // unknown: 0x8061C080 has no exported body; it is the class-name node
+    // callback and receives `(0, 0xFFFFFFFF)` on teardown.
+    fn_80600160(0, crate::platform::rel(0x8061_C080), crate::platform::rel(0x8082_4B20));
+    platform::write_u32(crate::platform::rel(0x8082_4B2C), platform::read_u32(0x8042_CF84));
+
+    register_state_desc(
+        crate::platform::rel(0x8082_4B40),
+        crate::platform::rel(0x807D_7CC8), // dGameOver_c::StateID_FadeInEndWait
+        crate::platform::rel(0x807D_7D64),
+        crate::platform::rel(0x807D_7C38),
+        crate::platform::rel(0x8061_C0A0),
+        crate::platform::rel(0x8082_4B30),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4B80),
+        crate::platform::rel(0x807D_7CEC), // dGameOver_c::StateID_OnStageAnimeEndWait
+        crate::platform::rel(0x807D_7D64),
+        crate::platform::rel(0x807D_7C5C),
+        crate::platform::rel(0x8061_C0A0),
+        crate::platform::rel(0x8082_4B70),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4BC0),
+        crate::platform::rel(0x807D_7D18), // dGameOver_c::StateID_DispEndWait
+        crate::platform::rel(0x807D_7D64),
+        crate::platform::rel(0x807D_7C80),
+        crate::platform::rel(0x8061_C0A0),
+        crate::platform::rel(0x8082_4BB0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4C00),
+        crate::platform::rel(0x807D_7D3C), // dGameOver_c::StateID_ExitAnimeEndWait
+        crate::platform::rel(0x807D_7D64),
+        crate::platform::rel(0x807D_7CA4),
+        crate::platform::rel(0x8061_C0A0),
+        crate::platform::rel(0x8082_4BF0),
+    );
+}
+
+/// Destroys one registered `dGameOver_c` state object.
+///
+/// # Original
+/// `FUN_8061c0a0`, `0x8061C0A0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8061c0a0_FUN_8061c0a0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_8061c0a0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061bc80` at `0x8061BC80` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061bc80_FUN_8061bc80.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061bc80` at `0x8061BC80` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061bc80_FUN_8061bc80.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8061bc80(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061bcb0` at `0x8061BCB0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061bcb0_FUN_8061bcb0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061bcb0` at `0x8061BCB0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061bcb0_FUN_8061bcb0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8061bcb0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

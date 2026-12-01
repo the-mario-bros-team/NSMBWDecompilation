@@ -1,4 +1,4 @@
-//! `daLiftScalesStep_c`: 12 functions.
+//! `daLiftScalesStep_c`: 13 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -605,4 +605,36 @@ pub unsafe fn fn_806db300(this: usize, count: u32) -> usize {
         abi_call2!(0x802B_9280, this, count);
     }
     this
+}
+
+
+/// Allocates the `0x608`-byte lift actor and runs its in-place constructor.
+///
+/// # Original
+/// - Ghidra: `FUN_806db0b0` at `0x806DB0B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806db0b0_FUN_806db0b0.c`
+///
+/// # Arguments
+/// None; the C signature is `void FUN_806db0b0(void)`.
+///
+/// # Returns
+/// The new object, or `0` when the `0x608`-byte allocation fails.
+///
+/// # Side effects
+/// Calls `0x801628C0(0x608)` and, when it succeeds, the in-place constructor
+/// [`fn_806db0e0`] with the new object.
+///
+/// # Safety
+/// The heap allocator and the NW4R builders used by [`fn_806db0e0`] must be
+/// available.
+///
+/// # Confidence
+/// high - the allocation size and the single call are literal.
+pub unsafe fn fn_806db0b0() -> usize {
+    let actor = abi_call1!(0x8016_28C0, 0x608) as usize;
+    if actor != 0 {
+        fn_806db0e0(actor);
+    }
+    actor
 }

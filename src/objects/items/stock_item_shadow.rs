@@ -1,4 +1,4 @@
-//! `dStockItemShadow_c`: 1 function.
+//! `dStockItemShadow_c`: 4 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -42,4 +42,195 @@ pub unsafe fn fn_806449e0(actor: usize) -> usize {
     abi_call1!(0x800C_8950, actor + 0x70);
     platform::write_u8(actor + 0x260, 0);
     actor
+}
+
+
+/// Loads and binds the `stockItemShadow` layout for a `dStockItem_c` screen.
+///
+/// Calls `0x800C8CB0` with `stockItemShadow/stockItemShadow.arc`; when that
+/// succeeds it loads `stockItemShadow_00.brlyt` through virtual slot `+0x14` of
+/// the vtable word at `+0x78`, stores the returned handle at `+0x208`, and
+/// binds the item-rest and button-base panes.
+///
+/// # Original
+/// `FUN_80644b30`, `0x80644B30`, 200 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80644b30_FUN_80644b30.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - constructed `dStockItem_c` object.
+///
+/// # Returns
+/// `true` when the archive loaded, `false` otherwise.
+///
+/// # Side effects
+/// Loads the archive/layout, writes `+0x208`, binds seven `T_itemRest_07`
+/// animations with data `0x807C83F8`, and binds the seven
+/// `P_buttonBaseS_00` panes into `+0x244`.
+///
+/// # Safety
+/// `actor`, its layout at `+0x70` and the NW4R archive API must be valid.
+///
+/// # Confidence
+/// high - the archive, layout and pane strings are explicit; the NW4R helper
+/// names are left as addresses.
+pub unsafe fn fn_80644b30(actor: usize) -> bool {
+    let loaded = abi_call3!(0x800C_8CB0, actor + 0x70, crate::platform::rel(0x807E_2D14u32), 0);
+    if loaded != 0 {
+        // observed: vtable word is at +0x78 for the layout object at +0x70.
+        let vtable = platform::read_u32(actor + 0x78) as usize;
+        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        abi_call3!(load_layout, actor + 0x70, crate::platform::rel(0x807E_2D38u32), 0);
+        let handle = abi_call1!(0x8000_7220, actor + 0x70);
+        platform::write_u32(actor + 0x208, handle);
+        // unknown: 0x800C8EB0/0x800C8F20/0x800C8E40 are NW4R layout binders.
+        abi_call4!(
+            0x800C_8EB0,
+            actor + 0x70,
+            crate::platform::rel(0x807E_2C18u32),
+            actor + 0x20C,
+            0xE
+        );
+        abi_call5!(
+            0x800C_8F20,
+            actor + 0x70,
+            crate::platform::rel(0x807E_2C50u32),
+            crate::platform::rel(0x807C_83F8u32),
+            2,
+            7
+        );
+        abi_call4!(
+            0x800C_8E40,
+            actor + 0x70,
+            crate::platform::rel(0x807E_2CF8u32),
+            actor + 0x244,
+            7
+        );
+    }
+    loaded != 0
+}
+
+// ---------------------------------------------------------------------------
+// `dStockItem_c` member bodies (0x80644C40..0x80644CF0)
+//
+// The stock-item window registered at `0x806441E0` (eight states, class vtable
+// `0x807E2AF8`) keeps its layout at `+0x70`, its interface at `+0x20C`, its
+// art pane at `+0x244` and three latches at `+0x260..+0x262`.
+// ---------------------------------------------------------------------------
+
+/// Forwards the draw pass once both latches are set, and reports success.
+///
+/// # Original
+/// - Ghidra: `FUN_80644c40` at `0x80644C40` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80644c40_FUN_80644c40.c`
+///
+/// # Arguments
+/// * `this` - stock-item window.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// When `+0x260` and `+0x261` are both set, calls [`fn_80644cf0`] and the
+/// `+0x78` interface slot `+0x10`.
+///
+/// # Safety
+/// `this` must be a live window and `+0x78` a valid interface vtable.
+///
+/// # Confidence
+/// high - the two guards, the call and the virtual dispatch are literal.
+pub unsafe fn fn_80644c40(this: usize) -> u32 {
+    if platform::read_u8(this + 0x260) != 0 && platform::read_u8(this + 0x261) != 0 {
+        fn_80644cf0(this);
+        let vtable = platform::read_u32(this + 0x78) as usize;
+        let draw = platform::read_u32(vtable + 0x10) as usize;
+        abi_call1!(draw, this + 0x70);
+    }
+    1
+}
+
+/// Recolours the seven item records and rebinds their text.
+///
+/// # Original
+/// - Ghidra: `FUN_80644cf0` at `0x80644CF0` (460 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80644cf0_FUN_80644cf0.c`
+/// - Removed: the modelled `_savegpr_24` prologue call (`0x802DCD68`) and the
+///   `_restgpr_24` epilogue call (`0x802DCDB4`). The prologue `bl` returns no
+///   value; the body reads `+0x262` straight off the incoming `r3`, so `owner`
+///   is that argument rather than a thunk result.
+///
+/// # Arguments
+/// * `owner` - the stock window, incoming `r3`; seven records at `+0x264`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Initialises the two `0x80827AE8`/`0x80827AF8` colour tables once, then for
+/// each of the seven records at `+0x264` toggles the art pane's bit 0 at
+/// `+0xBB`, pushes the empty/full colours into the interface at `+0x20C` and
+/// `+0x228`, and rebinds the record text through `0x800B3B60` with
+/// `0x807E2D54`.
+///
+/// # Safety
+/// `owner` must be a live window; the seven record pointers at `+0x264` and
+/// the panes at `+0x244` must be valid.
+///
+/// # Confidence
+/// medium - every index, colour and call is literal; the two colour tables and
+/// the record layout are `// inferred:` from their use as
+/// selected/unselected variants.
+pub unsafe fn fn_80644cf0(owner: usize) {
+    if platform::read_u8(owner + 0x262) != 0 {
+        platform::write_u8(owner + 0x262, 0);
+        if platform::read_u8(crate::platform::rel(0x8082_7AE0)) == 0 {
+            platform::write_u32(crate::platform::rel(0x8082_7AE8), 0xFFFF_FFFF);
+            platform::write_u32(crate::platform::rel(0x8082_7AEC), 0xFFFF_FFFF);
+            platform::write_u8(crate::platform::rel(0x8082_7AE0), 1);
+        }
+        if platform::read_u8(crate::platform::rel(0x8082_7AF0)) == 0 {
+            platform::write_u8(crate::platform::rel(0x8082_7AF8), 0x46);
+            platform::write_u8(crate::platform::rel(0x8082_7AF9), 0x46);
+            platform::write_u8(crate::platform::rel(0x8082_7AFA), 0x46);
+            platform::write_u8(crate::platform::rel(0x8082_7AFB), 0xFF);
+            platform::write_u8(crate::platform::rel(0x8082_7AFC), 0xFF);
+            platform::write_u8(crate::platform::rel(0x8082_7AFD), 0xFF);
+            platform::write_u8(crate::platform::rel(0x8082_7AFE), 0xFF);
+            platform::write_u8(crate::platform::rel(0x8082_7AFF), 0xFF);
+            platform::write_u8(crate::platform::rel(0x8082_7AF0), 1);
+        }
+        for slot in 0..7usize {
+            let base = owner + slot * 4;
+            let empty = platform::read_i32(base + 0x264) == 0;
+            let art = platform::read_u32(base + 0x244) as usize;
+            let flags = platform::read_u8(art + 0xBB) & 0xFE;
+            platform::write_u8(art + 0xBB, flags | if empty { 1 } else { 0 });
+            let variant = if empty { 0usize } else { 1 };
+            let colour = platform::read_u32(crate::platform::rel(0x8082_7AE8) + variant * 4);
+            let secondary = platform::read_u32(crate::platform::rel(0x8082_7AF8) + variant * 4);
+            // observed: each interface field holds a pointer to an object whose
+            // vtable slot `+0x28` takes (object, slot, value pointer).
+            for (field, index, value) in [
+                (0x20Cusize, 0u32, colour),
+                (0x20C, 2, secondary),
+                (0x228, 0, colour),
+                (0x228, 2, secondary),
+            ] {
+                let object = platform::read_u32(base + field) as usize;
+                let vtable = platform::read_u32(object) as usize;
+                let setter = platform::read_u32(vtable + 0x28) as usize;
+                let mut cell = crate::platform::GuestLocal::new( value);
+                abi_call3!(setter, object, index, (cell.as_mut_ptr() as *mut u32));
+            }
+            abi_call4!(
+                0x800B_3B60,
+                base + 0x264,
+                crate::platform::rel(0x807E_2D54u32),
+                platform::read_u32(base + 0x20C),
+                1
+            );
+        }
+    }
 }

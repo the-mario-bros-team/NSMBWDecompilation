@@ -1,4 +1,4 @@
-//! `daEnWhiteBlock_c`: 17 functions.
+//! `daEnWhiteBlock_c`: 25 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -737,4 +737,240 @@ pub unsafe fn fn_80b26a10(this: usize) {
         );
     }
     call1(crate::platform::rel(W129_FN_80B25D90), this as u32);
+}
+
+
+/// Deleting destructor of the first `0x80B26ED0` state skeleton.
+///
+/// The usual guard: `0x8015F800(object, 0)` and, for a positive mode,
+/// `0x802B9280(object)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b26ed0` at `0x80B26ED0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b26ed0_FUN_80b26ed0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the descriptor object being destroyed; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - the guard and both calls are literal.
+pub unsafe fn fn_80b26ed0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Second deleting destructor of the `0x80B26ED0` state skeleton.
+///
+/// Byte-identical to [`fn_80b26ed0`]; the 92-byte size is padding.
+///
+/// # Original
+/// - Ghidra: `FUN_80b26f30` at `0x80B26F30` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b26f30_FUN_80b26f30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the descriptor object being destroyed; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - same literal guard/call pair as [`fn_80b26ed0`].
+pub unsafe fn fn_80b26f30(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Returns the fixed state descriptor `0x80352A74`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b26f90` at `0x80B26F90` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b26f90_FUN_80b26f90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80352A74`, the same word on every call.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80b26f90() -> u32 {
+    0x8035_2A74
+}
+
+/// Returns the fixed state descriptor `0x80352A34`.
+///
+/// The second producer of the same skeleton, four words below
+/// [`fn_80b26f90`]'s record; both are shared base-class descriptors.
+///
+/// # Original
+/// - Ghidra: `FUN_80b26fa0` at `0x80B26FA0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b26fa0_FUN_80b26fa0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80352A34`, the same word on every call.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80b26fa0() -> u32 {
+    0x8035_2A34
+}
+
+/// Walks the `+0x30` owner chain and returns the object that stops it.
+///
+/// Identical to [`fn_80b24960`]: five unrolled `+0xC` owner tests followed by
+/// a recursive step.
+///
+/// # Original
+/// - Ghidra: `FUN_80b27090` at `0x80B27090` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b27090_FUN_80b27090.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: first object of the chain.
+///
+/// # Returns
+/// The last object whose owner still reported zero, or the recursive result.
+///
+/// # Side effects
+/// Invokes the `+0xC` predicate of every owner visited.
+///
+/// # Safety
+/// Every owner and its vtable must stay valid until the walk leaves it.
+///
+/// # Confidence
+/// medium - the steps and the recursion are literal; the `+0xC` slot's
+/// argument is `// inferred:` from the live `r3`.
+pub unsafe fn fn_80b27090(object: usize) -> usize {
+    let mut current = object;
+    let mut step = 0;
+    while step < 5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        // inferred: the +0xC slot takes the owner in r3 with no printed
+        // argument.
+        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+            return current;
+        }
+        current = owner;
+        step += 1;
+    }
+    fn_80b27090(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Compares the object's `:`-suffixed name with a candidate name.
+///
+/// Same body as [`fn_80b24a40`]: `0x802E1C40` finds the `:` separator in both
+/// strings and `0x802E1AB4` compares the suffixes.
+///
+/// # Original
+/// - Ghidra: `FUN_80b27170` at `0x80B27170` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b27170_FUN_80b27170.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: object whose `+0x20` vtable slot supplies its name.
+/// - `name`: candidate `char*`.
+///
+/// # Returns
+/// `true` when the two suffixes compare equal.
+///
+/// # Side effects
+/// Two vtable/string calls; no writes.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the object's vtable valid.
+///
+/// # Confidence
+/// medium - the shape is literal; the two `main.dol` callees are named only by
+/// their role.
+pub unsafe fn fn_80b27170(object: usize, name: usize) -> bool {
+    let mut suffix = name;
+    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    if colon != 0 {
+        suffix = colon as usize + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
+    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+
+    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+}
+
+/// First argument-swapping forwarder of the `0x80B26ED0` skeleton.
+///
+/// # Original
+/// - Ghidra: `FUN_80b27230` at `0x80B27230` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b27230_FUN_80b27230.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - the reshuffle is literal; the target and the words' roles are not
+/// established.
+pub unsafe fn fn_80b27230(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second argument-swapping forwarder, identical to [`fn_80b27230`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b27260` at `0x80B27260` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b27260_FUN_80b27260.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80b27230`]; only the address differs.
+pub unsafe fn fn_80b27260(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

@@ -1,4 +1,4 @@
-//! `daEnRotarionGhost_c`: 1 function.
+//! `daEnRotarionGhost_c`: 5 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -56,4 +56,123 @@ pub unsafe fn fn_80af7330(this: usize) {
     );
     fn_80af7240(this);
     release_via_slot(this + 0x544, 0x1C);
+}
+
+
+/// Registers the single `daEnRotarionGhost_c` state, `Rot...` (a truncated
+/// rotation state), with vtable `0x80B64358` and callback `0x80AF7630`.
+///
+/// # Original
+/// - Ghidra: `FUN_80af7520` at `0x80AF7520` (268 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af7520_FUN_80af7520.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates one `fState` record and link node.
+///
+/// # Safety
+/// Writable BSS/data and readable parameter block/name string.
+///
+/// # Confidence
+/// high - one `daEnRotarionGhost_c::StateID_*` string; the suffix is truncated.
+pub unsafe fn register_rotarion_ghost_states() {
+    register_state(
+        crate::platform::rel(0x80B7_7BE0),
+        crate::platform::rel(0x80B7_7BF0),
+        crate::platform::rel(0x80B6_432C), // StateID_Rot (truncated)
+        crate::platform::rel(0x80B6_4358),
+        crate::platform::rel(0x80B6_4308),
+        crate::platform::rel(0x80AF_7630),
+        None,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 13c. Per-state callbacks installed by already-translated state tables.
+// ---------------------------------------------------------------------------
+
+/// `daEnRotarionGhost_c` state callback.
+///
+/// Installed by [`register_rotarion_ghost_states`] at `0x80AF7520`.
+///
+/// # Original
+/// - Ghidra: `FUN_80af7630` at `0x80AF7630` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af7630_FUN_80af7630.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered `fState` object; may be null.
+/// * `mode` - positive values request the second engine call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and optionally `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a valid state object.
+///
+/// # Confidence
+/// high - the callback shape is identical to the other translated tables.
+pub unsafe fn fn_80af7630(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Deleting-destructor forwarder of the `daEnRotarionGhost_c` block.
+///
+/// # Original
+/// - Ghidra: `FUN_80af7750` at `0x80AF7750` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af7750_FUN_80af7750.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `param_1` - state object base.
+/// * `param_2` - forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80af7750(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Second copy of the `daEnRotarionGhost_c` deleting-destructor forwarder.
+///
+/// # Original
+/// - Ghidra: `FUN_80af7780` at `0x80AF7780` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af7780_FUN_80af7780.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `param_1` - state object base.
+/// * `param_2` - forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80af7780(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
 }

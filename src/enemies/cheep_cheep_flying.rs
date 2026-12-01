@@ -1,4 +1,4 @@
-//! `daEnTobiPuku_c`: 2 functions.
+//! `daEnTobiPuku_c`: 9 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -141,4 +141,381 @@ pub unsafe fn fn_80b0f800(this: usize) {
             mode,
         );
     }
+}
+
+
+/// Allocates and constructs the `0x718`-byte sibling of the `larry` actor.
+///
+/// The class vtable is `0x80B687E8`. On top of the shared `+0x524`/`+0x540`/
+/// `+0x544`/`+0x584` chain the body clears `+0x5BC`, builds the `+0x5CC`
+/// animation holder under vtable `0x803295D8` and replaces that word by
+/// `0x80329548` afterwards, clears `+0x5E8` and constructs the `+0x604`
+/// member with vtable `0x80B4C310`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0eef0` at `0x80B0EEF0` (212 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0eef0_FUN_80b0eef0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor, or `0` when the allocator failed.
+///
+/// # Side effects
+/// Allocates `0x718` bytes and writes eight members.
+///
+/// # Safety
+/// The allocator, the three holder constructors and `0x802D7AA0` must be
+/// callable.
+///
+/// # Confidence
+/// high - the size, both vtables, the four clears and every call are literal.
+pub unsafe fn fn_80b0eef0() -> usize {
+    let object = call1(FN_801628C0, 0x718) as usize;
+    if object != 0 {
+        call1(FN_80094E80, object as u32);
+        platform::write_u32(object + 0x60, crate::platform::rel(EN115_VT_80B687E8));
+        call1(FN_80069020, (object + 0x524) as u32);
+        platform::write_u32(object + 0x540, 0);
+        call1(FN_80169CD0, (object + 0x544) as u32);
+        call1(FN_80168D10, (object + 0x584) as u32);
+        platform::write_u32(object + 0x584, crate::platform::rel(EN115_VT_80B330E0));
+        platform::write_u32(object + 0x5BC, 0);
+        platform::write_u32(object + 0x5C0, EN115_VT_803295D8);
+        platform::write_u32(object + 0x5C4, 0);
+        platform::write_u32(object + 0x5C8, 0);
+        call1(FN_8016A5E0, (object + 0x5CC) as u32);
+        platform::write_u32(object + 0x5C0, EN115_VT_80329548);
+        platform::write_u32(object + 0x5E8, 0);
+        call1(FN_802D7AA0, (object + 0x604) as u32);
+        platform::write_u32(object + 0x604, crate::platform::rel(EN115_VT_80B4C310));
+    }
+    object
+}
+
+/// Rebuilds the `met_toge` matrix and seeds the reference transform.
+///
+/// The body normalises the position/facing triple with `0x80064AF0`, builds
+/// the translation matrix with `0x801C0BD0`, applies the three facing words
+/// and copies the result into the model holder at `+0x544` and the `+0x464`
+/// offset vector.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0f4a0` at `0x80B0F4A0` (244 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0f4a0_FUN_80b0f4a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the `met_toge` actor.
+///
+/// # Side effects
+/// Writes the matrix at `+0x7C` and both holder transforms.
+///
+/// # Safety
+/// `this` must be live with `+0x544` bound.
+///
+/// # Confidence
+/// high - every call, offset and component is literal.
+pub unsafe fn fn_80b0f4a0(this: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        read_f32(this + 0xAC),
+        read_f32(this + 0xB0),
+        read_f32(this + 0xB4),
+    ]);
+    let mut facing = crate::platform::GuestLocal::new( [
+        platform::read_u16(this + 0x100),
+        platform::read_u16(this + 0x102),
+        platform::read_u16(this + 0x104),
+    ]);
+    call3(
+        FN_80064AF0,
+        position.as_mut_ptr() as u32,
+        facing.as_mut_ptr() as u32,
+        1,
+    );
+    call4_f64_f64_f64(
+        FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        position[2] as f64,
+        (this + 0x7C) as u32,
+    );
+    let mut yaw = crate::platform::GuestLocal::new( [facing[1]]);
+    call2(FN_8016EDD0, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    let mut pitch = crate::platform::GuestLocal::new( [facing[0]]);
+    call2(FN_8016ECB0, (this + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    let mut roll = crate::platform::GuestLocal::new( [facing[2]]);
+    call2(FN_8016EEF0, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
+    call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
+    let mut offset = crate::platform::GuestLocal::new( [
+        platform::read_u32(this + 0x464),
+        platform::read_u32(this + 0x468),
+        platform::read_u32(this + 0x46C),
+    ]);
+    call2(
+        FN_8016A150,
+        (this + 0x544) as u32,
+        offset.as_mut_ptr() as u32,
+    );
+    call2(FN_8016A1A0, (this + 0x544) as u32, 0);
+}
+
+/// Destructor of the `0x7F8`-byte `met_toge` actor.
+///
+/// The body releases the `+0x604` member, the `+0x5C0` holder, the `+0x584`
+/// animation holder, the `+0x544` model holder and the `+0x524` base, then runs
+/// the free `0x80162920` when `mode` is positive.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0fa30` at `0x80B0FA30` (164 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0fa30_FUN_80b0fa30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor being destroyed.
+/// - `mode`: positive to also free the storage.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Five holder releases and the conditional free.
+///
+/// # Safety
+/// `this` must be a live object with all five holders constructed.
+///
+/// # Confidence
+/// high - every release and the two guards are literal.
+pub unsafe fn fn_80b0fa30(this: usize, mode: i32) -> usize {
+    if this != 0 {
+        if this + 0x604 != 0 {
+            call2(FN_802D7B20, (this + 0x604) as u32, 0);
+        }
+        call2(FN_80166A70, (this + 0x5C0) as u32, 0xFFFF_FFFF);
+        if this + 0x584 != 0 {
+            call2(FN_80168D80, (this + 0x584) as u32, 0);
+        }
+        call2(FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
+        call2(EN115_FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
+        call2(FN_80095130, this as u32, 0);
+        if mode > 0 {
+            call1(FN_80162920, this as u32);
+        }
+    }
+    this
+}
+
+/// Clears a chain node and optionally frees its storage (third copy).
+///
+/// Identical to [`fn_80b0e310`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b0fbf0` at `0x80B0FBF0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0fbf0_FUN_80b0fbf0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `node`: the chain node.
+/// - `count`: positive to also free the node.
+///
+/// # Returns
+/// `node`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(node, 0)` and conditionally `0x802B9280(node)`.
+///
+/// # Safety
+/// `node` must be a live chain node when non-null.
+///
+/// # Confidence
+/// high - identical to the literal body of [`fn_80b0e310`].
+pub unsafe fn fn_80b0fbf0(node: usize, count: i32) -> usize {
+    if node != 0 {
+        call2(FN_8015F800, node as u32, 0);
+        if count > 0 {
+            call1(FN_802B9280, node as u32);
+        }
+    }
+    node
+}
+
+/// First 48-byte state-destructor forwarder of the `met_toge` block.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0fd10` at `0x80B0FD10` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0fd10_FUN_80b0fd10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: node base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls the indirect jump stub `0x802DCBFC`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80b0fd10(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Second 48-byte state-destructor forwarder of the `met_toge` block.
+///
+/// Byte-for-byte the same body as [`fn_80b0fd10`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b0fd40` at `0x80B0FD40` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0fd40_FUN_80b0fd40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: node base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls the indirect jump stub `0x802DCBFC`.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80b0fd10`].
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80b0fd40(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+/// Binds the `pukupuku` model, its `fly` clip pair and its damage animation.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0f5a0` at `0x80B0F5A0` (440 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0f5a0_FUN_80b0f5a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor; `+0x524`/`+0x544` are the model and node holders,
+///   `+0x540` the model record, `+0x584` the clip pair and `+0x5BC`/`+0x5C0`
+///   the damage handle and holder.
+///
+/// # Side effects
+/// Resets and finishes `+0x524`, loads `g3d/pukupuku.brres`, binds the node and
+/// the `fly` clip pair, blends both animations at `1.0`, binds the damage
+/// record through the `+0x544` slot `+0x18` and clears both damage rates.
+///
+/// # Safety
+/// The archive manager at `0x8042A038`, the animator argument at `0x80377C48`
+/// and every holder must be live.
+///
+/// # Confidence
+/// high - every call argument is literal; the `r1+0x08..0x20` duplicates are
+/// reproduced as the exact stack slots the four pointer calls read.
+pub unsafe fn fn_80b0f5a0(this: usize) {
+    call5(
+        W131_FN_800690C0,
+        (this + 0x524) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(W131_WORD_80377C48),
+        0,
+        0x20,
+    );
+
+    let model_record = call3(
+        W131_FN_800DF180,
+        platform::read_u32(W131_PTR_8042A038) + 4,
+        crate::platform::rel(W131_STR_PUKUPUKU),
+        crate::platform::rel(W131_STR_G3D_PUKUPUKU),
+    );
+    platform::write_u32(this + 0x540, model_record);
+
+    let model = call2(W131_FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W131_STR_PUKUPUKU));
+    let mut node = crate::platform::GuestLocal::new( [model]);
+    call6(
+        W131_FN_80169D90,
+        (this + 0x544) as u32,
+        node.as_ptr() as u32,
+        (this + 0x524) as u32,
+        0x23,
+        1,
+        0,
+    );
+    call1(W131_FN_80064BD0, (this + 0x544) as u32);
+
+    let anim = call2(W131_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W131_STR_FLY));
+    let mut model_pair = crate::platform::GuestLocal::new( [model]);
+    let mut anim_pair = crate::platform::GuestLocal::new( [anim]);
+    call5(
+        W131_FN_801650D0,
+        (this + 0x584) as u32,
+        model_pair.as_ptr() as u32,
+        anim_pair.as_ptr() as u32,
+        (this + 0x524) as u32,
+        0,
+    );
+    let mut anim_attach = crate::platform::GuestLocal::new( [anim]);
+    call4(
+        W131_FN_801651F0,
+        (this + 0x584) as u32,
+        (this + 0x544) as u32,
+        anim_attach.as_ptr() as u32,
+        0,
+    );
+    call3_f64(
+        W131_FN_80169F80,
+        read_f32(crate::platform::rel(W131_DAT_80B31F94)) as f64,
+        (this + 0x544) as u32,
+        (this + 0x584) as u32,
+    );
+    call2_f64(
+        W131_FN_801680E0,
+        read_f32(crate::platform::rel(W131_DAT_80B31F94)) as f64,
+        (this + 0x584) as u32,
+    );
+
+    let damage = call2(W131_FN_8023A200, (this + 0x540) as u32, crate::platform::rel(W131_STR_PUKUPUKU));
+    platform::write_u32(this + 0x5BC, damage);
+
+    let mut damage_model = crate::platform::GuestLocal::new( [model]);
+    let mut damage_handle = crate::platform::GuestLocal::new( [damage]);
+    call6(
+        W131_FN_80166830,
+        (this + 0x5C0) as u32,
+        damage_model.as_ptr() as u32,
+        damage_handle.as_ptr() as u32,
+        (this + 0x524) as u32,
+        0,
+        1,
+    );
+    let mut damage_attach = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x5BC)]);
+    call5(
+        W131_FN_80166BD0,
+        (this + 0x5C0) as u32,
+        (this + 0x544) as u32,
+        damage_attach.as_ptr() as u32,
+        0,
+        1,
+    );
+
+    // 0x80B0F708: the node holder's slot `+0x18` takes the damage holder.
+    w131_vt1(this + 0x544, 0x18, (this + 0x5C0) as u32);
+
+    call3_f64(
+        W131_FN_80166EF0,
+        read_f32(crate::platform::rel(W131_DAT_80B31F80)) as f64,
+        (this + 0x5C0) as u32,
+        0,
+    );
+    call3_f64(
+        W131_FN_80166F10,
+        read_f32(crate::platform::rel(W131_DAT_80B31F80)) as f64,
+        (this + 0x5C0) as u32,
+        0,
+    );
+    call1(W131_FN_800690E0, (this + 0x524) as u32);
 }

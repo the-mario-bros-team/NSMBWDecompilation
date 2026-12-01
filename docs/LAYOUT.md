@@ -52,8 +52,27 @@ names are in it; it writes `docs/rust-plan/layout-map.tsv`).
   file, new file. If you had work in progress in an old file, find your
   functions there and move the edits over.
 
-Still to do: about 6,500 REL functions with no owner (in classes the game kept
-no names for, or at class boundaries) are still in `src/game/bases.rs`,
-`enemies.rs` and `bosses.rs`; placing them needs their vtables. The shared
+REL functions the symbols give no class (2026-12-01): `tools/rel-owners.py`
+places them from the REL vtables, source-file neighbours and the constructor
+or `classInit` that opens each class's file (every rule is scored against the
+functions the symbols do name, and kept only at 0 wrong), into
+`docs/rust-plan/phase1-rel-owners.tsv`; `tools/layout-map.mjs` and
+`tools/reorganize.mjs` read that table too. A second run of the tools adds to
+existing class files. The run that moved 5,499 of them:
+
+```
+python -I tools/rel-owners.py <d_profileNP.elf> <d_basesNP.elf> <d_enemiesNP.elf> <d_en_bossNP.elf>
+node tools/layout-map.mjs
+node tools/reorganize.mjs --from src/game/bases.rs,src/game/enemies.rs,src/game/bosses.rs,src/game/profile.rs --not-into player,actors/base
+```
+
+(the ELFs from `node tools/rel2elf.mjs`; `--from` limits the files moved out
+of, `--not-into` leaves functions bound for another worker's folders where
+they are, here 15 for `src/player/`). Never delete `layout-map.tsv` to rebuild
+it: classes that already moved can't be worked out again from the name table.
+
+Still to do: about 1,000 REL functions in those files have no owner (the tail
+of one class's file before a class whose constructor has no name; see the
+tool's header for the rules tried and why they were left out). The shared
 constants move next to their only user, and the old files shrink to what is
 really shared.

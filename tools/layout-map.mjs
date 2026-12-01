@@ -9,13 +9,48 @@
 // character is certain, otherwise the internal name in snake_case. Each file
 // names its internal class in its header, so nothing is lost. Edit the rules
 // here (not the TSV) and rerun.
+//
+// Owners come from the name table, else docs/rust-plan/phase1-rel-owners.tsv.
+// Classes already in layout-map.tsv keep their path exactly (their functions
+// may have moved already): a rerun only adds classes. A new class whose file
+// name an existing class already has gets its whole internal name instead.
+//
+// NSMBW_ROOT=<folder> runs both tools on a copy of the repo (for testing).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const ROOT = process.env.NSMBW_ROOT ? path.resolve(process.env.NSMBW_ROOT)
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'docs', 'rust-plan', 'layout-map.tsv');
+
+/// `0x80A01234` / `80a01234` -> one key form.
+export const addrKey = (a) => parseInt(a, 16).toString(16);
+
+/// docs/rust-plan/phase1-rel-owners.tsv as `module\0addrKey` -> owner
+/// (empty when the table isn't there).
+export function relOwners() {
+  const f = path.join(ROOT, 'docs', 'rust-plan', 'phase1-rel-owners.tsv');
+  const owners = new Map();
+  if (!fs.existsSync(f)) return owners;
+  const [head, ...lines] = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n');
+  const cols = head.split('\t');
+  const [m, a, o] = ['module', 'address', 'owner'].map((c) => {
+    const k = cols.indexOf(c);
+    if (k < 0) throw new Error(`${f}: no ${c} column`);
+    return k;
+  });
+  for (const l of lines) {
+    const r = l.split('\t');
+    const owner = (r[o] || '').trim();
+    if (!owner) continue;
+    const key = `${r[m]}\0${addrKey(r[a])}`;
+    if (owners.has(key) && owners.get(key) !== owner) throw new Error(`${f}: ${r[m]} ${r[a]} has two owners (${owners.get(key)}, ${owner})`);
+    owners.set(key, owner);
+  }
+  return owners;
+}
 
 /// The game files whose functions move (engine/runtime files stay put).
 export const GAME_FILES = new Set([
@@ -211,25 +246,49 @@ export function destOf(owner) {
 
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || process.argv[1].endsWith('layout-map.mjs')) {
   const rows = fs.readFileSync(path.join(ROOT, 'docs', 'rust-plan', 'phase1-name-table.tsv'), 'utf8')
-    .trim().split('\n').slice(1).map((l) => l.split('\t'));
+    .replace(/\r\n/g, '\n').trim().split('\n').slice(1).map((l) => l.split('\t'));
+  const rel = relOwners();
+  // The classes already mapped keep their path.
+  const kept = new Map();
+  let eol = '\n';
+  if (fs.existsSync(OUT)) {
+    const t = fs.readFileSync(OUT, 'utf8');
+    if (t.includes('\r\n')) eol = '\r\n';
+    for (const l of t.replace(/\r\n/g, '\n').trim().split('\n').slice(1)) {
+      const [c, d] = l.split('\t');
+      if (c && d) kept.set(c, d);
+    }
+  }
   const seen = new Map();
   for (const r of rows) {
-    const [, , , , rustFile, , , , owner] = r;
+    const [, module, address, , rustFile, , , , named] = r;
+    const owner = named || rel.get(`${module}\0${addrKey(address)}`);
     if (!GAME_FILES.has(rustFile) || !owner) continue;
     const cls = baseClass(owner);
+    if (kept.has(cls)) continue;
     const dest = destOf(owner);
     if (!dest) continue;
     seen.set(cls, dest);
   }
   // Two different classes on one file (not just `dMask` and `dMask_c`): each
-  // keeps its whole internal name instead.
+  // new one keeps its whole internal name instead (a kept class's file stays).
+  const bare = (c) => c.replace(/_c$/, '');
+  const taken = new Map();
+  for (const [c, d] of kept) taken.set(d, [...(taken.get(d) || []), c]);
   const byDest = new Map();
   for (const [c, d] of seen) byDest.set(d, [...(byDest.get(d) || []), c]);
   for (const [d, cs] of byDest) {
-    if (d === 'actors/base/state' || new Set(cs.map((c) => c.replace(/_c$/, ''))).size === 1) continue;
-    for (const c of cs) seen.set(c, d.replace(/[^/]+$/, '') + c.replace(/_c$/, '').replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase());
+    if (d === 'actors/base/state' || new Set([...(taken.get(d) || []), ...cs].map(bare)).size === 1) continue;
+    for (const c of cs) seen.set(c, d.replace(/[^/]+$/, '') + bare(c).replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase());
   }
-  const lines = [...seen].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0])).map(([c, d]) => `${c}\t${d}`);
-  fs.writeFileSync(OUT, 'class\tmodule\n' + lines.join('\n') + '\n');
-  console.log(`${lines.length} classes -> ${new Set(seen.values()).size} files`);
+  for (const [c, d] of seen) {
+    const clash = [...(taken.get(d) || []), ...[...seen].filter(([c2, d2]) => d2 === d && c2 !== c).map(([c2]) => c2)]
+      .filter((c2) => bare(c2) !== bare(c));
+    if (d !== 'actors/base/state' && clash.length) throw new Error(`${c} and ${clash.join(', ')} would share ${d}: add a rule for it`);
+  }
+  const all = new Map([...kept, ...seen]);
+  const lines = [...all].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0])).map(([c, d]) => `${c}\t${d}`);
+  fs.writeFileSync(OUT, ['class\tmodule', ...lines].join(eol) + eol);
+  const oldFiles = new Set(kept.values());
+  console.log(`${lines.length} classes -> ${new Set(all.values()).size} files (new: ${seen.size} classes, ${new Set([...seen.values()].filter((d) => !oldFiles.has(d))).size} files)`);
 }

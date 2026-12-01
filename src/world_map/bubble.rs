@@ -1,4 +1,4 @@
-//! `daWmBubble_c`: 1 function.
+//! `daWmBubble_c`: 17 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -79,4 +79,1061 @@ pub unsafe fn fn_8075cb90(actor: usize) -> usize {
         10
     );
     actor
+}
+
+
+/// Constructs one 0x7C-byte bubble-ring record.
+///
+/// # Original
+/// - Ghidra: `FUN_8075ccb0` at `0x8075ccb0` (108 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075ccb0_FUN_8075ccb0.c`
+///
+/// # Arguments
+/// * `slot` - the record; sub-object at `+0x10`, vtable word at `+0x50`.
+///
+/// # Returns
+/// `slot`, matching the C.
+///
+/// # Side effects
+/// Runs `0x80169CD0(+0x10)`, installs `0x803295D8` at `+0x50`, clears
+/// `+0x54`/`+0x58`/`+0x78`, runs `0x8016A5E0(+0x5C)` and finally overwrites
+/// `+0x50` with `0x80329578`.
+///
+/// # Safety
+/// `slot` must hold at least 0x7C writable bytes.
+///
+/// # Confidence
+/// high - the two vtable words and the sub-object calls are literal.
+pub unsafe fn fn_8075ccb0(slot: usize) -> usize {
+    abi_call1!(0x8016_9CD0, slot + 0x10);
+    platform::write_u32(slot + 0x50, 0x8032_95D8);
+    platform::write_u32(slot + 0x54, 0);
+    platform::write_u32(slot + 0x58, 0);
+    abi_call1!(0x8016_A5E0, slot + 0x5C);
+    platform::write_u32(slot + 0x78, 0);
+    // observed: the C sets the vtable word a second time, so the final value is
+    // 0x80329578 rather than 0x803295D8.
+    platform::write_u32(slot + 0x50, 0x8032_9578);
+    slot
+}
+
+/// Destroys one bubble-ring record.
+///
+/// # Original
+/// - Ghidra: `FUN_8075cd20` at `0x8075cd20` (104 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075cd20_FUN_8075cd20.c`
+///
+/// # Arguments
+/// * `slot` - the record, or null.
+/// * `free_flag` - when positive, the record itself is released with
+///   `0x802B9280`.
+///
+/// # Returns
+/// `slot`, matching the C.
+///
+/// # Side effects
+/// Releases the sub-objects at `+0x50` and `+0x10` with `-1`, then optionally
+/// frees the record.
+///
+/// # Safety
+/// A non-null `slot` must be a record previously built by [`fn_8075ccb0`].
+///
+/// # Confidence
+/// high - the null guard, both releases and the flag test are literal.
+pub unsafe fn fn_8075cd20(slot: usize, free_flag: i32) -> usize {
+    if slot != 0 {
+        abi_call2!(0x8016_76A0, slot + 0x50, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, slot + 0x10, 0xFFFF_FFFF);
+        if free_flag > 0 {
+            abi_call1!(0x802B_9280, slot);
+        }
+    }
+    slot
+}
+
+/// Starts the bubble actor: anchors it, loads its model and clears the ring.
+///
+/// # Original
+/// - Ghidra: `FUN_8075cef0` at `0x8075cef0` (256 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075cef0_FUN_8075cef0.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor built by [`fn_8075cb90`].
+///
+/// # Returns
+/// `1`, matching the C.
+///
+/// # Side effects
+/// Runs [`fn_8075d300`] (the `bubble` model loader), copies the position into
+/// the anchor at `+0x3A0` and the previous-position block at `+0x128`, runs
+/// [`fn_8075cff0`], allocates the 0x40-byte effect record at `+0x3B4`
+/// (`0x802B9210`, vtable `0x80814A34`), attaches the interface to node
+/// `+0x1AC`, runs `FUN_8075D5C0` by address and resets the three surface
+/// blocks.
+///
+/// # Safety
+/// `actor` must be fully constructed and the scene/effect manager
+/// `0x8042A038` must be initialised.
+///
+/// # Confidence
+/// medium - the allocation, the record fields and the loop are literal;
+/// `FUN_8075D5C0` is a GQR-damaged export and is called by address only.
+pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
+    fn_8075d300(actor);
+    platform::write_u32(actor + 0x3A0, platform::read_u32(actor + 0xAC));
+    platform::write_u32(actor + 0x3A4, platform::read_u32(actor + 0xB0));
+    platform::write_u32(actor + 0x3A8, platform::read_u32(actor + 0xB4));
+    fn_8075cff0(actor);
+    platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
+    platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
+    platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
+    platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_EC48)));
+    let record = abi_call1!(0x802B_9210, 0x40) as usize;
+    if record != 0 {
+        platform::write_u32(record, crate::platform::rel(0x8081_4A34));
+        platform::write_u32(record + 0xC, platform::read_u32(crate::platform::rel(0x807C_EC4C)));
+        platform::write_u32(record + 0x20, 0);
+        platform::write_u8(record + 0x28, 0);
+    }
+    platform::write_u32(actor + 0x3B4, record as u32);
+    // observed: the C publishes the interface word unconditionally, even when
+    // the allocation above returned null.
+    platform::write_u32(record + 0x3C, crate::platform::rel(0x8081_47C4));
+    abi_call2!(0x8016_A000, actor + 0x1AC, actor + 0x188);
+    // unknown: 0x8075D5C0 is the draw body of the bubble ring; its export is a
+    // quantised-load artefact, so it is called by address only.
+    abi_call1!(crate::platform::rel(0x8075_D5C0), actor);
+    for index in 0..3usize {
+        abi_call3!(0x8016_A2A0, actor + 0x1AC + index * 0x40, 0, 0);
+    }
+    1
+}
+
+/// Places the bubble actor on its player and selects the spawn variant.
+///
+/// # Original
+/// - Ghidra: `FUN_8075cff0` at `0x8075cff0` (232 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075cff0_FUN_8075cff0.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; flags at `+0x04`, scale at `+0xDC`,
+///   position at `+0xAC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x398` through [`fn_8075da00`], sets the scale from `0x8081479C`,
+/// and for variants `1`/`2` republishes the flags word with the low byte from
+/// `0x80832610`, copies the player position from `0x8042A1A0`, raises `+0xB0`
+/// by `0x807CEC48` and, for variant `1`, shifts `+0xAC` by `0x807CEC50` in the
+/// player's facing direction. Finishes with [`fn_8075da30`].
+///
+/// # Safety
+/// `actor` must be live and `0x8042A1A0` must hold the current player actor.
+///
+/// # Confidence
+/// high - the variant tests, the flag mask, both position writes and the facing
+/// branch are literal.
+pub unsafe fn fn_8075cff0(actor: usize) {
+    fn_8075da00(actor);
+    let scale = platform::read_u32(crate::platform::rel(0x8081_479C));
+    platform::write_u32(actor + 0xDC, scale);
+    platform::write_u32(actor + 0xE0, scale);
+    platform::write_u32(actor + 0xE4, scale);
+    let variant = platform::read_u32(actor + 4) >> 16;
+    if variant == 2 || variant == 1 {
+        let flags = platform::read_u32(crate::platform::rel(0x8083_2610)) | (variant << 16);
+        platform::write_u32(actor + 4, flags);
+        let player = platform::read_u32(0x8042_A1A0) as usize;
+        let x = platform::read_f32(player + 0xAC);
+        let y = platform::read_f32(player + 0xB0);
+        platform::write_f32(actor + 0xAC, x);
+        platform::write_f32(actor + 0xB0, y);
+        platform::write_u32(actor + 0xB4, platform::read_u32(player + 0xB4));
+        platform::write_f32(actor + 0xB0, y + platform::read_f32(crate::platform::rel(0x807C_EC48)));
+        if flags >> 16 == 1 {
+            let side = platform::read_f32(crate::platform::rel(0x807C_EC50));
+            if (platform::read_u16(player + 0x102) as i16) < 1 {
+                platform::write_f32(actor + 0xAC, x - side);
+            } else {
+                platform::write_f32(actor + 0xAC, x + side);
+            }
+        }
+        fn_8075da30(actor);
+    }
+}
+
+/// Loads the `bubble` / `bubble_tail` panes and the `character_SV` model.
+///
+/// # Original
+/// - Ghidra: `FUN_8075d300` at `0x8075d300` (704 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075d300_FUN_8075d300.c`
+/// - Removed: the modelled `_savegpr_20` prologue call (`0x802DCD58`) and the
+///   `_restgpr_20` epilogue call (`0x802DCDA4`). The prologue `bl` returns no
+///   value; `mr r31,r3` right after it is the actor, and the epilogue `bl`
+///   passes nothing (`void` routine).
+///
+/// # Arguments
+/// - `actor`: the bubble actor, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens the render block at `+0x190`, loads `g3d/bubble.brres` through
+/// `0x800DF180`, then for each of three slots binds the pane named by
+/// `0x808149BC[i]` into the 0x40-byte surface block at `+0x1AC`, creates the
+/// clip from `0x8023A270` when `0x808149C8[i]` is non-null, and builds the
+/// material from `0x8023A0B0` when `0x808149D4[i]` is non-zero. Then binds
+/// `bubble_tail` into the ten 0x7C-byte records at `+0x3C8`, and finally loads
+/// the `character_SV` model with `0x800F6710`.
+///
+/// # Safety
+/// `actor` must be live, the resource manager at `0x8042A038` must be
+/// initialised and the three name tables must be readable.
+///
+/// # Confidence
+/// medium - the strides, counts, both string tables and the flag tests are
+/// literal; the `0x8023A270`/`0x8023A0B0` overloads carry one and two arguments
+/// respectively and their roles are inferred from the argument shapes.
+pub unsafe fn fn_8075d300(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x190,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+    let mut archive = crate::platform::GuestLocal::new( [abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_49F4u32), // observed: "bubble"
+        crate::platform::rel(0x8081_49E0u32)  // observed: "g3d/bubble.brres"
+    )]);
+    for index in 0..3usize {
+        let surface = actor + 0x1AC + index * 0x40;
+        let animation = actor + 0x314 + index * 0x2C;
+        let material = actor + 0x26C + index * 0x38;
+        let name = platform::read_u32(crate::platform::rel(0x8081_49BC) + index * 4);
+        let mut pane = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, archive.as_mut_ptr() as u32, name));
+        abi_call6!(
+            0x8016_9D90,
+            surface,
+            (pane.as_mut_ptr() as *mut u32) as u32,
+            actor + 0x190,
+            0x224,
+            1,
+            0
+        );
+        abi_call1!(0x800F_2A30, surface);
+        if platform::read_u32(crate::platform::rel(0x8081_49C8) + index * 4) != 0 {
+            let mut clip = crate::platform::GuestLocal::new( abi_call1!(0x8023_A270, archive.as_mut_ptr() as u32));
+            let mut pair = crate::platform::GuestLocal::new( [*pane, *clip]);
+            abi_call6!(
+                0x8016_7420,
+                animation,
+                (pair.as_mut_ptr().add(0) as *mut u32) as u32,
+                (clip.as_mut_ptr() as *mut u32) as u32,
+                actor + 0x190,
+                0,
+                1
+            );
+            abi_call5!(
+                0x8016_7800,
+                animation,
+                surface,
+                (clip.as_mut_ptr() as *mut u32) as u32,
+                0,
+                0
+            );
+            call_f32_u32x2(
+                0x8016_7B40,
+                platform::read_f32(crate::platform::rel(0x807C_EC88)),
+                animation as u32,
+                0
+            );
+            vmethod1(surface, 0x18, animation as u32);
+        }
+        if platform::read_u32(crate::platform::rel(0x8081_49D4) + index * 4) != 0 {
+            let mut second = crate::platform::GuestLocal::new( abi_call1!(0x8023_A0B0, archive.as_mut_ptr() as u32));
+            let mut pair = crate::platform::GuestLocal::new( [*pane, *second]);
+            abi_call5!(
+                0x8016_50D0,
+                material,
+                (pair.as_mut_ptr().add(0) as *mut u32) as u32,
+                (second.as_mut_ptr() as *mut u32) as u32,
+                actor + 0x190,
+                0
+            );
+            abi_call4!(
+                0x8016_51F0,
+                material,
+                surface,
+                (second.as_mut_ptr() as *mut u32) as u32,
+                0
+            );
+            call_f32_u32x2(
+                0x8016_9F80,
+                platform::read_f32(crate::platform::rel(0x807C_EC88)),
+                surface as u32,
+                material as u32,
+            );
+        }
+    }
+    let tail_name = crate::platform::rel(0x8081_49FCu32); // observed: "bubble_tail"
+    for index in 0..10usize {
+        let surface = actor + 0x3C8 + index * 0x7C;
+        let animation = actor + 0x408 + index * 0x7C;
+        let mut pane = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, archive.as_mut_ptr() as u32, tail_name));
+        abi_call6!(
+            0x8016_9D90,
+            surface,
+            (pane.as_mut_ptr() as *mut u32) as u32,
+            actor + 0x190,
+            0x224,
+            1,
+            0
+        );
+        abi_call1!(0x800F_2A30, surface);
+        let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, archive.as_mut_ptr() as u32, tail_name));
+        let mut pair = crate::platform::GuestLocal::new( [*pane, *clip]);
+        abi_call6!(
+            0x8016_7420,
+            animation,
+            (pair.as_mut_ptr().add(0) as *mut u32) as u32,
+            (clip.as_mut_ptr() as *mut u32) as u32,
+            actor + 0x190,
+            0,
+            1
+        );
+        abi_call5!(
+            0x8016_7800,
+            animation,
+            surface,
+            (clip.as_mut_ptr() as *mut u32) as u32,
+            0,
+            0
+        );
+        call_f32_u32x2(
+            0x8016_7B40,
+            platform::read_f32(crate::platform::rel(0x807C_EC88)),
+            animation as u32,
+            0
+        );
+        vmethod1(surface, 0x18, animation as u32);
+    }
+    abi_call1!(0x8006_90E0, actor + 0x190);
+    abi_call5!(
+        0x800F_6710,
+        actor,
+        crate::platform::rel(0x8081_4A08u32), // observed: "character_SV"
+        crate::platform::rel(0x8081_4A18u32), // observed: "g3d/model.brres"
+        crate::platform::rel(0x8081_4A08u32),
+        0
+    );
+}
+
+/// Clears the bubble actor's state word at `+0x398`.
+///
+/// # Original
+/// - Ghidra: `FUN_8075da00` at `0x8075da00` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075da00_FUN_8075da00.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes zero to `+0x398`.
+///
+/// # Safety
+/// `actor` must be a valid, writable object.
+///
+/// # Confidence
+/// high - a single literal store. The C never shows the argument at the call
+/// sites inside [`fn_8075cff0`]; the callee reads `r3`, which still holds the
+/// caller's `this`.
+pub unsafe fn fn_8075da00(actor: usize) {
+    platform::write_u32(actor + 0x398, 0);
+}
+
+/// Switches the bubble actor to its pop state and spawns the pop effect.
+///
+/// # Original
+/// - Ghidra: `FUN_8075da30` at `0x8075da30` (184 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075da30_FUN_8075da30.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; flags at `+0x04`, position at `+0xAC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For variant `2` only, builds the offset position from the per-variant table
+/// at `0x808147F4` (0x2C-byte stride, index is the low flag byte) and calls the
+/// spawner `0x800F69F0` with the constants at `0x808147D0`, `0x808147D8`,
+/// `0x808147DC`, `0x808147D4` and the descriptor `0x80377DE0`. Then stores
+/// `+0x39C = 15` and `+0x398 = 2` for every variant.
+///
+/// # Safety
+/// `actor` must be live and the effect table at `0x80377DE0` must be mounted.
+///
+/// # Confidence
+/// medium - the variant guard, the table stride and the two state stores are
+/// literal; the eight-argument spawn prototype and the meaning of the first
+/// three floats are inferred from the call shape.
+pub unsafe fn fn_8075da30(actor: usize) {
+    if platform::read_u32(actor + 4) >> 16 == 2 {
+        let base = crate::platform::rel(0x8081_47F4) + (platform::read_u32(actor + 4) & 0xFF) as usize * 0x2C;
+        let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+        position[0] = platform::read_f32(actor + 0xAC) - platform::read_f32(base);
+        // observed: the middle component is the shared constant, not the actor's
+        // own Y.
+        position[1] = platform::read_f32(crate::platform::rel(0x807C_EC4C));
+        position[2] = platform::read_f32(actor + 0xB4) - platform::read_f32(base + 8);
+        let scale = platform::read_f32(crate::platform::rel(0x8081_479C));
+        call_f32x3_u32x5(
+            0x800F_69F0,
+            platform::read_f32(crate::platform::rel(0x8081_47D0)),
+            platform::read_f32(crate::platform::rel(0x8081_47D8)) * scale,
+            platform::read_f32(crate::platform::rel(0x8081_47DC)) * scale,
+            actor as u32,
+            position.as_mut_ptr() as u32,
+            0,
+            platform::read_u32(crate::platform::rel(0x8081_47D4)),
+            0x8037_7DE0,
+        );
+    }
+    platform::write_u32(actor + 0x39C, 0xF);
+    platform::write_u32(actor + 0x398, 2);
+}
+
+/// Enters the bubble actor's "attached" state and spawns it under the actor.
+///
+/// # Original
+/// - Ghidra: `FUN_8075dc40` at `0x8075dc40` (288 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075dc40_FUN_8075dc40.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; flags at `+0x04`, position at `+0xAC`,
+///   anchor at `+0x3A0`, state at `+0x398`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets `+0x398 = 1`, clears `+0x3AC`, re-derives the position with
+/// [`fn_8075df70`], then spawns through `0x800F69F0` using the per-variant
+/// record at `0x808147E0` (0x2C-byte stride: two s16 counts, four floats). The
+/// second and third float are swapped when the actor sits below its own
+/// reference height. Ends by clearing `+0x3B0` and reloading `+0x39C` from
+/// `0x808147BE`.
+///
+/// # Safety
+/// `actor` must be live and the effect table at `0x80377DE0` must be mounted.
+///
+/// # Confidence
+/// medium - the record layout, the swap branch and both stores are literal; the
+/// spawn prototype is inferred from the call shape.
+pub unsafe fn fn_8075dc40(actor: usize) {
+    platform::write_u32(actor + 0x398, 1);
+    platform::write_u8(actor + 0x3AC, 0);
+    fn_8075df70(actor);
+    let record = crate::platform::rel(0x8081_47E0) + (platform::read_u32(actor + 4) & 0xFF) as usize * 0x2C;
+    let scale = platform::read_f32(crate::platform::rel(0x8081_479C));
+    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    position[0] = platform::read_f32(actor + 0xAC) - platform::read_f32(record + 0x14);
+    position[1] = platform::read_f32(actor + 0xB0) - platform::read_f32(record + 0x18);
+    position[2] = platform::read_f32(actor + 0xB4) - platform::read_f32(record + 0x1C);
+    let first = platform::read_f32(record + 4);
+    let horizontal = platform::read_f32(record + 0x10) * scale;
+    let vertical = platform::read_f32(record + 0x0C) * scale;
+    let low_count = platform::read_u16(record) as i16 as u32;
+    let high_count = platform::read_u16(record + 8) as i16 as u32;
+    if platform::read_f32(actor + 0xB4) <= position[2] {
+        call_f32x3_u32x5(
+            0x800F_69F0,
+            first,
+            platform::read_f32(record + 0x10) * scale,
+            vertical,
+            actor as u32,
+            position.as_mut_ptr() as u32,
+            low_count,
+            high_count,
+            0x8037_7DE0,
+        );
+    } else {
+        // observed: the two offsets are swapped relative to the branch above.
+        call_f32x3_u32x5(
+            0x800F_69F0,
+            first,
+            vertical,
+            horizontal,
+            actor as u32,
+            position.as_mut_ptr() as u32,
+            low_count,
+            high_count,
+            0x8037_7DE0,
+        );
+    }
+    platform::write_u32(actor + 0x3B0, 0);
+    platform::write_i32(actor + 0x39C, platform::read_i32(crate::platform::rel(0x8081_47BE)));
+}
+
+/// Per-frame update of the bubble actor: attach, respawn and rise.
+///
+/// # Original
+/// - Ghidra: `FUN_8075dd60` at `0x8075dd60` (400 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075dd60_FUN_8075dd60.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; attached byte at `+0x3AD`, scale at `+0xEC`,
+///   position at `+0xAC`, rise amount at `+0x3B0`, countdown at `+0x39C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When `0x800F6AB0` reports the spawn finished, toggles `+0x3AD` (the C stores
+/// `countLeadingZeros(byte) >> 5`, i.e. `byte == 0`) and re-enters the attached
+/// state through [`fn_8075dc40`]. Then, depending on whether the actor is
+/// already scaled up, emits the `0x11`/`0x5E` or the `0x11`/`0x5F` effect pair
+/// through `0x80103390` / `0x80105240`, grows `+0x3B0` by `0x808147BA` clamped
+/// to `0x8000`, decrements `+0x39C` (re-bubbling through [`fn_8075e430`] when
+/// it reaches zero) and finally runs [`fn_8075e010`].
+///
+/// # Safety
+/// `actor` must be live and both effect managers `0x8042A26C`/`0x8042A27C`
+/// must be initialised.
+///
+/// # Confidence
+/// medium - every guard, constant and store is literal; the effect ids and the
+/// two manager pointers are recorded by address only.
+pub unsafe fn fn_8075dd60(actor: usize) {
+    if platform::call1(0x800F_6AB0, actor as u32) != 0 {
+        let attached = platform::read_u8(actor + 0x3AD);
+        // observed: the C stores `countLeadingZeros(byte) >> 5`, which is 1 for
+        // a zero byte and 0 otherwise.
+        platform::write_u8(actor + 0x3AD, if attached == 0 { 1 } else { 0 });
+        fn_8075dc40(actor);
+    }
+    let rise = platform::read_f32(crate::platform::rel(0x8081_4798));
+    if platform::read_f32(crate::platform::rel(0x807C_EC4C)) <= platform::read_f32(actor + 0xEC) {
+        let below = platform::read_f32(actor + 0xBC);
+        let above = platform::read_f32(actor + 0xB0);
+        if below < rise && rise <= above {
+            abi_call5!(
+                0x8010_3390,
+                platform::read_u32(0x8042_A26C),
+                0x11,
+                actor + 0xAC,
+                0,
+                0
+            );
+            abi_call4!(
+                0x8010_5240,
+                platform::read_u32(0x8042_A27C),
+                0x5E,
+                actor + 0xAC,
+                1
+            );
+        }
+    } else {
+        let grown = platform::read_i32(actor + 0x3B0) + platform::read_i32(crate::platform::rel(0x8081_47BA));
+        platform::write_i32(actor + 0x3B0, if grown < 0x8000 { grown } else { 0x8000 });
+        if rise < platform::read_f32(actor + 0xBC) && platform::read_f32(actor + 0xB0) <= rise {
+            abi_call5!(
+                0x8010_3390,
+                platform::read_u32(0x8042_A26C),
+                0x11,
+                actor + 0xAC,
+                0,
+                0
+            );
+            abi_call4!(
+                0x8010_5240,
+                platform::read_u32(0x8042_A27C),
+                0x5F,
+                actor + 0xAC,
+                1
+            );
+        }
+    }
+    if platform::read_i32(actor + 0x39C) < 1 {
+        fn_8075e430(actor);
+        platform::write_i32(actor + 0x39C, platform::read_i32(crate::platform::rel(0x8081_47BE)));
+    } else {
+        platform::write_i32(actor + 0x39C, platform::read_i32(actor + 0x39C) - 1);
+    }
+    fn_8075e010(actor);
+}
+
+/// Enters the bubble actor's "popped" state and emits both pop effects.
+///
+/// # Original
+/// - Ghidra: `FUN_8075def0` at `0x8075def0` (108 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075def0_FUN_8075def0.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; position at `+0xAC`, scale at `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets `+0x398 = 3` and calls `0x80103390(0x8042A26C, 0x15/0x16, position, 0,
+/// scale)` twice.
+///
+/// # Safety
+/// `actor` must be live and the effect manager `0x8042A26C` initialised.
+///
+/// # Confidence
+/// high - both ids, the manager pointer and the final state store are literal.
+pub unsafe fn fn_8075def0(actor: usize) {
+    platform::write_u32(actor + 0x398, 3);
+    abi_call5!(
+        0x8010_3390,
+        platform::read_u32(0x8042_A26C),
+        0x15,
+        actor + 0xAC,
+        0,
+        actor + 0xDC
+    );
+    abi_call5!(
+        0x8010_3390,
+        platform::read_u32(0x8042_A26C),
+        0x16,
+        actor + 0xAC,
+        0,
+        actor + 0xDC
+    );
+}
+
+/// Rebuilds the bubble actor's position from the spawn anchor and variant table.
+///
+/// # Original
+/// - Ghidra: `FUN_8075df70` at `0x8075df70` (152 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075df70_FUN_8075df70.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; scale at `+0xDC`, anchor at `+0x3A0`,
+///   position at `+0xAC`, variant in the low flag byte.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies `0x807CECA0` into all three scale components and writes the position
+/// as anchor plus two offsets taken from the 0x2C-byte per-variant table at
+/// `0x808147F4` (`+0x00`/`+0x0C` for X, `+0x04`/`+0x10` for Y,
+/// `+0x08`/`+0x14` for Z).
+///
+/// # Safety
+/// `actor` must be live and the variant table readable.
+///
+/// # Confidence
+/// high - the six table offsets and the three sums are literal. The C never
+/// shows the argument at the call site inside [`fn_8075dc40`]; the callee reads
+/// `r3`, which still holds the caller's `this`.
+pub unsafe fn fn_8075df70(actor: usize) {
+    let scale = platform::read_u32(crate::platform::rel(0x807C_ECA0));
+    platform::write_u32(actor + 0xDC, scale);
+    platform::write_u32(actor + 0xE0, scale);
+    platform::write_u32(actor + 0xE4, scale);
+    let base = crate::platform::rel(0x8081_47F4) + (platform::read_u32(actor + 4) & 0xFF) as usize * 0x2C;
+    platform::write_f32(
+        actor + 0xAC,
+        platform::read_f32(actor + 0x3A0)
+            + platform::read_f32(base + 0x0C)
+            + platform::read_f32(base),
+    );
+    platform::write_f32(
+        actor + 0xB0,
+        platform::read_f32(actor + 0x3A4)
+            + platform::read_f32(base + 0x10)
+            + platform::read_f32(base + 4),
+    );
+    platform::write_f32(
+        actor + 0xB4,
+        platform::read_f32(actor + 0x3A8)
+            + platform::read_f32(base + 0x14)
+            + platform::read_f32(base + 8),
+    );
+}
+
+/// Detects the player entering the bubble's box and fires the pickup.
+///
+/// # Original
+/// - Ghidra: `FUN_8075e010` at `0x8075e010` (348 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075e010_FUN_8075e010.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; latch at `+0x3AC`, position at `+0xAC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs at most once per latch. When [`fn_8075e170`] reports the actor inside
+/// the box at `0x80832618`, the player's `+0x18C` byte is set and the player is
+/// strictly above the bubble, sets `+0x3AC`. Then, if `0x80101090` reports "no
+/// current player", spawns effect `0xF` at the midpoint of both positions
+/// scaled by `0x807CECA4`, publishes the low flag byte into `0x80832610` and
+/// calls `0x801016B0(0x8042A1AC, 0x28, 0, 0, 0x80)`; otherwise it flags the
+/// player with `0x80101230(player, 1)` and re-enters the attached state through
+/// [`fn_8075def0`].
+///
+/// # Safety
+/// `actor` must be live, `0x8042A1A0` must hold the current player and the
+/// effect managers must be initialised.
+///
+/// # Confidence
+/// medium - every guard and store is literal; the roles of `0x80101090` and
+/// `0x80101230` are inferred from their surrounding conditions.
+pub unsafe fn fn_8075e010(actor: usize) {
+    if platform::read_u8(actor + 0x3AC) != 0 {
+        return;
+    }
+    let mut inside = false;
+    if fn_8075e170(actor, crate::platform::rel(0x8083_2618)) != 0 {
+        let player = platform::read_u32(0x8042_A1A0) as usize;
+        if platform::read_u8(player + 0x18C) != 0
+            && platform::read_f32(crate::platform::rel(0x807C_EC50)) + platform::read_f32(player + 0xB0)
+                < platform::read_f32(actor + 0xB0)
+        {
+            inside = true;
+        }
+    }
+    platform::write_u8(actor + 0x3AC, inside as u8);
+    if !inside {
+        return;
+    }
+    if call0_ret(0x8010_1090) == 0 {
+        let player = platform::read_u32(0x8042_A1A0) as usize;
+        let scale = platform::read_f32(crate::platform::rel(0x807C_ECA4));
+        let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+        point[0] = (platform::read_f32(actor + 0xAC) + platform::read_f32(player + 0xAC)) * scale;
+        point[1] = (platform::read_f32(actor + 0xB0) + platform::read_f32(player + 0xB0)) * scale;
+        point[2] = (platform::read_f32(actor + 0xB4) + platform::read_f32(player + 0xB4)) * scale;
+        abi_call5!(
+            0x8010_3390,
+            platform::read_u32(0x8042_A26C),
+            0xF,
+            point.as_mut_ptr(),
+            0,
+            0
+        );
+        platform::write_u32(crate::platform::rel(0x8083_2610), platform::read_u32(actor + 4) & 0xFF);
+        abi_call5!(
+            0x8010_16B0,
+            platform::read_u32(0x8042_A1AC),
+            0x28,
+            0,
+            0,
+            0x80
+        );
+    } else {
+        abi_call2!(0x8010_1230, platform::read_u32(0x8042_A1A0), 1);
+        fn_8075def0(actor);
+    }
+}
+
+/// Tests whether the actor is inside the horizontal box described by `box`.
+///
+/// # Original
+/// - Ghidra: `FUN_8075e170` at `0x8075e170` (216 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075e170_FUN_8075e170.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor.
+/// * `box_ptr` - six floats: the low corner at `+0x00`/`+0x08`, the high
+///   corner at `+0x0C`/`+0x14`.
+///
+/// # Returns
+/// `1` when the actor is inside the box (with the margins at `0x808147A0` and
+/// `0x808147A4`, scaled by `0x807CECA4`), `0` otherwise.
+///
+/// # Side effects
+/// None; the function only reads.
+///
+/// # Safety
+/// `box_ptr` must hold six readable floats.
+///
+/// # Confidence
+/// high - both abs-difference comparisons and all four box fields are literal.
+pub unsafe fn fn_8075e170(actor: usize, box_ptr: usize) -> u32 {
+    let scale = platform::read_f32(crate::platform::rel(0x807C_ECA4));
+    let centre_x = (platform::read_f32(box_ptr) + platform::read_f32(box_ptr + 0x0C)) * scale;
+    let centre_z = (platform::read_f32(box_ptr + 8) + platform::read_f32(box_ptr + 0x14)) * scale;
+    let mut result = 0;
+    if (platform::read_f32(actor + 0xAC) - centre_x).abs()
+        < platform::read_f32(crate::platform::rel(0x8081_47A0)) * scale + (centre_x - platform::read_f32(box_ptr)).abs()
+        && (platform::read_f32(actor + 0xB4) - centre_z).abs()
+            < platform::read_f32(crate::platform::rel(0x8081_47A4)) * scale
+                + (centre_z - platform::read_f32(box_ptr + 8)).abs()
+    {
+        result = 1;
+    }
+    result
+}
+
+/// Pushes the actor's current position into the next bubble-ring record.
+///
+/// # Original
+/// - Ghidra: `FUN_8075e430` at `0x8075e430` (248 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075e430_FUN_8075e430.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; ring at `+0x3B8` (ten 0x7C-byte records),
+///   index at `+0x890`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the position into the record at `+0x3B8 + index * 0x7C`, then
+/// overwrites the X word with the position minus `0x807CECA8` plus a jitter
+/// from `0x800B2EE0(8)`, stores the lifetime `0x808147C0` at record `+0x0C`,
+/// and advances the index modulo ten.
+///
+/// # Safety
+/// `actor` must be live and `0x800B2EE0` must be callable.
+///
+/// # Confidence
+/// medium - the record stride, the wrap and the two stores are literal; the two
+/// magic-number conversions are reproduced as plain integer-to-float casts and
+/// the role of `0x800B2EE0` is unknown.
+pub unsafe fn fn_8075e430(actor: usize) {
+    let index = platform::read_i32(actor + 0x890) as usize;
+    let record = actor + 0x3B8 + index * 0x7C;
+    platform::write_u32(record, platform::read_u32(actor + 0xAC));
+    platform::write_u32(record + 4, platform::read_u32(actor + 0xB0));
+    platform::write_u32(record + 8, platform::read_u32(actor + 0xB4));
+    // unknown: 0x800B2EE0(8) is a scratch/random source; its result is widened
+    // through the 0x43300000 magic sequence, i.e. a plain `u32 as f32`.
+    let jitter = abi_call1!(0x800B_2EE0, 8) as f32;
+    let slot = actor + 0x3B8 + platform::read_i32(actor + 0x890) as usize * 0x7C;
+    platform::write_f32(
+        slot,
+        (platform::read_f32(actor + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_ECA8))) + jitter,
+    );
+    // observed: the second conversion uses the signed magic sequence, so the
+    // stored lifetime is `(i32)0x808147C0 as f32`.
+    platform::write_f32(slot + 0x0C, platform::read_i32(crate::platform::rel(0x8081_47C0)) as f32);
+    let next = platform::read_i32(actor + 0x890) + 1;
+    // observed: the C computes the signed remainder of `next / 10`; the index is
+    // always non-negative here, so the plain remainder is equivalent.
+    platform::write_i32(actor + 0x890, next % 10);
+}
+
+/// Ages out the ten bubble-ring records.
+///
+/// # Original
+/// - Ghidra: `FUN_8075e530` at `0x8075e530` (168 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075e530_FUN_8075e530.c`
+///
+/// # Arguments
+/// * `actor` - the bubble actor; the records start at `+0x3B8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Subtracts `0x807CEC88` from the lifetime word `+0x0C` of each of the ten
+/// 0x7C-byte records, clamping at `0x807CECB8`. The C walks them as two passes
+/// of five with the outer pointer advanced by `0x26C`.
+///
+/// # Safety
+/// `actor` must be live with ten records allocated after `+0x3B8`.
+///
+/// # Confidence
+/// high - the two-pass walk, the five offsets and the clamp are literal.
+pub unsafe fn fn_8075e530(actor: usize) {
+    let step = platform::read_f32(crate::platform::rel(0x807C_EC88));
+    let floor = platform::read_f32(crate::platform::rel(0x807C_ECB8));
+    let mut base = actor;
+    for _ in 0..2usize {
+        for offset in [0x3C4usize, 0x440, 0x4BC, 0x538, 0x5B4] {
+            let aged = platform::read_f32(base + offset) - step;
+            platform::write_f32(base + offset, if aged < floor { floor } else { aged });
+        }
+        base += 0x26C;
+    }
+}
+
+/// Runs the ten-pane layout pass: ticks the three hinges and ten panes, rebuilds
+/// four shared matrices from the actor position and the three rotation angles,
+/// then re-binds every pane and hands the object to `0x800F6910`.
+///
+/// The two ten-element walks use different bases: `+0x408` for the update loop
+/// and `+0x3C8` for the transform loop, while pane `i`'s data lives at `+0x3B8`
+/// and its scale at `+0x3C4`. That asymmetry is in the shipped code and is
+/// reproduced verbatim. Two staged triples (the `+0x70` f6 copy and the
+/// `+0xA0` "z - 24.0" adjustment) are written but never consumed.
+///
+/// # Original
+/// - Ghidra: `FUN_8075d5c0` at `0x8075D5C0` (1,080 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075d5c0_FUN_8075d5c0.c`
+///
+/// # Arguments
+/// * `this` - the layout owner: shared matrix `+0x7C`, actor position
+///   `+0xDC..+0xE4`, angles `+0x100..+0x104`, hinges `+0x314` (stride `0x2C`),
+///   pane data `+0x3B8`, scale `+0x3C4`, transform panes `+0x3C8`, update panes
+///   `+0x408` (stride `0x7C`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Ticks 3 + 10 virtual slots, rebuilds `+0x7C`, binds the three groups
+/// `+0x1AC`/`+0x1EC`/`+0x22C` plus every pane, and calls `0x800F6910`.
+///
+/// # Safety
+/// `this` and `[this+0x3B4]` must be live; the `0x8016` binders write through
+/// the matrix and pane pointers.
+///
+/// # Confidence
+/// medium - all four matrix sites, the ten-pane loop and every stride are
+/// literal. The wave-143 prose listed `0x80814798` as an argument of
+/// `0x800F6910`; the raw call has `r3 = this`, `f1`/`f2` from that block's
+/// `+0x1C`/`+0x18`, and `r4` still holding the block address, so both are
+/// passed here.
+pub unsafe fn fn_8075d5c0(this: usize) {
+    let one = platform::read_f32(crate::platform::rel(0x807C_EC88)); // 1.0
+    let f6 = one * platform::read_f32(platform::read_u32(this + 0x3B4) as usize + 0x0C);
+    let offset = crate::platform::GuestLocal::new( [
+        platform::read_f32(this + 0xDC) + f6,
+        platform::read_f32(this + 0xE0) + f6,
+        platform::read_f32(this + 0xE4) + f6,
+    ]);
+    let matrix = this + 0x7C;
+    let angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(this + 0x100) as i16,
+        platform::read_u16(this + 0x102) as i16,
+        platform::read_u16(this + 0x104) as i16,
+    ]);
+    let angle_y = angles.as_ptr() as usize + 2;
+    let angle_z = angles.as_ptr() as usize + 4;
+
+    // observed: three hinges at +0x314 (stride 0x2C), then ten panes at +0x408.
+    for index in 0..3usize {
+        let object = this + 0x314 + index * 0x2C;
+        let vtable = platform::read_u32(object) as usize;
+        abi_call1!(ptr_at(vtable + 0x14), object);
+    }
+    for index in 0..10usize {
+        let object = this + 0x408 + index * 0x7C;
+        let vtable = platform::read_u32(object) as usize;
+        abi_call1!(ptr_at(vtable + 0x14), object);
+    }
+
+    // Group 1: +0x1AC, bound to the offset triple, then a 0x30-byte read-back.
+    abi_call1!(0x801C_0BD0, matrix);
+    abi_call4!(
+        0x8016_EF50,
+        matrix,
+        angles.as_ptr(),
+        angle_y,
+        angle_z
+    );
+    abi_call2!(0x8016_A170, this + 0x1AC, matrix);
+    abi_call2!(0x8016_A150, this + 0x1AC, offset.as_ptr());
+    abi_call2!(0x8016_A1A0, this + 0x1AC, 0u32);
+    abi_call1!(0x8016_8400, this + 0x1AC);
+    let mut readback = crate::platform::GuestLocal::new( [0u32; 12]);
+    abi_call3!(0x8016_8180, this + 0x1AC, 0u32, readback.as_mut_ptr());
+    let base = readback.as_ptr() as usize;
+    let translation = [
+        platform::read_f32(base + 0x0C),
+        platform::read_f32(base + 0x1C),
+        platform::read_f32(base + 0x2C),
+    ];
+
+    // Group 2: +0x1EC, offset triple then a 1.2x bind from the same matrix.
+    abi_call1!(0x801C_0BD0, matrix);
+    abi_call4!(
+        0x8016_EF50,
+        matrix,
+        angles.as_ptr(),
+        angle_y,
+        angle_z
+    );
+    abi_call2!(0x8016_A170, this + 0x1EC, matrix);
+    let scaled = crate::platform::GuestLocal::new( [
+        translation[0] * platform::read_f32(crate::platform::rel(0x807C_EC8C)), // 1.2
+        translation[1] * platform::read_f32(crate::platform::rel(0x807C_EC8C)),
+        translation[2] * platform::read_f32(crate::platform::rel(0x807C_EC8C)),
+    ]);
+    abi_call2!(0x8016_A150, this + 0x1EC, scaled.as_ptr());
+    abi_call2!(0x8016_A1A0, this + 0x1EC, 0u32);
+
+    // Group 3: +0x22C. The staged (x, y, z - 24.0) triple is dead; the bind
+    // still receives the plain offset triple.
+    let _dead_z = translation[2] - platform::read_f32(crate::platform::rel(0x807C_EC90)); // 24.0
+    abi_call1!(0x801C_0BD0, matrix);
+    abi_call4!(
+        0x8016_EF50,
+        matrix,
+        angles.as_ptr(),
+        angle_y,
+        angle_z
+    );
+    abi_call2!(0x8016_A170, this + 0x22C, matrix);
+    abi_call2!(0x8016_A150, this + 0x22C, offset.as_ptr());
+    abi_call2!(0x8016_A1A0, this + 0x22C, 0u32);
+
+    // Ten-pane transform loop.
+    let divisor = platform::read_u16(crate::platform::rel(0x8081_47C0)) as i16 as f32; // 20
+    for index in 0..10usize {
+        // observed: pane data +0x3B8+i*0x7C is staged at +0xA0 but never passed.
+        let scale = platform::read_f32(this + 0x3C4 + index * 0x7C) / divisor;
+        let position = crate::platform::GuestLocal::new( [
+            (platform::read_f32(this + 0xDC) + f6) * scale,
+            (platform::read_f32(this + 0xE0) + f6) * scale,
+            (platform::read_f32(this + 0xE4) + f6) * scale,
+        ]);
+        abi_call1!(0x801C_0BD0, matrix);
+        abi_call4!(
+            0x8016_EF50,
+            matrix,
+            angles.as_ptr(),
+            angle_y,
+            angle_z
+        );
+        let pane = this + 0x3C8 + index * 0x7C;
+        abi_call2!(0x8016_A170, pane, matrix);
+        abi_call2!(0x8016_A150, pane, position.as_ptr());
+        abi_call2!(0x8016_A1A0, pane, 0u32);
+    }
+
+    // observed: r4 keeps the 0x80814798 block address while f1/f2 are its +0x1C
+    // (-40.0) and +0x18 (0.8) entries.
+    call_f32x2_u32x2(
+        0x800F_6910,
+        platform::read_f32(crate::platform::rel(0x8081_47B4)),
+        platform::read_f32(crate::platform::rel(0x8081_47B0)),
+        this as u32,
+        crate::platform::rel(0x8081_4798u32),
+    );
 }

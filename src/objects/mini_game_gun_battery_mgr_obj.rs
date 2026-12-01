@@ -1,4 +1,4 @@
-//! `daMiniGameGunBatteryMgrObj_c`: 14 functions.
+//! `daMiniGameGunBatteryMgrObj_c`: 16 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -661,4 +661,73 @@ pub unsafe fn fn_806f9410(actor: usize) {
         abi_call4!(0x8010_2260, 3, 0, 0, 4);
         platform::write_u32(actor + 0xDC, 4);
     }
+}
+
+
+// ---------------------------------------------------------------------------
+// Wave 16: allocator wrappers and their in-place model constructors
+// ---------------------------------------------------------------------------
+
+/// Allocates `0xF4` bytes and constructs a model/effect object.
+///
+/// # Original
+/// `FUN_806F8AA0`, `0x806F8AA0`, 48 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806f8aa0_FUN_806f8aa0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the allocated object is not returned.
+///
+/// # Side effects
+/// Requests `0xF4` bytes from `0x801628C0` and calls [`fn_806f8b90`] on
+/// success.
+///
+/// # Safety
+/// The allocator must be initialised and the resulting block writable.
+///
+/// # Confidence
+/// medium - allocation and constructor call are explicit; the class name is
+/// `// unknown:`.
+pub unsafe fn fn_806f8aa0() {
+    // unknown: 0x801628C0 is the shared heap allocator used by the family.
+    let object = abi_call1!(0x8016_28C0, 0xF4) as usize;
+    if object != 0 {
+        // observed: Ghidra drops the `this` argument of the constructor.
+        let _ = fn_806f8b90(object);
+    }
+}
+
+/// Constructs the `0x398`-byte object in place and registers its global
+/// manager.
+///
+/// # Original
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Ghidra: `FUN_806f8ad0` at `0x806F8AD0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8ad0_FUN_806f8ad0.c`
+///
+/// # Arguments
+/// - `this`: zeroed `0x398`-byte object.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls the base constructor `0x80064110`, installs vtable `0x80802530` at
+/// `+0x60`, and stores `0x80162B00(0x164, this, 0, 0)` in the global
+/// `0x8082ED60`.
+///
+/// # Safety
+/// `this` must be a zeroed object of at least `0x398` bytes.
+///
+/// # Confidence
+/// high - the vtable, the size and the global are literal; the same idiom is
+/// recorded for [`fn_80720630`].
+pub unsafe fn fn_806f8ad0(this: usize) -> usize {
+    platform::call1(0x8006_4110, this as u32);
+    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_2530));
+    platform::write_u32(crate::platform::rel(0x8082_ED60), abi_call4!(0x8016_2B00, 0x164, this, 0, 0));
+    this
 }

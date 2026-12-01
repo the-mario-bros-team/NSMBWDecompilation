@@ -1,4 +1,4 @@
-//! `daFloorJrA_c`: 1 function.
+//! `daFloorJrA_c`: 2 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -52,4 +52,36 @@ pub unsafe fn fn_80683750(actor: usize) -> usize {
         2,
     );
     actor
+}
+
+
+/// Allocates `0x8A8` bytes and runs the constructor at `0x80683750`.
+///
+/// # Original
+/// - Ghidra: `FUN_80683720` at `0x80683720` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80683720_FUN_80683720.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the allocated object is not returned.
+///
+/// # Side effects
+/// Calls `0x801628C0(0x8A8)` and, when the result is non-null, calls
+/// `0x80683750` with the new object in `r3`.
+///
+/// # Safety
+/// Must run on the target allocator, and `0x80683750` must accept the
+/// `0x8A8`-byte layout.
+///
+/// # Confidence
+/// high - the size literal, the allocator call, the null test and the
+/// constructor call are literal; the constructor itself stays address-only.
+pub unsafe fn fn_80683720() {
+    let object = abi_call1!(0x8016_28C0, 0x8A8) as usize;
+    if object != 0 {
+        abi_call1!(crate::platform::rel(0x8068_3750), object);
+    }
 }

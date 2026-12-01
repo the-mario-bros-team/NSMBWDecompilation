@@ -1,4 +1,4 @@
-//! `daEnRedRing_c`: 8 functions.
+//! `daEnRedRing_c`: 11 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -427,4 +427,97 @@ pub unsafe fn fn_80af0370(this: usize) {
     // observed: `lis r6,0x8043` / `lwz r3,-0x5F88(r6)`.
     let mask = platform::read_u32(W155_PTR_8042A078);
     let _ = platform::call7(FN_800E41C0, mask, port as u32, 60, 1, 0, 1, 0);
+}
+
+
+/// Deleting destructor of the `obj_coin` red-coin actor.
+///
+/// Calls the engine destructor `0x8015F800(this, 0)` and, for a positive mode,
+/// also `0x802B9280`. The original returns its argument, the usual destructor
+/// convention.
+///
+/// # Original
+/// - Ghidra: `FUN_80af0b70` at `0x80AF0B70` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0b70_FUN_80af0b70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: object to destroy; `0` is accepted.
+/// - `mode`: `> 0` also frees the storage.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Runs the engine destructor, maybe frees the object.
+///
+/// # Safety
+/// `this` must be null or a live instance.
+///
+/// # Confidence
+/// high - the guard, both calls and the return are literal.
+pub unsafe fn fn_80af0b70(this: usize, mode: u32) -> usize {
+    if this != 0 {
+        call2(FN_8015F800, this as u32, 0);
+        if (mode as i32) > 0 {
+            call1(FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// 48-byte argument-swapping forwarder of the red-coin descriptor skeleton.
+///
+/// # Original
+/// - Ghidra: `FUN_80af0c90` at `0x80AF0C90` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0c90_FUN_80af0c90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: word passed as its first and second arguments.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Whatever `0x802DCBFC` does to the object.
+///
+/// # Safety
+/// Both arguments must be valid for `0x802DCBFC`.
+///
+/// # Confidence
+/// high - the call and the argument order are literal; the role of the two
+/// words is not established by the export.
+pub unsafe fn fn_80af0c90(first: u32, second: u32) {
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second 48-byte argument-swapping forwarder of the same skeleton.
+///
+/// Byte-for-byte identical to [`fn_80af0c90`]; the class registers both as two
+/// different virtual slots.
+///
+/// # Original
+/// - Ghidra: `FUN_80af0cc0` at `0x80AF0CC0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0cc0_FUN_80af0cc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: word passed as its first and second arguments.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Whatever `0x802DCBFC` does to the object.
+///
+/// # Safety
+/// Both arguments must be valid for `0x802DCBFC`.
+///
+/// # Confidence
+/// high - the call and the argument order are literal.
+pub unsafe fn fn_80af0cc0(first: u32, second: u32) {
+    interface_call(first as usize, second, 0x24);
 }

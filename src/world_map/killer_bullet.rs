@@ -1,4 +1,4 @@
-//! `daWmKillerBullet_c`: 1 function.
+//! `daWmKillerBullet_c`: 27 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -37,4 +37,1288 @@ pub unsafe fn fn_80768800(actor: usize) -> usize {
     abi_call1!(0x8016_A2F0, actor + 0x1A4);
     platform::write_u8(actor + 0x1D4, 0);
     actor
+}
+
+
+/// Places the launcher according to its variant.
+///
+/// Variant 0 binds the live projectile found by [`fn_807694b0`] and copies its
+/// position; variants 1 and 2 teleport to the recorded `0x80832720` point,
+/// reset the colour and (variant 2) pick the entry from the `0x80816088`
+/// table and arm the projectile through [`fn_80769170`].
+///
+/// # Original
+/// - Ghidra: `FUN_80768A80` at `0x80768A80` (284 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768a80_FUN_80768a80.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80768f50`], [`fn_807694b0`], [`fn_80769590`], `0x800F6410`,
+/// [`fn_80769170`]; writes position, colour and `+0x10C`/`+0x1EC..+0x1F4`.
+///
+/// # Safety
+/// `actor` must be live and the projectile list initialised.
+///
+/// # Confidence
+/// medium - the three branches are literal; the `0x80832720` record and the
+/// `0x80816088` stride table have inferred roles.
+pub unsafe fn fn_80768a80(actor: usize) {
+    fn_80768f50(actor);
+
+    match platform::read_u32(actor + 4) >> 16 {
+        0 => {
+            let projectile = fn_807694b0(actor);
+            platform::write_u32(actor + 0x1B4, projectile);
+            fn_80769590(actor);
+        }
+        1 => {
+            abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
+            platform::write_u32(actor + 0xAC, platform::read_u32(crate::platform::rel(0x8083_272C)));
+            platform::write_u32(actor + 0xB0, platform::read_u32(crate::platform::rel(0x8083_2730)));
+            platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x8083_2734)));
+            let colour = platform::read_u32(crate::platform::rel(0x8081_602C));
+            platform::write_u32(actor + 0xDC, colour);
+            platform::write_u32(actor + 0xE0, colour);
+            platform::write_u32(actor + 0xE4, colour);
+        }
+        2 => {
+            abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
+            platform::write_u32(actor + 0xAC, platform::read_u32(crate::platform::rel(0x8083_272C)));
+            platform::write_u32(actor + 0xB0, platform::read_u32(crate::platform::rel(0x8083_2730)));
+            platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x8083_2734)));
+            let colour = platform::read_u32(crate::platform::rel(0x8081_602C));
+            platform::write_u32(actor + 0xDC, colour);
+            platform::write_u32(actor + 0xE0, colour);
+            platform::write_u32(actor + 0xE4, colour);
+
+            let index = platform::read_u32(crate::platform::rel(0x8083_2738));
+            platform::write_u32(
+                actor + 0x10C,
+                platform::read_u32(crate::platform::rel(0x8081_6088) + index as usize * 0x18),
+            );
+            platform::write_u32(actor + 0x1EC, platform::read_u32(crate::platform::rel(0x8083_272C)));
+            platform::write_u32(actor + 0x1F0, platform::read_u32(crate::platform::rel(0x8083_2730)));
+            platform::write_u32(actor + 0x1F4, platform::read_u32(crate::platform::rel(0x8083_2734)));
+            fn_80769170(actor);
+        }
+        _ => {}
+    }
+}
+
+/// Destroys or hides the launcher when it can no longer fire.
+///
+/// # Original
+/// - Ghidra: `FUN_80768CF0` at `0x80768CF0` (108 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768cf0_FUN_80768cf0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// The constant `1`.
+///
+/// # Side effects
+/// When the fire state is neither `0` nor `1`, or the launcher is variant 1,
+/// runs virtual `+0x14` on the model at `+0x1A4` and calls `0x800F6920`.
+///
+/// # Safety
+/// `actor` and the model at `+0x1A4` must be live.
+///
+/// # Confidence
+/// high - both conditions and the two calls are literal.
+pub unsafe fn fn_80768cf0(actor: usize) -> u32 {
+    let state = platform::read_u32(actor + 0x1B0);
+    if (state != 0 && state != 1) || platform::read_u32(actor + 4) >> 16 == 1 {
+        vmethod0(platform::read_u32(actor + 0x1A4) as usize, 0x14);
+        abi_call2!(0x800F_6920, actor, 1);
+    }
+    1
+}
+
+/// Loads the launcher's `killer` model and `character_SV` frame.
+///
+/// # Original
+/// - Ghidra: `FUN_80768D70` at `0x80768D70` (196 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768d70_FUN_80768d70.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; arena at `+0x188`, model at `+0x1A4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates the arena, loads `killer`/`g3d_killer.brres`, creates the model,
+/// calls `0x800F2A30`, frees the arena and attaches the `character_SV` frame
+/// through `0x800F6710`.
+///
+/// # Safety
+/// `actor` must be writable and the stage archive loaded.
+///
+/// # Confidence
+/// high - all three resource strings and every call are literal.
+pub unsafe fn fn_80768d70(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x188,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+    let mut holder = crate::platform::GuestLocal::new( [abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_6180u32),
+        crate::platform::rel(0x8081_616Cu32)
+    )]);
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_6180u32))]);
+    abi_call6!(
+        0x8016_A3A0,
+        actor + 0x1A4,
+        model.as_mut_ptr() as u32,
+        actor + 0x188,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x800F_2A30, actor + 0x1A4);
+    abi_call1!(0x8006_90E0, actor + 0x188);
+    abi_call5!(
+        0x800F_6710,
+        actor,
+        crate::platform::rel(0x8081_6188u32),
+        crate::platform::rel(0x8081_6198u32),
+        crate::platform::rel(0x8081_6188u32),
+        1
+    );
+}
+
+/// Applies the launcher transform with the model-derived scale bias.
+///
+/// Adds `0x807CF034 * model[+0xC]` to the three colour words and then builds
+/// the matrix from `+0xAC..+0xB4` plus the `+0x100` angles.
+///
+/// # Original
+/// - Ghidra: `FUN_80768E40` at `0x80768E40` (268 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768e40_FUN_80768e40.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; model at `+0x1FC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x801C0BD0`, `0x8016EF50`, `0x8016A170`, `0x8016A150`,
+/// `0x8016A1A0`; reads the model's `+0xC`.
+///
+/// # Safety
+/// `actor` and the model at `+0x1FC` must be live.
+///
+/// # Confidence
+/// medium - the arithmetic is literal; the meaning of the model `+0xC` scale
+/// field and of `0x807CF034` are inferred.
+pub unsafe fn fn_80768e40(actor: usize) {
+    let model = platform::read_u32(actor + 0x1FC) as usize;
+    let scale = platform::read_f32(crate::platform::rel(0x807C_F034)) * platform::read_f32(model + 0xC);
+
+    let mut colour = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xDC) + scale,
+        platform::read_f32(actor + 0xE0) + scale,
+        platform::read_f32(actor + 0xE4) + scale,
+    ]);
+
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+        (actor + 0x7C) as u32,
+    );
+
+    let mut x = crate::platform::GuestLocal::new( [0u16; 2]);
+    let mut y = crate::platform::GuestLocal::new( [0u16; 2]);
+    let mut z = crate::platform::GuestLocal::new( [0u16; 2]);
+    x[0] = platform::read_u16(actor + 0x100);
+    y[0] = platform::read_u16(actor + 0x102);
+    z[0] = platform::read_u16(actor + 0x104);
+    abi_call4!(
+        0x8016_EF50,
+        actor + 0x7C,
+        x.as_mut_ptr() as u32,
+        y.as_mut_ptr() as u32,
+        z.as_mut_ptr() as u32
+    );
+
+    abi_call2!(0x8016_A170, actor + 0x1A4, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x1A4, colour.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A1A0, actor + 0x1A4, 0);
+}
+
+/// Stops the launcher's active effect and clears its fire state.
+///
+/// # Original
+/// - Ghidra: `FUN_80768F50` at `0x80768F50` (80 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768f50_FUN_80768f50.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When `+0x1E4` is non-negative, calls `0x801034E0` and resets it to `-1`;
+/// always clears `+0x1B0`.
+///
+/// # Safety
+/// `actor` and the effect manager at `0x8042A26C` must be live.
+///
+/// # Confidence
+/// high - the guard, the call and both stores are literal.
+pub unsafe fn fn_80768f50(actor: usize) {
+    if platform::read_i32(actor + 0x1E4) >= 0 {
+        abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+        platform::write_i32(actor + 0x1E4, -1);
+    }
+    platform::write_u32(actor + 0x1B0, 0);
+}
+
+/// Re-arms the projectile when the launcher is idle.
+///
+/// # Original
+/// - Ghidra: `FUN_80768FA0` at `0x80768FA0` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768fa0_FUN_80768fa0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For variant 0 only, calls [`fn_807695f0`] and then [`fn_80769040`] when the
+/// projectile is available.
+///
+/// # Safety
+/// `actor` and its projectile pointer must be valid.
+///
+/// # Confidence
+/// high - the variant guard and the two calls are literal.
+pub unsafe fn fn_80768fa0(actor: usize) {
+    if platform::read_u32(actor + 4) >> 16 == 0 && fn_807695f0(actor) != 0 {
+        fn_80769040(actor);
+    }
+}
+
+/// Enters the "fired" state and notifies the projectile.
+///
+/// # Original
+/// - Ghidra: `FUN_80768FF0` at `0x80768FF0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80768ff0_FUN_80768ff0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x1B0 = 4` and calls `0x80769F00` (outside this lane).
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// medium - the state store is literal; Ghidra lost the argument list of
+/// `0x80769F00`, which the neighbouring call sites show takes `actor`.
+pub unsafe fn fn_80768ff0(actor: usize) {
+    platform::write_u32(actor + 0x1B0, 4);
+    abi_call1!(crate::platform::rel(0x8076_9F00), actor);
+}
+
+/// Waits for or consumes the live projectile.
+///
+/// When the projectile is gone the launcher clears `+0x204` and resets through
+/// [`fn_80768f50`]; otherwise it copies the projectile position through
+/// [`fn_80769590`], enters state `1` with the countdown taken from the variant
+/// table at [`fn_80769600`], stops the effect and calls `0x800F6CB0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80769040` at `0x80769040` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769040_FUN_80769040.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_807695f0`], [`fn_80768f50`], [`fn_80769590`],
+/// [`fn_80769600`], `0x801034E0` and `0x800F6CB0`; writes `+0x204`, `+0x1B0`,
+/// `+0x1B8`, `+0x1E4`.
+///
+/// # Safety
+/// `actor`, its projectile and the effect manager must be live.
+///
+/// # Confidence
+/// medium - the branch tree is literal; the float-to-int countdown and the
+/// role of `0x800F6CB0` are inferred.
+pub unsafe fn fn_80769040(actor: usize) {
+    if fn_807695f0(actor) == 0 {
+        platform::write_u8(actor + 0x204, 0);
+        fn_80768f50(actor);
+    } else {
+        fn_80769590(actor);
+        let entry = fn_80769600(actor);
+        let countdown = platform::read_f32(entry + 0x14);
+        platform::write_u32(actor + 0x1B0, 1);
+        platform::write_i32(actor + 0x1B8, countdown as i32);
+        if platform::read_i32(actor + 0x1E4) >= 0 {
+            abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+            platform::write_i32(actor + 0x1E4, -1);
+        }
+        abi_call1!(0x800F_6CB0, actor);
+    }
+}
+
+/// Arms the projectile and starts its `skl_root` effect.
+///
+/// # Original
+/// - Ghidra: `FUN_80769170` at `0x80769170` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769170_FUN_80769170.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x1C0`, loads the countdown from `0x80816076` into `+0x1B8`, sets
+/// state `+0x1B0 = 3`, and starts effect `0x14` on `skl_root` through
+/// `0x80103410`; stores the handle at `+0x1E4`.
+///
+/// # Safety
+/// `actor` and the effect manager must be live.
+///
+/// # Confidence
+/// high - the effect id and the `skl_root` string are literal.
+pub unsafe fn fn_80769170(actor: usize) {
+    platform::write_u32(actor + 0x1C0, 0);
+    platform::write_u32(actor + 0x1B8, platform::read_u32(crate::platform::rel(0x8081_6076)));
+    platform::write_u32(actor + 0x1B0, 3);
+    let handle = abi_call6!(
+        0x8010_3410,
+        platform::read_u32(0x8042_A26C),
+        0x14,
+        actor + 0x1A4,
+        crate::platform::rel(0x8081_61A8u32),
+        actor + 0x100,
+        actor + 0xDC
+    );
+    platform::write_u32(actor + 0x1E4, handle);
+}
+
+/// Advances the launcher's fusing phase.
+///
+/// While `+0x1B8` is positive it only decrements the countdown. At zero it
+/// updates the motion, compares the model speed against `0x80816028`, drops
+/// the effect when the speed exceeds the threshold and finally runs the
+/// projectile's proximity state machine through `0x807699D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_807691E0` at `0x807691E0` (164 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807691e0_FUN_807691e0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x8006CC00`, `0x8006CD40`, `0x801C1650`, `0x802BE470`,
+/// `0x801034E0` and `0x807699D0`; may clear `+0x124` and `+0x1E4`.
+///
+/// # Safety
+/// `actor`, its projectile and the effect manager must be live.
+///
+/// # Confidence
+/// medium - all calls are explicit; the speed threshold semantic is inferred
+/// from the `ABS` comparison.
+pub unsafe fn fn_807691e0(actor: usize) {
+    if platform::read_i32(actor + 0x1B8) < 1 {
+        platform::call1(0x8006_CC00, actor as u32);
+        abi_call1!(0x8006_CD40, actor);
+        abi_call2!(0x801C_1650, actor + 0xAC, actor + 0x1EC);
+
+        let speed = call0_f32(0x802B_E470);
+        if platform::read_f32(crate::platform::rel(0x8081_6028)) < speed.abs() {
+            if platform::read_i32(actor + 0x1E4) >= 0 {
+                abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+                platform::write_i32(actor + 0x1E4, -1);
+            }
+            platform::write_u8(actor + 0x124, 0);
+        }
+        abi_call1!(crate::platform::rel(0x8076_99D0), actor);
+    } else {
+        platform::write_i32(actor + 0x1B8, platform::read_i32(actor + 0x1B8) - 1);
+    }
+}
+
+/// Starts the projectile detonation sequence.
+///
+/// Copies the variant table entry to `+0x10C`, resets the colour, enters state
+/// `2`, records the launcher type in the projectile's `+0x20C`, aims the
+/// projectile at its spawn point and triggers the burst and countdown.
+///
+/// # Original
+/// - Ghidra: `FUN_80769290` at `0x80769290` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769290_FUN_80769290.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; projectile at `+0x1B4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80769600`], `0x800F6410`, [`fn_807683e0`]; writes `+0x10C`,
+/// `+0xDC..+0xE4`, `+0x1B0`, `+0x1BC`, `+0x1C0`, `+0x1CC`, `+0x1E8`, `+0x1F9`
+/// and the projectile's `+0x20C`.
+///
+/// # Safety
+/// `actor` and the projectile at `+0x1B4` must be live.
+///
+/// # Confidence
+/// medium - the stores are literal; the `+0x10C` table entry and the aim
+/// vector roles are inferred.
+pub unsafe fn fn_80769290(actor: usize) {
+    let entry = fn_80769600(actor);
+    platform::write_u32(actor + 0x10C, platform::read_u32(entry + 0xC));
+
+    let colour = platform::read_u32(crate::platform::rel(0x8081_602C));
+    platform::write_u32(actor + 0xDC, colour);
+    platform::write_u32(actor + 0xE0, colour);
+    platform::write_u32(actor + 0xE4, colour);
+    platform::write_u32(actor + 0x1B0, 2);
+    platform::write_u8(actor + 0x1BC, 0);
+    platform::write_u32(actor + 0x1C0, 0);
+    platform::write_u32(actor + 0x1CC, 0);
+
+    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    platform::write_u32(
+        projectile + 0x20C,
+        platform::read_u32(actor + 4) & 0xFF,
+    );
+    platform::write_u8(actor + 0x1F8, 0);
+
+    let delta = crate::platform::GuestLocal::new( [
+        platform::read_f32(projectile + 0x1F8) - platform::read_f32(actor + 0xAC),
+        platform::read_f32(projectile + 0x1FC) - platform::read_f32(actor + 0xB0),
+        platform::read_f32(projectile + 0x200) - platform::read_f32(actor + 0xB4),
+    ]);
+    abi_call2!(0x800F_6410, actor, delta.as_ptr() as u32);
+
+    fn_807683e0(projectile);
+    platform::write_u32(actor + 0x1E8, 10);
+    platform::write_u8(actor + 0x1F9, 1);
+}
+
+/// Finds the projectile whose owner byte matches the launcher's `+0x800` slot.
+///
+/// # Original
+/// - Ghidra: `FUN_807694B0` at `0x807694B0` (108 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807694b0_FUN_807694b0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// The matching `0x275` actor pointer, or `0`.
+///
+/// # Side effects
+/// Walks the actor list through `0x8006C500`.
+///
+/// # Safety
+/// The actor list must be initialised.
+///
+/// # Confidence
+/// high - the list walk and the byte comparison are literal.
+pub unsafe fn fn_807694b0(actor: usize) -> u32 {
+    let wanted = platform::read_u32(actor + 4) >> 8 & 0xFF;
+    let mut candidate = abi_call2!(0x8006_C500, 0x275, 0);
+    loop {
+        if candidate == 0 {
+            return 0;
+        }
+        if platform::read_u32(candidate as usize + 4) & 0xFF == wanted {
+            return candidate;
+        }
+        candidate = abi_call2!(0x8006_C500, 0x275, candidate);
+    }
+}
+
+/// Aims the launcher at the player from the projectile offset.
+///
+/// # Original
+/// - Ghidra: `FUN_80769520` at `0x80769520` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769520_FUN_80769520.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; projectile at `+0x1B4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800F6410` with the vector from the projectile to the player.
+///
+/// # Safety
+/// The player at `0x8042A1A0` and the projectile must be live.
+///
+/// # Confidence
+/// medium - the subtraction is literal; the two constant words are kept as
+/// raw bits because Ghidra typed them `undefined4`.
+pub unsafe fn fn_80769520(actor: usize) {
+    let player = platform::read_u32(0x8042_A1A0) as usize;
+    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
+    vector[0] = (platform::read_f32(player + 0xAC) - platform::read_f32(projectile + 0xAC))
+        .to_bits();
+    vector[1] = platform::read_u32(crate::platform::rel(0x807C_EFF4));
+    vector[2] = platform::read_u32(crate::platform::rel(0x807C_EFF4));
+    abi_call2!(0x800F_6410, actor, vector.as_ptr() as u32);
+}
+
+/// Copies the projectile position and colour onto the launcher.
+///
+/// # Original
+/// - Ghidra: `FUN_80769590` at `0x80769590` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769590_FUN_80769590.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; projectile at `+0x1B4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies `+0x1EC..+0x1F4` to `+0xAC..+0xB4`, writes the `0x807CF038` colour
+/// to `+0xDC..+0xE4` and calls [`fn_80769520`].
+///
+/// # Safety
+/// `actor` and the projectile must be live.
+///
+/// # Confidence
+/// high - the copy chain and the colour store are literal.
+pub unsafe fn fn_80769590(actor: usize) {
+    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    platform::write_u32(actor + 0xAC, platform::read_u32(projectile + 0x1EC));
+    platform::write_u32(actor + 0xB0, platform::read_u32(projectile + 0x1F0));
+    platform::write_u32(actor + 0xB4, platform::read_u32(projectile + 0x1F4));
+    let colour = platform::read_u32(crate::platform::rel(0x807C_F038));
+    platform::write_u32(actor + 0xDC, colour);
+    platform::write_u32(actor + 0xE0, colour);
+    platform::write_u32(actor + 0xE4, colour);
+    fn_80769520(actor);
+}
+
+/// Returns whether the launcher's projectile may arm.
+///
+/// # Original
+/// - Ghidra: `FUN_807695F0` at `0x807695F0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807695f0_FUN_807695f0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; projectile at `+0x1B4`.
+///
+/// # Returns
+/// The projectile's eligibility result from [`fn_80768590`] with
+/// `immediate = 0`.
+///
+/// # Side effects
+/// Calls [`fn_80768590`].
+///
+/// # Safety
+/// The projectile pointer must be live.
+///
+/// # Confidence
+/// high - the single call and the `0` argument are literal.
+pub unsafe fn fn_807695f0(actor: usize) -> u32 {
+    fn_80768590(platform::read_u32(actor + 0x1B4) as usize, 0)
+}
+
+/// Points at the launcher's per-variant parameter block.
+///
+/// # Original
+/// - Ghidra: `FUN_80769600` at `0x80769600` (32 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769600_FUN_80769600.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object.
+///
+/// # Returns
+/// `0x8081607C + (type & 0xFF) * 0x18`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The caller must treat the result as a read-only six-word record.
+///
+/// # Confidence
+/// high - the base address, mask and stride are literal.
+pub unsafe fn fn_80769600(actor: usize) -> usize {
+    crate::platform::rel(0x8081_607C) + (platform::read_u32(actor + 4) & 0xFF) as usize * 0x18
+}
+
+// ---------------------------------------------------------------------------
+// Killer-launcher throw tail and the `cobKinopio` actor
+// (0x80769620..0x8076B4A0, wave 61)
+// ---------------------------------------------------------------------------
+
+/// Selects the projectile slot that matches the launcher's variant.
+///
+/// # Original
+/// - Ghidra: `FUN_80769620` at `0x80769620` (28 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769620_FUN_80769620.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; the live projectile is at `+0x1B4` and the
+///   variant is the low byte of `+0x04`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_80768350`] on the projectile with `9` for variant `0`, otherwise
+/// `variant - 1`.
+///
+/// # Safety
+/// `actor` and its projectile must be live.
+///
+/// # Confidence
+/// high - the variant read, the `9` fallback and the call are literal.
+pub unsafe fn fn_80769620(actor: usize) {
+    let variant = platform::read_u32(actor + 4) & 0xFF;
+    let index = if variant == 0 { 9 } else { variant as i32 - 1 };
+    fn_80768350(platform::read_u32(actor + 0x1B4) as usize, index);
+}
+
+/// Resets all ten projectile slots and advances the armed slot.
+///
+/// # Original
+/// - Ghidra: `FUN_80769640` at `0x80769640` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769640_FUN_80769640.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; the live projectile is at `+0x1B4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears the "detonated" byte and selects every slot `0..10`, then advances the
+/// projectile's `+0x20C` index (wrapping `9` back to `0`) and selects it.
+///
+/// # Safety
+/// `actor` and its projectile must be live; the projectile's `+0x214` slot
+/// array must hold ten valid slot objects.
+///
+/// # Confidence
+/// medium - the ten-iteration loop and the wrap are literal; the role of the
+/// `+0x20C` index as "next slot" is inferred from the wrap.
+pub unsafe fn fn_80769640(actor: usize) {
+    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    for index in 0..10 {
+        fn_807683c0(projectile, index, 0);
+        fn_807683a0(projectile, index);
+    }
+    let current = platform::read_i32(projectile + 0x20C);
+    let next = if current == 9 { 0 } else { current + 1 };
+    fn_807683c0(projectile, next, 1);
+}
+
+/// Arms the launcher when the player stands inside the throw zone.
+///
+/// # Original
+/// - Ghidra: `FUN_807696d0` at `0x807696D0` (464 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807696d0_FUN_807696d0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher object; armed flag at `+0x1D4`, effect handle at
+///   `+0x1FC`, position at `+0xAC..+0xB4`, variant at `+0x04`, projectile at
+///   `+0x1B4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When the actor is not armed, tests the six-float zone record at
+/// `0x80832740` ([`fn_807698a0`]) and the projectile distance
+/// ([`fn_80769e90`]), then the two script gates `0x801012F0`/`0x80101090`.
+/// On success it sets `+0x1D4`, emits effect `0xF` through `0x80103390`, copies
+/// the launcher position and variant into `0x80832720..0x8083273C`, stores the
+/// projectile-relative offset and plays `0x801016B0`. When `0x80101090`
+/// returns non-zero it hides the player through `0x80101230` and calls
+/// [`fn_80768ff0`].
+///
+/// # Safety
+/// `actor` and the player at `0x8042A1A0` must be live.
+///
+/// # Confidence
+/// medium - every guard, store and call is literal; the effect ids and the two
+/// script gates have inferred roles.
+pub unsafe fn fn_807696d0(actor: usize) {
+    if platform::read_u8(actor + 0x1D4) != 0 {
+        return;
+    }
+
+    let in_zone =
+        fn_807698a0(actor, crate::platform::rel(0x8083_2740)) != 0 && fn_80769e90(actor) != 0;
+    if !in_zone || call0_ret(0x8010_12F0) == 0 {
+        return;
+    }
+
+    platform::write_u8(actor + 0x1D4, 1);
+    if call0_ret(0x8010_1090) == 0 {
+        let player = platform::read_u32(0x8042_A1A0) as usize;
+        let scale = platform::read_f32(crate::platform::rel(0x807C_F03C));
+        let x = platform::read_f32(actor + 0xAC) + platform::read_f32(player + 0xAC);
+        let y = platform::read_f32(actor + 0xB0) + platform::read_f32(player + 0xB0);
+        let z = platform::read_f32(actor + 0xB4) + platform::read_f32(player + 0xB4);
+        let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+        point[0] = (x * scale).to_bits();
+        point[1] = (y * scale).to_bits();
+        point[2] = (z * scale).to_bits();
+        abi_call5!(
+            0x8010_3390,
+            platform::read_u32(0x8042_A26C),
+            0xF,
+            point.as_ptr() as u32,
+            0,
+            0
+        );
+
+        platform::write_u32(crate::platform::rel(0x8083_272C), platform::read_u32(actor + 0xAC));
+        platform::write_u32(crate::platform::rel(0x8083_2730), platform::read_u32(actor + 0xB0));
+        platform::write_u32(crate::platform::rel(0x8083_2734), platform::read_u32(actor + 0xB4));
+        platform::write_u32(crate::platform::rel(0x8083_2738), platform::read_u32(actor + 4) & 0xFF);
+        platform::write_u32(crate::platform::rel(0x8083_273C), platform::read_u32(actor + 4) >> 8 & 0xFF);
+
+        let projectile = platform::read_u32(actor + 0x1B4) as usize;
+        platform::write_u32(
+            crate::platform::rel(0x8083_2728),
+            (platform::read_f32(projectile + 0x200)
+                - platform::read_f32(projectile + 0xB4))
+                .to_bits(),
+        );
+        platform::write_u32(
+            crate::platform::rel(0x8083_2724),
+            (platform::read_f32(projectile + 0x1FC)
+                - platform::read_f32(projectile + 0xB0))
+                .to_bits(),
+        );
+        platform::write_u32(
+            crate::platform::rel(0x8083_2720),
+            (platform::read_f32(projectile + 0x1F8)
+                - platform::read_f32(projectile + 0xAC))
+                .to_bits(),
+        );
+        abi_call5!(0x8010_16B0, platform::read_u32(0x8042_A1AC), 0x28, 0, 0, 0x80);
+    } else {
+        abi_call2!(0x8010_1230, platform::read_u32(0x8042_A1A0), 1);
+        fn_80768ff0(actor);
+    }
+}
+
+/// Tests the launcher's position against a six-float zone record.
+///
+/// # Original
+/// - Ghidra: `FUN_807698a0` at `0x807698A0` (304 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807698a0_FUN_807698a0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher; position `+0xAC..+0xB4`, zone centre `+0xB8` /
+///   `+0xC0`.
+/// * `record` - address of six floats; entries `0`/`2` are one corner, entries
+///   `3`/`5` the opposite corner on the same two axes.
+///
+/// # Returns
+/// `1` when the actor lies inside the scaled rectangle, otherwise `0`. The
+/// direction codes `2..5` computed inside are not part of the result.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `record` must point to six readable floats.
+///
+/// # Confidence
+/// medium - the comparisons and the scaled tolerance are literal; the meaning of
+/// the four direction codes is inferred from the axis they test.
+pub unsafe fn fn_807698a0(actor: usize, record: usize) -> u32 {
+    let x = platform::read_f32(actor + 0xAC);
+    let z = platform::read_f32(actor + 0xB4);
+    let mut direction = 6i32;
+
+    if x == platform::read_f32(actor + 0xB8) {
+        let target_z = platform::read_f32(actor + 0xC0);
+        if z != target_z {
+            direction = if z <= target_z { 3 } else { 2 };
+        }
+    } else if x <= platform::read_f32(actor + 0xB8) {
+        direction = 4;
+    } else {
+        direction = 5;
+    }
+
+    if direction == 6 {
+        return 0;
+    }
+
+    let scale = platform::read_f32(crate::platform::rel(0x807C_F03C));
+    let corner_x = platform::read_f32(record);
+    let corner_z = platform::read_f32(record + 8);
+    let center_x = (corner_x + platform::read_f32(record + 12)) * scale;
+    let center_z = (corner_z + platform::read_f32(record + 20)) * scale;
+    let tolerance_x = platform::read_f32(crate::platform::rel(0x8081_6030)) * scale + (center_x - corner_x).abs();
+    let tolerance_z = platform::read_f32(crate::platform::rel(0x8081_6034)) * scale + (center_z - corner_z).abs();
+
+    ((x - center_x).abs() < tolerance_x && (z - center_z).abs() < tolerance_z) as u32
+}
+
+/// Drives the launcher's four-state throw-meter machine.
+///
+/// # Original
+/// - Ghidra: `FUN_807699d0` at `0x807699D0` (668 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807699d0_FUN_807699d0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher; effect handle `+0x1FC`, state `+0x1C0`, meter
+///   `+0x1C4`, step `+0x1C6`, accumulator `+0x1C8`, hit count `+0x1CC`, side
+///   `+0x1D0`, display value `+0x104`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Touches the `0x1FC` effect handle through `0x801037C0` (its result is
+/// discarded, so the exact operation is `// inferred:`), then runs one of the
+/// four states: seed the meter, grow it and count hits, shrink it after a hit,
+/// or slide it back to the side that was hit. Uses the constants
+/// `0x80816042..0x8081604C`.
+///
+/// # Safety
+/// `actor` must be live; the constant block must be readable.
+///
+/// # Confidence
+/// medium - every branch and store is literal; the meter/step roles are
+/// inferred from the arithmetic and the `+0x1C4` write to `+0x104`.
+pub unsafe fn fn_807699d0(actor: usize) {
+    abi_call1!(0x8010_37C0, platform::read_u32(actor + 0x1FC));
+
+    let state = platform::read_i32(actor + 0x1C0);
+    if state == 0 {
+        platform::write_u16(actor + 0x1C4, platform::read_u16(crate::platform::rel(0x8081_6042)));
+        platform::write_u32(actor + 0x1C0, 1);
+        platform::write_u32(actor + 0x1C8, 0);
+        platform::write_u32(actor + 0x1CC, 0);
+    } else if state == 1 {
+        let mut value = platform::read_u16(actor + 0x1C4) as i16 as i32
+            + platform::read_u16(crate::platform::rel(0x8081_6044)) as i16 as i32;
+        let limit = platform::read_u16(crate::platform::rel(0x8081_6048)) as i16 as i32;
+        if limit < value {
+            value = limit;
+        }
+        platform::write_u16(actor + 0x1C4, value as u16);
+
+        if fn_80769c70(actor, value as i16 as i32) {
+            platform::write_i32(
+                actor + 0x1CC,
+                platform::read_i32(actor + 0x1CC) + 1,
+            );
+        }
+        if platform::read_i32(crate::platform::rel(0x8081_604C)) < platform::read_i32(actor + 0x1CC)
+            && (platform::read_u16(crate::platform::rel(0x8081_604A)) as i16)
+                < (platform::read_u16(actor + 0x104) as i16)
+        {
+            platform::write_u32(actor + 0x1C0, 2);
+            platform::write_u16(actor + 0x1C6, platform::read_u16(crate::platform::rel(0x8081_6044)));
+        }
+    } else if state == 2 {
+        let step = (platform::read_u16(actor + 0x1C6) as i16 as i32) << 1;
+        let current = platform::read_u16(actor + 0x1C4) as i16 as i32;
+        if step < current {
+            platform::write_u16(actor + 0x1C4, (current - step) as u16);
+        } else {
+            platform::write_u16(actor + 0x1C4, 0);
+        }
+        let value = platform::read_u16(actor + 0x1C4) as i16;
+        fn_80769c70(actor, value as i32);
+        if value == 0 {
+            platform::write_u32(actor + 0x1D0, 1);
+            platform::write_u32(actor + 0x1C0, 4);
+        }
+    } else if state == 3 {
+        let step = (platform::read_u16(actor + 0x1C6) as i16 as i32) << 1;
+        let current = platform::read_u16(actor + 0x1C4) as i16 as i32;
+        if current < step {
+            platform::write_u16(actor + 0x1C4, (current + step) as u16);
+        } else {
+            platform::write_u16(actor + 0x1C4, 0);
+        }
+        let value = platform::read_u16(actor + 0x1C4) as i16;
+        fn_80769c70(actor, value as i32);
+        if value == 0 {
+            platform::write_u32(actor + 0x1D0, 0);
+            platform::write_u32(actor + 0x1C0, 4);
+        }
+    } else if state == 4 {
+        if platform::read_i32(actor + 0x1D0) == 1 {
+            let mut value = platform::read_u16(actor + 0x1C4) as i16 as i32
+                - platform::read_u16(crate::platform::rel(0x8081_6046)) as i16 as i32;
+            platform::write_u16(actor + 0x1C4, value as u16);
+            let limit = -(platform::read_u16(crate::platform::rel(0x8081_6048)) as i16 as i32);
+            if value < limit {
+                value = limit;
+            }
+            platform::write_u16(actor + 0x1C4, value as u16);
+            fn_80769c70(actor, value);
+            if (platform::read_u16(actor + 0x104) as i16 as i32)
+                < -(platform::read_u16(crate::platform::rel(0x8081_604A)) as i16 as i32)
+            {
+                platform::write_u32(actor + 0x1C0, 3);
+                platform::write_u16(actor + 0x1C6, platform::read_u16(crate::platform::rel(0x8081_6046)));
+            }
+        } else {
+            let mut value = platform::read_u16(actor + 0x1C4) as i16 as i32
+                + platform::read_u16(crate::platform::rel(0x8081_6046)) as i16 as i32;
+            platform::write_u16(actor + 0x1C4, value as u16);
+            let limit = platform::read_u16(crate::platform::rel(0x8081_6048)) as i16 as i32;
+            if limit < value {
+                value = limit;
+            }
+            platform::write_u16(actor + 0x1C4, value as u16);
+            fn_80769c70(actor, value);
+            if (platform::read_u16(crate::platform::rel(0x8081_604A)) as i16 as i32)
+                < (platform::read_u16(actor + 0x104) as i16 as i32)
+            {
+                platform::write_u32(actor + 0x1C0, 2);
+                platform::write_u16(actor + 0x1C6, platform::read_u16(crate::platform::rel(0x8081_6046)));
+            }
+        }
+    }
+}
+
+/// Adds a signed step to the 16-bit meter accumulator with a single wrap.
+///
+/// # Original
+/// - Ghidra: `FUN_80769c70` at `0x80769C70` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769c70_FUN_80769c70.c`
+///
+/// # Arguments
+/// * `actor` - the launcher; word accumulator `+0x1C8`, displayed halfword
+///   `+0x104`.
+/// * `step` - signed increment.
+///
+/// # Returns
+/// `true` when the pre-wrap total exceeded `0xFFFF`.
+///
+/// # Side effects
+/// Writes `+0x1C8` (subtracting `0xFFFF` once on wrap) and the low halfword of
+/// the result to `+0x104`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the add, the single wrap and the halfword store are literal.
+pub unsafe fn fn_80769c70(actor: usize, step: i32) -> bool {
+    let total = platform::read_i32(actor + 0x1C8).wrapping_add(step);
+    platform::write_i32(actor + 0x1C8, total);
+    if total > 0xFFFF {
+        platform::write_i32(actor + 0x1C8, total - 0xFFFF);
+    }
+    platform::write_u16(actor + 0x104, platform::read_i32(actor + 0x1C8) as u16);
+    total > 0xFFFF
+}
+
+/// Handles the launcher's throw and pause buttons.
+///
+/// # Original
+/// - Ghidra: `FUN_80769cb0` at `0x80769CB0` (468 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769cb0_FUN_80769cb0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher.
+/// * `button` - button id; `-1` is no input, `0x56` is the throw/pause button,
+///   `0x59` is the second throw button, `0x9A` a face button.
+/// * `pressed` - non-zero for the press edge.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Gated by vtable slot `+0x64`. On `0x56` it stops the `+0x1FC` effect and
+/// advances the vtable `+0x68` transition; on `0x59` it calls
+/// [`fn_80769f00`] for variant `1` or the transition otherwise; on `0x9A` it
+/// rewrites `+0x205`; every other button sets `+0x139`.
+///
+/// # Safety
+/// `actor` must hold a live vtable at `+0x60`.
+///
+/// # Confidence
+/// medium - all guards and calls are literal; the button ids and the meaning of
+/// the `+0x205` bit expression are inferred.
+pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
+    if button == -1 {
+        return;
+    }
+    let vtable = platform::read_u32(actor + 0x60) as usize;
+    if abi_call1!(platform::read_u32(vtable + 0x64) as usize, actor) != 0 {
+        return;
+    }
+
+    if pressed != 0 {
+        if button == 0x56 {
+            if platform::read_u8(actor + 0x1D4) != 0 {
+                call_f32_u32x3(
+                    0x8010_38F0,
+                    platform::read_f32(crate::platform::rel(0x807C_EFF4)),
+                    platform::read_u32(actor + 0x1FC),
+                    1,
+                    0xFFFF_FFFF,
+                );
+                abi_call4!(
+                    0x8010_5240,
+                    platform::read_u32(0x8042_A27C),
+                    100,
+                    actor + 0xAC,
+                    1
+                );
+            }
+        } else if button == 0x59 {
+            if platform::read_u32(actor + 4) >> 16 == 1 {
+                fn_80769f00(actor);
+            } else {
+                abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
+            }
+        } else if button == 0x9A {
+            let value = abi_call1!(0x8010_1630, platform::read_u32(0x8042_A1AC)) as i32;
+            let byte = (((value as u32).wrapping_neg() >> 24) as u8
+                | ((value as u32) >> 24) as u8)
+                >> 7;
+            platform::write_u8(actor + 0x205, byte);
+        }
+    }
+
+    if button == 0x56 {
+        if platform::read_u8(actor + 0x1D4) == 0 {
+            abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
+        } else {
+            let stopped = abi_call1!(0x8010_37C0, platform::read_u32(actor + 0x1FC));
+            if stopped != 0 {
+                call_f32_u32x3(
+                    0x8010_38F0,
+                    platform::read_f32(crate::platform::rel(0x807C_EFF4)),
+                    platform::read_u32(actor + 0x1FC),
+                    0,
+                    0xFFFF_FFFF,
+                );
+                abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
+            }
+        }
+    } else if button == 0x59 {
+        if platform::read_u32(actor + 4) >> 16 == 1 && fn_80769ff0(actor) != 0 {
+            platform::write_u8(actor + 0x124, 0);
+            abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
+        }
+    } else {
+        platform::write_u8(actor + 0x139, 1);
+    }
+}
+
+/// Returns whether the projectile is inside the throw distance threshold.
+///
+/// # Original
+/// - Ghidra: `FUN_80769e90` at `0x80769E90` (104 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769e90_FUN_80769e90.c`
+///
+/// # Arguments
+/// * `actor` - the launcher; live projectile at `+0x1B4`, position `+0xAC`.
+///
+/// # Returns
+/// `0` when the projectile pointer is null, otherwise the result of the
+/// `0x802BE470` distance compare against `0x807CEFCC`.
+///
+/// # Side effects
+/// Calls `0x801C1650` with the two position pointers.
+///
+/// # Safety
+/// Both position blocks must be readable. `0x802BE470` is called without a
+/// recoverable argument list.
+///
+/// # Confidence
+/// medium - the null guard and the compare are literal; Ghidra emitted
+/// paired-single `GQR` noise around the call, so the exact argument passing to
+/// `0x802BE470` is `// unknown:`.
+pub unsafe fn fn_80769e90(actor: usize) -> u32 {
+    let projectile = platform::read_u32(actor + 0x1B4) as usize;
+    if projectile == 0 {
+        return 0;
+    }
+    abi_call2!(0x801C_1650, actor + 0xAC, projectile + 0xAC);
+    // unknown: the export shows `func_0x802be470()` with no recoverable
+    // arguments; the paired-single GQR lines are decompiler artefacts.
+    let length = crate::platform::guest_fn!(0x802B_E470usize, fn() -> f32);
+    (length() < platform::read_f32(crate::platform::rel(0x807C_EFCC))) as u32
+}
+
+/// Spawns the pickup effect and resets the launcher's effect handle.
+///
+/// # Original
+/// - Ghidra: `FUN_80769f00` at `0x80769F00` (232 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769f00_FUN_80769f00.c`
+///
+/// # Arguments
+/// * `actor` - the launcher; position `+0xAC..+0xB4`, scale `+0xDC`, effect
+///   handle `+0x1E4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Spawns `0x800F69F0` at the offset point, saves and restores the three angle
+/// halfwords `+0x106..+0x10A` around `0x800F6410`, and stops the `+0x1E4`
+/// effect through `0x801034E0` when it is live.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// medium - the call and the save/restore are literal; the `0x800F69F0` role is
+/// inferred from its eight arguments and the following transform copy.
+pub unsafe fn fn_80769f00(actor: usize) {
+    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+    point[0] = (platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x8081_6058)))
+        .to_bits();
+    point[1] = (platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x8081_605C)))
+        .to_bits();
+    point[2] = platform::read_u32(actor + 0xB4);
+
+    let scale = platform::read_f32(actor + 0xDC);
+    call_f32x3_u32x5(
+        0x800F_69F0,
+        platform::read_f32(crate::platform::rel(0x8081_6064)),
+        scale * platform::read_f32(crate::platform::rel(0x8081_606C)),
+        scale * platform::read_f32(crate::platform::rel(0x8081_6070)),
+        actor as u32,
+        point.as_ptr() as u32,
+        0,
+        platform::read_u32(crate::platform::rel(0x8081_6068)),
+        0x8037_7DE0,
+    );
+
+    let x = platform::read_u16(actor + 0x106);
+    let y = platform::read_u16(actor + 0x108);
+    let z = platform::read_u16(actor + 0x10A);
+    abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
+    platform::write_u16(actor + 0x106, x);
+    platform::write_u16(actor + 0x108, y);
+    platform::write_u16(actor + 0x10A, z);
+
+    if platform::read_i32(actor + 0x1E4) >= 0 {
+        abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+        platform::write_u32(actor + 0x1E4, 0xFFFF_FFFF);
+    }
+}
+
+/// Stops the charge effect and clears the armed flags.
+///
+/// # Original
+/// - Ghidra: `FUN_80769ff0` at `0x80769FF0` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80769ff0_FUN_80769ff0.c`
+///
+/// # Arguments
+/// * `actor` - the launcher; armed flag `+0x1D4`, timer halfwords `+0x100` and
+///   `+0x106`.
+///
+/// # Returns
+/// `1` when the `0x800F6AB0` release test succeeded, otherwise `0`.
+///
+/// # Side effects
+/// Calls `0x800F64E0`, clears `+0x1D4`/`+0x100`/`+0x106`, then emits effect
+/// `0xE` and sound `0x56` when the release test passes.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// medium - the stores and the two emission calls are literal; the return value
+/// is recovered from the caller, because the C prints a `void` body.
+pub unsafe fn fn_80769ff0(actor: usize) -> u32 {
+    abi_call3!(
+        0x800F_64E0,
+        actor,
+        platform::read_u32(crate::platform::rel(0x8081_6074)),
+        1
+    );
+    let released = abi_call1!(0x800F_6AB0, actor);
+    if released != 0 {
+        platform::write_u8(actor + 0x1D4, 0);
+        platform::write_u16(actor + 0x100, 0);
+        platform::write_u16(actor + 0x106, 0);
+        abi_call5!(
+            0x8010_3390,
+            platform::read_u32(0x8042_A26C),
+            0xE,
+            actor + 0xAC,
+            0,
+            0
+        );
+        abi_call4!(
+            0x8010_5240,
+            platform::read_u32(0x8042_A27C),
+            0x56,
+            actor + 0xAC,
+            1
+        );
+    }
+    released
 }

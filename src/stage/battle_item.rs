@@ -1,4 +1,4 @@
-//! `daBattleItem_c`: 2 functions.
+//! `daBattleItem_c`: 5 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -74,4 +74,118 @@ pub unsafe fn fn_8064d0a0(this: usize) {
 pub unsafe fn fn_8064d150(this: usize) {
     vmethod0(this + 0x3F0, 0x1C);
     fn_8064cf50(this, 1);
+}
+
+
+/// Destroys a resource owner, then releases it when the count is positive.
+///
+/// Same 22-instruction shape as [`fn_80649fd0`]; the shipped image carries one
+/// copy per owning class.
+///
+/// # Original
+/// - Ghidra: `FUN_8064d460` at `0x8064D460` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8064d460_FUN_8064d460.c`
+///
+/// # Arguments
+/// * `this` - the resource owner, or `0`.
+/// * `amount` - element count; the release call runs only when it is positive.
+///
+/// # Returns
+/// `this`, so callers can chain the null test.
+///
+/// # Safety
+/// A non-null `this` must be accepted by `0x8015F800` and `0x802B9280`.
+///
+/// # Confidence
+/// high - the two callees and both guards are literal.
+pub unsafe fn fn_8064d460(this: usize, amount: i32) -> usize {
+    if this != 0 {
+        abi_call2!(0x8015_F800, this, 0);
+        if amount > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8064d580` at `0x8064D580` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8064d580_FUN_8064d580.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8064d580(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8064d5b0` at `0x8064D5B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8064d5b0_FUN_8064d5b0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8064d5b0` at `0x8064D5B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8064d5b0_FUN_8064d5b0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8064d5b0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

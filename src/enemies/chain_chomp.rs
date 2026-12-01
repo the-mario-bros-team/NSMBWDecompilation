@@ -1,4 +1,4 @@
-//! `daEnWanWan_c`: 14 functions.
+//! `daEnWanWan_c`: 22 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -831,4 +831,253 @@ pub unsafe fn fn_80b1e540(this: usize) {
         }
         _ => {}
     }
+}
+
+
+// --- The `wanwan` chain actor (`0x80B1F970..0x80B1FF30`). ---
+
+/// Disposal callback of the `wanwan` actor (first copy).
+///
+/// The shape is the module-wide pair: a non-null state object is cleared
+/// through `0x8015F800`, and a positive `mode` additionally runs
+/// `0x802B9280`. The 11-slot record list at `0x80B68E94` and the class
+/// descriptor page at `0x80B6BC58` do not name this copy, so no table is
+/// claimed.
+///
+/// # Original
+/// - Ghidra: `FUN_80b1f970` at `0x80B1F970` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b1f970_FUN_80b1f970.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state object; may be `0`.
+/// * `mode` - positive values request the second engine call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and optionally `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a valid state object.
+///
+/// # Confidence
+/// high - the guard, both calls and the returned value are literal.
+pub unsafe fn fn_80b1f970(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(W96_FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(W96_FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Disposal callback of the `wanwan` actor (second copy).
+///
+/// Byte-identical to [`fn_80b1f970`], including the returned `state`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b1f9d0` at `0x80B1F9D0` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b1f9d0_FUN_80b1f9d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state object; may be `0`.
+/// * `mode` - positive values request the second engine call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and optionally `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a valid state object.
+///
+/// # Confidence
+/// high - the same four-instruction shape as [`fn_80b1f970`].
+pub unsafe fn fn_80b1f9d0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(W96_FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(W96_FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Constant producer: returns the fixed data pointer `0x80357BF4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b1fa30` at `0x80B1FA30` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b1fa30_FUN_80b1fa30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80357BF4`, the same word on every call.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the single constant return is literal.
+pub unsafe fn fn_80b1fa30() -> u32 {
+    0x8035_7BF4
+}
+
+/// Constant producer: returns the fixed data pointer `0x80358104`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b1fa40` at `0x80B1FA40` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b1fa40_FUN_80b1fa40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80358104`, the same word on every call.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the single constant return is literal.
+pub unsafe fn fn_80b1fa40() -> u32 {
+    0x8035_8104
+}
+
+/// Walks the `+0x30` child chain while the child's vtable slot `+0xC` reports
+/// "not ready", and returns the parent of the first ready child.
+///
+/// The export unrolls five checks and then recurses on the next link; that is
+/// the compiler's form of the loop below.
+///
+/// # Original
+/// - Ghidra: `FUN_80b1fb30` at `0x80B1FB30` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b1fb30_FUN_80b1fb30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `node` - object whose `+0x30` word links to the next object.
+///
+/// # Returns
+/// The node whose child reports ready through vtable slot `+0xC`.
+///
+/// # Side effects
+/// Calls one virtual method per link; no memory is written here.
+///
+/// # Safety
+/// Every `+0x30` link must point at an object with a readable vtable whose
+/// slot `+0xC` is a `fn(this)` returning a word.
+///
+/// # Confidence
+/// medium - the loop and the dereferences are explicit; the meaning of the
+/// `+0xC` result is inferred from the `== 0` test.
+pub unsafe fn fn_80b1fb30(node: usize) -> usize {
+    let mut current = node;
+    loop {
+        let child = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(child) as usize;
+        let probe = platform::read_u32(vtable + 0xC) as usize;
+        if call1(probe, child as u32) != 0 {
+            return current;
+        }
+        current = child;
+    }
+}
+
+/// Tests whether this object's name equals `other` after both have been
+/// reduced to the part after their last `:`.
+///
+/// The engine stores names as `Class::StateID_<Name>`; comparing the tail after
+/// the final colon makes the predicate independent of the class prefix.
+///
+/// # Original
+/// - Ghidra: `FUN_80b1fc10` at `0x80B1FC10` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b1fc10_FUN_80b1fc10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` - object whose vtable slot `+0x20` returns its `char*` name.
+/// * `name` - candidate name string.
+///
+/// # Returns
+/// `true` when both suffixes are equal.
+///
+/// # Side effects
+/// None; both library calls are pure.
+///
+/// # Safety
+/// `name` must be a readable NUL-terminated string and the `+0x20` slot must
+/// return one.
+///
+/// # Confidence
+/// high - the two `0x3A` scans, the `+1` and the `== 0` compare are literal.
+pub unsafe fn fn_80b1fc10(object: usize, name: usize) -> bool {
+    let mut other = name;
+    let colon = call2(W96_FN_802E1C40, other as u32, 0x3A) as usize;
+    if colon != 0 {
+        other = colon + 1;
+    }
+    let own = invoke_slot(object, 0x20) as usize;
+    let own_colon = call2(W96_FN_802E1C40, own as u32, 0x3A) as usize;
+    call2(
+        W96_FN_802E1AB4,
+        (own_colon + 1) as u32,
+        other as u32,
+    ) == 0
+}
+
+/// Second `0x802DCBFC` forwarder, byte-identical to [`fn_80b1a310`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b1fcd0` at `0x80B1FCD0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b1fcd0_FUN_80b1fcd0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: the `this`-shaped word; the hidden `r12` is `first + 0x24`.
+/// - `second`: the payload word.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// medium - same literal shuffle and same modelled `r12` convention as [`fn_80b1a310`].
+pub unsafe fn fn_80b1fcd0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Third `0x802DCBFC` forwarder, byte-identical to [`fn_80b1a310`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b1fd00` at `0x80B1FD00` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b1fd00_FUN_80b1fd00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: the `this`-shaped word; the hidden `r12` is `first + 0x24`.
+/// - `second`: the payload word.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// medium - same literal shuffle and same modelled `r12` convention as [`fn_80b1a310`].
+pub unsafe fn fn_80b1fd00(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

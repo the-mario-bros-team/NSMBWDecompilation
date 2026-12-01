@@ -1,4 +1,4 @@
-//! `daObjLarry_c`: 4 functions.
+//! `daObjLarry_c`: 9 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -259,4 +259,172 @@ pub unsafe fn fn_80713250(this: usize) {
     );
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + (swing + platform::read_f32(crate::platform::rel(0x807C_CBF8))))
             + span * second);
+}
+
+
+/// Releases a lift object's base state and optionally frees its storage.
+///
+/// # Original
+/// - Ghidra: `FUN_80714150` at `0x80714150` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714150_FUN_80714150.c`
+///
+/// # Arguments
+/// * `state` - object base; null is accepted and returned unchanged.
+/// * `free` - positive when the caller wants the storage released.
+///
+/// # Returns
+/// `state`, matching the C's `return param_1`.
+///
+/// # Side effects
+/// Runs the generic state destructor `0x8015F800(state, 0)` and then, when
+/// `free > 0`, the allocator release `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live object and `free` must describe its allocator.
+///
+/// # Confidence
+/// high - the null/free guards and both calls are literal.
+pub unsafe fn fn_80714150(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Descends the `+0x30` child links and returns the deepest still-valid node.
+///
+/// # Original
+/// - Ghidra: `FUN_80714290` at `0x80714290` (224 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714290_FUN_80714290.c`
+///
+/// # Arguments
+/// * `node` - first object in the chain; each object points at its child
+///   through the word at `+0x30`.
+///
+/// # Returns
+/// The object whose child answers non-zero to virtual `+0x0C`, or the child of
+/// the fifth object (via one recursive call) when all five answer zero.
+///
+/// # Side effects
+/// Five virtual `+0x0C` calls per level are performed through the child
+/// objects; nothing is written.
+///
+/// # Safety
+/// Every `+0x30` pointer must be null or a live object with a valid vtable.
+///
+/// # Confidence
+/// high - the five unrolled tests and the recursion tail are literal; the
+/// meaning of virtual `+0x0C` is `// unknown:`.
+pub unsafe fn fn_80714290(node: usize) -> usize {
+    let mut current = node;
+    let mut level = 0;
+    while level < 5 {
+        let child = platform::read_u32(current + 0x30) as usize;
+        if vmethod0(child, 0x0C) != 0 {
+            return current;
+        }
+        current = child;
+        level += 1;
+    }
+    fn_80714290(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Forwards an object destructor through the interface at `param_1 + 0x18`.
+///
+/// Same literal sequence as [`fn_806512f0`]: `mr r5,r3`, `mr r3,r4`,
+/// `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80714430` at `0x80714430` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714430_FUN_80714430.c`
+///
+/// # Arguments
+/// * `param_1` - interface base; `param_1 + 0x18` holds the descriptor triple.
+/// * `param_2` - receiver passed in `r4`, becoming `r3` at the dispatch.
+///
+/// # Returns
+/// Nothing observable; the dispatcher's `r3` is a destructor result.
+///
+/// # Side effects
+/// Runs the interface method selected by the `param_1 + 0x18` descriptor.
+///
+/// # Safety
+/// `param_1 + 0x18` must hold a live `{self_adjust, index, table}` descriptor
+/// whose resolved slot is a callable destructor for `param_2`.
+///
+/// # Confidence
+/// high - the four setup instructions before the dispatch are literal, and the
+/// displacement `0x18` matches the raw `addi r12,r5,24`.
+pub unsafe fn fn_80714430(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80714460` at `0x80714460` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714460_FUN_80714460.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole body;
+/// the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80714460(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
+}
+
+/// Compares the `:`-suffix of the virtual object name with the given name.
+///
+/// # Original
+/// - Ghidra: `FUN_80714370` at `0x80714370` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714370_FUN_80714370.c`
+///
+/// # Arguments
+/// * `this` - object whose virtual slot `0x20` returns a C string.
+/// * `name` - candidate C string.
+///
+/// # Returns
+/// `1` when both strings agree after their first `:`, `0` otherwise.
+///
+/// # Side effects
+/// Calls `strchr` (`0x802E1C40`) twice, virtual slot `0x20`, and `strcmp`
+/// (`0x802E1AB4`).
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the vtable live.
+///
+/// # Confidence
+/// high - the `+1` skips are literal (`addi ...,1` after each `strchr`) and the
+/// `== 0` to `1`/`0` fold is the explicit `beq`/`li r3,1`/`li r3,0` sequence.
+pub unsafe fn fn_80714370(this: usize, name: usize) -> u32 {
+    let mut wanted = name;
+    let split = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
+    if split != 0 {
+        wanted = split + 1;
+    }
+    let text = vmethod0(this, 0x20) as usize;
+    let other = abi_call2!(0x802E_1C40, text, 0x3A) as usize;
+    let compared = abi_call2!(0x802E_1AB4, other + 1, wanted);
+    (compared == 0) as u32
 }

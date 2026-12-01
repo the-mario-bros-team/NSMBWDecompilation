@@ -1,4 +1,4 @@
-//! `daEnRailPoly_c`: 1 function.
+//! `daEnRailPoly_c`: 4 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -136,4 +136,202 @@ pub unsafe fn fn_80aef130(this: usize) {
         }
         platform::write_u32(this + 0x670, next);
     }
+}
+
+
+/// Turns the two nibbles of the `+4` word into the `+0xDC`/`+0xE0` half-steps.
+///
+/// # Original
+/// - Ghidra: `FUN_80aeea30` at `0x80AEEA30` (124 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aeea30_FUN_80aeea30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor; `+4` supplies the packed nibbles, `+0xDC`/`+0xE0` receive
+///   the two scaled values.
+///
+/// # Side effects
+/// Writes `+0xDC` and `+0xE0`. The shipped body also writes `+0xE4`, which is
+/// **not** reproduced - see the confidence note.
+///
+/// # Safety
+/// `this` must be live.
+///
+/// # Confidence
+/// medium - the two `2^52` conversions, the `0.5` multiplier and both stores are
+/// literal, but `+0xE4` copies the caller's uninitialised `0x10(r1)` slot, so
+/// the row is `partial`. `fmuls f1,f2,f3` takes its multiplicand from bits 6-10
+/// (`0.5 * (1.0 + nibble)`), which the `fadds` before it confirms.
+pub unsafe fn fn_80aeea30(this: usize) {
+    // partial: the `+0xE4` store reads the caller's `0x10(r1)` stack slot,
+    // which this frame never writes; pinning `0x80AED540` is required first.
+    let word = platform::read_u32(this + 4);
+    let low = (word & 0xF) as f32;
+    let high = ((word >> 4) & 0xF) as f32;
+    let half = read_f32(crate::platform::rel(W136_DAT_80B31244));
+    let one = read_f32(crate::platform::rel(W136_DAT_80B31248));
+
+    // observed: the conversion is exact for both nibbles, so the stored values
+    // are `0.5 * (1.0 + nibble)`.
+    write_f32(this + 0xDC, half * (one + low));
+    write_f32(this + 0xE0, half * (one + high));
+}
+
+// --- 126c.2 `0x80AEEFA0` `+0x544` record list rebuild ------------------------
+
+/// Rebuilds the `+0x544` record list; the twin of [`fn_80aec4e0`].
+///
+/// The 292-byte streams are instruction-for-instruction identical; only the
+/// branch displacements differ, because the caller at `0x80AEE980` passes
+/// `this+0x544` (its 32-entry block is bound at `this+0x524`, exactly `0x80`
+/// below the `+0x5A4`/`+0x5C4` pair of [`fn_80aec4e0`]'s caller).
+///
+/// # Original
+/// - Ghidra: `FUN_80aeefa0` at `0x80AEEFA0` (292 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aeefa0_FUN_80aeefa0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `rec`: `r4`, the record head whose `+0x04` word is the object pointer.
+///
+/// # Side effects
+/// Same nine helpers and one vtable slot as [`fn_80aec4e0`].
+///
+/// # Safety
+/// Same requirements as [`fn_80aec4e0`]; the two records are distinct, so a
+/// port must not substitute one call for the other.
+///
+/// # Confidence
+/// medium - the body is an exact copy of [`fn_80aec4e0`] and every constant is
+/// literal, but the three unledgered `main.dol` symbols leave the descriptor
+/// meaning open.
+pub unsafe fn fn_80aeefa0(rec: usize) {
+    let mut iterator = crate::platform::GuestLocal::new( call1(0x8016_8400, rec as u32));
+    let mut index: u32 = 0;
+
+    while index < call1(0x8023_B8C0, (iterator.as_mut_ptr() as *mut u32) as u32) {
+        let object = platform::read_u32(rec + 4) as usize;
+        let mut accepted = false;
+        if object != 0 {
+            let mut functor = crate::platform::GuestLocal::new( W144_FUNCTOR_802F8FF0 as u32);
+            accepted = w141_vcall1(
+                object as u32,
+                8,
+                (functor.as_mut_ptr() as *mut u32) as u32,
+            ) != 0;
+        }
+
+        let source = if accepted { object as u32 } else { 0 };
+        let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
+        call3(
+            0x8025_C660,
+            record.as_mut_ptr() as u32,
+            source,
+            index,
+        );
+
+        let mut descriptor = crate::platform::GuestLocal::new( call2(0x8025_C510, record.as_mut_ptr() as u32, 0));
+        let _ = call2(0x8023_D120, (descriptor.as_mut_ptr() as *mut u32) as u32, 0xFFFF_FFFF);
+        let _ = call2(W144_FN_8023D170, (descriptor.as_mut_ptr() as *mut u32) as u32, 0xFFFF_FFFF);
+
+        let mut value = crate::platform::GuestLocal::new( call2(
+            0x8023_B860,
+            (iterator.as_mut_ptr() as *mut u32) as u32,
+            index,
+        )
+        .wrapping_add(0x3F0));
+        let mut tag = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFF);
+        let _ = call3(
+            W144_FN_8023DC10,
+            (value.as_mut_ptr() as *mut u32) as u32,
+            0,
+            (tag.as_mut_ptr() as *mut u32) as u32,
+        );
+
+        index = index.wrapping_add(1);
+    }
+}
+
+// --- 132b.19 `0x80AEE850` 0x718-byte actor constructor ----------------------
+
+/// Allocates and constructs the `0x718`-byte actor with two animator records.
+///
+/// After `fn_801628c0(0x718)` and the base constructor `0x80094E80`, vtable
+/// `0x80B61E1C` is stored at `+0x60`, the `+0x524` block and the `+0x544` owner
+/// are initialised, `+0x584` is set up by `0x8007F7A0`, and two five-word
+/// animator records are bound: the first at `+0x698` (vtable `0x80B61A48`,
+/// slots `0x80B61AB8`/`0x80B56E48`/`0x80B61AE8`/`0x80B61B00`, owner `this`)
+/// installed through `0x8015FC90` into `+0x6B0`, the second at `+0x6D4` built
+/// the same way into `+0x6EC`. The first record's own vtable is then raised to
+/// `0x80B61A88`, the second is linked into `+0x710`, and `+0x694` finally carries
+/// `0x80B61A08`.
+///
+/// # Original
+/// - Ghidra: `FUN_80aee850` at `0x80AEE850` (296 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aee850_FUN_80aee850.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The constructed actor, or `0` when the allocation fails (`mr r3,r24` before
+/// the restore pair; the export prints the save/restore helper as a call).
+///
+/// # Side effects
+/// Allocates `0x718` bytes, writes four vtable words and installs two animator
+/// records.
+///
+/// # Safety
+/// The allocator, the base constructor and both record layouts must be valid;
+/// `0x80377A04` is a shared table in `main.dol`.
+///
+/// # Confidence
+/// medium - every store and call is literal, but the record roles are `//
+/// inferred:` from the `0x8015FC90` argument shape; the class name is not
+/// printed anywhere in this REL.
+pub unsafe fn fn_80aee850() -> usize {
+    let actor = call1(FN_801628C0, 0x718) as usize;
+    if actor == 0 {
+        return 0;
+    }
+    call1(FN_80094E80, actor as u32);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x80B6_1E1C));
+    call1(FN_80069020, (actor + 0x524) as u32);
+    platform::write_u32(actor + 0x540, 0);
+    call1(FN_80169CD0, (actor + 0x544) as u32);
+    call1(FN_8007F7A0, (actor + 0x584) as u32);
+
+    // inferred: the two five-word records are animator/controller bindings.
+    platform::write_u32(actor + 0x694, crate::platform::rel(0x80B6_1A48));
+    platform::write_u32(actor + 0x698, crate::platform::rel(0x80B6_1AB8));
+    platform::write_u32(actor + 0x69C, crate::platform::rel(0x80B5_6E48));
+    platform::write_u32(actor + 0x6A0, crate::platform::rel(0x80B6_1AE8));
+    platform::write_u32(actor + 0x6A4, crate::platform::rel(0x80B6_1B00));
+    platform::write_u32(actor + 0x6A8, actor as u32);
+    platform::write_u32(actor + 0x6AC, 0);
+    call4(
+        W95_FN_8015FC90,
+        (actor + 0x6B0) as u32,
+        (actor + 0x69C) as u32,
+        (actor + 0x6A0) as u32,
+        0x8037_7A04,
+    );
+
+    platform::write_u32(actor + 0x698, crate::platform::rel(0x80B6_1A88));
+    platform::write_u32(actor + 0x6D4, crate::platform::rel(0x80B6_1AB8));
+    platform::write_u32(actor + 0x6D8, crate::platform::rel(0x80B5_6E48));
+    platform::write_u32(actor + 0x6DC, crate::platform::rel(0x80B6_1AE8));
+    platform::write_u32(actor + 0x6E0, crate::platform::rel(0x80B6_1B00));
+    platform::write_u32(actor + 0x6E4, actor as u32);
+    platform::write_u32(actor + 0x6E8, 0);
+    call4(
+        W95_FN_8015FC90,
+        (actor + 0x6EC) as u32,
+        (actor + 0x6D8) as u32,
+        (actor + 0x6DC) as u32,
+        0x8037_7A04,
+    );
+
+    platform::write_u32(actor + 0x6D4, crate::platform::rel(0x80B6_1A88));
+    platform::write_u32(actor + 0x710, (actor + 0x698) as u32);
+    platform::write_u32(actor + 0x694, crate::platform::rel(0x80B6_1A08));
+    actor
 }

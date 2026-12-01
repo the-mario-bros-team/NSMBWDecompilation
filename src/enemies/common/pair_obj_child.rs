@@ -1,4 +1,4 @@
-//! `daEnPairObjChild_c`: 6 functions.
+//! `daEnPairObjChild_c`: 16 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -321,4 +321,340 @@ pub unsafe fn fn_80adafc0(this: usize) {
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_4b84(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_4b88(crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_4b8c(crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
+}
+
+
+/// Allocates and constructs one `daEnOnewayGate_c` actor (size `0x4BA0`).
+///
+/// The whole construction body is the local function `0x80ADAB80`, which
+/// installs vtable `0x80B5E240`, an animation object at `+0x548`, a model at
+/// `+0x648`, and a two-element `0x2290`-byte container with constructor
+/// `0x80AD5050` and destructor `0x80AD51C0` at `+0x664`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ada320` at `0x80ADA320` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ada320_FUN_80ada320.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Allocates heap memory and runs `0x80ADAB80`.
+///
+/// # Safety
+/// Same requirements as [`alloc_crasher_actor`]. The export declares this
+/// function `void`, so the allocated pointer is not returned.
+///
+/// # Confidence
+/// high - allocation size and the single local constructor call are explicit.
+pub unsafe fn alloc_oneway_gate_actor() {
+    let base = call1(FN_801628C0, 0x4BA0) as usize;
+    if base != 0 {
+        call1(crate::platform::rel(FN_80ADAB80), base as u32);
+    }
+}
+
+/// Finds the live `0x1C0`-byte record whose class byte matches `+0x4B98`.
+///
+/// `0x80162D50(0x1C0, previous)` walks the record chain; the actor's `+0x4B98`
+/// byte is compared with the top byte of the record's `+4` word and the walk
+/// stops on the first match. The spawn initialiser [`fn_80adac20`] uses the
+/// answer to copy the record's `+0`/`+0x528`/`+0x5A1` fields into the actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80ada570` at `0x80ADA570` (96 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ada570_FUN_80ada570.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the gate actor; only the byte at `+0x4B98` is read.
+///
+/// # Returns
+/// The matching record, or `0` when the chain ends.
+///
+/// # Safety
+/// The record chain must be walkable and `this + 0x4B98` readable.
+///
+/// # Confidence
+/// high - the loop, the shift and the comparison are literal.
+pub unsafe fn fn_80ada570(this: usize) -> usize {
+    let wanted = platform::read_u8(this + 0x4B98) as u32;
+    let mut record = 0u32;
+    loop {
+        record = call2(W95_FN_80162D50, 0x1C0, record);
+        if record == 0 {
+            return 0;
+        }
+        if platform::read_u32(record as usize + 4) >> 24 == wanted {
+            return record as usize;
+        }
+    }
+}
+
+/// Copies the counter-party record's three spawn fields onto the gate actor.
+///
+/// `record + 0` seeds the actor's `+0x524` handle, `record + 0x528` seeds the
+/// `+0x544` animation slot, the byte at `record + 0x5A1` becomes the actor's
+/// `+0x4B99` side flag, and the nibble `(record[1] >> 4) & 0xF` is written
+/// through `out_index`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ada5d0` at `0x80ADA5D0` (40 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ada5d0_FUN_80ada5d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the gate actor.
+/// - `record`: the record found by [`fn_80ada570`].
+/// - `out_index`: word-aligned destination of the nibble.
+///
+/// # Side effects
+/// Three stores on the actor and one store through `out_index`.
+///
+/// # Safety
+/// `record` must be the live `0x1C0`-byte record and `out_index` writable.
+///
+/// # Confidence
+/// high - every offset and the shift mask are literal.
+pub unsafe fn fn_80ada5d0(this: usize, record: usize, out_index: usize) {
+    platform::write_u32(this + 0x524, platform::read_u32(record));
+    platform::write_u32(this + 0x544, platform::read_u32(record + 0x528));
+    platform::write_u8(this + 0x4B99, platform::read_u8(record + 0x5A1));
+    platform::write_u32(
+        out_index,
+        (platform::read_u32(record + 4) >> 4) & 0xF,
+    );
+}
+
+/// Seeds the `+0x534`..`+0x540` extent box and refreshes the class rectangle.
+///
+/// The two leading `f32` words are cleared, `first`/`-second` become the box
+/// extents, and the actor's `+0x280` virtual slot is invoked with `this`. The
+/// call site is a virtual table entry, so the argument list Ghidra lost is
+/// assumed to be `this` alone.
+///
+/// # Original
+/// - Ghidra: `FUN_80ada600` at `0x80ADA600` (44 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ada600_FUN_80ada600.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: horizontal extent.
+/// - `second`: vertical extent, stored negated.
+/// - `this`: the gate actor.
+///
+/// # Side effects
+/// Four stores at `+0x534..+0x540` and one virtual call.
+///
+/// # Safety
+/// The class vtable must be readable at `+0x60`.
+///
+/// # Confidence
+/// medium - the stores are literal; the receiver of the virtual call is
+/// `// inferred:` because the export prints no arguments for it.
+pub unsafe fn fn_80ada600(first: f64, second: f64, this: usize) {
+    platform::write_u32(this + 0x534, W95_ZERO_80B30A48);
+    platform::write_u32(this + 0x538, W95_ZERO_80B30A48);
+    write_f32(this + 0x53C, first as f32);
+    write_f32(this + 0x540, -second as f32);
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    call1(platform::read_u32(vtable + 0x280) as usize, this as u32);
+}
+
+/// Installs the gate's rectangle animator from the `+0x534` box.
+///
+/// `0x8007FA40` receives the four `f32` extents, the `+0x548` holder, the
+/// actor itself, the three text callbacks `0x80ADA350`/`0x80ADA3B0`/
+/// `0x80ADA410`, the count `3` and two zero flags. The body then stores the
+/// three step callbacks at `+0x594..+0x59C`, arms `+0x618` and enables the
+/// animator through `0x8007F900`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ada640` at `0x80ADA640` (156 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ada640_FUN_80ada640.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the gate actor; the box is at `+0x534..+0x540`.
+///
+/// # Side effects
+/// Builds the `+0x548` animator and writes `0x594`..`0x59C` and `0x618`.
+///
+/// # Safety
+/// The `+0x548` holder must be constructed and the callbacks executable.
+///
+/// # Confidence
+/// high - the twelve arguments, the three callback words and the arm flag are
+/// printed literally.
+pub unsafe fn fn_80ada640(this: usize) {
+    call12_f64x4(
+        W95_FN_8007FA40,
+        read_f32(this + 0x534) as f64,
+        read_f32(this + 0x538) as f64,
+        read_f32(this + 0x53C) as f64,
+        read_f32(this + 0x540) as f64,
+        (this + 0x548) as u32,
+        this as u32,
+        crate::platform::rel(W95_DESC_80ADA350),
+        crate::platform::rel(W95_DESC_80ADA3B0),
+        crate::platform::rel(W95_DESC_80ADA410),
+        3,
+        0,
+        0,
+    );
+    platform::write_u32(this + 0x594, crate::platform::rel(W95_DESC_80ADA4B0));
+    platform::write_u32(this + 0x598, crate::platform::rel(W95_DESC_80ADA4E0));
+    platform::write_u32(this + 0x59C, crate::platform::rel(W95_DESC_80ADA510));
+    platform::write_u32(this + 0x618, 1);
+    call1(W95_FN_8007F900, (this + 0x548) as u32);
+}
+
+/// Fills the half-extent block of the gate from the spawn nibble.
+///
+/// The four words `+0x62C..+0x638` hold `0.5 * first`, `-0.5 * second`,
+/// `0.5 * first`, `0.5 * second`: the symmetric box around the centre. The
+/// `+0x318`/`+0x31C` angle pair is `768.0` and `768.0 + 32.0 * index`, with the
+/// two swapped when the `+0x4B99` side byte is set. `+0x320`/`+0x324` receive
+/// the raw `0x43000000`/`0xC3000000` words and `+0xD0..+0xD8` the same
+/// half-extent triple with a zero third component.
+///
+/// # Original
+/// - Ghidra: `FUN_80ada6f0` at `0x80ADA6F0` (232 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ada6f0_FUN_80ada6f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: box width in world units.
+/// - `second`: box depth in world units.
+/// - `this`: the gate actor.
+/// - `index`: spawn nibble `0..15` that selects the angle step.
+///
+/// # Side effects
+/// Nine stores in the `+0x62C`, `+0x318` and `+0xD0` blocks.
+///
+/// # Safety
+/// `this` must be a constructed gate actor.
+///
+/// # Confidence
+/// medium - all constants were dumped from the image; the `2^52`-bias
+/// conversion is reproduced as a plain `u32 as f64`, which is its meaning.
+pub unsafe fn fn_80ada6f0(first: f64, second: f64, this: usize, index: u32) {
+    let half = W95_EXTENT_SCALE as f64;
+    write_f32(this + 0x62C, (first * half) as f32);
+    write_f32(this + 0x630, (-second * half) as f32);
+    write_f32(this + 0x634, (first * half) as f32);
+    write_f32(this + 0x638, (second * half) as f32);
+
+    let stepped = W95_ANGLE_BASE + W95_ANGLE_STEP * index as f32;
+    platform::write_u32(this + 0x320, W95_WORD_80B30A50);
+    platform::write_u32(this + 0x324, W95_WORD_80B30A54);
+    if platform::read_u8(this + 0x4B99) == 0 {
+        write_f32(this + 0x31C, W95_ANGLE_BASE);
+        write_f32(this + 0x318, stepped);
+    } else {
+        write_f32(this + 0x318, W95_ANGLE_BASE);
+        write_f32(this + 0x31C, stepped);
+    }
+
+    platform::write_u32(this + 0xD8, W95_ZERO_80B30A48);
+    write_f32(this + 0xD0, (first * half) as f32);
+    write_f32(this + 0xD4, (-second * half) as f32);
+}
+
+/// Second deleting destructor of the gate class, identical to [`fn_80ada1a0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80adb3d0` at `0x80ADB3D0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adb3d0_FUN_80adb3d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: the actor being destroyed; may be null.
+/// - `mode`: positive values also release the storage.
+///
+/// # Returns
+/// `object`, unchanged.
+///
+/// # Safety
+/// `object` must be null or a fully constructed actor of this class.
+///
+/// # Confidence
+/// high - the body is byte-identical to [`fn_80ada1a0`].
+pub unsafe fn fn_80adb3d0(object: usize, mode: i32) -> usize {
+    if object != 0 {
+        call2(W95_FN_8015F800, object as u32, 0);
+        if mode > 0 {
+            call1(W95_FN_802B9280, object as u32);
+        }
+    }
+    object
+}
+
+/// Argument-swapping forwarder of the gate's second destructor copy.
+///
+/// # Original
+/// - Ghidra: `FUN_80adb4f0` at `0x80ADB4F0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adb4f0_FUN_80adb4f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - the reshuffle is literal; the target's role is not established.
+pub unsafe fn fn_80adb4f0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second copy of the forwarder above.
+///
+/// # Original
+/// - Ghidra: `FUN_80adb520` at `0x80ADB520` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adb520_FUN_80adb520.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80adb4f0`].
+pub unsafe fn fn_80adb520(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
+}
+
+/// Updates the `+0x548` collision block.
+///
+/// # Original
+/// - Ghidra: `FUN_80ada6e0` at `0x80ADA6E0` (8 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ada6e0_FUN_80ada6e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor; `+0x548` is the collision block.
+///
+/// # Side effects
+/// Calls the ledgered `fn_8007fda0(this + 0x548)`.
+///
+/// # Safety
+/// The block must be initialised.
+///
+/// # Confidence
+/// high - the offset and the import addend `0x8007FDA0` are literal, and
+/// `0x8007FDA0` is the ledgered collision-block update in `game::stage`.
+pub unsafe fn fn_80ada6e0(this: usize) {
+    let _ = call1(W140_FN_8007FDA0, (this + 0x548) as u32);
 }

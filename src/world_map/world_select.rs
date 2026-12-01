@@ -1,4 +1,4 @@
-//! `dWorldSelect_c`: 30 functions.
+//! `dWorldSelect_c`: 34 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1519,4 +1519,234 @@ pub unsafe fn fn_807bcc00(this: usize) {
     let pane = platform::read_u32(this + selected as usize * 4 + 0x248) as usize;
     platform::write_f32(pane + 0x2B0, speed);
     platform::write_f32(pane + 0x2A8, speed / 25.0);
+}
+
+
+/// Stops a sub-object and releases the element when it is non-empty.
+///
+/// # Original
+/// - Ghidra: `FUN_807bdc70` at `0x807bdc70` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807bdc70_FUN_807bdc70.c`
+///
+/// # Arguments
+/// * `object` - element to release; may be null.
+/// * `count` - when positive the storage is freed as well.
+///
+/// # Returns
+/// `object` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(object, 0)` and then `0x802B9280(object)` when
+/// `count > 0`.
+///
+/// # Safety
+/// `object` must be a live element of the family it belongs to, or null.
+///
+/// # Confidence
+/// high - both calls, the guard and the return are literal; the C uses the
+/// comma operator, which is written here as two statements.
+pub unsafe fn fn_807bdc70(object: usize, count: i32) -> usize {
+    if object != 0 {
+        abi_call2!(0x8015_F800, object, 0);
+        if count > 0 {
+            abi_call1!(0x802B_9280, object);
+        }
+    }
+    object
+}
+
+/// Builds the thirteen `dWorldSelect_c` state objects and registers them.
+///
+/// The body has two phases. The first is a one-time `f32`/`u16` layout block at
+/// `0x80820C20..0x80820C75` guarded by the flag byte at `0x80834428`. The second
+/// runs the same two-call block thirteen times: the state constructor
+/// `0x8015F7C0(obj, name)`, a nine-word payload copy from
+/// `0x80820EB8 + 0x24*i`, and the list registration
+/// `0x80600160(obj, dtor, obj - 0x10)`.
+///
+/// # Original
+/// - Ghidra: `FUN_807bd110` at `0x807BD110` (2,908 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807bd110_FUN_807bd110.c`
+///
+/// # Arguments
+/// None. `r3` is never read: the prologue only calls `_savegpr_28_31` and then
+/// loads `r28 = 0x808340E8`, so the routine is a parameterless global
+/// constructor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the 17 `f32` and 9 `u16` globals at `0x80820C20..0x80820C75`, the
+/// one-time flag `0x80834428`, and 13 state objects of 0x40 bytes each at
+/// `0x808340F8 + 0x40*i` (BSS). Each state object is registered into the list
+/// header at `0x808340E8` through `0x80600160`.
+///
+/// # Safety
+/// Must run once before any `dWorldSelect_c` state is looked up; the BSS list
+/// header and the thirteen objects must be writable.
+///
+/// # Confidence
+/// high - the two phases, all 17 floats, all 9 halfwords, the 13 names, the
+/// nine-word payload rotation and both call shapes are literal in the export
+/// and were re-read from `work/rels/elf/d_basesNP.elf`.
+pub unsafe fn fn_807bd110() {
+    if platform::read_u8(crate::platform::rel(0x8083_4428)) == 0 {
+        // The three values built with the 2^52 magic number in the export are
+        // plain `int` -> `float` conversions of 3500, 5300 and 5.
+        platform::write_f32(crate::platform::rel(0x8082_0C20), 165.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C24), 3500.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C28), 100.0 * 1.2);
+        platform::write_f32(crate::platform::rel(0x8082_0C2C), 100.0 * 0.9);
+        platform::write_f32(crate::platform::rel(0x8082_0C30), 0.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C34), -73.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C38), 5300.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C3C), 190.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C40), 0.2);
+        platform::write_f32(crate::platform::rel(0x8082_0C44), 1.6);
+        platform::write_f32(crate::platform::rel(0x8082_0C48), 5.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C4C), 138.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C50), 25.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C54), 9.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C58), -150.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C5C), 0.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C60), 16.0);
+        // observed: nine `u16` fields written with `sth`.
+        platform::write_u16(crate::platform::rel(0x8082_0C64), 4);
+        platform::write_u16(crate::platform::rel(0x8082_0C66), 60);
+        platform::write_u16(crate::platform::rel(0x8082_0C68), 25);
+        platform::write_u16(crate::platform::rel(0x8082_0C6A), 25);
+        platform::write_u16(crate::platform::rel(0x8082_0C6C), 25);
+        platform::write_u16(crate::platform::rel(0x8082_0C6E), 80);
+        platform::write_u16(crate::platform::rel(0x8082_0C70), 3);
+        platform::write_u16(crate::platform::rel(0x8082_0C72), 30);
+        platform::write_u16(crate::platform::rel(0x8082_0C74), 180);
+        platform::write_u8(crate::platform::rel(0x8083_4428), 1);
+    }
+
+    for index in 0..13usize {
+        let object = crate::platform::rel(0x8083_40F8) + index * 0x40;
+        abi_call2!(0x8015_F7C0, object, crate::platform::rel(WORLD_SELECT_STATE_NAMES[index]));
+        // observed: the type descriptor `{ 0, 0, 0x807BDC70 }` at 0x808212B0.
+        platform::write_u32(object, crate::platform::rel(0x8082_12B0));
+        // observed: the source block is three `{ 0, -1, handler }` triples and
+        // the compiler stores them into `+0x0C..+0x2C` in reverse triple order
+        // (word 6 -> +0x0C, word 3 -> +0x18, word 0 -> +0x24).
+        for triple in 0..3usize {
+            let source = crate::platform::rel(0x8082_0EB8) + index * 0x24 + (2 - triple) * 0x0C;
+            let destination = object + 0x0C + triple * 0x0C;
+            platform::write_u32(destination, platform::read_u32(source));
+            platform::write_u32(destination + 4, platform::read_u32(source + 4));
+            platform::write_u32(destination + 8, platform::read_u32(source + 8));
+        }
+        abi_call3!(crate::platform::rel(0x8060_0160), object, crate::platform::rel(0x807B_DC70u32), object - 0x10);
+    }
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807bd0b0` at `0x807BD0B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807bd0b0_FUN_807bd0b0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807bd0b0` at `0x807BD0B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807bd0b0_FUN_807bd0b0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807bd0b0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_807bd0e0` at `0x807BD0E0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807bd0e0_FUN_807bd0e0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_807bd0e0` at `0x807BD0E0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807bd0e0_FUN_807bd0e0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807bd0e0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

@@ -1,4 +1,4 @@
-//! `daWmItem_c`: 6 functions.
+//! `daWmItem_c`: 7 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -408,4 +408,34 @@ pub unsafe fn fn_807678c0(actor: usize) {
     );
     abi_call2!(0x8016_A170, actor + 0x144, actor + 0x7C);
     abi_call2!(0x8016_A1A0, actor + 0x144, 0);
+}
+
+
+/// Allocates and constructs the `0x210`-byte `I_kinoko` item actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80767210` at `0x80767210` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80767210_FUN_80767210.c`
+///
+/// # Arguments
+/// None. The spawner calls it with no arguments.
+///
+/// # Returns
+/// Nothing; the constructor result is discarded, matching the C.
+///
+/// # Side effects
+/// Calls the allocator `0x801628C0` with size `0x210` and, on success, runs
+/// [`fn_80767240`].
+///
+/// # Safety
+/// Must run on the target allocator.
+///
+/// # Confidence
+/// high - the size and the constructor address are literal.
+pub unsafe fn fn_80767210() {
+    let object = abi_call1!(0x8016_28C0, 0x210) as usize;
+    if object != 0 {
+        fn_80767240(object);
+    }
 }

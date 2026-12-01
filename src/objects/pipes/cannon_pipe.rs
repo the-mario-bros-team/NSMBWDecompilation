@@ -1,4 +1,4 @@
-//! `daCannonPipe_c`: 4 functions.
+//! `daCannonPipe_c`: 11 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -210,4 +210,312 @@ pub unsafe fn fn_80669f70(actor: usize) {
     if player == 0 || abi_call1!(0x8013_FAC0, player) != 0 {
         vmethod1(actor + 0x454, 0x18, crate::platform::rel(0x8082_9488));
     }
+}
+
+
+/// Registers the eight `daCannonPipe_c` state descriptors.
+///
+/// Each descriptor uses vtable `0x807E8DB0`, nine parameter words from a
+/// 0x24-byte block, callback [`fn_8066aec0`], and a node at `descriptor-0x10`.
+/// After the states the function computes two floating-point values from
+/// main.dol constants and performs a one-time setup guarded by `0x80829630`.
+///
+/// # Original
+/// `FUN_8066A820`, `0x8066A820`, 1,684 bytes,
+/// `work/ghidra/rel-d-basesNP/export/8066a820_FUN_8066a820.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds eight 0x30-byte descriptors and eight registry nodes, writes the
+/// floats at `0x808295F8`/`0x808295FC`, and initialises the BSS block at
+/// `0x80829600..0x80829630`.
+///
+/// # Safety
+/// The REL state data and the BSS descriptors must be readable/writable; run
+/// once during boot.
+///
+/// # Confidence
+/// high - all eight state strings and every descriptor field are explicit.
+pub unsafe fn fn_8066a820() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
+    register_state_desc(
+        crate::platform::rel(0x8082_9408),
+        crate::platform::rel(0x807E_8C98),
+        crate::platform::rel(0x807E_8DB0),
+        crate::platform::rel(0x807E_8B78),
+        crate::platform::rel(0x8066_AEC0),
+        crate::platform::rel(0x8082_93F8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_9448),
+        crate::platform::rel(0x807E_8CB8),
+        crate::platform::rel(0x807E_8DB0),
+        crate::platform::rel(0x807E_8B9C),
+        crate::platform::rel(0x8066_AEC0),
+        crate::platform::rel(0x8082_9438),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_9488),
+        crate::platform::rel(0x807E_8CDC),
+        crate::platform::rel(0x807E_8DB0),
+        crate::platform::rel(0x807E_8BC0),
+        crate::platform::rel(0x8066_AEC0),
+        crate::platform::rel(0x8082_9478),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_94C8),
+        crate::platform::rel(0x807E_8D00),
+        crate::platform::rel(0x807E_8DB0),
+        crate::platform::rel(0x807E_8BE4),
+        crate::platform::rel(0x8066_AEC0),
+        crate::platform::rel(0x8082_94B8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_9508),
+        crate::platform::rel(0x807E_8D24),
+        crate::platform::rel(0x807E_8DB0),
+        crate::platform::rel(0x807E_8C08),
+        crate::platform::rel(0x8066_AEC0),
+        crate::platform::rel(0x8082_94F8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_9548),
+        crate::platform::rel(0x807E_8D48),
+        crate::platform::rel(0x807E_8DB0),
+        crate::platform::rel(0x807E_8C2C),
+        crate::platform::rel(0x8066_AEC0),
+        crate::platform::rel(0x8082_9538),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_9588),
+        crate::platform::rel(0x807E_8D6C),
+        crate::platform::rel(0x807E_8DB0),
+        crate::platform::rel(0x807E_8C50),
+        crate::platform::rel(0x8066_AEC0),
+        crate::platform::rel(0x8082_9578),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_95C8),
+        crate::platform::rel(0x807E_8D90),
+        crate::platform::rel(0x807E_8DB0),
+        crate::platform::rel(0x807E_8C74),
+        crate::platform::rel(0x8066_AEC0),
+        crate::platform::rel(0x8082_95B8),
+    );
+
+    // unknown: 0x8042B7D0/B7D4/B7D8 are main.dol float constants; 0x807C8E48 is
+    // a REL float. The exact gameplay meaning of the sum/product is not named.
+    let scale = platform::read_f32(0x8042_B7D0);
+    let sum = platform::read_f32(0x8042_B7D8)
+        + platform::read_f32(0x8042_B7D0)
+        + platform::read_f32(0x8042_B7D4);
+    platform::write_f32(crate::platform::rel(0x8082_95FC), platform::read_f32(crate::platform::rel(0x807C_8E48)) * scale);
+    platform::write_f32(crate::platform::rel(0x8082_95F8), sum);
+
+    if platform::read_u8(crate::platform::rel(0x8082_9630)) == 0 {
+        platform::write_u32(crate::platform::rel(0x8082_9604), crate::platform::rel(0x807C_8DC0));
+        platform::write_u32(crate::platform::rel(0x8082_9608), 0x2600);
+        platform::write_u32(crate::platform::rel(0x8082_960C), 6);
+        platform::write_u8(crate::platform::rel(0x8082_9630), 1);
+    }
+    platform::write_u32(crate::platform::rel(0x8082_9600), platform::read_u32(crate::platform::rel(0x8082_95FC)));
+}
+
+/// Destroys a registered `daCannonPipe_c` state object.
+///
+/// # Original
+/// `FUN_8066AEC0`, `0x8066AEC0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066aec0_FUN_8066aec0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - descriptor/state object, or null.
+/// * `free` - positive when the caller owns the storage.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live state object.
+///
+/// # Confidence
+/// high - standard registered destructor shape, identical to `fn_80650980`.
+pub unsafe fn fn_8066aec0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Returns the constant `0x80377A04`.
+///
+/// The same value is returned by `0x8066AFF0` and `0x8066B000`, which suggests
+/// three vtable slots that publish one main.dol descriptor. The concrete type
+/// or class-name pointer is not named by the REL.
+///
+/// # Original
+/// `FUN_8066AFE0`, `0x8066AFE0`, 12 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066afe0_FUN_8066afe0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant address `0x80377A04`.
+///
+/// # Confidence
+/// high - one constant materialisation; the role is `// unknown:`.
+pub unsafe fn fn_8066afe0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the constant `0x80377A04`; see [`fn_8066afe0`].
+///
+/// # Original
+/// `FUN_8066AFF0`, `0x8066AFF0`, 12 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066aff0_FUN_8066aff0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Returns
+/// The constant address `0x80377A04`.
+///
+/// # Confidence
+/// high - one constant materialisation; the role is `// unknown:`.
+pub unsafe fn fn_8066aff0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the constant `0x80377A04`; see [`fn_8066afe0`].
+///
+/// # Original
+/// `FUN_8066B000`, `0x8066B000`, 12 bytes,
+/// `work/ghidra/rel-d-basesNP/export/8066b000_FUN_8066b000.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Returns
+/// The constant address `0x80377A04`.
+///
+/// # Confidence
+/// high - one constant materialisation; the role is `// unknown:`.
+pub unsafe fn fn_8066b000() -> u32 {
+    0x8037_7A04
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8066a7c0` at `0x8066A7C0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066a7c0_FUN_8066a7c0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8066a7c0` at `0x8066A7C0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066a7c0_FUN_8066a7c0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8066a7c0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8066a7f0` at `0x8066A7F0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066a7f0_FUN_8066a7f0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8066a7f0` at `0x8066A7F0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8066a7f0_FUN_8066a7f0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8066a7f0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

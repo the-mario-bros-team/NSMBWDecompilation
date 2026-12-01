@@ -1,4 +1,4 @@
-//! `daEnJumpdai_c`: 19 functions.
+//! `daEnJumpdai_c`: 27 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1479,4 +1479,260 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
     if call1(W153_FN_8005E740, (player + 0xEA4) as u32) != 0 {
         platform::write_u16(flags + 0x608, 1);
     }
+}
+
+
+/// Allocates `0x670` bytes and runs the platform constructor on them.
+///
+/// The export declares the function `void` and prints the constructor without
+/// an argument. The allocation result is therefore forwarded to
+/// [`fn_80a95d90`] explicitly (`// inferred:`); the constructor leaves it in
+/// `r3`, but this thunk discards it.
+///
+/// # Original
+/// - Ghidra: `FUN_80a95d60` at `0x80A95D60` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a95d60_FUN_80a95d60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// None; the size and constructor are constants.
+///
+/// # Side effects
+/// Allocates `0x670` bytes and initialises them when the allocation succeeds.
+///
+/// # Safety
+/// The allocator and the constructor must be callable on the target.
+///
+/// # Confidence
+/// medium - the allocation and the guarded call are explicit; the constructor
+/// argument is recovered from the constructor body.
+pub unsafe fn fn_80a95d60() {
+    let object = call1(FN_801628C0, 0x670) as usize;
+    if object != 0 {
+        // inferred: `FUN_80a95d90` reads `param_1`, which Ghidra dropped.
+        fn_80a95d90(object);
+    }
+}
+
+/// Clears a node's first flag and arms it for a positive count.
+///
+/// Sixth copy of the callback family; it opens the second node block at
+/// `0x80A97EA0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a97ea0` at `0x80A97EA0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a97ea0_FUN_80a97ea0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `node` - object to arm; `0` is returned unchanged.
+/// * `count` - only a positive value runs `0x802B9280`.
+///
+/// # Returns
+/// `node`, or `0`.
+///
+/// # Side effects
+/// `0x8015F800(node, 0)` and, when `count > 0`, `0x802B9280(node)`.
+///
+/// # Safety
+/// `node` must be a live object when non-zero.
+///
+/// # Confidence
+/// high - identical to [`fn_80a959a0`].
+pub unsafe fn fn_80a97ea0(node: usize, count: i32) -> usize {
+    if node != 0 {
+        call2(FN_8015F800, node as u32, 0);
+        if count > 0 {
+            call1(FN_802B9280, node as u32);
+        }
+    }
+    node
+}
+
+/// Clears a node's first flag and arms it for a positive count.
+///
+/// Seventh copy of the same callback, the second slot of the `0x80A97EA0`
+/// block.
+///
+/// # Original
+/// - Ghidra: `FUN_80a97f00` at `0x80A97F00` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a97f00_FUN_80a97f00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `node` - object to arm; `0` is returned unchanged.
+/// * `count` - only a positive value runs `0x802B9280`.
+///
+/// # Returns
+/// `node`, or `0`.
+///
+/// # Side effects
+/// `0x8015F800(node, 0)` and, when `count > 0`, `0x802B9280(node)`.
+///
+/// # Safety
+/// `node` must be a live object when non-zero.
+///
+/// # Confidence
+/// high - identical to [`fn_80a959a0`].
+pub unsafe fn fn_80a97f00(node: usize, count: i32) -> usize {
+    if node != 0 {
+        call2(FN_8015F800, node as u32, 0);
+        if count > 0 {
+            call1(FN_802B9280, node as u32);
+        }
+    }
+    node
+}
+
+/// Returns the `main.dol` pointer `0x80358104` unchanged.
+///
+/// The same 12-byte getter exists at `0x80A8A680`; the object behind the
+/// pointer is outside this REL.
+///
+/// # Original
+/// - Ghidra: `FUN_80a97f60` at `0x80A97F60` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a97f60_FUN_80a97f60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The constant address `0x80358104` ([`DAT_80358104`]).
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None; the function only materialises an address.
+///
+/// # Confidence
+/// high - a single `lis`/`ori` immediate in the export.
+pub unsafe fn fn_80a97f60() -> usize {
+    DAT_80358104
+}
+
+/// Walks up to five `+0x30` owner links and returns the first node whose
+/// parent answers the virtual `+0x0C` query with a non-zero word.
+///
+/// Same body as [`fn_80a95b60`]; the recursion makes this a separate export.
+///
+/// # Original
+/// - Ghidra: `FUN_80a98050` at `0x80A98050` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a98050_FUN_80a98050.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `node` - chain node with an owner pointer at `+0x30`.
+///
+/// # Returns
+/// The matching node, or the tail reached by the recursion.
+///
+/// # Side effects
+/// None known; every call is a query.
+///
+/// # Safety
+/// Every `+0x30` link must point to a live object with a valid vtable.
+///
+/// # Confidence
+/// high - the five-step nesting and the recursive tail are explicit.
+pub unsafe fn fn_80a98050(node: usize) -> usize {
+    let mut current = node;
+    for _ in 0..5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+            return current;
+        }
+        current = owner;
+    }
+    fn_80a98050(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Compares the part of an object name after the last `:` with a supplied
+/// name.
+///
+/// Same body as [`fn_80a95c40`], using the `0x802E1C40`/`0x802E1AB4` pair.
+///
+/// # Original
+/// - Ghidra: `FUN_80a98130` at `0x80A98130` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a98130_FUN_80a98130.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` - object whose vtable `+0x20` returns a `char*` name.
+/// * `name` - comparison string.
+///
+/// # Returns
+/// `true` when both suffixes compare equal.
+///
+/// # Side effects
+/// None; only string reads and virtual dispatch.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the vtable valid.
+///
+/// # Confidence
+/// medium - the helper roles are inferred from the `':'` argument and the
+/// compare result.
+pub unsafe fn fn_80a98130(object: usize, name: usize) -> bool {
+    let mut suffix = name;
+    let colon = call2(FN_802E1C40, suffix as u32, 0x3A) as usize;
+    if colon != 0 {
+        suffix = colon + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let own_name = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
+    let own_colon = call2(FN_802E1C40, own_name as u32, 0x3A) as usize;
+    call2(FN_802E1AB4, (own_colon + 1) as u32, suffix as u32) == 0
+}
+
+/// Ninth `0x802DCBFC` state trampoline, `+0x18` adjustor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a981f0` at `0x80A981F0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a981f0_FUN_80a981f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object passed in `r3`.
+/// - `param_2`: object passed in `r4`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
+///
+/// # Safety
+/// The hidden `r12` this-adjustor must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80a981f0(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Tenth `0x802DCBFC` state trampoline, `+0x24` adjustor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a98220` at `0x80A98220` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a98220_FUN_80a98220.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object passed in `r3`.
+/// - `param_2`: object passed in `r4`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
+///
+/// # Safety
+/// The hidden `r12` this-adjustor must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80a98220(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
 }

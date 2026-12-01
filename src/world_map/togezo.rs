@@ -1,4 +1,4 @@
-//! `daWmTogezo_c`: 1 function.
+//! `daWmTogezo_c`: 6 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -53,4 +53,270 @@ pub unsafe fn fn_807840f0(actor: usize) -> usize {
         1
     );
     actor
+}
+
+
+/// Loads `g3d/togezo.brres` and binds the `togezo` pane.
+///
+/// # Original
+/// - Ghidra: `FUN_80784360` at `0x80784360` (172 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80784360_FUN_80784360.c`
+///
+/// # Arguments
+/// * `actor` - the actor built by [`fn_807840f0`]; model setup at `+0x188`,
+///   resource handle at `+0x1A4`, animation object at `+0x1A8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens and closes the model archive, stores the resource at `+0x1A4` and
+/// binds/plays the animation. Observable audio/streaming side effects live
+/// behind `0x800DF180`.
+///
+/// # Safety
+/// `actor` must be a live actor whose `+0x188` model setup is initialised.
+///
+/// # Confidence
+/// high - both resource strings and every offset are literal.
+pub unsafe fn fn_80784360(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x188,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_8A00u32), // observed: "g3d/togezo.brres"
+        crate::platform::rel(0x8081_8A14u32)  // observed: "togezo"
+    );
+    platform::write_u32(actor + 0x1A4, resource);
+    // observed: the archive lookup takes the address of the resource slot.
+    let mut pane = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, actor + 0x1A4, crate::platform::rel(0x8081_8A14u32)));
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x1A8,
+        (pane.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x188,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x800F_2A30, actor + 0x1A8);
+    abi_call1!(0x8006_90E0, actor + 0x188);
+}
+
+/// Copies the actor transform and rotation into the bound model object.
+///
+/// The rotation triple at `+0x100..+0x104` is rebuilt through `0x801C0BD0`
+/// and `0x8016EF50`, then applied together with the position matrix `+0x7C`
+/// and the scale/offset vector `+0xDC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80784410` at `0x80784410` (188 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80784410_FUN_80784410.c`
+///
+/// # Arguments
+/// * `actor` - actor whose `+0x100..+0x104` rotation words are copied.
+/// * `model` - model object that receives the transform.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rebuilds `actor + 0x7C` and calls three virtual writers on `model`.
+///
+/// # Safety
+/// Both objects must be live; `model` must expose the `0x8016A1xx` layout.
+///
+/// # Confidence
+/// medium - the word/rotation copies are literal; the three unprototyped
+/// `0x8016xxxx` calls are identified as transform writers by argument shape
+/// only. The three `+0xAC..+0xB4` copies in the export are dead stores and are
+/// omitted.
+pub unsafe fn fn_80784410(actor: usize, model: usize) {
+    let mut rot_x = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
+    let mut rot_y = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
+    let mut rot_z = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+        (actor + 0x7C) as u32,
+    );
+    abi_call4!(
+        0x8016_EF50,
+        actor + 0x7C,
+        (rot_x.as_mut_ptr() as *mut u16) as u32,
+        (rot_y.as_mut_ptr() as *mut u16) as u32,
+        (rot_z.as_mut_ptr() as *mut u16) as u32
+    );
+    abi_call2!(0x8016_A170, model, actor + 0x7C);
+    abi_call2!(0x8016_A150, model, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, model, 0);
+}
+
+/// Drops the actor from the camera onto a point just below it.
+///
+/// Zeroes the three speed/offset words at `+0xDC..+0xE4`, copies the camera
+/// position (`0x8042A1A0 + 0xAC..+0xB4`) into the actor position and pulls it
+/// down by the constant at `0x807CF8D8`.
+///
+/// # Original
+/// - Ghidra: `FUN_807844d0` at `0x807844D0` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807844d0_FUN_807844d0.c`
+///
+/// # Arguments
+/// * `actor` - actor that receives the camera position.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xDC..+0xE4`, `+0xAC..+0xB4` and clears `+0x224`.
+///
+/// # Safety
+/// The global at `0x8042A1A0` must hold a live camera/player object.
+///
+/// # Confidence
+/// medium - all stores are literal; the role of `+0x224` is `// unknown:`.
+pub unsafe fn fn_807844d0(actor: usize) {
+    let zero = platform::read_u32(crate::platform::rel(0x807C_F8B0));
+    platform::write_u32(actor + 0xDC, zero);
+    platform::write_u32(actor + 0xE0, zero);
+    platform::write_u32(actor + 0xE4, zero);
+    let source = platform::read_u32(0x8042_A1A0) as usize;
+    platform::write_u32(actor + 0xAC, platform::read_u32(source + 0xAC));
+    let y = platform::read_f32(source + 0xB0);
+    platform::write_u32(actor + 0xB4, platform::read_u32(source + 0xB4));
+    platform::write_f32(actor + 0xB0, y - platform::read_f32(crate::platform::rel(0x807C_F8D8)));
+    platform::write_u32(actor + 0x224, 0);
+}
+
+/// Starts the `togezo` actor at an offset from the camera target.
+///
+/// Stores the previous position at `+0xB8..+0xC0`, then spawns the actor's
+/// effect/factory through `0x800F69F0` at a point offset by the constants at
+/// `0x807CF8DC` (x) and `0x807CF8E0` (y), scaled by `0x807CF8C0`/`0x807CF8C4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80784650` at `0x80784650` (236 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80784650_FUN_80784650.c`
+///
+/// # Arguments
+/// * `actor` - actor being started.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets the active flag `+0x124`, clears the rotation word `+0x100`, copies
+/// the camera position into `+0xAC..+0xC0` and calls the spawn factory with
+/// `0x80377DE0` as the state descriptor.
+///
+/// # Safety
+/// The globals `0x8042A1A0` (camera/player) and `0x8042A18C` (scene) must hold
+/// live objects.
+///
+/// # Confidence
+/// medium - the offsets, the flag and the factory address are literal; the
+/// spawn argument layout is reconstructed from the eight-argument call and the
+/// three float constants.
+pub unsafe fn fn_80784650(actor: usize) {
+    platform::write_u8(actor + 0x124, 1);
+    platform::write_u16(actor + 0x100, 0);
+    let camera = platform::read_u32(0x8042_A1A0) as usize;
+    let x = platform::read_u32(camera + 0xAC);
+    let y = platform::read_u32(camera + 0xB0);
+    let z = platform::read_u32(camera + 0xB4);
+    platform::write_u32(actor + 0xAC, x);
+    platform::write_u32(actor + 0xB0, y);
+    platform::write_u32(actor + 0xB4, z);
+    platform::write_u32(actor + 0xB8, x);
+    platform::write_u32(actor + 0xBC, y);
+    platform::write_u32(actor + 0xC0, z);
+    let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    abi_call3!(
+        0x8010_0200,
+        (point.as_mut_ptr() as *mut f32) as u32,
+        platform::read_u32(0x8042_A18C),
+        platform::read_u32(camera + 0x22C)
+    );
+    let spawn = crate::platform::GuestLocal::new( [
+        point[0] - platform::read_f32(crate::platform::rel(0x807C_F8DC)),
+        point[1] + platform::read_f32(crate::platform::rel(0x807C_F8E0)),
+        point[2],
+    ]);
+    let scale = platform::read_f32(crate::platform::rel(0x807C_F8B0));
+    call_f32x3_u32x5(
+        0x800F_69F0,
+        platform::read_f32(crate::platform::rel(0x807C_F8B8)),
+        platform::read_f32(crate::platform::rel(0x807C_F8C0)) * scale,
+        platform::read_f32(crate::platform::rel(0x807C_F8C4)) * scale,
+        actor as u32,
+        ((spawn.as_ptr() as *const [f32; 3])) as u32,
+        0,
+        0x2D,
+        0x8037_7DE0,
+    );
+}
+
+/// Ends the ride when the actor has landed.
+///
+/// Runs the landing test `0x800F64E0`/`0x800F6AB0`; on success it clears the
+/// active flag `+0x124`, emits the two interface events `0x0E`/`0x56` and calls
+/// the state slot at vtable `+0x68`.
+///
+/// # Original
+/// - Ghidra: `FUN_80784740` at `0x80784740` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80784740_FUN_80784740.c`
+///
+/// # Arguments
+/// * `actor` - actor being ticked.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x124`, signals `0x8042A26C`/`0x8042A27C` and invokes the state
+/// handler at vtable offset `+0x68`.
+///
+/// # Safety
+/// `actor` must be live and its vtable resident.
+///
+/// # Confidence
+/// medium - the guard and the two event ids are literal; `0x800F64E0` and
+/// `0x800F6AB0` are identified as the landing timer/test by call shape.
+pub unsafe fn fn_80784740(actor: usize) {
+    abi_call3!(0x800F_64E0, actor, 2000, 1);
+    if abi_call1!(0x800F_6AB0, actor) != 0 {
+        abi_call1!(0x800F_6CB0, actor);
+        platform::write_u8(actor + 0x124, 0);
+        abi_call4!(
+            0x8010_3390,
+            platform::read_u32(0x8042_A26C),
+            0x0E,
+            actor + 0xAC,
+            0
+        );
+        abi_call4!(
+            0x8010_5240,
+            platform::read_u32(0x8042_A27C),
+            0x56,
+            actor + 0xAC,
+            1
+        );
+        let vtable = platform::read_u32(actor + 0x60) as usize;
+        abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
+    }
 }

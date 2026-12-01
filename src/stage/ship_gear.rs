@@ -1,4 +1,4 @@
-//! `daShipGear_c`: 3 functions.
+//! `daShipGear_c`: 9 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -183,4 +183,289 @@ pub unsafe fn fn_80734d00(this: usize, actor: usize) {
         let index = platform::read_u8(slot_ptr) as i8 as isize;
         platform::write_u8((this as isize + 0x534 + index) as usize, 1);
     }
+}
+
+
+// ---------------------------------------------------------------------------
+// `daShipGear_c` actor (0x80735030..0x807352C0)
+// ---------------------------------------------------------------------------
+
+/// Registers the single `daShipGear_c` state descriptor.
+///
+/// The descriptor uses vtable `0x8080DA18`, the nine-word block at
+/// `0x8080D9D8`, callback [`fn_80735140`], and the node at `0x80830F10`.
+///
+/// # Original
+/// `FUN_80735030`, `0x80735030`, 268 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80735030_FUN_80735030.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds one 0x30-byte descriptor and one registry node.
+///
+/// # Safety
+/// The REL state data and the BSS descriptor must be readable/writable; run
+/// once during boot.
+///
+/// # Confidence
+/// high - the `StateID_Move` string and every descriptor field are explicit.
+pub unsafe fn fn_80735030() {
+    // observed: StateID_Move.
+    register_state_desc(
+        crate::platform::rel(0x8083_0F20),
+        crate::platform::rel(0x8080_D9FC),
+        crate::platform::rel(0x8080_DA18),
+        crate::platform::rel(0x8080_D9D8),
+        crate::platform::rel(0x8073_5140),
+        crate::platform::rel(0x8083_0F10),
+    );
+}
+
+/// Destroys the registered `daShipGear_c` state descriptor.
+///
+/// # Original
+/// `FUN_80735140`, `0x80735140`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80735140_FUN_80735140.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or null.
+/// * `free` - positive when the caller owns the descriptor storage.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-destructor shape.
+pub unsafe fn fn_80735140(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Constructs the unnamed `0x540`-byte `obj_Hgear` actor.
+///
+/// # Original
+/// `FUN_80734950`, `0x80734950`, 108 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80734950_FUN_80734950.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Allocates `0x540` bytes, runs the shared base constructor, installs vtable
+/// `0x8080D8F8`, builds the accessor `+0x3D0`, the zeroed resource `+0x3EC`,
+/// the model holder `+0x3F0` and the motion block `+0x430`.
+///
+/// # Safety
+/// The heap and the shared base constructor `0x80066FC0` must be ready.
+///
+/// # Confidence
+/// high - every store is explicit; `// inferred:` the `obj_Hgear` pairing
+/// comes from [`fn_80734d70`].
+pub unsafe fn fn_80734950() -> usize {
+    let actor = abi_call1!(0x8016_28C0, 0x540) as usize;
+    if actor != 0 {
+        // observed: Ghidra drops the `this` argument of 0x80066FC0.
+        abi_call1!(0x8006_6FC0, actor);
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_D8F8));
+        abi_call1!(0x8006_9020, actor + 0x3D0);
+        platform::write_u32(actor + 0x3EC, 0);
+        abi_call1!(0x8016_9CD0, actor + 0x3F0);
+        abi_call1!(0x8007_F7A0, actor + 0x430);
+    }
+    actor
+}
+
+/// Runs one frame of the rotating audio emitter and returns `1`.
+///
+/// Order of operations: virtual `+0x10` of the `+0x394` interface, then
+/// [`fn_80734e30`] (which clears `+0x518` and the four `+0x524` outputs),
+/// then the facing `+0x104` is advanced by the signed rate `+0x51C`
+/// (`+` when the variant byte `+0x348` is zero, `-` otherwise), then
+/// `0x8007FDA0(this + 0x430)` refreshes the collision/animation block.
+/// Finally, when the ready word `+0x518` is non-zero, each of the four output
+/// floats `+0x524 + i*4` that is not `0.0` is handed to player `i` through
+/// `0x8005F900(i)` and `0x80057820(value, i)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80734b00` at `0x8073_4B00` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80734b00_FUN_80734b00.c`
+///
+/// # Arguments
+/// * `this` - actor; interface `+0x394`, variant byte `+0x348`, facing
+///   `+0x104`, rate `+0x51C`, ready word `+0x518`, outputs `+0x524..+0x530`,
+///   transform block `+0x430`.
+///
+/// # Returns
+/// `1` (the C's `undefined4` return is `li r3,1`).
+///
+/// # Side effects
+/// One interface virtual call, [`fn_80734e30`], one `0x8007FDA0` call, and up
+/// to four pairs of player calls.
+///
+/// # Safety
+/// `this` must be live, `+0x394` a valid interface, and the player table behind
+/// `0x8005F900` initialised.
+///
+/// # Confidence
+/// high - the two branches differ only by `add`/`subf` on the same `lha` pair,
+/// the loop bound is `cmpi cr0,31,r31,4` + `bc 12,0`, the skip test is
+/// `fcmpu` against `0.0` from `0x807CD8D0`, and the `r30 += 4` pointer advance
+/// gives the `+0x524 + i*4` stride.
+pub unsafe fn fn_80734b00(this: usize) -> u32 {
+    vmethod0(this + 0x394, 0x10);
+    fn_80734e30(this);
+
+    if platform::read_u8(this + 0x348) == 0 {
+        let angle = platform::read_u16(this + 0x104) as i16 as i32
+            + platform::read_u16(this + 0x51C) as i16 as i32;
+        platform::write_u16(this + 0x104, angle as u16);
+    } else {
+        let angle = platform::read_u16(this + 0x104) as i16 as i32
+            - platform::read_u16(this + 0x51C) as i16 as i32;
+        platform::write_u16(this + 0x104, angle as u16);
+    }
+
+    abi_call1!(0x8007_FDA0, this + 0x430);
+
+    if platform::read_i32(this + 0x518) != 0 {
+        let zero = platform::read_f32(crate::platform::rel(0x807C_D8D0));
+        for slot in 0..4usize {
+            let value = platform::read_f32(this + 0x524 + slot * 4);
+            if value != zero {
+                abi_call1!(0x8005_F900, slot as u32);
+                call_f32_u32(0x8005_7820, value, slot as u32);
+            }
+        }
+    }
+
+    1
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80735260` at `0x80735260` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80735260_FUN_80735260.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80735260` at `0x80735260` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80735260_FUN_80735260.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80735260(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80735290` at `0x80735290` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80735290_FUN_80735290.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80735290` at `0x80735290` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80735290_FUN_80735290.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80735290(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

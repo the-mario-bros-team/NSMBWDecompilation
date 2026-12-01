@@ -1,4 +1,4 @@
-//! `daEnKuribo_c`: 9 functions.
+//! `daEnKuribo_c`: 15 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -530,5 +530,322 @@ pub unsafe fn fn_80ab4380(this: usize) {
     } else {
         platform::write_u32(this + 0x4FC, platform::read_u32(this + 0x4FC) & 0xFFFE_FFFF);
         call2(dispatch, this as u32, EN86_WORD_803534EC as u32);
+    }
+}
+
+
+/// Registers the seven `daEnKuribo_c` (Goomba) states.
+///
+/// States, in link order: `Born_Split` (two entries Ã¢-- the export truncates the
+/// two symbol names to 16 characters, so the differing suffixes are not
+/// visible), `BlockAppea` (block appear), `Down`, `Auto_Walk`, `Dokan_Down`
+/// (pipe down) and `EatOut_Rea`. All seven share one state vtable
+/// (`0x80B55640`) and the callback [`fn_80ab4fc0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80ab4a50` at `0x80AB4A50` (1,388 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab4a50_FUN_80ab4a50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates seven `fState` records and link nodes, then pushes them onto the
+/// global state list.
+///
+/// # Safety
+/// Writable BSS/data; parameter blocks and names must be readable.
+///
+/// # Confidence
+/// high - seven `daEnKuribo_c::StateID_*` strings (two truncated).
+pub unsafe fn register_kuribo_states() {
+    register_state(
+        crate::platform::rel(0x80B7_5140),
+        crate::platform::rel(0x80B7_5150),
+        crate::platform::rel(0x80B5_554C),
+        crate::platform::rel(0x80B5_5640),
+        crate::platform::rel(0x80B5_5450),
+        crate::platform::rel(0x80AB_4FC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_5180),
+        crate::platform::rel(0x80B7_5190),
+        crate::platform::rel(0x80B5_5570),
+        crate::platform::rel(0x80B5_5640),
+        crate::platform::rel(0x80B5_5474),
+        crate::platform::rel(0x80AB_4FC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_51C0),
+        crate::platform::rel(0x80B7_51D0),
+        crate::platform::rel(0x80B5_5594),
+        crate::platform::rel(0x80B5_5640),
+        crate::platform::rel(0x80B5_5498),
+        crate::platform::rel(0x80AB_4FC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_5200),
+        crate::platform::rel(0x80B7_5210),
+        crate::platform::rel(0x80B5_55B8),
+        crate::platform::rel(0x80B5_5640),
+        crate::platform::rel(0x80B5_54BC),
+        crate::platform::rel(0x80AB_4FC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_5240),
+        crate::platform::rel(0x80B7_5250),
+        crate::platform::rel(0x80B5_55D8),
+        crate::platform::rel(0x80B5_5640),
+        crate::platform::rel(0x80B5_54E0),
+        crate::platform::rel(0x80AB_4FC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_5280),
+        crate::platform::rel(0x80B7_5290),
+        crate::platform::rel(0x80B5_55F8),
+        crate::platform::rel(0x80B5_5640),
+        crate::platform::rel(0x80B5_5504),
+        crate::platform::rel(0x80AB_4FC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_52C0),
+        crate::platform::rel(0x80B7_52D0),
+        crate::platform::rel(0x80B5_561C),
+        crate::platform::rel(0x80B5_5640),
+        crate::platform::rel(0x80B5_5528),
+        crate::platform::rel(0x80AB_4FC0),
+        None,
+    );
+}
+
+// ===========================================================================
+// 4. Kuribo per-frame state handlers
+//
+// The exact StateID each handler implements is not recoverable from the
+// export: the state records hold their handlers indirectly through the state
+// vtable. These functions therefore keep `fn_<address>` names. Their shared
+// shape (base actor update, animation query, state-vtable switch at +0xD4)
+// places them in the daEnKuribo_c cluster that starts at 0x80AB4A50.
+// ===========================================================================
+
+/// Common state-machine callback installed by every `daEnKuribo_c` state.
+///
+/// Calls `0x8015F800(state, 0)`, then, only when the second argument is
+/// positive, `0x802B9280(state)`. Returns the state pointer unchanged.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab4fc0` at `0x80AB4FC0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab4fc0_FUN_80ab4fc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` Ã¢-- registered `fState` object (may be null).
+/// * `mode` Ã¢-- positive values request the second call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Calls two engine helpers; the second only for a positive `mode`.
+///
+/// # Safety
+/// `state` must be a valid state object or null.
+///
+/// # Confidence
+/// high - the two-call sequence and the `> 0` guard are explicit.
+pub unsafe fn fn_80ab4fc0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(0x8015_F800, state as u32, 0);
+        if mode > 0 {
+            call1(0x802B_9280, state as u32);
+        }
+    }
+    state
+}
+
+/// First `0x802DCBFC` deleting-destructor forwarder of the `lift_taru` block.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab50e0` at `0x80AB50E0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab50e0_FUN_80ab50e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` - enclosing object (`param_1`).
+/// * `state` - state record passed twice to the stub (`param_2`).
+///
+/// # Side effects
+/// Calls `0x802DCBFC(state, state, object)`.
+///
+/// # Safety
+/// The hidden `r12` this-adjust operand of `0x802DCBFC` is modelled by `interface_call`.
+///
+/// # Confidence
+/// medium - the visible call is exact, the hidden operand is not.
+pub unsafe fn fn_80ab50e0(object: u32, state: u32) {
+    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    interface_call(object as usize, state, 0x18);
+}
+
+/// Second `0x802DCBFC` deleting-destructor forwarder of the `lift_taru` block.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab5110` at `0x80AB5110` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab5110_FUN_80ab5110.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` - enclosing object.
+/// * `state` - state record forwarded twice.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(state, state, object)`.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80ab50e0`].
+///
+/// # Confidence
+/// medium - byte-for-byte identical to [`fn_80ab50e0`].
+pub unsafe fn fn_80ab5110(object: u32, state: u32) {
+    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    interface_call(object as usize, state, 0x24);
+}
+
+/// Allocating constructor of the `0x878`-byte actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab3280` at `0x80AB3280` (328 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab3280_FUN_80ab3280.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new object, or zero when `0x801628C0` fails.
+///
+/// # Side effects
+/// Allocates `0x878` bytes, builds the `+0x524`/`+0x544`/`+0x584` holder
+/// layers, two `0x802D7AA0` sub-objects at `+0x5F8` and `+0x720`, installs the
+/// owner interfaces `0x803295D8`/`0x80329548`/`0x80329958`, invokes the
+/// `+0x720` virtual slot `+0x98`, and finally overwrites the class vtable at
+/// `+0x60` with `0x80B55148`.
+///
+/// # Safety
+/// The heap and the base constructor `0x80094E80` must be usable.
+///
+/// # Confidence
+/// high - the size, every holder offset, both vtable writes and the virtual
+/// slot call are literal. The only inferred part is which layer is which,
+/// inherited from the neighbouring constructors of this bucket.
+pub unsafe fn fn_80ab3280() -> usize {
+    let base = call1(FN_801628C0, 0x878) as usize;
+    if base != 0 {
+        call1(FN_80094E80, base as u32);
+        platform::write_u32(base + 0x60, EN86_WORD_80304938 as u32);
+        call1(FN_80069020, (base + 0x524) as u32);
+        platform::write_u32(base + 0x540, 0);
+        call1(FN_80169CD0, (base + 0x544) as u32);
+        call1(FN_80168D10, (base + 0x584) as u32);
+        platform::write_u32(base + 0x584, crate::platform::rel(EN85_VT_80B330E0) as u32);
+        platform::write_u32(base + 0x5BC, 0);
+        platform::write_u32(base + 0x5C0, EN85_WORD_803295D8 as u32);
+        platform::write_u32(base + 0x5C4, 0);
+        platform::write_u32(base + 0x5C8, 0);
+        call1(FN_8016A5E0, (base + 0x5CC) as u32);
+        platform::write_u32(base + 0x5C0, EN86_WORD_80329548 as u32);
+        platform::write_u32(base + 0x5E8, 0);
+        call1(FN_802D7AA0, (base + 0x5F8) as u32);
+        platform::write_u32(base + 0x5F8, EN85_WORD_80329958 as u32);
+        platform::write_u32(base + 0x70C, 0);
+        platform::write_u32(base + 0x710, 0);
+        platform::write_u8(base + 0x714, 0);
+        platform::write_u8(base + 0x715, 0);
+        platform::write_u32(base + 0x718, 0);
+        platform::write_u32(base + 0x71C, 0);
+        let holder = base + 0x720;
+        call1(FN_802D7AA0, holder as u32);
+        platform::write_u32(base + 0x834, 0);
+        platform::write_u32(base + 0x838, 0);
+        platform::write_u8(base + 0x83C, 0);
+        platform::write_u8(base + 0x83D, 0);
+        platform::write_u32(base + 0x840, 0);
+        platform::write_u32(base + 0x844, 0);
+        platform::write_u32(base + 0x720, EN86_WORD_8032989C as u32);
+        let prepare = platform::read_u32(EN86_WORD_8032989C + 0x98) as usize;
+        call1(prepare, holder as u32);
+        platform::write_u32(base + 0x60, crate::platform::rel(EN86_VT_80B55148) as u32);
+        platform::write_u8(base + 0x871, 0);
+    }
+    base
+}
+
+/// Four-state touch-down sequence driven by the `+0x870` byte.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab4510` at `0x80AB4510` (372 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab4510_FUN_80ab4510.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor (`+0x870` phase, `+0x1EC` physics object).
+///
+/// # Side effects
+/// State `0` waits until the height is within `16.0` of the reference object
+/// at `0x80429E00 + 0x3C`; state `1` polls the physics flags and splits into
+/// state `2` (any flag set) or state `3`; state `2` and state `3` re-poll, and
+/// state `3` clears `+0xEC`/`+0x100` and dispatches `0x803534EC` on contact.
+/// Every state runs the `0x800976B0` collision update.
+///
+/// # Safety
+/// `this` and its physics object must be live; the reference object at
+/// `0x80429E00` must be initialised.
+///
+/// # Confidence
+/// medium - every branch and call is literal; the export folds the
+/// `countLeadingZeros(v) >> 5` test into `v == 0`, which is reproduced without
+/// the count-leader intrinsic. The state roles are inferred from the
+/// transitions.
+pub unsafe fn fn_80ab4510(this: usize) {
+    let phase = platform::read_u8(this + 0x870);
+    if phase == 0 {
+        let reference = platform::read_u32(0x8042_9E00) as usize;
+        let floor = read_f32(reference + 0x3C);
+        if read_f32(this + 0xB0) - read_f32(crate::platform::rel(EN86_FLOAT_80B2FBE4)) <= floor {
+            platform::write_u8(this + 0x870, 1);
+        }
+    } else if phase == 1 {
+        let flags = call1(FN_80072BC0, (this + 0x1EC) as u32);
+        call2(EN86_FN_800976B0, this as u32, (this + 0xAC) as u32);
+        // observed: `countLeadingZeros(v) >> 5`, i.e. the test `v == 0`, and
+        // the `& 0x18000` pre-test that clears the flag word first.
+        let zero = if flags & 0x18000 == 0 {
+            (flags == 0) as u32
+        } else {
+            0
+        };
+        if zero == 0 {
+            platform::write_u8(this + 0x870, 2);
+        } else {
+            platform::write_u8(this + 0x870, 3);
+            platform::write_u32(this + 0x85C, 0);
+        }
+    } else if phase == 2 {
+        let flags = call1(FN_80072BC0, (this + 0x1EC) as u32);
+        call2(EN86_FN_800976B0, this as u32, (this + 0xAC) as u32);
+        if flags == 0 {
+            platform::write_u8(this + 0x870, 3);
+            platform::write_u32(this + 0x85C, 0);
+        }
+    } else if phase == 3 {
+        if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
+            write_f32(this + 0xEC, read_f32(crate::platform::rel(EN86_FLOAT_80B2FBDC)));
+            platform::write_u16(this + 0x100, 0);
+            let vtable = platform::read_u32(this + 0x60) as usize;
+            let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+            call2(dispatch, this as u32, EN86_WORD_803534EC as u32);
+        }
+        call2(EN86_FN_800976B0, this as u32, (this + 0xAC) as u32);
     }
 }

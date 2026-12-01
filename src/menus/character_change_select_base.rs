@@ -1,4 +1,4 @@
-//! `dCharacterChangeSelectBase_c`: 39 functions.
+//! `dCharacterChangeSelectBase_c`: 44 functions.
 //!
 //! Moved from `src/game/bases.rs`, `src/game/player.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1713,6 +1713,385 @@ pub unsafe fn fn_80601f50(this: usize, free: i32) -> usize {
         }
     }
     this
+}
+
+// ---------------------------------------------------------------------------
+// Character-change select: construction and layout (0x80601D50..0x80602160)
+// ---------------------------------------------------------------------------
+
+/// Allocates the `0x2F4`-byte character-change select screen and constructs it.
+///
+/// # Original
+/// `FUN_80601D50`, `0x80601D50`, 48 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80601d50_FUN_80601d50.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the constructor's result is discarded, matching the C.
+///
+/// # Side effects
+/// Calls the allocator at `0x801628C0` and, on success, [`fn_80601d80`].
+///
+/// # Safety
+/// Must run on the target allocator.
+///
+/// # Confidence
+/// high - allocation size and constructor call are explicit.
+pub unsafe fn fn_80601d50() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x2F4) as usize;
+    if object != 0 {
+        fn_80601d80(object)
+    } else {
+        0
+    }
+}
+
+/// Registers the twenty `dCharacterChangeSelectBase_c` state descriptors.
+///
+/// The base screen owns the shared select flow: opening, button select,
+/// arrow display, player move/hit/exit and the connect-window states
+/// (`initial` is lower-case in the original string). All states use the
+/// shared state vtable `0x807D1CF8` and the destructor [`fn_806052e0`].
+///
+/// Before the first descriptor a one-time initialiser guarded by the byte
+/// `0x80822F48` stores the 16-bit value `0x1E` at `0x80822A48` and sets the
+/// guard. The first registry node sits at `descriptor - 0x0C`; the other
+/// nineteen sit at `descriptor - 0x10`.
+///
+/// # Original
+/// `FUN_806043c0`, `0x806043C0`, 3,860 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806043c0_FUN_806043c0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds 20 0x30-byte descriptors from `0x80822A58` through
+/// `0x80822F18` (stride 0x40) and pushes each registry node with
+/// [`fn_80600160`].
+/// The first node is `descriptor - 0x0C` (`0x80822A4C`);
+/// the other nodes sit at `descriptor - 0x10`.
+///
+/// # Safety
+/// The REL data and BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - every state string, parameter block, the guard and the
+/// shared vtable are explicit.
+pub unsafe fn fn_806043c0() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
+    // have no Rust-visible effect and are omitted.
+    // observed: one-time flag at 0x80822F48; the store at 0x80822A48 is
+    // 16 bits wide in the instruction stream.
+    if platform::read_u8(crate::platform::rel(0x8082_2F48)) == 0 {
+        platform::write_u16(crate::platform::rel(0x8082_2A48), 0x1E);
+        platform::write_u8(crate::platform::rel(0x8082_2F48), 1);
+    }
+    register_state_desc(
+        crate::platform::rel(0x8082_2A58),
+        crate::platform::rel(0x807D_1860), // dCharacterChangeSelectBase_c::StateID_initial
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_1590),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2A4C),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2A98),
+        crate::platform::rel(0x807D_1890), // dCharacterChangeSelectBase_c::StateID_OnStageWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_15B4),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2A88),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2AD8),
+        crate::platform::rel(0x807D_18C4), // dCharacterChangeSelectBase_c::StateID_OnStageAnimeEndWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_15D8),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2AC8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2B18),
+        crate::platform::rel(0x807D_1900), // dCharacterChangeSelectBase_c::StateID_ConnectWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_15FC),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2B08),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2B58),
+        crate::platform::rel(0x807D_1934), // dCharacterChangeSelectBase_c::StateID_SelectStartWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_1620),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2B48),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2B98),
+        crate::platform::rel(0x807D_196C), // dCharacterChangeSelectBase_c::StateID_ButtonExitAnimeEndWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_1644),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2B88),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2BD8),
+        crate::platform::rel(0x807D_19B0), // dCharacterChangeSelectBase_c::StateID_ButtonOnStageAnimeEndWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_1668),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2BC8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2C18),
+        crate::platform::rel(0x807D_19F0), // dCharacterChangeSelectBase_c::StateID_ArrowDispWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_168C),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2C08),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2C58),
+        crate::platform::rel(0x807D_1A24), // dCharacterChangeSelectBase_c::StateID_SelectWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_16B0),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2C48),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2C98),
+        crate::platform::rel(0x807D_1A58), // dCharacterChangeSelectBase_c::StateID_MoveAnimeStartWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_16D4),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2C88),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2CD8),
+        crate::platform::rel(0x807D_1A94), // dCharacterChangeSelectBase_c::StateID_MoveAnimeEndWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_16F8),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2CC8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2D18),
+        crate::platform::rel(0x807D_1ACC), // dCharacterChangeSelectBase_c::StateID_HitAnimeEndWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_171C),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2D08),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2D58),
+        crate::platform::rel(0x807D_1B04), // dCharacterChangeSelectBase_c::StateID_HitAfterExitWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_1740),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2D48),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2D98),
+        crate::platform::rel(0x807D_1B3C), // dCharacterChangeSelectBase_c::StateID_ExitAnimeEndForPlayerOnStageWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_1764),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2D88),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2DD8),
+        crate::platform::rel(0x807D_1B88), // dCharacterChangeSelectBase_c::StateID_PlayerOnStageWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_1788),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2DC8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2E18),
+        crate::platform::rel(0x807D_1BC0), // dCharacterChangeSelectBase_c::StateID_PlayerDisp
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_17AC),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2E08),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2E58),
+        crate::platform::rel(0x807D_1BF4), // dCharacterChangeSelectBase_c::StateID_PlayerExitWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_17D0),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2E48),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2E98),
+        crate::platform::rel(0x807D_1C2C), // dCharacterChangeSelectBase_c::StateID_PlayerExitEndClearWaKu
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_17F4),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2E88),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2ED8),
+        crate::platform::rel(0x807D_1C6C), // dCharacterChangeSelectBase_c::StateID_ConnectCutEnterWaitWindowOnStageAnimeEndWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_1818),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2EC8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_2F18),
+        crate::platform::rel(0x807D_1CC0), // dCharacterChangeSelectBase_c::StateID_ExitAnimeEndWait
+        crate::platform::rel(0x807D_1CF8),
+        crate::platform::rel(0x807D_183C),
+        crate::platform::rel(0x8060_52E0),
+        crate::platform::rel(0x8082_2F08),
+    );
+}
+
+/// Destroys one registered `dCharacterChangeSelectBase_c` state object.
+///
+/// # Original
+/// `FUN_806052e0`, `0x806052E0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806052e0_FUN_806052e0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_806052e0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80604360` at `0x80604360` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80604360_FUN_80604360.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80604360` at `0x80604360` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80604360_FUN_80604360.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80604360(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80604390` at `0x80604390` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80604390_FUN_80604390.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80604390` at `0x80604390` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80604390_FUN_80604390.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80604390(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }
 }
 

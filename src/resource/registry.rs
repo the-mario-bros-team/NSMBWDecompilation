@@ -6371,23 +6371,23 @@ pub unsafe fn fn_80162e10() {
     let flags = platform::read_u32(G_SB_TEARDOWN_FLAGS);
     if flags & 0x08 == 0 {
         platform::write_u32(G_SB_CURRENT_GROUP, 4);
-        fn_80162bb0(SB_LIST_5);
+        platform::in_frame(0x8016_2BB0, || fn_80162bb0(SB_LIST_5));
     }
     if flags & 0x02 == 0 {
         platform::write_u32(G_SB_CURRENT_GROUP, 2);
-        fn_80162bb0(SB_LIST_2);
+        platform::in_frame(0x8016_2BB0, || fn_80162bb0(SB_LIST_2));
     }
     if flags & 0x04 == 0 {
         platform::write_u32(G_SB_CURRENT_GROUP, 3);
-        fn_80162bb0(SB_LIST_3);
+        platform::in_frame(0x8016_2BB0, || fn_80162bb0(SB_LIST_3));
     }
     if flags & 0x10 == 0 {
         platform::write_u32(G_SB_CURRENT_GROUP, 5);
-        fn_80162bb0(SB_LIST_4);
+        platform::in_frame(0x8016_2BB0, || fn_80162bb0(SB_LIST_4));
     }
     if flags & 0x01 == 0 {
         platform::write_u32(G_SB_CURRENT_GROUP, 1);
-        fn_80163000(SB_LIST_1);
+        platform::in_frame(0x8016_3000, || fn_80163000(SB_LIST_1));
     }
     platform::write_u32(G_SB_CURRENT_GROUP, 0);
 }

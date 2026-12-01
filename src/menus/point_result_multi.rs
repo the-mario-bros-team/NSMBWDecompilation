@@ -1,4 +1,4 @@
-//! `dPointResultMulti_c`: 41 functions.
+//! `dPointResultMulti_c`: 45 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1774,4 +1774,338 @@ pub unsafe fn fn_8063c090(base: usize) {
             }
         }
     }
+}
+
+
+/// Registers the twenty `dPointResultMulti_c` state descriptors.
+///
+/// The point-result multi screen covers the background/title/sub-title
+/// animations, the ranking window, coin and star-coin add states, the rank
+/// change, the goal demo and the play-point/save states. Several names use
+/// the original `Satge` spelling. All use the shared state vtable
+/// `0x807E0D64` and the destructor [`fn_8063e6a0`].
+///
+/// # Original
+/// `FUN_8063d7a0`, `0x8063D7A0`, 3,832 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8063d7a0_FUN_8063d7a0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds 20 0x30-byte descriptors from `0x80826FA0` through
+/// `0x80827460` (stride 0x40) and pushes each registry node with
+/// [`fn_80600160`].
+///
+/// # Safety
+/// The REL data and BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - all twenty state strings, the parameter blocks and the
+/// shared vtable are explicit.
+pub unsafe fn fn_8063d7a0() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
+    // have no Rust-visible effect and are omitted.
+    register_state_desc(
+        crate::platform::rel(0x8082_6FA0),
+        crate::platform::rel(0x807E_09B0), // dPointResultMulti_c::StateID_OnSatgeSetup
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_06E0),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_6F90),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_6FE0),
+        crate::platform::rel(0x807E_09DC), // dPointResultMulti_c::StateID_BackGroundDisp
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0704),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_6FD0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7020),
+        crate::platform::rel(0x807E_0A08), // dPointResultMulti_c::StateID_OnSatgeAnimeEndCheck
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0728),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7010),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7060),
+        crate::platform::rel(0x807E_0A3C), // dPointResultMulti_c::StateID_TitleOnStage
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_074C),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7050),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_70A0),
+        crate::platform::rel(0x807E_0A68), // dPointResultMulti_c::StateID_TitleDisp
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0770),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7090),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_70E0),
+        crate::platform::rel(0x807E_0A90), // dPointResultMulti_c::StateID_TitleExitAnimeEndCheck
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0794),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_70D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7120),
+        crate::platform::rel(0x807E_0AC4), // dPointResultMulti_c::StateID_SubTitleExitWait
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_07B8),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7110),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7160),
+        crate::platform::rel(0x807E_0AF4), // dPointResultMulti_c::StateID_SubTitleExitAnimeEndCheck
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_07DC),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7150),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_71A0),
+        crate::platform::rel(0x807E_0B2C), // dPointResultMulti_c::StateID_SubTitleOnStageAnimeEndCheck
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0800),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7190),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_71E0),
+        crate::platform::rel(0x807E_0B68), // dPointResultMulti_c::StateID_RankingWindowOnStageEndWait
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0824),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_71D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7220),
+        crate::platform::rel(0x807E_0BA4), // dPointResultMulti_c::StateID_CoinAddStartWait
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0848),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7210),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7260),
+        crate::platform::rel(0x807E_0BD4), // dPointResultMulti_c::StateID_CoinAdd
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_086C),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7250),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_72A0),
+        crate::platform::rel(0x807E_0BFC), // dPointResultMulti_c::StateID_StarCoinAddStartWait
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0890),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7290),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_72E0),
+        crate::platform::rel(0x807E_0C30), // dPointResultMulti_c::StateID_StarCoinAdd
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_08B4),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_72D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7320),
+        crate::platform::rel(0x807E_0C5C), // dPointResultMulti_c::StateID_RankChangeWait
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_08D8),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7310),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7360),
+        crate::platform::rel(0x807E_0C88), // dPointResultMulti_c::StateID_GoalDeMoEndWait
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_08FC),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7350),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_73A0),
+        crate::platform::rel(0x807E_0CB8), // dPointResultMulti_c::StateID_PlayPointCalc
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0920),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7390),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_73E0),
+        crate::platform::rel(0x807E_0CE4), // dPointResultMulti_c::StateID_PlayCountSave
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0944),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_73D0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7420),
+        crate::platform::rel(0x807E_0D10), // dPointResultMulti_c::StateID_SaveError
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_0968),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7410),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_7460),
+        crate::platform::rel(0x807E_0D38), // dPointResultMulti_c::StateID_NothingWait
+        crate::platform::rel(0x807E_0D64),
+        crate::platform::rel(0x807E_098C),
+        crate::platform::rel(0x8063_E6A0),
+        crate::platform::rel(0x8082_7450),
+    );
+}
+
+/// Destroys one registered `dPointResultMulti_c` state object.
+///
+/// # Original
+/// `FUN_8063e6a0`, `0x8063E6A0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8063e6a0_FUN_8063e6a0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_8063e6a0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8063d740` at `0x8063D740` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063d740_FUN_8063d740.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8063d740` at `0x8063D740` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063d740_FUN_8063d740.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8063d740(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8063d770` at `0x8063D770` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063d770_FUN_8063d770.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8063d770` at `0x8063D770` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8063d770_FUN_8063d770.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8063d770(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

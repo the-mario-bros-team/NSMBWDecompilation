@@ -75,3 +75,4 @@ pub mod treasure_ship;
 pub mod world_select;
 pub mod world_select_guide;
 pub mod yogan_pillar;
+pub mod test2;

@@ -1,4 +1,4 @@
-//! `daEnObjBlock_c`: 3 functions.
+//! `daEnObjBlock_c`: 6 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -104,4 +104,83 @@ pub unsafe fn fn_80ad48c0(this: usize) {
         fn_80ad3d50(this);
     }
     call1(W133_FN_80021780, this as u32);
+}
+
+
+/// Deleting-destructor forwarder of the `0x4C30` container at `0x80AD4DC0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ad4dc0` at `0x80AD4DC0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ad4dc0_FUN_80ad4dc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this` - object to destroy.
+/// - `flags` - if positive, the memory is released.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Runs `0x8015F800(this, 0)` and may call the heap release `0x802B9280`.
+///
+/// # Safety
+/// `this` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - the guard, the base-destructor call and the flag test are literal.
+pub unsafe fn fn_80ad4dc0(this: usize, flags: i32) -> usize {
+    if this != 0 {
+        call2(EN65_FN_8015F800, this as u32, 0);
+        if flags > 0 {
+            call1(EN65_FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Argument-swapping forwarder at `0x80AD4EE0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ad4ee0` at `0x80AD4EE0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ad4ee0_FUN_80ad4ee0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first` - object whose embedded descriptor supplies the `r12` interface.
+/// - `second` - the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - the reshuffle is literal; the target's role is not established.
+pub unsafe fn fn_80ad4ee0(first: u32, second: u32) {
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second argument-swapping forwarder at `0x80AD4F10`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ad4f10` at `0x80AD4F10` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ad4f10_FUN_80ad4f10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first` - object whose embedded descriptor supplies the `r12` interface.
+/// - `second` - the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - identical literal reshuffle; target role unknown.
+pub unsafe fn fn_80ad4f10(first: u32, second: u32) {
+    interface_call(first as usize, second, 0x24);
 }

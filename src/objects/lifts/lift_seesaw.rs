@@ -1,4 +1,4 @@
-//! `daLiftSeesaw_c`: 2 functions.
+//! `daLiftSeesaw_c`: 6 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -115,4 +115,185 @@ pub unsafe fn fn_806dc850(this: usize) {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DC68));
         }
     }
+}
+
+
+/// Rebuilds the model matrix of the `test_lift` part from the actor position.
+///
+/// # Original
+/// - Ghidra: `FUN_806dc9e0` at `0x806DC9E0` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dc9e0_FUN_806dc9e0.c`
+///
+/// # Arguments
+/// * `this` - lift actor; position `+0xAC`/`+0xB0`/`+0xB4`, heading `+0x104`,
+///   matrix `+0x7C`, model `+0x3F0`, matrix source `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the actor position into `+0x7C`, installs the heading as the yaw lane,
+/// binds the matrix to the model with `0x8016A170`/`0x8016A150`/`0x8016A1A0`
+/// and advances it with virtual `+0x14`.
+///
+/// # Safety
+/// `this` must be live and the model initialised.
+///
+/// # Confidence
+/// high - the position, the heading, both matrix helpers and the virtual slot are
+/// literal.
+pub unsafe fn fn_806dc9e0(this: usize) {
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(this + 0xAC),
+        platform::read_f32(this + 0xB0),
+        platform::read_f32(this + 0xB4),
+        (this + 0x7C) as u32,
+    );
+    let mut yaw = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x104)]);
+    abi_call2!(0x8016_EEF0, this + 0x7C, yaw.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
+    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
+    abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
+    vmethod0(this + 0x3F0, 0x14);
+}
+
+/// Releases one actor of the third copy and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_806dccc0` at `0x806DCCC0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dccc0_FUN_806dccc0.c`
+///
+/// # Arguments
+/// * `this` - object to release; may be null.
+/// * `free` - when positive, the storage is freed after teardown.
+///
+/// # Returns
+/// The same `this` pointer, as the C does.
+///
+/// # Side effects
+/// Calls `0x8015F800(this, 0)` when non-null and `0x802B9280(this)` when
+/// `free > 0`; byte-identical to [`fn_806d90e0`].
+///
+/// # Safety
+/// `this` must be a live object of this family.
+///
+/// # Confidence
+/// high - the null guard, both calls and the return value are explicit.
+pub unsafe fn fn_806dccc0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call2!(0x8015_F800, this, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806dcde0` at `0x806DCDE0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dcde0_FUN_806dcde0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806dcde0` at `0x806DCDE0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dcde0_FUN_806dcde0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806dcde0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806dce10` at `0x806DCE10` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dce10_FUN_806dce10.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806dce10` at `0x806DCE10` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dce10_FUN_806dce10.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806dce10(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

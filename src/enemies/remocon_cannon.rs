@@ -1,4 +1,4 @@
-//! `daEnRemoconCannon_c`: 35 functions.
+//! `daEnRemoconCannon_c`: 42 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1876,4 +1876,314 @@ pub unsafe fn fn_80af3840(this: usize, angle: i32) -> u32 {
         (halfword as i32) as u32,
         0x400,
     )
+}
+
+
+/// `obj_tobira` registration/dispose callback.
+///
+/// Re-initialises the descriptor name through `0x8015F800` and, for a positive
+/// mode, hands the descriptor to `0x802B9280` for retirement.
+///
+/// # Original
+/// - Ghidra: `FUN_80af4bf0` at `0x80AF4BF0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af4bf0_FUN_80af4bf0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered `fState` object; may be null.
+/// * `mode` - positive values request the second engine call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and optionally `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a valid state object.
+///
+/// # Confidence
+/// high - the guard, the comma-operator order and both calls are literal.
+pub unsafe fn fn_80af4bf0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Deleting-destructor forwarder of the `obj_tobira` block.
+///
+/// # Original
+/// - Ghidra: `FUN_80af4d10` at `0x80AF4D10` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af4d10_FUN_80af4d10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `param_1` - state object base.
+/// * `param_2` - forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80af4d10(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Second copy of the `obj_tobira` deleting-destructor forwarder.
+///
+/// # Original
+/// - Ghidra: `FUN_80af4d40` at `0x80AF4D40` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af4d40_FUN_80af4d40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `param_1` - state object base.
+/// * `param_2` - forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80af4d40(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+/// `Wm_en_burst_m` constructor: allocates `0xB60` bytes and initialises the
+/// model, animation and two `0x128`-byte sub-objects.
+///
+/// # Original
+/// - Ghidra: `FUN_80af20f0` at `0x80AF20F0` (348 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af20f0_FUN_80af20f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+/// - Removed: the unused `_savegpr_26` prologue call (`0x802DCD70`) and the
+///   `_restgpr_26` epilogue call (`0x802DCDBC`). The image ends `mr r3,r27` /
+///   `bl _restgpr_26`, so the `this` the old `call1` passed to the helper is the
+///   return value.
+///
+/// # Returns
+/// The newly allocated actor, or `0` when `0x801628C0` failed.
+///
+/// # Side effects
+/// Allocates one actor, writes its class vtable at `+0x60`, four embedded
+/// holders and the two-element container at `+0x8FC`.
+///
+/// # Safety
+/// Requires the `main.dol` allocator and the REL data section to be mapped.
+///
+/// # Confidence
+/// high - every allocation, initialiser and vtable store is literal.
+pub unsafe fn fn_80af20f0() -> usize {
+    let this = call1(FN_801628C0, 0xB60) as usize;
+    if this != 0 {
+        call1(FN_80094E80, this as u32);
+        platform::write_u32(this + 0x60, crate::platform::rel(BURST_VT_CLASS));
+        call1(FN_80069020, (this + 0x524) as u32);
+        platform::write_u32(this + 0x540, 0);
+        call1(FN_80169CD0, (this + 0x544) as u32);
+        platform::write_u32(this + 0x584, BURST_ANIM_VT_TEMP);
+        platform::write_u32(this + 0x588, 0);
+        platform::write_u32(this + 0x58C, 0);
+        call1(FN_8016A5E0, (this + 0x590) as u32);
+        platform::write_u32(this + 0x584, BURST_ANIM_VT_HOLDER);
+        platform::write_u32(this + 0x5AC, 0);
+        call1(FN_8007F7A0, (this + 0x5B0) as u32);
+        call1(FN_8007F7A0, (this + 0x694) as u32);
+        platform::write_u16(this + 0x7A4, 0);
+        platform::write_u32(this + 0x7BC, 0);
+        call1(FN_80169CD0, (this + 0x7C0) as u32);
+        call1(FN_80168D10, (this + 0x800) as u32);
+        platform::write_u32(this + 0x800, crate::platform::rel(BURST_VT_SUB));
+        platform::write_u32(this + 0x838, 0);
+        platform::write_u32(this + 0x83C, BURST_ANIM_VT_TEMP);
+        platform::write_u32(this + 0x840, 0);
+        platform::write_u32(this + 0x844, 0);
+        call1(FN_8016A5E0, (this + 0x848) as u32);
+        platform::write_u32(this + 0x83C, BURST_ANIM_VT_SECOND);
+        platform::write_u32(this + 0x864, 0);
+        platform::write_u32(this + 0x88C, crate::platform::rel(BURST_VT_CALLBACK));
+        platform::write_u32(this + 0x890, this as u32);
+        platform::write_u32(this + 0x894, 0);
+        platform::write_u32(this + 0x898, BURST_ANIM_VT_TEMP);
+        platform::write_u32(this + 0x89C, 0);
+        platform::write_u32(this + 0x8A0, 0);
+        call1(FN_8016A5E0, (this + 0x8A4) as u32);
+        platform::write_u32(this + 0x898, BURST_ANIM_VT_SECOND);
+        platform::write_u32(this + 0x8C0, 0);
+        call1(FN_80168D10, (this + 0x8C4) as u32);
+        platform::write_u32(this + 0x8C4, crate::platform::rel(BURST_VT_SUB));
+        call5(
+            FN_802DC9A0,
+            (this + 0x8FC) as u32,
+            crate::platform::rel(BURST_FN_80AF2290) as u32,
+            crate::platform::rel(0x80A0_5DF0),
+            0x128,
+            2,
+        );
+    }
+    this
+}
+
+/// Constructor of the `0x128`-byte sub-object stored at `+0x8FC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80af2290` at `0x80AF2290` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af2290_FUN_80af2290.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - uninitialised `0x128`-byte sub-object.
+///
+/// # Returns
+/// `this`, so the container constructor can chain it.
+///
+/// # Side effects
+/// Installs vtable `0x80329958` at `+0x00` and clears `+0x114..+0x124`.
+///
+/// # Safety
+/// `this` must be writable for `0x128` bytes.
+///
+/// # Confidence
+/// high - the vtable store and the six constant stores are literal.
+pub unsafe fn fn_80af2290(this: usize) -> usize {
+    // observed 0x80AF2290: the export prints `func_0x802d7aa0()`, but `r3`
+    // still holds `this`, which `0x802D7AA0` initialises as its object.
+    call1(FN_802D7AA0, this as u32);
+    platform::write_u32(this, BURST_SUB_VT);
+    platform::write_u32(this + 0x114, 0);
+    platform::write_u32(this + 0x118, 0);
+    platform::write_u8(this + 0x11C, 0);
+    platform::write_u8(this + 0x11D, 0);
+    platform::write_u32(this + 0x120, 0);
+    platform::write_u32(this + 0x124, 0);
+    this
+}
+
+/// Initialises the cannon sub-object at `+0x7BC` (model, guide node and two
+/// clip params).
+///
+/// # Original
+/// - Ghidra: `FUN_80af22f0` at `0x80AF22F0` (268 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af22f0_FUN_80af22f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - cannon sub-object; model pointer lands at `+0x00`.
+/// * `holder` - parent model holder passed to the binders.
+///
+/// # Side effects
+/// Loads `g3d/MG_remo_cannon.brres`, binds the `MG_remo_cannon_guide` node and
+/// the `guide_wait` clip, and writes `1.0f` at `+0xC0..+0xC8`.
+///
+/// # Safety
+/// `this` and `holder` must be valid mapped objects.
+///
+/// # Confidence
+/// medium - the calls and stores are literal; the role of the `+0xC0` triple
+/// is inferred to be an animation blend triple.
+pub unsafe fn fn_80af22f0(this: usize, holder: usize) {
+    let resource = call3(
+        FN_800DF180,
+        platform::read_u32(BURST_DAT_8042A038).wrapping_add(4),
+        crate::platform::rel(BURST_NAME_MODEL),
+        crate::platform::rel(BURST_MODEL_RESOURCE),
+    );
+    platform::write_u32(this, resource);
+    let guide = call2(FN_80239E30, this as u32, crate::platform::rel(BURST_NAME_GUIDE));
+    let mut guide_word = crate::platform::GuestLocal::new( [guide]);
+    call6(
+        FN_80169D90,
+        (this + 4) as u32,
+        guide_word.as_mut_ptr() as u32,
+        holder as u32,
+        0x23,
+        1,
+        0,
+    );
+    let mut clip = call2(FN_8023A0B0, this as u32, crate::platform::rel(BURST_NAME_GUIDE_WAIT));
+    let mut clip_pair = crate::platform::GuestLocal::new( [guide, clip]);
+    call5(
+        FN_801650D0,
+        (this + 0x44) as u32,
+        clip_pair.as_mut_ptr() as u32,
+        clip_pair.as_mut_ptr().add(1) as u32,
+        holder as u32,
+        0,
+    );
+    let node = call2(FN_8023A200, this as u32, crate::platform::rel(BURST_NAME_GUIDE));
+    platform::write_u32(this + 0x7C, node);
+    let mut node_pair = crate::platform::GuestLocal::new( [guide, node]);
+    let mut node_word = crate::platform::GuestLocal::new( [node]);
+    call6(
+        FN_80166830,
+        (this + 0x80) as u32,
+        node_pair.as_mut_ptr() as u32,
+        node_word.as_mut_ptr() as u32,
+        holder as u32,
+        0,
+        1,
+    );
+    let one = read_f32(crate::platform::rel(0x80B3_139C));
+    platform::write_f32(this + 0xC0, one);
+    platform::write_f32(this + 0xC4, one);
+    platform::write_f32(this + 0xC8, one);
+}
+
+/// Samples the `mark` node of the cannon model into an output vector.
+///
+/// # Original
+/// - Ghidra: `FUN_80af45b0` at `0x80AF45B0` (124 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af45b0_FUN_80af45b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `out` - twelve-byte output vector.
+/// * `actor` - Actor; model holder at `+0x544`.
+///
+/// # Side effects
+/// Writes `out`; looks up the `mark` node and uses its `+0xC` index.
+///
+/// # Safety
+/// `out` must be writable and the model holder live.
+///
+/// # Confidence
+/// medium - the call chain is literal; the `+0xC` field is used as the node
+/// index, which is the only reading consistent with the following sample call.
+pub unsafe fn fn_80af45b0(out: usize, actor: usize) {
+    let mut holder = crate::platform::GuestLocal::new( call1(FN_80168400, (actor + 0x544) as u32));
+    let node = call2(
+        BURST_FN_8023B200,
+        ((holder.as_mut_ptr() as *mut u32)) as u32,
+        crate::platform::rel(BURST_NAME_MARK),
+    ) as usize;
+    let index = if node == 0 {
+        0
+    } else {
+        platform::read_u32(node + 0xC)
+    };
+    let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    call3(
+        FN_80168180,
+        (actor + 0x544) as u32,
+        index,
+        matrix.as_mut_ptr() as u32,
+    );
+    call2(FN_8016F130, matrix.as_mut_ptr() as u32, out as u32);
 }

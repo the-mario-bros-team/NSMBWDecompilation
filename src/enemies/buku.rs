@@ -1,4 +1,4 @@
-//! `daEnBuku_c`: 6 functions.
+//! `daEnBuku_c`: 14 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -343,4 +343,333 @@ pub unsafe fn fn_80a04d10(this: usize) {
     let owner_vtable = platform::read_u32(this + 0x544) as usize;
     call1(platform::read_u32(owner_vtable + 0x1C) as usize, (this + 0x544) as u32);
     call1(crate::platform::rel(0x80A0_3C30), this as u32);
+}
+
+
+/// Registers the five `daEnBuku_c` states.
+///
+/// Visible names, in link order: `Swim`, `SrcSwim`, `AttackSwim`,
+/// `AttackWait`, `DieFall`. The first four share state vtable `0x80B33AD4`
+/// and callback [`CB_BUKU`]; `DieFall` uses `0x80B33AA0`, callback
+/// [`CB_BUKU_DEATH`], and an extra word built by
+/// [`EXTRA_BUKU_DIE_FALL`] (`0x80357BF4`).
+///
+/// # Original
+/// - Ghidra: `FUN_80a05500` at `0x80A05500` (1,040 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a05500_FUN_80a05500.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates five `fState` records and five link nodes, then pushes them onto
+/// the global state list at [`STATE_LIST_HEAD`].
+///
+/// # Safety
+/// Writable BSS/data; the nine-word parameter blocks must be readable.
+///
+/// # Confidence
+/// high - five `daEnBuku_c::StateID_*` strings and explicit descriptor stores.
+pub unsafe fn register_buku_states() {
+    register_state(
+        crate::platform::rel(0x80B6_E7A8),
+        crate::platform::rel(0x80B6_E7B8),
+        crate::platform::rel(0x80B3_3A0C),
+        crate::platform::rel(0x80B3_3AD4),
+        crate::platform::rel(0x80B3_3958),
+        crate::platform::rel(CB_BUKU),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_E7E8),
+        crate::platform::rel(0x80B6_E7F8),
+        crate::platform::rel(0x80B3_3A28),
+        crate::platform::rel(0x80B3_3AD4),
+        crate::platform::rel(0x80B3_397C),
+        crate::platform::rel(CB_BUKU),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_E828),
+        crate::platform::rel(0x80B6_E838),
+        crate::platform::rel(0x80B3_3A44),
+        crate::platform::rel(0x80B3_3AD4),
+        crate::platform::rel(0x80B3_39A0),
+        crate::platform::rel(CB_BUKU),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_E868),
+        crate::platform::rel(0x80B6_E878),
+        crate::platform::rel(0x80B3_3A64),
+        crate::platform::rel(0x80B3_3AD4),
+        crate::platform::rel(0x80B3_39C4),
+        crate::platform::rel(CB_BUKU),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B6_E8A8),
+        crate::platform::rel(0x80B6_E8B4),
+        crate::platform::rel(0x80B3_3A84),
+        crate::platform::rel(0x80B3_3AA0),
+        crate::platform::rel(0x80B3_39E8),
+        crate::platform::rel(CB_BUKU_DEATH),
+        Some(call0_ret_u32(crate::platform::rel(EXTRA_BUKU_DIE_FALL))),
+    );
+}
+
+// ===========================================================================
+// 6.14 Record-chain and sampling helpers
+//
+// These eight functions sit in the 0x80A05... block, immediately after the
+// daEnBuku_c table and constructor. They operate on a table of 0x14-byte
+// records plus a four-byte age/selection area at +0xA00. The export has no
+// class method symbols, so the functions keep fn_<address> names; the cluster
+// placement is inferred, not proof of ownership.
+// ===========================================================================
+
+/// Walks a linked chain of objects up to five links, calling a virtual
+/// predicate on each, and recurses if all five predicates return zero.
+///
+/// Observed for each link: read the object at `owner + 0x30`, load its vtable,
+/// call the method at vtable `+0x0C` with the object as receiver. If that
+/// method returns non-zero, the *current* object is returned unchanged.
+/// Otherwise the walk advances to the object. After five zero results the
+/// function recurses on `*(current + 0x30)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a05ac0` at `0x80A05AC0` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a05ac0_FUN_80a05ac0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` Ã¢-- owner whose `+0x30` word starts the chain.
+///
+/// # Returns
+/// The last object whose predicate was non-zero, or the recursive result at
+/// the end of the five-link window.
+///
+/// # Side effects
+/// Calls virtual methods; no writes.
+///
+/// # Safety
+/// Every `+0x30` link and its vtable must be readable; the recursion depth is
+/// bounded only by the chain length.
+///
+/// # Confidence
+/// medium - the unrolled five-link shape and recursion are explicit, but the
+/// predicate's meaning and the chain's owner class are not.
+pub unsafe fn fn_80a05ac0(mut object: usize) -> usize {
+    // observed: five inlined predicate checks, then one tail recursion.
+    for _ in 0..5 {
+        let child = platform::read_u32(object + 0x30) as usize;
+        let vtable = platform::read_u32(child) as usize;
+        let predicate = platform::read_u32(vtable + 0x0C) as usize;
+        if call1(predicate, child as u32) != 0 {
+            return object;
+        }
+        object = child;
+    }
+    fn_80a05ac0(platform::read_u32(object + 0x30) as usize)
+}
+
+/// Compares a suffix of one name against another name after a colon.
+///
+/// Observed:
+///
+/// 1. find `':'` in `name` (`0x802E1C40(..., 0x3A)`); if found, skip it;
+/// 2. call virtual method `+0x20` on `object` to get a second string;
+/// 3. find `':'` in that string and compare its suffix with the first suffix
+///    using `0x802E1AB4`.
+///
+/// The callee names are not in this export; the colon handling and the
+/// arithmetic match the usual `strchr`/`strcmp` pair and are marked inferred.
+///
+/// # Original
+/// - Ghidra: `FUN_80a05ba0` at `0x80A05BA0` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a05ba0_FUN_80a05ba0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` Ã¢-- object providing a name through virtual slot `+0x20`.
+/// * `name` Ã¢-- C string that may contain a `:` prefix.
+///
+/// # Returns
+/// `true` when both suffixes compare equal.
+///
+/// # Side effects
+/// Calls one virtual method and two string helpers.
+///
+/// # Safety
+/// Both strings must be NUL-terminated; the object and its vtable must be
+/// valid. If the second search finds no colon, the original still adds one to
+/// the null result; this oddity is preserved.
+///
+/// # Confidence
+/// medium - flow is explicit; the string helper identities are inferred from
+/// their use.
+pub unsafe fn fn_80a05ba0(object: usize, name: usize) -> bool {
+    let mut rhs = name;
+    let first = call2(0x802E_1C40, name as u32, 0x3A) as usize;
+    if first != 0 {
+        rhs = first + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let get_name = platform::read_u32(vtable + 0x20) as usize;
+    let lhs = call1(get_name, object as u32) as usize;
+
+    let second = call2(0x802E_1C40, lhs as u32, 0x3A) as usize;
+    // observed: the original adds one even when the search returned null.
+    call2(0x802E_1AB4, (second + 1) as u32, rhs as u32) == 0
+}
+
+/// `daEnBuku_c` state callback used by the `Swim`, `SrcSwim`, `AttackSwim` and
+/// `AttackWait` records.
+///
+/// All four records installed by [`register_buku_states`] at `0x80A05500`
+/// store this address; `DieFall` uses [`fn_80a05970`] instead.
+///
+/// # Original
+/// - Ghidra: `FUN_80a05910` at `0x80A05910` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a05910_FUN_80a05910.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered `fState` object; may be null.
+/// * `mode` - positive values request the second engine call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and optionally `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a valid state object.
+///
+/// # Confidence
+/// high - the installer at `0x80A05500` names this address and the body is
+/// the same guard/call shape as the other translated callbacks.
+pub unsafe fn fn_80a05910(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// `daEnBuku_c::StateID_DieFall` state callback.
+///
+/// Installed by [`register_buku_states`] at `0x80A05500`; it is the only record
+/// in that table that uses this callback.
+///
+/// # Original
+/// - Ghidra: `FUN_80a05970` at `0x80A05970` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a05970_FUN_80a05970.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered `fState` object; may be null.
+/// * `mode` - positive values request the second engine call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and optionally `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a valid state object.
+///
+/// # Confidence
+/// high - the installer at `0x80A05500` names this address and the body is
+/// the same guard/call shape as the other translated callbacks.
+pub unsafe fn fn_80a05970(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+// --- The three Buku-block leftovers at `0x80A059D0..0x80A05C90`. ---
+
+/// Returns the shared state-record word `0x80357BF4` for `daEnBuku_c`.
+///
+/// [`register_buku_states`] registers this producer as the extra word of the
+/// `DieFall` record, which is why the same main.dol constant appears in this
+/// otherwise unrelated part of the bucket. The record's fields are
+/// `// unknown:`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a059d0` at `0x80A059D0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a059d0_FUN_80a059d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The constant `0x80357BF4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No requirements.
+///
+/// # Confidence
+/// high - the returned constant is the whole body, and the call site is the
+/// already-translated `DieFall` registration.
+pub unsafe fn fn_80a059d0() -> u32 {
+    EN83_WORD_80357BF4
+}
+
+/// 48-byte argument-swapping forwarder of the Buku block.
+///
+/// # Original
+/// - Ghidra: `FUN_80a05c60` at `0x80A05C60` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a05c60_FUN_80a05c60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first` - object whose embedded descriptor supplies the `r12` interface.
+/// - `second` - the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - only the literal argument reshuffle is certain; the hidden `r12`
+/// this-adjust pointer is modelled by `interface_call`.
+pub unsafe fn fn_80a05c60(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second copy of the Buku block's 48-byte forwarder.
+///
+/// # Original
+/// - Ghidra: `FUN_80a05c90` at `0x80A05C90` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a05c90_FUN_80a05c90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first` - object whose embedded descriptor supplies the `r12` interface.
+/// - `second` - the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - identical to [`fn_80a05c60`]; only the address differs.
+pub unsafe fn fn_80a05c90(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

@@ -1,4 +1,4 @@
-//! `daEnKopone_c`: 10 functions.
+//! `daEnKopone_c`: 13 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -610,4 +610,87 @@ pub unsafe fn fn_80ab29c0(this: usize) {
             }
         }
     }
+}
+
+
+/// Releases the actor: finalises the state object and, for a positive flag,
+/// frees the allocation.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab3100` at `0x80AB3100` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab3100_FUN_80ab3100.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: object to release; zero is accepted.
+/// - `free_flag`: positive values free the block through `0x802B9280`.
+///
+/// # Returns
+/// `this`, so a caller can chain the release.
+///
+/// # Side effects
+/// Calls the destructor `0x8015F800` and possibly the heap release.
+///
+/// # Safety
+/// `this` must be a live instance of this class or zero.
+///
+/// # Confidence
+/// high - both guards and both calls are literal; the comma operator in the
+/// export means the destructor always runs before the flag test.
+pub unsafe fn fn_80ab3100(this: usize, free_flag: i32) -> usize {
+    if this != 0 {
+        call2(FN_8015F800, this as u32, 0);
+        if free_flag > 0 {
+            call1(FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// First `0x802DCBFC` deleting-destructor forwarder of the run.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab3220` at `0x80AB3220` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab3220_FUN_80ab3220.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: enclosing object (`param_1`).
+/// - `state`: state record forwarded twice (`param_2`).
+///
+/// # Side effects
+/// Calls `0x802DCBFC(state, state, object)`.
+///
+/// # Safety
+/// The hidden `r12` this-adjust operand of `0x802DCBFC` is modelled by `interface_call`.
+///
+/// # Confidence
+/// medium - the visible call is exact, the hidden operand is not.
+pub unsafe fn fn_80ab3220(object: u32, state: u32) {
+    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    interface_call(object as usize, state, 0x18);
+}
+
+/// Second `0x802DCBFC` deleting-destructor forwarder of the run.
+///
+/// # Original
+/// - Ghidra: `FUN_80ab3250` at `0x80AB3250` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab3250_FUN_80ab3250.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: enclosing object.
+/// - `state`: state record forwarded twice.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(state, state, object)`.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80ab3220`].
+///
+/// # Confidence
+/// medium - byte-for-byte identical to [`fn_80ab3220`].
+pub unsafe fn fn_80ab3250(object: u32, state: u32) {
+    // observed: same modelled r12 this-adjust convention as fn_80a6c810.
+    interface_call(object as usize, state, 0x24);
 }

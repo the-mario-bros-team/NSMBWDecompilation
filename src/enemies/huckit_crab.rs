@@ -1,4 +1,4 @@
-//! `daEnKanibo_c`: 5 functions.
+//! `daEnKanibo_c`: 14 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -310,4 +310,324 @@ pub unsafe fn fn_80a9cce0(actor: usize) {
         actor as u32,
         (actor + 0xAC) as u32,
     );
+}
+
+
+/// Registers the six `daEnKanibo_c` (spiny/thorny) states.
+///
+/// States: `Wait`, `RockUp`, `Jump`, `BackMove`, `DieFumi`, `DieFall`.
+/// The two death states use a second vtable/callback pair plus an extra
+/// callback word.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d0f0` at `0x80A9D0F0` (1,244 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d0f0_FUN_80a9d0f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates six `fState` records and link nodes.
+///
+/// # Safety
+/// Writable BSS/data; parameter blocks and names must be readable.
+///
+/// # Confidence
+/// high - six distinct `daEnKanibo_c::StateID_*` strings.
+pub unsafe fn register_kanibo_states() {
+    register_state(
+        crate::platform::rel(0x80B7_44B8),
+        crate::platform::rel(0x80B7_44C8),
+        crate::platform::rel(0x80B5_23F0),
+        crate::platform::rel(0x80B5_24DC),
+        crate::platform::rel(0x80B5_2318),
+        crate::platform::rel(0x80A9_D5D0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_44F8),
+        crate::platform::rel(0x80B7_4508),
+        crate::platform::rel(0x80B5_240C),
+        crate::platform::rel(0x80B5_24DC),
+        crate::platform::rel(0x80B5_233C),
+        crate::platform::rel(0x80A9_D5D0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_4538),
+        crate::platform::rel(0x80B7_4548),
+        crate::platform::rel(0x80B5_242C),
+        crate::platform::rel(0x80B5_24DC),
+        crate::platform::rel(0x80B5_2360),
+        crate::platform::rel(0x80A9_D5D0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_4578),
+        crate::platform::rel(0x80B7_4588),
+        crate::platform::rel(0x80B5_2448),
+        crate::platform::rel(0x80B5_24DC),
+        crate::platform::rel(0x80B5_2384),
+        crate::platform::rel(0x80A9_D5D0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_45B8),
+        crate::platform::rel(0x80B7_45C4),
+        crate::platform::rel(0x80B5_2468),
+        crate::platform::rel(0x80B5_24A8),
+        crate::platform::rel(0x80B5_23A8),
+        crate::platform::rel(0x80A9_D630),
+        Some(call0_ret_u32(crate::platform::rel(0x80A9_D6A0))),
+    );
+    register_state(
+        crate::platform::rel(0x80B7_45F8),
+        crate::platform::rel(0x80B7_4604),
+        crate::platform::rel(0x80B5_2488),
+        crate::platform::rel(0x80B5_24A8),
+        crate::platform::rel(0x80B5_23CC),
+        crate::platform::rel(0x80A9_D630),
+        Some(call0_ret_u32(crate::platform::rel(0x80A9_D690))),
+    );
+}
+
+/// Common `daEnKanibo_c` state callback: arm the node and optionally play it.
+///
+/// When `actor` is non-zero the body calls `0x8015F800(actor, 0)`. If the
+/// state count is positive it then calls `0x802B9280(actor)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d5d0` at `0x80A9D5D0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d5d0_FUN_80a9d5d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - state object passed by the registration callback.
+/// * `count` - registration count; only `> 0` plays the node.
+///
+/// # Returns
+/// The same `actor`, as the callback convention expects.
+///
+/// # Side effects
+/// Calls the two node helpers.
+///
+/// # Safety
+/// `actor` must be acceptable to both helpers.
+///
+/// # Confidence
+/// high - both calls and the count guard are explicit.
+pub unsafe fn fn_80a9d5d0(actor: usize, count: i32) -> usize {
+    if actor != 0 {
+        call2(FN_8015F800, actor as u32, 0);
+        if count > 0 {
+            call1(FN_802B9280, actor as u32);
+        }
+    }
+    actor
+}
+
+/// Death-state copy of [`fn_80a9d5d0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d630` at `0x80A9D630` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d630_FUN_80a9d630.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - state object passed by the registration callback.
+/// * `count` - registration count; only `> 0` plays the node.
+///
+/// # Returns
+/// The same `actor`.
+///
+/// # Side effects
+/// Calls `0x8015F800` and, when `count > 0`, `0x802B9280`.
+///
+/// # Safety
+/// `actor` must be acceptable to both helpers.
+///
+/// # Confidence
+/// high - the body is byte-for-byte the same shape as [`fn_80a9d5d0`].
+pub unsafe fn fn_80a9d630(actor: usize, count: i32) -> usize {
+    if actor != 0 {
+        call2(FN_8015F800, actor as u32, 0);
+        if count > 0 {
+            call1(FN_802B9280, actor as u32);
+        }
+    }
+    actor
+}
+
+/// Returns the `main.dol` state descriptor `0x80357BF4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d690` at `0x80A9D690` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d690_FUN_80a9d690.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The constant `0x80357BF4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The returned address must be a valid descriptor before it is registered.
+///
+/// # Confidence
+/// high - a single literal return.
+pub unsafe fn fn_80a9d690() -> usize {
+    0x8035_7BF4
+}
+
+/// Returns the `main.dol` state descriptor `0x80357BB4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d6a0` at `0x80A9D6A0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d6a0_FUN_80a9d6a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The constant `0x80357BB4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// The returned address must be a valid descriptor before it is registered.
+///
+/// # Confidence
+/// high - a single literal return.
+pub unsafe fn fn_80a9d6a0() -> usize {
+    0x8035_7BB4
+}
+
+/// Walks up to five `+0x30` owner links and returns the node whose owner passes
+/// the `+0xC` virtual test.
+///
+/// Identical to [`fn_80a9a600`]: each step probes the owner at `+0x30` through
+/// its vtable slot `+0xC`; a non-zero answer returns the current node, otherwise
+/// the walk continues on the owner. After five failures the tail recurses on
+/// the fifth owner's own `+0x30` link.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d790` at `0x80A9D790` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d790_FUN_80a9d790.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `node`: chain node whose owner pointer sits at `+0x30`.
+///
+/// # Returns
+/// The matching node, or the tail reached by the recursion.
+///
+/// # Side effects
+/// None known; every call is a query.
+///
+/// # Safety
+/// Every `+0x30` link must point to a live object with a valid vtable.
+///
+/// # Confidence
+/// high - the five-step nesting and the recursive tail are explicit.
+pub unsafe fn fn_80a9d790(node: usize) -> usize {
+    let mut current = node;
+    for _ in 0..5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        if invoke_slot(owner, 0xC) != 0 {
+            return current;
+        }
+        current = owner;
+    }
+    fn_80a9d790(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Compares the part of an object name after the last `:` with a supplied name.
+///
+/// Identical to [`fn_80a9a6e0`]: `0x802E1C40` is `strchr(..., ':')` and
+/// `0x802E1AB4` the string compare. Both sides are trimmed at the last colon.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d870` at `0x80A9D870` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d870_FUN_80a9d870.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: object whose vtable `+0x20` returns a `char*` name.
+/// - `name`: comparison string.
+///
+/// # Returns
+/// `true` when both suffixes compare equal.
+///
+/// # Side effects
+/// None; only string reads and virtual dispatch.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the vtable valid.
+///
+/// # Confidence
+/// medium - the helper roles are inferred from the `':'` argument and the
+/// compare result.
+pub unsafe fn fn_80a9d870(object: usize, name: usize) -> bool {
+    let mut suffix = name;
+    let colon = call2(FN_802E1C40, suffix as u32, 0x3A) as usize;
+    if colon != 0 {
+        suffix = colon + 1;
+    }
+
+    let own_name = invoke_slot(object, 0x20) as usize;
+    let own_colon = call2(FN_802E1C40, own_name as u32, 0x3A) as usize;
+    call2(FN_802E1AB4, (own_colon + 1) as u32, suffix as u32) == 0
+}
+
+/// Forwards a slot-record destructor through the hidden-`r12` stub
+/// `0x802DCBFC`.
+///
+/// The 48-byte body is the same argument-swapping forwarder as
+/// [`fn_80a6c810`]; `interface_call` models the hidden `r12` descriptor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d930` at `0x80A9D930` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d930_FUN_80a9d930.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: slot record base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
+pub unsafe fn fn_80a9d930(param_1: u32, param_2: u32) {
+    // observed: func_0x802dcbfc(param_2,param_2,param_1);
+    // observed: interface_call models the r12 this-adjust operand.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Thirteenth `0x802DCBFC` state trampoline, `+0x18` adjustor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9d960` at `0x80A9D960` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9d960_FUN_80a9d960.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object passed in `r3`.
+/// - `param_2`: object passed in `r4`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
+///
+/// # Safety
+/// The hidden `r12` this-adjustor must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80a9d960(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
 }

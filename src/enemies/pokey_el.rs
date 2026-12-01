@@ -1,4 +1,4 @@
-//! `daEnSanboEl_c`: 10 functions.
+//! `daEnSanboEl_c`: 35 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -474,4 +474,1144 @@ pub unsafe fn fn_80afdd50(this: usize) {
     let pitch = (crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5cc() as f32)
         + read_f32(crate::platform::rel(W143_F32_80B317F4)) * w141_sin16(angle);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((pitch as i32 as u16) as i16);
+}
+
+
+/// Registers the eight `daEnSanboEl_c` states.
+///
+/// States, in link order: `Move`, `Vacume`, `DamageJump` (two variants),
+/// `DamageFall`, `CriticalFall`, `FreezeFall`, `Ice`. The first seven share
+/// vtable `0x80B6561C` and callback `0x80AFEC20`; `Ice` uses vtable
+/// `0x80B655E8`, callback `0x80AFEC80` and an extra word from `0x80AFECE0`.
+///
+/// Before the first registration the function copies thirty-six parameter
+/// words into `0x80B77EE8`; see [`SANBO_EL_PARAM_WORDS`].
+///
+/// # Original
+/// - Ghidra: `FUN_80afe3c0` at `0x80AFE3C0` (2,140 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afe3c0_FUN_80afe3c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Copies 144 bytes of parameter data, creates eight `fState` records and link
+/// nodes, and pushes them onto the global state list.
+///
+/// # Safety
+/// Writable BSS and data; the parameter block and names must be readable.
+///
+/// # Confidence
+/// high - eight distinct `daEnSanboEl_c::StateID_*` strings.
+pub unsafe fn register_sanbo_el_states() {
+    for (index, &source) in SANBO_EL_PARAM_WORDS.iter().enumerate() {
+        platform::write_u32(crate::platform::rel(0x80B7_7EE8) + index * 4, platform::read_u32(crate::platform::rel(source as usize)));
+    }
+
+    register_state(
+        crate::platform::rel(0x80B7_7F78),
+        crate::platform::rel(0x80B7_7F88),
+        crate::platform::rel(0x80B6_54D8),
+        crate::platform::rel(0x80B6_561C),
+        crate::platform::rel(0x80B6_53B8),
+        crate::platform::rel(0x80AF_EC20),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_7FB8),
+        crate::platform::rel(0x80B7_7FC8),
+        crate::platform::rel(0x80B6_54F4),
+        crate::platform::rel(0x80B6_561C),
+        crate::platform::rel(0x80B6_53DC),
+        crate::platform::rel(0x80AF_EC20),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_7FF8),
+        crate::platform::rel(0x80B7_8008),
+        crate::platform::rel(0x80B6_5514),
+        crate::platform::rel(0x80B6_561C),
+        crate::platform::rel(0x80B6_5400),
+        crate::platform::rel(0x80AF_EC20),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_8038),
+        crate::platform::rel(0x80B7_8048),
+        crate::platform::rel(0x80B6_5538),
+        crate::platform::rel(0x80B6_561C),
+        crate::platform::rel(0x80B6_5424),
+        crate::platform::rel(0x80AF_EC20),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_8078),
+        crate::platform::rel(0x80B7_8088),
+        crate::platform::rel(0x80B6_5560),
+        crate::platform::rel(0x80B6_561C),
+        crate::platform::rel(0x80B6_5448),
+        crate::platform::rel(0x80AF_EC20),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_80B8),
+        crate::platform::rel(0x80B7_80C8),
+        crate::platform::rel(0x80B6_5584),
+        crate::platform::rel(0x80B6_561C),
+        crate::platform::rel(0x80B6_546C),
+        crate::platform::rel(0x80AF_EC20),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_80F8),
+        crate::platform::rel(0x80B7_8108),
+        crate::platform::rel(0x80B6_55A8),
+        crate::platform::rel(0x80B6_561C),
+        crate::platform::rel(0x80B6_5490),
+        crate::platform::rel(0x80AF_EC20),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_8138),
+        crate::platform::rel(0x80B7_8144),
+        crate::platform::rel(0x80B6_55CC),
+        crate::platform::rel(0x80B6_55E8),
+        crate::platform::rel(0x80B6_54B4),
+        crate::platform::rel(0x80AF_EC80),
+        Some(call0_ret_u32(crate::platform::rel(0x80AF_ECE0))),
+    );
+}
+
+/// Allocates and constructs one `0x618`-byte sanbo actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80afc990` at `0x80AFC990` (148 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afc990_FUN_80afc990.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Installs the class vtable `0x80B65138`, initialises the animation holder at
+/// `+0x524`, the two-slot matrix table at `+0x544` and the counters
+/// `+0x540`, `+0x5C4`, `+0x5C8`, `+0x5D0`.
+///
+/// # Safety
+/// The allocator and the base constructor must be usable.
+///
+/// # Confidence
+/// medium - the layout is literal; the roles of `0x80069020` and `0x802DC9A0`
+/// are inferred from the following binder.
+pub unsafe fn fn_80afc990() -> usize {
+    let actor = call1(W119_FN_801628C0, 0x618) as usize;
+    if actor != 0 {
+        call1(W119_FN_80094E80, actor as u32);
+        platform::write_u32(actor + 0x60, crate::platform::rel(W119_VTABLE_80B65138) as u32);
+        call1(W119_FN_80069020, (actor + 0x524) as u32);
+        platform::write_u32(actor + 0x540, 0);
+        call5(
+            W119_FN_802DC9A0,
+            (actor + 0x544) as u32,
+            W119_FN_80169CD0 as u32,
+            W119_FN_80169D20 as u32,
+            0x40,
+            2,
+        );
+        platform::write_u32(actor + 0x5C4, 0);
+        platform::write_u16(actor + 0x5C8, 0);
+        platform::write_u32(actor + 0x5D0, 1);
+    }
+    actor
+}
+
+/// Loads `g3d/sanbo.brres` and binds one of the two head clips.
+///
+/// The clip pair is chosen from the parity test on `+0x604`: a zero slot index
+/// selects element `0` of each two-entry pointer table, a non-zero index
+/// selects element `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80afcb50` at `0x80AFCB50` (256 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afcb50_FUN_80afcb50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// Writes the model at `+0x540` and the two bound holders at `+0x544`/`+0x584`.
+///
+/// # Safety
+/// `actor` must be writable and the asset manager usable.
+///
+/// # Confidence
+/// medium - the loader, the two clips and the bind arguments are literal; the
+/// exact meaning of the `uVar2` parity mask is `// observed:` only.
+pub unsafe fn fn_80afcb50(actor: usize) {
+    call5(
+        W119_FN_800690C0,
+        (actor + 0x524) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(W119_DAT_80377C48),
+        0,
+        0x20,
+    );
+    let model = call3(
+        W119_FN_800DF180,
+        platform::read_u32(W119_DAT_8042A038) + 4,
+        crate::platform::rel(W119_STR_SANBO) as u32,
+        crate::platform::rel(W119_STR_SANBO_BRRES) as u32,
+    );
+    platform::write_u32(actor + 0x540, model);
+
+    // observed: `(-slot | slot) >> 29 & 4` is 0 for slot 0 and 4 otherwise,
+    // i.e. the byte offset of the second pointer-table entry.
+    let variant = if platform::read_i32(actor + 0x604) == 0 {
+        0usize
+    } else {
+        4usize
+    };
+
+    let mut head = crate::platform::GuestLocal::new( [0u32; 1]);
+    head[0] = call2(
+        W119_FN_80239E30,
+        (actor + 0x540) as u32,
+        platform::read_u32(crate::platform::rel(W119_PTR_SANBO_HEAD) + variant),
+    );
+    call6(
+        W119_FN_80169D90,
+        (actor + 0x544) as u32,
+        head.as_mut_ptr() as u32,
+        (actor + 0x524) as u32,
+        0x128,
+        1,
+        0,
+    );
+    call1(W119_FN_80064BD0, (actor + 0x544) as u32);
+
+    let mut head_orange = crate::platform::GuestLocal::new( [0u32; 1]);
+    head_orange[0] = call2(
+        W119_FN_80239E30,
+        (actor + 0x540) as u32,
+        platform::read_u32(crate::platform::rel(W119_PTR_SANBO_HEAD_ORANGE) + variant),
+    );
+    call6(
+        W119_FN_80169D90,
+        (actor + 0x584) as u32,
+        head_orange.as_mut_ptr() as u32,
+        (actor + 0x524) as u32,
+        0x128,
+        1,
+        0,
+    );
+    call1(W119_FN_80064BD0, (actor + 0x584) as u32);
+    call1(W119_FN_800690E0, (actor + 0x524) as u32);
+}
+
+/// Per-frame state step: runs the sub-object update and the scale ramp.
+///
+/// While `+0x60C` is still positive the timer is decremented and
+/// [`fn_80afcdd0`] recomputes the `+0x5E0..+0x5E8` triple; otherwise the three
+/// words are reset to the rest value. The render block at `+0x148` and the
+/// alive flag at `+0x5D0` are then updated.
+///
+/// # Original
+/// - Ghidra: `FUN_80afcc50` at `0x80AFCC50` (156 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afcc50_FUN_80afcc50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// One virtual call on `actor + 0x394`, [`fn_80afd210`], [`fn_80afcdd0`],
+/// `0x8008C2C0` and possibly `0x80064F50(actor, 0)`.
+///
+/// # Safety
+/// `actor` must be live and its vtable valid.
+///
+/// # Confidence
+/// medium - the branch and the stores are literal; the `+0x10` virtual slot
+/// role is inferred.
+pub unsafe fn fn_80afcc50(actor: usize) -> u32 {
+    let sub = actor + 0x394;
+    let sub_vtable = platform::read_u32(sub) as usize;
+    call1(platform::read_u32(sub_vtable + 0x10) as usize, sub as u32);
+    fn_80afd210(actor);
+    let rest = platform::read_u32(crate::platform::rel(W119_DAT_80B317A8));
+    if platform::read_i32(actor + 0x60C) < 1 {
+        platform::write_u32(actor + 0x5E0, rest);
+        platform::write_u32(actor + 0x5E4, rest);
+        platform::write_u32(actor + 0x5E8, rest);
+    } else {
+        platform::write_i32(actor + 0x60C, platform::read_i32(actor + 0x60C) - 1);
+        fn_80afcdd0(actor);
+    }
+    call1(W119_FN_8008C2C0, (actor + 0x148) as u32);
+    if platform::read_i32(actor + 0x5D0) == 0 {
+        call2(W119_FN_80064F50, actor as u32, 0);
+    }
+    1
+}
+
+/// Recomputes the three-word scale ramp from the `+0x60C`/`+0x610` counters.
+///
+/// The up-ramp and down-ramp are linear blends between the rest value and the
+/// plateau value. Crossing the plateau flips the `+0x5C4` matrix slot exactly
+/// once through the `+0x614` latch.
+///
+/// # Original
+/// - Ghidra: `FUN_80afcdd0` at `0x80AFCDD0` (244 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afcdd0_FUN_80afcdd0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// Writes the `f32` triple at `+0x5E0`, and the `+0x5C4`/`+0x614` pair.
+///
+/// # Safety
+/// `actor` must be writable.
+///
+/// # Confidence
+/// medium - the two blends are literal; `(double)CONCAT44(0x43300000, x ^
+/// 0x80000000) - 0x80B317B8` is the Metrowerks unsigned-int-to-double idiom,
+/// so it is written as `x as f64`.
+pub unsafe fn fn_80afcdd0(actor: usize) {
+    let rest = read_f32(crate::platform::rel(W119_DAT_80B317B0));
+    let total = platform::read_u32(actor + 0x610);
+    let elapsed = total.wrapping_sub(platform::read_i32(actor + 0x60C) as u32);
+    let ramp = ((read_f32(crate::platform::rel(W119_DAT_80B317AC)) as f64) * (total as f64)) as f32 as u32;
+
+    let value = if (elapsed as i32) < (ramp as i32) {
+        (rest / ramp as f32) * elapsed as f32
+    } else {
+        if platform::read_i32(actor + 0x614) == 0 {
+            platform::write_i32(actor + 0x614, 1);
+            let slot = platform::read_u32(actor + 0x5C4).wrapping_add(1) & 1;
+            platform::write_u32(actor + 0x5C4, slot);
+        }
+        rest - (rest / total.wrapping_sub(ramp) as f32) * elapsed.wrapping_sub(ramp) as f32
+    };
+    write_f32(actor + 0x5E0, value);
+    write_f32(actor + 0x5E4, value);
+    write_f32(actor + 0x5E8, value);
+}
+
+/// Places the active matrix slot from the pose and adds the accumulated offset.
+///
+/// # Original
+/// - Ghidra: `FUN_80afced0` at `0x80AFCED0` (200 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afced0_FUN_80afced0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// Rebuilds `+0x7C` through `0x8016A170`/`0x8016A150`/`0x8016A1A0` on the
+/// matrix entry selected by `+0x5C4`.
+///
+/// # Safety
+/// `actor` must be writable and the slot index `0` or `1`.
+///
+/// # Confidence
+/// medium - the offset arithmetic is literal; `0x8016A170`'s exact role is
+/// inferred from the two matrix writers that follow it.
+pub unsafe fn fn_80afced0(actor: usize) {
+    if platform::read_i32(actor + 0x5C4) == 0 || platform::read_i32(actor + 0x604) == 0 {
+        fn_80afcfa0(actor);
+    } else {
+        fn_80afd060(actor);
+    }
+    let slot = platform::read_i32(actor + 0x5C4) as isize;
+    let holder = (actor as isize + slot * 0x40 + 0x544) as usize;
+    call2(W119_FN_8016A170, holder as u32, (actor + 0x7C) as u32);
+
+    let velocity = crate::platform::GuestLocal::new( [
+        read_f32(actor + 0xDC) + read_f32(actor + 0x5E0),
+        read_f32(actor + 0xE0) + read_f32(actor + 0x5E4),
+        read_f32(actor + 0xE4) + read_f32(actor + 0x5E8),
+    ]);
+    call2(
+        W119_FN_8016A150,
+        holder as u32,
+        velocity.as_ptr() as u32,
+    );
+    call2(W119_FN_8016A1A0, holder as u32, 0);
+}
+
+/// Builds the base matrix from the actor position and angle triple.
+///
+/// # Original
+/// - Ghidra: `FUN_80afcfa0` at `0x80AFCFA0` (184 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afcfa0_FUN_80afcfa0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// Writes the matrix at `+0x7C` and its three angle words.
+///
+/// # Safety
+/// `actor` must be writable.
+///
+/// # Confidence
+/// medium - the copy and the three angle writers are literal; the roles of the
+/// axis words are inferred from their offsets.
+pub unsafe fn fn_80afcfa0(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        read_f32(actor + 0xAC),
+        read_f32(actor + 0xB0),
+        read_f32(actor + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+    call3(
+        W119_FN_80064AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1,
+    );
+    call4_f64x3(
+        W119_FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        position[2] as f64,
+        (actor + 0x7C) as u32,
+    );
+
+    let mut middle = crate::platform::GuestLocal::new( [angles[1]]);
+    call2(
+        W119_FN_8016EDD0,
+        (actor + 0x7C) as u32,
+        middle.as_mut_ptr() as u32,
+    );
+    let mut first = crate::platform::GuestLocal::new( [angles[0]]);
+    call2(
+        W119_FN_8016ECB0,
+        (actor + 0x7C) as u32,
+        first.as_mut_ptr() as u32,
+    );
+    let mut third = crate::platform::GuestLocal::new( [angles[2]]);
+    call2(
+        W119_FN_8016EEF0,
+        (actor + 0x7C) as u32,
+        third.as_mut_ptr() as u32,
+    );
+}
+
+/// Builds the base matrix with three lazily initialised angle offsets.
+///
+/// The offsets at `0x80B7817C..0x80B78180` are seeded on the first call:
+/// `(0x1333, 0, -0xE38)`, then added to the actor's angle triple.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd060` at `0x80AFD060` (272 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd060_FUN_80afd060.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// Initialises the three global offsets once and writes the matrix at `+0x7C`.
+///
+/// # Safety
+/// `actor` must be writable; the globals are process-wide.
+///
+/// # Confidence
+/// medium - the lazy seed and the three adds are literal; the offset roles are
+/// `// inferred:` from their use as angle deltas.
+pub unsafe fn fn_80afd060(actor: usize) {
+    if platform::read_u8(crate::platform::rel(W119_DAT_80B78178)) == 0 {
+        platform::write_u16(crate::platform::rel(W119_DAT_80B7817C), 0x1333);
+        platform::write_u16(crate::platform::rel(W119_DAT_80B7817E), 0);
+        platform::write_u16(crate::platform::rel(W119_DAT_80B78180), (-0xE38i16) as u16);
+        platform::write_u8(crate::platform::rel(W119_DAT_80B78178), 1);
+    }
+
+    let mut position = crate::platform::GuestLocal::new( [
+        read_f32(actor + 0xAC),
+        read_f32(actor + 0xB0),
+        read_f32(actor + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        (platform::read_u16(actor + 0x100) as i16)
+            .wrapping_add(platform::read_u16(crate::platform::rel(W119_DAT_80B7817C)) as i16)
+            as u16,
+        (platform::read_u16(actor + 0x102) as i16)
+            .wrapping_add(platform::read_u16(crate::platform::rel(W119_DAT_80B7817E)) as i16)
+            as u16,
+        (platform::read_u16(actor + 0x104) as i16)
+            .wrapping_add(platform::read_u16(crate::platform::rel(W119_DAT_80B78180)) as i16)
+            as u16,
+    ]);
+    call3(
+        W119_FN_80064AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1,
+    );
+    call4_f64x3(
+        W119_FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        position[2] as f64,
+        (actor + 0x7C) as u32,
+    );
+
+    let mut third = crate::platform::GuestLocal::new( [angles[2]]);
+    call2(
+        W119_FN_8016EEF0,
+        (actor + 0x7C) as u32,
+        third.as_mut_ptr() as u32,
+    );
+    let mut first = crate::platform::GuestLocal::new( [angles[0]]);
+    call2(
+        W119_FN_8016ECB0,
+        (actor + 0x7C) as u32,
+        first.as_mut_ptr() as u32,
+    );
+    let mut middle = crate::platform::GuestLocal::new( [angles[1]]);
+    call2(
+        W119_FN_8016EDD0,
+        (actor + 0x7C) as u32,
+        middle.as_mut_ptr() as u32,
+    );
+}
+
+/// Stores the offset from the first player into the two-word relative pair.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd210` at `0x80AFD210` (108 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd210_FUN_80afd210.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// When a first player exists, writes `+0x164`, `+0x168`, `+0x16C`, `+0x170`.
+///
+/// # Safety
+/// `actor` must be writable and the player list readable.
+///
+/// # Confidence
+/// medium - the subtraction is literal; the two stored words have no proven
+/// meaning and are `// unknown:` beyond being a direction pair.
+pub unsafe fn fn_80afd210(actor: usize) {
+    let player = call0_ret_u32(W119_FN_80162590) as usize;
+    if player != 0 {
+        let player_x = read_f32(player + 0xAC);
+        write_f32(actor + 0x168, read_f32(actor + 0xB0) - read_f32(player + 0xB0));
+        write_f32(actor + 0x164, read_f32(actor + 0xAC) - player_x);
+        platform::write_u32(actor + 0x16C, platform::read_u32(crate::platform::rel(W119_DAT_80B317CC)));
+        platform::write_u32(actor + 0x170, platform::read_u32(crate::platform::rel(W119_DAT_80B317D0)));
+    }
+}
+
+/// Seeds the type-specific scale pair and enters the next state.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd280` at `0x80AFD280` (196 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd280_FUN_80afd280.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+/// - `side`: stored into the `+0x348` side byte.
+///
+/// # Side effects
+/// Writes `+0xE8`, `+0xEC`, `+0xF0`, sets one of the `+0x120` bits `0x10`/`0x20`,
+/// clears `+0x5D0` and switches state through vtable slot `+0xD4`.
+///
+/// # Safety
+/// `actor` must be live with a valid vtable.
+///
+/// # Confidence
+/// medium - the table indices and the two flag bits are literal; the state
+/// descriptor `0x80B78144` is untranslated.
+pub unsafe fn fn_80afd280(actor: usize, side: u8) {
+    if platform::read_i32(actor + 0x490) == 0 {
+        // observed 0x80AFD2A8: `r3` is still the actor when `0x80162590` runs.
+        call1(W119_FN_80162590, actor as u32);
+        platform::write_u8(actor + 0x348, side);
+        let index = platform::read_i32(actor + 0x608) as usize;
+        platform::write_u32(
+            actor + 0xE8,
+            platform::read_u32(crate::platform::rel(W119_DAT_80B77F30) + index * 8),
+        );
+        platform::write_u32(
+            actor + 0xEC,
+            platform::read_u32(crate::platform::rel(W119_DAT_80B77F34) + index * 8),
+        );
+        platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(W119_DAT_80B317A8)));
+        if platform::read_i32(actor + 0x604) == 0 {
+            platform::write_u32(actor + 0x120, platform::read_u32(actor + 0x120) | 0x10);
+        } else {
+            platform::write_u32(actor + 0x120, platform::read_u32(actor + 0x120) | 0x20);
+        }
+        platform::write_u32(actor + 0x5D0, 0);
+        switch_state(actor, crate::platform::rel(W119_STATE_80B78144));
+    }
+}
+
+/// Seeds the `+0xE8`/`+0xEC` scale pair from a rate and enters a state.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd500` at `0x80AFD500` (76 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd500_FUN_80afd500.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `rate`: `f64` blend rate, truncated to `f32` for `+0xEC`.
+/// - `actor`: the sanbo actor.
+/// - `code`: stored at `+0x5D4`.
+///
+/// # Side effects
+/// Writes `+0xE8`, `+0xEC`, `+0x5D4`, `+0x5D8` and switches through `+0xD4`.
+///
+/// # Safety
+/// `actor` must be live with a valid vtable.
+///
+/// # Confidence
+/// medium - the comparison and stores are literal; the callee's jump table was
+/// not recovered, so the state descriptor role is from the call site only.
+pub unsafe fn fn_80afd500(rate: f64, actor: usize, code: u32) {
+    let rest = read_f32(crate::platform::rel(W119_DAT_80B317A8));
+    write_f32(actor + 0xE8, rest);
+    write_f32(actor + 0xEC, rate as f32);
+    platform::write_u32(actor + 0x5D4, code);
+    if (rate as f32) <= rest {
+        platform::write_u32(actor + 0x5D8, 1);
+    } else {
+        platform::write_u32(actor + 0x5D8, 0);
+    }
+    switch_state(actor, crate::platform::rel(W119_STATE_80B78008));
+}
+
+/// Seeds the scale pair from the per-type table and retires the alive flag.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd550` at `0x80AFD550` (64 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd550_FUN_80afd550.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+/// - `index`: selects one word of the `0x8042C1B0` table.
+///
+/// # Side effects
+/// Writes `+0xE8`, `+0xEC`, clears `+0x5D0` and switches through `+0xD4`.
+///
+/// # Safety
+/// `actor` must be live with a valid vtable.
+///
+/// # Confidence
+/// medium - the table base is the folded literal `-0x7FBD3E50`; the state
+/// descriptor is untranslated.
+pub unsafe fn fn_80afd550(actor: usize, index: u32) {
+    platform::write_u32(
+        actor + 0xE8,
+        platform::read_u32(W119_DAT_8042C1B0 + index as usize * 4),
+    );
+    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(W119_DAT_80B317E4)));
+    platform::write_u32(actor + 0x5D0, 0);
+    switch_state(actor, crate::platform::rel(W119_STATE_80B78088));
+}
+
+/// Seeds a scaled per-type pair and retires the alive flag.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd590` at `0x80AFD590` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd590_FUN_80afd590.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+/// - `index`: selects one pair of the `0x80B77EE8`/`0x80B77EEC` tables.
+///
+/// # Side effects
+/// Writes `+0xE8`, `+0xEC`, clears `+0x5D0` and switches through `+0xD4`.
+///
+/// # Safety
+/// `actor` must be live with a valid vtable.
+///
+/// # Confidence
+/// medium - the stride-8 indexing and the multiply are literal; the state
+/// descriptor is untranslated.
+pub unsafe fn fn_80afd590(actor: usize, index: u32) {
+    let offset = index as usize * 8;
+    platform::write_u32(
+        actor + 0xE8,
+        platform::read_u32(crate::platform::rel(W119_DAT_80B77EE8) + offset),
+    );
+    let scaled = read_f32(crate::platform::rel(W119_DAT_80B317E8)) * read_f32(crate::platform::rel(W119_DAT_80B77EEC) + offset);
+    platform::write_u32(actor + 0x5D0, 0);
+    write_f32(actor + 0xEC, read_f32(crate::platform::rel(W119_DAT_80B317E4)) + scaled);
+    switch_state(actor, crate::platform::rel(W119_STATE_80B780C8));
+}
+
+/// Seeds the interpolation counters from a source point and enters a state.
+///
+/// `+0x5F4`/`+0x5F0` hold the full count and its remaining ticks; `+0x5FC`/
+/// `+0x5F8` hold the same for the vertical component, scaled by `3/4` with
+/// truncation toward zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd670` at `0x80AFD670` (168 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd670_FUN_80afd670.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+/// - `source`: readable block; its word `0` goes to `+0x368` and its `+0xAC`
+///   is compared with the actor's x.
+/// - `count`: tick count stored in the two counters.
+///
+/// # Side effects
+/// Writes `+0x600`, the four counters, `+0x368`, and calls the `+0x394`
+/// sub-object's `+0x1C` slot.
+///
+/// # Safety
+/// Both pointers must be readable and `actor` writable.
+///
+/// # Confidence
+/// medium - the arithmetic is literal; the virtual slot `+0x1C` role is
+/// inferred.
+pub unsafe fn fn_80afd670(actor: usize, source: usize, count: u32) {
+    if read_f32(source + 0xAC) < read_f32(actor + 0xAC) {
+        platform::write_u32(actor + 0x600, 1);
+    } else {
+        platform::write_u32(actor + 0x600, 0);
+    }
+    platform::write_u32(actor + 0x5F4, count);
+    platform::write_u32(actor + 0x5F0, count);
+    let quarter = (count as i32).wrapping_mul(3) / 4;
+    platform::write_i32(actor + 0x5FC, quarter);
+    platform::write_i32(actor + 0x5F8, quarter);
+    platform::write_u32(actor + 0x368, platform::read_u32(source));
+    switch_state(actor, crate::platform::rel(W119_STATE_80B77FC8));
+
+    let sub = actor + 0x394;
+    let sub_vtable = platform::read_u32(sub) as usize;
+    call1(platform::read_u32(sub_vtable + 0x1C) as usize, sub as u32);
+}
+
+/// Interpolates the actor position toward a sampled matrix point.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd720` at `0x80AFD720` (312 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd720_FUN_80afd720.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// Decrements the two counter pairs (clamped at `0`), samples the object
+/// resolved from `+0x368`, and writes the blended `+0xAC..+0xB4` triple.
+///
+/// # Safety
+/// `actor` must be live and the handle at `+0x368` resolvable.
+///
+/// # Confidence
+/// medium - the blend is literal; `0x80152480`/`0x8016F130` are inferred to
+/// sample and extract the target point from the way they are paired.
+pub unsafe fn fn_80afd720(actor: usize) {
+    let handle = platform::read_u32(actor + 0x368);
+    let object = call1(W119_FN_80162D00, handle) as usize;
+    let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x30]);
+    call2(
+        W119_FN_80152480,
+        object as u32,
+        matrix.as_mut_ptr() as u32,
+    );
+    let mut target = crate::platform::GuestLocal::new( [0f32; 3]);
+    call2(
+        W119_FN_8016F130,
+        matrix.as_mut_ptr() as u32,
+        target.as_mut_ptr() as u32,
+    );
+
+    let mut remaining = platform::read_i32(actor + 0x5F0) - 1;
+    if remaining < 1 {
+        remaining = 0;
+    }
+    platform::write_i32(actor + 0x5F0, remaining);
+    let mut remaining_y = platform::read_i32(actor + 0x5F8) - 1;
+    if remaining_y < 1 {
+        remaining_y = 0;
+    }
+    platform::write_i32(actor + 0x5F8, remaining_y);
+
+    let horizontal = remaining as f32 / platform::read_i32(actor + 0x5F4) as f32;
+    let horizontal_rest = read_f32(crate::platform::rel(W119_DAT_80B317A4)) - horizontal;
+    let vertical = remaining_y as f32 / platform::read_i32(actor + 0x5FC) as f32;
+    let vertical_rest = read_f32(crate::platform::rel(W119_DAT_80B317A4)) - vertical;
+
+    write_f32(
+        actor + 0xAC,
+        horizontal * read_f32(actor + 0xAC) + horizontal_rest * target[0],
+    );
+    write_f32(
+        actor + 0xB0,
+        vertical * read_f32(actor + 0xB0) + vertical_rest * target[1],
+    );
+    write_f32(
+        actor + 0xB4,
+        horizontal * read_f32(actor + 0xB4) + horizontal_rest * target[2],
+    );
+}
+
+/// Subtracts the per-frame yaw step from the offset triple at `+0xDC..+0xE4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd860` at `0x80AFD860` (32 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd860_FUN_80afd860.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// Writes the same reduced value to all three words.
+///
+/// # Safety
+/// `actor` must be writable.
+///
+/// # Confidence
+/// high - one subtract and three stores are the whole body.
+pub unsafe fn fn_80afd860(actor: usize) {
+    let value = read_f32(actor + 0xDC) - read_f32(crate::platform::rel(W119_DAT_80B317EC));
+    write_f32(actor + 0xDC, value);
+    write_f32(actor + 0xE0, value);
+    write_f32(actor + 0xE4, value);
+}
+
+/// Adds the sanbo slot angle offset to the two angle words.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd880` at `0x80AFD880` (96 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd880_FUN_80afd880.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the sanbo actor.
+///
+/// # Side effects
+/// Adds words `0` and `2` of the [`fn_80afa570`] triple to `+0x100`/`+0x104`.
+///
+/// # Safety
+/// `actor` must be writable.
+///
+/// # Confidence
+/// medium - the adds are literal; the export passes the player into
+/// `0x80AFA570` although its body ignores every argument but the output.
+pub unsafe fn fn_80afd880(actor: usize) {
+    let mut delta = crate::platform::GuestLocal::new( [0i16; 3]);
+    fn_80afa570(delta.as_mut_ptr() as usize);
+    platform::write_u16(
+        actor + 0x100,
+        (platform::read_u16(actor + 0x100) as i16).wrapping_add(delta[0]) as u16,
+    );
+    platform::write_u16(
+        actor + 0x104,
+        (platform::read_u16(actor + 0x104) as i16).wrapping_add(delta[2]) as u16,
+    );
+}
+
+/// Constant producer for the `daEnSanboEl_c` state registration.
+///
+/// # Original
+/// - Ghidra: `FUN_80afece0` at `0x80AFECE0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afece0_FUN_80afece0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The `main.dol` descriptor word `0x80358004`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None; the function only returns a constant.
+///
+/// # Confidence
+/// high - the single literal return is the whole body.
+pub unsafe fn fn_80afece0() -> u32 {
+    W119_CONST_80358004
+}
+
+/// Byte-identical twin of [`fn_80a2f830`].
+///
+/// # Original
+/// - Ghidra: `FUN_80afedd0` at `0x80AFEDD0` (224 bytes)
+/// - Evidence: `work/ghidra/rel_d_enemiesNP/export/80afedd0_FUN_80afedd0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the head of a `+0x30` child chain.
+///
+/// # Returns
+/// The same node [`fn_80a2f830`] would return.
+///
+/// # Side effects
+/// Five vtable slot `+0xC` dispatches per level.
+///
+/// # Safety
+/// Every `+0x30` link must be a live object with a valid vtable.
+///
+/// # Confidence
+/// high - all 56 words are identical to [`fn_80a2f830`] except the two branch
+/// displacements, which the relative `bl` re-encodes identically; the row is a
+/// separate function and recurses into itself.
+pub unsafe fn fn_80afedd0(this: usize) -> usize {
+    let mut node = this;
+    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+        return node;
+    }
+    node = platform::read_u32(node + 0x30) as usize;
+    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+        return node;
+    }
+    node = platform::read_u32(node + 0x30) as usize;
+    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+        return node;
+    }
+    node = platform::read_u32(node + 0x30) as usize;
+    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+        return node;
+    }
+    node = platform::read_u32(node + 0x30) as usize;
+    if w133_vt0_ret(platform::read_u32(node + 0x30) as usize, 0xC) != 0 {
+        return node;
+    }
+    node = platform::read_u32(node + 0x30) as usize;
+    fn_80afedd0(platform::read_u32(node + 0x30) as usize)
+}
+
+/// Compares the text after the last `:` on both sides and returns `1` on a
+/// match.
+///
+/// # Original
+/// - Ghidra: `FUN_80afeeb0` at `0x80AFEEB0` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afeeb0_FUN_80afeeb0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: object whose vtable (at offset `0`) slot `+0x20` returns its own
+///   qualified name as a `char *`.
+/// - `name`: candidate name, for example `g3d/sanbo.brres:sanbo_body`.
+///
+/// # Returns
+/// `1` when the two suffixes after the last `:` compare equal, else `0`.
+///
+/// # Side effects
+/// None; three helper calls.
+///
+/// # Safety
+/// `name` must be a NUL-terminated string and the vtable slot must be live.
+///
+/// # Confidence
+/// high - the two `strrchr` calls, both `+1` skips and the `strcmp` are literal.
+/// The second `+1` is unconditional, exactly as in the shipped stream.
+pub unsafe fn fn_80afeeb0(this: usize, name: *const u8) -> u32 {
+    let mut candidate = name as u32;
+    let first = call2(W136_FN_802E1C40, candidate, 0x3A);
+    if first != 0 {
+        candidate = first.wrapping_add(1);
+    }
+
+    // observed: the dispatch is slot `+0x20` of the vtable stored at offset 0,
+    // not of the class vtable at `+0x60`.
+    let vtable = platform::read_u32(this) as usize;
+    let own = call1(platform::read_u32(vtable + 0x20) as usize, this as u32);
+    let last = call2(W136_FN_802E1C40, own, 0x3A);
+    u32::from(call2(W136_FN_802E1AB4, last.wrapping_add(1), candidate) == 0)
+}
+
+/// `daEnSanboEl_c` state callback: clears the record and optionally frees it.
+///
+/// This is the callback of the seven non-`Ice` states registered by
+/// [`register_sanbo_el_states`].
+///
+/// # Original
+/// - Ghidra: `FUN_80afec20` at `0x80AFEC20` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afec20_FUN_80afec20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: registered state record; zero is returned untouched.
+/// - `mode`: positive values request the second call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// `0x8015F800(state, 0)` and, for a positive `mode`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live state record.
+///
+/// # Confidence
+/// high - the guard, both calls and the `> 0` test are explicit.
+pub unsafe fn fn_80afec20(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        let _ = call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            let _ = call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// `daEnSanboEl_c` `Ice` state callback.
+///
+/// This is the callback of the eighth (`Ice`) state registered by
+/// [`register_sanbo_el_states`]; it is byte-identical to [`fn_80afec20`] apart from one
+/// duplicated zero test.
+///
+/// # Original
+/// - Ghidra: `FUN_80afec80` at `0x80AFEC80` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afec80_FUN_80afec80.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: registered state record; zero is returned untouched.
+/// - `mode`: positive values request the second call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// `0x8015F800(state, 0)` and, for a positive `mode`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live state record.
+///
+/// # Confidence
+/// high - the second `beq` at `0x80AFECA4` tests the same `CR0` as the first and
+/// is therefore unreachable; the observable behaviour matches the sibling.
+pub unsafe fn fn_80afec80(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        // observed: the second `beq` on the same compare is dead code; only the
+        // live path is modelled.
+        let _ = call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            let _ = call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Forwards to the `0x802DCBFC` state destructor with a `+0x18` adjustor.
+///
+/// # Original
+/// - Ghidra: `FUN_80afef70` at `0x80AFEF70` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afef70_FUN_80afef70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object passed in `r3`.
+/// - `param_2`: object passed in `r4`; also the first two call arguments.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x18`.
+///
+/// # Safety
+/// The hidden `r12` this-adjustor must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80afef70(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Second `0x802DCBFC` state trampoline, `+0x24` adjustor.
+///
+/// # Original
+/// - Ghidra: `FUN_80afefa0` at `0x80AFEFA0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afefa0_FUN_80afefa0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: state object passed in `r3`.
+/// - `param_2`: object passed in `r4`.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)` with `r12 = param_1 + 0x24`.
+///
+/// # Safety
+/// The hidden `r12` this-adjustor must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80afefa0(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+// --- 126b.9 `0x80AFD170` mode-driven heading step ----------------------------
+
+/// Steps a per-mode heading phase and returns the `0.7`/`1.34` sine term.
+///
+/// `+0x604` selects the step: `0x600` for mode 0, otherwise one of four `s16`
+/// entries at `0x80B31778` indexed by `(mode - 1) & 3`. `+0x608` selects the
+/// amplitude, `0.7` when zero and `1.34` otherwise. The phase `+0x5C8` is
+/// advanced by the step and the product is returned; nothing is stored, so the
+/// caller owns the position update.
+///
+/// # Original
+/// - Ghidra: `FUN_80afd170` at `0x80AFD170` (156 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80afd170_FUN_80afd170.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor; `+0x604` the step mode, `+0x608` the amplitude
+///   selector, `+0x5C8` the `s16` phase.
+///
+/// # Returns
+/// `amplitude * sin(phase)`, in `f1`.
+///
+/// # Side effects
+/// Writes `+0x5C8` only; calls `0x80237BD0`.
+///
+/// # Safety
+/// None beyond the `this` pointer: the table is file-backed and four entries
+/// long, and a larger mode masks into it.
+///
+/// # Confidence
+/// high - the `lhax` with its `rlwinm` mask, both amplitude words, the `0x600`
+/// default and the return path are literal.
+pub unsafe fn fn_80afd170(this: usize) -> f32 {
+    let mode = platform::read_u32(this + 0x604);
+    let step = if mode == 0 {
+        0x600
+    } else {
+        read_i16(crate::platform::rel(W144_TABLE_80B31778) + ((mode.wrapping_sub(1) << 1) & 6) as usize) as i32
+    };
+
+    let amplitude = if platform::read_u32(this + 0x608) == 0 {
+        read_f32(crate::platform::rel(W144_F32_80B317C0))
+    } else {
+        read_f32(crate::platform::rel(W144_F32_80B317C4))
+    };
+
+    let phase = (read_i16(this + 0x5C8) as i32).wrapping_add(step);
+    platform::write_u16(this + 0x5C8, phase as u16);
+    amplitude * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B317C8)))
 }

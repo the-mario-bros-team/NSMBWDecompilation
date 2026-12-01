@@ -1,4 +1,4 @@
-//! `dCharacterChangeIndicator_c`: 4 functions.
+//! `dCharacterChangeIndicator_c`: 5 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -271,4 +271,45 @@ pub unsafe fn fn_80600600(actor: usize) {
         next_animation,
         0
     );
+}
+
+
+// ---------------------------------------------------------------------------
+// Wave 16: character-change indicator helpers (0x80600200..0x80600890)
+// ---------------------------------------------------------------------------
+
+/// Allocates and constructs the `0x250`-byte character-change helper.
+///
+/// The helper is created by the allocator `0x801628C0` and then initialised by
+/// [`fn_80600230`]. The allocator returns zero on failure, in which case no
+/// constructor runs.
+///
+/// # Original
+/// `FUN_80600200`, `0x80600200`, 48 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80600200_FUN_80600200.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the allocated object is not returned to the caller.
+///
+/// # Side effects
+/// Requests `0x250` bytes from `0x801628C0` and calls [`fn_80600230`] on
+/// success.
+///
+/// # Safety
+/// The allocator must be initialised and the resulting block writable.
+///
+/// # Confidence
+/// medium - the allocation and constructor call are explicit; the class name is
+/// `// unknown:`.
+pub unsafe fn fn_80600200() {
+    // unknown: 0x801628C0 is the shared heap allocator used by the family.
+    let object = abi_call1!(0x8016_28C0, 0x250) as usize;
+    if object != 0 {
+        // observed: Ghidra drops the `this` argument of the constructor.
+        let _ = fn_80600230(object);
+    }
 }

@@ -1,4 +1,4 @@
-//! `daPeachForCastleDemo_c`: 5 functions.
+//! `daPeachForCastleDemo_c`: 15 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -243,4 +243,336 @@ pub unsafe fn fn_80723360(actor: usize) {
         (actor + 0x584) as u32,
     );
     platform::write_u32(actor + 0x360, 1);
+}
+
+
+// ---------------------------------------------------------------------------
+// Wave 125: `0x8072` bucket, Peach ship / daPowBlock_c / fire-cannon tails
+// (0x80722900..0x8072D8F0)
+// ---------------------------------------------------------------------------
+
+/// Allocates and constructs the `0x5D0`-byte Peach ship actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80722900` at `0x80722900` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80722900_FUN_80722900.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Allocates 1,488 bytes through `0x801628C0` and runs [`fn_80722970`] when
+/// the allocation succeeded.
+///
+/// # Safety
+/// The heap must be initialised; `0x801628C0` is the main.dol operator-new
+/// helper used by every constructor in this file.
+///
+/// # Confidence
+/// high - the size, the null guard and the constructor call are literal.
+pub unsafe fn fn_80722900() -> usize {
+    let actor = abi_call1!(0x8016_28C0, 0x5D0) as usize;
+    if actor != 0 {
+        // observed: Ghidra drops the `this` argument of the local constructor.
+        fn_80722970(actor);
+    }
+    actor
+}
+
+/// Returns the shared object at `0x8037_7A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_80722930` at `0x80722930` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80722930_FUN_80722930.c`
+///
+/// # Returns
+/// `0x8037_7A04`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Confidence
+/// high - `lis`/`addi`/`blr`; no loads or branches.
+pub unsafe fn fn_80722930() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the shared object at `0x8037_7A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_80722940` at `0x80722940` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80722940_FUN_80722940.c`
+///
+/// # Returns
+/// `0x8037_7A04`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Confidence
+/// high - `lis`/`addi`/`blr`; no loads or branches.
+pub unsafe fn fn_80722940() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the shared object at `0x8037_7A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_80722950` at `0x80722950` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80722950_FUN_80722950.c`
+///
+/// # Returns
+/// `0x8037_7A04`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Confidence
+/// high - `lis`/`addi`/`blr`; no loads or branches.
+pub unsafe fn fn_80722950() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the shared object at `0x8037_7A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_80722960` at `0x80722960` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80722960_FUN_80722960.c`
+///
+/// # Returns
+/// `0x8037_7A04`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Confidence
+/// high - `lis`/`addi`/`blr`; no loads or branches.
+pub unsafe fn fn_80722960() -> u32 {
+    0x8037_7A04
+}
+
+/// Destroys a `game::bases` object and optionally frees it.
+///
+/// Third copy of the registered-destructor body, again with the duplicated
+/// `beq` guard at `0x80723914`. Behaviour matches [`fn_80722560`].
+///
+/// # Original
+/// - Ghidra: `FUN_807238f0` at `0x807238F0` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/807238f0_FUN_807238f0.c`
+///
+/// # Arguments
+/// * `this` - object being destroyed, or null.
+/// * `free` - positive when the caller owns the storage and wants it released.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(this, 0)` and, when `free > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object; `free` must describe the owning
+/// allocator.
+///
+/// # Confidence
+/// high - the stores, both guards and both `bl` targets are explicit; the shape
+/// is byte-identical to `0x807225C0` apart from the branch displacements.
+pub unsafe fn fn_807238f0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call2!(0x8015_F800, this, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Compares two `"Class:Name"` names after trimming both at the first `:`.
+///
+/// # Original
+/// - Ghidra: `FUN_80723b10` at `0x80723B10` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80723b10_FUN_80723b10.c`
+///
+/// # Arguments
+/// * `object` - object whose vtable slot `+0x20` returns its name string.
+/// * `name` - `"Class:Name"` string; only the part after `:` is compared.
+///
+/// # Returns
+/// `true` when both trimmed names compare equal through `0x802E1AB4`.
+///
+/// # Side effects
+/// One virtual `+0x20` call, two `0x802E1C40` scans and one `0x802E1AB4`
+/// compare.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and `object` must expose a readable
+/// vtable slot `+0x20`.
+///
+/// # Confidence
+/// high - clone of [`fn_807227e0`]; the raw words differ only in the relative
+/// `bl` displacements to the same three helpers.
+pub unsafe fn fn_80723b10(object: usize, name: usize) -> bool {
+    let separator = abi_call2!(0x802E_1C40, name, 0x3A);
+    let tail = if separator != 0 {
+        (separator as usize) + 1
+    } else {
+        name
+    };
+
+    let object_name = vmethod0(object, 0x20);
+    let object_separator = abi_call2!(0x802E_1C40, object_name, 0x3A);
+    // observed: unconditional `addi ...,1` after the second scan.
+    let object_tail = (object_separator as usize) + 1;
+
+    abi_call2!(0x802E_1AB4, object_tail, tail) == 0
+}
+
+/// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
+///
+/// Per-class copy of [`fn_807203d0`]; the byte stream at `0x80723A30` is
+/// identical to it, so the body is the same walk with a self-recursive tail.
+///
+/// # Original
+/// - Ghidra: `FUN_80723a30` at `0x8072_3A30` (224 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80723a30_FUN_80723a30.c`
+///
+/// # Arguments
+/// * `object` - head of the `+0x30` chain.
+///
+/// # Returns
+/// The parent of the child that answered non-zero, else the walk's tail.
+///
+/// # Side effects
+/// One virtual call per visited child.
+///
+/// # Safety
+/// Every node must carry a vtable at `+0x00` and the chain must terminate.
+///
+/// # Confidence
+/// high - the 224 raw bytes are identical to `0x807203D0`, and the `bl` at
+/// `0x80723AE8` is self-relative to `0x80723A30`.
+pub unsafe fn fn_80723a30(mut object: usize) -> usize {
+    let mut level = 0;
+    while level < 5 {
+        let child = platform::read_u32(object + 0x30) as usize;
+        if vmethod0(child, 0xC) != 0 {
+            return object;
+        }
+        object = child;
+        level += 1;
+    }
+    fn_80723a30(object)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80723bd0` at `0x80723BD0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80723bd0_FUN_80723bd0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80723bd0` at `0x80723BD0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80723bd0_FUN_80723bd0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80723bd0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80723c00` at `0x80723C00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80723c00_FUN_80723c00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80723c00` at `0x80723C00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80723c00_FUN_80723c00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80723c00(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

@@ -1,0 +1,45 @@
+//! `daWakiSlipPenguin2_c`: 1 function.
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
+//! and helpers they share are still there, `use`d below.
+
+#![allow(unused_imports)]
+
+use crate::game::bases::*;
+
+
+/// Allocates and constructs a member of the `0x3A8`-byte family.
+///
+/// Requests `0x3A8` bytes, runs the *other* base constructor `0x80064110` and
+/// installs vtable `0x80811BF0` at `+0x60`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074d6a0` at `0x8074D6A0` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d6a0_FUN_8074d6a0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or `0` when allocation fails.
+///
+/// # Side effects
+/// Allocates memory; calls `0x80064110`.
+///
+/// # Safety
+/// The allocator and base constructor must be initialised.
+///
+/// # Confidence
+/// high - size, vtable/base-constructor pair and the null guard are explicit;
+/// only the class name is `// unknown:`.
+pub unsafe fn fn_8074d6a0() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x3A8) as usize;
+    if object != 0 {
+        // observed: no vtable store accompanies this base constructor, unlike
+        // the 0x80066FC0 callers.
+        abi_call1!(0x8006_4110, object);
+        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_1BF0));
+    }
+    object
+}

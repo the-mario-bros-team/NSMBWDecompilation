@@ -1,4 +1,4 @@
-//! `daEnHimanBros_c`: 16 functions.
+//! `daEnHimanBros_c`: 25 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -876,4 +876,394 @@ pub unsafe fn fn_80a754b0(actor: usize) {
     write_f32(actor + 0xE8, zero);
     write_f32(actor + 0xEC, zero);
     write_f32(actor + 0xF0, zero);
+}
+
+
+/// Registers the eleven `daEnHimanBros_c` states.
+///
+/// States, in link order: `Attack`, `AttackE`, `Jump_Start`, `JumpAttack`
+/// (two variants), `Quake`, `Quake_End`, `Walk`, `Turn`, `DieFumi`, `DieFall`.
+/// The first nine share vtable `0x80B4BE54` and callback `0x80A76090`; the two
+/// death states use vtable `0x80B4BE20`, callback `0x80A760F0` and an extra
+/// callback word from `0x80A76160` / `0x80A76150`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a75800` at `0x80A75800` (2,184 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a75800_FUN_80a75800.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates eleven `fState` records and link nodes; pushes each onto the global
+/// state list.
+///
+/// # Safety
+/// Writable BSS and data; parameter blocks and names must be readable.
+///
+/// # Confidence
+/// high - eleven distinct `daEnHimanBros_c::StateID_*` strings.
+pub unsafe fn register_himan_bros_states() {
+    register_state(
+        crate::platform::rel(0x80B7_2B58),
+        crate::platform::rel(0x80B7_2B68),
+        crate::platform::rel(0x80B4_BCA0),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BB10),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2B98),
+        crate::platform::rel(0x80B7_2BA8),
+        crate::platform::rel(0x80B4_BCC0),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BB34),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2BD8),
+        crate::platform::rel(0x80B7_2BE8),
+        crate::platform::rel(0x80B4_BCE4),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BB58),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2C18),
+        crate::platform::rel(0x80B7_2C28),
+        crate::platform::rel(0x80B4_BD08),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BB7C),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2C58),
+        crate::platform::rel(0x80B7_2C68),
+        crate::platform::rel(0x80B4_BD2C),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BBA0),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2C98),
+        crate::platform::rel(0x80B7_2CA8),
+        crate::platform::rel(0x80B4_BD54),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BBC4),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2CD8),
+        crate::platform::rel(0x80B7_2CE8),
+        crate::platform::rel(0x80B4_BD74),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BBE8),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2D18),
+        crate::platform::rel(0x80B7_2D28),
+        crate::platform::rel(0x80B4_BD98),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BC0C),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2D58),
+        crate::platform::rel(0x80B7_2D68),
+        crate::platform::rel(0x80B4_BDB8),
+        crate::platform::rel(0x80B4_BE54),
+        crate::platform::rel(0x80B4_BC30),
+        crate::platform::rel(0x80A7_6090),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2D98),
+        crate::platform::rel(0x80B7_2DA4),
+        crate::platform::rel(0x80B4_BDD8),
+        crate::platform::rel(0x80B4_BE20),
+        crate::platform::rel(0x80B4_BC54),
+        crate::platform::rel(0x80A7_60F0),
+        Some(call0_ret_u32(crate::platform::rel(0x80A7_6160))),
+    );
+    register_state(
+        crate::platform::rel(0x80B7_2DD8),
+        crate::platform::rel(0x80B7_2DE4),
+        crate::platform::rel(0x80B4_BDFC),
+        crate::platform::rel(0x80B4_BE20),
+        crate::platform::rel(0x80B4_BC78),
+        crate::platform::rel(0x80A7_60F0),
+        Some(call0_ret_u32(crate::platform::rel(0x80A7_6150))),
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 18b. `daEnHimanBros_c` state callbacks and class helpers
+//      (`0x80A76090..0x80A76420`)
+// ---------------------------------------------------------------------------
+
+/// First `daEnHimanBros_c` state callback: forwards the state to the engine.
+///
+/// Calls `0x8015F800(state, 0)` and, when `flag > 0`, `0x802B9280(state)`, then
+/// returns the state it was given. The `0x80A75800` table installs this
+/// callback for ten of its eleven states.
+///
+/// # Original
+/// - Ghidra: `FUN_80a76090` at `0x80A76090` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a76090_FUN_80a76090.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - state record passed through to the engine.
+/// * `flag` - positive values run the second engine callback.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Two engine callbacks at most.
+///
+/// # Safety
+/// `state` must be a live `fState` record.
+///
+/// # Confidence
+/// high - the visible body is complete and identical to the other class
+/// callbacks in this file.
+pub unsafe fn fn_80a76090(state: usize, flag: u32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if (flag as i32) > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Second `daEnHimanBros_c` state callback (same body as [`fn_80a76090`]).
+///
+/// # Original
+/// - Ghidra: `FUN_80a760f0` at `0x80A760F0` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a760f0_FUN_80a760f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - state record passed through to the engine.
+/// * `flag` - positive values run the second engine callback.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Two engine callbacks at most.
+///
+/// # Safety
+/// `state` must be a live `fState` record.
+///
+/// # Confidence
+/// high - byte-for-byte the same flow as [`fn_80a76090`].
+pub unsafe fn fn_80a760f0(state: usize, flag: u32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if (flag as i32) > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Returns the extra-word constant `0x80357BF4`.
+///
+/// The `0x80A75800` table calls this factory for its `DieFumi`/`DieFall`
+/// states; the returned word is stored at `desc + 0x30`. `// unknown:` the
+/// object at `0x80357BF4` is outside this lane.
+///
+/// # Original
+/// - Ghidra: `FUN_80a76150` at `0x80A76150` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a76150_FUN_80a76150.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The address `0x80357BF4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None; the value is a constant.
+///
+/// # Confidence
+/// high - a single literal return.
+pub unsafe fn fn_80a76150() -> u32 {
+    0x8035_7BF4
+}
+
+/// Returns the extra-word constant `0x80357BB4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a76160` at `0x80A76160` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a76160_FUN_80a76160.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The address `0x80357BB4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None; the value is a constant.
+///
+/// # Confidence
+/// high - a single literal return.
+pub unsafe fn fn_80a76160() -> u32 {
+    0x8035_7BB4
+}
+
+/// Walks up to five `+0x30` child links and returns the first parent whose
+/// child passes the `+0x0C` virtual test.
+///
+/// The export unrolls five levels, then recurses on the **fifth** child (the
+/// one already tested at the last level). The loop below reproduces that
+/// exactly: after five tests it recurses with `child`, not with `child`'s
+/// child.
+///
+/// # Original
+/// - Ghidra: `FUN_80a76250` at `0x80A76250` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a76250_FUN_80a76250.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` - first object in the `+0x30` chain.
+///
+/// # Returns
+/// The parent of the first child whose `vtable +0x0C` returns non-zero.
+///
+/// # Side effects
+/// One virtual call per tested child.
+///
+/// # Safety
+/// Every `+0x30` link must point at a live object with a readable vtable.
+///
+/// # Confidence
+/// high - the five unrolled levels and the recursive tail are explicit.
+pub unsafe fn fn_80a76250(object: usize) -> usize {
+    let mut current = object;
+    let mut level = 0;
+    while level < 5 {
+        let child = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(child) as usize;
+        // inferred: the child is still in r3 at the call site.
+        if call1(platform::read_u32(vtable + 0x0C) as usize, child as u32) != 0 {
+            return current;
+        }
+        if level == 4 {
+            // observed: the recursive call receives the fifth child itself.
+            return fn_80a76250(child);
+        }
+        current = child;
+        level += 1;
+    }
+    current
+}
+
+/// Compares the object's `:`-suffix name with a caller-supplied name.
+///
+/// Both strings are split with `strrchr(..., ':')` (`0x802E1C40`); a present
+/// separator is skipped, then `strcmp` (`0x802E1AB4`) decides equality. The
+/// result is inverted, so the function returns `true` on a match.
+///
+/// # Original
+/// - Ghidra: `FUN_80a76330` at `0x80A76330` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a76330_FUN_80a76330.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `object` - object whose virtual slot `+0x20` returns its class name.
+/// * `name` - candidate name; its `:`-suffix is compared.
+///
+/// # Returns
+/// `true` when the suffixes are equal.
+///
+/// # Side effects
+/// Two string scans and one comparison.
+///
+/// # Safety
+/// Both strings must be NUL-terminated; the object's vtable must be valid.
+///
+/// # Confidence
+/// high - the body matches [`fn_80a73140`] exactly. `// observed:` the second
+/// `strrchr` result is used unchecked, so a name without `:` compares from
+/// address `1`; the Rust keeps that.
+pub unsafe fn fn_80a76330(object: usize, name: usize) -> bool {
+    let mut candidate = name;
+    let colon = call2(FN_802E1C40, candidate as u32, 0x3A);
+    if colon != 0 {
+        candidate = colon as usize + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
+    let own_colon = call2(FN_802E1C40, own as u32, 0x3A);
+    call2(FN_802E1AB4, (own_colon as usize + 1) as u32, candidate as u32) == 0
+}
+
+/// First `0x802DCBFC` state-destructor forwarder of the HimanBros block.
+///
+/// The visible body forwards `(object, object, state)` to `0x802DCBFC`, the
+/// hidden-`r12` indirect jump used by every 48-byte forwarder in this REL.
+///
+/// # Original
+/// - Ghidra: `FUN_80a763f0` at `0x80A763F0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a763f0_FUN_80a763f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - state object passed as the third word.
+/// * `object` - object passed twice.
+///
+/// # Side effects
+/// Tail-jumps through the hidden-`r12` dispatcher.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80a6ee30`].
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `state` and forwards `object` as the receiver.
+pub unsafe fn fn_80a763f0(state: u32, object: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(state as usize, object, 0x18);
+}
+
+/// Second `0x802DCBFC` state-destructor forwarder of the HimanBros block.
+///
+/// # Original
+/// - Ghidra: `FUN_80a76420` at `0x80A76420` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a76420_FUN_80a76420.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - state object passed as the third word.
+/// * `object` - object passed twice.
+///
+/// # Side effects
+/// Tail-jumps through the hidden-`r12` dispatcher.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80a763f0`].
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `state` and forwards `object` as the receiver.
+pub unsafe fn fn_80a76420(state: u32, object: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(state as usize, object, 0x24);
 }

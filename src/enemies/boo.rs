@@ -1,4 +1,4 @@
-//! `daEnTeresa_c`: 6 functions.
+//! `daEnTeresa_c`: 9 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -253,4 +253,95 @@ pub unsafe fn fn_80b0de10(this: usize) {
         w130_state_call(this, crate::platform::rel(W154_STATE_80B78948));
     }
     fn_80b0cfd0(this);
+}
+
+
+/// Clears a chain node and optionally frees its storage.
+///
+/// The helper is the third copy of the pattern that waves 13, 33 and 114
+/// recorded: `0x8015F800(node, 0)` clears the node and `0x802B9280(node)` runs
+/// only when the caller's count is positive.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0e310` at `0x80B0E310` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0e310_FUN_80b0e310.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `node`: the chain node.
+/// - `count`: positive to also free the node.
+///
+/// # Returns
+/// `node`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(node, 0)` and conditionally `0x802B9280(node)`.
+///
+/// # Safety
+/// `node` must be a live chain node when non-null.
+///
+/// # Confidence
+/// high - the two calls and the guard are literal.
+pub unsafe fn fn_80b0e310(node: usize, count: i32) -> usize {
+    if node != 0 {
+        call2(FN_8015F800, node as u32, 0);
+        if count > 0 {
+            call1(FN_802B9280, node as u32);
+        }
+    }
+    node
+}
+
+/// First 48-byte state-destructor forwarder of the `larry` block.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0e430` at `0x80B0E430` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0e430_FUN_80b0e430.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: node base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls the indirect jump stub `0x802DCBFC`.
+///
+/// # Safety
+/// The hidden `r12` operand must be valid; `interface_call` models it.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x18` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80b0e430(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Second 48-byte state-destructor forwarder of the `larry` block.
+///
+/// Byte-for-byte the same body as [`fn_80b0e430`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b0e460` at `0x80B0E460` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0e460_FUN_80b0e460.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: node base.
+/// - `param_2`: forwarded destructor argument.
+///
+/// # Side effects
+/// Calls the indirect jump stub `0x802DCBFC`.
+///
+/// # Safety
+/// Same modelled `r12` convention as [`fn_80b0e430`].
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
+/// are the entire body; `interface_call` builds the `+0x24` descriptor
+/// from `param_1` and forwards `param_2` as the receiver.
+pub unsafe fn fn_80b0e460(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
 }

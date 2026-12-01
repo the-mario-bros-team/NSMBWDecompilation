@@ -1726,6 +1726,11 @@ impl System {
         for _ in 0..1000 {
             match self.run_slice(10_000, |cpu, _, _| cpu.pc != RETURN) {
                 Ok(_) if self.cpu.pc == RETURN => {
+                    // The slice stops before `before` sees the return, so a
+                    // lockstep check of the called function ends here.
+                    if self.native_pending.as_ref().is_some_and(|p| p.return_to == RETURN && p.sp == self.cpu.gpr[1]) {
+                        self.finish_lockstep();
+                    }
                     result = Ok(GuestCallResult {
                         r3: self.cpu.gpr[3],
                         r4: self.cpu.gpr[4],
@@ -1928,6 +1933,22 @@ impl System {
             if d[..6] != st[..6] || d[7] != st[7] {
                 return Err(format!("this state is from {} revision {}, not this disc ({} revision {})", String::from_utf8_lossy(&st[..6]), st[7], String::from_utf8_lossy(&d[..6]), d[7]));
             }
+        }
+        // The state's modules are linked already, so `OSLink` won't switch in
+        // the REL bodies waiting for them: do it from the module list in RAM.
+        let pending = core::mem::take(&mut self.native_rel_pending);
+        let mut switched = 0;
+        for (at, body, kind) in pending {
+            match resolve_rel_address_in_memory(&self.mem, at, 4, true) {
+                Some(addr) => {
+                    self.register_native_kind(addr, body, kind);
+                    switched += 1;
+                }
+                None => self.native_rel_pending.push((at, body, kind)),
+            }
+        }
+        if switched > 0 {
+            eprintln!("rust bodies: {switched} REL bodies switched in from the loaded state's modules");
         }
         Ok(())
     }

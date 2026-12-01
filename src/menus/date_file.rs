@@ -1,4 +1,4 @@
-//! `dDateFile_c`: 18 functions.
+//! `dDateFile_c`: 24 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -775,4 +775,429 @@ pub unsafe fn fn_8060f670(state: usize, free: i32) -> usize {
         }
     }
     state
+}
+
+
+/// Registers the seven `dDateFile_c` states.
+///
+/// The names are `InitialSetup`, `ActionWait`, `OnAnimeEndWait`,
+/// `HitAnimeEndWait`, `InterruptSaveMarkExit`, `SelectCopyFileAnimeStart` and
+/// `OffAnimeEndWait`.
+///
+/// # Original
+/// `FUN_806108b0`, `0x806108B0`, 1,388 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806108b0_FUN_806108b0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes seven descriptors at `0x80823958..0x80823B04` and seven nodes.
+///
+/// # Safety
+/// The REL data/BSS objects must be writable; run once during boot.
+///
+/// # Confidence
+/// high - state strings, shared vtable `0x807D4D48` and parameter blocks are
+/// explicit.
+pub unsafe fn fn_806108b0() {
+    register_state_desc(
+        crate::platform::rel(0x8082_3958),
+        crate::platform::rel(0x807D_4C34), // dDateFile_c::StateID_InitialSetup
+        crate::platform::rel(0x807D_4D48),
+        crate::platform::rel(0x807D_4B38),
+        crate::platform::rel(0x8061_0E20),
+        crate::platform::rel(0x8082_3948),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3998),
+        crate::platform::rel(0x807D_4C58), // dDateFile_c::StateID_ActionWait
+        crate::platform::rel(0x807D_4D48),
+        crate::platform::rel(0x807D_4B5C),
+        crate::platform::rel(0x8061_0E20),
+        crate::platform::rel(0x8082_3988),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_39D8),
+        crate::platform::rel(0x807D_4C78), // dDateFile_c::StateID_OnAnimeEndWait
+        crate::platform::rel(0x807D_4D48),
+        crate::platform::rel(0x807D_4B80),
+        crate::platform::rel(0x8061_0E20),
+        crate::platform::rel(0x8082_39C8),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3A18),
+        crate::platform::rel(0x807D_4C9C), // dDateFile_c::StateID_HitAnimeEndWait
+        crate::platform::rel(0x807D_4D48),
+        crate::platform::rel(0x807D_4BA4),
+        crate::platform::rel(0x8061_0E20),
+        crate::platform::rel(0x8082_3A08),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3A58),
+        crate::platform::rel(0x807D_4CC4), // dDateFile_c::StateID_InterruptSaveMarkExit
+        crate::platform::rel(0x807D_4D48),
+        crate::platform::rel(0x807D_4BC8),
+        crate::platform::rel(0x8061_0E20),
+        crate::platform::rel(0x8082_3A48),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3A98),
+        crate::platform::rel(0x807D_4CF0), // dDateFile_c::StateID_SelectCopyFileAnimeStart
+        crate::platform::rel(0x807D_4D48),
+        crate::platform::rel(0x807D_4BEC),
+        crate::platform::rel(0x8061_0E20),
+        crate::platform::rel(0x8082_3A88),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3AD8),
+        crate::platform::rel(0x807D_4D20), // dDateFile_c::StateID_OffAnimeEndWait
+        crate::platform::rel(0x807D_4D48),
+        crate::platform::rel(0x807D_4C10),
+        crate::platform::rel(0x8061_0E20),
+        crate::platform::rel(0x8082_3AC8),
+    );
+}
+
+/// Destroys one registered `dDateFile_c` state object.
+///
+/// # Original
+/// `FUN_80610e20`, `0x80610E20`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80610e20_FUN_80610e20.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_80610e20(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Renders the pressed controller button and its digit into the date-file panes.
+///
+/// # Original
+/// - Ghidra: `FUN_80610320` at `0x80610320` (488 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80610320_FUN_80610320.c`
+///
+/// # Arguments
+/// * `screen` - `dDateFile_c` screen; text objects `+0xDF8`/`+0xDFC` and
+///   `+0xE00`/`+0xE04`, pane pointers `+0xE18..+0xE28`.
+/// * `pad` - controller input object passed to `0x800CE350`/`0x800CE0B0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Scans buttons `8..0` for the first pressed one, formats that index into the
+/// `+0xDFC` text object and the masked face byte into `+0xE04`, then clears the
+/// visible bit of five panes and re-sets it for the pads whose byte `+2` has
+/// bits `0x02/0x04/0x08/0x10/0x20`.
+///
+/// # Safety
+/// `screen` and `pad` must be live; the five pane pointers must be non-null.
+///
+/// # Confidence
+/// high - the scan, both format calls and the five bit branches are literal;
+/// the button index meaning is `// inferred:` from the `8..0` loop.
+pub unsafe fn fn_80610320(screen: usize, pad: usize) {
+    let text_token = call0_ret(0x800C_DC60);
+
+    // observed: the loop stops at the highest index in `8..0` whose query is
+    // non-zero, leaving `count` at index + 1; no hit leaves it at 0.
+    let mut count = crate::platform::GuestLocal::<i32>::new( 9);
+    let mut index: i32 = 8;
+    loop {
+        if (abi_call3!(0x800C_E350, pad, index as u32, 1) & 0xFF) != 0 {
+            break;
+        }
+        index -= 1;
+        *count -= 1;
+        if index < 0 {
+            break;
+        }
+    }
+    let count_ptr = (count.as_ptr() as *const i32) as u32;
+    abi_call3!(
+        0x800B_3BE0,
+        count_ptr,
+        platform::read_u32(screen + 0xDFC),
+        1
+    );
+    abi_call5!(
+        0x800C_9A60,
+        platform::read_u32(screen + 0xDF8),
+        text_token,
+        0x32,
+        0xF,
+        0
+    );
+
+    let face = crate::platform::GuestLocal::new( abi_call2!(0x800C_E0B0, pad, 0) & 0xFF);
+    let face_ptr = (face.as_ptr() as *const u32) as u32;
+    abi_call4!(
+        0x800B_3B60,
+        face_ptr,
+        crate::platform::rel(0x807D_49D4u32),
+        platform::read_u32(screen + 0xE04),
+        1
+    );
+    abi_call5!(
+        0x800C_9A60,
+        platform::read_u32(screen + 0xE00),
+        text_token,
+        0x32,
+        0x12,
+        0
+    );
+
+    // observed: each of the five panes hides by clearing bit 0 of its `+0xBB`
+    // visibility byte.
+    let pane_offsets = [0xE18usize, 0xE1C, 0xE20, 0xE24, 0xE28];
+    for offset in pane_offsets {
+        let pane = platform::read_u32(screen + offset) as usize;
+        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    }
+    let pad_bits = [0x02u8, 0x04, 0x08, 0x10, 0x20];
+    for (slot, mask) in pad_bits.iter().enumerate() {
+        if platform::read_u8(pad + 2) & mask != 0 {
+            let pane = platform::read_u32(screen + pane_offsets[slot]) as usize;
+            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+        }
+    }
+}
+
+/// Refreshes the date-file screen's two pad-status flags and the matching panes.
+///
+/// Reads the current file index `+0xE44`, asks the save-file manager
+/// (`[0x8042A040]`) for the two per-file records through `0x800E0380` and
+/// `0x800E03B0`, and publishes bit 0 of each record's `+2` status byte into
+/// `+0xE4A`/`+0xE4B`. The `+0xE4B` branch stops the closed pane, starts
+/// animation `5`, pushes the `+0xE40` float into the channel at
+/// `[+0x1F8] + 0xC8`, starts animation `6` and reveals `+0xDEC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80610510` at `0x8061_0510` (460 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80610510_FUN_80610510.c`
+///
+/// # Arguments
+/// * `screen` - `dDateFile_c` screen; layout `+0x74`, channel owner `+0x1F8`,
+///   panes `+0xDEC`/`+0xDE4`/`+0xDE8`, text panes `+0xE10`/`+0xE14`, file index
+///   `+0xE44`, flags `+0xE4A`/`+0xE4B`/`+0xE4F`, scale `+0xE40`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the two flags and `+0xE4F`, optionally starts layout animations `5`
+/// and `6`, sets channel `+0xC8`, toggles bit 0 of five panes' `+0xBB` byte,
+/// writes two text rows through `0x800C9A60`, and renders the pressed button
+/// through [`fn_80610320`].
+///
+/// # Safety
+/// `screen`, the manager global `0x8042A040`, its two records and every pane
+/// pointer must be live.
+///
+/// # Confidence
+/// high - every offset, mask, animation id, text id and call is literal;
+/// `observed:` the `0x802DCD6C` prologue is the compiler register-save thunk
+/// (Ghidra prints `void`, the incoming `r3` is `screen`), and the record `+2`
+/// bit roles are `// inferred:` from [`fn_80610320`], which takes the same
+/// record as its pad argument.
+pub unsafe fn fn_80610510(screen: usize) {
+    let manager = platform::read_u32(0x8042_A040);
+    // observed: `lwz` + `extsb` sign-extends the low byte of the index word.
+    let index = platform::read_i32(screen + 0xE44) as i8 as u32;
+    let record_a = abi_call2!(0x800E_0380, manager, index) as usize;
+    let record_b = abi_call2!(0x800E_03B0, manager, index) as usize;
+    let token = call0_ret(0x800C_DC60);
+
+    platform::write_u8(screen + 0xE4F, 0);
+    let flag_a = platform::read_u8(record_a + 2) & 1 != 0;
+    let flag_b = platform::read_u8(record_b + 2) & 1 == 0;
+    platform::write_u8(screen + 0xE4A, flag_a as u8);
+    platform::write_u8(screen + 0xE4B, flag_b as u8);
+
+    if flag_b {
+        abi_call2!(0x800C_9380, screen + 0x74, 5);
+        let channel = platform::read_u32(screen + 0x1F8) as usize + 0xC8;
+        // unknown: 0x801637D0 copies one float into the channel object.
+        let set_float = crate::platform::guest_fn!(0x8016_37D0usize, fn(f32, u32));
+        set_float(
+            platform::read_f32(screen + 0xE40),
+            platform::read_u32(channel),
+        );
+        abi_call1!(0x8016_44D0, channel);
+        abi_call3!(0x800C_93D0, screen + 0x74, 6, 0);
+        let pane = platform::read_u32(screen + 0xDEC) as usize;
+        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+    } else {
+        let pane = platform::read_u32(screen + 0xDEC) as usize;
+        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+    }
+
+    if flag_a {
+        let pane = platform::read_u32(screen + 0xDE4) as usize;
+        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        let pane = platform::read_u32(screen + 0xDE8) as usize;
+        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+        abi_call5!(
+            0x800C_9A60,
+            platform::read_u32(screen + 0xE10),
+            token,
+            0x32,
+            0x11,
+            0
+        );
+        abi_call5!(
+            0x800C_9A60,
+            platform::read_u32(screen + 0xE14),
+            token,
+            0x32,
+            0x11,
+            0
+        );
+    } else {
+        let pane = platform::read_u32(screen + 0xDE4) as usize;
+        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+        let pane = platform::read_u32(screen + 0xDE8) as usize;
+        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        if flag_b {
+            fn_80610320(screen, record_b);
+        } else {
+            if platform::read_u8(record_a + 2) & 0x40 == 0 {
+                platform::write_u8(screen + 0xE4F, 1);
+            }
+            fn_80610320(screen, record_a);
+        }
+    }
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80610850` at `0x80610850` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80610850_FUN_80610850.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80610850` at `0x80610850` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80610850_FUN_80610850.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80610850(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80610880` at `0x80610880` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80610880_FUN_80610880.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80610880` at `0x80610880` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80610880_FUN_80610880.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80610880(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

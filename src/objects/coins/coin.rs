@@ -1,4 +1,4 @@
-//! `daEnCoin_c`: 22 functions.
+//! `daEnCoin_c`: 33 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1202,4 +1202,503 @@ pub unsafe fn fn_80a40ca0(this: usize) {
         // observed: the phase advances after the sine, so frame n uses n-1.
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((water - amplitude) + bob);
     }
+}
+
+
+// ===========================================================================
+// 7. Wave 4: state tables, constructors, and damage responders
+//
+// This section continues the same evidence-driven pass. The tables below were
+// deferred by waves 2 and 3 because they are mostly larger actors; each one
+// still has the same shape:
+//
+//   name object (0x8015F7C0) -> state vtable overwrite -> nine-word parameter
+//   copy -> push onto the global list (0x80A00160).
+//
+// `register_state` above implements that shape once. All the state names here
+// come from the engine's own `daEn<Class>_c::StateID_*` strings, so the class
+// labels are evidence, not guesses. Where the export truncates a name at 16
+// characters the comment keeps the truncation instead of inventing a suffix.
+//
+// The constructors follow the section-3 pattern: allocate, run the base actor
+// constructor, install the class vtable at `+0x060`, then initialise the
+// class-specific sub-objects. Three damage/animation responders close the
+// section; they are the functions that bind the `damage` animation clips to
+// the actor's model holders.
+// ===========================================================================
+
+/// Registers the sixteen `daEnCoin_c` states.
+///
+/// States in link order: `Move`, `WaitDown`, `Jump`, `Down`, `SwimDown`,
+/// `Swim`, `FiveBlockWai` (five-block wait), `FiveBlockMov` (five-block move),
+/// `DemoUp`, `EggBlock`, `BlockJump`, `BlockDownJum` (truncated block-down
+/// jump), `WaterStream`, `IceWait`, `EatOut`, `DieGoal`.
+///
+/// `EatOut` and `DieGoal` are the only states with a tenth callback word; the
+/// other fourteen share vtable `0x80B3F928` and callback `0x80A41DC0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a41180` at `0x80A41180` (3,124 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a41180_FUN_80a41180.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates sixteen `fState` records and link nodes, then pushes each onto the
+/// global list at `0x80B6E500`.
+///
+/// # Safety
+/// Writable BSS/data and readable parameter blocks/name strings.
+///
+/// # Confidence
+/// high - sixteen distinct `daEnCoin_c::StateID_*` strings in the export.
+pub unsafe fn register_coin_states() {
+    register_state(
+        crate::platform::rel(0x80B7_06D8),
+        crate::platform::rel(0x80B7_06E8),
+        crate::platform::rel(0x80B3_F708), // s__daEnCoin_c__StateID_Move_ + 1
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F4C8),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0718),
+        crate::platform::rel(0x80B7_0728),
+        crate::platform::rel(0x80B3_F724), // StateID_WaitDown
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F4EC),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0758),
+        crate::platform::rel(0x80B7_0768),
+        crate::platform::rel(0x80B3_F744), // StateID_Jump
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F510),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0798),
+        crate::platform::rel(0x80B7_07A8),
+        crate::platform::rel(0x80B3_F760), // StateID_Down
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F534),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_07D8),
+        crate::platform::rel(0x80B7_07E8),
+        crate::platform::rel(0x80B3_F77C), // StateID_SwimDown
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F558),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0818),
+        crate::platform::rel(0x80B7_0828),
+        crate::platform::rel(0x80B3_F79C), // StateID_Swim
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F57C),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0858),
+        crate::platform::rel(0x80B7_0868),
+        crate::platform::rel(0x80B3_F7B8), // StateID_FiveBlockWai
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F5A0),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0898),
+        crate::platform::rel(0x80B7_08A8),
+        crate::platform::rel(0x80B3_F7DC), // StateID_FiveBlockMov
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F5C4),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_08D8),
+        crate::platform::rel(0x80B7_08E8),
+        crate::platform::rel(0x80B3_F800), // StateID_DemoUp
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F5E8),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0918),
+        crate::platform::rel(0x80B7_0928),
+        crate::platform::rel(0x80B3_F81C), // StateID_EggBlock
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F60C),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0958),
+        crate::platform::rel(0x80B7_0968),
+        crate::platform::rel(0x80B3_F83C), // StateID_BlockJump
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F630),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0998),
+        crate::platform::rel(0x80B7_09A8),
+        crate::platform::rel(0x80B3_F85C), // StateID_BlockDownJum (truncated)
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F654),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_09D8),
+        crate::platform::rel(0x80B7_09E8),
+        crate::platform::rel(0x80B3_F880), // StateID_WaterStream
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F678),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0A18),
+        crate::platform::rel(0x80B7_0A28),
+        crate::platform::rel(0x80B3_F8A0), // StateID_IceWait
+        crate::platform::rel(0x80B3_F928),
+        crate::platform::rel(0x80B3_F69C),
+        crate::platform::rel(0x80A4_1DC0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0A58),
+        crate::platform::rel(0x80B7_0A64),
+        crate::platform::rel(0x80B3_F8BC), // StateID_EatOut
+        crate::platform::rel(0x80B3_F8F4),
+        crate::platform::rel(0x80B3_F6C0),
+        crate::platform::rel(0x80A4_1E20),
+        Some(call0_ret_u32(crate::platform::rel(0x80A4_1E90))),
+    );
+    register_state(
+        crate::platform::rel(0x80B7_0A98),
+        crate::platform::rel(0x80B7_0AA4),
+        crate::platform::rel(0x80B3_F8D8), // StateID_DieGoal
+        crate::platform::rel(0x80B3_F8F4),
+        crate::platform::rel(0x80B3_F6E4),
+        crate::platform::rel(0x80A4_1E20),
+        Some(call0_ret_u32(crate::platform::rel(0x80A4_1E80))),
+    );
+}
+
+/// Common `daEnCoin_c` state callback.
+///
+/// The Coin state table at `0x80A41180` registers this function for fourteen
+/// states; `EatOut` and `DieGoal` use [`fn_80a41e20`] instead. It calls the
+/// shared state initialiser `0x8015F800(state, 0)` and, when the mode argument
+/// is positive, the teardown hook `0x802B9280(state)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a41dc0` at `0x80A41DC0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a41dc0_FUN_80a41dc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `state` - state record passed by the registry drain.
+/// * `mode` - `-1` on registration/drain, positive when the state is removed.
+///
+/// # Returns
+/// `state`.
+///
+/// # Side effects
+/// May tear down the state object through `0x802B9280`.
+///
+/// # Safety
+/// `state` must be a constructed state object or zero.
+///
+/// # Confidence
+/// high - the table binds this address directly and both calls are explicit.
+pub unsafe fn fn_80a41dc0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(0x8015_F800, state as u32, 0);
+        if mode > 0 {
+            call1(0x802B_9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Walks up to five `+0x30` owner links until one reports ready, then recurses
+/// once on the next link.
+///
+/// Each step reads `owner = *(this + 0x30)`, calls virtual slot `+0x0C` on that
+/// owner, and returns the *previous* object when the call is non-zero. After
+/// five successful links the function recurses on the sixth owner instead of
+/// looping; the original nests five identical blocks.
+///
+/// # Original
+/// - Ghidra: `FUN_80a41f80` at `0x80A41F80` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a41f80_FUN_80a41f80.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - object with an owner pointer at `+0x30`.
+///
+/// # Returns
+/// The first object whose owner is ready, or the recursive result.
+///
+/// # Side effects
+/// None known; every call is a query.
+///
+/// # Safety
+/// Every `+0x30` link must point to a live object with a valid vtable.
+///
+/// # Confidence
+/// high - the five-step nesting and recursive tail are explicit.
+pub unsafe fn fn_80a41f80(actor: usize) -> usize {
+    let mut current = actor;
+    for _ in 0..5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+            return current;
+        }
+        current = owner;
+    }
+    fn_80a41f80(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Compares the part of an actor name after the last `:` with a supplied name.
+///
+/// `0x802E1C40` is the `strchr`-shaped helper: it finds `':'` and the code
+/// skips it. The same suffix is extracted from virtual slot `+0x20` on the
+/// actor, then `0x802E1AB4` (string compare) decides equality.
+///
+/// # Original
+/// - Ghidra: `FUN_80a42060` at `0x80A42060` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a42060_FUN_80a42060.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - object whose vtable `+0x20` returns a `char*` name.
+/// * `name` - comparison string.
+///
+/// # Returns
+/// `true` when both suffixes compare equal.
+///
+/// # Side effects
+/// None; only string reads and virtual dispatch.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the vtable valid.
+///
+/// # Confidence
+/// medium - the helper roles are inferred from the `':'` argument and the
+/// compare result; the export does not name either libc function.
+pub unsafe fn fn_80a42060(actor: usize, name: usize) -> bool {
+    let mut suffix = name;
+    let colon = call2(0x802E_1C40, suffix as u32, 0x3A) as usize;
+    if colon != 0 {
+        suffix = colon + 1;
+    }
+
+    let vtable = platform::read_u32(actor) as usize;
+    let own_name = call1(platform::read_u32(vtable + 0x20) as usize, actor as u32) as usize;
+    let own_colon = call2(0x802E_1C40, own_name as u32, 0x3A) as usize;
+    call2(0x802E_1AB4, (own_colon + 1) as u32, suffix as u32) == 0
+}
+
+/// Stores a new object handle at `+0xA54`.
+///
+/// The word is the handle that [`fn_80a404a0`] later resolves through
+/// `0x80162D00`; this setter is the only writer in the block.
+///
+/// # Original
+/// - Ghidra: `FUN_80a40f30` at `0x80A40F30` (8 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40f30_FUN_80a40f30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: the actor whose handle slot is written.
+/// - `handle`: the new object handle.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xA54`.
+///
+/// # Safety
+/// `actor` must be a writable actor.
+///
+/// # Confidence
+/// high - the single store is the whole body.
+pub unsafe fn fn_80a40f30(actor: usize, handle: u32) {
+    platform::write_u32(actor + 0xA54, handle);
+}
+
+/// Record teardown of the coin-family descriptor skeleton.
+///
+/// Clears the record's engine base through `0x8015F800` and, for a positive
+/// removal mode, releases the record with `0x802B9280`. The record itself is
+/// returned unchanged so the caller can keep chaining.
+///
+/// # Original
+/// - Ghidra: `FUN_80a41e20` at `0x80A41E20` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a41e20_FUN_80a41e20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the state record, or zero.
+/// - `mode`: `-1` on registration, positive when the record is removed.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// May run the engine clear and the record release.
+///
+/// # Safety
+/// `state` must be a constructed record or zero.
+///
+/// # Confidence
+/// high - the guard, both calls and the return are literal.
+pub unsafe fn fn_80a41e20(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Returns the first shared base-class state descriptor, `0x80357D34`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a41e80` at `0x80A41E80` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a41e80_FUN_80a41e80.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80357D34`.
+///
+/// # Safety
+/// Safe; the address is a link-time constant.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80a41e80() -> u32 {
+    W126_STATE_80357D34
+}
+
+/// Returns the shared `0x80358104` state descriptor.
+///
+/// This is the base-class record reused by the coin skeleton, not a class
+/// name; the coin block's producer returns the same `main.dol` word.
+///
+/// # Original
+/// - Ghidra: `FUN_80a41e90` at `0x80A41E90` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a41e90_FUN_80a41e90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80358104`.
+///
+/// # Safety
+/// Safe; the address is a link-time constant.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80a41e90() -> u32 {
+    DAT_80358104 as u32
+}
+
+/// First `0x802DCBFC` argument-swapping forwarder of the coin skeleton.
+///
+/// # Original
+/// - Ghidra: `FUN_80a42120` at `0x80A42120` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a42120_FUN_80a42120.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the deleting destructor.
+///
+/// # Confidence
+/// low - the reshuffle is literal; the hidden `r12` this-adjust is not
+/// modelled and neither word's role is established.
+pub unsafe fn fn_80a42120(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second `0x802DCBFC` forwarder, byte-identical to [`fn_80a42120`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a42150` at `0x80A42150` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a42150_FUN_80a42150.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the deleting destructor.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a42120`]; only the address differs.
+pub unsafe fn fn_80a42150(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
+}
+
+/// Emits the `0x191` object message with the caller's shape byte.
+///
+/// The shape occupies bits 12..19 of the flag word (`rlwinm r0,r4,12,12,19`,
+/// eight bits wide, not four) and bit 0..3 carry the literal `9`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a40fa0` at `0x80A40FA0` (28 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a40fa0_FUN_80a40fa0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `position`: the 12-byte position record, passed as the factory's third
+///   word (`r5`).
+/// - `slot`: the caller's sign-extended shape/slot byte (`r4`).
+///
+/// # Returns
+/// The factory's handle (`0` on failure).
+///
+/// # Side effects
+/// Tail-branches to `0x80064610(0x191, flags, position, 0, 0)`.
+///
+/// # Safety
+/// `position` must address a live record the factory may read.
+///
+/// # Confidence
+/// high - the flag construction, the kind and both zero arguments are literal;
+/// the kind's name comes from `docs/COVERAGE_WAVE77_ENEMIES.md`.
+pub unsafe fn fn_80a40fa0(position: usize, slot: i32) -> u32 {
+    // observed: `rlwinm r0,r4,12,12,19` == (byte & 0xFF) << 12, then `ori 9`.
+    let flags = ((slot as u32 & 0xFF) << 12) | 9;
+    call5(W140_FN_80064610, 0x191, flags, position as u32, 0, 0)
 }

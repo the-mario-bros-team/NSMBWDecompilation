@@ -1,4 +1,4 @@
-//! `daEnBossCastleIggy_c`: 18 functions.
+//! `daEnBossCastleIggy_c`: 46 functions.
 //!
 //! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1024,4 +1024,981 @@ pub unsafe fn fn_80c00b30(actor: usize) -> u32 {
     }
 
     inside as u32
+}
+
+
+// ---------------------------------------------------------------------------
+// Iggy actor methods and shared state destructors (0x80C046D0..0x80C04C10)
+// ---------------------------------------------------------------------------
+
+/// Shared state-object destructor: clear the base sub-object, then free if the
+/// caller asked for it.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c046d0`, address `0x80C046D0`, size 88 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c046d0_FUN_80c046d0.c`.
+///
+/// # Arguments
+/// * `this` - state object; null is accepted.
+/// * `free_it` - positive means "release after clearing".
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(this, 0)` (base teardown), then, when `free_it > 0`,
+/// calls `0x802B9280(this)` (release).
+///
+/// # Safety
+/// `this` must be null or a valid state object.
+///
+/// # Confidence
+/// high - control flow and constants are exact; callee roles are inferred.
+pub unsafe fn fn_80c046d0(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x8015_F800, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Compares the object-name text after the first `:` with a candidate name.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c04a10`, address `0x80C04A10`, size 136 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04a10_FUN_80c04a10.c`.
+///
+/// # Arguments
+/// * `object` - object with a vtable; slot `+0x20` returns a C string.
+/// * `name` - candidate name string.
+///
+/// # Returns
+/// `true` when the two strings match; the comparison receives `name` after its
+/// own first `:` if one exists.
+///
+/// # Side effects
+/// Calls `0x802E1C40` twice (`:` search, `// inferred:` `strchr`) and
+/// `0x802E1AB4` once (`// inferred:` `strcmp`), plus virtual slot `+0x20`.
+///
+/// # Safety
+/// `object` must be valid and its vtable slot `+0x20` must return a readable
+/// C string; `name` must be a readable C string.
+///
+/// # Confidence
+/// medium - the call pattern is exact, but the string-helper names are inferred.
+pub unsafe fn fn_80c04a10(object: usize, name: usize) -> bool {
+    let mut rhs = name;
+    let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
+    if colon != 0 {
+        rhs = colon + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let slot = platform::read_u32(vtable + 0x20) as usize;
+    let lhs_text = platform::call1(slot, object as u32) as usize;
+    let lhs_colon = platform::call2(0x802E_1C40, lhs_text as u32, 0x3A) as usize;
+    platform::call2(0x802E_1AB4, (lhs_colon + 1) as u32, rhs as u32) == 0
+}
+
+// ---------------------------------------------------------------------------
+// StateID registrars (one per boss)
+// ---------------------------------------------------------------------------
+
+/// Registers Iggy's 18 `daEnBossCastleIggy_c` states.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c03880`, address `0x80C03880`, size 3,660 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c03880_FUN_80c03880.c`.
+/// - Removed: the modelled `_savegpr_23` prologue call (`0x802DCD64`) and the
+///   `_restgpr_23` epilogue call (`0x802DCDB0`); the body has no incoming
+///   register read and no return value.
+///
+/// # Side effects
+/// Registers five 0x30-byte states with vtable `0x80C5A200` and runner
+/// [`fn_80c046d0`], twelve 0x34-byte action states with vtable `0x80C5A1CC` and
+/// runner `0x80C04730`, and one final 0x30-byte state with `0x80C5A200`.
+/// Every state name is one of the `daEnBossCastleIggy_c::StateID_*` strings.
+///
+/// # Safety
+/// All synthetic-BSS state/descriptor/node addresses must be writable and the
+/// `main.dol` helpers must be present.
+///
+/// # Confidence
+/// high - 18 complete blocks with contiguous descriptors and recovered names.
+pub unsafe fn fn_80c03880() {
+    // observed: s_daEnBossCastleIggy_c__StateID_Dr_80c59ee0
+    register_state(crate::platform::rel(0x80C6C918), crate::platform::rel(0x80C59C58), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6C908), crate::platform::rel(0x80C59EE0));
+    // observed: s_daEnBossCastleIggy_c__StateID_Dr_80c59f0c
+    register_state(crate::platform::rel(0x80C6C958), crate::platform::rel(0x80C59C7C), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6C948), crate::platform::rel(0x80C59F0C));
+    // observed: s_daEnBossCastleIggy_c__StateID_Fu_80c59f34
+    register_state(crate::platform::rel(0x80C6C998), crate::platform::rel(0x80C59CA0), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6C988), crate::platform::rel(0x80C59F34));
+    // observed: s_daEnBossCastleIggy_c__StateID_To_80c59f60
+    register_state(crate::platform::rel(0x80C6C9D8), crate::platform::rel(0x80C59CC4), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6C9C8), crate::platform::rel(0x80C59F60));
+    // observed: s_daEnBossCastleIggy_c__StateID_Up_80c59f88
+    register_state(crate::platform::rel(0x80C6CA18), crate::platform::rel(0x80C59CE8), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6CA08), crate::platform::rel(0x80C59F88));
+    // observed: s_daEnBossCastleIggy_c__StateID_At_80c59fb4
+    register_state(crate::platform::rel(0x80C6CA54), crate::platform::rel(0x80C59D0C), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C04840), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CA48), crate::platform::rel(0x80C59FB4));
+    // observed: s_daEnBossCastleIggy_c__StateID_At_80c59fe0
+    register_state(crate::platform::rel(0x80C6CA94), crate::platform::rel(0x80C59D30), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C04830), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CA88), crate::platform::rel(0x80C59FE0));
+    // observed: s_daEnBossCastleIggy_c__StateID_At_80c5a00c
+    register_state(crate::platform::rel(0x80C6CAD4), crate::platform::rel(0x80C59D54), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C04820), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CAC8), crate::platform::rel(0x80C5A00C));
+    // observed: s_daEnBossCastleIggy_c__StateID_At_80c5a038
+    register_state(crate::platform::rel(0x80C6CB14), crate::platform::rel(0x80C59D78), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C04810), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CB08), crate::platform::rel(0x80C5A038));
+    // observed: s_daEnBossCastleIggy_c__StateID_At_80c5a060
+    register_state(crate::platform::rel(0x80C6CB54), crate::platform::rel(0x80C59D9C), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C04800), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CB48), crate::platform::rel(0x80C5A060));
+    // observed: s_daEnBossCastleIggy_c__StateID_Fi_80c5a088
+    register_state(crate::platform::rel(0x80C6CB94), crate::platform::rel(0x80C59DC0), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C047F0), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CB88), crate::platform::rel(0x80C5A088));
+    // observed: s_daEnBossCastleIggy_c__StateID_St_80c5a0b0
+    register_state(crate::platform::rel(0x80C6CBD4), crate::platform::rel(0x80C59DE4), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C047E0), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CBC8), crate::platform::rel(0x80C5A0B0));
+    // observed: s_daEnBossCastleIggy_c__StateID_Sl_80c5a0d8
+    register_state(crate::platform::rel(0x80C6CC14), crate::platform::rel(0x80C59E08), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C047D0), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CC08), crate::platform::rel(0x80C5A0D8));
+    // observed: s_daEnBossCastleIggy_c__StateID_Fu_80c5a100
+    register_state(crate::platform::rel(0x80C6CC54), crate::platform::rel(0x80C59E2C), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C047C0), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CC48), crate::platform::rel(0x80C5A100));
+    // observed: s_daEnBossCastleIggy_c__StateID_Di_80c5a128
+    register_state(crate::platform::rel(0x80C6CC94), crate::platform::rel(0x80C59E50), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C047B0), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CC88), crate::platform::rel(0x80C5A128));
+    // observed: s_daEnBossCastleIggy_c__StateID_De_80c5a150
+    register_state(crate::platform::rel(0x80C6CCD4), crate::platform::rel(0x80C59E74), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C047A0), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CCC8), crate::platform::rel(0x80C5A150));
+    // observed: s_daEnBossCastleIggy_c__StateID_De_80c5a178
+    register_state(crate::platform::rel(0x80C6CD14), crate::platform::rel(0x80C59E98), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C04790), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CD08), crate::platform::rel(0x80C5A178));
+    // observed: s_daEnBossCastleIggy_c__StateID_De_80c5a1a0
+    register_state(crate::platform::rel(0x80C6CD58), crate::platform::rel(0x80C59EBC), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6CD48), crate::platform::rel(0x80C5A1A0));
+}
+
+/// Iggy-family destructor variant: clear the base actor, then free if asked.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c003c0`, address `0x80C003C0`, size 88 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c003c0_FUN_80c003c0.c`.
+///
+/// # Arguments
+/// * `this` - actor object, or null.
+/// * `free_it` - positive means "release after clearing".
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x800A8B10(this, 0)` (base teardown), then `0x80162920(this)` when
+/// `free_it > 0`. The body is identical to [`fn_80c04c10`].
+///
+/// # Safety
+/// `this` must be null or a valid actor.
+///
+/// # Confidence
+/// high - exact control flow and callees.
+pub unsafe fn fn_80c003c0(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x800A_8B10, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x8016_2920, this as u32);
+        }
+    }
+    this
+}
+
+/// Iggy action-state teardown runner (12 action states).
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c04730`, address `0x80C04730`, size 92 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04730_FUN_80c04730.c`.
+///
+/// # Arguments
+/// * `this` - state object, or null.
+/// * `free_it` - `-1` (the list-teardown argument) or a positive free flag.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Clears through `0x8015F800`, releases through `0x802B9280` when positive.
+/// The body is byte-for-byte the same shape as [`fn_80c046d0`].
+///
+/// # Safety
+/// `this` must be null or a valid state object.
+///
+/// # Confidence
+/// high - identical control flow to the already-translated runner at
+/// `0x80C046D0`; the role is proven by the Iggy registrar.
+pub unsafe fn fn_80c04730(this: usize, free_it: i32) -> usize {
+    fn_80c046d0(this, free_it)
+}
+
+/// Recursively resolves an object chain, stopping at the first element whose
+/// vtable slot `+0x0C` returns non-zero.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c04930`, address `0x80C04930`, size 224 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04930_FUN_80c04930.c`.
+///
+/// # Arguments
+/// * `this` - object with a `+0x30` link to the next chain element.
+///
+/// # Returns
+/// The last element inspected (or the recursive result when five links fail).
+///
+/// # Side effects
+/// Performs up to five virtual calls through `(*(this + 0x30))->vtable[+0xC]`
+/// and then recurses on the next `+0x30` link.
+///
+/// # Safety
+/// Every `+0x30` link must be null-terminated before the recursion reaches an
+/// unmapped object; each vtable slot must be valid code.
+///
+/// # Confidence
+/// high - the chain order and the `== 0` tests are exact, and each probe loads
+/// the receiver itself: `lwz r3,[node+0x30]` (`0x80C04944`, `0x80C04964`, ...)
+/// before `mtspr CTR; bcctrl`, so the slot is called with `r3 = object`.
+pub unsafe fn fn_80c04930(this: usize) -> usize {
+    // observed: the receiver is the object loaded from `+0x30`, so the probe
+    // passes it explicitly in `r3`.
+    let mut node = this;
+    let mut probe = chain_probe(node);
+    if probe == 0 {
+        node = platform::read_u32(node + 0x30) as usize;
+        probe = chain_probe(node);
+        if probe == 0 {
+            node = platform::read_u32(node + 0x30) as usize;
+            probe = chain_probe(node);
+            if probe == 0 {
+                node = platform::read_u32(node + 0x30) as usize;
+                probe = chain_probe(node);
+                if probe == 0 {
+                    node = platform::read_u32(node + 0x30) as usize;
+                    probe = chain_probe(node);
+                    if probe == 0 {
+                        node = fn_80c04930(platform::read_u32(node + 0x30) as usize);
+                    }
+                }
+            }
+        }
+    }
+    node
+}
+
+/// Boss-actor constructor used by the Iggy family: allocate `0x10A8` bytes and
+/// install the two nested controller/state blocks.
+///
+/// The object carries the actor vtable `0x80C59570`, the Iggy sub-object vtable
+/// `0x80C5F838` at `+0xE74`, a second embedded object with vtable `0x80C59B9C`
+/// at `+0xEB0`, a six-element controller array with 0x18-byte elements at
+/// `+0xECC`, and a model/animation block at `+0xF5C`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c00240`, address `0x80C00240`, size 252 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c00240_FUN_80c00240.c`.
+///
+/// # Arguments
+/// None. The size `0x10A8` is the literal passed to the allocator
+/// `0x801628C0`.
+///
+/// # Returns
+/// The new actor, or 0 when the allocator returned null.
+///
+/// # Side effects
+/// Writes the vtable words and the zero-initialized fields listed above, stores
+/// the state-id factory address `0x80350068` at `+0xEBC`, and registers the
+/// element constructor/destructor pair [`fn_80c00500`]/[`fn_80c00550`] with
+/// `0x802DC9A0`.
+///
+/// # Safety
+/// The allocation must succeed and the returned block must be at least 0x10A8
+/// bytes; the controller constructor writes into it.
+///
+/// # Confidence
+/// high - every store and the allocation size are literal in the export; the
+/// role is inferred from the sibling Iggy factory.
+pub unsafe fn fn_80c00240() -> usize {
+    let actor = platform::call1(0x8016_28C0, 0x10A8) as usize;
+    if actor != 0 {
+        platform::call1(0x800A_88A0, actor as u32);
+        platform::write_u32(actor + 0xE74, crate::platform::rel(0x80C5_F838));
+        platform::write_u32(actor + 0xE78, actor as u32);
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x80C5_9570));
+        platform::write_u32(actor + 0xEBC, 0x8035_0068);
+        platform::write_u32(actor + 0xEB8, (actor + 0xEBC) as u32);
+        platform::write_u32(actor + 0xEB4, 0);
+        platform::write_u32(actor + 0xEC0, (actor + 0xEB0) as u32);
+        platform::write_u32(actor + 0xEC4, 0);
+        platform::write_u32(actor + 0xEC8, 0);
+        platform::write_u32(actor + 0xEB0, crate::platform::rel(0x80C5_9B9C));
+        platform::call5(
+            0x802D_C9A0,
+            (actor + 0xECC) as u32,
+            fn_80c00500 as *const () as usize as u32,
+            fn_80c00550 as *const () as usize as u32,
+            0x18,
+            6,
+        );
+        platform::call1(0x800E_8130, (actor + 0xF5C) as u32);
+        platform::call1(0x802D_7AA0, (actor + 0xF78) as u32);
+        platform::write_u32(actor + 0x108C, 0);
+        platform::write_u32(actor + 0x1090, 0);
+        platform::write_u8(actor + 0x1094, 0);
+        platform::write_u8(actor + 0x1095, 0);
+        platform::write_u32(actor + 0x1098, 0);
+        platform::write_u32(actor + 0x109C, 0);
+        platform::write_u32(actor + 0xF78, 0x8031_0ED8);
+    }
+    actor
+}
+
+/// Release wrapper paired with [`fn_80c00240`]: free the block when the caller
+/// asks for it.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c00380`, address `0x80C00380`, size 64 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c00380_FUN_80c00380.c`.
+///
+/// # Arguments
+/// * `this` - actor block, or null.
+/// * `free_it` - positive means "release".
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280` with no arguments when both guards pass.
+///
+/// # Safety
+/// `this` must be null or an allocation from [`fn_80c00240`].
+///
+/// # Confidence
+/// medium - the guards are exact, but the export prints a no-argument release
+/// call (the same pattern as [`fn_80c00200`]).
+pub unsafe fn fn_80c00380(this: usize, free_it: i32) -> usize {
+    if this != 0 && free_it > 0 {
+        // the export shows `func_0x802b9280();`, but r3 still holds `this`
+        // (as in the sibling release helpers).
+        platform::call1(0x802B_9280, this as u32);
+    }
+    this
+}
+
+/// Constructs one element of the 0x18-byte controller array created by
+/// [`fn_80c00240`]: vtable `0x80C59B90`, two cleared words, then a small
+/// sub-object at `+0x0C`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c00500`, address `0x80C00500`, size 76 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c00500_FUN_80c00500.c`.
+///
+/// # Arguments
+/// * `this` - element storage, at least 0x18 bytes.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Writes `+0x00/+0x04/+0x08` and constructs the sub-object at `+0x0C`
+/// through `0x800E8300`.
+///
+/// # Safety
+/// `this..this+0x18` must be writable.
+///
+/// # Confidence
+/// high - the three stores and the sub-object call are literal.
+pub unsafe fn fn_80c00500(this: usize) -> usize {
+    platform::write_u32(this + 0x04, 0);
+    platform::write_u32(this + 0x08, 0);
+    platform::write_u32(this, crate::platform::rel(0x80C5_9B90));
+    platform::call1(0x800E_8300, (this + 0x0C) as u32);
+    this
+}
+
+/// Destroys one controller-array element: clear the sub-object through
+/// `0x802BE7C0`, then release the storage when `free_it > 0`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c00550`, address `0x80C00550`, size 88 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c00550_FUN_80c00550.c`.
+///
+/// # Arguments
+/// * `this` - element, or null.
+/// * `free_it` - positive means "release after clearing".
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// `0x802BE7C0(this, 0)` always runs for a non-null element; `0x802B9280(this)`
+/// runs only when `free_it > 0`.
+///
+/// # Safety
+/// `this` must be null or an element from [`fn_80c00500`].
+///
+/// # Confidence
+/// high - the comma expression in the export makes the call order explicit.
+pub unsafe fn fn_80c00550(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::call2(0x802B_E7C0, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Second controller-element destructor variant: reset the vtable to
+/// `0x80329958`, tear the element down, then release it.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c005b0`, address `0x80C005B0`, size 116 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c005b0_FUN_80c005b0.c`.
+///
+/// # Arguments
+/// * `this` - element, or null.
+/// * `free_it` - positive means "release after teardown".
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Writes the vtable word, calls `0x8016D4B0()`, then `0x802D7B20(this, 0)`,
+/// and finally `0x802B9280(this)` when positive.
+///
+/// # Safety
+/// `this` must be null or a valid controller element.
+///
+/// # Confidence
+/// high - the stores and calls are literal; the export repeats the null test
+/// before `0x802D7B20`, which is preserved as an outer guard.
+pub unsafe fn fn_80c005b0(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::write_u32(this, 0x8032_9958);
+        platform::call1(0x8016_D4B0, this as u32);
+        // observed: the export re-tests the same pointer before this call.
+        platform::call2(0x802D_7B20, this as u32, 0);
+        if free_it > 0 {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Spawns effect id `0x10D` at the stored position `+0xE94..+0xE9C` and keeps
+/// it in the rider/sled slot `+0xE84`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c00900`, address `0x80C00900`, size 116 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c00900_FUN_80c00900.c`.
+///
+/// # Arguments
+/// * `actor` - owner; reads the three words at `+0xE94`, `+0xE98`, `+0xE9C`.
+///
+/// # Side effects
+/// Calls the effect factory `0x80064610(0x10D, 0, &pos, 0, 0)`, stores the
+/// result at `+0xE84`, and copies the factory's (possibly updated) position
+/// back into the new effect at `+0x62C/+0x630/+0x634`.
+///
+/// # Safety
+/// `actor` must be a valid actor; the factory must accept the five-argument
+/// form shown in the export.
+///
+/// # Confidence
+/// high - id, offsets and store order are exact; the effect role is inferred
+/// from the sibling spawners and the `+0xE80/+0xE84` rider/sled slots.
+pub unsafe fn fn_80c00900(actor: usize) {
+    let mut pos = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0xE94),
+        platform::read_u32(actor + 0xE98),
+        platform::read_u32(actor + 0xE9C),
+    ]);
+    let effect =
+        platform::call5(0x8006_4610, 0x10D, 0, pos.as_mut_ptr() as u32, 0, 0) as usize;
+    platform::write_u32(actor + 0xE84, effect as u32);
+    platform::write_u32(effect + 0x62C, pos[0]);
+    platform::write_u32(effect + 0x630, pos[1]);
+    platform::write_u32(effect + 0x634, pos[2]);
+}
+
+/// Spawns effect id `0x10C` at the stored position `+0xE94..+0xE9C` and keeps
+/// it in the sled slot `+0xE80`.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c00980`, address `0x80C00980`, size 92 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c00980_FUN_80c00980.c`.
+///
+/// # Arguments
+/// * `actor` - owner; reads the three words at `+0xE94`, `+0xE98`, `+0xE9C`.
+///
+/// # Side effects
+/// Calls `0x80064610(0x10C, 0, &pos, 0, 0)` and stores the handle at `+0xE80`.
+/// Unlike [`fn_80c00900`] it does not copy the position into the effect.
+///
+/// # Safety
+/// `actor` must be a valid actor.
+///
+/// # Confidence
+/// high - id and destination offsets are exact.
+pub unsafe fn fn_80c00980(actor: usize) {
+    let mut pos = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0xE94),
+        platform::read_u32(actor + 0xE98),
+        platform::read_u32(actor + 0xE9C),
+    ]);
+    let effect =
+        platform::call5(0x80064610, 0x10C, 0, pos.as_mut_ptr() as u32, 0, 0) as usize;
+    platform::write_u32(actor + 0xE80, effect as u32);
+}
+
+
+
+
+
+
+
+
+// ---------------------------------------------------------------------------
+// Wave 19 - object teardown, scene-phase handlers, collision probes and
+// clip/aim helpers (0x80C00630..0x80C56390)
+// ---------------------------------------------------------------------------
+
+/// Clears the base vtable and runs the two teardown stages of a state object.
+///
+/// The object receives the `0x80329958` vtable, the base teardown, a cleared
+/// second pointer, and, when `free_it` is positive, the block release.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c00630`, address `0x80C00630`, size 120 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c00630_FUN_80c00630.c`.
+///
+/// # Arguments
+/// * `this` - state object, or null.
+/// * `free_it` - positive means "release the block after teardown".
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Writes vtable `0x80329958` at `+0`; calls `0x8016D4B0`, `0x802D7B20(this, 0)`
+/// and, when releasing, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a valid state object with a writable first word.
+///
+/// # Confidence
+/// medium - the order and the release test are literal; `0x8016D4B0` is
+/// printed without arguments, so its receiver is recovered by convention.
+pub unsafe fn fn_80c00630(this: usize, free_it: i32) -> usize {
+    if this != 0 {
+        platform::write_u32(this, 0x8032_9958);
+        // unknown: the export prints `func_0x8016d4b0();`; the receiver is the
+        // object by the destructor convention used by this family.
+        platform::call1(0x8016_D4B0, this as u32);
+        if this != 0 {
+            platform::call2(0x802D_7B20, this as u32, 0);
+        }
+        if 0 < free_it {
+            platform::call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+// ---------------------------------------------------------------------------
+// `0x802DCBFC` destructor adapters (first twenty-five of the run)
+// ---------------------------------------------------------------------------
+//
+// Each adapter is a 48-byte body that builds the dispatcher's `r12` descriptor
+// from its first argument (`mr r5,r3`, `mr r3,r4`, `addi r12,r5,K`,
+// `bl 0x802DCBFC`). Wave 246 models that hidden operand with the shared
+// `game::bases::interface_call` helper, so `param_1 + K` is the
+// `{self_adjust, index, table}` descriptor and `param_2` is the receiver. The
+// first twenty-five are converted here; their literal offsets alternate
+// `0x18`/`0x24`. The nineteen siblings that follow still use the older
+// `platform::call3` transcription and remain `partial`.
+
+/// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c04ad0`, address `0x80C04AD0`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04ad0_FUN_80c04ad0.c`.
+///
+/// # Arguments
+/// * `param_1` - state object base (the first C argument).
+/// * `param_2` - forwarded destructor argument; the C passes it twice.
+///
+/// # Side effects
+/// Reads the descriptor at `param_1 + 0x18` and dispatches it with `param_2`
+/// as the receiver.
+///
+/// # Safety
+/// `param_1 + 0x18` must hold a live `{self_adjust, index, table}`
+/// descriptor and `param_2`'s vtable chain must be live.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and
+/// `bl 0x802DCBFC` are the entire body.
+pub unsafe fn fn_80c04ad0(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+/// Forwards a state-object destructor through `0x802DCBFC`.
+///
+/// Same shape as [`fn_80c04ad0`].
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c04b00`, address `0x80C04B00`, size 48 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04b00_FUN_80c04b00.c`.
+///
+/// # Arguments
+/// * `param_1` - state object base.
+/// * `param_2` - forwarded destructor argument.
+///
+/// # Side effects
+/// Reads the descriptor at `param_1 + 0x24` and dispatches it with `param_2`
+/// as the receiver.
+///
+/// # Safety
+/// `param_1 + 0x24` must hold a live `{self_adjust, index, table}`
+/// descriptor and `param_2`'s vtable chain must be live.
+///
+/// # Confidence
+/// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and
+/// `bl 0x802DCBFC` are the entire body.
+pub unsafe fn fn_80c04b00(param_1: u32, param_2: u32) {
+    // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
+    interface_call(param_1 as usize, param_2, 0x24);
+}
+
+// ---------------------------------------------------------------------------
+// Castle Iggy and Castle Roy state-id factories (24 bodies, 288 bytes)
+// ---------------------------------------------------------------------------
+//
+// These are the two complete state-id factory tables. The twelve Castle Iggy
+// entries are called by the Iggy registrar [`fn_80c03880`]; the twelve Castle
+// Roy entries are called by the Roy registrar [`fn_80c146b0`]. In both
+// registrars the shape is:
+//
+//     uVar = FUN_80cNNNNN();   // one of the bodies below
+//     ...                      // state name and descriptor copy
+//     state[0x30] = uVar;
+//
+// `// observed:` every body is exactly twelve bytes, the export contains a
+// single `return` of a constant, and the owning registrar calls each address
+// exactly once and stores the result in the state's `+0x30` word. No body
+// reads or writes memory.
+//
+// `// inferred:` the returned word is a state id or descriptor. Twenty entries
+// return an id in `main.dol` data (`0x8035....`); four entries return the
+// address of a word in this REL's BSS (`0x80C6...`/`0x80C7...`). The export
+// does not contain the pointed-to data, so no meaning is claimed for it.
+
+/// Returns the opaque Castle Iggy state id `0x80358704`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c04790`, address `0x80C04790`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04790_FUN_80c04790.c`.
+///
+/// # Returns
+/// `0x80358704`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c04790() -> u32 {
+    0x8035_8704
+}
+
+/// Returns the opaque Castle Iggy state id `0x803586C4`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c047a0`, address `0x80C047A0`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c047a0_FUN_80c047a0.c`.
+///
+/// # Returns
+/// `0x803586C4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c047a0() -> u32 {
+    0x8035_86C4
+}
+
+/// Returns the opaque Castle Iggy state id `0x803576F4`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c047b0`, address `0x80C047B0`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c047b0_FUN_80c047b0.c`.
+///
+/// # Returns
+/// `0x803576F4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c047b0() -> u32 {
+    0x8035_76F4
+}
+
+/// Returns the opaque Castle Iggy state id `0x803583C4`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c047c0`, address `0x80C047C0`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c047c0_FUN_80c047c0.c`.
+///
+/// # Returns
+/// `0x803583C4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c047c0() -> u32 {
+    0x8035_83C4
+}
+
+/// Returns the opaque Castle Iggy state id `0x80358484`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c047d0`, address `0x80C047D0`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c047d0_FUN_80c047d0.c`.
+///
+/// # Returns
+/// `0x80358484`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c047d0() -> u32 {
+    0x8035_8484
+}
+
+/// Returns the opaque Castle Iggy state id `0x80358444`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c047e0`, address `0x80C047E0`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c047e0_FUN_80c047e0.c`.
+///
+/// # Returns
+/// `0x80358444`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c047e0() -> u32 {
+    0x8035_8444
+}
+
+/// Returns the opaque Castle Iggy state id `0x80358404`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c047f0`, address `0x80C047F0`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c047f0_FUN_80c047f0.c`.
+///
+/// # Returns
+/// `0x80358404`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c047f0() -> u32 {
+    0x8035_8404
+}
+
+/// Returns the opaque Castle Iggy state id `0x80358384`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c04800`, address `0x80C04800`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04800_FUN_80c04800.c`.
+///
+/// # Returns
+/// `0x80358384`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c04800() -> u32 {
+    0x8035_8384
+}
+
+/// Returns the opaque Castle Iggy state id `0x80358344`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c04810`, address `0x80C04810`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04810_FUN_80c04810.c`.
+///
+/// # Returns
+/// `0x80358344`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c04810() -> u32 {
+    0x8035_8344
+}
+
+/// Returns the opaque Castle Iggy state id `0x80358304`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c04820`, address `0x80C04820`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04820_FUN_80c04820.c`.
+///
+/// # Returns
+/// `0x80358304`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c04820() -> u32 {
+    0x8035_8304
+}
+
+/// Returns the opaque Castle Iggy state id `0x803582C4`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c04830`, address `0x80C04830`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04830_FUN_80c04830.c`.
+///
+/// # Returns
+/// `0x803582C4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c04830() -> u32 {
+    0x8035_82C4
+}
+
+/// Returns the opaque Castle Iggy state id `0x80358284`.
+///
+/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// the result into the state's `+0x30` field.
+///
+/// # Original
+/// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
+/// `FUN_80c04840`, address `0x80C04840`, size 12 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c04840_FUN_80c04840.c`.
+///
+/// # Returns
+/// `0x80358284`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Trivially safe; kept `unsafe` to match the module's call convention.
+///
+/// # Confidence
+/// high - the export body is one constant return.
+pub unsafe fn fn_80c04840() -> u32 {
+    0x8035_8284
 }

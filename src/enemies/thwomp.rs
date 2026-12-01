@@ -1,4 +1,4 @@
-//! `daEnDosun_c`: 10 functions.
+//! `daEnDosun_c`: 18 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -606,4 +606,232 @@ pub unsafe fn fn_80a53850(this: usize) {
         // `+4` word and is not printed by the export.
         call3_f64(0x8006_5DC0, scale as f64, this as u32, base as u32);
     }
+}
+
+
+/// First deleting destructor of the skeleton in front of the `jugem` actor.
+///
+/// Same guard/teardown shape as [`fn_80a50430`]: `0x8015F800(state, 0)` and,
+/// for a positive `mode`, the storage release `0x802B9280`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a54c00` at `0x80A54C00` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a54c00_FUN_80a54c00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the descriptor object being destroyed; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - the guard and both calls are literal.
+pub unsafe fn fn_80a54c00(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Second deleting destructor of the same skeleton, 4 bytes longer.
+///
+/// The printed body is identical to [`fn_80a54c00`]; the size difference is
+/// alignment padding.
+///
+/// # Original
+/// - Ghidra: `FUN_80a54c60` at `0x80A54C60` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a54c60_FUN_80a54c60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the descriptor object being destroyed; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a live object of this class.
+///
+/// # Confidence
+/// high - same literal sequence as [`fn_80a54c00`].
+pub unsafe fn fn_80a54c60(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Returns the state descriptor `0x80358004`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a54cc0` at `0x80A54CC0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a54cc0_FUN_80a54cc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80358004`, the same word on every call.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80a54cc0() -> u32 {
+    W91_STATE_80358004
+}
+
+/// Returns the first shared base-class state descriptor `0x80357BF4`.
+///
+/// The same word comes back from [`fn_80a4c8a0`] and [`fn_80a4c8b0`]'s sibling
+/// skeleton, so it names no individual class.
+///
+/// # Original
+/// - Ghidra: `FUN_80a54cd0` at `0x80A54CD0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a54cd0_FUN_80a54cd0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80357BF4`, the same word on every call.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return value is the whole body.
+pub unsafe fn fn_80a54cd0() -> u32 {
+    W77_STATE_80357BF4
+}
+
+/// Walks the `+0x30` owner chain of the `jugem` skeleton.
+///
+/// Five unrolled steps invoking the `+0xC` slot of `owner = *(object + 0x30)`,
+/// then a recursive call on the sixth owner. Same algorithm as
+/// [`fn_80a50580`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a54dc0` at `0x80A54DC0` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a54dc0_FUN_80a54dc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: first object of the chain.
+///
+/// # Returns
+/// The last object whose owner still reported zero, or the recursive result.
+///
+/// # Side effects
+/// Invokes the `+0xC` predicate of every owner visited.
+///
+/// # Safety
+/// Every owner and its vtable must be valid until the walk leaves it.
+///
+/// # Confidence
+/// medium - the five steps and the recursion are literal; the slot argument is
+/// inferred from the live `r3`.
+pub unsafe fn fn_80a54dc0(object: usize) -> usize {
+    let mut current = object;
+    let mut step = 0;
+    while step < 5 {
+        let owner = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(owner) as usize;
+        // inferred: the +0xC slot takes the owner in r3.
+        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+            return current;
+        }
+        current = owner;
+        step += 1;
+    }
+    fn_80a54dc0(platform::read_u32(current + 0x30) as usize)
+}
+
+/// Compares the `jugem` skeleton object's `:`-suffixed name with a candidate.
+///
+/// Same trim-then-compare shape as [`fn_80a50660`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a54ea0` at `0x80A54EA0` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a54ea0_FUN_80a54ea0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: object whose `+0x20` vtable slot supplies its name.
+/// - `name`: candidate `char*`.
+///
+/// # Returns
+/// `true` when the two suffixes compare equal.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and the object's vtable valid.
+///
+/// # Confidence
+/// medium - the shape is literal; the callee roles are inferred.
+pub unsafe fn fn_80a54ea0(object: usize, name: usize) -> bool {
+    let mut suffix = name;
+    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    if colon != 0 {
+        suffix = colon as usize + 1;
+    }
+
+    let vtable = platform::read_u32(object) as usize;
+    let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
+    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+
+    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+}
+
+/// First argument-swapping forwarder of the `jugem` skeleton.
+///
+/// # Original
+/// - Ghidra: `FUN_80a54f60` at `0x80A54F60` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a54f60_FUN_80a54f60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - only the argument reshuffle is certain.
+pub unsafe fn fn_80a54f60(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second forwarder of the `jugem` skeleton, identical to [`fn_80a54f60`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a54f90` at `0x80A54F90` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a54f90_FUN_80a54f90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a54f60`].
+pub unsafe fn fn_80a54f90(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

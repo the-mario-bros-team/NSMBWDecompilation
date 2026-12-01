@@ -1,4 +1,4 @@
-//! `daWaterAllRail_c`: 3 functions.
+//! `daWaterAllRail_c`: 19 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -102,4 +102,670 @@ pub unsafe fn fn_80754870(actor: usize) {
     fn_807545c0(platform::read_f32(actor + 0x1A498) + delta, actor);
     let phase = platform::read_u16(actor + 0x1A4B8).wrapping_add(1) & 0x7F;
     platform::write_u16(actor + 0x1A4B8, phase);
+}
+
+
+/// Registers the three `daWaterAllRail_c` states.
+///
+/// `StateID_Search`, `StateID_RailMo...` and `StateID_RailEn...` share the
+/// state vtable `0x80813480`, the destructor `0x80754CB0`, and the parameter
+/// blocks at `0x808133A0`, `0x808133C4`, `0x808133E8`.
+///
+/// # Original
+/// `FUN_80754A30`, `0x80754A30`, 636 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80754a30_FUN_80754a30.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds and links three state-name objects; the save/restore thunk is
+/// omitted.
+///
+/// # Safety
+/// The REL data and BSS descriptors must be readable/writable; run once.
+///
+/// # Confidence
+/// high - every name, descriptor and parameter address is explicit.
+pub unsafe fn fn_80754a30() {
+    register_state_desc(
+        crate::platform::rel(0x8083_2050),
+        crate::platform::rel(0x8081_340C),
+        crate::platform::rel(0x8081_3480),
+        crate::platform::rel(0x8081_33A0),
+        crate::platform::rel(0x8075_4CB0),
+        crate::platform::rel(0x8083_2040),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_2090),
+        crate::platform::rel(0x8081_3438),
+        crate::platform::rel(0x8081_3480),
+        crate::platform::rel(0x8081_33C4),
+        crate::platform::rel(0x8075_4CB0),
+        crate::platform::rel(0x8083_2080),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_20D0),
+        crate::platform::rel(0x8081_345C),
+        crate::platform::rel(0x8081_3480),
+        crate::platform::rel(0x8081_33E8),
+        crate::platform::rel(0x8075_4CB0),
+        crate::platform::rel(0x8083_20C0),
+    );
+}
+
+/// Destroys one registered `daWaterAllRail_c` state object.
+///
+/// # Original
+/// `FUN_80754CB0`, `0x80754CB0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80754cb0_FUN_80754cb0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_80754cb0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Constructs the large `daWaterXinfinitMove_c` actor (`0x1A4C0` bytes).
+///
+/// Same layout as the `daWaterMove_c` constructor but with size `0x1A4C0` and
+/// class vtable `0x80813240`; the containment and array constructors are
+/// identical.
+///
+/// # Original
+/// `FUN_807540E0`, `0x807540E0`, 420 bytes,
+/// `work/ghidra/rel-d_basesNP/export/807540e0_FUN_807540e0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the C signature is `void`.
+///
+/// # Side effects
+/// Allocates `0x1A4C0` bytes and fills the object through `+0xD818`. The
+/// `0x802DCD70`/`0x802DCDBC` save/restore thunk is omitted.
+///
+/// # Safety
+/// The allocator and all called constructors must be initialised.
+///
+/// # Confidence
+/// medium - the body is explicit; the class name is `// inferred:` from the
+/// `daWaterXinfinitMove_c` state table.
+pub unsafe fn fn_807540e0() {
+    let actor = abi_call1!(0x8016_28C0, 0x1A4C0) as usize;
+    if actor != 0 {
+        // observed: Ghidra drops the `this` argument of 0x80066FC0.
+        abi_call1!(0x8006_6FC0, actor);
+        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_3240));
+        abi_call1!(0x8006_9020, actor + 0x3D0);
+        platform::write_u32(actor + 0x3EC, 0);
+        abi_call1!(0x8016_9CD0, actor + 0x3F0);
+        abi_call1!(0x8016_9CD0, actor + 0x430);
+        platform::write_u32(actor + 0x470, 0x8032_95D8);
+        platform::write_u32(actor + 0x474, 0);
+        platform::write_u32(actor + 0x478, 0);
+        abi_call1!(0x8016_A5E0, actor + 0x47C);
+        platform::write_u32(actor + 0x470, 0x8032_9578);
+        platform::write_u32(actor + 0x498, 0);
+        platform::write_u32(actor + 0x49C, 0x8032_95D8);
+        platform::write_u32(actor + 0x4A0, 0);
+        platform::write_u32(actor + 0x4A4, 0);
+        abi_call1!(0x8016_A5E0, actor + 0x4A8);
+        platform::write_u32(actor + 0x49C, 0x8032_9578);
+        platform::write_u32(actor + 0x4C4, 0);
+        abi_call1!(0x8006_9020, actor + 0x514);
+        abi_call1!(0x8006_9020, actor + 0x530);
+        platform::write_u32(actor + 0x54C, 0);
+        platform::write_u32(actor + 0x550, 0);
+        abi_call1!(0x8016_A010, actor + 0x554);
+        platform::write_u32(actor + 0x554, crate::platform::rel(0x807E_35A8));
+        // unknown: 0x80601CD0 is the element constructor used by the array
+        // builder 0x802DC9A0; the counts/sizes are explicit.
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0x59C,
+            crate::platform::rel(0x8060_1E60u32),
+            crate::platform::rel(0x8060_1CD0u32),
+            0x0C,
+            0x1130
+        );
+        platform::write_u32(actor + 0xD3DC, 0xFFFF_FFFF);
+        platform::write_u32(actor + 0xD3E0, 0xFF);
+        abi_call1!(0x8016_A010, actor + 0xD3F0);
+        platform::write_u32(actor + 0xD3F0, crate::platform::rel(0x807E_35C8));
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0xD578,
+            crate::platform::rel(0x8060_1E60u32),
+            crate::platform::rel(0x8060_1CD0u32),
+            0x0C,
+            0x14
+        );
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0xD6E0,
+            crate::platform::rel(0x8064_6D50u32),
+            crate::platform::rel(0x8064_6C90u32),
+            4,
+            0x14
+        );
+        abi_call5!(
+            0x802D_C9A0,
+            actor + 0xD730,
+            crate::platform::rel(0x8064_6D50u32),
+            crate::platform::rel(0x8064_6C90u32),
+            4,
+            0x14
+        );
+        platform::write_u32(actor + 0xD814, 0);
+        platform::write_u32(actor + 0xD818, 0);
+    }
+}
+
+/// Shuts the water-rail actor down: interface virtual, list release, holder
+/// release.
+///
+/// # Original
+/// - Ghidra: `FUN_80754370` at `0x80754370` (80 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754370_FUN_80754370.c`
+///
+/// # Arguments
+/// * `actor` - the `0x570`-byte actor from [`fn_807518c0`].
+///
+/// # Returns
+/// `1` (the frame-handler convention).
+///
+/// # Side effects
+/// Calls virtual `+0x10` of `+0x394`, `0x800EAA70(+0x3D0)` and
+/// `0x800ECAE0(+0x514)`.
+///
+/// # Safety
+/// The three sub-objects must be constructed.
+///
+/// # Confidence
+/// high - the virtual slot and both releases are literal.
+pub unsafe fn fn_80754370(actor: usize) -> u32 {
+    vmethod0(actor + 0x394, 0x10);
+    abi_call1!(0x800E_AA70, actor + 0x3D0);
+    abi_call1!(0x800E_CAE0, actor + 0x514);
+    1
+}
+
+/// Restarts the rail motion and rewinds its animation.
+///
+/// # Original
+/// - Ghidra: `FUN_807543C0` at `0x807543C0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807543c0_FUN_807543c0.c`
+///
+/// # Arguments
+/// * `actor` - live water-rail actor.
+///
+/// # Returns
+/// `1` (the frame-handler convention).
+///
+/// # Side effects
+/// Calls `0x800EDE10(+0x514)` and `0x800EAB20(+0x3D0, 0x5A)`.
+///
+/// # Safety
+/// Both sub-objects must be constructed.
+///
+/// # Confidence
+/// high - both calls and the `0x5A` argument are literal.
+pub unsafe fn fn_807543c0(actor: usize) -> u32 {
+    abi_call1!(0x800E_DE10, actor + 0x514);
+    abi_call2!(0x800E_AB20, actor + 0x3D0, 0x5A);
+    1
+}
+
+/// Stops the rail motion.
+///
+/// # Original
+/// - Ghidra: `FUN_80754400` at `0x80754400` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754400_FUN_80754400.c`
+///
+/// # Arguments
+/// * `actor` - live water-rail actor; motion object `+0x514`.
+///
+/// # Returns
+/// `1` (the frame-handler convention).
+///
+/// # Side effects
+/// Calls `0x800EDEB0(+0x514)`.
+///
+/// # Safety
+/// `+0x514` must be constructed.
+///
+/// # Confidence
+/// high - single call and constant result.
+pub unsafe fn fn_80754400(actor: usize) -> u32 {
+    abi_call1!(0x800E_DEB0, actor + 0x514);
+    1
+}
+
+/// Publishes a value into the two world rail-height words.
+///
+/// # Original
+/// - Ghidra: `FUN_807545A0` at `0x807545A0` (32 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807545a0_FUN_807545a0.c`
+///
+/// # Arguments
+/// * `value` - single-precision height; the export prints it as `double`
+///   because `0x807545A0` is called without a prototype.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the same float to `world + 0x8FEC4` and `world + 0x8FEC8`.
+///
+/// # Safety
+/// The world pointer `0x80429DD0` must be live.
+///
+/// # Confidence
+/// high - two identical stores of the argument.
+pub unsafe fn fn_807545a0(value: f32) {
+    let world = platform::read_u32(0x8042_9DD0) as usize;
+    platform::write_f32(world + 0x8FEC4, value);
+    platform::write_f32(world + 0x8FEC8, value);
+}
+
+/// Advances the rail height record and publishes the new value.
+///
+/// # Original
+/// - Ghidra: `FUN_807545C0` at `0x807545C0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807545c0_FUN_807545c0.c`
+///
+/// # Arguments
+/// * `value` - new height, single precision (printed as `double`).
+/// * `actor` - live water-rail actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0xD784`, `+0x4CC` and `+0x504`, then shifts the two world words
+/// `+0x8FEC4`/`+0x8FEC8`.
+///
+/// # Safety
+/// `actor` must be live and the world pointer valid.
+///
+/// # Confidence
+/// high - the arithmetic and all five stores are literal.
+pub unsafe fn fn_807545c0(value: f32, actor: usize) {
+    let world = platform::read_u32(0x8042_9DD0) as usize;
+    let reference = platform::read_f32(crate::platform::rel(0x807C_E8B8));
+    let delta = value - reference;
+    platform::write_f32(actor + 0xD784, value);
+    platform::write_f32(actor + 0x4CC, delta);
+    platform::write_f32(
+        actor + 0x504,
+        platform::read_f32(actor + 0x1A4A8)
+            + (delta - (platform::read_f32(actor + 0x1A48C) - reference)),
+    );
+    platform::write_u32(world + 0x8FEC8, platform::read_u32(world + 0x8FEC4));
+    platform::write_f32(world + 0x8FEC4, value);
+}
+
+/// Finds the actor of type `0x1DC` that owns the rail.
+///
+/// # Original
+/// - Ghidra: `FUN_80754670` at `0x80754670` (56 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754670_FUN_80754670.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The first actor of type `0x1DC`, or `0`.
+///
+/// # Side effects
+/// Walks the actor list through `0x80162D50`.
+///
+/// # Safety
+/// The actor manager must be initialised.
+///
+/// # Confidence
+/// high - the type and the walk are literal; the C's redundant zero branch is
+/// collapsed.
+pub unsafe fn fn_80754670() -> usize {
+    abi_call2!(0x8016_2D50, 0x1DC, 0) as usize
+}
+
+/// Stores the owner handle at `+0x1A484`.
+///
+/// # Original
+/// - Ghidra: `FUN_807546B0` at `0x807546B0` (16 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807546b0_FUN_807546b0.c`
+///
+/// # Arguments
+/// * `actor` - live water-rail actor.
+/// * `source` - address of the handle word.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the word at `+0x1A484`.
+///
+/// # Safety
+/// `source` must be readable and `actor` writable.
+///
+/// # Confidence
+/// high - single load and single store.
+pub unsafe fn fn_807546b0(actor: usize, source: usize) {
+    platform::write_u32(actor + 0x1A484, platform::read_u32(source));
+}
+
+/// Resolves the stored owner handle and caches its height.
+///
+/// # Original
+/// - Ghidra: `FUN_807546C0` at `0x807546C0` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807546c0_FUN_807546c0.c`
+///
+/// # Arguments
+/// * `actor` - live water-rail actor; handle `+0x1A484`.
+///
+/// # Returns
+/// `true` when the handle resolves.
+///
+/// # Side effects
+/// When found, copies the owner's `+0xB0` into `+0x1A4AC`.
+///
+/// # Safety
+/// The actor manager must be initialised.
+///
+/// # Confidence
+/// high - the lookup, the guard and the copy are literal.
+pub unsafe fn fn_807546c0(actor: usize) -> bool {
+    let owner =
+        abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x1A484)) as usize;
+    if owner != 0 {
+        platform::write_u32(actor + 0x1A4AC, platform::read_u32(owner + 0xB0));
+    }
+    owner != 0
+}
+
+/// Sets a global byte and dispatches slot `+0x20` of the `+0x60` vtable.
+///
+/// # Original
+/// - Ghidra: `FUN_80754570` at `0x80754570` (36 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754570_FUN_80754570.c`
+///
+/// # Arguments
+/// * `this` - actor with the vtable at `+0x60`.
+///
+/// # Returns
+/// The slot's return value.
+///
+/// # Side effects
+/// Writes `1` to `*(0x80429DD0) + 0x9002C` and tail-calls slot `+0x20`.
+///
+/// # Safety
+/// The global must be live and the vtable valid.
+///
+/// # Confidence
+/// high - the `addis`-scaled global store and the `bctr` tail are literal.
+pub unsafe fn fn_80754570(this: usize) -> u32 {
+    let base = (platform::read_u32(0x8042_9DD0) + 0x9_0000) as usize;
+    platform::write_u8(base + 0x2C, 1);
+    actor_method0(this, 0x20)
+}
+
+/// Returns `3.0 * sin(0.00390625 * ((this[+0x1A4B8] & 0x7F) << 9))`.
+///
+/// The halfword at `+0x1A4B8` (reached through `addis r3,r3,2` +
+/// `-0x5B48`) is masked to 7 bits, shifted into the 16-bit angle window
+/// (`rlwinm r0,r0,9,16,22`), treated as an unsigned sample and fed to the sine
+/// helper.
+///
+/// # Original
+/// - Ghidra: `FUN_80754620` at `0x8075_4620` (80 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754620_FUN_80754620.c`
+///
+/// # Arguments
+/// * `this` - object with the source halfword at `+0x1A4B8`.
+///
+/// # Returns
+/// The scaled sine as `f32`.
+///
+/// # Side effects
+/// Calls the sine helper `0x80237BD0`; performs no stores.
+///
+/// # Safety
+/// `this + 0x1A4B8` must be readable.
+///
+/// # Confidence
+/// high - the `rlwinm` mask folds to `(x & 0x7F) << 9`, and the constants are
+/// `0.00390625` at `0x807C_E8C0` and `3.0` at `0x807C_E8C4`.
+pub unsafe fn fn_80754620(this: usize) -> f32 {
+    let raw = platform::read_u16(this + 0x1A4B8);
+    let angle = ((raw as u32) << 9) & 0xFE00;
+    let sine = f32_of_f32(0x8023_7BD0, platform::read_f32(crate::platform::rel(0x807C_E8C0)) * angle as f32);
+    platform::read_f32(crate::platform::rel(0x807C_E8C4)) * sine
+}
+
+/// Re-seats the "lift" actor and re-arms its two collision boxes.
+///
+/// Copies the scene camera x (`0x800789A0`, `0x80429DD0`) into `+0xAC` and
+/// `+0x1A494`, saves `+0xB0`/`+0xB4` into `+0x1A498`/`+0x1A49C`, forwards
+/// `+0xB0` to `0x807545A0`, writes `+0xB0 - scene[+0x8FE70]` into `+0x1A4A8`,
+/// `0x80078B40 - 0x800789A0` into `+0x1A4A4`, then calls `0x800EAA00` with
+/// `(+0xAC, +0xB0 - 8.0, 6000.0)` and `0x800EBBE0` with the scale `8800.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80754430` at `0x8075_4430` (308 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/80754430_FUN_80754430.c`
+/// - Raw words: `bl 0x800789A0` and `bl 0x80078B40` take the
+///   `[0x80439DD0]` scene, and `fsubs f1,f1,f31` keeps the pair subtraction in
+///   single precision; `lfd`/`stfs` around `r1+0x8..r1+0x10` build the point;
+///   `lfs 0x807CE8A8+0x10` (`8.0`), `+0x0C` (`6000.0`) and `+0x14`
+///   (`8800.0`) are the three literals; `lwz 0xFFFFA4A0` and `lbz 0xFFFFA4B0`
+///   / `0xFFFFA4B1` are the `+0x1A4A0`/`+0x1A4B0`/`+0x1A4B1` arguments.
+///
+/// # Arguments
+/// * `this` - lift actor; position `+0xAC..+0xB4`, effect block `+0x3D0`,
+///   model `+0x514`, shadow state `+0x1A494..`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes six `+0x1A494..+0x1A4A8` slots and calls `0x807545A0`, `0x800EAA00`
+/// and `0x800EBBE0`.
+///
+/// # Safety
+/// `this` must be live, the scene global loaded and both effect owners
+/// initialised.
+///
+/// # Confidence
+/// high - every offset, the `8.0` bias, both `6000.0`/`8800.0` literals and the
+/// three-float point are literal. `0x800789A0`/`0x80078B40` are float getters
+/// (`fsubs` on their results), matching their documented `f32` returns.
+pub unsafe fn fn_80754430(this: usize) {
+    let scene = platform::read_u32(0x8042_9DD0) as usize;
+
+    let x = call_f32_1(0x8007_89A0, scene as u32);
+    platform::write_f32(this + 0xAC, x);
+    platform::write_f32(this + 0x1A494, x);
+    platform::write_f32(this + 0x1A498, platform::read_f32(this + 0xB0));
+    platform::write_u32(this + 0x1A49C, platform::read_u32(this + 0xB4));
+
+    let y = platform::read_f32(this + 0xB0);
+    call_f32_u32(crate::platform::rel(0x8075_45A0), y, this as u32);
+
+    let bias = platform::read_f32(crate::platform::rel(0x807C_E8B8)); // observed: 8.0
+    platform::write_f32(this + 0x1A4A8, y - platform::read_f32(scene + 0x8FE70));
+
+    let mut point = crate::platform::GuestLocal::new( [
+        platform::read_f32(this + 0xAC),
+        y,
+        platform::read_f32(this + 0xB4),
+    ]);
+    let low = call_f32_1(0x8007_89A0, scene as u32);
+    let high = call_f32_1(0x8007_8B40, scene as u32);
+    platform::write_f32(this + 0x1A4A4, high - low);
+
+    // observed: the stale `+0x1A4A8` is folded with the same `8.0` bias.
+    point[1] = y - bias;
+    platform::write_f32(this + 0x1A4A8, platform::read_f32(this + 0x1A4A8) - bias);
+    point[2] = platform::read_f32(crate::platform::rel(0x807C_E8B4)); // observed: 6000.0
+
+    abi_call4!(
+        0x800E_AA00,
+        this + 0x3D0,
+        point.as_ptr(),
+        0x5A,
+        platform::read_u8(this + 0x1A4B1)
+    );
+    call_f32_u32x4(
+        0x800E_BBE0,
+        platform::read_f32(crate::platform::rel(0x807C_E8BC)), // observed: 8800.0
+        (this + 0x514) as u32,
+        (this + 0xAC) as u32,
+        platform::read_u32(this + 0x1A4A0),
+        platform::read_u8(this + 0x1A4B0) as u32
+    );
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80754dd0` at `0x80754DD0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754dd0_FUN_80754dd0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80754dd0` at `0x80754DD0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754dd0_FUN_80754dd0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80754dd0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80754e00` at `0x80754E00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754e00_FUN_80754e00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80754e00` at `0x80754E00` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80754e00_FUN_80754e00.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80754e00(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

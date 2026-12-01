@@ -1,4 +1,4 @@
-//! `dInfoWindow_c`: 1 function.
+//! `dInfoWindow_c`: 2 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -40,4 +40,60 @@ pub unsafe fn fn_8061c1c0(actor: usize) -> usize {
     abi_call1!(0x800C_8950, actor + 0x70);
     platform::write_u8(actor + 0x220, 0);
     actor
+}
+
+
+// ---------------------------------------------------------------------------
+// dLetterWindow_c: layout and button clips (0x8061C310..0x8061CEC0)
+// ---------------------------------------------------------------------------
+
+/// Loads the `infoWindow/infoWindow.arc` layout into an unnamed screen.
+///
+/// The screen keeps its NW4R layout directly at `+0x70` (unlike the
+/// `dLetterWindow_c` family, which uses `+0xAC`). The brlyt is
+/// `infoWindow_00.brlyt`, the two clips `infoWindow_00_inInfoWindow` and
+/// `infoWindow_00_outFinishInfo` are bound as a block, the animation id is
+/// cached at `+0x208`, and the `W_finishInfo_00` and `T_finishInfo_00` panes
+/// are written to `+0x20C` and `+0x210`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061c310` at `0x8061c310` (212 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061c310_FUN_8061c310.c`
+///
+/// # Arguments
+/// * `screen` - object whose NW4R layout sits at `+0x70`; the vtable word is
+///   `+0x78`, the interface anchors are `+0x208..+0x210`.
+///
+/// # Returns
+/// `true` when the archive loaded, `false` otherwise.
+///
+/// # Side effects
+/// Calls `0x800C8CB0`, the layout virtual `+0x14`, `0x800C8FB0`,
+/// `0x800C90F0`, `0x80007220`, `0x800C8DD0` and `0x800C8EB0`; writes the three
+/// interface words.
+///
+/// # Safety
+/// `screen` must be a live object of the class that owns the `+0x70` layout.
+///
+/// # Confidence
+/// medium - every call and offset is literal; the class identity is
+/// `// unknown:` because only this one body references the info-window archive.
+pub unsafe fn fn_8061c310(screen: usize) -> bool {
+    let loaded = abi_call3!(0x800C_8CB0, screen + 0x70, crate::platform::rel(0x807D_7E60u32), 0);
+    if loaded != 0 {
+        // observed: the layout vtable word lives at +0x08 of the layout object.
+        let function = ptr_at(ptr_at(screen + 0x78) + 0x14);
+        abi_call3!(function, screen + 0x70, crate::platform::rel(0x807D_7E7Cu32), 0);
+        // unknown: 0x800C8FB0 binds the four-clip brlan block.
+        abi_call3!(0x800C_8FB0, screen + 0x70, crate::platform::rel(0x807D_7DE8u32), 2);
+        // unknown: 0x800C90F0 binds a pane animation; 0x807C6C70 is its table.
+        abi_call4!(0x800C_90F0, screen + 0x70, crate::platform::rel(0x807D_7E10u32), crate::platform::rel(0x807C_6C70u32), 4);
+        let animation = abi_call1!(0x8000_7220, screen + 0x70);
+        platform::write_u32(screen + 0x208, animation);
+        // unknown: 0x800C8DD0 / 0x800C8EB0 resolve and store pane handles.
+        abi_call4!(0x800C_8DD0, screen + 0x70, crate::platform::rel(0x807D_7E30u32), screen + 0x20C, 1);
+        abi_call4!(0x800C_8EB0, screen + 0x70, crate::platform::rel(0x807D_7E58u32), screen + 0x210, 2);
+    }
+    loaded != 0
 }

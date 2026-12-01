@@ -19,3 +19,4 @@ pub mod lakitu_coin;
 pub mod nice_coin;
 pub mod red_ring;
 pub mod star_coin;
+pub mod coin_water;

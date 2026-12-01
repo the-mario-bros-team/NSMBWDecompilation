@@ -1,4 +1,4 @@
-//! `daRemoLineLift_c`: 6 functions.
+//! `daRemoLineLift_c`: 18 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -370,4 +370,614 @@ pub unsafe fn fn_80729820(actor: usize) {
 
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_07D8));
     }
+}
+
+
+/// Allocates and constructs the `0x5F8`-byte `remo_lift_soroban` actor.
+///
+/// The constructor chain builds the base object at `+0x60`, an `0x80069020`
+/// sub-object at `+0x3D0`, the model holder `+0x3F0`, the animation object
+/// `+0x430` (vtable `0x807E3E98`), a callback block at `+0x468`/`+0x474`
+/// (vtable `0x80329548`, replacing the `0x803295D8` table stored first), a
+/// helper at `+0x494` and the position driver at `+0x4F4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80728bf0` at `0x80728BF0` (200 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80728bf0_FUN_80728bf0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The new object, or zero when `0x801628C0` fails.
+///
+/// # Side effects
+/// Writes `+0x60`, `+0x3EC`, `+0x430`, `+0x468..+0x470`, `+0x490` and calls the
+/// eight constructors named above.
+///
+/// # Safety
+/// The allocator and the NW4R/serializer constructors must be initialised.
+///
+/// # Confidence
+/// high - the allocation size, the vtable addresses and every store are
+/// explicit; the class name is `// inferred:` from the model loaded by
+/// [`fn_80728cc0`].
+pub unsafe fn fn_80728bf0() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x5F8) as usize;
+    if object != 0 {
+        // observed: Ghidra prints `func_0x80066fc0()` with no argument; the
+        // sibling constructors pass the new object as `this`.
+        abi_call1!(0x8006_6FC0, object);
+        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_B5C8));
+        abi_call1!(0x8006_9020, object + 0x3D0);
+        platform::write_u32(object + 0x3EC, 0);
+        abi_call1!(0x8016_9CD0, object + 0x3F0);
+        abi_call1!(0x8016_8D10, object + 0x430);
+        // unknown: 0x807E3E98 is the vtable installed over the fresh +0x430.
+        platform::write_u32(object + 0x430, crate::platform::rel(0x807E_3E98));
+        platform::write_u32(object + 0x468, 0x8032_95D8);
+        platform::write_u32(object + 0x46C, 0);
+        platform::write_u32(object + 0x470, 0);
+        abi_call1!(0x8016_A5E0, object + 0x474);
+        // observed: the second store replaces the table written above.
+        platform::write_u32(object + 0x468, 0x8032_9548);
+        platform::write_u32(object + 0x490, 0);
+        abi_call1!(0x800D_B130, object + 0x494);
+        abi_call1!(0x800C_0D70, object + 0x4F4);
+    }
+    object
+}
+
+/// Copies the actor's `+0xAC` position into the `+0x3F0` model holder.
+///
+/// # Original
+/// - Ghidra: `FUN_80728e70` at `0x80728E70` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80728e70_FUN_80728e70.c`
+///
+/// # Arguments
+/// * `actor` - live `0x5F8`-byte actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds the matrix at `+0x7C` from `+0xAC..+0xB4`, then sets the position,
+/// scale and frame on the model holder `+0x3F0`.
+///
+/// # Safety
+/// `actor` must be live and `+0x3F0` a constructed model holder.
+///
+/// # Confidence
+/// high - the four calls and their argument order are literal.
+pub unsafe fn fn_80728e70(actor: usize) {
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+        (actor + 0x7C) as u32,
+    );
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+}
+
+/// Reports whether the actor is still inside the camera's horizontal range.
+///
+/// # Original
+/// - Ghidra: `FUN_80728ed0` at `0x80728ED0` (80 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80728ed0_FUN_80728ed0.c`
+///
+/// # Arguments
+/// * `actor` - live `0x5F8`-byte actor; world x at `+0xAC`.
+///
+/// # Returns
+/// `0` when the actor is left of `camera+0x38 - margin` (`0x807CD340`) or right
+/// of `camera+0x38 + camera+0x40`; `1` in between.
+///
+/// # Side effects
+/// None; the two `0x807CD340` loads are the only observable reads.
+///
+/// # Safety
+/// The camera object `0x80429E00` must be live.
+///
+/// # Confidence
+/// medium - the bounds arithmetic is literal; `0x80429E00` is inferred to be the
+/// camera view record and the Ghidra `countLeadingZeros(...) >> 5` idiom means
+/// "1 when the comparison is false".
+pub unsafe fn fn_80728ed0(actor: usize) -> u32 {
+    // inferred: 0x80429E00 holds the camera view; +0x38 is its left edge and
+    // +0x40 its width.
+    let camera = platform::read_u32(0x8042_9E00) as usize;
+    let margin = platform::read_f32(crate::platform::rel(0x807C_D340));
+    let x = platform::read_f32(actor + 0xAC);
+
+    if x < platform::read_f32(camera + 0x38) - margin {
+        return 0;
+    }
+
+    let beyond_right = margin
+        + platform::read_f32(camera + 0x38)
+        + platform::read_f32(camera + 0x40)
+        < x;
+    if beyond_right {
+        0
+    } else {
+        1
+    }
+}
+
+/// Reads the active player index from the global switch block and caches it.
+///
+/// # Original
+/// - Ghidra: `FUN_80728f20` at `0x80728F20` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80728f20_FUN_80728f20.c`
+///
+/// # Arguments
+/// * `actor` - live `0x5F8`-byte actor; cached index at `+0x5EE`.
+///
+/// # Returns
+/// The player index from `0x80429D40 + 0xE`, or `-1` when the "active" byte at
+/// `0x80429D40 + 0xD` is zero.
+///
+/// # Side effects
+/// Always stores the "active" byte into `+0x5EE`.
+///
+/// # Safety
+/// The global switch block `0x80429D40` must be readable.
+///
+/// # Confidence
+/// medium - the reads and the store are literal; the block layout is inferred
+/// from the `+0xD`/`+0xE` pair.
+pub unsafe fn fn_80728f20(actor: usize) -> i32 {
+    let active = platform::read_u8(0x8042_9D40 + 0xD) as i8;
+    platform::write_u8(actor + 0x5EE, active as u8);
+    if active != 0 {
+        platform::read_u8(0x8042_9D40 + 0xE) as i8 as i32
+    } else {
+        -1
+    }
+}
+
+/// Re-reads the active player and enters descriptor `0x80830798` when it changed.
+///
+/// # Original
+/// - Ghidra: `FUN_80728f50` at `0x80728F50` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80728f50_FUN_80728f50.c`
+///
+/// # Arguments
+/// * `actor` - live `0x5F8`-byte actor; previous index at `+0x5EF`.
+/// * `out` - address of a word that receives the new player index.
+///
+/// # Returns
+/// `1` when the index differs from the cached one, `0` otherwise.
+///
+/// # Side effects
+/// Writes `*out`, stores the new index into `+0x5EF`, and on a change dispatches
+/// descriptor `0x80830798` on `+0x394`.
+///
+/// # Safety
+/// `out` must be a writable 4-byte word.
+///
+/// # Confidence
+/// high - the `-(a-b|b-a)>>31` inequality idiom and the dispatch are literal.
+pub unsafe fn fn_80728f50(actor: usize, out: usize) -> i32 {
+    // observed: the export prints `FUN_80728f20()` without the `this` argument
+    // it forwards to `+0x5EE`.
+    let current = fn_80728f20(actor);
+    platform::write_i32(out, current);
+
+    let previous = platform::read_u8(actor + 0x5EF) as i8 as i32;
+    let changed = if previous != current { 1 } else { 0 };
+    if changed != 0 {
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0798));
+    }
+    platform::write_u8(actor + 0x5EF, current as u8);
+    changed
+}
+
+/// Collects the player mask of an actor and its child chain.
+///
+/// Actors of kind `0x19B` expose their child list at `+0x460` and kind `0x1A1`
+/// at `+0x4CC`; every other actor contributes its own player bit when its `+0x38C`
+/// byte is `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80728fe0` at `0x80728FE0` (236 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80728fe0_FUN_80728fe0.c`
+///
+/// # Arguments
+/// * `actor` - actor to inspect, or zero.
+/// * `mask` - bits already collected.
+///
+/// # Returns
+/// `mask` extended with every player bit found in the subtree.
+///
+/// # Side effects
+/// Recurses into each child (`link + 4`, next at `link + 0x6C`) and into the
+/// owner returned by `0x80162D00`.
+///
+/// # Safety
+/// Every visited actor must be live and its vtable slot `+0x6C` must return a
+/// readable player-index byte.
+///
+/// # Confidence
+/// medium - the kind tests, the two list offsets and the bit loop are literal;
+/// the owner helper `0x80162D00` and the `+0x2A78` field are inferred.
+pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
+    let mut mask = mask;
+    if actor == 0 {
+        return mask;
+    }
+
+    let mut children = 0usize;
+    let kind = platform::read_u16(actor + 8);
+    if kind == 0x19B {
+        children = actor + 0x460;
+    } else if kind == 0x1A1 {
+        children = actor + 0x4CC;
+    }
+
+    if children == 0 {
+        if platform::read_u8(actor + 0x38C) as i8 == 1 {
+            // observed: the vtable slot returns a pointer whose first byte is
+            // the player index.
+            let player = platform::read_u8(vmethod0(actor, 0x6C) as usize) as i8 as i32;
+            if (player as u32) < 4 {
+                let bit = 1u32 << (player as u32);
+                if mask & bit == 0 {
+                    let owner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x2A78));
+                    return fn_80728fe0(owner as usize, mask | bit);
+                }
+            }
+        }
+    } else {
+        let mut link = platform::read_u32(children + 0xC) as usize;
+        while link != 0 {
+            mask = fn_80728fe0(platform::read_u32(link + 4) as usize, mask);
+            link = platform::read_u32(link + 0x6C) as usize;
+        }
+    }
+    mask
+}
+
+/// Collects the player mask of every actor in the `+0x4A4` child list.
+///
+/// # Original
+/// - Ghidra: `FUN_807290d0` at `0x807290D0` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807290d0_FUN_807290d0.c`
+///
+/// # Arguments
+/// * `actor` - live `0x5F8`-byte actor; child list head at `+0x4A4`.
+///
+/// # Returns
+/// The mask of the last child visited, or `0` for an empty list.
+///
+/// # Side effects
+/// Walks each link's `+4` payload and `+0xC` successor through
+/// [`fn_80728fe0`].
+///
+/// # Safety
+/// The child list must be well formed.
+///
+/// # Confidence
+/// medium - the loop is literal, but the export prints the recursive call with a
+/// single argument, so the accumulator is modelled as `fn_80728fe0`'s second
+/// parameter.
+pub unsafe fn fn_807290d0(actor: usize) -> u32 {
+    let mut mask = 0u32;
+    let mut link = platform::read_u32(actor + 0x4A4) as usize;
+    while link != 0 {
+        mask = fn_80728fe0(platform::read_u32(link + 4) as usize, mask);
+        link = platform::read_u32(link + 0xC) as usize;
+    }
+    mask
+}
+
+/// Resets the `+0x494` helper object and reports success.
+///
+/// # Original
+/// - Ghidra: `FUN_807293a0` at `0x807293A0` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807293a0_FUN_807293a0.c`
+///
+/// # Arguments
+/// * `actor` - live `0x5F8`-byte actor.
+///
+/// # Returns
+/// `1`, always.
+///
+/// # Side effects
+/// Calls `0x800DAED0` on the helper at `+0x494`.
+///
+/// # Safety
+/// `+0x494` must be the object built by `0x800DB130`.
+///
+/// # Confidence
+/// high - the single call and the constant return are literal.
+pub unsafe fn fn_807293a0(actor: usize) -> u32 {
+    // unknown: 0x800DAED0 resets the serialiser/stream object at +0x494.
+    abi_call1!(0x800D_AED0, actor + 0x494);
+    1
+}
+
+/// Releases the `0x438`-byte `obj_door` actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80729e30` at `0x80729E30` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80729e30_FUN_80729e30.c`
+///
+/// # Arguments
+/// * `object` - actor to release, or zero.
+/// * `free` - positive when the storage must be freed.
+///
+/// # Returns
+/// `object` unchanged.
+///
+/// # Side effects
+/// Runs `0x8015F800` and, when `free > 0`, `0x802B9280`.
+///
+/// # Safety
+/// `object` must be zero or a live actor.
+///
+/// # Confidence
+/// high - same registered-destructor shape as [`fn_80728a70`]; this one closes
+/// the actor built by [`fn_80729fb0`].
+pub unsafe fn fn_80729e30(object: usize, free: i32) -> usize {
+    if object != 0 {
+        abi_call2!(0x8015_F800, object, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, object);
+        }
+    }
+    object
+}
+
+/// Loads the `remo_lift_soroban` model, both of its panes and the follow clip.
+///
+/// Builds the `0x800690C0` sub-object at `+0x3D0`, loads
+/// `g3d/remo_lift_soroban.brres` through `0x800DF180` into `+0x3EC`, binds the
+/// `remo_lift_soroban` resource at `+0x3F0` (size `0x23`), then binds
+/// `change_mark_A` into the clip at `+0x430`, applies the `0.0`/`1.0` panes,
+/// binds `remo_mark` into the follow clip at `+0x468`, dispatches the `+0x3F0`
+/// vtable slot `+0x18`, seeds the follow animation with the incoming float and
+/// releases `+0x3D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80728cc0` at `0x80728CC0` (424 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/80728cc0_FUN_80728cc0.c`
+///
+/// # Arguments
+/// * `actor` - live `0x5F8`-byte `remo_lift_soroban` actor (built by
+///   [`fn_80728bf0`]).
+/// * `value` - `f1` (`fmr f31,f1`), seeded into the follow animation.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x3EC`, `+0x430`, `+0x468`; calls `0x800690C0`, `0x800DF180`,
+/// `0x80239E30`, `0x80169D90`, `0x80064BF0`, `0x8023A0B0`, `0x801650D0`,
+/// `0x801651F0`, `0x80169F80`, `0x801680E0`, `0x8023A200`, `0x80166830`,
+/// `0x80166BD0`, the `+0x3F0` slot `+0x18`, `0x80166EF0` and `0x800690E0`.
+///
+/// # Safety
+/// `actor` must be a constructed `remo_lift_soroban` actor and the resource
+/// manager at `0x8042A038` must be live.
+///
+/// # Confidence
+/// high - every offset, string (`0x8080B57C`/`0x8080B598`/`0x8080B5AC`), vtable
+/// slot and call target is literal, and the `0x807CD31C` `change_mark_A` pane
+/// slot plus the `0x807CD338`/`0x807CD33C` constants (`0.0`/`1.0`) match the
+/// translated [`fn_80729490`]. Only the role of the incoming `f1` is
+/// `// inferred:` from `fn_80729490`'s identical `0x80166EF0` tail.
+pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x3D0,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 loads a BRRES from the current stage archive.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_B598u32),
+        crate::platform::rel(0x8080_B57Cu32)
+    );
+    platform::write_u32(actor + 0x3EC, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_B598u32));
+    let mut binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x3F0,
+        binding.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x23,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+
+    // observed: 0x807CD31C holds the `change_mark_A` pane-name pointer.
+    let pane = abi_call2!(
+        0x8023_A0B0,
+        actor + 0x3EC,
+        platform::read_u32(crate::platform::rel(0x807C_D31C))
+    );
+    let mut model_word = crate::platform::GuestLocal::new( [model]);
+    let mut pane_word = crate::platform::GuestLocal::new( [pane]);
+    abi_call5!(
+        0x8016_50D0,
+        actor + 0x430,
+        model_word.as_mut_ptr() as u32,
+        pane_word.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0
+    );
+
+    let mut clip = crate::platform::GuestLocal::new( [pane]);
+    abi_call4!(
+        0x8016_51F0,
+        actor + 0x430,
+        actor + 0x3F0,
+        clip.as_mut_ptr() as u32,
+        1
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_D338)),
+        (actor + 0x3F0) as u32,
+        (actor + 0x430) as u32,
+    );
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_D33C)),
+        (actor + 0x430) as u32,
+    );
+
+    let mark = abi_call2!(0x8023_A200, actor + 0x3EC, crate::platform::rel(0x8080_B5ACu32));
+    let mut model_word2 = crate::platform::GuestLocal::new( [model]);
+    let mut mark_word = crate::platform::GuestLocal::new( [mark]);
+    abi_call6!(
+        0x8016_6830,
+        actor + 0x468,
+        model_word2.as_mut_ptr() as u32,
+        mark_word.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0,
+        1
+    );
+    let mut mark_clip = crate::platform::GuestLocal::new( [mark]);
+    abi_call5!(
+        0x8016_6BD0,
+        actor + 0x468,
+        actor + 0x3F0,
+        mark_clip.as_mut_ptr() as u32,
+        0,
+        1
+    );
+
+    vmethod1(actor + 0x3F0, 0x18, (actor + 0x468) as u32);
+    call_f32_u32x2(0x8016_6EF0, value, (actor + 0x468) as u32, 0);
+    abi_call1!(0x8006_90E0, actor + 0x3D0);
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80729f50` at `0x80729F50` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80729f50_FUN_80729f50.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80729f50` at `0x80729F50` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80729f50_FUN_80729f50.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80729f50(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80729f80` at `0x80729F80` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80729f80_FUN_80729f80.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_80729f80` at `0x80729F80` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80729f80_FUN_80729f80.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80729f80(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

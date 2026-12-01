@@ -1,4 +1,4 @@
-//! `daWmKoopaShip_c`: 29 functions.
+//! `daWmKoopaShip_c`: 32 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -2107,4 +2107,186 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
         }
         _ => platform::write_u8(this + 0x139, 1),
     }
+}
+
+
+/// Refreshes the ship actor's published position and its two-bit state flag.
+///
+/// # Original
+/// - Ghidra: `FUN_80770c50` at `0x80770c50` (312 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80770c50_FUN_80770c50.c`
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`). The prologue `bl` returns no
+///   value; `mr r27,r3` supplies the owner.
+///
+/// # Arguments
+/// * `owner` - the ship actor, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies the three words at the pointer `0x808327EC` into
+/// `0x808327F0..0x808327F8`, then, when the owner's `+0x124` byte is set,
+/// selects the `0x17` state for kind `1` and the `0x25` state for kinds `3`/`4`
+/// (through `0x807995A0`/`0x807995C0`), adds bit `1` of `0x808327E8` when
+/// `fn_80770d90` reports the actor in range, and always clears it first.
+///
+/// # Safety
+/// The owner and `0x8042A1A0` must be live actors.
+///
+/// # Confidence
+/// medium - the bit masks, kinds and state ids are literal; the meaning of the
+/// `+0x18C` byte and of the two state queries is `// inferred:` from the pair
+/// `0x17`/`0x25`.
+pub unsafe fn fn_80770c50(owner: usize) {
+    let player = platform::read_u32(0x8042_A1A0) as usize;
+
+    let source = platform::read_u32(crate::platform::rel(0x8083_27EC)) as usize;
+    if source != 0 {
+        platform::write_u32(crate::platform::rel(0x8083_27F0), platform::read_u32(source));
+        platform::write_u32(crate::platform::rel(0x8083_27F4), platform::read_u32(source + 4));
+        platform::write_u32(crate::platform::rel(0x8083_27F8), platform::read_u32(source + 8));
+    }
+
+    let mut flags = platform::read_u16(crate::platform::rel(0x8083_27E8));
+    if platform::read_u8(owner + 0x124) != 0 {
+        let mut in_range = false;
+        let kind = platform::read_u32(owner + 4) & 0xF;
+        if kind < 3 || kind > 4 {
+            if kind == 1 {
+                let state = abi_call1!(crate::platform::rel(0x8079_95A0), player);
+                if state == 0x17
+                    || (platform::read_u8(player + 0x18C) != 0
+                        && abi_call1!(crate::platform::rel(0x8079_95C0), player) == 0x17)
+                {
+                    in_range = fn_80770d90(owner) != 0;
+                }
+            }
+        } else {
+            let state = abi_call1!(crate::platform::rel(0x8079_95A0), player);
+            if state == 0x25
+                || (platform::read_u8(player + 0x18C) != 0
+                    && abi_call1!(crate::platform::rel(0x8079_95C0), player) == 0x25)
+            {
+                in_range = fn_80770d90(owner) != 0;
+            }
+        }
+
+        flags &= 0xFFFD;
+        if in_range {
+            flags |= 2;
+        }
+    }
+    platform::write_u16(crate::platform::rel(0x8083_27E8), flags);
+}
+
+/// Tests whether the current actor is close to its rider's carrier.
+///
+/// # Original
+/// - Ghidra: `FUN_80770d90` at `0x80770d90` (216 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80770d90_FUN_80770d90.c`
+///
+/// # Arguments
+/// * `actor` - the current ship actor; kind word `+4` and position
+///   `+0xAC..+0xB4`.
+///
+/// # Returns
+/// `1` when `0x802BE470` reports a length below `0x807CF34C`, else `0`.
+///
+/// # Side effects
+/// Reads the camera player at `0x8042A1A0`; for kind `1` it reads the carrier
+/// spawned by `0x80162D50(0x272, 0)` instead of the actor's own position.
+///
+/// # Safety
+/// The player and the carrier must be live; `0x801C1650` must leave a readable
+/// vector at the first pointer.
+///
+/// # Confidence
+/// medium - the guard, both position sources and the compare are literal;
+/// `0x801C1650`/`0x802BE470` remain address-only calls.
+pub unsafe fn fn_80770d90(actor: usize) -> u32 {
+    let player = platform::read_u32(0x8042_A1A0) as usize;
+
+    let mut other = crate::platform::GuestLocal::new( [0u32; 3]);
+    other[0] = platform::read_u32(player + 0xAC);
+    other[1] = platform::read_u32(crate::platform::rel(0x807C_F2A4));
+    other[2] = platform::read_u32(player + 0xB4);
+
+    let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
+    if (platform::read_u32(actor + 4) & 0xF) == 1 {
+        let carrier = abi_call2!(0x8016_2D50, 0x272, 0) as usize;
+        if carrier == 0 {
+            return 0;
+        }
+        probe[0] = platform::read_u32(carrier + 0xAC);
+        probe[2] = platform::read_u32(carrier + 0xB4);
+    } else {
+        probe[0] = platform::read_u32(actor + 0xAC);
+        probe[2] = platform::read_u32(actor + 0xB4);
+    }
+    probe[1] = platform::read_u32(crate::platform::rel(0x807C_F2A4));
+
+    abi_call2!(0x801C_1650, probe.as_mut_ptr() as u32, other.as_ptr() as u32);
+    let distance = call0_f32(0x802B_E470);
+    (distance < platform::read_f32(crate::platform::rel(0x807C_F34C))) as u32
+}
+
+/// Publishes this actor as the current ship ride and arms the world-map effect.
+///
+/// # Original
+/// - Ghidra: `FUN_80770be0` at `0x80770BE0` (112 bytes); its export ends in
+///   `halt_baddata()`, which is Ghidra truncating the tail `b 0x80105440`.
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80770be0_FUN_80770be0.c`
+/// - Raw words: `sth r0,0x18(r4)` with `r4 = 0x808327D0` (so `0x808327E8`),
+///   `lwz r0,0x4(r3)` + `rlwinm. r0,r0,0,28,31`, `beq` / `cmpi 2` + `bne`
+///   arming the halfword to `1`, `addi r9,r3,0xac` stored at `0x1c(r4)`
+///   (`0x808327EC`), three `lfs`/`stfs` copies into `0x808327F0..0x808327F8`,
+///   then `b 0x80105440` with `r3 = *(0x8042A27C)`, `r4 = 0x24`, `r5 = 0x808327E8`,
+///   `r6 = 0x808327F0`, `r7 = 1`, `r8 = 1`.
+///
+/// # Arguments
+/// * `this` - the ride actor; kind nibble at `+0x4`, position `+0xAC..+0xB4`.
+///
+/// # Returns
+/// Nothing (the tail call's result is discarded by the caller).
+///
+/// # Side effects
+/// Writes `0x8083_27E8` (u16), `0x8083_27EC` (pointer to the actor's position)
+/// and `0x8083_27F0..0x8083_27F8` (three floats), then tail-calls
+/// `0x80105440(sound, 0x24, 0x808327E8, 0x808327F0, 1, 1)`.
+///
+/// # Safety
+/// `this` must be a live ride actor and the sound manager at `0x8042A27C` must
+/// be initialised; the globals stay live for [`fn_80770c50`] to consume.
+///
+/// # Confidence
+/// high - the `rlwinm.` + `beq`/`cmpi`/`bne` fold to "kind is 0 or 2", all three
+/// store groups and the six tail-call registers are read from the raw words.
+/// `// unknown:` the `0x24` effect id; `0x80105440` is the same six-argument
+/// effect spawner used at `0x8077...` (`abi_call6!`).
+pub unsafe fn fn_80770be0(this: usize) {
+    platform::write_u16(crate::platform::rel(0x8083_27E8), 0);
+    let kind = platform::read_u32(this + 4) & 0xF;
+    if kind == 0 || kind == 2 {
+        platform::write_u16(crate::platform::rel(0x8083_27E8), 1);
+    }
+
+    platform::write_u32(crate::platform::rel(0x8083_27EC), (this + 0xAC) as u32);
+    platform::write_f32(crate::platform::rel(0x8083_27F0), platform::read_f32(this + 0xAC));
+    platform::write_f32(crate::platform::rel(0x8083_27F4), platform::read_f32(this + 0xB0));
+    platform::write_f32(crate::platform::rel(0x8083_27F8), platform::read_f32(this + 0xB4));
+
+    abi_call6!(
+        0x8010_5440,
+        platform::read_u32(0x8042_A27C),
+        0x24u32,
+        crate::platform::rel(0x8083_27E8u32),
+        crate::platform::rel(0x8083_27F0u32),
+        1u32,
+        1u32
+    );
 }

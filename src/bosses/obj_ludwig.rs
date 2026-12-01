@@ -1,4 +1,4 @@
-//! `daObjLudwig_c`: 16 functions.
+//! `daObjLudwig_c`: 21 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -733,4 +733,233 @@ pub unsafe fn fn_80715170(actor: usize) {
     if rate < floor {
         platform::write_f32(actor + 0x75C, platform::read_f32(crate::platform::rel(0x807C_CC50)));
     }
+}
+
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80743ef0` at `0x80743EF0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80743ef0_FUN_80743ef0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole body;
+/// the callee is the shipped `0x802DCBFC` dispatcher.
+
+pub unsafe fn fn_80714490() {
+    let object = abi_call1!(0x8016_28C0, 0x890);
+    if object != 0 {
+        fn_807144c0(object as usize);
+    }
+}
+
+/// Destroys the `0x890`-byte Ludwig lift object.
+///
+/// # Original
+/// - Ghidra: `FUN_807151F0` at `0x807151f0` (348 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807151f0_FUN_807151f0.c`
+///
+/// # Arguments
+/// * `actor` - object to tear down.
+/// * `free` - positive when the storage must be released.
+///
+/// # Returns
+/// `actor`, matching the C.
+///
+/// # Side effects
+/// Tears the inline object at `+0x760` down (vtable `0x80329958`, then
+/// `0x8016D4B0` and `0x802D7B20`), releases the two controller arrays with
+/// `0x802DCA98`, the two inline chains with `0x802BE7C0`, the animation blocks
+/// with `0x800E8160`, `0x801676A0`, `0x8016A340` and `0x80069060`, the base with
+/// `0x80095130` and, when `free > 0`, `0x80162920`.
+///
+/// # Safety
+/// `actor` must be a fully constructed object.
+///
+/// # Confidence
+/// high - every guard and release call is literal.
+pub unsafe fn fn_807151f0(actor: usize, free: i32) -> usize {
+    if actor != 0 {
+        let inline = actor + 0x760;
+        platform::write_u32(inline, 0x8032_9958);
+        abi_call1!(0x8016_D4B0, inline);
+        abi_call2!(0x802D_7B20, inline, 0);
+        abi_call2!(0x800E_8160, actor + 0x734, 0xFFFF_FFFF);
+        abi_call4!(0x802D_CA98, actor + 0x6D4, crate::platform::rel(0x8068_5BA0u32), 0x18, 4);
+        if platform::read_u32(actor + 0x6B8) != 0 {
+            abi_call2!(0x802B_E7C0, actor + 0x6C4, 0xFFFF_FFFF);
+            abi_call2!(0x802B_E7C0, actor + 0x6B8, 0);
+        }
+        abi_call2!(0x800E_8160, actor + 0x6A0, 0xFFFF_FFFF);
+        abi_call4!(0x802D_CA98, actor + 0x600, crate::platform::rel(0x8067_2BE0u32), 0x28, 4);
+        if platform::read_u32(actor + 0x5E4) != 0 {
+            abi_call2!(0x802B_E7C0, actor + 0x5F0, 0xFFFF_FFFF);
+            abi_call2!(0x802B_E7C0, actor + 0x5E4, 0);
+        }
+        if platform::read_u32(actor + 0x584) != 0 {
+            abi_call2!(0x800D_AE00, actor + 0x584, 0);
+        }
+        abi_call2!(0x8016_76A0, actor + 0x554, 0xFFFF_FFFF);
+        abi_call2!(0x8016_A340, actor + 0x544, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, actor + 0x524, 0xFFFF_FFFF);
+        abi_call2!(0x8009_5130, actor, 0);
+        if free > 0 {
+            abi_call1!(0x8016_2920, actor);
+        }
+    }
+    actor
+}
+
+/// Releases a lift object's base state and optionally frees its storage.
+///
+/// # Original
+/// - Ghidra: `FUN_80715690` at `0x80715690` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80715690_FUN_80715690.c`
+///
+/// # Arguments
+/// * `state` - object base; null is accepted.
+/// * `free` - positive when the storage must be released.
+///
+/// # Returns
+/// `state`, matching the C.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live object.
+///
+/// # Confidence
+/// high - the guards and both calls are literal.
+pub unsafe fn fn_80715690(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807157b0` at `0x807157B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807157b0_FUN_807157b0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807157b0` at `0x807157B0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807157b0_FUN_807157b0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807157b0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_807157e0` at `0x807157E0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807157e0_FUN_807157e0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_807157e0` at `0x807157E0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807157e0_FUN_807157e0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807157e0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

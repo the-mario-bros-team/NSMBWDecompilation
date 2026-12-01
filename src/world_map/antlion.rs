@@ -1,4 +1,4 @@
-//! `daWmAntlion_c`: 1 function.
+//! `daWmAntlion_c`: 4 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -56,4 +56,222 @@ pub unsafe fn fn_8075ada0(this: usize) -> usize {
     platform::write_u32(this + 0x77C, 0x8032_9578);
 
     this
+}
+
+
+/// Drives the `+0x744` slider of an actor from button events `0x48`/`0x4A`.
+///
+/// `0x801680C0` reads the slider, `0x801680E0` writes it, and `0x80169020`
+/// reports whether it settled. A press of `0x48` (with the class query at vtable
+/// slot `+0x70` returning non-negative) pushes the slider to `1.0`; a press of
+/// `0x4A` pulls it to `-1.0` when it is still positive. Both messages then call
+/// the actor's vtable slot `+0x68` once the slider reaches zero or reports
+/// completion, and `0x4A` additionally re-zeros it. Any other message raises
+/// the byte at `+0x139`.
+///
+/// # Original
+/// - Ghidra: `FUN_8075b2b0` at `0x8075B2B0` (336 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075b2b0_FUN_8075b2b0.c`
+///
+/// # Arguments
+/// * `this` - live actor; vtable at `+0x60`, slider at `+0x744`, flag `+0x139`.
+/// * `message` - button/message id; `-1` means "nothing held".
+/// * `pressed` - non-zero while the message is an active press.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the slider at `+0x744`, may raise the byte at `+0x139`, and calls
+/// vtable slots `+0x70` and `+0x68`.
+///
+/// # Safety
+/// `this` must be live and its vtable at `+0x60` must hold both slots.
+///
+/// # Confidence
+/// high - all four constants are read out of the REL: `0x807CEB9C = 0.0`,
+/// `0x807CEBA0 = 1.0`, `0x807CEBA4 = -1.0`; `0x801680C0` returns in `f1`
+/// (`lfs`-visible at `0x8075B328`), `0x801680E0` takes the value in `f1` and the
+/// object in `r3`, and `0x80169020` returns the `u32` tested at `0x8075B374`.
+/// The branch polarities come from the raw `fcmpo`/`fcmpu` + `bc 4,1`/`bc 12,2`
+/// pairs, not from the export.
+pub unsafe fn fn_8075b2b0(this: usize, message: i32, pressed: u32) {
+    let slider = this + 0x744;
+
+    if message == -1 {
+        return;
+    }
+
+    if pressed != 0 {
+        if message == 0x48 {
+            // observed: vtable slot +0x70 returns the class query in r3, tested
+            // signed against zero (`cmpi cr0,3` + `bc 12,0`).
+            if (actor_method0(this, 0x70) as i32) >= 0 {
+                // observed: 1.0 = 0x807CEBA0.
+                call_f32_u32(0x8016_80E0, 1.0f32, slider as u32);
+            }
+        } else if message == 0x4A
+            && call_f32_1(0x8016_80C0, slider as u32) > 0.0f32
+        {
+            // observed: -1.0 = 0x807CEBA4; `fcmpo` + `bc 4,1` skips unless the
+            // slider is strictly above zero.
+            call_f32_u32(0x8016_80E0, -1.0f32, slider as u32);
+        }
+    }
+
+    if message == 0x48 {
+        let value = call_f32_1(0x8016_80C0, slider as u32);
+        if value == 0.0f32 || abi_call1!(0x8016_9020, slider) != 0 {
+            actor_method0(this, 0x68);
+        }
+    } else if message == 0x4A {
+        let value = call_f32_1(0x8016_80C0, slider as u32);
+        if value == 0.0f32 || abi_call1!(0x8016_9020, slider) != 0 {
+            actor_method0(this, 0x68);
+            // observed: 0.0 = 0x807CEB9C; the reset happens after the slot call.
+            call_f32_u32(0x8016_80E0, 0.0f32, slider as u32);
+        }
+    } else {
+        platform::write_u8(this + 0x139, 1);
+    }
+}
+
+/// Loads the `cobAntlion` BRRES and builds its three pane bindings.
+///
+/// # Original
+/// - Ghidra: `FUN_8075b040` at `0x8075B040` (440 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075b040_FUN_8075b040.c`
+///
+/// # Arguments
+/// * `this` - live `cobAntlion` actor: resource accessor `+0x6E8`, model part
+///   `+0x704`, animation `+0x744`, second animation `+0x77C`, visible byte
+///   `+0x778`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds a resource accessor at `+0x6E8`, loads `g3d/model.brres` under the
+/// model name `cobAntlion` from the stage archive, constructs the model part
+/// and two animation bindings, applies the `0.0` start times, and marks the
+/// actor visible.
+///
+/// # Safety
+/// `this` must be a live actor and the main.dol resource manager at
+/// `0x8042A038` initialised.
+///
+/// # Confidence
+/// high - both resource strings, the static pointer words at `0x808143DC`/
+/// `0x808143EC`, every sub-object offset and both `0.0` loads from
+/// `0x807CEB9C` are literal; the two `bcctr` sites are the `+0x18` slot of the
+/// `+0x704` part, called with the part as receiver.
+pub unsafe fn fn_8075b040(this: usize) {
+    // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is a
+    // main.dol arena handle and 0x20 the alignment.
+    abi_call5!(
+        0x8006_90C0,
+        this + 0x6E8,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 loads a BRRES from the current stage archive.
+    let mut resource = crate::platform::GuestLocal::new( abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_4400u32),
+        crate::platform::rel(0x8081_43F0u32)
+    ));
+
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, (resource.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x8081_4400u32)));
+    // unknown: 0x80169D90 constructs one model-part adapter.
+    abi_call6!(
+        0x8016_9D90,
+        this + 0x704,
+        (model.as_ptr() as *const u32) as u32,
+        this + 0x6E8,
+        0x224,
+        1,
+        0
+    );
+
+    let mut appear = crate::platform::GuestLocal::new( abi_call2!(
+        0x8023_A0B0,
+        (resource.as_mut_ptr() as *mut u32) as u32,
+        platform::read_u32(crate::platform::rel(0x8081_43DC))
+    ));
+    abi_call5!(
+        0x8016_50D0,
+        this + 0x744,
+        (model.as_ptr() as *const u32) as u32,
+        (appear.as_ptr() as *const u32) as u32,
+        this + 0x6E8,
+        0
+    );
+    platform::write_u8(this + 0x778, 1);
+    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x744) as u32);
+    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x744) as u32);
+    vmethod1(this + 0x704, 0x18, (this + 0x744) as u32);
+
+    let mut walk = crate::platform::GuestLocal::new( abi_call2!(
+        0x8023_A270,
+        (resource.as_mut_ptr() as *mut u32) as u32,
+        platform::read_u32(crate::platform::rel(0x8081_43EC))
+    ));
+    abi_call6!(
+        0x8016_7420,
+        this + 0x77C,
+        (model.as_ptr() as *const u32) as u32,
+        (walk.as_ptr() as *const u32) as u32,
+        this + 0x6E8,
+        0,
+        1
+    );
+    vmethod1(this + 0x704, 0x18, (this + 0x77C) as u32);
+    abi_call3!(0x8016_7B60, this + 0x77C, 0, 0);
+    call_f32_u32x2(0x8016_7B40, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x77C) as u32, 0);
+    call_f32_u32x2(0x8016_7B20, platform::read_f32(crate::platform::rel(0x807C_EB9C)), (this + 0x77C) as u32, 0);
+    vmethod1(this + 0x704, 0x18, (this + 0x77C) as u32);
+    abi_call1!(0x800F_2A20, this + 0x704);
+    abi_call1!(0x8006_90E0, this + 0x6E8);
+}
+
+/// Rebuilds the ride pose, snaps the previous position and restarts the model.
+///
+/// # Original
+/// - Ghidra: `FUN_8075aef0` at `0x8075AEF0` (104 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8075aef0_FUN_8075aef0.c`
+///
+/// # Arguments
+/// * `this` - ride object; position `+0xAC..+0xB4`, previous position
+///   `+0x128..+0x134`, class vtable `+0x60`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// Loads the ride resources through [`fn_8075b040`], copies the three position
+/// floats to `+0x128/+0x12C/+0x130`, stores `100.0` (`0x807C_EB98`) at
+/// `+0x134`, then dispatches class virtual slot `+0xC8` with `this`.
+///
+/// # Safety
+/// `this` must be a live ride object with a valid `+0x60` vtable.
+///
+/// # Confidence
+/// high - the three `lfs`/`stfs` pairs, the `100.0` literal and the
+/// `+0x60`/`+0xC8` dispatch are literal; the vtable lives at `+0x60`, so
+/// [`actor_method0`] is the right helper.
+pub unsafe fn fn_8075aef0(this: usize) -> u32 {
+    fn_8075b040(this);
+    platform::write_f32(this + 0x128, platform::read_f32(this + 0xAC));
+    platform::write_f32(this + 0x12C, platform::read_f32(this + 0xB0));
+    platform::write_f32(this + 0x130, platform::read_f32(this + 0xB4));
+    platform::write_f32(this + 0x134, platform::read_f32(crate::platform::rel(0x807C_EB98))); // 100.0
+    actor_method0(this, 0xC8);
+    1
 }

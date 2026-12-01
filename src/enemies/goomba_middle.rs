@@ -1,4 +1,4 @@
-//! `daEnMiddleKuribo_c`: 2 functions.
+//! `daEnMiddleKuribo_c`: 9 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -183,4 +183,262 @@ pub unsafe fn fn_80ac7900(this: usize) {
         }
         _ => {}
     }
+}
+
+
+/// Allocates and constructs the `0x770`-byte `g3d/huhu.brres` actor.
+///
+/// The export uses the usual base constructor `0x80094E80`, a temporary vtable
+/// `0x80304E10` that is rewritten to the final `0x80B598C8`, and initialises
+/// the holders at `+0x524`, `+0x544` (with a `0x80B330E0` holder at `+0x584`),
+/// plus four helper objects: a `0x803295D8`/`0x80329548` pair at `+0x5C0`, an
+/// `0x80329958` helper at `+0x5F0`, and the flag/counter block at
+/// `+0x704..+0x714`.
+///
+/// The model binder at `0x80AC82B0` loads `g3d/huhu.brres` into `+0x540`,
+/// `+0x544`, the `+0x584` holder, and a `dead_02` clip holder at `+0x5BC`,
+/// which fixes this constructor to the huhu actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80ac6f80` at `0x80AC6F80` (248 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ac6f80_FUN_80ac6f80.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// The new actor address, or 0 when the allocator failed.
+///
+/// # Side effects
+/// Allocates `0x770` bytes and runs the base constructor plus five holder
+/// initialisers; several vtable words are written twice.
+///
+/// # Safety
+/// The allocator and every constructor must be callable; the returned object
+/// must not be used before this function completes.
+///
+/// # Confidence
+/// medium - every size, offset and store is literal; the base constructor's
+/// receiver is inferred (Ghidra shows no visible argument), and the class name
+/// comes from the `g3d/huhu.brres` string in the neighbouring binder.
+pub unsafe fn fn_80ac6f80() -> usize {
+    let base = call1(FN_801628C0, 0x770) as usize;
+    if base != 0 {
+        // inferred: base-actor constructor, receiver in r3 (no visible args).
+        call1(FN_80094E80, base as u32);
+        platform::write_u32(base + 0x60, 0x8030_4E10);
+        call1(FN_80069020, (base + 0x524) as u32);
+        platform::write_u32(base + 0x540, 0);
+        call1(FN_80169CD0, (base + 0x544) as u32);
+        call1(FN_80168D10, (base + 0x584) as u32);
+        // observed: the holder constructor's vtable word is immediately
+        // replaced, the same pattern as `fn_80a13950`.
+        platform::write_u32(base + 0x584, crate::platform::rel(0x80B3_30E0));
+        platform::write_u32(base + 0x5BC, 0);
+        platform::write_u32(base + 0x5C0, 0x8032_95D8);
+        platform::write_u32(base + 0x5C4, 0);
+        platform::write_u32(base + 0x5C8, 0);
+        call1(FN_8016A5E0, (base + 0x5CC) as u32);
+        platform::write_u32(base + 0x5C0, 0x8032_9548);
+        platform::write_u32(base + 0x5E8, 0);
+        call1(FN_802D7AA0, (base + 0x5F0) as u32);
+        platform::write_u32(base + 0x5F0, 0x8032_9958);
+        platform::write_u32(base + 0x704, 0);
+        platform::write_u32(base + 0x708, 0);
+        platform::write_u8(base + 0x70C, 0);
+        platform::write_u8(base + 0x70D, 0);
+        platform::write_u32(base + 0x710, 0);
+        platform::write_u32(base + 0x714, 0);
+        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_98C8));
+    }
+    base
+}
+
+/// Posts effect `0x1FE` at the actor's position.
+///
+/// # Original
+/// - Ghidra: `FUN_80ac7b70` at `0x80AC7B70` (80 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ac7b70_FUN_80ac7b70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor whose `+0xAC..+0xB4` position is used.
+///
+/// # Side effects
+/// Spawns one effect through `0x80197F00` with the sound-manager global.
+///
+/// # Safety
+/// `this` must be live and the effect manager at `0x80429D5C` valid.
+///
+/// # Confidence
+/// high - the position copy, the id and the call are literal.
+pub unsafe fn fn_80ac7b70(this: usize) {
+    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    call2(W102_FN_8006CED0, position.as_mut_ptr() as u32, this as u32);
+    call4(
+        W102_FN_80197F00,
+        platform::read_u32(W102_DAT_80429D5C),
+        0x1FE,
+        position.as_mut_ptr() as u32,
+        0,
+    );
+}
+
+/// Posts effect `0x1FF` at the actor's position; the twin of [`fn_80ac7b70`].
+///
+/// # Original
+/// - Ghidra: `FUN_80ac7bc0` at `0x80AC7BC0` (80 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ac7bc0_FUN_80ac7bc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor whose `+0xAC..+0xB4` position is used.
+///
+/// # Side effects
+/// Spawns one effect through `0x80197F00`.
+///
+/// # Safety
+/// `this` must be live and the effect manager at `0x80429D5C` valid.
+///
+/// # Confidence
+/// high - byte for byte identical to [`fn_80ac7b70`] except for the id.
+pub unsafe fn fn_80ac7bc0(this: usize) {
+    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    call2(W102_FN_8006CED0, position.as_mut_ptr() as u32, this as u32);
+    call4(
+        W102_FN_80197F00,
+        platform::read_u32(W102_DAT_80429D5C),
+        0x1FF,
+        position.as_mut_ptr() as u32,
+        0,
+    );
+}
+
+/// Destructor of the `0x770`-byte huhu sibling.
+///
+/// It rewrites the `+0x5F0` helper vtable before releasing it, then releases
+/// the `+0x5C0`/`+0x584` animation pair, the `+0x544` holder and the `+0x524`
+/// model, releases the base actor and, when `mode > 0`, frees the block.
+///
+/// # Original
+/// - Ghidra: `FUN_80ac7c70` at `0x80AC7C70` (204 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ac7c70_FUN_80ac7c70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor to tear down; `0` is accepted and returned unchanged.
+/// - `mode`: `> 0` also frees the allocation.
+///
+/// # Returns
+/// `this`, so the call can be chained.
+///
+/// # Side effects
+/// Releases five sub-objects and optionally frees `this`.
+///
+/// # Safety
+/// `this` must be a live actor built by the matching constructor.
+///
+/// # Confidence
+/// medium - the call sequence is literal; the class attribution comes from
+/// the `+0x5F0`/`+0x5C0` layout of `0x80AC6F80`.
+pub unsafe fn fn_80ac7c70(this: usize, mode: i32) -> usize {
+    if this != 0 {
+        platform::write_u32(this + 0x5F0, W102_WORD_80329958);
+        call1(W102_FN_8016D4B0, (this + 0x5F0) as u32);
+        call2(W102_FN_802D7B20, (this + 0x5F0) as u32, 0);
+        call2(W102_FN_80166A70, (this + 0x5C0) as u32, 0xFFFF_FFFF);
+        call2(W102_FN_80168D80, (this + 0x584) as u32, 0);
+        call2(W102_FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
+        call2(FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
+        call2(W102_FN_80095130, this as u32, 0);
+        if mode > 0 {
+            call1(W102_FN_80162920, this as u32);
+        }
+    }
+    this
+}
+
+/// State-descriptor normaliser: resets the descriptor and frees it on `mode`.
+///
+/// The same three-entry shape as the other skeletons of this bucket
+/// (`0x80AC4410`, `0x80AC6BA0`, `0x80ACD5E0`): `0x8015F800` on the object,
+/// then `0x802B9280` when `mode > 0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80ac7e50` at `0x80AC7E50` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ac7e50_FUN_80ac7e50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the descriptor object; `0` is accepted and returned unchanged.
+/// - `mode`: `> 0` also releases the object.
+///
+/// # Returns
+/// `this`.
+///
+/// # Side effects
+/// Calls `0x8015F800` and, for `mode > 0`, `0x802B9280`.
+///
+/// # Safety
+/// `this` must be a descriptor object of this module.
+///
+/// # Confidence
+/// high - both calls and the guard are literal.
+pub unsafe fn fn_80ac7e50(this: usize, mode: i32) -> usize {
+    if this != 0 {
+        call2(0x8015_F800, this as u32, 0);
+        if mode > 0 {
+            call1(0x802B_9280, this as u32);
+        }
+    }
+    this
+}
+
+/// First 48-byte deleting-destructor forwarder of the descriptor block.
+///
+/// # Original
+/// - Ghidra: `FUN_80ac7f70` at `0x80AC7F70` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ac7f70_FUN_80ac7f70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - `interface_call` models the `r12` this-adjust pointer for every
+/// `0x802DCBFC` forwarder in this file.
+pub unsafe fn fn_80ac7f70(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second 48-byte deleting-destructor forwarder; the twin of
+/// [`fn_80ac7f70`].
+///
+/// # Original
+/// - Ghidra: `FUN_80ac7fa0` at `0x80AC7FA0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ac7fa0_FUN_80ac7fa0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the object pointer, passed first and second.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(second, second, first)`.
+///
+/// # Safety
+/// Same requirements as the shared forwarder target.
+///
+/// # Confidence
+/// low - identical to [`fn_80ac7f70`]; the hidden `r12` operand is not
+/// modelled.
+pub unsafe fn fn_80ac7fa0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

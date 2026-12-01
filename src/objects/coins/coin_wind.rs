@@ -1,4 +1,4 @@
-//! `daEnCoinWind_c`: 3 functions.
+//! `daEnCoinWind_c`: 9 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -183,4 +183,231 @@ pub unsafe fn fn_80a46df0(actor: usize) {
     call1(W77_FN_80027D70, actor as u32);
     call1(FN_8007FDA0, (actor + 0x534) as u32);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) + 0x400) as i16);
+}
+
+
+/// Allocating constructor of the second `0xAE8`-byte actor in this block.
+///
+/// Identical to [`fn_80a45100`] except for the class vtable `0x80B4213C`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a46870` at `0x80A46870` (376 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46870_FUN_80a46870.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+/// - Removed: the modelled `0x802DCD6C` entry call and the `0x802DCDB8` exit
+///   call; they are the `_savegpr_25`/`_restgpr_25` pair.
+///
+/// # Returns
+/// The new actor, or `0` when the allocation failed.
+///
+/// # Side effects
+/// Allocates and initialises `0xAE8` bytes; the class vtable is
+/// `0x80B4213C`, the two temporary vtables are
+/// `0x80301EA8`/`0x80B3A828`/`0x80302D78`, and the same tail words as
+/// [`fn_80a45100`] are cleared.
+///
+/// # Safety
+/// Must run on a PowerPC target with the REL loaded.
+///
+/// # Confidence
+/// high - size, vtables and every sub-object offset are literal.
+pub unsafe fn fn_80a46870() -> usize {
+    let actor = call1(EN59_FN_801628C0, 0xAE8) as usize;
+    if actor != 0 {
+        call1(EN59_FN_80094E80, actor as u32);
+        platform::write_u32(actor + 0x60, EN59_VT_80301EA8);
+        call1(EN59_FN_8007F7A0, (actor + 0x534) as u32);
+        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B3A828));
+        call1(EN59_FN_800145B0, (actor + 0x698) as u32);
+        platform::write_u32(actor + 0x60, EN59_VT_80302D78);
+        call1(EN59_FN_80069020, (actor + 0x74C) as u32);
+        platform::write_u32(actor + 0x768, 0);
+        call1(EN59_FN_80169CD0, (actor + 0x76C) as u32);
+        call1(EN59_FN_80169CD0, (actor + 0x7AC) as u32);
+        call1(EN59_FN_80169CD0, (actor + 0x7EC) as u32);
+        call1(EN59_FN_80168D10, (actor + 0x82C) as u32);
+        platform::write_u32(actor + 0x82C, crate::platform::rel(EN59_VT_80B330E0));
+        call1(EN59_FN_80168D10, (actor + 0x864) as u32);
+        platform::write_u32(actor + 0x864, crate::platform::rel(EN59_VT_80B330E0));
+        platform::write_u32(actor + 0x89C, EN59_VT_803295D8);
+        platform::write_u32(actor + 0x8A0, 0);
+        platform::write_u32(actor + 0x8A4, 0);
+        call1(EN59_FN_8016A5E0, (actor + 0x8A8) as u32);
+        platform::write_u32(actor + 0x89C, EN59_VT_80329578);
+        platform::write_u32(actor + 0x8C4, 0);
+        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B3EED4));
+        call1(EN59_FN_80069020, (actor + 0x8D0) as u32);
+        platform::write_u32(actor + 0x8EC, 0);
+        call1(EN59_FN_80169CD0, (actor + 0x8F0) as u32);
+        call1(EN59_FN_80169CD0, (actor + 0x930) as u32);
+        call1(EN59_FN_80169CD0, (actor + 0x970) as u32);
+        call1(EN59_FN_80168D10, (actor + 0x9B0) as u32);
+        platform::write_u32(actor + 0x9B0, crate::platform::rel(EN59_VT_80B330E0));
+        call1(EN59_FN_80168D10, (actor + 0x9E8) as u32);
+        platform::write_u32(actor + 0x9E8, crate::platform::rel(EN59_VT_80B330E0));
+        platform::write_u32(actor + 0xA20, EN59_VT_803295D8);
+        platform::write_u32(actor + 0xA24, 0);
+        platform::write_u32(actor + 0xA28, 0);
+        call1(EN59_FN_8016A5E0, (actor + 0xA2C) as u32);
+        platform::write_u32(actor + 0xA20, EN59_VT_80329578);
+        platform::write_u32(actor + 0xA48, 0);
+        platform::write_u32(actor + 0xA4C, 0);
+        platform::write_u32(actor + 0xA50, 0);
+        platform::write_u32(actor + 0x60, crate::platform::rel(EN59_VT_80B4213C));
+        platform::write_u32(actor + 0xAC4, 0);
+        platform::write_u32(actor + 0xAC8, 0);
+    }
+    actor
+}
+
+/// Holder reset for the second `0xAE8` actor: steps `+0x534` and succeeds.
+///
+/// # Original
+/// - Ghidra: `FUN_80a46b30` at `0x80A46B30` (40 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46b30_FUN_80a46b30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this` - Actor; holder at `+0x534`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// One `0x8007F950` holder step.
+///
+/// # Safety
+/// The holder must be initialised.
+///
+/// # Confidence
+/// high - the single call and its offset are literal.
+pub unsafe fn fn_80a46b30(this: usize) -> u32 {
+    call1(EN59_FN_8007F950, (this + 0x534) as u32);
+    1
+}
+
+/// Deleting destructor of a state object.
+///
+/// Calls `0x8015F800(object, 0)` when the object is non-null and, for a
+/// positive `mode`, releases the storage through `0x802B9280`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a472d0` at `0x80A472D0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a472d0_FUN_80a472d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: the object to destroy; may be null.
+/// - `mode`: positive values also free the storage.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Safety
+/// `state` must be null or a valid object.
+///
+/// # Confidence
+/// high - the guard and both calls are literal.
+pub unsafe fn fn_80a472d0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// First argument-swapping forwarder of [`fn_80a472d0`]'s class.
+///
+/// # Original
+/// - Ghidra: `FUN_80a473f0` at `0x80A473F0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a473f0_FUN_80a473f0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - the `(second, second, first)` reshuffle is literal; the target's role
+/// and the two words' meaning are not established.
+pub unsafe fn fn_80a473f0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second argument-swapping forwarder, byte-identical to [`fn_80a473f0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a47420` at `0x80A47420` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a47420_FUN_80a47420.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a473f0`]; only the address differs.
+pub unsafe fn fn_80a47420(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
+}
+
+/// Advances the spin step by `+0xAE0 * base[+0x398]` and ramps the angle.
+///
+/// # Original
+/// - Ghidra: `FUN_80a46bf0` at `0x80A46BF0` (172 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46bf0_FUN_80a46bf0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor; `+0xAE0` is the speed factor, `+0xAC` the position,
+///   `+0xE8` the current speed and `+0x102` the `s16` angle.
+///
+/// # Side effects
+/// Writes `+0xAC`, `+0xE8` and `+0x102`.
+///
+/// # Safety
+/// The base actor found by `0x80162D50` must be live.
+///
+/// # Confidence
+/// high - the two constants (`1024.0`, `2.0`), the read order and the wrapping
+/// `s16` add are literal. Both null arms read absolute low-RAM words (`0x398`,
+/// `0x394`) exactly as the stream does; they are unreachable in play.
+pub unsafe fn fn_80a46bf0(this: usize) {
+    let base = call2(W135_FN_80162D50, 0x79, 0) as usize;
+    let scale = if base != 0 {
+        read_f32(base + 0x398)
+    } else {
+        read_f32(0x398)
+    };
+    let speed = read_f32(this + 0xAE0) * scale;
+    write_f32(this + 0xAC, read_f32(this + 0xAC) + speed);
+
+    // observed: the `+0x394` read happens once, after the `+0xAC` store and
+    // before the `+0xE8` store.
+    let ramp = if base != 0 {
+        read_f32(base + 0x394)
+    } else {
+        read_f32(0x394)
+    };
+    write_f32(this + 0xE8, speed);
+
+    let step = (read_f32(crate::platform::rel(W135_DAT_80B2C7E8)) * (read_f32(crate::platform::rel(W135_DAT_80B2C7EC)) + ramp)) as i32 as i16;
+    let angle = (platform::read_u16(this + 0x102) as i16).wrapping_add(step);
+    platform::write_u16(this + 0x102, angle as u16);
 }

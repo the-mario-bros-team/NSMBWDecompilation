@@ -1,4 +1,4 @@
-//! `daEnSlipPenguin2_c`: 12 functions.
+//! `daEnSlipPenguin2_c`: 20 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -755,4 +755,249 @@ pub unsafe fn fn_80b02860(actor: usize) {
     }
 
     platform::write_u8(actor + 0x10BB, (grounded != 0) as u8);
+}
+
+
+// ---------------------------------------------------------------------------
+// Class skeleton
+// ---------------------------------------------------------------------------
+
+/// Releases a registration object of the rail actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80b03780` at `0x80B03780` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b03780_FUN_80b03780.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: registration object; may be null.
+/// - `mode`: positive values run the extra release call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, for a positive `mode`, `0x802B9280`.
+///
+/// # Safety
+/// `state` must be null or a live object.
+///
+/// # Confidence
+/// high - the guard, the two calls and the return are the whole body.
+pub unsafe fn fn_80b03780(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Second copy of [`fn_80b03780`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b037e0` at `0x80B037E0` (92 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b037e0_FUN_80b037e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `state`: registration object; may be null.
+/// - `mode`: positive values run the extra release call.
+///
+/// # Returns
+/// `state`, unchanged.
+///
+/// # Side effects
+/// Identical to [`fn_80b03780`].
+///
+/// # Safety
+/// `state` must be null or a live object.
+///
+/// # Confidence
+/// high - the export is byte-for-byte the same sequence as the sibling.
+pub unsafe fn fn_80b037e0(state: usize, mode: i32) -> usize {
+    if state != 0 {
+        call2(FN_8015F800, state as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, state as u32);
+        }
+    }
+    state
+}
+
+/// Constant producer: returns the fixed data pointer `0x80357BF4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b03840` at `0x80B03840` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b03840_FUN_80b03840.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80357BF4` on every call.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return constant is literal.
+pub unsafe fn fn_80b03840() -> u32 {
+    0x8035_7BF4
+}
+
+/// Second constant producer of the same class, returning `0x80357BB4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b03850` at `0x80B03850` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b03850_FUN_80b03850.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Returns
+/// `0x80357BB4` on every call.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the return constant is literal.
+pub unsafe fn fn_80b03850() -> u32 {
+    0x8035_7BB4
+}
+
+/// Walks the `+0x30` child chain while each child's vtable slot `+0xC` reports
+/// "not ready", returning the parent of the first ready child.
+///
+/// The export unrolls five checks and then recurses on the fifth child; that
+/// is the compiler's form of the loop below. The shape is identical to
+/// [`fn_80b1c4f0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b03940` at `0x80B03940` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b03940_FUN_80b03940.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `node`: object whose `+0x30` field links to the next object.
+///
+/// # Returns
+/// The node whose child reports ready through vtable slot `+0xC`.
+///
+/// # Side effects
+/// One virtual call per link; nothing is written.
+///
+/// # Safety
+/// Every `+0x30` link must address an object with a readable vtable.
+///
+/// # Confidence
+/// high - the probe, the link dereference and the recursion are literal; the
+/// `+0xC` slot's role is the same one established for [`fn_80b1c4f0`].
+pub unsafe fn fn_80b03940(node: usize) -> usize {
+    let mut current = node;
+    loop {
+        let child = platform::read_u32(current + 0x30) as usize;
+        let vtable = platform::read_u32(child) as usize;
+        let probe = platform::read_u32(vtable + 0xC) as usize;
+        if call1(probe, child as u32) != 0 {
+            return current;
+        }
+        current = child;
+    }
+}
+
+/// Tests whether this object's name equals `other` after both strings are
+/// reduced to the part after their last `:`.
+///
+/// The object's name comes from its own vtable slot `+0x20`. `0x802E1C40` is
+/// `strrchr`, so the comparison ignores the `daEn..._c:` class prefix that the
+/// engine keeps on every state name.
+///
+/// # Original
+/// - Ghidra: `FUN_80b03a20` at `0x80B03A20` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b03a20_FUN_80b03a20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: object whose vtable slot `+0x20` returns its name string.
+/// - `other`: the name string to compare against.
+///
+/// # Returns
+/// `true` when the two suffixes are equal.
+///
+/// # Side effects
+/// One virtual call; nothing is written.
+///
+/// # Safety
+/// Both strings must be NUL-terminated and `this` must expose a valid vtable.
+///
+/// # Confidence
+/// medium - the two `strrchr` calls and the `strcmp` are literal, but the
+/// `+0x20` name accessor is named from the sibling predicates rather than from
+/// a symbol.
+pub unsafe fn fn_80b03a20(this: usize, other: usize) -> bool {
+    let mut rhs = other;
+    let found = call2(FN_802E1C40, other as u32, 0x3A) as usize;
+    if found != 0 {
+        rhs = found + 1;
+    }
+
+    let vtable = platform::read_u32(this) as usize;
+    let name = call1(platform::read_u32(vtable + 0x20) as usize, this as u32) as usize;
+    let found = call2(FN_802E1C40, name as u32, 0x3A) as usize;
+
+    // The export keeps the `+ 1` even when strrchr found nothing; the class
+    // prefix is always present in practice.
+    call2(FN_802E1AB4, (found + 1) as u32, rhs as u32) == 0
+}
+
+/// Deleting-destructor forwarder: calls `0x802DCBFC(second, second, first)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b03ae0` at `0x80B03AE0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b03ae0_FUN_80b03ae0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: object passed as both the first and the second argument.
+///
+/// # Side effects
+/// One call; the callee's effect is not established in this module.
+///
+/// # Safety
+/// Both arguments must be acceptable to `0x802DCBFC`.
+///
+/// # Confidence
+/// low - the argument order is literal, but the callee's role is unnamed and
+/// the second argument is duplicated by the compiler.
+pub unsafe fn fn_80b03ae0(first: usize, second: usize) {
+    interface_call(first as usize, second as u32, 0x18);
+}
+
+/// Second copy of [`fn_80b03ae0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80b03b10` at `0x80B03B10` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b03b10_FUN_80b03b10.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: object passed as both the first and the second argument.
+///
+/// # Side effects
+/// Identical to [`fn_80b03ae0`].
+///
+/// # Safety
+/// Both arguments must be acceptable to `0x802DCBFC`.
+///
+/// # Confidence
+/// low - same reason as the sibling: the callee has no established name.
+pub unsafe fn fn_80b03b10(first: usize, second: usize) {
+    interface_call(first as usize, second as u32, 0x24);
 }

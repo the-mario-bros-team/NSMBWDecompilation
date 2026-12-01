@@ -1,4 +1,4 @@
-//! `daWmPakkun_c`: 1 function.
+//! `daWmPakkun_c`: 10 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -52,4 +52,377 @@ pub unsafe fn fn_80793030(object: usize) -> usize {
     abi_call5!(0x802D_C9A0, object + 0x74C, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 5);
     platform::write_u32(object + 0x864, 0);
     object
+}
+
+
+/// Releases the walking-piranha actor and optionally its storage.
+///
+/// Destroys the five-element array at `+0x74C`, the motion holder at `+0x70C`
+/// and the render block at `+0x6F0`, runs the base destructor `0x800F74A0`,
+/// and calls the allocator free `0x80162920` when `free > 0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80793110` at `0x80793110` (140 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80793110_FUN_80793110.c`
+///
+/// # Arguments
+/// * `this` - actor to destroy, or null.
+/// * `free` - positive to release the object storage.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Frees the array elements, the two holders and possibly the object.
+///
+/// # Safety
+/// `this` must be null or a live actor; the allocator must be initialised.
+///
+/// # Confidence
+/// high - all four callees, the guard and the free condition are literal.
+pub unsafe fn fn_80793110(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call4!(0x802D_CA98, this + 0x74C, crate::platform::rel(0x8064_B270u32), 0x38, 5);
+        abi_call2!(0x8016_9D20, this + 0x70C, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + 0x6F0, 0xFFFF_FFFF);
+        abi_call2!(0x800F_74A0, this, 0);
+        if free > 0 {
+            abi_call1!(0x8016_2920, this);
+        }
+    }
+    this
+}
+
+/// Loads `g3d/pakkun_walk.brres` and its five walk animations.
+///
+/// Opens the `+0x6F0` render block, stores the archive handle at `+0x864`,
+/// binds the `pakkun_walk` model into the `+0x70C` animation, then for each of
+/// five entries binds the pane from `0x8081B2EC[i]` into the 0x38-byte array
+/// at `+0x74C`, writes the byte from `0x807CFF90` into `+0x780 + i * 0x38`,
+/// applies the float setter and finally loads `character_SV`.
+///
+/// # Original
+/// - Ghidra: `FUN_807932f0` at `0x807932F0` (344 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807932f0_FUN_807932f0.c`
+///
+/// # Arguments
+/// * `this` - live actor; Ghidra prints no parameters and recovers the object
+///   through the `0x802DCD64` register-save thunk.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates the archive and six NW4R sub-objects and writes `+0x6F0`,
+/// `+0x70C`, `+0x74C`, `+0x780` bytes, `+0x864` and the model at `+0x00`.
+///
+/// # Safety
+/// `this` must be a constructed actor and the resource manager at `0x8042A038`
+/// must be initialised.
+///
+/// # Confidence
+/// medium - the stride, count, name table and byte table are literal; the
+/// `0x8023A0B0` pane-name pointer table at `0x8081B2EC` is opaque and the
+/// callees are unnamed NW4R helpers.
+pub unsafe fn fn_807932f0(this: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        this + 0x6F0,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+    let archive = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_B318u32), // observed: "pakkun_walk"
+        crate::platform::rel(0x8081_B300u32)  // observed: "g3d/pakkun_walk.brres"
+    );
+    platform::write_u32(this + 0x864, archive);
+    let model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, this + 0x864, crate::platform::rel(0x8081_B318u32)));
+    abi_call6!(
+        0x8016_9D90,
+        this + 0x70C,
+        (model.as_ptr() as *const u32) as u32,
+        this + 0x6F0,
+        0x20,
+        1,
+        0
+    );
+    for index in 0..5usize {
+        let animation = this + 0x74C + index * 0x38;
+        let mut clip = crate::platform::GuestLocal::new( abi_call2!(
+            0x8023_A0B0,
+            this + 0x864,
+            platform::read_u32(crate::platform::rel(0x8081_B2EC) + index * 4) // observed: pane names
+        ));
+        let mut pair = crate::platform::GuestLocal::new( [*model, *clip]);
+        abi_call5!(
+            0x8016_50D0,
+            animation,
+            (pair.as_mut_ptr().add(0) as *mut u32) as u32,
+            (clip.as_mut_ptr() as *mut u32) as u32,
+            this + 0x6F0,
+            0
+        );
+        platform::write_u8(
+            this + 0x780 + index * 0x38,
+            platform::read_u32(crate::platform::rel(0x807C_FF90) + index * 4) as u8,
+        );
+        call_f32_u32(
+            0x8016_80E0,
+            platform::read_f32(crate::platform::rel(0x807D_0014)),
+            animation as u32,
+        );
+    }
+    vmethod1(this + 0x70C, 0x18, (this + 0x74C) as u32);
+    abi_call1!(0x800F_2A30, this + 0x70C);
+    abi_call1!(0x8006_90E0, this + 0x6F0);
+    abi_call5!(
+        0x800F_6710,
+        this,
+        crate::platform::rel(0x8081_B324u32), // observed: "character_SV"
+        crate::platform::rel(0x8081_B338u32), // observed: "g3d/model.brres"
+        crate::platform::rel(0x8081_B324u32),
+        1
+    );
+}
+
+/// Binds the piranha walk model table selected by the class nibble.
+///
+/// The low nibble of `+0x04` selects `0x8031BEFC` (0), `0x8031BF20` (1) or
+/// `0x8031BF44` (2); any other value binds nothing. The animation is stepped
+/// afterwards.
+///
+/// # Original
+/// - Ghidra: `FUN_80793470` at `0x80793470` (148 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80793470_FUN_80793470.c`
+///
+/// # Arguments
+/// * `this` - actor whose `+0x04` word carries the class index.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May bind one of the three model tables, then steps the animation.
+///
+/// # Safety
+/// `this` must be a live actor.
+///
+/// # Confidence
+/// high - all three tables, masks and flags are literal.
+pub unsafe fn fn_80793470(this: usize) {
+    match platform::read_u32(this + 4) & 0xF {
+        0 => {
+            abi_call4!(0x800F_7560, this, 0x8031_BEFC, 0xFFFF_FFFF, 0);
+        }
+        1 => {
+            abi_call4!(0x800F_7560, this, 0x8031_BF20, 0xFFFF_FFFF, 1);
+        }
+        2 => {
+            abi_call4!(0x800F_7560, this, 0x8031_BF44, 0xFFFF_FFFF, 0);
+        }
+        _ => {}
+    }
+    abi_call1!(0x800F_78E0, this);
+}
+
+/// Creates and attaches the piranha walk animation, returning its handle.
+///
+/// # Original
+/// - Ghidra: `FUN_80793570` at `0x80793570` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80793570_FUN_80793570.c`
+///
+/// # Arguments
+/// * `this` - object that owns the animation.
+///
+/// # Returns
+/// The handle produced by `0x800F7DA0`, or zero.
+///
+/// # Side effects
+/// On success calls `0x800F8AD0` and `0x800F8A80` with `this`.
+///
+/// # Safety
+/// `this` must be a live object of this class.
+///
+/// # Confidence
+/// medium - the guard and both follow-up calls are literal; `0x800F7DA0` is
+/// printed without arguments, so its argument list is not recoverable.
+pub unsafe fn fn_80793570(this: usize) -> i32 {
+    // r3 = this (0x80793588).
+    let handle = platform::call1(0x800F_7DA0, this as u32) as i32;
+    if handle != 0 {
+        abi_call1!(0x800F_8AD0, this);
+        abi_call1!(0x800F_8A80, this);
+    }
+    handle
+}
+
+/// Resets the piranha walk animation counters to state 1.
+///
+/// # Original
+/// - Ghidra: `FUN_80793630` at `0x80793630` (56 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80793630_FUN_80793630.c`
+///
+/// # Arguments
+/// * `this` - live actor.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `1` to `+0x6C8` and `+0x6CC` and runs one unnamed helper.
+///
+/// # Safety
+/// `this` must be live with those fields writable.
+///
+/// # Confidence
+/// medium - both stores are literal; `0x800F84C0` is printed with no
+/// arguments, so its role is inferred.
+pub unsafe fn fn_80793630(this: usize) {
+    platform::call1(0x800F_84C0, this as u32);
+    platform::write_u32(this + 0x6C8, 1);
+    platform::write_u32(this + 0x6CC, 1);
+}
+
+/// Returns the shared clip constant at `0x807D000C`.
+///
+/// # Original
+/// - Ghidra: `FUN_807939d0` at `0x807939D0` (16 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807939d0_FUN_807939d0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The single-precision value stored at `0x807D000C`.
+///
+/// # Safety
+/// None; the constant lives in the REL's read-only data.
+///
+/// # Confidence
+/// medium - the load is literal; Ghidra prints the result as `double` because
+/// the type is unknown, but the consumer at `0x807939E0` passes it as `f32`.
+pub unsafe fn fn_807939d0() -> f32 {
+    platform::read_f32(crate::platform::rel(0x807D_000C))
+}
+
+/// Rebuilds the two animation objects at `+0x70C` and `+0x784`.
+///
+/// # Original
+/// - Ghidra: `FUN_807939e0` at `0x807939E0` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807939e0_FUN_807939e0.c`
+///
+/// # Arguments
+/// * `this` - live actor with the `+0x70C` and `+0x784` animation holders.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Resets `+0x70C` with `0x80168520`, copies the `+0x784` pose through the
+/// virtual slot `+0x18`, and applies the shared rates `0x807D001C` and
+/// `0x807D0014` to both holders.
+///
+/// # Safety
+/// Both holders must be initialised live NW4R animation objects.
+///
+/// # Confidence
+/// medium - the calls, slots and constants are literal; the virtual slot
+/// meaning is inferred from the surrounding pair of rate writes.
+pub unsafe fn fn_807939e0(this: usize) {
+    abi_call2!(0x8016_8520, this + 0x70C, 0);
+    vmethod1(this + 0x70C, 0x18, (this + 0x784) as u32);
+    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x784) as u32);
+    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807D_0014)), (this + 0x784) as u32);
+    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x7F4) as u32);
+}
+
+/// Copies the finished `+0x784` animation into the `+0x74C` follow-up slot.
+///
+/// # Original
+/// - Ghidra: `FUN_80793a60` at `0x80793A60` (184 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80793a60_FUN_80793a60.c`
+///
+/// # Arguments
+/// * `this` - live actor with the `+0x70C`, `+0x74C` and `+0x784` holders.
+///
+/// # Returns
+/// `true` when `0x80169020` reports the `+0x784` animation as finished.
+///
+/// # Side effects
+/// On finish, builds one clip from `0x8023A0B0`, compiles it into `+0x74C`,
+/// applies the shared rates and calls the actor's virtual slot `+0xF0`.
+///
+/// # Safety
+/// The three animation holders and the `+0x60` vtable must be live.
+///
+/// # Confidence
+/// medium - every call and store is literal; the `0x8023A0B0` clip source at
+/// `+0x864` is inferred from the neighbouring loader bodies.
+pub unsafe fn fn_80793a60(this: usize) -> bool {
+    let finished = abi_call1!(0x8016_9020, this + 0x784);
+    if finished != 0 {
+        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
+            0x8023_A0B0,
+            this + 0x864,
+            platform::read_u32(crate::platform::rel(0x8081_B2EC))
+        )]);
+        abi_call4!(
+            0x8016_51F0,
+            this + 0x74C,
+            this + 0x70C,
+            clip.as_mut_ptr() as u32,
+            0
+        );
+        call_f32_u32x2(
+            0x8016_9F80,
+            platform::read_f32(crate::platform::rel(0x807D_0024)),
+            (this + 0x70C) as u32,
+            (this + 0x74C) as u32
+        );
+        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807D_0014)), (this + 0x74C) as u32);
+        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807D_001C)), (this + 0x74C) as u32);
+        actor_method0(this, 0xF0);
+    }
+    finished != 0
+}
+
+/// Walks the `0x291` actor chain until one carries the requested low nibble.
+///
+/// # Original
+/// - Ghidra: `FUN_80793bc0` at `0x80793BC0` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80793bc0_FUN_80793bc0.c`
+///
+/// # Arguments
+/// * `kind` - low-nibble value to match against `*(node + 4) & 0xF`.
+///
+/// # Returns
+/// Nothing; the matching node is left in `r3` on the shipped ABI.
+///
+/// # Side effects
+/// None beyond the two `0x80162D50` chain queries.
+///
+/// # Safety
+/// The `0x291` chain, if any, must be a live actor list.
+///
+/// # Confidence
+/// high - the zero test, the `rlwinm r0,r0,0,28,31` mask and the two calls are
+/// the whole body.
+pub unsafe fn fn_80793bc0(kind: u32) {
+    let mut node = abi_call2!(0x8016_2D50, 0x291u32, 0u32) as usize;
+    while node != 0 && kind != (platform::read_u32(node + 4) & 0xF) {
+        node = abi_call2!(0x8016_2D50, 0x291u32, node) as usize;
+    }
 }

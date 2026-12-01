@@ -1,4 +1,4 @@
-//! `dMessageWindow_c`: 10 functions.
+//! `dMessageWindow_c`: 15 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -427,4 +427,238 @@ pub unsafe fn fn_8061da20(this: usize) -> bool {
     abi_call4!(0x800C_8EB0, this + 0xAC, crate::platform::rel(0x807D_8458u32), this + 0x248, 2);
     abi_call4!(0x800C_8D60, this + 0xAC, crate::platform::rel(0x807D_8474u32), this + 0x250, 1);
     true
+}
+
+
+/// Registers the four `dMessageWindow_c` states.
+///
+/// The names are `StartWait`, `StartAnimeEndWait`, `ExitWait` and
+/// `ExitAnimeEndWait`.
+///
+/// # Original
+/// `FUN_8061e1b0`, `0x8061E1B0`, 824 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8061e1b0_FUN_8061e1b0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes four descriptors at `0x80824DC0..0x80824EAC` and four nodes.
+///
+/// # Safety
+/// The REL data/BSS objects must be writable; run once during boot.
+///
+/// # Confidence
+/// high - state strings and shared vtable `0x807D8740` are explicit.
+pub unsafe fn fn_8061e1b0() {
+    register_state_desc(
+        crate::platform::rel(0x8082_4DC0),
+        crate::platform::rel(0x807D_86A0), // dMessageWindow_c::StateID_StartWait
+        crate::platform::rel(0x807D_8740),
+        crate::platform::rel(0x807D_8610),
+        crate::platform::rel(0x8061_E4F0),
+        crate::platform::rel(0x8082_4DB0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4E00),
+        crate::platform::rel(0x807D_86C4), // dMessageWindow_c::StateID_StartAnimeEndWait
+        crate::platform::rel(0x807D_8740),
+        crate::platform::rel(0x807D_8634),
+        crate::platform::rel(0x8061_E4F0),
+        crate::platform::rel(0x8082_4DF0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4E40),
+        crate::platform::rel(0x807D_86F0), // dMessageWindow_c::StateID_ExitWait
+        crate::platform::rel(0x807D_8740),
+        crate::platform::rel(0x807D_8658),
+        crate::platform::rel(0x8061_E4F0),
+        crate::platform::rel(0x8082_4E30),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4E80),
+        crate::platform::rel(0x807D_8714), // dMessageWindow_c::StateID_ExitAnimeEndWait
+        crate::platform::rel(0x807D_8740),
+        crate::platform::rel(0x807D_867C),
+        crate::platform::rel(0x8061_E4F0),
+        crate::platform::rel(0x8082_4E70),
+    );
+}
+
+/// Destroys one registered `dMessageWindow_c` state object.
+///
+/// # Original
+/// `FUN_8061e4f0`, `0x8061E4F0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8061e4f0_FUN_8061e4f0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_8061e4f0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Appends a child to a small intrusive list when the child reports "ready".
+///
+/// The child's virtual slot `+0x0C` decides whether it can be inserted. On
+/// success the child pointer is stored at `head + 0x0C` and the next free slot
+/// `head + 4` is returned; on refusal the body returns 0 and stores nothing.
+///
+/// # Original
+/// - Ghidra: `FUN_8061dfe0` at `0x8061dfe0` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061dfe0_FUN_8061dfe0.c`
+///
+/// # Arguments
+/// * `head` - container record whose `+0x0C` word receives the child.
+/// * `child` - candidate child object.
+///
+/// # Returns
+/// `head + 4` when the child accepted the insert, `0` otherwise.
+///
+/// # Side effects
+/// Calls `child`'s virtual slot `+0x0C` and, on success, writes `head + 0x0C`.
+///
+/// # Safety
+/// Both pointers must be live objects with valid vtables.
+///
+/// # Confidence
+/// medium - the call slot, store and return values are literal; the container
+/// layout is `// inferred:` from the two word offsets.
+pub unsafe fn fn_8061dfe0(head: usize, child: usize) -> usize {
+    if vmethod0(child, 0xC) == 0 {
+        platform::write_u32(head + 0xC, child as u32);
+        head + 4
+    } else {
+        0
+    }
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061e150` at `0x8061E150` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061e150_FUN_8061e150.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061e150` at `0x8061E150` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061e150_FUN_8061e150.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8061e150(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061e180` at `0x8061E180` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061e180_FUN_8061e180.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8061e180` at `0x8061E180` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8061e180_FUN_8061e180.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8061e180(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

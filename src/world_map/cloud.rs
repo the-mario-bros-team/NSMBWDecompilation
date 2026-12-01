@@ -1,4 +1,4 @@
-//! `daWmCloud_c`: 1 function.
+//! `daWmCloud_c`: 7 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -41,4 +41,344 @@ pub unsafe fn fn_8075fd00(actor: usize) -> usize {
     abi_call1!(0x8016_A2F0, actor + 0x1AC);
     abi_call5!(0x802D_C9A0, actor + 0x1B8, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
     actor
+}
+
+
+// ---------------------------------------------------------------------------
+// Wave 114, group 1: the World-7 course props (0x80760070..0x80761930)
+//
+// Two unnamed sibling classes that load the `CS_W7` archive:
+//   * a cloud lift with its model container at `+0x1A8`, its animated part at
+//     `+0x1AC` and a 20-entry `group01..` clip table at `+0x1F8` read at
+//     `0x80760070..0x807603D0`; and
+//   * the `cobCourse` / `cobCourseClear` door object built by [`fn_807605c0`],
+//     which owns three inline `0x2C`-byte animation slots at `+0x1B4` plus the
+//     state word `+0x248`, the arm counter `+0x244` and the cue byte `+0x250`
+//     (`0x807605C0..0x80761930`).
+// The class names are inferred from the archive/pane strings; the offsets,
+// calls and constants are literal. Start with [`fn_80760b90`] (the loader) and
+// [`fn_80761040`] (the cue handler).
+// ---------------------------------------------------------------------------
+
+/// Loads the `CS_W7` cloud model and binds its animated part.
+///
+/// # Original
+/// - Ghidra: `FUN_80760070` at `0x80760070` (292 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80760070_FUN_80760070.c`
+///
+/// # Arguments
+/// - `lift`: the cloud lift; the export hides the receiver behind the
+///   compiler helper `0x802DCD74`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Initialises the `0x20`-byte holder at `+0x18C`, mounts the `CS_W7` archive
+/// (`0x800DF180`), attaches the `CS_W7_Cloud` model to `+0x1A8`, constructs the
+/// animated part at `+0x1AC` (`0x8016A3A0`, size `0x20`) and the clip player at
+/// `+0x1B8` (`0x801650D0`), sets the byte `+0x1EC` from the pool word
+/// `0x807CED98`, and disables the two shadow/visibility flags through
+/// `0x801680E0`/`0x80168FE0`.
+///
+/// # Safety
+/// `lift` must be a live object with a writable `+0x18C..+0x1EC` block and the
+/// stage archive mounted.
+///
+/// # Confidence
+/// medium - every call and offset is literal, but the receiver is recovered
+/// from `0x802DCD74` and `0x8016A3A0`'s vtable slot `+0x18` is dispatched
+/// through the part's own table, so the part identity is inferred.
+pub unsafe fn fn_80760070(lift: usize) {
+    // observed: the two calls below hide `this` in r3; `lift` is recovered
+    // from the 0x802DCD74/0x802DCDC0 save/restore pair.
+    abi_call5!(
+        0x8006_90C0,
+        lift + 0x18C,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // observed: 0x800DF180 mounts an archive; the names are "CS_W7" and
+    // "g3d/model.brres" (0x80814EE0 / 0x80814ED0).
+    let holder = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_4EE0u32),
+        crate::platform::rel(0x8081_4ED0u32)
+    );
+    platform::write_u32(lift + 0x1A8, holder);
+
+    // observed: 0x80239E30 fetches the model named by 0x80814EE8
+    // ("CS_W7_Cloud").
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, lift + 0x1A8, crate::platform::rel(0x8081_4EE8u32))]);
+    abi_call6!(
+        0x8016_A3A0,
+        lift + 0x1AC,
+        model.as_mut_ptr() as u32,
+        lift + 0x18C,
+        0x20,
+        1,
+        0
+    );
+
+    // observed: the clip name is reached through the pointer word at
+    // 0x80814EC8.
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
+        0x8023_A0B0,
+        lift + 0x1A8,
+        platform::read_u32(crate::platform::rel(0x8081_4EC8))
+    )]);
+    let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
+    abi_call5!(
+        0x8016_50D0,
+        lift + 0x1B8,
+        model_copy.as_mut_ptr() as u32,
+        clip.as_mut_ptr() as u32,
+        lift + 0x18C,
+        0
+    );
+
+    platform::write_u8(lift + 0x1EC, platform::read_u8(crate::platform::rel(0x807C_ED98)));
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_ED9C)),
+        (lift + 0x1B8) as u32,
+    );
+    call_f32_u32(
+        0x8016_8FE0,
+        platform::read_f32(crate::platform::rel(0x807C_ED9C)),
+        (lift + 0x1B8) as u32,
+    );
+    vmethod1(lift + 0x1AC, 0x18, (lift + 0x1B8) as u32);
+    abi_call1!(0x800F_2A10, lift + 0x1AC);
+    abi_call1!(0x8006_90E0, lift + 0x18C);
+}
+
+/// Writes the cloud lift's transform into its own animated part.
+///
+/// # Original
+/// - Ghidra: `FUN_807601A0` at `0x807601A0` (176 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807601a0_FUN_807601a0.c`
+///
+/// # Arguments
+/// - `lift`: cloud lift; position `+0xAC..+0xB4`, Euler angles
+///   `+0x100..+0x104`, matrix `+0x7C`, colour `+0xDC`, part `+0x1AC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rebuilds the `+0x7C` matrix with `0x801C0BD0`/`0x8016EF50`, copies it into
+/// the part (`0x8016A170`), copies the colour (`0x8016A150`) and enables the
+/// draw adapter (`0x8016A1A0`).
+///
+/// # Safety
+/// `lift` must be live and writable at `+0x7C..+0x1AC`.
+///
+/// # Confidence
+/// high - the transform pipeline is byte-for-byte the same as the neighbouring
+/// writers, and every call argument is literal.
+pub unsafe fn fn_807601a0(lift: usize) {
+    let x = platform::read_f32(lift + 0xAC);
+    let y = platform::read_f32(lift + 0xB0);
+    let z = platform::read_f32(lift + 0xB4);
+    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(lift + 0x100));
+    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(lift + 0x102));
+    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(lift + 0x104));
+
+    // observed: 0x801C0BD0 takes the position in f1..f3 and the matrix in r4;
+    // Ghidra prints only the matrix argument.
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (lift + 0x7C) as u32);
+    abi_call4!(
+        0x8016_EF50,
+        (lift + 0x7C) as u32,
+        (angle_x.as_mut_ptr() as *mut u16) as u32,
+        (angle_y.as_mut_ptr() as *mut u16) as u32,
+        (angle_z.as_mut_ptr() as *mut u16) as u32
+    );
+
+    abi_call2!(0x8016_A170, lift + 0x1AC, lift + 0x7C);
+    abi_call2!(0x8016_A150, lift + 0x1AC, lift + 0xDC);
+    abi_call2!(0x8016_A1A0, lift + 0x1AC, 0);
+}
+
+/// Resets the cloud lift to the origin and rebinds its animation.
+///
+/// # Original
+/// - Ghidra: `FUN_80760250` at `0x80760250` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80760250_FUN_80760250.c`
+///
+/// # Arguments
+/// - `lift`: cloud lift; position `+0xAC..+0xB4`, part `+0x1AC`, clip
+///   player `+0x1B8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies the three zero words at `0x80377DC8..0x80377DD0` into the position,
+/// sets both clip rates from the pool floats `0x807CEDA0`/`0x807CED9C`, calls
+/// `0x8016A2A0` and then [`fn_807602d0`].
+///
+/// # Safety
+/// `lift` must be live and writable.
+///
+/// # Confidence
+/// high - the three stores, two constant loads and the tail call are literal.
+pub unsafe fn fn_80760250(lift: usize) {
+    platform::write_f32(lift + 0xAC, platform::read_f32(0x8037_7DC8));
+    platform::write_f32(lift + 0xB0, platform::read_f32(0x8037_7DCC));
+    platform::write_f32(lift + 0xB4, platform::read_f32(0x8037_7DD0));
+
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_EDA0)),
+        (lift + 0x1B8) as u32,
+    );
+    call_f32_u32(
+        0x8016_8FE0,
+        platform::read_f32(crate::platform::rel(0x807C_ED9C)),
+        (lift + 0x1B8) as u32,
+    );
+    abi_call3!(0x8016_A2A0, lift + 0x1AC, 0, 0);
+    fn_807602d0(lift);
+}
+
+/// Clears the cloud lift's counter at `+0x1F4`.
+///
+/// # Original
+/// - Ghidra: `FUN_807602D0` at `0x807602D0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807602d0_FUN_807602d0.c`
+///
+/// # Arguments
+/// - `lift`: cloud lift; counter word at `+0x1F4` (decimal `500`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes zero to `+0x1F4`.
+///
+/// # Safety
+/// `lift + 0x1F4` must be writable.
+///
+/// # Confidence
+/// high - one store, literal offset.
+pub unsafe fn fn_807602d0(lift: usize) {
+    platform::write_u32(lift + 0x1F4, 0);
+}
+
+/// Resolves the twenty `group01..` clip names into the lift's slot array.
+///
+/// # Original
+/// - Ghidra: `FUN_80760340` at `0x80760340` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80760340_FUN_80760340.c`
+///
+/// # Arguments
+/// - `lift`: cloud lift; part at `+0x1AC`, twenty result words at
+///   `+0x1F8 + i * 4`. The receiver is hidden behind `0x802DCD74`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each of the twenty entries of the pointer table `0x80814E60`, stores the
+/// clip handle from `0x80164F00` (or `-1` when the table entry is null).
+///
+/// # Safety
+/// `lift` must be live; the table at `0x80814E60` holds twenty valid or null
+/// pointers.
+///
+/// # Confidence
+/// medium - the loop bound, the null test and both stores are literal; the role
+/// of `0x80164F00` (clip lookup by name) is inferred from the pair with
+/// `0x80168400`.
+pub unsafe fn fn_80760340(lift: usize) {
+    for index in 0..20usize {
+        let name = platform::read_u32(crate::platform::rel(0x8081_4E60) + index * 4);
+        if name == 0 {
+            platform::write_u32(lift + 0x1F8 + index * 4, 0xFFFF_FFFF);
+        } else {
+            // unknown: 0x80168400 returns the animation handle of the part and
+            // 0x80164F00 resolves one clip name against it.
+            let mut part = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, lift + 0x1AC)]);
+            let clip = abi_call2!(0x8016_4F00, part.as_mut_ptr() as u32, name);
+            platform::write_u32(lift + 0x1F8 + index * 4, clip);
+        }
+    }
+}
+
+/// Highlights the ground sphere under each resolved `group01..` clip.
+///
+/// # Original
+/// - Ghidra: `FUN_807603D0` at `0x807603D0` (260 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807603d0_FUN_807603d0.c`
+///
+/// # Arguments
+/// - `lift`: cloud lift; slot array `+0x1F8 + i * 4`, position record
+///   `+0x248..+0x254`. The receiver is hidden behind `0x802DCD70`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For every non-negative slot, reads the part's current position
+/// ([`crate::engine::dsys::fn_800fc560`]), stores it with the walk constant at
+/// `0x807CED30`, resolves
+/// the clip object through `0x8023B2A0`, tests it against the collision sphere
+/// set `0x800FE040` and sets or clears bit `0x100` of the clip's `+0x14` flags.
+///
+/// # Safety
+/// `lift` must be live; the clip objects must expose flag word `+0x14`.
+///
+/// # Confidence
+/// medium - the loop, the bit operation and the four stores are literal; the
+/// identity of `0x800FE040` (sphere overlap test) and of the `0x807CED30` walk
+/// constants is inferred from the collision call.
+pub unsafe fn fn_807603d0(lift: usize) {
+    let collision = platform::read_u32(0x8042_A284) as usize;
+    for index in 0..20usize {
+        let clip_id = platform::read_i32(lift + 0x1F8 + index * 4);
+        if clip_id < 0 {
+            break;
+        }
+
+        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        abi_call2!(
+            0x800F_C560,
+            position.as_mut_ptr() as u32,
+            (lift + 0x1AC) as u32
+        );
+        platform::write_u32(lift + 0x248, position[0]);
+        platform::write_u32(lift + 0x24C, position[1]);
+        platform::write_u32(lift + 0x250, position[2]);
+        // observed: the fourth word comes from the walk table at 0x807CED30,
+        // one entry per slot, starting at +4.
+        platform::write_u32(lift + 0x254, platform::read_u32(crate::platform::rel(0x807C_ED30) + index * 4 + 4));
+
+        let mut part = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, lift + 0x1AC)]);
+        let clip_object = abi_call2!(0x8023_B2A0, part.as_mut_ptr() as u32, clip_id as u32) as usize;
+        let overlap =
+            abi_call2!(0x800F_E040, (collision + 0x4F8) as u32, (lift + 0x248) as u32) != 0;
+        if clip_object != 0 {
+            let flags = platform::read_u32(clip_object + 0x14);
+            platform::write_u32(
+                clip_object + 0x14,
+                if overlap {
+                    flags | 0x100
+                } else {
+                    flags & !0x100
+                },
+            );
+        }
+    }
 }

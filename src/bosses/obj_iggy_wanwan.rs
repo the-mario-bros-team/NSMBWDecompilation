@@ -1,4 +1,4 @@
-//! `daObjIggyWanwan_c`: 14 functions.
+//! `daObjIggyWanwan_c`: 43 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1078,4 +1078,1740 @@ pub unsafe fn fn_8070d790(this: usize) {
     let grown = crate::game::layouts::DaObjIggyWanwan::at(this as usize).unk_6e8() + platform::read_f32(crate::platform::rel(0x807C_C950)); // 0.2
     let ceiling = platform::read_f32(crate::platform::rel(0x807C_C94C)); // 0.5
     crate::game::layouts::DaObjIggyWanwan::at(this as usize).set_unk_6e8(if grown > ceiling { ceiling } else { grown });
+}
+
+
+/// Allocates `0xB18` bytes and constructs the large actor whose class vtable is
+/// `0x80805710`.
+///
+/// The body builds two `0x8016A5E0` blocks at `+0x5C0` and `+0x5F0`, an
+/// interface group at `+0x69C`, a `0x802DC9A0` callback table at `+0x6F8`, and
+/// three `0x802D7AA0` tag blocks at `+0x798`, `+0x8C0` and `+0x9E8`.
+///
+/// # Original
+/// `FUN_8070B0A0`, `0x8070B0A0`, 536 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8070b0a0_FUN_8070b0a0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing; the object is not returned.
+///
+/// # Side effects
+/// Calls `0x801628C0`, `0x80094E80`, `0x80069020` twice, `0x80169CD0`,
+/// `0x80168D10`, `0x8016A5E0` twice, `0x8015FC90`, `0x802DC9A0`,
+/// `0x802D7AA0` three times; writes `+0x60`, `+0x524..+0x6B4`,
+/// `+0x798..+0xB0C`.
+///
+/// # Safety
+/// The allocator, `0x80094E80` and the NW4R constructors must be initialised.
+///
+/// # Confidence
+/// high - every call, branch-free store and constant is explicit; the class
+/// identity is `// unknown:`.
+pub unsafe fn fn_8070b0a0() {
+    // observed: 0x802DCD74 is a compiler save/restore helper; omitted.
+    // unknown: 0x801628C0 is the shared heap allocator used by this family.
+    let object = abi_call1!(0x8016_28C0, 0xB18) as usize;
+    if object != 0 {
+        // observed: Ghidra drops the `this` argument of 0x80094E80.
+        abi_call1!(0x8009_4E80, object);
+        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_5710));
+        abi_call1!(0x8006_9020, object + 0x524);
+        platform::write_u32(object + 0x540, 0);
+        abi_call1!(0x8016_9CD0, object + 0x544);
+        abi_call1!(0x8016_8D10, object + 0x584);
+        platform::write_u32(object + 0x584, crate::platform::rel(0x807E_3E98));
+        platform::write_u32(object + 0x5BC, 0);
+        platform::write_u32(object + 0x5C0, 0x8032_95D8);
+        platform::write_u32(object + 0x5C4, 0);
+        platform::write_u32(object + 0x5C8, 0);
+        abi_call1!(0x8016_A5E0, object + 0x5CC);
+        platform::write_u32(object + 0x5C0, 0x8032_9548);
+
+        platform::write_u32(object + 0x5E8, 0);
+        platform::write_u32(object + 0x5EC, 0);
+        platform::write_u32(object + 0x5F0, 0x8032_95D8);
+        platform::write_u32(object + 0x5F4, 0);
+        platform::write_u32(object + 0x5F8, 0);
+        abi_call1!(0x8016_A5E0, object + 0x5FC);
+        platform::write_u32(object + 0x5F0, 0x8032_9578);
+
+        let colour = platform::read_u32(crate::platform::rel(0x807C_C900));
+        platform::write_u32(object + 0x618, 0);
+        platform::write_u32(object + 0x620, 0);
+        platform::write_u32(object + 0x624, 0);
+        platform::write_u32(object + 0x638, colour);
+        platform::write_u32(object + 0x63C, colour);
+        platform::write_u32(object + 0x640, colour);
+
+        abi_call1!(0x8006_9020, object + 0x674);
+        platform::write_u32(object + 0x690, 0);
+        platform::write_u32(object + 0x694, 0);
+        platform::write_u32(object + 0x698, object as u32);
+        platform::write_u32(object + 0x69C, crate::platform::rel(0x8080_59C0));
+        platform::write_u32(object + 0x6A0, crate::platform::rel(0x807D_1018));
+        platform::write_u32(object + 0x6A4, crate::platform::rel(0x8080_59F0));
+        platform::write_u32(object + 0x6A8, crate::platform::rel(0x8080_5A08));
+        platform::write_u32(object + 0x6AC, (object + 0x674) as u32);
+        platform::write_u32(object + 0x6B0, 0);
+        abi_call4!(
+            0x8015_FC90,
+            object + 0x6B4,
+            object + 0x6A0,
+            object + 0x6A4,
+            0x8037_7A04
+        );
+        platform::write_u32(object + 0x69C, crate::platform::rel(0x8080_5990));
+        // unknown: 0x802DC9A0 builds a callback table (stride 0xC, 0xC entries).
+        abi_call5!(
+            0x802D_C9A0,
+            object + 0x6F8,
+            crate::platform::rel(0x8060_1E60u32),
+            crate::platform::rel(0x8060_1CD0u32),
+            0xC,
+            0xC
+        );
+
+        abi_call1!(0x802D_7AA0, object + 0x798);
+        platform::write_u32(object + 0x8AC, 0);
+        platform::write_u32(object + 0x8B0, 0);
+        platform::write_u8(object + 0x8B4, 0);
+        platform::write_u8(object + 0x8B5, 0);
+        platform::write_u32(object + 0x8B8, 0);
+        platform::write_u32(object + 0x8BC, 0);
+        platform::write_u32(object + 0x798, 0x8031_0ED8);
+
+        abi_call1!(0x802D_7AA0, object + 0x8C0);
+        platform::write_u32(object + 0x9D4, 0);
+        platform::write_u32(object + 0x9D8, 0);
+        platform::write_u8(object + 0x9DC, 0);
+        platform::write_u8(object + 0x9DD, 0);
+        platform::write_u32(object + 0x9E0, 0);
+        platform::write_u32(object + 0x9E4, 0);
+        platform::write_u32(object + 0x8C0, 0x8031_0ED8);
+
+        abi_call1!(0x802D_7AA0, object + 0x9E8);
+        platform::write_u32(object + 0xAFC, 0);
+        platform::write_u32(object + 0xB00, 0);
+        platform::write_u8(object + 0xB04, 0);
+        platform::write_u8(object + 0xB05, 0);
+        platform::write_u32(object + 0xB08, 0);
+        platform::write_u32(object + 0xB0C, 0);
+        platform::write_u32(object + 0x9E8, 0x8031_0ED8);
+    }
+    // observed: 0x802DCDC0 is a compiler save/restore thunk; omitted.
+}
+
+/// Loads `g3d/wanwan_boss_iggy.brres` and its body parts.
+///
+/// # Original
+/// `FUN_8070B7F0`, `0x8070B7F0`, 444 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8070b7f0_FUN_8070b7f0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - Iggy's chain-chomp object; accessor `+0x524`, resource
+///   `+0x540`, model `+0x544`, animation `+0x584`, number `+0x5C0`, magic
+///   `+0x5F0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens the BRRES (the export adds `+3` to the string symbol, so the literal
+/// used here is `0x80805680`), binds `wanwan_boss_iggy`, attaches the
+/// unnamed clip at `0x808056B0`, the number animation and `magic_body`.
+///
+/// # Safety
+/// `actor` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - all names and offsets are explicit.
+pub unsafe fn fn_8070b7f0(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x524,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // observed: the C passes `s_YPg3d_..._8080567d + 3`; the effective string
+    // address is 0x80805680.
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_569Cu32),
+        crate::platform::rel(0x8080_5680u32)
+    );
+    platform::write_u32(actor + 0x540, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x8080_569Cu32));
+    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x544,
+        model_binding.as_mut_ptr() as u32,
+        actor + 0x524,
+        0x123,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BD0, actor + 0x544);
+
+    let clip = abi_call2!(0x8023_A0B0, actor + 0x540, crate::platform::rel(0x8080_56B0u32));
+    let mut clip_model = crate::platform::GuestLocal::new( [model]);
+    let mut clip_source = crate::platform::GuestLocal::new( [clip]);
+    abi_call5!(
+        0x8016_50D0,
+        actor + 0x584,
+        clip_model.as_mut_ptr() as u32,
+        clip_source.as_mut_ptr() as u32,
+        actor + 0x524,
+        0
+    );
+
+    let number = abi_call2!(0x8023_A200, actor + 0x540, crate::platform::rel(0x8080_56B0u32));
+    platform::write_u32(actor + 0x5BC, number);
+    let mut number_model = crate::platform::GuestLocal::new( [model]);
+    let mut number_source = crate::platform::GuestLocal::new( [number]);
+    abi_call6!(
+        0x8016_6830,
+        actor + 0x5C0,
+        number_model.as_mut_ptr() as u32,
+        number_source.as_mut_ptr() as u32,
+        actor + 0x524,
+        0,
+        1
+    );
+    let mut number_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5BC)]);
+    abi_call5!(
+        0x8016_6BD0,
+        actor + 0x5C0,
+        actor + 0x544,
+        number_slot.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(actor + 0x544, 0x18, (actor + 0x5C0) as u32);
+
+    let magic = abi_call2!(0x8023_A270, actor + 0x540, crate::platform::rel(0x8080_56B8u32));
+    platform::write_u32(actor + 0x5EC, magic);
+    let mut magic_model = crate::platform::GuestLocal::new( [model]);
+    let mut magic_source = crate::platform::GuestLocal::new( [magic]);
+    abi_call6!(
+        0x8016_7420,
+        actor + 0x5F0,
+        magic_model.as_mut_ptr() as u32,
+        magic_source.as_mut_ptr() as u32,
+        actor + 0x524,
+        0,
+        1
+    );
+    let mut magic_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5EC)]);
+    abi_call5!(
+        0x8016_7800,
+        actor + 0x5F0,
+        actor + 0x544,
+        magic_slot.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(actor + 0x544, 0x18, (actor + 0x5F0) as u32);
+    abi_call1!(0x8006_90E0, actor + 0x524);
+}
+
+/// Frees a sled sub-object; identical shape to the other registered releases.
+///
+/// # Original
+/// - Ghidra: `FUN_8070b300` at `0x8070B300` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070b300_FUN_8070b300.c`
+///
+/// # Arguments
+/// * `object` - object pointer; may be null.
+/// * `free` - positive to release the object storage.
+///
+/// # Returns
+/// `object`, unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280` for `free > 0`.
+///
+/// # Safety
+/// `object` must be null or a live object.
+///
+/// # Confidence
+/// medium - the guard and the free test are literal, but the export prints
+/// `0x802B9280` with no argument and the `object` receiver is supplied here.
+pub unsafe fn fn_8070b300(object: usize, free: i32) -> usize {
+    if object != 0 && 0 < free {
+        // observed: the export drops the free argument.
+        abi_call1!(0x802B_9280, object);
+    }
+    object
+}
+
+/// Releases the `+0x18` member of a sled sub-object and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_8070b340` at `0x8070B340` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070b340_FUN_8070b340.c`
+///
+/// # Arguments
+/// * `object` - object pointer; may be null.
+/// * `free` - positive to release the object storage.
+///
+/// # Returns
+/// `object`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0` on `+0x18` and, for `free > 0`, `0x802B9280`.
+///
+/// # Safety
+/// `object` must be null or a live object.
+///
+/// # Confidence
+/// high - the guard, the member release and the signed free test are literal.
+pub unsafe fn fn_8070b340(object: usize, free: i32) -> usize {
+    if object != 0 {
+        if object + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, object + 0x18, 0);
+        }
+        if 0 < free {
+            abi_call1!(0x802B_9280, object);
+        }
+    }
+    object
+}
+
+/// Second instantiation of [`fn_8070b340`]; the byte stream is identical.
+///
+/// # Original
+/// - Ghidra: `FUN_8070b3a0` at `0x8070B3A0` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070b3a0_FUN_8070b3a0.c`
+///
+/// # Arguments
+/// * `object` - object pointer; may be null.
+/// * `free` - positive to release the object storage.
+///
+/// # Returns
+/// `object`, unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0` on `+0x18` and, for `free > 0`, `0x802B9280`.
+///
+/// # Safety
+/// `object` must be null or a live object.
+///
+/// # Confidence
+/// high - the body matches [`fn_8070b340`] store for store.
+pub unsafe fn fn_8070b3a0(object: usize, free: i32) -> usize {
+    if object != 0 {
+        if object + 0x18 != 0 {
+            abi_call2!(0x8015_F9F0, object + 0x18, 0);
+        }
+        if 0 < free {
+            abi_call1!(0x802B_9280, object);
+        }
+    }
+    object
+}
+
+/// Refreshes the colour of the three sled rail slots and returns `1`.
+///
+/// Steps the rail-effect interface at `+0x674`, ticks the holder at `+0x544`
+/// unless the actor is in mode `2`, copies the three per-slot colours with the
+/// shared alpha byte `+0x792` forced into the first channel, and writes the
+/// two-channel record at index `0` with the alpha byte `+0x61C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070bad0` at `0x8070BAD0` (228 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070bad0_FUN_8070bad0.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; mode byte `+0x36C`, interface `+0x674`,
+///   holder `+0x544`, alpha bytes `+0x61C`/`+0x792`.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// Six colour-buffer calls and one holder tick.
+///
+/// # Safety
+/// `owner` must be live and both interfaces initialised.
+///
+/// # Confidence
+/// medium - the loops and the two `CONCAT` patches are literal; the channel
+/// meaning of the patched byte is `// inferred:` from the alpha-copy shape.
+pub unsafe fn fn_8070bad0(owner: usize) -> u32 {
+    abi_call1!(0x800B_91D0, owner + 0x674);
+    if platform::read_u8(owner + 0x36C) != 2 {
+        vmethod0(owner + 0x544, 0x14);
+    }
+
+    let mut slot = 0usize;
+    while slot < 2 {
+        let mut colour = crate::platform::GuestLocal::new( [0u8; 4]);
+        abi_call4!(
+            0x8000_D5B0,
+            colour.as_mut_ptr() as u32,
+            owner + 0x544,
+            slot,
+            3
+        );
+        // observed: CONCAT13 patches the first byte of the big-endian word.
+        colour[0] = platform::read_u8(owner + 0x792);
+        abi_call5!(
+            0x8016_8880,
+            owner + 0x544,
+            slot,
+            3,
+            colour.as_ptr() as u32,
+            0
+        );
+        slot += 1;
+    }
+
+    let mut record = crate::platform::GuestLocal::new( [0u8; 4]);
+    abi_call4!(0x8000_D5B0, record.as_mut_ptr() as u32, owner + 0x544, 0, 2);
+    // observed: CONCAT31 patches the last byte of the big-endian word.
+    record[3] = platform::read_u8(owner + 0x61C);
+    abi_call5!(
+        0x8016_8880,
+        owner + 0x544,
+        0,
+        2,
+        record.as_ptr() as u32,
+        0
+    );
+    1
+}
+
+/// Rebuilds the sled transform from the *adjusted* position and angle triple.
+///
+/// Samples the position `+0xAC..+0xB4` and the angles `+0x100..+0x104` into a
+/// local block, runs the placement helper `0x80064AF0` over them, rebuilds the
+/// `+0x7C` matrix, applies the three angles, pushes the matrix and the scale
+/// `+0xDC + 0x6E8` into the holder at `+0x544` and commits the frame.
+///
+/// # Original
+/// - Ghidra: `FUN_8070bce0` at `0x8070BCE0` (244 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070bce0_FUN_8070bce0.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; position `+0xAC`, angles `+0x100..+0x104`,
+///   matrix `+0x7C`, holder `+0x544`, scale `+0xDC`, offset `+0x6E8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rewrites the `+0x7C` matrix and the holder transform.
+///
+/// # Safety
+/// `owner` must be live with writable matrix and holder storage.
+///
+/// # Confidence
+/// high - the placement helper, the three angle setters and the uniform scale
+/// triple are all literal.
+pub unsafe fn fn_8070bce0(owner: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(owner + 0xAC),
+        platform::read_f32(owner + 0xB0),
+        platform::read_f32(owner + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(owner + 0x100),
+        platform::read_u16(owner + 0x102),
+        platform::read_u16(owner + 0x104),
+    ]);
+
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (owner + 0x7C) as u32,
+    );
+
+    let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
+    abi_call2!(0x8016_EDD0, owner + 0x7C, angle_y.as_mut_ptr() as u32);
+    let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
+    abi_call2!(0x8016_ECB0, owner + 0x7C, angle_x.as_mut_ptr() as u32);
+    let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
+    abi_call2!(0x8016_EEF0, owner + 0x7C, angle_z.as_mut_ptr() as u32);
+
+    abi_call2!(0x8016_A170, owner + 0x544, owner + 0x7C);
+    let scale = platform::read_f32(owner + 0xDC) + platform::read_f32(owner + 0x6E8);
+    let uniform = crate::platform::GuestLocal::new( [scale; 3]);
+    abi_call2!(0x8016_A150, owner + 0x544, uniform.as_ptr() as u32);
+    abi_call2!(0x8016_A1A0, owner + 0x544, 0);
+}
+
+/// Recomputes the sled's model-space reference point and rotation axis.
+///
+/// Rebuilds the holder transform at `+0x544`, samples it into the 52-byte block
+/// at `+0x650`, then rotates the local axis `(-0x807CC934, 0x807CC900,
+/// 0x807CC900)` by that matrix into `+0x638`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070bde0` at `0x8070BDE0` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070bde0_FUN_8070bde0.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; holder `+0x544`, transform `+0x650`, axis
+///   `+0x638`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the 52-byte block at `+0x650` and the axis at `+0x638`.
+///
+/// # Safety
+/// `owner` must be live and the holder initialised.
+///
+/// # Confidence
+/// medium - the three calls are literal; the axis constants are read from
+/// `.sdata` because their values are not printed, and the role of the vector is
+/// `// inferred:` from the rotate call.
+pub unsafe fn fn_8070bde0(owner: usize) {
+    abi_call1!(0x8016_8400, owner + 0x544);
+
+    let mut transform = crate::platform::GuestLocal::new( [0u8; 52]);
+    abi_call3!(
+        0x8016_8180,
+        owner + 0x544,
+        0,
+        transform.as_mut_ptr() as u32
+    );
+    abi_call2!(0x8016_F130, transform.as_mut_ptr() as u32, owner + 0x650);
+
+    let axis = crate::platform::GuestLocal::new( [
+        -platform::read_f32(crate::platform::rel(0x807C_C934)),
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+    ]);
+    abi_call3!(
+        0x801C_1160,
+        transform.as_mut_ptr() as u32,
+        axis.as_ptr() as u32,
+        owner + 0x638
+    );
+}
+
+/// Drops the sled's current target once its reach step reports completion.
+///
+/// # Original
+/// - Ghidra: `FUN_8070be60` at `0x8070BE60` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070be60_FUN_8070be60.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; target pointer `+0x620`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Clears `+0x620` when [`fn_8070beb0`] reports the limit was reached.
+///
+/// # Safety
+/// `owner` must be live.
+///
+/// # Confidence
+/// medium - the guard and the clear are literal; the export prints
+/// `FUN_8070beb0()` without its argument, which is supplied here.
+pub unsafe fn fn_8070be60(owner: usize) {
+    if platform::read_u32(owner + 0x620) != 0 && fn_8070beb0(owner) {
+        platform::write_u32(owner + 0x620, 0);
+    }
+}
+
+/// Raises the sled until it reaches its recorded height limit.
+///
+/// Adds the vertical increment `0x807CC9DC` to `+0xB4` and the per-variant
+/// halfword step from the `0x807CC904` table (indexed by the byte at `+0x348`)
+/// to `+0x102`, then compares the wrapped angle against the per-variant limit in
+/// the `0x807CC908` table. When the limit is reached it snaps both fields.
+///
+/// # Original
+/// - Ghidra: `FUN_8070beb0` at `0x8070BEB0` (196 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070beb0_FUN_8070beb0.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; variant byte `+0x348`, angle `+0x102`, height
+///   `+0xB4`.
+///
+/// # Returns
+/// `true` when the limit was reached and the fields were snapped.
+///
+/// # Side effects
+/// Writes `+0x102` and `+0xB4`; the snap writes `0x807CC9CC` into `+0xB4`.
+///
+/// # Safety
+/// `owner` must be live and the two tables readable.
+///
+/// # Confidence
+/// medium - every constant and both tables are literal; `0x802DE514` is
+/// `// inferred:` to be the halfword angle wrapper from the compare-then-snap
+/// shape, and the physical unit of the per-variant values is `// unknown:`.
+pub unsafe fn fn_8070beb0(owner: usize) -> bool {
+    let index = platform::read_u8(owner + 0x348) as usize;
+    let step = platform::read_u16(crate::platform::rel(0x807C_C904) + index * 2) as i16;
+    let limit = platform::read_u16(crate::platform::rel(0x807C_C908) + index * 2) as i16;
+
+    let height = platform::read_f32(owner + 0xB4) + platform::read_f32(crate::platform::rel(0x807C_C9DC));
+    let angle = (platform::read_u16(owner + 0x102) as i16).wrapping_add(step);
+    platform::write_u16(owner + 0x102, angle as u16);
+    platform::write_f32(owner + 0xB4, height);
+
+    let wrapped_angle = abi_call1!(0x802D_E514, angle as i32 as u32) as u16 as i16;
+    let wrapped_limit = abi_call1!(0x802D_E514, limit as i32 as u32) as u16 as i16;
+    let reached = wrapped_limit <= wrapped_angle;
+    if reached {
+        platform::write_u32(owner + 0xB4, platform::read_u32(crate::platform::rel(0x807C_C9CC)));
+        platform::write_u16(owner + 0x102, limit as u16);
+    }
+    reached
+}
+
+/// Binds the sled's motion model and completes the clip/scale setup.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c060` at `0x8070C060` (212 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c060_FUN_8070c060.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; model holder `+0x540`, animation holder
+///   `+0x544`, clip `+0x584`, cached model `+0x5BC`, secondary clip `+0x5C0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Replaces the model, the clip and the secondary clip, and ticks the holder.
+///
+/// # Safety
+/// `owner` must be live and the model archive open.
+///
+/// # Confidence
+/// high - the sequence, the `0x808056B0` model name and every scale constant
+/// are literal.
+pub unsafe fn fn_8070c060(owner: usize) {
+    let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    abi_call4!(
+        0x8016_51F0,
+        owner + 0x584,
+        owner + 0x544,
+        name.as_mut_ptr() as u32,
+        1
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x544) as u32,
+        (owner + 0x584) as u32,
+    );
+    call_f32_u32(
+        0x8016_8FE0,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x584) as u32,
+    );
+
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    platform::write_u32(owner + 0x5BC, model[0]);
+    abi_call5!(
+        0x8016_6BD0,
+        owner + 0x5C0,
+        owner + 0x544,
+        model.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(owner + 0x544, 0x18, (owner + 0x5C0) as u32);
+    call_f32_u32x2(
+        0x8016_6F10,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x5C0) as u32,
+        0,
+    );
+}
+
+/// Emits the `Wm_en_landsmoke` landing effect when the sled touches down.
+///
+/// Tests `+0xB0 - radius <= +0x788`, where the radius is the scaled height
+/// `0x807CCA10 * +0xDC`. On contact it snaps `+0xB0`, builds the effect position
+/// and a size triple scaled by `+0xDC / 0x807CCA18`, and emits the effect.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c340` at `0x8070C340` (196 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c340_FUN_8070c340.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; position `+0xAC`, height `+0xB0`, radius source
+///   `+0xDC`, ground limit `+0x788`.
+///
+/// # Returns
+/// `true` when the ground contact test succeeded.
+///
+/// # Side effects
+/// On contact writes `+0xB0` and emits `Wm_en_landsmoke` (`0x808056C8`).
+///
+/// # Safety
+/// `owner` must be live and the effect system initialised.
+///
+/// # Confidence
+/// medium - the test, the snap and the five-argument emit are literal; the
+/// three `.sdata` floats are unnamed, so their units are `// inferred:`.
+pub unsafe fn fn_8070c340(owner: usize) -> bool {
+    let radius = platform::read_f32(crate::platform::rel(0x807C_CA10)) * platform::read_f32(owner + 0xDC);
+    let limit = platform::read_f32(owner + 0x788);
+    let contact = platform::read_f32(owner + 0xB0) - radius <= limit;
+
+    if contact {
+        let scale = platform::read_f32(owner + 0xDC) / platform::read_f32(crate::platform::rel(0x807C_CA18));
+        platform::write_f32(owner + 0xB0, limit + radius);
+
+        let position = crate::platform::GuestLocal::new( [
+            platform::read_f32(owner + 0xAC),
+            limit,
+            platform::read_f32(crate::platform::rel(0x807C_CA14)),
+        ]);
+        // observed: `local_18` is a three-float size triple built from the same
+        // blend of the two `.sdata` floats for all three components.
+        let size = platform::read_f32(crate::platform::rel(0x807C_C98C)) * scale
+            + platform::read_f32(crate::platform::rel(0x807C_C990)) * (platform::read_f32(crate::platform::rel(0x807C_C9A8)) - scale);
+        let size = crate::platform::GuestLocal::new( [size; 3]);
+
+        abi_call5!(
+            0x8016_C890,
+            crate::platform::rel(0x8080_56C8u32), // observed: "Wm_en_landsmoke"
+            0,
+            position.as_ptr() as u32,
+            0,
+            size.as_ptr() as u32
+        );
+    }
+    contact
+}
+
+/// Fat-tick of the sled's model frame: normalises the three basis columns of the
+/// sampled holder matrix and re-emits the `Wm_ig_bite` event.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c410` at `0x8070C410` (212 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c410_FUN_8070c410.c`
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`). The prologue `bl` returns no
+///   value; `mr r27,r3` right after it is the actor (and is the `r3` of the
+///   following `0x8070BCE0` call), and the epilogue `bl` passes nothing.
+///
+/// # Arguments
+/// - `actor`: the sled actor, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rebuilds the model transform, normalises the three 3-vectors and dispatches
+/// `Wm_ig_bite` (`0x808056D8`) through the effect interface at `+0x8C0`.
+///
+/// # Safety
+/// `actor` must be live with its `+0x544` holder and `+0x8C0` interface
+/// initialised.
+///
+/// # Confidence
+/// medium - the matrix walk, the three normalize calls and the six-argument
+/// dispatch are literal; the export declares the function `void`.
+pub unsafe fn fn_8070c410(actor: usize) {
+    fn_8070bce0(actor);
+
+    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    abi_call3!(
+        0x8016_8180,
+        actor + 0x544,
+        0,
+        matrix.as_mut_ptr() as u32
+    );
+
+    let mut column = 0usize;
+    while column < 3 {
+        let mut vector = crate::platform::GuestLocal::new( [matrix[column], matrix[column + 4], matrix[column + 8]]);
+        abi_call1!(0x8017_0980, vector.as_mut_ptr() as u32);
+        matrix[column] = vector[0];
+        matrix[column + 4] = vector[1];
+        matrix[column + 8] = vector[2];
+        column += 1;
+    }
+
+    let method = ptr_at(ptr_at(actor + 0x8C0) + 0xA4);
+    abi_call4!(
+        method,
+        actor + 0x8C0,
+        crate::platform::rel(0x8080_56D8u32), // observed: "Wm_ig_bite"
+        0,
+        matrix.as_mut_ptr() as u32
+    );
+}
+
+/// Emits the sled's impact effect when one of three hit animations is active.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c4f0` at `0x8070C4F0` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c4f0_FUN_8070c4f0.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; clip `+0x584`, position `+0xAC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Converts the position and reports effect `0x564` to the manager at
+/// `0x80429D5C` when any of the three clip ids is playing.
+///
+/// # Safety
+/// `owner` must be live and the effect manager initialised.
+///
+/// # Confidence
+/// medium - the three probes and the effect call are literal; the three clip
+/// ids are `.sdata` floats whose units are `// inferred:` from the compare call.
+pub unsafe fn fn_8070c4f0(owner: usize) {
+    let hit = call_f32_u32(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_CA1C)), (owner + 0x584) as u32)
+        != 0
+        || call_f32_u32(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_CA20)), (owner + 0x584) as u32) != 0
+        || call_f32_u32(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_CA24)), (owner + 0x584) as u32) != 0;
+
+    if hit {
+        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + 0xAC);
+        abi_call4!(
+            0x8019_7F00,
+            platform::read_u32(0x8042_9D5C),
+            0x564,
+            position.as_mut_ptr() as u32,
+            0
+        );
+    }
+}
+
+/// Reports one sled event (id `0x565`) with the actor's packed identity.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c590` at `0x8070C590` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c590_FUN_8070c590.c`
+///
+/// # Arguments
+/// * `actor` - sled actor; the first word is forwarded as the event identity and
+///   `+0xAC` is the position.
+/// * `value` - halfword payload passed through to the event.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Reports event `0x565` to the manager at `0x80429D5C`.
+///
+/// # Safety
+/// `actor` must be live and the manager initialised.
+///
+/// # Confidence
+/// medium - the six arguments and the `+0x2B` word offset are literal; the
+/// meaning of the actor's first word is `// unknown:`.
+pub unsafe fn fn_8070c590(actor: usize, value: i16) {
+    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call6!(
+        0x8019_8870,
+        platform::read_u32(0x8042_9D5C),
+        0x565,
+        platform::read_u32(actor),
+        position.as_mut_ptr() as u32,
+        value as i32 as u32,
+        0
+    );
+}
+
+/// Starts the sled's `Wm_ob_witchcraft` spell effect.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c600` at `0x8070C600` (204 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c600_FUN_8070c600.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; position `+0xAC`, effect interface `+0x9E8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Emits `Wm_ob_witchcraft` (`0x808056E4`), writes the three-word size triple and
+/// sets the effect scale through slot `+0x2C`.
+///
+/// # Safety
+/// `owner` must be live and `+0x9E8` must hold the effect interface.
+///
+/// # Confidence
+/// medium - the three slots and their arguments are literal; the third position
+/// word comes from `0x807CCA14`, whose value is not printed.
+pub unsafe fn fn_8070c600(owner: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(owner + 0xAC),
+        platform::read_f32(owner + 0xB0),
+        platform::read_f32(crate::platform::rel(0x807C_CA14)),
+    ]);
+    let method = ptr_at(ptr_at(owner + 0x9E8) + 0xA0);
+    abi_call6!(
+        method,
+        owner + 0x9E8,
+        crate::platform::rel(0x8080_56E4u32), // observed: "Wm_ob_witchcraft"
+        0,
+        position.as_mut_ptr() as u32,
+        0,
+        0
+    );
+
+    let size = crate::platform::GuestLocal::new( [
+        platform::read_f32(crate::platform::rel(0x807C_C9B8)),
+        platform::read_f32(crate::platform::rel(0x807C_C9B8)),
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
+    ]);
+    let set_size = ptr_at(ptr_at(owner + 0x9E8) + 0x74);
+    abi_call4!(
+        set_size,
+        owner + 0x9E8,
+        size.as_ptr() as u32,
+        0,
+        3
+    );
+
+    let set_scale = ptr_at(ptr_at(owner + 0x9E8) + 0x2C);
+    call_f32_u32x2(
+        set_scale,
+        platform::read_f32(crate::platform::rel(0x807C_C994)),
+        (owner + 0x9E8) as u32,
+        3,
+    );
+}
+
+/// Steps the sled's blend byte towards its target value.
+///
+/// When the byte at `+0x791` is set the whole event body runs immediately;
+/// otherwise `+0x792` steps by three towards `0x80` (when `+0x6ED` is set) or
+/// zero, and snaps on the final step.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c6d0` at `0x8070C6D0` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c6d0_FUN_8070c6d0.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; flag bytes `+0x6ED`/`+0x791`, blend byte
+///   `+0x792`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May call [`fn_8070c590`] and writes `+0x792`.
+///
+/// # Safety
+/// `owner` must be live.
+///
+/// # Confidence
+/// high - the two guards, the signed target and the byte step are literal.
+pub unsafe fn fn_8070c6d0(owner: usize) {
+    if platform::read_u8(owner + 0x791) != 0 {
+        fn_8070c590(owner, 1);
+        return;
+    }
+
+    let target: i8 = if platform::read_u8(owner + 0x6ED) != 0 {
+        -0x80
+    } else {
+        0
+    };
+    let value = platform::read_u8(owner + 0x792);
+    // observed: the C casts `target + 3` to a byte before the unsigned compare.
+    let stepped = target.wrapping_add(3) as u8;
+    if stepped < value {
+        platform::write_u8(owner + 0x792, value - 3);
+    } else {
+        platform::write_u8(owner + 0x792, target as u8);
+    }
+}
+
+/// Derives the sled's lateral offset from the first basis column of its model.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c720` at `0x8070C720` (124 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c720_FUN_8070c720.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; holder `+0x544`, output `+0x164`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x164` from the normalised first column scaled by `0x807CC998`.
+///
+/// # Safety
+/// `owner` must be live and the holder initialised.
+///
+/// # Confidence
+/// medium - the sample, the normalize call and the scaled store are literal; the
+/// semantic role of the column's x component is `// inferred:`.
+pub unsafe fn fn_8070c720(owner: usize) {
+    let mut transform = crate::platform::GuestLocal::new( [0u32; 13]);
+    abi_call3!(
+        0x8016_8180,
+        owner + 0x544,
+        0,
+        transform.as_mut_ptr() as u32
+    );
+
+    // observed: the C copies element 0 of each of the three 4-word columns.
+    let mut column = crate::platform::GuestLocal::new( [transform[0], transform[4], transform[8]]);
+    abi_call1!(0x8017_0980, column.as_mut_ptr() as u32);
+    platform::write_f32(
+        owner + 0x164,
+        f32::from_bits(column[0]) * platform::read_f32(crate::platform::rel(0x807C_C998)),
+    );
+}
+
+/// Binds the sled's secondary model and its two scales.
+///
+/// Same body as [`fn_8070c060`] but starting from frame `0` and finishing with
+/// the secondary scale `0x807CC9A8` instead of the primary one.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c7a0` at `0x8070C7A0` (216 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c7a0_FUN_8070c7a0.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; model holder `+0x540`, animation holder
+///   `+0x544`, clip `+0x584`, cached model `+0x5BC`, secondary clip `+0x5C0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Replaces the model, the clip and the secondary clip, then ticks the holder.
+///
+/// # Safety
+/// `owner` must be live and the model archive open.
+///
+/// # Confidence
+/// high - the sequence and every constant are literal; only the `0x808056B0`
+/// model name is unreadable in the C.
+pub unsafe fn fn_8070c7a0(owner: usize) {
+    let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    abi_call4!(
+        0x8016_51F0,
+        owner + 0x584,
+        owner + 0x544,
+        name.as_mut_ptr() as u32,
+        0
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x544) as u32,
+        (owner + 0x584) as u32,
+    );
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
+        (owner + 0x584) as u32,
+    );
+
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    platform::write_u32(owner + 0x5BC, model[0]);
+    abi_call5!(
+        0x8016_6BD0,
+        owner + 0x5C0,
+        owner + 0x544,
+        model.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(owner + 0x544, 0x18, (owner + 0x5C0) as u32);
+    call_f32_u32x2(
+        0x8016_6F10,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x5C0) as u32,
+        0,
+    );
+}
+
+/// Binds the sled's primary clip with animation table `0` and scale `0x807CC96C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c880` at `0x8070C880` (232 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c880_FUN_8070c880.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; archive `+0x540`, holder `+0x544`, clip
+///   `+0x584`, cached model `+0x5BC`, secondary clip `+0x5C0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Replaces the clip and the secondary clip, writes `+0x5BC` and ticks both
+/// holders.
+///
+/// # Safety
+/// `owner` must be live and the model archive open.
+///
+/// # Confidence
+/// high - the sequence and the `0x808056B0` name are literal; only the two
+/// `.sdata` scale constants are unnamed.
+pub unsafe fn fn_8070c880(owner: usize) {
+    let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    abi_call4!(
+        0x8016_51F0,
+        owner + 0x584,
+        owner + 0x544,
+        name.as_mut_ptr() as u32,
+        0
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x544) as u32,
+        (owner + 0x584) as u32,
+    );
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_C96C)),
+        (owner + 0x584) as u32,
+    );
+
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    platform::write_u32(owner + 0x5BC, model[0]);
+    abi_call5!(
+        0x8016_6BD0,
+        owner + 0x5C0,
+        owner + 0x544,
+        model.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(owner + 0x544, 0x18, (owner + 0x5C0) as u32);
+    call_f32_u32x2(
+        0x8016_6F10,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x5C0) as u32,
+        0,
+    );
+    call_f32_u32(
+        0x8016_80A0,
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
+        (owner + 0x5C0) as u32,
+    );
+}
+
+/// Binds the sled's primary clip with animation table `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070c970` at `0x8070C970` (232 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070c970_FUN_8070c970.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; same layout as [`fn_8070c880`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// As [`fn_8070c880`], but with table index `1` and scale `0x807CC900`.
+///
+/// # Safety
+/// `owner` must be live and the model archive open.
+///
+/// # Confidence
+/// high - only the table index and one constant differ from
+/// [`fn_8070c880`], and both are literal.
+pub unsafe fn fn_8070c970(owner: usize) {
+    let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    abi_call4!(
+        0x8016_51F0,
+        owner + 0x584,
+        owner + 0x544,
+        name.as_mut_ptr() as u32,
+        1
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x544) as u32,
+        (owner + 0x584) as u32,
+    );
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x584) as u32,
+    );
+
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    platform::write_u32(owner + 0x5BC, model[0]);
+    abi_call5!(
+        0x8016_6BD0,
+        owner + 0x5C0,
+        owner + 0x544,
+        model.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(owner + 0x544, 0x18, (owner + 0x5C0) as u32);
+    call_f32_u32x2(
+        0x8016_6F10,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x5C0) as u32,
+        0,
+    );
+    call_f32_u32(
+        0x8016_80A0,
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
+        (owner + 0x5C0) as u32,
+    );
+}
+
+/// Binds the sled's primary clip with animation table `0` and scale `0x807CC9A8`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070ca60` at `0x8070CA60` (236 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070ca60_FUN_8070ca60.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; same layout as [`fn_8070c880`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// As [`fn_8070c880`], with the primary scale `0x807CC9A8`.
+///
+/// # Safety
+/// `owner` must be live and the model archive open.
+///
+/// # Confidence
+/// high - the single differing constant is literal.
+pub unsafe fn fn_8070ca60(owner: usize) {
+    let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    abi_call4!(
+        0x8016_51F0,
+        owner + 0x584,
+        owner + 0x544,
+        name.as_mut_ptr() as u32,
+        0
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x544) as u32,
+        (owner + 0x584) as u32,
+    );
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
+        (owner + 0x584) as u32,
+    );
+
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    platform::write_u32(owner + 0x5BC, model[0]);
+    abi_call5!(
+        0x8016_6BD0,
+        owner + 0x5C0,
+        owner + 0x544,
+        model.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(owner + 0x544, 0x18, (owner + 0x5C0) as u32);
+    call_f32_u32x2(
+        0x8016_6F10,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x5C0) as u32,
+        0,
+    );
+    call_f32_u32(
+        0x8016_80A0,
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
+        (owner + 0x5C0) as u32,
+    );
+}
+
+/// Binds the sled's primary clip with table `0` and both scales `0x807CC900`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070cb50` at `0x8070CB50` (228 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070cb50_FUN_8070cb50.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; same layout as [`fn_8070c880`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// As [`fn_8070c880`], with the primary scale `0x807CC900`.
+///
+/// # Safety
+/// `owner` must be live and the model archive open.
+///
+/// # Confidence
+/// high - the single differing constant is literal.
+pub unsafe fn fn_8070cb50(owner: usize) {
+    let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    abi_call4!(
+        0x8016_51F0,
+        owner + 0x584,
+        owner + 0x544,
+        name.as_mut_ptr() as u32,
+        0
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x544) as u32,
+        (owner + 0x584) as u32,
+    );
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x584) as u32,
+    );
+
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    platform::write_u32(owner + 0x5BC, model[0]);
+    abi_call5!(
+        0x8016_6BD0,
+        owner + 0x5C0,
+        owner + 0x544,
+        model.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(owner + 0x544, 0x18, (owner + 0x5C0) as u32);
+    call_f32_u32x2(
+        0x8016_6F10,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x5C0) as u32,
+        0,
+    );
+    call_f32_u32(
+        0x8016_80A0,
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
+        (owner + 0x5C0) as u32,
+    );
+}
+
+/// Binds the sled's primary clip with table `0` and scale `0x807CC95C`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070cc40` at `0x8070CC40` (232 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070cc40_FUN_8070cc40.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; same layout as [`fn_8070c880`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// As [`fn_8070c880`], with the primary scale `0x807CC95C`.
+///
+/// # Safety
+/// `owner` must be live and the model archive open.
+///
+/// # Confidence
+/// high - the single differing constant is literal.
+pub unsafe fn fn_8070cc40(owner: usize) {
+    let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    abi_call4!(
+        0x8016_51F0,
+        owner + 0x584,
+        owner + 0x544,
+        name.as_mut_ptr() as u32,
+        0
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x544) as u32,
+        (owner + 0x584) as u32,
+    );
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_C95C)),
+        (owner + 0x584) as u32,
+    );
+
+    let mut model = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, owner + 0x540, crate::platform::rel(0x8080_56B0u32))]);
+    platform::write_u32(owner + 0x5BC, model[0]);
+    abi_call5!(
+        0x8016_6BD0,
+        owner + 0x5C0,
+        owner + 0x544,
+        model.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(owner + 0x544, 0x18, (owner + 0x5C0) as u32);
+    call_f32_u32x2(
+        0x8016_6F10,
+        platform::read_f32(crate::platform::rel(0x807C_C900)),
+        (owner + 0x5C0) as u32,
+        0,
+    );
+    call_f32_u32(
+        0x8016_80A0,
+        platform::read_f32(crate::platform::rel(0x807C_C9A8)),
+        (owner + 0x5C0) as u32,
+    );
+}
+
+/// Selects the sled's two cached ground heights for the current side and entry.
+///
+/// # Original
+/// - Ghidra: `FUN_8070cd30` at `0x8070CD30` (108 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070cd30_FUN_8070cd30.c`
+///
+/// # Arguments
+/// * `owner` - live sled actor; side index `+0x6DC`, entry `+0x6E0`, heights
+///   `+0x6F0`/`+0x6F4`, cached limits `+0x788`/`+0x78C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes both cached limits from one of the two heights.
+///
+/// # Safety
+/// `owner` must be live.
+///
+/// # Confidence
+/// high - both guards and all four stores are literal.
+pub unsafe fn fn_8070cd30(owner: usize) {
+    let entry = platform::read_u32(owner + 0x6E0);
+    let side = platform::read_i32(owner + 0x6DC);
+
+    platform::write_u32(
+        owner + 0x788,
+        if entry < 3 {
+            platform::read_u32(owner + 0x6F0)
+        } else {
+            platform::read_u32(owner + 0x6F4)
+        },
+    );
+
+    // observed: the C's compound test is a three-way side/entry classification.
+    let first = side != 0 || (entry != 1 && entry != 2);
+    let second = side != 1 || entry > 1;
+    platform::write_u32(
+        owner + 0x78C,
+        if first && second {
+            platform::read_u32(owner + 0x6F4)
+        } else {
+            platform::read_u32(owner + 0x6F0)
+        },
+    );
+}
+
+/// Builds the 12-point vertex block of a round obstacle and registers its area.
+///
+/// Expands the object centre `(this+0x668, this+0x66C)` into twelve
+/// `(x, y, 1500.0)` points at `+0x6F8`, records the scalars `+0x6F0`/`+0x6F4`,
+/// hands the block to the `+0x674` sub-object constructor with a 48-byte element
+/// size, seeds its own position from vertex 3, patches the REL-resident collision
+/// descriptor `0x8080565C` (both radius words to `12.15`) and registers the
+/// collision area at `+0x148`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070b550` at `0x8070B550` (668 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070b550_FUN_8070b550.c`
+///
+/// # Arguments
+/// * `this` - obstacle actor; centre `+0x668`/`+0x66C`, sub-object `+0x674`,
+///   vertex block `+0x6F8`, collision area `+0x148`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes 40 floats into the actor, runs the sub-object constructor, mutates the
+/// REL data at `0x8080565C` (`+8`/`+0xC`) and registers the collision area.
+///
+/// # Safety
+/// `this` must be a live actor and `0x8080565C` writable REL data.
+///
+/// # Confidence
+/// high - all 40 stored floats, the `48` element size, the vertex-3 seed and the
+/// `12.15` patch are literal. `observed:` the twelve stack stores of the same
+/// 36 floats (`r1+0x08..r1+0x94`) are dead - no path reads them - and are the
+/// by-value struct copy the compiler emitted, so they are omitted here.
+pub unsafe fn fn_8070b550(this: usize) {
+    let x = platform::read_f32(this + 0x668);
+    let y = platform::read_f32(this + 0x66C);
+
+    // observed: each letter is one float register from the export; `h` is the
+    // compiler's average `(a + b) * 0.5`, not a reuse of `x`.
+    let a = 36.0f32 + (x - 176.0);
+    let b = (176.0f32 + x) - 36.0;
+    let c = x - 112.0;
+    let d = 8.0f32 + y;
+    let e = y - 88.0;
+    let f = 36.0f32 + d;
+    let g = 112.0f32 + x;
+    let h = (a + b) * 0.5;
+    let i = 20.0f32 + c;
+    let j = 10.0f32 + f;
+    let k = 10.0f32 + g;
+    let l = 10.0f32 + h;
+    let n = 36.0f32 + e;
+    let o = c - 10.0;
+    let p = h - 10.0;
+    let q = g - 20.0;
+
+    platform::write_f32(this + 0x6F0, d);
+    platform::write_f32(this + 0x6F4, e);
+
+    let z = 1500.0f32;
+    // observed: points 9..11 repeat points 3..5 in the shipped data.
+    let pts = [
+        (i, j),
+        (l, f),
+        (k, f),
+        (b, n),
+        (l, n),
+        (a, n),
+        (o, f),
+        (p, f),
+        (q, j),
+        (b, n),
+        (l, n),
+        (a, n),
+    ];
+    let mut v = this + 0x6F8;
+    for (px, py) in pts.iter() {
+        platform::write_f32(v, *px);
+        platform::write_f32(v + 4, *py);
+        platform::write_f32(v + 8, z);
+        v += 12;
+    }
+    platform::write_f32(this + 0x788, e);
+    platform::write_f32(this + 0x78C, e);
+
+    abi_call2!(0x800B_9050, this + 0x674, 0x30);
+
+    platform::write_u32(this + 0x6DC, 0);
+    platform::write_u32(this + 0x6E0, 3);
+    // observed: `r6 = this + 3 * 12` then read at `+0x6F8`, i.e. vertex index 3.
+    let v3 = this + 0x6F8 + 3 * 12;
+    platform::write_f32(this + 0xAC, platform::read_f32(v3));
+    platform::write_f32(this + 0xB0, platform::read_f32(v3 + 4));
+    platform::write_f32(this + 0xB4, platform::read_f32(v3 + 8));
+    platform::write_f32(this + 0xAC, platform::read_f32(v3) - 16.0);
+
+    let y1 = platform::read_f32(this + 0x6F4);
+    platform::write_f32(this + 0x788, y1);
+    platform::write_f32(this + 0x78C, y1);
+    platform::write_f32(this + 0x6E4, 0.0);
+    platform::write_f32(this + 0x6E8, 0.0);
+    platform::write_u32(this + 0xB10, 0);
+    platform::write_u8(this + 0x6EC, 0);
+    platform::write_u8(this + 0x6ED, 0);
+    platform::write_u8(this + 0x790, 0);
+    platform::write_u8(this + 0x791, 0);
+    platform::write_u8(this + 0x792, 0);
+    platform::write_u8(this + 0x61C, 0);
+
+    // observed: 0x8080565C is real REL data (segment 4), not BSS; the two radius
+    // words at +8/+0xC are overwritten in place.
+    let descriptor = crate::platform::rel(0x8080_565Cusize);
+    platform::write_f32(descriptor + 8, 12.15);
+    platform::write_f32(descriptor + 0xC, 12.15);
+    abi_call3!(0x8008_C3E0, this + 0x148, this, descriptor);
+    platform::write_u8(this + 0x1E6, 1);
+    abi_call1!(0x8008_C330, this + 0x148);
+}
+
+/// Deleting destructor: `0x8015F800(this, 0)`, then the allocator release.
+///
+/// Byte-identical to [`fn_80706bd0`] and [`fn_807082d0`]; the class it belongs
+/// to is still `// unknown:`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070f0f0` at `0x8070F0F0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070f0f0_FUN_8070f0f0.c`
+///
+/// # Arguments
+/// * `this` - candidate object pointer.
+/// * `free` - caller delete flag; positive releases the storage.
+///
+/// # Returns
+/// `this`, matching the C's `return param_1`.
+///
+/// # Side effects
+/// Calls `0x8015F800(this, 0)` and, for `free > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be `0` or a live object owned by the `0x802B9280` allocator.
+///
+/// # Confidence
+/// high - byte-identical body to [`fn_80706bd0`]; only the `bl` displacements
+/// differ.
+pub unsafe fn fn_8070f0f0(this: usize, free: i32) -> usize {
+    if this != 0 {
+        abi_call2!(0x8015_F800, this, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070f210` at `0x8070F210` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070f210_FUN_8070f210.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070f210` at `0x8070F210` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070f210_FUN_8070f210.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8070f210(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070f240` at `0x8070F240` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070f240_FUN_8070f240.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_8070f240` at `0x8070F240` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8070f240_FUN_8070f240.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8070f240(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

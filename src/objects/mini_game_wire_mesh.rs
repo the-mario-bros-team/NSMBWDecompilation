@@ -1,4 +1,4 @@
-//! `daMiniGameWireMesh_c`: 17 functions.
+//! `daMiniGameWireMesh_c`: 25 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1013,4 +1013,396 @@ pub unsafe fn fn_806fb7c0(this: usize, heading: i32) {
         platform::write_u32(target + 0x184, 0x8009_5950);
     }
     abi_call1!(0x8004_4AC0, 0);
+}
+
+
+/// Constructs the 0x908-byte mini-game panel object.
+///
+/// Allocates through `0x801628C0`, runs the base `0x80094E80`, installs the
+/// class vtable `0x80802E78` at `+0x60`, builds three NW4R animation blocks at
+/// `+0x524`/`+0x544`/`+0x58C` (with the interface pair `0x80315BF8`/self
+/// pointer at `+0x584`, and the second block's vtable replaced by
+/// `0x80329548` after `0x8016A5E0`), the two fixed-stride rings at `+0x5F8`
+/// (8 elements of `0xC`) and `+0x658` (6 elements of `0xC`), the number
+/// animation at `+0x8D0` (`0x803295D8`) and the flag block at `+0x8F8`.
+///
+/// # Original
+/// - Ghidra: `FUN_806fab30` at `0x806FAB30` (252 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fab30_FUN_806fab30.c`
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`). The prologue `bl` returns no
+///   value and the body never reads the incoming `r3` (`li r3,2312` overwrites
+///   it at once); the epilogue `mr r3,r28` is the object `return`, not an
+///   argument.
+///
+/// # Arguments
+/// None; the object is heap allocated.
+///
+/// # Returns
+/// The new object, or `0` when the allocator fails.
+///
+/// # Side effects
+/// Allocates `0x908` bytes and initialises every sub-object listed above.
+///
+/// # Safety
+/// The REL heap and the NW4R animation constructors must be initialised.
+///
+/// # Confidence
+/// medium - every store is literal; the class name is `// unknown:`.
+pub unsafe fn fn_806fab30() -> usize {
+    let object = abi_call1!(0x8016_28C0, 0x908) as usize;
+    if object != 0 {
+        // unknown: 0x80094E80 is the common base constructor.
+        platform::call1(0x8009_4E80, object as u32);
+        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_2E78));
+
+        abi_call1!(0x8006_9020, object + 0x524);
+        platform::write_u32(object + 0x540, 0);
+        abi_call1!(0x8016_9CD0, object + 0x544);
+        platform::write_u32(object + 0x584, 0x8031_5BF8);
+        platform::write_u32(object + 0x588, (object + 0x584) as u32);
+
+        abi_call1!(0x8006_9020, object + 0x58C);
+        platform::write_u32(object + 0x5A8, 0);
+        abi_call1!(0x8016_9CD0, object + 0x5AC);
+
+        // observed: 0x802DC9A0 builds a fixed ring of `count` elements of 0xC
+        // bytes with the element constructor 0x80601CD0 and the block
+        // descriptor 0x80601E60.
+        abi_call5!(0x802D_C9A0, object + 0x5F8, crate::platform::rel(0x8060_1E60u32), crate::platform::rel(0x8060_1CD0u32), 0xC, 8);
+        abi_call5!(0x802D_C9A0, object + 0x658, crate::platform::rel(0x8060_1E60u32), crate::platform::rel(0x8060_1CD0u32), 0xC, 6);
+
+        platform::write_u32(object + 0x8CC, 0);
+        platform::write_u32(object + 0x8D0, 0x8032_95D8);
+        platform::write_u32(object + 0x8D4, 0);
+        platform::write_u32(object + 0x8D8, 0);
+        abi_call1!(0x8016_A5E0, object + 0x8DC);
+        platform::write_u32(object + 0x8D0, 0x8032_9548);
+        platform::write_u32(object + 0x8F8, 0);
+    }
+    object
+}
+
+/// Resets the panel to its initial state for one player.
+///
+/// Clears the halfword at `+0x8B6` and copies the one-shot flag `+0x8FF` into
+/// `+0x8FE` (0 or 1) before clearing `+0x8FF`. The gate is `0x80095240`; when
+/// it returns zero the function reports failure and writes nothing.
+///
+/// # Original
+/// - Ghidra: `FUN_806fad30` at `0x806FAD30` (108 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fad30_FUN_806fad30.c`
+///
+/// # Arguments
+/// * `actor` - mini-game panel object.
+///
+/// # Returns
+/// `1` after the reset, `0` when the gate fails.
+///
+/// # Side effects
+/// Writes `+0x8B6`, `+0x8FE` and `+0x8FF`.
+///
+/// # Safety
+/// `actor` must be writable at those offsets.
+///
+/// # Confidence
+/// high - the gate, the flag copy and the halfword clear are literal.
+pub unsafe fn fn_806fad30(actor: usize) -> u32 {
+    // unknown: 0x80095240 is a scene/actor readiness query.
+    if platform::call1(0x8009_5240, actor as u32) == 0 {
+        return 0;
+    }
+
+    platform::write_u16(actor + 0x8B6, 0);
+    let pending = platform::read_u8(actor + 0x8FF);
+    platform::write_u8(actor + 0x8FE, if pending == 0 { 0 } else { 1 });
+    platform::write_u8(actor + 0x8FF, 0);
+    1
+}
+
+/// Rebuilds the panel matrix from the stored position and angles.
+///
+/// Copies the live position `+0xAC..+0xB4`, resets the matrix at `+0x7C`
+/// through `0x801C0BD0`, applies the three `s16` angles at
+/// `+0x100`/`+0x102`/`+0x104` with `0x8016ECB0`/`0x8016EDD0`/`0x8016EEF0`,
+/// then points the layout block at `+0x544` at that matrix and at the scale
+/// block `+0xDC`, resets it with `0x8016A1A0(..., 0)` and flushes it through
+/// vtable slot `+0x14`.
+///
+/// # Original
+/// - Ghidra: `FUN_806fae40` at `0x806FAE40` (192 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fae40_FUN_806fae40.c`
+///
+/// # Arguments
+/// * `actor` - mini-game panel object.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// Rewrites the `+0x7C` matrix and the `+0x544` layout transform.
+///
+/// # Safety
+/// `actor` must be live and the `+0x544` block must be an initialised NW4R
+/// transform object.
+///
+/// # Confidence
+/// high - every call, offset and the return value are explicit. The C also
+/// copies `+0xAC..+0xB4` into three stack slots it never reads; those dead
+/// stores are omitted.
+pub unsafe fn fn_806fae40(actor: usize) -> u32 {
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+        (actor + 0x7C) as u32,
+    );
+
+    let mut value = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, value.as_mut_ptr() as u32);
+    value[0] = platform::read_u16(actor + 0x102);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, value.as_mut_ptr() as u32);
+    value[0] = platform::read_u16(actor + 0x104);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, value.as_mut_ptr() as u32);
+
+    abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x544, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x544, 0);
+    vmethod0(actor + 0x544, 0x14);
+    1
+}
+
+/// Returns the current player's variant nibble.
+///
+/// The manager selector from [`fn_806fcf80`] decides which four-bit field of
+/// the packed word at `+0x04` is returned: shifts `8`, `0xC`, `0x10`, `0x14`,
+/// `0x18` and `0x1C` for selectors `0`..`5`. With no manager, or a selector
+/// outside `0..5`, the first nibble (shift `8`) is returned.
+///
+/// # Original
+/// - Ghidra: `FUN_806fc2a0` at `0x806FC2A0` (192 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc2a0_FUN_806fc2a0.c`
+///
+/// # Arguments
+/// * `actor` - mini-game panel object whose packed id word is at `+0x04`.
+///
+/// # Returns
+/// A value in `0..0x0F` (the last field is not masked, matching the export).
+///
+/// # Side effects
+/// None; the manager getter is a pure read.
+///
+/// # Safety
+/// `actor` must be readable at `+0x04`.
+///
+/// # Confidence
+/// medium - the shifts and the fall-through are literal; the getter's receiver
+/// is not printed by Ghidra and is `// inferred:` as the manager global.
+pub unsafe fn fn_806fc2a0(actor: usize) -> u32 {
+    let packed = platform::read_u32(actor + 4);
+    let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
+    if manager == 0 {
+        return (packed >> 8) & 0xF;
+    }
+
+    match fn_806fcf80(manager) {
+        0 => (packed >> 8) & 0xF,
+        1 => (packed >> 0xC) & 0xF,
+        2 => (packed >> 0x10) & 0xF,
+        3 => (packed >> 0x14) & 0xF,
+        4 => (packed >> 0x18) & 0xF,
+        5 => packed >> 0x1C,
+        _ => (packed >> 8) & 0xF,
+    }
+}
+
+/// Destroys the mini-game panel object and optionally frees it.
+///
+/// Stops the pane animation at `+0x8D0`, tears down the two fixed rings
+/// `+0x658` and `+0x5F8`, the three animation blocks `+0x5AC`, `+0x58C`,
+/// `+0x544` and the layout accessor `+0x524`, then runs the base destructor
+/// `0x80095130`. The `+0x584` sub-object is skipped when its address would
+/// wrap, matching the export's `param_1 != -0x584` guard.
+///
+/// # Original
+/// - Ghidra: `FUN_806fc360` at `0x806FC360` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc360_FUN_806fc360.c`
+///
+/// # Arguments
+/// * `object` - panel object, or `0`.
+/// * `free` - when positive the object's storage is released.
+///
+/// # Returns
+/// `object`, so the caller can chain the result.
+///
+/// # Side effects
+/// Releases every sub-object and, when `free > 0`, calls `0x80162920`.
+///
+/// # Safety
+/// `object` must be null or a live panel object.
+///
+/// # Confidence
+/// high - every teardown call, the guard and the return value are literal.
+pub unsafe fn fn_806fc360(object: usize, free: i32) -> usize {
+    if object != 0 {
+        abi_call2!(0x8016_6A70, object + 0x8D0, 0xFFFF_FFFF);
+        if object != 0xFFFF_F57C {
+            abi_call5!(0x802D_CA98, object + 0x658, crate::platform::rel(0x8060_1CD0u32), 0xC, 6, 0);
+            abi_call5!(0x802D_CA98, object + 0x5F8, crate::platform::rel(0x8060_1CD0u32), 0xC, 8, 0);
+            abi_call2!(0x8016_9D20, object + 0x5AC, 0xFFFF_FFFF);
+            abi_call2!(0x8006_9060, object + 0x58C, 0xFFFF_FFFF);
+        }
+        abi_call2!(0x8016_9D20, object + 0x544, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, object + 0x524, 0xFFFF_FFFF);
+        abi_call2!(0x8009_5130, object, 0);
+        if free > 0 {
+            abi_call1!(0x8016_2920, object);
+        }
+    }
+    object
+}
+
+/// Destroys one registered state object. Same template as [`fn_806f8720`].
+///
+/// # Original
+/// - Ghidra: `FUN_806fc840` at `0x806F_C840` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc840_FUN_806fc840.c`
+///
+/// # Arguments
+/// * `state` - registered state object, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015_F800(state, 0)` and, when `free > 0`, `0x802B_9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live registered object.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape, byte-for-byte the same
+/// sequence as [`fn_806f9b40`] and [`fn_806ff180`].
+pub unsafe fn fn_806fc840(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806fc960` at `0x806FC960` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc960_FUN_806fc960.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806fc960` at `0x806FC960` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc960_FUN_806fc960.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806fc960(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806fc990` at `0x806FC990` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc990_FUN_806fc990.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x24`.
+///
+/// # Original
+/// - Ghidra: `FUN_806fc990` at `0x806FC990` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc990_FUN_806fc990.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x24` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x24` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_806fc990(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x24)
 }

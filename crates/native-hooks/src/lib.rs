@@ -22,6 +22,7 @@ mod generated;
 /// Left out: `dMain::main01` (0x800C9F60), which never returns,
 /// and `mDvd_param_c::waitForKick` (0x8016B5A0), which sleeps until kicked.
 const GATED: &[u32] = &[
+    0x8007_3BC0, 0x8007_4470, // the object hit tests _checkObjHead/_checkObjWall use
     // Player platforming (Claude, 2026-11-30): bodies newly written from the listings
     // (dAcPy_c, daPlBase_c, daPyDemoMng_c, daPyMng_c, dBc_c, dRc_c).
     0x8004_9250,

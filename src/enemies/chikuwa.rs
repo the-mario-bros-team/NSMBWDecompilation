@@ -1,4 +1,4 @@
-//! `daEnChikuwa_c`: 3 functions.
+//! `daEnChikuwa_c`: 6 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -158,4 +158,83 @@ pub unsafe fn fn_80a329b0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(value));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(value));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(f32::from_bits(value));
+}
+
+
+/// Deleting destructor of the `ankou` actor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a32d90` at `0x80A32D90` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a32d90_FUN_80a32d90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: the actor being destroyed; may be null.
+/// - `mode`: positive values also release the storage.
+///
+/// # Returns
+/// `object`, unchanged.
+///
+/// # Safety
+/// `object` must be null or a fully constructed `0x6E0`-byte actor.
+///
+/// # Confidence
+/// high - the null test, the two calls and the constant return are literal;
+/// only the class name is inferred from the adjacent constructor.
+pub unsafe fn fn_80a32d90(object: usize, mode: i32) -> usize {
+    if object != 0 {
+        call2(FN_8015F800, object as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, object as u32);
+        }
+    }
+    object
+}
+
+/// Argument-swapping forwarder of the `ankou` destructor.
+///
+/// # Original
+/// - Ghidra: `FUN_80a32eb0` at `0x80A32EB0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a32eb0_FUN_80a32eb0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - the reshuffle is literal; the target's role is not established.
+pub unsafe fn fn_80a32eb0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second copy of the forwarder above.
+///
+/// # Original
+/// - Ghidra: `FUN_80a32ee0` at `0x80A32EE0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a32ee0_FUN_80a32ee0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80a32eb0`].
+pub unsafe fn fn_80a32ee0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

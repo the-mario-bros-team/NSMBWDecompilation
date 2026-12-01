@@ -1,4 +1,4 @@
-//! `daWmPlayer_c`: 130 functions.
+//! `daWmPlayer_c`: 132 functions.
 //!
 //! Moved from `src/game/bases.rs`, `src/game/worldmap.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -8864,6 +8864,159 @@ pub unsafe fn fn_807962b0(this: usize) {
         this + 0x2E0,
         fn_80775080(scene, platform::read_u32(this + 0x22C)) as u32,
     );
+}
+
+/// Commits the selected course through the movie-scene transition path.
+///
+/// Resolves `0x80100030(scene, [this+0x22C], stack5)` and copies its five bytes
+/// to `0x8042A248` (`0x802E19F8`), sets the three course-select fields
+/// (`+0x50 = 0xFF`, `+0x54 = 0xFF`, `+0x60 = 0`), projects the course camera
+/// point with `0x80100200` and turns it into the transition pair stored at
+/// `[0x80429C30]+0x1B4/+0x1B8` (`0x80100DA0`), raises the `+0x1C2` byte, runs
+/// the `0x800B0DB0(5)`/`0x800B0A20(0x3C)` pair and finally calls
+/// `0x80102690(world, resolved & 0xFF, param & 0xFF)`.
+///
+/// # Original
+/// - Ghidra: `FUN_8079f900` at `0x8079F900` (260 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8079f900_FUN_8079f900.c`
+/// - Raw words: `mr r5,r4` then `lwz r4,0x22C(r3)` in the four-instruction
+///   thunk at `0x8079F900`; `bl 0x80100030`; `bl 0x802E19F8(...,5)`;
+///   `li r3,0xFF` twice into `+0x50`/`+0x54`; `stw r0,0x60`;
+///   `bl 0x80100200(r1+0x24,scene,[r27+0x22C])`; three `lfs`/`stfs` copies;
+///   `bl 0x80100DA0`; `stfs` to `+0x1B4`/`+0x1B8`; `stb r0,0x1C2` with
+///   `li r0,1`; `bl 0x800B0DB0(5)`; `bl 0x800B0A20(0x3C)`;
+///   `bl 0x80102690`.
+///
+/// # Arguments
+/// * `this` - session object; the course id lives at `+0x22C`.
+/// * `mode` - incoming `r4`, masked to a byte for the final call.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rewrites `0x8042A248[0..5]`, the course `+0x50`/`+0x54`/`+0x60` words, the
+/// transition `+0x1B4`/`+0x1B8` floats and `+0x1C2` byte, and calls the four
+/// helpers listed above.
+///
+/// # Safety
+/// The scene `0x8042A18C`, the course `0x80429F7C` and the transition
+/// `0x80429C30` objects must be live.
+///
+/// # Confidence
+/// high - all offsets, the `5`/`0xFF`/`1`/`5`/`0x3C` literals and the two
+/// output buffers are literal. Ghidra binds the save-helper return to `r3` and
+/// the incoming `r4` to a 64-bit half, which is why its `+0x22C` base prints as
+/// `param_2 + 0x22C`; the raw words read `[r27+0x22C]` with `r27 = r3`.
+pub unsafe fn fn_8079f900(this: usize, mode: u32) {
+    let scene = platform::read_u32(0x8042_A18C) as usize;
+    let course = platform::read_u32(0x8042_9F7C) as usize;
+
+    let mut resolved = crate::platform::GuestLocal::new( [0u8; 8]);
+    let selector = abi_call3!(
+        0x8010_0030,
+        scene,
+        platform::read_u32(this + 0x22C),
+        resolved.as_mut_ptr() as u32
+    );
+    abi_call3!(
+        0x802E_19F8,
+        0x8042_A248,
+        resolved.as_ptr() as u32,
+        5
+    );
+
+    platform::write_u32(course + 0x50, 0xFF);
+    platform::write_u32(course + 0x54, 0xFF);
+    platform::write_u32(course + 0x60, 0);
+
+    let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+    abi_call3!(
+        0x8010_0200,
+        point.as_mut_ptr() as u32,
+        scene,
+        platform::read_u32(this + 0x22C)
+    );
+
+    let mut projected = crate::platform::GuestLocal::new( [point[0], point[1], point[2]]);
+    let mut pair = crate::platform::GuestLocal::new( [0f32; 2]);
+    abi_call3!(
+        0x8010_0DA0,
+        pair.as_mut_ptr() as u32,
+        this,
+        projected.as_mut_ptr() as u32
+    );
+
+    let transition = platform::read_u32(0x8042_9C30) as usize;
+    platform::write_f32(transition + 0x1B4, pair[0]);
+    platform::write_f32(transition + 0x1B8, pair[1]);
+    platform::write_u8(transition + 0x1C2, 1);
+
+    abi_call1!(0x800B_0DB0, 5);
+    abi_call1!(0x800B_0A20, 0x3C);
+    abi_call3!(
+        0x8010_2690,
+        platform::read_u8(0x8042_A24D) as u32,
+        selector & 0xFF,
+        mode & 0xFF
+    );
+}
+
+/// Picks this world's ghost record id out of `{0x20, 0x21, 0x22}`.
+///
+/// # Original
+/// - Ghidra: `FUN_8079fa10` at `0x8079FA10` (212 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8079fa10_FUN_8079fa10.c`
+/// - Raw words: `bl 0x802dcd74` (`_savegpr`); `rlwinm r29,r4,2,22,29`;
+///   `lwzu r6,0x26C(r7)` + two `lwz` (`0x20`/`0x21`/`0x22`) into the
+///   `r1+8`..`r1+0x10` locals; `lwz r28,0x70(r3)` off the board pointer;
+///   the `cmpi cr0,28,r28,0` / `blt` retry loop calling `0x800B2EE0(3)`;
+///   `stw r28,0x70(r3)`; the three-trip scan over `0x800FAE40`; and
+///   `rlwinm r3,r28,0,24,31` before `_restgpr`.
+///
+/// # Arguments
+/// * `this` - forwarded untouched as `r3` to `0x800FAE40`.
+/// * `index` - board slot; its low byte scales the `+0x70` cell.
+///
+/// # Returns
+/// The selected record id, truncated to its low byte.
+///
+/// # Side effects
+/// May roll `0x800B2EE0(3)` until the pick differs from `board+0x58` and store
+/// it into `board + index*4 + 0x70`; up to three `0x800FAE40` probes.
+///
+/// # Safety
+/// `0x80429F7C` must hold a live board and the three ids must be readable.
+///
+/// # Confidence
+/// high - the three ids, the `0x70` cell, the `< 0` sentinel and the three-trip
+/// scan are literal. The board (not `this`) is the object indexed by `+0x70`,
+/// which the raw `lwz r0,-0x6084` + `add r3,r0,r29` makes explicit.
+pub unsafe fn fn_8079fa10(this: usize, index: u32) -> u32 {
+    let offset = ((index & 0xFF) as usize) * 4;
+    let board = platform::read_u32(0x8042_9F7C) as usize;
+    let mut entry = platform::read_u32(board + offset + 0x70);
+    if (entry as i32) < 0 {
+        loop {
+            let pick = abi_call1!(0x800B_2EE0, 3) as usize;
+            entry = platform::read_u32(crate::platform::rel(0x807D_026C) + pick * 4);
+            if entry != platform::read_u32(board + 0x58) {
+                break;
+            }
+        }
+        platform::write_u32(board + offset + 0x70, entry);
+    }
+    let mut result = entry;
+    for i in 0..3usize {
+        let candidate = platform::read_u32(crate::platform::rel(0x807D_026C) + i * 4);
+        if abi_call2!(0x800F_AE40, index, candidate) == 0 {
+            result = candidate;
+            break;
+        }
+    }
+    result & 0xFF
 }
 }
 

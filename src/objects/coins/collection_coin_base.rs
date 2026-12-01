@@ -1,4 +1,4 @@
-//! `dCollectionCoinBase_c`: 1 function.
+//! `dCollectionCoinBase_c`: 4 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -42,4 +42,168 @@ pub unsafe fn fn_80608b00(actor: usize) -> usize {
     abi_call1!(0x800C_8950, actor + 0xA0);
     platform::write_u8(actor + 0x270, 0);
     actor
+}
+
+
+/// Copies twelve source records into their per-slot render records.
+///
+/// For `i` in `0..12` the actor's `+0x240` array supplies a source record and
+/// its `+0x70` array a container whose `+0x244` word is the destination render
+/// record. Five floats are copied (the destination `+0x34` receives the literal
+/// `0.0`), and one orientation byte from the actor's `+0x23C` record is copied
+/// into each render record's `+0xB8`.
+///
+/// # Original
+/// - Ghidra: `FUN_80608df0` at `0x80608DF0` (248 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80608df0_FUN_80608df0.c`
+///
+/// # Arguments
+/// * `this` - actor: source array `+0x240`, containers `+0x70` and orientation
+///   source `+0x23C`, all stride 4 and twelve entries long.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes five floats and one byte per render record; the body makes no call.
+///
+/// # Safety
+/// `this` must be a live actor and every pointer in the three arrays must be
+/// readable for the offsets used.
+///
+/// # Confidence
+/// high - all 62 words decode, there is no callee, and the export agrees field
+/// for field.
+pub unsafe fn fn_80608df0(this: usize) {
+    let zero = platform::read_f32(crate::platform::rel(0x807C_6730)); // observed: 0.0
+    // observed: the orientation source is re-loaded every iteration but cannot
+    // change, because the body contains no call.
+    let orientation = platform::read_u8(platform::read_u32(this + 0x23C) as usize + 0xB8);
+
+    for i in 0..12usize {
+        let source = platform::read_u32(this + 0x240 + 4 * i) as usize;
+        let container = platform::read_u32(this + 0x070 + 4 * i) as usize;
+        let render = platform::read_u32(container + 0x244) as usize;
+
+        // observed: the source words pass through `stw`/`lfs` scratch, so each
+        // copy is bit-identical for single-precision values.
+        platform::write_f32(render + 0x2C, platform::read_f32(source + 0x90));
+        platform::write_f32(render + 0x30, platform::read_f32(source + 0xA0));
+        platform::write_f32(render + 0x34, zero);
+        platform::write_f32(render + 0x44, platform::read_f32(source + 0x84));
+        platform::write_f32(render + 0x48, platform::read_f32(source + 0x98));
+
+        platform::write_u8(
+            platform::read_u32(container + 0x248) as usize + 0xB8,
+            orientation,
+        );
+    }
+}
+
+/// Sets or clears bit 0 of a render flag and re-stamps the child records.
+///
+/// When both flag bytes `+0x270` and `+0x271` are set, sets bit 0 of the render
+/// record's `+0xBB` byte, fires virtual slot `0x10` on the receiver at `+0xA0`
+/// and re-runs [`fn_80608df0`]. Otherwise it only clears that bit. Returns `1` on
+/// both paths.
+///
+/// # Original
+/// - Ghidra: `FUN_80608d10` at `0x80608D10` (136 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80608d10_FUN_80608d10.c`
+///
+/// # Arguments
+/// * `this` - actor: flags `+0x270`/`+0x271`, render record `+0x238`, vtable
+///   `+0xA8`, receiver `+0xA0`.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// One byte store on both paths, plus the virtual call and [`fn_80608df0`] on
+/// the set path (which writes twelve render records).
+///
+/// # Safety
+/// `this` must be a live actor and the render record must be writable.
+///
+/// # Confidence
+/// high - all 34 words decode, both arms are literal, and the export matches
+/// including the receiver at `this+0xA0` and the `& 0xFE | 1` bit dance.
+pub unsafe fn fn_80608d10(this: usize) -> u32 {
+    if platform::read_u8(this + 0x270) != 0 && platform::read_u8(this + 0x271) != 0 {
+        // observed: the record pointer is read before the virtual call on this
+        // path (`lwz r4,568(r3)` at 0x80608D3C).
+        let record = platform::read_u32(this + 0x238) as usize;
+        platform::write_u8(record + 0xBB, (platform::read_u8(record + 0xBB) & 0xFE) | 1);
+
+        // observed: `lwz r12,168(r3)` / `lwz r12,16(r12)` / `bcctr` with the
+        // receiver at `this+0xA0`.
+        let vtable = platform::read_u32(this + 0xA8) as usize;
+        abi_call1!(platform::read_u32(vtable + 0x10) as usize, this + 0xA0);
+        fn_80608df0(this);
+    } else {
+        // observed: the clear arm re-reads `+0x238` after the branch.
+        let record = platform::read_u32(this + 0x238) as usize;
+        platform::write_u8(record + 0xBB, platform::read_u8(record + 0xBB) & 0xFE);
+    }
+    1
+}
+
+/// Loads the collection-coin layout and allocates its date object.
+///
+/// Returns `0` when the actor has no `+0x124` word. Otherwise it asks virtual
+/// slot `0x14` to load `"worldCollectionCoinBase_01.brlyt"`, stores the object
+/// returned by `0x80007220` at `+0x238`, and binds `"N_coinDateAll_00"` to
+/// `+0x23C` through `0x800C8D60`.
+///
+/// # Original
+/// - Ghidra: `FUN_80608c40` at `0x80608C40` (132 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80608c40_FUN_80608c40.c`
+///
+/// # Arguments
+/// * `this` - screen: layout handle `+0x124`, NW4R interface `+0xA0`, vtable
+///   `+0xA8`, outputs `+0x238` and `+0x23C`.
+///
+/// # Returns
+/// `1` when the layout was loaded, `0` when `+0x124` is clear.
+///
+/// # Side effects
+/// One virtual layout load, one allocation and one binding call.
+///
+/// # Safety
+/// `this` must be a live screen object with a valid vtable at `+0xA8`.
+///
+/// # Confidence
+/// high - the guard, both strings, the slot and all three arguments are literal
+/// in the export and the raw stream.
+pub unsafe fn fn_80608c40(this: usize) -> u32 {
+    if platform::read_u32(this + 0x124) == 0 {
+        return 0;
+    }
+
+    // unknown: virtual slot 0x14(layout, layout_name, 0) loads the BRRES layout.
+    let vtable = platform::read_u32(this + 0xA8) as usize;
+    abi_call3!(
+        platform::read_u32(vtable + 0x14) as usize,
+        this + 0xA0,
+        crate::platform::rel(0x807D_28BCu32), // observed: "worldCollectionCoinBase_01.brlyt"
+        0
+    );
+
+    // unknown: 0x80007220(layout) allocates the object stored at this+0x238.
+    let record = abi_call1!(0x8000_7220, this + 0xA0);
+    platform::write_u32(this + 0x238, record);
+
+    // unknown: 0x800C8D60(layout, "N_coinDateAll_00", this+0x23C, 13) binds the
+    // layout pane array.
+    abi_call4!(
+        0x800C_8D60,
+        this + 0xA0,
+        crate::platform::rel(0x807D_2888u32), // observed: "N_coinDateAll_00"
+        this + 0x23C,
+        13
+    );
+    1
 }

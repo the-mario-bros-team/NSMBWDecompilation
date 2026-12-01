@@ -1,4 +1,4 @@
-//! `dModelPlayManager_c`: 27 functions.
+//! `dModelPlayManager_c`: 31 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1305,4 +1305,353 @@ pub unsafe fn fn_80628610(this: usize) {
         }
         base += 0x14;
     }
+}
+
+
+/// Registers the nineteen `dModelPlayManager_c` state descriptors.
+///
+/// The manager drives the model-play date screen: fade/on-stage waits, key
+/// and coin states, the confirmation window, the model-play start and the
+/// left/right move and exit states. All use the shared state vtable
+/// `0x807DBD9C` and the destructor [`fn_8062b1b0`].
+///
+/// The prelude copies two main.dol configuration words and one three-word
+/// REL block, pushes a descriptor-less registry node, and runs a guarded
+/// one-time initialiser that stores four 16-bit defaults.
+///
+/// # Original
+/// `FUN_8062a2c0`, `0x8062A2C0`, 3,788 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8062a2c0_FUN_8062a2c0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds 19 0x30-byte descriptors from `0x80825AA0` through
+/// `0x80825F20` (stride 0x40) and pushes each registry node with
+/// [`fn_80600160`].
+/// The first node is `descriptor - 0x0C` (`0x80825A94`);
+/// the other nodes sit at `descriptor - 0x10`.
+///
+/// # Safety
+/// The REL data and BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - every state string, parameter block, the prelude stores and
+/// the shared vtable are explicit.
+pub unsafe fn fn_8062a2c0() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
+    // have no Rust-visible effect and are omitted.
+    // observed: 0x807DB55C and 0x807DB568..0x807DB570 are copied with
+    // lfs/stfs in the instruction stream; copy the same four bytes.
+    platform::write_u32(crate::platform::rel(0x807D_B55C), platform::read_u32(0x8042_CF6C));
+    platform::write_u32(crate::platform::rel(0x807D_B568), platform::read_u32(crate::platform::rel(0x807C_79DC)));
+    platform::write_u32(crate::platform::rel(0x807D_B56C), platform::read_u32(crate::platform::rel(0x807C_79E0)));
+    platform::write_u32(crate::platform::rel(0x807D_B570), platform::read_u32(crate::platform::rel(0x807C_79E4)));
+    // observed: registry node with no descriptor (context 0) and callback
+    // 0x8062B190; then a second main.dol configuration word.
+    fn_80600160(0, crate::platform::rel(0x8062_B190), crate::platform::rel(0x8082_5A78));
+    platform::write_u32(crate::platform::rel(0x8082_5A84), platform::read_u32(0x8042_CF84));
+    // observed: one-time 16-bit defaults guarded by the byte at 0x80825F50.
+    if platform::read_u8(crate::platform::rel(0x8082_5F50)) == 0 {
+        platform::write_u16(crate::platform::rel(0x8082_5A8A), 0x1E);
+        platform::write_u16(crate::platform::rel(0x8082_5A8C), 5);
+        platform::write_u16(crate::platform::rel(0x8082_5A8E), 0x1E);
+        platform::write_u16(crate::platform::rel(0x8082_5A90), 0x0F);
+        platform::write_u8(crate::platform::rel(0x8082_5F50), 1);
+    }
+    register_state_desc(
+        crate::platform::rel(0x8082_5AA0),
+        crate::platform::rel(0x807D_B9F4), // dModelPlayManager_c::StateID_FadeInEndWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B748),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5A94),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5AE0),
+        crate::platform::rel(0x807D_BA20), // dModelPlayManager_c::StateID_OnStageEndWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B76C),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5AD0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5B20),
+        crate::platform::rel(0x807D_BA4C), // dModelPlayManager_c::StateID_KeyWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B790),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5B10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5B60),
+        crate::platform::rel(0x807D_BA74), // dModelPlayManager_c::StateID_SuccessionKeyWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B7B4),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5B50),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5BA0),
+        crate::platform::rel(0x807D_BAA4), // dModelPlayManager_c::StateID_HitAnimeEndWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B7D8),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5B90),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5BE0),
+        crate::platform::rel(0x807D_BAD4), // dModelPlayManager_c::StateID_ConfirmationWindowOnStageWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B7FC),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5BD0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5C20),
+        crate::platform::rel(0x807D_BB10), // dModelPlayManager_c::StateID_ConfirmationSelect
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B820),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5C10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5C60),
+        crate::platform::rel(0x807D_BB40), // dModelPlayManager_c::StateID_ConfirmationSelectDecisionWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B844),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5C50),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5CA0),
+        crate::platform::rel(0x807D_BB7C), // dModelPlayManager_c::StateID_CoinCountDown
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B868),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5C90),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5CE0),
+        crate::platform::rel(0x807D_BBA8), // dModelPlayManager_c::StateID_CoinPayOutAnimeStartWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B88C),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5CD0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5D20),
+        crate::platform::rel(0x807D_BBE0), // dModelPlayManager_c::StateID_CoinPayOutAnimeEndWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B8B0),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5D10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5D60),
+        crate::platform::rel(0x807D_BC14), // dModelPlayManager_c::StateID_WipeWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B8D4),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5D50),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5DA0),
+        crate::platform::rel(0x807D_BC3C), // dModelPlayManager_c::StateID_ModelPlayStartSetup
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B8F8),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5D90),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5DE0),
+        crate::platform::rel(0x807D_BC70), // dModelPlayManager_c::StateID_ModelPlayStartWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B91C),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5DD0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5E20),
+        crate::platform::rel(0x807D_BCA0), // dModelPlayManager_c::StateID_MoveBeforeActiveOff
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B940),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5E10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5E60),
+        crate::platform::rel(0x807D_BCD4), // dModelPlayManager_c::StateID_LeftRightMoveEndWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B964),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5E50),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5EA0),
+        crate::platform::rel(0x807D_BD08), // dModelPlayManager_c::StateID_LeftRightMoveEndAfter
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B988),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5E90),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5EE0),
+        crate::platform::rel(0x807D_BD40), // dModelPlayManager_c::StateID_ButtonAnimeEndWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B9AC),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5ED0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_5F20),
+        crate::platform::rel(0x807D_BD70), // dModelPlayManager_c::StateID_ExitEndWait
+        crate::platform::rel(0x807D_BD9C),
+        crate::platform::rel(0x807D_B9D0),
+        crate::platform::rel(0x8062_B1B0),
+        crate::platform::rel(0x8082_5F10),
+    );
+}
+
+/// Destroys one registered `dModelPlayManager_c` state object.
+///
+/// # Original
+/// `FUN_8062b1b0`, `0x8062B1B0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8062b1b0_FUN_8062b1b0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_8062b1b0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062a260` at `0x8062A260` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062a260_FUN_8062a260.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062a260` at `0x8062A260` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062a260_FUN_8062a260.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8062a260(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062a290` at `0x8062A290` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062a290_FUN_8062a290.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_8062a290` at `0x8062A290` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8062a290_FUN_8062a290.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_8062a290(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

@@ -1,4 +1,4 @@
-//! `dFileSelect_c`: 73 functions.
+//! `dFileSelect_c`: 77 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -2902,4 +2902,531 @@ pub unsafe fn fn_80615a80(this: usize) {
         let slot = platform::read_u32(this + 0x24C + index * 4) as usize;
         platform::write_f32(slot + 0xE40, value);
     }
+}
+
+
+/// Registers the forty-four `dFileSelect_c` state descriptors.
+///
+/// This is the largest remaining table in the module. It covers the file-
+/// select screen: open/select/hit, the copy and delete sub-flows, the
+/// confirmation windows, the copy/delete progress display and the final
+/// exit (`StartWait` through `DeleteOtherDispOn`; the individual names are
+/// in the calls below). All forty-four use the shared state vtable
+/// `0x807D7780` and the destructor [`fn_8061ada0`].
+///
+/// # Original
+/// `FUN_80618d00`, `0x80618D00`, 8,344 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80618d00_FUN_80618d00.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds 44 0x30-byte descriptors from `0x80824030` through
+/// `0x80824AF0` (stride 0x40) and pushes each registry node with
+/// [`fn_80600160`].
+///
+/// # Safety
+/// The REL data and BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - every state string, parameter block and the shared vtable
+/// are explicit; the table is mechanical but large.
+pub unsafe fn fn_80618d00() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
+    // have no Rust-visible effect and are omitted.
+    register_state_desc(
+        crate::platform::rel(0x8082_4030),
+        crate::platform::rel(0x807D_6EE0), // dFileSelect_c::StateID_StartWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_68B0),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4020),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4070),
+        crate::platform::rel(0x807D_6F08), // dFileSelect_c::StateID_OpenWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_68D4),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4060),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_40B0),
+        crate::platform::rel(0x807D_6F28), // dFileSelect_c::StateID_MultiButtnOnStageAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_68F8),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_40A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_40F0),
+        crate::platform::rel(0x807D_6F60), // dFileSelect_c::StateID_ButtonSelectAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_691C),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_40E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4130),
+        crate::platform::rel(0x807D_6F90), // dFileSelect_c::StateID_SelectWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6940),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4120),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4170),
+        crate::platform::rel(0x807D_6FB4), // dFileSelect_c::StateID_ButtonHitAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6964),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4160),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_41B0),
+        crate::platform::rel(0x807D_6FE4), // dFileSelect_c::StateID_ReturnTitle
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6988),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_41A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_41F0),
+        crate::platform::rel(0x807D_7008), // dFileSelect_c::StateID_GameStartWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_69AC),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_41E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4230),
+        crate::platform::rel(0x807D_7030), // dFileSelect_c::StateID_FromCopyOrDeleteBeforeButtonReturn
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_69D0),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4220),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4270),
+        crate::platform::rel(0x807D_706C), // dFileSelect_c::StateID_MultiButtonExitAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_69F4),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4260),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_42B0),
+        crate::platform::rel(0x807D_70A0), // dFileSelect_c::StateID_InfoWindowOnStageAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6A18),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_42A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_42F0),
+        crate::platform::rel(0x807D_70D8), // dFileSelect_c::StateID_FromCopyOrDeleteButtonSelectAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6A3C),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_42E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4330),
+        crate::platform::rel(0x807D_7118), // dFileSelect_c::StateID_FromCopyOrDeleteFileSelect
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6A60),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4320),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4370),
+        crate::platform::rel(0x807D_714C), // dFileSelect_c::StateID_FromCopyOrDeleteButtonReturn
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6A84),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4360),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_43B0),
+        crate::platform::rel(0x807D_7180), // dFileSelect_c::StateID_InfoWindowExitAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6AA8),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_43A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_43F0),
+        crate::platform::rel(0x807D_71B4), // dFileSelect_c::StateID_FromCopyDecisionInfoWindowExit
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6ACC),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_43E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4430),
+        crate::platform::rel(0x807D_71EC), // dFileSelect_c::StateID_ToCopyInfoWindowOnStage
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6AF0),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4420),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4470),
+        crate::platform::rel(0x807D_721C), // dFileSelect_c::StateID_ToCopyButtonSelectAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6B14),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4460),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_44B0),
+        crate::platform::rel(0x807D_7258), // dFileSelect_c::StateID_ToCopyFileSelect
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6B38),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_44A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_44F0),
+        crate::platform::rel(0x807D_7280), // dFileSelect_c::StateID_ToCopyButtonReturn
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6B5C),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_44E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4530),
+        crate::platform::rel(0x807D_72AC), // dFileSelect_c::StateID_ToCopyCancelWindowExit
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6B80),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4520),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4570),
+        crate::platform::rel(0x807D_72DC), // dFileSelect_c::StateID_FromCopyInfoWindowOnStage
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6BA4),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4560),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_45B0),
+        crate::platform::rel(0x807D_7310), // dFileSelect_c::StateID_CopyDecisionWindowExit
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6BC8),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_45A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_45F0),
+        crate::platform::rel(0x807D_7340), // dFileSelect_c::StateID_CopyNoSelectButtonOff
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6BEC),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_45E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4630),
+        crate::platform::rel(0x807D_7370), // dFileSelect_c::StateID_CopyButtonMoveEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6C10),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4620),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4670),
+        crate::platform::rel(0x807D_73A0), // dFileSelect_c::StateID_CopyArrowConfirmationButtonOnStage
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6C34),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4660),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_46B0),
+        crate::platform::rel(0x807D_73DC), // dFileSelect_c::StateID_ConfirmationWindowOsStage
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6C58),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_46A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_46F0),
+        crate::platform::rel(0x807D_7410), // dFileSelect_c::StateID_ConfirmationButtonAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6C7C),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_46E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4730),
+        crate::platform::rel(0x807D_7448), // dFileSelect_c::StateID_ConfirmationButtonSelect
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6CA0),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4720),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4770),
+        crate::platform::rel(0x807D_7478), // dFileSelect_c::StateID_ConfirmationButtonHitAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6CC4),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4760),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_47B0),
+        crate::platform::rel(0x807D_74B4), // dFileSelect_c::StateID_ConfirmationButtonExit
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6CE8),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_47A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_47F0),
+        crate::platform::rel(0x807D_74E4), // dFileSelect_c::StateID_ConfirmationWindowExit
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6D0C),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_47E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4830),
+        crate::platform::rel(0x807D_7514), // dFileSelect_c::StateID_CopyConfirmationButtonReturn
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6D30),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4820),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4870),
+        crate::platform::rel(0x807D_7548), // dFileSelect_c::StateID_CopyConfirmationOffButtonReturn
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6D54),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4860),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_48B0),
+        crate::platform::rel(0x807D_7580), // dFileSelect_c::StateID_NowCopyOrDeleteDispWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6D78),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_48A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_48F0),
+        crate::platform::rel(0x807D_75B0), // dFileSelect_c::StateID_NowCopyOrDeleteDispExitAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6D9C),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_48E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4930),
+        crate::platform::rel(0x807D_75EC), // dFileSelect_c::StateID_CopyOrDeleteEndDispWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6DC0),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4920),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4970),
+        crate::platform::rel(0x807D_761C), // dFileSelect_c::StateID_CopyOrDeleteEndMessageWindowExitAnimeEndWait
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6DE4),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4960),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_49B0),
+        crate::platform::rel(0x807D_7660), // dFileSelect_c::StateID_DeleteDecisionInfoWindowExit
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6E08),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_49A0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_49F0),
+        crate::platform::rel(0x807D_7694), // dFileSelect_c::StateID_DeleteOtherDispOff
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6E2C),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_49E0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4A30),
+        crate::platform::rel(0x807D_76C0), // dFileSelect_c::StateID_DeleteFileCenterMove
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6E50),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4A20),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4A70),
+        crate::platform::rel(0x807D_76EC), // dFileSelect_c::StateID_DeleteConfirmationButtonOnStage
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6E74),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4A60),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4AB0),
+        crate::platform::rel(0x807D_7724), // dFileSelect_c::StateID_DeleteFileCenterToBack
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6E98),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4AA0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_4AF0),
+        crate::platform::rel(0x807D_7754), // dFileSelect_c::StateID_DeleteOtherDispOn
+        crate::platform::rel(0x807D_7780),
+        crate::platform::rel(0x807D_6EBC),
+        crate::platform::rel(0x8061_ADA0),
+        crate::platform::rel(0x8082_4AE0),
+    );
+}
+
+/// Destroys one registered `dFileSelect_c` state object.
+///
+/// # Original
+/// `FUN_8061ada0`, `0x8061ADA0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8061ada0_FUN_8061ada0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_8061ada0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80618ca0` at `0x80618CA0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80618ca0_FUN_80618ca0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80618ca0` at `0x80618CA0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80618ca0_FUN_80618ca0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80618ca0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80618cd0` at `0x80618CD0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80618cd0_FUN_80618cd0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80618cd0` at `0x80618CD0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80618cd0_FUN_80618cd0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_80618cd0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }
