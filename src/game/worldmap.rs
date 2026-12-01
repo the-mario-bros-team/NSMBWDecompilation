@@ -12466,6 +12466,9 @@ pub(crate) const E230_FN_80267420: usize = 0x8026_7420;
 pub(crate) const E230_FN_80275780: usize = 0x8027_5780;
 pub(crate) const E230_FN_80267390: usize = 0x8026_7390;
 pub(crate) const E230_FN_80275560: usize = 0x8027_5560;
+/// `0x8019ECE0`: fills the four-word level record at `+0xE50` (through
+/// `+0xE5C`) from the position pair at `+0xE90`.
+pub(crate) const E230_FN_8019ECE0: usize = 0x8019_ECE0;
 pub(crate) const E230_FN_80046FC0: usize = 0x8004_6FC0;
 pub(crate) const E230_FN_800D7020: usize = 0x800D_7020;
 
@@ -12697,19 +12700,22 @@ pub unsafe fn fn_80144aa0(this: usize) -> u32 {
 /// Updates the map object's child sound handles and their three ramp fields.
 ///
 /// The body first scans the four handles at `+0xDEC` (stride `0x10`, word
-/// `+0x08`). If every one of them is positive the frame is skipped; otherwise
-/// it walks the `+0xE40` child records at `+0xE60` (stride 8). For each
-/// non-null child it queries the sound system with the child id (`child +
-/// 0x9C`, or `-1`), and dispatches on the returned flag bits:
+/// `+0x08`). If none of them is positive the frame ends there; at the first
+/// positive one it fills the level record `+0xE50..+0xE5C` through
+/// `0x8019ECE0(*(this + 0xE48), this + 0xE50, this + 0xE90, 0)` and walks the
+/// `+0xE40` child records at `+0xE60` (stride 8). For each non-null child it
+/// queries the sound system with the child id (`child + 0x9C`, or `-1`), and
+/// dispatches on the returned flag bits:
 ///
 /// * bit 0 clear - call `0x80267420(f32 +0xE50, child, 0)` (ramp target) when
 ///   `child != 0`;
 /// * bit 0 set - the same call, but only while the sound system's `+0x14`
 ///   word is `3`, or `2` with `+0x10 == 3`;
-/// * bit 3 - query the archive record `0x80275780(sound + 0x100, id, out)`
-///   and store `out[3] + *(i32 *)(this + 0xE54)` (or `out[3]` when the offset
-///   is negative) as the child's `+0x98` mode byte via `0x80267390`;
-/// * bit 1 - store `f32 +0xE5C` at `child + 0xB4` via `0x802674C0`.
+/// * bit 3 clear - query the archive record `0x80275780(sound + 0x100, id,
+///   out)` and store `out[3] + *(i32 *)(this + 0xE54)` when the offset is
+///   negative (else `out[3]`) as the child's `+0x98` mode byte via
+///   `0x80267390`;
+/// * bit 1 clear - store `f32 +0xE5C` at `child + 0xB4` via `0x802674C0`.
 ///
 /// # Original (untabled)
 /// - Address: `0x80046BB0`, 572 B (`bclr` at `0x80046DE8`)
@@ -12765,12 +12771,13 @@ pub unsafe fn fn_80046bb0(this: usize) -> u32 {
     write_f32(this + 0xE90, f32::from_bits(position_b[0]));
     write_f32(this + 0xE94, f32::from_bits(position_b[1]));
 
-    // observed: up to four handle slots at `+0xDEC`; a non-positive handle
-    // ends the scan and enters the child loop.
+    // Up to four handle slots at `+0xDEC`: the first positive one fills the
+    // level record (`0x8019ECE0`) and runs the child loop once; when none is
+    // positive the frame ends here.
     let mut index: u32 = 0;
     while index < 4 {
         let handle = platform::call2(E230_FN_80275560, (this + 0xDEC) as u32, index) as i32;
-        if handle <= 0 {
+        if handle > 0 {
             break;
         }
         index += 1;
@@ -12779,21 +12786,33 @@ pub unsafe fn fn_80046bb0(this: usize) -> u32 {
         return 1;
     }
 
-    let sound = platform::read_u32(E230_SDA_51F8_SOUND) as usize;
-    let count = platform::read_u32(this + 0xE40);
+    platform::call4(
+        E230_FN_8019ECE0,
+        platform::read_u32(this + 0xE48),
+        (this + 0xE50) as u32,
+        (this + 0xE90) as u32,
+        0,
+    );
+
+    // The tests are on `!status` (`nor r29,r3,r3`), so each path runs when its
+    // status bit is clear. Every word is re-read where the original re-reads it.
+    let id_of = |child: usize| -> u32 {
+        if child != 0 {
+            platform::read_u32(child + 0x9C)
+        } else {
+            u32::MAX
+        }
+    };
     let mut child_index = 0u32;
-    while child_index < count {
+    while child_index < platform::read_u32(this + 0xE40) {
         let record = this + 0xE60 + child_index as usize * 8;
         let child = platform::read_u32(record) as usize;
         if child != 0 {
-            let id = if child != 0 {
-                platform::read_u32(child + 0x9C)
-            } else {
-                u32::MAX
-            };
-            let status = platform::call2(E230_FN_80196660, sound as u32, id);
+            let sound = platform::read_u32(E230_SDA_51F8_SOUND);
+            let status = !platform::call2(E230_FN_80196660, sound, id_of(child));
 
-            if status & 1 == 0 {
+            if status & 1 != 0 {
+                let child = platform::read_u32(record) as usize;
                 if child != 0 {
                     crate::resource::archive::fn_80267420(
                         read_f32(this + 0xE50) as f64,
@@ -12806,6 +12825,7 @@ pub unsafe fn fn_80046bb0(this: usize) -> u32 {
                 let mode = platform::read_u32(system + 0x14);
                 let fire = mode == 3
                     || (mode == 2 && platform::read_u32(system + 0x10) == 3);
+                let child = platform::read_u32(record) as usize;
                 if fire && child != 0 {
                     crate::resource::archive::fn_80267420(
                         read_f32(this + 0xE50) as f64,
@@ -12816,30 +12836,35 @@ pub unsafe fn fn_80046bb0(this: usize) -> u32 {
             }
 
             if status & 8 != 0 {
-                let archive = platform::read_u32(sound + 0x100);
-                let mut out = crate::platform::GuestLocal::new( [0u32; 8]);
+                let child = platform::read_u32(record) as usize;
+                let archive = platform::read_u32(platform::read_u32(E230_SDA_51F8_SOUND) as usize + 0x100);
+                let mut out = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 8]);
                 platform::call3(
                     E230_FN_80275780,
                     archive,
-                    id,
+                    id_of(child),
                     out.as_mut_ptr() as u32,
                 );
                 let offset = platform::read_u32(this + 0xE54) as i32;
+                let value = if offset < 0 {
+                    out[3].wrapping_add(offset as u32)
+                } else {
+                    out[3]
+                };
+                let child = platform::read_u32(record) as usize;
                 if child != 0 {
-                    let value = if offset < 0 {
-                        out[3]
-                    } else {
-                        out[3].wrapping_add(offset as u32)
-                    };
                     platform::call2(E230_FN_80267390, child as u32, value);
                 }
             }
 
-            if status & 2 != 0 && child != 0 {
-                crate::resource::archive::fn_802674c0(
-                    child,
-                    read_f32(this + 0xE5C),
-                );
+            if status & 2 != 0 {
+                let child = platform::read_u32(record) as usize;
+                if child != 0 {
+                    crate::resource::archive::fn_802674c0(
+                        child,
+                        read_f32(this + 0xE5C),
+                    );
+                }
             }
         }
         child_index += 1;
@@ -29340,8 +29365,13 @@ pub(crate) const D242_SCALE_TABLE_8042B840: usize = 0x8042_B840;
 /// # Confidence
 /// high - the body is a single unconditional tail branch.
 pub unsafe fn fn_8012ac80(this: usize) {
-    crate::game::player::fn_800481c0(this);
+    // The tail branch runs 0x800481C0 in its own frame right at our entry
+    // `r1`. Its path 0x80057AD0 -> 0x800579C0 hands slot +0x294 the address
+    // of a block at 0x800579C0's `r1+8`, which ends up at +0x14A0, so every
+    // frame on the way must be the original's (`crate::game::player::fn_800481c0`).
+    platform::in_frame(0x8004_81C0, || crate::game::player::fn_800481c0(this));
 }
+
 
 // ---------------------------------------------------------------------------
 // 0x8012AC40 - table slot 189 (vtable +0x2F4): light reset

@@ -14943,9 +14943,14 @@ pub unsafe fn fn_800480b0() {}
 /// raw words; the gameplay names of `0x8035431C`/`0x8035439C` and of the
 /// `+0x14A4` poses are inferred from the neighbouring handlers.
 pub unsafe fn fn_800481c0(player: usize) {
-    fn_8004c480(player);
+    // Each Rust callee with a stack frame runs in its own original frame
+    // (`platform::in_frame`), so stack addresses its guest calls leave behind
+    // match the original's: 0x80057AD0 -> 0x800579C0 stores the address of a
+    // block at its own `r1+8` in +0x14A0. The leaves 0x8004C450, 0x800483F0,
+    // 0x800708C0 and 0x8005E4E0 have no frame and need no wrap.
+    platform::in_frame(0x8004_C480, || fn_8004c480(player));
     call_actor_slot1(player, 0x44C);
-    fn_8004b730(player);
+    platform::in_frame(0x8004_B730, || fn_8004b730(player));
     fn_8004c450(player);
     // observed 0x80048200..0x80048204: decrement the byte at +0x490.
     crate::runtime::cpp::fn_800483f0(player + 0x490);
@@ -14975,11 +14980,14 @@ pub unsafe fn fn_800481c0(player: usize) {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 8) != 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_490(9);
     } else {
-        if fn_80057ad0(player) != 0 {
+        if platform::in_frame(0x8005_7AD0, || fn_80057ad0(player)) != 0 {
             return;
         }
-        if value != 0 && (crate::game::layouts::DaPlBase::at(player as usize).unk_490() as i8) == 0 && fn_8004b380(player) != 0 {
-            fn_800488f0(player, 0);
+        if value != 0
+            && (crate::game::layouts::DaPlBase::at(player as usize).unk_490() as i8) == 0
+            && platform::in_frame(0x8004_B380, || fn_8004b380(player)) != 0
+        {
+            platform::in_frame(0x8004_88F0, || fn_800488f0(player, 0));
             return;
         }
     }
@@ -14989,7 +14997,7 @@ pub unsafe fn fn_800481c0(player: usize) {
         0 => {
             if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0 {
                 call_actor_slot(player, 0x39C, value);
-            } else if fn_8005e6f0(player + ACTOR_MOVE_STATE)
+            } else if platform::in_frame(0x8005_E6F0, || fn_8005e6f0(player + ACTOR_MOVE_STATE))
                 || fn_8005e4e0(player + ACTOR_MOVE_STATE) != 0
             {
                 call_actor_slot3(player, 0x294, IFACE_NAME_8035431C, 0);
@@ -15003,7 +15011,7 @@ pub unsafe fn fn_800481c0(player: usize) {
             let interface =
                 platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize + 4)
                     as usize;
-            if crate::resource::registry::fn_80169020(interface + 0x28) {
+            if platform::in_frame(0x8016_9020, || crate::resource::registry::fn_80169020(interface + 0x28)) {
                 call_actor_slot3(player, 0x294, W22_ANIM_NAME_8035439C as u32, 1);
             }
         }
@@ -15012,8 +15020,8 @@ pub unsafe fn fn_800481c0(player: usize) {
             let interface =
                 platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize + 4)
                     as usize;
-            if crate::resource::registry::fn_80169020(interface + 0x28) {
-                fn_800488f0(player, 1);
+            if platform::in_frame(0x8016_9020, || crate::resource::registry::fn_80169020(interface + 0x28)) {
+                platform::in_frame(0x8004_88F0, || fn_800488f0(player, 1));
             }
         }
         _ => {}

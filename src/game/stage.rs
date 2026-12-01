@@ -15385,26 +15385,31 @@ pub unsafe fn fn_80073290(
 /// Steps a probe along a scroll-layer edge and keeps the highest contact.
 ///
 /// The circle arm is the same test as [`fn_80073290`] but stores its angle at
-/// `+0xC2` and subtracts the computed height from the entry's `+0x5C`. The flat
-/// arm walks the edge chain: each step tests the current `x` through
-/// `0x80080670`, selects the neighbouring edge row from the `0x802EF638` table
-/// using the kind's `>> 14 & 3` group, derives the contact angle, and keeps the
-/// smallest interpolated y seen (the loop advances the two-float cursor with
-/// `0x8006D120` until it accepts the position).
+/// `+0xC2` and subtracts the computed height from the entry's `+0x5C`. The box
+/// arm (kind `0`) tests the point against `+0x60..+0x74`. The edge arm first
+/// runs the `0x80080880` span test, then walks a one-float cursor (`r1+0x8`,
+/// from `point[0]` to `point[1]` with `0x8006D120`); each step builds the probe
+/// `[x, point[2], 0]` at `r1+0x30`, tests it through `0x80080670`, picks the
+/// neighbouring edge row from the `0x802EF638` table using the kind's
+/// `>> 14 & 3` group, derives the contact angle, and keeps the smallest
+/// interpolated y seen.
 ///
 /// # Original
 /// - Ghidra: `FUN_80073bc0` at `0x80073BC0` (1020 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80073bc0_FUN_80073bc0.c`
-/// - observed: `FUN_802dcd68` (a register-save helper) printing the
-///   `(r3, r4)` pair, so `iVar8` is the actor and `iVar13` the entry;
-///   `extraout_f1` is the incoming `f1` bias.
-/// - observed: `*(short *)(iVar8 + 0xc2) = sVar12;`, the
-///   `&DAT_802ef638 + ((uVar10 ± 1) * 4 & 0xc)` rows, the `0x4000` quarter-turn
-///   folds, the `local_8c < param_4[1]` best-height test and the
-///   `FUN_8006d120((double)param_3[1], local_a8)` loop advance.
-/// - observed: the flat-arm box test uses strict `<` and reads `+0x74` where
-///   [`fn_80073290`] uses `<=` and `+0x64`.
-/// - observed: every GQR0 block writes dead locals.
+/// - Evidence: `node tools/disasm-ppc.js work/main.elf 0x80073bc0` (to the
+///   `blr` at `0x80073FB8`).
+/// - observed: `r25` = actor, `r26` = entry, `r27` = point, `r28` = normal,
+///   `f30` = the incoming `f1` bias.
+/// - observed: the circle arm's probe is `[(p0 + p1) * r2-0x73F4, p2, 0]` at
+///   `r1+0x3C`; `fsubs`/`fmuls`/`fsubs` give the square, the root is taken
+///   unless `square <= 0`.
+/// - observed: the edge arm's probe is `[x, p2, 0]` at `r1+0x30` and the
+///   cursor `x` is a single float at `r1+0x8`; `edge_x < x` picks row
+///   `group - 1` and `angle = snap - 0x4000`, otherwise row `group + 1` and
+///   `angle = -(snap - 0x4000)`; a contact is kept when none was yet or the
+///   stored `normal[1] > y`.
+/// - observed: the stack copies at `r1+0x10..+0x2C` are only re-read by this
+///   function.
 ///
 /// # Arguments
 /// - `bias`: the `f1` word added to the entry's x bounds.
@@ -15425,9 +15430,7 @@ pub unsafe fn fn_80073290(
 /// `0x802EF638` edge table must be readable.
 ///
 /// # Confidence
-/// medium - the branches, table indices and stores are literal; the cursor's
-/// second word (the y coordinate) is inferred from the `0x8006D120` call,
-/// which forwards `param_3[1]` as its `f1`.
+/// high - transcribed instruction by instruction from the listing.
 pub unsafe fn fn_80073bc0(
     bias: f32,
     actor: usize,
@@ -15435,12 +15438,93 @@ pub unsafe fn fn_80073bc0(
     point: usize,
     out_normal: usize,
 ) -> u32 {
-    let zero = read_f32(W91_F_ZERO);
     if read_i32(entry + 0xc8) == 1 {
-        let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
-        probe[0] = (read_f32(point) + read_f32(point + 4)) * read_f32(W103_F_73F4);
-        probe[1] = read_f32(point + 8);
-        probe[2] = zero;
+        // 0x80073C14..0x80073C40: fadds, then fmuls by r2-0x73F4.
+        let sum = platform::fadds(read_f32(point) as f64, read_f32(point + 4) as f64);
+        let scaled = platform::fmuls(sum as f64, read_f32(W103_F_73F4) as f64);
+        let probe = crate::platform::GuestLocal::at_frame(
+            0x3c,
+            [scaled, read_f32(point + 8), read_f32(W91_F_ZERO)],
+        );
+        if call_f64_u32_u32(
+            W101_POINT_TEST,
+            bias as f64,
+            entry as u32,
+            probe.as_mut_ptr() as u32,
+        ) == 0
+        {
+            return 0;
+        }
+        // 0x80073C50..0x80073C88.
+        let dx = platform::fsubs(read_f32(entry + 0x58) as f64, probe[0] as f64);
+        let zero = read_f32(W91_F_ZERO);
+        let radius = read_f32(entry + 0x90);
+        let square = platform::fsubs(
+            platform::fmuls(radius as f64, radius as f64) as f64,
+            platform::fmuls(dx as f64, dx as f64) as f64,
+        );
+        let mut root = zero;
+        if !(square <= zero) {
+            let inverse = call1_f64(W100_RSQRT, square as f64);
+            root = platform::fmuls(square as f64, inverse);
+        }
+        let angle = call2_f64_i32(W103_ATAN2, dx as f64, root as f64);
+        if !(w101_bias(angle as i16 as i32 as u32).abs() < read_f64(W103_D_73A0)) {
+            return 0;
+        }
+        write_u16(actor + 0xc2, angle as u16);
+        let source = read_u32(actor + 0x14) as usize;
+        let y = platform::fsubs(read_f32(entry + 0x5c) as f64, root as f64);
+        write_u32(out_normal, read_u32(source));
+        write_f32(out_normal + 4, y);
+        write_u32(out_normal + 8, read_u32(source + 8));
+        return 1;
+    }
+    let kind = read_u16(read_u32(entry + 0xbc) as usize) as i16 as i32;
+    if kind == 0 {
+        // 0x80073D04..0x80073D4C.
+        let z = read_f32(point + 8);
+        if !(z <= read_f32(entry + 0x64)) {
+            return 0;
+        }
+        if !(z > read_f32(entry + 0x74)) {
+            return 0;
+        }
+        let right = platform::fadds(bias as f64, read_f32(entry + 0x70) as f64);
+        if !(read_f32(point) <= right) {
+            return 0;
+        }
+        let left = platform::fadds(bias as f64, read_f32(entry + 0x60) as f64);
+        if !(read_f32(point + 4) > left) {
+            return 0;
+        }
+        write_u16(actor + 0xc2, 0);
+        let source = read_u32(actor + 0x14) as usize;
+        write_u32(out_normal, read_u32(source));
+        write_u32(out_normal + 4, read_u32(entry + 0x74));
+        write_u32(out_normal + 8, read_u32(source + 8));
+        return 1;
+    }
+    // 0x80073D7C: the span test on (point[0], point[1]).
+    if call_f64x3_i32(
+        W103_SPAN_TEST,
+        read_f32(point) as f64,
+        read_f32(point + 4) as f64,
+        bias as f64,
+        entry as u32,
+    ) == 0
+    {
+        return 0;
+    }
+    let group = (kind as u32 >> 14) & 3;
+    let zero = read_f32(W91_F_ZERO);
+    let start = read_f32(point);
+    let mut probe =
+        crate::platform::GuestLocal::at_frame(0x30, [start, read_f32(point + 8), zero]);
+    let cursor = crate::platform::GuestLocal::at_frame(0x8, start);
+    let mut found = false;
+    loop {
+        probe[0] = *cursor;
         if call_f64_u32_u32(
             W101_POINT_TEST,
             bias as f64,
@@ -15448,99 +15532,54 @@ pub unsafe fn fn_80073bc0(
             probe.as_mut_ptr() as u32,
         ) != 0
         {
-            let dx = read_f32(entry + 0x58) as f64 - probe[0] as f64;
-            let radius = read_f32(entry + 0x90) as f64;
-            let square = radius * radius - dx * dx;
-            let mut root = zero as f64;
-            if (zero as f64) < square {
-                let inverse = call1_f64(W100_RSQRT, square) as f32;
-                root = (square * inverse as f64) as f32 as f64;
-            }
-            let angle = call2_f64_i32(W103_ATAN2, dx, root) as i16;
-            if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) {
-                write_u16(actor + 0xc2, angle as u16);
-                let source = read_u32(actor + 0x14) as usize;
-                write_u32(out_normal, read_u32(source));
-                write_f32(out_normal + 4, (read_f32(entry + 0x5c) as f64 - root) as f32);
-                write_u32(out_normal + 8, read_u32(source + 8));
-                return 1;
-            }
-        }
-        return 0;
-    }
-    let kind = read_u16(read_u32(entry + 0xbc) as usize) as i16;
-    if kind == 0 {
-        if read_f32(point + 8) <= read_f32(entry + 0x64)
-            && read_f32(entry + 0x74) < read_f32(point + 8)
-            && read_f32(point) <= bias + read_f32(entry + 0x70)
-            && bias + read_f32(entry + 0x60) < read_f32(point + 4)
-        {
-            write_u16(actor + 0xc2, 0);
-            let source = read_u32(actor + 0x14) as usize;
-            write_u32(out_normal, read_u32(source));
-            write_u32(out_normal + 4, read_u32(entry + 0x74));
-            write_u32(out_normal + 8, read_u32(source + 8));
-            return 1;
-        }
-        return 0;
-    }
-    let mut walk = crate::platform::GuestLocal::new( [read_f32(point), read_f32(point + 4)]);
-    let group = (kind as u32 >> 14) & 3;
-    let mut found = false;
-    loop {
-        let mut probe_y = crate::platform::GuestLocal::new( walk[0]);
-        if call_f64_u32_u32(
-            W101_POINT_TEST,
-            bias as f64,
-            entry as u32,
-            (probe_y.as_mut_ptr() as *mut f32) as u32,
-        ) != 0
-        {
-            let first = entry + read_u32(W103_EDGE_TABLE_B + group as usize * 4) as usize * 8;
-            let edge_x = read_f32(first + 0x60);
-            let edge_y = read_f32(first + 0x64);
-            let edge;
-            let mut delta_x;
-            let mut delta_y;
-            let angle;
-            if *probe_y <= edge_x {
-                edge = entry
-                    + read_u32(W103_EDGE_TABLE_B + ((group + 1) * 4 & 0xc) as usize) as usize * 8;
-                delta_y = read_f32(edge + 0x64) - edge_y;
-                delta_x = read_f32(edge + 0x60) - edge_x;
-                let raw = call2_f64_i32(W103_ATAN2, delta_x as f64, -(delta_y as f64)) as i16;
-                let snapped = call1_i32(W103_ANGLE_SNAP, raw as i32) as i16;
-                angle = (0x4000 - snapped) as i16;
-            } else {
-                edge = entry
-                    + read_u32(W103_EDGE_TABLE_B + ((group.wrapping_sub(1)) * 4 & 0xc) as usize)
-                        as usize
-                        * 8;
-                delta_y = read_f32(edge + 0x64) - edge_y;
-                delta_x = read_f32(edge + 0x60) - edge_x;
-                let raw = call2_f64_i32(W103_ATAN2, delta_x as f64, -(delta_y as f64)) as i16;
-                let snapped = call1_i32(W103_ANGLE_SNAP, raw as i32) as i16;
-                angle = snapped.wrapping_sub(0x4000);
-            }
-            let y = (delta_y * (*probe_y - edge_x).abs()) / delta_x.abs() + edge_y;
-            if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0)
-                && delta_x != zero
-                && (!found || y < read_f32(out_normal + 4))
-            {
-                write_u16(actor + 0xc2, angle as u16);
-                found = true;
-                let source = read_u32(actor + 0x14) as usize;
-                write_u32(out_normal, read_u32(source));
-                write_f32(out_normal + 4, y);
-                write_u32(out_normal + 8, read_u32(source + 8));
+            let x = probe[0];
+            let (edge_x, edge_y) = w103_edge_b_row(entry, group << 2);
+            let after = edge_x < x;
+            let index = if after { group.wrapping_sub(1) } else { group.wrapping_add(1) };
+            let (next_x, next_y) = w103_edge_b_row(entry, (index << 2) & 0xc);
+            let dy = platform::fsubs(next_y as f64, edge_y as f64);
+            let dx = platform::fsubs(next_x as f64, edge_x as f64);
+            let raw = call2_f64_i32(W103_ATAN2, dx as f64, -(dy as f64)) as i16 as i32;
+            let folded = call1_i32(W103_ANGLE_SNAP, raw).wrapping_sub(0x4000);
+            let angle = (if after { folded } else { folded.wrapping_neg() }) as i16 as i32;
+            if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) && zero != dx {
+                let x = probe[0];
+                let run = platform::fsubs(x as f64, edge_x as f64).abs();
+                let rise = platform::fmuls(dy as f64, run as f64);
+                let ratio = (rise as f64 / dx.abs() as f64) as f32;
+                let y = platform::fadds(ratio as f64, edge_y as f64);
+                if !found || read_f32(out_normal + 4) > y {
+                    write_u16(actor + 0xc2, angle as u16);
+                    found = true;
+                    let source = read_u32(actor + 0x14) as usize;
+                    write_u32(out_normal, read_u32(source));
+                    write_f32(out_normal + 4, y);
+                    write_u32(out_normal + 8, read_u32(source + 8));
+                }
             }
         }
-        if call1_f64_ptr(W101_GRID_MARCH, read_f32(point + 4) as f64, walk.as_mut_ptr() as u32) != 0
+        if call1_f64_ptr(W101_GRID_MARCH, read_f32(point + 4) as f64, cursor.as_mut_ptr() as u32)
+            != 0
         {
             break;
         }
     }
     found as u32
+}
+
+/// One row of the `0x802EF638` table: the word at byte `offset` is a signed
+/// count of eight-byte nodes past `entry`; returns that node's `+0x60`/`+0x64`.
+///
+/// # Original
+/// Helper for [`fn_80073bc0`]'s `lwzx r0,r31,r0; rlwinm r0,r0,3,0,28;
+/// add r3,r26,r0` (32-bit wrapping add).
+///
+/// # Safety
+/// The table and the node must be readable.
+unsafe fn w103_edge_b_row(entry: usize, offset: u32) -> (f32, f32) {
+    let word = read_u32(W103_EDGE_TABLE_B + offset as usize);
+    let node = (entry as u32).wrapping_add(word << 3) as usize;
+    (read_f32(node + 0x60), read_f32(node + 0x64))
 }
 
 // ---------------------------------------------------------------------------
@@ -16861,8 +16900,9 @@ pub(crate) const W107_CALL_802BE470: usize = 0x802B_E470;
 /// `0x80101AA0`: the shared wrap helper the camera code also uses.
 pub(crate) const W107_CALL_80101AA0: usize = 0x8010_1AA0;
 
-/// `0x8015F480`: steps a float toward a bound (`thunk_FUN_8015f480`).
-pub(crate) const W107_CALL_8015F480: usize = 0x8015_F480;
+/// `0x8015F470`: steps a float toward a bound (a `b 0x8015F480` thunk; the
+/// listing calls the thunk).
+pub(crate) const W107_CALL_8015F470: usize = 0x8015_F470;
 
 /// Calls `(f64, u32) -> u32`; used for `0x8015F480`-shaped helpers that take
 /// one float and one pointer word.
@@ -16917,58 +16957,64 @@ pub(crate) unsafe fn w107_call_u32_f32(addr: usize, a: u32) -> f32 {
 
 /// Finds the height of one scroll-layer segment under a moving actor.
 ///
-/// Three arms share the entry:
+/// First, for a circle entry or a non-box entry, `point[1]` is nudged toward
+/// `point[2]` through `0x8015F470` (unless the actor's `+0x88` bit `0x10000`
+/// is set and its `+0x58` segment is this entry, which returns `0`, or has a
+/// different `+0xE0` tag). Then three arms share the entry:
 ///
-/// * `+0xC8 == 1`: a circle arm. The probe block is stepped from
-///   `point_in[1]` to `point_in[2]` with `0x8006D120`; each accepted point is
-///   resolved against the circle at `+0x58`/`+0x90`, and the height is
-///   `radius_remainder + floor` (lane 1) or `floor - radius_remainder`.
+/// * `+0xC8 == 1`: a circle arm. A one-float cursor (`r1+0xC`) is stepped from
+///   `point[1]` to `point[2]` with `0x8006D120`; each step tests the probe
+///   `[point[0], y, 0]` (`r1+0x3C`) through `0x80080670` and resolves an
+///   accepted point against the circle at `+0x58`/`+0x5C`/`+0x90`: the height
+///   is `root + floor` (lane 1) or `floor - root`.
 /// * `+0xBC` first node word `== 0`: a plain box arm that tests the three
 ///   point coordinates against `+0x60..+0x74` and returns the near/far edge.
-/// * otherwise: a segmented arm. The node word's top two bits select one of
-///   the four entries of `0x802EF648`; the walk interpolates the segment at
-///   the current row, takes the 16-bit bearing with `0x80237ED0` and keeps the
-///   lowest (lane 0) or highest (lane 1) crossing.
+/// * otherwise: a segmented arm. After the `0x80080880` span test, the same
+///   cursor walk (`r1+0x8`, probe at `r1+0x30`) interpolates the segment the
+///   node word's top two bits select in `0x802EF648`, takes the 16-bit bearing
+///   with `0x80237ED0` and keeps the lowest (lane 0) or highest (lane 1)
+///   crossing.
 ///
 /// # Original
 /// - Ghidra: `FUN_80074470` at `0x80074470` (1656 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80074470_FUN_80074470.c`
-/// - observed: `FUN_802dcd60()` (`__savegprlr_22`) keeps `r3`/`r4`, so
-///   `iVar6` is the actor and `iVar10` the scroll-layer entry; `extraout_f1`
-///   is the caller's angle; the `param_3` lane split, the four
-///   `0x802EF648` offsets, the `0x638e` bearing window, the
-///   `0x8015F480`/`0x8006D120` walks and `FUN_802dcdac(uVar8)` are literal.
-/// - observed: the seven `ldexpf` prologue blocks only write dead locals.
-/// - Removed: the two modelled `_restgpr_22` epilogue calls (`0x802DCDAC`).
-///   it only restores registers.
+/// - Evidence: `node tools/disasm-ppc.js work/main.elf 0x80074470` (to the
+///   `blr` at `0x80074AE4`).
+/// - observed: `r24` = actor, `r25` = entry, `r23` = `lha` of the node word,
+///   `r26` = lane, `r27` = point, `r28` = out, `f30` = the incoming `f1`.
+/// - observed: `0x80080670` gets the entry in `r3` and the probe in `r4`.
+/// - observed: the tag is `lwz +0xE0` then `extsb` (the word's low byte),
+///   compared with the other segment's whole `+0xE0` word.
+/// - observed: the circle arm starts every step from `0.0f` (`fmr f1,f27`)
+///   when `square <= 0`.
+/// - observed: the bearing window constants `r2-0x7390`/`r2-0x7388` are
+///   doubles (`lfd`), compared against the `0x43300000` signed conversion.
+/// - observed: `0x8015F470` is a `b 0x8015F480` thunk; the listing calls the
+///   thunk.
 ///
 /// # Arguments
-/// - `angle`: bearing offset (`f1`) added to every x coordinate.
+/// - `angle`: bearing offset (`f1`) added to the entry's x bounds.
 /// - `owner`: actor record (`+0x14` position, `+0x58` nearby segment,
 ///   `+0x88` flags, `+0xC8` bearing result).
-/// - `entry`: scroll-layer entry (`+0x58`/`+0x5C` floor/ceiling, `+0x90`
-///   radius, `+0xBC` node pointer, `+0xC8` mode).
+/// - `entry`: scroll-layer entry (`+0x58`/`+0x5C` circle centre, `+0x90`
+///   radius, `+0xBC` node pointer, `+0xC8` mode, `+0xE0` tag).
 /// - `lane`: `0` or `1`, selecting the near/far edge and the comparison.
-/// - `point_in`: three-float query (`x`, `y`, `z`).
+/// - `point_in`: three-float query (`x`, `y`, `z`); `y` may be nudged.
 /// - `point_out`: three-float result (`x` along the segment, `y`, `z`).
 ///
 /// # Returns
 /// A flag word: bit 0/1/2 for "inside neither / the start / the end", bit 3
-/// when the bearing was outside the tolerance window.
+/// when [`fn_80073ac0`] ran.
 ///
 /// # Side effects
-/// Writes `point_out`, the owner's `+0xC8` bearing, and (through
-/// [`fn_80073ac0`]) the entry's `+0x3C`/`+0x40`.
+/// Writes `point_out`, possibly `point_in[1]`, the owner's `+0xC8` bearing,
+/// and (through [`fn_80073ac0`]) the owner's `+0x3C`/`+0x40`.
 ///
 /// # Safety
 /// Both records and `point_out` must be writable; the BG grid, the
-/// `0x802EF648` table and the two callees must be live.
+/// `0x802EF648` table and the callees must be live.
 ///
 /// # Confidence
-/// medium - every branch, offset and table index is literal. One call,
-/// `FUN_80101aa0()` in the segmented arm, arrives with no printed argument; the
-/// interpolated coordinate is used, which the other three arms in this file
-/// confirm.
+/// high - transcribed instruction by instruction from the listing.
 pub unsafe fn fn_80074470(
     angle: f64,
     owner: usize,
@@ -16977,99 +17023,84 @@ pub unsafe fn fn_80074470(
     point_in: usize,
     point_out: usize,
 ) -> u32 {
-    let node_word = read_u16(read_u32(entry + 0xbc) as usize) as u32;
-    let mode = read_i32(entry + 0xc8);
-    let step = read_f32(W107_F_7398);
-    if mode == 1 || node_word != 0 {
+    let kind = read_u16(read_u32(entry + 0xbc) as usize) as i16 as i32;
+    if read_i32(entry + 0xc8) == 1 || kind != 0 {
         if read_u32(owner + 0x88) & 0x1_0000 == 0 {
-            call_f64x2_ptr(
-                W107_CALL_8015F480,
-                read_f32(point_in + 8) as f64,
-                step as f64,
-                (point_in + 4) as u32,
-            );
+            w107_nudge(point_in);
         } else {
-            let nearby = read_u32(owner + 0x58) as usize;
+            let nearby = read_u32(owner + 0x58);
             if nearby != 0 {
-                if nearby == entry {
+                if nearby == entry as u32 {
                     return 0;
                 }
-                let tag = read_u8(entry + 0xe0) as i8 as i32;
-                if tag != -1 && tag == read_i32(nearby + 0xe0) {
-                    call_f64x2_ptr(
-                        W107_CALL_8015F480,
-                        read_f32(point_in + 8) as f64,
-                        step as f64,
-                        (point_in + 4) as u32,
-                    );
+                let tag = read_u32(entry + 0xe0) as u8 as i8 as i32;
+                if tag != -1 && tag == read_i32(nearby as usize + 0xe0) {
+                    w107_nudge(point_in);
                 }
             }
         }
     }
-    let position = read_u32(owner + 0x14) as usize;
-    let pos_y = read_f32(position + 4);
-    let pos_z = read_f32(position + 8);
-    let in_x = read_f32(point_in);
-    let in_y = read_f32(point_in + 4);
-    let in_z = read_f32(point_in + 8);
     let mut result = 0u32;
-    if mode == 1 {
-        let mut cursor = crate::platform::GuestLocal::new( [in_x, in_y, 0.0f32]);
-        let mut radius = 0.0f64;
+    if read_i32(entry + 0xc8) == 1 {
+        // 0x80074568: probe [x, y, 0] at r1+0x3C, cursor y at r1+0xC.
+        let zero = read_f32(W91_F_ZERO);
+        let start = read_f32(point_in + 4);
+        let mut probe =
+            crate::platform::GuestLocal::at_frame(0x3c, [read_f32(point_in), start, zero]);
+        let cursor = crate::platform::GuestLocal::at_frame(0xc, start);
         loop {
-            let sample = cursor[1];
-            if call_f64_u32_u32(
-                W101_POINT_TEST,
-                angle,
-                owner as u32,
-                cursor.as_mut_ptr() as u32,
-            ) != 0
+            probe[1] = *cursor;
+            if call_f64_u32_u32(W101_POINT_TEST, angle, entry as u32, probe.as_mut_ptr() as u32)
+                != 0
             {
-                let dy = read_f32(entry + 0x5c) - sample;
-                let rad = read_f32(entry + 0x90);
-                let d = rad * rad - dy * dy;
-                if 0.0f64 < d as f64 {
-                    radius = (d as f64 * call1_f64(W107_CALL_80237BA0, d as f64)) as f64;
+                // 0x800745A4..0x800745F8.
+                let d = platform::fsubs(read_f32(entry + 0x5c) as f64, probe[1] as f64);
+                let radius = read_f32(entry + 0x90);
+                let square = platform::fsubs(
+                    platform::fmuls(radius as f64, radius as f64) as f64,
+                    platform::fmuls(d as f64, d as f64) as f64,
+                );
+                let mut root = zero;
+                if !(square <= zero) {
+                    let inverse = call1_f64(W107_CALL_80237BA0, square as f64);
+                    root = platform::fmuls(square as f64, inverse);
                 }
+                let floor = read_f32(entry + 0x58);
                 let height = if lane == 1 {
-                    radius + read_f32(entry + 0x58) as f64
+                    platform::fadds(root as f64, floor as f64)
                 } else {
-                    read_f32(entry + 0x58) as f64 - radius
+                    platform::fsubs(floor as f64, root as f64)
                 };
-                let wrapped = call1_f64(W107_CALL_80101AA0, height) as f32;
-                write_f32(point_out, wrapped);
-                write_f32(point_out + 4, pos_y);
-                write_f32(point_out + 8, pos_z);
-                if sample == in_y {
-                    result |= 4;
-                }
-                if sample == in_z {
-                    result |= 2;
-                }
-                if sample != in_y && sample != in_z {
-                    result |= 1;
-                }
+                w107_put_x(owner, point_out, height);
+                result |= w107_edge_flags(probe[1], point_in);
             }
             if w107_call_f64_ptr(
                 W107_CALL_8006D120,
-                in_z as f64,
-                ((cursor.as_mut_ptr().add(1) as *mut f32)) as u32,
+                read_f32(point_in + 8) as f64,
+                cursor.as_mut_ptr() as u32,
             ) != 0
             {
                 break;
             }
         }
-    } else if node_word == 0 {
-        if angle as f32 + read_f32(entry + 0x60) <= in_x
-            && in_x <= angle as f32 + read_f32(entry + 0x70)
+        return result;
+    }
+    if kind == 0 {
+        // 0x80074680..0x80074724.
+        let x = read_f32(point_in);
+        if x >= platform::fadds(angle, read_f32(entry + 0x60) as f64)
+            && x <= platform::fadds(angle, read_f32(entry + 0x70) as f64)
         {
-            if in_z <= read_f32(entry + 0x64) && read_f32(entry + 0x74) <= in_z {
-                result = 2;
+            let z = read_f32(point_in + 8);
+            if z <= read_f32(entry + 0x64) && z >= read_f32(entry + 0x74) {
+                result |= 2;
             }
-            if in_y <= read_f32(entry + 0x64) && read_f32(entry + 0x74) <= in_y {
+            let y = read_f32(point_in + 4);
+            if y <= read_f32(entry + 0x64) && y >= read_f32(entry + 0x74) {
                 result |= 4;
             }
-            if read_f32(entry + 0x64) <= in_z && in_y <= read_f32(entry + 0x74) {
+            let z = read_f32(point_in + 8);
+            if z >= read_f32(entry + 0x64) && read_f32(point_in + 4) <= read_f32(entry + 0x74) {
                 result = 1;
             }
         }
@@ -17078,148 +17109,145 @@ pub unsafe fn fn_80074470(
         } else {
             read_f32(entry + 0x60)
         };
-        write_f32(point_out, call1_f64(W107_CALL_80101AA0, edge as f64) as f32);
-        write_f32(point_out + 4, pos_y);
-        write_f32(point_out + 8, pos_z);
+        w107_put_x(owner, point_out, edge);
         if result & 6 == 6 {
             result |= 8;
             fn_80073ac0(owner, entry, point_out);
         }
-    } else {
-        let span = w107_call_f64x3_u32(
-            W103_SPAN_TEST,
-            in_x as f64,
-            in_x as f64,
-            angle,
-            entry as u32,
-        );
-        if span == 0 {
-            result = 0;
-        } else {
-            let dir = node_word >> 0xe & 3;
-            let mut cursor = crate::platform::GuestLocal::new( [in_x, in_y, 0.0f32]);
-            loop {
-                if call_f64_u32_u32(
-                    W101_POINT_TEST,
-                    angle,
-                    owner as u32,
-                    cursor.as_mut_ptr() as u32,
-                ) != 0
-                {
-                    let (first_x, first_y, second_x, second_y);
-                    if lane == 0 {
-                        let node = entry + read_i32(W107_TBL_SEGMENT + dir as usize * 4) as usize * 8;
-                        let a_x = read_f32(node + 0x60);
-                        let a_y = read_f32(node + 0x64);
-                        if cursor[1] <= a_y {
-                            let other = entry
-                                + read_i32(
-                                    W107_TBL_SEGMENT
-                                        + ((dir.wrapping_sub(1) & 3) as usize) * 4,
-                                ) as usize
-                                    * 8;
-                            second_x = read_f32(other + 0x60);
-                            second_y = read_f32(other + 0x64);
-                            first_x = a_x;
-                            first_y = a_y;
-                        } else {
-                            let other = entry
-                                + read_i32(
-                                    W107_TBL_SEGMENT
-                                        + ((dir.wrapping_add(1) & 3) as usize) * 4,
-                                ) as usize
-                                    * 8;
-                            first_x = read_f32(other + 0x60);
-                            first_y = read_f32(other + 0x64);
-                            second_x = a_x;
-                            second_y = a_y;
-                        }
-                    } else {
-                        let base = dir.wrapping_add(2) & 3;
-                        let node = entry + read_i32(W107_TBL_SEGMENT + base as usize * 4) as usize * 8;
-                        let a_x = read_f32(node + 0x60);
-                        let a_y = read_f32(node + 0x64);
-                        if cursor[1] <= a_y {
-                            let other = entry
-                                + read_i32(
-                                    W107_TBL_SEGMENT
-                                        + ((base.wrapping_add(1) & 3) as usize) * 4,
-                                ) as usize
-                                    * 8;
-                            first_x = read_f32(other + 0x60);
-                            first_y = read_f32(other + 0x64);
-                            second_x = a_x;
-                            second_y = a_y;
-                        } else {
-                            let other = entry
-                                + read_i32(
-                                    W107_TBL_SEGMENT
-                                        + ((base.wrapping_sub(1) & 3) as usize) * 4,
-                                ) as usize
-                                    * 8;
-                            second_x = read_f32(other + 0x60);
-                            second_y = read_f32(other + 0x64);
-                            first_x = a_x;
-                            first_y = a_y;
-                        }
-                    }
-                    let dx = first_x - second_x;
-                    let dy = first_y - second_y;
-                    if 0.0f32 != dy {
-                        let bearing = call_f64_f64_u32(
-                            W107_CALL_80237ED0,
-                            dx as f64,
-                            -dy as f64,
-                            0,
-                        ) as u16 as i16;
-                        if 0x638e
-                            < (bearing as i32 as u32).wrapping_sub(0xe39) & 0xffff
-                        {
-                            let crossing = dx * (cursor[1] - second_y).abs() / dy.abs()
-                                + second_x;
-                            if result == 0
-                                || (lane == 0 && crossing < read_f32(point_out))
-                                || (lane == 1 && read_f32(point_out) < crossing)
-                            {
-                                write_u16(owner + 0xc8, bearing as u16);
-                                write_f32(
-                                    point_out,
-                                    call1_f64(W107_CALL_80101AA0, crossing as f64) as f32,
-                                );
-                                write_f32(point_out + 4, pos_y);
-                                write_f32(point_out + 8, pos_z);
-                            }
-                            if cursor[1] == in_y {
-                                result |= 4;
-                            }
-                            if cursor[1] == in_z {
-                                result |= 2;
-                            }
-                            if cursor[1] != in_y && cursor[1] != in_z {
-                                result |= 1;
-                            }
-                            let magnitude = (bearing as i32) as f32;
-                            if magnitude.abs() <= read_f32(W107_F_7390)
-                                || read_f32(W107_F_7388) < magnitude.abs()
-                            {
-                                result |= 8;
-                                fn_80073ac0(owner, entry, point_out);
-                            }
-                        }
-                    }
+        return result;
+    }
+    // 0x8007477C: the span test on (point[0], point[0]).
+    let x0 = read_f32(point_in);
+    if w107_call_f64x3_u32(W103_SPAN_TEST, x0 as f64, x0 as f64, angle, entry as u32) == 0 {
+        return 0;
+    }
+    let dir = (kind as u32 >> 14) & 3;
+    let zero = read_f32(W91_F_ZERO);
+    let start = read_f32(point_in + 4);
+    let mut probe = crate::platform::GuestLocal::at_frame(0x30, [read_f32(point_in), start, zero]);
+    let cursor = crate::platform::GuestLocal::at_frame(0x8, start);
+    let inner = read_f64(W107_F_7390);
+    let outer = read_f64(W107_F_7388);
+    loop {
+        probe[1] = *cursor;
+        if call_f64_u32_u32(W101_POINT_TEST, angle, entry as u32, probe.as_mut_ptr() as u32) != 0 {
+            // 0x800747F8..0x80074918: `first` is r1+0x20/+0x24, `second`
+            // r1+0x28/+0x2C.
+            let y = probe[1];
+            let (first, second) = if lane == 0 {
+                let a = w107_segment_node(entry, dir << 2);
+                if a.1 < y {
+                    (w107_segment_node(entry, (dir.wrapping_add(1) << 2) & 0xc), a)
+                } else {
+                    (a, w107_segment_node(entry, (dir.wrapping_sub(1) << 2) & 0xc))
                 }
-                if w107_call_f64_ptr(
-                    W107_CALL_8006D120,
-                    in_z as f64,
-                    ((cursor.as_mut_ptr().add(1) as *mut f32)) as u32,
-                ) != 0
-                {
-                    break;
+            } else {
+                let base = dir.wrapping_add(2);
+                let a = w107_segment_node(entry, (base << 2) & 0xc);
+                let wrapped = base & 3;
+                if a.1 < y {
+                    (a, w107_segment_node(entry, (wrapped.wrapping_sub(1) << 2) & 0xc))
+                } else {
+                    (w107_segment_node(entry, (wrapped.wrapping_add(1) << 2) & 0xc), a)
+                }
+            };
+            let dy = platform::fsubs(first.1 as f64, second.1 as f64);
+            let dx = platform::fsubs(first.0 as f64, second.0 as f64);
+            if zero != dy {
+                let bearing = call2_f64_i32(W107_CALL_80237ED0, dx as f64, -(dy as f64)) as i16;
+                if (bearing as i32).wrapping_sub(0xe39) as u32 & 0xffff > 0x638e {
+                    // 0x80074960..0x80074994.
+                    let run = platform::fsubs(probe[1] as f64, second.1 as f64).abs();
+                    let along = platform::fmuls(dx as f64, run as f64);
+                    let ratio = (along as f64 / dy.abs() as f64) as f32;
+                    let crossing = platform::fadds(ratio as f64, second.0 as f64);
+                    if result == 0
+                        || (lane == 0 && read_f32(point_out) > crossing)
+                        || (lane == 1 && read_f32(point_out) < crossing)
+                    {
+                        write_u16(owner + 0xc8, bearing as u16);
+                        w107_put_x(owner, point_out, crossing);
+                    }
+                    result |= w107_edge_flags(probe[1], point_in);
+                    // 0x80074A2C..0x80074A68: the window is in doubles.
+                    let size = w101_bias(bearing as i32 as u32).abs();
+                    if size <= inner || size > outer {
+                        result |= 8;
+                        fn_80073ac0(owner, entry, point_out);
+                    }
                 }
             }
         }
+        if w107_call_f64_ptr(
+            W107_CALL_8006D120,
+            read_f32(point_in + 8) as f64,
+            cursor.as_mut_ptr() as u32,
+        ) != 0
+        {
+            break;
+        }
     }
     result
+}
+
+/// [`fn_80074470`]'s nudge of `point[1]` toward `point[2]` by `r2-0x7398`
+/// (`0x8015F470` with `f1` = `point[2]`, `f2` = the step, `r3` = `&point[1]`).
+///
+/// # Safety
+/// `point` must be a writable three-float block.
+unsafe fn w107_nudge(point: usize) {
+    call_f64x2_ptr(
+        W107_CALL_8015F470,
+        read_f32(point + 8) as f64,
+        read_f32(W107_F_7398) as f64,
+        (point + 4) as u32,
+    );
+}
+
+/// [`fn_80074470`]'s result write: the actor's position `y`/`z` are read,
+/// `x` goes through `0x80101AA0`, then `[x, y, z]` is stored at `out`.
+///
+/// # Safety
+/// `owner`'s `+0x14` position and `out` must be live.
+unsafe fn w107_put_x(owner: usize, out: usize, x: f32) {
+    let position = read_u32(owner + 0x14) as usize;
+    let z = read_f32(position + 8);
+    let y = read_f32(position + 4);
+    let wrapped = call1_f64(W107_CALL_80101AA0, x as f64) as f32;
+    write_f32(out, wrapped);
+    write_f32(out + 4, y);
+    write_f32(out + 8, z);
+}
+
+/// [`fn_80074470`]'s flag bits for a probe height `sample`: `4` when it is
+/// `point[1]`, `2` when it is `point[2]`, `1` when it is neither (`fcmpu`).
+///
+/// # Safety
+/// `point` must be a readable three-float block.
+unsafe fn w107_edge_flags(sample: f32, point: usize) -> u32 {
+    let mut flags = 0;
+    if sample == read_f32(point + 4) {
+        flags |= 4;
+    }
+    if sample == read_f32(point + 8) {
+        flags |= 2;
+    }
+    if sample != read_f32(point + 4) && sample != read_f32(point + 8) {
+        flags |= 1;
+    }
+    flags
+}
+
+/// One node of the `0x802EF648` table: the word at byte `offset` is a signed
+/// count of eight-byte nodes past `entry`; returns that node's
+/// `+0x60`/`+0x64` (32-bit wrapping add, as `add r3,r25,r0`).
+///
+/// # Safety
+/// The table and the node must be readable.
+unsafe fn w107_segment_node(entry: usize, offset: u32) -> (f32, f32) {
+    let word = read_u32(W107_TBL_SEGMENT + offset as usize);
+    let node = (entry as u32).wrapping_add(word << 3) as usize;
+    (read_f32(node + 0x60), read_f32(node + 0x64))
 }
 
 // ---------------------------------------------------------------------------
