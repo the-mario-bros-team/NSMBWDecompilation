@@ -134,7 +134,7 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
 /// medium - the compare and both stores are literal; the leading call has no
 /// visible argument or role in the export.
 pub unsafe fn fn_80a2f170(actor: usize) {
-    call0(W123_FN_800A16A0);
+    call1(W123_FN_800A16A0, actor as u32);
     if read_f32(actor + 0xE8) <= read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) {
         platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BCF8)));
     } else {

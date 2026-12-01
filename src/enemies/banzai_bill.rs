@@ -160,7 +160,7 @@ pub unsafe fn fn_80aaf5a0(actor: usize) {
 /// # Confidence
 /// high - the three per-side loops, the effect name and the sound are literal.
 pub unsafe fn fn_80aaf6f0(actor: usize) {
-    call0(W125_FN_8006CD40);
+    call1(W125_FN_8006CD40, actor as u32);
     fn_80aaf3f0(actor);
 
     let variant = platform::read_u8(actor + 0x348);

@@ -32,7 +32,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// high - constructor shape and strings are exact.
 pub unsafe fn fn_80c30150(this: usize) -> usize {
-    platform::call0(0x8009_AD30);
+    platform::call1(0x8009_AD30, this as u32);
     platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_41AC));
     platform::call1(0x802D_7AA0, (this + 0xC3C) as u32);
     platform::write_u32(this + 0xC3C, crate::platform::rel(0x80C5_A938));
@@ -317,7 +317,7 @@ pub unsafe fn fn_80c30d10(actor: usize) {
 /// # Confidence
 /// high - the effect name, slot numbers, clip ids and stores are literal.
 pub unsafe fn fn_80c31520(actor: usize) {
-    platform::call0(0x8009_CC20);
+    platform::call1(0x8009_CC20, actor as u32);
 
     let value = vcall_f64_arg1(actor + 0x60, 0x418, actor as u32) as f32;
     platform::write_f32(actor + 0xDC, value);
@@ -430,7 +430,7 @@ pub unsafe fn fn_80c30c30(actor: usize) {
 /// # Confidence
 /// high - the store order and all constants are literal.
 pub unsafe fn fn_80c30240(actor: usize) -> i32 {
-    platform::call0(0x8009_B400);
+    platform::call1(0x8009_B400, actor as u32);
     let one_point_two_five = platform::read_f32(crate::platform::rel(0x80C5_806C));
     platform::write_f32(actor + 0xDC, one_point_two_five);
     platform::write_f32(actor + 0xE0, one_point_two_five);

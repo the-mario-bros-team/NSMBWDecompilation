@@ -125,7 +125,7 @@ pub unsafe fn fn_806dff70(actor: usize) {
 /// interface `0x8082DF68`, negated `+0x6AA`) decodes literally from
 /// `0x806DFDB0..0x806DFF44`.
 pub unsafe fn fn_806dfdb0(actor: usize) {
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
 
     let state = vmethod0(actor + 0x60, 0xE4);
     let variant = platform::read_i32(actor + 0x658);

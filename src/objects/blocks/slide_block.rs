@@ -37,8 +37,8 @@ use crate::game::bases::*;
 /// `+0xEC` is the `0.0f` constant at `0x807CDBE4` reused from the same local
 /// that first held the sound manager, which is `// observed:` from the export.
 pub unsafe fn fn_80738f00(actor: usize) {
-    platform::call0(0x8006_CDE0);
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CDE0, actor as u32);
+    platform::call1(0x8006_CD40, actor as u32);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     let manager = platform::read_u32(0x8042_9D60);
@@ -234,9 +234,9 @@ pub unsafe fn fn_80739300(actor: usize) {
 /// `0x80199390` tuple is known only by address, so its extra owner argument is
 /// `// observed:` rather than named.
 pub unsafe fn fn_807394b0(actor: usize) {
-    platform::call0(0x8006_CD90);
+    platform::call1(0x8006_CD90, actor as u32);
     abi_call1!(0x8006_CDE0, actor);
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut link = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -356,8 +356,8 @@ pub unsafe fn fn_80739650(actor: usize) {
 /// high - both branches and the XOR/negate are literal; the twin
 /// [`fn_807397e0`] has the same body.
 pub unsafe fn fn_807396f0(actor: usize) {
-    platform::call0(0x8006_CDE0);
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CDE0, actor as u32);
+    platform::call1(0x8006_CD40, actor as u32);
 
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) == 0 {
         if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
@@ -395,8 +395,8 @@ pub unsafe fn fn_807396f0(actor: usize) {
 /// # Confidence
 /// high - the export is byte-for-byte the same sequence as [`fn_807396f0`].
 pub unsafe fn fn_807397e0(actor: usize) {
-    platform::call0(0x8006_CDE0);
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CDE0, actor as u32);
+    platform::call1(0x8006_CD40, actor as u32);
 
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) == 0 {
         if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
@@ -483,7 +483,7 @@ pub unsafe fn fn_80739880(actor: usize) {
 pub unsafe fn fn_80739950(actor: usize) {
     abi_call1!(0x8008_C380, actor + 0x148);
     abi_call1!(0x8007_F950, actor + 0x4AC);
-    platform::call0(0x8006_CD40);
+    platform::call1(0x8006_CD40, actor as u32);
 
     let remaining = platform::read_i32(actor + 0x49C) - 1;
     let velocity_x = platform::read_f32(actor + 0xDC) - platform::read_f32(actor + 0x4A0);

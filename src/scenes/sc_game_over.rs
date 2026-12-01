@@ -179,8 +179,8 @@ pub unsafe fn fn_807b3e10(obj: usize, free: i32) -> usize {
 /// # Confidence
 /// low - the fold is literal, but the export drops the argument that
 /// [`fn_807b1af0`] passes to the same callee, so only the sequence is certain.
-pub unsafe fn fn_807b3f50() -> u32 {
-    let value = call0_ret(0x800E_1BE0);
+pub unsafe fn fn_807b3f50(this: u32) -> u32 {
+    let value = crate::platform::call1(0x800E_1BE0, this);
     (value.wrapping_neg() | value) >> 31
 }
 

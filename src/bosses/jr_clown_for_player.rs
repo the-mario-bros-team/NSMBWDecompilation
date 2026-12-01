@@ -118,7 +118,7 @@ pub unsafe fn fn_806a2ec0(this: usize, free: i32) -> usize {
 pub unsafe fn fn_806a3100(this: usize) -> u32 {
     // unknown: 0x800A3430 takes no visible arguments in the export; it is a
     // base-class start-up hook and may read `this` from r3.
-    platform::call0(0x800A_3430);
+    platform::call1(0x800A_3430, this as u32);
 
     platform::write_u32(this + 0x750, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
     platform::write_u32(this + 0x754, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());

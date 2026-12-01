@@ -551,7 +551,7 @@ pub unsafe fn fn_80625ed0(screen: usize) {
     );
     // partial: 0x80625970 is a 24-byte function whose export is
     // `halt_baddata()`, so only the call address is recoverable.
-    platform::call0(crate::platform::rel(0x8062_5970));
+    platform::call1(crate::platform::rel(0x8062_5970), screen as u32);
     abi_call3!(0x800C_92F0, screen + 0xAC, 3, 0);
     fn_80625ac0(screen);
     platform::write_u8(screen + 0x27F, 1);

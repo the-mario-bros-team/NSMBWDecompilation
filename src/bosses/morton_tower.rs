@@ -34,7 +34,7 @@ use crate::game::bosses::*;
 /// comes from the neighbouring registrar, and the remaining callee roles are
 /// inferred from the sibling above.
 pub unsafe fn fn_80c44770(actor: usize) {
-    platform::call0(0x8006_CD90);
+    platform::call1(0x8006_CD90, actor as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
 
@@ -283,7 +283,7 @@ pub unsafe fn fn_80c446f0(actor: usize) {
 /// medium - both constants and the predicate are literal; the export's GQR
 /// preamble is noise and the predicate's role is unknown.
 pub unsafe fn fn_80c44110(this: usize) {
-    platform::call0(0x800A_B9F0);
+    platform::call1(0x800A_B9F0, this as u32);
 
     let mut elevation = platform::read_f32(crate::platform::rel(0x80C5_8B38)); // observed: 30.0
     let probe = vcall0(platform::read_u32(this + 0x5F8) as usize, 0x14);

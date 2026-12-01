@@ -524,7 +524,7 @@ pub unsafe fn fn_80c23fd0(actor: usize) {
     if platform::read_i32(actor + 0x76C) == 0 {
         let mut direction = platform::read_u8(actor + 0x348) as i8 as i32 as u32;
 
-        let target = call0_ret(crate::platform::rel(0x80C2_3B60)) as usize;
+        let target = platform::call1(crate::platform::rel(0x80C2_3B60), actor as u32) as usize;
         if target != 0 {
             if platform::read_f32(actor + 0xAC) <= platform::read_f32(target + 0xAC) {
                 if platform::read_f32(actor + 0xAC) <= platform::read_f32(target + 0xAC) {
@@ -1441,7 +1441,7 @@ pub unsafe fn fn_80c27230(actor: usize) {
         // The export prints `FUN_80c23b60(param_1)` and consumes its `r3`.
         // Its own export is `void`, so the return is recovered here exactly as
         // the wave-5 phase manager did. The function is [`fn_80c23b60`].
-        let target = call0_ret(crate::platform::rel(0x80C2_3B60));
+        let target = platform::call1(crate::platform::rel(0x80C2_3B60), actor as u32);
         platform::write_u32(actor + 0x77C, target);
         platform::write_u32(actor + 0x780, target);
         platform::write_u8(actor + 0x746, 0);

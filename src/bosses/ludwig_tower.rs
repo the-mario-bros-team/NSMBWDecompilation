@@ -425,6 +425,6 @@ pub unsafe fn fn_80c3ff40(actor: usize) {
 /// medium - the store is literal; the export prints `0x800AC7A0` without
 /// arguments, so its inputs are unknown.
 pub unsafe fn fn_80c3fd90(this: usize) {
-    platform::call0(0x800A_C7A0);
+    platform::call1(0x800A_C7A0, this as u32);
     crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
 }

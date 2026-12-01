@@ -46,7 +46,7 @@ use crate::game::enemies::*;
 /// high - the size, the vtable words and the two array descriptors are all
 /// literal; the class name comes from `register_keronpa_states`.
 pub unsafe fn fn_80aa49a0(actor: usize) -> usize {
-    call0(FN_80094E80);
+    call1(FN_80094E80, actor as u32);
     platform::write_u32(actor + 0x60, crate::platform::rel(0x80B5_33C0));
     call1(FN_80069020, (actor + 0x524) as u32);
     platform::write_u32(actor + 0x540, 0);

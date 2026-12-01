@@ -327,7 +327,7 @@ pub unsafe fn fn_80c081b0(actor: usize) {
 
     let phase = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
     if phase != 0 && platform::read_u8(phase + 0x8B4) != 0 {
-        platform::call0(crate::platform::rel(0x8067_0FA0));
+        platform::call1(crate::platform::rel(0x8067_0FA0), phase as u32);
         let clip = platform::call2(0x8023_A0B0, (actor + 0x600) as u32, crate::platform::rel(0x80C5_AD80));
         let mut args = crate::platform::GuestLocal::new( [clip]);
         platform::call4(

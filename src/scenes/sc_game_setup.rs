@@ -644,8 +644,8 @@ pub unsafe fn fn_807ab970(this: usize) {
     let record = platform::read_u32(this + 0xE8) as usize;
     let manager = platform::read_u32(0x8042_A040);
     let index = platform::read_u32(record + 0x2A4) as u8 as i8 as i32 as u32;
-    abi_call2!(0x800E_03B0, manager, index);
-    platform::call0(0x800C_DED0);
+    let slot = abi_call2!(0x800E_03B0, manager, index);
+    platform::call1(0x800C_DED0, slot); // observed: r3 is 0x800E03B0's result
     abi_call1!(0x800E_04B0, manager);
     abi_call1!(0x800E_11D0, manager);
 }

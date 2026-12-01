@@ -149,8 +149,9 @@ pub unsafe fn fn_80722de0(actor: usize) {
         return;
     }
 
-    // observed: the export prints `0x806BFDF0()` with no arguments.
-    platform::call0(crate::platform::rel(0x806B_FDF0));
+    // observed: the export prints `0x806BFDF0()` with no arguments, but r3
+    // still holds the player at 0x80722E10.
+    platform::call1(crate::platform::rel(0x806B_FDF0), player as u32);
     let mut offset = 0;
     while offset < 12 {
         platform::write_u32(

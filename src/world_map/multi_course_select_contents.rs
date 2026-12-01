@@ -968,8 +968,8 @@ pub unsafe fn fn_80630820(this: usize) {
         path.as_ptr() as u32
     );
     let current = platform::read_u32(this + 0x24C) as usize;
-    abi_call1!(ptr_at(ptr_at(current) + 0x68), current);
-    let system = call0_ret(0x802B_3300);
+    let returned = abi_call1!(ptr_at(ptr_at(current) + 0x68), current);
+    let system = platform::call1(0x802B_3300, returned); // observed: r3 is the pane method's result
     abi_call3!(0x802B_4C60, system, texture, 0u32);
     pane_selected(platform::read_u32(this + 0x248) as usize, false);
     pane_selected(platform::read_u32(this + 0x24C) as usize, true);

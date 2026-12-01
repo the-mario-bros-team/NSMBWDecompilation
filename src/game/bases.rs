@@ -3723,9 +3723,10 @@ pub unsafe fn fn_806514d0(param_1: usize, out: usize, descriptor: usize) -> u32 
 /// # Confidence
 /// medium - the comparison is explicit; both helper callees are address-only.
 pub unsafe fn fn_806515b0(actor: usize) -> bool {
-    // unknown: 0x80651640 is the rejected paired-single reconstruction; the C
-    // gives it no arguments and uses its return value as a boolean.
-    if call0_ret(crate::platform::rel(0x8065_1640)) == 0 {
+    // unknown: 0x80651640 is the rejected paired-single reconstruction; it
+    // uses its return value as a boolean. The original passes r3 = actor and
+    // its own entry r4 through (0x806515C4); r4 still needs a parameter here.
+    if platform::call1(crate::platform::rel(0x8065_1640), actor as u32) == 0 {
         return false;
     }
 
@@ -28036,9 +28037,10 @@ pub unsafe fn fn_806c1820(actor: usize) -> u32 {
     platform::write_u32(actor + 0x328, c_f0);
     platform::write_u32(actor + 0x32C, c_f0);
 
-    vmethod0(actor, 0x110);
+    // The virtual call's result is r3 for 0x8005F900 (0x806C18D8).
+    let player_index = vmethod0(actor, 0x110);
 
-    let player = call0_ret(0x8005_F900);
+    let player = platform::call1(0x8005_F900, player_index);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, player);
     platform::write_u32(actor + 0x468, position[0]);
@@ -30638,9 +30640,8 @@ pub unsafe fn fn_806d0510(actor: usize, step: i16, limit: i32) {
 /// high - the two gates, the sound constants and every store are explicit.
 pub unsafe fn fn_806d05c0(actor: usize, slot: i8) -> u32 {
     if platform::read_u16(actor + 0x608) != 0 && slot >= 0 {
-        // observed: 0x80043A30 prints no argument in the C; it only gates the
-        // timer clear.
-        if call0_ret(0x8004_3A30) != 0 {
+        // 0x80043A30 gates the timer clear; r3 = actor, r4 = slot (extsb).
+        if platform::call2(0x8004_3A30, actor as u32, slot as i32 as u32) != 0 {
             platform::write_u16(actor + 0x608, 0);
         }
     }
@@ -30923,9 +30924,8 @@ pub unsafe fn fn_806d1570() {
 /// explicit.
 pub unsafe fn fn_806d21d0(actor: usize, riders: i8) -> u32 {
     if platform::read_u16(actor + 0x52C) != 0 && riders >= 0 {
-        // observed: 0x80043A30 prints no argument in the C; it gates the timer
-        // clear only.
-        if call0_ret(0x8004_3A30) != 0 {
+        // 0x80043A30 gates the timer clear; r3 = actor, r4 = riders (extsb).
+        if platform::call2(0x8004_3A30, actor as u32, riders as i32 as u32) != 0 {
             platform::write_u16(actor + 0x52C, 0);
         }
     }
@@ -33242,7 +33242,7 @@ pub unsafe fn fn_8070f270() -> usize {
     if actor != 0 {
         // observed: this constructor uses the 0x80094E80 base instead of
         // 0x80066FC0.
-        platform::call0(0x8009_4E80);
+        platform::call1(0x8009_4E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_6630));
         abi_call1!(0x8006_9020, actor + 0x524);
         platform::write_u32(actor + 0x540, 0);
@@ -37565,7 +37565,7 @@ pub unsafe fn fn_80755f70(input: f64, actor: usize) -> f64 {
 /// explicit; the role is `// inferred:` from the `remo_kanaami` loader.
 pub unsafe fn fn_80756830(actor: usize) -> u32 {
     platform::write_f32(actor + 0xB4, platform::read_f32(crate::platform::rel(0x807C_E9A4)));
-    platform::call0(0x8004_3CA0);
+    platform::call1(0x8004_3CA0, actor as u32);
 
     let flags = platform::read_u32(actor + 4);
     let table_word = platform::read_i32(crate::platform::rel(0x807C_E998) + ((flags >> 6) & 0x3C) as usize);
@@ -37846,7 +37846,11 @@ pub unsafe fn fn_80756e30(actor: usize) {
 /// conversion and is kept bit-for-bit.
 pub unsafe fn fn_80756e90(actor: usize) {
     let count = if platform::read_u8(actor + 0x63D) != 0xFF {
-        let player = call0_ret(0x8005_F900) as usize;
+        // r3 = the sign-extended byte at +0x63D (0x80756EB0).
+        let player = platform::call1(
+            0x8005_F900,
+            platform::read_u8(actor + 0x63D) as i8 as i32 as u32,
+        ) as usize;
         let raw = platform::read_u8(player + 0x14D4) as i8;
         raw.wrapping_add(1) as i32 as u32
     } else {
@@ -37922,7 +37926,7 @@ pub unsafe fn fn_80756e90(actor: usize) {
 pub unsafe fn fn_80757060(actor: usize, player: i8) -> u32 {
     if platform::read_u16(actor + 0x630) != 0
         && player >= 0
-        && call0_ret(0x8004_3A30) != 0
+        && platform::call2(0x8004_3A30, actor as u32, player as i32 as u32) != 0
     {
         platform::write_u16(actor + 0x630, 0);
     }
@@ -40214,7 +40218,7 @@ pub unsafe fn fn_80769170(actor: usize) {
 /// from the `ABS` comparison.
 pub unsafe fn fn_807691e0(actor: usize) {
     if platform::read_i32(actor + 0x1B8) < 1 {
-        platform::call0(0x8006_CC00);
+        platform::call1(0x8006_CC00, actor as u32);
         abi_call1!(0x8006_CD40, actor);
         abi_call2!(0x801C_1650, actor + 0xAC, actor + 0x1EC);
 
@@ -43216,8 +43220,8 @@ pub unsafe fn fn_80701b70(object: usize, free: i32) -> usize {
 /// medium - the interface call is literal; `0x80088DD0` prints no argument, so
 /// it is emitted as a zero-argument call rather than a guessed `this`.
 pub unsafe fn fn_80701c10(object: usize) {
-    // unknown: 0x80088DD0 is printed with no argument by the export.
-    platform::call0(0x8008_8DD0);
+    // r3 = object (0x80701C24).
+    platform::call1(0x8008_8DD0, object as u32);
     vmethod1(object + 0x74, 0x08, (object + 0x58) as u32);
 }
 
@@ -45651,7 +45655,7 @@ pub unsafe fn fn_80720230(this: usize, free: i32) -> usize {
 /// high - the vtable, the size and the global are literal; the allocator role of
 /// `0x80162B00` is `// observed:` from this store and the wave-30 note.
 pub unsafe fn fn_80720630(this: usize) -> usize {
-    platform::call0(0x8006_4110);
+    platform::call1(0x8006_4110, this as u32);
     platform::write_u32(this + 0x60, crate::platform::rel(0x8080_9F38));
     platform::write_u32(crate::platform::rel(0x8083_01F8), abi_call4!(0x8016_2B00, 0x168, this, 0, 0));
     this
@@ -46749,7 +46753,7 @@ pub unsafe fn fn_80777350(this: usize, event: i32, start: u32) {
     if event == -1 {
         return;
     }
-    if call0_ret(0x800F_60E0) == 0 {
+    if platform::call1(0x800F_60E0, this as u32) == 0 {
         platform::write_u8(this + 0x139, 1);
         return;
     }
@@ -46775,7 +46779,7 @@ pub unsafe fn fn_80777350(this: usize, event: i32, start: u32) {
             );
         } else if event == 0x4E || event == 0x14 {
             if event == 0x4E {
-                fn_80777670();
+                fn_80777670(this as u32);
             }
             fn_807775e0(this);
             call_f32_u32(
@@ -46985,8 +46989,8 @@ pub unsafe fn fn_807775e0(this: usize) {
 /// # Confidence
 /// medium - the calls and the store are literal; the meaning of the
 /// allocation (gate effect vs. message) is inferred from the caller.
-pub unsafe fn fn_80777670() {
-    if call0_ret(0x800F_D8A0) == 0 {
+pub unsafe fn fn_80777670(this: u32) {
+    if platform::call1(0x800F_D8A0, this) == 0 {
         let object = abi_call2!(
             0x800E_0380,
             platform::read_u32(0x8042_A040),
@@ -47050,8 +47054,8 @@ pub unsafe fn fn_80670030(this: usize) {
     let mut all_alive = true;
     for slot in 0..4u32 {
         if abi_call2!(crate::platform::rel(0x8066_FC10), this, slot) != 0 {
-            abi_call1!(0x8005_F900, slot);
-            if call0_ret(0x8005_2030) == 0 {
+            let player = abi_call1!(0x8005_F900, slot);
+            if platform::call1(0x8005_2030, player) == 0 {
                 all_alive = false;
             }
         }
@@ -47710,7 +47714,7 @@ pub unsafe fn fn_806741e0(this: usize) {
 /// # Confidence
 /// high - the branch and the `countLeadingZeros` expression are literal.
 pub unsafe fn fn_80674470(actor: u32) -> u32 {
-    if call0_ret(0x8009_5240) == 0 {
+    if platform::call1(0x8009_5240, actor) == 0 {
         return 0;
     }
     let result = abi_call2!(0x8006_4F50, actor, 2);
@@ -50729,7 +50733,7 @@ pub unsafe fn fn_806f52a0() -> u32 {
 /// high - the vtable, the sub-object offsets and the state-machine parameters
 /// are literal.
 pub unsafe fn fn_806f52b0(this: usize) -> usize {
-    platform::call0(0x8009_4E80);
+    platform::call1(0x8009_4E80, this as u32);
     platform::write_u32(this + 0x60, crate::platform::rel(0x8080_183C));
     abi_call1!(0x8006_9020, this + 0x524);
     platform::write_u32(this + 0x540, 0);
@@ -50829,7 +50833,7 @@ pub unsafe fn fn_806f8a70() {
 /// high - the vtable, the size and the global are literal; the same idiom is
 /// recorded for [`fn_80720630`].
 pub unsafe fn fn_806f8ad0(this: usize) -> usize {
-    platform::call0(0x8006_4110);
+    platform::call1(0x8006_4110, this as u32);
     platform::write_u32(this + 0x60, crate::platform::rel(0x8080_2530));
     platform::write_u32(crate::platform::rel(0x8082_ED60), abi_call4!(0x8016_2B00, 0x164, this, 0, 0));
     this
@@ -50929,9 +50933,8 @@ pub unsafe fn fn_80740160(actor: usize) {
 /// high - the call order and the count hand-off are literal; only the
 /// argument-less `0x8073FB40` helper keeps an `// unknown:` note.
 pub unsafe fn fn_807401c0(actor: usize) {
-    // unknown: 0x8073FB40 is printed with no argument; it takes nothing the
-    // decompiler can attribute to the object.
-    platform::call0(crate::platform::rel(0x8073_FB40));
+    // r3 = actor (0x807401D8).
+    platform::call1(crate::platform::rel(0x8073_FB40), actor as u32);
     abi_call1!(crate::platform::rel(0x8073_FB90), actor);
     abi_call1!(crate::platform::rel(0x8073_FCC0), actor);
     abi_call1!(crate::platform::rel(0x8073_FCE0), actor);
@@ -57578,7 +57581,7 @@ pub unsafe fn fn_807b4cd0() -> u32 {
 /// high - the guard, the unconditional teardown and the free are literal.
 pub unsafe fn fn_807b4ee0(obj: usize, free: i32) -> usize {
     if obj != 0 {
-        call0_ret(0x8027_A200);
+        platform::call1(0x8027_A200, obj as u32);
         if free > 0 {
             abi_call1!(0x802B_9280, obj);
         }
@@ -58370,7 +58373,7 @@ pub unsafe fn fn_8075dc40(actor: usize) {
 /// medium - every guard, constant and store is literal; the effect ids and the
 /// two manager pointers are recorded by address only.
 pub unsafe fn fn_8075dd60(actor: usize) {
-    if call0_ret(0x800F_6AB0) != 0 {
+    if platform::call1(0x800F_6AB0, actor as u32) != 0 {
         let attached = platform::read_u8(actor + 0x3AD);
         // observed: the C stores `countLeadingZeros(byte) >> 5`, which is 1 for
         // a zero byte and 0 otherwise.
@@ -65369,8 +65372,8 @@ pub unsafe fn fn_8078c6d0(this: usize) {
 /// medium - the guard and both follow-up calls are literal; `0x800F7DA0` is
 /// printed without arguments, so its argument list is not recoverable.
 pub unsafe fn fn_8078c790(object: usize) -> i32 {
-    // observed: Ghidra prints `func_0x800f7da0()` with no arguments.
-    let handle = call0_ret(0x800F_7DA0) as i32;
+    // r3 = object (0x8078C7A8).
+    let handle = platform::call1(0x800F_7DA0, object as u32) as i32;
     if handle != 0 {
         // unknown: 0x800F8AD0 / 0x800F8A80 configure the new animation.
         abi_call1!(0x800F_8AD0, object);
@@ -66152,8 +66155,7 @@ pub unsafe fn fn_80790be0(this: usize) {
 /// medium - both stores are literal; `0x800F84C0` is printed with no
 /// arguments, so its role (animation reset) is inferred.
 pub unsafe fn fn_80790cb0(this: usize) {
-    // unknown: 0x800F84C0 is printed without arguments by Ghidra.
-    platform::call0(0x800F_84C0);
+    platform::call1(0x800F_84C0, this as u32);
     platform::write_u32(this + 0x6C8, 1);
     platform::write_u32(this + 0x6CC, 1);
 }
@@ -66389,12 +66391,12 @@ pub unsafe fn fn_807916c0(this: usize) {
     let actor_zero = platform::read_u32(0x8042_A1A0);
     platform::write_u32(this + 0x260, 0xFFFF_FFFF);
     platform::write_u8(this + 0x268, 0);
-    if call0_ret(0x800F_D8A0) == 0 {
-        if call0_ret(0x800F_D820) == 1 {
+    if platform::call1(0x800F_D8A0, this as u32) == 0 {
+        if platform::call1(0x800F_D820, this as u32) == 1 {
             platform::write_u32(this + 0x260, 10);
         }
     } else {
-        let mode = call0_ret(0x800F_D820) as i32;
+        let mode = platform::call1(0x800F_D820, this as u32) as i32;
         if ((mode - 2) as u32) < 3 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
@@ -66405,7 +66407,7 @@ pub unsafe fn fn_807916c0(this: usize) {
             platform::write_u32(this + 0x260, 9);
             fn_80791c60(this);
         } else if mode == 6 {
-            if call0_ret(0x800F_D880) == 0 {
+            if platform::call1(0x800F_D880, this as u32) == 0 {
                 platform::write_u32(this + 0x260, 0xB);
             } else {
                 platform::write_u32(this + 0x260, 10);
@@ -66420,7 +66422,7 @@ pub unsafe fn fn_807916c0(this: usize) {
             );
             platform::write_u32(this + 0x260, 9);
             fn_80791c60(this);
-        } else if (mode == 0 || mode == 8) && call0_ret(0x800F_D880) == 0 {
+        } else if (mode == 0 || mode == 8) && platform::call1(0x800F_D880, this as u32) == 0 {
             platform::write_u8(this + 0x268, 1);
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
@@ -66754,8 +66756,7 @@ pub unsafe fn fn_80792320(this: usize) {
 /// medium - both stores, the flag and the explicit call are literal;
 /// `0x800F84C0` is printed with no arguments, so its role is inferred.
 pub unsafe fn fn_80792520(this: usize) {
-    // unknown: 0x800F84C0 is printed without arguments by Ghidra.
-    platform::call0(0x800F_84C0);
+    platform::call1(0x800F_84C0, this as u32);
     platform::write_u32(this + 0x6C8, 1);
     platform::write_u32(this + 0x6CC, 2);
     abi_call1!(0x800F_8AD0, this);
@@ -66962,8 +66963,8 @@ pub unsafe fn fn_80793470(this: usize) {
 /// medium - the guard and both follow-up calls are literal; `0x800F7DA0` is
 /// printed without arguments, so its argument list is not recoverable.
 pub unsafe fn fn_80793570(this: usize) -> i32 {
-    // observed: Ghidra prints `func_0x800f7da0()` with no arguments.
-    let handle = call0_ret(0x800F_7DA0) as i32;
+    // r3 = this (0x80793588).
+    let handle = platform::call1(0x800F_7DA0, this as u32) as i32;
     if handle != 0 {
         abi_call1!(0x800F_8AD0, this);
         abi_call1!(0x800F_8A80, this);
@@ -66994,8 +66995,7 @@ pub unsafe fn fn_80793570(this: usize) -> i32 {
 /// medium - both stores are literal; `0x800F84C0` is printed with no
 /// arguments, so its role is inferred.
 pub unsafe fn fn_80793630(this: usize) {
-    // unknown: 0x800F84C0 is printed without arguments by Ghidra.
-    platform::call0(0x800F_84C0);
+    platform::call1(0x800F_84C0, this as u32);
     platform::write_u32(this + 0x6C8, 1);
     platform::write_u32(this + 0x6CC, 1);
 }
@@ -71885,7 +71885,7 @@ pub unsafe fn fn_8077cfe0(actor: usize) {
 /// only consumer.
 pub unsafe fn fn_8077d170(actor: usize) {
     if platform::read_i32(actor + 0x2C0) < 1 {
-        platform::call0(0x8006_CC00);
+        platform::call1(0x8006_CC00, actor as u32);
         abi_call1!(0x8006_CD40, actor);
         let mut sample = crate::platform::GuestLocal::new( [0u8; 20]);
         abi_call2!(
@@ -79723,7 +79723,7 @@ pub unsafe fn fn_80644cf0(owner: usize) {
 /// the `0x800643F0`/`0x80064F50` queries is `// inferred:` from their use as
 /// player liveness and state tests.
 pub unsafe fn fn_80647b50(this: usize) -> u32 {
-    if call0_ret(0x8006_43F0) == 0 {
+    if platform::call1(0x8006_43F0, this as u32) == 0 {
         return 0;
     }
     if platform::read_i32(this + 0x1A4D0) == 1 && abi_call2!(0x8006_4F50, this, 2) == 1 {
@@ -80339,7 +80339,7 @@ pub unsafe fn fn_806fab30() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x908) as usize;
     if object != 0 {
         // unknown: 0x80094E80 is the common base constructor.
-        platform::call0(0x8009_4E80);
+        platform::call1(0x8009_4E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(0x8080_2E78));
 
         abi_call1!(0x8006_9020, object + 0x524);
@@ -80396,7 +80396,7 @@ pub unsafe fn fn_806fab30() -> usize {
 /// high - the gate, the flag copy and the halfword clear are literal.
 pub unsafe fn fn_806fad30(actor: usize) -> u32 {
     // unknown: 0x80095240 is a scene/actor readiness query.
-    if call0_ret(0x8009_5240) == 0 {
+    if platform::call1(0x8009_5240, actor as u32) == 0 {
         return 0;
     }
 
@@ -81947,7 +81947,10 @@ pub unsafe fn fn_80761480() -> usize {
 /// medium - the guard and the call are literal; `0x800FC470` takes no visible
 /// argument and its predicate is inferred.
 pub unsafe fn fn_80761680(door: usize) {
-    if (platform::read_u32(door + 4) & 0xFF) < 10 && call0_ret(0x800F_C470) == 0 {
+    // r3 = the low byte of +4 (0x80761698).
+    if (platform::read_u32(door + 4) & 0xFF) < 10
+        && platform::call1(0x800F_C470, platform::read_u32(door + 4) & 0xFF) == 0
+    {
         fn_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
@@ -82794,7 +82797,12 @@ pub unsafe fn fn_807839d0(actor: usize) {
                 platform::read_f32(model + 0xB0),
                 platform::read_f32(model + 0xB4),
             ]);
-            let angle = call0_ret(0x8016_11C0) as i16;
+            // f1 = model x - actor x, f2 = model z - actor z (0x80783B88..0x80783BD4).
+            let atan2s = crate::platform::guest_fn!(0x8016_11C0, fn(f32, f32) -> u32);
+            let angle = atan2s(
+                platform::read_f32(model + 0xAC) - platform::read_f32(actor + 0xAC),
+                platform::read_f32(model + 0xB4) - platform::read_f32(actor + 0xB4),
+            ) as i16;
             platform::write_i32(
                 actor + 0x438,
                 angle as i32 / platform::read_i32(crate::platform::rel(0x8081_87C4)),
@@ -83709,7 +83717,7 @@ pub unsafe fn fn_80747830() -> usize {
     if object != 0 {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
-        platform::call0(0x8006_6FC0);
+        platform::call1(0x8006_6FC0, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(0x8081_0DC8));
     }
     object
@@ -83978,7 +83986,7 @@ pub unsafe fn fn_80747fa0() -> usize {
     if object != 0 {
         // unknown: 0x80064110 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
-        platform::call0(0x8006_4110);
+        platform::call1(0x8006_4110, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(0x8081_0F2C));
     }
     object
@@ -84400,7 +84408,7 @@ pub unsafe fn fn_80749180() -> usize {
     if object != 0 {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
-        platform::call0(0x8006_6FC0);
+        platform::call1(0x8006_6FC0, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(0x8081_1358));
     }
     object
@@ -87188,7 +87196,7 @@ pub unsafe fn fn_806d9fc0(actor: usize) {
         } else {
             platform::write_f32(node + 0xB0, height_b);
         }
-        node = call0_ret(0x8016_25D0) as usize;
+        node = platform::call1(0x8016_25D0, node as u32) as usize;
     }
 }
 
@@ -88210,7 +88218,8 @@ pub unsafe fn fn_80688820(object: usize, free: i32) -> usize {
 /// medium - the guard and the forwarding are literal, but both callees are
 /// unprototyped, so the meaning of the three arguments stays `// unknown:`.
 pub unsafe fn fn_80688860(a: u32, b: u32, c: u32) {
-    if call0_ret(0x8009_64A0) == 0 {
+    // r3..r5 pass through; the original sets r6 = 1 (0x80688868).
+    if platform::call4(0x8009_64A0, a, b, c, 1) == 0 {
         abi_call3!(0x8009_5C80, a, b, c);
     }
 }
@@ -91488,7 +91497,7 @@ pub unsafe fn fn_8066fd60(actor: usize) {
     platform::write_i32(actor + 0x3D0, remaining);
     if remaining == 0 {
         // partial: 0x8066FA10 is the GQR-rejected four-player sort pass.
-        platform::call0(crate::platform::rel(0x8066_FA10));
+        platform::call1(crate::platform::rel(0x8066_FA10), actor as u32);
         platform::write_i32(actor + 0x360, platform::read_i32(actor + 0x360) + 1);
     }
 }
@@ -91539,7 +91548,7 @@ pub unsafe fn fn_8066fd60(actor: usize) {
 /// # Confidence
 /// high - the guard order, the two literals and the store are literal.
 pub unsafe fn fn_807a06b0(actor: usize, code: i32, flag: i32) {
-    if call0_ret(0x800F_8230) == 0 && code != -1 {
+    if platform::call3(0x800F_8230, actor as u32, code as u32, flag as u32) == 0 && code != -1 {
         if flag != 0 && code == 0x5B {
             fn_807a0bd0(actor, 0);
         }
@@ -91575,7 +91584,7 @@ pub unsafe fn fn_807a06b0(actor: usize, code: i32, flag: i32) {
 /// # Confidence
 /// high - one call and two stores are literal.
 pub unsafe fn fn_807a07a0(actor: usize) {
-    platform::call0(0x800F_84C0);
+    platform::call1(0x800F_84C0, actor as u32);
     platform::write_u32(actor + 0x6C8, 1);
     platform::write_u32(actor + 0x6CC, 1);
 }
@@ -91688,7 +91697,7 @@ pub unsafe fn fn_807a0bd0(actor: usize, variant: i32) {
 /// # Confidence
 /// high - the probe, the guarded release and the returned flag are literal.
 pub unsafe fn fn_807a0d30(actor: usize) -> u32 {
-    let hit = call0_ret(0x800F_6AB0);
+    let hit = platform::call1(0x800F_6AB0, actor as u32);
     if hit != 0 {
         abi_call2!(
             0x8010_34E0,
@@ -95553,7 +95562,7 @@ pub unsafe fn fn_80656310(this: usize, kind: u32) {
 pub unsafe fn fn_80656d20(this: usize, event: usize) {
     let other = platform::read_u32(event + 4) as usize;
     if platform::read_u16(other + 8) != 0x012A {
-        platform::call0(0x8009_5950);
+        platform::call2(0x8009_5950, this as u32, event as u32);
         return;
     }
     let actor = platform::read_u32(this + 4) as usize;
@@ -96911,8 +96920,8 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the negate/or/shift sequence is exactly a non-zero test.
-pub unsafe fn fn_807b83b0() -> u32 {
-    (call0_ret(0x800E_1BE0) != 0) as u32
+pub unsafe fn fn_807b83b0(this: u32) -> u32 {
+    (platform::call1(0x800E_1BE0, this) != 0) as u32
 }
 
 /// Runs the lazy initialiser once, then the per-frame body.
@@ -103779,7 +103788,8 @@ pub unsafe fn fn_80664610(this: usize) {
             // observed: the three paired-single words reduce the low lane to
             // `dx*dx + dy*dy + dz*dz`; `0x807C8BCC` is `500.0`.
             if dx * dx + dy * dy + dz * dz < platform::read_f32(crate::platform::rel(0x807C_8BCC)) {
-                platform::call0(crate::platform::rel(0x8072_1270));
+                // r3 = +0x424, r4 = +0x420 (0x8066493C/0x80664944).
+                platform::call2(crate::platform::rel(0x8072_1270), first as u32, second as u32);
                 platform::write_i32(this + 0x3D0, 0x14);
                 platform::write_i32(this + 0x360, state + 1);
             }
@@ -103898,7 +103908,7 @@ pub unsafe fn fn_80792a20(this: usize) -> u32 {
             platform::write_u32(this + 0x7AC, 1);
         }
         1 => {
-            if call0_ret(0x800F_6AB0) != 0 {
+            if platform::call1(0x800F_6AB0, this as u32) != 0 {
                 platform::write_u32(this + 0x7B0, 0x5A);
                 abi_call5!(0x8010_3390, effect, 0x0C, this + 0xAC, 0, 0);
                 platform::write_u32(this + 0x7AC, 2);
@@ -104048,7 +104058,7 @@ pub unsafe fn fn_80792a20(this: usize) -> u32 {
             }
         }
         15 => {
-            if call0_ret(0x800F_6AB0) != 0 {
+            if platform::call1(0x800F_6AB0, this as u32) != 0 {
                 platform::write_u8(this + 0x124, 0);
                 abi_call1!(0x8016_2510, this);
                 result = 1;
@@ -104171,7 +104181,7 @@ pub unsafe fn fn_807b08b0(this: usize) {
 /// medium - every record id, store offset and global is literal; `0x807B87F0`
 /// is unclaimed and is called by address.
 pub unsafe fn fn_807b7080(this: usize) -> u32 {
-    platform::call0(crate::platform::rel(0x807B_87F0));
+    platform::call1(crate::platform::rel(0x807B_87F0), this as u32);
 
     let mode = platform::read_u32(0x8042_A204);
     if mode.wrapping_sub(2) < 2 {
@@ -107312,7 +107322,7 @@ pub(crate) unsafe fn marker_copy_position(source: usize) {
 /// indirection is through the two BSS pointers, which are dereferenced but never
 /// branched on.
 pub unsafe fn fn_80760700(this: usize) -> u32 {
-    platform::call0(crate::platform::rel(0x8076_0B90));
+    platform::call1(crate::platform::rel(0x8076_0B90), this as u32);
     abi_call1!(crate::platform::rel(0x8076_0F40), this);
     platform::write_u8(this + 0x250, 0);
     platform::write_f32(this + 0x128, platform::read_f32(this + 0xAC));
@@ -108767,11 +108777,11 @@ pub unsafe fn fn_807b84c0(this: usize) {
         platform::write_u32(0x8042_9F30, block);
     }
     platform::write_u32(0x8042_A1D0, block);
-    platform::call0(0x800B_0EA0);
+    platform::call1(0x800B_0EA0, block);
 
     let block = abi_call1!(0x802B_9210, 0x98u32);
     let constructed = if block != 0 {
-        call0_ret(0x8008_1D20)
+        platform::call1(0x8008_1D20, block)
     } else {
         0
     };
@@ -108799,7 +108809,7 @@ pub unsafe fn fn_807b84c0(this: usize) {
 
     let block = abi_call1!(0x802B_9210, 1u32);
     let constructed = if block != 0 {
-        call0_ret(0x800D_02D0)
+        platform::call1(0x800D_02D0, block)
     } else {
         0
     };
@@ -108814,7 +108824,7 @@ pub unsafe fn fn_807b84c0(this: usize) {
 
     let block = abi_call1!(0x802B_9210, 1u32);
     let constructed = if block != 0 {
-        call0_ret(0x8008_DC80)
+        platform::call1(0x8008_DC80, block)
     } else {
         0
     };
@@ -129724,7 +129734,7 @@ pub unsafe fn fn_806f64b0(this: usize) {
 /// subtracts it (`fsubs f0,f0,f1`). `0x808063A8` is a signed-int `0x43300000`
 /// conversion (48), so the snap step is `16.0 * 48.0`.
 pub unsafe fn fn_8070f7c0(this: usize) -> u32 {
-    if call0_ret(0x8009_5240) == 0 {
+    if platform::call1(0x8009_5240, this as u32) == 0 {
         return 0;
     }
 
@@ -131831,7 +131841,7 @@ pub unsafe fn fn_806ab340(state: usize, free: i32) -> usize {
 /// `0x806AB8E0`, so the class is not named.
 pub unsafe fn fn_806ab8e0(obj: usize, free: i32) -> usize {
     if obj != 0 {
-        call0_ret(0x8027_A200);
+        platform::call1(0x8027_A200, obj as u32);
         if free > 0 {
             abi_call1!(0x802B_9280, obj);
         }

@@ -7442,7 +7442,7 @@ pub unsafe fn register_sanbo_el_states() {
 pub unsafe fn alloc_gabon_actor() -> usize {
     let actor = call1(FN_801628C0, 0x720) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(0x80B4_7DC0));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -7494,7 +7494,7 @@ pub unsafe fn alloc_gabon_actor() -> usize {
 pub unsafe fn alloc_himan_bros_actor() -> usize {
     let actor = call1(FN_801628C0, 0x8B0) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(0x80B4_C090));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -7547,7 +7547,7 @@ pub unsafe fn alloc_himan_bros_actor() -> usize {
 pub unsafe fn alloc_icicle_actor() -> usize {
     let actor = call1(FN_801628C0, 0x798) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(0x80B4_D7A8));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -7608,7 +7608,7 @@ pub unsafe fn alloc_icicle_actor() -> usize {
 pub unsafe fn alloc_lift_rot_half_actor() -> usize {
     let actor = call1(FN_801628C0, 0x828) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(0x80B3_7918));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -7664,7 +7664,7 @@ pub unsafe fn alloc_lift_rot_half_actor() -> usize {
 pub unsafe fn alloc_rail_poly_child_actor() -> usize {
     let actor = call1(FN_801628C0, 0x600) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x524, 0);
         platform::write_u32(actor + 0x60, 0x8030_533C);
         call1(FN_80069020, (actor + 0x528) as u32);
@@ -7708,7 +7708,7 @@ pub unsafe fn alloc_rail_poly_child_actor() -> usize {
 pub unsafe fn alloc_sanbo_el_actor() -> usize {
     let actor = call1(FN_801628C0, 0x550) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(0x80B6_5698));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -11925,7 +11925,7 @@ pub unsafe fn fn_80a00af0(actor: usize) {
             platform::write_u8(slot, 2);
             let player = call1(FN_8005F900, index as u32) as usize;
             if player != 0 {
-                call0(FN_8013E630);
+                call1(FN_8013E630, player as u32);
                 call1(FN_8013E7C0, player as u32);
             }
         }
@@ -11970,7 +11970,7 @@ pub unsafe fn fn_80a00b80(base: usize) {
                     platform::write_u8(slot + 0x93C, 3);
                     platform::write_u8(slot + 0x92E, 1);
                 } else {
-                    call0(FN_8013E6C0);
+                    call1(FN_8013E6C0, player as u32);
                     platform::write_u8(slot + 0x93C, 0);
                 }
             }
@@ -12007,7 +12007,7 @@ pub unsafe fn fn_80a00c10(actor: usize) {
             platform::write_u8(slot, 0);
             let player = call1(FN_8005F900, index as u32) as usize;
             if player != 0 {
-                call0(FN_8013E750);
+                call1(FN_8013E750, player as u32);
             }
         }
         index += 1;
@@ -12039,7 +12039,7 @@ pub unsafe fn fn_80a00c90(actor: usize) {
         if platform::read_u8(actor + index + 0x93C) != 0 {
             let player = call1(FN_8005F900, index as u32) as usize;
             if player != 0 {
-                call0(FN_8013E750);
+                call1(FN_8013E750, player as u32);
             }
         }
         index += 1;
@@ -13457,7 +13457,7 @@ pub unsafe fn fn_80a03e70(actor: usize) {
 pub unsafe fn fn_80a03ea0(_actor: usize, player_index: i8) {
     let player = call1(FN_8005F900, player_index as i32 as u32) as usize;
     if player != 0 {
-        call0(FN_8013E6C0);
+        call1(FN_8013E6C0, player as u32);
     }
 }
 
@@ -13485,7 +13485,7 @@ pub unsafe fn fn_80a03ed0(actor: usize) {
         if platform::read_u8(actor + index + 0x6D8) != 0 {
             let player = call1(FN_8005F900, index as u32) as usize;
             if player != 0 {
-                call0(FN_8013E7C0);
+                call1(FN_8013E7C0, player as u32);
             }
         }
         index += 1;
@@ -13531,7 +13531,7 @@ pub unsafe fn fn_80a03f40(actor: usize) -> u32 {
             // per-player loop in this module.
             let player = call1(FN_8005F900, index as u32) as usize;
             if player != 0 {
-                call0(FN_8013E630);
+                call1(FN_8013E630, player as u32);
                 platform::write_u16(actor + index * 2 + 0x6B4, 0x3D);
                 any = 1;
                 platform::write_u8(slot + 0x6C4, platform::read_u8(slot + 0x6CC));
@@ -18687,7 +18687,7 @@ pub unsafe fn fn_80a779b0(actor: usize) {
 pub unsafe fn fn_80a779e0(actor: usize) {
     if platform::read_i32(actor + 0x874) == 0 && platform::read_i32(actor + 0x888) != 0 {
         // observed: the export prints no arguments; r3 still holds the actor.
-        call0(FN_8006CDE0);
+        call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
         if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
             platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(DAT_80B2DD70)));
@@ -18766,7 +18766,7 @@ pub unsafe fn fn_80a77e60(actor: usize) {
 pub unsafe fn fn_80a79460() -> usize {
     let actor = call1(FN_801628C0, 0xEB0) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(0x80B4_C8B8)); // class vtable
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -20108,7 +20108,7 @@ pub unsafe fn fn_80a7b680(actor: usize) -> u32 {
 pub unsafe fn fn_80a7d330() -> usize {
     let actor = call1(FN_801628C0, 0x850) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, 0x8030_2414);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -21945,7 +21945,7 @@ pub unsafe fn fn_80a5d1b0(state: usize, mode: i32) -> usize {
 pub unsafe fn alloc_gabon_rock_actor() -> usize {
     let actor = call1(FN_801628C0, 0x668) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B478D0) as u32);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -22378,7 +22378,7 @@ pub unsafe fn fn_80a5dca0(actor: usize) {
     if object != 0 {
         platform::write_u32(actor + 0x630, platform::read_u32(object));
         platform::write_u32(object + 0x468, platform::read_u32(actor));
-        call0(crate::platform::rel(FN_8068B860));
+        call1(crate::platform::rel(FN_8068B860), object as u32);
     }
 }
 
@@ -35073,7 +35073,7 @@ pub unsafe fn fn_80aa2620(actor: usize) {
 /// medium - the frame flow is literal; the `2^52` side conversion is modelled as
 /// the signed table value it computes and `0x80072CB0` is left unnamed.
 pub unsafe fn fn_80aa26c0(actor: usize) {
-    call0(FN_8006CDE0);
+    call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
     write_f32(actor + 0xAC, read_f32(actor + 0xAC) + read_f32(actor + 0x5BC));
@@ -38656,7 +38656,7 @@ pub unsafe fn fn_80ad0240(this: usize) {
 /// `0x80038360` follow their call shape only.
 pub unsafe fn fn_80ad0440(this: usize) {
     // unknown: engine begin/reset call; no parameters are printed.
-    call0(FN_80038360);
+    call1(FN_80038360, this as u32);
 
     let vtable = platform::read_u32(this + 0x60) as usize;
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -42044,7 +42044,7 @@ pub unsafe fn fn_80ac0660() -> usize {
 /// argument in this export.
 pub unsafe fn fn_80ac0710(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 && mode > 0 {
-        call0(FN_802B9280);
+        call1(FN_802B9280, descriptor as u32);
     }
     descriptor as u32
 }
@@ -42749,7 +42749,7 @@ pub unsafe fn fn_80ac1d00(this: usize) {
 /// medium - every call, offset and the threshold comparison is literal; the
 /// frame-helper roles are inferred from their position.
 pub unsafe fn fn_80ac1d50(this: usize) {
-    call0(FN_800955F0);
+    call1(FN_800955F0, this as u32);
     let saved = call1(FN_80096F60, this as u32);
     call4_f64x3(
         FN_800957B0,
@@ -44120,7 +44120,7 @@ pub(crate) const BURST_FN_80AF2290: usize = 0x80AF_2290;
 pub unsafe fn fn_80af20f0() -> usize {
     let this = call1(FN_801628C0, 0xB60) as usize;
     if this != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(BURST_VT_CLASS));
         call1(FN_80069020, (this + 0x524) as u32);
         platform::write_u32(this + 0x540, 0);
@@ -55268,7 +55268,7 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80abb5e0(this: usize, free_flag: i32) -> usize {
     if this != 0 && free_flag > 0 {
         // unknown: the export drops the argument; r3 is not tracked here.
-        call0(FN_802B9280);
+        call1(FN_802B9280, this as u32);
     }
     this
 }
@@ -56266,12 +56266,13 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
             0,
         );
 
-        if platform::read_u32(actor + 0x6A0) == 0 {
-            call1(FN_8005F900, player);
+        let found = if platform::read_u32(actor + 0x6A0) == 0 {
+            call1(FN_8005F900, player)
         } else {
-            call1(FN_8005FA60, player);
-        }
-        call0(W73_FN_80058170);
+            call1(FN_8005FA60, player)
+        };
+        // r3 = the object the lookup above returned
+        call1(W73_FN_80058170, found);
         fn_80af15b0(actor);
     } else {
         if platform::read_u8(crate::platform::rel(0x80B7_79DC)) == 0 {
@@ -59279,7 +59280,7 @@ pub unsafe fn fn_80a232d0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a23300() -> usize {
     let actor = call1(FN_801628C0, 0x700) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, W76_VT_CLASS_BASE);
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_SWICH));
@@ -59610,7 +59611,7 @@ pub unsafe fn fn_80a24010(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a24040() -> usize {
     let actor = call1(FN_801628C0, 0x720) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, W76_VT_CLASS_BASE);
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_WATER));
@@ -60031,7 +60032,7 @@ pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a250a0() -> usize {
     let actor = call1(FN_801628C0, 0x940) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, W76_VT_CLASS_BASE);
         call1(FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_COIN));
@@ -60351,7 +60352,7 @@ pub unsafe fn fn_80a25ed0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a25f30() -> usize {
     let actor = call1(FN_801628C0, 0x540) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_540_ACTOR));
         call1(FN_80069020, (actor + 0x524) as u32);
     }
@@ -60572,7 +60573,7 @@ pub unsafe fn fn_80a47420(first: u32, second: u32) {
 pub unsafe fn fn_80a47450() -> usize {
     let actor = call1(FN_801628C0, 0x6A8) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W77_VT_80B42868));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -61088,7 +61089,7 @@ pub unsafe fn fn_80a4cba0() -> usize {
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed
         // argument.
-        call0(0x8002_81C0);
+        call1(0x8002_81C0, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W77_VT_80B4338C));
     }
     actor
@@ -61361,7 +61362,7 @@ pub unsafe fn fn_80a50750(first: u32, second: u32) {
 pub unsafe fn fn_80a50780() -> usize {
     let actor = call1(FN_801628C0, 0x6E8) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, W78_VT_80303F48);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -61571,7 +61572,7 @@ pub unsafe fn fn_80a51250(first: u32, second: u32) {
 pub unsafe fn fn_80a51280() -> usize {
     let actor = call1(FN_801628C0, 0x6E8) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, W78_VT_80303F48);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -61780,7 +61781,7 @@ pub unsafe fn fn_80a52950(first: u32, second: u32) {
 pub unsafe fn fn_80a52980() -> usize {
     let actor = call1(FN_801628C0, 0x5E0) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, EN65_VT_80303658);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -62267,11 +62268,13 @@ pub unsafe fn fn_80b20300(actor: usize, other: usize) {
 /// # Confidence
 /// high - the guard, the probe, the call and the store are literal.
 pub unsafe fn fn_80b20450(actor: usize) {
-    if platform::read_u32(actor + 0x650) == 0
-        && call1(FN_80162D00, platform::read_u32(actor + 0x654)) != 0
-    {
-        call0(crate::platform::rel(FN_80B1D9B0));
-        platform::write_u32(actor + 0x650, 1);
+    if platform::read_u32(actor + 0x650) == 0 {
+        let found = call1(FN_80162D00, platform::read_u32(actor + 0x654));
+        if found != 0 {
+            // r3 = the object 0x80162D00 returned
+            call1(crate::platform::rel(FN_80B1D9B0), found);
+            platform::write_u32(actor + 0x650, 1);
+        }
     }
 }
 
@@ -62636,7 +62639,7 @@ pub unsafe fn fn_80b24b30(first: u32, second: u32) {
 pub unsafe fn fn_80b24b60() -> usize {
     let actor = call1(FN_801628C0, 0x678) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W79_VT_80B6CF40));
         platform::write_u32(actor + 0x528, platform::read_u32(W79_W_802FD328));
         platform::write_u32(actor + 0x52C, platform::read_u32(W79_W_802FD328 + 4));
@@ -62887,7 +62890,7 @@ pub unsafe fn fn_80b25020(actor: usize) {
         fn_80b25130(actor);
         // unknown: 0x80B250F0 is a 56-byte function whose export is
         // truncated on bad instruction data; called by address.
-        call0(crate::platform::rel(0x80B2_50F0));
+        call1(crate::platform::rel(0x80B2_50F0), actor as u32);
     } else {
         call1(FN_8008C380, (actor + 0x148) as u32);
     }
@@ -63231,7 +63234,7 @@ pub unsafe fn fn_80b27260(first: u32, second: u32) {
 pub unsafe fn fn_80b27290() -> usize {
     let actor = call1(FN_801628C0, 0x8D0) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W79_VT_80B6D6E8));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -64931,7 +64934,7 @@ pub unsafe fn fn_80b19b70(first: u32, second: u32) {
 pub unsafe fn fn_80b19ba0() -> usize {
     let object = call1(EN81_FN_801628C0, 0x530) as usize;
     if object != 0 {
-        call0(EN81_FN_80094E80);
+        call1(EN81_FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN81_VT_80B6AAB8));
     }
     object
@@ -65260,7 +65263,7 @@ pub unsafe fn fn_80b1a2e0(first: u32, second: u32) {
 pub unsafe fn fn_80b1a340() -> usize {
     let actor = call1(EN81_FN_801628C0, 0x5F8) as usize;
     if actor != 0 {
-        call0(EN81_FN_80094E80);
+        call1(EN81_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(EN81_VT_80B6AE28));
         call1(EN81_FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -66956,7 +66959,7 @@ pub unsafe fn fn_80b08700(first: u32, second: u32) {
 pub unsafe fn fn_80b08730() -> usize {
     let object = call1(EN82_FN_801628C0, 0x6A8) as usize;
     if object != 0 {
-        call0(EN82_FN_80094E80);
+        call1(EN82_FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, EN82_VT_80305F10);
         call1(EN82_FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -67549,7 +67552,7 @@ pub unsafe fn fn_80a0d320(first: u32, second: u32) {
 pub unsafe fn fn_80a0d350() -> usize {
     let object = call1(EN83_FN_801628C0, 0x618) as usize;
     if object != 0 {
-        call0(EN83_FN_80094E80);
+        call1(EN83_FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN83_VT_80B34E08));
         call1(EN83_FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -67760,7 +67763,7 @@ pub unsafe fn fn_80a08430(first: u32, second: u32) {
 pub unsafe fn fn_80a08460() -> usize {
     let object = call1(EN83_FN_801628C0, 0x5D8) as usize;
     if object != 0 {
-        call0(EN83_FN_80094E80);
+        call1(EN83_FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN83_VT_80B34320));
         call1(EN83_FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -68163,7 +68166,7 @@ pub unsafe fn fn_80a0f1f0(first: u32, second: u32) {
 pub unsafe fn fn_80a0f220() -> usize {
     let object = call1(EN83_FN_801628C0, 0x938) as usize;
     if object != 0 {
-        call0(EN83_FN_80094E80);
+        call1(EN83_FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN83_VT_80B35238));
         call1(EN83_FN_80069020, (object + 0x524) as u32);
 
@@ -70483,7 +70486,7 @@ pub unsafe fn fn_80a19730(name_object: usize, other: u32) -> bool {
 pub unsafe fn fn_80a19850() -> usize {
     let base = call1(FN_801628C0, 0x730) as usize;
     if base != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, base as u32);
         platform::write_u32(base + 0x60, crate::platform::rel(EN85_VT_80B37918) as u32);
         call1(FN_80069020, (base + 0x524) as u32);
         platform::write_u32(base + 0x540, 0);
@@ -71765,7 +71768,7 @@ pub unsafe fn fn_80a31950(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a31980() -> usize {
     let base = call1(FN_801628C0, 0x5E0) as usize;
     if base != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, base as u32);
         platform::write_u32(base + 0x60, EN87_WORD_80303658 as u32);
         call1(FN_80069020, (base + 0x524) as u32);
         platform::write_u32(base + 0x540, 0);
@@ -73408,7 +73411,7 @@ pub unsafe fn fn_80af89d0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80af8a00() -> usize {
     let this = call1(FN_801628C0, 0x9D8) as usize;
     if this != 0 {
-        call0(FN_80037EF0);
+        call1(FN_80037EF0, this as u32);
         platform::write_u32(this + 0x60, EN88_WORD_803063F8 as u32);
         call1(FN_80069020, (this + 0x7DC) as u32);
         platform::write_u32(this + 0x7F8, 0);
@@ -73823,7 +73826,7 @@ pub unsafe fn fn_80af9ec0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80af9ef0() -> usize {
     let this = call1(FN_801628C0, 0x800) as usize;
     if this != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, this as u32);
         platform::write_u32(this + 0x60, crate::platform::rel(EN88_VT_80B64CB8) as u32);
         call1(FN_802D7AA0, (this + 0x59C) as u32);
         platform::write_u32(this + 0x6B0, 0);
@@ -77682,7 +77685,7 @@ pub unsafe fn fn_80a51d50(first: u32, second: u32) {
 pub unsafe fn fn_80a51d80() -> usize {
     let actor = call1(FN_801628C0, 0x6E8) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, W78_VT_80303F48);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -78000,7 +78003,7 @@ pub unsafe fn fn_80a54f90(first: u32, second: u32) {
 pub unsafe fn fn_80a54fc0() -> usize {
     let actor = call1(FN_801628C0, 0x5F0) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W91_VT_80B45B20));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -78575,7 +78578,7 @@ pub unsafe fn fn_80a2b1a0(first: u32, second: u32) {
 pub unsafe fn fn_80a2b1d0() -> usize {
     let actor = call1(FN_801628C0, 0x858) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, DAT_80302414);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -79527,7 +79530,7 @@ pub unsafe fn fn_80a4d8e0() -> usize {
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed
         // argument.
-        call0(0x8002_81C0);
+        call1(0x8002_81C0, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(EN93_VT_80B43744));
     }
     actor
@@ -79732,7 +79735,7 @@ pub unsafe fn fn_80a4e400() -> usize {
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed
         // argument.
-        call0(0x8002_81C0);
+        call1(0x8002_81C0, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(EN93_VT_80B43AFC));
     }
     actor
@@ -79952,7 +79955,7 @@ pub unsafe fn fn_80a4ef80() -> usize {
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed
         // argument.
-        call0(0x8002_81C0);
+        call1(0x8002_81C0, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(EN93_VT_80B43EB4));
     }
     actor
@@ -80249,7 +80252,7 @@ pub unsafe fn fn_80a4fc00(first: u32, second: u32) {
 pub unsafe fn fn_80a4fc30() -> usize {
     let actor = call1(FN_801628C0, 0x6E8) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, W78_VT_80303F48);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -80950,7 +80953,7 @@ pub unsafe fn fn_80b21630(first: u32, second: u32) {
 pub unsafe fn fn_80b21660() -> usize {
     let actor = call1(W94_FN_801628C0, 0x600) as usize;
     if actor != 0 {
-        call0(W94_FN_80094E80);
+        call1(W94_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W94_VT_80B6C368) as u32);
         call1(W94_FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -81314,7 +81317,7 @@ pub unsafe fn fn_80b221a0(first: u32, second: u32) {
 pub unsafe fn fn_80b221d0() -> usize {
     let actor = call1(W94_FN_801628C0, 0x558) as usize;
     if actor != 0 {
-        call0(W94_FN_80094E80);
+        call1(W94_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W94_VT_80B6C6A8) as u32);
         call1(W94_FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -82170,7 +82173,7 @@ pub unsafe fn fn_80adb550() -> usize {
 pub unsafe fn fn_80adb650() -> usize {
     let actor = call1(W95_FN_801628C0, 0x5A8) as usize;
     if actor != 0 {
-        call0(W95_FN_80094E80);
+        call1(W95_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W95_VT_80B5E8A8));
         platform::write_u32(actor + 0x524, 0);
         platform::write_u32(actor + 0x52C, crate::platform::rel(W95_DATA_80B575B8));
@@ -82401,7 +82404,7 @@ pub unsafe fn fn_80adc0c0(first: u32, second: u32) {
 pub unsafe fn fn_80adc0f0() -> usize {
     let actor = call1(W95_FN_801628C0, 0x840) as usize;
     if actor != 0 {
-        call0(W95_FN_80094E80);
+        call1(W95_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W95_VT_80B3AEF8));
         call1(W95_FN_80069020, (actor + 0x528) as u32);
         platform::write_u32(actor + 0x544, 0);
@@ -83932,7 +83935,7 @@ pub unsafe fn fn_80b1fc10(object: usize, name: usize) -> bool {
 pub unsafe fn fn_80b1fd30() -> usize {
     let actor = call1(W96_FN_801628C0, 0x660) as usize;
     if actor != 0 {
-        call0(W96_FN_80094E80);
+        call1(W96_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W96_VT_80B6BC58) as u32);
         call1(W96_FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -84370,7 +84373,7 @@ pub unsafe fn fn_80b09580(first: u32, second: u32) {
 pub unsafe fn fn_80b095b0() -> usize {
     let object = call1(FN_801628C0, 0x6A8) as usize;
     if object != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, EN82_VT_80305F10);
         call1(FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -84867,7 +84870,7 @@ pub unsafe fn fn_80b0a3e0(first: u32, second: u32) {
 pub unsafe fn fn_80b0a410() -> usize {
     let object = call1(FN_801628C0, 0x5E0) as usize;
     if object != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, W97_VT_80303658);
         call1(FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -85486,7 +85489,7 @@ pub unsafe fn fn_80a0a390(first: u32, second: u32) {
 pub unsafe fn fn_80a0a3c0() -> usize {
     let object = call1(W98_FN_801628C0, 0x8A8) as usize;
     if object != 0 {
-        call0(W98_FN_80094E80);
+        call1(W98_FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(W98_VT_80B348E8));
         call1(W98_FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -87949,7 +87952,7 @@ pub unsafe fn fn_80a1ad70(state: u32, object: u32) {
 pub unsafe fn fn_80a1ada0() -> usize {
     let base = call1(FN_801628C0, 0x630) as usize;
     if base != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, base as u32);
         platform::write_u32(base + 0x60, crate::platform::rel(W100_VT_80B37D08));
         call1(FN_800C0D70, (base + 0x524) as u32);
         platform::write_u32(base + 0x610, 0);
@@ -87987,7 +87990,7 @@ pub unsafe fn fn_80a1ada0() -> usize {
 pub unsafe fn fn_80a1ae40(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
-        call0(FN_802B9280);
+        call1(FN_802B9280, object as u32);
     }
     object
 }
@@ -88017,7 +88020,7 @@ pub unsafe fn fn_80a1ae40(object: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80a1ae80(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
-        call0(FN_802B9280);
+        call1(FN_802B9280, object as u32);
     }
     object
 }
@@ -88047,7 +88050,7 @@ pub unsafe fn fn_80a1ae80(object: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80a1aec0(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
-        call0(FN_802B9280);
+        call1(FN_802B9280, object as u32);
     }
     object
 }
@@ -88077,7 +88080,7 @@ pub unsafe fn fn_80a1aec0(object: usize, free_flag: i32) -> usize {
 pub unsafe fn fn_80a1af00(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.
-        call0(FN_802B9280);
+        call1(FN_802B9280, object as u32);
     }
     object
 }
@@ -88391,7 +88394,7 @@ pub unsafe fn fn_80a1b3f0(actor: usize) -> usize {
 pub unsafe fn fn_80a1b560() -> usize {
     let base = call1(FN_801628C0, 0x600) as usize;
     if base != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, base as u32);
         platform::write_u32(base + 0x60, crate::platform::rel(W100_VT_80B37FC8));
         call1(FN_80069020, (base + 0x524) as u32);
         platform::write_u32(base + 0x540, 0);
@@ -89027,7 +89030,7 @@ pub unsafe fn fn_80ab9a00(first: u32, second: u32) {
 pub unsafe fn fn_80ab9a30() -> usize {
     let object = call1(FN_801628C0, 0x548) as usize;
     if object != 0 {
-        call0(FN_80064110);
+        call1(FN_80064110, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(W101_VT_80B56980));
         call1(FN_80069020, (object + 0x394) as u32);
         platform::write_u32(object + 0x3B0, 0);
@@ -89774,7 +89777,7 @@ pub unsafe fn fn_80abcfd0(first: u32, second: u32) {
 pub unsafe fn fn_80abd000() -> usize {
     let object = call1(FN_801628C0, 0x528) as usize;
     if object != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(W101_VT_80B57AA8));
     }
     object
@@ -91025,7 +91028,7 @@ pub unsafe fn fn_80ac7fd0() {
     // fragments, not functions; they only save and restore the frame.
     let object = call1(FN_801628C0, 0xBE0) as usize;
     if object != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(W102_VT_80B59D88));
 
         call1(FN_80069020, (object + 0x524) as u32);
@@ -94924,7 +94927,7 @@ pub unsafe fn fn_80a55870(first: u32, second: u32) {
 pub unsafe fn fn_80a558a0() -> usize {
     let actor = call1(FN_801628C0, 0x548) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W106_VT_80B45E88));
         call1(FN_80069020, (actor + 0x524) as u32);
     }
@@ -95052,7 +95055,7 @@ pub unsafe fn fn_80a571f0(first: u32, second: u32) {
 pub unsafe fn fn_80a57220() -> usize {
     let actor = call1(FN_801628C0, 0x14E0) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W106_VT_80B46940));
 
         call1(FN_80069020, (actor + 0x524) as u32);
@@ -97719,7 +97722,7 @@ pub unsafe fn fn_80a81d60(first: u32, second: u32) {
 pub unsafe fn fn_80a81d90() -> usize {
     let actor = call1(FN_801628C0, 0x848) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W108_VT_80B4DD10));
 
         call1(FN_80069020, (actor + 0x524) as u32);
@@ -98934,8 +98937,9 @@ pub unsafe fn fn_80a47d90(actor: usize) {
 ///
 /// # Confidence
 /// high - the call and the constant return are the whole body.
-pub unsafe fn fn_80a47eb0() -> u32 {
-    call0(W109_FN_800A08D0);
+pub unsafe fn fn_80a47eb0(this: u32, r4: u32, r5: u32) -> u32 {
+    // r3..r5 reach 0x800A08D0 unchanged (it reads r3 and r5).
+    platform::call3(W109_FN_800A08D0, this, r4, r5);
     1
 }
 
@@ -99626,7 +99630,7 @@ pub unsafe fn fn_80b22ba0() -> usize {
     let actor = call1(FN_801628C0, 0x858) as usize;
 
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W110_PAKKUN_VTABLE));
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -100822,7 +100826,7 @@ pub unsafe fn fn_80adeac0(first: u32, second: u32) {
 pub unsafe fn fn_80adeaf0() -> usize {
     let actor = call1(FN_801628C0, 0x8E8) as usize;
     if actor != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, W111_VT_INTERIM_80304938);
         call1(FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -100946,7 +100950,7 @@ pub unsafe fn fn_80adec50(this: usize) {
 /// high - the latch and all four holder calls are literal; the leading
 /// `0x800315F0` call is shown without arguments and is passed none here.
 pub unsafe fn fn_80adede0(this: usize) {
-    call0(W111_FN_800315F0);
+    call1(W111_FN_800315F0, this as u32);
     if platform::read_u32(this + 0x8E0) == 0 {
         return;
     }
@@ -101071,9 +101075,10 @@ pub unsafe fn fn_80adeed0(this: usize) {
 /// # Confidence
 /// high - both branches and the state word are literal; the `+0x2D4` slot is
 /// printed without arguments and receives the actor in `r3`.
-pub unsafe fn fn_80adefc0(this: usize) {
+pub unsafe fn fn_80adefc0(this: usize, r4: u32) {
     if platform::read_u32(this + 0x8E0) == 0 {
-        call0(W111_FN_80031950);
+        // r3 and the caller's r4 reach 0x80031950 unchanged.
+        platform::call2(W111_FN_80031950, this as u32, r4);
         return;
     }
 
@@ -103591,7 +103596,7 @@ pub unsafe fn fn_80acaaf0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80acab20() -> usize {
     let object = call1(EN114_FN_801628C0, 0x5D8) as usize;
     if object != 0 {
-        call0(EN114_FN_80094E80);
+        call1(EN114_FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN114_VT_80B5A320));
         call1(EN114_FN_80069020, (object + 0x528) as u32);
         platform::write_u32(object + 0x544, 0);
@@ -104547,7 +104552,7 @@ pub unsafe fn fn_80b0b7e0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80b0b810() -> usize {
     let object = call1(FN_801628C0, 0x528) as usize;
     if object != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN115_VT_80B67CB0));
     }
     object
@@ -104711,7 +104716,7 @@ pub unsafe fn fn_80b0e460(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80b0e490() -> usize {
     let object = call1(FN_801628C0, 0x5C0) as usize;
     if object != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN115_VT_80B68448));
         call1(FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -104994,7 +104999,7 @@ pub unsafe fn fn_80b0eec0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80b0eef0() -> usize {
     let object = call1(FN_801628C0, 0x718) as usize;
     if object != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN115_VT_80B687E8));
         call1(FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -105243,7 +105248,7 @@ pub unsafe fn fn_80b0fd40(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80b0fd70() -> usize {
     let object = call1(FN_801628C0, 0x7F8) as usize;
     if object != 0 {
-        call0(FN_80094E80);
+        call1(FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, crate::platform::rel(EN115_VT_80B68BF8));
         call1(FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -109454,7 +109459,7 @@ pub unsafe fn fn_80afc960(first: u32, second: u32) {
 pub unsafe fn fn_80afc990() -> usize {
     let actor = call1(W119_FN_801628C0, 0x618) as usize;
     if actor != 0 {
-        call0(W119_FN_80094E80);
+        call1(W119_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W119_VTABLE_80B65138) as u32);
         call1(W119_FN_80069020, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
@@ -110257,7 +110262,7 @@ pub unsafe fn fn_80afece0() -> u32 {
 pub unsafe fn fn_80abd750() -> usize {
     let actor = call1(W120_FN_801628C0, 0x710) as usize;
     if actor != 0 {
-        call0(W120_FN_80094E80);
+        call1(W120_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W120_VTABLE_80B580F8) as u32);
         call1(W120_FN_80069020, (actor + 0x528) as u32);
         platform::write_u32(actor + 0x544, 0);
@@ -115278,7 +115283,7 @@ pub unsafe fn fn_80aae240(record: usize, count: i32) -> usize {
 pub unsafe fn fn_80aae3c0() -> usize {
     let actor = call1(W125_FN_801628C0, 0x1818) as usize;
     if actor != 0 {
-        call0(W125_FN_80094E80);
+        call1(W125_FN_80094E80, actor as u32);
         platform::write_u32(actor + 0x60, crate::platform::rel(W125_VT_80B54518));
         platform::write_u32(actor + 0x524, crate::platform::rel(W125_VT_80B54798));
         platform::write_u32(actor + 0x528, actor as u32);
@@ -115890,7 +115895,7 @@ pub unsafe fn fn_80aafb90(record: usize, count: i32) -> usize {
 pub unsafe fn fn_80aafd10() -> usize {
     let object = call1(W125_FN_801628C0, 0x638) as usize;
     if object != 0 {
-        call0(W125_FN_80094E80);
+        call1(W125_FN_80094E80, object as u32);
         platform::write_u32(object + 0x60, W125_WORD_80303658);
         call1(W125_FN_80069020, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
@@ -125784,7 +125789,7 @@ pub unsafe fn fn_80a1f510() -> u32 {
     }
     let this = object as usize;
 
-    call0(W133_FN_80094E80);
+    call1(W133_FN_80094E80, this as u32);
     platform::write_u32(this + 0x60, W133_WORD_80301EA8 as u32);
     call1(W133_FN_8007F7A0, (this + 0x534) as u32);
     // observed: the class block replaces the base word written above.

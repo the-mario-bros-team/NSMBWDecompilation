@@ -727,7 +727,7 @@ pub unsafe fn fn_80a97530(actor: usize) {
 /// high - both branches, the side-shift mask and the double-scaled probe are
 /// explicit.
 pub unsafe fn fn_80a97650(actor: usize) {
-    call0(FN_8006CDE0);
+    call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     fn_80a97110(actor);
     call1(FN_80096F60, actor as u32);
@@ -811,7 +811,7 @@ pub unsafe fn fn_80a97650(actor: usize) {
 /// high - both branches, the lazy initialiser and the three calls are explicit;
 /// `0x80A969C0` keeps its address because its export is damaged.
 pub unsafe fn fn_80a977c0(actor: usize) {
-    call0(FN_8006CDE0);
+    call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
     let input = call1(FN_80096E60, actor as u32);

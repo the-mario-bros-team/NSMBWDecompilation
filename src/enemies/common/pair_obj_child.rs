@@ -37,7 +37,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, the vtable and every call are literal.
 pub unsafe fn fn_80adab80(this: usize) -> usize {
-    call0(W95_FN_80094E80);
+    call1(W95_FN_80094E80, this as u32);
     platform::write_u32(this + 0x60, crate::platform::rel(W95_VT_80B5E240));
     call1(W95_FN_8007F7A0, (this + 0x548) as u32);
     call1(W95_FN_80069020, (this + 0x648) as u32);

@@ -117,7 +117,7 @@ pub unsafe fn fn_80715930(actor: usize) {
 /// high - every offset, vtable and constant is literal; the class name is
 /// `// inferred:` from the `boss_morton_ashiba` loader [`fn_80715930`].
 pub unsafe fn fn_80715840(actor: usize) -> usize {
-    platform::call0(0x8009_4E80);
+    platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_7650));
     abi_call1!(0x8006_9020, actor + 0x524);
     platform::write_u32(actor + 0x540, 0);

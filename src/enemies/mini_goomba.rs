@@ -70,7 +70,7 @@ pub unsafe fn fn_80a0e190(actor: usize) {
 /// # Confidence
 /// medium - the flow is literal; the state and side roles are inferred.
 pub unsafe fn fn_80a0e220(actor: usize) {
-    call0(FN_8006CDE0);
+    call1(FN_8006CDE0, actor as u32);
     call1(EN112_FN_800955F0, actor as u32);
 
     if call1(EN112_FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
@@ -131,7 +131,7 @@ pub unsafe fn fn_80a0e220(actor: usize) {
 /// medium - the calls are literal; the band test's two data words are not
 /// identified by the export.
 pub unsafe fn fn_80a0e3b0(actor: usize) {
-    call0(FN_8006CDE0);
+    call1(FN_8006CDE0, actor as u32);
     call1(EN112_FN_800955F0, actor as u32);
     fn_80a0e0f0(actor);
     if call3(

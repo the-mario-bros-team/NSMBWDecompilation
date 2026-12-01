@@ -42,7 +42,7 @@ pub unsafe fn fn_806f2990(actor: usize) {
                 actor + 0x3D0,
                 (platform::read_u32(actor + 4) >> 0x14) & 0xFF0,
             );
-            platform::call0(crate::platform::rel(0x806F_2560));
+            platform::call1(crate::platform::rel(0x806F_2560), actor as u32);
             abi_call1!(crate::platform::rel(0x806F_25B0), actor);
         }
     } else {
@@ -76,7 +76,7 @@ pub unsafe fn fn_806f2a30(actor: usize) {
     let timer = platform::read_i32(actor + 0x3D4) - 1;
     platform::write_i32(actor + 0x3D4, timer);
     if timer < 1 {
-        platform::call0(crate::platform::rel(0x806F_2560));
+        platform::call1(crate::platform::rel(0x806F_2560), actor as u32);
         abi_call1!(crate::platform::rel(0x806F_25B0), actor);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E9B0));
     }

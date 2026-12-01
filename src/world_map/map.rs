@@ -1009,8 +1009,8 @@ pub unsafe fn fn_80772bd0(scene: usize, flag: u32, excluded: u32) -> u32 {
         let pick = abi_call1!(0x800B_2EE0, platform::read_u32(base + 0x33A0));
         let group = base + 0x3394;
 
-        abi_call2!(0x800F_56B0, group, pick);
-        let mut keep = call0_ret(0x800F_9970) != 1;
+        let picked = abi_call2!(0x800F_56B0, group, pick);
+        let mut keep = platform::call1(0x800F_9970, picked) != 1;
 
         let record = abi_call2!(0x800F_56B0, group, pick);
         let value = abi_call1!(0x800F_9530, record);
@@ -1760,7 +1760,7 @@ pub unsafe fn fn_807740d0(this: usize) {
                         }
                     } else if call0_ret(0x800F_C9C0) != 0
                         && object_id == platform::read_u8(scan + class_index + 0x395) as u32
-                        && call0_ret(0x800F_CA20) != 0
+                        && platform::call1(0x800F_CA20, platform::read_u32(this + 0x3388)) != 0
                     {
                         let gate = abi_call2!(0x8016_2D50, 0x279, 0) as usize;
                         if platform::read_u8(gate + 0x200) != 0 {

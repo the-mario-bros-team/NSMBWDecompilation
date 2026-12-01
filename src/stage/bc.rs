@@ -1011,7 +1011,9 @@ pub unsafe fn fn_80070760(this: usize) -> u32 {
 /// inferred.
 pub unsafe fn fn_800707e0(this: usize) -> u32 {
     let value = platform::call2(W61_CALL_800708C0, this as u32, 0) as u16 as i16 as i32;
-    ((-value & !value) >> 31) as u32
+    // 0x80070800: rlwinm r3,r0,1,31,31 is a logical shift (0 or 1), not an
+    // arithmetic one.
+    ((-value & !value) as u32) >> 31
 }
 
 // ---------------------------------------------------------------------------
@@ -1816,10 +1818,13 @@ pub unsafe fn fn_80075090(this: usize) {
 /// # Confidence
 /// medium - the guard and both stores are literal; the `0x80070530` argument
 /// list is not printed by the export, so only its low byte is used as the index.
-pub unsafe fn fn_800705b0(this: usize) -> u32 {
+pub unsafe fn fn_800705b0(this: usize, f1: f32) -> u32 {
     let mut value = read_u32(this + 4);
     if read_u8(this + 0x99) != 0xff {
-        let raw = crate::game::actor::call0_r(W83_CALL_80070530) as u8;
+        // 0x800705D0: r3 = this, r4 = the word at +4 (loaded at 0x800705C0) and the
+        // caller's f1 all reach 0x80070530.
+        let call = crate::platform::guest_fn!(W83_CALL_80070530, fn(u32, u32, f32) -> u32);
+        let raw = call(this as u32, value, f1) as u8;
         value = platform::call1(W83_CALL_8005F900, raw as i8 as i32 as u32);
     }
     value
@@ -2008,7 +2013,7 @@ pub unsafe fn fn_800713b0(this: usize, param_2: u32, param_3: u32) -> u32 {
     if linked == 0 {
         return 0;
     }
-    let mut flags = read_u32(this + 0x88);
+    let flags = read_u32(this + 0x88);
     if (flags & 3) == 0 || (flags & 0x8000) == 0 {
         return 0;
     }
@@ -2035,8 +2040,8 @@ pub unsafe fn fn_800713b0(this: usize, param_2: u32, param_3: u32) -> u32 {
         0,
     );
     if hit == 0 {
-        flags &= 0xffff_7fff;
-        write_u32(this + 0x88, flags);
+        // 0x8007149C: +0x88 is read again here.
+        write_u32(this + 0x88, read_u32(this + 0x88) & 0xffff_7fff);
     }
     1
 }
@@ -3624,8 +3629,9 @@ pub unsafe fn fn_80070ef0(this: usize, state: usize) -> u32 {
         write_u32(this + 0x88, read_u32(this + 0x88) & 0xffff_fbff);
     }
     let mut candidate = bits;
-    if read_u32(this + 0x8c) & read_u32(SDA_BASE - 0x73c8 + direction as usize * 4) != 0
-        && read_u32(this + 0x8c) & read_u32(SDA_BASE - 0x73c0 + direction as usize * 4) == 0
+    // 0x80070FBC: both word tables are r2-relative (r2-0x73C8 / r2-0x73C0).
+    if read_u32(this + 0x8c) & read_u32(SDA2_BASE - 0x73c8 + direction as usize * 4) != 0
+        && read_u32(this + 0x8c) & read_u32(SDA2_BASE - 0x73c0 + direction as usize * 4) == 0
     {
         candidate = bits | 0x8000_0000;
     }
@@ -3636,7 +3642,8 @@ pub unsafe fn fn_80070ef0(this: usize, state: usize) -> u32 {
     write_u32(flags_cell, read_u32(flags_cell) & 0xfdff_ffff);
     let second = platform::call3(W101_STATE_STEP, this as u32, direction ^ 1, bits & 0xfdff_ffff);
     write_u32(this + 0x88, read_u32(this + 0x88) | first | second);
-    first
+    // 0x80071034: r3 is first | second when the function returns.
+    first | second
 }
 
 // ---------------------------------------------------------------------------
@@ -3704,20 +3711,22 @@ pub unsafe fn fn_80071210(this: usize, owner: usize) -> u32 {
         write_f32(this + 0x30, read_f32(W91_F_ONE));
     }
     let mut flags = fn_80070e70(this as u32, owner as u32);
-    let old_x = read_f32(position) as f64;
+    // 0x800712BC: +0x14 is read again after the first pass.
+    let old_x = read_f32(read_u32(this + 0x14) as usize);
     flags |= fn_80070ef0(this, owner);
-    if flags & 0x1_8000 != 0 && read_f32(position) as f64 != old_x {
-        let moved_down = (read_f32(position) as f64) < old_x;
-        let angle = fn_80070920(this as u32, moved_down as u32);
-        if angle & 0xffff != 0 {
-            let radians = (read_f32(W33_F_TRIG_SCALE) as f64 * angle as i16 as f64) as f32;
+    let now_x = read_f32(read_u32(this + 0x14) as usize);
+    if flags & 0x1_8000 != 0 && now_x != old_x {
+        let moved_down = now_x < old_x;
+        let angle = fn_80070920(this as u32, moved_down as u32) as u32 & 0xffff;
+        if angle != 0 {
+            // 0x80071318: psq_l through GQR3 reads the halfword unsigned.
+            let radians = platform::fmuls(read_f32(W33_F_TRIG_SCALE) as f64, angle as f64);
             let sine = call1_f64(W33_TRIG_B, radians as f64) as f32;
             let cosine = call1_f64(W33_TRIG_A, radians as f64) as f32;
             let current = read_u32(this + 0x14) as usize;
-            write_f32(
-                current + 4,
-                read_f32(current + 4) + (read_f32(current) - old_x as f32) * (sine / cosine),
-            );
+            let dx = platform::fsubs(read_f32(current) as f64, old_x as f64);
+            let rise = platform::fmuls(dx as f64, (sine / cosine) as f64);
+            write_f32(current + 4, platform::fadds(read_f32(current + 4) as f64, rise as f64));
         }
     }
     fn_800713b0(this, owner as u32, flags);
@@ -4123,12 +4132,15 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
         if call4(W101_ACTOR_FILTER, entry as u32, actor as u32, flags, 3) != 0 {
             let mut point = crate::platform::GuestLocal::new( start);
             let mut normal = crate::platform::GuestLocal::new( [0.0f32; 3]);
-            if fn_80073290(
-                bias,
-                actor,
-                entry,
-                point.as_mut_ptr() as usize,
-                normal.as_mut_ptr() as usize,
+            // 0x8007375C: the original 0x80073290 (the Rust one in
+            // src/game/stage.rs does its circle arm in doubles).
+            let contact = crate::platform::guest_fn!(0x8007_3290, fn(f64, u32, u32, u32, u32) -> u32);
+            if contact(
+                bias as f64,
+                actor as u32,
+                entry as u32,
+                point.as_mut_ptr() as u32,
+                normal.as_mut_ptr() as u32,
             ) != 0
             {
                 let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -4189,15 +4201,18 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
                             if attr & 4 != 0 {
                                 fn_80070600(actor, 1);
                             }
-                            if attr & 8 != 0 {
+                            if read_u32(entry + 0xd0) & 8 != 0 {
                                 fn_80070600(actor, 1);
                                 value |= 0x0200_0000;
                             }
-                            if attr & 0x10 != 0 {
+                            if read_u32(entry + 0xd0) & 0x10 != 0 {
                                 fn_80070600(actor, 10);
                             }
-                            if pos_y < normal[0] - decoded[2] {
-                                pos_y = normal[0] - decoded[2];
+                            // 0x80073960: the contact height is the normal's
+                            // y (r1+0x28), not its x.
+                            let floor = platform::fsubs(normal[1] as f64, decoded[2] as f64);
+                            if pos_y < floor {
+                                pos_y = floor;
                             }
                         }
                     }
@@ -4206,7 +4221,11 @@ pub unsafe fn fn_80073670(bias: f32, actor: usize, flags: u32) -> u32 {
                     }
                     result |= value;
                 }
-                let target = fn_800705b0(actor);
+                // 0x8007399C: 0x800705B0 also takes f1 (the contact y),
+                // which it hands to 0x80070530; the Rust fn_800705b0 has no
+                // float argument, so call the original.
+                let owner_of = crate::platform::guest_fn!(0x8007_05B0, fn(u32, f64) -> u32);
+                let target = owner_of(actor as u32, normal[1] as f64);
                 if target != 0 {
                     if kind <= 2 && platform::call2(W103_ENTRY_ACCEPT, entry as u32, target) != 0 {
                         let vtable = read_u32(target as usize + 0x60) as usize;
@@ -4487,7 +4506,8 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
                 }
                 result |= bits;
             }
-            let player = fn_800705b0(actor);
+            // 0x800742AC: f1 = the float at r1+0x1C, i.e. `normal[1]` (r1+0x18 is `normal`).
+            let player = fn_800705b0(actor, normal[1]);
             if player != 0 {
                 if kind <= 2
                     && platform::call2(W107_CALL_80080D40, entry as u32, player) != 0
@@ -4905,7 +4925,8 @@ pub unsafe fn fn_80075fd0(
     let y0 = read_f32(start + 4);
     let mut x1 = read_f32(end);
     let mut y1 = read_f32(end + 4);
-    let mut block = crate::platform::GuestLocal::new( [x0, y0, zero, x1, y1, zero]);
+    let mut z1 = zero;
+    let block = crate::platform::GuestLocal::new([x0, y0, zero, x1, y1, zero]);
     let hit = platform::call4(
         W109_CALL_800766F0,
         block.as_mut_ptr() as u32,
@@ -4913,19 +4934,22 @@ pub unsafe fn fn_80075fd0(
         mode,
         layer,
     );
-    let mut result = 0u32;
-    let mut fallback_x = zero as f64;
+    // f29 / r28 / r27 of the original: the query's hit x, kind and "valid".
+    let mut hit_x = zero;
     let mut hit_kind = 0u32;
     let mut valid = false;
     if hit != 0 {
         valid = true;
         hit_kind = hit;
-        fallback_x = x1 as f64;
         x1 = block[3];
         y1 = block[4];
-        if block[0] == block[3] && block[1] == block[4] && block[2] == block[5] {
+        z1 = block[5];
+        hit_x = block[3];
+        // 0x800760CC: the end is compared with the saved start (0x4C..0x54),
+        // not with the block's first three floats.
+        if x0 == x1 && y0 == y1 && zero == z1 {
             if out != 0 {
-                write_f32(out, block[3]);
+                write_f32(out, hit_x);
             }
             if flag != 0 {
                 write_u32(flag, hit);
@@ -4933,128 +4957,116 @@ pub unsafe fn fn_80075fd0(
             return 1;
         }
     }
+    let step = ((y1 - y0) / (x1 - x0)).abs();
     let camera = read_u32(G_CAMERA_OWNER);
-    let left = call1_f32(W109_CALL_800789A0, camera) as f64;
+    let left = call1_f32(W109_CALL_800789A0, camera);
+    // r24/r23 (the /8 cell) and r26/r25 (the /16 cell); every compare
+    // sign-extends them first (extsh).
     let mut grid_x3 = left as i32;
     let mut grid_y3 = read_f32(camera as usize + 0x8fe70) as i32;
     let mut grid_x4 = grid_x3;
     let mut grid_y4 = grid_y3;
-    let mut scan_x = crate::platform::GuestLocal::new( x0);
-    let mut scan_y = y0 as f64;
-    let target_x = x1 as f64;
-    let step_z = (((y1 - y0) / (x1 - x0)) as f64).abs();
+    let ext = |v: i32| v as i16 as i32;
+    let one = read_f32(W91_F_ONE);
+    let sixteen = read_f32(W109_F_16_ALT);
+    let limit = read_f32(W109_F_0_1_7408);
+    let scan_x = crate::platform::GuestLocal::new(x0);
+    // f28: advanced with fadds, so it stays single precision.
+    let mut scan_y = y0;
     loop {
-        if *scan_x as f64 == target_x {
+        if *scan_x == x1 {
             break;
         }
+        // 0x800761B8 calls the thunk 0x8015F470, which branches here.
         call_f64x2_ptr(
             W109_CALL_8015F480,
-            target_x,
-            read_f32(W91_F_ONE) as f64,
+            x1 as f64,
+            one as f64,
             (scan_x.as_mut_ptr() as *mut f32) as u32,
         );
-        if (grid_x3 as i16) != (((*scan_x as i32) as i16) >> 3)
-            || (grid_y3 as i16) != (((scan_y as i32) as i16) >> 3)
-        {
-            grid_x3 = (*scan_x as i32) >> 3;
-            grid_y3 = (scan_y as i32) >> 3;
-            let class = call_f64_f64_u32(
-                W109_CALL_80070A40,
-                *scan_x as f64,
-                scan_y,
-                layer,
-            );
+        let cx = *scan_x as i32;
+        let cy = scan_y as i32;
+        if ext(grid_x3) != ext(cx) >> 3 || ext(grid_y3) != ext(cy) >> 3 {
+            // 0x8007622C: srawi of the extsh'd word.
+            grid_x3 = ext(cx) >> 3;
+            grid_y3 = ext(cy) >> 3;
+            let class = call_f64_f64_u32(W109_CALL_80070A40, *scan_x as f64, scan_y as f64, layer);
             if class == 0 {
                 if out != 0 {
                     write_f32(out, *scan_x);
                 }
-                result = 1;
-                break;
+                return 1;
             }
-            if class == 2 {
-                let next_x4 = (((*scan_x as i32) as i16) >> 4) as i32;
-                let next_y4 = (((scan_y as i32) as i16) >> 4) as i32;
-                if grid_x4 != next_x4 || grid_y4 != next_y4 {
-                    grid_x4 = next_x4;
-                    grid_y4 = next_y4;
-                    let bits = call_f64_f64_u32(
-                        W109_CALL_80070BA0,
-                        *scan_x as f64,
-                        scan_y,
-                        layer,
-                    );
-                    let depth = call_f64_f64_u32(
-                        W109_CALL_80070BF0,
-                        *scan_x as f64,
-                        scan_y,
-                        layer,
-                    );
-                    if bits & 0x819 != 0 {
-                        if out != 0 {
-                            write_f32(out, *scan_x);
-                        }
-                        result = 1;
-                        break;
+            if class == 2 && (ext(grid_x4) != ext(cx) >> 4 || ext(grid_y4) != ext(cy) >> 4) {
+                grid_x4 = ext(cx) >> 4;
+                grid_y4 = ext(cy) >> 4;
+                let bits = call_f64_f64_u32(W109_CALL_80070BA0, *scan_x as f64, scan_y as f64, layer);
+                let depth = call_f64_f64_u32(W109_CALL_80070BF0, *scan_x as f64, scan_y as f64, layer);
+                if bits & 0x819 != 0 {
+                    if out != 0 {
+                        write_f32(out, *scan_x);
                     }
-                    if bits & 0x60 != 0 {
-                        let index = (depth & 0xff) as usize * 8;
-                        let (table, slope) = if bits & 0x40 != 0 {
-                            (
-                                W109_TBL_SLOPE_B,
-                                -read_f32(W109_TBL_SLOPE_B + 4 + index),
-                            )
-                        } else {
-                            (W109_TBL_SLOPE_A, read_f32(W109_TBL_SLOPE_A + 4 + index))
-                        };
-                        if slope * (x1 - x0) < 0.0 {
-                            // observed: the unsigned `-y0 & 0xFFF0` word and the
-                            // signed `x & 0xFFF0` word feed the two corners.
-                            let y_field =
-                                (((-(y0 as i32)) as u32) & 0x0000_fff0) as f64;
-                            let base = -(y_field + read_f32(table + index) as f64);
-                            let x_field =
-                                ((((*scan_x as i32) & 0xffff) as i16) & -16i16) as f64;
-                            let x_high = (x_field + 16.0) as f32;
-                            let mut block_a = crate::platform::GuestLocal::new(
-                                [block[0], block[1], block[2], block[3]]);
-                            let mut block_b = crate::platform::GuestLocal::new(
-                                [x_field as f32, base as f32, 0.0f32, x_high]);
-                            let mut t = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-                            let distance = call3_ptr_f64(
-                                W109_CALL_802390D0,
-                                block_a.as_mut_ptr() as u32,
-                                block_b.as_mut_ptr() as u32,
-                                (t.as_mut_ptr() as *mut f32) as u32,
-                                0,
-                            );
-                            if distance < read_f32(W109_F_0_1_7408) as f64 {
-                                if out != 0 {
-                                    write_f32(
-                                        out,
-                                        (x0 as f64 + (x1 as f64 - x0 as f64) * *t as f64)
-                                            as f32,
-                                    );
-                                }
-                                result = 1;
-                                break;
+                    return 1;
+                }
+                if bits & 0x60 != 0 {
+                    let index = ((depth << 3) & 0x7f8) as usize;
+                    let (table, slope) = if bits & 0x40 != 0 {
+                        (W109_TBL_SLOPE_B, -read_f32(W109_TBL_SLOPE_B + 4 + index))
+                    } else {
+                        (W109_TBL_SLOPE_A, read_f32(W109_TBL_SLOPE_A + 4 + index))
+                    };
+                    let dx = platform::fsubs(x1 as f64, x0 as f64);
+                    if platform::fmuls(slope as f64, dx as f64) < zero {
+                        // 0x80076354..0x80076430: the second box is six
+                        // floats: (x cell, top, z1, x cell + 16, top - 16 *
+                        // the table's slope, z1); the first is the query's
+                        // own block at r1+0x70.
+                        let y_start = read_f32(start + 4);
+                        let raw0 = read_f32(table + index);
+                        let raw4 = read_f32(table + index + 4);
+                        let y_field = (((-y_start) as i32) & 0xfff0) as f32;
+                        let x_field = ((cx & 0xfff0) as i16) as f32;
+                        let top = -platform::fadds(y_field as f64, raw0 as f64);
+                        let x_high = platform::fadds(sixteen as f64, x_field as f64);
+                        let rise = platform::fmuls(sixteen as f64, raw4 as f64);
+                        let y_low = platform::fsubs(top as f64, rise as f64);
+                        let block_b = crate::platform::GuestLocal::new([
+                            x_field, top, z1, x_high, y_low, z1,
+                        ]);
+                        let t = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0x8, 0.0f32);
+                        let distance = call3_ptr_f64(
+                            W109_CALL_802390D0,
+                            block.as_mut_ptr() as u32,
+                            block_b.as_mut_ptr() as u32,
+                            (t.as_mut_ptr() as *mut f32) as u32,
+                            0,
+                        );
+                        if (limit as f64) > distance {
+                            if out != 0 {
+                                // 0x80076454: x0 + (x1 - x0) * t, all singles.
+                                let span = platform::fsubs(x1 as f64, x0 as f64);
+                                let along = platform::fmuls(span as f64, *t as f64);
+                                write_f32(out, platform::fadds(x0 as f64, along as f64));
                             }
+                            return 1;
                         }
                     }
                 }
             }
         }
-        scan_y += step_z;
+        scan_y = platform::fadds(scan_y as f64, step as f64);
     }
-    if result == 0 && valid {
+    if valid {
+        // 0x800764B4: the query's hit x (f29), not the old end.
         if out != 0 {
-            write_f32(out, fallback_x as f32);
+            write_f32(out, hit_x);
         }
         if flag != 0 {
             write_u32(flag, hit_kind);
         }
-        result = 1;
+        return 1;
     }
-    result
+    0
 }
 
 // ---------------------------------------------------------------------------
@@ -7003,7 +7015,7 @@ pub unsafe fn fn_8006e620(x: f32, y: f32, this: usize, out_a: usize, out_b: usiz
 /// (word 0 bit 0 selects record word 2 or word 3, divided by `4096.0`), probes
 /// `(pos.x, -(pos.y + offset))` with [`fn_8006e620`], and - depending on the
 /// returned mode - re-probes one tile further down (`floor(-y, 16) + 16`) or
-/// `floor(-y, 16) + 2`, with the `fmod(offset, 2.75)` correction when the probe
+/// `floor(-y, 16) - 0.1` (just above the tile), with the `fmod(offset, 2.75)` correction when the probe
 /// reports a solid tile, `+0x88` has `0x4000`, `flags` lacks `0x10000` and
 /// `+0xE2 == 1`.
 ///
@@ -7095,7 +7107,9 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
     let mut wall = false;
 
     if mode == 0 {
-        candidate = ((py as i32) & !0x0F) as f32 + read_f32(F32_SIXTEEN_8042BC58_E);
+        // observed: `rlwinm r6,r0,0,0,27` / `addi r0,r6,16`, then an unsigned
+        // conversion (`0x4330000000000000` at `0x8042BC80`, no `xoris`).
+        candidate = (((py as i32) & !0x0F).wrapping_add(16) as u32) as f32;
         fn_8006e620(px, candidate, this, a2_addr, b2_addr);
         a2 = platform::read_u32(a2_addr);
         b2 = platform::read_u32(b2_addr);
@@ -7104,13 +7118,25 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
             && (flags & 0x0001_0000) == 0
             && platform::read_u8(this + 0xE2) == 1
         {
-            let correction = fmod_period_E(py) - read_f32(F32_SIXTEEN_8042BC58_E);
+            let correction = platform::fsubs(
+                fmod_period_E(py) as f64,
+                read_f32(F32_SIXTEEN_8042BC58_E) as f64,
+            );
             if correction > read_f32(F32_NEG_TWO_8042BC88_E) {
-                platform::write_f32(pos + 4, platform::read_f32(pos + 4) + correction);
+                platform::write_f32(
+                    pos + 4,
+                    platform::fadds(platform::read_f32(pos + 4) as f64, correction as f64),
+                );
             }
         }
     } else if mode == 1 || mode == 3 {
-        candidate = ((py as i32) & !0x0F) as f32 + read_f32(F32_TWO_8042BC60_E);
+        // observed: the tile's top (unsigned conversion) minus `0.1`
+        // (`lfs f0,-0x7408(r2)` = `0x8042BC78`, `fsubs f28,f2,f0`): the
+        // probe is just above the tile, not inside it.
+        candidate = platform::fsubs(
+            (((py as i32) & !0x0F) as u32) as f32 as f64,
+            read_f32(F32_TENTH_8042BC78_E) as f64,
+        );
         fn_8006e620(px, candidate, this, a2_addr, b2_addr);
         a2 = platform::read_u32(a2_addr);
         b2 = platform::read_u32(b2_addr);
@@ -7134,9 +7160,15 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
 
     let class_index = (b1 & 0xFF) as usize;
     let pair = TABLE_802EF3F0_E + class_index * 8;
-    let plane = ((py as i32) & !0x0F) as f32
-        + platform::read_f32(pair)
-        + fmod_period_E(px) * platform::read_f32(pair + 4);
+    // observed: `fmuls f2,f2,f1` / `fadds f1,f1,f2` / `fadds f28,f2,f1`: the
+    // tile's top (unsigned conversion) plus (`table.0` + fmod * `table.1`).
+    let plane = platform::fadds(
+        (((py as i32) & !0x0F) as u32) as f32 as f64,
+        platform::fadds(
+            platform::read_f32(pair) as f64,
+            platform::fmuls(fmod_period_E(px) as f64, platform::read_f32(pair + 4) as f64) as f64,
+        ) as f64,
+    );
     let mut target = -(platform::read_f32(pos + 4) + offset);
     let side = platform::read_u32(this + 0x1C) as usize;
 
@@ -7169,7 +7201,9 @@ pub unsafe fn fn_8006e720(this: usize, flags: u32) -> u32 {
             if read_f32(F32_HALF_8042BC8C_E) < vertical {
                 vertical = read_f32(F32_HALF_8042BC8C_E);
             }
-            let ceiling = plane + (-vertical + read_f32(F32_ONE_8042BC68_E) + half);
+            // observed: `fadds f1,f1,f3` (1.0 + |x|), `fadds f1,f2,f1` (-v + that),
+            // `fadds f1,f28,f1` (plane + that).
+            let ceiling = plane + (-vertical + (read_f32(F32_ONE_8042BC68_E) + half));
             if target > ceiling {
                 return 0;
             }
@@ -7545,16 +7579,19 @@ pub unsafe fn fn_8006f1d0(this: usize, record: usize, mode: u32) -> u32 {
     } else {
         (second, first)
     };
-    let mut cursor = crate::platform::GuestLocal::new( low as f32 / scale);
+    // f30 / f29 of the original: the column's start and end.
+    let mut start = low as f32 / scale;
     let mut limit = high as f32 / scale;
+    let mut cursor = crate::platform::GuestLocal::new(start);
 
-    let pos = platform::read_u32(this + 0x14) as usize;
     let mut result = 0u32;
     let mut wall_count = 0u32;
     let mut slope_count = 0u32;
     let mut point = [0.0f32; 2];
 
     loop {
+        // 0x8006F2A4: +0x14 is read again for every sample.
+        let pos = platform::read_u32(this + 0x14) as usize;
         point[0] = platform::read_f32(pos) + *cursor;
         point[1] = platform::read_f32(pos + 4) + offset_y;
         result |= fn_8006f3e0(point[0], point[1], this, mode);
@@ -7575,11 +7612,15 @@ pub unsafe fn fn_8006f1d0(this: usize, record: usize, mode: u32) -> u32 {
     platform::write_u16(DAT_80429DA8_E, 0xFFFF);
     if (result & 0x8000_0000) != 0 {
         result &= 0x7FFF_FFFF;
-        *cursor -= read_f32(F32_ONE_8042BC68_E);
+        start -= read_f32(F32_ONE_8042BC68_E);
         limit += read_f32(F32_ONE_8042BC68_E);
     }
+    // 0x8006F328: the second sweep starts again from the column's start (f30),
+    // not from where the first one stopped.
+    *cursor = start;
 
     loop {
+        let pos = platform::read_u32(this + 0x14) as usize;
         point[0] = platform::read_f32(pos) + *cursor;
         point[1] = platform::read_f32(pos + 4) + offset_y;
         result |= call_2f2_E(FN_8006F600_E, point[0], point[1], this as u32, mode);
@@ -7671,6 +7712,7 @@ pub unsafe fn fn_8006f3e0(x: f32, y: f32, this: usize, flags: u32) -> u32 {
         );
         return 0;
     }
+    // 0x8006F4C8: a non-zero answer ends the test.
     if platform::call5(
         FN_8006D3B0_E,
         this as u32,
@@ -7678,7 +7720,7 @@ pub unsafe fn fn_8006f3e0(x: f32, y: f32, this: usize, flags: u32) -> u32 {
         class,
         flags,
         point.as_mut_ptr() as u32,
-    ) == 0
+    ) != 0
     {
         return 0;
     }
@@ -8170,14 +8212,14 @@ pub unsafe fn fn_8006faa0(this: usize, index: u32, mask: u32) -> u32 {
     }
 
     let table_byte = platform::read_u8(TBL_8042BCB0_F + index as usize);
-    let kept;
-    if platform::read_u8(this + 0xE0) & 0x80 != 0 {
-        // observed: literal `stb r0,0xE0(r30)` with `r0 = 0x80`.
-        platform::write_u8(this + 0xE0, 0x80);
-        kept = 0u32;
-    } else {
-        kept = (platform::read_u8(this + 0xE0) & table_byte) as u32;
+    // `0x8006FB80..0x8006FBB0`: with bit 0x80 set, the byte loses 0x80 and the
+    // table's bits (`nor r0,r4,0x80; and`); then the byte as it is now is tested
+    // against the table byte.
+    let flags_e0 = platform::read_u8(this + 0xE0);
+    if flags_e0 & 0x80 != 0 {
+        platform::write_u8(this + 0xE0, flags_e0 & !(table_byte | 0x80));
     }
+    let kept = (platform::read_u8(this + 0xE0) & table_byte) as u32;
     if kept != 0 {
         result = 0;
     }

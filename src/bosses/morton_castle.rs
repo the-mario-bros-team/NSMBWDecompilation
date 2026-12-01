@@ -64,7 +64,7 @@ pub unsafe fn fn_80c10610(actor: usize) {
 
     match platform::read_i32(actor + 0x360) {
         1 => {
-            platform::call0(crate::platform::rel(0x80C0_EBF0));
+            platform::call1(crate::platform::rel(0x80C0_EBF0), actor as u32);
 
             let selector = vcall1(actor + 0x60, 0x4C4, actor as u32) as u16 as i16;
             let contact = platform::call2(0x800A_A620, actor as u32, selector as i32 as u32);
@@ -124,7 +124,7 @@ pub unsafe fn fn_80c10610(actor: usize) {
             }
         }
         6 => {
-            platform::call0(crate::platform::rel(0x80C0_EBF0));
+            platform::call1(crate::platform::rel(0x80C0_EBF0), actor as u32);
         }
         _ => {}
     }
@@ -159,7 +159,7 @@ pub unsafe fn fn_80c10610(actor: usize) {
 /// medium - control flow, offsets and constants are exact; several vtable
 /// slots and the `0x80C70604` action are inferred from position.
 pub unsafe fn fn_80c0f660(actor: usize) {
-    platform::call0(0x8006_CD90);
+    platform::call1(0x8006_CD90, actor as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
 
@@ -324,7 +324,7 @@ pub unsafe fn fn_80c10570(actor: usize) {
 /// # Confidence
 /// high - every store is literal; the vtable roles are inferred.
 pub unsafe fn fn_80c0e380(actor: usize) -> usize {
-    platform::call0(0x800A_88A0);
+    platform::call1(0x800A_88A0, actor as u32);
     platform::write_u32(actor + 0xE74, crate::platform::rel(0x80C6_8FE8));
     platform::write_u32(actor + 0xE78, actor as u32);
     platform::write_u32(actor + 0x60, crate::platform::rel(0x80C5_C650));
@@ -947,7 +947,7 @@ pub unsafe fn fn_80c0eba0(actor: usize) -> i32 {
 pub unsafe fn fn_80c0feb0(this: usize) {
     let latch = platform::read_u8(this + 0xED9) as u32;
     platform::write_u8(this + 0xED8, (latch.leading_zeros() >> 5) as u8);
-    platform::call0(0x800A_C0B0);
+    platform::call1(0x800A_C0B0, this as u32);
     platform::write_u8(this + 0xED9, 1);
 }
 

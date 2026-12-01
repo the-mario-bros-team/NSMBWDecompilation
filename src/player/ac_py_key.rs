@@ -1528,17 +1528,17 @@ pub unsafe fn fn_8005e040(record: usize) {
     let slot = platform::read_i32(record) as usize;
     platform::write_u8(record + 0x15, 0);
     let base = record + slot * 40;
-    // observed: the export alternates the two windows; they are disjoint, so
-    // each is shifted low-to-high here.
-    for word in 0x0A..=0x12 {
+    // `0x8005E1E8..0x8005E274`: both histories move up one word, from the top
+    // down (0x48 <- 0x44 first), alternating between the two windows. Going
+    // bottom-up instead copies one value through the whole window.
+    for word in (0x0A..=0x12).rev() {
         let value = platform::read_u32(base + (word - 1) * 4);
         platform::write_u32(base + word * 4, value);
+        let value = platform::read_u32(base + (word + 0x27) * 4);
+        platform::write_u32(base + (word + 0x28) * 4, value);
     }
-    for word in 0x32..=0x3A {
-        let value = platform::read_u32(base + (word - 1) * 4);
-        platform::write_u32(base + word * 4, value);
-    }
-    let fresh = fn_8005e570(record);
+    // `bl 0x8005E6E0` with r3 = the record.
+    let fresh = platform::call1(0x8005_E6E0, record as u32);
     platform::write_u32(base + 9 * 4, fresh);
     let fresh_alt = fn_8005e740(record);
     platform::write_u32(base + 0x31 * 4, fresh_alt);

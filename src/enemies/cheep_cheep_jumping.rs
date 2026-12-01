@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the two calls and the `mode 0` argument are explicit.
 pub unsafe fn fn_80a990f0(actor: usize) {
-    call0(FN_8006CDE0);
+    call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     fn_80a98ea0(actor, 0);
 }
@@ -63,7 +63,7 @@ pub unsafe fn fn_80a990f0(actor: usize) {
 /// high - both height arms, the turn condition and the timer branch are
 /// explicit; the `2^52` idiom is modelled as the signed side value.
 pub unsafe fn fn_80a991f0(actor: usize) {
-    call0(FN_8006CD90);
+    call1(FN_8006CD90, actor as u32);
     call1(FN_800955F0, actor as u32);
 
     let grid = platform::read_u32(DAT_80429DD0) as usize;
@@ -140,7 +140,7 @@ pub unsafe fn fn_80a991f0(actor: usize) {
 /// # Confidence
 /// high - the state test, the pitch equality and both angle calls are explicit.
 pub unsafe fn fn_80a99460(actor: usize) {
-    call0(FN_8006CE70);
+    call1(FN_8006CE70, actor as u32);
     call1(FN_800955F0, actor as u32);
 
     if fn_80a98ea0(actor, 1) == 0 {
@@ -198,7 +198,7 @@ pub unsafe fn fn_80a99460(actor: usize) {
 /// # Confidence
 /// high - the constant `7.0`, the mask and the timer branch are explicit.
 pub unsafe fn fn_80a99580(actor: usize) {
-    call0(FN_8006CD40);
+    call1(FN_8006CD40, actor as u32);
 
     let side = platform::read_u8(actor + 0x348) as usize;
     // observed: the 2^52 idiom computes the signed table value -1 or +1.
@@ -253,7 +253,7 @@ pub unsafe fn fn_80a99580(actor: usize) {
 /// # Confidence
 /// high - all three arms and the one-shot sound latch are explicit.
 pub unsafe fn fn_80a996d0(actor: usize) {
-    call0(FN_8006CD40);
+    call1(FN_8006CD40, actor as u32);
     call1(FN_8006CE70, actor as u32);
 
     let side = platform::read_u8(actor + 0x348) as usize;

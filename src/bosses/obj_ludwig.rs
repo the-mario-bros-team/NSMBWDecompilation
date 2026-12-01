@@ -127,7 +127,7 @@ pub unsafe fn fn_807146f0(actor: usize) {
 /// high - every vtable, offset, count and helper call is literal; the class
 /// name is `// inferred:` from the `lift_boss_ludwig` loader [`fn_807146f0`].
 pub unsafe fn fn_807144c0(actor: usize) -> usize {
-    platform::call0(0x8009_4E80);
+    platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_71E0));
     abi_call1!(0x8006_9020, actor + 0x524);
     platform::write_u32(actor + 0x540, 0);

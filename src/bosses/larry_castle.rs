@@ -126,6 +126,6 @@ pub unsafe fn fn_80c05cb0(t: f64, low: usize, high: usize) -> f64 {
 /// high - both call targets and the offset are literal; the same pair is used
 /// by the already-translated wave-12 effect teardowns.
 pub unsafe fn fn_80c05380(this: usize) {
-    platform::call0(0x800A_E420);
+    platform::call1(0x800A_E420, this as u32);
     platform::call1(0x8008_C380, (this + 0x148) as u32);
 }

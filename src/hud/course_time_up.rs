@@ -241,8 +241,8 @@ pub unsafe fn fn_8060e840(actor: usize) -> bool {
 /// # Confidence
 /// medium - the call sequence and the `countLeadingZeros >> 5` fold are
 /// literal; `0x800B3B50` is identified by its use in `display.rs`.
-pub unsafe fn fn_8060e900() -> u32 {
-    if call0_ret(0x8006_C5C0) == 0 {
+pub unsafe fn fn_8060e900(this: u32) -> u32 {
+    if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
     // unknown: 0x800B3B50 queries a controller record; -1 scans every pad.

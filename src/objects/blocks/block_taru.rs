@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// two-word record role are `// inferred:`.
 pub unsafe fn fn_806551d0(actor: usize) {
     // observed: the export drops the `this` argument of 0x8006CDE0.
-    platform::call0(0x8006_CDE0);
+    platform::call1(0x8006_CDE0, actor as u32);
     abi_call1!(0x8006_CD40, actor);
 
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0 {
@@ -166,7 +166,7 @@ pub unsafe fn fn_80655360(actor: usize) {
         platform::read_u8(actor + 0x38D) as i8 as i32 as u32
     ) as usize;
 
-    let heading = call0_ret(0x8012_9910) as u16;
+    let heading = platform::call1(0x8012_9910, player as u32) as u16;
     platform::write_u16(
         actor + 0x69E,
         heading
@@ -336,7 +336,7 @@ pub unsafe fn fn_806555a0(actor: usize) {
 pub unsafe fn fn_806556b0(actor: usize) {
     vmethod0(actor + 0x3F0, 0x1C);
     // observed: the export drops the `this` argument of 0x8006CDE0.
-    platform::call0(0x8006_CDE0);
+    platform::call1(0x8006_CDE0, actor as u32);
     abi_call1!(0x8006_CD40, actor);
     fn_80654b90(actor);
     abi_call2!(0x8006_EF40, actor + 0x1EC, 0);

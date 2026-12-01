@@ -42,7 +42,7 @@ use crate::game::bases::*;
 /// neighbouring registration string `s_daBgmInterlockingDummyBlockMgr_c_...`;
 /// this constructor has no string of its own.
 pub unsafe fn fn_806501d0(actor: usize) -> usize {
-    platform::call0(0x8006_4110);
+    platform::call1(0x8006_4110, actor as u32);
 
     // observed: class vtables in REL data; 0x807D1018 is a shared interface
     // vtable reused by the select-screen objects as well.

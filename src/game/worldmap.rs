@@ -30531,15 +30531,18 @@ pub unsafe fn fn_8012bd70(this: usize) -> u32 {
 /// high - the four early gates, three event addresses, facing comparison and
 /// `+0x390` slot are literal.
 pub unsafe fn fn_8012bd90(this: usize) -> u32 {
-    if fn_8012e760(this) != 0
-        || crate::game::player::fn_8004b290(this) != 0
-        || crate::game::player::fn_80057ad0(this) != 0
+    // Rust callees run in their own original frames (platform::in_frame):
+    // 0x800579C0 (under 0x80057AD0/0x800578D0) leaves the address of a block
+    // in its frame at +0x14A0, so the frames must match the original's.
+    if platform::in_frame(0x8012_E760, || fn_8012e760(this)) != 0
+        || platform::in_frame(0x8004_B290, || crate::game::player::fn_8004b290(this)) != 0
+        || platform::in_frame(0x8005_7AD0, || crate::game::player::fn_80057ad0(this)) != 0
     {
         return 1;
     }
     if (platform::read_u32(this + 0x10D4) & 1) == 0 {
         write_f32(this + 0xEC, read_f32(R2_5928_ZERO));
-        if crate::game::player::fn_800578d0(this) != 0 {
+        if platform::in_frame(0x8005_78D0, || crate::game::player::fn_800578d0(this)) != 0 {
             return 1;
         }
         if platform::read_u32(this + 0x1134) == 0 {
@@ -30549,11 +30552,11 @@ pub unsafe fn fn_8012bd90(this: usize) -> u32 {
     }
     let record = vcall0(this + 0x1464, 0x28) as usize;
     if vcall1(record, 0x10, G_80375C2C as u32) != 0
-        && crate::game::player::fn_8005e7a0(this + 0xEA4, 0) != 0
+        && platform::in_frame(0x8005_E7A0, || crate::game::player::fn_8005e7a0(this + 0xEA4, 0)) != 0
         && platform::read_u8(this + 0x348) != platform::read_u8(this + 0x1034)
     {
-        crate::game::player::fn_8005e3b0(this + 0xEA4, 6);
-        if crate::game::player::fn_80048a60(this) != 0 {
+        platform::in_frame(0x8005_E3B0, || crate::game::player::fn_8005e3b0(this + 0xEA4, 6));
+        if platform::in_frame(0x8004_8A60, || crate::game::player::fn_80048a60(this)) != 0 {
             return 1;
         }
     }
@@ -30734,15 +30737,17 @@ pub unsafe fn fn_8012c220(this: usize, arg: u32) {
 /// The magnitude of `+0x10C` is the speed. The `0x80057650` first float is the
 /// mode threshold: mode `3` uses the `2.0`/`1.45` ladder (and `8.7`/`5.8` for
 /// its secondary limit), every other mode the `2.0`/`1.5` ladder with `4.0`
-/// secondary. With bit 1 set for positive speed or bit 0 for negative speed,
-/// `2.5 * speed` clamps the result to the secondary limit.
+/// secondary. With `+0x10D4` bit `0x4000_0000` set for positive speed or bit
+/// `0x8000_0000` for negative speed, `2.5 * speed` replaces the value, kept
+/// within `[2.0, secondary limit]`.
 ///
 /// When `0x8004B1A0` passes, `0x80070820(+0x1EC, +0x348)` returns `1` and
 /// `+0x110` is non-zero, a non-negative `+0x10C * scale[+0x348]` doubles the
-/// value and the secondary limit tightens it. With mode not `5`, bit `0x100`
-/// set and the speed below the `0x80057650` second float, `8.0 * value` becomes
-/// the new limit. Bits `0x8`/`0x10` of `+0x10D4` then multiply by `0.5` or
-/// `0.7` respectively before the tail call.
+/// value and the secondary limit tightens it. With mode not `5`, bit
+/// `0x0080_0000` set and the speed below the `0x80057650` second float,
+/// `8.0 * value` (at most the limit) becomes the value. Bit `0x1000_0000` of
+/// `+0x10D4` then multiplies by `0.5`, else bit `0x0800_0000` by `0.7`, before
+/// the call. All products are `fmuls`.
 ///
 /// # Original (untabled)
 /// - Address: `0x8012BF70`, 680 B (`bclr` at `0x8012C214`; the next body starts
@@ -30767,32 +30772,36 @@ pub unsafe fn fn_8012c220(this: usize, arg: u32) {
 /// # Confidence
 /// high - every threshold, multiplier, input bit and store is literal.
 pub unsafe fn fn_8012bf70(this: usize, arg: u32) {
+    // Every product is Broadway's `fmuls` (frA, frC), and every
+    // `fcmpo; bc 4,0` keeps the candidate unless it is below (so NaN keeps it).
     let mode = platform::read_u32(this + 0x1090);
     let speed = read_f32(this + 0x10C).abs();
     let threshold = read_f32(crate::game::player::fn_80057650(this) as usize);
     let mut value;
-    let mut limit = read_f32(R2_5914_FOUR);
     if mode == 3 {
         if speed <= threshold {
+            // 0x8012BFD0: f1 = 2.0 * speed; f0 = 1.45 * f1.
             let base = read_f32(D243_R2_5918_2_0);
-            let scaled = base * speed;
-            let candidate = read_f32(D243_R2_5888_1_45) * scaled;
-            value = if candidate >= base { candidate } else { base };
+            let scaled = platform::fmuls(base as f64, speed as f64);
+            let candidate = platform::fmuls(read_f32(D243_R2_5888_1_45) as f64, scaled as f64);
+            value = if candidate < base { base } else { candidate };
         } else {
-            let scaled = read_f32(D243_R2_58A4_1_5) * speed;
+            // 0x8012BFF4: f1 = 1.5 * speed; f0 = 1.45 * f1.
+            let scaled = platform::fmuls(read_f32(D243_R2_58A4_1_5) as f64, speed as f64);
             let base = read_f32(D243_R2_591C_0_5);
-            let candidate = read_f32(D243_R2_5888_1_45) * scaled;
-            value = if candidate >= base { candidate } else { base };
+            let candidate = platform::fmuls(read_f32(D243_R2_5888_1_45) as f64, scaled as f64);
+            value = if candidate < base { base } else { candidate };
         }
     } else if speed <= threshold {
         let base = read_f32(D243_R2_5918_2_0);
-        let candidate = base * speed;
-        value = if candidate >= base { candidate } else { base };
+        let candidate = platform::fmuls(base as f64, speed as f64);
+        value = if candidate < base { base } else { candidate };
     } else {
+        let candidate = platform::fmuls(read_f32(D243_R2_58A4_1_5) as f64, speed as f64);
         let base = read_f32(D243_R2_591C_0_5);
-        let candidate = read_f32(D243_R2_58A4_1_5) * speed;
-        value = if candidate >= base { candidate } else { base };
+        value = if candidate < base { base } else { candidate };
     }
+    let mut limit = read_f32(R2_5914_FOUR);
     let mode = platform::read_u32(this + 0x1090);
     if mode == 3 {
         let limit_threshold = read_f32(crate::game::player::fn_80057650(this) as usize);
@@ -30803,54 +30812,67 @@ pub unsafe fn fn_8012bf70(this: usize, arg: u32) {
         };
     }
 
+    // 0x8012C09C: `rlwinm. r0,r3,0,1,1` is bit 0x4000_0000 and
+    // `rlwinm. r0,r3,0,0,0` bit 0x8000_0000 (IBM bit numbers).
     let flags = platform::read_u32(this + 0x10D4);
-    let vertical = read_f32(this + 0x10C);
-    if ((flags & 2) != 0 && vertical > read_f32(R2_5928_ZERO))
-        || ((flags & 1) != 0 && vertical < read_f32(R2_5928_ZERO))
+    if ((flags & 0x4000_0000) != 0 && read_f32(this + 0x10C) > read_f32(R2_5928_ZERO))
+        || ((flags & 0x8000_0000) != 0 && read_f32(this + 0x10C) < read_f32(R2_5928_ZERO))
     {
-        let candidate = read_f32(D243_R2_587C_2_5) * speed;
-        if candidate >= read_f32(D243_R2_5918_2_0) {
-            value = if candidate > limit { limit } else { candidate };
-        }
+        // 0x8012C0D0: f30 is reloaded with 2.0 first, so a candidate below it
+        // leaves the value at 2.0.
+        let base = read_f32(D243_R2_5918_2_0);
+        let candidate = platform::fmuls(read_f32(D243_R2_587C_2_5) as f64, speed as f64);
+        value = if candidate < base {
+            base
+        } else if candidate > limit {
+            limit
+        } else {
+            candidate
+        };
     }
 
-    let facing = platform::read_u8(this + 0x348) as usize;
     if crate::game::player::fn_8004b1a0(this) != 0
-        && crate::game::stage::fn_80070820(this + 0x1EC, facing as u32) == 1
+        && crate::game::stage::fn_80070820(this + 0x1EC, platform::read_u8(this + 0x348) as u32)
+            == 1
         && read_f32(this + 0x110) != read_f32(R2_5928_ZERO)
     {
-        let candidate =
-            read_f32(this + 0x10C) * read_f32(D242_SCALE_TABLE_8042B840 + facing * 4);
+        let facing = platform::read_u8(this + 0x348) as usize;
+        let candidate = platform::fmuls(
+            read_f32(this + 0x10C) as f64,
+            read_f32(D242_SCALE_TABLE_8042B840 + facing * 4) as f64,
+        );
         if candidate >= read_f32(R2_5928_ZERO) {
-            value *= read_f32(D243_R2_5918_2_0);
+            value = platform::fmuls(read_f32(D243_R2_5918_2_0) as f64, value as f64);
             if value > limit {
                 value = limit;
             }
         }
     }
 
-    let flags = platform::read_u32(this + 0x10D4);
-    let mode = platform::read_u32(this + 0x1090);
-    if mode != 5 && (flags & 0x100) != 0 {
+    // 0x8012C178: `rlwinm. r0,r0,0,8,8` is bit 0x0080_0000.
+    if platform::read_u32(this + 0x1090) != 5
+        && (platform::read_u32(this + 0x10D4) & 0x0080_0000) != 0
+    {
         let ceiling = read_f32(crate::game::player::fn_80057650(this) as usize + 4);
         if speed < ceiling {
-            let candidate = read_f32(D243_R2_58D0_8_0) * value;
-            if candidate < limit {
+            let candidate = platform::fmuls(read_f32(D243_R2_58D0_8_0) as f64, value as f64);
+            if !(candidate > limit) {
                 limit = candidate;
             }
             value = limit;
         }
     }
 
+    // 0x8012C1B4: bits 3..4 are 0x1800_0000, bit 3 is 0x1000_0000.
     let flags = platform::read_u32(this + 0x10D4);
-    if (flags & 0x18) != 0 {
-        if (flags & 8) != 0 {
-            value *= read_f32(D243_R2_591C_0_5);
+    if (flags & 0x1800_0000) != 0 {
+        if (flags & 0x1000_0000) != 0 {
+            value = platform::fmuls(value as f64, read_f32(D243_R2_591C_0_5) as f64);
         } else {
-            value *= read_f32(D243_R2_58C0_0_7);
+            value = platform::fmuls(value as f64, read_f32(D243_R2_58C0_0_7) as f64);
         }
     }
-    fn_8012c640(value as f64, this, arg);
+    platform::in_frame(0x8012_C640, || fn_8012c640(value as f64, this, arg));
 }
 
 
@@ -32585,42 +32607,53 @@ pub unsafe fn fn_801462a0(this: usize, target: usize, message: u32) -> u32 {
     {
         return 0;
     }
-    fn_8012e5a0(this);
+    // The direct Rust callees run one original frame lower, as the `bl`s did:
+    // a sound helper under the state changes keeps a stack local's address
+    // in `0x8042AF7C`.
+    platform::in_frame(0x8012_E5A0, || fn_8012e5a0(this));
     if message == 0
         && crate::game::player::fn_80056cf0(this, 0x3C) != 0
         && target != 0
         && (platform::read_u32(target + 0x120) & 0x400) != 0
     {
-        if fn_80137c10(this, 3, target) == 0 {
+        if platform::in_frame(0x8013_7C10, || fn_80137c10(this, 3, target)) == 0 {
             return 0;
         }
         crate::game::player::fn_80056c70(this, 0x3F);
         return 1;
     }
     match message {
-        3..=6 => return fn_80137c10(this, message, target),
+        3..=6 => return platform::in_frame(0x8013_7C10, || fn_80137c10(this, message, target)),
         7 => {
-            crate::game::player::fn_8004e290(this, D247_MSG_803767B0, 0);
+            platform::in_frame(0x8004_E290, || {
+                crate::game::player::fn_8004e290(this, D247_MSG_803767B0, 0)
+            });
             return 1;
         }
         9 => {
             if crate::game::player::fn_80056cf0(this, 0x4F) != 0 {
-                fn_8013b980(this);
+                platform::in_frame(0x8013_B980, || fn_8013b980(this));
             } else {
                 let _ = vcall60_2(this, 0x294, D247_MSG_803763F0 as u32, 0);
             }
             return 1;
         }
         10 => {
-            crate::game::player::fn_8004e290(this, D247_MSG_8037662C, 2);
+            platform::in_frame(0x8004_E290, || {
+                crate::game::player::fn_8004e290(this, D247_MSG_8037662C, 2)
+            });
             return 1;
         }
         11 => {
-            crate::game::player::fn_8004e290(this, D247_MSG_8037662C, 0);
+            platform::in_frame(0x8004_E290, || {
+                crate::game::player::fn_8004e290(this, D247_MSG_8037662C, 0)
+            });
             return 1;
         }
         12 | 13 => {
-            crate::game::player::fn_8004e290(this, D247_MSG_803767F0, message);
+            platform::in_frame(0x8004_E290, || {
+                crate::game::player::fn_8004e290(this, D247_MSG_803767F0, message)
+            });
             platform::write_u32(this + 0x100C, platform::read_u32(target));
             return 1;
         }
@@ -32633,7 +32666,9 @@ pub unsafe fn fn_801462a0(this: usize, target: usize, message: u32) -> u32 {
             return 1;
         }
         18 => {
-            crate::game::player::fn_8004e290(this, D247_MSG_8037662C, 3);
+            platform::in_frame(0x8004_E290, || {
+                crate::game::player::fn_8004e290(this, D247_MSG_8037662C, 3)
+            });
             return 1;
         }
         _ => {}
@@ -32645,13 +32680,15 @@ pub unsafe fn fn_801462a0(this: usize, target: usize, message: u32) -> u32 {
         } else {
             D247_MSG_8037662C
         };
-        crate::game::player::fn_8004e290(this, interface, 0);
+        platform::in_frame(0x8004_E290, || {
+            crate::game::player::fn_8004e290(this, interface, 0)
+        });
         return 1;
     }
     platform::call2(D247_FN_80145AC0, this as u32, (player != 1) as u32);
     if message == 2 {
         platform::write_u32(this + 0x1074, 0x7F);
-        return fn_80137c10(this, 2, target);
+        return platform::in_frame(0x8013_7C10, || fn_80137c10(this, 2, target));
     }
     if message == 15 {
         let _ = vcall60_2(this, 0x294, D247_MSG_80376470 as u32, 0);

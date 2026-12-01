@@ -2242,18 +2242,19 @@ pub unsafe fn fn_80618330(screen: usize) {
         );
         fn_80615bd0(screen, 5);
     } else {
-        abi_call2!(
+        let first = abi_call2!(
             0x800E_0380,
             manager,
             platform::read_u8(screen + 0x2C8) as u32
         );
-        call0_ret(0x800C_DED0);
-        abi_call2!(
+        // 0x800CDED0 clears the save record each lookup returns.
+        platform::call1(0x800C_DED0, first);
+        let second = abi_call2!(
             0x800E_03B0,
             manager,
             platform::read_u8(screen + 0x2C8) as u32
         );
-        call0_ret(0x800C_DED0);
+        platform::call1(0x800C_DED0, second);
         fn_80615bd0(screen, 7);
     }
     abi_call1!(0x800E_04B0, manager);

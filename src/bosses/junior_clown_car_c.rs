@@ -583,7 +583,7 @@ pub unsafe fn fn_8069ea30(actor: usize, value: u32) -> bool {
 /// medium - the select and the target offsets are literal; the gate
 /// `0x800A4E60` is identified only as a zero/non-zero predicate.
 pub unsafe fn fn_8069eae0(actor: usize) {
-    if call0_ret(0x800A_4E60) == 0 {
+    if platform::call1(0x800A_4E60, actor as u32) == 0 {
         let far = platform::read_f32(actor + 0xAC) < platform::read_f32(actor + 0x750);
         let source = if far { actor + 0x77C } else { actor + 0x778 };
         call_f32x2_u32(

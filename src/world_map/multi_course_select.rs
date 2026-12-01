@@ -1461,8 +1461,8 @@ pub unsafe fn fn_8062c8e0(this: usize) {
         platform::read_u32(0x8035_4E6C),
     ];
     let mode = platform::read_u8(master + 0x26) as i8 as i32 as u32;
-    abi_call2!(0x800E_0380, master, mode);
-    platform::call0(0x800C_DED0);
+    let save = abi_call2!(0x800E_0380, master, mode);
+    platform::call1(0x800C_DED0, save);
     abi_call2!(0x800E_1840, master, mode);
     platform::write_u32(0x8035_4E60, saved[0]);
     platform::write_u32(0x8035_4E64, saved[1]);
@@ -2069,9 +2069,9 @@ pub unsafe fn fn_8062c0b0(this: usize) {
     let mut present = 0u32;
     for player in 0..4 {
         let slot = platform::read_u32(crate::platform::rel(0x807C_7A00) + player * 4);
-        abi_call1!(0x8006_0110, slot);
+        let number = abi_call1!(0x8006_0110, slot);
         let pane = ptr_at(this + slot as usize * 4 + 0x380);
-        if call0_ret(0x800B_4710) == 0 {
+        if platform::call1(0x800B_4710, number) == 0 {
             platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
         } else {
             present += 1;
@@ -2090,8 +2090,8 @@ pub unsafe fn fn_8062c0b0(this: usize) {
         let mut entry = 0usize;
         for player in 0..4 {
             let slot = platform::read_u32(crate::platform::rel(0x807C_7A00) + player * 4);
-            abi_call1!(0x8006_0110, slot);
-            if call0_ret(0x800B_4710) != 0 {
+            let number = abi_call1!(0x8006_0110, slot);
+            if platform::call1(0x800B_4710, number) != 0 {
                 let source_index = platform::read_u32(row + entry * 4) as usize;
                 if source_index != 0x23 {
                     let source = ptr_at(this + source_index * 4 + 0x380);
@@ -2614,7 +2614,7 @@ pub unsafe fn fn_8062cff0(this: usize) {
         platform::write_u8(pane + 0x291, 1);
     }
     if platform::read_u32(0x8042_9F80) & 0x40 != 0 {
-        platform::call0(crate::platform::rel(0x8062_C0B0));
+        platform::call1(crate::platform::rel(0x8062_C0B0), this as u32);
     }
     fn_8062c5f0(this);
     platform::write_u8(this + 0x50F, 0);

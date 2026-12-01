@@ -34,7 +34,7 @@ use crate::game::enemies::*;
 /// inferred from the sibling steps.
 pub unsafe fn fn_80b13c30(actor: usize) {
     if platform::read_u8(actor + 0x556) == 0 {
-        call0(FN_8006CDE0);
+        call1(FN_8006CDE0, actor as u32);
         write_f32(actor + 0xB0, read_f32(actor + 0xB0) + read_f32(actor + 0xEC));
         if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
             write_f32(actor + 0xEC, read_f32(crate::platform::rel(DAT_80B32120)));
@@ -65,7 +65,7 @@ pub unsafe fn fn_80b13c30(actor: usize) {
 /// medium - the multiply, the clamp and the switch are literal; the call to
 /// `0x8006CDE0` prints no argument in the export.
 pub unsafe fn fn_80b13ce0(actor: usize) {
-    call0(FN_8006CDE0);
+    call1(FN_8006CDE0, actor as u32);
     write_f32(actor + 0xB0, read_f32(actor + 0xB0) + read_f32(actor + 0xEC));
 
     if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
@@ -135,7 +135,7 @@ pub unsafe fn fn_80b13db0(actor: usize) {
 /// medium - every call, mask and table is literal; the state roles and the
 /// `+0x208` pointer swap are inferred.
 pub unsafe fn fn_80b13e60(actor: usize) {
-    call0(FN_8006CD90);
+    call1(FN_8006CD90, actor as u32);
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 

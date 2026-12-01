@@ -132,8 +132,8 @@ pub unsafe fn fn_80645f90(this: usize) -> bool {
 /// # Confidence
 /// medium - the count-leading-zeros trick is literal; the two query roles are
 /// `// inferred:` from [`fn_80642340`], which has the identical shape.
-pub unsafe fn fn_80646050() -> u32 {
-    if call0_ret(0x8006_C5C0) == 0 {
+pub unsafe fn fn_80646050(this: u32) -> u32 {
+    if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
     let free_id = call0_ret(crate::platform::rel(0x8060_0510));

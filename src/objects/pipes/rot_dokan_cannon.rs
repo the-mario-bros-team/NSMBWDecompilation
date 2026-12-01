@@ -33,8 +33,9 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - both counters, the three calls and the descriptor are literal.
 pub unsafe fn fn_80732010(actor: usize) {
-    // 0x80731FB0 takes no argument in the export; it is called by address.
-    if call0_ret(crate::platform::rel(0x8073_1FB0)) == 0 {
+    // 0x80731FB0 takes no argument in the export, but reads the actor in r3;
+    // it is called by address.
+    if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
         let timer = platform::read_i32(actor + 0x9D0);
         if timer != 0 {
             platform::write_i32(actor + 0x9D0, timer - 1);
@@ -79,7 +80,7 @@ pub unsafe fn fn_80732010(actor: usize) {
 /// high - the clamp, the direction branch, the four negated offsets and the
 /// descriptor are literal.
 pub unsafe fn fn_807320f0(actor: usize) {
-    if call0_ret(crate::platform::rel(0x8073_1FB0)) == 0 {
+    if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
         let timer = platform::read_i32(actor + 0x9D0);
         if timer != 0 {
             platform::write_i32(actor + 0x9D0, timer - 1);
@@ -145,7 +146,7 @@ pub unsafe fn fn_807320f0(actor: usize) {
 /// # Confidence
 /// high - the clamp, the descriptor and the four offsets are literal.
 pub unsafe fn fn_80732230(actor: usize) {
-    if call0_ret(crate::platform::rel(0x8073_1FB0)) == 0 {
+    if platform::call1(crate::platform::rel(0x8073_1FB0), actor as u32) == 0 {
         let raw = platform::read_u16(actor + 0x9E2).wrapping_sub(0x200);
         platform::write_u16(actor + 0x9E2, raw);
         if raw < 0x2001 {

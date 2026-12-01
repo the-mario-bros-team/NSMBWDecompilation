@@ -320,6 +320,7 @@ pub unsafe fn fn_80c3af50() {
 /// medium - the four-byte branch target is exact, but the callee body and its
 /// argument list are absent from the `main.dol` inventory, so the call model
 /// cannot be proven.
-pub unsafe fn fn_80c3af60() {
-    platform::call0(0x800A_E510);
+pub unsafe fn fn_80c3af60(this: u32) {
+    // `b 0x800AE510`: a tail call with r3 unchanged.
+    platform::call1(0x800A_E510, this);
 }
