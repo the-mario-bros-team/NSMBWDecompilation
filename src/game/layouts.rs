@@ -55,7 +55,7 @@ impl DActorMultiState {
 #[derive(Clone, Copy)]
 pub struct DActorState { pub addr: u32 }
 impl DActorState {
-    pub const SIZE: usize = 0x3d4;
+    pub const SIZE: usize = 0x3d0;
     pub const OFFSET_VPTR: usize = 0x60;
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
@@ -1102,7 +1102,7 @@ mod tests {
 
     #[test]
     fn d_actor_state_c_layout() {
-        assert_eq!(DActorState::SIZE, 0x3d4);
+        assert_eq!(DActorState::SIZE, 0x3d0);
         assert_eq!(DActorState::OFFSET_STATE_MGR, 0x394);
     }
 

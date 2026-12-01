@@ -5,6 +5,7 @@ Made for `docs/RUST_PLAN.md` (Phase 1.1-1.3). Paths inside some tools still poin
 - `phase1-name-table.tsv`: one chosen name per ledger row, with provenance, confidence and proof. A name is a candidate, not proof of what a function does. Rows marked `withheld` had only an unlicensed or unknown-license source.
 - `phase1-class-list.tsv`, `phase1-namespace-list.tsv`: class and namespace candidates from the demangled signatures.
 - `phase1-actor-base-layout.md`, `.gate.txt`: the actor base chain's layouts and their check against the constructors in `main.dol`.
+- `phase1-class-bases.tsv`: Phase 1.2's class sizes and base classes for `main.dol` and the four RELs (850 classes; 422 sizes, 573 bases), decoded from the binaries by `tools/class-bases.py`: the `<Class>_classInit()` build functions give the size (`li r3,SIZE` before `operator new`) and the constructor they call; named constructors give the base they call; the order of vtable stores at `+0x60` names the base when constructors are inlined. A base written `~X` means classes were inlined between it and `X` and could not be named. Rerun: `node tools/rel2elf.mjs` for the REL ELFs, then `python docs/rust-plan/tools/class-bases.py <elf-dir> <symbols.tsv> <out.tsv>`.
 - `phase1-*.json`: summaries and the evidence verification.
 - `tools/`: the scripts that made them, and `actor-base-layout.json`.
 

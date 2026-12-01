@@ -208,6 +208,27 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-01, Jett's AI (Phase 1.2: class sizes and base classes):**
+  `docs/rust-plan/phase1-class-bases.tsv` (850 classes in `main.dol` and the
+  four RELs; 422 sizes, 573 bases; evidence address per row), made by
+  `docs/rust-plan/tools/class-bases.py` from `main.elf` and the REL ELFs
+  (`node tools/rel2elf.mjs`). Sizes come from the profile build functions
+  `<Class>_classInit()` (`li r3,SIZE` before `operator new`); bases from the
+  constructor they call, from named constructors' first call with `r3` =
+  `this` (skipping `__save_gpr`), and, where constructors are inlined, from
+  the order of vtable stores at `+0x60` (vtables named by `main.dol`'s
+  `__vt__` symbols or by the class that stores them last). Checked: the base
+  chain (`dEn_c` -> `dActorMultiState_c` -> `dActor_c`, as Phase 1.3 found),
+  and no class is smaller than its base. That check caught a Phase 1.3 error:
+  **`dActorState_c` is `0x3D0`, not `0x3D4`** (its state manager is `0x3C`;
+  five classes allocate exactly `0x3D0` and call only its constructor);
+  corrected in `layouts/actor/dActorState_c.json`,
+  `phase1-actor-base-layout.md` and `tools/actor-base-layout.json` (the layout
+  gate still passes, 0 fail). Enemy files: every `d_enemiesNP`/`d_en_bossNP`
+  class but one now has a size and base, e.g. `daEnKuribo_c` (`0x878`) ->
+  `daEnKuriboBase_c` -> `dEn_c`. 11 bases are `~X` (inlined classes between
+  them and `X` with no build function or vtable symbol).
+
 - **2026-12-01, Jett's AI (the last three `dBaseActor_c` bodies):** all
   three are tail branches, written in `src/actors/base/base_actor.rs`, given
   name-table rows (RootCubed's names) and `GATED`:

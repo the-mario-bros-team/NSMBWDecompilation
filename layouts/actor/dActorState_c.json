@@ -1,7 +1,7 @@
 {
   "name": "dActorState_c",
   "base": "dActor_c",
-  "size": 980,
+  "size": 976,
   "vptr": 96,
   "fields": [
     {
@@ -12,7 +12,7 @@
     },
     {
       "offset": 916,
-      "size": 64,
+      "size": 60,
       "type": "sFStateMgr_c<dActorState_c, sStateMethodUsr_FI_c>",
       "name": "state_mgr"
     }
