@@ -32,6 +32,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: Phase 1.2 base classes and sizes from the constructors in `main.dol` and the RELs (new table in `docs/rust-plan/`), then enemy/boss class layouts (`layouts/actor/`) and typing them.
 - Claude (TRI-BEAST), since 2026-12-01: the free bugs in `Next` (REL calls in `fn_80664050`, `fn_806515b0`, `fn_807b84c0`; `bases.rs` `fn_806c1820`, `fn_80756e90`, `fn_807839d0`); switching `_checkObjWall`/`_checkObjHead` back to the Rust hit tests in `src/game/stage.rs`; and the all-bodies course sweep (every `GATED` body, lockstep on courses past 1-1), fixing what differs outside the base chain and the player (those go to their holder).
+- Claude (TRI-BEAST), since 2026-12-01: placing the ~6,500 ownerless REL functions still in `src/game/bases.rs`, `enemies.rs` and `bosses.rs` into class files (owners from the REL vtables, then source-file neighbours and callers: new table `docs/rust-plan/phase1-rel-owners.tsv`), with `tools/reorganize.mjs` taught to add to existing class files. Moves functions out of those three files: please avoid editing their functions until this lands.
 
 
 ## Current state (keep this true)
