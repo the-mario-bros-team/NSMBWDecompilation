@@ -61,9 +61,9 @@ pub unsafe fn fn_80b0e8c0(this: usize) {
         (this + 0x584) as u32,
     );
     let zero = read_f32(crate::platform::rel(EN115_DAT_80B31F34));
-    write_f32(this + 0xE8, zero);
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 }
 
 /// Per-frame step of the `larry` actor with the clip-end state switch.
@@ -100,7 +100,7 @@ pub unsafe fn fn_80b0e970(this: usize) {
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
     if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(EN115_DAT_80B31F34)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31F34)));
     }
     if call1(FN_80169020, (this + 0x584) as u32) != 0 {
         let vtable = platform::read_u32(this + 0x60) as usize;
@@ -158,9 +158,9 @@ pub unsafe fn fn_80b0ea10(this: usize) {
         (this + 0x584) as u32,
     );
     let zero = read_f32(crate::platform::rel(EN115_DAT_80B31F34));
-    write_f32(this + 0xE8, zero);
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 }
 
 /// Per-frame step of the waiting `larry` actor.
@@ -193,6 +193,6 @@ pub unsafe fn fn_80b0eab0(this: usize) {
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
     if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(EN115_DAT_80B31F34)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31F34)));
     }
 }

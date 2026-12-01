@@ -116,7 +116,7 @@ pub unsafe fn fn_80af5c60(this: usize) {
     let guide_y = read_f32(guide + 0xB0);
 
     let angle = (platform::read_u16(guide + 0x104) as i16).wrapping_add(0x4000);
-    platform::write_u16(this + 0x104, angle as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle as u16) as i16);
 
     // observed: `sth r30,10(r1)` + `psq_l f1,0(r1+10),3,1` and the second
     // `sth r30,8(r1)` + `psq_l f1,0(r1+8),3,1`; both are `(f32)(u16)angle`.
@@ -127,13 +127,7 @@ pub unsafe fn fn_80af5c60(this: usize) {
     let radius_x = read_f32(this + 0x644);
     let radius_z = read_f32(this + 0x648);
 
-    write_f32(this + 0xB4, read_f32(this + 0xB4) - read_f32(this + 0xD8));
-    write_f32(
-        this + 0xAC,
-        (guide_x + radius_x * cosine - radius_z * sine) - read_f32(this + 0xD0),
-    );
-    write_f32(
-        this + 0xB0,
-        (guide_y + radius_x * sine + radius_z * cosine) - read_f32(this + 0xD4),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z() - crate::game::layouts::DBaseActor::at(this as usize).center_offset().z());
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x((guide_x + radius_x * cosine - radius_z * sine) - crate::game::layouts::DBaseActor::at(this as usize).center_offset().x());
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((guide_y + radius_x * sine + radius_z * cosine) - crate::game::layouts::DBaseActor::at(this as usize).center_offset().y());
 }

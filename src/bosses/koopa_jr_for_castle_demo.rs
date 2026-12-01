@@ -1037,6 +1037,6 @@ pub unsafe fn fn_806bdac0(this: usize) {
         platform::read_f32(crate::platform::rel(0x807C_AD80)),
         (this + 0x644) as u32,
     );
-    platform::write_u32(this + 0x360, 1);
-    platform::write_f32(this + 0x114, -platform::read_f32(crate::platform::rel(0x807C_AD60)));
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_AD60)));
 }

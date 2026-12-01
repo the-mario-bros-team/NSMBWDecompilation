@@ -737,20 +737,14 @@ pub unsafe fn fn_8068cb40(this: usize) {
 
     let height = platform::read_f32(this + 0x4A8);
     let raised = platform::read_f32(crate::platform::rel(0x807C_9B40)) + height;
-    platform::write_u16(
-        this + 0x100,
-        platform::read_u16(this + 0x100).wrapping_add(0x338),
-    );
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(this + 0x102).wrapping_add(0x80),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16).wrapping_add(0x338)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(0x80)) as i16);
 
-    if raised < platform::read_f32(this + 0xB0) {
+    if raised < crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
         let hit = call_f32_u32x2(
             0x8007_5270,
-            platform::read_f32(this + 0xAC),
-            platform::read_u8(this + 0x38F) as u32,
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+            crate::game::layouts::DActor::at(this as usize).layer() as u32,
             0,
         );
         if hit == 1 {
@@ -762,7 +756,7 @@ pub unsafe fn fn_8068cb40(this: usize) {
     }
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         height,
         platform::read_f32(crate::platform::rel(0x807C_9B14)),
     ]);
@@ -790,8 +784,8 @@ pub unsafe fn fn_8068cb40(this: usize) {
         0
     );
 
-    platform::write_f32(this + 0xEC, platform::read_f32(crate::platform::rel(0x807C_9B8C)));
-    platform::write_f32(this + 0xB0, raised);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_9B8C)));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(raised);
     let next = call_f32_u32(
         crate::platform::rel(0x8068_C5A0),
         height - platform::read_f32(crate::platform::rel(0x807C_9B80)),
@@ -831,14 +825,14 @@ pub unsafe fn fn_8068cb40(this: usize) {
 /// word.
 pub unsafe fn fn_8068d2c0(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_9A70));
-    platform::write_f32(this + 0xE8, zero);
-    platform::write_f32(this + 0xEC, zero);
-    platform::write_f32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 
     actor_method0(this, 0x98);
 
     // observed: `lis r3,0x807d` + `lfs f0,-0x644c(r3)` -> 0x807C9BB4 = 1900.0.
-    platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_9BB4)));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9BB4)));
 }
 
 /// Drives the "held item" hand-over sequence on the actor that owns `+0x468`.

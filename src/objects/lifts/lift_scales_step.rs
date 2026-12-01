@@ -414,7 +414,7 @@ pub unsafe fn fn_806dbb80(this: usize) {
 /// in `r3`.
 pub unsafe fn fn_806dbbd0(this: usize) {
     abi_call1!(crate::platform::rel(0x806D_B6E0), this);
-    platform::write_u16(this + 0x530, platform::read_u16(this + 0x104));
+    platform::write_u16(this + 0x530, (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16));
     vmethod0(this + 0x4F0, 0xC);
 }
 

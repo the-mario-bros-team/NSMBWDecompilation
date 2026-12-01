@@ -53,7 +53,7 @@ pub unsafe fn fn_800319a0(this: usize) -> u32 {
         platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
 
         // observed: both lookups re-read the same two words from the buffer.
-        let selector = platform::read_u8(this + 0x38F) as u32;
+        let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
         let flag_word = call_2f_1u(FN_80070BA0, position[0], position[1], selector);
         let cell_word = call_2f_1u(FN_80070BF0, position[0], position[1], selector);
 
@@ -148,12 +148,12 @@ pub unsafe fn fn_80031a30(this: usize) {
 /// "ground height versus off-ground" reading comes from the `-2500.0` fallback
 /// and the table values `1500.0`/`-2500.0`/`1.0`.
 pub unsafe fn fn_80031b30(this: usize) {
-    if platform::read_u8(this + 0x38F) == 0 {
+    if crate::game::layouts::DActor::at(this as usize).layer() == 0 {
         let index = platform::read_u8(this + 0x391) as usize;
         let offset = read_f32(TABLE_GROUND_Z_B + index * 4);
-        write_f32(this + 0xB4, read_f32(this + 0x5EC) + offset);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(this + 0x5EC) + offset);
     } else {
-        write_f32(this + 0xB4, read_f32(F32_SDA2_7BA0_B));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(F32_SDA2_7BA0_B));
     }
 }
 
@@ -209,9 +209,9 @@ pub unsafe fn fn_80031b30(this: usize) {
 /// the sibling hit bodies (`fn_8002...` uses the same three SDA2 words as
 /// "colour words"), not from this body.
 pub unsafe fn fn_80031b70(this: usize) {
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
-    let below = !((x - read_f32(this + 0xB8)) >= read_f32(F32_SDA2_7BA8_B));
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+    let below = !((x - crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x()) >= read_f32(F32_SDA2_7BA8_B));
     let side = below as usize;
 
     // observed: r1+0x18..+0x20 = {x, y, 5500.0}; r1+0x10 holds a dead copy.
@@ -281,9 +281,9 @@ pub unsafe fn fn_80031b70(this: usize) {
 /// lookups with a different bit test.
 pub unsafe fn fn_80031cc0(this: usize) {
     let half_width = read_f32(F32_SDA2_7B9C_B) + read_f32(this + 0x16C);
-    let centre_x = read_f32(this + 0xAC) + read_f32(this + 0x164);
-    let y = read_f32(this + 0xB0) + read_f32(this + 0x168);
-    let selector = platform::read_u8(this + 0x38F) as u32;
+    let centre_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(this + 0x164);
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(this + 0x168);
+    let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
 
     let right_flag = call_2f_1u(FN_80070BA0, centre_x + half_width, y, selector);
     let right_cell = call_2f_1u(FN_80070BF0, centre_x + half_width, y, selector) as u8;

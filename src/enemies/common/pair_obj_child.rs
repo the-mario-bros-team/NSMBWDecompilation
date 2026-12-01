@@ -120,9 +120,9 @@ pub unsafe fn fn_80adac20(this: usize) {
     let vtable = platform::read_u32(this + 0x60) as usize;
     call1(platform::read_u32(vtable + 0x288) as usize, this as u32);
 
-    platform::write_u32(this + 0x4B84, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x4B88, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x4B8C, platform::read_u32(this + 0xB4));
+    platform::write_u32(this + 0x4B84, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
+    platform::write_u32(this + 0x4B88, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
+    platform::write_u32(this + 0x4B8C, crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
 }
 
 /// Second half of the gate's entry: animator, placement and descriptor swap.
@@ -196,15 +196,9 @@ pub unsafe fn fn_80adad80(this: usize) {
 pub unsafe fn fn_80adae60(this: usize) {
     let partner = call1(W95_FN_80162D00, platform::read_u32(this + 0x524)) as usize;
     if platform::read_u8(this + 0x4B99) == 0 {
-        write_f32(
-            this + 0xAC,
-            read_f32(this + 0x528) + read_f32(partner + 0x524),
-        );
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x528) + read_f32(partner + 0x524));
     } else {
-        write_f32(
-            this + 0xB0,
-            read_f32(this + 0x52C) + read_f32(partner + 0x524),
-        );
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0x52C) + read_f32(partner + 0x524));
     }
     platform::write_u32(this + 0x544, platform::read_u32(partner + 0x528));
 
@@ -232,9 +226,9 @@ pub unsafe fn fn_80adae60(this: usize) {
     let vtable = platform::read_u32(this + 0x60) as usize;
     call1(platform::read_u32(vtable + 0x288) as usize, this as u32);
 
-    platform::write_u32(this + 0x4B84, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x4B88, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x4B8C, platform::read_u32(this + 0xB4));
+    platform::write_u32(this + 0x4B84, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
+    platform::write_u32(this + 0x4B88, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
+    platform::write_u32(this + 0x4B8C, crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
 }
 
 /// Installs the second descriptor `{0, -1, 0x80ADA9E0}` and refreshes the gate.
@@ -294,15 +288,9 @@ pub unsafe fn fn_80adaf50(this: usize) {
 pub unsafe fn fn_80adafc0(this: usize) {
     let partner = call1(W95_FN_80162D00, platform::read_u32(this + 0x524)) as usize;
     if platform::read_u8(this + 0x4B99) == 0 {
-        write_f32(
-            this + 0xAC,
-            read_f32(this + 0x528) + read_f32(partner + 0x524),
-        );
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x528) + read_f32(partner + 0x524));
     } else {
-        write_f32(
-            this + 0xB0,
-            read_f32(this + 0x52C) + read_f32(partner + 0x524),
-        );
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0x52C) + read_f32(partner + 0x524));
     }
     platform::write_u32(this + 0x544, platform::read_u32(partner + 0x528));
 
@@ -330,7 +318,7 @@ pub unsafe fn fn_80adafc0(this: usize) {
     let vtable = platform::read_u32(this + 0x60) as usize;
     call1(platform::read_u32(vtable + 0x288) as usize, this as u32);
 
-    platform::write_u32(this + 0x4B84, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x4B88, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x4B8C, platform::read_u32(this + 0xB4));
+    platform::write_u32(this + 0x4B84, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
+    platform::write_u32(this + 0x4B88, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
+    platform::write_u32(this + 0x4B8C, crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
 }

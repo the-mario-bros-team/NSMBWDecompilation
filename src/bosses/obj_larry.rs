@@ -201,10 +201,7 @@ pub unsafe fn fn_80713b00(this: usize) {
         0x8023_7BD0,
         angle * platform::read_f32(crate::platform::rel(0x807C_CB74)), // 0.00390625
     );
-    platform::write_f32(
-        this + 0xB0,
-        (platform::read_f32(crate::platform::rel(0x8082_F8C4)) + bias) + span * wave,
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + bias) + span * wave);
 
     if crossed {
         let dispatch = ptr_at(ptr_at(this + 0x60) + 0xD4);
@@ -260,9 +257,6 @@ pub unsafe fn fn_80713250(this: usize) {
         0x8023_7BD0,
         (second_angle as u16 as f32) * platform::read_f32(crate::platform::rel(0x807C_CB74)),
     );
-    platform::write_f32(
-        this + 0xB0,
-        (platform::read_f32(crate::platform::rel(0x8082_F8C4)) + (swing + platform::read_f32(crate::platform::rel(0x807C_CBF8))))
-            + span * second,
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + (swing + platform::read_f32(crate::platform::rel(0x807C_CBF8))))
+            + span * second);
 }

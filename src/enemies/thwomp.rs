@@ -547,10 +547,10 @@ pub unsafe fn fn_80a54120(actor: usize) {
 /// are inferred from the `== 3` gate and the max/replace arithmetic.
 pub unsafe fn fn_80a53850(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-    platform::write_u32(point.as_mut_ptr() as usize, platform::read_u32(this + 0xAC));
+    platform::write_u32(point.as_mut_ptr() as usize, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
     platform::write_u32(
         point.as_mut_ptr() as usize + 4,
-        platform::read_u32(this + 0xB0),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
     );
 
     let mut pair = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -563,7 +563,7 @@ pub unsafe fn fn_80a53850(this: usize) {
         pair.as_mut_ptr() as u32,
         height.as_mut_ptr() as u32,
         angle.as_mut_ptr() as u32,
-        platform::read_u8(this + 0x38F) as u32,
+        crate::game::layouts::DActor::at(this as usize).layer() as u32,
     ) as u8;
 
     let mut flags: u8 = if kind == 1 { 1 } else { 0 };
@@ -581,8 +581,8 @@ pub unsafe fn fn_80a53850(this: usize) {
         record_height = surface;
     }
 
-    let lower = read_f32(this + 0xBC);
-    let upper = read_f32(this + 0xB0);
+    let lower = crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y();
+    let upper = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     if flags != 0
         && ((lower <= record_height && record_height < upper)
             || (upper <= record_height && record_height < lower))
@@ -593,13 +593,13 @@ pub unsafe fn fn_80a53850(this: usize) {
             scale = read_f32(crate::platform::rel(0x80B2_CD80));
             dx = read_f32(crate::platform::rel(0x80B2_CDE0));
         }
-        if read_f32(this + 0xE8) < read_f32(crate::platform::rel(0x80B2_CD68)) {
+        if crate::game::layouts::DBaseActor::at(this as usize).speed().x() < read_f32(crate::platform::rel(0x80B2_CD68)) {
             dx = -dx;
         }
 
         let mut emit = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = emit.as_mut_ptr() as usize;
-        write_f32(base, read_f32(this + 0xAC) + dx);
+        write_f32(base, crate::game::layouts::DBaseActor::at(this as usize).pos().x() + dx);
         write_f32(base + 4, record_height);
         write_f32(base + 8, read_f32(crate::platform::rel(0x80B2_CDE4)));
         // unknown: `0x80065DC0`'s sound id is descended from the caller's

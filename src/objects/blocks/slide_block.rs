@@ -536,7 +536,7 @@ pub unsafe fn fn_80739950(actor: usize) {
 pub unsafe fn fn_807390d0(this: usize) {
     // unknown: 0x8005F900 maps the signed character id at `+0x38D` to the
     // character record.
-    let character = platform::read_u8(this + 0x38D) as i8;
+    let character = (crate::game::layouts::DActor::at(this as usize).unk_38d() as u8) as i8;
     let target = abi_call1!(0x8005_F900, character as i32 as u32) as usize;
     let direction = platform::read_u8(target + 0x348) as usize;
     // observed: 0x807CDC00 is `{-1, 1}`; one table unit is 0x3000 (half turn).
@@ -547,17 +547,17 @@ pub unsafe fn fn_807390d0(this: usize) {
         .wrapping_mul(0x3000)
         .wrapping_add(own_angle as i32)
         .wrapping_add(platform::read_u16(target + 0x102) as i16 as i32);
-    platform::write_u16(this + 0x102, yaw as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw as u16) as i16);
 
-    let flags = platform::read_u32(this + 0x12C);
+    let flags = crate::game::layouts::DActor::at(this as usize).unk_12c();
     if flags & 1 != 0 {
-        platform::write_u8(this + 0x348, platform::read_u8(this + 0x130));
+        crate::game::layouts::DActor::at(this as usize).set_unk_348(crate::game::layouts::DActor::at(this as usize).unk_130());
         // observed: 0x807CDBF8 is -0.1875f.
-        platform::write_f32(this + 0x114, -0.1875);
+        crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-0.1875);
         if flags & 2 != 0 {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0FE8));
         } else {
-            platform::write_u8(this + 0x348, platform::read_u8(target + 0x348) ^ 1);
+            crate::game::layouts::DActor::at(this as usize).set_unk_348(platform::read_u8(target + 0x348) ^ 1);
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_10A8));
         }
         return;
@@ -574,10 +574,10 @@ pub unsafe fn fn_807390d0(this: usize) {
 
     if platform::read_f32(target + 0xC8) > 0.0 {
         // observed: 0x807CDC08 is 3.0f.
-        platform::write_f32(this + 0xEC, 3.0);
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(3.0);
         // unknown: 0x8006EF40 queries the motion object at `+0x1EC`.
         let hit = abi_call2!(0x8006_EF40, this + 0x1EC, 0);
-        platform::write_f32(this + 0xEC, 0.0);
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
         if hit != 0 {
             fn_80738780(this);
             return;
@@ -599,7 +599,7 @@ pub unsafe fn fn_807390d0(this: usize) {
     // unknown: 0x8006FA40 is the point-in-motion test at the character position.
     let hit = abi_call2!(0x8006_FA40, this + 0x1EC, sample.as_mut_ptr() as u32);
     if hit != 0 {
-        platform::write_u8(this + 0x348, (below_x as u8) ^ 1);
+        crate::game::layouts::DActor::at(this as usize).set_unk_348((below_x as u8) ^ 1);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_1068));
         return;
     }
@@ -612,7 +612,7 @@ pub unsafe fn fn_807390d0(this: usize) {
         ((flag.as_mut_ptr() as *mut u32)) as u32
     );
     if found != 0 && *flag != 0 {
-        platform::write_u8(this + 0x348, (below_x as u8) ^ 1);
+        crate::game::layouts::DActor::at(this as usize).set_unk_348((below_x as u8) ^ 1);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_1068));
     }
 }

@@ -106,7 +106,7 @@ pub unsafe fn fn_806b5e00(this: usize) {
     let probe = abi_call2!(0x8006_FA40, this + 0x1EC, 0);
 
     if probe == 0 {
-        let state = platform::read_u32(this + 0x360);
+        let state = crate::game::layouts::DActor::at(this as usize).unk_360();
         if state == 1 {
             abi_call1!(0x8006_CDE0, this);
             abi_call1!(0x8009_55F0, this);
@@ -123,29 +123,26 @@ pub unsafe fn fn_806b5e00(this: usize) {
                 current as i32,
                 step as i32
             );
-            platform::write_u16(
-                this + 0x104,
-                platform::read_u16(this + 0x104).wrapping_add(platform::read_u16(this + 0x6D4)),
-            );
+            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z(((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(platform::read_u16(this + 0x6D4))) as i16);
 
             if abi_call1!(0x8007_2BC0, this + 0x1EC) != 0
-                && platform::read_f32(this + 0xEC) <= zero
+                && crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= zero
             {
                 let lift = actor_method0_f32(this, 0x288);
                 let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-                point[0] = platform::read_u32(this + 0xAC);
-                point[1] = (platform::read_f32(this + 0xB0) - lift).to_bits();
-                point[2] = platform::read_u32(this + 0xB4);
+                point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+                point[1] = (crate::game::layouts::DBaseActor::at(this as usize).pos().y() - lift).to_bits();
+                point[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
                 abi_call5!(
                     0x8007_57B0,
                     point.as_mut_ptr() as u32,
                     this + 0x6C4,
-                    platform::read_u8(this + 0x38F) as u32,
+                    crate::game::layouts::DActor::at(this as usize).layer() as u32,
                     1,
                     0xFFFF_FFFF
                 );
                 abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
-                platform::write_u32(this + 0x360, 2);
+                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
                 let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
                 abi_call4!(
@@ -169,20 +166,14 @@ pub unsafe fn fn_806b5e00(this: usize) {
             }
             let step = (scale * -direction) as i32 as i16;
             abi_call3!(0x8015_F340, this + 0x6D4, 0, step as i32);
-            platform::write_u16(
-                this + 0x104,
-                platform::read_u16(this + 0x104).wrapping_add(platform::read_u16(this + 0x6D4)),
-            );
+            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z(((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(platform::read_u16(this + 0x6D4))) as i16);
 
             let ratio = actor_method0_f32(this, 0x284);
             let span = actor_method0_f32(this, 0x288);
-            platform::write_f32(
-                this + 0xB0,
-                platform::read_f32(this + 0x6C4) + platform::read_f32(this + 0xE0) * (span / ratio),
-            );
+            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6C4) + crate::game::layouts::DBaseActor::at(this as usize).scale().y() * (span / ratio));
             if platform::read_f32(crate::platform::rel(0x8082_C38C)) <= platform::read_f32(this + 0x6DC) {
-                platform::write_f32(this + 0xEC, platform::read_f32(this + 0x6D8));
-                platform::write_u32(this + 0x360, 1);
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(this + 0x6D8));
+                crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
                 platform::write_f32(
                     this + 0x6D8,
                     platform::read_f32(this + 0x6D8) * actor_method0_f32(this, 0x290),

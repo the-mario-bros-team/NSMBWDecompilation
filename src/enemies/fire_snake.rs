@@ -1169,7 +1169,7 @@ pub unsafe fn fn_80a58d70(this: usize) {
     call1(0x8006_CDE0, this as u32);
     call1(0x8009_55F0, this as u32);
     let grounded = call1(0x8007_2BC0, (this + 0x1EC) as u32);
-    write_f32(this + 0xEC, read_f32(crate::platform::rel(0x80B2_CF08)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B2_CF08)));
 
     if grounded == 0 || platform::read_u16(this + 0x500) != 0 {
         let mut step = read_i16(this + 0x1146).wrapping_add(0x200);
@@ -1190,23 +1190,20 @@ pub unsafe fn fn_80a58d70(this: usize) {
 
         let phase = (read_i16(this + 0x1144) as u16) as f32 * read_f32(crate::platform::rel(0x80B2_CFE8));
         let sine = w147_sin16(phase);
-        let mut tilt = read_f32(this + 0xE0) - read_f32(crate::platform::rel(0x80B2_D01C));
-        write_f32(this + 0xE0, tilt);
-        write_f32(
-            this + 0xAC,
-            read_f32(this + 0x114C) + read_f32(this + 0x1148) * sine,
-        );
+        let mut tilt = crate::game::layouts::DBaseActor::at(this as usize).scale().y() - read_f32(crate::platform::rel(0x80B2_D01C));
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(tilt);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x114C) + read_f32(this + 0x1148) * sine);
         if tilt < read_f32(crate::platform::rel(0x80B2_D020)) {
             tilt = read_f32(crate::platform::rel(0x80B2_D020));
-            write_f32(this + 0xE0, tilt);
+            crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(tilt);
         }
 
-        let mut scale = read_f32(this + 0xDC) + read_f32(crate::platform::rel(0x80B2_D024));
+        let mut scale = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(0x80B2_D024));
         if scale > read_f32(crate::platform::rel(0x80B2_D028)) {
             scale = read_f32(crate::platform::rel(0x80B2_D028));
         }
-        write_f32(this + 0xDC, scale);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(scale);
     } else {
-        write_f32(this + 0xAC, read_f32(this + 0x114C));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x114C));
     }
 }

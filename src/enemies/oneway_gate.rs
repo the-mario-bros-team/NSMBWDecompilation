@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 /// high - the table values were read from the image and both comparisons are
 /// literal.
 pub unsafe fn fn_80ad9b70(this: usize) {
-    let index = platform::read_u8(this + 0x348) as usize * 2;
+    let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 2;
     let limit = read_i16(crate::platform::rel(EN80_DAT_80B30A3C) + index);
     let step = read_i16(crate::platform::rel(EN80_DAT_80B30A38) + index);
 
@@ -49,7 +49,7 @@ pub unsafe fn fn_80ad9b70(this: usize) {
     }
 
     let total = read_i16(this + 0x554).wrapping_add(read_i16(this + 0x556));
-    platform::write_u16(this + 0x104, total as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((total as u16) as i16);
 
     if limit_abs <= stepped_abs {
         let vtable = platform::read_u32(this + 0x60) as usize;
@@ -125,7 +125,7 @@ pub unsafe fn fn_80ad9c80(this: usize) {
 /// high - the mirrored table values were read from the image and the state key
 /// is literal.
 pub unsafe fn fn_80ad9d10(this: usize) {
-    let index = platform::read_u8(this + 0x348) as usize * 2;
+    let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 2;
     let limit = read_i16(crate::platform::rel(EN80_DAT_80B30A44) + index);
     let step = read_i16(crate::platform::rel(EN80_DAT_80B30A40) + index);
 
@@ -139,7 +139,7 @@ pub unsafe fn fn_80ad9d10(this: usize) {
     }
 
     let total = read_i16(this + 0x554).wrapping_add(read_i16(this + 0x556));
-    platform::write_u16(this + 0x104, total as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((total as u16) as i16);
 
     if limit_abs <= stepped_abs {
         let vtable = platform::read_u32(this + 0x60) as usize;

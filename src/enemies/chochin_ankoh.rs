@@ -36,10 +36,10 @@ pub unsafe fn fn_80a33b20(this: usize) {
     } else {
         crate::platform::rel(W99_TABLE_80B3D518)
     };
-    let side = platform::read_u8(this + 0x348) as usize;
-    platform::write_u32(this + 0xE8, platform::read_u32(table + side * 4));
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(table + side * 4)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 }
 
 /// Steps the holders and points the actor at the recorded direction.
@@ -70,8 +70,8 @@ pub unsafe fn fn_80a33bd0(this: usize) {
     call1(FN_8006CD40, this as u32);
 
     let mut direction = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xE8),
-        platform::read_u32(this + 0xEC),
+        crate::game::layouts::DBaseActor::at(this as usize).speed().x().to_bits(),
+        crate::game::layouts::DBaseActor::at(this as usize).speed().y().to_bits(),
         platform::read_u32(crate::platform::rel(W99_F32_80B2BF50)),
     ]);
     call1(
@@ -126,13 +126,13 @@ pub unsafe fn fn_80a33c70(this: usize) {
     } else {
         crate::platform::rel(W99_TABLE_80B3D518)
     };
-    let side = platform::read_u8(this + 0x348) as usize;
-    platform::write_u32(this + 0xE8, platform::read_u32(table + side * 4));
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(table + side * 4)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 
-    platform::write_u32(this + 0xF4, platform::read_u32(this + 0xE8));
-    platform::write_u32(this + 0x11C, platform::read_u32(crate::platform::rel(W99_F32_80B2C018)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).speed().x().to_bits()));
+    crate::game::layouts::DBaseActor::at(this as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(W99_F32_80B2C018))));
 
     let steps = (((platform::read_u32(this + 4) >> 8) & 0xF) as i32 + 1) as f32;
     write_f32(this + 0x668, read_f32(crate::platform::rel(W99_F32_80B2BFCC)) * steps);
@@ -169,8 +169,8 @@ pub unsafe fn fn_80a33dc0(this: usize) {
     call1(FN_8006CD90, this as u32);
     call1(FN_800955F0, this as u32);
 
-    let position = read_f32(this + 0xAC);
-    if platform::read_u8(this + 0x348) == 1 {
+    let position = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    if crate::game::layouts::DActor::at(this as usize).unk_348() == 1 {
         if position < read_f32(this + 0x670) + read_f32(this + 0x66C) {
             switch_state(this, crate::platform::rel(W99_STATE_80B70258));
         }
@@ -230,9 +230,9 @@ pub unsafe fn fn_80a33ef0(this: usize) {
 pub unsafe fn fn_80a33f90(this: usize) {
     fn_80a33ab0(read_f32(crate::platform::rel(W99_F32_80B2BF50)) as f64, this, crate::platform::rel(W99_STR_80B3D540));
     let zero = read_f32(crate::platform::rel(W99_F32_80B2BF50));
-    write_f32(this + 0xE8, zero);
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 }
 
 /// Runs the three holder steps without touching the actor.

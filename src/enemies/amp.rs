@@ -127,7 +127,7 @@ pub unsafe fn fn_80a1a300(this: usize) {
         (this + 0x584) as u32,
     );
     platform::write_u32(this + 0x71C, 0x78);
-    platform::write_u8(this + 0x38E, platform::read_u8(this + 0x38E) & 0xF7);
+    crate::game::layouts::DActor::at(this as usize).set_exec_stop_mask(crate::game::layouts::DActor::at(this as usize).exec_stop_mask() & 0xF7);
 }
 
 /// Per-frame step of the `0x1E` state: counts down `+0x71C` and leaves the

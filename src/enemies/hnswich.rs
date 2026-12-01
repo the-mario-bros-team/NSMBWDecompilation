@@ -628,7 +628,7 @@ pub unsafe fn fn_80a78a70(actor: usize) {
 pub unsafe fn fn_80a78700(this: usize) {
     // observed: the original keeps a second entry even though the body is a copy
     // of 0x80A786A0; the repo convention is one Rust body per entry.
-    platform::write_u8(this + 0x124, 0);
+    crate::game::layouts::DBaseActor::at(this as usize).set_draw_enabled(false);
     call1(W138_FN_8008C380, (this + 0x148) as u32);
     call1(W138_FN_8007F950, (this + 0x754) as u32);
 }

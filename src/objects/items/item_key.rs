@@ -50,7 +50,7 @@ pub unsafe fn fn_80696ea0(this: usize) {
             platform::read_u32(0x8042_9DD0),
             (platform::read_f32(this + 0x430) as i32 as u32) & 0xFFFF,
             ((-platform::read_f32(this + 0x434)) as i32 as u32) & 0xFFFF,
-            platform::read_u8(this + 0x38F) as u32
+            crate::game::layouts::DActor::at(this as usize).layer() as u32
         );
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_B3A0));
     }
@@ -86,15 +86,12 @@ pub unsafe fn fn_80696f70(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8006_CD40, this);
 
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(this + 0x102).wrapping_add(0x2000),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(0x2000)) as i16);
 
     let limit = platform::read_f32(crate::platform::rel(0x807C_9F90));
-    if platform::read_f32(this + 0xEC) <= limit {
-        platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_9FA4)));
-        platform::write_f32(this + 0xEC, limit);
+    if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= limit {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9FA4)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(limit);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_B3E0));
     }
 }

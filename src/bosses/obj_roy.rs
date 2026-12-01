@@ -39,13 +39,13 @@ pub unsafe fn fn_80719460(this: usize) {
     let x = platform::read_f32(crate::platform::rel(0x8082_FF10)) + scale * platform::read_f32(crate::platform::rel(0x8080_83D4) + index * 4);
     let y = platform::read_f32(crate::platform::rel(0x8082_FF14)) + scale * platform::read_f32(crate::platform::rel(0x8080_83E8));
     let z = platform::read_f32(crate::platform::rel(0x8082_FF18)) + platform::read_f32(crate::platform::rel(0x807C_CDF8));
-    platform::write_f32(this + 0xAC, x);
-    platform::write_f32(this + 0xB0, y);
-    platform::write_f32(this + 0xB4, z);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(y);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(z);
     let zero = platform::read_u32(crate::platform::rel(0x807C_CE00));
-    platform::write_u32(this + 0xE8, zero);
-    platform::write_u32(this + 0xEC, platform::read_u32(crate::platform::rel(0x8080_8404)));
-    platform::write_u32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x8080_8404))));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
     platform::write_u32(this + 0xA08, platform::read_u32(crate::platform::rel(0x807C_CE14)));
     abi_call4!(0x800D_8960, platform::read_u32(0x8042_A008), 0, 1, 0);
 
@@ -146,8 +146,8 @@ pub unsafe fn fn_807195a0(this: usize) {
         let limit = platform::read_f32(crate::platform::rel(0x8082_FF14))
             + platform::read_f32(crate::platform::rel(0x807C_CDFC))
                 * platform::read_f32(crate::platform::rel(0x8080_83EC) + index * 4);
-        if platform::read_f32(this + 0xB0) <= limit {
-            platform::write_f32(this + 0xB0, limit);
+        if crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= limit {
+            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(limit);
             vmethod0(this + 0x6A0, 0x10);
             platform::write_u32(this + 0x698, 0);
             platform::write_u32(this + 0x69C, 2);

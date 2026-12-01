@@ -68,15 +68,15 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
     fn_800630b0(this);
 
     // observed: 0x8042BAC4 = 1.0f, written to the scale triple.
-    write_f32(this + 0xDC, 1.0);
-    write_f32(this + 0xE0, 1.0);
-    write_f32(this + 0xE4, 1.0);
+    DBaseActor::at(this as usize).scale().set_x(1.0);
+    DBaseActor::at(this as usize).scale().set_y(1.0);
+    DBaseActor::at(this as usize).scale().set_z(1.0);
     // observed: 16.0f (0x8042BAC8) times the converted kind byte.
     let kind = (params >> 16) & 0xFF;
     write_f32(this + 0x644, 16.0 * kind as f32);
     // observed: the owning-player byte is `params & 3` in this copy (the
     // neighbouring dokan spawn uses `(params >> 12) & 3` instead).
-    platform::write_u8(this + 0x38D, (params & 3) as u8);
+    DActor::at(this as usize).set_unk_38d(((params & 3) as u8) as i8);
 
     // observed: the vtable is reloaded before every slot, in this order.
     for slot in [0xE4usize, 0xDC, 0xE0, 0xE8, 0xD8] {
@@ -87,7 +87,7 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
 
     platform::call1(W97_TRACK_RESET_8007F900, (this + 0x558) as u32);
 
-    let angle = platform::read_u16(this + 0x104) as i16;
+    let angle = (DBaseActor::at(this as usize).angle().z() as u16) as i16;
     platform::write_u16(this + 0x650, angle as u16);
     if mode == 2 {
         // observed: `addis +1` then `addi -0x8000`, i.e. `+0x8000` before the
@@ -112,12 +112,12 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
     );
 
     // observed: 0x8042BACC = 0.0f.
-    write_f32(this + 0xE8, 0.0);
-    write_f32(this + 0xEC, 0.0);
-    write_f32(this + 0xF0, 0.0);
-    write_f32(this + 0x54C, read_f32(this + 0xAC));
-    write_f32(this + 0x550, read_f32(this + 0xB0));
-    write_f32(this + 0x554, read_f32(this + 0xB4));
+    DBaseActor::at(this as usize).speed().set_x(0.0);
+    DBaseActor::at(this as usize).speed().set_y(0.0);
+    DBaseActor::at(this as usize).speed().set_z(0.0);
+    write_f32(this + 0x54C, DBaseActor::at(this as usize).pos().x());
+    write_f32(this + 0x550, DBaseActor::at(this as usize).pos().y());
+    write_f32(this + 0x554, DBaseActor::at(this as usize).pos().z());
 
     1
 }
@@ -369,15 +369,15 @@ pub unsafe fn fn_80063270(this: usize) -> u32 {
     let count = ((params >> 16) & 0xFF) as i32;
     let length = 16.0f32 * count as f32;
 
-    let heading = (platform::read_u16(this + 0x104) as i16).wrapping_add(0x4000);
+    let heading = ((DBaseActor::at(this as usize).angle().z() as u16) as i16).wrapping_add(0x4000);
     let angle = heading as f32 * platform::read_f32(F32_ANGLE_UNIT_8042BAD8_A);
     let cos = call_f64_E(FN_COS_80237C40_E, angle as f64) as f32;
     let sin = call_f64_E(FN_SIN_80237BD0_E, angle as f64) as f32;
 
     let half = 0.5f32 * length;
-    let pivot_x = platform::read_f32(this + 0xAC) - half * cos;
-    let pivot_y = platform::read_f32(this + 0xB0) - half * sin;
-    let z = platform::read_f32(this + 0xB4);
+    let pivot_x = DBaseActor::at(this as usize).pos().x() - half * cos;
+    let pivot_y = DBaseActor::at(this as usize).pos().y() - half * sin;
+    let z = DBaseActor::at(this as usize).pos().z();
 
     // 1. main model: `offset = length - 16.0`.
     let first = length - 16.0f32;
@@ -402,7 +402,7 @@ pub unsafe fn fn_80063270(this: usize) -> u32 {
             pivot_x + cos * (offset - half),
             pivot_y + sin * (offset - half),
             z,
-            platform::read_u16(this + 0x104),
+            (DBaseActor::at(this as usize).angle().z() as u16),
         );
         offset -= 16.0f32; // observed: 0x8042BAC8 = 16.0f
         part += 0x0C;

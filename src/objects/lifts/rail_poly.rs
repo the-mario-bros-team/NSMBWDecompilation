@@ -58,8 +58,8 @@ pub unsafe fn fn_80aef130(this: usize) {
     let way_x = read_i16(rec) as f32;
     let way_y = -(read_i16(rec + 2) as f32);
 
-    let dx = way_x - read_f32(this + 0xAC);
-    let dy = way_y - read_f32(this + 0xB0);
+    let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let dy = way_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
 
     // observed: `0x80B31258` is a `0.0` slot used as the third component.
     let mut v = crate::platform::GuestLocal::new( [dx, dy, 0.0f32]);
@@ -101,24 +101,24 @@ pub unsafe fn fn_80aef130(this: usize) {
         1.0e-4,
     );
 
-    let speed = read_f32(this + 0xE8);
-    let px = read_f32(this + 0xAC) + cos_pitch * sin_yaw * speed;
-    let py = read_f32(this + 0xB0) + sin_pitch * speed;
-    write_f32(this + 0xAC, px);
-    write_f32(this + 0xB0, py);
-    if platform::read_u8(this + 0x38F) == 0 {
-        write_f32(this + 0xB4, 0.0);
+    let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().x();
+    let px = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + cos_pitch * sin_yaw * speed;
+    let py = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + sin_pitch * speed;
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(px);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(py);
+    if crate::game::layouts::DActor::at(this as usize).layer() == 0 {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(0.0);
     }
 
     if px < way_x + 0.1 && way_x - 0.1 < px {
-        write_f32(this + 0xAC, way_x);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(way_x);
     }
     if py < way_y + 0.1 && way_y - 0.1 < py {
-        write_f32(this + 0xB0, way_y);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(way_y);
     }
 
-    let cx = read_f32(this + 0xAC);
-    let cy = read_f32(this + 0xB0);
+    let cx = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let cy = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     let inside_x = (v[0] >= 0.0 && way_x <= cx) || (v[0] <= 0.0 && cx <= way_x);
     let inside_y = (v[1] >= 0.0 && way_y <= cy) || (v[1] <= 0.0 && cy <= way_y);
     if inside_x && inside_y {

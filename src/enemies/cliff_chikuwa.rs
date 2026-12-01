@@ -32,11 +32,11 @@ use crate::game::enemies::*;
 /// skipped), and the two trailing stores reload `+0xDC` after the merge.
 pub unsafe fn fn_80a398c0(this: usize) {
     let ceiling = read_f32(crate::platform::rel(W136_DAT_80B2C268));
-    let value = read_f32(this + 0xDC) + read_f32(crate::platform::rel(W136_DAT_80B2C2A0));
-    write_f32(this + 0xDC, value);
+    let value = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(W136_DAT_80B2C2A0));
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(value);
 
     if ceiling <= value {
-        write_f32(this + 0xDC, ceiling);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(ceiling);
         let _ = call1(W136_FN_800DAE80, (this + 0x5B0) as u32);
         let vtable = platform::read_u32(this + 0x60) as usize;
         let _ = call2(
@@ -48,9 +48,9 @@ pub unsafe fn fn_80a398c0(this: usize) {
 
     // observed: the stream reloads `+0xDC` here, so both mirrors receive the
     // final (clamped or incremented) value.
-    let final_value = read_f32(this + 0xDC);
-    write_f32(this + 0xE0, final_value);
-    write_f32(this + 0xE4, final_value);
+    let final_value = crate::game::layouts::DBaseActor::at(this as usize).scale().x();
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(final_value);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(final_value);
 }
 
 // --- 128d.2 `0x80A39650` `brakesmoke` warning step ---------------------------
@@ -87,7 +87,7 @@ pub unsafe fn fn_80a39650(this: usize) {
     if fn_80a395a0(this) == 0 {
         platform::write_u32(this + 0x624, 0x10);
         platform::write_u32(this + 0x620, 0x5A);
-        platform::write_u16(this + 0x104, 0);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
         platform::write_u16(this + 0x628, 0);
         platform::write_u32(this + 0x61C, 0);
         call3_f64(
@@ -123,14 +123,11 @@ pub unsafe fn fn_80a39650(this: usize) {
         if platform::read_u32(W146_DAT_8042A200) & 2 != 0 {
             let side = platform::read_u32(this + 0x61C) ^ 1;
             platform::write_u32(this + 0x61C, side);
-            platform::write_u16(
-                this + 0x104,
-                platform::read_u16(crate::platform::rel(W146_DAT_80B2C28C) + side as usize * 2),
-            );
+            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((platform::read_u16(crate::platform::rel(W146_DAT_80B2C28C) + side as usize * 2)) as i16);
         }
         if platform::read_i32(this + 0x620) == 0 {
-            write_f32(this + 0x114, read_f32(crate::platform::rel(W146_F32_80B2C290)));
-            platform::write_u16(this + 0x104, 0);
+            crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(W146_F32_80B2C290)));
+            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
             platform::write_u32(this + 0x61C, 0);
             switch_state(this, crate::platform::rel(W146_STATE_80B70658));
         }
@@ -171,12 +168,12 @@ pub unsafe fn fn_80a397b0(this: usize) {
     call1(FN_800955F0, this as u32);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = platform::read_u32(this + 0xAC);
+    point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     write_f32(
         point.as_mut_ptr() as usize + 4,
-        read_f32(this + 0xB0) + read_f32(crate::platform::rel(W146_F32_80B2C298)),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(W146_F32_80B2C298)),
     );
-    point[2] = platform::read_u32(this + 0xB4);
+    point[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
     call3_f64(
         W146_FN_80097170,
         read_f32(crate::platform::rel(W146_F32_80B2C29C)) as f64,
@@ -186,12 +183,12 @@ pub unsafe fn fn_80a397b0(this: usize) {
 
     if call2(FN_80064F50, this as u32, 2) != 0 {
         let reset = read_f32(crate::platform::rel(W146_F32_80B2C26C));
-        write_f32(this + 0xDC, reset);
-        write_f32(this + 0xE0, reset);
-        write_f32(this + 0xE4, reset);
-        platform::write_u32(this + 0xAC, platform::read_u32(this + 0x610));
-        platform::write_u32(this + 0xB0, platform::read_u32(this + 0x614));
-        platform::write_u32(this + 0xB4, platform::read_u32(this + 0x618));
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(reset);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(reset);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(reset);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(platform::read_u32(this + 0x610)));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(this + 0x614)));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(this + 0x618)));
         call1(W146_FN_800DAED0, (this + 0x5B0) as u32);
         call3_f64(FN_80166EF0, reset as f64, (this + 0x584) as u32, 0);
         switch_state(this, crate::platform::rel(W146_STATE_80B70698));

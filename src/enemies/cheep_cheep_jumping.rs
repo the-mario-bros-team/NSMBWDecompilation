@@ -403,7 +403,7 @@ pub unsafe fn fn_80a99a10(actor: usize) {
 /// medium - every constant and store is literal; the role of the `+0x114`/
 /// `+0x118` words is `// inferred:` from the neighbouring hurt-scale bodies.
 pub unsafe fn fn_80a99360(this: usize) {
-    platform::write_u32(this + 0x114, platform::read_u32(crate::platform::rel(0x80B2_EF74)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_EF74))));
 
     let height = fn_80a98dc0() as f32;
     let mut scale = read_f32(crate::platform::rel(0x80B2_EF18));
@@ -415,12 +415,12 @@ pub unsafe fn fn_80a99360(this: usize) {
         scale = read_f32(crate::platform::rel(0x80B2_EEB0));
     }
 
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     // inferred: per-side signed brightness/tint byte indexed by the side.
     let tint = platform::read_u8(0x8042_C1A0 + side) as i8 as f32;
-    platform::write_u32(this + 0x118, platform::read_u32(crate::platform::rel(0x80B2_EF80)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_EF80))));
 
     let value = scale * tint;
-    write_f32(this + 0xE8, value);
-    write_f32(this + 0xF4, value);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(value);
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(value);
 }

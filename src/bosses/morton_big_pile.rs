@@ -30,5 +30,5 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80a18e30(this: usize) {
     call1(W132_FN_8008C380, (this + 0x148) as u32);
     call1(W132_FN_8008C380, (this + 0x5F0) as u32);
-    platform::write_u32(this + 0x10C, platform::read_u32(crate::platform::rel(W133_DAT_80B2B498)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(W133_DAT_80B2B498))));
 }

@@ -417,7 +417,7 @@ pub unsafe fn fn_80609370(this: usize) -> u32 {
         // observed: `lwzu r12,0x208(r3)` makes r3 = this+0x208 for the call.
         vmethod0(this + 0x208, 0x10);
         // observed: vtable word is at +0x78 while the receiver is +0x70.
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = crate::game::layouts::DBaseActor::at(this as usize).actor_link_owner() as usize;
         let update = platform::read_u32(vtable + 0x10) as usize;
         abi_call1!(update, this + 0x70);
     }
@@ -526,11 +526,11 @@ pub unsafe fn fn_806098e0(this: usize) {
 /// high - the `+0xF4` test, the `+0x78` vtable slot `0x14` receiver/profile
 /// pair (`this+0x70`, `0x807D2A6C`) and every bound address are literal.
 pub unsafe fn fn_80609260(this: usize) -> bool {
-    if platform::read_u32(this + 0xF4) == 0 {
+    if crate::game::layouts::DBaseActor::at(this as usize).speed_target().x().to_bits() == 0 {
         return false;
     }
     // observed: vtable word at +0x78, receiver at +0x70.
-    let vtable = platform::read_u32(this + 0x78) as usize;
+    let vtable = crate::game::layouts::DBaseActor::at(this as usize).actor_link_owner() as usize;
     let load_layout = platform::read_u32(vtable + 0x14) as usize;
     abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807D_2A6Cu32), 0);
 

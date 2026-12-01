@@ -505,10 +505,10 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
     abi_call1!(0x8004_3CA0, this);
 
     let colour = platform::read_f32(crate::platform::rel(0x807C_B510));
-    platform::write_f32(this + 0xDC, colour);
-    platform::write_f32(this + 0xE0, colour);
-    platform::write_f32(this + 0xE4, colour);
-    platform::write_u16(this + 0x104, 0);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(colour);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(colour);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(colour);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
     platform::write_u8(this + 0x430, 0xFF);
 
     let height = if tall {
@@ -545,9 +545,9 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
     // float 0x8042BB08, added to both upper bounds.
     let lift = platform::read_f32(0x8042_BB08);
     let zero = platform::read_f32(crate::platform::rel(0x807C_B51C));
-    platform::write_f32(this + 0x320, zero);
-    platform::write_f32(this + 0x324, zero);
-    platform::write_f32(this + 0x340, platform::read_f32(crate::platform::rel(0x807C_B528)) + lift);
-    platform::write_f32(this + 0x344, platform::read_f32(crate::platform::rel(0x807C_B52C)) + lift);
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(zero);
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(zero);
+    crate::game::layouts::DActor::at(this as usize).set_unk_340(platform::read_f32(crate::platform::rel(0x807C_B528)) + lift);
+    crate::game::layouts::DActor::at(this as usize).set_unk_344(platform::read_f32(crate::platform::rel(0x807C_B52C)) + lift);
     1
 }

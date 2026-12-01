@@ -54,7 +54,7 @@ pub unsafe fn fn_8074bb00(this: usize) {
     let x = fn_8074b8d0(this);
     let mut point = crate::platform::GuestLocal::new( [
         x,
-        platform::read_f32(this + 0xB0),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_E618)),
     ]);
     let played = abi_call5!(0x8006_4610, 0x86, 0, point.as_mut_ptr() as u32, 0, 0);

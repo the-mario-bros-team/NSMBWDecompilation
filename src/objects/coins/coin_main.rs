@@ -49,7 +49,7 @@ pub unsafe fn fn_800275f0(this: usize) {
     // observed: both lookups re-read the same two words from the stack buffer.
     let x = position[0];
     let y = position[1];
-    let selector = platform::read_u8(this + 0x38F) as u32;
+    let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
     let flag_word = call_2f_1u(FN_80070BA0, x, y, selector);
     let cell_word = call_2f_1u(FN_80070BF0, x, y, selector);
 
@@ -131,8 +131,8 @@ pub unsafe fn fn_80027a70(this: usize) -> u32 {
 /// and a fixed world height, matching the wave-203 burst emitters.
 pub unsafe fn fn_80027d00(this: usize) {
     let mut position = crate::platform::GuestLocal::new([
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0) + platform::read_f32(F32_SDA2_7D1C),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(F32_SDA2_7D1C),
         platform::read_f32(F32_SDA2_7D00),
     ]);
     let position_ptr = position.as_mut_ptr() as usize;

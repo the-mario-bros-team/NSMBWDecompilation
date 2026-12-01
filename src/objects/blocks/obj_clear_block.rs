@@ -48,8 +48,8 @@ pub unsafe fn fn_80708070(this: usize) {
     let radius = platform::read_f32(crate::platform::rel(0x807C_C778)); // 8.0
     let blocked = call_f32x2_u32(
         0x8007_0BA0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         0,
     );
     if blocked != 0
@@ -62,8 +62,8 @@ pub unsafe fn fn_80708070(this: usize) {
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
     let base = record.as_mut_ptr() as usize;
-    platform::write_f32(base, platform::read_f32(this + 0xAC) - radius);
-    platform::write_f32(base + 4, radius + platform::read_f32(this + 0xB0));
+    platform::write_f32(base, crate::game::layouts::DBaseActor::at(this as usize).pos().x() - radius);
+    platform::write_f32(base + 4, radius + crate::game::layouts::DBaseActor::at(this as usize).pos().y());
     platform::write_u32(base + 8, 2);
     platform::write_u32(base + 0xC, 0);
     platform::write_u8(base + 0x10, 2);

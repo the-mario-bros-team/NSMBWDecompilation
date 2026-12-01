@@ -104,10 +104,7 @@ pub unsafe fn fn_8071d500(this: usize) {
                     platform::write_u8(this + 0x1A59A, 1);
                     // observed: the base is the BSS float at 0x8082FFE4; the
                     // addend word at 0x80809628 is zero.
-                    platform::write_f32(
-                        this + 0xB0,
-                        platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)),
-                    );
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
                     platform::write_f32(this + 0x1A498, platform::read_f32(crate::platform::rel(0x8080_9670)));
                     platform::write_f32(this + 0x1A48C, call_f32_0(0x800B_30C0));
                     platform::write_f32(
@@ -297,17 +294,14 @@ pub unsafe fn fn_8071e130(this: usize) {
                 );
         }
 
-        platform::write_f32(
-            this + 0xB0,
-            fn_8065c210(
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
                 platform::read_f32(crate::platform::rel(0x8080_9658)),
                 this + 0xB0,
                 (target.as_ptr() as *const f32) as usize,
-            ),
-        );
+            ));
         let cam = platform::read_u32(0x8042_9E00) as usize;
         let floor = platform::read_f32(cam + 0x3C) - platform::read_f32(cam + 0x44);
-        if platform::read_f32(crate::platform::rel(0x8080_9634)) + platform::read_f32(this + 0xB0) < floor
+        if platform::read_f32(crate::platform::rel(0x8080_9634)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < floor
             && platform::read_i32(this + 0x1A488) >= *next
         {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0000));
@@ -325,17 +319,14 @@ pub unsafe fn fn_8071e130(this: usize) {
                 );
         }
 
-        platform::write_f32(
-            this + 0xB0,
-            fn_8065c210(
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
                 platform::read_f32(crate::platform::rel(0x8080_9658)),
                 this + 0xB0,
                 (target.as_ptr() as *const f32) as usize,
-            ),
-        );
+            ));
         let cam = platform::read_u32(0x8042_9E00) as usize;
         let floor = platform::read_f32(cam + 0x3C) - platform::read_f32(cam + 0x44);
-        if platform::read_f32(crate::platform::rel(0x8080_9634)) + platform::read_f32(this + 0xB0) < floor
+        if platform::read_f32(crate::platform::rel(0x8080_9634)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < floor
             && lo + platform::read_i32(crate::platform::rel(0x8080_9640)) <= platform::read_i32(this + 0x1A488)
         {
             platform::write_u8(this + 0x1ACCC, 0);
@@ -400,7 +391,7 @@ pub unsafe fn fn_8071dcc0(this: usize) {
             call_f32x2_u32x2(
                 0x8007_8410,
                 cam_y + cam_x * t,
-                platform::read_f32(this + 0xB0),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
                 platform::read_u32(0x8042_9DD0),
                 0x1Cu32,
             );
@@ -417,7 +408,7 @@ pub unsafe fn fn_8071dcc0(this: usize) {
         }
         let height =
             platform::read_f32(crate::platform::rel(0x8082_FFE4)) + c0 + weight * (c216 + c8);
-        platform::write_f32(this + 0xB0, height);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(height);
 
         let y = call_f32_0(0x800B_30E0);
         let x = call_f32_0(0x800B_30C0);
@@ -462,14 +453,11 @@ pub unsafe fn fn_8071dcc0(this: usize) {
             let mut dst = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x8082_FFE4))
                 + platform::read_f32(crate::platform::rel(0x8080_9628))
                 + target);
-            platform::write_f32(
-                this + 0xB0,
-                fn_8065c210(
+            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
                     platform::read_f32(crate::platform::rel(0x8080_96A4)),
                     this + 0xB0,
                     (dst.as_mut_ptr() as *mut f32) as usize,
-                ),
-            );
+                ));
 
             if platform::read_u32(this + 0x1A488) >= limit {
                 vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_00C0));
@@ -505,10 +493,7 @@ pub unsafe fn fn_8071dcc0(this: usize) {
 /// treated as the argument-less random-float helper because the loop does not
 /// reload `r3` before its `bl`.
 pub unsafe fn fn_8071dbf0(this: usize) {
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
 
     let state = platform::read_u32(0x8042_9E00) as usize;
     let base = platform::read_f32(state + 0x38);
@@ -518,7 +503,7 @@ pub unsafe fn fn_8071dbf0(this: usize) {
         call_f32x2_u32x2(
             0x8007_8410,
             base + spread * draw,
-            platform::read_f32(this + 0xB0),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             platform::read_u32(0x8042_9DD0),
             0x1C,
         );
@@ -563,12 +548,9 @@ pub unsafe fn fn_8071dbf0(this: usize) {
 /// sound block reproduces the [`play_worldmap_sound`] body argument for
 /// argument (`0x80199390(sound, 0x554, this[0], dst, 0)`).
 pub unsafe fn fn_8071e060(this: usize) {
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(crate::platform::rel(0x8082_FFE4))
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4))
             + platform::read_f32(crate::platform::rel(0x8080_9628))
-            + platform::read_f32(crate::platform::rel(0x8080_963C)),
-    );
+            + platform::read_f32(crate::platform::rel(0x8080_963C)));
     platform::write_u32(this + 0x1AC98, platform::read_u32(crate::platform::rel(0x8080_964C)));
     play_worldmap_sound(this, 0x554);
     platform::write_i32(this + 0x1A488, -1);

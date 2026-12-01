@@ -317,7 +317,7 @@ pub unsafe fn fn_80afdac0(this: usize) {
     let offset = platform::read_u32(this + 0x608) as i32 as f32;
     let y_target = 8.0 + read_f32(player + 0xB0) + 16.0 * offset;
 
-    if read_f32(this + 0xB0) < y_target {
+    if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < y_target {
         if platform::read_u32(this + 0x5D8) == 0 {
             let index = platform::read_u32(this + 0x5D4) as i32;
             if index >= 0 {
@@ -338,7 +338,7 @@ pub unsafe fn fn_80afdac0(this: usize) {
                 );
             }
         }
-        write_f32(this + 0xB0, y_target);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(y_target);
         platform::write_u32(this + 0x5D8, 1);
     } else {
         // observed: bit 0 of `+0x608` selects the bank direction.
@@ -351,7 +351,7 @@ pub unsafe fn fn_80afdac0(this: usize) {
         platform::write_u16(this + 0x5CA, bank as u16);
         let sway = w141_sin16(bank as u16 as f32 * (1.0 / 256.0));
         let x = read_i16(this + 0x5CC) as f32 + 3072.0 * sway;
-        platform::write_u16(this + 0x102, x as i32 as i16 as u16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((x as i32 as i16 as u16) as i16);
     }
 
     if arrived != 0 && platform::read_u32(this + 0x5D8) != 0 {
@@ -391,14 +391,14 @@ pub unsafe fn fn_80afdac0(this: usize) {
 pub unsafe fn fn_80afd910(this: usize) {
     let player = w141_current_player();
     let delta = call1_ret_f32(crate::platform::rel(W141_FN_80AFD170), this as u32);
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + delta);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + delta);
     let _ = call1(W141_FN_8006CDE0, this as u32);
     let _ = call1(W141_FN_800955F0, this as u32);
 
     let offset = platform::read_u32(this + 0x608) as i32 as f32;
     let y_target = 8.0 + read_f32(player + 0xB0) + 16.0 * offset;
-    if read_f32(this + 0xB0) < y_target {
-        write_f32(this + 0xB0, y_target);
+    if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < y_target {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(y_target);
     }
 
     // observed: `player+0x52C` is doubled for the `i16` table; a non-zero
@@ -427,7 +427,7 @@ pub unsafe fn fn_80afd910(this: usize) {
 
     let sway = w141_sin16(bank as u16 as f32 * (1.0 / 256.0));
     let x = read_i16(this + 0x5CC) as f32 + 1536.0 * sway;
-    platform::write_u16(this + 0x102, x as i32 as i16 as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((x as i32 as i16 as u16) as i16);
 }
 
 // --- 125b. `0x80AFDD50` sanbo lean/pitch step --------------------------------
@@ -468,7 +468,7 @@ pub unsafe fn fn_80afdd50(this: usize) {
         + read_f32(child + 0xB0)
         + read_f32(crate::platform::rel(W143_F32_80B317F0))
             * (platform::read_u32(this + 0x608) as i32 as f32);
-    write_f32(this + 0xB0, height);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(height);
 
     let index = platform::read_u32(child + 0x52C) as usize;
     let mode = platform::read_u32(this + 0x604);
@@ -485,5 +485,5 @@ pub unsafe fn fn_80afdd50(this: usize) {
     let angle = (spin as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B317C8));
     let pitch = (read_i16(this + 0x5CC) as f32)
         + read_f32(crate::platform::rel(W143_F32_80B317F4)) * w141_sin16(angle);
-    platform::write_u16(this + 0x102, pitch as i32 as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((pitch as i32 as u16) as i16);
 }

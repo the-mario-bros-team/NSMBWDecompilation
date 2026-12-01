@@ -48,11 +48,11 @@ pub unsafe fn fn_80a16410(this: usize) {
     }
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-    position[0] = read_f32(this + 0xAC).to_bits();
-    position[1] = (read_f32(this + 0xB0)
+    position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    position[1] = (crate::game::layouts::DBaseActor::at(this as usize).pos().y()
         + read_f32(crate::platform::rel(W68_TABLE_80B2B1B8) + brick as usize * 4))
     .to_bits();
-    position[2] = read_f32(this + 0xB4).to_bits();
+    position[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
 
     if brick == 9 {
         if call2(W68_FN_800223C0, this as u32, 0) != 0 {

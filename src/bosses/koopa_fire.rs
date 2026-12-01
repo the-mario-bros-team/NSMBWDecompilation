@@ -69,11 +69,11 @@ pub unsafe fn fn_806bbb90(this: usize) {
 
         // observed: f1 = sample[1] - [+0xB0], f2 = sample[0] - [+0xAC]; the
         // sibling 0x806B9800 feeds the same (y, x) order to 0x801611C0.
-        let delta_y = sample[1] - platform::read_f32(this + 0xB0);
-        let delta_x = sample[0] - platform::read_f32(this + 0xAC);
+        let delta_y = sample[1] - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+        let delta_x = sample[0] - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
         let aim = call_f32x2(0x8016_11C0, delta_y, delta_x) as u16 as i16;
 
-        let mut angle = crate::platform::GuestLocal::new( platform::read_u16(this + 0x104).wrapping_add(0x4000));
+        let mut angle = crate::platform::GuestLocal::new( (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16).wrapping_add(0x4000));
         // observed: 0x8015F4F0 reads `*(i16*)r3`, compares it with the target
         // in r4 and steps it by at most r5, writing the result in place.
         abi_call3!(
@@ -93,12 +93,12 @@ pub unsafe fn fn_806bbb90(this: usize) {
             crate::platform::rel(0x807F_6678) + (platform::read_u32(this + 4) & 0xF) as usize * 4,
         );
 
-        platform::write_f32(this + 0xEC, scale * sine);
-        platform::write_f32(this + 0xE8, scale * cosine);
-        platform::write_f32(this + 0xF0, platform::read_f32(crate::platform::rel(0x807C_ACB0)));
-        platform::write_u16(this + 0x100, 0);
-        platform::write_u16(this + 0x102, 0);
-        platform::write_u16(this + 0x104, angle.wrapping_sub(0x4000));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(scale * sine);
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(scale * cosine);
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_ACB0)));
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle.wrapping_sub(0x4000)) as i16);
     }
 
     // observed: the tail call is `(**(this+0x60+0xF0))(this)`.

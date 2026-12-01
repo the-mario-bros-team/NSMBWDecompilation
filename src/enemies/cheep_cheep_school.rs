@@ -48,14 +48,14 @@ pub unsafe fn fn_80aeb450(this: usize) {
     let state = platform::read_u32(this + 0x810);
     let wave = read_i16(this + 0x830).wrapping_add(0x100);
     platform::write_u16(this + 0x830, wave as u16);
-    write_f32(this + 0x7D0, read_f32(this + 0xB0));
+    write_f32(this + 0x7D0, crate::game::layouts::DBaseActor::at(this as usize).pos().y());
 
     let n = platform::read_u32(this + 0x818) as i32;
     if n < 1 {
         return;
     }
     let theta = (wave as u16) as f32 * read_f32(crate::platform::rel(W142_TABLE_80B31150) + 0x68);
-    let y = read_f32(this + 0xB0);
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     let amp_base = crate::platform::rel(W142_TABLE_80B31150) + 0x0C;
     let half = read_f32(crate::platform::rel(W142_TABLE_80B31150) + 0x64);
     let zero = read_f32(crate::platform::rel(W142_TABLE_80B31150) + 0x60);

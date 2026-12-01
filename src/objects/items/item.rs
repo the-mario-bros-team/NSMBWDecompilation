@@ -3251,24 +3251,18 @@ pub unsafe fn fn_80a87030(this: usize) {
         if platform::read_u32(this + 0xDA0) != 0 {
             let level = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FEC4)
                 - read_f32(crate::platform::rel(W146_F32_80B2E58C));
-            if level >= read_f32(this + 0xB0) {
-                write_f32(this + 0xEC, zero);
-                write_f32(this + 0xE8, zero);
-                write_f32(
-                    this + 0xAC,
-                    read_f32(this + 0xAC)
-                        + read_f32(platform::read_u32(DAT_8042A100) as usize + 0x8C0),
-                );
+            if level >= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+                crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x()
+                        + read_f32(platform::read_u32(DAT_8042A100) as usize + 0x8C0));
                 // observed: the `qr3` load at `0x80A870F8` is one unsigned
                 // halfword (`GQR3 = 0x00050005`, `W = 1`, `I = 3`), so
                 // `psq_l f1,0(r4),1,qr3` is `f1 = (f32)*(u16 *)r4`.
                 let angle = platform::read_u16(this + 0xDF0);
                 let phase = angle as f32 * read_f32(crate::platform::rel(W146_F32_80B2E6A4));
                 let amplitude = read_f32(crate::platform::rel(W146_F32_80B2E5C0));
-                write_f32(
-                    this + 0xB0,
-                    (level - amplitude) + amplitude * w141_sin16(phase),
-                );
+                crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((level - amplitude) + amplitude * w141_sin16(phase));
                 platform::write_u16(this + 0xDF0, angle.wrapping_add(0x400));
             }
         } else {
@@ -3277,8 +3271,8 @@ pub unsafe fn fn_80a87030(this: usize) {
             if flags & 1 != 0 {
                 armed = true;
                 platform::write_u8(this + 0xDF3, 1);
-                write_f32(this + 0xEC, zero);
-                write_f32(this + 0xE8, zero);
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
                 if platform::read_u32(this + 0xE04) != 0
                     || platform::read_u8(this + 0xDF4) == 0
                 {
@@ -3288,7 +3282,7 @@ pub unsafe fn fn_80a87030(this: usize) {
             }
             platform::write_u32(this + 0xE04, 0);
             if flags & 2 != 0 {
-                write_f32(this + 0xEC, read_f32(crate::platform::rel(W146_F32_80B2E5E8)));
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W146_F32_80B2E5E8)));
             }
             if read_i16(this + 0xDCA) == 14 && armed {
                 if platform::read_i32(this + 0xD6C) != 0 {
@@ -3311,12 +3305,12 @@ pub unsafe fn fn_80a87030(this: usize) {
     }
 
     if platform::read_u32(this + 0xDA0) == 0 {
-        write_f32(this + 0xB4, fn_80a85d20(this));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(fn_80a85d20(this));
     }
 
     if platform::read_i32(this + 0xD94) == 3 {
         if platform::read_i32(this + 0xD9C) == 0 {
-            if read_f32(this + 0xEC) <= zero {
+            if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= zero {
                 fn_80a85ef0(this);
                 platform::write_i32(this + 0xD94, 1);
             }
@@ -3389,9 +3383,9 @@ pub unsafe fn fn_80a88bc0(this: usize) {
     let unit = read_f32(crate::platform::rel(0x80B2_E6A4));
     let y_offset = read_f32(crate::platform::rel(0x80B2_E5AC));
     let z_offset = read_f32(crate::platform::rel(0x80B2_E6F0));
-    let origin_x = read_f32(this + 0xAC);
-    let origin_y = read_f32(this + 0xB0);
-    let origin_z = read_f32(this + 0xB4);
+    let origin_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let origin_y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+    let origin_z = crate::game::layouts::DBaseActor::at(this as usize).pos().z();
 
     for i in 0..10usize {
         // observed: the same halfword is staged twice (once per trig call).

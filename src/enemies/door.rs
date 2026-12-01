@@ -148,9 +148,9 @@ pub unsafe fn fn_8002ac00(key: u32) {
 /// `This`'s `+0x5BC` is a plain word copy of `source[+0x00]`, not a float.
 pub unsafe fn fn_8002ac40(this: usize, source: usize) {
     platform::write_u32(this + 0x5BC, platform::read_u32(source));
-    let x = read_f32(this + 0xAC) - read_f32(source + 0xAC);
-    let y = read_f32(this + 0xB0) - read_f32(source + 0xB0);
-    let z = read_f32(this + 0xB4) - read_f32(source + 0xB4);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(source + 0xAC);
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(source + 0xB0);
+    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z() - read_f32(source + 0xB4);
     write_f32(this + 0x5C0, x);
     write_f32(this + 0x5C4, y);
     write_f32(this + 0x5C8, z);
@@ -207,7 +207,7 @@ pub unsafe fn fn_8002ac90(this: usize, reference: usize) {
     // observed: `lha`/`sth` pair, so the angle stays a 16-bit quantity.
     let phase = platform::read_u16(reference + 0x104).wrapping_add(0x4000);
     let bias = platform::read_u16(this + 0x5D8);
-    platform::write_u16(this + 0x104, phase.wrapping_add(bias));
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((phase.wrapping_add(bias)) as i16);
 
     let argument = phase as f32 * platform::read_f32(F32_SDA2_7CB8_A);
     let cosine = call_f32_f32_a(FN_80237C40_A, argument);
@@ -215,10 +215,10 @@ pub unsafe fn fn_8002ac90(this: usize, reference: usize) {
 
     let dx = read_f32(this + 0x5C0);
     let dy = read_f32(this + 0x5C4);
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
-    write_f32(this + 0xAC, x + (dx * cosine - dy * sine));
-    write_f32(this + 0xB0, y + (dx * sine + dy * cosine));
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x + (dx * cosine - dy * sine));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(y + (dx * sine + dy * cosine));
 }
 
 /// Resolves the reference actor and orbits around it.
@@ -423,14 +423,14 @@ pub unsafe fn fn_8002b110(this: usize) -> u32 {
 /// the normaliser's in-place result is what reaches `0x801c0bd0`.
 pub unsafe fn fn_8002b180(this: usize) {
     let mut position = crate::platform::GuestLocal::new([
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new([
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     let position_ptr = position.as_mut_ptr() as usize;
     let angles_ptr = angles.as_mut_ptr() as usize;

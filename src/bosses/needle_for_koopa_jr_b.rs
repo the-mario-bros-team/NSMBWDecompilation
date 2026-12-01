@@ -328,12 +328,12 @@ pub unsafe fn fn_807005c0(this: usize) {
 
     // 3. pre-computed row geometry. The `0x43300000`/`xoris 0x8000` idiom at
     // 0x80700654 is the inline literal 3.0, not a parameter.
-    let base_x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
+    let base_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z();
     let top = platform::read_f32(crate::platform::rel(0x807C_C4D0)) + (y - platform::read_f32(crate::platform::rel(0x807C_C4D4)));
     let step = platform::read_f32(crate::platform::rel(0x807C_C4D8)) / 3.0;
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let node_x = base_x
         + (platform::read_u8(0x8042_C1A0 + side) as i8 as f32)
             * platform::read_f32(crate::platform::rel(0x807C_C4AC));
@@ -422,17 +422,17 @@ pub unsafe fn fn_807003c0(this: usize) {
     let divisor = steps.max(platform::read_f32(crate::platform::rel(0x807C_C4C0)));
     let step_y = platform::read_f32(crate::platform::rel(0x807C_C4D8)) / divisor;
     let base_y = platform::read_f32(crate::platform::rel(0x807C_C4D0))
-        + (platform::read_f32(this + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_C4D4)));
+        + (crate::game::layouts::DBaseActor::at(this as usize).pos().y() - platform::read_f32(crate::platform::rel(0x807C_C4D4)));
 
     for index in 0..4u32 {
         // observed: `lbz 0x348(r31)` then `lbzx` into the 0x8042C1A0 table and
         // `extsb`, converted with the signed magic into a single.
-        let character = platform::read_u8(this + 0x348);
+        let character = crate::game::layouts::DActor::at(this as usize).unk_348();
         let lane = platform::read_u8(0x8042_C1A0 + character as usize) as i8 as f32;
         let position = crate::platform::GuestLocal::new( [
-            platform::read_f32(this + 0xAC) + lane * platform::read_f32(crate::platform::rel(0x807C_C4AC)),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x() + lane * platform::read_f32(crate::platform::rel(0x807C_C4AC)),
             base_y + step_y * index as f32,
-            platform::read_f32(this + 0xB4),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
         ]);
         let mut flags = crate::platform::GuestLocal::new( [0u16; 3]);
         if character == 1 {
@@ -498,13 +498,13 @@ pub unsafe fn fn_807003c0(this: usize) {
 pub unsafe fn fn_80700320(this: usize) {
     // observed: `0x800955F0` is the shared actor step; Ghidra loses its `this`.
     abi_call1!(0x8009_55F0, this);
-    let row = platform::read_u8(this + 0x348) as usize;
+    let row = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     // observed: 2^52 magic conversion of the signed character table byte.
     let sign = platform::read_u8(0x8042_C1A0 + row) as i8 as f32;
-    let delta = platform::read_f32(this + 0xAC) - platform::read_f32(this + 0x8F0);
+    let delta = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - platform::read_f32(this + 0x8F0);
     if sign * delta > 0.0 {
         let target = platform::read_f32(this + 0x8F0);
-        platform::write_f32(this + 0xAC, target);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(target);
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_F110));
     }
 }

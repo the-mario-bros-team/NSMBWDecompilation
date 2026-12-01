@@ -53,16 +53,16 @@ pub unsafe fn fn_80683200(this: usize) {
     abi_call1!(crate::platform::rel(0x8068_30D0), this);
 
     let step = platform::read_u16(this + 0xAB2) as i16;
-    if platform::read_u8(this + 0x348) == 0 {
-        let yaw = platform::read_u16(this + 0x104) as i16;
-        platform::write_u16(this + 0x104, yaw.wrapping_add(step) as u16);
+    if crate::game::layouts::DActor::at(this as usize).unk_348() == 0 {
+        let yaw = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((yaw.wrapping_add(step) as u16) as i16);
         for off in [0xAB4usize, 0xAB6, 0xAB8] {
             let value = platform::read_u16(this + off) as i16;
             platform::write_u16(this + off, value.wrapping_add(step) as u16);
         }
     } else {
-        let yaw = platform::read_u16(this + 0x104) as i16;
-        platform::write_u16(this + 0x104, yaw.wrapping_sub(step) as u16);
+        let yaw = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((yaw.wrapping_sub(step) as u16) as i16);
         for off in [0xAB4usize, 0xAB6, 0xAB8] {
             let value = platform::read_u16(this + off) as i16;
             platform::write_u16(this + off, value.wrapping_sub(step) as u16);
@@ -71,7 +71,7 @@ pub unsafe fn fn_80683200(this: usize) {
 
     let radius = platform::read_f32(crate::platform::rel(0x807C_9754)); // 400.0
     let zero = platform::read_f32(crate::platform::rel(0x807C_9758)); // 0.0
-    let angle = (platform::read_u16(this + 0x104) as i16 as i32 + 0x3EE3) as u32;
+    let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32 + 0x3EE3) as u32;
     let node = this + 0x92C;
     call_f32x5_u32x2(
         0x800D_B7D0,

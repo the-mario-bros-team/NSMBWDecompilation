@@ -81,8 +81,5 @@ pub unsafe fn fn_80751c90(this: usize) {
     let sine = f32_of_f32(0x8023_7BD0, radians);
 
     let camera = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(camera + 0x8FEC4) + platform::read_f32(crate::platform::rel(0x807C_E7A4)) * sine,
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(camera + 0x8FEC4) + platform::read_f32(crate::platform::rel(0x807C_E7A4)) * sine);
 }

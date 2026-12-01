@@ -186,7 +186,7 @@ pub unsafe fn fn_80a0e450(this: usize) {
     let player = call1(W132_FN_8005F900, index) as usize;
 
     let player_y = read_f32(player + 0xB0);
-    let mut best = (player_y - read_f32(this + 0xB0)).abs();
+    let mut best = (player_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y()).abs();
     write_f32(this + 0x5E8, best);
 
     // observed: the `+0x3C0` slot of the player's class vtable (`+0x60`) is
@@ -284,13 +284,13 @@ pub unsafe fn fn_80a0e580(this: usize) {
     }
 
     // 2. orbit around the player.
-    platform::write_u16(this + 0x102, read_i16(this + 0x102).wrapping_add(0x400) as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((read_i16(this + 0x102).wrapping_add(0x400) as u16) as i16);
     let orbit = read_i16(this + 0x612).wrapping_add(0x400);
     platform::write_u16(this + 0x612, orbit as u16);
     let a = w142_qr3_u16(this + 0x612) * read_f32(crate::platform::rel(W142_F32_80B2AD64));
-    write_f32(this + 0xAC, px + read_f32(crate::platform::rel(W142_F32_80B2AD68)) * w141_cos16(a));
-    write_f32(this + 0xB0, py + read_f32(this + 0x5E8));
-    write_f32(this + 0xB4, pz + read_f32(crate::platform::rel(W142_F32_80B2AD68)) * w141_sin16(a));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(px + read_f32(crate::platform::rel(W142_F32_80B2AD68)) * w141_cos16(a));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(py + read_f32(this + 0x5E8));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(pz + read_f32(crate::platform::rel(W142_F32_80B2AD68)) * w141_sin16(a));
 
     // 3. contact mode, pad bookkeeping and the touch cue.
     let scratch = call1(W142_FN_80057CC0, player as u32);
@@ -302,7 +302,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
         1
     };
     let _ = call1(W142_FN_80057C40, player as u32);
-    let mut pos = crate::platform::GuestLocal::new( [read_f32(this + 0xAC), read_f32(this + 0xB0), read_f32(this + 0xB4)]);
+    let mut pos = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(this as usize).pos().x(), crate::game::layouts::DBaseActor::at(this as usize).pos().y(), crate::game::layouts::DBaseActor::at(this as usize).pos().z()]);
     call2(FN_8006A4B0, pos.as_mut_ptr() as u32, (this + 0xAC) as u32);
     let _ = call5(
         FN_80198660,
@@ -357,7 +357,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
     }
 
     // 5. side byte, pose push and release.
-    platform::write_u8(this + 0x348, if read_f32(this + 0xAC) >= px { 0 } else { 1 });
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(if crate::game::layouts::DBaseActor::at(this as usize).pos().x() >= px { 0 } else { 1 });
     fn_80a0dcc0(this, player);
     if flags == 2 {
         let anim = call2(

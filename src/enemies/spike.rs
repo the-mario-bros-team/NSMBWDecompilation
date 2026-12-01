@@ -521,12 +521,12 @@ pub unsafe fn fn_80a5eb00(this: usize) {
     fn_80a5d9d0(this);
 
     if call1(0x8007_2BC0, (this + 0x1EC) as u32) != 0 {
-        platform::write_u32(this + 0xEC, platform::read_u32(crate::platform::rel(0x80B2_D19C)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_D19C))));
         if call2_f64(0x8016_90E0, read_f32(crate::platform::rel(0x80B2_D204)) as f64, (this + 0x584) as u32) != 0 {
             let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
             let base = point.as_mut_ptr() as usize;
             platform::write_u32(base, platform::read_u32(this + 0x63C));
-            platform::write_u32(base + 4, platform::read_u32(this + 0xB0));
+            platform::write_u32(base + 4, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
             platform::write_u32(base + 8, platform::read_u32(this + 0x644));
             fn_80a5e2c0(read_f32(crate::platform::rel(0x80B2_D198)) as f64, this, base);
         } else if call2_f64(0x8016_90E0, read_f32(crate::platform::rel(0x80B2_D208)) as f64, (this + 0x584) as u32) != 0
@@ -621,13 +621,13 @@ pub unsafe fn fn_80a5e590(this: usize) {
     );
 
     let zero = read_f32(crate::platform::rel(DAT_80B2D19C));
-    write_f32(this + 0xE8, zero);
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 
     let first = (call1(FN_800B2EE0, 60) as i32).wrapping_add(12);
     platform::write_u32(this + 0x638, first as u32);
     let second = (call1(FN_800B2EE0, 60) as i32).wrapping_add(90);
     platform::write_u32(this + 0x5FC, second as u32);
-    platform::write_u32(this + 0x360, 1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
 }

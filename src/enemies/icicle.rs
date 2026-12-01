@@ -170,16 +170,16 @@ pub unsafe fn fn_80a7ea40(actor: usize) {
 /// inferred.
 pub unsafe fn fn_80a7eb60(this: usize) {
     let ceiling = read_f32(crate::platform::rel(W133_DAT_80B2E248));
-    let mut ramp = read_f32(this + 0xDC) + read_f32(crate::platform::rel(W133_DAT_80B2E284));
+    let mut ramp = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(W133_DAT_80B2E284));
 
     // observed: `fcmpo` + `cror 2,1,2` + `bne` is the NaN-safe `>= 1.0` test.
     if ramp >= ceiling {
         w130_state_call(this, crate::platform::rel(W133_TOKEN_80B732F8));
         ramp = ceiling;
     }
-    write_f32(this + 0xDC, ramp);
-    write_f32(this + 0xE0, ramp);
-    write_f32(this + 0xE4, ramp);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(ramp);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(ramp);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(ramp);
 
     call1(crate::platform::rel(W133_FN_80A7E630), this as u32);
 

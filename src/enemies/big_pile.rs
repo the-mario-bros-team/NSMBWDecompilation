@@ -219,14 +219,14 @@ pub unsafe fn fn_8001fa70(this: usize) {
 /// angle order; the virtual slot's role and the sprite records are inferred.
 pub unsafe fn fn_8001fd40(this: usize) {
     let mut position = crate::platform::GuestLocal::new([
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new([
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     let position_ptr = position.as_mut_ptr() as usize;
     let angles_ptr = angles.as_mut_ptr() as usize;
@@ -473,8 +473,8 @@ pub unsafe fn fn_80020100(this: usize) -> u32 {
 
         if (platform::read_u32(this + 4) >> 0x10) & 1 != 0 {
             let mut spark = crate::platform::GuestLocal::new([
-                read_f32(this + 0xAC),
-                read_f32(this + 0xB0),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
                 read_f32(F32_SDA2_7E14),
             ]);
             let spark_ptr = spark.as_mut_ptr() as usize;
@@ -528,11 +528,11 @@ pub unsafe fn fn_80020100(this: usize) -> u32 {
 
     if selector == 1 {
         // observed: `lha`/`sth`, so the angle at `+0x102` is signed.
-        let angle = platform::read_u16(this + 0x102) as i16;
-        platform::write_u16(this + 0x102, angle.wrapping_add(amount) as u16);
+        let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((angle.wrapping_add(amount) as u16) as i16);
     } else if selector == 3 {
-        let angle = platform::read_u16(this + 0x102) as i16;
-        platform::write_u16(this + 0x102, angle.wrapping_sub(amount) as u16);
+        let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((angle.wrapping_sub(amount) as u16) as i16);
     }
 
     platform::call1(vtable_method(this, 0x60, 0x290), p32(this));

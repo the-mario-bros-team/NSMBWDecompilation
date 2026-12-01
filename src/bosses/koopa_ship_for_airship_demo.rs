@@ -416,12 +416,12 @@ pub unsafe fn fn_806bf080(this: usize) -> u32 {
         0.0,
     ]);
 
-    platform::write_f32(this + 0x474, platform::read_f32(this + 0xAC));
-    platform::write_f32(this + 0x478, platform::read_f32(this + 0xB0));
-    platform::write_f32(this + 0x47C, platform::read_f32(this + 0xB4));
-    platform::write_f32(this + 0xDC, one);
-    platform::write_f32(this + 0xE0, one);
-    platform::write_f32(this + 0xE4, one);
+    platform::write_f32(this + 0x474, crate::game::layouts::DBaseActor::at(this as usize).pos().x());
+    platform::write_f32(this + 0x478, crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+    platform::write_f32(this + 0x47C, crate::game::layouts::DBaseActor::at(this as usize).pos().z());
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(one);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(one);
 
     abi_call6!(
         0x8007_FB10,
@@ -429,7 +429,7 @@ pub unsafe fn fn_806bf080(this: usize) -> u32 {
         this,
         block.as_mut_ptr().add(3) as u32,
         3u32,
-        platform::read_u8(this + 0x38F),
+        crate::game::layouts::DActor::at(this as usize).layer(),
         block.as_mut_ptr() as u32
     );
     abi_call1!(0x8007_F900, this + 0x480);

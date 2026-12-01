@@ -307,10 +307,10 @@ pub unsafe fn fn_806da520(this: usize) {
     if rate != 0.0 {
         let mut out = crate::platform::GuestLocal::new( [0u8; 8]);
         let mut cue = crate::platform::GuestLocal::new( [
-            platform::read_f32(this + 0xAC)
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x()
                 + platform::read_f32(crate::platform::rel(0x807C_B88C)) * platform::read_f32(this + 0x5A4),
-            platform::read_f32(this + 0xB0),
-            platform::read_f32(this + 0xB4),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
         ]);
         abi_call2!(0x8006_A4B0, out.as_mut_ptr(), cue.as_mut_ptr());
         abi_call5!(
@@ -342,9 +342,9 @@ pub unsafe fn fn_806da520(this: usize) {
                     // are overwritten two instructions later; kept for fidelity.
                     platform::write_f32(this + 0x530, x);
                     platform::write_f32(this + 0x534, y);
-                    platform::write_f32(this + 0x530, x - platform::read_f32(this + 0xAC));
-                    platform::write_f32(this + 0x534, y - platform::read_f32(this + 0xB0));
-                    platform::write_f32(this + 0x538, z - platform::read_f32(this + 0xB4));
+                    platform::write_f32(this + 0x530, x - crate::game::layouts::DBaseActor::at(this as usize).pos().x());
+                    platform::write_f32(this + 0x534, y - crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+                    platform::write_f32(this + 0x538, z - crate::game::layouts::DBaseActor::at(this as usize).pos().z());
                     platform::write_u8(this + 0x5BD, slot as u8);
                     break;
                 }

@@ -140,9 +140,9 @@ pub unsafe fn fn_80a0b910(this: usize) {
 pub unsafe fn fn_80a0ba80(this: usize) {
     let gate = call5_f64x2(
         W98_FN_800709C0,
-        read_f32(this + 0xAC) as f64,
-        (read_f32(crate::platform::rel(W98_DAT_80B2AC30)) + read_f32(this + 0xB0)) as f64,
-        platform::read_u8(this + 0x38F) as u32,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
+        (read_f32(crate::platform::rel(W98_DAT_80B2AC30)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y()) as f64,
+        crate::game::layouts::DActor::at(this as usize).layer() as u32,
         platform::read_u8(platform::read_u8(this + 0x391) as usize + W98_DAT_8042BB18) as u32,
         0x859,
     );
@@ -172,7 +172,7 @@ pub unsafe fn fn_80a0ba80(this: usize) {
         } else {
             0
         };
-        platform::write_u8(this + 0x348, side);
+        crate::game::layouts::DActor::at(this as usize).set_unk_348(side);
         let index = w89_class_slot(target, 0x6C) as usize;
         platform::write_u8(this + 0x74C, platform::read_u8(index));
         switch_state(this, crate::platform::rel(W98_STATE_80B6EC98));
@@ -267,7 +267,7 @@ pub unsafe fn fn_80a0bbe0(this: usize) {
             0,
         );
     }
-    platform::write_u32(this + 0x360, 1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
 }
 
 /// Starts the dive: binds the `eye_fall` clip, plays sound `0x1F0` and turns
@@ -344,8 +344,8 @@ pub unsafe fn fn_80a0bef0(this: usize) {
         read_f32(crate::platform::rel(W98_DAT_80B2AC38)) as f64,
         (this + 0x6DC) as u32,
     );
-    platform::write_u16(this + 0x102, 0x8000);
-    platform::write_u32(this + 0x118, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC90)));
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0x8000 as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC90))));
 }
 
 /// Per-frame dive handler: spins the heading, catches players below, and
@@ -382,18 +382,15 @@ pub unsafe fn fn_80a0bfe0(this: usize) {
     call1(W98_FN_8006CE70, this as u32);
     call1(W98_FN_8006CD40, this as u32);
 
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let delta = read_i16(W98_TBL_8042C1A8 + side * 2).wrapping_mul(4);
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(this + 0x102).wrapping_add(delta as u16),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(delta as u16)) as i16);
 
     let slot = platform::read_u8(this + 0x74C) as i8;
     if slot >= 0 {
         let target = call1(W98_FN_8005F900, (slot as i32) as u32) as usize;
         if target != 0
-            && read_f32(this + 0xB0) - read_f32(target + 0xB0) <= read_f32(crate::platform::rel(W98_DAT_80B2AC94))
+            && crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(target + 0xB0) <= read_f32(crate::platform::rel(W98_DAT_80B2AC94))
         {
             switch_state(this, crate::platform::rel(W98_STATE_80B6ECD8));
             return;
@@ -402,15 +399,15 @@ pub unsafe fn fn_80a0bfe0(this: usize) {
 
     let ground = call4_f64x2(
         W98_FN_80075270,
-        read_f32(this + 0xAC) as f64,
-        (read_f32(this + 0xB0) - read_f32(crate::platform::rel(W98_DAT_80B2AC98))) as f64,
-        platform::read_u8(this + 0x38F) as u32,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
+        (crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(crate::platform::rel(W98_DAT_80B2AC98))) as f64,
+        crate::game::layouts::DActor::at(this as usize).layer() as u32,
         0,
     );
     if ground == 0 {
         let bound = read_f32(crate::platform::rel(W98_DAT_80B2AC98))
             + (read_f32(W98_DAT_80429E00 + 0x3C) - read_f32(W98_DAT_80429E00 + 0x44));
-        if read_f32(this + 0xB0) <= bound {
+        if crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= bound {
             switch_state(this, crate::platform::rel(W98_STATE_80B6ECD8));
         }
     } else {
@@ -490,24 +487,18 @@ pub unsafe fn fn_80a0c160(this: usize) {
     }
 
     let side = fn_80a0b770(this) as u8;
-    platform::write_u8(this + 0x348, side);
-    platform::write_u32(
-        this + 0xF4,
-        platform::read_u32(crate::platform::rel(W98_DAT_80B2AC00) + side as usize * 4),
-    );
-    write_f32(this + 0x118, read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
-    platform::write_u16(this + 0x100, 0x4000);
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(crate::platform::rel(W98_DAT_80B2AC08) + side as usize * 2),
-    );
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(side);
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC00) + side as usize * 4)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0x4000) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(W98_DAT_80B2AC08) + side as usize * 2)) as i16);
     write_f32(this + 0x168, read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
-    platform::write_u32(this + 0xEC, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC90)));
-    write_f32(this + 0xD0, read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
-    write_f32(this + 0xD4, read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
-    write_f32(this + 0xD8, read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
-    platform::write_u32(this + 0x114, platform::read_u32(crate::platform::rel(W98_DAT_80B2AC9C)));
-    platform::write_u32(this + 0x11C, platform::read_u32(crate::platform::rel(W98_DAT_80B2ACA0)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC90))));
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC9C))));
+    crate::game::layouts::DBaseActor::at(this as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2ACA0))));
 
     let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
     call2(
@@ -562,12 +553,12 @@ pub unsafe fn fn_80a0c2d0(this: usize) {
     call1(W98_FN_8006CD40, this as u32);
 
     let angle = read_i16(this + 0x100).wrapping_sub(0x400);
-    platform::write_u16(this + 0x100, angle as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
     if angle < 0 {
-        platform::write_u16(this + 0x100, 0);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
     }
 
-    if read_i16(this + 0x100) != 0 || read_f32(this + 0xEC) != read_f32(crate::platform::rel(W98_DAT_80B2AC38)) {
+    if read_i16(this + 0x100) != 0 || crate::game::layouts::DBaseActor::at(this as usize).speed().y() != read_f32(crate::platform::rel(W98_DAT_80B2AC38)) {
         return;
     }
 
@@ -595,7 +586,7 @@ pub unsafe fn fn_80a0c2d0(this: usize) {
             };
         }
     }
-    if side != platform::read_u8(this + 0x348) {
+    if side != crate::game::layouts::DActor::at(this as usize).unk_348() {
         switch_state(this, crate::platform::rel(W98_STATE_80B6ED18));
     }
 }
@@ -656,9 +647,9 @@ pub unsafe fn fn_80a0bd20(this: usize) {
     );
     let probe = call5_f64x2(
         W130_FN_800709C0,
-        read_f32(this + 0xAC) as f64,
-        (read_f32(this + 0xB0) + read_f32(crate::platform::rel(W130_DAT_80B2AC30))) as f64,
-        platform::read_u8(this + 0x38F) as u32,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
+        (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(W130_DAT_80B2AC30))) as f64,
+        crate::game::layouts::DActor::at(this as usize).layer() as u32,
         direction as u32,
         0x859,
     );
@@ -676,13 +667,13 @@ pub unsafe fn fn_80a0bd20(this: usize) {
         let _ = call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x718) as u32);
     }
 
-    let state = platform::read_u32(this + 0x360);
+    let state = crate::game::layouts::DActor::at(this as usize).unk_360();
     if state == 1 {
         // 0x80A0BDDC: first try to latch the found object.
         let found = call2(crate::platform::rel(W130_FN_80A0B8A0), this as u32, 0) as usize;
         if found != 0 {
             platform::write_u32(this + 0x75C, platform::read_u32(found));
-            platform::write_u32(this + 0x360, 2);
+            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
             return;
         }
         let mut offset = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -705,7 +696,7 @@ pub unsafe fn fn_80a0bd20(this: usize) {
             return;
         }
         platform::write_u8(this + 0x74C, platform::read_u8(other + 0x74C));
-        platform::write_u8(this + 0x348, call1(crate::platform::rel(W130_FN_80A0B770), this as u32) as u8);
+        crate::game::layouts::DActor::at(this as usize).set_unk_348(call1(crate::platform::rel(W130_FN_80A0B770), this as u32) as u8);
         w130_state_call(this, crate::platform::rel(W130_TOKEN_80B6EC98));
     }
 }

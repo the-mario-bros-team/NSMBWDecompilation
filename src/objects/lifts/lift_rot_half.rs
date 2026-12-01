@@ -393,14 +393,14 @@ pub unsafe fn fn_80abab50(this: usize) {
     let child_heading = read_i16(child + 0x104);
     platform::write_u16(this + 0x5FE, child_heading as u16);
     let heading = child_heading.wrapping_add(read_i16(this + 0x5FC));
-    platform::write_u16(this + 0x104, heading as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((heading as u16) as i16);
 
     let radius = read_f32(this + 0x5F8);
     let angle = (heading as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FFA0));
     let cos = w141_cos16(angle);
     let sin = w141_sin16(angle);
-    write_f32(this + 0xAC, read_f32(this + 0x5E4) + radius * cos);
-    write_f32(this + 0xB0, read_f32(this + 0x5E8) + radius * sin);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x5E4) + radius * cos);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0x5E8) + radius * sin);
 
     let _ = call1(crate::platform::rel(W143_FN_80ABA950), this as u32);
     platform::write_u16(this + 0x5C4, heading.wrapping_add(0x4000) as u16);

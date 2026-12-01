@@ -45,9 +45,9 @@ pub unsafe fn fn_80a442d0(this: usize) {
     // observed: `rlwinm r0,r3,0,31,31` + `bne` is the bit-0 test.
     if (gate & 1) == 0 {
         let mut pos = crate::platform::GuestLocal::new( [
-            read_f32(this + 0xAC),
-            read_f32(this + 0xB0) + read_f32(crate::platform::rel(W134_DAT_80B2C72C)),
-            read_f32(this + 0xB4),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(W134_DAT_80B2C72C)),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
         ]);
         let emit =
             platform::read_u32(platform::read_u32(this + 0x8D0) as usize + 0xA0) as usize;

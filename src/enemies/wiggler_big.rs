@@ -32,9 +32,9 @@ use crate::game::enemies::*;
 /// table's per-segment meaning is inferred from its use.
 pub unsafe fn fn_80a107b0(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(EN85_FLOAT_80B2AD90));
-    platform::write_u32(this + 0xE8, zero);
-    platform::write_u32(this + 0xEC, zero);
-    platform::write_u32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
 
     fn_80a10730(this);
 
@@ -114,30 +114,30 @@ pub unsafe fn fn_80a10880(this: usize) {
 
     // observed: `lbz r0,0x348` / `lfsx f1,r4,r0` on 0x80B35230 / `stfs f1,0xE8`
     // then, on a zero slot result, `lfs f0,0xC8(r31)` (0.5) / `fmuls` / `stfs`.
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let speed = read_f32(crate::platform::rel(W156_F32_80B35230) + side * 4);
-    write_f32(this + 0xE8, speed);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
     if slot_result == 0 {
-        write_f32(this + 0xE8, speed * read_f32(crate::platform::rel(W156_F32_80B2AE58)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed * read_f32(crate::platform::rel(W156_F32_80B2AE58)));
     }
 
     let _ = call1(FN_8006CDE0, this as u32);
     let _ = call1(FN_800955F0, this as u32);
     // observed: `bl 0x80072BC0` / `cmpwi r3,0` / `beq` skip.
     if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(W156_F32_80B2AD90)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W156_F32_80B2AD90)));
     }
     // observed: `bl 0x8006FA40` / `cmpwi r3,0` / `beq` skip; then
     // `xori r0,r0,1` / `stb`.
     if call2(FN_8006FA40, (this + 0x1EC) as u32, 0) != 0 {
-        let flipped = platform::read_u8(this + 0x348) ^ 1;
-        platform::write_u8(this + 0x348, flipped);
+        let flipped = crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1;
+        crate::game::layouts::DActor::at(this as usize).set_unk_348(flipped);
     }
 
     // observed: three `lfs`/`stfs` pairs copying +0xAC/B0/B4 to +0x5C4/5C8/5CC.
-    platform::write_u32(this + 0x5C4, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x5C8, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x5CC, platform::read_u32(this + 0xB4));
+    platform::write_u32(this + 0x5C4, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
+    platform::write_u32(this + 0x5C8, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
+    platform::write_u32(this + 0x5CC, crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
     let _ = call1(crate::platform::rel(W156_FN_80A10410), this as u32);
 
     // observed: `lwz r3,0x92C` then `lfs f3,0(r3)` / `lfs f2,0x1C(r3)` /
@@ -148,7 +148,7 @@ pub unsafe fn fn_80a10880(this: usize) {
     let mut angle = w156_call_ff(FN_801611C0, dy, dx) as u16 as i16;
     // observed: `lbz r0,0x348` / `cmpli r0,1` / `bne` skip / `subfic r0,r4,-0x8000`
     // / `extsh r4,r0`.
-    if platform::read_u8(this + 0x348) == 1 {
+    if crate::game::layouts::DActor::at(this as usize).unk_348() == 1 {
         angle = (angle as i32).wrapping_neg().wrapping_sub(0x8000) as i16;
     }
     let _ = call2(W156_FN_800B7510, (this + 0x544) as u32, angle as i32 as u32);
@@ -157,9 +157,9 @@ pub unsafe fn fn_80a10880(this: usize) {
     // as the probe output seed.
     platform::write_u8(this + 0x934, platform::read_u8(this + 0x935));
     let mut probe = crate::platform::GuestLocal::new( read_f32(crate::platform::rel(W156_F32_80B2AD90)));
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0) + read_f32(crate::platform::rel(W156_F32_80B2AE5C));
-    let layer = platform::read_u8(this + 0x38F) as u32;
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(W156_F32_80B2AE5C));
+    let layer = crate::game::layouts::DActor::at(this as usize).layer() as u32;
     // observed: `bl 0x80075270` / `cmpwi r3,0` / `beq`.
     if w156_call_ffuu(FN_80075270, x, y, layer, ((probe.as_mut_ptr() as *mut f32)) as u32) == 0 {
         platform::write_u8(this + 0x935, 0);
@@ -188,7 +188,7 @@ pub unsafe fn fn_80a10880(this: usize) {
         // observed: `lwz r3,-0x6118(r3=0x80430000)` / `addi r4,r1,0x3C` /
         // `rlwinm r0,r0,16,0,15` / `ori r5,r0,6` / `li r6,-1` / `addi r7,r1,0x30`.
         let scene = platform::read_u32(W156_PTR_80429EE8);
-        let packed = ((platform::read_u8(this + 0x38F) as u32) << 16) | 6;
+        let packed = ((crate::game::layouts::DActor::at(this as usize).layer() as u32) << 16) | 6;
         let _ = call5(
             W156_FN_800929F0,
             scene,

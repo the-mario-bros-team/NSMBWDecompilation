@@ -42,7 +42,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the seven source words, the two bytes and all ten stores are literal.
 pub unsafe fn fn_8009ec30(this: usize, other: usize) {
-    let variant = read_u8(this + 0x348);
+    let variant = crate::game::layouts::DActor::at(this as usize).unk_348();
     let vtable = read_u32(other + 0x60) as usize;
     let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let kind = read_u8(kind_ptr);
@@ -91,7 +91,7 @@ pub unsafe fn fn_8009ec30(this: usize, other: usize) {
 /// medium - every statement is literal; the meaning of the `0x8042BB18` bytes
 /// is unknown.
 pub unsafe fn fn_8009ed10(this: usize) {
-    let slot = read_u8(this + 0x38D) as i8 as i32 as u32;
+    let slot = (crate::game::layouts::DActor::at(this as usize).unk_38d() as u8) as i8 as i32 as u32;
     let player = platform::call1(0x8005_F900, slot) as usize;
     let mode = if read_u8(player + 0x1035) == 1 { 0 } else { 1 };
     write_u8(this + 0x391, mode);

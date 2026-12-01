@@ -335,9 +335,9 @@ pub unsafe fn fn_800c07b0(this: usize) {
     let heading = angles[2] as i16;
     let zero = read_f32(W106_F_6880);
     let mut point = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xE0) + read_f32(this + 0xF8),
-        read_f32(this + 0xE4) + read_f32(this + 0xFC),
-        read_f32(this + 0xE8) + read_f32(this + 0x100),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
+        crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + 0x100),
     ]);
     fn_800c0570(this, point.as_mut_ptr() as usize, 0, heading);
     let translate = [zero, zero, zero];
@@ -345,18 +345,18 @@ pub unsafe fn fn_800c07b0(this: usize) {
 
     if read_f32(this + 0x124) != read_f32(W106_F_6868) {
         let mut second = crate::platform::GuestLocal::new( [
-            read_f32(this + 0xEC) + read_f32(this + 0xF8),
-            read_f32(this + 0xF0) + read_f32(this + 0xFC),
-            read_f32(this + 0xF4) + read_f32(this + 0x100),
+            crate::game::layouts::DBaseActor::at(this as usize).speed().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
+            crate::game::layouts::DBaseActor::at(this as usize).speed().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
+            crate::game::layouts::DBaseActor::at(this as usize).speed_target().x() + read_f32(this + 0x100),
         ]);
         let offset = [zero, zero, read_f32(this + 0x124)];
         w106_bind_model(this, 0x60, &mut second, angles, &offset);
     }
 
     let mut third = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xE0) + read_f32(this + 0xF8),
-        read_f32(this + 0xE4) + read_f32(this + 0xFC),
-        read_f32(this + 0xE8) + read_f32(this + 0x100),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
+        crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + 0x100),
     ]);
     fn_800c0570(this, third.as_mut_ptr() as usize, 1, heading);
     if read_i32(this + 300) == 1 {

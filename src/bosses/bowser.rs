@@ -1657,11 +1657,11 @@ pub unsafe fn fn_80c27400(value: usize, low: usize, high: usize) -> i32 {
 /// calls the same helper with its embedded sub-object.
 pub unsafe fn fn_80c21770(this: usize) -> usize {
     platform::call1(0x802D_7AA0, this as u32);
-    platform::write_u32(this + 0x114, 0);
-    platform::write_u32(this + 0x118, 0);
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(0));
+    crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(0));
     platform::write_u8(this + 0x11C, 0);
     platform::write_u8(this + 0x11D, 0);
-    platform::write_u32(this + 0x120, 0);
+    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(0);
     platform::write_u32(this + 0x124, 0);
     platform::write_u32(this, 0x8031_0ED8);
     this
@@ -1694,12 +1694,12 @@ pub unsafe fn fn_80c21770(this: usize) -> usize {
 /// high - the helper argument and every store are literal.
 pub unsafe fn fn_80c217d0(this: usize) -> usize {
     platform::call1(0x802D_7AA0, (this + 0x18) as u32);
-    platform::write_u32(this + 0x12C, 0);
+    crate::game::layouts::DActor::at(this as usize).set_unk_12c(0);
     platform::write_u32(this + 0x130, 0);
     platform::write_u8(this + 0x134, 0);
     platform::write_u8(this + 0x135, 0);
-    platform::write_u32(this + 0x138, 0);
-    platform::write_u32(this + 0x13C, 0);
+    crate::game::layouts::DActor::at(this as usize).set_unk_138(0);
+    crate::game::layouts::DActor::at(this as usize).set_unk_13c(0);
     platform::write_u32(this + 0x18, 0x8031_0ED8);
     this
 }
@@ -2010,27 +2010,27 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
 
     // observed: 1.75 at 0x80C613D8 and 0.0 at 0x80C57CE8.
     let scale = platform::read_f32(crate::platform::rel(0x80C6_13D8));
-    platform::write_f32(this + 0xDC, scale);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(scale);
     let side = platform::read_u8(0x8042_C1A1) as i8 as i32;
     let base = platform::read_f32(crate::platform::rel(0x80C5_7CE8));
-    platform::write_f32(this + 0xE0, scale);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(scale);
     // observed: 1500.0 at 0x80C57CEC and 32.0 at 0x80C613E4.
     let motion_word = platform::read_u32(crate::platform::rel(0x80C5_7CEC));
     let lift = platform::read_f32(crate::platform::rel(0x80C6_13E4));
-    platform::write_f32(this + 0xE4, scale);
-    platform::write_f32(this + 0xD0, base);
-    platform::write_f32(this + 0xD4, (lift as f64 * scale as f64) as f32);
-    platform::write_f32(this + 0xD8, base);
-    platform::write_u8(this + 0x348, 1);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(scale);
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(base);
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y((lift as f64 * scale as f64) as f32);
+    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(base);
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(1);
 
     // observed: the signed halfword 0x3000 at 0x80C613E0 scaled by the
     // direction byte at 0x8042C1A1; the same expression is translated in
     // fn_80c27980.
     let heading = (read_i16(crate::platform::rel(0x80C6_13E0)) as i32 * side) as i16;
-    platform::write_u16(this + 0x100, 0);
-    platform::write_u16(this + 0x104, 0);
-    platform::write_u16(this + 0x102, heading as u16);
-    platform::write_u32(this + 0xB4, motion_word);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((heading as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(motion_word));
     platform::write_f32(this + 0x758, base);
     platform::write_f32(this + 0x764, base);
     platform::write_f32(this + 0x75C, base);
@@ -2058,7 +2058,7 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
         let child = array + offset;
         platform::call3(0x8008_C3E0, child as u32, this as u32, crate::platform::rel(0x80C6_10F4));
         platform::write_u8(child + 0x9E, 1);
-        platform::write_u8(child + 0xA0, platform::read_u8(this + 0x38F));
+        platform::write_u8(child + 0xA0, crate::game::layouts::DActor::at(this as usize).layer());
         platform::write_f32(child + 0x1C, base);
         platform::write_f32(child + 0x20, base);
 
@@ -2086,8 +2086,8 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
     // (0x80C57CF0) and then scaled by +0xDC or +0xE0.
     let bias = read_f64(crate::platform::rel(0x80C5_7CF8));
     let unit = platform::read_f32(crate::platform::rel(0x80C5_7CF0));
-    let scale_x = platform::read_f32(this + 0xDC);
-    let scale_y = platform::read_f32(this + 0xE0);
+    let scale_x = crate::game::layouts::DBaseActor::at(this as usize).scale().x();
+    let scale_y = crate::game::layouts::DBaseActor::at(this as usize).scale().y();
 
     let left = (unit * ((int_to_double(platform::read_u32(crate::platform::rel(0x80C6_111C)), bias) as f32) / unit)
         * scale_x) as i32;
@@ -2116,13 +2116,13 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
     );
 
     // observed: 0.0 at 0x80C57CE8 and 0.0 at 0x80C613E8/0x80C613EC.
-    platform::write_f32(this + 0x320, platform::read_f32(crate::platform::rel(0x80C5_7CE8)));
-    platform::write_f32(this + 0x324, platform::read_f32(crate::platform::rel(0x80C5_7CE8)));
-    platform::write_f32(this + 0x318, platform::read_f32(crate::platform::rel(0x80C6_13E8)) * scale_x);
-    platform::write_f32(this + 0x31C, platform::read_f32(crate::platform::rel(0x80C6_13EC)) * scale_y);
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(platform::read_f32(crate::platform::rel(0x80C5_7CE8)));
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(platform::read_f32(crate::platform::rel(0x80C5_7CE8)));
+    crate::game::layouts::DActor::at(this as usize).visible_size().set_x(platform::read_f32(crate::platform::rel(0x80C6_13E8)) * scale_x);
+    crate::game::layouts::DActor::at(this as usize).visible_size().set_y(platform::read_f32(crate::platform::rel(0x80C6_13EC)) * scale_y);
 
     platform::write_u8(this + 0x700, 1);
-    platform::write_u8(this + 0x36D, 0);
+    crate::game::layouts::DActor::at(this as usize).set_unk_36d(0);
     platform::write_u32(this + 0x77C, 0);
     platform::write_u16(this + 0x744, 0);
     platform::write_u8(this + 0x746, 0);

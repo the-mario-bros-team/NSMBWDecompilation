@@ -638,13 +638,13 @@ pub unsafe fn fn_80685150(this: usize) {
         platform::read_f32(second_link + 0x670)
     } - base;
 
-    let velocity = (platform::read_f32(this + 0xEC)
+    let velocity = (crate::game::layouts::DBaseActor::at(this as usize).speed().y()
         + platform::read_f32(this + 0x678)
         + (target - platform::read_f32(this + 0x66C)) * platform::read_f32(crate::platform::rel(0x807C_9810))
         + (platform::read_f32(crate::platform::rel(0x807C_9860)) + first + second)
             * platform::read_f32(crate::platform::rel(0x807C_9814)))
         * platform::read_f32(crate::platform::rel(0x807C_9818));
-    platform::write_f32(this + 0xEC, velocity);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(velocity);
 
     let mut next = base + velocity;
     let low = target + platform::read_f32(crate::platform::rel(0x807C_9828));

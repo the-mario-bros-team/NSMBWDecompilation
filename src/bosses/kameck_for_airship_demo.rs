@@ -333,17 +333,14 @@ pub unsafe fn fn_806aab90(this: usize) {
     // observed: fmuls f0,f0,f1 with f0 = 16.0 and f1 = the magic-converted 2.0.
     let rise = platform::read_f32(crate::platform::rel(0x807C_A524)) * 2.0;
 
-    platform::write_f32(this + 0xAC, platform::read_f32(this + 0x6B0));
-    platform::write_f32(this + 0xB4, platform::read_f32(this + 0x6B8));
-    platform::write_f32(this + 0xB0, platform::read_f32(this + 0x6B4) + rise);
-    platform::write_u32(this + 0x360, 1);
-    platform::write_u8(this + 0x348, 1);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(this + 0x6B0));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(this + 0x6B8));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6B4) + rise);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(1);
     // observed: lbz at 0x8042C1A1 + extsb, then sth.
-    platform::write_u16(
-        this + 0x102,
-        (platform::read_u8(0x8042_C1A1) as i8 as i32) as u16,
-    );
-    platform::write_u8(this + 0x124, 1);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((platform::read_u8(0x8042_C1A1) as i8 as i32) as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).set_draw_enabled(true);
 
     fn_806a9f50(this);
 
@@ -375,14 +372,14 @@ pub unsafe fn fn_806aab90(this: usize) {
     platform::write_u16(this + 0x6BC, 25);
     call_f32_u32x2(0x800E_81C0, one, (this + 0x6C8) as u32, 2);
 
-    platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_A54C)));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_A54C)));
     let flat = platform::read_f32(crate::platform::rel(0x807C_A4F0));
-    platform::write_f32(this + 0xDC, flat);
-    platform::write_f32(this + 0xE0, flat);
-    platform::write_f32(this + 0xE4, flat);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(flat);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(flat);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(flat);
     let lift = platform::read_f32(crate::platform::rel(0x807C_A530))
         + platform::read_f32(crate::platform::rel(0x807C_A534)) * platform::read_f32(crate::platform::rel(0x807C_A510));
-    platform::write_f32(this + 0xAC, platform::read_f32(this + 0x6B0) + lift);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(this + 0x6B0) + lift);
 }
 
 /// Seeds the rider's three effect entries and its vertical timer.
@@ -444,12 +441,9 @@ pub unsafe fn fn_806a9f50(this: usize) {
     );
 
     // observed: fneg then `fdivs f0,f1,f0` on the 0.5/480.0/32.0/35.0 words.
-    platform::write_f32(
-        this + 0xE8,
-        -(platform::read_f32(crate::platform::rel(0x807C_A530))
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-(platform::read_f32(crate::platform::rel(0x807C_A530))
             + platform::read_f32(crate::platform::rel(0x807C_A534)) * platform::read_f32(crate::platform::rel(0x807C_A510)))
-            / platform::read_f32(crate::platform::rel(0x807C_A518)),
-    );
+            / platform::read_f32(crate::platform::rel(0x807C_A518)));
 }
 
 /// Re-seeds the rider's three effect entries from the live flight state.
@@ -518,5 +512,5 @@ pub unsafe fn fn_806aa040(this: usize) {
         (this + 0x6C8) as u32,
     );
 
-    platform::write_f32(this + 0xE8, platform::read_f32(crate::platform::rel(0x807C_A504)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_A504)));
 }

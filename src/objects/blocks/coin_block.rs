@@ -130,7 +130,7 @@ pub unsafe fn fn_800369d0(this: usize) {
             platform::read_u32(SDA_BASE - 0x58B0),
             x,
             y,
-            platform::read_u8(this + 0x38F) as u32,
+            crate::game::layouts::DActor::at(this as usize).layer() as u32,
         );
         if platform::read_u32(this + 0x718) == 8 {
             fn_80036930(this);
@@ -272,11 +272,11 @@ pub unsafe fn fn_80036ab0(this: usize) {
         let eight = platform::read_f32(F32_SDA2_7AF8_B);
         platform::write_f32(
             base,
-            (platform::read_f32(this + 0xAC) - eight) + platform::read_f32(this + 0x624),
+            (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - eight) + platform::read_f32(this + 0x624),
         );
         platform::write_f32(
             base + 4,
-            (eight + platform::read_f32(this + 0xB0)) + platform::read_f32(this + 0x628),
+            (eight + crate::game::layouts::DBaseActor::at(this as usize).pos().y()) + platform::read_f32(this + 0x628),
         );
         platform::write_u8(base + 8, platform::read_u8(this + 0x68D));
         platform::write_u8(base + 9, 1);
@@ -499,7 +499,7 @@ pub unsafe fn fn_80036e20(this: usize) {
             fn_80036c90(
                 this,
                 platform::read_u32(this + 0x690),
-                platform::read_u8(this + 0x38F) as u32,
+                crate::game::layouts::DActor::at(this as usize).layer() as u32,
             );
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
@@ -520,7 +520,7 @@ pub unsafe fn fn_80036e20(this: usize) {
             fn_80036d40(
                 this,
                 platform::read_u32(this + 0x690),
-                platform::read_u8(this + 0x38F) as u32,
+                crate::game::layouts::DActor::at(this as usize).layer() as u32,
             );
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
@@ -543,7 +543,7 @@ pub unsafe fn fn_80036e20(this: usize) {
             fn_80036d40(
                 this,
                 platform::read_u32(this + 0x690),
-                platform::read_u8(this + 0x38F) as u32,
+                crate::game::layouts::DActor::at(this as usize).layer() as u32,
             );
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
@@ -564,7 +564,7 @@ pub unsafe fn fn_80036e20(this: usize) {
             fn_80036c90(
                 this,
                 platform::read_u32(this + 0x690),
-                platform::read_u8(this + 0x38F) as u32,
+                crate::game::layouts::DActor::at(this as usize).layer() as u32,
             );
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),

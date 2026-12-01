@@ -121,9 +121,9 @@ pub unsafe fn fn_800286f0(this: usize, direction: u32) {
     let sign = platform::read_f32(TABLE_DIRECTION_SIGN + direction as usize * 4);
     let x = platform::read_f32(TABLE_DOKAN_DIRECTION + pair_index * 8);
     let y = platform::read_f32(TABLE_DOKAN_DIRECTION + pair_index * 8 + 4);
-    write_f32(this + 0xE8, sign * x);
-    write_f32(this + 0xEC, sign * y);
-    write_f32(this + 0xF0, platform::read_f32(F32_SDA2_7CD0));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(sign * x);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(sign * y);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(F32_SDA2_7CD0));
 }
 
 /// Binds the `"dokan_fire_st"` animation to both model records of the actor.
@@ -660,7 +660,7 @@ pub unsafe fn fn_800295a0(this: usize, index: i32) -> u32 {
 /// and the vector copy are literal.
 pub unsafe fn fn_80029600(this: usize) {
     let packed = platform::read_u32(this + 0x6A8)
-        | ((platform::read_u8(this + 0x348) as u32) << 8)
+        | ((crate::game::layouts::DActor::at(this as usize).unk_348() as u32) << 8)
         | (platform::read_u32(this + 0x748) << 4);
     let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0x5DC),

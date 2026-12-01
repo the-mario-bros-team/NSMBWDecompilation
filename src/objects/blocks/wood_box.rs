@@ -30,9 +30,9 @@ use crate::game::enemies::*;
 /// inferred from its use in [`fn_80b297a0`].
 pub unsafe fn fn_80b29910(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(W137_DAT_80B32CE0));
-    platform::write_u32(this + 0xE8, zero);
-    platform::write_u32(this + 0xEC, zero);
-    platform::write_u32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
     platform::write_u32(this + 0x724, 0);
     if platform::read_u32(this + 0x738) == 0 {
         if call1(W137_FN_80072BC0, (this + 0x1EC) as u32) != 0 {
@@ -67,10 +67,10 @@ pub unsafe fn fn_80b29910(this: usize) {
 /// `main.dol` `+0xEC` ramp and takes `this`, read from its own export.
 pub unsafe fn fn_80b299a0(this: usize) {
     let _ = call1(W137_FN_8006CDE0, this as u32);
-    write_f32(this + 0xE8, read_f32(this + 0x704));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(this + 0x704));
     write_f32(this + 0x704, read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
     let _ = call1(W137_FN_800955F0, this as u32);
-    write_f32(this + 0xE8, read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
     fn_80b297a0(this);
     fn_80b29450(this);
 }

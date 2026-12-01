@@ -121,9 +121,9 @@ pub unsafe fn fn_80af25a0(this: usize) {
     call1(update, (this + 4) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        platform::read_u32(this + 0xB0),
-        platform::read_u32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
         platform::read_u16(this + 0xB8),
@@ -473,7 +473,7 @@ pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
     if platform::read_i32(player + 0x1090) == 3 {
         margin = read_f32(crate::platform::rel(0x80B3_13A4));
     }
-    let actor_x = read_f32(this + 0xAC);
+    let actor_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let player_x = read_f32(player + 0xAC);
     let tolerance = read_f32(crate::platform::rel(0x80B3_13D0));
     if margin + player_x <= tolerance + actor_x && actor_x - tolerance <= player_x - margin {
@@ -911,14 +911,14 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
 /// medium - the state machine is literal; `0x8005F900`/`0x8013FAC0` have
 /// their arguments inferred, as in [`fn_80af2ff0`].
 pub unsafe fn fn_80af3a90(this: usize) {
-    let state = platform::read_i32(this + 0x360);
+    let state = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
     if state == 1 {
         let head = platform::read_i32(this + 0x778);
         if head != -1 {
             // inferred: the export drops both arguments.
             let player = call1(FN_8005F900, head as u32);
             if call1(BURST_FN_8013FAC0, player) != 0 {
-                platform::write_u32(this + 0x360, 2);
+                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
             }
         }
     } else if state == 2 {
@@ -957,9 +957,9 @@ pub unsafe fn fn_80af3a90(this: usize) {
 /// the timer/step roles are inferred from their use in the frame steps.
 pub unsafe fn fn_80af3b40(this: usize) {
     let interval = read_f32(crate::platform::rel(0x80B3_13E8)) / read_f32(crate::platform::rel(0x80B3_1378));
-    platform::write_f32(this + 0xE8, read_f32(crate::platform::rel(0x80B3_13A0)));
-    platform::write_f32(this + 0xEC, read_f32(crate::platform::rel(0x80B3_1378)));
-    platform::write_f32(this + 0xF0, read_f32(crate::platform::rel(0x80B3_13A0)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(0x80B3_13A0)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_1378)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(crate::platform::rel(0x80B3_13A0)));
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
@@ -1040,9 +1040,9 @@ pub unsafe fn fn_80af3c00(this: usize) {
 /// medium - the stores and calls are literal; the stack block passed to
 /// `0x8016C890` is typed as a vec3 from its use.
 pub unsafe fn fn_80af3c80(this: usize) {
-    platform::write_u16(this + 0x102, 0x8000);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0x8000 as u16) as i16);
     platform::write_u32(this + 0x7B8, 0xD);
-    platform::write_u32(this + 0x360, 1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
     fn_80af2bf0(this);
 
     let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_CHANGE_MARK));
@@ -1102,17 +1102,17 @@ pub unsafe fn fn_80af3c80(this: usize) {
 pub unsafe fn fn_80af3d60(this: usize) {
     let refresh = platform::read_u32(platform::read_u32(this + 0x544) as usize + 0x1C) as usize;
     call1(refresh, (this + 0x544) as u32);
-    let state = platform::read_i32(this + 0x360);
+    let state = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
     let previous = platform::read_u16(this + 0x7A4) as i16;
 
     if state == 1 {
         fn_80af2520(this + 0x7BC);
-        platform::write_i32(this + 0x360, 2);
+        crate::game::layouts::DActor::at(this as usize).set_unk_360((2) as u32);
     } else if state == 2 {
         let timer = platform::read_i32(this + 0x7B8) - 1;
         platform::write_i32(this + 0x7B8, timer);
         if timer < 1 {
-            platform::write_i32(this + 0x360, 3);
+            crate::game::layouts::DActor::at(this as usize).set_unk_360((3) as u32);
         }
     } else if state == 3 {
         let steer = call1(crate::platform::rel(BURST_FN_80AF3850), this as u32) as i16;
@@ -1239,7 +1239,7 @@ pub unsafe fn fn_80af3f70(this: usize) {
         0,
     );
 
-    platform::write_u32(this + 0x360, 1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
     let shoot = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_SHOOT));
     let mut shoot_word = crate::platform::GuestLocal::new( [shoot]);
     call4(
@@ -1336,14 +1336,14 @@ pub unsafe fn fn_80af3f70(this: usize) {
 pub unsafe fn fn_80af4150(this: usize) {
     let update = platform::read_u32(platform::read_u32(this + 0x544) as usize + 0x1C) as usize;
     call1(update, (this + 0x544) as u32);
-    let state = platform::read_i32(this + 0x360);
+    let state = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
     if state == 1 {
         if platform::read_u16(this + 0x500) == 0 {
             if fn_80af33a0(this) == 0 {
                 platform::write_u16(this + 0x500, 3);
             } else {
                 platform::write_u16(this + 0x500, 0x78);
-                platform::write_u32(this + 0x360, 2);
+                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
             }
         }
     } else if state == 2 && platform::read_u16(this + 0x500) == 0 {

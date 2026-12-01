@@ -198,6 +198,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-01, Jett's AI (typed rewrite: base-chain fields in the actor
+  classes):** `tools/type-views.py <file> dActor_c` over every file in
+  `src/enemies`, `src/bosses` and `src/objects` (files named `*mng*`/
+  `*manager*` skipped: not actors) turned 2,861 raw accesses to `this`'s
+  inherited fields into view calls (`crate::game::layouts::DBaseActor::at(this
+  as usize).speed().set_y(..)`, ...). Only offsets below `0x394` (`dActor_c`
+  and its bases), which every actor shares; each class's own fields stay raw
+  until its layout is written. The tool now leaves a call alone when a
+  comment sits inside it. Next: the player (`daPlBase_c`), class layouts for
+  the most-used enemies, and naming the remaining `unk_*` base fields.
+
 - **2026-11-30, Jett's AI (typed rewrite, base chain, in progress):**
   the base-chain files read and write fields through the layout views
   (`src/game/layouts.rs`): every view has `at(addr)`, so code reads

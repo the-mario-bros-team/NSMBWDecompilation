@@ -504,7 +504,7 @@ pub unsafe fn fn_80a600b0(this: usize) {
     call1(W132_FN_800955F0, this as u32);
 
     // observed: the two probe floats are the side's 8-byte stride entry.
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let mut pair = crate::platform::GuestLocal::new( [
         read_f32(crate::platform::rel(W133_BSS_80B71E98) + side * 8),
         read_f32(crate::platform::rel(W133_BSS_80B71E98) + side * 8 + 4),
@@ -518,9 +518,9 @@ pub unsafe fn fn_80a600b0(this: usize) {
     );
     if hit == 0 {
         let flipped = (side as u8) ^ 1;
-        platform::write_u8(this + 0x348, flipped);
+        crate::game::layouts::DActor::at(this as usize).set_unk_348(flipped);
         let mode = platform::read_u32(crate::platform::rel(W133_TABLE_80B2D230) + flipped as usize * 4);
-        write_f32(this + 0xE8, -read_f32(this + 0xE8));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
         platform::write_u8(this + 0x5B8, mode as u8);
     }
 }

@@ -186,11 +186,8 @@ pub unsafe fn fn_806d7d60(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     // observed: 0x807CB794 = 16.0 and 0x807CB76C = 0.5.
     let steps = ((platform::read_u32(this + 4) & 0xF) + 1) as f32;
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(this + 0xB0) + platform::read_f32(this + 0xEC),
-    );
-    let reach = platform::read_f32(this + 0xAC) + 0.5 * (16.0 * steps);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
+    let reach = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + 0.5 * (16.0 * steps);
     let slot = ptr_at(ptr_at(this + 0x60) + 0xE0);
     call_f32_u32(slot, reach, this as u32);
     abi_call2!(0x8006_4F50, this, 0);

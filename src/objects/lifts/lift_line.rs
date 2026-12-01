@@ -160,8 +160,8 @@ pub unsafe fn fn_806cca70(this: usize) {
         point.as_mut_ptr() as u32,
         (this + 0x568) as u32
     );
-    platform::write_f32(this + 0xAC, point[0]);
-    platform::write_f32(this + 0xB0, point[1]);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(point[0]);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(point[1]);
 
     let vtable = platform::read_u32(this + 0x508) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;

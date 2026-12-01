@@ -89,12 +89,12 @@ pub unsafe fn fn_80adf4b0(this: usize) {
     call3_f64(FN_80166EF0, f64::from(frames), (this + 0x5C0) as u32, 0);
 
     platform::write_u16(this + 0x500, 0);
-    write_f32(this + 0x114, read_f32(crate::platform::rel(W111_WING_PITCH)));
-    let side = platform::read_u8(this + 0x348) as usize;
-    platform::write_u32(this + 0xE8, platform::read_u32(crate::platform::rel(W111_WING_SPEED) + side * 4));
-    write_f32(this + 0xEC, read_f32(crate::platform::rel(W111_WING_ZERO)));
-    write_f32(this + 0xF0, read_f32(crate::platform::rel(W111_WING_ZERO)));
-    platform::write_u32(this + 0xF8, platform::read_u32(W111_WING_GRAVITY));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(W111_WING_PITCH)));
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W111_WING_SPEED) + side * 4)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_WING_ZERO)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(crate::platform::rel(W111_WING_ZERO)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(f32::from_bits(platform::read_u32(W111_WING_GRAVITY)));
     platform::write_u32(this + 0x8DC, 0);
     platform::write_u16(this + 0x8D8, 0x40);
 }
@@ -157,7 +157,7 @@ pub unsafe fn fn_80adf620(this: usize) {
     if (flags & 1) != 0 && platform::read_u8(this + 0x45C) == 0 {
         if platform::read_u16(this + 0x8D8) == 0 {
             let side = call2(FN_80096240, this as u32, (this + 0xAC) as u32);
-            if platform::read_u8(this + 0x348) as u32 != side {
+            if crate::game::layouts::DActor::at(this as usize).unk_348() as u32 != side {
                 w111_switch_state(this, crate::platform::rel(W111_STATE_80B76E28));
                 return;
             }
@@ -173,15 +173,15 @@ pub unsafe fn fn_80adf620(this: usize) {
             let phase = (platform::read_u16(this + 0x8DA) + 1) & 3;
             platform::write_u16(this + 0x8DA, phase);
             if phase == 0 {
-                write_f32(this + 0xEC, read_f32(crate::platform::rel(W111_WING_FLAP_FAST)));
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_WING_FLAP_FAST)));
             } else {
-                write_f32(this + 0xEC, read_f32(crate::platform::rel(W111_WING_FLAP_SLOW)));
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_WING_FLAP_SLOW)));
             }
             if platform::read_u16(this + 0x8DA) == 0 {
                 platform::write_u16(this + 0x500, 0x50);
             }
         } else {
-            write_f32(this + 0xEC, read_f32(crate::platform::rel(W111_WING_ZERO)));
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_WING_ZERO)));
             if call2_f64(
                 FN_801690E0,
                 f64::from(read_f32(crate::platform::rel(W111_WING_FLAP_LEN))),
@@ -198,8 +198,8 @@ pub unsafe fn fn_80adf620(this: usize) {
     }
 
     if (flags & 2) != 0 {
-        let speed = read_f32(this + 0xEC);
-        write_f32(this + 0xEC, -speed);
+        let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().y();
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-speed);
     }
     if (flags & 4) != 0 {
         w111_switch_state(this, crate::platform::rel(W111_STATE_80B76E28));
@@ -243,7 +243,7 @@ pub unsafe fn fn_80adf850(this: usize) {
     call1(FN_80096E60, this as u32);
     call3_f64(FN_80097170, 0.0, this as u32, (this + 0xAC) as u32);
 
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let target = platform::read_u16(W111_WING_YAW + side * 2) as u32;
     let step = (platform::read_u32(W111_WING_TURN_STEP) << 2) as u16 as i16;
     if call3(FN_8015F4F0, (this + 0x102) as u32, target, step as i32 as u32) != 0 {

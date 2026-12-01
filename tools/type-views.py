@@ -113,6 +113,8 @@ while True:
         j += 1
     arg = text[m.end():j - 1].rstrip().rstrip(',')
     f = fields.get(off)
+    if '//' in arg:  # a comment inside the call: leave it as written
+        f = None
     ok = f and WIDTH[f[1]] == {'i32': 'u32'}.get(w, w) and (f[1] == 'f32') == (w == 'f32')
     if f and f[1] == 'f32' and w == 'u32':
         out.append(f'{view}::at({v} as usize).{setter(f[0])}(f32::from_bits({arg}))')

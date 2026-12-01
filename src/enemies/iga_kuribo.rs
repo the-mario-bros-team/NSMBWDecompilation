@@ -362,7 +362,7 @@ pub unsafe fn fn_80a81050(actor: usize) {
 /// kept exactly where the prologue saves `f31`.
 pub unsafe fn fn_80a81150(this: usize) {
     // observed: `f31` is saved before the helpers overwrite `+0xEC`.
-    let previous_speed = read_f32(this + 0xEC);
+    let previous_speed = crate::game::layouts::DBaseActor::at(this as usize).speed().y();
 
     for holder in [0x5F4usize, 0x624, 0x5BC] {
         let vtable = platform::read_u32(this + holder) as usize;
@@ -377,17 +377,17 @@ pub unsafe fn fn_80a81150(this: usize) {
     fn_80a80470(this);
 
     let zero = read_f32(crate::platform::rel(0x80B2_E2F8));
-    let speed = read_f32(this + 0xEC);
+    let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().y();
     if speed > zero && (platform::read_u32(this + 0x274) & 0x3C00_0000) != 0 {
         let scale = read_f32(crate::platform::rel(0x80B2_E334)) * speed;
-        platform::write_u32(this + 0x114, platform::read_u32(crate::platform::rel(0x80B2_E330)));
-        write_f32(this + 0xEC, speed * scale);
+        crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_E330))));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(speed * scale);
     }
-    if previous_speed > zero && read_f32(this + 0xEC) <= zero {
-        platform::write_u32(this + 0x114, platform::read_u32(crate::platform::rel(0x80B2_E330)));
+    if previous_speed > zero && crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= zero {
+        crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_E330))));
     }
-    if read_f32(this + 0xEC) < zero {
-        let side = platform::read_u8(this + 0x348) as usize;
+    if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < zero {
+        let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
         call3(
             0x8015_F4F0,
             (this + 0x102) as u32,
@@ -398,7 +398,7 @@ pub unsafe fn fn_80a81150(this: usize) {
     }
 
     if call1(0x8007_0CB0, (this + 0x1EC) as u32) != 0 {
-        platform::write_u32(this + 0xEC, platform::read_u32(crate::platform::rel(0x80B2_E2F8)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_E2F8))));
         call2_f64(0x8016_80E0, read_f32(crate::platform::rel(0x80B2_E304)) as f64, (this + 0x584) as u32);
         fn_80a80860(this, crate::platform::rel(0x80B4_D760), 0);
         let vtable = platform::read_u32(this + 0x5F4) as usize;
@@ -474,7 +474,7 @@ pub unsafe fn fn_80a80f40(this: usize) {
     let turns = (phase as u16) as f32 * read_f32(crate::platform::rel(W153_F32_80B2E320));
     let sine = w147_sin16(turns);
     let amplitude = read_f32(crate::platform::rel(W153_F32_80B2E324)) * sine;
-    platform::write_u16(this + 0x100, (amplitude as i32) as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x(((amplitude as i32) as u16) as i16);
 
     // observed: `addic.` on the counter, the store, then the dispatch.
     let next = (platform::read_u32(this + 0x65C) as i32).wrapping_sub(1);
@@ -526,9 +526,9 @@ pub unsafe fn fn_80a80e50(this: usize) {
     call2_f64(FN_80168FE0, 0.0, (this + 0x5BC) as u32);
 
     let zero = read_f32(crate::platform::rel(W154_F32_80B2E2F8));
-    write_f32(this + 0xE8, zero);
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
 
     platform::write_u16(this + 0x658, 0x00D0);
     platform::write_u16(this + 0x65A, 0xC000);
@@ -537,7 +537,7 @@ pub unsafe fn fn_80a80e50(this: usize) {
     // is the unsigned 16-bit widen, then `fmuls` by the `1/256` at `0x80B2E320`.
     let turns = 0xC000u16 as f32 * read_f32(crate::platform::rel(W154_F32_80B2E320));
     let sine = w141_sin16(turns);
-    platform::write_u16(this + 0x100, (read_f32(crate::platform::rel(W154_F32_80B2E324)) * sine) as i32 as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x(((read_f32(crate::platform::rel(W154_F32_80B2E324)) * sine) as i32 as u16) as i16);
 
     platform::write_u32(this + 0x65C, call1(FN_800B2EE0, 90).wrapping_add(300));
 }

@@ -126,15 +126,15 @@ pub unsafe fn fn_806c7c20(this: usize) {
         }
     }
 
-    platform::write_f32(this + 0xAC, platform::read_f32(this + 0xAC) + speed);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + speed);
     match platform::read_u8(this + 0x498) {
         0 => {
-            let v = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_B138));
-            platform::write_f32(this + 0xB0, v);
+            let v = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807C_B138));
+            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(v);
         }
         1 => {
-            let v = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_B13C));
-            platform::write_f32(this + 0xB0, v);
+            let v = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807C_B13C));
+            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(v);
         }
         2 => {
             if *flags & 1 != 0 {
@@ -162,8 +162,8 @@ pub unsafe fn fn_806c7c20(this: usize) {
             } else {
                 0
             };
-            let v = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_B128) + idx);
-            platform::write_f32(this + 0xB0, v);
+            let v = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807C_B128) + idx);
+            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(v);
         }
         _ => {}
     }
@@ -185,11 +185,11 @@ pub unsafe fn fn_806c7c20(this: usize) {
     };
     // unknown: 0x8008E410 returns the section-4b descriptor for `(stage, id)`;
     // only its `+2` u16 is read here.
-    let entry = abi_call3!(0x8008_E410, stage, platform::read_u8(this + 0x349), 0) as usize;
+    let entry = abi_call3!(0x8008_E410, stage, crate::game::layouts::DActor::at(this as usize).unk_349(), 0) as usize;
     let raw = platform::read_u16(entry + 2) as i32;
     let limit = -((raw as f32) + 128.0);
-    if platform::read_f32(this + 0xB0) >= limit {
-        platform::write_f32(this + 0xB0, limit);
+    if crate::game::layouts::DBaseActor::at(this as usize).pos().y() >= limit {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(limit);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D108));
     }
 }

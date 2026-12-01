@@ -80,7 +80,7 @@ pub unsafe fn fn_806dc850(this: usize) {
     }
 
     let limit = platform::read_i32(this + 0x4A0);
-    let mut heading = platform::read_u16(this + 0x104) as i16 as i32 + step;
+    let mut heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32 + step;
     if limit < heading {
         step = -(step >> 1);
         heading = limit;
@@ -106,7 +106,7 @@ pub unsafe fn fn_806dc850(this: usize) {
     }
 
     platform::write_u8(this + 0x4A5, step as u8);
-    platform::write_u16(this + 0x104, heading as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((heading as u16) as i16);
 
     if platform::read_u32(this + 0x49C) != 0 {
         let quiet = (platform::read_u32(0x8042_A07C) & platform::read_u32(this + 0x35C)) == 0

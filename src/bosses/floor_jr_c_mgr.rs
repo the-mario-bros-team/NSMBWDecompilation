@@ -555,7 +555,7 @@ pub unsafe fn fn_80685ba0(element: usize, free: i32) -> usize {
 /// labels the return `double` only because of the `lfd` pair; the value is
 /// produced by `fsubs f1,f0,f1`, so it is returned as `f32`.
 pub unsafe fn fn_806861e0(this: usize, out: usize) -> f32 {
-    let index = platform::read_u8(this + 0x348) as usize;
+    let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let offset = platform::read_u8(0x8042_C1A0 + index) as i8 as f32;
     platform::read_f32(out) - offset * 48.0
 }

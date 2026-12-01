@@ -594,12 +594,12 @@ pub unsafe fn fn_80b265c0(this: usize) {
 /// high - the word copies, the compare direction and the two-result contract
 /// are literal.
 pub unsafe fn fn_80b26620(this: usize) -> u32 {
-    platform::write_u32(this + 0xAC, platform::read_u32(this + 0x720));
-    if read_f32(this + 0xB0) <= read_f32(this + 0x724) {
-        write_f32(this + 0xB0, read_f32(this + 0x724));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(platform::read_u32(this + 0x720)));
+    if crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= read_f32(this + 0x724) {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0x724));
         let one = platform::read_u32(crate::platform::rel(W129_DAT_80B32A9C));
-        platform::write_u32(this + 0xDC, one);
-        platform::write_u32(this + 0xE0, one);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(one));
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(one));
         return 1;
     }
     0
@@ -652,12 +652,12 @@ pub unsafe fn fn_80b26660(this: usize) {
 /// # Confidence
 /// high - the mirrored compare of [`fn_80b26620`] is literal.
 pub unsafe fn fn_80b266a0(this: usize) -> u32 {
-    platform::write_u32(this + 0xAC, platform::read_u32(this + 0x720));
-    if read_f32(this + 0x724) <= read_f32(this + 0xB0) {
-        write_f32(this + 0xB0, read_f32(this + 0x724));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(platform::read_u32(this + 0x720)));
+    if read_f32(this + 0x724) <= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0x724));
         let one = platform::read_u32(crate::platform::rel(W129_DAT_80B32A9C));
-        platform::write_u32(this + 0xDC, one);
-        platform::write_u32(this + 0xE0, one);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(one));
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(one));
         return 1;
     }
     0

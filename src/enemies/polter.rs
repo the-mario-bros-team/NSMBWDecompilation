@@ -570,7 +570,7 @@ pub unsafe fn fn_80ae4a50(this: usize) {
         + read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0xAC) * w141_sin16(theta);
     write_f32(this + 0x688, ramp);
     let base_y = read_f32(platform::read_u32(DAT_80429E00) as usize + 0x3C);
-    write_f32(this + 0xB0, base_y - ramp);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(base_y - ramp);
 
     // 2. acquire the target; with none, the body ends here.
     let target = call1(FN_80064740, this as u32) as usize;
@@ -606,27 +606,21 @@ pub unsafe fn fn_80ae4a50(this: usize) {
         read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0x40)
     };
     let x = read_f32(this + 0x69C) + amp * w141_cos16(theta2);
-    write_f32(this + 0xAC, x);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
 
     // 4. pitch pair or full follow.
     if mode == 0 {
-        platform::write_u16(
-            this + 0x102,
-            read_i16(this + 0x102).wrapping_add(0x400) as u16,
-        );
-        platform::write_u16(
-            this + 0x104,
-            read_i16(this + 0x104).wrapping_add(0x80) as u16,
-        );
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((read_i16(this + 0x102).wrapping_add(0x400) as u16) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((read_i16(this + 0x104).wrapping_add(0x80) as u16) as i16);
     } else {
         let p = [
-            tx + read_f32(this + 0xD0),
-            ty + read_f32(this + 0xD4),
-            tz + read_f32(this + 0xD8),
+            tx + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
+            ty + crate::game::layouts::DBaseActor::at(this as usize).center_offset().y(),
+            tz + crate::game::layouts::DBaseActor::at(this as usize).center_offset().z(),
         ];
         let mut d = crate::platform::GuestLocal::new( [
             p[0] - x,
-            p[1] - read_f32(this + 0xB0),
+            p[1] - crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             read_f32(crate::platform::rel(W142_TABLE_80B30DC8) + 0xBC),
         ]);
         let _ = fn_80ae4410(this, d.as_mut_ptr() as usize, 0x200);

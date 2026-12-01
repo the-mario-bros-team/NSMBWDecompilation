@@ -47,9 +47,9 @@ pub unsafe fn fn_80a327c0(this: usize) {
 
     if platform::read_u16(this + 0x6B2) < 0x50 {
         if platform::read_u16(this + 0x6B2) == 0x40 {
-            platform::write_u32(this + 0x114, platform::read_u32(crate::platform::rel(EN87_FLOAT_80B2BF3C)));
+            crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(EN87_FLOAT_80B2BF3C))));
         }
-        if read_f32(this + 0x114) == read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28)) {
+        if crate::game::layouts::DBaseActor::at(this as usize).gravity() == read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28)) {
             if platform::read_u32(DAT_8042A200) & 2 != 0 {
                 platform::write_u32(this + 0x6A4, platform::read_u32(this + 0x6A4) ^ 1);
             }
@@ -103,10 +103,10 @@ pub unsafe fn fn_80a328d0(this: usize) {
         );
         let zero = read_f32(crate::platform::rel(EN87_FLOAT_80B2BF28)).to_bits();
         platform::write_u32(this + 0x6B8, zero);
-        platform::write_u32(this + 0xDC, zero);
-        platform::write_u32(this + 0xE0, zero);
-        platform::write_u32(this + 0xE4, zero);
-        platform::write_u32(this + 0xB0, platform::read_u32(this + 0x69C));
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(zero));
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(zero));
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(f32::from_bits(zero));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(this + 0x69C)));
         let vtable = platform::read_u32(this + 0x60) as usize;
         let dispatch = platform::read_u32(vtable + 0xD4) as usize;
         call2(dispatch, this as u32, crate::platform::rel(EN87_WORD_80B70190) as u32);
@@ -155,7 +155,7 @@ pub unsafe fn fn_80a329b0(this: usize) {
         call1(FN_80162510, this as u32);
     }
     let value = platform::read_u32(this + 0x6B8);
-    platform::write_u32(this + 0xDC, value);
-    platform::write_u32(this + 0xE0, value);
-    platform::write_u32(this + 0xE4, value);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(f32::from_bits(value));
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(value));
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(f32::from_bits(value));
 }

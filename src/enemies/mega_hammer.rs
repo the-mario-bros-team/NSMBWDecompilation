@@ -94,12 +94,12 @@ pub unsafe fn fn_806f4b10(actor: usize) {
 /// the four `lfs` constants (`0.0` at `0x807CC160`, `3.5`, `-6.0`, `-0.125`)
 /// are all read from the raw words.
 pub unsafe fn fn_806f4be0(this: usize) {
-    let variant = platform::read_u8(this + 0x348) as usize;
-    platform::write_f32(this + 0xE8, platform::read_f32(crate::platform::rel(0x807C_C1A0) + variant * 4));
-    platform::write_f32(this + 0xEC, platform::read_f32(crate::platform::rel(0x807C_C1A8)));
-    platform::write_f32(this + 0xF0, platform::read_f32(crate::platform::rel(0x807C_C160)));
-    platform::write_f32(this + 0xF8, platform::read_f32(crate::platform::rel(0x807C_C1AC)));
-    platform::write_f32(this + 0x114, platform::read_f32(crate::platform::rel(0x807C_C1B0)));
+    let variant = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_C1A0) + variant * 4));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_C1A8)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_C160)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(platform::read_f32(crate::platform::rel(0x807C_C1AC)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(platform::read_f32(crate::platform::rel(0x807C_C1B0)));
 
     // observed: `0x8016F130` applies the `+0xAC` translation to the `+0x7C`
     // matrix, `0x8016F050` rebuilds it from the `+0x100` source angles.
@@ -141,10 +141,10 @@ pub unsafe fn fn_806f4be0(this: usize) {
 /// high - the `lhax`/`add`/`sth` angle update, the `addic.` countdown, the
 /// `0x200` mask, the `493` cue and the five call arguments are literal.
 pub unsafe fn fn_806f4c80(this: usize) {
-    let step = platform::read_u16(crate::platform::rel(0x807C_C1B4) + platform::read_u8(this + 0x348) as usize * 2)
+    let step = platform::read_u16(crate::platform::rel(0x807C_C1B4) + crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 2)
         as i16;
-    let angle = (platform::read_u16(this + 0x100) as i16).wrapping_add(step);
-    platform::write_u16(this + 0x100, angle as u16);
+    let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16).wrapping_add(step);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
 
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8006_CD40, this);

@@ -73,5 +73,5 @@ pub unsafe fn fn_80b14db0(this: usize) {
         (this + 0x614) as u32,
         (this + 0x630) as u32,
     );
-    platform::write_u32(this + 0xB4, platform::read_u32(crate::platform::rel(EN66_DAT_80B321B0)));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(EN66_DAT_80B321B0))));
 }

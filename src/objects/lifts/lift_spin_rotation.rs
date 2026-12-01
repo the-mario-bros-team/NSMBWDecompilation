@@ -228,20 +228,20 @@ pub unsafe fn fn_806e0110(this: usize) {
 
     if platform::read_u32(this + 0x660) == 0 {
         // observed: 0x807C_BA54 is 0.0 and 0x807C_BAAC is 0.08.
-        let mut value = platform::read_f32(this + 0xEC);
+        let mut value = crate::game::layouts::DBaseActor::at(this as usize).speed().y();
         let target = platform::read_f32(this + 0x64C);
         if value != target {
             if platform::read_u32(this + 0x658) == 0 {
                 value += platform::read_f32(crate::platform::rel(0x807C_BAAC));
-                platform::write_f32(this + 0xEC, value);
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(value);
                 if value >= target {
-                    platform::write_f32(this + 0xEC, target);
+                    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(target);
                 }
             } else {
                 value -= platform::read_f32(crate::platform::rel(0x807C_BAAC));
-                platform::write_f32(this + 0xEC, value);
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(value);
                 if value <= target {
-                    platform::write_f32(this + 0xEC, target);
+                    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(target);
                 }
             }
         }
@@ -253,16 +253,16 @@ pub unsafe fn fn_806e0110(this: usize) {
 
     let mut arrived = false;
     if platform::read_u32(this + 0x658) == 0 {
-        if platform::read_f32(this + 0x624) >= platform::read_f32(this + 0xB0) {
+        if platform::read_f32(this + 0x624) >= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
             arrived = true;
         }
-    } else if platform::read_f32(this + 0x624) <= platform::read_f32(this + 0xB0) {
+    } else if platform::read_f32(this + 0x624) <= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
         arrived = true;
     }
 
     if arrived {
-        platform::write_f32(this + 0xB0, platform::read_f32(this + 0x624));
-        platform::write_f32(this + 0xEC, 0.0);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x624));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
         platform::write_u8(this + 0x6A9, 0);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DEE8));
     } else if state == 2 {

@@ -40,8 +40,8 @@ pub unsafe fn fn_80af7330(this: usize) {
             platform::read_u32(this + 0x7E4),
             position.as_mut_ptr() as u32,
         );
-        platform::write_u32(this + 0xAC, position[0]);
-        platform::write_u32(this + 0xB0, position[1]);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(position[0]));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(position[1]));
     }
     let holder_vtable = platform::read_u32(this + 0x664) as usize;
     let bind_tail = platform::read_u32(holder_vtable + 0xA0) as usize;

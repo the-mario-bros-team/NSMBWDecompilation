@@ -111,17 +111,17 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
     {
         let zero = platform::read_u32(crate::platform::rel(0x80B2_DA80));
         if call1(0x8007_2BC0, (this + 0x1EC) as u32) != 0 {
-            platform::write_u32(this + 0xE8, zero);
-            platform::write_u32(this + 0xEC, zero);
-            platform::write_u32(this + 0xF0, zero);
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
             clear = true;
         }
         if call2(0x8006_FA40, (this + 0x1EC) as u32, 0) != 0 {
-            platform::write_u32(this + 0xE8, zero);
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
         }
     }
 
-    let state = platform::read_u32(this + 0x360);
+    let state = crate::game::layouts::DActor::at(this as usize).unk_360();
     if state == 1 {
         let limit = call1_ret_f32(
             platform::read_u32(vtable + 0x2C8) as usize,
@@ -132,7 +132,7 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
                 platform::read_u32(vtable + 0x2EC) as usize,
                 this as u32,
             );
-            platform::write_u32(this + 0x360, 2);
+            crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
         }
     } else if state == 2 {
         let limit = call1_ret_f32(

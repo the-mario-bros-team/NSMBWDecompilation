@@ -120,9 +120,9 @@ pub unsafe fn fn_806e3090(this: usize) {
     }
 
     let saved = [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ];
     let angle0 = platform::read_u16(this + 0x8C4) as i16;
     let geo = platform::read_u8(this + 0x8C8);
@@ -151,10 +151,10 @@ pub unsafe fn fn_806e3090(this: usize) {
         abi_call1!(0x800C_1230, this + 0x7BC);
         let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(0x800C_12B0, point.as_mut_ptr(), this + 0x7BC);
-        platform::write_f32(this + 0xAC, point[0]);
-        platform::write_f32(this + 0xB0, point[1]);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(point[0]);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(point[1]);
     } else {
-        platform::write_f32(this + 0xAC, platform::read_f32(this + 0xAC) + step);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + step);
     }
 
     if platform::read_u32(this + 0x8C0) != 0 {
@@ -166,9 +166,9 @@ pub unsafe fn fn_806e3090(this: usize) {
     if blocked {
         platform::write_u16(this + 0x8C4, angle0 as u16);
         platform::write_u16(this + 0x8C6, 0);
-        platform::write_f32(this + 0xAC, saved[0]);
-        platform::write_f32(this + 0xB0, saved[1]);
-        platform::write_f32(this + 0xB4, saved[2]);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(saved[0]);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(saved[1]);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(saved[2]);
         abi_call1!(crate::platform::rel(0x806E_26B0), this);
         if geo != 0 {
             let back = crate::platform::GuestLocal::new( [saved[0], saved[1]]);

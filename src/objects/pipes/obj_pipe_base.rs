@@ -263,10 +263,7 @@ pub unsafe fn fn_80045710(angle: f64, model: usize) {
 /// medium - the multiply and the two offsets are literal; the SDA factor is
 /// known only by address.
 pub unsafe fn fn_800459f0(this: usize) {
-    platform::write_f32(
-        this + 0xE0,
-        read_f32(W92_SPEED_SCALE_8042B820) * read_f32(this + 0x5C8),
-    );
+    DBaseActor::at(this as usize).scale().set_y(read_f32(W92_SPEED_SCALE_8042B820) * read_f32(this + 0x5C8));
 }
 
 // ---------------------------------------------------------------------------

@@ -49,9 +49,9 @@ pub unsafe fn fn_806e6530(this: usize) {
     }
     let lift = platform::read_f32(captured + 0x524);
     if platform::read_u8(this + 0x593) == 0 {
-        platform::write_f32(this + 0xAC, platform::read_f32(this + 0x560) + lift);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(this + 0x560) + lift);
     } else {
-        platform::write_f32(this + 0xB0, platform::read_f32(this + 0x564) + lift);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x564) + lift);
     }
     platform::write_u32(this + 0x57C, platform::read_u32(captured + 0x528));
 
@@ -127,9 +127,9 @@ pub unsafe fn fn_806e66a0(this: usize) {
 
     let lift = platform::read_f32(captured + 0x524);
     if platform::read_u8(this + 0x593) == 0 {
-        platform::write_f32(this + 0xAC, platform::read_f32(this + 0x560) + lift);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(platform::read_f32(this + 0x560) + lift);
     } else {
-        platform::write_f32(this + 0xB0, platform::read_f32(this + 0x564) + lift);
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x564) + lift);
     }
     platform::write_u32(this + 0x57C, platform::read_u32(captured + 0x528));
 

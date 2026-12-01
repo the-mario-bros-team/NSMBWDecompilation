@@ -149,11 +149,11 @@ pub unsafe fn fn_80b0dd80(this: usize) {
     );
     let negative = distance < read_f32(crate::platform::rel(W136_DAT_80B31E34));
 
-    if platform::read_u8(this + 0x348) != u8::from(negative)
+    if crate::game::layouts::DActor::at(this as usize).unk_348() != u8::from(negative)
         && platform::read_u16(this + 0x9E0) == 0
     {
         platform::write_u16(this + 0x9E0, 1);
-        platform::write_u8(this + 0x348, platform::read_u8(this + 0x348) ^ 1);
+        crate::game::layouts::DActor::at(this as usize).set_unk_348(crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1);
     }
 
     let _ = call1(crate::platform::rel(W136_FN_80B0D0E0), this as u32);

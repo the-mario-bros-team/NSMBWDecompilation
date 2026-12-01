@@ -200,11 +200,11 @@ pub unsafe fn fn_80aad840(actor: usize) {
 /// snap and the `600` timer are literal; the receiver comes from `0x802DCD68`
 /// in the export and is the entry `r3` here.
 pub unsafe fn fn_80aad9b0(this: usize) {
-    let x_bits = platform::read_u32(this + 0xAC);
-    let x = read_f32(this + 0xAC);
-    let scale = read_f32(this + 0xE0);
+    let x_bits = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let scale = crate::game::layouts::DBaseActor::at(this as usize).scale().y();
     let spacing = read_f32(crate::platform::rel(W146_F32_80B2F8A4));
-    let mut top = read_f32(this + 0xB0) + spacing * scale;
+    let mut top = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + spacing * scale;
     let gx = (((x - read_f32(crate::platform::rel(W146_F32_80B2F8B0))) as i32) & !0xF) as u32;
     let side = platform::read_u8(this + 0xE3E) as usize;
     let manager = platform::read_u32(DAT_80429DD0);
@@ -250,7 +250,7 @@ pub unsafe fn fn_80aad9b0(this: usize) {
     platform::write_u8(this + 0xE3A, 1);
     platform::write_u16(this + 0xE36, 600);
     call1(FN_8007F950, (this + 0xA60) as u32);
-    platform::write_u8(this + 0x390, 1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_390(true);
 }
 
 // --- 128c.7 `0x80AADC50` `daEnKild_c` follower integration -------------------
@@ -319,8 +319,8 @@ pub unsafe fn fn_80aadc50(this: usize) {
     write_f32(this + 0xBAC, read_f32(this + 0xBAC) + read_f32(this + 0xC84));
     write_f32(this + 0xBB0, read_f32(this + 0xBB0) + read_f32(this + 0xC88));
     write_f32(this + 0xBB4, read_f32(this + 0xBB4) + read_f32(this + 0xC8C));
-    write_f32(this + 0xAC, read_f32(this + 0xBA0));
-    write_f32(this + 0xB0, read_f32(this + 0xBA4));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0xBA0));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0xBA4));
 
     let count = platform::read_u32(this + 0xE20);
     let mut index = 0usize;

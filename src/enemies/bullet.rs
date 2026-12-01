@@ -301,7 +301,7 @@ pub unsafe fn fn_8001e400(this: usize, hit: usize) -> u32 {
 /// high for the arithmetic and stores; medium for the meaning of `+0x348`.
 pub unsafe fn fn_8001e520(this: usize) -> u32 {
     // observed 0x8001E548: `lbz +0x348; xori 1`.
-    let flag = (platform::read_u8(this + 0x348) ^ 1) as u32;
+    let flag = (crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1) as u32;
     platform::write_u32(this + 0x3F0, flag);
 
     let mut scale = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -614,9 +614,9 @@ pub unsafe fn fn_8001e6f0(this: usize) -> bool {
     let probe_ptr = probe.as_mut_ptr() as usize;
     let state = call_2f_u8_u32(
         FN_80075270,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(F32_SDA2_7E34) + platform::read_f32(this + 0xB0),
-        platform::read_u8(this + 0x38F),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        platform::read_f32(F32_SDA2_7E34) + crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DActor::at(this as usize).layer(),
         p32(probe_ptr),
     );
     let hit = state.wrapping_sub(1) < 2;
@@ -624,7 +624,7 @@ pub unsafe fn fn_8001e6f0(this: usize) -> bool {
         // observed: `local_14 = +0xAC`, `local_10 = local_18` (the query
         // result), `local_c = SDA2_BASE - 0x7E30`.
         let mut vector = crate::platform::GuestLocal::new([
-            platform::read_f32(this + 0xAC),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             *probe,
             platform::read_f32(F32_SDA2_7E30),
         ]);
@@ -684,7 +684,7 @@ pub unsafe fn fn_8001e790(scale: f32, this: usize, position: usize) {
         FN_800929F0,
         platform::read_u32(SDA_BASE - 0x5798),
         p32(base + 0x18),
-        (platform::read_u8(this + 0x38F) as u32) << 0x10 | 1,
+        (crate::game::layouts::DActor::at(this as usize).layer() as u32) << 0x10 | 1,
         0xFFFF_FFFF,
         p32(base),
     );

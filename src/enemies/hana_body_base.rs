@@ -111,15 +111,15 @@ pub unsafe fn fn_800b6930(this: usize) {
     write_u16(this + 0x90, 0);
     write_f32(
         this + 0x80,
-        scale * (read_f32(this + 0xac) + read_f32(this + 0xb8)),
+        scale * (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x()),
     );
     write_f32(
         this + 0x84,
-        scale * (read_f32(this + 0xb0) + read_f32(this + 0xbc)),
+        scale * (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y()),
     );
     write_f32(
         this + 0x88,
-        scale * (read_f32(this + 0xb4) + read_f32(this + 0xc0)),
+        scale * (crate::game::layouts::DBaseActor::at(this as usize).pos().z() + crate::game::layouts::DBaseActor::at(this as usize).prev_pos().z()),
     );
 }
 

@@ -804,12 +804,9 @@ pub unsafe fn fn_800301b0(this: usize) {
     fn_80030140(read_f32(F32_SDA2_7C14_F) as f64, this, S_FREEZE_A as u32, 1);
     call_f32_u32(FN_801680E0, read_f32(F32_SDA2_7C14_F), p32(this + 0x584));
 
-    let limit = (platform::read_u16(this + 0x102) as i16) < 0;
-    platform::write_u8(this + 0x348, limit as u8);
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(TABLE_ANGLE_LIMITS + (limit as usize) * 2),
-    );
+    let limit = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) < 0;
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(limit as u8);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS + (limit as usize) * 2)) as i16);
 }
 
 /// Builds the death effect point, posts the per-tick death sound and stamps
@@ -869,8 +866,8 @@ pub unsafe fn fn_800301b0(this: usize) {
 /// Ghidra: 80030310 80030310_FUN_80030310.c
 pub unsafe fn fn_80030310(this: usize, mode: u32) {
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC) + platform::read_f32(this + 0xD0),
-        platform::read_f32(this + 0xB0) + platform::read_f32(this + 0xD4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().y(),
         read_f32(F32_SDA2_7BE4_A),
     ]);
     if mode == 0 || mode == 1 {
@@ -902,7 +899,7 @@ pub unsafe fn fn_80030310(this: usize, mode: u32) {
     platform::write_u32(this + 0x424, platform::read_u32(BLOCK_802EE5E8_A + 0x10));
     platform::write_u32(this + 0x428, platform::read_u32(BLOCK_802EE5E8_A));
     platform::write_u32(this + 0x42C, platform::read_u32(BLOCK_802EE5E8_A + 0x18));
-    platform::write_u8(this + 0x430, platform::read_u8(this + 0x348));
+    platform::write_u8(this + 0x430, crate::game::layouts::DActor::at(this as usize).unk_348());
     platform::write_u8(
         this + 0x431,
         (platform::read_u32(BLOCK_802EE5E8_A + 0x1C) >> 16) as u8,
@@ -983,7 +980,7 @@ pub unsafe fn fn_80030440(this: usize) {
         }
     }
 
-    platform::write_u32(this + 0x360, 1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
 }
 
 /// Posts sound `0x1A8` at the actor position.
@@ -1092,23 +1089,20 @@ pub unsafe fn fn_80030680(this: usize) {
     let f41c = read_f32(this + 0x41C);
     let zero = read_f32(F32_SDA2_7C14_F);
     platform::write_u32(this + 0x274, f41c.to_bits());
-    write_f32(this + 0xE8, f414);
-    write_f32(this + 0xEC, f418);
-    write_f32(this + 0xF0, zero);
-    write_f32(this + 0xF4, zero);
-    write_f32(this + 0xF8, f41c);
-    write_f32(this + 0xFC, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f414);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f418);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(f41c);
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(zero);
     platform::write_u8(this + 0x459, platform::read_u8(this + 0x430));
 
-    let limit = (platform::read_u16(this + 0x102) as i16) < 0;
-    platform::write_u8(this + 0x348, limit as u8);
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(TABLE_ANGLE_LIMITS + (limit as usize) * 2),
-    );
+    let limit = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) < 0;
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(limit as u8);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS + (limit as usize) * 2)) as i16);
 
-    write_f32(this + 0x11C, zero);
-    write_f32(this + 0x114, read_f32(this + 0x420));
+    crate::game::layouts::DBaseActor::at(this as usize).set_accel(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(this + 0x420));
 
     let kind = platform::read_i32(this + 0x428);
     let controller = platform::read_u8(this + 0x431) as i8 as i32;
@@ -1124,14 +1118,11 @@ pub unsafe fn fn_80030680(this: usize) {
         );
     }
 
-    write_f32(
-        this + 0xB4,
-        if platform::read_u8(this + 0x391) == 1 {
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(if platform::read_u8(this + 0x391) == 1 {
             read_f32(F32_SDA2_7BC4_A)
         } else {
             read_f32(F32_SDA2_7BC0_A)
-        },
-    );
+        });
 }
 
 /// Runs the two per-frame helpers: the matrix/angle rebuild

@@ -732,27 +732,27 @@ pub unsafe fn fn_80b1dfe0(this: usize) {
     call3(W130_FN_8015F4F0, (this + 0x100) as u32, 0, 0x180);
 
     // 0x80B1E080: wall contact while falling.
-    if read_f32(this + 0xEC) < read_f32(crate::platform::rel(W130_DAT_80B32558))
+    if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(W130_DAT_80B32558))
         && call1(crate::platform::rel(W130_FN_80B1D440), this as u32) != 0
     {
         let previous = platform::read_u32(this + 0x5EC);
         let direction = platform::read_u32(this + 0x5F4) ^ 1;
         platform::write_u32(this + 0x5F4, direction);
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(W130_DAT_80B3268C)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W130_DAT_80B3268C)));
         platform::write_u32(this + 0x610, 1);
         if previous == 0 {
             let delta = read_f32(this + 0x628) - read_f32(this + 0x61C);
             let scale = call1_ret_f32(W130_FN_800E9020, (this + 0x668) as u32);
-            let threshold = if platform::read_u8(this + 0x348) == 0 {
+            let threshold = if crate::game::layouts::DActor::at(this as usize).unk_348() == 0 {
                 read_f32(crate::platform::rel(W130_DAT_80B326A8)) * scale
             } else {
                 read_f32(crate::platform::rel(W130_DAT_80B326AC)) * scale
             };
             if delta <= threshold {
                 platform::write_u32(this + 0x5EC, 1);
-                platform::write_u8(this + 0x348, platform::read_u8(this + 0x348) ^ 1);
-                write_f32(this + 0xE8, -read_f32(this + 0xE8));
-                write_f32(this + 0xF4, -read_f32(this + 0xF4));
+                crate::game::layouts::DActor::at(this as usize).set_unk_348(crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1);
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
+                crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed_target().x());
             }
         }
     }
@@ -762,9 +762,9 @@ pub unsafe fn fn_80b1dfe0(this: usize) {
         platform::write_u32(this + 0x60C, platform::read_u32(this + 0x60C) - 1);
     } else {
         let wall = read_f32(this + 0x61C);
-        let span = (read_f32(this + 0xB8) - wall) * (read_f32(this + 0xAC) - wall);
+        let span = (crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x() - wall) * (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - wall);
         if span <= read_f32(crate::platform::rel(W130_DAT_80B32558)) {
-            write_f32(this + 0xAC, wall);
+            crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(wall);
             w130_state_call(this, crate::platform::rel(W130_TOKEN_80B792F8));
         }
     }
@@ -797,17 +797,17 @@ pub unsafe fn fn_80b1e540(this: usize) {
     w131_vt(this + 0x544, 0x1C);
     w131_vt(this + 0x5C0, 0x14);
 
-    match platform::read_u32(this + 0x360) {
+    match crate::game::layouts::DActor::at(this as usize).unk_360() {
         // 0x80B1E590: state 1 ramps the speed and watches the timer.
         1 => {
-            let mut ramp = read_f32(this + 0x10C) + read_f32(crate::platform::rel(W131_DAT_80B32640));
-            write_f32(this + 0x10C, ramp);
+            let mut ramp = crate::game::layouts::DBaseActor::at(this as usize).forward_speed() + read_f32(crate::platform::rel(W131_DAT_80B32640));
+            crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(ramp);
             if ramp > read_f32(crate::platform::rel(W131_DAT_80B32684)) {
                 ramp = read_f32(crate::platform::rel(W131_DAT_80B32684));
-                write_f32(this + 0x10C, ramp);
+                crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(ramp);
             }
-            write_f32(this + 0xE8, ramp * read_f32(this + 0x614));
-            write_f32(this + 0xEC, ramp * read_f32(this + 0x618));
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(ramp * read_f32(this + 0x614));
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(ramp * read_f32(this + 0x618));
 
             // observed: no float argument is prepared for this call.
             call1(W131_FN_8006CD40, this as u32);
@@ -819,7 +819,7 @@ pub unsafe fn fn_80b1e540(this: usize) {
                 call1(crate::platform::rel(W131_FN_80B1DA40), this as u32);
                 w131_vt1(this + 0x694, 0x18, W131_TOKEN_80371B88);
                 platform::write_u16(this + 0x500, 120);
-                platform::write_u32(this + 0x360, 2);
+                crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
             }
         }
         // 0x80B1E658: state 2 waits for its countdown.

@@ -59,7 +59,7 @@ use crate::game::player::*;
 /// `functions.tsv` with the pad).
 pub unsafe fn fn_80063f80(this: usize, index: u32) {
     // observed 0x80063F98: `lwz r5,4(r3)` - one read of the packed word.
-    let bits = platform::read_u32(this + 0x04);
+    let bits = crate::game::layouts::FBase::at(this as usize).params();
     let half = read_f32(F32_HALF_8042BAF8_B);
     let sixteen = read_f32(F32_SIXTEEN_8042BAFC_B);
 

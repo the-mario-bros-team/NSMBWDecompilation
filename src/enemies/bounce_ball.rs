@@ -36,17 +36,17 @@ use crate::game::enemies::*;
 /// medium - every store is literal; the `+0x2A4`/`+0x28C` roles and the
 /// `0x8042C1A0` sign table are inferred from their use.
 pub unsafe fn fn_80a2c300(this: usize) {
-    let spawn = platform::read_u32(this + 0x04);
+    let spawn = crate::game::layouts::FBase::at(this as usize).params();
     let side = (spawn >> 0x1C) & 1;
-    platform::write_u8(this + 0x348, side as u8);
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(side as u8);
 
     // observed: the export folds the u32 side into `f32` before the product.
     let weight = (read_f32(crate::platform::rel(W92_DAT_80B2BB7C)) - read_f32(crate::platform::rel(W92_DAT_80B2BBC0)) * side as f32)
         * read_f32(crate::platform::rel(W92_DAT_80B2BB48));
-    platform::write_f32(this + 0xE8, weight);
-    platform::write_u32(this + 0xEC, platform::read_u32(crate::platform::rel(W92_DAT_80B2BB4C)));
-    platform::write_u32(this + 0xF8, platform::read_u32(crate::platform::rel(W92_DAT_80B2BBC4)));
-    platform::write_f32(this + 0x114, -read_f32(crate::platform::rel(W92_DAT_80B2BB5C)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(weight);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W92_DAT_80B2BB4C))));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W92_DAT_80B2BBC4))));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-read_f32(crate::platform::rel(W92_DAT_80B2BB5C)));
 
     let vtable = platform::read_u32(this + 0x60) as usize;
     let id = call1(platform::read_u32(vtable + 0x2A4) as usize, this as u32);
@@ -57,6 +57,6 @@ pub unsafe fn fn_80a2c300(this: usize) {
     let sign = platform::read_u8(DAT_8042C1A0 + side as usize) as i8 as i32;
     platform::write_f32(this + 0x6D8, height);
     platform::write_u32(this + 0x6B4, 0);
-    platform::write_u16(this + 0x102, (sign * -0x1000) as i16 as u16);
-    platform::write_u32(this + 0x360, 0);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((sign * -0x1000) as i16 as u16) as i16);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(0);
 }

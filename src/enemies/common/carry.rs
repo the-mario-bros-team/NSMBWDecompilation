@@ -38,10 +38,10 @@ use crate::ui::hud::*;
 /// high - every comparison and mask is literal; only the meaning of stages
 /// `0x85`/`0x87` is inferred from their position in the level table.
 pub unsafe fn fn_80026bc0(this: usize) -> bool {
-    if platform::read_u8(this + 0x38C) == 3 && (platform::read_u32(this + 0x4FC) & 1) != 0 {
+    if crate::game::layouts::DActor::at(this as usize).kind() == 3 && (platform::read_u32(this + 0x4FC) & 1) != 0 {
         return true;
     }
-    let stage = platform::read_u16(this + 0x08);
+    let stage = crate::game::layouts::FBase::at(this as usize).profile_name();
     stage == 0x87 || stage == 0x85
 }
 
@@ -84,7 +84,7 @@ pub unsafe fn fn_80026c00(this: usize, other: usize) -> i32 {
     let answer = platform::call2(test_slot, p32(owner), p32(DAT_80352DB4));
 
     let raw = if answer != 0 {
-        platform::read_u8(this + 0x38D)
+        (crate::game::layouts::DActor::at(this as usize).unk_38d() as u8)
     } else {
         let digit_slot = vtable_method(other, 0x60, 0x6C);
         let digit = platform::call1(digit_slot, p32(other)) as usize;

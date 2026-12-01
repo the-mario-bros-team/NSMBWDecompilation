@@ -168,9 +168,9 @@ pub unsafe fn fn_806d4d30(this: usize) {
     let steps = ((platform::read_u32(this + 4) & 0xF) + 1) as f32;
     platform::write_f32(
         this + 0x58C,
-        platform::read_f32(this + 0x58C) + platform::read_f32(this + 0xEC),
+        platform::read_f32(this + 0x58C) + crate::game::layouts::DBaseActor::at(this as usize).speed().y(),
     );
-    let reach = platform::read_f32(this + 0xAC) + 0.5 * (16.0 * steps);
+    let reach = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + 0.5 * (16.0 * steps);
     let slot = ptr_at(ptr_at(this + 0x60) + 0xE0);
     call_f32_u32(slot, reach, this as u32);
     abi_call2!(0x8006_4F50, this, 0);

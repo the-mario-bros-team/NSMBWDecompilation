@@ -329,7 +329,7 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
 
         let mut alive = 0u32;
         let left_limit = platform::read_f32(this + 0x3E8) - plane;
-        let height = platform::read_f32(this + 0xB0);
+        let height = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
         let state_address = this + 0x41C + index as usize * 4;
         let state = platform::read_u32(state_address);
 

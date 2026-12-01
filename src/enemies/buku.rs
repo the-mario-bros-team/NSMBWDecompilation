@@ -322,10 +322,10 @@ pub unsafe fn fn_80a04d10(this: usize) {
         // matched actor in `r3`.
         let other = call2(FN_80064740, this as u32, scratch.as_mut_ptr() as u32) as usize;
         if other != 0 {
-            let sx = (read_f32(other + 0xAC) - read_f32(this + 0xAC)) + read_f32(this + 0xD0);
-            let sy = (read_f32(other + 0xB0) - read_f32(this + 0xB0)) + read_f32(this + 0xD4);
+            let sx = (read_f32(other + 0xAC) - crate::game::layouts::DBaseActor::at(this as usize).pos().x()) + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x();
+            let sy = (read_f32(other + 0xB0) - crate::game::layouts::DBaseActor::at(this as usize).pos().y()) + crate::game::layouts::DBaseActor::at(this as usize).center_offset().y();
             // observed: the z term is built but never read by a call.
-            let _sz = (read_f32(other + 0xB4) - read_f32(this + 0xB4)) + read_f32(this + 0xD8);
+            let _sz = (read_f32(other + 0xB4) - crate::game::layouts::DBaseActor::at(this as usize).pos().z()) + crate::game::layouts::DBaseActor::at(this as usize).center_offset().z();
             if sx * sx + sy * sy <= read_f32(crate::platform::rel(0x80B2_AA28)) {
                 let other_vtable = platform::read_u32(other + 0x60) as usize;
                 if call1(

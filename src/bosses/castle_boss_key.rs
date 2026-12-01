@@ -630,8 +630,8 @@ pub unsafe fn fn_8066c9a0(this: usize) {
 
     // observed: both angle readings are `lha` + `addi` + `sth`; the low halfword
     // is what the trig helpers consume.
-    let spin = platform::read_u16(this + 0x102);
-    platform::write_u16(this + 0x102, spin.wrapping_add(0x400));
+    let spin = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((spin.wrapping_add(0x400)) as i16);
 
     let phase = platform::read_u16(this + 0x5F0).wrapping_add(0x100);
     platform::write_u16(this + 0x5F0, phase);
@@ -640,10 +640,7 @@ pub unsafe fn fn_8066c9a0(this: usize) {
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_8F2C)),
     );
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(this + 0x5EC) - platform::read_f32(crate::platform::rel(0x807C_8ED0)) * sine,
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x5EC) - platform::read_f32(crate::platform::rel(0x807C_8ED0)) * sine);
 
     let mut updated = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_A4B0, updated.as_mut_ptr() as u32, this + 0xAC);

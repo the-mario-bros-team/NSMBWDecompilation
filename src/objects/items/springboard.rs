@@ -901,7 +901,7 @@ pub unsafe fn fn_80a96230(this: usize) {
         // 0x80A96290: the part is only rebuilt when `0x80056CF0(part, 4)` fails.
         let part = call1(
             W130_FN_8005F900,
-            platform::read_u8(this + 0x38D) as i8 as i32 as u32,
+            (crate::game::layouts::DActor::at(this as usize).unk_38d() as u8) as i8 as i32 as u32,
         );
         if call2(W130_FN_80056CF0, part, 4) == 0 {
             let mut samples = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -928,14 +928,14 @@ pub unsafe fn fn_80a96230(this: usize) {
 
     // 0x80A962FC: rebuild `+0x7C` from the position and the three angles.
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        platform::read_u32(this + 0xB0),
-        platform::read_u32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     call3(
         W130_FN_80064AF0,
@@ -1129,7 +1129,7 @@ pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
         write_f32(
             player + 0xAC,
             read_f32(this + index * 4 + 0x5C0)
-                + (read_f32(this + 0xAC) - read_f32(this + index * 4 + 0x5DC)),
+                + (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(this + index * 4 + 0x5DC)),
         );
     }
     if read_f32(player + 0xB0) < read_f32(this + 0x5A4) {
@@ -1476,7 +1476,7 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
     platform::write_u16(flags + 0x61C, mark);
     let arrays = this.wrapping_add(word_offset);
     platform::write_u32(arrays + 0x5C0, platform::read_u32(player + 0xAC));
-    platform::write_u32(arrays + 0x5DC, platform::read_u32(this + 0xAC));
+    platform::write_u32(arrays + 0x5DC, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
     platform::write_u16(this + 0x62C, 1);
     platform::write_u32(player + 0x10C, platform::read_u32(crate::platform::rel(DAT_80B2ECD4)));
     if call1(W153_FN_8005E740, (player + 0xEA4) as u32) != 0 {

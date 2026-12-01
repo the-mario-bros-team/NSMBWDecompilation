@@ -31,9 +31,9 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80ade300(this: usize) {
     let vtable = platform::read_u32(this + 0x6B8) as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x6B8) as u32);
-    write_f32(this + 0x888, read_f32(this + 0x888) + read_f32(this + 0xE8));
-    write_f32(this + 0x88C, read_f32(this + 0x88C) + read_f32(this + 0xEC));
-    write_f32(this + 0x890, read_f32(this + 0x890) + read_f32(this + 0xF0));
+    write_f32(this + 0x888, read_f32(this + 0x888) + crate::game::layouts::DBaseActor::at(this as usize).speed().x());
+    write_f32(this + 0x88C, read_f32(this + 0x88C) + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
+    write_f32(this + 0x890, read_f32(this + 0x890) + crate::game::layouts::DBaseActor::at(this as usize).speed().z());
     call1(crate::platform::rel(W130_FN_80ADDA40), this as u32);
 }
 
@@ -89,14 +89,11 @@ pub unsafe fn fn_80ade3a0(this: usize) {
         (this + 0x6B8) as u32,
     );
 
-    let before = read_f32(this + 0xAC);
+    let before = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let _ = call1(crate::platform::rel(W135_FN_80ADDAC0), this as u32);
-    let delta = read_f32(this + 0xAC) - before;
+    let delta = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - before;
 
     // observed: `fcmpo` + `cror 2,1,2` + `bne`; the byte is 1 unless
     // `delta >= 0.0`, which also covers the unordered (NaN) case.
-    platform::write_u8(
-        this + 0x348,
-        u8::from(!(delta >= read_f32(crate::platform::rel(W135_DAT_80B30B38)))),
-    );
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(u8::from(!(delta >= read_f32(crate::platform::rel(W135_DAT_80B30B38)))));
 }

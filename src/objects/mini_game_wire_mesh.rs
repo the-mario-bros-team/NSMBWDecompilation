@@ -912,7 +912,7 @@ pub unsafe fn fn_806fb610(this: usize, angle: i16, index: i32) {
 
     // observed: the lean helper is given `this`, not `target`, and the angle it
     // receives is `this[0x102]`.
-    let code = platform::read_u16(this + 0x102) as i16 as i32;
+    let code = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32;
     let value = fn_806fb540(this, code, a);
     platform::write_f32(target + 0xDC, value);
     platform::write_f32(target + 0xE0, value);

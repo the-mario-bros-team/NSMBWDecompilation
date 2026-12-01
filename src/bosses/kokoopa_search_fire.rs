@@ -188,11 +188,11 @@ pub unsafe fn fn_806b9a30(this: usize) {
 
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_AC50));
     let angle = platform::read_u16(this + 0x47E);
-    let radius = platform::read_f32(this + 0x10C);
+    let radius = crate::game::layouts::DBaseActor::at(this as usize).forward_speed();
     let cosine = f32_of_f32(0x8023_7C40, angle as f32 * inverse256);
-    platform::write_f32(this + 0xE8, radius * cosine);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(radius * cosine);
     let sine = f32_of_f32(0x8023_7BD0, angle as f32 * inverse256);
-    platform::write_f32(this + 0xEC, radius * sine);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(radius * sine);
 
     abi_call1!(0x8006_CD40, this);
     if platform::read_i32(this + 0x470) > 0 {

@@ -34,15 +34,15 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80b0f760(this: usize) {
     let index = call1(FN_800B2EE0, 3) as usize;
     let speed = read_f32(crate::platform::rel(EN115_DAT_80B31F98) + index * 4);
-    write_f32(this + 0xE8, speed);
-    if platform::read_u8(this + 0x348) == 1 {
-        write_f32(this + 0xE8, -speed);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
+    if crate::game::layouts::DActor::at(this as usize).unk_348() == 1 {
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-speed);
     }
-    write_f32(this + 0xEC, read_f32(crate::platform::rel(EN115_DAT_80B31FA4)));
-    write_f32(this + 0x114, read_f32(crate::platform::rel(EN115_DAT_80B31FA8)));
-    write_f32(this + 0xF4, read_f32(crate::platform::rel(EN115_DAT_80B31F80)));
-    write_f32(this + 0xF8, read_f32(crate::platform::rel(EN115_DAT_80B31FAC)));
-    write_f32(this + 0xFC, read_f32(crate::platform::rel(EN115_DAT_80B31F80)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31FA4)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(EN115_DAT_80B31FA8)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(crate::platform::rel(EN115_DAT_80B31F80)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31FAC)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(read_f32(crate::platform::rel(EN115_DAT_80B31F80)));
     platform::write_u32(this + 0x5F4, 1);
 }
 
@@ -97,13 +97,13 @@ pub unsafe fn fn_80b0f800(this: usize) {
     let mut event = 0u32;
     let state = platform::read_u32(this + 0x5EC) as i32;
     if state == 0 {
-        if read_f32(crate::platform::rel(W130_DAT_80B31FB4)) + read_f32(this + 0xB0) <= read_f32(stage + 0x8FEC4) {
+        if read_f32(crate::platform::rel(W130_DAT_80B31FB4)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= read_f32(stage + 0x8FEC4) {
             platform::write_u32(this + 0x5EC, 1);
             event = 1;
         }
     } else if state == 1
-        && read_f32(this + 0xEC) < read_f32(crate::platform::rel(W130_DAT_80B31F80))
-        && read_f32(crate::platform::rel(W130_DAT_80B31FB8)) + read_f32(this + 0xB0) < read_f32(stage + 0x8FEC4)
+        && crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(W130_DAT_80B31F80))
+        && read_f32(crate::platform::rel(W130_DAT_80B31FB8)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < read_f32(stage + 0x8FEC4)
     {
         platform::write_u32(this + 0x5EC, 2);
         event = 2;
@@ -113,7 +113,7 @@ pub unsafe fn fn_80b0f800(this: usize) {
         // 0x80B0F914: arm the effect record and pick the sound/water arm.
         platform::write_u32(this + 0x5F0, 0x50);
         let surface = read_f32(stage + 0x8FEC4);
-        platform::write_u32(this + 0x5F8, platform::read_u32(this + 0xAC));
+        platform::write_u32(this + 0x5F8, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
         write_f32(this + 0x5FC, read_f32(crate::platform::rel(W130_DAT_80B31FB0)) + surface);
         platform::write_u32(this + 0x600, platform::read_u32(crate::platform::rel(W130_DAT_80B31FBC)));
         let vtable = platform::read_u32(this + 0x604) as usize;

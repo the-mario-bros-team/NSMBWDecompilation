@@ -502,12 +502,9 @@ pub unsafe fn fn_80a4b740(this: usize) {
     platform::write_u32(this + 0x5C0, orbit);
 
     // 2. facing.
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     if platform::read_u16(this + 0x500) != 0 {
-        platform::write_u16(
-            this + 0x104,
-            read_i16(this + 0x104).wrapping_sub(0x800) as u16,
-        );
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((read_i16(this + 0x104).wrapping_sub(0x800) as u16) as i16);
     } else {
         let roll = read_i16(crate::platform::rel(W142_TABLE_80B2C9B0) + 0xA4 + 2 * side) as i32;
         let _ = call3(FN_8015F4F0, (this + 0x104) as u32, roll as u32, 0x200);
@@ -517,22 +514,22 @@ pub unsafe fn fn_80a4b740(this: usize) {
 
     // 3. velocity from the two phases.
     let theta = (phase >> 12) as u16 as f32 * read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x94);
-    write_f32(this + 0xE8, read_f32(this + 0x10C) * w141_cos16(theta));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::DBaseActor::at(this as usize).forward_speed() * w141_cos16(theta));
     let lateral = read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0xB0 + 4 * idx);
     let theta2 = (orbit >> 12) as u16 as f32 * read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x94);
-    write_f32(this + 0xEC, -lateral * w141_sin16(theta2));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-lateral * w141_sin16(theta2));
 
     // 4. ride the translated stage on x.
     call1(FN_8006CD40, this as u32);
     let gy = read_f32(platform::read_u32(DAT_80429E00) as usize + 0x38);
     let refh = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_A8);
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + (gy - refh));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (gy - refh));
 
     // 5. face the motion direction.
     let kv = platform::read_u8(DAT_8042C1A0 + side) as i8 as i32 as f32;
     let ang = w141_angle16(
-        -read_f32(this + 0xEC) as f64,
-        (read_f32(this + 0xE8) * kv) as f64,
+        -crate::game::layouts::DBaseActor::at(this as usize).speed().y() as f64,
+        (crate::game::layouts::DBaseActor::at(this as usize).speed().x() * kv) as f64,
     );
     let _ = call3(FN_8015F4F0, (this + 0x100) as u32, ang as i32 as u32, 0x200);
 
@@ -544,10 +541,10 @@ pub unsafe fn fn_80a4b740(this: usize) {
     let px = read_f32(player + 0xAC);
     let window = read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0xF0);
     if side == 0 {
-        if read_f32(this + 0xAC) > px + window {
+        if crate::game::layouts::DBaseActor::at(this as usize).pos().x() > px + window {
             w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B710F0));
         }
-    } else if side == 1 && read_f32(this + 0xAC) < px - window {
+    } else if side == 1 && crate::game::layouts::DBaseActor::at(this as usize).pos().x() < px - window {
         w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B710F0));
     }
 }
@@ -592,7 +589,7 @@ pub unsafe fn fn_80a4b740(this: usize) {
 /// (`0xC000` turn units), not `0xC00`.
 pub unsafe fn fn_80a4b420(this: usize) {
     let _ = w141_vcall0((this + 0x544) as u32, 0x1C);
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
 
     // 1. speed toward the side target.
     let target = read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x30 + 4 * side);
@@ -604,28 +601,22 @@ pub unsafe fn fn_80a4b420(this: usize) {
     platform::write_u32(this + 0x5BC, phase);
     let hi = (phase >> 12) as u16 as i16;
     let offset = read_i16(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x40 + 2 * side);
-    platform::write_u16(this + 0x102, hi.wrapping_add(offset) as u16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((hi.wrapping_add(offset) as u16) as i16);
 
     if read_i16(this + 0x104) != -0x4000 {
         let mut angle = crate::platform::GuestLocal::new( read_i16(this + 0x104));
         let arrived = w141_step_angle((angle.as_mut_ptr() as *mut i16) as u32, -0x4000, 0x40, 0x200, 0x40);
-        platform::write_u16(
-            this + 0x104,
-            if arrived == 0 { 0xC000 } else { *angle as u16 },
-        );
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((if arrived == 0 { 0xC000 } else { *angle as u16 }) as i16);
     }
 
     // 3. velocity and the translated stage.
     let theta = hi as u16 as f32 * read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x94);
-    write_f32(this + 0xE8, read_f32(this + 0x10C) * w141_cos16(theta));
-    write_f32(
-        this + 0xEC,
-        read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x98) * w141_sin16(theta),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::DBaseActor::at(this as usize).forward_speed() * w141_cos16(theta));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x98) * w141_sin16(theta));
     call1(FN_8006CD40, this as u32);
     let gy = read_f32(platform::read_u32(DAT_80429E00) as usize + 0x38);
     let refh = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_A8);
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + (gy - refh));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (gy - refh));
 
     // 4. landing probe once the dive is past a quarter turn.
     if platform::read_u32(this + 0x5BC) > 0x0BFF_FFFF {
@@ -637,7 +628,7 @@ pub unsafe fn fn_80a4b420(this: usize) {
         let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
         if player != 0 {
             call2(FN_8006CED0, probe.as_mut_ptr() as u32, player as u32);
-            if probe[1] + read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x9C) <= read_f32(this + 0xB0) {
+            if probe[1] + read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x9C) <= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
                 hit = true;
             }
         }
@@ -697,19 +688,16 @@ pub unsafe fn fn_80a4bbd0(this: usize) {
     let hi = (phase >> 12) as u16;
 
     let theta = hi as f32 * read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x94);
-    write_f32(this + 0xE8, read_f32(this + 0x10C) * w141_cos16(theta));
-    write_f32(
-        this + 0xEC,
-        read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x98) * w141_sin16(theta),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::DBaseActor::at(this as usize).forward_speed() * w141_cos16(theta));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x98) * w141_sin16(theta));
 
     call1(FN_8006CD40, this as u32);
     let gy = read_f32(platform::read_u32(DAT_80429E00) as usize + 0x38);
     let refh = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_A8);
-    let side = platform::read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let offset = read_i16(crate::platform::rel(W142_TABLE_80B2C9B0) + 0x40 + 2 * side);
-    platform::write_u16(this + 0x102, (hi as i16).wrapping_add(offset) as u16);
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + (gy - refh));
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((hi as i16).wrapping_add(offset) as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (gy - refh));
 
     if read_i16(this + 0x104) != 0 {
         call4(FN_8015F2E0, (this + 0x104) as u32, 0, 0x10, 0x400);

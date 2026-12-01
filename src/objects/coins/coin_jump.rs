@@ -38,19 +38,13 @@ use crate::game::enemies::*;
 /// quantity `+0xE8`/`+0xEC`/`+0x8D0` feed is inferred from the table shapes.
 pub unsafe fn fn_80a44ba0(this: usize) {
     let mode = platform::read_u32(this + 0x8DC);
-    platform::write_u32(
-        this + 0xEC,
-        platform::read_u32(crate::platform::rel(EN59_TBL_80B2C768) + ((mode >> 1) & 0xC) as usize),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_TBL_80B2C768) + ((mode >> 1) & 0xC) as usize)));
     let index = ((mode & 6) as i32 + platform::read_i32(this + 0x8E0)) as usize;
-    platform::write_u32(
-        this + 0xE8,
-        platform::read_u32(crate::platform::rel(EN59_TBL_80B2C748) + index * 4),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_TBL_80B2C748) + index * 4)));
     let speed = platform::read_u32(
         crate::platform::rel(EN59_TBL_80B2C778) + platform::read_i32(this + 0x8E0) as usize * 4,
     );
-    platform::write_u32(this + 0xF0, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C734)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(EN59_DAT_80B2C734))));
     platform::write_u32(this + 0x8D0, speed);
     call2(EN59_FN_80027510, this as u32, 0);
 
@@ -58,15 +52,15 @@ pub unsafe fn fn_80a44ba0(this: usize) {
     probe[0] = platform::read_u32(crate::platform::rel(EN59_DAT_80B2C734));
     let status = call4_f64x2(
         EN59_FN_80075270,
-        read_f32(this + 0xAC) as f64,
-        read_f32(this + 0xB0) as f64,
-        platform::read_u8(this + 0x38F) as u32,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() as f64,
+        crate::game::layouts::DActor::at(this as usize).layer() as u32,
         probe.as_mut_ptr() as u32,
     );
     if status.wrapping_sub(1) < 2 {
         platform::write_u8(this + 0x45D, 1);
-        platform::write_u32(this + 0x4F0, platform::read_u32(this + 0x114));
-        platform::write_u32(this + 0x4F4, platform::read_u32(this + 0xF8));
+        platform::write_u32(this + 0x4F0, crate::game::layouts::DBaseActor::at(this as usize).gravity().to_bits());
+        platform::write_u32(this + 0x4F4, crate::game::layouts::DBaseActor::at(this as usize).speed_target().y().to_bits());
         call1(EN59_FN_80027710, this as u32);
     } else {
         platform::write_u8(this + 0x45D, 0);

@@ -115,14 +115,14 @@ pub unsafe fn fn_806b2bb0(this: usize) {
     }
 
     if platform::read_u8(this + 0x50A) != 0 {
-        let mut value = platform::read_f32(this + 0xDC) + step;
+        let mut value = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + step;
         if value <= zero {
             platform::write_u8(this + 0x50A, 0);
             value = zero;
         }
-        platform::write_f32(this + 0xDC, value);
-        platform::write_f32(this + 0xE0, value);
-        platform::write_f32(this + 0xE4, value);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(value);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(value);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(value);
     }
 
     // observed: `lha 0x506`; a negative post-increment is clamped to 0 and 1.0.
@@ -131,9 +131,9 @@ pub unsafe fn fn_806b2bb0(this: usize) {
         angle += 0x800;
         if angle < 0 {
             angle = 0;
-            platform::write_f32(this + 0xDC, one);
-            platform::write_f32(this + 0xE0, one);
-            platform::write_f32(this + 0xE4, one);
+            crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(one);
+            crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
+            crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(one);
         }
         platform::write_u16(this + 0x506, angle as u16);
     }
@@ -151,9 +151,9 @@ pub unsafe fn fn_806b2bb0(this: usize) {
             (angle as u16) as f32 * platform::read_f32(crate::platform::rel(0x807C_AA00)),
         );
         let bob = sine * platform::read_f32(crate::platform::rel(0x807C_AA04)) + one;
-        platform::write_f32(this + 0xDC, bob);
-        platform::write_f32(this + 0xE0, bob);
-        platform::write_f32(this + 0xE4, bob);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(bob);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(bob);
+        crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(bob);
     }
 
     if platform::read_u8(this + 0x50B) != 0 {
@@ -189,22 +189,22 @@ pub unsafe fn fn_806b2bb0(this: usize) {
 /// itself is a runtime dispatch.
 pub unsafe fn fn_806b2d10(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A9F8));
-    platform::write_f32(this + 0xDC, zero);
-    platform::write_f32(this + 0xE0, zero);
-    platform::write_f32(this + 0xE4, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(zero);
     platform::write_f32(this + 0x3D8, platform::read_f32(crate::platform::rel(0x807C_AA08)));
 
     // observed: plain class-vtable dispatch, no extra arguments.
     vmethod0(this, 0x9C);
 
-    platform::write_u32(this + 0x120, platform::read_u32(this + 0x120) | 0x80);
+    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() | 0x80);
 
     let phase = platform::read_u16(this + 0x504);
     let radians = phase as f32 * platform::read_f32(crate::platform::rel(0x807C_AA00));
     platform::write_f32(this + 0x3D4, f32_of_f32(0x8023_7BD0, radians));
     platform::write_f32(this + 0x3D0, f32_of_f32(0x8023_7C40, radians));
 
-    platform::write_f32(this + 0x10C, platform::read_f32(crate::platform::rel(0x807C_AA0C)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_AA0C)));
     platform::write_u8(this + 0x50C, 1);
-    platform::write_u8(this + 0x36D, 4);
+    crate::game::layouts::DActor::at(this as usize).set_unk_36d(4);
 }

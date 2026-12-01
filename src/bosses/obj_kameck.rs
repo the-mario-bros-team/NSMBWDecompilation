@@ -406,7 +406,7 @@ pub unsafe fn fn_807116c0(actor: usize) {
 /// medium - the comparison chain and all four thresholds are literal; the
 /// message name's role is inferred from the `.bss` address.
 pub unsafe fn fn_80711590(this: usize) {
-    let snapshot = platform::read_f32(this + 0xAC);
+    let snapshot = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let gate = platform::read_i32(crate::platform::rel(0x8080_5EA0));
     if platform::read_i32(this + 0x694) < gate {
         // observed: r3 still holds `this`; Ghidra prints no argument.
@@ -415,7 +415,7 @@ pub unsafe fn fn_80711590(this: usize) {
 
     let reference = platform::read_f32(crate::platform::rel(0x8080_63B0));
     let zero = platform::read_f32(crate::platform::rel(0x807C_CA7C));
-    let current = platform::read_f32(this + 0xAC);
+    let current = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let crossed =
         (zero < reference && snapshot < current) || (reference < zero && current < snapshot);
     if crossed
@@ -506,18 +506,9 @@ pub unsafe fn fn_807108b0(this: usize) {
             );
             platform::write_f32(this + 0x6AC, platform::read_f32(crate::platform::rel(0x807C_CA7C)));
         }
-        platform::write_f32(
-            this + 0xAC,
-            platform::read_f32(this + 0xAC) + platform::read_f32(this + 0x6A4),
-        );
-        platform::write_f32(
-            this + 0xB0,
-            platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x6A8),
-        );
-        platform::write_f32(
-            this + 0xB4,
-            platform::read_f32(this + 0xB4) + platform::read_f32(this + 0x6AC),
-        );
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + platform::read_f32(this + 0x6A4));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + platform::read_f32(this + 0x6A8));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z() + platform::read_f32(this + 0x6AC));
     }
 
     if platform::read_u32(crate::platform::rel(0x8082_F76C)) == 3 || platform::read_u32(crate::platform::rel(0x8082_F76C)) == 0 {
@@ -608,9 +599,9 @@ pub unsafe fn fn_807108b0(this: usize) {
                     * (0.5 + order[index] as f32);
                 let offset_y = 16.0f32 * (0.5 * -(base_y.wrapping_add(span_y) as f32));
                 let pos = crate::platform::GuestLocal::new( [
-                    platform::read_f32(this + 0xAC) + offset_x,
-                    platform::read_f32(this + 0xB0) + offset_y,
-                    platform::read_f32(this + 0xB4),
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().x() + offset_x,
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().y() + offset_y,
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
                 ]);
                 let half_x = 16.0f32 * (0.5 * span_x as f32);
                 let half_y = 16.0f32 * (0.5 * span_y as f32);
@@ -683,10 +674,10 @@ pub unsafe fn fn_807108b0(this: usize) {
             let coins = platform::read_i32(row + 0xC);
             if coins > 0 {
                 let coin_pos = crate::platform::GuestLocal::new( [
-                    platform::read_f32(this + 0xAC) + 8.0 * base_x as f32,
-                    platform::read_f32(this + 0xB0)
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().x() + 8.0 * base_x as f32,
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().y()
                         + 8.0 * -(base_y.wrapping_add(1) as f32),
-                    platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x807C_CAB0)),
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807C_CAB0)),
                 ]);
                 let half = 8.0f32;
                 if min_x <= coin_pos[0] - half
@@ -701,7 +692,7 @@ pub unsafe fn fn_807108b0(this: usize) {
                             (index as u32) << 4 | 0xC,
                             coin_pos.as_ptr() as u32,
                             0,
-                            platform::read_u8(this + 0x38F) as u32
+                            crate::game::layouts::DActor::at(this as usize).layer() as u32
                         ) as usize;
                         let slot = platform::read_i32(this + 0x9FC) as usize;
                         platform::write_u32(

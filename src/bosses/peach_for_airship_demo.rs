@@ -138,9 +138,9 @@ pub unsafe fn fn_80721140(this: usize, free: i32) -> usize {
 /// casts are Ghidra's rendering of single-precision arguments.
 pub unsafe fn fn_807215e0(this: usize) {
     let position = [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ];
     call_f32x3_u32(
         0x801C_0BD0,
@@ -150,11 +150,11 @@ pub unsafe fn fn_807215e0(this: usize) {
         (this + 0x7C) as u32,
     );
 
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x104)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, this + 0x7C, angle_z.as_mut_ptr() as u32);
-    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x100)]);
+    let mut angle_x = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16)]);
     abi_call2!(0x8016_ECB0, this + 0x7C, angle_x.as_mut_ptr() as u32);
-    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x102)]);
+    let mut angle_y = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16)]);
     abi_call2!(0x8016_EDD0, this + 0x7C, angle_y.as_mut_ptr() as u32);
 
     abi_call2!(0x8016_A170, this + 0x544, this + 0x7C);
@@ -189,7 +189,7 @@ pub unsafe fn fn_807215e0(this: usize) {
 pub unsafe fn fn_807216e0(this: usize) -> i32 {
     // inferred: Ghidra prints no argument; the vtable load proves the receiver.
     let angle = vmethod0(this + 0x60, 0x298) as u16 as i16 as i32;
-    let face = platform::read_u8(this + 0x348) as usize;
+    let face = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let scale = platform::read_u8(0x8042_C1A0 + face) as i8 as i32;
     (scale * angle) as i16 as i32
 }
@@ -329,9 +329,9 @@ pub unsafe fn fn_80721a90(this: usize) {
         if newly_aimed {
             let mut sample = crate::platform::GuestLocal::new( [0u32; 5]);
             let position = crate::platform::GuestLocal::new( [
-                platform::read_f32(this + 0xAC),
-                platform::read_f32(this + 0xB0),
-                platform::read_f32(this + 0xB4),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
             ]);
             abi_call2!(
                 0x8006_A4B0,
@@ -375,12 +375,12 @@ pub unsafe fn fn_80721a90(this: usize) {
 /// # Confidence
 /// high - the string, every offset and all callees are literal.
 pub unsafe fn fn_80721b20(this: usize) {
-    platform::write_u32(this + 0x114, platform::read_u32(crate::platform::rel(0x807C_D13C)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_D13C))));
     let scale = platform::read_f32(crate::platform::rel(0x807C_D130));
-    platform::write_f32(this + 0xE8, scale);
-    platform::write_f32(this + 0xEC, scale);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(scale);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(scale);
     let face = abi_call2!(0x8009_6240, this, this + 0xAC) as u8;
-    platform::write_u8(this + 0x348, face);
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(face);
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x8080_A22Cu32))]);
     abi_call4!(0x8016_51F0, this + 0x584, this + 0x544, clip.as_mut_ptr() as u32, 0);
@@ -416,7 +416,7 @@ pub unsafe fn fn_80721b20(this: usize) {
         (this + 0x5C0) as u32,
         0,
     );
-    platform::write_u16(this + 0x102, 0);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
 }
 
 /// Starts the `ship_find` animation and clears the found flag.
@@ -443,9 +443,9 @@ pub unsafe fn fn_80721b20(this: usize) {
 /// # Confidence
 /// high - the string, offsets and calls are literal.
 pub unsafe fn fn_80721d10(this: usize) {
-    platform::write_u32(this + 0x114, platform::read_u32(crate::platform::rel(0x807C_D13C)));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_D13C))));
     let face = abi_call2!(0x8009_6240, this, this + 0xAC) as u8;
-    platform::write_u8(this + 0x348, face);
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(face);
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x8080_A240u32))]);
     abi_call4!(0x8016_51F0, this + 0x584, this + 0x544, clip.as_mut_ptr() as u32, 1);
@@ -511,7 +511,7 @@ pub unsafe fn fn_80721e20(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
     if abi_call1!(0x8007_2BC0, this + 0x1EC) != 0 {
-        platform::write_f32(this + 0xEC, platform::read_f32(crate::platform::rel(0x807C_D130)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_D130)));
     }
 
     if platform::read_u8(this + 0x640) == 0 {
@@ -523,9 +523,9 @@ pub unsafe fn fn_80721e20(this: usize) {
         ) != 0
         {
             let position = crate::platform::GuestLocal::new( [
-                platform::read_f32(this + 0xAC),
-                platform::read_f32(this + 0xB0),
-                platform::read_f32(this + 0xB4),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
             ]);
             abi_call2!(
                 0x8006_A4B0,
@@ -546,9 +546,9 @@ pub unsafe fn fn_80721e20(this: usize) {
         ) != 0
         {
             let position = crate::platform::GuestLocal::new( [
-                platform::read_f32(this + 0xAC),
-                platform::read_f32(this + 0xB0),
-                platform::read_f32(this + 0xB4),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+                crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
             ]);
             abi_call2!(
                 0x8006_A4B0,
@@ -628,10 +628,10 @@ pub unsafe fn fn_80721e20(this: usize) {
 /// high - the strings, sound ids, manager globals and offsets are literal.
 pub unsafe fn fn_80722000(this: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_D130));
-    platform::write_f32(this + 0xE8, scale);
-    platform::write_f32(this + 0xEC, scale);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(scale);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(scale);
     let face = abi_call2!(0x8009_6240, this, this + 0xAC) as u8;
-    platform::write_u8(this + 0x348, face);
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(face);
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x8080_A25Cu32))]);
     abi_call4!(0x8016_51F0, this + 0x584, this + 0x544, clip.as_mut_ptr() as u32, 0);
@@ -645,9 +645,9 @@ pub unsafe fn fn_80722000(this: usize) {
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 5]);
     let position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
     abi_call2!(
         0x8006_A4B0,
@@ -670,7 +670,7 @@ pub unsafe fn fn_80722000(this: usize) {
     );
 
     fn_80721790(this);
-    platform::write_u16(this + 0x102, 0);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
 }
 
 /// Snaps the actor position and angles to the current target.
@@ -698,12 +698,12 @@ pub unsafe fn fn_80722000(this: usize) {
 pub unsafe fn fn_80722110(this: usize) {
     vmethod0(this + 0x544, 0x1C);
     let target = platform::read_u32(this + 0x63C) as usize;
-    platform::write_u32(this + 0xAC, platform::read_u32(target + 0xAC));
-    platform::write_u32(this + 0xB0, platform::read_u32(target + 0xB0));
-    platform::write_u32(this + 0xB4, platform::read_u32(target + 0xB4));
-    platform::write_u16(this + 0x100, platform::read_u16(target + 0x100));
-    platform::write_u16(this + 0x102, platform::read_u16(target + 0x102));
-    platform::write_u16(this + 0x104, platform::read_u16(target + 0x104));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(platform::read_u32(target + 0xAC)));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(target + 0xB0)));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(target + 0xB4)));
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((platform::read_u16(target + 0x100)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(target + 0x102)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((platform::read_u16(target + 0x104)) as i16);
 }
 
 /// Stores the `+0x63C` word and forwards it through slot `+0xD4`.
@@ -883,7 +883,7 @@ pub unsafe fn fn_80721800(this: usize) {
         // observed: `0x801611C0` returns the 16-bit angle in `r3`; the callers
         // in this file consume it as `u16`.
         let mut pitch = (call_f32x2(0x8016_11C0, delta_y, horizontal) as u16 as i16 as i32
-            - platform::read_u16(this + 0x104) as i16 as i32)
+            - (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32)
             as i16;
         if pitch < -0x1000 {
             pitch = -0x1000;
@@ -893,12 +893,12 @@ pub unsafe fn fn_80721800(this: usize) {
         platform::write_u16(this + 0x60E, pitch as u16);
 
         let mut yaw = (call_f32x2(0x8016_11C0, delta_x, delta_z) as u16 as i16 as i32
-            - platform::read_u16(this + 0x102) as i16 as i32)
+            - (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32)
             as i16;
         // observed: the four halfwords staged on the stack are
         // `{ (i8)byte[0x8042C1A1], 0x3000, 0xD000, (i8)byte[0x8042C1A0] }`;
         // face 0 uses window `[+2]..[0]`, face 1 `[3]..[1]`.
-        let face = platform::read_u8(this + 0x348) as usize;
+        let face = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
         let bounds = [
             platform::read_u8(0x8042_C1A1) as i8 as i16,
             0x3000i16,

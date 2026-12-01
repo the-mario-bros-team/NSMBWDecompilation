@@ -247,7 +247,7 @@ pub unsafe fn fn_80b281c0(this: usize) {
                     (f32::from_bits(projected[2]) + read_f32(this + 0x740)).to_bits(),
                 ]);
                 let player = call1(W137_FN_8005F900, i as u32);
-                let angle = platform::read_u16(this + 0x102) as i16 as i32 as u32;
+                let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 as u32;
                 let _ = call3_f64(
                     crate::platform::rel(W137_FN_80B27DC0),
                     read_f32(slot + 0x744) as f64,
@@ -262,7 +262,7 @@ pub unsafe fn fn_80b281c0(this: usize) {
                 );
             } else {
                 let player = call1(W137_FN_8005F900, i as u32);
-                let angle = platform::read_u16(this + 0x102) as i16 as i32 as u32;
+                let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 as u32;
                 let _ = call3_f64(
                     crate::platform::rel(W137_FN_80B27DC0),
                     read_f32(slot + 0x744) as f64,
@@ -396,8 +396,8 @@ pub unsafe fn fn_80b28480(this: usize) {
 
     let raw_angle = platform::read_u16(this + 0x8B4) as i16;
     platform::write_u16(this + 0x8B4, raw_angle.wrapping_add(delta as i16) as u16);
-    let heading = platform::read_u16(this + 0x102) as i16;
-    platform::write_u16(this + 0x102, heading.wrapping_add(delta as i16) as u16);
+    let heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((heading.wrapping_add(delta as i16) as u16) as i16);
     let magnitude = call1(W137_FN_802DE514, delta as u32);
     platform::write_u32(
         this + 0x8B0,
@@ -477,12 +477,12 @@ pub unsafe fn fn_80b28480(this: usize) {
         platform::write_u8(this + 0x8BF, 0);
         let heading_abs = call1(
             W137_FN_802DE514,
-            platform::read_u16(this + 0x102) as i16 as i32 as u32,
+            (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 as u32,
         );
         if heading_abs < 0x4000 {
-            platform::write_u16(this + 0x102, 0);
+            crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
         } else {
-            platform::write_u16(this + 0x102, 0x8000);
+            crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0x8000 as u16) as i16);
         }
 
         if platform::read_u32(this + 0x8AC) == 1 {
@@ -660,7 +660,7 @@ pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
 
     let speed = w151_radius_speed(
         read_f32(offset + 0x774),
-        platform::read_u16(this + 0x102) as i16 as i32,
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32,
     );
     write_f32(target + 0xDC, speed);
     write_f32(target + 0xE0, speed);

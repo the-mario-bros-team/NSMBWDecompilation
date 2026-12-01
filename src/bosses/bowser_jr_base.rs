@@ -152,7 +152,7 @@ pub unsafe fn fn_8009bd10(this: usize) -> u32 {
     if player == 0 {
         return 0;
     }
-    if read_f32(player + 0xAC) <= read_f32(this + 0xAC) {
+    if read_f32(player + 0xAC) <= crate::game::layouts::DBaseActor::at(this as usize).pos().x() {
         return 1;
     }
     0
@@ -452,10 +452,10 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
         // observed: `r3` still holds the `0x80162D00` result.
         platform::call1(0x8016_2510, active);
     }
-    let x = read_f32(this + 0xAC);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let offset = read_f32(this + 0x788);
     let threshold = read_f32(W92_F_FALL_STEP);
-    write_u32(this + 0x120, read_u32(this + 0x120) & 0xFFFF_FFF7);
+    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
     let vtable = read_u32(this + 0x60) as usize;
     let target = platform::call1(read_u32(vtable + 0x3F4) as usize, this as u32);
     platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 2);
@@ -517,10 +517,10 @@ pub unsafe fn fn_8009c530(this: usize, other: usize) {
         // observed: `r3` still holds the `0x80162D00` result.
         platform::call1(0x8016_2510, active);
     }
-    let x = read_f32(this + 0xAC);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let offset = read_f32(this + 0x788);
     let threshold = read_f32(W92_F_FALL_STEP);
-    write_u32(this + 0x120, read_u32(this + 0x120) & 0xFFFF_FFF7);
+    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
     let vtable = read_u32(this + 0x60) as usize;
     let target = platform::call1(read_u32(vtable + 0x3F4) as usize, this as u32);
     platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 0);
@@ -562,9 +562,9 @@ pub unsafe fn fn_8009c530(this: usize, other: usize) {
 pub unsafe fn fn_8009c650(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
-    point[0] = read_u32(this + 0xAC);
-    point[1] = read_u32(this + 0xB0);
-    point[2] = read_u32(this + 0xB4);
+    point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    point[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
+    point[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
     let scale_word = read_u32(W92_W_SPIN_SCALE);
     let mut scale = crate::platform::GuestLocal::new( [scale_word;
  3]);
@@ -578,7 +578,7 @@ pub unsafe fn fn_8009c650(this: usize) {
         0,
         scale.as_mut_ptr() as u32,
     );
-    point[1] = (read_f32(this + 0xB0) + read_f32(W92_W_SPIN_RISE)).to_bits();
+    point[1] = (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(W92_W_SPIN_RISE)).to_bits();
     let vtable = read_u32(this + 0xA08) as usize;
     platform::call6(
         read_u32(vtable + 0xA0) as usize,
@@ -623,9 +623,9 @@ pub unsafe fn fn_8009c650(this: usize) {
 pub unsafe fn fn_8009c710(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
-    point[0] = read_u32(this + 0xAC);
-    point[1] = read_u32(this + 0xB0);
-    point[2] = read_u32(this + 0xB4);
+    point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    point[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
+    point[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
     let scale_word = read_u32(W92_W_SPIN_SCALE);
     let mut scale = crate::platform::GuestLocal::new( [scale_word;
  3]);
@@ -637,7 +637,7 @@ pub unsafe fn fn_8009c710(this: usize) {
         0,
         scale.as_mut_ptr() as u32,
     );
-    point[1] = (read_f32(this + 0xB0) + read_f32(W92_W_SPIN_RISE)).to_bits();
+    point[1] = (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(W92_W_SPIN_RISE)).to_bits();
     let vtable = read_u32(this + 0xA08) as usize;
     platform::call4(
         read_u32(vtable + 0xB0) as usize,
@@ -680,8 +680,8 @@ pub unsafe fn fn_8009c710(this: usize) {
 pub unsafe fn fn_8009c810(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
-    point[0] = read_u32(this + 0xAC);
-    point[1] = read_u32(this + 0xB0);
+    point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    point[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
     point[2] = read_u32(W92_F_LANDSMOKE_Z);
     platform::call5(
         0x8016_C890,
@@ -727,7 +727,7 @@ pub unsafe fn fn_8009c860(this: usize) {
  3]);
     point[0] = read_u32(this + 0x794);
     point[1] = read_u32(this + 0x798);
-    point[2] = (read_f32(this + 0xB4) - read_f32(W92_F_JUMP_OFFSET)).to_bits();
+    point[2] = (crate::game::layouts::DBaseActor::at(this as usize).pos().z() - read_f32(W92_F_JUMP_OFFSET)).to_bits();
     let vtable = read_u32(this + 0x7B8) as usize;
     platform::call6(
         read_u32(vtable + 0xA0) as usize,
@@ -775,7 +775,7 @@ pub unsafe fn fn_8009ca30(this: usize) {
  3]);
     point[0] = read_u32(this + 0x794);
     point[1] = read_u32(this + 0x798);
-    point[2] = (read_f32(this + 0xB4) - read_f32(W92_F_JUMP_OFFSET)).to_bits();
+    point[2] = (crate::game::layouts::DBaseActor::at(this as usize).pos().z() - read_f32(W92_F_JUMP_OFFSET)).to_bits();
     let vtable = read_u32(this + 0x7B8) as usize;
     platform::call6(
         read_u32(vtable + 0xA0) as usize,
@@ -853,7 +853,7 @@ pub unsafe fn fn_8009d010(this: usize) {
         (this + 0x644) as u32,
     );
     platform::call1(0x8009_BA50, this as u32);
-    write_u32(this + 0x360, 1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -978,8 +978,8 @@ pub unsafe fn fn_8009d540(this: usize) {
     );
     write_u32(this + 0x7AC, 1);
     let side = platform::call1(0x8009_BD10, this as u32);
-    write_u8(this + 0x348, side as u8);
-    write_u32(this + 0x360, 1);
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(side as u8);
+    crate::game::layouts::DActor::at(this as usize).set_unk_360(1);
     write_u8(this + 0x7B7, 0);
 }
 
@@ -1604,7 +1604,7 @@ pub unsafe fn fn_8009bad0(this: usize) {
     let partner = read_u32(this + 0x7A8) as usize;
     let mut pitch =
         call2_f64_i16(0x8016_11C0, dz as f64, length) as i32
-            - (read_u16(this + 0x104) as i16 as i32
+            - ((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32
                 + read_u16(partner + 0x104) as i16 as i32);
     write_u16(this + 0x762, pitch as u16);
     let vtable = read_u32(this + 0x60) as usize;
@@ -1619,14 +1619,14 @@ pub unsafe fn fn_8009bad0(this: usize) {
     }
     let mut yaw = call2_f64_i16(0x8016_11C0, dx as f64, constant as f64) as i32;
     write_u16(this + 0x760, yaw as u16);
-    let side = read_u8(this + 0x348) as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
     let table = [
         read_u8(W69_SIDE_TABLE + 1) as i16,
         0x3000i16,
         -0x3000i16,
         read_u8(W69_SIDE_TABLE) as i16,
     ];
-    yaw -= read_u16(this + 0x102) as i16 as i32 + read_u16(partner + 0x102) as i16 as i32;
+    yaw -= (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 + read_u16(partner + 0x102) as i16 as i32;
     write_u16(this + 0x760, yaw as u16);
     let low = table[(side + 2) & 3] as i32;
     if yaw < low {

@@ -179,14 +179,14 @@ pub unsafe fn fn_80033310(this: usize) {
 /// `0x80024190` takes straight from `+0xDC`.
 pub unsafe fn fn_800334f0(this: usize) {
     let mut position = crate::platform::GuestLocal::new([
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new([
-        platform::read_u16(this + 0x100) as i16,
-        platform::read_u16(this + 0x102) as i16,
-        platform::read_u16(this + 0x104) as i16,
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16,
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16,
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16,
     ]);
     platform::call3(
         FN_80064AF0,
@@ -213,7 +213,7 @@ pub unsafe fn fn_800334f0(this: usize) {
     );
 
     let zero = platform::read_f32(F32_SDA2_ZERO_7B74_D);
-    let lift = platform::read_f32(this + 0xD4);
+    let lift = crate::game::layouts::DBaseActor::at(this as usize).center_offset().y();
     let mut up = crate::platform::GuestLocal::new([0u32; 13]);
     call_3f_1u(
         FN_801C0BD0,
@@ -264,9 +264,9 @@ pub unsafe fn fn_800334f0(this: usize) {
     // displacement, summed per component from `+0xDC`/`+0x75C`,
     // `+0xE0`/`+0x760` and `+0xE4`/`+0x764`.
     let mut translation = crate::platform::GuestLocal::new([
-        platform::read_f32(this + 0xDC) + platform::read_f32(this + 0x75C),
-        platform::read_f32(this + 0xE0) + platform::read_f32(this + 0x760),
-        platform::read_f32(this + 0xE4) + platform::read_f32(this + 0x764),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().x() + platform::read_f32(this + 0x75C),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + platform::read_f32(this + 0x760),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().z() + platform::read_f32(this + 0x764),
     ]);
     platform::call2(
         FN_8016A150,
@@ -615,11 +615,11 @@ pub unsafe fn fn_80033d40(this: usize) {
 /// inverted and was corrected in the final audit, and the Rust form was moved
 /// from `<` to `!(>=)` in wave 227 so the NaN case answers 1 like the console.
 pub unsafe fn fn_80033f10(this: usize) {
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     // observed: fcmpo/cror 2,1,2/mfcr/rlwinm/cntlzw yields 1 iff the
     // difference is not `>= 0.0`, i.e. for strictly negative **and** unordered.
-    let side = if !((x - read_f32(this + 0xB8)) >= read_f32(F32_SDA2_7B74_E)) {
+    let side = if !((x - crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x()) >= read_f32(F32_SDA2_7B74_E)) {
         1u32
     } else {
         0u32
@@ -971,11 +971,11 @@ pub unsafe fn fn_80034380(this: usize, other: usize) {
     let side = call_2f_2u(
         FN_80064A30,
         read_f32(other + 0xAC) + read_f32(other + 0xD0),
-        read_f32(this + 0xAC) + read_f32(this + 0xD0),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
         0,
         0,
     ) as u8;
-    platform::write_u8(this + 0x348, side);
+    crate::game::layouts::DActor::at(this as usize).set_unk_348(side);
 
     let member = vtable_method(this + 0x394, 0, 0x28);
     let queried = platform::call1(member, (this + 0x394) as u32) as usize;
@@ -988,10 +988,7 @@ pub unsafe fn fn_80034380(this: usize, other: usize) {
         platform::call2(attach, this as u32, DAT_803535EC_E as u32);
     }
 
-    platform::write_u16(
-        this + 0x102,
-        platform::read_u16(TABLE_ANGLE_LIMITS + side as usize * 2),
-    );
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS + side as usize * 2)) as i16);
 
     let refresh = vtable_method(this, 0x60, 0x2C8);
     platform::call1(refresh, this as u32);
@@ -1082,11 +1079,11 @@ pub unsafe fn fn_80034840(this: usize) {
     fn_800342f0(this, S_DAMAGE_E as u32, 1);
 
     let zero = read_f32(F32_SDA2_7B74_E);
-    write_f32(this + 0xE8, zero);
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
-    platform::write_u16(this + 0x102, 0);
-    platform::write_u8(this + 0x390, 1);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
+    crate::game::layouts::DActor::at(this as usize).set_unk_390(true);
 }
 
 /// Twin of [`fn_80034840`]: the same `"damage"` bind pair and the same five
@@ -1122,11 +1119,11 @@ pub unsafe fn fn_80034a90(this: usize) {
     fn_800342f0(this, S_DAMAGE_E as u32, 1);
 
     let zero = read_f32(F32_SDA2_7B74_E);
-    write_f32(this + 0xE8, zero);
-    write_f32(this + 0xEC, zero);
-    write_f32(this + 0xF0, zero);
-    platform::write_u16(this + 0x102, 0);
-    platform::write_u8(this + 0x390, 1);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
+    crate::game::layouts::DActor::at(this as usize).set_unk_390(true);
 }
 
 /// Releases a `nokonokoB` record: `0x8015F800(this, 0)`, then frees the

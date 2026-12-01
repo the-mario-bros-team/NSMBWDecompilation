@@ -176,29 +176,29 @@ pub unsafe fn fn_806d8b90(this: usize) {
         match mode {
             0 => {
                 let limit = platform::read_f32(this + 0x578) + platform::read_f32(this + 0x584);
-                if platform::read_f32(this + 0xB0) >= limit {
-                    platform::write_f32(this + 0xB0, limit);
+                if crate::game::layouts::DBaseActor::at(this as usize).pos().y() >= limit {
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(limit);
                     platform::write_u32(this + 0x58C, 1);
                 }
             }
             1 => {
                 let limit = platform::read_f32(this + 0x578) - platform::read_f32(this + 0x584);
-                if platform::read_f32(this + 0xB0) <= limit {
-                    platform::write_f32(this + 0xB0, limit);
+                if crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= limit {
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(limit);
                     platform::write_u32(this + 0x58C, 1);
                 }
             }
             2 => {
                 let limit = platform::read_f32(this + 0x574) + platform::read_f32(this + 0x584);
-                if platform::read_f32(this + 0xAC) >= limit {
-                    platform::write_f32(this + 0xAC, limit);
+                if crate::game::layouts::DBaseActor::at(this as usize).pos().x() >= limit {
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(limit);
                     platform::write_u32(this + 0x58C, 1);
                 }
             }
             3 => {
                 let limit = platform::read_f32(this + 0x574) - platform::read_f32(this + 0x584);
-                if platform::read_f32(this + 0xAC) <= limit {
-                    platform::write_f32(this + 0xAC, limit);
+                if crate::game::layouts::DBaseActor::at(this as usize).pos().x() <= limit {
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(limit);
                     platform::write_u32(this + 0x58C, 1);
                 }
             }
@@ -206,13 +206,13 @@ pub unsafe fn fn_806d8b90(this: usize) {
                 // mode 4 clamps both edges and latches only when both hit.
                 let mut hits = 0u8;
                 let limit = platform::read_f32(this + 0x574) + platform::read_f32(this + 0x584);
-                if platform::read_f32(this + 0xAC) >= limit {
-                    platform::write_f32(this + 0xAC, limit);
+                if crate::game::layouts::DBaseActor::at(this as usize).pos().x() >= limit {
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(limit);
                     hits = 1;
                 }
                 let limit = platform::read_f32(this + 0x578) - platform::read_f32(this + 0x584);
-                if platform::read_f32(this + 0xB0) <= limit {
-                    platform::write_f32(this + 0xB0, limit);
+                if crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= limit {
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(limit);
                     hits += 1;
                 }
                 if hits == 2 {
@@ -245,7 +245,7 @@ pub unsafe fn fn_806d8b90(this: usize) {
         let function = platform::read_u32(vtable + 0xE0) as usize;
         call_f32x2_u32(
             function,
-            platform::read_f32(this + 0xAC),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             platform::read_f32(this + 0x580),
             this as u32,
         );

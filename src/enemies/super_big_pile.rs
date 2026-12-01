@@ -122,9 +122,9 @@ pub unsafe fn fn_8003ce20(this: usize) {
     );
 
     let mut angles = crate::platform::GuestLocal::new([
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
     ]);
     let angles_ptr = angles.as_mut_ptr() as usize;
     platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
@@ -218,8 +218,8 @@ pub unsafe fn fn_8003cf40(this: usize) {
     let scaled = (rate * count as f32) as i32 as i16;
     let step: i16 = if scaled > 0xA00 { 0xA00 } else { scaled };
 
-    let current = platform::read_u16(this + 0x102) as i16;
-    platform::write_u16(this + 0x102, current.wrapping_add(step) as u16);
+    let current = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((current.wrapping_add(step) as u16) as i16);
 }
 
 // ---------------------------------------------------------------------------

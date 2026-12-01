@@ -797,9 +797,9 @@ pub unsafe fn fn_807168f0(actor: usize) {
 /// the two BSS unit cells and of ids `1397`/`1` are inferred.
 pub unsafe fn fn_80716590(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_CD30)); // observed: 0.0
-    platform::write_f32(this + 0xE8, zero);
-    platform::write_f32(this + 0xEC, zero);
-    platform::write_f32(this + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
     platform::write_u16(this + 0x7C4, 20); // observed: `li r0,20` / `sth`
     fn_80715ed0(this);
 
@@ -928,8 +928,8 @@ pub unsafe fn fn_80716b60(this: usize) {
     // observed: the ceiling at +0x670 is the shipped clamp value; its meaning
     // is // unknown: beyond "height limit".
     let ceiling = platform::read_f32(this + 0x670);
-    if platform::read_f32(this + 0xB0) < ceiling {
-        platform::write_f32(this + 0xB0, ceiling);
+    if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < ceiling {
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(ceiling);
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_FAE0));
     }
 }

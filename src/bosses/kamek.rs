@@ -103,8 +103,8 @@ pub unsafe fn fn_80c1c740(this: usize) -> usize {
         1,
     );
     let tail = platform::read_u32(crate::platform::rel(0x80C5_7BEC));
-    platform::write_u32(this + 0x1228, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x122C, platform::read_u32(this + 0xB0));
+    platform::write_u32(this + 0x1228, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
+    platform::write_u32(this + 0x122C, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
     platform::write_u32(this + 0x1230, tail);
     this
 }

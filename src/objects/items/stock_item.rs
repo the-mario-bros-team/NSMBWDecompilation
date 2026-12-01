@@ -550,7 +550,7 @@ pub unsafe fn fn_80642510(this: usize, index: usize) -> u32 {
 /// medium - both stores are literal; the block/pane split is `// inferred:`
 /// from the two callers [`fn_80643350`] and `0x80642A20`.
 pub unsafe fn fn_80642cc0(this: usize, value: u32, index: usize) {
-    let block = platform::read_u32(this + 0x310) as usize;
+    let block = crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize;
     platform::write_u8(block + 0x262, 1);
     platform::write_u32(block + 0x264 + index * 4, value);
 }
@@ -582,7 +582,7 @@ pub unsafe fn fn_80642cc0(this: usize, value: u32, index: usize) {
 pub unsafe fn fn_80643300(this: usize) {
     platform::write_u32(this + 0x8D4, 0x1E);
     abi_call3!(0x800C_93D0, this + 0x74, 0, 0);
-    let block = platform::read_u32(this + 0x310) as usize;
+    let block = crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize;
     platform::write_u8(block + 0x261, 1);
 }
 
@@ -1072,13 +1072,13 @@ pub unsafe fn fn_80643880(this: usize) {
             let flags =
                 platform::read_u32(platform::read_u32(pad_base + index * 4 + 4) as usize + 0x1C);
             if flags & 8 != 0 {
-                platform::write_u32(this + 0x314, 1);
+                crate::game::layouts::DActor::at(this as usize).unk_310().set_y(f32::from_bits(1));
                 // partial: 0x80643260 ends in `halt_baddata`; the scan is kept
                 // as an address call.
                 abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
             }
             if flags & 4 != 0 {
-                platform::write_u32(this + 0x314, 2);
+                crate::game::layouts::DActor::at(this as usize).unk_310().set_y(f32::from_bits(2));
                 abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
             }
             if cursor[0] == platform::read_i32(this + 0x8A0) {
@@ -1147,11 +1147,11 @@ pub unsafe fn fn_80643ac0(this: usize) {
     }
     if platform::read_i32(this + 0x8AC) == 0 {
         if flags & 8 != 0 {
-            platform::write_u32(this + 0x314, 1);
+            crate::game::layouts::DActor::at(this as usize).unk_310().set_y(f32::from_bits(1));
             abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
         }
         if flags & 4 != 0 {
-            platform::write_u32(this + 0x314, 2);
+            crate::game::layouts::DActor::at(this as usize).unk_310().set_y(f32::from_bits(2));
             abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
         }
         if cursor[0] == platform::read_i32(this + 0x8A0) {
@@ -1509,7 +1509,7 @@ pub unsafe fn fn_80642540(this: usize) {
 
     let first = platform::read_u32(this + 0x278) as usize;
     let second = platform::read_u32(this + 0x27C) as usize;
-    let output = platform::read_u32(platform::read_u32(this + 0x310) as usize + 0x208) as usize;
+    let output = platform::read_u32(crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize + 0x208) as usize;
     platform::write_u32(output + 0x2C, platform::read_u32(first + 0x90));
     platform::write_u32(output + 0x30, platform::read_u32(first + 0xA0));
     platform::write_u32(output + 0x34, zero.to_bits());
@@ -1522,7 +1522,7 @@ pub unsafe fn fn_80642540(this: usize) {
     while step < 7 {
         let source = platform::read_u32(this + 0x2A0 + step * 4) as usize;
         let dest =
-            platform::read_u32(platform::read_u32(this + 0x310) as usize + 0x244 + step * 4)
+            platform::read_u32(crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize + 0x244 + step * 4)
                 as usize;
         platform::write_u32(dest + 0x44, platform::read_u32(source + 0x44));
         platform::write_u32(dest + 0x48, platform::read_u32(source + 0x48));
@@ -1604,7 +1604,7 @@ pub unsafe fn fn_80642a20(this: usize) {
             player += 1;
         }
     } else {
-        let table = platform::read_u32(this + 0x328) as usize;
+        let table = crate::game::layouts::DActor::at(this as usize).unk_328().x().to_bits() as usize;
         let mut player = 0usize;
         while player < 4 {
             let id = platform::read_i32(PLAYER_ID + player * 4) as usize;
@@ -1717,7 +1717,7 @@ pub unsafe fn fn_80643d40(this: usize) {
         slot += 1;
     }
 
-    let model = platform::read_u32(this + 0x310) as usize;
+    let model = crate::game::layouts::DActor::at(this as usize).unk_310().x().to_bits() as usize;
     platform::write_u8(model + 0x261, 0);
     abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
 }

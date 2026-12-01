@@ -66,8 +66,8 @@ pub unsafe fn fn_80706510(this: usize) {
             // observed: reloaded after 0x80706230, exactly as the `lha` at
             // 0x807065AC does.
             let step = platform::read_u16(this + 0x3FC) as i16 as i32;
-            let angle = (platform::read_u16(this + 0x100) as i16 as i32).wrapping_add(step);
-            platform::write_u16(this + 0x100, angle as u16);
+            let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16 as i32).wrapping_add(step);
+            crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
 
             if step != 0 {
                 let wrapped = abi_call1!(0x802D_E514, step as u32) as u16 as i16;
@@ -90,8 +90,8 @@ pub unsafe fn fn_80706510(this: usize) {
             if platform::read_u32(this + 0x274) & 0x2A != 0 {
                 platform::write_u16(this + 0x3FE, 0);
                 platform::write_u16(this + 0x3FC, 0);
-                platform::write_f32(this + 0xE8, platform::read_f32(crate::platform::rel(0x807C_C6C4)));
-                platform::write_f32(this + 0xAC, platform::read_f32(this + 0xB8));
+                crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_C6C4)));
+                crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
             }
         } else {
             let countdown = platform::read_i32(this + 0x40C) - 1;
@@ -157,14 +157,14 @@ pub unsafe fn fn_80706690(this: usize) {
     abi_call1!(0x8006_CD40, this);
 
     let step = platform::read_u16(this + 0x3FC) as i16 as i32;
-    let angle = (platform::read_u16(this + 0x100) as i16 as i32).wrapping_add(step);
-    platform::write_u16(this + 0x100, angle as u16);
+    let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16 as i32).wrapping_add(step);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
 
     abi_call2!(0x8006_FA40, this + 0x1EC, 0);
 
     if platform::read_u32(this + 0x274) & 0x15 != 0 {
-        platform::write_f32(this + 0xAC, platform::read_f32(this + 0xB8));
-        platform::write_f32(this + 0xE8, platform::read_f32(crate::platform::rel(0x807C_C6C4)));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_C6C4)));
     }
 
     let wrapped = abi_call1!(0x802D_E514, step as u32) as u16 as i16;
@@ -183,7 +183,7 @@ pub unsafe fn fn_80706690(this: usize) {
     if platform::read_u32(this + 0x274) & 0x2A != 0
         || platform::read_u16(this + 0x3FC) as i16 == 0
     {
-        platform::write_f32(this + 0xAC, platform::read_f32(this + 0xB8));
+        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
         let interface = platform::read_u32(this + 0x394) as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,

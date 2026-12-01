@@ -104,7 +104,7 @@ pub unsafe fn fn_80a14140(this: usize) {
         );
         let rate = read_f32(this + 0x790);
         platform::write_f32(this + 0x790, -rate);
-        platform::write_f32(this + 0xE8, -rate);
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-rate);
     }
 
     let holder = this + 0x544;
