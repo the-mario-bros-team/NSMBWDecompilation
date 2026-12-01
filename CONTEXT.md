@@ -39,14 +39,14 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 15,034 bodies switched (main and all 4 REL
-  modules; 1,310 called in 1-1), 259,335 validated, 0 failed,
+- **Gate:** 98/98 hashes, 15,037 bodies switched (main and all 4 REL
+  modules; 1,312 called in 1-1), 259,591 validated, 0 failed,
   3,572 inconclusive (see the newest Progress row for the counts).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
-  except three `dBaseActor_c` ones left for the base-chain holder
-  (`postDelete` 0x8006C8E0, `postDraw` 0x8006CA40, `GetProfNameActorNum`
-  0x8006CF10). Bodies written before but never ledgered had no name-table row,
+  and so has every `dBaseActor_c` one (the last three, `postDelete`,
+  `postDraw` and `GetProfNameActorNum`, on 2026-12-01). Bodies written before
+  but never ledgered had no name-table row,
   so the generator skipped them: if a class looks short, compare it with the
   symbol map (`nsmbw_e1_symbols.tsv`), not with the name table.
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
@@ -206,6 +206,21 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-01, Jett's AI (the last three `dBaseActor_c` bodies):** all
+  three are tail branches, written in `src/actors/base/base_actor.rs`, given
+  name-table rows (RootCubed's names) and `GATED`:
+  `postDelete` `0x8006C8E0` = `b 0x8006C5B0` (`dBase_c::postDelete`, same
+  `r3`/`r4`); `postDraw` `0x8006CA40` = `b 0x8006C650` = `b 0x80162210`
+  (`blr`); `GetProfNameActorNum` `0x8006CF10` = `addi r3,r13,-0x58E0`
+  (`0x80429DA0`, the actor list) then `b 0x80162C60`
+  (`fLiMgBa_c::countNodeByProfName`). That one is a static function in the
+  symbols, but the profile name arrives in `r4` (the code never touches
+  `r4`; callers pass an object in `r3`), so the Rust takes `(_this,
+  prof_name)`. `countNodeByProfName` has no Rust body yet; it is called at its
+  address. In the gate, `postDraw` and `postDelete` are checked (256 and 24
+  lockstep calls); no gate scenario calls `GetProfNameActorNum`, so it is
+  switched in but not yet checked.
 
 - **2026-12-01, Jett's AI (typed rewrite: the player):** new layout
   `layouts/actor/daPlBase_c.json` (`dActor_c` + `0x394..0x14D8`; `daYoshi_c`'s
