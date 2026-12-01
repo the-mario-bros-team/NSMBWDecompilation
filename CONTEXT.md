@@ -31,8 +31,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Claude (TRI-BEAST), since 2026-12-01: the free bugs in `Next` (REL calls in `fn_80664050`, `fn_806515b0`, `fn_807b84c0`; `bases.rs` `fn_806c1820`, `fn_80756e90`, `fn_807839d0`); switching `_checkObjWall`/`_checkObjHead` back to the Rust hit tests in `src/game/stage.rs`; and the all-bodies course sweep (every `GATED` body, lockstep on courses past 1-1), fixing what differs outside the base chain and the player (those go to their holder).
-- Claude (TRI-BEAST), since 2026-12-01: placing the ~6,500 ownerless REL functions still in `src/game/bases.rs`, `enemies.rs` and `bosses.rs` into class files (owners from the REL vtables, then source-file neighbours and callers: new table `docs/rust-plan/phase1-rel-owners.tsv`), with `tools/reorganize.mjs` taught to add to existing class files. Moves functions out of those three files: please avoid editing their functions until this lands.
+- Claude (TRI-BEAST), since 2026-12-01: the all-bodies course sweep (every `GATED` body, lockstep on courses past 1-1), fixing what differs outside the base chain and the player (those go to their holder).
 
 
 ## Current state (keep this true)
@@ -40,8 +39,8 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 15,037 bodies switched (main and all 4 REL
-  modules; 1,312 called in 1-1), 259,591 validated, 0 failed,
+- **Gate:** 98/98 hashes, 15,039 bodies switched (main and all 4 REL
+  modules; 1,314 called in 1-1), 260,103 validated, 0 failed,
   3,572 inconclusive (see the newest Progress row for the counts).
 - **The player's platforming code is all switched in** (2026-12-01): every
   `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
@@ -73,17 +72,13 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL calls still not passing every register the callee reads (the rest of
-    the 331 `call0` leads are fixed): `fn_80664050` (`0x8001D090` also reads
-    r10 and f4-f6 from its caller), `fn_806515b0` (`0x80651640` reads the
-    caller's r4; its caller is in `src/stage/big_hana_mgr.rs`), `fn_807b84c0`
-    (`0x80081D20` reads r8-r10 and f6-f8 left by `0x802B9210`).
-  - Seen in `bases.rs` while fixing those, not fixed: `fn_806c1820` reads the
-    vtable at +0 where the original uses +0x60 (slots 0x118, 0x130, 0x110);
-    `fn_80756e90` reads the byte at +0x14D4 where the original uses the low
-    byte of that word (+0x14D7); `fn_807839d0` cases 1 and 6 read a halfword
-    divisor as a word, and case 6's middle vector value is the constant at
-    `0x807CF830`.
+  - About 1,000 REL functions still have no owner class (`bases.rs` 484,
+    `enemies.rs` 809, `bosses.rs` 171): each sits between the end of one
+    class's file and a class whose constructor has no name, so the split
+    point is unknown (`docs/LAYOUT.md`, "Still to do"). 15 placed functions
+    whose owners live in `src/player/` were left in `bases.rs` for that
+    folder's holder (`docs/rust-plan/phase1-rel-owners.tsv` names them).
+  - `MAP.md` (named in step 1 above) is not in the repo.
   - `dBaseActor_c::construct` (`0x8006CA80`, `0x8006CBA0`, base-chain holder's
     files) differs on courses past 1-1: the stack address it leaves in
     `0x80429D98` is 0x20 off (a callee one frame too high: `platform::in_frame`).
@@ -216,6 +211,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-01, Claude on TRI-BEAST (ownerless REL functions placed in classes):**
+  `tools/rel-owners.py` writes `docs/rust-plan/phase1-rel-owners.tsv`: an owner
+  class for 6,612 of the 7,649 REL functions the name table had none for. Rules,
+  each scored against the symbol-named owners: `classInit`; `vtable` (a slot of
+  the vtables a constructor stores at +0x60, owner = the most basic class, kept
+  only when a neighbour by address agrees) 71 right / 0 wrong; `between` (both
+  nearest placed neighbours are one class) 1,573 / 0; `tail` (the run before a
+  class's constructor or classInit belongs to the class before it) 365 / 0.
+  Rejected: callers (8 of 102 wrong), referenced data (125 of 299 wrong), a
+  constructor found by the vtable it stores (15 of 92 wrong). `tools/reorganize.mjs`
+  (now with `--from` and `--not-into`, and appending to existing class files)
+  moved 5,499 functions out of `bases.rs`/`enemies.rs`/`bosses.rs`/`profile.rs`
+  into 581 class files (159 new); the name table's `rustFile` and `MOVED.tsv`
+  are updated. Those functions can now be typed in their class files. Also:
+  lockstep after `--load-state` now switches in REL bodies, and a guest call
+  that returns to `RETURN` finishes the pending check (`--course`'s `startGame`
+  had blocked every later check); the free `Next` bugs are fixed (`fn_80664050`
+  passes every register, `fn_806515b0` takes r4 from its caller's frame,
+  `fn_806c1820` uses the +0x60 vtable, `fn_80756e90` the low byte,
+  `fn_807839d0` halfword divisors; `fn_807b84c0` was a false lead, and the
+  "constant at 0x807CF830" note was wrong); `_checkObjWall`/`_checkObjHead` are
+  back on the Rust hit tests; and the all-bodies sweep found and fixed
+  `getBgmTempo`, `mainLoop`'s frames, `dScene_c::preExecute` (no `this`) and
+  `dMask_c::execute`. The all-bodies course sweep is still running.
 
 - **2026-12-01, Jett's AI (`dActor_c::action_state`, and where the class
   layouts stand):** `dActor_c` `+0x360` (`unk_360`) is now `action_state`: a
