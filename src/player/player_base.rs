@@ -7741,8 +7741,11 @@ pub unsafe fn fn_80053120(player: usize) {
 
     let array = platform::read_u32(W22_FRAME_ARRAY_80429F50) as usize;
     let index = crate::game::layouts::DActor::at(player as usize).owner_player() as i32;
-    let entry_address =
-        (array as i32).wrapping_add(4).wrapping_add(index.wrapping_mul(4)) as usize;
+    // observed 0x80053178: 32-bit `addi`/`lwzx`; wrap in u32 so a guest
+    // pointer >= 0x80000000 is not sign-extended to a 64-bit host usize.
+    let entry_address = (array as u32)
+        .wrapping_add(4)
+        .wrapping_add((index as u32).wrapping_mul(4)) as usize;
     let entry = platform::read_u32(entry_address) as usize;
 
     let has_target =
@@ -7787,7 +7790,8 @@ pub unsafe fn fn_80053120(player: usize) {
             let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
             // observed 0x80053348: `bc 4,1` (`ble`) selects 1 when the
             // scene threshold is at or below the player X.
-            let on_high_ground = read_f32(scene + 0x48) <= crate::game::layouts::DBaseActor::at(player as usize).pos().x();
+            // `ble` is "not greater", so an unordered compare also selects 1.
+            let on_high_ground = !(read_f32(scene + 0x48) > crate::game::layouts::DBaseActor::at(player as usize).pos().x());
             crate::game::layouts::DActor::at(player as usize).set_facing(on_high_ground as u8);
         }
 

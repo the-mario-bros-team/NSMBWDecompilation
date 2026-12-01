@@ -30896,7 +30896,7 @@ pub unsafe fn fn_8012bf70(this: usize, arg: u32) {
 // |---:|---|---:|---|---:|---|
 // | 224 | `0x803257A0` | `+0x380` | `0x8012C980` | 40 | enter: zero the movement mode, seed `+0x14A8`/`+0x2A8C`, forward |
 // | 225 | `0x803257A4` | `+0x384` | `0x8012C9B0` | 280 | surface counter, speed branch, flags `0x63`/`0xC1` |
-// | 226 | `0x803257A8` | `+0x388` | `0x8012CAF0` | 24 | set movement mode `1` and forward to slot 227 |
+// | 226 | `0x803257A8` | `+0x388` | `0x8012CAF0` | 24 | set movement mode `1` and tail-call vtable `+0x37C` with `r4` |
 // | 227 | `0x803257AC` | `+0x38C` | `0x8012CB10` | 136 | reset counters, slot `+0x448`, `+0x1560` latch |
 // | 229 | `0x803257B4` | `+0x394` | `0x8012DB90` | 72 | facing animation through slot `+0x444` |
 // | 230 | `0x803257B8` | `+0x398` | `0x8012AA30` | 200 | height probe, mode-5 name match, event post |
@@ -31083,7 +31083,13 @@ pub unsafe fn fn_8012c9b0(this: usize) {
 // 0x8012CAF0 - table slot 226 (vtable +0x388): movement mode 1
 // ---------------------------------------------------------------------------
 
-/// Stores movement mode `1` and tail-branches to slot 227 (`0x8012CB10`).
+/// Stores movement mode `1` (word `+0x14A4`) and tail-branches through the
+/// actor's own vtable (`+0x60`) at offset `+0x37C`.
+///
+/// The `bctr` passes `r3` and `r4` through unchanged, so the slot gets the
+/// caller's `arg` (the blend mode) and its `r3` is this function's result.
+/// In the base table the `+0x37C` word (`0x8032579C`) is `0x8012BF70`, which
+/// reads `r4`; it is not slot 227 (`0x8012CB10`, offset `+0x38C`).
 ///
 /// # Original (untabled)
 /// - Address: `0x8012CAF0`, 24 B (`bcctr` at `0x8012CB04`; the next body starts
@@ -31091,25 +31097,26 @@ pub unsafe fn fn_8012c9b0(this: usize) {
 /// - Table: slot 226 of `0x80325428`, i.e. vtable offset `+0x388`
 /// - Reach: `vcall(object, 0x388)`
 /// - Not in `functions.tsv`; no Ghidra export
-/// - No frame; the store precedes a `+0x38C` vtable tail branch
+/// - No frame; the store precedes a `+0x37C` vtable tail branch
 ///
 /// # Arguments
 /// - `this`: the WorldMap actor.
+/// - `arg`: `r4`, forwarded untouched to the `+0x37C` slot.
 ///
 /// # Returns
-/// Nothing.
+/// The `+0x37C` slot's `r3`.
 ///
 /// # Side effects
-/// The mode store and everything `0x8012CB10` does.
+/// The mode store and everything the `+0x37C` slot does.
 ///
 /// # Safety
 /// `this` must be live and `+0x60` must hold its event vtable.
 ///
 /// # Confidence
 /// high - the mode value and the table offset are literal.
-pub unsafe fn fn_8012caf0(this: usize) {
+pub unsafe fn fn_8012caf0(this: usize, arg: u32) -> u32 {
     platform::write_u32(this + 0x14A4, 1);
-    fn_8012cb10(this);
+    vcall60_1(this, 0x37C, arg)
 }
 
 // ---------------------------------------------------------------------------
