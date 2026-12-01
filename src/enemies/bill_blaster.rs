@@ -362,8 +362,8 @@ pub unsafe fn fn_80aa0bb0(actor: usize) {
     if platform::read_u16(actor + 0x872) == 1 {
         call1(FN_8008C330, (actor + 0x148) as u32);
     } else {
-        let flags = platform::read_u32(actor + 0x17C) | 4;
-        platform::write_u32(actor + 0x17C, flags);
+        let flags = crate::game::layouts::DActor::at(actor as usize).cc().unk_34() | 4;
+        crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(flags);
     }
 
     if fn_80aa0340() != 0 {
@@ -465,10 +465,7 @@ pub unsafe fn fn_80aa0c20(this: usize) {
             if platform::read_u16(this + 0x872) == 0 {
                 call1(W145_FN_8008C330, (this + 0x148) as u32);
                 platform::write_u32(this + 0x848, 1);
-                platform::write_u32(
-                    this + 0x17C,
-                    platform::read_u32(this + 0x17C) & 0xFFFF_FFFB,
-                );
+                crate::game::layouts::DActor::at(this as usize).cc().set_unk_34(crate::game::layouts::DActor::at(this as usize).cc().unk_34() & 0xFFFF_FFFB);
             }
             platform::write_u32(this + 0x854, 1);
         }
@@ -584,7 +581,7 @@ pub unsafe fn fn_80aa0530(this: usize) {
     call1(0x8006_CDE0, this as u32);
     call1(0x8009_55F0, this as u32);
     // observed: read after the helpers, consumed only by the step-6 wall test.
-    let dx = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(this + 0x238);
+    let dx = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DActor::at(this as usize).bc().unk_4c();
     let flags = fn_80a9ff20(this);
 
     if (flags & 1) != 0 {

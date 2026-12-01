@@ -55,8 +55,8 @@ pub unsafe fn fn_80b14db0(this: usize) {
     );
     call1(EN66_FN_8008C330, (this + 0x148) as u32);
 
-    platform::write_u32(this + 0x168, platform::read_u32(crate::platform::rel(EN66_DAT_80B321A8)));
-    platform::write_u32(this + 0x16C, platform::read_u32(crate::platform::rel(EN66_DAT_80B321AC)));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_20(f32::from_bits(platform::read_u32(crate::platform::rel(EN66_DAT_80B321A8))));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_24(f32::from_bits(platform::read_u32(crate::platform::rel(EN66_DAT_80B321AC))));
 
     let first = platform::read_u32(this + 0x614) | 0x8000_0000;
     let second = platform::read_u32(this + 0x620) | 0x8000_0000;

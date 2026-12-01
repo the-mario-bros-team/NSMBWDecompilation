@@ -95,7 +95,7 @@ pub unsafe fn fn_800b7c50(this: usize, count: i32) -> usize {
 /// what `0x80168FE0` writes at `+0x48` is inferred.
 pub unsafe fn fn_800b7b10(this: usize) {
     // observed: `CONCAT44(0x43300000, word ^ 0x80000000) - 2^52` is `word`.
-    let count = read_u32(this + 0x270).wrapping_add(1);
+    let count = crate::game::layouts::DActor::at(this as usize).bc().unk_84().wrapping_add(1);
     let value = read_f32(W94_F_COUNT_SCALE) * count as f32;
     w94_call_f64_u32(0x8016_8FE0, value as f64, (this + 0x48) as u32);
 }

@@ -143,8 +143,8 @@ pub unsafe fn fn_80aceb70(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing(side ^ 1);
     platform::write_u8(this + 0x391, other ^ 1);
     write_f32(this + 0x5F4, y);
-    platform::write_u8(this + 0x1E7, flag);
-    platform::write_u8(this + 0x2D1, flag);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(flag);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(flag);
 }
 
 /// Ends the turn with the `net_turn_ed` phase and restores the walk rate.
@@ -253,10 +253,7 @@ pub unsafe fn fn_80ace900(this: usize) {
     }
 
     let other = platform::read_u8(this + 0x391) as usize;
-    platform::write_u8(
-        this + 0x1E7,
-        platform::read_u8(W134_TABLE_8042BB18 + other),
-    );
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(platform::read_u8(W134_TABLE_8042BB18 + other));
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(W134_TABLE_8042BB20 + other * 4));
 }
 

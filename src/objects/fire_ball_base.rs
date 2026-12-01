@@ -257,7 +257,7 @@ pub unsafe fn fn_80040e70(this: usize) {
         W92_ANIM_DESC_802EE84C as u32,
         W92_ANIM_DESC_802EE858 as u32,
     );
-    platform::write_u32(this + 0x23C, (this + 0x2DC) as u32);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_50((this + 0x2DC) as u32);
 }
 
 // ---------------------------------------------------------------------------

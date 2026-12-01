@@ -159,7 +159,7 @@ pub unsafe fn fn_80ac7900(this: usize) {
                     (this + 0x584) as u32,
                 );
                 let zero = read_f32(crate::platform::rel(W102_DAT_80B30470));
-                platform::write_u32(this + 0x178, platform::read_u32(this + 0x178) | 7);
+                crate::game::layouts::DActor::at(this as usize).cc().set_unk_30(crate::game::layouts::DActor::at(this as usize).cc().unk_30() | 7);
                 crate::game::layouts::DEn::at(this as usize).set_timer_0(10);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);

@@ -171,7 +171,7 @@ pub unsafe fn fn_80acc520(this: usize) {
     call2(
         W130_FN_8006EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(W130_FN_80097050, this as u32);
     if clamped {
@@ -241,7 +241,7 @@ pub unsafe fn fn_80acc740(this: usize) {
     call2(
         W131_FN_8006EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(W131_FN_80097050, this as u32);
     if clamped {
@@ -333,7 +333,7 @@ pub unsafe fn fn_80acce20(this: usize) {
     call2(
         0x8006_EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(0x8009_7050, this as u32);
     if clamped {
@@ -428,7 +428,7 @@ pub unsafe fn fn_80accc00(this: usize) {
     call2(
         0x8006_EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(0x8009_7050, this as u32);
     if clamped {
@@ -566,13 +566,13 @@ pub unsafe fn fn_80acc8f0(this: usize) {
     call2(
         0x8006_EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(0x8009_7050, this as u32);
 
     let facing = crate::game::layouts::DActor::at(this as usize).facing();
     let mask = 0x15u32 << facing;
-    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d6(if platform::read_u32(this + 0x274) & mask == 0 {
+    crate::game::layouts::DaEnMouse::at(this as usize).set_unk_5d6(if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & mask == 0 {
             0
         } else {
             1

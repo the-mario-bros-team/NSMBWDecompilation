@@ -128,12 +128,12 @@ pub unsafe fn segment_side_y(x: f64, y: f64, a: usize, b: usize) -> u32 {
 /// high - every store and the tail call are visible in the Ghidra body.
 pub unsafe fn collision_area_construct(this: usize) -> usize {
     write_u32(this, COLLISION_AREA_VTABLE as u32);
-    write_u32(this + 0x10, 0);
-    write_u32(this + 0x14, 0);
-    write_u8(this + 0xa2, 0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_10(0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_14(0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_a2(0);
     write_u32(this + 8, 0);
-    write_u8(this + 0x9f, 1);
-    write_u8(this + 0xa0, 0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_9f(1);
+    crate::game::layouts::DCc::at(this as usize).set_unk_a0(0);
     platform::call1(COLLISION_AREA_RESET, this as u32);
     this
 }
@@ -195,10 +195,10 @@ pub unsafe fn collision_area_destroy(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - the offset list and the `0.0f` source constant are observed.
 pub unsafe fn collision_area_reset(this: usize) {
-    write_u16(this + 0x98, 0);
-    write_u16(this + 0x9a, 0);
-    write_u16(this + 0x9c, 0);
-    write_u8(this + 0xa1, read_u8(this + 0xa1) & 0xfd);
+    crate::game::layouts::DCc::at(this as usize).set_unk_98(0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_9a(0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_9c(0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_a1(crate::game::layouts::DCc::at(this as usize).unk_a1() & 0xfd);
     // observed: one global load feeds all sixteen accumulator stores.
     let zero = read_u32(F_COLLISION_ZERO);
     for offset in [
@@ -230,20 +230,20 @@ pub unsafe fn collision_area_reset(this: usize) {
 /// # Confidence
 /// high - all four list-pointer stores are observed.
 pub unsafe fn collision_area_register(this: usize) {
-    if read_u8(this + 0xa2) != 0 {
+    if crate::game::layouts::DCc::at(this as usize).unk_a2() != 0 {
         return;
     }
     let old_head = read_u32(G_COLLISION_AREA_HEAD) as usize;
-    write_u32(this + 0x10, old_head as u32);
+    crate::game::layouts::DCc::at(this as usize).set_unk_10(old_head as u32);
     write_u32(G_COLLISION_AREA_HEAD, this as u32);
     if old_head == 0 {
-        write_u32(this + 0x14, read_u32(G_COLLISION_AREA_TAIL));
+        crate::game::layouts::DCc::at(this as usize).set_unk_14(read_u32(G_COLLISION_AREA_TAIL));
         write_u32(G_COLLISION_AREA_TAIL, this as u32);
     } else {
-        write_u32(this + 0x14, read_u32(old_head + 0x14));
+        crate::game::layouts::DCc::at(this as usize).set_unk_14(read_u32(old_head + 0x14));
         write_u32(old_head + 0x14, this as u32);
     }
-    write_u8(this + 0xa2, 1);
+    crate::game::layouts::DCc::at(this as usize).set_unk_a2(1);
 }
 
 /// Removes a collision area from the global list.
@@ -266,11 +266,11 @@ pub unsafe fn collision_area_register(this: usize) {
 /// # Confidence
 /// high - each branch is a direct list unlink.
 pub unsafe fn collision_area_unregister(this: usize) {
-    if read_u8(this + 0xa2) == 0 {
+    if crate::game::layouts::DCc::at(this as usize).unk_a2() == 0 {
         return;
     }
-    let prev = read_u32(this + 0x10) as usize;
-    let next = read_u32(this + 0x14) as usize;
+    let prev = crate::game::layouts::DCc::at(this as usize).unk_10() as usize;
+    let next = crate::game::layouts::DCc::at(this as usize).unk_14() as usize;
     if prev == 0 {
         write_u32(G_COLLISION_AREA_TAIL, next as u32);
     } else {
@@ -281,9 +281,9 @@ pub unsafe fn collision_area_unregister(this: usize) {
     } else {
         write_u32(next + 0x10, prev as u32);
     }
-    write_u32(this + 0x10, 0);
-    write_u32(this + 0x14, 0);
-    write_u8(this + 0xa2, 0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_10(0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_14(0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_a2(0);
 }
 
 /// Copies one external descriptor into a collision area.
@@ -313,17 +313,17 @@ pub unsafe fn collision_area_unregister(this: usize) {
 /// only known by offsets, not by a class name.
 pub unsafe fn collision_area_set_descriptor(this: usize, owner: u32, descriptor: usize) {
     write_u32(this + 4, owner);
-    write_u32(this + 0x1c, read_u32(descriptor));
-    write_u32(this + 0x20, read_u32(descriptor + 4));
-    write_u32(this + 0x24, read_u32(descriptor + 8));
-    write_u32(this + 0x28, read_u32(descriptor + 0x0c));
-    write_u8(this + 0x2c, read_u8(descriptor + 0x10));
-    write_u8(this + 0x2d, read_u8(descriptor + 0x11));
-    write_u32(this + 0x30, read_u32(descriptor + 0x14));
-    write_u32(this + 0x34, read_u32(descriptor + 0x18));
-    write_u16(this + 0x38, read_u16(descriptor + 0x1c));
-    write_u32(this + 0x3c, read_u32(descriptor + 0x20));
-    write_u8(this + 0xa1, 0);
+    crate::game::layouts::DCc::at(this as usize).set_unk_1c(f32::from_bits(read_u32(descriptor)));
+    crate::game::layouts::DCc::at(this as usize).set_unk_20(f32::from_bits(read_u32(descriptor + 4)));
+    crate::game::layouts::DCc::at(this as usize).set_unk_24(f32::from_bits(read_u32(descriptor + 8)));
+    crate::game::layouts::DCc::at(this as usize).set_unk_28(f32::from_bits(read_u32(descriptor + 0x0c)));
+    crate::game::layouts::DCc::at(this as usize).set_unk_2c(read_u8(descriptor + 0x10));
+    crate::game::layouts::DCc::at(this as usize).set_unk_2d(read_u8(descriptor + 0x11));
+    crate::game::layouts::DCc::at(this as usize).set_unk_30(read_u32(descriptor + 0x14));
+    crate::game::layouts::DCc::at(this as usize).set_unk_34(read_u32(descriptor + 0x18));
+    crate::game::layouts::DCc::at(this as usize).set_unk_38(read_u16(descriptor + 0x1c));
+    crate::game::layouts::DCc::at(this as usize).set_unk_3c(read_u32(descriptor + 0x20));
+    crate::game::layouts::DCc::at(this as usize).set_unk_a1(0);
 }
 
 /// Initialises a collision area from a descriptor and a path flag.
@@ -353,7 +353,7 @@ pub unsafe fn collision_area_init(this: usize, owner: u32, descriptor: usize, fl
         owner,
         descriptor as u32,
     );
-    write_u8(this + 0x9f, flag);
+    crate::game::layouts::DCc::at(this as usize).set_unk_9f(flag);
 }
 
 /// Returns the right edge of a collision area.
@@ -367,7 +367,7 @@ pub unsafe fn collision_area_init(this: usize, owner: u32, descriptor: usize, fl
 /// high - three loads and two adds; "right edge" is inferred from the sign of
 /// the half extent in [`collision_area_min_x`].
 pub unsafe fn collision_area_max_x(this: usize) -> f32 {
-    read_f32(this + 0x28) + read_f32(this + 0x20) + read_f32(read_u32(this + 4) as usize + 0xb0)
+    crate::game::layouts::DCc::at(this as usize).unk_28() + crate::game::layouts::DCc::at(this as usize).unk_20() + read_f32(read_u32(this + 4) as usize + 0xb0)
 }
 
 /// Returns the left edge of a collision area.
@@ -380,8 +380,8 @@ pub unsafe fn collision_area_max_x(this: usize) -> f32 {
 /// # Confidence
 /// high - the subtraction order is explicit.
 pub unsafe fn collision_area_min_x(this: usize) -> f32 {
-    (read_f32(this + 0x20) + read_f32(read_u32(this + 4) as usize + 0xb0))
-        - read_f32(this + 0x28)
+    (crate::game::layouts::DCc::at(this as usize).unk_20() + read_f32(read_u32(this + 4) as usize + 0xb0))
+        - crate::game::layouts::DCc::at(this as usize).unk_28()
 }
 
 /// Returns the centre x of a collision area.
@@ -394,7 +394,7 @@ pub unsafe fn collision_area_min_x(this: usize) -> f32 {
 /// # Confidence
 /// high - one load pair and one add.
 pub unsafe fn collision_area_center_x(this: usize) -> f32 {
-    read_f32(this + 0x20) + read_f32(read_u32(this + 4) as usize + 0xb0)
+    crate::game::layouts::DCc::at(this as usize).unk_20() + read_f32(read_u32(this + 4) as usize + 0xb0)
 }
 
 /// Returns the top edge of a collision area.
@@ -407,7 +407,7 @@ pub unsafe fn collision_area_center_x(this: usize) -> f32 {
 /// # Confidence
 /// high - three loads and two adds.
 pub unsafe fn collision_area_max_y(this: usize) -> f32 {
-    read_f32(this + 0x24) + read_f32(this + 0x1c) + read_f32(read_u32(this + 4) as usize + 0xac)
+    crate::game::layouts::DCc::at(this as usize).unk_24() + crate::game::layouts::DCc::at(this as usize).unk_1c() + read_f32(read_u32(this + 4) as usize + 0xac)
 }
 
 /// Returns the bottom edge of a collision area.
@@ -420,8 +420,8 @@ pub unsafe fn collision_area_max_y(this: usize) -> f32 {
 /// # Confidence
 /// high - the subtraction order is explicit.
 pub unsafe fn collision_area_min_y(this: usize) -> f32 {
-    (read_f32(this + 0x1c) + read_f32(read_u32(this + 4) as usize + 0xac))
-        - read_f32(this + 0x24)
+    (crate::game::layouts::DCc::at(this as usize).unk_1c() + read_f32(read_u32(this + 4) as usize + 0xac))
+        - crate::game::layouts::DCc::at(this as usize).unk_24()
 }
 
 /// Returns the centre y of a collision area.
@@ -434,7 +434,7 @@ pub unsafe fn collision_area_min_y(this: usize) -> f32 {
 /// # Confidence
 /// high - one load pair and one add.
 pub unsafe fn collision_area_center_y(this: usize) -> f32 {
-    read_f32(this + 0x1c) + read_f32(read_u32(this + 4) as usize + 0xac)
+    crate::game::layouts::DCc::at(this as usize).unk_1c() + read_f32(read_u32(this + 4) as usize + 0xac)
 }
 
 /// Tests two collision areas and optionally records the contact masks.

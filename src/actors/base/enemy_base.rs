@@ -1676,7 +1676,7 @@ pub unsafe fn fn_800955f0(this: usize) {
     let (pos, speed, offset) = (base.pos(), base.speed(), enemy.move_offset());
     let zero = read_f32(W69_F_ZERO);
     // dBc_c::getSakaMoveAngle(bc, moving left): the slope under the actor.
-    let angle = platform::call2(0x8007_0920, actor.bc_addr(), u32::from(speed.x() < zero)) as i16;
+    let angle = platform::call2(0x8007_0920, actor.bc().addr, u32::from(speed.x() < zero)) as i16;
     if !enemy.unk_45c() {
         let magnitude = (speed.x() as f64).abs();
         let index = (read_f32(W105_F_ANGLE_SCALE) as f64 * angle as f64) as f32 as f64;

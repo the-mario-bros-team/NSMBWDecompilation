@@ -153,7 +153,7 @@ pub unsafe fn fn_806f4c80(this: usize) {
         let remaining = platform::read_i32(this + 0x41C) - 1;
         platform::write_i32(this + 0x41C, remaining);
         if remaining == 0 {
-            platform::write_u32(this + 0x17C, platform::read_u32(this + 0x17C) | 0x200);
+            crate::game::layouts::DActor::at(this as usize).cc().set_unk_34(crate::game::layouts::DActor::at(this as usize).cc().unk_34() | 0x200);
         }
     }
 

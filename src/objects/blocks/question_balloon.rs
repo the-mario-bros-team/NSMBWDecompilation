@@ -2478,12 +2478,12 @@ pub unsafe fn fn_80114050(this: usize) {
 /// `0x80110B60` restores from `r3` (`this`).
 pub unsafe fn fn_80110b60(this: usize) {
     if crate::game::layouts::DActor::at(this as usize).layer() as i8 == 1 {
-        platform::write_u8(this + 0x1E7, 3);
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(3);
         return;
     }
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(this + 0x164);
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(this + 0x168);
-    let half = read_f32(this + 0x170);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DActor::at(this as usize).cc().unk_1c();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DActor::at(this as usize).cc().unk_20();
+    let half = crate::game::layouts::DActor::at(this as usize).cc().unk_28();
     let mut hit = fn_80110b10(x as f64, (y + half) as f64, this) != 0;
     if !hit && fn_80110b10(x as f64, (y - half) as f64, this) != 0 {
         hit = true;
@@ -2498,9 +2498,9 @@ pub unsafe fn fn_80110b60(this: usize) {
         hit = true;
     }
     if hit {
-        platform::write_u8(this + 0x1E7, crate::game::layouts::DaEnHatenaBalloon::at(this as usize).unk_821());
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(crate::game::layouts::DaEnHatenaBalloon::at(this as usize).unk_821());
     } else {
-        platform::write_u8(this + 0x1E7, 3);
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(3);
     }
 }
 

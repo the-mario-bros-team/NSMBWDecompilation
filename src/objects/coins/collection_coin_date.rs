@@ -47,12 +47,12 @@ pub unsafe fn fn_80608f20(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807D_2A90));
     abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_2B10));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_2B40));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_2B58));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_1c(crate::platform::rel(0x807D_2B10));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_20(f32::from_bits(crate::platform::rel(0x807D_1018)));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_24(f32::from_bits(crate::platform::rel(0x807D_2B40)));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_28(f32::from_bits(crate::platform::rel(0x807D_2B58)));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_2c(f32::from_bits(actor as u32));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_30(f32::from_bits(0));
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -62,7 +62,7 @@ pub unsafe fn fn_80608f20(actor: usize) -> usize {
         crate::platform::rel(0x8082_3200u32)
     );
     platform::write_u8(actor + 0x288, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_2AE0));
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_1c(crate::platform::rel(0x807D_2AE0));
     actor
 }
 
@@ -112,34 +112,34 @@ pub unsafe fn fn_80608f20(actor: usize) -> usize {
 /// unclaimed and is described by its two keys only.
 pub unsafe fn fn_80609440(this: usize) {
     // observed: early-out 1 - the (3|5, 0x25) selector pair hides the page pane.
-    let first = platform::read_i32(this + 0x27C);
+    let first = crate::game::layouts::DActor::at(this as usize).bc().unk_90() as i32;
     if (first == 3 || first == 5)
-        && platform::read_i32(this + 0x280) == 0x25
+        && (crate::game::layouts::DActor::at(this as usize).bc().unk_94() as i32) == 0x25
         && abi_call2!(0x800F_AE40, first as u32, 0x17u32) == 0
     {
-        let pane = platform::read_u32(this + 0x244) as usize;
+        let pane = crate::game::layouts::DActor::at(this as usize).bc().unk_58() as usize;
         platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
         return;
     }
 
     // observed: early-out 2 - the (7, 0x17) selector pair hides the page pane.
-    if platform::read_i32(this + 0x27C) == 7
-        && platform::read_i32(this + 0x280) == 0x17
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_90() as i32) == 7
+        && (crate::game::layouts::DActor::at(this as usize).bc().unk_94() as i32) == 0x17
         && abi_call2!(0x800F_AE40, 7u32, 0x25u32) == 0
     {
-        let pane = platform::read_u32(this + 0x244) as usize;
+        let pane = crate::game::layouts::DActor::at(this as usize).bc().unk_58() as usize;
         platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
         return;
     }
 
     // observed: main arm - writer root, page pane visible, first number.
     let writer = call0_ret(0x800C_DC60);
-    let page = platform::read_u32(this + 0x244) as usize;
+    let page = crate::game::layouts::DActor::at(this as usize).bc().unk_58() as usize;
     platform::write_u8(page + 0xBB, (platform::read_u8(page + 0xBB) & 0xFE) | 1);
     let mut text = crate::platform::GuestLocal::new( [0u8; 0x10]);
     abi_call5!(
         0x800C_DDB0,
-        (platform::read_i32(this + 0x27C) + 1) as u32,
+        ((crate::game::layouts::DActor::at(this as usize).bc().unk_90() as i32) + 1) as u32,
         text.as_mut_ptr(),
         0x10u32,
         1u32,
@@ -147,7 +147,7 @@ pub unsafe fn fn_80609440(this: usize) {
     );
     abi_call6!(
         0x800C_9A60,
-        platform::read_u32(this + 0x268),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_7c(),
         writer,
         2u32,
         0x3Fu32,
@@ -155,15 +155,15 @@ pub unsafe fn fn_80609440(this: usize) {
         text.as_ptr()
     );
 
-    let second = platform::read_i32(this + 0x280);
+    let second = crate::game::layouts::DActor::at(this as usize).bc().unk_94() as i32;
     if second < 0x14 {
         // observed: the "no special page" arm - the numbered pane is the target.
-        let numbered = platform::read_u32(this + 0x274) as usize;
+        let numbered = crate::game::layouts::DActor::at(this as usize).bc().unk_88() as usize;
         platform::write_u8(
             numbered + 0xBB,
             (platform::read_u8(numbered + 0xBB) & 0xFE) | 1,
         );
-        let other = platform::read_u32(this + 0x270) as usize;
+        let other = crate::game::layouts::DActor::at(this as usize).bc().unk_84() as usize;
         platform::write_u8(other + 0xBB, platform::read_u8(other + 0xBB) & 0xFE);
         abi_call5!(
             0x800C_DDB0,
@@ -175,7 +175,7 @@ pub unsafe fn fn_80609440(this: usize) {
         );
         abi_call6!(
             0x800C_9A60,
-            platform::read_u32(this + 0x274),
+            crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
             writer,
             2u32,
             0x35u32,
@@ -184,16 +184,16 @@ pub unsafe fn fn_80609440(this: usize) {
         );
     } else {
         // observed: the special-page arm - message id table, `0x2A` bails out.
-        let numbered = platform::read_u32(this + 0x274) as usize;
+        let numbered = crate::game::layouts::DActor::at(this as usize).bc().unk_88() as usize;
         platform::write_u8(numbered + 0xBB, platform::read_u8(numbered + 0xBB) & 0xFE);
-        let other = platform::read_u32(this + 0x270) as usize;
+        let other = crate::game::layouts::DActor::at(this as usize).bc().unk_84() as usize;
         platform::write_u8(other + 0xBB, (platform::read_u8(other + 0xBB) & 0xFE) | 1);
         let mut id = 0u32;
         let selector = second as u32;
         if selector.wrapping_sub(0x15) < 2 {
             id = 0x36;
         } else if selector.wrapping_sub(0x17) < 2 {
-            id = if platform::read_i32(this + 0x27C) == 7 {
+            id = if (crate::game::layouts::DActor::at(this as usize).bc().unk_90() as i32) == 7 {
                 0x3B
             } else {
                 0x37
@@ -204,14 +204,14 @@ pub unsafe fn fn_80609440(this: usize) {
             id = 0x38;
         } else if second == 0x2A {
             // observed: the `0x2A` arm hides the page pane and skips the rest.
-            let page = platform::read_u32(this + 0x244) as usize;
+            let page = crate::game::layouts::DActor::at(this as usize).bc().unk_58() as usize;
             platform::write_u8(page + 0xBB, platform::read_u8(page + 0xBB) & 0xFE);
             return;
         }
         // observed: five arguments at this site; the stale `r8` is unused here.
         abi_call5!(
             0x800C_9A60,
-            platform::read_u32(this + 0x270),
+            crate::game::layouts::DActor::at(this as usize).bc().unk_84(),
             writer,
             2u32,
             id,
@@ -245,8 +245,8 @@ pub unsafe fn fn_80609440(this: usize) {
     // observed: second gate - both keys are re-read from memory here.
     let gate = abi_call2!(
         0x800F_AE40,
-        platform::read_u32(this + 0x27C),
-        platform::read_u32(this + 0x280)
+        crate::game::layouts::DActor::at(this as usize).bc().unk_90(),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_94()
     );
     for offset in [0x278u32, 0x264] {
         let pane = platform::read_u32(this + offset as usize) as usize;
@@ -413,7 +413,7 @@ pub unsafe fn fn_806090b0(this: usize, count: i32) -> usize {
 /// high - both byte tests, both slots and the constant `1` are literal in the
 /// raw words (`lwzu r12,0x208(r3)`, `lwz r12,0x78(r31)`, `addi r3,r31,112`).
 pub unsafe fn fn_80609370(this: usize) -> u32 {
-    if platform::read_u8(this + 0x288) != 0 && platform::read_u8(this + 0x289) != 0 {
+    if platform::read_u8(this + 0x288) != 0 && crate::game::layouts::DActor::at(this as usize).bc().unk_9d() != 0 {
         // observed: `lwzu r12,0x208(r3)` makes r3 = this+0x208 for the call.
         vmethod0(this + 0x208, 0x10);
         // observed: vtable word is at +0x78 while the receiver is +0x70.
@@ -486,11 +486,11 @@ pub unsafe fn fn_80609860(this: usize) {
 /// high - both latch tests, the `+0x28B` store and the descriptor address are
 /// literal; only the two latch roles are inferred from their call sites.
 pub unsafe fn fn_806098e0(this: usize) {
-    if platform::read_u8(this + 0x28B) != 0 {
+    if crate::game::layouts::DActor::at(this as usize).bc().unk_9f() != 0 {
         fn_80609440(this);
-        platform::write_u8(this + 0x28B, 0);
+        crate::game::layouts::DActor::at(this as usize).bc().set_unk_9f(0);
     }
-    if platform::read_u8(this + 0x28A) != 0 {
+    if crate::game::layouts::DActor::at(this as usize).bc().unk_9e() != 0 {
         // observed: descriptor name at 0x807D2CB0 is
         // "dCollectionCoinDate_c::StateID_Exit".
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3280));
@@ -535,7 +535,7 @@ pub unsafe fn fn_80609260(this: usize) -> bool {
     abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807D_2A6Cu32), 0);
 
     let animation = abi_call1!(0x8000_7220, this + 0x70);
-    platform::write_u32(this + 0x244, animation);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_58(animation);
     abi_call4!(0x800C_8D60, this + 0x70, crate::platform::rel(0x807D_2984u32), this + 0x248, 1);
     abi_call4!(0x800C_8E40, this + 0x70, crate::platform::rel(0x807D_29ECu32), this + 0x24C, 7);
     abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x807D_2A48u32), this + 0x268, 4);

@@ -691,9 +691,9 @@ pub unsafe fn fn_80aa54e0(actor: usize) {
             crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(zero);
             crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(read_f32(crate::platform::rel(0x80B2_F578)));
             crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(read_f32(crate::platform::rel(0x80B2_F578)));
-            platform::write_u32(actor + 0x17C, 0);
-            write_f32(actor + 0x16C, read_f32(crate::platform::rel(0x80B2_F57C)));
-            write_f32(actor + 0x170, read_f32(crate::platform::rel(0x80B2_F57C)));
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(0);
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(read_f32(crate::platform::rel(0x80B2_F57C)));
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(read_f32(crate::platform::rel(0x80B2_F57C)));
             platform::write_u16(actor + 0x500, 0x10);
             crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
         } else {

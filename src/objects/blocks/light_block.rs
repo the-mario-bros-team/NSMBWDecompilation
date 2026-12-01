@@ -63,7 +63,7 @@ pub unsafe fn fn_806e8c40(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
         }
     }
-    if abi_call2!(0x8006_EF40, this + 0x1EC, platform::read_u32(this + 0x274)) != 0 {
+    if abi_call2!(0x8006_EF40, this + 0x1EC, crate::game::layouts::DActor::at(this as usize).bc().unk_88()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE0C))));
     }
 
@@ -71,7 +71,7 @@ pub unsafe fn fn_806e8c40(this: usize) {
     let near = abi_call2!(0x8007_2CB0, this + 0x1EC, probe.as_mut_ptr());
     probe[0] = platform::read_f32(crate::platform::rel(0x807C_BE00));
     let far = abi_call2!(0x8007_2CB0, this + 0x1EC, probe.as_mut_ptr());
-    platform::write_u32(this + 0x274, platform::read_u32(this + 0x274) | near | far);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(crate::game::layouts::DActor::at(this as usize).bc().unk_88() | near | far);
     if near != 0 || far != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x().to_bits()));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
@@ -112,7 +112,7 @@ pub unsafe fn fn_806e8c40(this: usize) {
 /// # Confidence
 /// high - the animation id, the call and the clear are literal.
 pub unsafe fn fn_806e8de0(this: usize) {
-    platform::write_u8(this + 0x175, 9);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
     abi_call3!(
         0x8006_5480,
         this,
@@ -186,7 +186,7 @@ pub unsafe fn fn_806e8e80(this: usize) {
 
     let mut riding = abi_call2!(0x8005_6CF0, player, 0x46);
     if riding == 0 {
-        platform::write_u8(this + 0x175, 0);
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(0);
     } else {
         fn_806e89a0(this, player as u32);
     }
@@ -265,7 +265,7 @@ pub unsafe fn fn_806e8fd0(this: usize) {
     platform::write_u32(this + 0x6A0, 1);
     abi_call1!(0x8007_F950, this + 0x5AC);
     platform::write_u32(this + 0x6AC, 0);
-    platform::write_u8(this + 0x175, 9);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(this + 0x6B0)));
 }
 
@@ -323,7 +323,7 @@ pub unsafe fn fn_806e90e0(this: usize) {
             actor_method1(this, 0xD4, crate::platform::rel(0x8082_E408));
         }
     }
-    if abi_call2!(0x8006_EF40, this + 0x1EC, platform::read_u32(this + 0x274)) != 0 {
+    if abi_call2!(0x8006_EF40, this + 0x1EC, crate::game::layouts::DActor::at(this as usize).bc().unk_88()) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE0C))));
     }
     if abi_call1!(0x8009_7050, this) != 0 {

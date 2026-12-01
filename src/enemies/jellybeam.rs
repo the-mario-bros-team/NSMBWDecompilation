@@ -349,9 +349,9 @@ pub unsafe fn fn_80a8d020(actor: usize) {
                     (actor + 0x584) as u32,
                 );
                 platform::write_u8(actor + 0x894, 1);
-                write_f32(actor + 0x168, read_f32(crate::platform::rel(DAT_80B2E81C)));
-                write_f32(actor + 0x16C, read_f32(crate::platform::rel(DAT_80B2E82C)));
-                write_f32(actor + 0x170, read_f32(crate::platform::rel(DAT_80B2E830)));
+                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(read_f32(crate::platform::rel(DAT_80B2E81C)));
+                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(read_f32(crate::platform::rel(DAT_80B2E82C)));
+                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(read_f32(crate::platform::rel(DAT_80B2E830)));
             }
             let draw = read_f32(actor + 0x8C4) - read_f32(crate::platform::rel(DAT_80B2E7F4));
             write_f32(actor + 0x8C4, draw);
@@ -373,9 +373,9 @@ pub unsafe fn fn_80a8d020(actor: usize) {
             platform::write_u8(actor + 0x894, 0);
             platform::write_u8(actor + 0x89C, 0);
             platform::write_u8(actor + 0x89D, 0);
-            write_f32(actor + 0x168, read_f32(crate::platform::rel(DAT_80B2E7C0)));
-            write_f32(actor + 0x16C, read_f32(crate::platform::rel(DAT_80B2E834)));
-            write_f32(actor + 0x170, read_f32(crate::platform::rel(DAT_80B2E838)));
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(read_f32(crate::platform::rel(DAT_80B2E7C0)));
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(read_f32(crate::platform::rel(DAT_80B2E834)));
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(read_f32(crate::platform::rel(DAT_80B2E838)));
             let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,

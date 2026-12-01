@@ -90,7 +90,7 @@ pub unsafe fn fn_80abcab0(actor: usize) {
     );
     call1(FN_8008C330, (actor + 0x148) as u32);
     let variant = platform::read_u8(actor + 0x391) as usize;
-    platform::write_u8(actor + 0x1E7, platform::read_u8(variant + 0x8042_BB18));
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_9f(platform::read_u8(variant + 0x8042_BB18));
 }
 
 /// Two-phase vertical grow step that ends in a state switch.

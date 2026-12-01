@@ -192,11 +192,11 @@ pub unsafe fn fn_80abe990(actor: usize) {
             if platform::read_u8(actor + 0x524) == 0 {
                 call1(W120_FN_8007F950, (actor + 0x608) as u32);
                 call1(W120_FN_8008C330, (actor + 0x148) as u32);
-                platform::write_u32(actor + 0x168, platform::read_u32(crate::platform::rel(W120_DAT_80B30110)));
+                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30110))));
                 platform::write_u32(actor + 0x6FC, 1);
             } else {
                 call1(W120_FN_8008C330, (actor + 0x148) as u32);
-                platform::write_u32(actor + 0x168, platform::read_u32(crate::platform::rel(W120_DAT_80B30144)));
+                crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(f32::from_bits(platform::read_u32(crate::platform::rel(W120_DAT_80B30144))));
             }
         }
     } else if (crate::game::layouts::DActor::at(actor as usize).unk_360() as i32) == 2 {

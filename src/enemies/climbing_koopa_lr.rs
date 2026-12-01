@@ -60,8 +60,8 @@ pub unsafe fn fn_80ace000(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-speed);
         platform::write_u8(this + 0x391, other ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(z);
-        platform::write_u8(this + 0x1E7, platform::read_u8(W134_TABLE_8042BB18 + (other ^ 1) as usize));
-        platform::write_u8(this + 0x2D1, platform::read_u8(W134_TABLE_8042BB18 + (other ^ 1) as usize));
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(platform::read_u8(W134_TABLE_8042BB18 + (other ^ 1) as usize));
+        crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(platform::read_u8(W134_TABLE_8042BB18 + (other ^ 1) as usize));
     }
 }
 
@@ -105,7 +105,7 @@ pub unsafe fn fn_80acde00(this: usize) {
     // observed: `li r0,0x15` / `slw r0,r0,side` / `and.` - bits 0, 2 and 4.
     // `slw` masks the shift count to five bits, which is `wrapping_shl` here.
     let mask = 0x15u32.wrapping_shl(side as u32);
-    if platform::read_u32(this + 0x274) & mask != 0 {
+    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & mask != 0 {
         let flipped = side ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
@@ -242,14 +242,8 @@ pub unsafe fn fn_80acdcc0(this: usize) {
     }
 
     let other = platform::read_u8(this + 0x391) as usize;
-    platform::write_u8(
-        this + 0x1E7,
-        platform::read_u8(W134_TABLE_8042BB18 + other),
-    );
-    platform::write_u8(
-        this + 0x2D1,
-        platform::read_u8(W134_TABLE_8042BB18 + other),
-    );
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(platform::read_u8(W134_TABLE_8042BB18 + other));
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(platform::read_u8(W134_TABLE_8042BB18 + other));
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(W134_TABLE_8042BB20 + other * 4));
     write_f32(this + 0x5F4, read_f32(crate::platform::rel(W145_F32_80B30748)));
 }

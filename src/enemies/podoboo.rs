@@ -74,8 +74,8 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
             if (total & 0xFFFF) < 2 {
                 platform::write_u16(actor + 0xB72, 2);
             }
-            platform::write_u32(actor + 0x17C, platform::read_u32(actor + 0x17C) & !8);
-            platform::write_u32(actor + 0x178, platform::read_u32(actor + 0x178) & !0x47);
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(crate::game::layouts::DActor::at(actor as usize).cc().unk_34() & !8);
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_30(crate::game::layouts::DActor::at(actor as usize).cc().unk_30() & !0x47);
             platform::write_u16(actor + 0xB70, 1);
         }
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) {
@@ -102,8 +102,8 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
                 0,
             );
             platform::write_u16(actor + 0xB70, 0);
-            platform::write_u32(actor + 0x178, platform::read_u32(actor + 0x178) | 0x47);
-            platform::write_u32(actor + 0x17C, platform::read_u32(actor + 0x17C) | 8);
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_30(crate::game::layouts::DActor::at(actor as usize).cc().unk_30() | 0x47);
+            crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(crate::game::layouts::DActor::at(actor as usize).cc().unk_34() | 8);
         }
     }
     fn_80a2ee70(actor);

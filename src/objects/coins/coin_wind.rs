@@ -91,7 +91,7 @@ pub unsafe fn fn_80a46d10(actor: usize) {
         0,
         (actor + 0xAD0) as u32,
     );
-    platform::write_u32(actor + 0x238, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
+    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_4c(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits()));
     platform::write_u32(actor + 0xADC, 0);
     crate::game::layouts::DActor::at(actor as usize).set_facing(call1(FN_800B2EE0, 2) as u8);
 }

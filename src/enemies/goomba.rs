@@ -519,7 +519,7 @@ pub unsafe fn fn_80ab4380(this: usize) {
         return;
     }
     let steps = (platform::read_u32(this + 4) >> 0x18 & 0xF) as f32;
-    platform::write_u32(this + 0x178, platform::read_u32(this + 0x178) | 8);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_30(crate::game::layouts::DActor::at(this as usize).cc().unk_30() | 8);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(crate::platform::rel(EN86_FLOAT_80B2FC20)) + read_f32(crate::platform::rel(EN86_FLOAT_80B2FBE4)) * steps);
     let dispatch = {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;

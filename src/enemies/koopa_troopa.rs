@@ -158,7 +158,7 @@ pub unsafe fn fn_80ad1240(this: usize) {
     }
 
     let mask = 0x15u32.wrapping_shl(direction as u32);
-    if (platform::read_u32(this + 0x274) & mask) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & mask) != 0 {
         switch_state(this, crate::platform::rel(DAT_80B763F0));
     }
 }
@@ -188,8 +188,8 @@ pub unsafe fn fn_80ad1490(this: usize) {
         read_f32(crate::platform::rel(DAT_80B30824)) as f64,
         (this + 0x588) as u32,
     );
-    write_f32(this + 0x164, read_f32(crate::platform::rel(DAT_80B30824)));
-    platform::write_u32(this + 0x16C, platform::read_u32(crate::platform::rel(DAT_80B30828)));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_1c(read_f32(crate::platform::rel(DAT_80B30824)));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_24(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B30828))));
 }
 
 /// Per-frame step that runs the base motion and retires on contact.

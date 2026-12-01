@@ -53,7 +53,7 @@ pub unsafe fn fn_80c05d80(actor: usize) {
             let velocity = platform::read_f32(crate::platform::rel(0x80C5_A274)) * -crate::game::layouts::DBaseActor::at(actor as usize).speed().y();
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(velocity);
             crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_A278))));
-            platform::write_u32(actor + 0x274, 0);
+            crate::game::layouts::DActor::at(actor as usize).bc().set_unk_88(0);
             vcall_f64_1(actor + 0x60, 0x550, impulse, actor as u32);
             vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x523, 0);
             crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);

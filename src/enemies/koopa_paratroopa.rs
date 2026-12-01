@@ -291,7 +291,7 @@ pub unsafe fn fn_80ae2a70(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W89_SIDE_OFFSET) + 4 * side));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(0x80B3_0DC4))); // -4.0
-    write_f32(this + 0x168, read_f32(crate::platform::rel(0x80B3_0D88))); // 8.0
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_20(read_f32(crate::platform::rel(0x80B3_0D88))); // 8.0
 }
 
 /// `wing_pata` landing/walk step: ground probe plus collision dispatch.
@@ -343,7 +343,7 @@ pub unsafe fn fn_80ae2b50(this: usize) {
     call2(
         FN_8006EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(FN_80097050, this as u32);
 
@@ -358,7 +358,7 @@ pub unsafe fn fn_80ae2b50(this: usize) {
         platform::write_u32(this + 0xAA4, 0);
     }
 
-    let mask = platform::read_u32(this + 0x274);
+    let mask = crate::game::layouts::DActor::at(this as usize).bc().unk_88();
     if (mask & 0x3C00_0000) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W89_F32_ZERO)));
     }
@@ -417,14 +417,14 @@ pub unsafe fn fn_80ae2d00(this: usize) {
     call2(
         FN_8006EF40,
         (this + 0x1EC) as u32,
-        platform::read_u32(this + 0x274),
+        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
     );
     call1(FN_80097050, this as u32);
 
     if call1(FN_80070CB0, (this + 0x1EC) as u32) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_0DA0))); // 3.5625
     }
-    let mask = platform::read_u32(this + 0x274);
+    let mask = crate::game::layouts::DActor::at(this as usize).bc().unk_88();
     if (mask & 0x3C00_0000) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W89_F32_ZERO)));
     }

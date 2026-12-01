@@ -135,8 +135,8 @@ pub unsafe fn fn_806a3100(this: usize) -> u32 {
     platform::write_u32(crate::platform::rel(0x807F_2768), radius_again.to_bits());
 
     abi_call3!(0x8008_C3E0, this + 0x148, this, crate::platform::rel(0x807F_275Cu32));
-    platform::write_u8(this + 0x1E6, 1);
-    platform::write_u8(this + 0x1E8, crate::game::layouts::DActor::at(this as usize).layer());
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9e(1);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_a0(crate::game::layouts::DActor::at(this as usize).layer());
     abi_call1!(0x8008_C330, this + 0x148);
 
     let rate = actor_method0_f32(this, 0x314);
@@ -199,7 +199,7 @@ pub unsafe fn fn_806a3100(this: usize) -> u32 {
     platform::write_u8(this + 0xEA8, 1);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
     actor_method0(this, 0x330);
-    platform::write_u32(this + 0x200, (this + 0xAC) as u32);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_14((this + 0xAC) as u32);
     1
 }
 

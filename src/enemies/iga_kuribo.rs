@@ -378,7 +378,7 @@ pub unsafe fn fn_80a81150(this: usize) {
 
     let zero = read_f32(crate::platform::rel(0x80B2_E2F8));
     let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().y();
-    if speed > zero && (platform::read_u32(this + 0x274) & 0x3C00_0000) != 0 {
+    if speed > zero && (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x3C00_0000) != 0 {
         let scale = read_f32(crate::platform::rel(0x80B2_E334)) * speed;
         crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_E330))));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(speed * scale);

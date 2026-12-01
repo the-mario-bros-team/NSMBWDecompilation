@@ -1178,7 +1178,7 @@ pub unsafe fn fn_80699380(this: usize) -> u32 {
     platform::write_f32(crate::platform::rel(0x807F_1414), actor_method0_f32(this, 0x314));
 
     abi_call3!(0x8008_C3E0, this + 0x148, this, crate::platform::rel(0x807F_1408u32));
-    platform::write_u8(this + 0x1E6, 1);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9e(1);
     abi_call1!(0x8008_C330, this + 0x148);
 
     // observed: 0x807CA090 = 0.85, 0x807CA08C = 0.0.

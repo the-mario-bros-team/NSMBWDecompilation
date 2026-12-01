@@ -492,7 +492,7 @@ pub unsafe fn fn_80a0c160(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0x4000) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(W98_DAT_80B2AC08) + side as usize * 2)) as i16);
-    write_f32(this + 0x168, read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_20(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC90))));
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
     crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));

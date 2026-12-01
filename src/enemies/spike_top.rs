@@ -262,7 +262,7 @@ pub unsafe fn fn_80b11f80(this: usize) {
 pub unsafe fn fn_80b123d0(this: usize) {
     call1(W131_FN_8008C380, (this + 0x148) as u32);
 
-    platform::write_u32(this + 0x274, 0);
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(0);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(crate::platform::rel(W131_DAT_80B32008)));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(W131_DAT_80B3208C)));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(read_f32(crate::platform::rel(W131_DAT_80B32008)));

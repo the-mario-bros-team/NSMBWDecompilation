@@ -184,7 +184,7 @@ pub unsafe fn fn_80af93c0(this: usize) {
 pub unsafe fn fn_80af95d0(this: usize) {
     release_via_slot(this + 0x7FC, 0x1C);
     call1(FN_80096F60, this as u32);
-    call2(FN_8006EF40, (this + 0x1EC) as u32, platform::read_u32(this + 0x274));
+    call2(FN_8006EF40, (this + 0x1EC) as u32, crate::game::layouts::DActor::at(this as usize).bc().unk_88());
     call1(FN_80097050, this as u32);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let finished = call1(platform::read_u32(vtable + 0x2E4) as usize, this as u32);

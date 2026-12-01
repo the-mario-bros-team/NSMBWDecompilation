@@ -551,10 +551,10 @@ pub unsafe fn fn_80b1ea50(actor: usize) {
     call1(EN113_FN_8006CD40, actor as u32);
 
     let state = call2(EN113_FN_8006FA40, (actor + 0x1EC) as u32, 0);
-    if state == 0 || (platform::read_u32(actor + 0x274) & 0x100) != 0 {
+    if state == 0 || (crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & 0x100) != 0 {
         call2(EN113_FN_8006EF40, (actor + 0x1EC) as u32, 0);
         if call1(EN113_FN_8006DB30, (actor + 0x1EC) as u32) != 0
-            && (platform::read_u32(actor + 0x274) & 0x0040_0000) == 0
+            && (crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & 0x0040_0000) == 0
         {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN113_DAT_80B32694))));
             let mut sound = crate::platform::GuestLocal::new( [0u32; 2]);

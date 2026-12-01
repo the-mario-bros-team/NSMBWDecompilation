@@ -280,9 +280,9 @@ pub unsafe fn fn_80031b70(this: usize) {
 /// lookup is taken from the neighbouring probe bodies, which use the same two
 /// lookups with a different bit test.
 pub unsafe fn fn_80031cc0(this: usize) {
-    let half_width = read_f32(F32_SDA2_7B9C_B) + read_f32(this + 0x16C);
-    let centre_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(this + 0x164);
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(this + 0x168);
+    let half_width = read_f32(F32_SDA2_7B9C_B) + crate::game::layouts::DActor::at(this as usize).cc().unk_24();
+    let centre_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DActor::at(this as usize).cc().unk_1c();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DActor::at(this as usize).cc().unk_20();
     let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
 
     let right_flag = call_2f_1u(FN_80070BA0, centre_x + half_width, y, selector);
@@ -294,12 +294,12 @@ pub unsafe fn fn_80031cc0(this: usize) {
     let left_hit = (left_flag & 0x400) != 0 && left_cell >= 2;
     if right_hit || left_hit {
         if platform::read_u8(this + 0x391) == 0 {
-            platform::write_u8(this + 0x1E7, 1);
+            crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(1);
         } else {
-            platform::write_u8(this + 0x1E7, 2);
+            crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(2);
         }
     } else {
-        platform::write_u8(this + 0x1E7, 3);
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(3);
     }
 }
 

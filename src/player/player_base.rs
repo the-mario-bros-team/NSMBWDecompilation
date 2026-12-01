@@ -86,7 +86,7 @@ pub unsafe fn fn_8004b160(player: usize) -> u32 {
     // body unless |speed| < 0.5, so NaN returns 0.
     let speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
     let threshold = 0.5; // observed: 0x8042B8C4 (r2-0x77BC)
-    if speed < threshold && (platform::read_u8(player + 0x2A8) & 0x04) != 0 {
+    if speed < threshold && (crate::game::layouts::DActor::at(player as usize).bc().unk_bc() & 0x04) != 0 {
         1
     } else {
         0
@@ -2285,7 +2285,7 @@ pub unsafe fn fn_80057820(player: usize, value: f32) {
 pub unsafe fn fn_800578d0(player: usize) -> u32 {
     let movement = platform::call1(0x8005_E6F0, (player + ACTOR_MOVE_STATE) as u32);
     if movement == 0
-        || !(SLIP_MIN_SPEED < platform::read_f32(player + ACTOR_SPEED).abs())
+        || !(SLIP_MIN_SPEED < crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs())
     {
         return 0;
     }
@@ -2399,7 +2399,7 @@ pub unsafe fn fn_8004a2c0(player: usize, first: f32, second: f32) -> u32 {
 
     // 0x8004A2D0/0x8004A2D8: f30 = f1 (the first argument) -> +0xAC (X),
     // f31 = f2 (the second argument) -> +0xB0 (Y).
-    platform::write_f32(player + ACTOR_POS, first);
+    crate::game::layouts::DBaseActor::at(player as usize).pos().set_x(first);
     platform::write_f32(player + ACTOR_POS + 4, second);
     1
 }
@@ -2549,8 +2549,8 @@ pub unsafe fn fn_8004a830(player: usize) {
         7,
     );
 
-    let flags = platform::read_u8(player + 0x30C);
-    platform::write_u8(player + 0x30C, flags | 0x04);
+    let flags = crate::game::layouts::DActor::at(player as usize).rc().unk_30();
+    crate::game::layouts::DActor::at(player as usize).rc().set_unk_30(flags | 0x04);
 }
 
 // ---------------------------------------------------------------------------
@@ -2584,8 +2584,8 @@ pub unsafe fn fn_8004a8c0(player: usize) {
     platform::call1(0x8004_A790, player as u32);
     platform::call2(0x8005_6CB0, player as u32, 0x4E);
     platform::call2(0x8005_6CB0, player as u32, 0x51);
-    let flags = platform::read_u8(player + 0x30C);
-    platform::write_u8(player + 0x30C, flags & 0xFB);
+    let flags = crate::game::layouts::DActor::at(player as usize).rc().unk_30();
+    crate::game::layouts::DActor::at(player as usize).rc().set_unk_30(flags & 0xFB);
 }
 
 // ---------------------------------------------------------------------------
@@ -3618,7 +3618,7 @@ pub unsafe fn fn_8004f1c0(player: usize, step: f32, tolerance: f32) -> u32 {
         step,
     );
     let distance = platform::fsubs(
-        platform::read_f32(player + ACTOR_POS) as f64,
+        crate::game::layouts::DBaseActor::at(player as usize).pos().x() as f64,
         platform::read_f32(player + 0x3FC) as f64,
     )
     .abs();
@@ -7867,7 +7867,7 @@ pub unsafe fn fn_800533e0(player: usize) -> u32 {
 
     let flags2 = crate::game::layouts::DaPlBase::at(player as usize).flags_10d8();
     if flags2 & 2 != 0 {
-        let holder = platform::read_u32(player + 0x244) as usize;
+        let holder = crate::game::layouts::DActor::at(player as usize).bc().unk_58() as usize;
         if holder != 0 {
             let object = platform::read_u32(holder) as usize;
             if object != 0 && platform::read_u16(object + 8) == 0x1D4 {
@@ -7977,20 +7977,20 @@ pub unsafe fn fn_80053540(player: usize) {
 /// high - `addi r5,0,7` is `li r5,7` (rA = 0 reads as zero), so `+0x12DC`
 /// is the constant `7`, as the Ghidra C prints it.
 pub unsafe fn fn_80053650(player: usize, mode: u8) {
-    let value = platform::read_u32(player + 0x178);
+    let value = crate::game::layouts::DActor::at(player as usize).cc().unk_30();
 
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12c8(platform::read_u32(player + 0x164));
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12cc(platform::read_u32(player + 0x168));
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12d0(platform::read_u32(player + 0x16C));
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12d4(platform::read_u32(player + 0x170));
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12c8(crate::game::layouts::DActor::at(player as usize).cc().unk_1c().to_bits());
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12cc(crate::game::layouts::DActor::at(player as usize).cc().unk_20().to_bits());
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12d0(crate::game::layouts::DActor::at(player as usize).cc().unk_24().to_bits());
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_12d4(crate::game::layouts::DActor::at(player as usize).cc().unk_28().to_bits());
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12d9(mode);
     // observed: `li r5,7` (`addi r5,0,7`: rA = 0 is the literal zero, not r0).
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12dc(7);
 
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_1224(platform::read_u32(player + 0x164));
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_1228(platform::read_u32(player + 0x168));
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_122c(platform::read_u32(player + 0x16C));
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_1230(platform::read_u32(player + 0x170));
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_1224(crate::game::layouts::DActor::at(player as usize).cc().unk_1c().to_bits());
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_1228(crate::game::layouts::DActor::at(player as usize).cc().unk_20().to_bits());
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_122c(crate::game::layouts::DActor::at(player as usize).cc().unk_24().to_bits());
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_1230(crate::game::layouts::DActor::at(player as usize).cc().unk_28().to_bits());
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1235(mode);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1238(value & 0xFFFF_FFF8);
 }
@@ -8210,7 +8210,7 @@ pub unsafe fn fn_800536a0(player: usize) {
 /// # Confidence
 /// high - the two guards, the four-word copy and the flag id are exact.
 pub unsafe fn fn_80053740(player: usize) {
-    platform::write_u8(player + 0x175, 3);
+    crate::game::layouts::DActor::at(player as usize).cc().set_unk_2d(3);
     if crate::game::layouts::DaPlBase::at(player as usize).unk_12dc() & 7 == 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1191(3);
     }
@@ -8289,21 +8289,21 @@ pub unsafe fn fn_800537b0(player: usize) {
     }
 
     let mut state = fn_80053490(player);
-    platform::write_u8(player + 0x1E7, state);
+    crate::game::layouts::DActor::at(player as usize).cc().set_unk_9f(state);
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1235() == 8 {
         state ^= 3;
     }
     let owner = crate::game::layouts::DActor::at(player as usize).layer();
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12a7(state);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_13ef(state);
-    platform::write_u8(player + 0x1E8, owner);
+    crate::game::layouts::DActor::at(player as usize).cc().set_unk_a0(owner);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12a8(owner);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_13f0(owner);
 
     if fn_80056cf0(player, 0x74) != 0 {
-        platform::write_u16(player + 0x180, platform::read_u16(player + 0x180) | 1);
+        crate::game::layouts::DActor::at(player as usize).cc().set_unk_38(crate::game::layouts::DActor::at(player as usize).cc().unk_38() | 1);
     } else {
-        platform::write_u16(player + 0x180, platform::read_u16(player + 0x180) & 0xFFFE);
+        crate::game::layouts::DActor::at(player as usize).cc().set_unk_38(crate::game::layouts::DActor::at(player as usize).cc().unk_38() & 0xFFFE);
     }
 
     if fn_80056cf0(player, 0x7A) == 0 {
@@ -8539,7 +8539,7 @@ pub unsafe fn fn_800542d0(player: usize) {
     let next = count - 1;
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1124(next);
     if next == 0 {
-        platform::write_u32(player + 0x240, 0);
+        crate::game::layouts::DActor::at(player as usize).bc().set_unk_54(0);
     }
 }
 
@@ -8803,7 +8803,7 @@ pub unsafe fn fn_80055530(player: usize) {
         return;
     }
 
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_1148(platform::read_u8(player + 0x2CC));
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_1148(crate::game::layouts::DActor::at(player as usize).bc().unk_e0());
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1149(platform::read_u8(player + 0x2CD));
     let mode = crate::game::layouts::DaPlBase::at(player as usize).unk_114a();
     if mode == 3 {
@@ -9440,8 +9440,8 @@ pub unsafe fn fn_80056370(player: usize, value: usize, index: u32) {
 /// medium - the two fields and the `+0xE0` compare are exact; what the
 /// sub-objects represent is inferred.
 pub unsafe fn fn_800565a0(player: usize) -> u32 {
-    let first = platform::read_u32(player + 0x244) as usize;
-    let second = platform::read_u32(player + 0x248) as usize;
+    let first = crate::game::layouts::DActor::at(player as usize).bc().unk_58() as usize;
+    let second = crate::game::layouts::DActor::at(player as usize).bc().unk_5c() as usize;
     if first != 0
         && second != 0
         && (first == second
@@ -9484,7 +9484,7 @@ pub unsafe fn fn_800565a0(player: usize) -> u32 {
 /// sub-objects represent is inferred.
 pub unsafe fn fn_800565e0(player: usize) -> u32 {
     let first = platform::read_u32(player + 0x254) as usize;
-    let second = platform::read_u32(player + 0x250) as usize;
+    let second = crate::game::layouts::DActor::at(player as usize).bc().unk_64() as usize;
     if first != 0
         && second != 0
         && (first == second
@@ -12575,9 +12575,9 @@ pub unsafe fn fn_80054f80(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 != 0 {
         let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
         if flags & 0xC000_0000 != 0 {
-            let x = platform::read_u32(player + 0x20C);
-            let y = platform::read_u32(player + 0x210);
-            let z = platform::read_u32(player + 0x214);
+            let x = crate::game::layouts::DActor::at(player as usize).bc().unk_20().to_bits();
+            let y = crate::game::layouts::DActor::at(player as usize).bc().unk_24().to_bits();
+            let z = crate::game::layouts::DActor::at(player as usize).bc().unk_28().to_bits();
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_10c4(f32::from_bits(x));
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_10c8(f32::from_bits(y));
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_10cc(f32::from_bits(z));
@@ -12594,7 +12594,7 @@ pub unsafe fn fn_80054f80(player: usize) {
                 crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W87_ZERO_8042B878);
                 let rate = call_actor_slot_f32_ret(player, 0x104);
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_10c4(W87_ZERO_8042B878);
-                crate::game::layouts::DaPlBase::at(player as usize).set_unk_10c8(read_f32(player + 0x210) * rate);
+                crate::game::layouts::DaPlBase::at(player as usize).set_unk_10c8(crate::game::layouts::DActor::at(player as usize).bc().unk_24() * rate);
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_10cc(W87_ZERO_8042B878);
             }
         } else {
@@ -13789,7 +13789,7 @@ pub unsafe fn fn_800544f0(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_112e(crate::game::layouts::DaPlBase::at(player as usize).unk_112c());
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_112c(0);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1128(0);
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_110c(platform::read_u32(player + 0x27C));
+    crate::game::layouts::DaPlBase::at(player as usize).set_unk_110c(crate::game::layouts::DActor::at(player as usize).bc().unk_90());
 
     if mask & 0x3C00_0000 != 0 {
         w109_or32(player, ACTOR_FLAGS, 2);
@@ -13811,13 +13811,13 @@ pub unsafe fn fn_800544f0(player: usize) {
             // 0x01000000 bit is not preserved by them.
             let snapshot = crate::game::layouts::DaPlBase::at(player as usize).flags_10d8();
             crate::game::layouts::DaPlBase::at(player as usize).set_flags_10d8(snapshot | 0x0100_0000);
-            let mode = platform::read_i32(player + 0x2B0);
+            let mode = crate::game::layouts::DActor::at(player as usize).bc().unk_c4() as i32;
             if mode == 1 {
                 crate::game::layouts::DaPlBase::at(player as usize).set_flags_10d8(snapshot | 0x0500_0000);
             } else if mode == 2 {
                 crate::game::layouts::DaPlBase::at(player as usize).set_flags_10d8(snapshot | 0x0300_0000);
             }
-            let node = platform::read_u32(player + 0x248) as usize;
+            let node = crate::game::layouts::DActor::at(player as usize).bc().unk_5c() as usize;
             if node != 0 {
                 let first = platform::read_u32(node) as usize;
                 if first != 0 {
@@ -14019,7 +14019,7 @@ pub unsafe fn fn_800544f0(player: usize) {
     // raised only when the vertical speed sign selects the matching bit.
     let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
     if flags & 0x60 != 0 {
-        crate::game::layouts::DaPlBase::at(player as usize).set_unk_1130(platform::read_u16(player + 0x2B4));
+        crate::game::layouts::DaPlBase::at(player as usize).set_unk_1130(crate::game::layouts::DActor::at(player as usize).bc().unk_c8());
         let vertical = crate::game::layouts::DBaseActor::at(player as usize).speed().x();
         if ACTOR_ZERO <= vertical {
             if vertical <= ACTOR_ZERO {
