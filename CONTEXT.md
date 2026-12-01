@@ -30,6 +30,7 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain (`fBase_c` .. `dEn_c`: `src/actors/base/`, `layouts/actor/`, `src/game/layouts.rs`).
+- Claude (TRI-BEAST), since 2026-11-30: player platforming bodies that were never switched in. 315 written bodies of `dAcPy_c`, `daPlBase_c`, `dBaseActor_c`, `daPyMng_c`, `daPyDemoMng_c` with no name-table row (so the generator skipped them), and the ~80 player/collision functions in those classes plus `dBc_c`/`dRc_c` with no Rust body. Touches `docs/rust-plan/phase1-name-table.tsv` (appended rows), `generated.rs`, `GATED`, and those bodies (mostly `src/game/player.rs`, `src/player/`, `src/game/worldmap.rs`). Not the typed rewrite of `daPlBase_c`.
 
 
 ## Current state (keep this true)
