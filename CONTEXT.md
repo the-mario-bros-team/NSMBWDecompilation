@@ -30,6 +30,7 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
+- Jett's AI, since 2026-12-01: Phase 1.2 base classes and sizes from the constructors in `main.dol` and the RELs (new table in `docs/rust-plan/`), then enemy/boss class layouts (`layouts/actor/`) and typing them.
 - Claude (TRI-BEAST), since 2026-12-01: the REL `call0` calls that drop `r3` (the 331 leads in `Next`), in `src/game/enemies.rs`, `bases.rs`, `bosses.rs` and the REL class files; plus the 3 `display.rs` signature bodies.
 - Claude (TRI-BEAST), since 2026-11-30: player platforming bodies that were never switched in. 315 written bodies of `dAcPy_c`, `daPlBase_c`, `dBaseActor_c`, `daPyMng_c`, `daPyDemoMng_c` with no name-table row (so the generator skipped them), and the ~80 player/collision functions in those classes plus `dBc_c`/`dRc_c` with no Rust body. Touches `docs/rust-plan/phase1-name-table.tsv` (appended rows), `generated.rs`, `GATED`, and those bodies (mostly `src/game/player.rs`, `src/player/`, `src/game/worldmap.rs`). Not the typed rewrite of `daPlBase_c`.
 
@@ -69,9 +70,9 @@ Format: `- <who>, since <date>: <classes / addresses>`.
   - `dMain::main01` (`0x800C9F60`, the main loop) and
     `mDvd_param_c::waitForKick` (`0x8016B5A0`, sleeps until kicked): their
     calls never return, which stops all later checks (see Checker notes).
-- **Next:** all 4 REL modules (9,972 REL bodies) are switched. Handle the
-  31 adapters skipped by signature; keep typing switched bodies onto the
-  layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
+- **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
+  adapters skipped by signature were done in `e002da6`). Keep typing switched
+  bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
   - 3 `src/engine/display.rs` bodies left out of the `call0_r` audit because
     their Rust signatures need updating in `generated.rs`: `fn_800d16b0` (PMF
     thunk missing `(r3, r4)`), `fn_800dc430` (missing `heap` in `r3`), and
