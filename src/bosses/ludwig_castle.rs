@@ -390,7 +390,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
             vcall2(first + 0x60, 0x284, first as u32, second as u32);
             // unknown: the export prints no argument for slot `+0x280`; the
             // receiver is the second object by convention.
-            vcall0(second + 0x60, 0x280);
+            vcall1(second + 0x60, 0x280, second as u32);
             speed += platform::read_f32(crate::platform::rel(0x80C5_7478)); // 256.0
             platform::write_f32(actor + 0x11AC, speed);
         }

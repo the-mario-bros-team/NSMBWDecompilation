@@ -440,7 +440,7 @@ pub unsafe fn fn_8066cb40(actor: usize) {
     );
 
     let holder = platform::read_u32(actor + 0x5AC) as usize;
-    let descriptor_ptr = call0_ret(ptr_at(ptr_at(holder + 0x60) + 0x6C)) as usize;
+    let descriptor_ptr = actor_method0(holder, 0x6C) as usize;
     let descriptor = platform::read_u8(descriptor_ptr);
 
     call_f64x2_u32x4(

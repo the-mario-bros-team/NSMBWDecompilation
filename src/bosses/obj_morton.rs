@@ -183,8 +183,7 @@ pub unsafe fn fn_80715a60(actor: usize, player: usize) {
         && platform::read_u8(player + 0xED8) != 0
     {
         let holder = platform::read_u32(player + 0x5F8) as usize;
-        let method = ptr_at(ptr_at(holder) + 0x14);
-        let armed = call0_ret(method);
+        let armed = vmethod0(holder, 0x14);
         fn_80715f20(actor, if armed == 0 { 0 } else { 1 });
     }
 }

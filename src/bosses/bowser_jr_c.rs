@@ -878,7 +878,7 @@ pub unsafe fn fn_80c33a90(actor: usize) {
 
     // `[u64; 6]` keeps the 8-byte alignment the original stack buffer had.
     let mut matrix = crate::platform::GuestLocal::new( [0u64; 6]);
-    let source = vcall0(actor + 0x60, 0x3F0);
+    let source = vcall1(actor + 0x60, 0x3F0, actor as u32);
     platform::call2(0x800A_42B0, matrix.as_mut_ptr() as u32, source);
     for index in 0..12 {
         platform::write_u32(

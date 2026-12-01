@@ -179,7 +179,7 @@ pub unsafe fn fn_80600600(actor: usize) {
         let player = platform::read_u32(player_table + slot * 4 + 4) as usize;
         let player_vtable = platform::read_u32(player + 0x5C) as usize;
         let get_object = platform::read_u32(player_vtable + 0x28) as usize;
-        let object = call0_ret(get_object) as usize;
+        let object = abi_call1!(get_object, (player + 0x5C) as u32) as usize;
         let object_vtable = platform::read_u32(object) as usize;
         let has_tag = platform::read_u32(object_vtable + 0x10) as usize;
         if abi_call2!(has_tag, object, 0x8037_1870) != 0 {
@@ -233,7 +233,7 @@ pub unsafe fn fn_80600600(actor: usize) {
             let player = platform::read_u32(player_table + slot * 4 + 4) as usize;
             let player_vtable = platform::read_u32(player + 0x5C) as usize;
             let get_object = platform::read_u32(player_vtable + 0x28) as usize;
-            let object = call0_ret(get_object) as usize;
+            let object = abi_call1!(get_object, (player + 0x5C) as u32) as usize;
             let object_vtable = platform::read_u32(object) as usize;
             let has_tag = platform::read_u32(object_vtable + 0x10) as usize;
             if abi_call2!(has_tag, object, 0x8037_1870) == 0 {

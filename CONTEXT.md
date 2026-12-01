@@ -30,7 +30,6 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain (`fBase_c` .. `dEn_c`: `src/actors/base/`, `layouts/actor/`, `src/game/layouts.rs`).
-- Ryan's AI, since 2026-11-30: display.rs call0_r audit + REL indirect call0 / bosses::vcall0 / bases::player_actor audit (including fn_806be160, fn_80c53f90, and fn_80060c10 verification).
 
 
 ## Current state (keep this true)
@@ -64,11 +63,13 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched. Handle the
   31 adapters skipped by signature; keep typing switched bodies onto the
   layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - `daPyMng_c` `fn_80060c10`'s Rust doesn't follow the original (which
-    calls `shockMotor` with type 7 for mode 2); check it before relying on it.
-  - Two REL virtual calls made without `this` (`fn_806be160` in
-    `src/game/bases.rs`, slot `+0x4C` in `src/game/bosses.rs`): check them
-    against the REL listing.
+  - 3 `src/engine/display.rs` bodies left out of the `call0_r` audit because
+    their Rust signatures need updating in `generated.rs`: `fn_800d16b0` (PMF
+    thunk missing `(r3, r4)`), `fn_800dc430` (missing `heap` in `r3`), and
+    `fn_800dfc70` (missing `r4` passed through to `0x8023B2A0`).
+  - ~396 REL direct `call0`/`call0_ret` calls across the 4 RELs whose callees
+    read `r3` (led by `0x80094E80` [71], `0x8006CDE0` [23], `0x8006CD40` [20],
+    `0x800A88A0` [13], etc.): audit and fix against the REL listings.
 
 ## Running the gate
 
@@ -125,8 +126,9 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   `x.to_be_bytes().as_ptr()` and `core::ptr::addr_of_mut!(x) as usize`, which
   the first migration missed in `src/ui/hud.rs`: 263 sites, now fixed).
 - **Virtual calls without `this`:** `call0(method)` where the original keeps
-  r3 (`mPad::beginPad`/`endPad`: the manager). `call0_r` in
-  `src/engine/display.rs` appears 66 times; check each against the listing.
+  r3 (`mPad::beginPad`/`endPad`: the manager). All 65 `call0_r`/`call0` sites in
+  `src/engine/display.rs` have now been audited against `main.dol` (14 fixed,
+  3 left for signature/adapter updates in `Next`).
 - **The wrong vtable:** actors keep theirs at `+0x60`; a `vcall0/1/2` (vtable
   at `+0`) on an actor reads garbage. An object embedded at `this + K` has its
   vtable at `this + K`, not at `*(this + K)`.
@@ -222,6 +224,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   two tools, then the gate. Left: `dEn_c` fields not laid out yet (`0x394` state manager,
   the rest of `dIceMng_c`, `0x50C`..`0x520`), the `dActorState_c` state
   manager, and naming the remaining `unk_*` fields from how they are used.
+
+- **2026-11-30, Ryan's AI (`display.rs` `call0_r` + REL indirect `call0*` / `bosses::vcall0` / `bases::player_actor` audit):**
+  - Verified `daPyMng_c` `fn_80060c10` (`src/player/py_mng.rs`) instruction-for-instruction against `0x80060C10..0x80060DAC` and `0x800D8BB0..0x800D8C5C`: already matches `main.dol` (including `shockMotor` type `7` for mode `2`).
+  - Audited all `call0_r`/`call0`/`call0_ret` sites in `src/engine/display.rs` against `main.dol` (including float arguments) and fixed 14 signature-preserving bodies (`save_image_construct`, `fn_800db620` single-precision arithmetic + `atan2s(dy, dx)`, `fn_8015bf10`/`bf50`/`bf90`/`bfd0`, `fn_80156ed0`, `fn_80157710`, `fn_8015d530`, `fn_80152b30`, `fn_8015c4c0`, `fn_800dfbe0`, `fn_800dfce0`, `fn_80152cf0`); 3 signature-mismatch bodies left in `Next`.
+  - Fixed the two `Next` REL virtual calls without `this` (`src/game/bases.rs` `fn_806be160`, `src/game/bosses.rs` `fn_80c53f90` slot `+0x4C`) plus all 21 sibling REL indirect `call0*` sites across 10 files (also fixed `write_u8` at `0x8042_9CF8` in `src/stage/battle_game.rs:fn_8064bcd0`).
+  - Fixed `bases::player_actor` (`ptr_at(0x8042_A028)` -> `+0x5C` `vmethod0`) and switched its two `0x8005F900` callers (`boss_koopa_jr_demo.rs`, `game/bases.rs:fn_80669230`) to `platform::call1(0x8005_F900, ...)`.
+  - Fixed `bosses::vcall0` (`src/game/bosses.rs`) to pass `vtable_object` as `r3`, updated its `X + 0x60` actor-vtable callers to `vcall1(..., X)` and `fn_80c37df0` slot `+0x288` to return `f32`, and dereferenced `+0x5F8` in `wendy_tower.rs`/`fn_80c0b2c0`. Fixed `menus::pre_game::fn_80c4fc70` (unmasked by `vcall0` fix: `read_u32(0x8031_5B98)` and `vcall0(owner + 0x5C, 0x28)`).
+  - Full `-Budget 256` gate on pre-rebase tree (`efddaea` + fixes, Ryan's seed): `98/98` hashes, `13,195,076,750` instructions, `14,613` bodies switched (`1,286` called), `251,564` validated, `0` failed, `3,290` inconclusive; cleanly rebased onto `4ca24ed` (`14,641` bodies) and verified with `cargo check --lib` + `cargo test --features guest-memory --lib`.
 
 - **2026-11-30, Jett's AIs (the 31 skipped adapters; Gemini, then Claude):**
   28 of the 31 functions the generator could not read are switched and gated;

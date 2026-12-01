@@ -479,7 +479,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
 /// medium - the gate chain and the four-slot scan are literal; the slot
 /// objects' class role is inferred.
 pub unsafe fn fn_80c4fc70(actor: usize) -> u32 {
-    if platform::read_u8(0x8031_5B98) == 1 || platform::read_i32(actor + 0x2E4) == 0 {
+    if platform::read_u32(0x8031_5B98) == 1 || platform::read_i32(actor + 0x2E4) == 0 {
         return 0;
     }
 
@@ -490,7 +490,7 @@ pub unsafe fn fn_80c4fc70(actor: usize) -> u32 {
         && platform::read_u16(0x8042_8730) as u32 == 0x2EE
         && (platform::read_u32(0x8042_9F80) & 0x4000_0000) == 0
         && (platform::read_u32(0x8042_9F80) & 0x8000_0000) == 0
-        && platform::read_u8(0x8031_5B98) == 0
+        && platform::read_u32(0x8031_5B98) == 0
         && platform::read_u8(0x8031_5B9D) != 0x29
     {
         let array = platform::read_u32(0x8042_A028) as usize;
@@ -498,11 +498,7 @@ pub unsafe fn fn_80c4fc70(actor: usize) -> u32 {
         let mut offset = 0usize;
         while index < 4 {
             let owner = platform::read_u32(array + offset + 4) as usize;
-            // The field at `+0x5C` is the controller vtable; the receiver is
-            // the owner object (dropped by the export).
-            let vtable = platform::read_u32(owner + 0x5C) as usize;
-            let function = platform::read_u32(vtable + 0x28) as usize;
-            let object = platform::call1(function, owner as u32) as usize;
+            let object = vcall0(owner + 0x5C, 0x28) as usize;
 
             if vcall2(object, 0x10, object as u32, 0x8037_1870) == 0
                 && platform::call1(0x800B_4710, index as u32) != 0

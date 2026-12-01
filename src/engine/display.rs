@@ -4754,10 +4754,10 @@ pub unsafe fn save_image_construct(image: usize) -> usize {
 
     let mut index = 0i32;
     while index < 3 {
-        let _ = save_image_record_a(image, index);
-        let _ = platform::call0(FN_800CDED0);
-        let _ = save_image_record_b(image, index);
-        let _ = platform::call0(FN_800CDED0);
+        let record_a = save_image_record_a(image, index);
+        let _ = platform::call1(FN_800CDED0, record_a as u32);
+        let record_b = save_image_record_b(image, index);
+        let _ = platform::call1(FN_800CDED0, record_b as u32);
         index += 1;
     }
     image
@@ -6566,26 +6566,27 @@ pub unsafe fn fn_800db620(object: usize) {
     write_word(object, 0x30, read_word(object, 0x20));
 
     let offset = call_f64_ret_f64(FN_80101AA0, read_float(anchor, 0xAC) as f64);
-    let min_x = read_float(object, 0x4C) as f64 + offset;
-    write_word(object, 0x1C, (min_x as f32) as i32 as u32);
+    let min_x = (read_float(object, 0x4C) as f64 + offset) as f32;
+    let max_x = (read_float(object, 0x54) as f64 + offset) as f32;
+    write_float(object, 0x1C, min_x);
+    let dx = max_x - min_x;
     let min_y = read_float(object, 0x50) + read_float(anchor, 0xB0);
-    write_word(object, 0x14, ((read_float(object, 0x54) as f64 + offset) as f32) as i32 as u32);
-    write_word(object, 0x20, min_y as i32 as u32);
+    write_float(object, 0x14, max_x);
+    write_float(object, 0x20, min_y);
     let max_y = read_float(object, 0x58) + read_float(anchor, 0xB0);
-    let width = ((read_float(object, 0x54) as f64 + offset) as f32) - (min_x as f32);
-    write_word(object, 0x24, width as i32 as u32);
-    write_word(object, 0x18, max_y as i32 as u32);
-    write_word(object, 0x28, (max_y - min_y) as i32 as u32);
+    write_float(object, 0x24, dx);
+    write_float(object, 0x18, max_y);
+    let dy = max_y - min_y;
+    write_float(object, 0x28, dy);
 
-    // observed: uVar3 = FUN_801611c0(); *(short*)(param_1 + 0x40) = uVar3;
-    // unknown: the export prints no operands for this call.
-    let angle = call0_r(FN_801611C0);
+    let atan2s = crate::platform::guest_fn!(FN_801611C0, fn(f32, f32) -> u32);
+    let angle = atan2s(dy, dx);
     write_half(object, 0x40, angle as u16);
     let _ = vcall0(object, 0x10);
     write_word(object, 0x10, 0);
     write_byte(object, 0x46, 0);
-    let dx = read_word(object, 0x20) as i32 as f32 - read_word(object, 0x30) as i32 as f32;
-    write_word(object, 0x38, (dx as i32) as u32);
+    let delta_y = read_float(object, 0x20) - read_float(object, 0x30);
+    write_float(object, 0x38, delta_y);
 }
 
 /// Blocks one pad button when its latch byte is clear.
@@ -10967,10 +10968,11 @@ pub unsafe fn fn_8015bd10() -> u32 {
 /// medium - the guard, the call and the comparison are literal, but the
 /// callee's receiver is not printed.
 pub unsafe fn fn_8015bf10() -> u32 {
-    if read_global_word(W78_G_TRANSITION_SLOT_0) == 0 {
+    let slot = read_global_word(W78_G_TRANSITION_SLOT_0);
+    if slot == 0 {
         return 0;
     }
-    if call0_r(W78_FN_8001C240) == 0 {
+    if platform::call1(W78_FN_8001C240, slot) == 0 {
         0
     } else {
         1
@@ -10997,15 +10999,16 @@ pub unsafe fn fn_8015bf10() -> u32 {
 /// The callee may create the `wipeDoor` layout resources.
 ///
 /// # Safety
-/// `0x8001BC60` must be callable; its receiver operand is dropped by the export.
+/// `0x8001BC60` must be callable.
 ///
 /// # Confidence
-/// medium - literal guard/call/compare, inferred callee receiver.
+/// medium - literal guard/call/compare.
 pub unsafe fn fn_8015bf50() -> u32 {
-    if read_global_word(W78_G_TRANSITION_SLOT_1) == 0 {
+    let slot = read_global_word(W78_G_TRANSITION_SLOT_1);
+    if slot == 0 {
         return 0;
     }
-    if call0_r(W78_FN_8001BC60) == 0 {
+    if platform::call1(W78_FN_8001BC60, slot) == 0 {
         0
     } else {
         1
@@ -11032,15 +11035,16 @@ pub unsafe fn fn_8015bf50() -> u32 {
 /// The callee may create the `wipeFader` layout resources.
 ///
 /// # Safety
-/// `0x8001C760` must be callable; its receiver operand is dropped by the export.
+/// `0x8001C760` must be callable.
 ///
 /// # Confidence
-/// medium - literal guard/call/compare, inferred callee receiver.
+/// medium - literal guard/call/compare.
 pub unsafe fn fn_8015bf90() -> u32 {
-    if read_global_word(W78_G_TRANSITION_SLOT_2) == 0 {
+    let slot = read_global_word(W78_G_TRANSITION_SLOT_2);
+    if slot == 0 {
         return 0;
     }
-    if call0_r(W78_FN_8001C760) == 0 {
+    if platform::call1(W78_FN_8001C760, slot) == 0 {
         0
     } else {
         1
@@ -11067,15 +11071,16 @@ pub unsafe fn fn_8015bf90() -> u32 {
 /// The callee may create the `wipeCircle` layout resources.
 ///
 /// # Safety
-/// `0x8001B470` must be callable; its receiver operand is dropped by the export.
+/// `0x8001B470` must be callable.
 ///
 /// # Confidence
-/// medium - literal guard/call/compare, inferred callee receiver.
+/// medium - literal guard/call/compare.
 pub unsafe fn fn_8015bfd0() -> u32 {
-    if read_global_word(W78_G_TRANSITION_SLOT_3) == 0 {
+    let slot = read_global_word(W78_G_TRANSITION_SLOT_3);
+    if slot == 0 {
         return 0;
     }
-    if call0_r(W78_FN_8001B470) == 0 {
+    if platform::call1(W78_FN_8001B470, slot) == 0 {
         0
     } else {
         1
@@ -13089,7 +13094,7 @@ const W90_FN_8015F9A0: usize = 0x8015_F9A0;
 /// the C++ base constructor is printed with no argument, so its receiver is
 /// inferred to be `container`.
 pub unsafe fn fn_80156ed0(container: usize) -> usize {
-    let _ = platform::call0(FN_8006C420);
+    let _ = platform::call1(FN_8006C420, container as u32);
     write_word(container, 0x60, W90_VTABLE_803272D0);
     let _ = platform::call1(W90_FN_80006AA0, (container + 0x74) as u32);
     let _ = platform::call5(
@@ -13428,7 +13433,7 @@ pub unsafe fn fn_80157360(owner: u32, player: i32, column: i32) {
 /// constructor and `0x802D7AA0` are printed without a receiver, and the roles of
 /// `+0x44B`/`+0x452` are `// unknown:`.
 pub unsafe fn fn_80157710(scene: usize) -> usize {
-    let _ = platform::call0(FN_8006C420);
+    let _ = platform::call1(FN_8006C420, scene as u32);
     write_word(scene, 0x60, W90_VTABLE_803276F0);
     let _ = platform::call1(FN_800C8950, (scene + 0x70) as u32);
 
@@ -13728,10 +13733,10 @@ pub unsafe fn fn_8015d530() {
 
     let mut slot = 0i32;
     while slot < 3 {
-        let _ = platform::call2(FN_800E0380, image as u32, slot as u32);
-        let _ = platform::call0(FN_800CDED0);
-        let _ = platform::call2(W90_FN_800E03B0, image as u32, slot as u32);
-        let _ = platform::call0(FN_800CDED0);
+        let record_a = platform::call2(FN_800E0380, image as u32, slot as u32);
+        let _ = platform::call1(FN_800CDED0, record_a);
+        let record_b = platform::call2(W90_FN_800E03B0, image as u32, slot as u32);
+        let _ = platform::call1(FN_800CDED0, record_b);
         slot += 1;
     }
 
@@ -17793,7 +17798,7 @@ pub unsafe fn fn_801527a0(scene: usize) -> u32 {
 /// medium - the guards, the byte tests and the slot offsets are literal; the
 /// `+0x38C` byte roles are inferred from the sibling handlers.
 pub unsafe fn fn_80152b30(scene: usize, arg: u32) -> u32 {
-    let mode = call0_r(W95_FN_80050D80);
+    let mode = platform::call1(W95_FN_80050D80, scene as u32);
     if mode != 0
         && platform::call2(W95_FN_80056CF0, scene as u32, 0x8D) == 0
         && read_word(scene, 0x1524) != 0
@@ -18031,8 +18036,8 @@ pub unsafe fn fn_8015c4c0(arg: u32) -> u32 {
     if platform::call2(W95_FN_8015F620, W95_G_8042A358 as u32, arg) != 2 {
         return 0;
     }
-    let _ = call0_r(W78_FN_80107F10);
-    let _ = call0_r(W95_FN_80108150);
+    let mgr = call0_r(W78_FN_80107F10);
+    let _ = platform::call1(W95_FN_80108150, mgr);
     write_global_byte(W90_G_BOOT_BYTE_7710, 0);
     let _ = platform::call1(W95_FN_800E1F50, 0x1E);
     let _ = platform::call1(W95_FN_800E1F60, 0x1E);
@@ -20110,7 +20115,7 @@ pub unsafe fn fn_800dfbe0(this: usize) {
 
     let vtable = read_word(object, 0) as usize;
     let entry = read_word(vtable, 0x34) as usize;
-    let _ = platform::call0(entry);
+    let _ = platform::call1(entry, object as u32);
 }
 
 /// Submits one interface record built from `0x80168400`.
@@ -20138,9 +20143,9 @@ pub unsafe fn fn_800dfbe0(this: usize) {
 /// # Confidence
 /// medium - the scratch size, the handle store and the submission are literal;
 /// the callee's argument roles are `// inferred:` from its wave-93 use.
-pub unsafe fn fn_800dfce0(_first: u32, second: u32) {
+pub unsafe fn fn_800dfce0(first: u32, second: u32) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
-    record[0] = call0_r(W93_FN_80168400);
+    record[0] = platform::call1(W93_FN_80168400, first);
     let _ = platform::call2(
         W99_FN_800DFC70,
         record.as_mut_ptr() as u32,
@@ -24099,9 +24104,8 @@ pub unsafe fn fn_80151e50(controller: usize, link: usize) -> u32 {
 /// operands, so that call keeps its address; the `+0x130` slot's first argument
 /// is typed `f64` because it arrives in the 64-bit `f1` register.
 pub unsafe fn fn_80152cf0(scene: usize, id: u32, selector: u32, value: f64) -> i32 {
-    // observed: `0x802DCD74` is the register-save helper; the body reads r3 as
-    // the scene and forwards r4/r5.
-    platform::call0(W109_FN_80050E60); // unknown: the export prints no operands.
+    let base = crate::platform::guest_fn!(W109_FN_80050E60, fn(u32, u32, u32, f64));
+    base(scene as u32, id, selector, value);
     let mut result: i32 = -1;
 
     let object = crate::resource::registry::fn_80162d00(read_word(scene, 0x1520)) as usize;
