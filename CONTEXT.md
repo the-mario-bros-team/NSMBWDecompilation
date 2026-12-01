@@ -31,8 +31,6 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: Phase 1.2 base classes and sizes from the constructors in `main.dol` and the RELs (new table in `docs/rust-plan/`), then enemy/boss class layouts (`layouts/actor/`) and typing them.
-- Claude (TRI-BEAST), since 2026-12-01: the REL `call0` calls that drop `r3` (the 331 leads in `Next`), in `src/game/enemies.rs`, `bases.rs`, `bosses.rs` and the REL class files; plus the 3 `display.rs` signature bodies.
-- Claude (TRI-BEAST), since 2026-11-30: player platforming bodies that were never switched in. 315 written bodies of `dAcPy_c`, `daPlBase_c`, `dBaseActor_c`, `daPyMng_c`, `daPyDemoMng_c` with no name-table row (so the generator skipped them), and the ~80 player/collision functions in those classes plus `dBc_c`/`dRc_c` with no Rust body. Touches `docs/rust-plan/phase1-name-table.tsv` (appended rows), `generated.rs`, `GATED`, and those bodies (mostly `src/game/player.rs`, `src/player/`, `src/game/worldmap.rs`). Not the typed rewrite of `daPlBase_c`.
 
 
 ## Current state (keep this true)
@@ -73,13 +71,22 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - 3 `src/engine/display.rs` bodies left out of the `call0_r` audit because
-    their Rust signatures need updating in `generated.rs`: `fn_800d16b0` (PMF
-    thunk missing `(r3, r4)`), `fn_800dc430` (missing `heap` in `r3`), and
-    `fn_800dfc70` (missing `r4` passed through to `0x8023B2A0`).
-  - ~396 REL direct `call0`/`call0_ret` calls across the 4 RELs whose callees
-    read `r3` (led by `0x80094E80` [71], `0x8006CDE0` [23], `0x8006CD40` [20],
-    `0x800A88A0` [13], etc.): audit and fix against the REL listings.
+  - REL calls still not passing every register the callee reads (the rest of
+    the 331 `call0` leads are fixed): `fn_80664050` (`0x8001D090` also reads
+    r10 and f4-f6 from its caller), `fn_806515b0` (`0x80651640` reads the
+    caller's r4; its caller is in `src/stage/big_hana_mgr.rs`), `fn_807b84c0`
+    (`0x80081D20` reads r8-r10 and f6-f8 left by `0x802B9210`).
+  - Seen in `bases.rs` while fixing those, not fixed: `fn_806c1820` reads the
+    vtable at +0 where the original uses +0x60 (slots 0x118, 0x130, 0x110);
+    `fn_80756e90` reads the byte at +0x14D4 where the original uses the low
+    byte of that word (+0x14D7); `fn_807839d0` cases 1 and 6 read a halfword
+    divisor as a word, and case 6's middle vector value is the constant at
+    `0x807CF830`.
+  - `dBaseActor_c::construct` (`0x8006CA80`, `0x8006CBA0`, base-chain holder's
+    files) differs on courses past 1-1: the stack address it leaves in
+    `0x80429D98` is 0x20 off (a callee one frame too high: `platform::in_frame`).
+  - The player's own fields (`daPlBase_c`/`dAcPy_c` past `0x394`) have no
+    layout yet; the player files use the base-chain views only.
 
 ## Running the gate
 
@@ -207,6 +214,43 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-01, Claude on TRI-BEAST (course sweep, REL `r3`, typed player):**
+  - `scripts/rust-sweep.ps1` runs the lockstep check on other courses
+    (entered with `--course` from a World 1 map state, holding right and
+    hopping). No baseline is needed: the original drives the game. With the
+    1,288 player/collision bodies (`-SetFile`) a course takes 2-4 minutes.
+    Sweeping every course on the disc found about 45 player/collision bodies
+    that pass 1-1 but differ elsewhere; all are fixed (input history shifted
+    bottom-up in `dAcPyKey_c::update`, bit-reversed `+0x10D4` masks in
+    `setWalkActionAnm`, a logical shift done arithmetic in `getSakaDir`,
+    swapped float arguments in `demo_dokan_move_x`/`_y`, an inverted handle
+    scan and a missing call in `daPlBase_c::execute`, `li r5,7` read as a
+    register, wrong r2 tables, and many callees one frame too high: wrap a
+    direct Rust callee in `platform::in_frame` whenever its original has a
+    frame; details in the Progress row). Final sweep: all 147 courses on the disc (51 regular, 96 others), 1,291 player/collision bodies, 0 failed outside dBaseActor_c::construct; the 11 hand-registered dBaseActor_c movement bodies on 12 courses, 0 failed.
+  - `src/game/stage.rs` `fn_80074470`/`fn_80073bc0` (object hit tests) are
+    rewritten to their listings, but `_checkObjWall`/`_checkObjHead` still call
+    the originals at `0x80074470`/`0x80073BC0`; switching them back to the
+    Rust needs a sweep of 03-22.
+  - REL `call0` leads (`r3` dropped): 311 of the 331 fixed in place (four
+    helpers, one file group each), and 18 functions that pass their own
+    registers on now take them as parameters (`generated.rs` regenerated).
+    Left: two, see `Next`.
+  - `display.rs`: `fn_800d16b0` resolves its PMF and passes r3/r4,
+    `fn_800dc430` takes the heap and calls `0x8016E4F0`, `fn_800dfc70` passes
+    r3/r4 to `0x8023B2A0`.
+  - Typed: `tools/type-views.py` + `type-views-owner.py` over
+    `src/player/player.rs` and `player_base.rs` (323 base-chain accesses). The
+    tool leaves `crate::(DActor::..)` and `crate::DBaseActor::` when a call was
+    written with `crate::platform::`; fix those by hand.
+  - Note for the holder of `src/player/`: the sweep fixes touched behaviour (not
+    typing) in `player.rs` (`fn_80127340`, `fn_801278e0`, `fn_8012e760`, `fn_80128d60`,
+    `fn_80130a70`/`b20`, `wm_sealand_smoke_effect`) and `player_base.rs` (`fn_800578d0`,
+    `fn_80057ad0`, `fn_8004a2c0`, `fn_8004f1c0`/`f240`, `fn_80048630`, `fn_80053650`,
+    `fn_800557e0`, `fn_800544f0`, `fn_80053120`); a few of those use raw offsets again
+    where your typed version was replaced.
+  - Full gate: 98/98 hashes, 13,194,609,027 instructions, 15,037 bodies switched (1,312 called in 1-1), 259,591 validated, 0 failed, 3,572 inconclusive.
 
 - **2026-12-01, Jett's AI (class layouts, part 1):** `dEn_c` is
   `0x528` (`daEnBoyon_c` and three more allocate `0x528`, call only its
