@@ -30,6 +30,8 @@ or change gameplay.
 Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
+- Claude (TRI-BEAST), since 2026-12-01: the REL `call0` calls that drop `r3` (the 331 leads in `Next`), in `src/game/enemies.rs`, `bases.rs`, `bosses.rs` and the REL class files; plus the 3 `display.rs` signature bodies.
+- Claude (TRI-BEAST), since 2026-11-30: player platforming bodies that were never switched in. 315 written bodies of `dAcPy_c`, `daPlBase_c`, `dBaseActor_c`, `daPyMng_c`, `daPyDemoMng_c` with no name-table row (so the generator skipped them), and the ~80 player/collision functions in those classes plus `dBc_c`/`dRc_c` with no Rust body. Touches `docs/rust-plan/phase1-name-table.tsv` (appended rows), `generated.rs`, `GATED`, and those bodies (mostly `src/game/player.rs`, `src/player/`, `src/game/worldmap.rs`). Not the typed rewrite of `daPlBase_c`.
 
 
 ## Current state (keep this true)
@@ -37,9 +39,16 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Phase 0 is complete; Phase 1.4 is in progress**: wiring classes into the
   lockstep checker and fixing their Rust bodies until they match the
   original.
-- **Gate:** 98/98 hashes, 14,641 bodies switched (main and all 4 REL
-  modules; 1,289 called in 1-1), 252,724 validated, 0 failed,
-  3,295 inconclusive (see the newest Progress row for the counts).
+- **Gate:** 98/98 hashes, 15,034 bodies switched (main and all 4 REL
+  modules; 1,310 called in 1-1), 259,335 validated, 0 failed,
+  3,572 inconclusive (see the newest Progress row for the counts).
+- **The player's platforming code is all switched in** (2026-12-01): every
+  `dAcPy_c`/`daPlBase_c` function in RootCubed's symbols has a gated Rust body,
+  except three `dBaseActor_c` ones left for the base-chain holder
+  (`postDelete` 0x8006C8E0, `postDraw` 0x8006CA40, `GetProfNameActorNum`
+  0x8006CF10). Bodies written before but never ledgered had no name-table row,
+  so the generator skipped them: if a class looks short, compare it with the
+  symbol map (`nsmbw_e1_symbols.tsv`), not with the name table.
 - **Switched classes:** the actor base chain (`fBase_c` .. `dEn_c`),
   collision and scroll (`dBc_c`, `dCc_c`, `dRc_c`, `dBg_c`, `dBg_ctr_c`,
   `mMtx_c`, managers), the player base (`daPlBase_c`, `daPyMng_c`,
@@ -236,6 +245,24 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   layouts first need the hierarchy (base constructor calls).
   Next: enemy class layouts the same way, naming
   `unk_*`, the `0xA4`-stride sub-objects from `0x1164`.
+- **2026-12-01, Claude on TRI-BEAST (player platforming switched in):** the
+  player classes were far from complete in `GATED`: RootCubed's symbols list 558
+  `dAcPy_c` and 458 `daPlBase_c` functions, the name table 397 and 260. 315
+  written bodies (mostly `fn_*` in `src/game/worldmap.rs` and
+  `src/game/player.rs`, e.g. `dAcPy_c::initializeState_Jump` = `fn_80127170`)
+  had never been ledgered, so they got rows (owner, RootCubed's name) and
+  adapters; 78 functions with no body were written from the listings
+  (`dAcPy_c` 41, `daPlBase_c` 20, `daPyMng_c` 5, `dBc_c` 7, `dRc_c` 4,
+  `daPyDemoMng_c` 1). Two differed and were fixed: `executeState_DemoNone`
+  (`0x8004E4D0`: no `r4`, no `0x8004DF70` call, three inverted tests) and
+  `walkAction_Wait` (`0x8012C9B0`: virtual calls through `+0x60`, not the base
+  bodies). Now checked in 1-1 for the first time: `dAcPy_c::executeMain`,
+  `daPlBase_c::execute`, Jump/Walk initialize/finalize, `executeState_Land`,
+  `checkBgCrossSub`/`postBgCross`, `dRc_c` ride checks, `dBc_c` foot loop.
+  Building on Windows with VS 18: SDL's CMake needs vcvars with SDK
+  10.0.26100.0 and `CMAKE_GENERATOR=NMake Makefiles` (the 10.0.28000 SDK has
+  no UCRT, `LNK1104 ucrtd.lib`). `tools/reorganize.mjs` only moves into new
+  files, so these functions stay where they are (the name table points there).
 
 - **2026-12-01, Jett's AI (typed rewrite: base-chain fields in the actor
   classes):** `tools/type-views.py <file> dActor_c` over every file in

@@ -17798,28 +17798,32 @@ pub unsafe fn fn_800588d0() -> u32 {
 /// high - every status id, offset, comparison and branch direction is literal;
 /// the "recovery" reading is `// inferred:` from the paired counters and the
 /// `+0x1458`/`+0x145C` state words written by neighbouring slots.
-pub unsafe fn fn_8004e4d0(this: usize, mode: u32) {
-    platform::call2(F234_FN_8004DF70, this as u32, mode);
-
+pub unsafe fn fn_8004e4d0(this: usize) {
+    // `0x8004E4E4`: the manager's slot `+0x10` (vtable at `+0`); the block runs only
+    // when it returns exactly 1 (`addi r0,r3,-1; cntlzw; rlwinm. 27,5,31`).
     let manager = platform::read_u32(F234_SDA_5240_MANAGER) as usize;
-    if vcall0(manager, 0x10) > 1 {
+    if vcall0(manager, 0x10) == 1 {
         if platform::call1(F234_FN_8004DE30, this as u32) != 0 {
             platform::call1(F234_FN_8004DEE0, this as u32);
         }
         let table = platform::read_u32(F234_SDA_59EC_INDEX) as usize;
         let owner = platform::read_u8(this + 0x38D) as i8 as i32 as u32;
-        if owner != platform::read_u32(table + 0x80) {
+        // `bc 4,2`: the -1 is stored when the two are equal.
+        if owner == platform::read_u32(table + 0x80) {
             platform::write_u32(table + 0x80, 0xFFFF_FFFF);
         }
     }
 
-    if platform::call1(F234_FN_8004E220, this as u32) == 0 {
+    // `bc 4,2,0x8004E6EC`: a non-zero `0x8004E220` ends the state.
+    if platform::call1(F234_FN_8004E220, this as u32) != 0 {
         return;
     }
 
     let sub = (this + 0xEA4) as u32;
-    let suppress = platform::read_u32(this + 0x10D4) & 1 != 0
-        && platform::call2(FUN_80056CF0, this as u32, 58) != 0;
+    // Both counters are cleared only when bit 0 of `+0x10D4` is clear and
+    // `0x80056CF0(this, 58)` returns 0; otherwise they count.
+    let suppress = platform::read_u32(this + 0x10D4) & 1 == 0
+        && platform::call2(FUN_80056CF0, this as u32, 58) == 0;
     if suppress {
         platform::write_u8(this + 0x421, 0);
         platform::write_u8(this + 0x420, 0);
@@ -31019,27 +31023,30 @@ pub unsafe fn fn_8012c980(this: usize, arg: u32) {
 /// high - both flags, both halfword offsets, the counter and the animation
 /// arguments are literal.
 pub unsafe fn fn_8012c9b0(this: usize) {
-    if fn_8012bd70(this) == 0 {
+    // Every step is a virtual call through the actor's vtable at `+0x60`, so the
+    // player's own overrides run (direct calls to the base bodies differed).
+    if vcall60_0(this, 0x370) == 0 {
         let count = platform::read_u32(this + 0x155C);
         platform::write_u32(this + 0x155C, count.wrapping_add(1));
     }
     if read_f32(this + 0x10C) != read_f32(R2_5928_ZERO) {
-        fn_8012caf0(this);
+        vcall60_1(this, 0x388, 1);
         return;
     }
-    fn_8012c220(this, 0);
-    if crate::game::player::fn_80056cf0(this, 0x63) != 0 {
+    vcall60_1(this, 0x378, 0);
+    if platform::call2(FUN_80056CF0, this as u32, 0x63) != 0 {
         platform::call3(FUN_8015F340, (this + 0x102) as u32, 0, 0x400);
     } else {
-        crate::game::player::fn_80047490(this);
+        vcall60_0(this, 0x448);
     }
     if platform::read_u32(this + 0x14A8) == 0 {
         platform::write_u16(this + 0x2A8A, 8);
     }
-    if crate::game::player::fn_80056cf0(this, 0xC1) != 0
-        && fn_8012cad0(this + 0x2A8C) == 0
+    // `extsh.` of `0x8012CAD0`'s result: only its low halfword counts.
+    if platform::call2(FUN_80056CF0, this as u32, 0xC1) != 0
+        && platform::call1(0x8012_CAD0, (this + 0x2A8C) as u32) as u16 == 0
     {
-        crate::game::player::fn_80056cb0(this, 0xC1);
+        platform::call2(FUN_80056CB0, this as u32, 0xC1);
         platform::write_u16(this + 0x2A8E, 0x1E);
     }
 }

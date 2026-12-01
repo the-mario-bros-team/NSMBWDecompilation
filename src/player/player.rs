@@ -22098,3 +22098,1972 @@ pub unsafe fn fn_80130f40(ride: usize, variant: u32) {
         write_f32(ride + 0x2064, read_f32(W96_R2_5840_0_3));
     }
 }
+
+// ===========================================================================
+// dAcPy_c: crouch, swim, vine/net, hang and pole actions (batch acpy_a)
+// ===========================================================================
+
+/// The SDA2 base (`r2`) of `main.dol`; offsets below are the signed 16-bit
+/// displacements of the listings, written as `ACPY_A_SDA2 - N`.
+const ACPY_A_SDA2: usize = 0x8043_3080;
+/// The animation-rate table the model calls read their two floats from
+/// (`lis r5,0x8037; addi r5,r5,0xDA0`).
+const ACPY_A_ANIM_TABLE: usize = 0x8037_0DA0;
+
+/// Reads the SDA2 single at `r2 - off`.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - one `lfs` from `r2`.
+#[inline]
+unsafe fn acpy_a_k(off: usize) -> f32 {
+    crate::platform::read_f32(ACPY_A_SDA2 - off)
+}
+
+/// Reads the SDA2 double at `r2 - off` (`lfd`).
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - one `lfd` from `r2`.
+#[inline]
+unsafe fn acpy_a_k64(off: usize) -> f64 {
+    let addr = ACPY_A_SDA2 - off;
+    f64::from_bits(
+        (u64::from(crate::platform::read_u32(addr)) << 32) | u64::from(crate::platform::read_u32(addr + 4)),
+    )
+}
+
+/// Virtual call `(this)` through the actor's vtable at `+0x60`.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - `lwz r12,0x60(r3); lwz r12,slot(r12); bctrl`.
+#[inline]
+unsafe fn acpy_a_vcall60(this: usize, slot: usize) -> u32 {
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let entry = crate::platform::read_u32(vtable + slot) as usize;
+    crate::platform::call1(entry, this as u32)
+}
+
+/// Virtual call `(this, a)` through the actor's vtable at `+0x60`.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - mechanical.
+#[inline]
+unsafe fn acpy_a_vcall60_1(this: usize, slot: usize, a: u32) -> u32 {
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let entry = crate::platform::read_u32(vtable + slot) as usize;
+    crate::platform::call2(entry, this as u32, a)
+}
+
+/// Virtual call `(this, a, b)` through the actor's vtable at `+0x60`.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - mechanical.
+#[inline]
+unsafe fn acpy_a_vcall60_2(this: usize, slot: usize, a: u32, b: u32) -> u32 {
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let entry = crate::platform::read_u32(vtable + slot) as usize;
+    crate::platform::call3(entry, this as u32, a, b)
+}
+
+/// Model (`this+0x2A64`, vtable at `+0`) slot `0x5C`: `(model, id, f1, f2, f3)`.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - every caller sets `r4`, `f1`, `f2`, `f3`; `r5` is only the table
+/// address some callers happen to leave there (others leave it unset), so it
+/// is not an argument.
+#[inline]
+unsafe fn acpy_a_anim(this: usize, id: u32, f1: f32, f2: f32, f3: f32) {
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let vtable = crate::platform::read_u32(model) as usize;
+    let entry = crate::platform::read_u32(vtable + 0x5C) as usize;
+    let call = crate::platform::guest_fn!(entry, fn(usize, u32, f32, f32, f32) -> u32);
+    let _ = call(model, id, f1, f2, f3);
+}
+
+/// [`acpy_a_anim`] with `f1`/`f2` from the animation table row at `row` and
+/// `f3 = r2-0x5928`.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - `lfs f1,row(r5); lfs f2,row+4(r5); lfs f3,-0x5928(r2)`.
+#[inline]
+unsafe fn acpy_a_anim_row(this: usize, id: u32, row: usize) {
+    acpy_a_anim(
+        this,
+        id,
+        crate::platform::read_f32(ACPY_A_ANIM_TABLE + row),
+        crate::platform::read_f32(ACPY_A_ANIM_TABLE + row + 4),
+        acpy_a_k(0x5928),
+    );
+}
+
+/// Model (`this+0x2A64`, vtable at `+0`) slot `slot` with one float: `(model, f1)`.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - mechanical.
+#[inline]
+unsafe fn acpy_a_model_f(this: usize, slot: usize, f1: f32) {
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let vtable = crate::platform::read_u32(model) as usize;
+    let entry = crate::platform::read_u32(vtable + slot) as usize;
+    let call = crate::platform::guest_fn!(entry, fn(usize, f32) -> u32);
+    let _ = call(model, f1);
+}
+
+/// `0x80168080(model+0x28)`: the frame, returned in `f1` (kept double).
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - mechanical.
+#[inline]
+unsafe fn acpy_a_frame(this: usize) -> f64 {
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let call = crate::platform::guest_fn!(0x8016_8080usize, fn(usize) -> f64);
+    call(model + 0x28)
+}
+
+/// `0x80169020(model+0x28)`: non-zero at the animation's end.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - mechanical.
+#[inline]
+unsafe fn acpy_a_is_end(this: usize) -> u32 {
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    crate::platform::call1(0x8016_9020, (model + 0x28) as u32)
+}
+
+/// `0x801690E0(model+0x28, f1)`: non-zero when the frame `f1` is reached.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - mechanical.
+#[inline]
+unsafe fn acpy_a_check_frame(this: usize, frame: f32) -> u32 {
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let call = crate::platform::guest_fn!(0x8016_90E0usize, fn(usize, f32) -> u32);
+    call(model + 0x28, frame)
+}
+
+/// Broadway's `fctiwz`: truncate toward zero, saturate, NaN gives `0x80000000`.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - the instruction's documented results.
+#[inline]
+fn acpy_a_fctiwz(value: f64) -> i32 {
+    if value.is_nan() {
+        i32::MIN
+    } else {
+        value as i32
+    }
+}
+
+/// Crouch on the ground: leaves the crouch or keeps it.
+///
+/// # Original
+/// - Address: `0x8012D850`, 228 B
+/// - dAcPy_c::CrouchActionGround
+///
+/// # Confidence
+/// high - every branch, call and register read from the listing.
+pub unsafe fn fn_8012d850(this: usize) {
+    // observed: `+0x10D4 & 0x18000000` gates the slot-0x394 call.
+    if crate::platform::read_u32(this + 0x10D4) & 0x1800_0000 != 0 && acpy_a_vcall60(this, 0x394) != 0 {
+        return;
+    }
+    if crate::platform::call1(0x8004_7B70, this as u32) != 0 {
+        return;
+    }
+    if crate::platform::call1(0x8004_B2F0, this as u32) != 0 {
+        return;
+    }
+    if crate::platform::read_u32(this + 0x10D4) & 1 == 0 {
+        crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
+        let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5D6C, 1);
+        return;
+    }
+    crate::platform::call1(0x8012_D5B0, this as u32);
+    if crate::platform::call1(0x8005_E830, (this + 0xEA4) as u32) == 0 && acpy_a_vcall60(this, 0x394) != 0 {
+        return;
+    }
+    crate::platform::call2(0x8005_6CB0, this as u32, 0xC1);
+}
+
+/// Crouch in water: leaves the crouch or keeps it.
+///
+/// # Original
+/// - Address: `0x8012D940`, 276 B
+/// - dAcPy_c::CrouchActionWater
+///
+/// # Confidence
+/// high - every branch, call and register read from the listing.
+pub unsafe fn fn_8012d940(this: usize) {
+    if crate::platform::call1(0x8005_E6F0, (this + 0xEA4) as u32) != 0 {
+        if crate::platform::read_u32(this + 0x10D4) & 0x1_0000 == 0 {
+            // observed: the return of `0x80047B70` is not tested here.
+            crate::platform::call1(0x8004_7B70, this as u32);
+            crate::platform::call2(0x8005_6C70, this as u32, 0xAA);
+            return;
+        }
+        if crate::platform::call1(0x8004_7EE0, this as u32) != 0 {
+            return;
+        }
+        let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5E6C, 0);
+        crate::platform::call1(0x8013_0BC0, this as u32);
+        return;
+    }
+    if crate::platform::read_u32(this + 0x10D4) & 1 == 0 {
+        let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5E6C, 0);
+        return;
+    }
+    if crate::platform::call1(0x8005_E830, (this + 0xEA4) as u32) != 0 {
+        return;
+    }
+    if acpy_a_vcall60(this, 0x394) == 0 {
+        return;
+    }
+    let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5E6C, 0);
+}
+
+/// Adds a whirlpool's vertical speed to `+0xEC`.
+///
+/// # Original
+/// - Address: `0x8012F810`, 208 B
+/// - dAcPy_c::setUzuSpeedY
+///
+/// # Confidence
+/// high - the `r1+8` single is the original's own slot, handed to
+/// `0x8012F6D0` and read back; every float op is single precision.
+pub unsafe fn fn_8012f810(this: usize, speed: f32) {
+    let limit = acpy_a_k(0x5918);
+    // observed: `stfs f1,8(r1)` and `addi r4,r1,8` -> `0x8012F6D0`.
+    let local = crate::platform::GuestLocal::at_frame(8, speed);
+    let size = crate::platform::read_f32(this + 0xEC).abs();
+    if !(size < limit) {
+        return;
+    }
+    if speed > acpy_a_k(0x5928) {
+        if crate::platform::read_u32(this + 0x10D4) & 1 != 0 {
+            crate::platform::call1(0x8012_F970, this as u32);
+        }
+        if crate::platform::read_u32(this + 0x10D4) & 2 != 0 {
+            return;
+        }
+    }
+    let adjust = crate::platform::guest_fn!(0x8012_F6D0usize, fn(usize, usize, f32, f32));
+    adjust(
+        this,
+        local.as_mut_ptr() as usize,
+        crate::platform::read_f32(this + 0x206C),
+        crate::platform::read_f32(this + 0xEC),
+    );
+    if *local > acpy_a_k(0x5928) {
+        crate::platform::write_u8(this + 0x2060, 20);
+    }
+    // observed: `fmuls f1,f2,f1` with f2 = local, f1 = `+0x206C`.
+    let product = crate::platform::fmuls(f64::from(*local), f64::from(crate::platform::read_f32(this + 0x206C)));
+    if product < acpy_a_k(0x5928) {
+        crate::platform::call2(0x8005_6C70, this as u32, 0x42);
+    }
+    let sum = crate::platform::fadds(
+        f64::from(crate::platform::read_f32(this + 0xEC)),
+        f64::from(*local),
+    );
+    crate::platform::write_f32(this + 0xEC, sum);
+}
+
+/// Swimming: the per-frame swim state machine on `+0x2061`.
+///
+/// # Original
+/// - Address: `0x801305B0`, 1104 B
+/// - dAcPy_c::SwimAction_Swim
+///
+/// # Confidence
+/// high - every branch, call and constant from the listing; the model's
+/// `0x5C` calls take `(id, f1, f2, f3)` (see [`acpy_a_anim`]).
+pub unsafe fn fn_801305b0(this: usize) {
+    let t = this as u32;
+    let ea4 = (this + 0xEA4) as u32;
+    if crate::platform::read_u32(this + 0x1090) == 5 && acpy_a_vcall60(this, 0x3C8) == 0 {
+        crate::platform::call2(0x8013_0DA0, t, 1);
+        return;
+    }
+    crate::platform::call1(0x8013_1990, t);
+    let _ = acpy_a_vcall60(this, 0x448);
+    if crate::platform::call1(0x8012_E6E0, t) != 0 {
+        let _ = acpy_a_vcall60_2(this, 0x434, 0x13, 0);
+        crate::platform::call1(0x8012_EA10, t);
+        return;
+    }
+    if crate::platform::call1(0x8013_0340, t) != 0 {
+        return;
+    }
+    if crate::platform::read_u32(this + 0x10D4) & 1 != 0 && crate::platform::read_u32(this + 0x1090) != 5 {
+        crate::platform::call2(0x8013_0B20, t, 1);
+        return;
+    }
+    crate::platform::call1(0x8012_FF40, t);
+    if crate::platform::read_u32(this + 0x10D4) & 0x4000 != 0 {
+        if crate::platform::call1(0x8005_E6F0, ea4) != 0 {
+            crate::platform::call3(0x8005_7E70, t, 0x13E, 0);
+            let speed = crate::platform::fadds(
+                f64::from(crate::platform::read_f32(this + 0xEC)),
+                f64::from(acpy_a_k(0x58FC)),
+            );
+            crate::platform::write_f32(this + 0xEC, speed);
+            if speed > acpy_a_k(0x582C) {
+                crate::platform::write_f32(this + 0xEC, acpy_a_k(0x582C));
+            }
+        }
+        if crate::platform::read_u32(this + 0x10D8) & 0x20_0000 != 0 {
+            crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5828));
+        }
+    }
+    match crate::platform::read_u8(this + 0x2061) {
+        0 => {
+            if crate::platform::call1(0x8005_E6F0, ea4) != 0 {
+                crate::platform::write_u8(this + 0x2061, 1);
+                acpy_a_anim_row(this, 40, 0x20C);
+                crate::platform::call2(0x8005_6C70, t, 0x40);
+            } else if crate::platform::call1(0x8005_E740, ea4) != 0 {
+                crate::platform::write_u8(this + 0x2061, 3);
+                acpy_a_anim_row(this, 35, 0x1D0);
+            }
+        }
+        1 => {
+            crate::platform::call1(0x8012_FE50, t);
+            if crate::platform::call1(0x8005_E6F0, ea4) != 0
+                && acpy_a_frame(this) > f64::from(acpy_a_k(0x5824))
+            {
+                acpy_a_model_f(this, 0x84, acpy_a_k(0x5928));
+                crate::platform::call1(0x8012_FEF0, t);
+                crate::platform::call2(0x8005_6C70, t, 0x40);
+            }
+            if acpy_a_is_end(this) == 0 {
+                return;
+            }
+            if crate::platform::call1(0x8005_E740, ea4) != 0 {
+                crate::platform::write_u8(this + 0x2061, 3);
+                acpy_a_anim_row(this, 35, 0x1D0);
+            } else {
+                crate::platform::write_u8(this + 0x2061, 2);
+                acpy_a_anim_row(this, 41, 0x218);
+            }
+        }
+        3 => {
+            acpy_a_model_f(this, 0x8C, acpy_a_k(0x58FC));
+            if acpy_a_check_frame(this, acpy_a_k(0x58FC)) != 0 || acpy_a_check_frame(this, acpy_a_k(0x5824)) != 0 {
+                crate::platform::call3(0x8005_7E70, t, 0x13F, 0);
+            }
+            crate::platform::call1(0x8013_0040, t);
+            if crate::platform::call1(0x8005_E740, ea4) == 0 {
+                crate::platform::write_u8(this + 0x2061, 2);
+                acpy_a_anim_row(this, 41, 0x218);
+            }
+        }
+        2 => {
+            if acpy_a_is_end(this) != 0 {
+                crate::platform::write_u8(this + 0x2061, 0);
+                acpy_a_anim_row(this, 36, 0x1DC);
+            }
+        }
+        4 => {
+            if acpy_a_vcall60(this, 0x3C8) == 0 {
+                crate::platform::write_u8(this + 0x2061, 0);
+                acpy_a_anim_row(this, 36, 0x1DC);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Swimming as penguin: the per-frame state machine on `+0x2061`.
+///
+/// # Original
+/// - Address: `0x80131470`, 656 B
+/// - dAcPy_c::SwimAction_Penguin
+///
+/// # Confidence
+/// high - every branch and call from the listing; the `r1+8` single is the
+/// original's slot, handed to `0x8015F470` and read back.
+pub unsafe fn fn_80131470(this: usize) {
+    let t = this as u32;
+    if crate::platform::read_u32(this + 0x1090) != 5 || acpy_a_vcall60(this, 0x3C8) != 0 {
+        crate::platform::call2(0x8013_0500, t, 1);
+        return;
+    }
+    if crate::platform::call1(0x8013_0340, t) != 0 {
+        return;
+    }
+    crate::platform::call1(0x8012_FF40, t);
+    let mut flag: u32 = 0;
+    match crate::platform::read_u8(this + 0x2061) {
+        0 => {
+            if crate::platform::read_u32(this + 0x14A8) == 0 {
+                crate::platform::write_f32(this + 0x2064, acpy_a_k(0x58FC));
+                crate::platform::write_u8(this + 0x2061, 1);
+                acpy_a_anim_row(this, 34, 0x1C4);
+            }
+        }
+        1 => {
+            if acpy_a_check_frame(this, acpy_a_k(0x58FC)) != 0 || acpy_a_check_frame(this, acpy_a_k(0x5824)) != 0 {
+                crate::platform::call3(0x8005_7E70, t, 0x140, 0);
+            }
+            let model = crate::platform::read_u32(this + 0x2A64) as usize;
+            let rate = crate::platform::guest_fn!(0x8016_80C0usize, fn(usize) -> f64);
+            // observed: `stfs f1,8(r1)`; `addi r3,r1,8` -> `0x8015F470`.
+            let local = crate::platform::GuestLocal::at_frame(8, rate(model + 0x28) as f32);
+            let chase = crate::platform::guest_fn!(0x8015_F470usize, fn(usize, f32, f32) -> u32);
+            if acpy_a_k(0x58FC) == crate::platform::read_f32(this + 0x2064) {
+                crate::platform::call1(0x8013_0040, t);
+                let _ = chase(
+                    local.as_mut_ptr() as usize,
+                    crate::platform::read_f32(this + 0x2064),
+                    acpy_a_k(0x5920),
+                );
+            } else {
+                // observed: f1 still holds the `+0x2064` load of the compare.
+                let _ = chase(
+                    local.as_mut_ptr() as usize,
+                    crate::platform::read_f32(this + 0x2064),
+                    acpy_a_k(0x58B0),
+                );
+            }
+            acpy_a_model_f(this, 0x8C, *local);
+            if crate::platform::call1(0x8013_13D0, t) != 0 {
+                return;
+            }
+        }
+        2 => {
+            crate::platform::call1(0x8012_FE50, t);
+            if acpy_a_frame(this) < f64::from(acpy_a_k(0x5824)) {
+                flag = 1;
+            }
+            if acpy_a_is_end(this) != 0 {
+                crate::platform::write_u8(this + 0x2061, 3);
+                acpy_a_anim_row(this, 0xA1, 0x7B8);
+            }
+        }
+        3 => {
+            if crate::platform::call1(0x8013_13D0, t) != 0 {
+                return;
+            }
+            if acpy_a_is_end(this) != 0 {
+                crate::platform::write_f32(this + 0x2064, acpy_a_k(0x58FC));
+                crate::platform::write_u8(this + 0x2061, 1);
+                acpy_a_anim_row(this, 34, 0x1C4);
+            }
+        }
+        _ => {}
+    }
+    crate::platform::call2(0x8005_6C70, t, 0x3B);
+    crate::platform::call2(0x8013_0F40, t, flag);
+}
+
+/// Throwing a fireball while swimming.
+///
+/// # Original
+/// - Address: `0x80131870`, 288 B
+/// - dAcPy_c::SwimAction_FireBall
+///
+/// # Confidence
+/// high - every branch and call from the listing.
+pub unsafe fn fn_80131870(this: usize) {
+    let t = this as u32;
+    if crate::platform::call1(0x8013_0340, t) != 0 {
+        return;
+    }
+    if crate::platform::read_u32(this + 0x1090) != 5 {
+        crate::platform::call1(0x8013_1990, t);
+    } else {
+        crate::platform::call2(0x8005_6C70, t, 0x3B);
+        crate::platform::call2(0x8013_0F40, t, 0);
+    }
+    match crate::platform::read_u8(this + 0x2061) {
+        0 => {
+            if acpy_a_check_frame(this, acpy_a_k(0x660C)) != 0 {
+                crate::platform::call2(0x8013_BB90, t, 0);
+                crate::platform::write_u8(this + 0x2061, 1);
+            }
+        }
+        1 => {
+            if crate::platform::call1(0x8013_B9C0, t) != 0 {
+                crate::platform::call1(0x8013_1790, t);
+                return;
+            }
+            if acpy_a_is_end(this) == 0 {
+                return;
+            }
+            if crate::platform::read_u32(this + 0x1090) == 5 {
+                crate::platform::call2(0x8013_0DA0, t, 1);
+            } else if crate::platform::read_u32(this + 0x10D4) & 1 != 0 {
+                crate::platform::call2(0x8013_0B20, t, 1);
+            } else {
+                crate::platform::call2(0x8013_0500, t, 1);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Climbing a net: moves, turns or plays the idle/climb animations.
+///
+/// # Original
+/// - Address: `0x80132F60`, 876 B
+/// - dAcPy_c::VineActionNet
+///
+/// # Confidence
+/// high - every branch and call from the listing. The `xoris`/`0x43300000`
+/// conversion's scratch words at `r1+8`/`r1+0xC` are not written (only the
+/// value is used, as elsewhere in the port).
+pub unsafe fn fn_80132f60(this: usize) {
+    let t = this as u32;
+    let ea4 = (this + 0xEA4) as u32;
+    if crate::platform::call1(0x8013_2C70, t) != 0 {
+        return;
+    }
+    if crate::platform::read_u32(this + 0x2B8) != 1 {
+        let probe = crate::platform::guest_fn!(0x8013_96C0usize, fn(usize, f32, f32) -> u32);
+        if probe(this, acpy_a_k(0x7838), acpy_a_k(0x5928)) != 0
+            || crate::platform::call3(0x8005_79C0, t, 0, 0) != 0
+        {
+            let id = match crate::platform::read_u32(this + 0x1090) {
+                0 => 0x137,
+                3 => 0x138,
+                _ => 0x136,
+            };
+            crate::platform::call3(0x8005_7E70, t, id, 0);
+            let facing = u32::from(crate::platform::read_u8(this + 0x348));
+            let angle = acpy_a_vcall60_1(this, 0x444, facing);
+            crate::platform::write_u16(this + 0x102, angle as u16);
+            return;
+        }
+        if crate::platform::call1(0x8005_E620, ea4) != 0 {
+            crate::platform::write_u32(this + 0x14A4, 2);
+            crate::platform::write_u32(this + 0x14AC, 0);
+            acpy_a_anim_row(this, 55, 0x2C0);
+            crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
+            crate::platform::write_f32(this + 0x10C, acpy_a_k(0x5928));
+            crate::platform::call2(0x8005_6C70, t, 0x4A);
+            return;
+        }
+    } else if crate::platform::call1(0x8013_26B0, t) != 0 {
+        return;
+    }
+    crate::platform::call1(0x8013_2A80, t);
+    let mut rate = acpy_a_k(0x58FC);
+    let other = crate::platform::read_u32(this + 0x2BC) as usize;
+    if other != 0 {
+        // observed: `lha r3,0xC2(r3)`, `bl 0x802DE514`, `extsh`, capped at 128.
+        let half = crate::platform::read_u16(other + 0xC2) as i16 as i32 as u32;
+        let mut amount = crate::platform::call1(0x802D_E514, half) as u16 as i16 as i32;
+        if amount > 128 {
+            amount = 128;
+        }
+        let bits = (0x4330_0000u64 << 32) | u64::from((amount as u32) ^ 0x8000_0000);
+        let value = crate::platform::fsubs(f64::from_bits(bits), acpy_a_k64(0x58E0));
+        let scaled = crate::platform::fmuls(f64::from(acpy_a_k(0x591C)), f64::from(value));
+        let product = crate::platform::fmuls(f64::from(scaled), f64::from(acpy_a_k(0x57B4)));
+        rate = crate::platform::fadds(f64::from(acpy_a_k(0x58FC)), f64::from(product));
+    }
+    if crate::platform::call1(0x8005_E4F0, ea4) == 0 {
+        crate::platform::write_u32(this + 0x1C9C, 0);
+    }
+    let zero = acpy_a_k(0x5928);
+    if !(crate::platform::read_f32(this + 0xEC) == zero) {
+        let scale = if crate::platform::call1(0x8005_E610, ea4) != 0 {
+            acpy_a_k(0x57B8)
+        } else {
+            acpy_a_k(0x58A4)
+        };
+        let mut speed = crate::platform::fmuls(f64::from(scale), f64::from(rate));
+        if crate::platform::read_f32(this + 0xEC) < acpy_a_k(0x5928) {
+            speed = -speed;
+        }
+        acpy_a_anim(this, 53, speed, acpy_a_k(0x5928), acpy_a_k(0x5928));
+        crate::platform::write_u32(this + 0x1C9C, 5);
+        crate::platform::call1(0x8013_2D40, t);
+        return;
+    }
+    if !(crate::platform::read_f32(this + 0xE8) == zero) {
+        if crate::platform::read_u32(this + 0x1C9C) == 0 {
+            let scale = if crate::platform::call1(0x8005_E610, ea4) != 0 {
+                acpy_a_k(0x57B8)
+            } else {
+                acpy_a_k(0x58A4)
+            };
+            let speed = crate::platform::fmuls(f64::from(scale), f64::from(rate));
+            acpy_a_anim(this, 54, speed, acpy_a_k(0x5928), acpy_a_k(0x5928));
+        }
+        crate::platform::call1(0x8013_2D40, t);
+        return;
+    }
+    if rate > acpy_a_k(0x58FC) {
+        let id = if crate::platform::call1(0x8005_E510, ea4) != 0 || crate::platform::call1(0x8005_E520, ea4) != 0 {
+            54
+        } else {
+            53
+        };
+        let speed = crate::platform::fmuls(f64::from(acpy_a_k(0x5838)), f64::from(rate));
+        acpy_a_anim(this, id, speed, acpy_a_k(0x5928), acpy_a_k(0x5928));
+        return;
+    }
+    // observed: f3 is still the `r2-0x5928` load of the `+0xEC` compare.
+    acpy_a_anim_row(this, 52, 0x29C);
+}
+
+/// Punching while on a net: spawns the hit effect at the hand joint.
+///
+/// # Original
+/// - Address: `0x801332D0`, 532 B
+/// - dAcPy_c::VineActionAttack
+///
+/// # Confidence
+/// high - every branch and call from the listing; the two matrices and the
+/// vector are the original's stack slots (`r1+0x48`, `r1+0x18`, `r1+8`). The
+/// `fctiwz`/`0x43300000` scratch words at `r1+0x78`/`r1+0x7C` are not written.
+pub unsafe fn fn_801332d0(this: usize) {
+    let t = this as u32;
+    let ea4 = (this + 0xEA4) as u32;
+    if crate::platform::call1(0x8013_2C70, t) != 0 {
+        return;
+    }
+    // observed: `fctiwz` of the frame, low word kept in r31.
+    let frame = acpy_a_fctiwz(acpy_a_frame(this)) as u32;
+    if acpy_a_check_frame(this, acpy_a_k(0x5904)) != 0 {
+        crate::platform::call2(0x8005_6C70, t, 0x49);
+        let joint = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0u32; 12]);
+        let scale = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 12]);
+        let point = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 3]);
+        let joint_at = joint.as_mut_ptr() as usize as u32;
+        let scale_at = scale.as_mut_ptr() as usize as u32;
+        let point_at = point.as_mut_ptr() as usize as u32;
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let vtable = crate::platform::read_u32(model) as usize;
+        let entry = crate::platform::read_u32(vtable + 0x50) as usize;
+        crate::platform::call3(entry, model as u32, joint_at, 14);
+        let make = crate::platform::guest_fn!(0x801C_0BD0usize, fn(u32, f32, f32, f32));
+        make(scale_at, acpy_a_k(0x5904), acpy_a_k(0x5928), acpy_a_k(0x5928));
+        crate::platform::call3(0x801C_0540, joint_at, scale_at, joint_at);
+        crate::platform::call2(0x8016_F130, joint_at, point_at);
+        // observed: `extsb` of `+0x38D`, r4 = 0x80324E9C, r6 = the vector.
+        let player = crate::platform::read_u8(this + 0x38D) as i8 as i32 as u32;
+        crate::platform::call6(0x8008_FC40, player, 0x8032_4E9C, 0, point_at, 0, 0);
+        crate::platform::call3(0x8005_7E70, t, 0x13A, 0);
+    }
+    let low = f64::from_bits(0x4330_0000_0000_0000u64 | u64::from(frame & 0xFFFF));
+    if crate::platform::call2(0x8005_6CF0, t, 0x85) == 0 {
+        let value = crate::platform::fsubs(low, acpy_a_k64(0x57A8));
+        let done = value >= acpy_a_k(0x5848) && crate::platform::call1(0x8005_E4D0, ea4) != 0;
+        if done || acpy_a_is_end(this) != 0 {
+            crate::platform::write_u32(this + 0x14A4, 1);
+            return;
+        }
+        if crate::platform::call1(0x8005_E620, ea4) != 0 {
+            crate::platform::write_u32(this + 0x14AC, 1);
+        }
+        let value = crate::platform::fsubs(low, acpy_a_k64(0x57A8));
+        if value >= acpy_a_k(0x57B0) && crate::platform::read_u32(this + 0x14AC) != 0 {
+            acpy_a_model_f(this, 0x84, acpy_a_k(0x5928));
+            crate::platform::write_u32(this + 0x14AC, 0);
+        }
+    }
+    let value = crate::platform::fsubs(low, acpy_a_k64(0x57A8));
+    if value < acpy_a_k(0x57AC) {
+        crate::platform::call2(0x8005_6C70, t, 0x4A);
+        crate::platform::call1(0x8014_1E90, t);
+    }
+}
+
+/// Rolling over on a net: waits for the roll animation, then climbs.
+///
+/// # Original
+/// - Address: `0x801334F0`, 212 B
+/// - dAcPy_c::VineActionRoll
+///
+/// # Confidence
+/// high - every branch and call from the listing.
+pub unsafe fn fn_801334f0(this: usize) {
+    let t = this as u32;
+    crate::platform::call2(0x8005_6C70, t, 0x7A);
+    match crate::platform::read_u32(this + 0x1C94) {
+        0 => {
+            if acpy_a_is_end(this) != 0 {
+                crate::platform::write_u32(this + 0x1C94, 1);
+                acpy_a_anim_row(this, 52, 0x29C);
+            }
+        }
+        2 => {
+            crate::platform::call2(0x8005_6CB0, t, 0x7A);
+            acpy_a_anim_row(this, 52, 0x29C);
+            crate::platform::write_u32(this + 0x14A4, 1);
+        }
+        _ => {}
+    }
+}
+
+/// Places the player on the rolling net at `angle` and passes it on.
+///
+/// # Original
+/// - Address: `0x80133860`, 228 B
+/// - dAcPy_c::setAmiRollPos
+///
+/// # Confidence
+/// high - `psq_l ...,1,3` is a u16 load (GQR3 = 0x00050005); the two
+/// trig results stay double in f31/f7 for their `fmuls`; the vector is the
+/// original's `r1+0xC` slot. `0x80237C40`/`0x80237BD0` are inferred to be
+/// cosine/sine (as in `src/actors/base/base_actor.rs`). The `sth` scratch
+/// halfwords at `r1+8`/`r1+0xA` are not written.
+pub unsafe fn fn_80133860(this: usize, angle: u32, f1: f32) {
+    let index = f64::from(f32::from(angle as u16));
+    let cos = crate::platform::guest_fn!(0x8023_7C40usize, fn(f32) -> f64);
+    let c = cos(crate::platform::fmuls(f64::from(acpy_a_k(0x5820)), index));
+    let sin = crate::platform::guest_fn!(0x8023_7BD0usize, fn(f32) -> f64);
+    let s = sin(crate::platform::fmuls(f64::from(acpy_a_k(0x5820)), index));
+    let z_size = f64::from(crate::platform::read_f32(this + 0x1C8C));
+    let x_size = f64::from(crate::platform::read_f32(this + 0x1C88));
+    let x = crate::platform::fadds(
+        f64::from(crate::platform::fadds(
+            f64::from(crate::platform::read_f32(this + 0x1C7C)),
+            f64::from(crate::platform::fmuls(c, x_size)),
+        )),
+        f64::from(crate::platform::fmuls(s, z_size)),
+    );
+    let z = crate::platform::fsubs(
+        f64::from(crate::platform::fadds(
+            f64::from(crate::platform::read_f32(this + 0x1C84)),
+            f64::from(crate::platform::fmuls(c, z_size)),
+        )),
+        f64::from(crate::platform::fmuls(s, x_size)),
+    );
+    let y = crate::platform::read_f32(this + 0xB0);
+    let point = crate::platform::GuestLocal::at_frame(0xC, [x, y, z]);
+    let set = crate::platform::guest_fn!(0x8013_3950usize, fn(usize, u32, usize, f32));
+    set(this, angle, point.as_mut_ptr() as usize, f1);
+}
+
+/// Ends the net roll: advances the angle by `step` and sets the facing.
+///
+/// # Original
+/// - Address: `0x801339E0`, 128 B
+/// - dAcPy_c::endAmiRollAction
+///
+/// # Confidence
+/// high - every store from the listing; r4 is still `step` at the
+/// `0x801337E0` call, so it is passed through.
+pub unsafe fn fn_801339e0(this: usize, step: u32) {
+    if crate::platform::call2(0x8013_37E0, this as u32, step) == 0 {
+        return;
+    }
+    let angle = u32::from(crate::platform::read_u16(this + 0x1C98)).wrapping_add(step);
+    crate::platform::write_u16(this + 0x1C98, angle as u16);
+    crate::platform::write_u16(this + 0x102, angle as u16);
+    if angle & 0xFFFF == 0x8000 {
+        crate::platform::write_u8(this + 0x1035, 1);
+    } else {
+        crate::platform::write_u8(this + 0x1035, 2);
+    }
+    crate::platform::write_f32(this + 0x1544, acpy_a_k(0x58FC));
+    crate::platform::write_u32(this + 0x1C94, 2);
+}
+
+/// Starting to hang: zeroes the speed, then waits or moves on.
+///
+/// # Original
+/// - Address: `0x80133D90`, 128 B
+/// - dAcPy_c::HangActionStart
+///
+/// # Confidence
+/// high - every branch and call from the listing.
+pub unsafe fn fn_80133d90(this: usize) {
+    let t = this as u32;
+    let ea4 = (this + 0xEA4) as u32;
+    crate::platform::write_f32(this + 0x10C, acpy_a_k(0x5928));
+    crate::platform::write_u8(this + 0x1DC8, 0);
+    if acpy_a_is_end(this) != 0 {
+        crate::platform::call1(0x8013_3E10, t);
+        return;
+    }
+    if crate::platform::call1(0x8005_E520, ea4) != 0 || crate::platform::call1(0x8005_E510, ea4) != 0 {
+        crate::platform::call1(0x8013_3EC0, t);
+    }
+}
+
+/// Grabbing a pole: turns to the input direction or waits.
+///
+/// # Original
+/// - Address: `0x80134410`, 196 B
+/// - dAcPy_c::PoleActionStart
+///
+/// # Confidence
+/// high - every branch and call from the listing; the word at `r1+8` is the
+/// original's slot, filled by `0x8005E7A0` and stored as a byte.
+pub unsafe fn fn_80134410(this: usize) {
+    let t = this as u32;
+    let ea4 = (this + 0xEA4) as u32;
+    if crate::platform::call1(0x8005_E6F0, ea4) != 0 {
+        crate::platform::write_u32(this + 0x14AC, 1);
+    }
+    if acpy_a_frame(this) >= f64::from(acpy_a_k(0x5868)) && crate::platform::read_u32(this + 0x14AC) != 0 {
+        let direction = crate::platform::GuestLocal::at_frame_unwritten(8, 0u32);
+        if crate::platform::call2(0x8005_E7A0, ea4, direction.as_mut_ptr() as usize as u32) != 0 {
+            crate::platform::write_u8(this + 0x348, *direction as u8);
+        }
+        crate::platform::call1(0x8013_4850, t);
+        return;
+    }
+    if acpy_a_is_end(this) != 0 {
+        crate::platform::call1(0x8013_44E0, t);
+        let facing = crate::platform::read_u8(this + 0x348) ^ 1;
+        crate::platform::write_u8(this + 0x348, facing);
+        crate::platform::call2(0x8005_6CB0, t, 0x97);
+    }
+}
+
+/// Holding still on a pole.
+///
+/// # Original
+/// - Address: `0x80134520`, 160 B
+/// - dAcPy_c::PoleActionWait
+///
+/// # Confidence
+/// high - every branch and call from the listing.
+pub unsafe fn fn_80134520(this: usize) {
+    let t = this as u32;
+    let ea4 = (this + 0xEA4) as u32;
+    if crate::platform::read_u32(this + 0x10D8) & 0x800 == 0 {
+        let facing = crate::platform::read_u8(this + 0x348) ^ 1;
+        crate::platform::write_u8(this + 0x348, facing);
+        let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5CAC, 0);
+        return;
+    }
+    crate::platform::call1(0x8013_4160, t);
+    crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
+    if crate::platform::call1(0x8005_E500, ea4) != 0 {
+        crate::platform::call1(0x8013_4700, t);
+    } else if crate::platform::call1(0x8005_E4F0, ea4) != 0 {
+        crate::platform::call1(0x8013_45C0, t);
+    }
+}
+
+/// Climbing up a pole.
+///
+/// # Original
+/// - Address: `0x80134600`, 252 B
+/// - dAcPy_c::PoleActionUp
+///
+/// # Confidence
+/// high - every branch and call from the listing.
+pub unsafe fn fn_80134600(this: usize) {
+    let t = this as u32;
+    let ea4 = (this + 0xEA4) as u32;
+    crate::platform::call1(0x8013_4160, t);
+    if acpy_a_check_frame(this, acpy_a_k(0x5928)) != 0 {
+        crate::platform::call3(0x8005_7E70, t, 0x125, 0);
+    }
+    crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
+    if crate::platform::read_u32(this + 0x10D8) & 0x800 == 0 {
+        crate::platform::write_f32(this + 0xB0, crate::platform::read_f32(this + 0x1DD0));
+    }
+    if crate::platform::call1(0x8005_E500, ea4) != 0 {
+        crate::platform::call1(0x8013_4700, t);
+        return;
+    }
+    if crate::platform::call1(0x8005_E4F0, ea4) == 0 {
+        crate::platform::call1(0x8013_44E0, t);
+        return;
+    }
+    if crate::platform::call1(0x8005_E610, ea4) != 0 {
+        acpy_a_model_f(this, 0x8C, acpy_a_k(0x57B8));
+        crate::platform::write_f32(this + 0xEC, acpy_a_k(0x58A4));
+    } else {
+        acpy_a_model_f(this, 0x8C, acpy_a_k(0x58A4));
+        crate::platform::write_f32(this + 0xEC, acpy_a_k(0x58FC));
+    }
+}
+
+/// Sliding down a pole.
+///
+/// # Original
+/// - Address: `0x80134740`, 268 B
+/// - dAcPy_c::PoleActionDown
+///
+/// # Confidence
+/// high - every branch and call from the listing.
+pub unsafe fn fn_80134740(this: usize) {
+    let t = this as u32;
+    let ea4 = (this + 0xEA4) as u32;
+    if crate::platform::read_u32(this + 0x10D8) & 0x800 == 0 {
+        let facing = crate::platform::read_u8(this + 0x348) ^ 1;
+        crate::platform::write_u8(this + 0x348, facing);
+        let _ = acpy_a_vcall60_2(this, 0x294, 0x8037_5CAC, 0);
+        return;
+    }
+    crate::platform::call1(0x8013_4160, t);
+    crate::platform::write_f32(this + 0xEC, acpy_a_k(0x5928));
+    if crate::platform::call1(0x8005_E4F0, ea4) != 0 {
+        crate::platform::call1(0x8013_45C0, t);
+        return;
+    }
+    if crate::platform::call1(0x8005_E500, ea4) == 0 {
+        crate::platform::call1(0x8013_44E0, t);
+        return;
+    }
+    if crate::platform::call1(0x8005_E610, ea4) != 0 {
+        // observed: `fmuls f0,f0,f1` with f0 = r2-0x58D4, f1 = r2-0x5784.
+        let speed = crate::platform::fmuls(f64::from(acpy_a_k(0x58D4)), f64::from(acpy_a_k(0x5784)));
+        crate::platform::write_f32(this + 0xEC, speed);
+        acpy_a_model_f(this, 0x8C, acpy_a_k(0x5784));
+    } else {
+        crate::platform::write_f32(this + 0xEC, acpy_a_k(0x58D4));
+        acpy_a_model_f(this, 0x8C, acpy_a_k(0x58FC));
+    }
+    crate::platform::call3(0x8005_7F60, t, 0x126, 0);
+}
+
+// dAcPy_c bodies, batch "acpy_b": transcribed from main.dol (USA rev 1)
+// listings. Paste into src/player/player.rs. Every path is fully qualified.
+
+/// The SDA2 address `r2 + off`, with `off` the listing's signed 16-bit
+/// displacement (`0xA6D8` is `r2 - 0x5928`).
+///
+/// # Original
+/// Host-side helper; no binary address (`r2` = `0x80433080`).
+///
+/// # Confidence
+/// high - `r2` is the constant `_SDA2_BASE_`.
+const fn acpy_b_r2(off: u16) -> usize {
+    0x8043_3080u32.wrapping_add(off as i16 as i32 as u32) as usize
+}
+
+/// The SDA address `r13 + off`, with `off` the listing's signed 16-bit
+/// displacement (`0xA750` is `r13 - 0x58B0`).
+///
+/// # Original
+/// Host-side helper; no binary address (`r13` = `0x8042F680`).
+///
+/// # Confidence
+/// high - `r13` is the constant `_SDA_BASE_`.
+const fn acpy_b_r13(off: u16) -> usize {
+    0x8042_F680u32.wrapping_add(off as i16 as i32 as u32) as usize
+}
+
+/// An actor's virtual method: the vtable is at `actor + 0x60`.
+///
+/// # Original
+/// Host-side helper; the `lwz r12,0x60(rX)`, `lwz r12,slot(r12)` pair.
+///
+/// # Confidence
+/// high - literal loads.
+unsafe fn acpy_b_actor_method(actor: usize, slot: usize) -> usize {
+    let vtable = crate::platform::read_u32(actor + 0x60) as usize;
+    crate::platform::read_u32(vtable + slot) as usize
+}
+
+/// A plain object's virtual method: the vtable is at `object + 0`.
+///
+/// # Original
+/// Host-side helper; the `lwz r12,0(rX)`, `lwz r12,slot(r12)` pair.
+///
+/// # Confidence
+/// high - literal loads.
+unsafe fn acpy_b_object_method(object: usize, slot: usize) -> usize {
+    let vtable = crate::platform::read_u32(object) as usize;
+    crate::platform::read_u32(vtable + slot) as usize
+}
+
+/// The player model's (`*(this + 0x2A64)`) slot `0x5C` with `(id, f1, f2, f3)`.
+///
+/// # Original
+/// Host-side helper; the `lwz r12,0x5c(r12)` / `bcctr` calls on the model.
+///
+/// # Confidence
+/// high - registers as the listings set them.
+unsafe fn acpy_b_model_anim(model: usize, id: u32, f1: f32, f2: f32, f3: f32) {
+    let method = acpy_b_object_method(model, 0x5C);
+    let function = crate::platform::guest_fn!(method, fn(u32, u32, f32, f32, f32) -> u32);
+    let _ = function(model as u32, id, f1, f2, f3);
+}
+
+/// The player model's slot `0x8C` with `f1` (the animation rate).
+///
+/// # Original
+/// Host-side helper; the `lwz r12,0x8c(r12)` / `bcctr` calls on the model.
+///
+/// # Confidence
+/// high - registers as the listings set them.
+unsafe fn acpy_b_model_rate(model: usize, f1: f32) {
+    let method = acpy_b_object_method(model, 0x8C);
+    let function = crate::platform::guest_fn!(method, fn(u32, f32) -> u32);
+    let _ = function(model as u32, f1);
+}
+
+/// `0x801690E0(r3, f1)`: the frame check on `model + 0x28`.
+///
+/// # Original
+/// Host-side helper; `bl 0x801690e0` with `r3` and `f1`.
+///
+/// # Confidence
+/// high - registers as the listings set them.
+unsafe fn acpy_b_check_frame(frame: usize, f1: f32) -> u32 {
+    let function = crate::platform::guest_fn!(0x8016_90E0usize, fn(u32, f32) -> u32);
+    function(frame as u32, f1)
+}
+
+/// `0x8015F470(r3 = float *, f1 = target, f2 = step)`.
+///
+/// # Original
+/// Host-side helper; `bl 0x8015f470`.
+///
+/// # Confidence
+/// high - registers as the listings set them.
+unsafe fn acpy_b_chase(value: usize, target: f32, step: f32) {
+    let function = crate::platform::guest_fn!(0x8015_F470usize, fn(u32, f32, f32) -> u32);
+    let _ = function(value as u32, target, step);
+}
+
+/// Crab-walk action: walks along the wall, picks the walk animation and its
+/// rate from the speed, and plays the step sound on the right frame.
+///
+/// # Original
+/// - Address: `0x80135530`, 496 B
+/// - dAcPy_c::KaniAction_Walk
+///
+/// # Confidence
+/// high - every branch and float step is literal (`fsubs`, clamps, `fmuls`,
+/// `fadds` kept in `f32`); the anim call passes `f3` = `r2-0x5928` as loaded
+/// for the compare.
+pub unsafe fn fn_80135530(this: usize) {
+    crate::platform::call2(0x8005_6C70, this as u32, 25);
+    crate::platform::call2(0x8005_6C70, this as u32, 155);
+    if crate::platform::read_u32(this + 0x10D8) & 0x100 == 0 {
+        // vtable +0x294 with (this, state 0x80375C2C, 0).
+        let method = acpy_b_actor_method(this, 0x294);
+        crate::platform::call3(method, this as u32, 0x8037_5C2C, 0);
+        return;
+    }
+    if crate::platform::call1(0x8005_E540, (this + 0xEA4) as u32) != 0 {
+        crate::platform::call1(0x8013_5220, this as u32);
+        return;
+    }
+    if crate::platform::call1(0x8005_E6F0, (this + 0xEA4) as u32) != 0 {
+        let method = acpy_b_actor_method(this, 0x294);
+        crate::platform::call3(method, this as u32, 0x8037_6370, 0);
+        return;
+    }
+    crate::platform::call2(0x8013_5070, this as u32, 1);
+    let speed = crate::platform::read_f32(this + 0x10C);
+    let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+    if speed == zero {
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        if crate::platform::read_u32(model + 0x154) == 59 {
+            return;
+        }
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x2F0);
+        let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x2F4);
+        acpy_b_model_anim(model, 59, f1, f2, zero);
+        return;
+    }
+    crate::platform::call1(0x8013_4C80, this as u32);
+    let speed = crate::platform::read_f32(this + 0x10C);
+    let base = crate::platform::read_f32(acpy_b_r2(0xA6E4));
+    let magnitude = speed.abs(); // fabs + frsp
+    let low = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+    let mut rate = crate::platform::fsubs(magnitude as f64, base as f64);
+    if rate < low {
+        rate = low;
+    }
+    let high = crate::platform::read_f32(acpy_b_r2(0xA704));
+    if rate > high {
+        rate = high;
+    }
+    let scale = crate::platform::read_f32(acpy_b_r2(0xA6E8));
+    // r4 = word table at r2-0x5778, indexed by the byte at +0x348.
+    let index = (crate::platform::read_u8(this + 0x348) as u32) << 2;
+    let rate = crate::platform::fmuls(scale as f64, rate as f64);
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let one = crate::platform::read_f32(acpy_b_r2(0xA704));
+    let anim = crate::platform::read_u32((acpy_b_r2(0xA888) as u32).wrapping_add(index) as usize);
+    let current = crate::platform::read_u32(model + 0x154);
+    let rate = crate::platform::fadds(one as f64, rate as f64);
+    if current != anim {
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let f2 = crate::platform::read_f32(acpy_b_r2(0xA700));
+        let f3 = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+        acpy_b_model_anim(model, anim, rate, f2, f3);
+    }
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    acpy_b_model_rate(model, rate);
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let frame = crate::platform::read_f32(acpy_b_r2(0xA704));
+    if acpy_b_check_frame(model + 0x28, frame) != 0 {
+        crate::platform::call3(0x8005_7E70, this as u32, 0x130, 0);
+    }
+}
+
+/// Crab-walk "hang up vine" action: a tail call into `0x801353B0`.
+///
+/// # Original
+/// - Address: `0x80135d20`, 4 B
+/// - dAcPy_c::KaniAction_HangUpVine
+///
+/// # Confidence
+/// high - a single `b 0x801353b0` with `r3` passed through (the callee
+/// reads only `r3`).
+pub unsafe fn fn_80135d20(this: usize) {
+    crate::platform::call1(0x8013_53B0, this as u32);
+}
+
+/// Rope (tarzan) wait action: climbs up or down when the stick asks and the
+/// rope allows it.
+///
+/// # Original
+/// - Address: `0x80136c10`, 128 B
+/// - dAcPy_c::TarzanRopeActionWait
+///
+/// # Confidence
+/// high - literal branches.
+pub unsafe fn fn_80136c10(this: usize) {
+    crate::platform::call1(0x8004_7530, this as u32);
+    crate::platform::call1(0x8013_68F0, this as u32);
+    if crate::platform::read_u8(this + 0x1526) & 0x4 == 0
+        && crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) != 0
+    {
+        crate::platform::call1(0x8013_6DD0, this as u32);
+        return;
+    }
+    if crate::platform::read_u8(this + 0x1526) & 0x2 == 0
+        && crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) != 0
+    {
+        crate::platform::call1(0x8013_6C90, this as u32);
+    }
+}
+
+/// Rope (tarzan) climb-up action.
+///
+/// # Original
+/// - Address: `0x80136cd0`, 244 B
+/// - dAcPy_c::TarzanRopeActionUp
+///
+/// # Confidence
+/// high - literal branches and constant stores.
+pub unsafe fn fn_80136cd0(this: usize) {
+    crate::platform::call1(0x8004_7530, this as u32);
+    if crate::platform::read_u32(this + 0x1DEC) == 0 {
+        crate::platform::call1(0x8013_2340, this as u32);
+    }
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    if acpy_b_check_frame(model + 0x28, crate::platform::read_f32(acpy_b_r2(0xA704))) != 0 {
+        crate::platform::call1(0x8013_5EF0, this as u32);
+    }
+    if crate::platform::call1(0x8005_E610, (this + 0xEA4) as u32) != 0 {
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        acpy_b_model_rate(model, crate::platform::read_f32(acpy_b_r2(0xA848)));
+        crate::platform::write_f32(this + 0x1DF0, crate::platform::read_f32(acpy_b_r2(0xA75C)));
+    } else {
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        acpy_b_model_rate(model, crate::platform::read_f32(acpy_b_r2(0xA75C)));
+        crate::platform::write_f32(this + 0x1DF0, crate::platform::read_f32(acpy_b_r2(0xA704)));
+    }
+    if crate::platform::read_u8(this + 0x1526) & 0x4 == 0
+        && crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) != 0
+    {
+        crate::platform::call1(0x8013_6DD0, this as u32);
+        return;
+    }
+    if crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) == 0 {
+        crate::platform::call1(0x8013_6BB0, this as u32);
+    }
+}
+
+/// Rope (tarzan) climb-down action.
+///
+/// # Original
+/// - Address: `0x80136e10`, 144 B
+/// - dAcPy_c::TarzanRopeActionDown
+///
+/// # Confidence
+/// high - literal branches; the `+0x1DF0` store comes after the `+0x1526`
+/// byte read, as in the listing.
+pub unsafe fn fn_80136e10(this: usize) {
+    crate::platform::call1(0x8004_7530, this as u32);
+    if crate::platform::read_u32(this + 0x1DEC) == 0 {
+        crate::platform::call1(0x8013_2340, this as u32);
+    }
+    crate::platform::call1(0x8013_5F20, this as u32);
+    let flags = crate::platform::read_u8(this + 0x1526);
+    crate::platform::write_f32(this + 0x1DF0, crate::platform::read_f32(acpy_b_r2(0xA72C)));
+    if flags & 0x2 == 0 && crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) != 0 {
+        crate::platform::call1(0x8013_6C90, this as u32);
+        return;
+    }
+    if crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) == 0 {
+        crate::platform::call1(0x8013_6BB0, this as u32);
+    }
+}
+
+/// Ladder-on-rope move action: climbs with the stick (faster with the
+/// run button), or holds still.
+///
+/// # Original
+/// - Address: `0x80136eb0`, 380 B
+/// - dAcPy_c::TarzanRopeActionHasigoMove
+///
+/// # Confidence
+/// high - literal branches; `fneg` is Rust's `-` (sign flip).
+pub unsafe fn fn_80136eb0(this: usize) {
+    if crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) != 0
+        && crate::platform::read_u8(this + 0x1526) & 0x2 != 0
+    {
+        crate::platform::call1(0x8013_7130, this as u32);
+        return;
+    }
+    let speed = if crate::platform::call1(0x8005_E610, (this + 0xEA4) as u32) != 0 {
+        crate::platform::read_f32(acpy_b_r2(0xA75C))
+    } else {
+        crate::platform::read_f32(acpy_b_r2(0xA704))
+    };
+    let rate = if crate::platform::call1(0x8005_E610, (this + 0xEA4) as u32) != 0 {
+        crate::platform::read_f32(acpy_b_r2(0xA848))
+    } else {
+        crate::platform::read_f32(acpy_b_r2(0xA75C))
+    };
+    if crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) != 0
+        && crate::platform::read_u8(this + 0x1526) & 0x2 == 0
+    {
+        crate::platform::write_f32(this + 0x1DF0, speed);
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+        acpy_b_model_anim(model, 53, rate, zero, zero);
+        crate::platform::call1(0x8013_5F50, this as u32);
+        return;
+    }
+    if crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) != 0
+        && crate::platform::read_u8(this + 0x1526) & 0x4 == 0
+    {
+        let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        crate::platform::write_f32(this + 0x1DF0, -speed);
+        acpy_b_model_anim(model, 53, -rate, zero, zero);
+        crate::platform::call1(0x8013_5F50, this as u32);
+        return;
+    }
+    let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+    crate::platform::write_f32(this + 0x1DF0, zero);
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x29C);
+    let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x2A0);
+    acpy_b_model_anim(model, 52, f1, f2, zero);
+}
+
+/// Ladder-on-rope hang-down action: when the animation stops, drops onto
+/// the rope proper, or changes state when `0x800D1510` refuses.
+///
+/// # Original
+/// - Address: `0x80137030`, 256 B
+/// - dAcPy_c::TarzanRopeActionHasigoHangDown
+///
+/// # Confidence
+/// high - `0x80132530` returns `f1` (a table getter), subtracted from `+0xB0`
+/// with `fsubs`.
+pub unsafe fn fn_80137030(this: usize) {
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    if crate::platform::call1(0x8016_9020, (model + 0x28) as u32) == 0 {
+        return;
+    }
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+    let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x29C);
+    acpy_b_model_anim(model, 52, f1, zero, zero);
+    let getter = crate::platform::guest_fn!(0x8013_2530usize, fn(u32) -> f32);
+    let offset = getter(this as u32);
+    let y = crate::platform::read_f32(this + 0xB0);
+    crate::platform::write_u32(this + 0x1538, 10);
+    crate::platform::write_f32(this + 0xB0, crate::platform::fsubs(y as f64, offset as f64));
+    crate::platform::call2(0x8005_6C70, this as u32, 54);
+    crate::platform::call1(0x8013_6EA0, this as u32);
+    if crate::platform::call2(0x800D_1510, (this + 0x14FC) as u32, 1) != 0 {
+        return;
+    }
+    crate::platform::write_u32(this + 0x1DE8, 30);
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+    let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x74);
+    acpy_b_model_anim(model, 6, f1, zero, zero);
+    let method = acpy_b_actor_method(this, 0x294);
+    crate::platform::call3(method, this as u32, 0x8037_5CAC, 1);
+}
+
+/// Puts the player into a bubble (balloon) after leaving the screen; returns
+/// whether it did.
+///
+/// # Original
+/// - Address: `0x80139210`, 440 B
+/// - dAcPy_c::setBalloonInDispOutBase
+///
+/// # Confidence
+/// high - literal branches. The vtable `+0x278` call gets `r3` only: the
+/// `r4` there is whatever `0x80056CF0` left, which the Rust can't
+/// reproduce (the slot is a no-argument method in the other callers).
+pub unsafe fn fn_80139210(this: usize, kind: u32, flag: u32) -> u32 {
+    if crate::platform::call1(0x8005_0D80, this as u32) == 0 {
+        return 0;
+    }
+    if kind == 2 || kind == 0 {
+        if crate::platform::call1(0x8004_DDE0, this as u32) != 0
+            && crate::platform::call2(0x8005_6CF0, this as u32, 90) == 0
+        {
+            return 0;
+        }
+        if crate::platform::call2(0x8005_6CF0, this as u32, 184) != 0 {
+            return 0;
+        }
+    } else {
+        let method = acpy_b_actor_method(this, 0xE0);
+        if crate::platform::call1(method, this as u32) != 0 {
+            // r13-0x58B0 holds a pointer; the byte is at +0x900C6 (addis 9).
+            let base = crate::platform::read_u32(acpy_b_r13(0xA750));
+            if crate::platform::read_u8(base.wrapping_add(0x9_00C6) as usize) == 0 {
+                return 0;
+            }
+        }
+    }
+    if crate::platform::call1(0x8012_DBE0, this as u32) != 0 {
+        let other = crate::platform::call1(0x8012_DBE0, this as u32) as usize;
+        let method = acpy_b_actor_method(other, 0x11C);
+        crate::platform::call2(method, other as u32, kind);
+    }
+    if flag == 1 {
+        crate::platform::call2(0x8005_6C70, this as u32, 184);
+    }
+    if crate::platform::call2(0x8005_6CF0, this as u32, 185) != 0 {
+        let method = acpy_b_actor_method(this, 0x278);
+        crate::platform::call1(method, this as u32);
+    } else {
+        let method = acpy_b_actor_method(this, 0x118);
+        crate::platform::call3(method, this as u32, 11, 0);
+    }
+    if kind == 2 || kind == 0 {
+        let method = acpy_b_actor_method(this, 0x434);
+        crate::platform::call3(method, this as u32, 44, 0);
+        let player = crate::platform::read_u8(this + 0x38D) as i8 as i32 as u32; // extsb
+        let manager = crate::platform::read_u32(acpy_b_r13(0xA988));
+        crate::platform::call5(0x800D_8BB0, manager, player, 4, 0, 0);
+    }
+    1
+}
+
+/// Propeller fly action: caps the spin timer, eases the vertical speed and
+/// counts down the fly time.
+///
+/// # Original
+/// - Address: `0x8013c6c0`, 248 B
+/// - dAcPy_c::PropelActionFly
+///
+/// # Confidence
+/// high - literal; `+0x17CE` is a signed halfword (`lha`).
+pub unsafe fn fn_8013c6c0(this: usize) {
+    crate::platform::call1(0x8014_1EE0, this as u32);
+    crate::platform::call1(0x8013_D060, this as u32);
+    if (crate::platform::read_u16(this + 0x17CE) as i16) < 3000 {
+        crate::platform::write_u16(this + 0x17CE, 3000);
+    }
+    if crate::platform::read_u32(this + 0x10D4) & 0x2 != 0 {
+        crate::platform::write_f32(this + 0xEC, crate::platform::read_f32(0x802F_570C + 0x10));
+    }
+    if crate::platform::read_u32(this + 0x10D4) & 0x1 != 0 {
+        crate::platform::write_u32(this + 0x17C4, 0);
+    }
+    if crate::platform::read_u32(this + 0x14A4) == 0 {
+        let target = crate::platform::read_f32(acpy_b_r2(0xA6FC));
+        let step = crate::platform::read_f32(acpy_b_r2(0xA740));
+        acpy_b_chase(this + 0xEC, target, step);
+    } else {
+        let target = crate::platform::read_f32(0x802F_570C + 0x2C);
+        let step = crate::platform::read_f32(0x802F_570C + 0x30);
+        acpy_b_chase(this + 0xEC, target, step);
+    }
+    let timer = crate::platform::read_u32(this + 0x17C4);
+    if timer != 0 {
+        crate::platform::write_u32(this + 0x17C4, timer.wrapping_sub(1));
+    }
+    if crate::platform::read_u32(this + 0x17C4) == 0 {
+        crate::platform::call1(0x8013_C7C0, this as u32);
+        if crate::platform::read_u32(this + 0x14A4) == 0 {
+            crate::platform::write_u32(this + 0x14A8, 30);
+        } else {
+            crate::platform::write_u32(this + 0x14A8, 10);
+        }
+    }
+}
+
+/// Propeller fall action: sets the fall speed, lands, slows the spin
+/// animation, and spins again on a shake.
+///
+/// # Original
+/// - Address: `0x8013c850`, 556 B
+/// - dAcPy_c::PropelActionFall
+///
+/// # Confidence
+/// high - literal branches; `+0x17CE` compares are signed (`lha`).
+pub unsafe fn fn_8013c850(this: usize) {
+    let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+    if crate::platform::read_f32(this + 0xEC) < zero {
+        crate::platform::call2(0x8005_6CB0, this as u32, 39);
+    }
+    if crate::platform::call2(0x8005_6CF0, this as u32, 41) != 0 {
+        crate::platform::write_f32(this + 0x118, crate::platform::read_f32(0x802F_570C + 0x18));
+    } else {
+        crate::platform::write_f32(this + 0x118, crate::platform::read_f32(0x802F_570C + 0x14));
+    }
+    crate::platform::call2(0x8005_6CB0, this as u32, 168);
+    crate::platform::call2(0x8005_6C70, this as u32, 169);
+    crate::platform::call2(0x8005_6C70, this as u32, 146);
+    if crate::platform::read_u32(this + 0x10D4) & 0x1 != 0 {
+        let method = acpy_b_actor_method(this, 0x414);
+        crate::platform::call1(method, this as u32);
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x80);
+        let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x84);
+        let f3 = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+        acpy_b_model_anim(model, 7, f1, f2, f3);
+        let method = acpy_b_actor_method(this, 0x294);
+        crate::platform::call3(method, this as u32, 0x8037_5CEC, 0);
+        return;
+    }
+    if (crate::platform::read_u16(this + 0x17CE) as i16) < 2000 {
+        crate::platform::call2(0x8005_6CB0, this as u32, 41);
+    } else {
+        crate::platform::call2(0x8005_6C70, this as u32, 41);
+    }
+    crate::platform::call1(0x8013_D230, this as u32);
+    if (crate::platform::read_u16(this + 0x17CE) as i16) < 1000 {
+        crate::platform::write_u16(this + 0x17CE, 1000);
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        if crate::platform::read_u32(model + 0x154) != 158 {
+            let model = crate::platform::read_u32(this + 0x2A64) as usize;
+            let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x794);
+            let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x798);
+            let f3 = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+            acpy_b_model_anim(model, 158, f1, f2, f3);
+        }
+    }
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    if crate::platform::read_u32(model + 0x154) == 158 {
+        let hit = acpy_b_check_frame(model + 0x28, crate::platform::read_f32(acpy_b_r2(0xA730))) != 0 || {
+            let model = crate::platform::read_u32(this + 0x2A64) as usize;
+            acpy_b_check_frame(model + 0x28, crate::platform::read_f32(acpy_b_r2(0xA8D4))) != 0
+        };
+        if hit {
+            crate::platform::call3(0x8005_7E70, this as u32, 284, 0);
+        }
+    }
+    if crate::platform::call1(0x8005_E780, (this + 0xEA4) as u32) != 0 {
+        crate::platform::write_u16(this + 0x17CE, 5000);
+        let model = crate::platform::read_u32(this + 0x2A64) as usize;
+        crate::platform::write_u16(this + 0x17D0, 1);
+        let f3 = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+        let f1 = crate::platform::read_f32(0x8037_0DA0 + 0x674);
+        let f2 = crate::platform::read_f32(0x8037_0DA0 + 0x678);
+        acpy_b_model_anim(model, 134, f1, f2, f3);
+        crate::platform::call1(0x8013_D1E0, this as u32);
+    }
+}
+
+/// Starts the fall-down (pit death) demo: zeroes the speeds and changes the
+/// demo state.
+///
+/// # Original
+/// - Address: `0x8013ddd0`, 104 B
+/// - dAcPy_c::setFallDownDemo
+///
+/// # Confidence
+/// high - literal stores in listing order.
+pub unsafe fn fn_8013ddd0(this: usize) {
+    if crate::platform::call1(0x8005_0D80, this as u32) == 0 {
+        return;
+    }
+    let zero = crate::platform::read_f32(acpy_b_r2(0xA6D8));
+    crate::platform::write_f32(this + 0x114, zero);
+    crate::platform::write_f32(this + 0x10C, zero);
+    crate::platform::write_f32(this + 0x10C4, zero);
+    crate::platform::write_f32(this + 0x10C8, zero);
+    crate::platform::write_f32(this + 0x10CC, zero);
+    crate::platform::write_f32(this + 0x10D0, zero);
+    crate::platform::write_f32(this + 0xEC, zero);
+    crate::platform::call3(0x8004_E290, this as u32, 0x8037_6770, 0);
+}
+
+/// Hides the player when eaten, if its state machine is in the eaten state;
+/// returns whether it did.
+///
+/// # Original
+/// - Address: `0x8013e630`, 144 B
+/// - dAcPy_c::setEatDieHide
+///
+/// # Confidence
+/// high - the state machine is embedded at `+0x1418` (its vtable at
+/// `+0x1418`); its slot `0x28` returns the state, whose slot `0x10` compares
+/// against `0x803767F0`.
+pub unsafe fn fn_8013e630(this: usize) -> u32 {
+    let machine = this + 0x1418;
+    let method = acpy_b_object_method(machine, 0x28);
+    let state = crate::platform::call1(method, machine as u32) as usize;
+    let method = acpy_b_object_method(state, 0x10);
+    if crate::platform::call2(method, state as u32, 0x8037_67F0) == 0 {
+        return 0;
+    }
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let method = acpy_b_object_method(model, 0x4C);
+    crate::platform::call1(method, model as u32);
+    crate::platform::call2(0x8005_6C70, this as u32, 187);
+    crate::platform::write_u32(this + 0x1458, 1);
+    1
+}
+
+/// Spits the player out when eaten, if its state machine is in the eaten
+/// state; returns whether it did.
+///
+/// # Original
+/// - Address: `0x8013e750`, 112 B
+/// - dAcPy_c::setEatDieSpitOut
+///
+/// # Confidence
+/// high - same state check as `setEatDieHide`.
+pub unsafe fn fn_8013e750(this: usize) -> u32 {
+    let machine = this + 0x1418;
+    let method = acpy_b_object_method(machine, 0x28);
+    let state = crate::platform::call1(method, machine as u32) as usize;
+    let method = acpy_b_object_method(state, 0x10);
+    if crate::platform::call2(method, state as u32, 0x8037_67F0) == 0 {
+        return 0;
+    }
+    crate::platform::call1(0x8013_E5C0, this as u32);
+    1
+}
+
+/// Exit-door demo, door opening: once the door is open, walks to its centre
+/// or straight through.
+///
+/// # Original
+/// - Address: `0x8013f4d0`, 152 B
+/// - dAcPy_c::exeDemoOutDoor_OpenDoor
+///
+/// # Confidence
+/// high - `li r4,-32768` is `0xFFFF8000`; the distance table at
+/// `r2-0x56F8` is read with `lfsx` (4-byte floats).
+pub unsafe fn fn_8013f4d0(this: usize) {
+    crate::platform::call3(0x8004_74E0, this as u32, 0xFFFF_8000, 2);
+    let door = crate::platform::read_u32(this + 0x100C);
+    if door == 0 {
+        return;
+    }
+    let actor = crate::platform::call1(0x8016_2D00, door) as usize;
+    if actor == 0 {
+        return;
+    }
+    if crate::platform::read_u32(actor + 0x5D0) == 0 {
+        return;
+    }
+    let x = crate::platform::read_f32(this + 0xAC);
+    let centre = crate::platform::read_f32(this + 0x3FC);
+    let index = crate::platform::read_u32(this + 0x1548) << 2;
+    let distance = crate::platform::fsubs(x as f64, centre as f64);
+    let limit = crate::platform::read_f32((acpy_b_r2(0xA908) as u32).wrapping_add(index) as usize);
+    let distance = distance.abs(); // fabs + frsp
+    if distance > limit {
+        crate::platform::call1(0x8013_F570, this as u32);
+    } else {
+        crate::platform::call1(0x8013_F6E0, this as u32);
+    }
+}
+
+/// Exit-door demo, walk to the door's centre.
+///
+/// # Original
+/// - Address: `0x8013f620`, 188 B
+/// - dAcPy_c::exeDemoOutDoor_MoveCenter
+///
+/// # Confidence
+/// high - vtable `+0x444` returns the facing angle, sign-extended to 16 bits
+/// (`extsh r4,r0`) for `0x800474E0`.
+pub unsafe fn fn_8013f620(this: usize) {
+    let near = crate::platform::read_f32(acpy_b_r2(0xA704));
+    let x = crate::platform::read_f32(this + 0xAC);
+    let centre = crate::platform::read_f32(this + 0x3FC);
+    let distance = crate::platform::fsubs(x as f64, centre as f64).abs();
+    if distance < near {
+        crate::platform::call1(0x8013_F6E0, this as u32);
+        return;
+    }
+    let method = acpy_b_actor_method(this, 0x444);
+    let angle = if x < centre {
+        crate::platform::call2(method, this as u32, 0)
+    } else {
+        crate::platform::call2(method, this as u32, 1)
+    };
+    crate::platform::call3(0x8004_74E0, this as u32, angle as u16 as i16 as i32 as u32, 2);
+    let target = crate::platform::read_f32(this + 0x3FC);
+    let step = crate::platform::read_f32(this + 0x10C);
+    acpy_b_chase(this + 0xAC, target, step);
+}
+
+/// Exit-door demo, walk into the door: fades the player out, then decides
+/// whether to wait for the other players (`+0x1458` = 3 or 4).
+///
+/// # Original
+/// - Address: `0x8013f750`, 360 B
+/// - dAcPy_c::exeDemoOutDoor_MoveInter
+///
+/// # Confidence
+/// high - the `0x802DCD74`/`0x802DCDC0` calls are the register save/restore
+/// helpers (no state). The player mask byte is at `r13-0x59D8`.
+pub unsafe fn fn_8013f750(this: usize) {
+    crate::platform::call3(0x8004_74E0, this as u32, 0xFFFF_8000, 2);
+    let target = crate::platform::read_f32(acpy_b_r2(0xA6E8));
+    let step = crate::platform::read_f32(acpy_b_r2(0xA764));
+    acpy_b_chase(this + 0x2A70, target, step);
+    crate::platform::call3(0x8015_F3B0, (this + 0x154C) as u32, 255, 15);
+    if crate::platform::read_u32(this + 0x1548) == 0 {
+        let target = crate::platform::read_f32(this + 0x3FC);
+        let step = crate::platform::read_f32(acpy_b_r2(0xA73C));
+        acpy_b_chase(this + 0xAC, target, step);
+    }
+    if crate::platform::read_u32(this + 0x145C) != 0 {
+        return;
+    }
+    let mut still_out: u32 = 0; // r30
+    let mut entering: u32 = 0; // r29
+    let mut index: u32 = 0; // r28
+    loop {
+        let player = crate::platform::call1(0x8005_FB90, index);
+        if player != 0 && player != this as u32 {
+            let mask = crate::platform::read_u8(acpy_b_r13(0xA628)) as u32;
+            if mask & (1u32 << (index & 0xFF)) != 0 {
+                if crate::platform::call2(0x8005_6CF0, player, 100) == 0 {
+                    still_out = 1;
+                }
+            } else if crate::platform::call2(0x8005_6CF0, player, 83) != 0 {
+                entering = entering.wrapping_add(1);
+            }
+        }
+        index += 1;
+        if (index as i32) >= 4 {
+            break;
+        }
+    }
+    if still_out == 0 && entering == 0 {
+        let door = crate::platform::read_u32(this + 0x100C);
+        if door != 0 {
+            let actor = crate::platform::call1(0x8016_2D00, door) as usize;
+            if actor != 0 {
+                let state = crate::platform::read_u32(actor + 0x5CC);
+                if state.wrapping_sub(1) <= 1 {
+                    crate::platform::write_u32(actor + 0x5CC, 3);
+                }
+                crate::platform::write_u32(this + 0x1458, 3);
+            }
+        }
+    } else {
+        crate::platform::write_u32(this + 0x1458, 4);
+    }
+    crate::platform::write_f32(this + 0x2A70, crate::platform::read_f32(acpy_b_r2(0xA6D8)));
+    crate::platform::call2(0x8005_6C70, this as u32, 187);
+    crate::platform::write_u32(this + 0x145C, 20);
+}
+
+/// Exit-door demo, wait for the door to close, then finish the demo.
+///
+/// # Original
+/// - Address: `0x8013f8c0`, 144 B
+/// - dAcPy_c::exeDemoOutDoor_WaitClose
+///
+/// # Confidence
+/// high - the door actor's vtable `+0x280` is the "closed" check.
+pub unsafe fn fn_8013f8c0(this: usize) {
+    crate::platform::call3(0x8004_74E0, this as u32, 0xFFFF_8000, 2);
+    if crate::platform::read_u32(this + 0x145C) != 0 {
+        return;
+    }
+    let door = crate::platform::read_u32(this + 0x100C);
+    if door == 0 {
+        return;
+    }
+    let actor = crate::platform::call1(0x8016_2D00, door) as usize;
+    if actor == 0 {
+        return;
+    }
+    let method = acpy_b_actor_method(actor, 0x280);
+    if crate::platform::call1(method, actor as u32) == 0 {
+        return;
+    }
+    let method = acpy_b_actor_method(this, 0x124);
+    crate::platform::call2(method, this as u32, 1);
+    crate::platform::write_u32(this + 0x1458, 5);
+}
+
+/// Ends the pipe-cannon demo: moves the player to `position` and changes the
+/// demo state.
+///
+/// # Original
+/// - Address: `0x8013faa0`, 32 B
+/// - dAcPy_c::endDemoDokanCannon
+///
+/// # Confidence
+/// high - the two `lfs`/`stfs` pairs are copied as bits; the tail call
+/// passes `r6` = `0x80350000` as the listing leaves it.
+pub unsafe fn fn_8013faa0(this: usize, position: usize) {
+    crate::platform::write_u32(this + 0xAC, crate::platform::read_u32(position));
+    crate::platform::write_u32(this + 0xB0, crate::platform::read_u32(position + 4));
+    crate::platform::call4(0x8004_E290, this as u32, 0x8035_476C, 0, 0x8035_0000);
+}
+
+/// Power-up change, first step: starts the change from `+0x1090` to
+/// `+0x14E0`; returns `0` when there is nothing to change.
+///
+/// # Original
+/// - Address: `0x80140f40`, 168 B
+/// - dAcPy_c::executeChangeInit
+///
+/// # Confidence
+/// high - the last call's `r3` (`0x8004E040`) is the return value, as the
+/// listing falls into the epilogue; `0x80127470` returns `f1`.
+pub unsafe fn fn_80140f40(this: usize) -> u32 {
+    let current = crate::platform::read_u32(this + 0x1090);
+    let next = crate::platform::read_u32(this + 0x14E0);
+    if current == next {
+        return 0;
+    }
+    let method = acpy_b_actor_method(this, 0xE4);
+    crate::platform::call3(method, this as u32, next, 0);
+    crate::platform::call1(0x8004_E050, this as u32);
+    let player = crate::platform::read_u8(this + 0x38D) as i8 as i32 as u32; // extsb
+    crate::platform::call1(0x8006_A7D0, player);
+    crate::platform::call2(0x8014_1460, this as u32, 1);
+    if crate::platform::read_u32(this + 0x1090) == 3 {
+        let limit_fn = crate::platform::guest_fn!(0x8012_7470usize, fn(u32) -> f32);
+        let limit = limit_fn(this as u32);
+        if crate::platform::read_f32(this + 0xEC) > limit {
+            crate::platform::write_f32(this + 0xEC, limit);
+        }
+        crate::platform::call1(0x8012_E5A0, this as u32);
+    }
+    crate::platform::call1(0x8004_E040, this as u32)
+}
+
+/// Power-up change, main step: picks the model to show while flickering and
+/// its variant.
+///
+/// # Original
+/// - Address: `0x80141320`, 308 B
+/// - dAcPy_c::executeChangeNormal
+///
+/// # Confidence
+/// high - `extsb.` tests the byte at `+0x153E`; bit 0 of `0x80140FF0`'s
+/// result picks `+0x14DC`; the last call's `r3` falls through as the return.
+pub unsafe fn fn_80141320(this: usize) -> u32 {
+    let tick = crate::platform::call1(0x8014_0FF0, this as u32);
+    let changing = crate::platform::read_u8(this + 0x153E) as i8;
+    let mut kind = crate::platform::read_u32(this + 0x1090);
+    if changing != 0 {
+        if tick & 1 != 0 {
+            kind = crate::platform::read_u32(this + 0x14DC);
+        }
+        if kind == 0 || kind == 3 {
+            let current = crate::platform::read_u32(this + 0x1090);
+            kind = if current == 0 && crate::platform::read_u32(this + 0x14DC) == 3 {
+                0
+            } else if current == 3 && crate::platform::read_u32(this + 0x14DC) == 0 {
+                0
+            } else {
+                1
+            };
+        }
+    } else {
+        crate::platform::call2(0x8014_1460, this as u32, 0);
+        crate::platform::write_u32(this + 0x1078, 8);
+    }
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let method = acpy_b_object_method(model, 0x30);
+    crate::platform::call2(method, model as u32, kind);
+    let variant = match kind {
+        2 => 1,
+        6 => 2,
+        _ => 0,
+    };
+    let model = crate::platform::read_u32(this + 0x2A64) as usize;
+    let method = acpy_b_object_method(model, 0x34);
+    crate::platform::call2(method, model as u32, variant);
+    crate::platform::call1(0x8004_E040, this as u32)
+}
+
+/// Leaves the demo start-wait state: a tail call into the empty
+/// `0x8004E7A0`.
+///
+/// # Original
+/// - Address: `0x80141630`, 4 B
+/// - dAcPy_c::finalizeState_DemoStartWait
+///
+/// # Confidence
+/// high - a single `b 0x8004e7a0` (which is a bare `blr`).
+pub unsafe fn fn_80141630(this: usize) {
+    crate::platform::call1(0x8004_E7A0, this as u32);
+}
+
+/// Body collision callback: ignores the actor's own rider/ridden partner,
+/// then lets the hit handlers run and, for a kind-2 hit on a player with
+/// `+0x1524` set, pushes back with the speed for the actor's power-up.
+///
+/// # Original
+/// - Address: `0x80141cd0`, 352 B
+/// - dAcPy_c::ccCallBack
+///
+/// # Confidence
+/// high - `r3`/`r4` are the two collider records; their owners are at
+/// `+4`. The speed table at `0x802F5130` is indexed by
+/// `(r3 << 2) & 0x3FC` (`rlwinm r0,r3,2,22,29`).
+pub unsafe fn fn_80141cd0(cc: usize, other: usize) {
+    let kind = crate::platform::read_u8(other + 0x2C);
+    let owner = crate::platform::read_u32(cc + 4) as usize;
+    let them = crate::platform::read_u32(other + 4) as usize;
+    if kind == 0 || kind == 2 {
+        if owner as u32 == crate::platform::read_u32(them + 0x3A8) {
+            return;
+        }
+        if them as u32 == crate::platform::read_u32(owner + 0x3A8) {
+            return;
+        }
+    }
+    if crate::platform::call2(0x8014_16F0, cc as u32, other as u32) != 0 {
+        return;
+    }
+    if crate::platform::read_u8(other + 0x2C) == 0 && crate::platform::read_u8(them + 0x38C) == 1 {
+        if crate::platform::call2(0x8004_7580, owner as u32, them as u32) != 0 {
+            return;
+        }
+        if crate::platform::call2(0x8014_1A60, cc as u32, other as u32) != 0 {
+            return;
+        }
+        if crate::platform::call2(0x8014_1BF0, cc as u32, other as u32) != 0 {
+            return;
+        }
+    }
+    if crate::platform::read_u8(other + 0x2C) != 2 {
+        return;
+    }
+    if crate::platform::call2(0x8004_7580, owner as u32, them as u32) != 0 {
+        return;
+    }
+    if crate::platform::call2(0x8014_1A60, cc as u32, other as u32) != 0 {
+        return;
+    }
+    if crate::platform::read_u32(them + 0x1524) == 0 {
+        return;
+    }
+    let method = acpy_b_actor_method(owner, 0xE8);
+    let index = crate::platform::call2(method, owner as u32, 0xFFFF_FFFF);
+    let speed = crate::platform::read_f32(0x802F_5130 + ((index << 2) & 0x3FC) as usize);
+    let push = crate::platform::guest_fn!(0x8005_3940usize, fn(u32, u32, u32, u32, f32) -> u32);
+    let _ = push(owner as u32, cc as u32, other as u32, 2, speed);
+}
+
+/// Attack collision callback: a kind-0x12 attack goes to `0x8012E140`;
+/// otherwise two kind-10 attacks clash through vtable `+0x3F4`.
+///
+/// # Original
+/// - Address: `0x80142430`, 220 B
+/// - dAcPy_c::atCcCallBack
+///
+/// # Confidence
+/// high - `0x8012E140` reads `r4` (the other collider), which the listing
+/// leaves set, so it is passed; the vtable `+0x3F0` call also gets that `r4`.
+pub unsafe fn fn_80142430(cc: usize, other: usize) {
+    let kind = crate::platform::read_u8(cc + 0x2D);
+    let owner = crate::platform::read_u32(cc + 4) as usize;
+    let them = crate::platform::read_u32(other + 4);
+    if kind == 0x12 {
+        crate::platform::call2(0x8012_E140, owner as u32, other as u32);
+        return;
+    }
+    let method = acpy_b_actor_method(owner, 0x3F0);
+    if crate::platform::call2(method, owner as u32, other as u32) != 0 {
+        return;
+    }
+    if crate::platform::read_u8(other + 0x2C) == 0 {
+        if crate::platform::read_u16(owner + 0x2A84) as i16 != 0 {
+            return;
+        }
+        if crate::platform::read_u16(them as usize + 0x2A84) as i16 != 0 {
+            return;
+        }
+    }
+    if crate::platform::read_u8(cc + 0x2D) != 10 {
+        return;
+    }
+    if crate::platform::read_u8(other + 0x2D) != 10 {
+        return;
+    }
+    let method = acpy_b_actor_method(owner, 0x3F4);
+    crate::platform::call3(method, owner as u32, them, 5);
+}
+
+/// Stores the key-lock timer and mode, then tail-calls the key object's
+/// `0x8005E3B0` with `0`.
+///
+/// # Original
+/// - Address: `0x801472b0`, 20 B
+/// - dAcPy_c::setInvalidKeyTimer
+///
+/// # Confidence
+/// high - the tail call keeps `r5` (the second argument) as the listing
+/// leaves it.
+pub unsafe fn fn_801472b0(this: usize, timer: u32, mode: u32) {
+    crate::platform::write_u32(this + 0x27F0, timer);
+    crate::platform::write_u32(this + 0x27E8, mode);
+    crate::platform::call3(0x8005_E3B0, (this + 0xEA4) as u32, 0, mode);
+}
+
+/// Starts the midway-flag power-up effect: 90 frames, flag set.
+///
+/// # Original
+/// - Address: `0x801474d0`, 20 B
+/// - dAcPy_c::setChukanPowerUpEffect
+///
+/// # Confidence
+/// high - two literal stores.
+pub unsafe fn fn_801474d0(this: usize) {
+    crate::platform::write_u32(this + 0x27FC, 90);
+    crate::platform::write_u32(this + 0x2800, 1);
+}

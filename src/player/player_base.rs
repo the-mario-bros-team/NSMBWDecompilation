@@ -14319,3 +14319,1141 @@ pub unsafe fn fn_800583a0(player: usize) {
     platform::write_u16(body + 0x200, 0);
     platform::write_u32(body + 0x204, 0);
 }
+
+// ===========================================================================
+// daPlBase_c / daPyDemoMng_c bodies transcribed from `main.dol` (USA rev 1).
+//
+// Every constant is read from guest memory at the address the original loads
+// it from (`r2 = 0x80433080`, `r13 = 0x8042F680`; offsets are signed), so the
+// values in the comments are for the reader only. `0x80370DA0` is a block in
+// .bss (filled at run time), so it must be read, never folded.
+// ===========================================================================
+
+/// Calls slot `+0x5C` of the object `*(*(this + 0xDE8) + 4)` (vtable at its
+/// first word) with `r4 = id`, `f1..f3`, and `r5 = 0x80370DA0`, the parameter
+/// block base the original leaves in `r5` at every one of these calls.
+///
+/// # Original
+/// Host-side helper for a sequence repeated in the bodies below; no address.
+///
+/// # Confidence
+/// high - the same `lwz 0xDE8`/`lwz 4`/`lwz 0`/`lwz 0x5C`/`bctrl` sequence.
+unsafe fn plbase_model_slot_5c(this: usize, id: u32, f1: f32, f2: f32, f3: f32) {
+    let holder = crate::platform::read_u32(this + 0xDE8) as usize;
+    let model = crate::platform::read_u32(holder + 4) as usize;
+    let vtable = crate::platform::read_u32(model) as usize;
+    let method = crate::platform::read_u32(vtable + 0x5C) as usize;
+    let function = crate::platform::guest_fn!(method, fn(u32, u32, u32, f32, f32, f32));
+    function(model as u32, id, 0x8037_0DA0, f1, f2, f3);
+}
+
+/// Starts the hip-attack action unless `+0x14A8` is non-zero.
+///
+/// # Original
+/// - Address: `0x80049250`, 20 B (`bclr 4,2`, then the tail `b 0x80048FA0`)
+/// - daPlBase_c::HipAction_AttackStart
+///
+/// # Confidence
+/// high - three instructions and a tail call taking only `this`.
+pub unsafe fn fn_80049250(this: usize) {
+    if crate::platform::read_u32(this + 0x14A8) != 0 {
+        return;
+    }
+    let _ = crate::platform::call1(0x8004_8FA0, this as u32);
+}
+
+/// The falling phase of the hip attack.
+///
+/// # Original
+/// - Address: `0x80049270`, 600 B (`blr` at `0x800494C4`)
+/// - daPlBase_c::HipAction_AttackFall
+///
+/// # Confidence
+/// high - every branch follows the listing; the `r1+8` word handed to
+/// `0x8005E7A0` is the original's own frame slot.
+pub unsafe fn fn_80049270(this: usize) {
+    let t = this as u32;
+    let _ = crate::platform::call1(0x8004_8D70, t);
+    if crate::platform::read_u32(this + 0x14A8) == 0
+        || crate::platform::read_u32(this + 0x10D4) & 1 != 0
+    {
+        let _ = crate::platform::call2(0x8005_6CB0, t, 0x7F);
+        let _ = crate::platform::call2(0x8005_6CB0, t, 0x7A);
+    }
+
+    let flags = crate::platform::read_u32(this + 0x10D4);
+    if flags & 1 == 0 {
+        if flags & 0x4000 != 0 {
+            // r2-0x77A4 = -3.0
+            crate::platform::write_f32(this + 0x118, crate::platform::read_f32(0x8042_B8DC));
+        } else {
+            // r2-0x77AC = -6.0
+            crate::platform::write_f32(this + 0x118, crate::platform::read_f32(0x8042_B8D4));
+        }
+
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        let ptr = crate::platform::call1(crate::platform::read_u32(vtable + 0x3C4) as usize, t) as usize;
+        crate::platform::write_f32(this + 0x114, crate::platform::read_f32(ptr));
+
+        let side = crate::platform::GuestLocal::at_frame_unwritten(8, 0u32);
+        if crate::platform::call2(0x8005_E7A0, (this + 0xEA4) as u32, side.as_mut_ptr() as usize as u32) != 0 {
+            let index = *side;
+            // r2-0x7840: f32 table {1.0, -1.0}, indexed by the word (<< 2).
+            let entry = 0x8042_B840u32.wrapping_add(index << 2) as usize;
+            let sign = crate::platform::read_f32(entry);
+            // fmuls f0,f1,f0 with f1 = r2-0x77E8 (0.3)
+            let speed = crate::platform::fmuls(
+                f64::from(crate::platform::read_f32(0x8042_B898)),
+                f64::from(sign),
+            );
+            crate::platform::write_f32(this + 0x110, speed);
+        }
+
+        if crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) != 0 {
+            // fcmpo +0xEC, r2-0x7808 (0.0); `bge` skips
+            if crate::platform::read_f32(this + 0xEC) < crate::platform::read_f32(0x8042_B878) {
+                let _ = crate::platform::call1(0x8004_8E10, t);
+            }
+        }
+
+        if crate::platform::call2(0x8005_6CF0, t, 0x22) != 0 {
+            return;
+        }
+        if crate::platform::call1(0x8005_E4F0, (this + 0xEA4) as u32) == 0 {
+            return;
+        }
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        let _ = crate::platform::call3(
+            crate::platform::read_u32(vtable + 0x294) as usize,
+            t,
+            0x8035_431C,
+            0,
+        );
+        return;
+    }
+
+    if crate::platform::call1(0x8005_E500, (this + 0xEA4) as u32) == 0 {
+        let _ = crate::platform::call2(0x8005_6CB0, t, 0xC4);
+    }
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x420) as usize, t);
+
+    let kind = if crate::platform::read_u32(this + 0x1090) == 3 { 2 } else { 0 };
+    let _ = crate::platform::call2(0x8006_0C10, kind, u32::from(crate::platform::read_u8(this + 0x38D)));
+    let _ = crate::platform::call2(0x8005_6C70, t, 0x1D);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x91);
+
+    if crate::platform::read_u32(this + 0x10D8) & 0x100 != 0 {
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        let _ = crate::platform::call3(
+            crate::platform::read_u32(vtable + 0x294) as usize,
+            t,
+            0x8035_459C,
+            2,
+        );
+        return;
+    }
+
+    if crate::platform::call1(0x8004_B1C0, t) == 0 {
+        // r2-0x7808 = 0.0
+        let zero = crate::platform::read_f32(0x8042_B878);
+        crate::platform::write_f32(this + 0x110, zero);
+        crate::platform::write_f32(this + 0x10C, zero);
+        crate::platform::write_f32(this + 0xEC, zero);
+        crate::platform::write_f32(this + 0x114, zero);
+        crate::platform::write_u32(this + 0x14A4, 3);
+        return;
+    }
+
+    if crate::platform::read_u32(this + 0x10D4) & 0x8000 == 0 {
+        let rate = crate::platform::guest_fn!(0x8004_B460usize, fn(u32) -> f64);
+        if (crate::platform::call1(0x8007_0760, (this + 0x1EC) as u32) as i32) < 2 {
+            let value = rate(t);
+            // fmuls f0,f0,f1 with f0 = r2-0x77BC (0.5)
+            let half = crate::platform::fmuls(f64::from(crate::platform::read_f32(0x8042_B8C4)), value);
+            crate::platform::write_f32(this + 0x10C, half);
+        } else {
+            let value = rate(t);
+            crate::platform::write_f32(this + 0x10C, value as f32);
+        }
+    }
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x398) as usize, t);
+}
+
+/// Enters the fountain (`Funsui`) state unless `0x8004DD00` refuses; `1` when
+/// it did not refuse.
+///
+/// # Original
+/// - Address: `0x8004A210`, 152 B (`blr` at `0x8004A2A4`)
+/// - daPlBase_c::setFunsui
+///
+/// # Confidence
+/// high - the state object at `+0x1464` is embedded (vtable at `this + 0x1464`).
+pub unsafe fn fn_8004a210(this: usize) -> u32 {
+    let t = this as u32;
+    if crate::platform::call1(0x8004_DD00, t) != 0 {
+        return 0;
+    }
+    let machine = this + 0x1464;
+    let machine_vtable = crate::platform::read_u32(machine) as usize;
+    let state = crate::platform::call1(
+        crate::platform::read_u32(machine_vtable + 0x28) as usize,
+        machine as u32,
+    ) as usize;
+    let state_vtable = crate::platform::read_u32(state) as usize;
+    let same = crate::platform::call2(
+        crate::platform::read_u32(state_vtable + 0x10) as usize,
+        state as u32,
+        0x8035_455C,
+    );
+    if same == 0 {
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        let _ = crate::platform::call3(
+            crate::platform::read_u32(vtable + 0x294) as usize,
+            t,
+            0x8035_455C,
+            0,
+        );
+    }
+    1
+}
+
+/// Leaves the fountain state with the vertical speed in `f1`; always `1`.
+///
+/// # Original
+/// - Address: `0x8004A350`, 144 B (`blr` at `0x8004A3DC`)
+/// - daPlBase_c::releaseFunsui
+///
+/// # Confidence
+/// high - straight-line code; `f1` is kept in `f31` and stored as is.
+pub unsafe fn fn_8004a350(this: usize, speed: f32) -> u32 {
+    let t = this as u32;
+    let machine = this + 0x1464;
+    let machine_vtable = crate::platform::read_u32(machine) as usize;
+    let state = crate::platform::call1(
+        crate::platform::read_u32(machine_vtable + 0x28) as usize,
+        machine as u32,
+    ) as usize;
+    let state_vtable = crate::platform::read_u32(state) as usize;
+    let same = crate::platform::call2(
+        crate::platform::read_u32(state_vtable + 0x10) as usize,
+        state as u32,
+        0x8035_455C,
+    );
+    if same != 0 {
+        crate::platform::write_f32(this + 0xEC, speed);
+        crate::platform::write_u32(this + 0x14A4, 1);
+        let _ = crate::platform::call2(0x8005_E3B0, (this + 0xEA4) as u32, 4);
+        let _ = crate::platform::call2(0x8005_6CB0, t, 0x7F);
+    }
+    1
+}
+
+/// Lands the player on a cloud (`r4`) when falling onto its top; `1` if so.
+///
+/// # Original
+/// - Address: `0x8004A6A0`, 232 B (`blr` at `0x8004A784`)
+/// - daPlBase_c::setCloudOn
+///
+/// # Confidence
+/// high - the `fcmpo`/`cror 2,1,2` test is `top >= +0xB0` (false on NaN); the
+/// slot `+0x3AC` result is taken as the full `f1` double before `fadds`.
+pub unsafe fn fn_8004a6a0(this: usize, cloud: usize) -> u32 {
+    let t = this as u32;
+    if crate::platform::read_u32(this + 0x10D4) & 1 != 0 {
+        return 0;
+    }
+    if crate::platform::call2(0x8005_6CF0, t, 0x7E) != 0 {
+        return 0;
+    }
+    if crate::platform::call2(0x8005_6CF0, t, 0x33) != 0 {
+        return 0;
+    }
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let method = crate::platform::read_u32(vtable + 0x3AC) as usize;
+    let offset = crate::platform::guest_fn!(method, fn(u32) -> f64);
+    let value = offset(t);
+    // fadds f1,f2,f1 with f2 = cloud +0xB0
+    let top = crate::platform::fadds(f64::from(crate::platform::read_f32(cloud + 0xB0)), value);
+    if !(top >= crate::platform::read_f32(this + 0xB0)) {
+        return 0;
+    }
+    // r2-0x7808 = 0.0; `bge` returns 0
+    if !(crate::platform::read_f32(this + 0xEC) < crate::platform::read_f32(0x8042_B878)) {
+        return 0;
+    }
+    if crate::platform::read_u32(this + 0x1008) != 0 {
+        return 0;
+    }
+    crate::platform::write_u32(this + 0x1008, crate::platform::read_u32(cloud));
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let _ = crate::platform::call3(
+        crate::platform::read_u32(vtable + 0x294) as usize,
+        t,
+        0x8035_45DC,
+        0,
+    );
+    1
+}
+
+/// The plain demo animation step.
+///
+/// # Original
+/// - Address: `0x8004AB90`, 128 B (`blr` at `0x8004AC0C`)
+/// - daPlBase_c::DemoAnmNormal
+///
+/// # Confidence
+/// high - straight-line code with two branches.
+pub unsafe fn fn_8004ab90(this: usize) {
+    let t = this as u32;
+    if crate::platform::call2(0x8005_6CF0, t, 0x24) != 0 {
+        let _ = crate::platform::call3(0x8004_74E0, t, 0, 10);
+    } else {
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x448) as usize, t);
+    }
+    let holder = crate::platform::read_u32(this + 0xDE8) as usize;
+    let model = crate::platform::read_u32(holder + 4) as usize;
+    if crate::platform::call1(0x8016_9020, (model + 0x28) as u32) != 0 {
+        let _ = crate::platform::call1(0x8005_1FD0, t);
+    }
+}
+
+/// The boss-defeated celebration demo animation, stepped by `+0x14A4`.
+///
+/// # Original
+/// - Address: `0x8004AC90`, 256 B (`blr` at `0x8004AD8C`)
+/// - daPlBase_c::DemoAnmBossGlad
+///
+/// # Confidence
+/// high - case 0 falls into case 1 as in the listing (and then returns, since
+/// it just set `+0x14A8 = 15`).
+pub unsafe fn fn_8004ac90(this: usize) {
+    let t = this as u32;
+    let _ = crate::platform::call3(0x8004_74E0, t, 0, 10);
+    let step = crate::platform::read_u32(this + 0x14A4);
+    if step == 0 || step == 1 {
+        if step == 0 {
+            crate::platform::write_u32(this + 0x14A8, 15);
+            crate::platform::write_u32(this + 0x14A4, step.wrapping_add(1));
+        }
+        if crate::platform::read_u32(this + 0x14A8) != 0 {
+            return;
+        }
+        let _ = crate::platform::call1(0x8005_1CB0, t);
+        let step = crate::platform::read_u32(this + 0x14A4);
+        crate::platform::write_u32(this + 0x14A4, step.wrapping_add(1));
+    } else if step == 2 {
+        let kind = if crate::platform::read_u32(this + 0x6F0) == 5 { 2 } else { 1 };
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        if crate::platform::call2(crate::platform::read_u32(vtable + 0x284) as usize, t, kind) == 0 {
+            return;
+        }
+        // f1 = [0x80370DCC], f2 = r2-0x7780 (5.0), f3 = r2-0x7808 (0.0)
+        plbase_model_slot_5c(
+            this,
+            0,
+            crate::platform::read_f32(0x8037_0DCC),
+            crate::platform::read_f32(0x8042_B900),
+            crate::platform::read_f32(0x8042_B878),
+        );
+        let step = crate::platform::read_u32(this + 0x14A4);
+        crate::platform::write_u32(this + 0x14A4, step.wrapping_add(1));
+        let _ = crate::platform::call2(0x8005_6CB0, t, 3);
+    }
+}
+
+/// The boss key pickup demo animation, stepped by `+0x14A4`.
+///
+/// # Original
+/// - Address: `0x8004AF20`, 188 B (`blr` at `0x8004AFD8`)
+/// - daPlBase_c::DemoAnmBossKeyGet
+///
+/// # Confidence
+/// high - same shape as `DemoAnmBossGlad`'s first two cases.
+pub unsafe fn fn_8004af20(this: usize) {
+    let t = this as u32;
+    let _ = crate::platform::call3(0x8004_74E0, t, 0, 10);
+    let step = crate::platform::read_u32(this + 0x14A4);
+    if step != 0 && step != 1 {
+        return;
+    }
+    if step == 0 {
+        crate::platform::write_u32(this + 0x14A8, 15);
+        crate::platform::write_u32(this + 0x14A4, step.wrapping_add(1));
+    }
+    if crate::platform::read_u32(this + 0x14A8) != 0 {
+        return;
+    }
+    // f1 = [0x803714BC], f2 = [0x803714C0], f3 = r2-0x7808 (0.0)
+    plbase_model_slot_5c(
+        this,
+        0x94,
+        crate::platform::read_f32(0x8037_14BC),
+        crate::platform::read_f32(0x8037_14C0),
+        crate::platform::read_f32(0x8042_B878),
+    );
+    let _ = crate::platform::call2(0x8005_1D00, t, 1);
+    let step = crate::platform::read_u32(this + 0x14A4);
+    crate::platform::write_u32(this + 0x14A4, step.wrapping_add(1));
+    let _ = crate::platform::call2(0x8005_6CB0, t, 3);
+}
+
+/// Steps the "enter a pipe" demo (`+0x1458` is the phase); `dir` is `r4`.
+///
+/// # Original
+/// - Address: `0x8004EA80`, 852 B (`blr` at `0x8004EDD0`)
+/// - daPlBase_c::executeDemoInDokan
+///
+/// # Confidence
+/// high - phase 1 falls into phase 2 as in the listing; the `fctiwz` of
+/// r2-0x7730 (2048.0) is truncated and `extsh`ed like the original; the
+/// direction test is `((dir + 254) & 0xFF) <= 1` (unsigned).
+pub unsafe fn fn_8004ea80(this: usize, dir: u32) {
+    let t = this as u32;
+    let phase = crate::platform::read_u32(this + 0x1458);
+    if phase == 0 {
+        // r13-0x5240 -> 0x8042A440
+        let object = crate::platform::read_u32(0x8042_A440) as usize;
+        let object_vtable = crate::platform::read_u32(object) as usize;
+        let answer = crate::platform::call1(
+            crate::platform::read_u32(object_vtable + 0x10) as usize,
+            object as u32,
+        );
+        if answer != 1 {
+            return;
+        }
+        // r13-0x59EC -> 0x80429C94; the player number is `extsb`ed.
+        let index = crate::platform::read_u8(this + 0x38D) as i8 as i32 as u32;
+        if crate::platform::call2(0x8005_D090, crate::platform::read_u32(0x8042_9C94), index) == 0 {
+            return;
+        }
+        let _ = crate::platform::call2(0x8005_6CB0, t, 0xBB);
+        crate::platform::write_u32(this + 0x1458, 1);
+        crate::platform::write_u32(this + 0x145C, 40);
+        let probe = crate::platform::guest_fn!(0x8007_5270usize, fn(u32, u32, f32, f32) -> u32);
+        let found = probe(
+            u32::from(crate::platform::read_u8(this + 0x38F)),
+            0,
+            crate::platform::read_f32(this + 0x3FC),
+            crate::platform::read_f32(this + 0x400),
+        );
+        if found != 0 {
+            let flags = crate::platform::read_u32(this + 0x10D4);
+            crate::platform::write_u32(this + 0x10D4, flags | 0x4000);
+        }
+        if crate::platform::read_u32(this + 0x10D4) & 0x4000 == 0 {
+            let _ = crate::platform::call3(0x8005_7E70, t, 0xC4, 0);
+            return;
+        }
+
+        let machine = this + 0x1418;
+        let machine_vtable = crate::platform::read_u32(machine) as usize;
+        let state = crate::platform::call1(
+            crate::platform::read_u32(machine_vtable + 0x28) as usize,
+            machine as u32,
+        ) as usize;
+        let state_vtable = crate::platform::read_u32(state) as usize;
+        let mut matched = crate::platform::call2(
+            crate::platform::read_u32(state_vtable + 0x10) as usize,
+            state as u32,
+            0x8035_48EC,
+        ) != 0;
+        if !matched {
+            let machine_vtable = crate::platform::read_u32(machine) as usize;
+            let state = crate::platform::call1(
+                crate::platform::read_u32(machine_vtable + 0x28) as usize,
+                machine as u32,
+            ) as usize;
+            let state_vtable = crate::platform::read_u32(state) as usize;
+            matched = crate::platform::call2(
+                crate::platform::read_u32(state_vtable + 0x10) as usize,
+                state as u32,
+                0x8035_48AC,
+            ) != 0;
+        }
+        if matched {
+            // f1 = [0x803713FC], f2 = [0x80371400], f3 = r2-0x7808 (0.0)
+            plbase_model_slot_5c(
+                this,
+                0x84,
+                crate::platform::read_f32(0x8037_13FC),
+                crate::platform::read_f32(0x8037_1400),
+                crate::platform::read_f32(0x8042_B878),
+            );
+            if crate::platform::read_u32(this + 0x1454) != 1 {
+                let lift = crate::platform::guest_fn!(0x8004_E920usize, fn(u32, f32) -> f64);
+                let y = lift(t, crate::platform::read_f32(this + 0xB0)) as f32;
+                crate::platform::write_f32(this + 0xB0, y);
+                crate::platform::write_f32(this + 0x400, y);
+            }
+        }
+        let _ = crate::platform::call3(0x8005_7E70, t, 0x141, 0);
+    } else if phase == 1 || phase == 2 {
+        if phase == 1 && crate::platform::read_u32(this + 0x145C) == 0 {
+            let _ = crate::platform::call1(0x8005_D0D0, crate::platform::read_u32(0x8042_9C94));
+            crate::platform::write_u32(this + 0x1458, 2);
+        }
+        let _ = crate::platform::call2(0x8005_6C70, t, 0x79);
+        if crate::platform::call2(0x8005_6CF0, t, 0x2A) != 0 && (dir.wrapping_add(254) & 0xFF) <= 1 {
+            let d = crate::platform::fsubs(
+                f64::from(crate::platform::read_f32(this + 0xAC)),
+                f64::from(crate::platform::read_f32(this + 0x3FC)),
+            );
+            let d = f32::from_bits(d.to_bits() & 0x7FFF_FFFF);
+            // r2-0x7728 = 20.0; `cror 2,0,2` = less or equal
+            if d <= crate::platform::read_f32(0x8042_B958) {
+                let _ = crate::platform::call2(0x8005_6CB0, t, 0x2A);
+            }
+        }
+        if crate::platform::call2(0x8005_6CF0, t, 0x5E) != 0 {
+            let d = crate::platform::fsubs(
+                f64::from(crate::platform::read_f32(this + 0xAC)),
+                f64::from(crate::platform::read_f32(this + 0x3FC)),
+            );
+            let d = f32::from_bits(d.to_bits() & 0x7FFF_FFFF);
+            if d <= crate::platform::read_f32(0x8042_B958) {
+                let _ = crate::platform::call2(0x8005_6CB0, t, 0x5E);
+            }
+        }
+        // f1 = r2-0x7774 (0.75), f2 = r2-0x7808 (0.0)
+        let move_x = crate::platform::guest_fn!(0x8004_F1C0usize, fn(u32, f32, f32) -> u32);
+        if move_x(t, crate::platform::read_f32(0x8042_B90C), crate::platform::read_f32(0x8042_B878)) == 0 {
+            return;
+        }
+        let move_y = crate::platform::guest_fn!(0x8004_F240usize, fn(u32, f32, f32) -> u32);
+        if move_y(t, crate::platform::read_f32(0x8042_B90C), crate::platform::read_f32(0x8042_B878)) == 0 {
+            return;
+        }
+        if crate::platform::read_u32(this + 0x1458) == 1 {
+            let _ = crate::platform::call1(0x8005_D0D0, crate::platform::read_u32(0x8042_9C94));
+        }
+        crate::platform::write_u32(this + 0x1458, 3);
+    } else if phase == 3 {
+        // r4 = 0: no out-parameter.
+        if crate::platform::call2(0x8005_E7A0, (this + 0xEA4) as u32, 0) == 0 {
+            let vtable = crate::platform::read_u32(this + 0x60) as usize;
+            let angle = crate::platform::call2(
+                crate::platform::read_u32(vtable + 0x444) as usize,
+                t,
+                u32::from(crate::platform::read_u8(this + 0x348)),
+            );
+            let target = angle as i16 as i32 as u32;
+            // fctiwz of r2-0x7730 (2048.0), then `extsh`
+            let step = (crate::platform::read_f32(0x8042_B950) as i32) as i16 as i32 as u32;
+            if crate::platform::call3(0x8015_F340, (this + 0x102) as u32, target, step) == 0 {
+                return;
+            }
+        }
+        let _ = crate::platform::call1(0x8004_E1A0, t);
+        if crate::platform::read_u32(this + 0x10D4) & 0x4000 != 0 {
+            let flags = crate::platform::read_u32(this + 0x10DC);
+            crate::platform::write_u32(this + 0x10DC, flags | 0x4000);
+        }
+    }
+}
+
+/// Sets up entering a vertical pipe; `kind` (`r4`) is `1` for one direction.
+///
+/// # Original
+/// - Address: `0x8004EDE0`, 492 B (`blr` at `0x8004EFC8`)
+/// - daPlBase_c::initDemoInDokanUD
+///
+/// # Confidence
+/// high - the slot `+0x5C` call also gets `r5 = 0x80370DA0` and
+/// `r6 = *(this + 0xDE8)` as the original leaves them; the Yoshi tables are
+/// `0x802EEB20`/`0x802EEB30` indexed by the rider's `+0x14D4` word.
+pub unsafe fn fn_8004ede0(this: usize, kind: u32) {
+    let t = this as u32;
+    let holder = crate::platform::read_u32(this + 0xDE8) as usize;
+    let model = crate::platform::read_u32(holder + 4) as usize;
+    let model_vtable = crate::platform::read_u32(model) as usize;
+    let method = crate::platform::read_u32(model_vtable + 0x5C) as usize;
+    let anm = crate::platform::guest_fn!(method, fn(u32, u32, u32, u32, f32, f32, f32));
+    // f1 = [0x80370DCC], f2 = [0x80370DD0], f3 = r2-0x7808 (0.0)
+    anm(
+        model as u32,
+        0,
+        0x8037_0DA0,
+        holder as u32,
+        crate::platform::read_f32(0x8037_0DCC),
+        crate::platform::read_f32(0x8037_0DD0),
+        crate::platform::read_f32(0x8042_B878),
+    );
+
+    let x = crate::platform::read_f32(this + 0xAC);
+    let y = crate::platform::read_f32(this + 0xB0);
+    let z = crate::platform::read_f32(this + 0xB4);
+    crate::platform::write_f32(this + 0x3FC, x);
+    crate::platform::write_f32(this + 0x400, y);
+    crate::platform::write_f32(this + 0x404, z);
+
+    if kind == 1 {
+        // r2-0x7804 = 16.0, r2-0x7724 = 32.0
+        let lift = if crate::platform::read_u32(this + 0x1454) == 2 {
+            crate::platform::read_f32(0x8042_B87C)
+        } else {
+            crate::platform::read_f32(0x8042_B95C)
+        };
+        let target = crate::platform::fadds(
+            f64::from(lift),
+            f64::from(crate::platform::read_f32(this + 0xB0)),
+        );
+        crate::platform::write_f32(this + 0x400, target);
+        // r2-0x7804 = 16.0, r2-0x7748 = 8.0
+        let drop = if crate::platform::read_u8(this + 0x38C) == 2 {
+            crate::platform::read_f32(0x8042_B87C)
+        } else {
+            crate::platform::read_f32(0x8042_B938)
+        };
+        let y = crate::platform::fsubs(
+            f64::from(crate::platform::read_f32(this + 0xB0)),
+            f64::from(drop),
+        );
+        crate::platform::write_f32(this + 0xB0, y);
+    } else {
+        let _ = crate::platform::call2(0x8005_6C70, t, 0x2A);
+        let depth;
+        if crate::platform::read_u8(this + 0x38C) == 2 {
+            // r2-0x7720 = 30.0
+            let mut value = crate::platform::read_f32(0x8042_B960);
+            let rider = crate::platform::call1(0x8014_E9B0, t) as usize;
+            if rider != 0 {
+                let mode = crate::platform::read_u32(rider + 0x1090);
+                let index = crate::platform::read_u32(rider + 0x14D4);
+                if mode == 0 {
+                    value = crate::platform::read_f32(0x802E_EB20u32.wrapping_add(index << 2) as usize);
+                } else if mode == 3 {
+                    value = crate::platform::read_f32(0x8042_B960);
+                } else {
+                    value = crate::platform::read_f32(0x802E_EB30u32.wrapping_add(index << 2) as usize);
+                }
+            }
+            depth = value;
+        } else {
+            let mode = crate::platform::read_u32(this + 0x1090);
+            depth = if mode == 0 {
+                // r2-0x7728 = 20.0
+                crate::platform::read_f32(0x8042_B958)
+            } else if mode == 3 {
+                // r2-0x771C = 12.0
+                crate::platform::read_f32(0x8042_B964)
+            } else if mode == 4 {
+                // fadds f31,f0,f1 with f0 = r2-0x7748 (8.0)
+                crate::platform::fadds(
+                    f64::from(crate::platform::read_f32(0x8042_B938)),
+                    f64::from(crate::platform::read_f32(this + 0x1030)),
+                )
+            } else {
+                crate::platform::read_f32(this + 0x1030)
+            };
+        }
+        let y = crate::platform::read_f32(this + 0xB0);
+        let target = crate::platform::fadds(f64::from(-depth), f64::from(y));
+        // r2-0x7718 = 2.0
+        let raised = crate::platform::fadds(f64::from(y), f64::from(crate::platform::read_f32(0x8042_B968)));
+        crate::platform::write_f32(this + 0x400, target);
+        crate::platform::write_f32(this + 0xB0, raised);
+    }
+
+    if crate::platform::read_u8(this + 0x38C) == 2 {
+        crate::platform::write_u16(this + 0x102, 0);
+    }
+    let _ = crate::platform::call1(0x8004_E980, t);
+}
+
+/// Sets up entering a horizontal pipe; `dir` (`r4`) is `3` for one side.
+///
+/// # Original
+/// - Address: `0x8004EFD0`, 300 B (`blr` at `0x8004F0F8`)
+/// - daPlBase_c::initDemoInDokanLR
+///
+/// # Confidence
+/// high - the slot `+0x5C` call also gets `r5 = 0x80370DA0` and
+/// `r6 = *(this + 0xDE8)`; `0x802EEB40` is indexed by the `+0x1454` word.
+pub unsafe fn fn_8004efd0(this: usize, dir: u32) {
+    let t = this as u32;
+    let holder = crate::platform::read_u32(this + 0xDE8) as usize;
+    let model = crate::platform::read_u32(holder + 4) as usize;
+    let model_vtable = crate::platform::read_u32(model) as usize;
+    let method = crate::platform::read_u32(model_vtable + 0x5C) as usize;
+    let anm = crate::platform::guest_fn!(method, fn(u32, u32, u32, u32, f32, f32, f32));
+    // f1 = [0x803713F0], f2 = [0x803713F4], f3 = r2-0x7808 (0.0)
+    anm(
+        model as u32,
+        0x83,
+        0x8037_0DA0,
+        holder as u32,
+        crate::platform::read_f32(0x8037_13F0),
+        crate::platform::read_f32(0x8037_13F4),
+        crate::platform::read_f32(0x8042_B878),
+    );
+    let _ = crate::platform::call2(0x8005_6C70, t, 0x2A);
+
+    // r2-0x7748 = 8.0
+    let x = if dir == 3 {
+        crate::platform::fadds(
+            f64::from(crate::platform::read_f32(this + 0xAC)),
+            f64::from(crate::platform::read_f32(0x8042_B938)),
+        )
+    } else {
+        crate::platform::fsubs(
+            f64::from(crate::platform::read_f32(this + 0xAC)),
+            f64::from(crate::platform::read_f32(0x8042_B938)),
+        )
+    };
+    crate::platform::write_f32(this + 0xAC, x);
+
+    let mut depth = if crate::platform::read_u8(this + 0x38C) == 2 {
+        // r2-0x7724 = 32.0
+        crate::platform::read_f32(0x8042_B95C)
+    } else {
+        let index = crate::platform::read_u32(this + 0x1454);
+        crate::platform::read_f32(0x802E_EB40u32.wrapping_add(index << 2) as usize)
+    };
+    if dir == 3 {
+        depth = -depth;
+    }
+    let target = crate::platform::fadds(f64::from(crate::platform::read_f32(this + 0xAC)), f64::from(depth));
+    let z = crate::platform::read_f32(this + 0xB4);
+    let y = crate::platform::read_f32(this + 0xB0);
+    crate::platform::write_f32(this + 0x400, y);
+    crate::platform::write_f32(this + 0x3FC, target);
+    crate::platform::write_f32(this + 0x404, z);
+
+    crate::platform::write_u8(this + 0x348, if dir == 3 { 1 } else { 0 });
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let angle = crate::platform::call2(
+        crate::platform::read_u32(vtable + 0x444) as usize,
+        t,
+        u32::from(crate::platform::read_u8(this + 0x348)),
+    );
+    crate::platform::write_u16(this + 0x102, angle as u16);
+    let _ = crate::platform::call1(0x8004_E980, t);
+}
+
+/// Steps the "leave a vertical pipe" demo (`+0x1458` is the phase).
+///
+/// # Original
+/// - Address: `0x8004F860`, 516 B (`blr` at `0x8004FA60`)
+/// - daPlBase_c::executeDemoOutDokanUD
+///
+/// # Confidence
+/// high - state ids are `0x80354210 + 0x4C`, `+0x85C`, `+0x8DC` as the
+/// listing builds them from `r31`.
+pub unsafe fn fn_8004f860(this: usize) {
+    let t = this as u32;
+    let phase = crate::platform::read_u32(this + 0x1458);
+    if phase == 0 {
+        let mut turned = 0u32;
+        if crate::platform::read_u8(this + 0x38C) == 2 {
+            // fctiwz of r2-0x7730 (2048.0), then `extsh`
+            let step = (crate::platform::read_f32(0x8042_B950) as i32) as i16 as i32 as u32;
+            if crate::platform::call3(0x8015_F340, (this + 0x102) as u32, 0, step) != 0 {
+                turned = 1;
+            }
+        } else {
+            let vtable = crate::platform::read_u32(this + 0x60) as usize;
+            let angle = crate::platform::call2(
+                crate::platform::read_u32(vtable + 0x444) as usize,
+                t,
+                u32::from(crate::platform::read_u8(this + 0x348)),
+            );
+            let target = angle as i16 as i32 as u32;
+            if crate::platform::call3(0x8015_F340, (this + 0x102) as u32, target, 0x2000) != 0 {
+                turned = 1;
+            }
+        }
+        // f1 = r2-0x780C (1.0), f2 = +0x428
+        let move_x = crate::platform::guest_fn!(0x8004_F1C0usize, fn(u32, f32, f32) -> u32);
+        if move_x(t, crate::platform::read_f32(0x8042_B874), crate::platform::read_f32(this + 0x428)) == 0 {
+            return;
+        }
+        if turned as i32 != 1 {
+            return;
+        }
+        crate::platform::write_u32(this + 0x1458, 1);
+        crate::platform::write_u32(this + 0x145C, 10);
+    } else if phase == 1 {
+        // f1 = r2-0x7774 (0.75), f2 = +0x424
+        let move_y = crate::platform::guest_fn!(0x8004_F240usize, fn(u32, f32, f32) -> u32);
+        if move_y(t, crate::platform::read_f32(0x8042_B90C), crate::platform::read_f32(this + 0x424)) == 0 {
+            return;
+        }
+        let _ = crate::platform::call2(0x8005_6C70, t, 0x5E);
+        let next = crate::platform::read_u32(this + 0x414);
+        if next == 2 {
+            let _ = crate::platform::call3(0x8004_E290, t, 0x8035_4AEC, 0);
+        } else if next == 3 {
+            let _ = crate::platform::call2(0x8005_6C70, t, 0xBB);
+            let side = crate::platform::read_u8(this + 0x418);
+            crate::platform::write_u8(this + 0x38F, 0);
+            // r2-0x7704 = 80.0
+            let target = if side == 0 {
+                crate::platform::fadds(
+                    f64::from(crate::platform::read_f32(0x8042_B97C)),
+                    f64::from(crate::platform::read_f32(this + 0xB0)),
+                )
+            } else {
+                crate::platform::fsubs(
+                    f64::from(crate::platform::read_f32(this + 0xB0)),
+                    f64::from(crate::platform::read_f32(0x8042_B97C)),
+                )
+            };
+            crate::platform::write_f32(this + 0x400, target);
+            crate::platform::write_u32(this + 0x1458, 2);
+        } else {
+            let vtable = crate::platform::read_u32(this + 0x60) as usize;
+            let _ = crate::platform::call2(crate::platform::read_u32(vtable + 0x124) as usize, t, 1);
+            crate::platform::write_u32(this + 0x1458, 3);
+        }
+    } else if phase == 2 {
+        // f1 = +0x400, f2 = r2-0x780C (1.0)
+        let chase = crate::platform::guest_fn!(0x8015_F470usize, fn(u32, f32, f32) -> u32);
+        if chase(
+            (this + 0xB0) as u32,
+            crate::platform::read_f32(this + 0x400),
+            crate::platform::read_f32(0x8042_B874),
+        ) == 0
+        {
+            return;
+        }
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        let _ = crate::platform::call3(
+            crate::platform::read_u32(vtable + 0x294) as usize,
+            t,
+            0x8035_425C,
+            0,
+        );
+        let _ = crate::platform::call3(0x8004_E290, t, 0x8035_4A6C, 1);
+    }
+}
+
+/// Sets up leaving a horizontal pipe; `dir` (`r4`, its low byte stored at
+/// `+0x418`) is `3` for one side.
+///
+/// # Original
+/// - Address: `0x8004FA70`, 312 B (`blr` at `0x8004FBA4`)
+/// - daPlBase_c::initDemoOutDokanLR
+///
+/// # Confidence
+/// high - the `dir == 3` test is the full `r4` word (`cmplwi r31,3`); `r6` is
+/// not set before these slot `+0x5C` calls, so only `r5` is passed on.
+pub unsafe fn fn_8004fa70(this: usize, dir: u32) {
+    let t = this as u32;
+    crate::platform::write_u8(this + 0x418, dir as u8);
+    if crate::platform::call2(0x8005_6CF0, t, 0x3A) != 0 {
+        // f1 = [0x803713FC], f2 = [0x80371400], f3 = r2-0x7808 (0.0)
+        plbase_model_slot_5c(
+            this,
+            0x84,
+            crate::platform::read_f32(0x8037_13FC),
+            crate::platform::read_f32(0x8037_1400),
+            crate::platform::read_f32(0x8042_B878),
+        );
+    } else {
+        // f1 = [0x803713E4], f2 = [0x803713E8], f3 = r2-0x7808 (0.0)
+        plbase_model_slot_5c(
+            this,
+            0x82,
+            crate::platform::read_f32(0x8037_13E4),
+            crate::platform::read_f32(0x8037_13E8),
+            crate::platform::read_f32(0x8042_B878),
+        );
+    }
+    let _ = crate::platform::call2(0x8005_6C70, t, 0x2A);
+    // r13-0x59E0 -> 0x80429CA0
+    if crate::platform::read_u32(this + 0x414) == 1 && crate::platform::read_u32(0x8042_9CA0) == 1 {
+        let _ = crate::platform::call1(0x8004_E050, t);
+    }
+    if crate::platform::call2(0x8005_6CF0, t, 0x3A) != 0 || crate::platform::read_u8(this + 0x38C) == 2 {
+        // r2-0x7748 = 8.0
+        let x = if dir == 3 {
+            crate::platform::fadds(
+                f64::from(crate::platform::read_f32(this + 0x3FC)),
+                f64::from(crate::platform::read_f32(0x8042_B938)),
+            )
+        } else {
+            crate::platform::fsubs(
+                f64::from(crate::platform::read_f32(this + 0x3FC)),
+                f64::from(crate::platform::read_f32(0x8042_B938)),
+            )
+        };
+        crate::platform::write_f32(this + 0x3FC, x);
+    }
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x280) as usize, t);
+}
+
+/// Steps the "leave a horizontal pipe" demo (`+0x1458` is the phase).
+///
+/// # Original
+/// - Address: `0x8004FBB0`, 696 B (`blr` at `0x8004FE64`)
+/// - daPlBase_c::executeDemoOutDokanLR
+///
+/// # Confidence
+/// high - the `0x8004E920` result is taken as the full `f1` before `fsubs`;
+/// the `r2-0x7840` sign table is indexed by the `+0x348` byte.
+pub unsafe fn fn_8004fbb0(this: usize) {
+    let t = this as u32;
+    let holder = crate::platform::read_u32(this + 0xDE8) as usize;
+    let model = crate::platform::read_u32(holder + 4) as usize;
+    if crate::platform::call1(0x8016_9020, (model + 0x28) as u32) != 0 {
+        // f1 = [0x803713F0], f2 = [0x803713F4], f3 = r2-0x7808 (0.0)
+        plbase_model_slot_5c(
+            this,
+            0x83,
+            crate::platform::read_f32(0x8037_13F0),
+            crate::platform::read_f32(0x8037_13F4),
+            crate::platform::read_f32(0x8042_B878),
+        );
+    }
+
+    let phase = crate::platform::read_u32(this + 0x1458);
+    let chase = crate::platform::guest_fn!(0x8015_F470usize, fn(u32, f32, f32) -> u32);
+    if phase == 0 {
+        let mut moved = 0u32;
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        let angle = crate::platform::call2(
+            crate::platform::read_u32(vtable + 0x444) as usize,
+            t,
+            u32::from(crate::platform::read_u8(this + 0x348)),
+        );
+        if crate::platform::call3(0x8004_74E0, t, angle as i16 as i32 as u32, 10) == 0 {
+            // r2-0x7808 = 0.0
+            let mut step = crate::platform::read_f32(0x8042_B878);
+            if crate::platform::call2(0x8005_6CF0, t, 0x3A) != 0 {
+                let lift = crate::platform::guest_fn!(0x8004_E920usize, fn(u32, f32) -> f64);
+                let top = lift(t, crate::platform::read_f32(this + 0x400));
+                step = crate::platform::fsubs(top, f64::from(crate::platform::read_f32(this + 0x400)));
+            }
+            // f1 = r2-0x7774 (0.75), f2 = step
+            let move_y = crate::platform::guest_fn!(0x8004_F240usize, fn(u32, f32, f32) -> u32);
+            if move_y(t, crate::platform::read_f32(0x8042_B90C), step) != 0 {
+                moved = 1;
+            }
+        }
+        if moved == 0 {
+            return;
+        }
+        // f1 = r2-0x7774 (0.75), f2 = r2-0x7808 (0.0)
+        let move_x = crate::platform::guest_fn!(0x8004_F1C0usize, fn(u32, f32, f32) -> u32);
+        if move_x(t, crate::platform::read_f32(0x8042_B90C), crate::platform::read_f32(0x8042_B878)) == 0 {
+            return;
+        }
+        let _ = crate::platform::call2(0x8005_6C70, t, 0x5E);
+        let next = crate::platform::read_u32(this + 0x414);
+        if next == 2 {
+            let _ = crate::platform::call3(0x8004_E290, t, 0x8035_4AEC, 0);
+        } else if next == 3 {
+            let _ = crate::platform::call2(0x8005_6C70, t, 0xBB);
+            let side = u32::from(crate::platform::read_u8(this + 0x348));
+            // r2-0x7840 sign table; fmuls f1,f2,f1 with f2 = r2-0x7700 (48.0)
+            let sign = crate::platform::read_f32(0x8042_B840u32.wrapping_add(side << 2) as usize);
+            let x = crate::platform::read_f32(this + 0xAC);
+            let offset = crate::platform::fmuls(f64::from(crate::platform::read_f32(0x8042_B980)), f64::from(sign));
+            crate::platform::write_u8(this + 0x38F, 0);
+            crate::platform::write_u32(this + 0x1458, 1);
+            crate::platform::write_f32(this + 0x3FC, crate::platform::fadds(f64::from(x), f64::from(offset)));
+        } else {
+            let vtable = crate::platform::read_u32(this + 0x60) as usize;
+            let _ = crate::platform::call2(crate::platform::read_u32(vtable + 0x124) as usize, t, 1);
+        }
+    } else if phase == 1 {
+        // f1 = +0x3FC, f2 = r2-0x780C (1.0)
+        if chase(
+            (this + 0xAC) as u32,
+            crate::platform::read_f32(this + 0x3FC),
+            crate::platform::read_f32(0x8042_B874),
+        ) == 0
+        {
+            return;
+        }
+        let y = crate::platform::read_f32(this + 0x400);
+        crate::platform::write_u32(this + 0x1458, 2);
+        // r2-0x7804 = 16.0
+        let target = crate::platform::fsubs(f64::from(y), f64::from(crate::platform::read_f32(0x8042_B87C)));
+        crate::platform::write_f32(this + 0x400, target);
+    } else if phase == 2 {
+        // f1 = +0x400, f2 = r2-0x780C (1.0)
+        if chase(
+            (this + 0xB0) as u32,
+            crate::platform::read_f32(this + 0x400),
+            crate::platform::read_f32(0x8042_B874),
+        ) == 0
+        {
+            return;
+        }
+        let side = u32::from(crate::platform::read_u8(this + 0x348));
+        crate::platform::write_u32(this + 0x1458, 3);
+        // r2-0x7840 sign table; fmuls f1,f2,f1 with f2 = r2-0x7724 (32.0)
+        let sign = crate::platform::read_f32(0x8042_B840u32.wrapping_add(side << 2) as usize);
+        let x = crate::platform::read_f32(this + 0xAC);
+        let offset = crate::platform::fmuls(f64::from(crate::platform::read_f32(0x8042_B95C)), f64::from(sign));
+        crate::platform::write_f32(this + 0x3FC, crate::platform::fadds(f64::from(x), f64::from(offset)));
+    } else if phase == 3 {
+        // f1 = +0x3FC, f2 = r2-0x780C (1.0)
+        if chase(
+            (this + 0xAC) as u32,
+            crate::platform::read_f32(this + 0x3FC),
+            crate::platform::read_f32(0x8042_B874),
+        ) == 0
+        {
+            return;
+        }
+        let vtable = crate::platform::read_u32(this + 0x60) as usize;
+        let _ = crate::platform::call3(
+            crate::platform::read_u32(vtable + 0x294) as usize,
+            t,
+            0x8035_425C,
+            0,
+        );
+        let _ = crate::platform::call3(0x8004_E290, t, 0x8035_4A6C, 1);
+    }
+}
+
+/// Starts leaving through an object's pipe: stores the object (`r4`) and the
+/// position (`r5`), then tail-calls `setDemoOutDokanAction(r6, 4)`.
+///
+/// # Original
+/// - Address: `0x80050D40`, 56 B (tail `b 0x8004F480` at `0x80050D74`)
+/// - daPlBase_c::setObjDokanIn
+///
+/// # Confidence
+/// high - the tail call gets every register the original leaves: `r3 = this`,
+/// `r4 = r6`, `r5 = 4`, `r6 = *(obj + 0xBC)`, `r7 = obj`, `f1 = pos[1]`,
+/// `f2 = +0xB4`; its `r3` is returned.
+pub unsafe fn fn_80050d40(this: usize, obj: usize, pos: usize, arg: u32) -> u32 {
+    crate::platform::write_u32(this + 0x41C, obj as u32);
+    let z = crate::platform::read_f32(this + 0xB4);
+    let y = crate::platform::read_f32(pos + 4);
+    let x = crate::platform::read_f32(pos);
+    crate::platform::write_f32(this + 0x3FC, x);
+    crate::platform::write_f32(this + 0x400, y);
+    crate::platform::write_f32(this + 0x404, z);
+    let angle_ptr = crate::platform::read_u32(obj + 0xBC);
+    // lha / sth: the halfword is copied as is
+    let angle = crate::platform::read_u16(angle_ptr as usize);
+    crate::platform::write_u16(this + 0x410, angle);
+    let action = crate::platform::guest_fn!(0x8004_F480usize, fn(u32, u32, u32, u32, u32, f32, f32) -> u32);
+    action(this as u32, arg, 4, angle_ptr, obj as u32, y, z)
+}
+
+/// Clears the goal demo's status flags.
+///
+/// # Original
+/// - Address: `0x80051370`, 144 B (`blr` at `0x800513FC`)
+/// - daPlBase_c::finalizeDemoGoalBase
+///
+/// # Confidence
+/// high - nine `offStatus` calls in this order.
+pub unsafe fn fn_80051370(this: usize) {
+    let t = this as u32;
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x65);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x66);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x68);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x69);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x6A);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x6C);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x6D);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x6E);
+    let _ = crate::platform::call2(0x8005_6CB0, t, 0x7E);
+}
+
+/// Looks up the player that hip-attacked this one: `searchBaseByID(+0x1010)`.
+///
+/// # Original
+/// - Address: `0x80054220`, 8 B (tail `b 0x80162D00`)
+/// - daPlBase_c::getHipAttackDamagePlayer
+///
+/// # Confidence
+/// high - two instructions; the callee is static and reads only `r3`.
+pub unsafe fn fn_80054220(this: usize) -> u32 {
+    crate::platform::call1(0x8016_2D00, crate::platform::read_u32(this + 0x1010))
+}
+
+/// Stores `r4` at `+0x240` and `r5` at `+0x1124`.
+///
+/// # Original
+/// - Address: `0x800542C0`, 12 B (`blr` at `0x800542C8`)
+/// - daPlBase_c::setNoHitObjBg
+///
+/// # Confidence
+/// high - two stores.
+pub unsafe fn fn_800542c0(this: usize, a: u32, b: u32) {
+    crate::platform::write_u32(this + 0x240, a);
+    crate::platform::write_u32(this + 0x1124, b);
+}
+
+/// `1` when one of the press slots enabled in the `+0x3B4` mask (bits 1..12)
+/// holds the word at `*r4`.
+///
+/// # Original
+/// - Address: `0x800563C0`, 296 B (`blr` at `0x800564E4`)
+/// - daPlBase_c::isBgPress
+///
+/// # Confidence
+/// high - the loop is unrolled six times and runs twice (`ctr = 2`): bit `i`
+/// selects the word at `this + 0x3B8 + 4 * i`, and `*r4` is re-read each time.
+pub unsafe fn fn_800563c0(this: usize, other: usize) -> u32 {
+    let mask = crate::platform::read_u32(this + 0x3B4);
+    if mask == 0 {
+        return 0;
+    }
+    let mut bit = 1u32;
+    while bit <= 12 {
+        if mask & (1u32 << bit) != 0 {
+            let slot = crate::platform::read_u32(this + 0x3B8 + 4 * bit as usize);
+            if slot == crate::platform::read_u32(other) {
+                return 1;
+            }
+        }
+        bit += 1;
+    }
+    0
+}
+
+/// Plays the "item complete" voice: tail call of slot `+0x434` with `(0x38, 0)`.
+///
+/// # Original
+/// - Address: `0x80058170`, 24 B (`bctr` at `0x80058184`)
+/// - daPlBase_c::setItemCompleteVoice
+///
+/// # Confidence
+/// high - a single virtual tail call through the actor vtable at `+0x60`.
+pub unsafe fn fn_80058170(this: usize) {
+    let vtable = crate::platform::read_u32(this + 0x60) as usize;
+    let _ = crate::platform::call3(crate::platform::read_u32(vtable + 0x434) as usize, this as u32, 0x38, 0);
+}
+
+/// Sets status `0x60` on every active player and starts the enemy stage-clear
+/// demo on player `r4`.
+///
+/// # Original
+/// - Address: `0x8005D6B0`, 148 B (`blr` at `0x8005D740`)
+/// - daPyDemoMng_c::setEnemyStageClearDemo
+///
+/// # Confidence
+/// high - `this` is never read; the active mask is the byte at
+/// `r13-0x59D8` (`0x80429CA8`) and `r4 == index` is a word compare.
+pub unsafe fn fn_8005d6b0(this: usize, player: u32) {
+    let _ = this;
+    let mut index = 0u32;
+    loop {
+        let mask = u32::from(crate::platform::read_u8(0x8042_9CA8));
+        if mask & (1u32 << (index & 0xFF)) != 0 {
+            let actor = crate::platform::call1(0x8005_FB90, index);
+            if actor != 0 {
+                let _ = crate::platform::call2(0x8005_6C70, actor, 0x60);
+                if player == index {
+                    let _ = crate::platform::call1(0x8005_33E0, actor);
+                }
+            }
+        }
+        index += 1;
+        if (index as i32) >= 4 {
+            break;
+        }
+    }
+}

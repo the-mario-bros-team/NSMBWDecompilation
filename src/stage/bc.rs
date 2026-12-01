@@ -8472,3 +8472,195 @@ pub unsafe fn fn_8006fea0(this: usize, x: f32, y: f32) -> u32 {
 }
 }
 
+
+// Transcribed bodies for dBc_c, dRc_c, dBaseActor_c and daPyMng_c.
+//
+// Every address is literal from the listing (`node tools/disasm-ppc.js`).
+// `r13 = 0x8042F680` and `r2 = 0x80433080` throughout; each SDA/SDA2 address
+// below is that base plus the signed 16-bit offset in the instruction.
+// ===========================================================================
+// dBc_c (terrain collision) -> src/stage/bc.rs
+// ===========================================================================
+
+/// Resets the collision state: the hit words and bytes, the two wall-check
+/// records' defaults and the three floats at `+0x20..+0x28`.
+///
+/// # Original
+/// - Address: `0x8006D000`, 140 B
+/// - dBc_c::clear
+/// - observed: `lha` of `0x802EF55C` and `0x802EF584` stored with `sth` at
+///   `+0xBE`/`+0xC2`; `bl 0x8006D440` with `r3 = this`; `lfs r2-0x7440`
+///   (`0x8042BC40`) stored at `+0x20`, `+0x24`, `+0x28`.
+///
+/// # Confidence
+/// high - every store, its order and the one call are literal.
+pub unsafe fn fn_8006d000(this: usize) {
+    let first = crate::platform::read_u16(0x802E_F55C);
+    let second = crate::platform::read_u16(0x802E_F584);
+    crate::platform::write_u32(this + 0x88, 0);
+    crate::platform::write_u8(this + 0xBD, 10);
+    crate::platform::write_u16(this + 0xBE, first);
+    crate::platform::write_u8(this + 0xC0, 10);
+    crate::platform::write_u16(this + 0xC2, second);
+    crate::platform::write_u16(this + 0xC8, 0);
+    crate::platform::write_u8(this + 0xE2, 2);
+    crate::platform::write_u8(this + 0xA4, 0);
+    crate::platform::write_u8(this + 0xAC, 0);
+    crate::platform::write_u8(this + 0xB8, 0);
+    crate::platform::write_u8(this + 0xB9, 0);
+    // The 20-byte leaf that resets the bytes at `+0xE0`/`+0xE1`.
+    crate::platform::call1(0x8006_D440, this as u32);
+    let zero = crate::platform::read_f32(0x8042_BC40); // r2-0x7440
+    crate::platform::write_f32(this + 0x20, zero);
+    crate::platform::write_f32(this + 0x24, zero);
+    crate::platform::write_f32(this + 0x28, zero);
+}
+
+/// The normal tile attribute handler: does nothing.
+///
+/// # Original
+/// - Address: `0x8006EE90`, 4 B
+/// - dBc_c::_attrNormal
+/// - observed: the single word `blr`.
+///
+/// # Confidence
+/// high - one `blr`.
+pub unsafe fn fn_8006ee90(_this: usize) {}
+
+/// The swamp tile attribute: unless the `+0x08` record's word has bit
+/// `0x1000`, and when the `+0x1C` vector's y is `<= 0.0`, sets `+0x24` to the
+/// `0x8042BCA0` constant.
+///
+/// # Original
+/// - Address: `0x8006EEA0`, 52 B
+/// - dBc_c::_attrNuma
+/// - observed: `rlwinm. r0,r0,0,19,19` + `bnelr`; `lfs r2-0x7440`
+///   (`0x8042BC40`), `fcmpo` + `cror 2,0,2` + `bnelr` (returns unless
+///   `y <= 0.0`, so a NaN returns); `lfs r2-0x73E0` (`0x8042BCA0`) stored at
+///   `+0x24`.
+///
+/// # Confidence
+/// high - two tests and one store, all literal.
+pub unsafe fn fn_8006eea0(this: usize) {
+    let record = crate::platform::read_u32(this + 0x08) as usize;
+    if crate::platform::read_u32(record) & 0x1000 != 0 {
+        return;
+    }
+    let vector = crate::platform::read_u32(this + 0x1C) as usize;
+    let zero = crate::platform::read_f32(0x8042_BC40); // r2-0x7440
+    let y = crate::platform::read_f32(vector + 4);
+    if !(y <= zero) {
+        return;
+    }
+    crate::platform::write_f32(this + 0x24, crate::platform::read_f32(0x8042_BCA0)); // r2-0x73E0
+}
+
+/// The right-slope attribute: stores one of two constants at `+0x20`, picked
+/// by bit `1` of the `+0x94` word.
+///
+/// # Original
+/// - Address: `0x8006EEE0`, 36 B
+/// - dBc_c::_attrRight
+/// - observed: `rlwinm. r0,r0,0,31,31`; set: `lfs r2-0x7418` (`0x8042BC68`);
+///   clear: `lfs r2-0x73F4` (`0x8042BC8C`); both `stfs` to `+0x20`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_8006eee0(this: usize) {
+    if crate::platform::read_u32(this + 0x94) & 1 != 0 {
+        crate::platform::write_f32(this + 0x20, crate::platform::read_f32(0x8042_BC68)); // r2-0x7418
+    } else {
+        crate::platform::write_f32(this + 0x20, crate::platform::read_f32(0x8042_BC8C)); // r2-0x73F4
+    }
+}
+
+/// The left-slope attribute: stores one of two constants at `+0x20`, picked
+/// by bit `1` of the `+0x94` word.
+///
+/// # Original
+/// - Address: `0x8006EF10`, 36 B
+/// - dBc_c::_attrLeft
+/// - observed: `rlwinm. r0,r0,0,31,31`; set: `lfs r2-0x73DC` (`0x8042BCA4`);
+///   clear: `lfs r2-0x73D8` (`0x8042BCA8`); both `stfs` to `+0x20`.
+///
+/// # Confidence
+/// high - literal.
+pub unsafe fn fn_8006ef10(this: usize) {
+    if crate::platform::read_u32(this + 0x94) & 1 != 0 {
+        crate::platform::write_f32(this + 0x20, crate::platform::read_f32(0x8042_BCA4)); // r2-0x73DC
+    } else {
+        crate::platform::write_f32(this + 0x20, crate::platform::read_f32(0x8042_BCA8)); // r2-0x73D8
+    }
+}
+
+/// Selects the three object background-check member functions: copies the
+/// 12-byte member-function pointer `index` of each of the tables
+/// `0x8030F364`, `0x8030F388` and `0x8030F3AC` to `0x80355F08`,
+/// `0x80355F14` and `0x80355F20`.
+///
+/// # Original
+/// - Address: `0x80072D00`, 164 B
+/// - dBc_c::setObjBgCheckFunc
+/// - observed: `lis/addi r4 = 0x8030F288`, `mulli r5,r3,12`, tables at
+///   `r4 + 0xDC`, `+0x100`, `+0x124`; destination `lis/addi r29 = 0x80355F08`.
+///   All nine loads come before the nine stores; the stores run in the order
+///   below.
+///
+/// # Confidence
+/// high - every load, store and offset is literal.
+pub unsafe fn fn_80072d00(index: u32) {
+    let offset = index.wrapping_mul(12);
+    let first = 0x8030_F364u32.wrapping_add(offset) as usize;
+    let second = 0x8030_F388u32.wrapping_add(offset) as usize;
+    let third = 0x8030_F3ACu32.wrapping_add(offset) as usize;
+    let b0 = crate::platform::read_u32(second);
+    let c0 = crate::platform::read_u32(third);
+    let a0 = crate::platform::read_u32(first);
+    let a1 = crate::platform::read_u32(first + 4);
+    let a2 = crate::platform::read_u32(first + 8);
+    let b1 = crate::platform::read_u32(second + 4);
+    let b2 = crate::platform::read_u32(second + 8);
+    let c1 = crate::platform::read_u32(third + 4);
+    let c2 = crate::platform::read_u32(third + 8);
+    crate::platform::write_u32(0x8035_5F08, a0);
+    crate::platform::write_u32(0x8035_5F0C, a1);
+    crate::platform::write_u32(0x8035_5F10, a2);
+    crate::platform::write_u32(0x8035_5F14, b0);
+    crate::platform::write_u32(0x8035_5F18, b1);
+    crate::platform::write_u32(0x8035_5F1C, b2);
+    crate::platform::write_u32(0x8035_5F20, c0);
+    crate::platform::write_u32(0x8035_5F24, c1);
+    crate::platform::write_u32(0x8035_5F28, c2);
+}
+
+/// Runs the foot check `0x80073670` at x offset `0.0`, then (if it found
+/// nothing) at `+step` and `-step`, where `step` is the float at
+/// `*(0x80429DD0) + 0x8FEA0`; returns the last result.
+///
+/// # Original
+/// - Address: `0x80073210`, 128 B
+/// - dBc_c::_checkObjFootLoop
+/// - observed: `lfs f1,r2-0x7440` (`0x8042BC40`) before the first call;
+///   `lwz r5,-0x58B0(r13)` (`0x80429DD0`), `addis r5,r5,9`,
+///   `lfs f1,-0x160(r5)`, then the same with `fneg`. Each call gets
+///   `r3 = this`, `r4 = arg`, `f1`; `0x80073670` reads no other argument
+///   register (it sets `r5` before using it).
+///
+/// # Confidence
+/// high - three literal calls and two literal tests.
+pub unsafe fn fn_80073210(this: usize, arg: u32) -> u32 {
+    let check = crate::platform::guest_fn!(0x8007_3670, fn(u32, u32, f32) -> u32);
+    let mut result = check(this as u32, arg, crate::platform::read_f32(0x8042_BC40)); // r2-0x7440
+    if result == 0 {
+        let base = crate::platform::read_u32(0x8042_9DD0); // r13-0x58B0
+        let step = crate::platform::read_f32(base.wrapping_add(0x9_0000).wrapping_sub(0x160) as usize);
+        result = check(this as u32, arg, step);
+    }
+    if result == 0 {
+        let base = crate::platform::read_u32(0x8042_9DD0); // r13-0x58B0
+        let step = crate::platform::read_f32(base.wrapping_add(0x9_0000).wrapping_sub(0x160) as usize);
+        result = check(this as u32, arg, -step);
+    }
+    result
+}
+
