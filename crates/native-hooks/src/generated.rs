@@ -188865,6 +188865,44 @@ unsafe fn n_801474d0(
     })
 }
 
+/// `dBaseActor_c::postDelete( fBase_c::MAIN_STATE_e )` (`0x8006c8e0`).
+unsafe fn n_8006c8e0(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::actors::base::base_actor::fn_8006c8e0(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dBaseActor_c::postDraw( fBase_c::MAIN_STATE_e )` (`0x8006ca40`).
+unsafe fn n_8006ca40(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::actors::base::base_actor::fn_8006ca40(gprs[3] as usize, gprs[4] as u32);
+        0
+    })
+}
+
+/// `dBaseActor_c::GetProfNameActorNum( unsigned short )` (`0x8006cf10`).
+unsafe fn n_8006cf10(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let _ = (gprs, fprs);
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::actors::base::base_actor::fn_8006cf10(gprs[3] as usize, gprs[4] as u32) as u32
+    })
+}
+
 /// What a function returns, so the checker compares the right register.
 #[derive(Clone, Copy)]
 pub enum Kind {
@@ -193905,6 +193943,9 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8014_2430, n_80142430, Kind::Void),
     (0x8014_72B0, n_801472b0, Kind::Void),
     (0x8014_74D0, n_801474d0, Kind::Void),
+    (0x8006_C8E0, n_8006c8e0, Kind::Void),
+    (0x8006_CA40, n_8006ca40, Kind::Void),
+    (0x8006_CF10, n_8006cf10, Kind::Word),
 ];
 
 /// REL functions: placeholder address (`docs/REL.md`), module id, offset in

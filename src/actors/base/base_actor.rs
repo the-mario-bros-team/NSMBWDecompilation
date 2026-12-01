@@ -1,4 +1,4 @@
-//! `dBaseActor_c`: 22 functions.
+//! `dBaseActor_c`: 25 functions.
 //!
 //! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -274,6 +274,35 @@ pub unsafe fn fn_8006c8b0(this: usize) -> u32 {
 }
 
 // ---------------------------------------------------------------------------
+// 0x8006C8E0 - postDelete: forwards to the dBase_c one
+// ---------------------------------------------------------------------------
+
+/// `dBaseActor_c::postDelete`: the class adds nothing; it is
+/// `dBase_c::postDelete` ([`fn_8006c5b0`]) with the same `this` and state.
+///
+/// # Original
+/// - `0x8006C8E0`, one word: `4BFFFCD0` = `b 0x8006C5B0` (r3/r4 untouched).
+///
+/// # Arguments
+/// - `this`: the actor, passed on in `r3`.
+/// - `mode`: the `fBase_c::MAIN_STATE_e` result, passed on in `r4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Those of [`fn_8006c5b0`] (for `mode == 2` the object is unlinked and freed).
+///
+/// # Safety
+/// As [`fn_8006c5b0`].
+///
+/// # Confidence
+/// high - a single tail branch with both argument registers unchanged.
+pub unsafe fn fn_8006c8e0(this: usize, mode: u32) {
+    crate::actors::base::d_base::fn_8006c5b0(this, mode);
+}
+
+// ---------------------------------------------------------------------------
 // 0x8006C8F0 - derived vtable slot +0x24
 // ---------------------------------------------------------------------------
 
@@ -448,6 +477,36 @@ pub unsafe fn fn_8006c9f0(this: usize) -> u32 {
 
     let flag = DBaseActor { addr: this as u32 }.draw_enabled() as u32;
     (flag.wrapping_neg() | flag) >> 31
+}
+
+// ---------------------------------------------------------------------------
+// 0x8006CA40 - postDraw: forwards to the dBase_c one
+// ---------------------------------------------------------------------------
+
+/// `dBaseActor_c::postDraw`: tail-branches to `dBase_c::postDraw`
+/// ([`fn_8006c650`]), which tail-branches to `fBase_c::postDraw`
+/// (`0x80162210`), a bare `blr`. Nothing is read or written.
+///
+/// # Original
+/// - `0x8006CA40`, one word: `4BFFFC10` = `b 0x8006C650`;
+///   `0x8006C650` is `b 0x80162210`; `0x80162210` is `4E800020` (`blr`).
+///
+/// # Arguments
+/// - `_this`, `_mode`: passed on in `r3`/`r4` and never read.
+///
+/// # Returns
+/// Nothing; `r3` is left as it came in.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Callable with any arguments.
+///
+/// # Confidence
+/// high - three words, all re-read from the image.
+pub unsafe fn fn_8006ca40(_this: usize, _mode: u32) {
+    fn_8006c650();
 }
 
 // ---------------------------------------------------------------------------
@@ -1092,4 +1151,40 @@ pub unsafe fn fn_8006ced0(out: usize, src: usize) {
     out.set_z(pos.z() + offset.z());
     out.set_y(pos.y() + offset.y());
     out.set_x(pos.x() + offset.x());
+}
+
+// ---------------------------------------------------------------------------
+// 0x8006CF10 - GetProfNameActorNum: count live actors with a profile name
+// ---------------------------------------------------------------------------
+
+/// `dBaseActor_c::GetProfNameActorNum`: how many actors on the actor list
+/// (`0x80429DA0`, the SDA list every `dBaseActor_c` joins in its
+/// constructor) have the profile name `prof_name`.
+///
+/// # Original
+/// - `0x8006CF10`: `addi r3,r13,-0x58E0` (`0x80429DA0`) then
+///   `b 0x80162C60` (`fLiMgBa_c::countNodeByProfName`). `r4` is not touched,
+///   so the profile name arrives in `r4`; the incoming `r3` is dropped (the
+///   callers pass an object there: `abi_call2!(0x8006_CF10, this, 0x184)`).
+/// - `0x80162C60` walks `*list`, `node+4` to the next node, and counts the
+///   nodes whose object (`node+8`) has `+0x08` (`lhz`) equal to `r4` compared
+///   as a full word (`cmpl`), so `prof_name` is passed on unchanged.
+///
+/// # Arguments
+/// - `_this`: ignored.
+/// - `prof_name`: the profile name to count, in `r4`.
+///
+/// # Returns
+/// The count.
+///
+/// # Side effects
+/// None; the walk only reads.
+///
+/// # Safety
+/// The actor list must be initialised (it is from boot).
+///
+/// # Confidence
+/// high - two words; the list address is `r13 = 0x8042F680` minus `0x58E0`.
+pub unsafe fn fn_8006cf10(_this: usize, prof_name: u32) -> u32 {
+    platform::call2(0x8016_2C60, 0x8042_9DA0, prof_name)
 }
