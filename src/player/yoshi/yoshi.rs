@@ -94,7 +94,7 @@ pub unsafe fn wm_update_target_state(actor: usize) {
 /// high - the guard and call constant are explicit.
 pub unsafe fn wm_reset_facing_and_notify(actor: usize) {
     if platform::read_u32(actor + 0x1524) == 0 {
-        let facing = platform::read_u8(actor + 0x348);
+        let facing = crate::game::layouts::DActor::at(actor as usize).facing();
         platform::write_u8(actor + 0x1540, facing);
     }
     // observed 0x8014FD80..0x8014FD94: index +0x151C, table 0x80326738 in
@@ -146,7 +146,7 @@ pub unsafe fn wm_reset_facing_and_notify(actor: usize) {
 /// `0x802DCD74` / `0x802DCDC0` are compiler prologue/epilogue, not game calls.
 pub unsafe fn wm_player_init(this: usize) -> usize {
     platform::call1(FUN_800460D0, this as u32);
-    platform::write_u32(this + 0x60, WM_PLAYER_VTABLE as u32);
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, WM_PLAYER_VTABLE as u32);
     platform::call2(FUN_800D6CC0, (this + 0x14D4) as u32, 5);
     platform::write_u32(this + 0x14E0, WM_TABLE_80326C18 as u32);
     platform::write_u32(this + 0x14E4, WM_TABLE_802F_EAF8 as u32);
@@ -182,9 +182,9 @@ pub unsafe fn wm_player_init(this: usize) -> usize {
     platform::write_u32(this + 0x17B4, 0);
     platform::write_u32(this + 0x17B8, 0);
     platform::call2(FUN_800646E0, this as u32, 2);
-    platform::write_u8(this + 0x38E, 4);
-    platform::write_u8(this + 0x36D, 0);
-    platform::write_u32(this + 0xDE8, (this + 0x14D4) as u32);
+    crate::game::layouts::DActor::at(this as usize).set_exec_stop_mask(4);
+    crate::game::layouts::DActor::at(this as usize).set_unk_36d(0);
+    crate::game::layouts::DaPlBase::at(this as usize).set_terrain_query_ptr((this + 0x14D4) as u32);
     let target = platform::read_u32(this + 0x14D8) as usize;
     platform::write_u32(target + 0x20, this as u32);
     platform::call1(FUN_80060F20, this as u32);

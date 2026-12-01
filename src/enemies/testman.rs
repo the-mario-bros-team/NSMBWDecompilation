@@ -103,7 +103,7 @@ pub unsafe fn fn_80b0e970(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31F34)));
     }
     if call1(FN_80169020, (this + 0x584) as u32) != 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,

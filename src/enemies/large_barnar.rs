@@ -36,5 +36,5 @@ pub unsafe fn fn_80ab6f30(actor: usize) {
         0,
     );
     platform::write_u16(actor + 0x994, 0x5A);
-    platform::write_u32(actor + 0x360, 1);
+    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
 }

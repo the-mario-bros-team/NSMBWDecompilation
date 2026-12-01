@@ -51,7 +51,7 @@ pub unsafe fn fn_80ab9030(actor: usize) {
     call2_f64(FN_801680E0, read_f32(crate::platform::rel(0x80B2_FF08)) as f64, (actor + 0x584) as u32);
 
     let value = read_f32(crate::platform::rel(0x80B2_FEE0));
-    write_f32(actor + 0xE8, value);
-    write_f32(actor + 0xEC, value);
-    write_f32(actor + 0xF0, value);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(value);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(value);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(value);
 }

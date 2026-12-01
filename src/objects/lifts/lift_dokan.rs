@@ -35,8 +35,5 @@ pub unsafe fn fn_806c8ad0(actor: usize) {
     abi_call1!(0x800D_7820, actor + 0x408);
     fn_806c87e0(actor);
     let step = (platform::read_f32(actor + 0x468) * platform::read_f32(crate::platform::rel(0x807C_B180))) as i32 as i16;
-    platform::write_u16(
-        actor + 0x102,
-        platform::read_u16(actor + 0x102).wrapping_add(step as u16),
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_add(step as u16)) as i16);
 }

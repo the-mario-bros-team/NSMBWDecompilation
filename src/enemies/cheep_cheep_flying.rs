@@ -35,7 +35,7 @@ pub unsafe fn fn_80b0f760(this: usize) {
     let index = call1(FN_800B2EE0, 3) as usize;
     let speed = read_f32(crate::platform::rel(EN115_DAT_80B31F98) + index * 4);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
-    if crate::game::layouts::DActor::at(this as usize).unk_348() == 1 {
+    if crate::game::layouts::DActor::at(this as usize).facing() == 1 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-speed);
     }
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31FA4)));

@@ -30,9 +30,9 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80a6f8f0(actor: usize) {
     call4_f64(FN_80024E80, read_f64(crate::platform::rel(DAT_80B2DAB0)), actor as u32, crate::platform::rel(STR_JUMP_ST) as u32, 1);
     let neutral = platform::read_u32(crate::platform::rel(DAT_80B2DA80));
-    platform::write_u32(actor + 0xE8, neutral);
-    platform::write_u32(actor + 0xEC, neutral);
-    platform::write_u32(actor + 0xF0, neutral);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(neutral));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(neutral));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(neutral));
 }
 
 // --- 130b.2 `0x80A6FBC0` animation-gated sway ramp --------------------------
@@ -77,7 +77,7 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
     call1(0x8006_CDE0, this as u32);
     call1(0x8009_55F0, this as u32);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let branch = call1_ret_f32(
         platform::read_u32(vtable + 0x2CC) as usize,
         this as u32,

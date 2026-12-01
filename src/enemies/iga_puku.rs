@@ -55,7 +55,7 @@ pub unsafe fn fn_80a82d30(this: usize) {
 
     if platform::read_u32(this + 0x5EC) == 0 {
         if platform::read_u8(this + 0x5D5) == 0 {
-            let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+            let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
             let gate = read_f32(crate::platform::rel(W108_SIDE_SPEEDS) + side * 4);
             let sign = platform::read_u8(W108_SIDE_SIGNS + side) as i8 as f32;
             if read_f32(crate::platform::rel(0x80B2_E3D0)) * gate.abs() < crate::game::layouts::DBaseActor::at(this as usize).speed().x() * sign { // 0.5

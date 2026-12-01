@@ -39,7 +39,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806db0e0(actor: usize) {
     // observed: 0x802DCD68 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_BA7C));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_BA7C));
     abi_call1!(0x8006_9020, actor + 0x394);
     platform::write_u32(actor + 0x3B0, 0);
     // unknown: 0x802DC9A0 builds a callback table (stride 0x40, 3 entries).
@@ -414,7 +414,7 @@ pub unsafe fn fn_806dbb80(this: usize) {
 /// in `r3`.
 pub unsafe fn fn_806dbbd0(this: usize) {
     abi_call1!(crate::platform::rel(0x806D_B6E0), this);
-    platform::write_u16(this + 0x530, (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16));
+    platform::write_u16(this + 0x530, crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
     vmethod0(this + 0x4F0, 0xC);
 }
 
@@ -487,7 +487,7 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
     let index = platform::read_u32(actor + 4) & 0xF;
     let f = index as f32;
 
-    platform::write_u16(actor + 0x104, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
     platform::write_f32(actor + 0x57C, 0.0);
     platform::write_u8(actor + 0x58A, 1);
     platform::write_u16(actor + 0x580, 0);
@@ -518,9 +518,9 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
     // observed: 8.0f is `0x807CB8F4`, 4.0f is `0x807CB8F8`, 4096.0f is
     // `0x807CB8F0`.
     let band = 8.0 * f;
-    platform::write_f32(actor + 0xDC, 4096.0);
-    platform::write_f32(actor + 0xE0, 4096.0);
-    platform::write_f32(actor + 0xE4, 4096.0);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(4096.0);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(4096.0);
+    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(4096.0);
     platform::write_f32(actor + 0x578, band + 4.0);
     platform::write_u8(actor + 0x53A, platform::read_u8(0x8042_9D28));
 
@@ -535,17 +535,17 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
         -(band + 4.0) as f64,
         (actor + 0x4F0) as u32,
         actor as u32,
-        (platform::read_u16(actor + 0x104) as i16) as i32 as u32,
+        ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16) as i32 as u32,
         1,
         platform::read_u8(0x8042_9D28) as u32,
     );
 
     // observed: `2.0 * band + 16.0` is `16.0 * (index + 1)`.
     let width = 16.0 * f + 16.0;
-    platform::write_f32(actor + 0x320, 0.0);
-    platform::write_f32(actor + 0x324, 0.0);
-    platform::write_f32(actor + 0x318, width);
-    platform::write_f32(actor + 0x31C, width);
+    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_x(0.0);
+    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(0.0);
+    crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(width);
+    crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(width);
 
     // observed: `0x8082DC28` is the Disp descriptor, `0x8082DB68` the Hold
     // descriptor; both are built by the class registrar `fn_806dbed0`.
@@ -561,9 +561,9 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
     let offset = -(0.5 * platform::read_f32(actor + 0x574)) + 2.0;
     platform::write_f32(actor + 0x570, offset);
     let position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) + offset,
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + offset,
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
     ]);
     abi_call2!(
         0x800C_0750,

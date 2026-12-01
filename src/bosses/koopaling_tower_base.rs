@@ -273,7 +273,7 @@ pub unsafe fn fn_800a9550(this: usize, other: usize) {
     // `this[0xAC] >= other[0xAC]` (and also for unordered, like `!(a < b)`).
     let not_less = u8::from(!(crate::game::layouts::DBaseActor::at(this as usize).pos().x() < read_f32(other + 0xAC)));
 
-    let this_vtable = read_u32(this + 0x60) as usize;
+    let this_vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(this_vtable + 0x98) as usize, this as u32);
 
     platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
@@ -330,16 +330,16 @@ pub unsafe fn fn_800a9550(this: usize, other: usize) {
     let kind_ptr_2 = platform::call1(read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
     let kind_byte = read_u8(kind_ptr_2);
 
-    write_f32(this + 0x414, f32::from_bits(w18));
-    write_f32(this + 0x418, f32::from_bits(w04));
-    write_f32(this + 0x41C, f32::from_bits(w08));
-    write_f32(this + 0x420, f32::from_bits(w0C));
-    write_u32(this + 0x424, w10);
-    write_u32(this + 0x428, w14);
-    write_u32(this + 0x42C, w18);
-    write_u8(this + 0x430, not_less);
-    write_u8(this + 0x431, kind_byte);
-    write_u8(this + 0x432, 1);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(w18));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(w04));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(w08));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(w0C));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(w10);
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(w14);
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(w18);
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(not_less);
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(kind_byte);
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -431,7 +431,7 @@ pub unsafe fn fn_800aa400(this: usize) {
 /// literal.
 pub unsafe fn fn_800aa6a0(this: usize, target: usize) {
     if target != 0 {
-        let vtable = read_u32(this + 0x60) as usize;
+        let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         platform::call1(read_u32(vtable + 0x484) as usize, this as u32);
         let mut scratch = crate::platform::GuestLocal::new( [0f32; 3]);
         platform::call2(
@@ -571,7 +571,7 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
             1,
         );
     }
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
     platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
     let vtable = read_u32(other + 0x60) as usize;
@@ -595,7 +595,7 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
         // observed: `r3` still holds the `0x80162D00` result.
         platform::call1(0x8016_2510, active);
     }
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call2(
         read_u32(vtable + 0xD4) as usize,
         this as u32,
@@ -656,7 +656,7 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
 /// high - the conversion idiom, the table, the per-variant limit and both
 /// comparison directions are literal.
 pub unsafe fn fn_800aa090(scale: f32, this: usize) -> u32 {
-    let variant = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let variant = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let side = read_u8(W69_SIDE_TABLE + variant) as i8;
     let biased = 0x4330_0000u64 << 32 | ((side as i32 as u32) ^ 0x8000_0000) as u64;
     let side_f = (f64::from_bits(biased) - read_f64(W224B_D_2P52_2P31)) as f32;
@@ -766,7 +766,7 @@ pub unsafe fn fn_800aa770(this: usize) {
 pub unsafe fn fn_800a9fc0(this: usize) -> f32 {
     // observed: `lwz r12,0x60(r3)` / `lwz r12,0x4e0(r12)` / `bcctr`
     // (`0x800A9FE4..0x800A9FF0`), result in `f1`.
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let scale = call1_f32(read_u32(vtable + 0x4E0) as usize, this as u32);
     let mut result = read_f32(W224_F_RESULT_DEFAULT_C);
 
@@ -783,7 +783,7 @@ pub unsafe fn fn_800a9fc0(this: usize) -> f32 {
         // `lfs r3,0x840(r3)`, `fadds`, `fsubs`, `fabs`, `frsp`
         // (`0x800AA014..0x800AA03C`).
         let clock = call0_f32(FN_800B30C0_C);
-        let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let gap = (read_f32(this + 0x840 + index * 4) + clock - crate::game::layouts::DBaseActor::at(this as usize).pos().x()).abs();
         // observed: `fcmpu cr0,f1,f0` + `bc 4,0,0x800AA050` - the divide runs
         // when the gap is *not* less than the 16.0f threshold.
@@ -881,7 +881,7 @@ pub unsafe fn fn_800aa220(this: usize, record: usize) {
 /// high - the `lwz r12,0x60(r3)` / `lwz r12,0x4d8(r12)` / `bcctr` chain keeps
 /// `r3 = this`, and the `li r0,0` / `sth r0,0x100(r31)` pair is literal.
 pub unsafe fn fn_800aa4f0(this: usize) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x4D8) as usize, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
 }
@@ -954,7 +954,7 @@ pub unsafe fn fn_800a99d0(this: usize) {
             1,
         );
     }
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
     platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
     w224d_call2_f64_ptr3_D(
@@ -974,7 +974,7 @@ pub unsafe fn fn_800a99d0(this: usize) {
     if found != 0 {
         platform::call1(FN_80162510_D, found);
     }
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call2(
         read_u32(vtable + 0xD4) as usize,
         this as u32,
@@ -1109,9 +1109,9 @@ pub unsafe fn fn_800aa150(this: usize) {
 /// # Confidence
 /// high - slot, table, sign extensions and the helper call are literal.
 pub unsafe fn fn_800aa620(this: usize, step: u32) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let speed = platform::call1(read_u32(vtable + 0x520) as usize, this as u32) as i32;
-    let direction = read_u8(W69_SIDE_TABLE + crate::game::layouts::DActor::at(this as usize).unk_348() as usize) as i8 as i32;
+    let direction = read_u8(W69_SIDE_TABLE + crate::game::layouts::DActor::at(this as usize).facing() as usize) as i8 as i32;
     let target = (direction * speed) as i16 as i32;
     platform::call3(
         FN_8015F4F0_F,
@@ -1228,10 +1228,10 @@ pub unsafe fn fn_800aa2a0(this: usize) -> u32 {
 /// # Confidence
 /// high - two indirections and one store, all literal.
 pub unsafe fn fn_800aa480(this: usize) {
-    let release_vtable = read_u32(this + 0x60) as usize;
+    let release_vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let release = read_u32(release_vtable + 0x4DC) as usize;
     platform::call1(release, this as u32);
-    let finish_vtable = read_u32(this + 0x60) as usize;
+    let finish_vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let finish = read_u32(finish_vtable + 0x540) as usize;
     platform::call1(finish, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
@@ -1883,7 +1883,7 @@ pub unsafe fn fn_800abc30(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(u8::from(fn_80096240(this as u32, this + 0xAC)));
+    crate::game::layouts::DActor::at(this as usize).set_facing(u8::from(fn_80096240(this as u32, this + 0xAC)));
 }
 
 // ---------------------------------------------------------------------------
@@ -1980,9 +1980,9 @@ pub unsafe fn fn_800abfd0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x530) as usize, this as u32);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x560) as usize, this as u32);
 }
 
@@ -2157,7 +2157,7 @@ pub unsafe fn fn_800acf20(this: usize) {
             (this + 0x644) as u32,
         );
     }
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
     platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(W225E_F_M0275));
@@ -2255,7 +2255,7 @@ pub unsafe fn fn_800ad090(this: usize) {
             (this + 0x644) as u32,
         );
     }
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let _ = platform::call1(read_u32(vtable + 0x98) as usize, this as u32);
     let _ = platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(W225F_F_M0275_F));
@@ -2364,21 +2364,21 @@ pub unsafe fn fn_800adb00(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(W224D_F_ZERO));
     }
     let rising = !(crate::game::layouts::DBaseActor::at(this as usize).speed().x() >= read_f32(W224D_F_ZERO));
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(rising as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(rising as u8);
     let count = read_u32(this + 0xAC8);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(read_u16(this + 0xAC0))) as i16);
     let mut step = 0u32;
     if count > 1 {
-        let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let signed = read_u16(W225F_SIGN_STEP_F + index * 2) as i16 as i32;
         step = (signed.wrapping_neg() as i16 as i32) as u32;
     }
     let _ = platform::call3(FN_8015F4F0_F, (this + 0x104) as u32, step, 0x80);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let _ = platform::call1(read_u32(vtable + 0x570) as usize, this as u32);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let _ = platform::call1(read_u32(vtable + 0x544) as usize, this as u32);
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let _ = platform::call1(read_u32(vtable + 0x548) as usize, this as u32);
     let threshold = read_f32(this + 0xAC4);
     let current = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
@@ -2392,14 +2392,14 @@ pub unsafe fn fn_800adb00(this: usize) {
         } else {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W224D_F_ZERO));
             let probe = platform::call2(FN_80096240_F, this as u32, (this + 0xAC) as u32);
-            crate::game::layouts::DActor::at(this as usize).set_unk_348(probe as u8);
-            let vtable = read_u32(this + 0x60) as usize;
+            crate::game::layouts::DActor::at(this as usize).set_facing(probe as u8);
+            let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             let speed = platform::call1(read_u32(vtable + 0x520) as usize, this as u32) as i32;
             let direction =
-                read_u8(W69_SIDE_TABLE + crate::game::layouts::DActor::at(this as usize).unk_348() as usize) as i8 as i32;
+                read_u8(W69_SIDE_TABLE + crate::game::layouts::DActor::at(this as usize).facing() as usize) as i8 as i32;
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((direction.wrapping_mul(speed) as i16 as u16) as i16);
-            let vtable = read_u32(this + 0x60) as usize;
+            let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             let _ = platform::call2(
                 read_u32(vtable + 0xD4) as usize,
                 this as u32,

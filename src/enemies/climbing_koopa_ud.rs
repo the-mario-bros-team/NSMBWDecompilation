@@ -32,7 +32,7 @@ pub unsafe fn fn_80acecb0(this: usize) {
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
     if call1(EN114_FN_80169020, (this + 0x588) as u32) != 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -69,13 +69,13 @@ pub unsafe fn fn_80acea40(this: usize) {
     w131_vt(this + 0x548, 0x1C);
     let _ = call1(W134_FN_8006CD40, this as u32);
 
-    if crate::game::layouts::DActor::at(this as usize).unk_348() == 0 {
+    if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
         if call2(W134_FN_8006EF40, (this + 0x1EC) as u32, 0) != 0 {
             // observed: `d008000`-style flip - the speed, the height and both
             // side bytes change together.
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-crate::game::layouts::DBaseActor::at(this as usize).speed().y());
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y());
-            crate::game::layouts::DActor::at(this as usize).set_unk_348(1);
+            crate::game::layouts::DActor::at(this as usize).set_facing(1);
             platform::write_u8(this + 0x5F8, 1);
             platform::write_u8(this + 0x5BC, platform::read_u32(crate::platform::rel(W134_DAT_80B30784)) as u8);
         } else if call2(W134_FN_80035BB0, this as u32, crate::platform::rel(W134_BSS_80B76250)) == 0xFFFF_FFFF {
@@ -84,7 +84,7 @@ pub unsafe fn fn_80acea40(this: usize) {
     } else if call2(W134_FN_80035BB0, this as u32, crate::platform::rel(W134_BSS_80B76258)) == 0xFFFF_FFFF {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-crate::game::layouts::DBaseActor::at(this as usize).speed().y());
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y());
-        crate::game::layouts::DActor::at(this as usize).set_unk_348(0);
+        crate::game::layouts::DActor::at(this as usize).set_facing(0);
         platform::write_u8(this + 0x5F8, 0);
         platform::write_u8(this + 0x5BC, platform::read_u32(crate::platform::rel(W134_DAT_80B30780)) as u8);
     }
@@ -134,13 +134,13 @@ pub unsafe fn fn_80aceb70(this: usize) {
         1,
     );
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348();
+    let side = crate::game::layouts::DActor::at(this as usize).facing();
     let other = platform::read_u8(this + 0x391);
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     let flag = platform::read_u8(W134_TABLE_8042BB18 + (other ^ 1) as usize);
 
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W134_DAT_80B307A8)));
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(side ^ 1);
+    crate::game::layouts::DActor::at(this as usize).set_facing(side ^ 1);
     platform::write_u8(this + 0x391, other ^ 1);
     write_f32(this + 0x5F4, y);
     platform::write_u8(this + 0x1E7, flag);
@@ -236,7 +236,7 @@ pub unsafe fn fn_80ace900(this: usize) {
         return;
     }
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let table_word = platform::read_u32(crate::platform::rel(W134_DAT_80B30780) + side * 4);
     let _ = call4_f64(
         crate::platform::rel(W134_FN_80ACE690),
@@ -296,17 +296,17 @@ pub unsafe fn fn_80acee40(this: usize) {
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
 
-    let facing = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let facing = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let slot = platform::read_u8(this + 0x391) as usize;
     let mut step = read_i16(W145_TABLE_8042C1A8 + facing * 2) as i32
         * platform::read_u8(W145_TABLE_8042C1A0 + slot) as i8 as i32;
 
     let limit = read_i16(W145_TABLE_8042B540 + slot * 2) as i32;
-    if read_i16(this + 0x102) as i32 != limit {
+    if crate::game::layouts::DBaseActor::at(this as usize).angle().y() as i32 != limit {
         if platform::read_u32(this + 0x5F0) == 1 {
             step = ((step as u32).wrapping_shl(1) as u16 as i16) as i32;
         }
-        let angle = (read_i16(this + 0x102) as i32).wrapping_add(step);
+        let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as i32).wrapping_add(step);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((angle as u16) as i16);
         let angle = angle as i16 as i32;
         if angle == 0x4000 || angle == -0x4000 {

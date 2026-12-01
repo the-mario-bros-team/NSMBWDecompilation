@@ -40,23 +40,14 @@ use crate::game::bases::*;
 pub unsafe fn fn_8068fa60(actor: usize) {
     if platform::read_i32(actor + 0x41C) < 1 {
         let zero = platform::read_u32(crate::platform::rel(0x807C_9CDC));
-        platform::write_u32(actor + 0xDC, zero);
-        platform::write_u32(actor + 0xE0, zero);
-        platform::write_u32(actor + 0xE4, zero);
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(zero));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(zero));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(zero));
     } else {
         platform::write_i32(actor + 0x41C, platform::read_i32(actor + 0x41C) - 1);
-        platform::write_f32(
-            actor + 0xDC,
-            platform::read_f32(actor + 0xDC) + platform::read_f32(actor + 0x410),
-        );
-        platform::write_f32(
-            actor + 0xE0,
-            platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x414),
-        );
-        platform::write_f32(
-            actor + 0xE4,
-            platform::read_f32(actor + 0xE4) + platform::read_f32(actor + 0x418),
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(crate::game::layouts::DBaseActor::at(actor as usize).scale().x() + platform::read_f32(actor + 0x410));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + platform::read_f32(actor + 0x414));
+        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(crate::game::layouts::DBaseActor::at(actor as usize).scale().z() + platform::read_f32(actor + 0x418));
     }
 
     let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x450)) as usize;
@@ -104,24 +95,21 @@ pub unsafe fn fn_8068fa60(actor: usize) {
 /// high - every store and the indexed table read are literal; the constants
 /// were read from the image.
 pub unsafe fn fn_8068fb80(actor: usize) {
-    let player = platform::read_u8(actor + 0x348) as usize;
-    platform::write_f32(actor + 0xE8, platform::read_f32(crate::platform::rel(0x807C_9CE0) + player * 4));
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_9CE8)));
-    platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(0x807C_9C8C)));
-    platform::write_u32(actor + 0xF4, platform::read_u32(crate::platform::rel(0x807C_9C8C)));
-    platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_9CB4)));
-    platform::write_u32(actor + 0xFC, platform::read_u32(crate::platform::rel(0x807C_9C8C)));
-    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x807C_9CEC)));
+    let player = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_9CE0) + player * 4));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9CE8))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9C8C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9C8C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9CB4))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9C8C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9CEC))));
 
     abi_call1!(0x8008_C330, actor + 0x148);
 
     let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x450)) as usize;
     if target != 0 {
-        platform::write_f32(
-            actor + 0xE8,
-            platform::read_f32(actor + 0xE8)
-                + platform::read_f32(crate::platform::rel(0x807C_9CF0)) * platform::read_f32(target + 0xC4),
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(crate::game::layouts::DBaseActor::at(actor as usize).speed().x()
+                + platform::read_f32(crate::platform::rel(0x807C_9CF0)) * platform::read_f32(target + 0xC4));
     }
 
     platform::write_u16(actor + 0x428, 0);
@@ -154,7 +142,7 @@ pub unsafe fn fn_8068fb80(actor: usize) {
 /// medium - the angles, the effect id and the point builder are literal; the
 /// export prints `0x8006CDE0` without arguments, inferred to receive the actor.
 pub unsafe fn fn_8068fc40(actor: usize) {
-    platform::write_u16(actor + 0x100, platform::read_u16(actor + 0x100).wrapping_add(0xA00));
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(0xA00)) as i16);
     platform::write_u16(actor + 0x428, platform::read_u16(actor + 0x428).wrapping_add(0x800));
 
     abi_call1!(0x8006_CDE0, actor);

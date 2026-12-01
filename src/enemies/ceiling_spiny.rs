@@ -62,7 +62,7 @@ pub unsafe fn fn_80af9290(this: usize) {
         );
     }
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(EN88_TBL_80B31570) + side * 2)) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0x8000 as u16) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(EN88_TBL_8042B6B0 + side * 4)));
@@ -131,7 +131,7 @@ pub unsafe fn fn_80af93c0(this: usize) {
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN88_FLOAT_80B3158C))));
                 switch_state(this, crate::platform::rel(EN88_WORD_80B77CF0));
             } else {
-                let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+                let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
                 let mut point = crate::platform::GuestLocal::new( [
                     crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(EN88_TBL_80B315A8) + side * 4),
                     crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN88_FLOAT_80B315B4)),
@@ -186,10 +186,10 @@ pub unsafe fn fn_80af95d0(this: usize) {
     call1(FN_80096F60, this as u32);
     call2(FN_8006EF40, (this + 0x1EC) as u32, platform::read_u32(this + 0x274));
     call1(FN_80097050, this as u32);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let finished = call1(platform::read_u32(vtable + 0x2E4) as usize, this as u32);
     if finished != 0 {
-        let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(EN88_TBL_8042B6B0 + side * 4)));
         switch_state(this, crate::platform::rel(EN88_WORD_80B77CB0));
     }

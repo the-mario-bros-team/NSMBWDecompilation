@@ -35,9 +35,9 @@ use crate::game::bases::*;
 /// high - every store and constructor call is explicit.
 pub unsafe fn fn_806d15a0(actor: usize) -> usize {
     abi_call1!(0x8006_6FC0, actor);
-    platform::write_u32(actor + 0x60, 0x8030_73C0);
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, 0x8030_73C0);
     abi_call1!(0x800D_B130, actor + 0x3D0);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_AA14));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_AA14));
     platform::write_u32(actor + 0x454, crate::platform::rel(0x807F_AAF8));
     platform::write_u32(actor + 0x458, actor as u32);
     abi_call1!(0x8006_9020, actor + 0x460);
@@ -110,12 +110,12 @@ pub unsafe fn fn_806d1a90(actor: usize) {
     let matrix = actor + 0x7C;
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
         matrix as u32,
     );
-    let mut yaw = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    let mut yaw = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, matrix, yaw.as_mut_ptr() as u32);
     abi_call2!(0x8016_A170, actor + 0x480, matrix);
     abi_call2!(0x8016_A150, actor + 0x480, actor + 0xDC);
@@ -263,8 +263,8 @@ pub unsafe fn fn_806d1b10(actor: usize) {
 /// high - the string, position fields and spawn call are explicit.
 pub unsafe fn fn_806d1cd0(actor: usize) {
     let position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits(),
         platform::read_u32(crate::platform::rel(0x807C_B538)),
     ]);
     abi_call5!(

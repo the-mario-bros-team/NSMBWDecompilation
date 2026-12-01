@@ -43,7 +43,7 @@ pub unsafe fn fn_800281c0(this: usize) -> usize {
     // observed: the callee reads `this` from `r3`, so it is passed explicitly
     // even though Ghidra types `0x80094E80` as taking no argument.
     platform::call1(FN_80094E80, p32(this));
-    platform::write_u32(this + 0x60, VT_DOKAN_FIRE_BASE_60);
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, VT_DOKAN_FIRE_BASE_60);
     platform::call1(FN_80069020, p32(this + 0x524));
     platform::write_u32(this + 0x540, 0);
     platform::call1(FN_80169CD0, p32(this + 0x544));
@@ -52,7 +52,7 @@ pub unsafe fn fn_800281c0(this: usize) -> usize {
     platform::call1(FN_8008C200, p32(this + 0x600));
     platform::write_u32(this + 0x6D8, VT_DOKAN_FIRE_6D8);
     platform::write_u32(this + 0x6DC, p32(this));
-    platform::write_u32(this + 0x60, VT_DOKAN_FIRE_BASE_60_FINAL);
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, VT_DOKAN_FIRE_BASE_60_FINAL);
     platform::call1(FN_80168D10, p32(this + 0x6E0));
     platform::write_u32(this + 0x6E0, VT_DOKAN_FIRE_MODEL);
     platform::write_u32(this + 0x718, VT_DOKAN_FIRE_718_FIRST);
@@ -660,7 +660,7 @@ pub unsafe fn fn_800295a0(this: usize, index: i32) -> u32 {
 /// and the vector copy are literal.
 pub unsafe fn fn_80029600(this: usize) {
     let packed = platform::read_u32(this + 0x6A8)
-        | ((crate::game::layouts::DActor::at(this as usize).unk_348() as u32) << 8)
+        | ((crate::game::layouts::DActor::at(this as usize).facing() as u32) << 8)
         | (platform::read_u32(this + 0x748) << 4);
     let mut position = crate::platform::GuestLocal::new([
         platform::read_f32(this + 0x5DC),

@@ -266,7 +266,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_AB48)));
     // observed: `addi -0x4000` + `clrlwi 16` + `cmplwi 0x7fff` + `cntlzw` is the
     // halfword test `(u16)(half - 0x4000) <= 0x7FFF`.
-    crate::game::layouts::DActor::at(this as usize).set_unk_348((half.wrapping_sub(0x4000) <= 0x7FFF) as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing((half.wrapping_sub(0x4000) <= 0x7FFF) as u8);
 
     // Block U - one 0xA4-byte record per `+0x53C` entry, with the weight table at
     // `0x807CAB84` (0.75, 0.70, 0.42, 0.28, 0.20) scaled by 10.0.
@@ -556,7 +556,7 @@ pub unsafe fn fn_806b8380(this: usize) {
     if wall != 0 {
         let old = crate::game::layouts::DBaseActor::at(this as usize).speed().x();
         let next = platform::read_f32(this + 0x1008) + platform::read_f32(crate::platform::rel(0x807C_ABB8));
-        crate::game::layouts::DActor::at(this as usize).set_unk_348(crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1);
+        crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-old);
         platform::write_f32(this + 0x1008, next);
         let mut offset = platform::read_f32(this + 0xCF8);

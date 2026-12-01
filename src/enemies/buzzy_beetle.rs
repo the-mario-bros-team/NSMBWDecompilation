@@ -74,7 +74,7 @@ pub unsafe fn fn_80ac5650(this: usize) {
         );
     }
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN84_TBL_80B303E0) + side * 4)));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(EN84_TBL_8042C1A4 + side * 2)) as i16);
     platform::write_u32(this + 0x77C, 1);
@@ -121,8 +121,8 @@ pub unsafe fn fn_80ac57e0(this: usize) {
     if contact == 0 {
         if previous != 0 && platform::read_u8(this + 0x45D) == 0 {
             if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= read_f32(crate::platform::rel(EN84_FLOAT_80B303F4)) {
-                let raised = read_f32(this + 0x44C) + crate::game::layouts::DActor::at(this as usize).unk_310().x();
-                write_f32(this + 0x44C, raised);
+                let raised = crate::game::layouts::DEn::at(this as usize).unk_44c().x() + crate::game::layouts::DActor::at(this as usize).unk_310().x();
+                crate::game::layouts::DEn::at(this as usize).unk_44c().set_x(raised);
             }
         }
     } else if call1(EN84_FN_8006A200, 1) == 0 {
@@ -142,7 +142,7 @@ pub unsafe fn fn_80ac57e0(this: usize) {
         }
     }
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as u32;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
     if (platform::read_u32(this + 0x274) & (0x15u32 << side)) != 0 || fn_80ac5220(this) != 0 {
         switch_state(this, crate::platform::rel(EN84_DAT_80B75C30));
     }
@@ -190,7 +190,7 @@ pub unsafe fn fn_80ac5960(this: usize) {
         (this + 0x83C) as u32,
     );
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN84_TBL_80B303E0) + side * 4)));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(EN84_TBL_80B303DC) + side * 2)) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(EN84_FLOAT_80B303F4))));
@@ -247,7 +247,7 @@ pub unsafe fn fn_80ac5a30(this: usize) {
     } else {
         platform::write_u32(this + 0x874, 1);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN84_FLOAT_80B303F4))));
-        let side = crate::game::layouts::DActor::at(this as usize).unk_348() as u32;
+        let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
         if (mask & (0x15u32 << side)) == 0 {
             if other != 0 && probe[0].abs() < read_f32(crate::platform::rel(EN84_FLOAT_80B3043C)) {
                 fn_80ac4c40(this, other);
@@ -302,7 +302,7 @@ pub unsafe fn fn_80ac5bc0(this: usize) {
         }
     }
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     if call1(platform::read_u32(vtable + 0x2E4) as usize, this as u32) != 0 {
         let owner_vtable = platform::read_u32(this + 0x394) as usize;
         let get_object = platform::read_u32(owner_vtable + 0x2C) as usize;
@@ -347,7 +347,7 @@ pub unsafe fn fn_80ac5d00(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN84_FLOAT_80B303F4)));
     }
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     if call1(platform::read_u32(vtable + 0x2E4) as usize, this as u32) != 0 {
         let owner_vtable = platform::read_u32(this + 0x394) as usize;
         let get_object = platform::read_u32(owner_vtable + 0x2C) as usize;

@@ -35,7 +35,7 @@ pub unsafe fn fn_80a45780(this: usize) {
         fn_80a456b0(this, found);
         fn_80a456c0(this);
         let set_state =
-            platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+            platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
         call2(set_state, this as u32, EN59_STATE_80353930);
     }
 }

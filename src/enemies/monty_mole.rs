@@ -295,7 +295,7 @@ pub unsafe fn fn_80a37830(this: usize) {
 
             let position = call1(crate::platform::rel(W129_FN_80A37DE0), this as u32) as usize;
             let anchor = read_f32(position);
-            let mut distance = if crate::game::layouts::DActor::at(this as usize).unk_348() == 0 {
+            let mut distance = if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
                 let raw = -((crate::game::layouts::DBaseActor::at(this as usize).pos().x()) - (anchor - offset));
                 if raw > 0.0 {
                     -raw
@@ -391,10 +391,10 @@ pub unsafe fn fn_80a37830(this: usize) {
         }
         4 => {
             // 0x80A37C0C: re-probe the facing side; a change starts state 5.
-            let old = crate::game::layouts::DActor::at(this as usize).unk_348();
+            let old = crate::game::layouts::DActor::at(this as usize).facing();
             platform::write_u8(this + 0x86C, old);
             let side = call2(W129_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
-            crate::game::layouts::DActor::at(this as usize).set_unk_348(side);
+            crate::game::layouts::DActor::at(this as usize).set_facing(side);
             crate::game::layouts::DActor::at(this as usize).set_unk_360(if side == old { 6 } else { 5 });
         }
         5 => {
@@ -405,7 +405,7 @@ pub unsafe fn fn_80a37830(this: usize) {
         }
         6 => {
             // 0x80A37C68: hand the 0x80B70498 token to the class vtable.
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             let _ = call2(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this as u32,
@@ -546,7 +546,7 @@ pub unsafe fn fn_80a36c10(this: usize) {
             if (next as i32) > 0 {
                 return;
             }
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             let _ = call2(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this as u32,
@@ -676,7 +676,7 @@ pub unsafe fn fn_80a370d0(this: usize) {
                     this as u32,
                     (this + 0xAC) as u32,
                 ) & 0xFF) as u8;
-                crate::game::layouts::DActor::at(this as usize).set_unk_348(side);
+                crate::game::layouts::DActor::at(this as usize).set_facing(side);
                 crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
             }
         }
@@ -745,10 +745,10 @@ pub unsafe fn fn_80a37700(this: usize) {
     // observed: the case order is a compare chain, not a jump table.
     match crate::game::layouts::DActor::at(this as usize).unk_360() {
         1 => {
-            let previous = crate::game::layouts::DActor::at(this as usize).unk_348();
+            let previous = crate::game::layouts::DActor::at(this as usize).facing();
             platform::write_u8(this + 0x86C, previous);
             let current = call2(W132_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
-            crate::game::layouts::DActor::at(this as usize).set_unk_348(current);
+            crate::game::layouts::DActor::at(this as usize).set_facing(current);
             crate::game::layouts::DActor::at(this as usize).set_unk_360(if current == previous { 3 } else { 2 });
         }
         2 => {
@@ -872,7 +872,7 @@ pub unsafe fn fn_80a37460(this: usize) {
     );
 
     // observed: `lbz` + `beq` picks `-3.0` on side 1 and `3.0` on side 0.
-    let dx = if crate::game::layouts::DActor::at(this as usize).unk_348() != 0 {
+    let dx = if crate::game::layouts::DActor::at(this as usize).facing() != 0 {
         read_f32(crate::platform::rel(W134_DAT_80B2C1D0))
     } else {
         read_f32(crate::platform::rel(W134_DAT_80B2C1D4))

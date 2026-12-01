@@ -37,7 +37,7 @@ pub unsafe fn fn_80ad8a60(this: usize) {
     let target = fn_80ad8790(this);
     if target != 0 {
         fn_80ad8820(this, target);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,

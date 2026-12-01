@@ -52,16 +52,16 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
         call1(W123_FN_8006CD40, actor as u32);
 
         if call2_f64(crate::platform::rel(W123_FN_80A2EB40), read_f32(crate::platform::rel(W123_FLOAT_80B2BCF4)) as f64, actor as u32) != 0 {
-            let delta = (read_f32(actor + 0xB5C) - read_f32(actor + 0xB0)).abs() as u32;
+            let delta = (read_f32(actor + 0xB5C) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y()).abs() as u32;
             let index = ((((delta >> 4) & 0xFFF) + 1) * 4) & 0x7C;
             let speed = read_f32(crate::platform::rel(W123_TBL_80B2BC90) + index as usize);
             // observed: the table stores f32 values; sub-8.0 entries are
             // truncated to a halfword timer as well as the 8.0 speed seed.
             let truncated = speed as u32;
             if read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) <= speed {
-                write_f32(actor + 0xEC, speed);
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
             } else {
-                platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BC60)));
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BC60))));
                 platform::write_u16(actor + 0xB74, truncated as u16);
             }
 
@@ -78,7 +78,7 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
             platform::write_u32(actor + 0x178, platform::read_u32(actor + 0x178) & !0x47);
             platform::write_u16(actor + 0xB70, 1);
         }
-        if read_f32(actor + 0xEC) < read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) {
+        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) {
             platform::write_u32(actor + 0xB64, 1);
         }
         call1(crate::platform::rel(W123_FN_80A2EA60), actor as u32);
@@ -135,9 +135,9 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
 /// visible argument or role in the export.
 pub unsafe fn fn_80a2f170(actor: usize) {
     call0(W123_FN_800A16A0);
-    if read_f32(actor + 0xE8) <= read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) {
-        platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BCF8)));
+    if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() <= read_f32(crate::platform::rel(W123_FLOAT_80B2BC58)) {
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BCF8))));
     } else {
-        platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BC50)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BC50))));
     }
 }

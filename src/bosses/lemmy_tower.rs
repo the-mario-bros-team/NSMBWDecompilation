@@ -66,11 +66,11 @@ pub unsafe fn fn_80c396e0(actor: usize) {
     }
 
     let speed = platform::read_u32(crate::platform::rel(0x80C5_859C));
-    let facing = platform::read_f32(actor + 0xE84) < platform::read_f32(actor + 0xAC);
-    platform::write_u8(actor + 0x348, facing as u8);
-    platform::write_u32(actor + 0xE8, speed);
-    platform::write_u32(actor + 0xEC, speed);
-    platform::write_u32(actor + 0xF0, speed);
+    let facing = platform::read_f32(actor + 0xE84) < crate::game::layouts::DBaseActor::at(actor as usize).pos().x();
+    crate::game::layouts::DActor::at(actor as usize).set_facing(facing as u8);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(speed));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(speed));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(speed));
     platform::write_u16(actor + 0x500, platform::read_u16(crate::platform::rel(0x80C6_62BC)));
 }
 
@@ -126,8 +126,8 @@ pub unsafe fn fn_80c39eb0(actor: usize) {
     }
 
     platform::write_u16(actor + 0x500, 10);
-    platform::write_u32(actor + 0xF4, platform::read_u32(crate::platform::rel(0x80C5_859C)));
-    platform::write_u32(actor + 0x360, 1);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_859C))));
+    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
 }
 
 /// State entry with a conditional clip rebind that starts the `+0x520`
@@ -244,17 +244,17 @@ pub unsafe fn fn_80c399b0(actor: usize) {
     }
 
     let zero = platform::read_f32(crate::platform::rel(0x80C5_859C));
-    let side = platform::read_u8(0x8042_C1A0 + platform::read_u8(actor + 0x348) as usize) as i8;
-    platform::write_f32(actor + 0xE8, zero);
-    platform::write_f32(actor + 0xEC, zero);
-    platform::write_f32(actor + 0xF0, zero);
+    let side = platform::read_u8(0x8042_C1A0 + crate::game::layouts::DActor::at(actor as usize).facing() as usize) as i8;
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
     let impulse = int_to_double(
         side as i32 as u32,
         read_f64(crate::platform::rel(0x80C5_85E0)),
     ) as f32;
-    platform::write_f32(actor + 0xF4, impulse * factor);
-    platform::write_f32(actor + 0x11C, platform::read_f32(crate::platform::rel(0x80C6_62C0)));
-    platform::write_f32(actor + 0xEC, zero);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(impulse * factor);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(platform::read_f32(crate::platform::rel(0x80C6_62C0)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
 }
 
 /// Tail-branches to the `main.dol` helper `0x800AE500`.

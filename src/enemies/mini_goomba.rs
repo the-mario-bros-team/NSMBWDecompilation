@@ -29,10 +29,10 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the side test, the negation and the four stores are literal.
 pub unsafe fn fn_80a0e190(actor: usize) {
-    if platform::read_u8(actor + 0x348) == 0 {
-        platform::write_f32(actor + 0xE8, read_f32(crate::platform::rel(EN112_DAT_80B34DC0)));
+    if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(EN112_DAT_80B34DC0)));
     } else {
-        platform::write_f32(actor + 0xE8, -read_f32(crate::platform::rel(EN112_DAT_80B34DC0)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-read_f32(crate::platform::rel(EN112_DAT_80B34DC0)));
     }
     call2_f64(
         EN112_FN_801680E0,
@@ -74,11 +74,11 @@ pub unsafe fn fn_80a0e220(actor: usize) {
     call1(EN112_FN_800955F0, actor as u32);
 
     if call1(EN112_FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        platform::write_u32(actor + 0xEC, crate::platform::rel(EN112_DAT_80B2AD18));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(crate::platform::rel(EN112_DAT_80B2AD18)));
         if platform::read_u32(actor + 0x60C) != 0 {
             let side = call2(EN112_FN_80096240, actor as u32, (actor + 0xAC) as u32);
             platform::write_u32(actor + 0x60C, 0);
-            if platform::read_u8(actor + 0x348) as u32 != side {
+            if crate::game::layouts::DActor::at(actor as usize).facing() as u32 != side {
                 switch_state(actor, crate::platform::rel(EN112_STATE_80B6EE58));
                 return;
             }
@@ -87,9 +87,9 @@ pub unsafe fn fn_80a0e220(actor: usize) {
             let count = platform::read_i32(actor + 0x5F0) + 1;
             platform::write_i32(actor + 0x5F0, count);
             if count < 3 {
-                platform::write_u32(actor + 0xEC, crate::platform::rel(EN112_DAT_80B34DC4));
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(crate::platform::rel(EN112_DAT_80B34DC4)));
             } else {
-                platform::write_u32(actor + 0xEC, crate::platform::rel(EN112_DAT_80B34DC8));
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(crate::platform::rel(EN112_DAT_80B34DC8)));
                 platform::write_u32(actor + 0x5F0, 0);
                 platform::write_u16(actor + 0x500, 0x3C);
                 platform::write_u32(actor + 0x60C, 1);
@@ -284,7 +284,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
     }
 
     // 2. orbit around the player.
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((read_i16(this + 0x102).wrapping_add(0x400) as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(0x400) as u16) as i16);
     let orbit = read_i16(this + 0x612).wrapping_add(0x400);
     platform::write_u16(this + 0x612, orbit as u16);
     let a = w142_qr3_u16(this + 0x612) * read_f32(crate::platform::rel(W142_F32_80B2AD64));
@@ -357,7 +357,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
     }
 
     // 5. side byte, pose push and release.
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(if crate::game::layouts::DBaseActor::at(this as usize).pos().x() >= px { 0 } else { 1 });
+    crate::game::layouts::DActor::at(this as usize).set_facing(if crate::game::layouts::DBaseActor::at(this as usize).pos().x() >= px { 0 } else { 1 });
     fn_80a0dcc0(this, player);
     if flags == 2 {
         let anim = call2(

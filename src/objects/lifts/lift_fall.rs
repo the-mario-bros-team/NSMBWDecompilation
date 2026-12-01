@@ -132,23 +132,17 @@ pub unsafe fn fn_806ca300(actor: usize) {
     if counter % 3 == 0 {
         let x_amp = platform::read_f32(crate::platform::rel(0x807F_996C)) as f64;
         let jitter = call0_f32(0x800B_2F50) as f64;
-        platform::write_f32(
-            actor + 0xAC,
-            platform::read_f32(actor + 0x584) + (x_amp * jitter) as f32,
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(platform::read_f32(actor + 0x584) + (x_amp * jitter) as f32);
 
         let y_amp = platform::read_f32(crate::platform::rel(0x807F_9970)) as f64;
         let jitter = call0_f32(0x800B_2F50) as f64;
-        platform::write_f32(
-            actor + 0xB0,
-            platform::read_f32(actor + 0x588) + (y_amp * jitter) as f32,
-        );
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(platform::read_f32(actor + 0x588) + (y_amp * jitter) as f32);
     }
 
     if platform::read_i32(crate::platform::rel(0x807F_9974)) <= counter {
-        platform::write_u32(actor + 0xAC, platform::read_u32(actor + 0x584));
-        platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0x588));
-        platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0x58C));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x584)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x588)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x58C)));
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D208));
     }
     platform::write_i32(actor + 0x580, counter + 1);

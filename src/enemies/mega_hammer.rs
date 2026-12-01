@@ -94,7 +94,7 @@ pub unsafe fn fn_806f4b10(actor: usize) {
 /// the four `lfs` constants (`0.0` at `0x807CC160`, `3.5`, `-6.0`, `-0.125`)
 /// are all read from the raw words.
 pub unsafe fn fn_806f4be0(this: usize) {
-    let variant = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let variant = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_C1A0) + variant * 4));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_C1A8)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_C160)));
@@ -105,7 +105,7 @@ pub unsafe fn fn_806f4be0(this: usize) {
     // matrix, `0x8016F050` rebuilds it from the `+0x100` source angles.
     abi_call2!(0x8016_F130, this + 0x7C, this + 0xAC);
     abi_call2!(0x8016_F050, this + 0x7C, this + 0x100);
-    platform::write_u32(this + 0x41C, 4);
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(4));
     abi_call1!(0x8008_C330, this + 0x148);
 }
 
@@ -141,7 +141,7 @@ pub unsafe fn fn_806f4be0(this: usize) {
 /// high - the `lhax`/`add`/`sth` angle update, the `addic.` countdown, the
 /// `0x200` mask, the `493` cue and the five call arguments are literal.
 pub unsafe fn fn_806f4c80(this: usize) {
-    let step = platform::read_u16(crate::platform::rel(0x807C_C1B4) + crate::game::layouts::DActor::at(this as usize).unk_348() as usize * 2)
+    let step = platform::read_u16(crate::platform::rel(0x807C_C1B4) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 2)
         as i16;
     let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16).wrapping_add(step);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);

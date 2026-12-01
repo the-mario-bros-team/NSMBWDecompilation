@@ -117,7 +117,7 @@ pub unsafe fn fn_806e8de0(this: usize) {
         0x8006_5480,
         this,
         4,
-        ((crate::game::layouts::DActor::at(this as usize).unk_38d() as u8) as i8 as i32) as u32
+        ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
     );
     platform::write_u32(this + 0x6AC, 0);
 }
@@ -147,7 +147,7 @@ pub unsafe fn fn_806e8de0(this: usize) {
 pub unsafe fn fn_806e8e30(this: usize) {
     let player = abi_call1!(
         0x8005_F900,
-        ((crate::game::layouts::DActor::at(this as usize).unk_38d() as u8) as i8 as i32) as u32
+        ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
     ) as usize;
     abi_call2!(0x8012_E510, player, this);
     crate::game::layouts::DActor::at(this as usize).set_unk_12c(crate::game::layouts::DActor::at(this as usize).unk_12c() & 0xFFFF_FFFC);
@@ -181,7 +181,7 @@ pub unsafe fn fn_806e8e30(this: usize) {
 pub unsafe fn fn_806e8e80(this: usize) {
     let player = abi_call1!(
         0x8005_F900,
-        ((crate::game::layouts::DActor::at(this as usize).unk_38d() as u8) as i8 as i32) as u32
+        ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
     ) as usize;
 
     let mut riding = abi_call2!(0x8005_6CF0, player, 0x46);
@@ -201,9 +201,9 @@ pub unsafe fn fn_806e8e80(this: usize) {
         if squeezed {
             platform::write_u32(this + 0x590, platform::read_u32(this + 0x590) | 0x0090_0000);
             platform::write_u32(this + 0x59C, platform::read_u32(this + 0x59C) | 0x0090_0000);
-            platform::write_u8(this + 0x284, (crate::game::layouts::DActor::at(this as usize).unk_38d() as u8));
+            platform::write_u8(this + 0x284, crate::game::layouts::DActor::at(this as usize).owner_player() as u8);
         }
-        crate::game::layouts::DActor::at(this as usize).set_unk_348(crate::game::layouts::DActor::at(this as usize).unk_130());
+        crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).unk_130());
         crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE04))));
         // observed: the class vtable lives at +0x60.
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_E488));
@@ -246,12 +246,12 @@ pub unsafe fn fn_806e8e80(this: usize) {
 pub unsafe fn fn_806e8fd0(this: usize) {
     let player = abi_call1!(
         0x8005_F900,
-        ((crate::game::layouts::DActor::at(this as usize).unk_38d() as u8) as i8 as i32) as u32
+        ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32) as u32
     ) as usize;
 
     let mut speed_x = platform::read_f32(crate::platform::rel(0x807C_BDBC));
     if player != 0 {
-        let lane = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let lane = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         speed_x = platform::read_f32(crate::platform::rel(0x807C_BE10) + lane * 4)
             + platform::read_f32(crate::platform::rel(0x807C_BE18)) * platform::read_f32(player + 0xE8);
     }

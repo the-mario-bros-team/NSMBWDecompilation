@@ -81,8 +81,8 @@ pub unsafe fn fn_80a6e9c0(actor: usize) {
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
 
     // observed: the turn rate is a signed 16-bit angle increment.
-    let angle = platform::read_u16(actor + 0x104).wrapping_add(platform::read_u16(actor + 0x5D4));
-    platform::write_u16(actor + 0x104, angle);
+    let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16).wrapping_add(platform::read_u16(actor + 0x5D4));
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle) as i16);
 
     // unknown: 0x80A6EA20 converts the angle to a model matrix but its export
     // has removed blocks and GQR artefacts, so it is called by address.

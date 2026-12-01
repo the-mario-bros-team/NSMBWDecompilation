@@ -46,7 +46,7 @@ pub unsafe fn fn_806501d0(actor: usize) -> usize {
 
     // observed: class vtables in REL data; 0x807D1018 is a shared interface
     // vtable reused by the select-screen objects as well.
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_4EDC));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_4EDC));
     platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_4FE0));
     platform::write_u32(actor + 0x398, crate::platform::rel(0x807D_1018));
     platform::write_u32(actor + 0x39C, crate::platform::rel(0x807E_5010));

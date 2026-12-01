@@ -55,7 +55,7 @@ pub unsafe fn fn_80a327c0(this: usize) {
             }
         } else {
             platform::write_u32(this + 0x6A4, 0);
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             let dispatch = platform::read_u32(vtable + 0xD4) as usize;
             call2(dispatch, this as u32, crate::platform::rel(EN87_WORD_80B70150) as u32);
         }
@@ -107,7 +107,7 @@ pub unsafe fn fn_80a328d0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(f32::from_bits(zero));
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(f32::from_bits(zero));
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(this + 0x69C)));
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let dispatch = platform::read_u32(vtable + 0xD4) as usize;
         call2(dispatch, this as u32, crate::platform::rel(EN87_WORD_80B70190) as u32);
     }

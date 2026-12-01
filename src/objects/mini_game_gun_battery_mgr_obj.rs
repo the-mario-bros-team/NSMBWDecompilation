@@ -40,10 +40,10 @@ use crate::game::bases::*;
 pub unsafe fn fn_806f8b90(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_2608));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_2608));
     platform::write_u8(actor + 0x70, 0);
-    platform::write_u32(actor + 0x74, 0);
-    platform::write_u32(actor + 0x78, 0xFFFF_FFFF);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_next(0);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_owner(0xFFFF_FFFF);
     // observed: three 12-byte entries are cleared from +0x7C up to +0xA0.
     let mut entry = actor + 0x7C;
     while entry < actor + 0xA0 {
@@ -55,9 +55,9 @@ pub unsafe fn fn_806f8b90(actor: usize) -> usize {
     platform::write_u32(actor + 0xA0, crate::platform::rel(0x8080_2688));
     platform::write_u32(actor + 0xA4, crate::platform::rel(0x807D_1018));
     platform::write_u32(actor + 0xA8, crate::platform::rel(0x8080_26B8));
-    platform::write_u32(actor + 0xAC, crate::platform::rel(0x8080_26D0));
-    platform::write_u32(actor + 0xB0, actor as u32);
-    platform::write_u32(actor + 0xB4, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::platform::rel(0x8080_26D0)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(actor as u32));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(0));
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,

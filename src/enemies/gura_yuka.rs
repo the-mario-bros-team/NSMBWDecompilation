@@ -41,7 +41,7 @@ use crate::game::enemies::*;
 /// medium - the flow and every store are explicit; the sound trigger and the
 /// bitmask meaning are inferred from the fields around them.
 pub unsafe fn fn_80a6e080(actor: usize) {
-    if read_f32(actor + 0xC8) <= read_f32(crate::platform::rel(0x80B2_D9C8)) {
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos_change().y() <= read_f32(crate::platform::rel(0x80B2_D9C8)) {
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
         call2(
             0x8006_A4B0,
@@ -80,7 +80,7 @@ pub unsafe fn fn_80a6e080(actor: usize) {
     }
 
     fn_80a6d6e0(actor);
-    platform::write_u16(actor + 0x104, platform::read_u16(actor + 0x490));
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((platform::read_u16(actor + 0x490)) as i16);
     fn_80a6db60(actor);
 
     let flags = fn_80a6d950(actor);

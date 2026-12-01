@@ -83,14 +83,14 @@ pub unsafe fn fn_80c4d1c0(actor: usize) {
     vcall1(actor + 0x60, 0x98, actor as u32);
 
     let speed = platform::read_u32(crate::platform::rel(0x80C5_8F78));
-    platform::write_u32(actor + 0xE8, speed);
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x80C5_8FF0)));
-    platform::write_u32(actor + 0xF0, speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(speed));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8FF0))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(speed));
 
     let side = platform::call2(0x8009_6240, actor as u32, (actor + 0xAC) as u32) as u8;
-    platform::write_u8(actor + 0x348, side);
+    crate::game::layouts::DActor::at(actor as usize).set_facing(side);
     let heading = read_i16(0x8042_C1A4 + side as usize * 2);
-    platform::write_u16(actor + 0x102, heading as u16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((heading as u16) as i16);
     platform::write_u32(actor + 0x794, 1);
     vcall1(actor + 0x60, 0x598, actor as u32);
 }
@@ -272,14 +272,11 @@ pub unsafe fn fn_80c4b9f0(actor: usize) {
     let vertical = platform::read_f32(entry + 4);
 
     let speed = vcall_f32_arg1(actor + 0x60, 0x620, actor as u32) as f64;
-    let side_index = platform::read_u8(actor + 0x348) as usize;
+    let side_index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let side = platform::read_u8(0x8042_C1A0 + side_index) as i8;
 
-    platform::write_f32(actor + 0xEC, vertical);
-    platform::write_f32(
-        actor + 0xE8,
-        horizontal * ((side as f32 as f64 * speed) as f32),
-    );
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(vertical);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(horizontal * ((side as f32 as f64 * speed) as f32));
 }
 
 /// Binds the `jumpB` clip and marks the effect as active.

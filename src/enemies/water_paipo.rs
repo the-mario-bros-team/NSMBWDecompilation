@@ -36,8 +36,8 @@ pub unsafe fn fn_80b22680(actor: usize) {
     call1(W94_FN_800955F0, actor as u32);
     let scene = platform::read_u32(W94_DAT_80429DD0) as usize;
     let floor = read_f32(scene + 0x8FEC4);
-    if read_f32(actor + 0xB0) < floor {
-        write_f32(actor + 0xB0, floor);
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(floor);
         switch_state(actor, crate::platform::rel(W94_STATE_80B795F8));
     }
 }

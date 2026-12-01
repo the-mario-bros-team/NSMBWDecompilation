@@ -196,7 +196,7 @@ pub unsafe fn fn_80040de0(this: usize) -> u32 {
     platform::write_u32(box_addr + 8, b);
     platform::write_u32(box_addr + 12, b);
 
-    let owner = DActor::at(this as usize).unk_349() as u32;
+    let owner = crate::game::layouts::DActor::at(this as usize).unk_349() as u32;
     let first = platform::call4(
         W92_HIT_TEST_800B56E0,
         (this + 0xAC) as u32,
@@ -328,12 +328,12 @@ pub unsafe fn fn_80040ec0(this: usize) {
 /// prints both calls with no argument list, so the receivers are inferred from
 /// the standard `lwz r12, ... ; mtctr` sequence.
 pub unsafe fn fn_80040f70(this: usize) {
-    let x = DBaseActor::at(this as usize).pos().x().to_bits();
-    let y = DBaseActor::at(this as usize).pos().y().to_bits();
-    let z = DBaseActor::at(this as usize).pos().z().to_bits();
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
+    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
 
     // observed: slot +0x134 of the class vtable, no printed arguments.
-    let class_vtable = platform::read_u32(this + 0x60) as usize;
+    let class_vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let angle_slot = platform::read_u32(class_vtable + 0x134) as usize;
     let angle: f64 = crate::platform::guest_fn!(angle_slot, fn() -> f64)();
 
@@ -411,7 +411,7 @@ pub unsafe fn fn_800410f0(value: f64, this: usize) {
     // of the five-argument post below.
     let mut record = crate::platform::GuestLocal::new( [0u32; 7]);
     let record_addr = record.as_mut_ptr() as usize;
-    record[0] = DBaseActor::at(this as usize).pos().x().to_bits();
+    record[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     let shared = platform::read_u32(W97_EFFECT_SHARED_8042B748);
     let mut slot = 1;
     while slot < record.len() {
@@ -422,15 +422,15 @@ pub unsafe fn fn_800410f0(value: f64, this: usize) {
         W97_EFFECT_POST_800929F0,
         platform::read_u32(W97_EFFECT_MANAGER_80429EE8),
         record_addr as u32,
-        ((DActor::at(this as usize).layer() as u32) << 16) | 4,
+        ((crate::game::layouts::DActor::at(this as usize).layer() as u32) << 16) | 4,
         0xFFFF_FFFF,
         (record_addr + 0x18) as u32,
     );
 
     w97_call_f64_f64_u32_u32(
         W97_EFFECT_SOUND_80078410,
-        DBaseActor::at(this as usize).pos().x() as f64,
-        DBaseActor::at(this as usize).pos().y() as f64,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() as f64,
         platform::read_u32(W97_EFFECT_POS_80429DD0),
         0x12,
     );

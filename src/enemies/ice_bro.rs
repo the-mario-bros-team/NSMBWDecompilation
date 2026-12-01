@@ -54,10 +54,10 @@ pub unsafe fn fn_80a7d6b0(actor: usize) {
         read_f32(crate::platform::rel(DAT_80B2E1C4)) as f64,
         (actor + 0x584) as u32,
     );
-    platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(DAT_80B2E198)));
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(DAT_80B2E1C8)));
-    platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(DAT_80B2E198)));
-    platform::write_u32(actor + 0x360, 1);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E198))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E1C8))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E198))));
+    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
 }
 
 /// Three-phase throw frame handler of the `daEnIcicle_c` class.
@@ -97,7 +97,7 @@ pub unsafe fn fn_80a7d760(actor: usize) {
         (actor + 0x544) as u32,
     );
 
-    let phase = platform::read_i32(actor + 0x360);
+    let phase = crate::game::layouts::DActor::at(actor as usize).unk_360() as i32;
     if phase == 1 {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
@@ -111,7 +111,7 @@ pub unsafe fn fn_80a7d760(actor: usize) {
             );
         }
 
-        if read_f32(actor + 0xEC) <= read_f32(crate::platform::rel(DAT_80B2E1C4)) {
+        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() <= read_f32(crate::platform::rel(DAT_80B2E1C4)) {
             // inferred: the export prints this call with one argument; the
             // adjacent rate resets pass 0x80B2E198, so it is forwarded here.
             call2_f64(
@@ -119,17 +119,17 @@ pub unsafe fn fn_80a7d760(actor: usize) {
                 read_f32(crate::platform::rel(DAT_80B2E198)) as f64,
                 (actor + 0x584) as u32,
             );
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(DAT_80B2E198)));
-            platform::write_i32(actor + 0x360, 2);
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2E198)));
+            crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
         }
     } else if phase == 2 {
         call1(FN_8006CDE0, actor as u32);
-        if read_f32(actor + 0xEC) < read_f32(crate::platform::rel(DAT_80B2E198)) {
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(DAT_80B2E198)));
+        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(DAT_80B2E198)) {
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2E198)));
         }
         call1(FN_800955F0, actor as u32);
 
-        let class_vtable = platform::read_u32(actor + 0x60) as usize;
+        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let length = call1_ret_f32(
             platform::read_u32(class_vtable + 0x2CC) as usize,
             actor as u32,
@@ -140,13 +140,13 @@ pub unsafe fn fn_80a7d760(actor: usize) {
                 platform::read_u32(class_vtable + 0x2F0) as usize,
                 actor as u32,
             );
-            platform::write_i32(actor + 0x360, 3);
+            crate::game::layouts::DActor::at(actor as usize).set_unk_360((3) as u32);
         }
     } else if phase == 3 {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
         if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(DAT_80B2E198)));
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2E198)));
             switch_state(actor, W121_DESC_80352CB4);
         }
     }

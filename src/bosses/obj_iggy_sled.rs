@@ -157,18 +157,18 @@ pub unsafe fn fn_8070a220(owner: usize) -> u32 {
 pub unsafe fn fn_8070a3b0(owner: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(owner + 0xAC),
-        platform::read_f32(owner + 0xB0),
-        platform::read_f32(owner + 0xB4),
+        crate::game::layouts::DBaseActor::at(owner as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(owner as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(owner as usize).pos().z(),
         (owner + 0x7C) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy.
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(owner + 0x104)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(owner as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, owner + 0x7C, angle_z.as_mut_ptr() as u32);
-    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(owner + 0x102)]);
+    let mut angle_y = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(owner as usize).angle().y() as u16)]);
     abi_call2!(0x8016_EDD0, owner + 0x7C, angle_y.as_mut_ptr() as u32);
-    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(owner + 0x100)]);
+    let mut angle_x = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(owner as usize).angle().x() as u16)]);
     abi_call2!(0x8016_ECB0, owner + 0x7C, angle_x.as_mut_ptr() as u32);
 
     abi_call2!(0x8016_A170, owner + 0x544, owner + 0x7C);
@@ -564,15 +564,15 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
     call_f32x2_u32x2(
         ptr_at(ptr_at(owner + 0x6AC) + 0x18),
         samples[index],
-        platform::read_f32(owner + 0xB4),
+        crate::game::layouts::DBaseActor::at(owner as usize).pos().z(),
         target.as_mut_ptr() as u32,
         (owner + 0x6AC) as u32,
     );
 
     let difference = crate::platform::GuestLocal::new( [
-        target[0] - platform::read_f32(owner + 0xAC),
-        target[1] - platform::read_f32(owner + 0xB0),
-        target[2] - platform::read_f32(owner + 0xB4),
+        target[0] - crate::game::layouts::DBaseActor::at(owner as usize).pos().x(),
+        target[1] - crate::game::layouts::DBaseActor::at(owner as usize).pos().y(),
+        target[2] - crate::game::layouts::DBaseActor::at(owner as usize).pos().z(),
     ]);
     let mut length = call_f32_1(0x801C_14C0, difference.as_ptr() as u32);
     length = (length / platform::read_f32(crate::platform::rel(0x807C_C8DC))) * platform::read_f32(crate::platform::rel(0x807C_C874));
@@ -660,11 +660,11 @@ pub unsafe fn fn_8070aab0(owner: usize) {
     let value = platform::read_u32(crate::platform::rel(0x807C_C890));
     let limit = platform::read_u32(crate::platform::rel(0x807C_C8B4));
 
-    platform::write_u32(owner + 0x114, platform::read_u32(crate::platform::rel(0x807C_C8F8)));
-    platform::write_u32(owner + 0xE8, zero);
-    platform::write_u32(owner + 0xEC, value);
-    platform::write_u32(owner + 0xF0, zero);
-    platform::write_u32(owner + 0xF8, limit);
+    crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C8F8))));
+    crate::game::layouts::DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(zero));
+    crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(value));
+    crate::game::layouts::DBaseActor::at(owner as usize).speed().set_z(f32::from_bits(zero));
+    crate::game::layouts::DBaseActor::at(owner as usize).speed_target().set_y(f32::from_bits(limit));
 }
 
 /// Constructs the large actor: vtable, six embedded members, tail record.
@@ -695,7 +695,7 @@ pub unsafe fn fn_80709ec0(this: usize) -> usize {
     // observed: `0x80094E80` is the shared actor base constructor; Ghidra
     // loses its `this` argument, so it is passed explicitly.
     abi_call1!(0x8009_4E80, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_5210));
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_5210));
     abi_call1!(0x8006_9020, this + 0x524);
     platform::write_u32(this + 0x540, 0);
     abi_call1!(0x8016_9CD0, this + 0x544);

@@ -128,7 +128,7 @@ pub unsafe fn fn_807146f0(actor: usize) {
 /// name is `// inferred:` from the `lift_boss_ludwig` loader [`fn_807146f0`].
 pub unsafe fn fn_807144c0(actor: usize) -> usize {
     platform::call0(0x8009_4E80);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_71E0));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_71E0));
     abi_call1!(0x8006_9020, actor + 0x524);
     platform::write_u32(actor + 0x540, 0);
     abi_call1!(0x8016_A2F0, actor + 0x544);
@@ -273,12 +273,12 @@ pub unsafe fn fn_80714a60(actor: usize) -> u32 {
 pub unsafe fn fn_80714b20(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
         (actor + 0x7C) as u32,
     );
-    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104)]);
+    let mut angle_z = crate::platform::GuestLocal::new( [(crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16)]);
     abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
     let scale = platform::read_f32(crate::platform::rel(0x807C_CC50));
     let mut scale_matrix = crate::platform::GuestLocal::new( [0u32; 13]);
@@ -496,13 +496,10 @@ pub unsafe fn fn_80714d40(actor: usize) {
         (actor + 0x5E4) as u32,
     );
     let zero = platform::read_f32(crate::platform::rel(0x807C_CC50));
-    platform::write_f32(actor + 0xE8, zero);
-    platform::write_f32(actor + 0xEC, zero);
-    platform::write_f32(
-        actor + 0xB0,
-        platform::read_f32(actor + 0x758) + sample[1] * platform::read_f32(actor + 0x75C),
-    );
-    platform::write_f32(actor + 0xF0, zero);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(zero);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(platform::read_f32(actor + 0x758) + sample[1] * platform::read_f32(actor + 0x75C));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
 }
 
 /// Converts the `+0x734` animation frame into the `+0x104` rotation angle.
@@ -541,7 +538,7 @@ pub unsafe fn fn_80714eb0(actor: usize) {
     // observed: the CONCAT44 form is Ghidra's signed-int-to-double conversion.
     let step = ((value * read_f64(0x8042_DCDC)) as i32) as i16;
     let angle = (platform::read_f32(actor + 0x75C) * step as f32) as i32 as i16;
-    platform::write_u16(actor + 0x104, angle as u16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
 }
 
 /// Spawns `Wm_lu_liftspark` at the lift position.
@@ -634,8 +631,8 @@ pub unsafe fn fn_80714fd0(actor: usize) {
         (actor + 0x734) as u32,
         1,
     );
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x807C_CC3C)));
-    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x807C_CC50)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CC3C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_CC50))));
 }
 
 /// Per-frame step of the lift: model, animation and angle.
@@ -666,7 +663,7 @@ pub unsafe fn fn_80715070(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     fn_80714eb0(actor);
     abi_call1!(0x8009_55F0, actor);
-    platform::write_u16(actor + 0x5C4, platform::read_u16(actor + 0x104));
+    platform::write_u16(actor + 0x5C4, crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
 }
 
 /// Per-frame step of the lift with the curve driver and the spark effect.
@@ -697,7 +694,7 @@ pub unsafe fn fn_807150f0(actor: usize) {
     abi_call1!(0x8006_CDE0, actor);
     fn_80714eb0(actor);
     abi_call1!(0x8009_55F0, actor);
-    platform::write_u16(actor + 0x5C4, platform::read_u16(actor + 0x104));
+    platform::write_u16(actor + 0x5C4, crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
     fn_80714f40(actor);
 }
 
@@ -731,7 +728,7 @@ pub unsafe fn fn_80715170(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     let floor = platform::read_f32(crate::platform::rel(0x807C_CC88));
     let rate = platform::read_f32(actor + 0x75C) * platform::read_f32(crate::platform::rel(0x807C_CC84));
-    platform::write_u16(actor + 0x5C4, platform::read_u16(actor + 0x104));
+    platform::write_u16(actor + 0x5C4, crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
     platform::write_f32(actor + 0x75C, rate);
     if rate < floor {
         platform::write_f32(actor + 0x75C, platform::read_f32(crate::platform::rel(0x807C_CC50)));

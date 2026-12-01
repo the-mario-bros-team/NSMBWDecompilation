@@ -99,9 +99,9 @@ pub unsafe fn fn_80adca00(this: usize) {
     );
 
     fn_80adc5f0(this);
-    fn_80adc790(this, read_i16(this + 0x104) as u16);
+    fn_80adc790(this, crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
 
-    let roll = f64::from(read_i16(this + 0x104));
+    let roll = f64::from(crate::game::layouts::DBaseActor::at(this as usize).angle().z());
     let x = read_f32(this + 0x824)
         + read_f32(crate::platform::rel(W111_PARA_ROLL_SWING))
             * ((roll as f32) / read_f32(crate::platform::rel(W111_PARA_ROLL_SPAN)));
@@ -110,7 +110,7 @@ pub unsafe fn fn_80adca00(this: usize) {
     fn_80adc720(f64::from(x), this);
 
     call1(FN_800955F0, this as u32);
-    platform::write_u16(this + 0x7E8, (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16));
+    platform::write_u16(this + 0x7E8, crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
     platform::write_u16(
         this + 0x7EA,
         (read_i16(this + 0x800) >> 2).wrapping_neg() as u16,
@@ -267,7 +267,7 @@ pub unsafe fn fn_80adcc80(this: usize) {
 
     platform::write_u32(this + 0x7DC, 0);
     let side = call2(FN_80096240, this as u32, (this + 0xAC) as u32);
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(side as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(side as u8);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W111_PARA_ZERO)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_PARA_ZERO)));

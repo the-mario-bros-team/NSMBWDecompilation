@@ -415,7 +415,7 @@ pub unsafe fn fn_80a99360(this: usize) {
         scale = read_f32(crate::platform::rel(0x80B2_EEB0));
     }
 
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // inferred: per-side signed brightness/tint byte indexed by the side.
     let tint = platform::read_u8(0x8042_C1A0 + side) as i8 as f32;
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_EF80))));

@@ -203,7 +203,7 @@ pub unsafe fn fn_80020aa0(this: usize, child: usize) -> usize {
     let record = this.wrapping_add(0x66C).wrapping_add(digit as i32 as isize as usize);
     platform::write_u8(record, digit as u8);
     platform::write_u8(this + 0x680, 1);
-    crate::game::layouts::DActor::at(this as usize).set_unk_38d((digit as u8) as i8);
+    crate::game::layouts::DActor::at(this as usize).set_owner_player((digit as u8) as i8);
     this
 }
 

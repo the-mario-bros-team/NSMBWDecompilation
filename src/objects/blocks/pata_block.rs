@@ -95,5 +95,5 @@ pub unsafe fn fn_80ade3a0(this: usize) {
 
     // observed: `fcmpo` + `cror 2,1,2` + `bne`; the byte is 1 unless
     // `delta >= 0.0`, which also covers the unordered (NaN) case.
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(u8::from(!(delta >= read_f32(crate::platform::rel(W135_DAT_80B30B38)))));
+    crate::game::layouts::DActor::at(this as usize).set_facing(u8::from(!(delta >= read_f32(crate::platform::rel(W135_DAT_80B30B38)))));
 }

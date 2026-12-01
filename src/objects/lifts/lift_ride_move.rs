@@ -86,9 +86,9 @@ pub unsafe fn fn_806d89d0(actor: usize) {
     platform::write_u32(actor + 0x56C, platform::read_u32(crate::platform::rel(0x807F_B534)));
     platform::write_u32(actor + 0x570, platform::read_u32(crate::platform::rel(0x807F_B538)));
     let value = platform::read_u32(crate::platform::rel(0x807C_B768));
-    platform::write_u32(actor + 0xE8, value);
-    platform::write_u32(actor + 0xEC, value);
-    platform::write_u32(actor + 0xF0, value);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(value));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(value));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(value));
 }
 
 /// Switches between the load and empty states of the `0x590`-byte lift.
@@ -241,7 +241,7 @@ pub unsafe fn fn_806d8b90(this: usize) {
 
     if (platform::read_u32(this + 4) >> 12) & 0xF == 2 {
         // observed: slot `+0xE0` takes (f1 = x, f2 = radius, r3 = this).
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let function = platform::read_u32(vtable + 0xE0) as usize;
         call_f32x2_u32(
             function,

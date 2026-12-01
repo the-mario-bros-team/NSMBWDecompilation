@@ -87,7 +87,7 @@ pub unsafe fn fn_80c1ea60(actor: usize) {
 /// high - every store, call and callback address is literal.
 pub unsafe fn fn_80c1c740(this: usize) -> usize {
     platform::call0(0x800A_88A0);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_01CC));
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_01CC));
     platform::write_u32(this + 0xE74, 0);
     platform::write_u32(this + 0xE78, crate::platform::rel(0x80C6_0810));
     platform::write_u32(this + 0xE7C, this as u32);

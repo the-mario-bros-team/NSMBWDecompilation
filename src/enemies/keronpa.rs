@@ -47,7 +47,7 @@ use crate::game::enemies::*;
 /// literal; the class name comes from `register_keronpa_states`.
 pub unsafe fn fn_80aa49a0(actor: usize) -> usize {
     call0(FN_80094E80);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x80B5_33C0));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80B5_33C0));
     call1(FN_80069020, (actor + 0x524) as u32);
     platform::write_u32(actor + 0x540, 0);
     call1(FN_80169CD0, (actor + 0x544) as u32);
@@ -140,10 +140,10 @@ pub unsafe fn fn_80aa4db0(actor: usize) {
         bottom = span * read_f32(crate::platform::rel(0x80B2_F538)) + read_f32(crate::platform::rel(0x80B2_F558));
     }
     let zero = read_f32(crate::platform::rel(0x80B2_F52C));
-    write_f32(actor + 0x320, zero);
-    write_f32(actor + 0x324, zero);
-    write_f32(actor + 0x318, top);
-    write_f32(actor + 0x31C, bottom);
+    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_x(zero);
+    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(zero);
+    crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(top);
+    crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(bottom);
 
     if count < 0 {
         fn_80aa3580(actor);
@@ -254,7 +254,7 @@ pub unsafe fn fn_80aa4f00(actor: usize) {
     let timer = platform::read_u16(actor + 0xA50) as i16 - 1;
     platform::write_u16(actor + 0xA50, timer as u16);
     if timer == 0 {
-        let class = platform::read_u32(actor + 0x60) as usize;
+        let class = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         if (platform::read_u8(actor + 0xA53) as i8) < 0 {
             call2(
                 platform::read_u32(class + 0xD4) as usize,
@@ -354,7 +354,7 @@ pub unsafe fn fn_80aa50e0(actor: usize) {
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
     fn_80aa38d0(actor);
     if call1(FN_80169020, (actor + 0x584) as u32) != 0 {
-        let class = platform::read_u32(actor + 0x60) as usize;
+        let class = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(class + 0xD4) as usize,
             actor as u32,
@@ -435,7 +435,7 @@ pub unsafe fn fn_80aa51d0(actor: usize) {
     fn_80aa38d0(actor);
     if platform::read_u16(actor + 0x500) == 0 {
         let next = platform::read_u8(actor + 0xA53) as i8 as i32 - 1;
-        let class = platform::read_u32(actor + 0x60) as usize;
+        let class = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         if next < 0 {
             call2(
                 platform::read_u32(class + 0xD4) as usize,
@@ -516,7 +516,7 @@ pub unsafe fn fn_80aa52c0(actor: usize) {
     fn_80aa38d0(actor);
     if platform::read_u16(actor + 0x500) == 0 {
         let next = platform::read_u8(actor + 0xA54) as i8 as i32 - 1;
-        let class = platform::read_u32(actor + 0x60) as usize;
+        let class = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         if next < 0 {
             call2(
                 platform::read_u32(class + 0xD4) as usize,
@@ -597,7 +597,7 @@ pub unsafe fn fn_80aa5390(actor: usize) {
             }
         }
     } else {
-        let class = platform::read_u32(actor + 0x60) as usize;
+        let class = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(class + 0xD4) as usize,
             actor as u32,
@@ -635,7 +635,7 @@ pub unsafe fn fn_80aa5390(actor: usize) {
 /// as a mode word because only the `1`/`2` comparison is visible here, and the
 /// `0x80AA35E0` call is by address.
 pub unsafe fn fn_80aa54e0(actor: usize) {
-    let mode = platform::read_u32(actor + 0x360);
+    let mode = crate::game::layouts::DActor::at(actor as usize).unk_360();
     if mode == 1 {
         let holder = actor + 0x544;
         let vtable = platform::read_u32(holder) as usize;
@@ -687,15 +687,15 @@ pub unsafe fn fn_80aa54e0(actor: usize) {
                 0,
             );
             let zero = read_f32(crate::platform::rel(0x80B2_F52C));
-            write_f32(actor + 0x320, zero);
-            write_f32(actor + 0x324, zero);
-            write_f32(actor + 0x318, read_f32(crate::platform::rel(0x80B2_F578)));
-            write_f32(actor + 0x31C, read_f32(crate::platform::rel(0x80B2_F578)));
+            crate::game::layouts::DActor::at(actor as usize).visible_offset().set_x(zero);
+            crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(zero);
+            crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(read_f32(crate::platform::rel(0x80B2_F578)));
+            crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(read_f32(crate::platform::rel(0x80B2_F578)));
             platform::write_u32(actor + 0x17C, 0);
             write_f32(actor + 0x16C, read_f32(crate::platform::rel(0x80B2_F57C)));
             write_f32(actor + 0x170, read_f32(crate::platform::rel(0x80B2_F57C)));
             platform::write_u16(actor + 0x500, 0x10);
-            platform::write_u32(actor + 0x360, 2);
+            crate::game::layouts::DActor::at(actor as usize).set_unk_360(2);
         } else {
             let id = platform::read_u32(actor);
             let mut position = crate::platform::GuestLocal::new( [0u8; 12]);

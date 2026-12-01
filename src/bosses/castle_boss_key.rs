@@ -202,9 +202,9 @@ pub unsafe fn fn_8066c6a0(actor: usize) {
 
     // inferred: the reads below show that 0x8016F130 fills the second pointer.
     abi_call2!(0x8016_F130, actor + 0x5BC, actor + 0x5B0);
-    platform::write_u32(actor + 0xAC, platform::read_u32(actor + 0x5B0));
-    platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0x5B4));
-    platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0x5B8));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x5B0)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x5B4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x5B8)));
 }
 
 /// Builds the effect position: actor position with a constant vertical offset.
@@ -299,14 +299,14 @@ pub unsafe fn fn_8066c750(actor: usize) {
 /// # Confidence
 /// high - every store and the single call are literal.
 pub unsafe fn fn_8066c7f0(actor: usize) {
-    platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(0x807C_8F10)));
-    platform::write_f32(actor + 0xEC, -platform::read_f32(crate::platform::rel(0x807C_8EB0)));
-    platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(0x807C_8F10)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(-platform::read_f32(crate::platform::rel(0x807C_8EB0)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8F10))));
     platform::write_u8(actor + 0x5A0, 0);
-    platform::write_u16(actor + 0x104, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
     platform::write_u32(actor + 0x5A4, 0);
     abi_call1!(0x8008_C330, actor + 0x148);
-    platform::write_u8(actor + 0x124, 1);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(true);
 }
 
 /// Falls the key: emits both wait markers, advances the spin and plays sound.
@@ -350,7 +350,7 @@ pub unsafe fn fn_8066c870(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     // unknown: the word at +0x00 is forwarded as the sound owner argument.
     let owner = platform::read_u32(actor);
-    platform::write_u16(actor + 0x102, platform::read_u16(actor + 0x102) + 0x400);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) + 0x400) as i16);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
@@ -389,10 +389,10 @@ pub unsafe fn fn_8066c870(actor: usize) {
 pub unsafe fn fn_8066cae0(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
     let limit = platform::read_f32(crate::platform::rel(0x807C_8F30)) + platform::read_f32(actor + 0x594);
-    if limit < platform::read_f32(actor + 0xB0) {
-        platform::write_f32(actor + 0xB0, limit);
+    if limit < crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(limit);
     }
-    platform::write_u16(actor + 0x104, platform::read_u16(actor + 0x104) + 0x400);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z(((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) + 0x400) as i16);
 }
 
 /// Arms the key: resets the transform, marks the target and emits the get effect.
@@ -503,7 +503,7 @@ pub unsafe fn fn_8066cb40(actor: usize) {
 /// # Confidence
 /// high - the phase gate and both comparisons are literal.
 pub unsafe fn fn_8066cc90(actor: usize) {
-    if platform::read_i32(actor + 0x360) != 1 {
+    if (crate::game::layouts::DActor::at(actor as usize).unk_360() as i32) != 1 {
         return;
     }
 
@@ -511,13 +511,13 @@ pub unsafe fn fn_8066cc90(actor: usize) {
     // 0x800955F0; `8006cde0_FUN_8006cde0.c` shows the actor is the argument.
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
-    platform::write_u16(actor + 0x102, platform::read_u16(actor + 0x102) + 7000);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) + 7000) as i16);
 
-    if platform::read_f32(actor + 0xB0) < platform::read_f32(actor + 0x59C)
-        && platform::read_f32(actor + 0xEC) < platform::read_f32(crate::platform::rel(0x807C_8F10))
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < platform::read_f32(actor + 0x59C)
+        && crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_8F10))
     {
-        platform::write_u8(actor + 0x124, 0);
-        platform::write_i32(actor + 0x360, platform::read_i32(actor + 0x360) + 1);
+        crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(false);
+        crate::game::layouts::DActor::at(actor as usize).set_unk_360(((crate::game::layouts::DActor::at(actor as usize).unk_360() as i32) + 1) as u32);
     }
 }
 
@@ -565,26 +565,26 @@ pub unsafe fn fn_8066cd70(actor: usize) {
         );
     }
 
-    match platform::read_i32(actor + 0x360) {
+    match crate::game::layouts::DActor::at(actor as usize).unk_360() as i32 {
         1 => {
             let timer = platform::read_u16(actor + 0x5A8) as i16 - 1;
             platform::write_u16(actor + 0x5A8, timer as u16);
             if timer < 0 {
-                platform::write_u8(actor + 0x124, 1);
-                platform::write_i32(actor + 0x360, 2);
+                crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(true);
+                crate::game::layouts::DActor::at(actor as usize).set_unk_360((2) as u32);
             }
         }
         2 => {
-            let mut value = crate::platform::GuestLocal::new( platform::read_u32(actor + 0xDC));
+            let mut value = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(actor as usize).scale().x().to_bits());
             call_f64x2_u32(
                 0x8015_F470,
                 platform::read_f32(crate::platform::rel(0x807C_8F3C)) as f64,
                 platform::read_f32(crate::platform::rel(0x807C_8EE0)) as f64,
                 (value.as_mut_ptr() as *mut u32) as u32,
             );
-            platform::write_u32(actor + 0xDC, *value);
-            platform::write_u32(actor + 0xE0, *value);
-            platform::write_u32(actor + 0xE4, *value);
+            crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(*value));
+            crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(*value));
+            crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(*value));
             fn_8066c6a0(actor);
         }
         _ => {}
@@ -630,7 +630,7 @@ pub unsafe fn fn_8066c9a0(this: usize) {
 
     // observed: both angle readings are `lha` + `addi` + `sth`; the low halfword
     // is what the trig helpers consume.
-    let spin = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
+    let spin = crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((spin.wrapping_add(0x400)) as i16);
 
     let phase = platform::read_u16(this + 0x5F0).wrapping_add(0x100);

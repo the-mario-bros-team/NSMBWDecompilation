@@ -189,7 +189,7 @@ pub unsafe fn fn_807215e0(this: usize) {
 pub unsafe fn fn_807216e0(this: usize) -> i32 {
     // inferred: Ghidra prints no argument; the vtable load proves the receiver.
     let angle = vmethod0(this + 0x60, 0x298) as u16 as i16 as i32;
-    let face = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let face = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let scale = platform::read_u8(0x8042_C1A0 + face) as i8 as i32;
     (scale * angle) as i16 as i32
 }
@@ -380,7 +380,7 @@ pub unsafe fn fn_80721b20(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(scale);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(scale);
     let face = abi_call2!(0x8009_6240, this, this + 0xAC) as u8;
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(face);
+    crate::game::layouts::DActor::at(this as usize).set_facing(face);
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x8080_A22Cu32))]);
     abi_call4!(0x8016_51F0, this + 0x584, this + 0x544, clip.as_mut_ptr() as u32, 0);
@@ -445,7 +445,7 @@ pub unsafe fn fn_80721b20(this: usize) {
 pub unsafe fn fn_80721d10(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_D13C))));
     let face = abi_call2!(0x8009_6240, this, this + 0xAC) as u8;
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(face);
+    crate::game::layouts::DActor::at(this as usize).set_facing(face);
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x8080_A240u32))]);
     abi_call4!(0x8016_51F0, this + 0x584, this + 0x544, clip.as_mut_ptr() as u32, 1);
@@ -631,7 +631,7 @@ pub unsafe fn fn_80722000(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(scale);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(scale);
     let face = abi_call2!(0x8009_6240, this, this + 0xAC) as u8;
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(face);
+    crate::game::layouts::DActor::at(this as usize).set_facing(face);
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x8080_A25Cu32))]);
     abi_call4!(0x8016_51F0, this + 0x584, this + 0x544, clip.as_mut_ptr() as u32, 0);
@@ -898,7 +898,7 @@ pub unsafe fn fn_80721800(this: usize) {
         // observed: the four halfwords staged on the stack are
         // `{ (i8)byte[0x8042C1A1], 0x3000, 0xD000, (i8)byte[0x8042C1A0] }`;
         // face 0 uses window `[+2]..[0]`, face 1 `[3]..[1]`.
-        let face = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let face = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let bounds = [
             platform::read_u8(0x8042_C1A1) as i8 as i16,
             0x3000i16,

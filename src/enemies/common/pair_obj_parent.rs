@@ -42,7 +42,7 @@ pub unsafe fn fn_80adb940(this: usize) {
 
     let word = platform::read_u32(this + 4);
     if (word >> 4) & 0xF == 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
@@ -58,7 +58,7 @@ pub unsafe fn fn_80adb940(this: usize) {
     }
     platform::write_u32(this + 0x524, platform::read_u32(this + 0x588));
     platform::write_u32(this + 0x528, platform::read_u32(this + 0x58C));
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
         platform::read_u32(vtable + 0xD4) as usize,
         this as u32,

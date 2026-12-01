@@ -33,6 +33,6 @@ use crate::game::bases::*;
 /// literal.
 pub unsafe fn fn_80697840(this: usize) -> usize {
     abi_call1!(0x800A_2D20, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x807F_0E18));
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_0E18));
     this
 }

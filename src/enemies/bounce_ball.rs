@@ -38,7 +38,7 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80a2c300(this: usize) {
     let spawn = crate::game::layouts::FBase::at(this as usize).params();
     let side = (spawn >> 0x1C) & 1;
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(side as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(side as u8);
 
     // observed: the export folds the u32 side into `f32` before the product.
     let weight = (read_f32(crate::platform::rel(W92_DAT_80B2BB7C)) - read_f32(crate::platform::rel(W92_DAT_80B2BBC0)) * side as f32)
@@ -48,11 +48,11 @@ pub unsafe fn fn_80a2c300(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W92_DAT_80B2BBC4))));
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-read_f32(crate::platform::rel(W92_DAT_80B2BB5C)));
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let id = call1(platform::read_u32(vtable + 0x2A4) as usize, this as u32);
     platform::write_u16(this + 0x6D4, id as u16);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let height = call0_ret_f64(platform::read_u32(vtable + 0x28C) as usize) as f32;
     let sign = platform::read_u8(DAT_8042C1A0 + side as usize) as i8 as i32;
     platform::write_f32(this + 0x6D8, height);

@@ -227,7 +227,7 @@ pub unsafe fn fn_80700820(owner: usize) {
 /// exactly `count * size`.
 pub unsafe fn fn_806ffb50(this: usize) -> usize {
     abi_call1!(0x8009_4E80, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8080_3AC0));
+    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_3AC0));
     abi_call1!(0x8006_9020, this + 0x524);
 
     platform::write_u32(this + 0x540, 0);
@@ -333,7 +333,7 @@ pub unsafe fn fn_807005c0(this: usize) {
     let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z();
     let top = platform::read_f32(crate::platform::rel(0x807C_C4D0)) + (y - platform::read_f32(crate::platform::rel(0x807C_C4D4)));
     let step = platform::read_f32(crate::platform::rel(0x807C_C4D8)) / 3.0;
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let node_x = base_x
         + (platform::read_u8(0x8042_C1A0 + side) as i8 as f32)
             * platform::read_f32(crate::platform::rel(0x807C_C4AC));
@@ -427,7 +427,7 @@ pub unsafe fn fn_807003c0(this: usize) {
     for index in 0..4u32 {
         // observed: `lbz 0x348(r31)` then `lbzx` into the 0x8042C1A0 table and
         // `extsb`, converted with the signed magic into a single.
-        let character = crate::game::layouts::DActor::at(this as usize).unk_348();
+        let character = crate::game::layouts::DActor::at(this as usize).facing();
         let lane = platform::read_u8(0x8042_C1A0 + character as usize) as i8 as f32;
         let position = crate::platform::GuestLocal::new( [
             crate::game::layouts::DBaseActor::at(this as usize).pos().x() + lane * platform::read_f32(crate::platform::rel(0x807C_C4AC)),
@@ -498,7 +498,7 @@ pub unsafe fn fn_807003c0(this: usize) {
 pub unsafe fn fn_80700320(this: usize) {
     // observed: `0x800955F0` is the shared actor step; Ghidra loses its `this`.
     abi_call1!(0x8009_55F0, this);
-    let row = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let row = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // observed: 2^52 magic conversion of the signed character table byte.
     let sign = platform::read_u8(0x8042_C1A0 + row) as i8 as f32;
     let delta = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - platform::read_f32(this + 0x8F0);

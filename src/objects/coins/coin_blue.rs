@@ -51,7 +51,7 @@ pub unsafe fn fn_80a258a0(actor: usize) {
         platform::read_u32(W76_DAT_80429DD0),
         ((read_f32(actor + 0x6E8) as i32) & 0xFFFF) as u32,
         (((-read_f32(actor + 0x6EC)) as i32) & 0xFFFF) as u32,
-        platform::read_u8(actor + 0x38F) as u32,
+        crate::game::layouts::DActor::at(actor as usize).layer() as u32,
     );
     if platform::read_u32(actor + 0x938) != 0 {
         fn_80a257e0(actor);
@@ -84,11 +84,11 @@ pub unsafe fn fn_80a258a0(actor: usize) {
 /// high - all five constants, the timer value and the sound id are literal.
 pub unsafe fn fn_80a25950(actor: usize) {
     platform::write_u16(actor + 0x93C, 0x1C);
-    write_f32(actor + 0xF4, read_f32(crate::platform::rel(W76_DAT_80B2E428)));
-    write_f32(actor + 0xF8, read_f32(crate::platform::rel(W76_DAT_80B2E42C)));
-    write_f32(actor + 0xFC, read_f32(crate::platform::rel(W76_DAT_80B2B85C)));
-    write_f32(actor + 0x114, read_f32(crate::platform::rel(W76_DAT_80B2E430)));
-    write_f32(actor + 0xEC, read_f32(crate::platform::rel(W76_DAT_80B2E440)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(read_f32(crate::platform::rel(W76_DAT_80B2E428)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(read_f32(crate::platform::rel(W76_DAT_80B2E42C)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(read_f32(crate::platform::rel(W76_DAT_80B2B85C)));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(read_f32(crate::platform::rel(W76_DAT_80B2E430)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W76_DAT_80B2E440)));
 
     let player = platform::read_u8(actor + 0x93E) as i8 as i32;
     let variant = call1(W76_FN_80069530, player as u32);
@@ -140,8 +140,8 @@ pub unsafe fn fn_80a25a20(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
-    let yaw = read_i16(actor + 0x102).wrapping_add(0x800);
-    platform::write_u16(actor + 0x102, yaw as u16);
+    let yaw = crate::game::layouts::DBaseActor::at(actor as usize).angle().y().wrapping_add(0x800);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((yaw as u16) as i16);
 
     if read_i16(actor + 0x93C) == 0 {
         let player = platform::read_u8(actor + 0x93E) as i8 as i32;

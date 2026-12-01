@@ -37,7 +37,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80608b00(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_28E0));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807D_28E0));
     // unknown: 0x800C8950 is the NW4R layout constructor.
     abi_call1!(0x800C_8950, actor + 0xA0);
     platform::write_u8(actor + 0x270, 0);

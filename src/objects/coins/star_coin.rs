@@ -33,7 +33,7 @@ pub unsafe fn fn_80b07ce0(this: usize) {
     if target != 0 {
         fn_80b07240(this, target);
         fn_80b07250(this);
-        let class = platform::read_u32(this + 0x60) as usize;
+        let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(class + 0xD4) as usize,
             this as u32,

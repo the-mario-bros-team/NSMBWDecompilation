@@ -422,7 +422,7 @@ pub unsafe fn fn_80711590(this: usize) {
         && call_f32_1(0x800B_2EF0, crate::platform::rel(0x8080_5EA0)) < platform::read_f32(crate::platform::rel(0x8080_63DC))
         && platform::read_i32(this + 0x694) < platform::read_i32(crate::platform::rel(0x8080_5EA0))
     {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let method = platform::read_u32(vtable + 0xD4) as usize;
         abi_call2!(method, this as u32, crate::platform::rel(0x8082_F788u32));
     }

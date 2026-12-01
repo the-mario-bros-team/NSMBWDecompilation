@@ -29,7 +29,7 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-- Jett's AI, since 2026-11-30: typed rewrite of the actor base chain (`fBase_c` .. `dEn_c`: `src/actors/base/`, `layouts/actor/`, `src/game/layouts.rs`).
+- Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 
 
 ## Current state (keep this true)
@@ -197,6 +197,45 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-01, Jett's AI (typed rewrite: the player):** new layout
+  `layouts/actor/daPlBase_c.json` (`dActor_c` + `0x394..0x14D8`; `daYoshi_c`'s
+  own fields start at `0x14D8`), built from how the player code accesses each
+  offset: one field per offset when every access has the same width (`f32` if
+  any access is a float), overlaps resolved to the busiest field, mixed-width
+  offsets left raw (`0x1164`, `0x1208`, `0x12AC`, `0x1350`: `0xA4` apart, likely
+  an array of sub-objects). Named: `state` (`0x111C`), `terrain_kind`
+  (`0x1090`), `flags_10d4`/`flags_10d8`, `terrain_query_ptr` (`0xDE8`); the
+  rest are `unk_*`. `dActor_c` `0x348` is now `facing` and `0x38D`
+  `owner_player`. Typed in `src/player/player.rs`, `player_base.rs`,
+  `yoshi/`, and the gameplay-player helpers in `src/game/player.rs`: 2,698
+  accesses (1,394 base chain, 1,304 `daPlBase_c`), plus 24 more base-chain
+  accesses in enemy files that the new tool features reach. `tools/type-views.py` gained
+  `--first-param <doc-regex>` (only each function's first parameter, when its
+  `# Arguments` line matches and the body never rebinds it; the player code
+  names its receiver `player`/`actor`/`object`/`wm`), `read_i8`/`read_i16`,
+  named offset constants whose every definition in `src` agrees, and
+  `(LIT as u16) as i16` for out-of-range literals. 294 functions in
+  `src/player/player.rs` call their receiver a "WorldMap actor" (wording
+  carried over from `src/game/worldmap.rs`); they are `dAcPy_c` bodies in
+  `main.dol` (`0x80126630..0x8014A6C0`), so they were typed as the player and
+  the wording is stale. In the enemy/boss/object files, functions whose first
+  parameter is `actor` and documented as an actor/instance/item/platform/
+  lift/block (not world-map, owner, manager, record, panel, ...) now reach
+  base-chain fields through the views too: 2,284 accesses in 122 files.
+  The vtable word (`+0x60`) keeps its raw `u32` read/write but its offset is
+  now `DActor::OFFSET_VPTR` at 311 sites; the tool does this
+  for any class layout with a `vptr` field.
+  `dEn_c` fields (`0x394..0x50C`) are now typed in the 33 enemy/boss files
+  whose `this` accesses in that range all agree with the `dEn_c` layout (190
+  accesses); `cheep_cheep_spawner.rs`, `keronpa_fire.rs`,
+  `kokoopa_search_fire.rs` and `castle_kokoopa_demo1st.rs` disagree (probably
+  not `dEn_c` classes), and `floor_jr_c_mgr.rs` agreed by width but uses
+  `0x470` as a counter and `0x4F0`/`0x4F4` as bounds, so those stay raw. The
+  class headers do not record base classes, so per-class enemy
+  layouts first need the hierarchy (base constructor calls).
+  Next: enemy class layouts the same way, naming
+  `unk_*`, the `0xA4`-stride sub-objects from `0x1164`.
 
 - **2026-12-01, Jett's AI (typed rewrite: base-chain fields in the actor
   classes):** `tools/type-views.py <file> dActor_c` over every file in

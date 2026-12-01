@@ -338,7 +338,7 @@ pub unsafe fn fn_80b058a0(this: usize) {
             parameter as u32,
             crate::platform::rel(0x80B7_8618),
         );
-        let state_vtable = platform::read_u32(this + 0x60) as usize;
+        let state_vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let target = if found == 0 { crate::platform::rel(0x80B7_8518) } else { crate::platform::rel(0x80B7_8618) };
         call2(
             platform::read_u32(state_vtable + 0xD4) as usize,

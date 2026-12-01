@@ -53,18 +53,18 @@ pub unsafe fn fn_80c40220(actor: usize) {
     platform::write_u8(actor + 0x432, 0);
     vcall1(actor + 0x60, 0x98, actor as u32);
 
-    platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(0x80C5_8824)));
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(0x80C5_8894)));
-    platform::write_u32(actor + 0xF0, platform::read_u32(crate::platform::rel(0x80C5_8824)));
-    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x80C5_8860)));
-    platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x80C5_8888)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8824))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8894))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8824))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8860))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8888))));
 
     let facing = platform::call2(0x8009_6240, actor as u32, (actor + 0xAC) as u32) as u8;
-    platform::write_u8(actor + 0x348, facing);
+    crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
     let scale = vcall1(actor + 0x60, 0x520, actor as u32) as u16 as i16;
     let side = platform::read_u8(0x8042_C1A0 + facing as usize) as i8 as i32;
     platform::write_u32(actor + 0x794, 1);
-    platform::write_u16(actor + 0x102, (side * scale as i32) as u16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((side * scale as i32) as u16) as i16);
     vcall1(actor + 0x60, 0x598, actor as u32);
 }
 
@@ -116,11 +116,11 @@ pub unsafe fn fn_80c3e5f0(actor: usize) {
     );
 
     let speed = platform::read_u32(crate::platform::rel(0x80C5_8824));
-    platform::write_u32(actor + 0xE8, speed);
-    platform::write_u32(actor + 0xEC, speed);
-    platform::write_u32(actor + 0xF0, speed);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(speed));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(speed));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(speed));
     let side = platform::call2(0x8009_6240, actor as u32, (actor + 0xAC) as u32) as u8;
-    platform::write_u8(actor + 0x348, side);
+    crate::game::layouts::DActor::at(actor as usize).set_facing(side);
 }
 
 /// State entry that binds the `jump_HB2` clip and seeds the horizontal
@@ -175,16 +175,16 @@ pub unsafe fn fn_80c3e970(actor: usize) {
         (actor + 0x644) as u32,
     );
 
-    platform::write_u32(actor + 0x11C, platform::read_u32(crate::platform::rel(0x80C5_886C)));
-    let direction = platform::read_u8(0x8042_C1A0 + platform::read_u8(actor + 0x348) as usize)
+    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_886C))));
+    let direction = platform::read_u8(0x8042_C1A0 + crate::game::layouts::DActor::at(actor as usize).facing() as usize)
         as i8;
     platform::write_u32(actor + 0xE90, platform::read_u32(crate::platform::rel(0x80C5_8824)));
-    platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x80C6_755C)));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_755C))));
 
     let scale = platform::read_f32(crate::platform::rel(0x80C5_8850)) * platform::read_f32(crate::platform::rel(0x80C6_7550));
-    platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x80C5_8870)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8870))));
     let lifted = int_to_double(direction as i32 as u32, read_f64(crate::platform::rel(0x80C5_8878))) as f32;
-    platform::write_f32(actor + 0xF4, lifted * scale);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(lifted * scale);
 
     vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x4CA, 0);
     platform::write_i32(actor + 0x848, platform::read_i32(actor + 0x848) - 1);
@@ -321,10 +321,10 @@ pub unsafe fn fn_80c40ad0(actor: usize) {
     }
 
     let speed = platform::read_u32(crate::platform::rel(0x80C5_8824));
-    platform::write_u32(actor + 0xE8, speed);
-    platform::write_u32(actor + 0xEC, speed);
-    platform::write_u32(actor + 0xF0, speed);
-    platform::write_u8(actor + 0x348, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(speed));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(speed));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(speed));
+    crate::game::layouts::DActor::at(actor as usize).set_facing(0);
 }
 
 /// Binds the `jump_HB3` clip to the `+0x644` animation object.
@@ -360,8 +360,8 @@ pub unsafe fn fn_80c3f840(actor: usize) {
     call_f64_2(0x8016_9F80, 3.0, (actor + 0x604) as u32, (actor + 0x644) as u32);
     call_f64_1(0x8016_80E0, 0.0, (actor + 0x644) as u32);
 
-    platform::write_f32(actor + 0x11C, 0.0);
-    platform::write_u32(actor + 0x114, 0xBE80_0000); // -0.25
+    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(0.0);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(0xBE80_0000)); // -0.25
 }
 
 /// Binds the unnamed jump effect clip when the `+0x758` slot is armed.

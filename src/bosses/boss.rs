@@ -177,7 +177,7 @@ pub unsafe fn fn_800983c0(this: usize) -> usize {
     // [`fn_80094e80`] takes no arguments, so the address call is used here to
     // keep the receiver in `r3` exactly as the original does.
     platform::call1(0x8009_4E80, this as u32);
-    write_u32(this + 0x60, W84_VT_80311F88 as u32);
+    write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, W84_VT_80311F88 as u32);
     platform::call1(0x8006_9020, (this + 0x524) as u32);
     write_u32(this + 0x540, 0);
     let list = this + 0x544;
@@ -297,7 +297,7 @@ pub unsafe fn fn_80098700(this: usize) {
         0x20,
         0,
     );
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x2CC) as usize, this as u32);
     platform::call1(read_u32(vtable + 0x2D0) as usize, this as u32);
     platform::call1(0x8016_A9B0, (this + 0x524) as u32);
@@ -342,7 +342,7 @@ pub unsafe fn fn_80098830(this: usize) -> u32 {
     if read_i32(this + 0x540) > 0 {
         let next = read_i32(this + 0x540) - 1;
         write_u32(this + 0x540, next as u32);
-        let vtable = read_u32(this + 0x60) as usize;
+        let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         if next < 1 {
             platform::call1(read_u32(vtable + 0x2E0) as usize, this as u32);
         } else {
@@ -461,7 +461,7 @@ pub unsafe fn fn_80098d90(this: usize, other: usize) {
     } else {
         write_u32(source + 4, 0);
     }
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let count = platform::call1(read_u32(vtable + 0x2EC) as usize, this as u32);
     write_u32(this + 0x540, count);
     platform::call1(read_u32(vtable + 0x2D8) as usize, this as u32);
@@ -579,7 +579,7 @@ pub unsafe fn fn_8009ac70(first: u32, second: u32) {
 /// low - the slot expression is literal but Ghidra calls the transfer an
 /// unrecovered jump table, so the call/return shape is inferred.
 pub unsafe fn fn_80099f80(this: usize) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x16C) as usize, this as u32);
 }
 
@@ -612,7 +612,7 @@ pub unsafe fn fn_80099f80(this: usize) {
 /// # Confidence
 /// low - identical inference to [`fn_80099f80`].
 pub unsafe fn fn_80099fa0(this: usize) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x170) as usize, this as u32);
 }
 
@@ -646,7 +646,7 @@ pub unsafe fn fn_80099fa0(this: usize) {
 /// # Confidence
 /// low - identical inference to [`fn_80099f80`].
 pub unsafe fn fn_80099fe0(this: usize) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x16C) as usize, this as u32);
 }
 
@@ -679,7 +679,7 @@ pub unsafe fn fn_80099fe0(this: usize) {
 /// # Confidence
 /// low - identical inference to [`fn_80099f80`].
 pub unsafe fn fn_8009a000(this: usize) {
-    let vtable = read_u32(this + 0x60) as usize;
+    let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x170) as usize, this as u32);
 }
 

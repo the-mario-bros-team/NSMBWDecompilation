@@ -168,7 +168,7 @@ pub unsafe fn fn_80b11cf0(this: usize) {
 /// table's signed entries are `main.dol` data whose values are not in this REL.
 pub unsafe fn fn_80b11ec0(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
-    let index = (crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1) as usize;
+    let index = (crate::game::layouts::DActor::at(this as usize).facing() ^ 1) as usize;
     let step = read_i16(W96_DATA_8042C1A4 + index * 2) as i32;
     if call3(
         W96_FN_8015F4F0,
@@ -211,7 +211,7 @@ pub unsafe fn fn_80b11f80(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
     let phase = crate::game::layouts::DActor::at(this as usize).unk_360();
     if phase == 1 {
-        let index = (crate::game::layouts::DActor::at(this as usize).unk_348() ^ 1) as usize;
+        let index = (crate::game::layouts::DActor::at(this as usize).facing() ^ 1) as usize;
         let step = read_i16(W96_DATA_8042C1A4 + index * 2) as i32;
         call3(
             W96_FN_8015F4F0,
@@ -223,7 +223,7 @@ pub unsafe fn fn_80b11f80(this: usize) {
             crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
         }
     } else if phase == 2 {
-        let index = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+        let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let step = read_i16(W96_DATA_8042C1A4 + index * 2) as i32;
         if call3(
             W96_FN_8015F4F0,
@@ -308,7 +308,7 @@ pub unsafe fn fn_80b123d0(this: usize) {
 /// inferred from its two uses; `0x8042C2DC` reads `0x0C00` and the table's two
 /// used entries are `0x0100`/`0xFF00`.
 pub unsafe fn fn_80b12470(this: usize) {
-    if crate::game::layouts::DActor::at(this as usize).unk_348() == platform::read_u8(this + 0x459) {
+    if crate::game::layouts::DActor::at(this as usize).facing() == crate::game::layouts::DEn::at(this as usize).unk_459() {
         let next = read_i16(this + 0x5CC).wrapping_add(read_i16(W143_I16_8042C2DC));
         platform::write_u16(this + 0x5CC, next as u16);
     } else {
@@ -319,9 +319,9 @@ pub unsafe fn fn_80b12470(this: usize) {
     let _ = call1(W141_FN_8006CDE0, this as u32);
     let _ = call1(W141_FN_800955F0, this as u32);
 
-    let index = platform::read_u8(this + 0x459) as usize;
+    let index = crate::game::layouts::DEn::at(this as usize).unk_459() as usize;
     let step = read_i16(crate::platform::rel(W143_TABLE_80B32094) + index * 2);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((read_i16(this + 0x102).wrapping_add(step) as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(step) as u16) as i16);
     let _ = call3_f64(
         FN_80097170,
         read_f32(crate::platform::rel(W143_F32_80B32004)) as f64,

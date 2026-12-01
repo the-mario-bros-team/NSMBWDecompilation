@@ -187,14 +187,14 @@ pub unsafe fn fn_8002f0e0(actor: usize) {
 /// already-translated call site in `crate::engine::display`.
 pub unsafe fn fn_8002f3f0(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0) - read_f32(F32_SDA2_7C18_F),
-        read_f32(actor + 0xB4),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y() - read_f32(F32_SDA2_7C18_F),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16),
+        (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16),
+        (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16),
     ]);
     platform::call3(
         FN_80064AF0_F,
@@ -299,8 +299,8 @@ pub unsafe fn fn_8002f3f0(actor: usize) {
 /// high - the fsubs/fadds order, the `fabs`+`frsp` clamp and the
 /// `-28.0`/`+28.0` select are all read directly from the instruction words.
 pub unsafe fn fn_8002f540(actor: usize) {
-    write_f32(actor + 0x164, read_f32(actor + 0x730) - read_f32(actor + 0xAC));
-    write_f32(actor + 0x168, read_f32(actor + 0x734) - read_f32(actor + 0xB0));
+    write_f32(actor + 0x164, read_f32(actor + 0x730) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x());
+    write_f32(actor + 0x168, read_f32(actor + 0x734) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
 
     // observed: `+0x764 == 1` selects -28.0f, every other value +28.0f.
     let direction = if platform::read_i32(actor + 0x764) == 1 {
@@ -309,8 +309,8 @@ pub unsafe fn fn_8002f540(actor: usize) {
         read_f32(F32_SDA2_7C04_F)
     };
 
-    let x = read_f32(actor + 0xAC);
-    let y = read_f32(actor + 0xB0);
+    let x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x();
+    let y = crate::game::layouts::DBaseActor::at(actor as usize).pos().y();
     let scale = read_f32(F32_SDA2_7C00_F);
 
     let mut half_height = (scale * (read_f32(actor + 0x73C) - x)).abs();
@@ -805,7 +805,7 @@ pub unsafe fn fn_800301b0(this: usize) {
     call_f32_u32(FN_801680E0, read_f32(F32_SDA2_7C14_F), p32(this + 0x584));
 
     let limit = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) < 0;
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(limit as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(limit as u8);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS + (limit as usize) * 2)) as i16);
 }
 
@@ -891,19 +891,16 @@ pub unsafe fn fn_80030310(this: usize, mode: u32) {
         platform::read_u32(manager + 0x154),
     );
 
-    platform::write_u8(this + 0x432, 1);
-    write_f32(this + 0x414, read_f32(BLOCK_802EE5E8_A));
-    write_f32(this + 0x418, read_f32(BLOCK_802EE5E8_A + 0x04));
-    write_f32(this + 0x41C, read_f32(F32_SDA2_6DA8));
-    write_f32(this + 0x420, read_f32(F32_SDA2_6DB0));
-    platform::write_u32(this + 0x424, platform::read_u32(BLOCK_802EE5E8_A + 0x10));
-    platform::write_u32(this + 0x428, platform::read_u32(BLOCK_802EE5E8_A));
-    platform::write_u32(this + 0x42C, platform::read_u32(BLOCK_802EE5E8_A + 0x18));
-    platform::write_u8(this + 0x430, crate::game::layouts::DActor::at(this as usize).unk_348());
-    platform::write_u8(
-        this + 0x431,
-        (platform::read_u32(BLOCK_802EE5E8_A + 0x1C) >> 16) as u8,
-    );
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(read_f32(BLOCK_802EE5E8_A));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(read_f32(BLOCK_802EE5E8_A + 0x04));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(read_f32(F32_SDA2_6DA8));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(read_f32(F32_SDA2_6DB0));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(BLOCK_802EE5E8_A + 0x10));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(platform::read_u32(BLOCK_802EE5E8_A));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(BLOCK_802EE5E8_A + 0x18));
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(crate::game::layouts::DActor::at(this as usize).facing());
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot((platform::read_u32(BLOCK_802EE5E8_A + 0x1C) >> 16) as u8);
 }
 
 /// Death reply: binds the `"dead"` clip at blend `1.0` with loop flag `1`,
@@ -954,10 +951,10 @@ pub unsafe fn fn_80030440(this: usize) {
     let slot_2b0 = vtable_method(this, 0x60, 0x2B0);
     platform::call1(slot_2b0, p32(this));
 
-    let kind = platform::read_i32(this + 0x428);
+    let kind = crate::game::layouts::DEn::at(this as usize).death_unk_428() as i32;
     // observed: `lbz` + `extsb`, so the byte is sign-extended before the
     // (unsigned) three-way bound and the signed equality test.
-    let controller = platform::read_u8(this + 0x431) as i8 as i32;
+    let controller = crate::game::layouts::DEn::at(this as usize).death_killer_slot() as i8 as i32;
     if kind >= 0 {
         if (controller as u32) <= 3 {
             w205f_call_f64x2_u32x4(
@@ -1084,9 +1081,9 @@ pub unsafe fn fn_80030680(this: usize) {
 
     // observed: the four loads below all read the stamped block, then f0 is
     // reused for the two `0.0f` stores.
-    let f414 = read_f32(this + 0x414);
-    let f418 = read_f32(this + 0x418);
-    let f41c = read_f32(this + 0x41C);
+    let f414 = crate::game::layouts::DEn::at(this as usize).death_speed_x();
+    let f418 = crate::game::layouts::DEn::at(this as usize).death_speed_y();
+    let f41c = crate::game::layouts::DEn::at(this as usize).death_fall_limit();
     let zero = read_f32(F32_SDA2_7C14_F);
     platform::write_u32(this + 0x274, f41c.to_bits());
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f414);
@@ -1095,17 +1092,17 @@ pub unsafe fn fn_80030680(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(f41c);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(zero);
-    platform::write_u8(this + 0x459, platform::read_u8(this + 0x430));
+    crate::game::layouts::DEn::at(this as usize).set_unk_459(crate::game::layouts::DEn::at(this as usize).death_variant());
 
     let limit = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) < 0;
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(limit as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(limit as u8);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS + (limit as usize) * 2)) as i16);
 
     crate::game::layouts::DBaseActor::at(this as usize).set_accel(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(this + 0x420));
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(crate::game::layouts::DEn::at(this as usize).death_accel());
 
-    let kind = platform::read_i32(this + 0x428);
-    let controller = platform::read_u8(this + 0x431) as i8 as i32;
+    let kind = crate::game::layouts::DEn::at(this as usize).death_unk_428() as i32;
+    let controller = crate::game::layouts::DEn::at(this as usize).death_killer_slot() as i8 as i32;
     if kind >= 0 && (controller as u32) <= 3 {
         w205f_call_f64x2_u32x4(
             FN_800E20A0_F,

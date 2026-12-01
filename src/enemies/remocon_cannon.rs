@@ -911,7 +911,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
 /// medium - the state machine is literal; `0x8005F900`/`0x8013FAC0` have
 /// their arguments inferred, as in [`fn_80af2ff0`].
 pub unsafe fn fn_80af3a90(this: usize) {
-    let state = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
+    let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
     if state == 1 {
         let head = platform::read_i32(this + 0x778);
         if head != -1 {
@@ -927,7 +927,7 @@ pub unsafe fn fn_80af3a90(this: usize) {
         }
         if fn_80af3130(this) != 0 {
             let set_state =
-                platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+                platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
             call2(set_state, this as u32, crate::platform::rel(BURST_STATE_SECOND));
         }
     }
@@ -972,7 +972,7 @@ pub unsafe fn fn_80af3b40(this: usize) {
     );
 
     let ticks = interval as i32;
-    platform::write_u16(this + 0x500, ticks as u16);
+    crate::game::layouts::DEn::at(this as usize).set_timer_0(ticks as u16);
     platform::write_u16(this + 0x788, (0x8000 / ticks) as u16);
 }
 
@@ -1011,8 +1011,8 @@ pub unsafe fn fn_80af3c00(this: usize) {
         0xFFFF_8000,
         step,
     );
-    if platform::read_u16(this + 0x500) == 0 && done != 0 {
-        let set_state = platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+    if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 && done != 0 {
+        let set_state = platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
         call2(set_state, this as u32, crate::platform::rel(BURST_STATE_SECOND));
     }
 }
@@ -1102,7 +1102,7 @@ pub unsafe fn fn_80af3c80(this: usize) {
 pub unsafe fn fn_80af3d60(this: usize) {
     let refresh = platform::read_u32(platform::read_u32(this + 0x544) as usize + 0x1C) as usize;
     call1(refresh, (this + 0x544) as u32);
-    let state = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
+    let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
     let previous = platform::read_u16(this + 0x7A4) as i16;
 
     if state == 1 {
@@ -1189,7 +1189,7 @@ pub unsafe fn fn_80af3d60(this: usize) {
             }
             platform::write_u32(this + 0xB54, 0xFFFF_FFFF);
             let set_state =
-                platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+                platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
             call2(set_state, this as u32, crate::platform::rel(BURST_STATE_THIRD));
         }
     }
@@ -1222,7 +1222,7 @@ pub unsafe fn fn_80af3d60(this: usize) {
 /// 0..3 the export reuses the player pointer as the effect name, which is
 /// preserved literally.
 pub unsafe fn fn_80af3f70(this: usize) {
-    platform::write_u16(this + 0x500, 0);
+    crate::game::layouts::DEn::at(this as usize).set_timer_0(0);
 
     let mut sampled = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(crate::platform::rel(BURST_FN_80AF3570), sampled.as_mut_ptr() as u32, this as u32);
@@ -1336,18 +1336,18 @@ pub unsafe fn fn_80af3f70(this: usize) {
 pub unsafe fn fn_80af4150(this: usize) {
     let update = platform::read_u32(platform::read_u32(this + 0x544) as usize + 0x1C) as usize;
     call1(update, (this + 0x544) as u32);
-    let state = (crate::game::layouts::DActor::at(this as usize).unk_360() as i32);
+    let state = crate::game::layouts::DActor::at(this as usize).unk_360() as i32;
     if state == 1 {
-        if platform::read_u16(this + 0x500) == 0 {
+        if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
             if fn_80af33a0(this) == 0 {
-                platform::write_u16(this + 0x500, 3);
+                crate::game::layouts::DEn::at(this as usize).set_timer_0(3);
             } else {
-                platform::write_u16(this + 0x500, 0x78);
+                crate::game::layouts::DEn::at(this as usize).set_timer_0(0x78);
                 crate::game::layouts::DActor::at(this as usize).set_unk_360(2);
             }
         }
-    } else if state == 2 && platform::read_u16(this + 0x500) == 0 {
-        let set_state = platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+    } else if state == 2 && crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
+        let set_state = platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
         call2(set_state, this as u32, crate::platform::rel(BURST_STATE_FOURTH));
     }
 }
@@ -1418,8 +1418,8 @@ pub unsafe fn fn_80af43c0(this: usize) {
     );
     let step = platform::read_u16(this + 0x788) as i16 as i32 as u32;
     let done = call3(FN_8015F4F0, (this + 0x102) as u32, 0, step);
-    if platform::read_u16(this + 0x500) == 0 && done != 0 {
-        let set_state = platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+    if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 && done != 0 {
+        let set_state = platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
         call2(set_state, this as u32, crate::platform::rel(BURST_STATE_FIRST));
     }
 }

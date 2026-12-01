@@ -190,7 +190,7 @@ pub unsafe fn fn_806f1560(actor: usize) {
 pub unsafe fn fn_806f1210(this: usize) {
     const TABLE: [f32; 6] = [0.6, -0.6, 0.88, 0.95, 1.02, 1.02];
 
-    let selection = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let selection = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let variant = platform::read_i32(this + 0x73C) as usize;
     let zero = platform::read_f32(crate::platform::rel(0x807C_C088));
 

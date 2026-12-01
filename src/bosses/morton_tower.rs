@@ -247,12 +247,12 @@ pub unsafe fn fn_80c446f0(actor: usize) {
     let rate = platform::read_u32(crate::platform::rel(0x80C5_8B50)); // 0.3
     let entry = platform::read_u32(crate::platform::rel(0x80C5_8A38) + side as usize * 4); // +4.0 / -4.0
 
-    platform::write_u8(actor + 0x348, side);
-    platform::write_u32(actor + 0x120, platform::read_u32(actor + 0x120) & 0xFFFF_FDFF);
+    crate::game::layouts::DActor::at(actor as usize).set_facing(side);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_flags_120(crate::game::layouts::DBaseActor::at(actor as usize).flags_120() & 0xFFFF_FDFF);
     platform::write_u16(actor + 0x500, 200);
-    platform::write_u32(actor + 0x11C, rate);
-    platform::write_u32(actor + 0xF4, entry);
-    platform::write_u32(actor + 0x360, 1);
+    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(f32::from_bits(rate));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(entry));
+    crate::game::layouts::DActor::at(actor as usize).set_unk_360(1);
 }
 
 /// Chooses one of two aim heights and forwards it to the clamp.

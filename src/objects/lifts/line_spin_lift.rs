@@ -36,8 +36,8 @@ pub unsafe fn fn_806eb540(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x604);
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x800C_12B0, position.as_mut_ptr() as u32, actor + 0x604);
-    platform::write_u32(actor + 0xAC, position[0]);
-    platform::write_u32(actor + 0xB0, position[1]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(position[0]));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(position[1]));
 
     let owner = vmethod0(actor + 0x670, 0x28) as usize;
     if vmethod1(owner, 0x10, 0x8035_8E50) == 0 {
@@ -133,10 +133,7 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
         platform::write_f32(actor + 0x6F0, speed);
         if flag == 0 {
             let owner_word = platform::read_u32(actor);
-            platform::write_u16(
-                actor + 0x102,
-                platform::read_u16(actor + 0x102).wrapping_sub(slot[0]),
-            );
+            crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(slot[0])) as i16);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
             abi_call5!(
                 0x8019_9390,
@@ -157,10 +154,7 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
         }
         if flag == 0 {
             let owner_word = platform::read_u32(actor);
-            platform::write_u16(
-                actor + 0x102,
-                platform::read_u16(actor + 0x102).wrapping_sub(0x333),
-            );
+            crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(0x333)) as i16);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
             abi_call5!(
                 0x8019_9390,
@@ -180,6 +174,6 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
 
     abi_call1!(0x800C_1230, actor + 0x604);
     abi_call2!(0x800C_12B0, out.as_mut_ptr() as u32, actor + 0x604);
-    platform::write_f32(actor + 0xAC, out[0]);
-    platform::write_f32(actor + 0xB0, out[1]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(out[0]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(out[1]);
 }

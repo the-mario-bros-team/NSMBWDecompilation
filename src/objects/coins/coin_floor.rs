@@ -46,7 +46,7 @@ pub unsafe fn fn_80a439a0(actor: usize) {
     } else {
         call1(crate::platform::rel(0x80A4_3810), actor as u32);
         fn_80a43910(actor);
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             actor as u32,
@@ -90,7 +90,7 @@ pub unsafe fn fn_80a43a40(actor: usize) {
             platform::read_u32(0x8042_9DD0),
             ((read_f32(actor + 0x908) as i32) & 0xFFFF) as u32,
             (((-read_f32(actor + 0x90C)) as i32) & 0xFFFF) as u32,
-            platform::read_u8(actor + 0x38F) as u32,
+            crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         );
     }
 

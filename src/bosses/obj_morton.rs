@@ -118,7 +118,7 @@ pub unsafe fn fn_80715930(actor: usize) {
 /// `// inferred:` from the `boss_morton_ashiba` loader [`fn_80715930`].
 pub unsafe fn fn_80715840(actor: usize) -> usize {
     platform::call0(0x8009_4E80);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_7650));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_7650));
     abi_call1!(0x8006_9020, actor + 0x524);
     platform::write_u32(actor + 0x540, 0);
     abi_call1!(0x8016_A2F0, actor + 0x544);

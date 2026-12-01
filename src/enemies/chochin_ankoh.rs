@@ -36,7 +36,7 @@ pub unsafe fn fn_80a33b20(this: usize) {
     } else {
         crate::platform::rel(W99_TABLE_80B3D518)
     };
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(table + side * 4)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
@@ -126,7 +126,7 @@ pub unsafe fn fn_80a33c70(this: usize) {
     } else {
         crate::platform::rel(W99_TABLE_80B3D518)
     };
-    let side = crate::game::layouts::DActor::at(this as usize).unk_348() as usize;
+    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(table + side * 4)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
@@ -170,7 +170,7 @@ pub unsafe fn fn_80a33dc0(this: usize) {
     call1(FN_800955F0, this as u32);
 
     let position = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    if crate::game::layouts::DActor::at(this as usize).unk_348() == 1 {
+    if crate::game::layouts::DActor::at(this as usize).facing() == 1 {
         if position < read_f32(this + 0x670) + read_f32(this + 0x66C) {
             switch_state(this, crate::platform::rel(W99_STATE_80B70258));
         }

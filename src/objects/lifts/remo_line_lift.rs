@@ -38,8 +38,8 @@ pub unsafe fn fn_807293f0(actor: usize) {
 
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x800C_12B0, scratch.as_mut_ptr() as u32, actor + 0x4F4);
-    platform::write_u32(actor + 0xAC, scratch[0]);
-    platform::write_u32(actor + 0xB0, scratch[1]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(scratch[0]));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(scratch[1]));
 
     let owner = vmethod0(actor + 0x560, 0x28);
     let found = vmethod1(owner as usize, 0x10, 0x8035_8E50);
@@ -207,12 +207,12 @@ pub unsafe fn fn_80729650(actor: usize) {
     if value < 0x2000 {
         if value < -0x1FFF && mask & 2 == 0 {
             platform::write_u8(player_slot, 1);
-            platform::write_u8(actor + 0x348, 1);
+            crate::game::layouts::DActor::at(actor as usize).set_facing(1);
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0818));
         }
     } else if mask & 1 == 0 {
         platform::write_u8(player_slot, 1);
-        platform::write_u8(actor + 0x348, 0);
+        crate::game::layouts::DActor::at(actor as usize).set_facing(0);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0818));
     }
 }
@@ -241,7 +241,7 @@ pub unsafe fn fn_80729650(actor: usize) {
 /// # Confidence
 /// high - the four stores, the table index and the cue id are literal.
 pub unsafe fn fn_80729770(actor: usize) {
-    let variant = platform::read_u8(actor + 0x348) as usize;
+    let variant = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     platform::write_f32(actor + 0x5E4, platform::read_f32(crate::platform::rel(0x807C_D338)));
     platform::write_f32(actor + 0x5E0, platform::read_f32(crate::platform::rel(0x807C_D368) + variant * 4));
     platform::write_f32(actor + 0x5E8, platform::read_f32(crate::platform::rel(0x807C_D338)));
@@ -327,15 +327,15 @@ pub unsafe fn fn_80729820(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x4F4);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x800C_12B0, scratch.as_mut_ptr() as u32, actor + 0x4F4);
-    platform::write_u32(actor + 0xAC, scratch[0]);
-    platform::write_u32(actor + 0xB0, scratch[1]);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(scratch[0]));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(scratch[1]));
 
     if platform::read_u8(actor + 0x55E) != 0 {
         platform::write_u8(actor + 0x55E, 0);
 
         let mut riding = platform::read_u8(actor + 0x5F2) as u32;
         // observed: the mask is 1 << variant, not 1 << player.
-        let variant = platform::read_u8(actor + 0x348);
+        let variant = crate::game::layouts::DActor::at(actor as usize).facing();
         platform::write_u8(actor + 0x5F0, (1u32 << variant) as u8);
 
         let mut index = 0;

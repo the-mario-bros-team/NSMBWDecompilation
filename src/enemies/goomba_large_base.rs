@@ -496,16 +496,16 @@ pub unsafe fn fn_80033a30(this: usize, _unused: u32, contact: usize) -> u32 {
 
         let handle = platform::call1(FN_8009F6D0_D, p32(this + 0x510));
 
-        platform::write_u8(this + 0x432, 1);
-        platform::write_f32(this + 0x414, side_velocity);
-        platform::write_f32(this + 0x418, lift);
-        platform::write_f32(this + 0x41C, forward);
-        platform::write_f32(this + 0x420, spin);
-        platform::write_u32(this + 0x424, platform::read_u32(DAT_802EE688_D));
-        platform::write_u32(this + 0x428, handle);
-        platform::write_u32(this + 0x42C, platform::read_u32(DAT_802EE690_D));
-        platform::write_u8(this + 0x430, side as u8);
-        platform::write_u8(this + 0x431, class_byte);
+        crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
+        crate::game::layouts::DEn::at(this as usize).set_death_speed_x(side_velocity);
+        crate::game::layouts::DEn::at(this as usize).set_death_speed_y(lift);
+        crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(forward);
+        crate::game::layouts::DEn::at(this as usize).set_death_accel(spin);
+        crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(DAT_802EE688_D));
+        crate::game::layouts::DEn::at(this as usize).set_death_unk_428(handle);
+        crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(DAT_802EE690_D));
+        crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
+        crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(class_byte);
     } else {
         let mut descriptor = crate::platform::GuestLocal::new([
             platform::read_u32(DAT_80304DEC_D),
@@ -658,16 +658,16 @@ pub unsafe fn fn_80033f10(this: usize) {
     let shared_42c = platform::read_u32(DAT_802EE6A8_E + 0x08);
     let flag = platform::read_u8(DAT_802EE6A8_E + 0x0D);
 
-    write_f32(this + 0x414, colour);
-    write_f32(this + 0x418, read_f32(F32_SDA2_6DAC));
-    write_f32(this + 0x41C, read_f32(F32_SDA2_6DA8));
-    write_f32(this + 0x420, read_f32(F32_SDA2_6DB0));
-    platform::write_u32(this + 0x424, shared_424);
-    platform::write_u32(this + 0x428, shared_428);
-    platform::write_u32(this + 0x42C, shared_42c);
-    platform::write_u8(this + 0x430, side as u8);
-    platform::write_u8(this + 0x431, flag);
-    platform::write_u8(this + 0x432, 1);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(colour);
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(read_f32(F32_SDA2_6DAC));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(read_f32(F32_SDA2_6DA8));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(read_f32(F32_SDA2_6DB0));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(shared_424);
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(shared_428);
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(shared_42c);
+    crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
+    crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(flag);
+    crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
 }
 
 /// Installs a three-word state descriptor into `+0x74C..+0x754` and restarts
@@ -975,7 +975,7 @@ pub unsafe fn fn_80034380(this: usize, other: usize) {
         0,
         0,
     ) as u8;
-    crate::game::layouts::DActor::at(this as usize).set_unk_348(side);
+    crate::game::layouts::DActor::at(this as usize).set_facing(side);
 
     let member = vtable_method(this + 0x394, 0, 0x28);
     let queried = platform::call1(member, (this + 0x394) as u32) as usize;

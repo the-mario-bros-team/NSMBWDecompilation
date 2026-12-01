@@ -536,7 +536,7 @@ pub unsafe fn fn_80a5eb00(this: usize) {
     }
 
     if call1(0x8016_9020, (this + 0x584) as u32) != 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, crate::platform::rel(0x80B7_1B60));
     } else if call2_f64(0x8016_90E0, read_f32(crate::platform::rel(0x80B2_D20C)) as f64, (this + 0x584) as u32) != 0 {
         fn_80a5dd20(this);

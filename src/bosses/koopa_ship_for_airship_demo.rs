@@ -42,7 +42,7 @@ pub unsafe fn fn_806beb60(actor: usize) {
     // observed: 0x802DCD60 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
     platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFE8));
-    platform::write_u32(actor + 0x60, 0x8030_EBB8);
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, 0x8030_EBB8);
     platform::write_u32(actor + 0x398, crate::platform::rel(0x807E_E058));
     platform::write_u32(actor + 0x39C, crate::platform::rel(0x807D_1018));
     platform::write_u32(actor + 0x3A0, crate::platform::rel(0x807E_E088));
@@ -75,7 +75,7 @@ pub unsafe fn fn_806beb60(actor: usize) {
     platform::write_u32(actor + 0x3D4, crate::platform::rel(0x807E_E028));
     platform::write_u32(actor + 0x410, (actor + 0x398) as u32);
     platform::write_u32(actor + 0x394, crate::platform::rel(0x807E_DFA8));
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_711C));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_711C));
     abi_call1!(0x8016_A740, actor + 0x414);
     platform::write_u32(actor + 0x430, 0);
     abi_call1!(0x8016_9CD0, actor + 0x434);
@@ -145,7 +145,7 @@ pub unsafe fn fn_806beb60(actor: usize) {
 /// `// unknown:` the element width of `0x800E81C0` is not recovered.
 pub unsafe fn fn_806bf2c0(actor: usize) {
     let value = platform::read_f32(crate::platform::rel(0x807C_AE2C));
-    platform::write_u16(actor + 0x102, 0);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     call_f32_u32x2(0x800E_81C0, value, (actor + 0x5B0) as u32, 2);
     call_f32_u32x2(0x800E_81C0, value, (actor + 0x614) as u32, 2);
     platform::write_u32(actor + 0x614, platform::read_u32(crate::platform::rel(0x807C_AE4C)));

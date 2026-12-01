@@ -39,8 +39,8 @@ pub unsafe fn fn_80667f60(actor: usize) {
     abi_call1!(0x8006_CE70, actor);
     abi_call1!(0x8006_CD40, actor);
 
-    if platform::read_f32(actor + 0xEC) < platform::read_f32(crate::platform::rel(0x807C_8D14))
-        && platform::read_f32(actor + 0xB0) < platform::read_f32(actor + 0x3D4)
+    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_8D14))
+        && crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < platform::read_f32(actor + 0x3D4)
     {
         let kind = fn_80667d00(actor);
         if kind != 0 {

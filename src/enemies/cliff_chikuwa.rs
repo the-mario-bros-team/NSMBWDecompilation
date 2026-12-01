@@ -38,7 +38,7 @@ pub unsafe fn fn_80a398c0(this: usize) {
     if ceiling <= value {
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(ceiling);
         let _ = call1(W136_FN_800DAE80, (this + 0x5B0) as u32);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let _ = call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,

@@ -45,7 +45,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80608f20(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_2A90));
+    platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807D_2A90));
     abi_call1!(0x800C_8950, actor + 0x70);
     platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_2B10));
     platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));

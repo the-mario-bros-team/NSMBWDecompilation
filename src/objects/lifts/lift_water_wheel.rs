@@ -39,9 +39,9 @@ use crate::game::bases::*;
 /// medium - all stores are literal; the `0x800C10F0` and `0x807FCBF8` roles
 /// are `// inferred:` from the surrounding animation handle.
 pub unsafe fn fn_806e2fd0(actor: usize) {
-    platform::write_u32(actor + 0xAC, platform::read_u32(actor + 0x8A8));
-    platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0x8AC));
-    platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0x8B0));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(actor + 0x8A8)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x8AC)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(actor + 0x8B0)));
     platform::write_u16(actor + 0x8C4, 0xF000);
     platform::write_u16(actor + 0x8C6, 0);
 

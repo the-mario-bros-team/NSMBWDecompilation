@@ -71,7 +71,7 @@ pub unsafe fn fn_806b9930(actor: usize) {
     let player = abi_call1!(0x8016_2590, actor) as usize;
 
     abi_call1!(0x8008_C330, actor + 0x148);
-    platform::write_f32(actor + 0x10C, call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
     platform::write_u32(actor + 0x470, 0x10);
 
     platform::write_u32(actor + 0x484, fn_806b9740(actor));

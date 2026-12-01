@@ -35,9 +35,9 @@ pub unsafe fn fn_806ce430(actor: usize) {
     platform::write_u8(actor + 0x9B14, 0);
     abi_call1!(0x8007_F900, actor + 0x9A10);
     let colour = platform::read_u32(crate::platform::rel(0x807C_B3A0));
-    platform::write_u32(actor + 0xE8, colour);
-    platform::write_u32(actor + 0xEC, colour);
-    platform::write_u32(actor + 0xF0, colour);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(colour));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(colour));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(colour));
 }
 
 /// Selects the next pose for the sibling `remo_lift_up` animation pair.
