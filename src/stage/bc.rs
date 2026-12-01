@@ -4436,15 +4436,20 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
     let half = read_f32(W103_F_73F4);
     let zero = read_f32(W91_F_ZERO);
     let mut top = pos_y;
+    // 0x800740A0: the original's own `0x80073BC0` (f1 = the angle as received,
+    // r3 = actor, r4 = entry, r5 = point, r6 = normal). The Rust port of it in
+    // `game/stage.rs` differs (its segment arm hands `0x80080670` a one-float
+    // probe instead of `[x, point.z, 0]`, and its circle arm works in f64).
+    let probe = crate::platform::guest_fn!(0x8007_3BC0usize, fn(f64, u32, u32, u32, u32) -> u32);
     let mut entry = read_u32(W33_G_SCROLL_HEAD) as usize;
     while entry != 0 {
         if platform::call4(W101_ACTOR_FILTER, entry as u32, actor as u32, token, 2) != 0
-            && fn_80073bc0(
-                angle as f32,
-                actor,
-                entry,
-                point.as_mut_ptr() as usize,
-                normal.as_mut_ptr() as usize,
+            && probe(
+                angle,
+                actor as u32,
+                entry as u32,
+                point.as_mut_ptr() as u32,
+                normal.as_mut_ptr() as u32,
             ) != 0
         {
             let kind = read_i32(entry + 0xcc);
@@ -4533,11 +4538,14 @@ pub unsafe fn fn_80073fc0(angle: f64, owner: u32, token: u32) -> u32 {
         entry = read_u32(entry + 4) as usize;
     }
     if result != 0 {
-        let limit = pos_y - read_f32(W96_F_STEP_TIER);
+        // 0x80074364: the position pointer and its y are read again here.
+        let position = read_u32(actor + 0x14) as usize;
+        let limit = read_f32(position + 4) - read_f32(W96_F_STEP_TIER);
         if top <= limit {
             top = limit;
         }
         write_f32(position, pos_x);
+        let position = read_u32(actor + 0x14) as usize;
         write_f32(position + 4, top);
     }
     result
@@ -4608,6 +4616,14 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
     let push = read_f32(SDA2_BASE - 0x7380);
     let one = read_f32(W91_F_ONE);
     let mut x = pos_x;
+    // 0x80074C0C: the original's own `0x80074470` (f1 = the angle, r3 = actor,
+    // r4 = entry, r5 = lane, r6 = point, r7 = out). The Rust port of it in
+    // `game/stage.rs` differs: it hands `0x80080670` the actor in r3 where the
+    // original passes the entry (circle and segment arms), reads the `+0xE0`
+    // tag as the byte at `+0xE0` where the original sign-extends the word's
+    // low byte (`+0xE3`), and keeps the circle arm's radius in f64 without
+    // resetting it to `0.0f` per step.
+    let solve = crate::platform::guest_fn!(0x8007_4470usize, fn(f64, u32, u32, u32, u32, u32) -> u32);
     let mut item = read_u32(W33_G_SCROLL_HEAD) as usize;
     while item != 0 {
         if platform::call4(W101_ACTOR_FILTER, item as u32, actor as u32, token, lane & 0xff) != 0 {
@@ -4620,13 +4636,13 @@ pub unsafe fn fn_80074af0(angle: f64, owner: u32, token: u32, lane: u32) -> u32 
                 decoded[2] + pos_y,
             ]);
             let mut out = crate::platform::GuestLocal::new( [0f32; 3]);
-            let hit = fn_80074470(
+            let hit = solve(
                 angle,
-                actor,
-                item,
+                actor as u32,
+                item as u32,
                 lane,
-                point.as_mut_ptr() as usize,
-                ((out.as_mut_ptr().add(0) as *mut f32)) as usize,
+                point.as_mut_ptr() as u32,
+                out.as_mut_ptr() as u32,
             );
             if hit != 0 {
                 let mut answer = 0u32;

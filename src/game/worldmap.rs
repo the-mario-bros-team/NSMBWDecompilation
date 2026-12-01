@@ -29365,8 +29365,13 @@ pub(crate) const D242_SCALE_TABLE_8042B840: usize = 0x8042_B840;
 /// # Confidence
 /// high - the body is a single unconditional tail branch.
 pub unsafe fn fn_8012ac80(this: usize) {
-    crate::game::player::fn_800481c0(this);
+    // The tail branch runs 0x800481C0 in its own frame right at our entry
+    // `r1`. Its path 0x80057AD0 -> 0x800579C0 hands slot +0x294 the address
+    // of a block at 0x800579C0's `r1+8`, which ends up at +0x14A0, so every
+    // frame on the way must be the original's (`crate::game::player::fn_800481c0`).
+    platform::in_frame(0x8004_81C0, || crate::game::player::fn_800481c0(this));
 }
+
 
 // ---------------------------------------------------------------------------
 // 0x8012AC40 - table slot 189 (vtable +0x2F4): light reset
