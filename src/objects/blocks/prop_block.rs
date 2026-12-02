@@ -1395,11 +1395,12 @@ pub unsafe fn fn_807280e0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_807262c0() {
+pub unsafe fn fn_807262c0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x890) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8072_62F0), object);
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Forwards both register arguments to the interface embedded at

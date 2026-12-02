@@ -6462,9 +6462,10 @@ pub unsafe fn fn_8018af70(font: usize, out: usize, code: u32) {
     let cell_width = read_u16(tglp + 0x0C) as u32;
     let columns = read_u8(tglp) as u32;
     let total = cell_width.wrapping_mul(read_u16(tglp + 0x0E) as u32);
-    let sheet = code / total;
+    // `divwu` by zero gives 0 (no trap).
+    let sheet = code.checked_div(total).unwrap_or(0);
     let remainder = code.wrapping_sub(sheet.wrapping_mul(total));
-    let row = (remainder / cell_width) as u16 as i16;
+    let row = remainder.checked_div(cell_width).unwrap_or(0) as u16 as i16;
 
     write_u32(
         out,
@@ -11878,6 +11879,8 @@ pub unsafe fn fn_801931b0(object: usize) {
         let remaining = read_u32(object + 0x400).wrapping_sub(1);
         write_u32(object + 0x400, remaining);
     }
+    // observed 0x801931F8: the read cursor at `+0x3FC` is rewound to `+0xFC`.
+    write_u32(object + 0x3FC, (object + 0xFC) as u32);
 }
 
 /// Advances one column through the window intro/outro state machine.

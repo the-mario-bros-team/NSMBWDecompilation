@@ -855,12 +855,13 @@ pub unsafe fn register_keronpa_states() {
 /// medium - the size and the two calls are literal, but the export prints the
 /// constructor without a receiver; the new block is passed in `r3` by the
 /// method convention (`// inferred:`).
-pub unsafe fn fn_80aa3310() {
+pub unsafe fn fn_80aa3310() -> usize {
     let base = call1(FN_801628C0, 0xA58);
     if base != 0 {
         // inferred: the constructor's receiver is the block just allocated.
         call1(crate::platform::rel(0x80AA_49A0), base);
     }
+    base as usize // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Binds the `g3d/keronpa.brres` model and its three clips.

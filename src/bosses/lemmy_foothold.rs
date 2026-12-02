@@ -32,10 +32,11 @@ use crate::game::bases::*;
 /// medium - the allocation and the guard are literal; the export prints the
 /// constructor call without arguments, so the `this` argument is `// inferred:`
 /// from the still-live first register.
-pub unsafe fn fn_806c5d80() {
+pub unsafe fn fn_806c5d80() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6A8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x806C62D0.
         crate::platform::in_frame(crate::platform::rel(0x806C_62D0u32), || fn_806c62d0(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }

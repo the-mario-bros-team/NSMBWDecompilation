@@ -1,0 +1,13 @@
+# After a `map` scene's course loses its life: on the world map it returns to, open the menus and walk.
+# For rust-sweep.ps1 -Scenes `map` scenes with --course <a course of world W where Mario dies fast>
+# and --frames 2800 (the scene starts at field 6090; the course is entered at 6100, the life is lost
+# by about 6550 and the map of world W is up by about 7000, as in the sweep's 02-04 and 08-05 logs,
+# which called world 2's and world 8's map actors after their miss).
+# UNTESTED beyond that. The held right/run of every `map` scene ends at 7150. The remote is sideways:
+# physical down = screen right, up = left, right = up, left = down; 2 confirms, 1 goes back.
+# The map's menu (plus: dCourseSelectMenu_c), move in it and leave it:
+7300:plus 7420:right 7480:left 7560:1
+# Items (1: dStockItem_c), move, leave:
+7700:1 7820:down 7880:up 7960:1
+# Walk along the open paths, each way:
+8100:down:40 8300:up:40 8500:right:40 8700:left:40

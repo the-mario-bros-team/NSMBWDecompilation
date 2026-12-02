@@ -28,7 +28,10 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the mask constant and the shift are literal.
 pub unsafe fn fn_8066fc10(_owner: u32, index: u32) -> u32 {
-    (platform::read_u32(0x8042_9CA8) >> ((index & 0xFF) & 31)) & 1
+    // observed: `lbz` of the byte at `0x80429CA8`, `slw r0,1,(index & 0xFF)`
+    // (six-bit count: 32..63 give 0), `and`, then `(-x | x) >> 31`.
+    let bit = (1u64 << ((index & 0xFF) & 63)) as u32;
+    u32::from(platform::read_u8(0x8042_9CA8) as u32 & bit != 0)
 }
 
 
@@ -233,7 +236,8 @@ pub unsafe fn fn_80670440(this: usize) -> usize {
         let vtable = platform::read_u32(child) as usize;
         // inferred: the predicate receives the child as `this`; Ghidra prints
         // the indirect call with no arguments.
-        if abi_call1!(vtable + 0x0C, child) != 0 {
+        // observed: `lwz r12,0xc(r12)`: the entry is read from the vtable.
+        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
             return node;
         }
         node = child;

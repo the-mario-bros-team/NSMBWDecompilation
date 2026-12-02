@@ -449,14 +449,15 @@ pub unsafe fn fn_80020100(this: usize) -> u32 {
         let elapsed = crate::game::layouts::DaEnBigPile::at(this as usize).unk_604()
             .wrapping_add(platform::read_u32(SDA_BASE - 0x5480))
             .wrapping_sub(platform::read_u32(TABLE_SCENE_REGISTRY + index * 0x3C + 8));
-        step = elapsed % total;
+        // `divwu` by a zero total leaves the dividend as the remainder.
+        step = elapsed.checked_rem(total).unwrap_or(elapsed);
     } else {
         let total = crate::game::layouts::DaEnBigPile::at(this as usize).unk_5fc()
             .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f8())
             .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f0())
             .wrapping_add(crate::game::layouts::DaEnBigPile::at(this as usize).unk_5f4());
         let advanced = crate::game::layouts::DaEnBigPile::at(this as usize).unk_600().wrapping_add(1);
-        step = advanced % total;
+        step = advanced.checked_rem(total).unwrap_or(advanced);
         crate::game::layouts::DaEnBigPile::at(this as usize).set_unk_600(step);
     }
 

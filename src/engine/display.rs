@@ -3370,7 +3370,7 @@ pub unsafe fn gamescene_hud_hit_test(hud: usize) {
     let mask = read_global_byte(G_PLAYER_MASK);
     let mut player: u32 = 0;
     while player < 4 {
-        if (mask & (1u8 << (player & 0xFF))) != 0 {
+        if (mask & ((1u64 << ((player & 0xFF) & 63)) as u8)) != 0 {
             let object = platform::call1(FN_8005F900, player);
             if object != 0 {
                 let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
@@ -10618,7 +10618,10 @@ pub unsafe fn fn_800df860(
 pub unsafe fn fn_800df890(record: usize) -> i32 {
     let velocity = read_half(record, 2) as i16 as i32;
     let divisor = read_half(record, 4) as i16 as i32;
-    let mut offset = (read_half(record, 0) as i16 as i32) + ((-velocity / divisor) as i16 as i32);
+    // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
+    let negated = velocity.wrapping_neg();
+    let quotient = negated.checked_div(divisor).unwrap_or(if negated < 0 { -1 } else { 0 });
+    let mut offset = (read_half(record, 0) as i16 as i32) + (quotient as i16 as i32);
 
     let band = read_half(record, 6) as i16 as i32;
     if (offset as i16) < 0 {
@@ -14366,11 +14369,12 @@ pub unsafe fn fn_8015fef0(node: usize) {
 /// `// inferred:` to be the holder.
 pub unsafe fn fn_8015ff40(state: usize) -> u32 {
     if read_half(state, 0x00) == 0 {
-        let holder = read_word(state, 0x0C) as usize;
-        let vtable = read_word(holder, 0x00) as usize;
+        // observed: `lwz r12,0xc(r3)`: `state`'s own vtable is the word at
+        // `+0x0C`, and both calls take `state` in r3.
+        let vtable = read_word(state, 0x0C) as usize;
 
         let prepare = read_word(vtable, 0x1C) as usize;
-        let _ = platform::call1(prepare, holder as u32);
+        let _ = platform::call1(prepare, state as u32);
 
         let advance = read_word(vtable, 0x28) as usize;
         if platform::call1(advance, state as u32) == 0 {
@@ -17655,9 +17659,9 @@ pub unsafe fn fn_80151d00(scene: usize) {
         return;
     }
 
-    // observed: (**(code **)(*(int *)(param_1 + 0x1464) + 0x28))() -- receiver
-    // dropped by the export, inferred to be the +0x1464 object.
-    let source = read_word(scene, 0x1464) as usize;
+    // observed: `lwzu r12,0x1464(r3)`: the object is embedded at `scene +
+    // 0x1464` (its vtable is the word there) and is the receiver.
+    let source = scene + 0x1464;
     let source_vtable = read_word(source, 0) as usize;
     let resolve = read_word(source_vtable, 0x28) as usize;
     let model = platform::call1(resolve, source as u32) as usize;
@@ -20552,7 +20556,8 @@ pub unsafe fn fn_80151630(this: usize) {
             let flags = read_word(this, 0x10A4) | 0x20;
             write_word(this, 0x10A4, flags);
         }
-        if vcall0(this, 0x3D4) != 0 {
+        // observed: an actor virtual (`lwz r12,0x60(r30)`).
+        if crate::game::bases::actor_method0(this, 0x3D4) != 0 {
             let flags = read_word(this, 0x10B4) | 0x0200_0000;
             write_word(this, 0x10B4, flags);
             let flags = read_word(this, 0x1094) | 0x0200_0000;
@@ -20562,7 +20567,7 @@ pub unsafe fn fn_80151630(this: usize) {
             let flags = read_word(this, 0x1094) | 0x0400_0000;
             write_word(this, 0x1094, flags);
         }
-        if vcall0(character, 0xE0) != 0 {
+        if crate::game::bases::actor_method0(character, 0xE0) != 0 {
             let _ = platform::call2(W95_FN_80056C70, this as u32, 0xB8);
         }
     }
@@ -26167,11 +26172,12 @@ pub unsafe fn fn_800db6f0(this: usize) -> usize {
 /// # Confidence
 /// high - the allocation size, the null guard and the constructor call are
 /// literal.
-pub unsafe fn fn_8015a340() {
+pub unsafe fn fn_8015a340() -> usize {
     let object = platform::call1(0x8016_28C0, 0x298) as usize;
     if object != 0 {
         let _ = pausewindow_construct(object);
     }
+    object // r3: the new object (the constructor returns it), or 0
 }
 
 // ===========================================================================

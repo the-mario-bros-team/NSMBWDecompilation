@@ -141,9 +141,11 @@ pub unsafe fn fn_80784360(actor: usize) {
 /// only. The three `+0xAC..+0xB4` copies in the export are dead stores and are
 /// omitted.
 pub unsafe fn fn_80784410(actor: usize, model: usize) {
-    let mut rot_x = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
-    let mut rot_y = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
-    let mut rot_z = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
+    // observed: the three halfwords go to `8`, `0xC` and `0x10(r1)`, whose
+    // addresses are handed to `0x8016EF50`.
+    let mut rot_x = crate::platform::GuestLocal::at_frame(0x8, platform::read_u16(actor + 0x100));
+    let mut rot_y = crate::platform::GuestLocal::at_frame(0xC, platform::read_u16(actor + 0x102));
+    let mut rot_z = crate::platform::GuestLocal::at_frame(0x10, platform::read_u16(actor + 0x104));
     call_f32x3_u32(
         0x801C_0BD0,
         platform::read_f32(actor + 0xAC),

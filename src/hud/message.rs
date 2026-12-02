@@ -385,7 +385,11 @@ pub unsafe fn fn_800cdc70(
         }
         // observed: the digit is `(value % (scale*10)) / scale`, written as
         // `param_1 - (param_1 / (iVar7 * 10)) * iVar7 * 10`.
-        let digit = (value - (value / scale.wrapping_mul(10)) * scale.wrapping_mul(10)) / scale;
+        // `divw` by zero (a scale that wrapped to 0) gives -1 for a negative
+        // dividend, 0 otherwise (no trap).
+        let divw = |a: i32, b: i32| a.checked_div(b).unwrap_or(if a < 0 { -1 } else { 0 });
+        let ten = scale.wrapping_mul(10);
+        let digit = divw(value.wrapping_sub(divw(value, ten).wrapping_mul(ten)), scale);
         if digit == 0 && leading != 0 && next != 0 {
             write_u16(cursor, 0x20);
         } else {

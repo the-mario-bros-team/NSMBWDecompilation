@@ -53,7 +53,8 @@ pub unsafe fn fn_80a2c300(this: usize) {
     platform::write_u16(this + 0x6D4, id as u16);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let height = call0_ret_f64(platform::read_u32(vtable + 0x28C) as usize) as f32;
+    // observed: `mr r3,r31` - the slot takes `this`.
+    let height = call1_ret_f64(platform::read_u32(vtable + 0x28C) as usize, this as u32) as f32;
     let sign = platform::read_u8(DAT_8042C1A0 + side as usize) as i8 as i32;
     platform::write_f32(this + 0x6D8, height);
     platform::write_u32(this + 0x6B4, 0);
@@ -470,7 +471,8 @@ pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
     } else {
         0x298
     };
-    let value = call0_ret_f64(platform::read_u32(vtable + slot) as usize) as f32;
+    // observed: `mr r3,r31` - the slot takes `this`.
+    let value = call1_ret_f64(platform::read_u32(vtable + slot) as usize, this as u32) as f32;
     let weight = platform::read_f32(other + 0xE8);
     let tag = call1(crate::platform::rel(W92_FN_806B4F40), this as u32);
 

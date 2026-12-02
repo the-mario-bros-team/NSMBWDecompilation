@@ -153,7 +153,7 @@ pub unsafe fn fn_8069a290(actor: usize) -> u32 {
     // actor into the first and the interface pointer into the second.
     let holder = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let answer = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+    let answer = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
     if answer != 0 {
         platform::read_u32(crate::platform::rel(0x807F_13E4))
     } else {
@@ -191,7 +191,7 @@ pub unsafe fn fn_8069a300(actor: usize) -> f32 {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let answer = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+    let answer = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
     if answer != 0 {
         platform::read_f32(crate::platform::rel(0x807F_13F4))
     } else {
@@ -237,7 +237,7 @@ pub unsafe fn fn_8069a370(actor: usize) -> u32 {
         );
         let holder = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor) as usize;
         let interface = platform::read_u32(holder + 0x5F8) as usize;
-        let answer = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+        let answer = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
         if answer == 0 {
             platform::write_u32(actor + 0xDB8, platform::read_u32(crate::platform::rel(0x807F_13E8)));
         } else {
@@ -353,7 +353,7 @@ pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
 /// medium - the mask, the shift and the query tag are literal; the meaning of
 /// tag `0x4F` is `// unknown:`.
 pub unsafe fn fn_8069a680(_owner: usize, player: u32) -> u32 {
-    if (platform::read_u32(0x8042_9CA8) & (1u32 << (player & 0xFF))) != 0 {
+    if (platform::read_u32(0x8042_9CA8) & ((1u64 << ((player & 0xFF) & 63)) as u32)) != 0 {
         let object = abi_call1!(0x8005_F900, player);
         let answer = abi_call2!(0x8005_6CF0, object, 0x4F);
         if answer == 0 {
@@ -394,13 +394,13 @@ pub unsafe fn fn_8069a7d0(actor: usize) -> i32 {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(interface + 0x0C) as usize, interface) != 0 {
+    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface) != 0 {
         return platform::read_i32(crate::platform::rel(0x807F_13C8));
     }
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(interface + 0x10) as usize, interface) != 0 {
+    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x10) as usize, interface) != 0 {
         return platform::read_i32(crate::platform::rel(0x807F_13CC));
     }
 
@@ -562,7 +562,7 @@ pub unsafe fn fn_8069b200(actor: usize) {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let alive = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+    let alive = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
     if alive == 0 {
         abi_call2!(platform::read_u32(vtable + 0x378) as usize, actor, 0);
     } else {
@@ -580,7 +580,7 @@ pub unsafe fn fn_8069b200(actor: usize) {
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(interface + 0x14) as usize, interface) != 0
+    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface) != 0
         && platform::read_f32(crate::platform::rel(0x807C_A0A4)) < platform::read_f32(actor + 0xDDC)
     {
         platform::write_f32(actor + 0xDDC, platform::read_f32(crate::platform::rel(0x807C_A0A4)));
@@ -620,7 +620,7 @@ pub unsafe fn fn_8069b650(actor: usize) {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let alive = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+    let alive = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
     if alive == 0 {
         abi_call2!(platform::read_u32(vtable + 0x378) as usize, actor, 0);
     } else {
@@ -629,7 +629,7 @@ pub unsafe fn fn_8069b650(actor: usize) {
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let answer = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+    let answer = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
     if answer == 0 {
         platform::write_u32(actor + 0xDB8, platform::read_u32(crate::platform::rel(0x807F_13E8)));
     } else {
@@ -675,7 +675,7 @@ pub unsafe fn fn_8069bce0(actor: usize) {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let alive = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+    let alive = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
     if alive == 0 {
         abi_call2!(platform::read_u32(vtable + 0x378) as usize, actor, 0);
     } else {
@@ -688,7 +688,7 @@ pub unsafe fn fn_8069bce0(actor: usize) {
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(interface + 0x0C) as usize, interface) != 0 {
+    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface) != 0 {
         platform::write_u32(actor + 0xDCC, 1);
     }
 

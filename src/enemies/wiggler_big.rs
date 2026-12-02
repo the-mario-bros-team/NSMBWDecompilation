@@ -780,12 +780,13 @@ pub unsafe fn fn_80a10410(this: usize) {
         0,
     ) as u16;
     platform::write_u16(record + 24, angle);
-    let rate = call2_ret_f32(
+    // observed 0x80A10550: `getSakaUpDown` returns in r3, stored with `stw`.
+    let rate = call2(
         EN85_FN_80070820,
         (this + 0x1EC) as u32,
         platform::read_u8(this + 0x348) as u32,
     );
-    write_f32(record + 20, rate);
+    platform::write_u32(record + 20, rate);
 
     // observed: the head record's halfword angle is stored negated on side 0.
     if platform::read_u8(this + 0x348) == 0 {
@@ -1277,9 +1278,10 @@ pub unsafe fn fn_80a10220(this: usize) {
             record + 24,
             call2(EN85_FN_800708C0, (this + 0x1EC) as u32, side as u32) as u16,
         );
-        write_f32(
+        // observed 0x80A103B0: `getSakaUpDown` returns in r3, stored with `stw`.
+        platform::write_u32(
             record + 20,
-            call2_ret_f32(EN85_FN_80070820, (this + 0x1EC) as u32, side as u32),
+            call2(EN85_FN_80070820, (this + 0x1EC) as u32, side as u32),
         );
 
         record += 0x1C;

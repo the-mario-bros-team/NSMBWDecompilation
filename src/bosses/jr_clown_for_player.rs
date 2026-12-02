@@ -1496,7 +1496,9 @@ pub unsafe fn fn_806a2300(actor: usize, variant: i32) {
     let index = variant as usize;
     abi_call5!(0x8016_C890, slot[index + 3], 0, actor, 0, 0);
 
-    let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
+    // observed: `addi r3,r1,8` -- the record is the original's `r1+8` slot,
+    // filled by `0x8006A4B0` and handed on in `r5`.
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
     abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor);
     abi_call4!(
         0x8019_7F00,

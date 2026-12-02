@@ -282,7 +282,8 @@ pub unsafe fn fn_80ab9fe0(actor: usize) -> u32 {
         if owner != 0 && platform::read_u8(owner + 0x38C) == 1 {
             let vtable = platform::read_u32(owner + 0x60) as usize;
             let get_index = platform::read_u32(vtable + 0x6C) as usize;
-            let slot = platform::read_u8(call0_ret_u32(get_index) as usize);
+            // observed: r3 = owner at the `bctrl`.
+            let slot = platform::read_u8(call1(get_index, owner as u32) as usize);
             if (slot as u32) < 4 {
                 mask |= 1 << slot;
             }

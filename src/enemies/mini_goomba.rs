@@ -1071,13 +1071,14 @@ pub unsafe fn fn_80a0dac0(actor: usize, _other: u32, record: usize) -> u32 {
 /// cannot recover the jump table at `0x80A0DB80`; the tail below is its
 /// best-effort reading (a state switch with record `0x80358044`).
 pub unsafe fn fn_80a0db40(actor: usize, other: usize) {
-    if read_f32(actor + 0xAC) <= read_f32(other + 0xAC) {
+    // observed: `fcmpo other.x, actor.x` / `bge`: a NaN takes the `0x80B2AD20` arm.
+    if !(read_f32(other + 0xAC) < read_f32(actor + 0xAC)) {
         // observed: `lfs`/`stfs`: the float at the address, not the address.
         platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD20) as usize));
     } else {
         platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD1C) as usize));
     }
-    // partial: the indirect jump at `0x80A0DB80` is not recovered.
+    // observed: the `bctr` at `0x80A0DB80` is the `+0x60` vtable's `+0xD4` tail call.
     switch_state(actor, EN112_DAT_80358044);
 }
 

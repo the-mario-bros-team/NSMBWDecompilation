@@ -114,7 +114,8 @@ pub unsafe fn fn_8073dc50(actor: usize) {
     if platform::read_u8(actor + 0x905) != 0 && platform::read_u8(actor + 0x902) != 0 {
         let player_slot = platform::read_u8(actor + 0x8FF);
         if platform::read_i32(actor + 0x8E0) == 1 {
-            if (platform::read_u32(0x8042_9CA8) & (1 << player_slot)) == 0 {
+            // `slw` takes a six-bit count: a slot of 0xFF (63) gives 0.
+            if (platform::read_u32(0x8042_9CA8) & ((1u64 << (player_slot & 63)) as u32)) == 0 {
                 return;
             }
             abi_call2!(
@@ -624,7 +625,7 @@ pub unsafe fn fn_8073eb90(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daStand_c` state table.
-pub unsafe fn fn_8073cc40() {
+pub unsafe fn fn_8073cc40() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x908) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -674,6 +675,7 @@ pub unsafe fn fn_8073cc40() {
         platform::write_u32(actor + 0x8A0, 0);
         platform::write_u32(actor + 0x8A4, 0);
     }
+    actor // r3: the new actor, or 0 (`mr r3,r29`)
 }
 
 /// Loads `g3d/treasure_box.brres` and either its `shake` or plain clip.

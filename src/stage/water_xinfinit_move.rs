@@ -182,7 +182,7 @@ pub unsafe fn fn_807539e0(this: usize) {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// `daWaterMove_c` state table that shares this vtable family.
-pub unsafe fn fn_807531d0() {
+pub unsafe fn fn_807531d0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x1A4C8) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -251,6 +251,7 @@ pub unsafe fn fn_807531d0() {
         platform::write_u32(actor + 0xD814, 0);
         platform::write_u32(actor + 0xD818, 0);
     }
+    actor // r3: the new actor, or 0 (`mr r3,r28`)
 }
 
 /// Registers the three `daWaterXinfinitMove_c` states.

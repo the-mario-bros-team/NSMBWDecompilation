@@ -355,13 +355,13 @@ pub unsafe fn fn_806cb2f0(actor: usize) -> u32 {
         let object = platform::read_u32(node + 4) as usize;
         let kind = platform::read_u8(object + 0x38C);
         if kind == 1 {
-            let name = vmethod0(object + 0x60, 0x6C) as usize;
+            let name = actor_method0(object, 0x6C) as usize;
             let slot = platform::read_u8(name) as i8 as i32;
             if (slot as u32) < 4 {
                 mask |= 1u32 << slot;
                 let rider = abi_call1!(0x8012_DBE0, object) as usize;
                 if rider != 0 {
-                    let name = vmethod0(rider + 0x60, 0x6C) as usize;
+                    let name = actor_method0(rider, 0x6C) as usize;
                     let rider_slot = platform::read_u8(name) as i8 as i32;
                     if (rider_slot as u32) < 4 {
                         mask |= 1u32 << rider_slot;
@@ -369,7 +369,7 @@ pub unsafe fn fn_806cb2f0(actor: usize) -> u32 {
                 }
             }
         } else if kind == 2 {
-            let name = vmethod0(object + 0x60, 0x6C) as usize;
+            let name = actor_method0(object, 0x6C) as usize;
             let slot = platform::read_u8(name) as i8 as i32;
             if (slot as u32) < 4 {
                 mask |= 1u32 << slot;

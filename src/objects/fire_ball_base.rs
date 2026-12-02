@@ -332,10 +332,10 @@ pub unsafe fn fn_80040f70(this: usize) {
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
     let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
 
-    // observed: slot +0x134 of the class vtable, no printed arguments.
+    // observed: slot +0x134 of the class vtable, r3 = this (`mr r31,r3`).
     let class_vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let angle_slot = platform::read_u32(class_vtable + 0x134) as usize;
-    let angle: f64 = crate::platform::guest_fn!(angle_slot, fn() -> f64)();
+    let angle: f64 = crate::platform::guest_fn!(angle_slot, fn(u32) -> f64)(this as u32);
 
     crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_3f0(x);
     crate::game::layouts::DaFireBallBase::at(this as usize).set_unk_3f4(y);

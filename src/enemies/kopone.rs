@@ -988,7 +988,8 @@ pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) {
 pub unsafe fn fn_80ab1df0(this: usize) {
     let holder = platform::read_u32(this + 0x544) as usize;
     let slot = platform::read_u32(holder + 0x1C) as usize;
-    call1(slot, this as u32);
+    // observed: `lwzu r12,0x544(r3)`: r3 = this + 0x544 at the `bctr`.
+    call1(slot, (this + 0x544) as u32);
 }
 
 /// Makes the actor visible: one splash sound, the two named water effects and

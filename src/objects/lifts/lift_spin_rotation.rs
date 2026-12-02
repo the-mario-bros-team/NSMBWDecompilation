@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the return test, the negation and the three stores/calls are literal.
 pub unsafe fn fn_806dfcc0(actor: usize) {
-    if vmethod0(actor + 0x60, 0xE4) == 2 {
+    if actor_method0(actor, 0xE4) == 2 {
         fn_806dfc40(actor, (platform::read_u16(actor + 0x6AA) as i16).wrapping_neg());
         platform::write_u16(actor + 0x5F4, platform::read_u16(actor + 0x602));
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DF28));
@@ -73,7 +73,7 @@ pub unsafe fn fn_806dff70(actor: usize) {
     if platform::read_i32(actor + 0x664) != 0 {
         platform::write_i32(actor + 0x664, platform::read_i32(actor + 0x664) - 1);
     }
-    let state = vmethod0(actor + 0x60, 0xE4);
+    let state = actor_method0(actor, 0xE4);
     if platform::read_i32(actor + 0x664) == 0 {
         platform::write_u8(actor + 0x6A8, 0);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DFA8));
@@ -127,7 +127,7 @@ pub unsafe fn fn_806dff70(actor: usize) {
 pub unsafe fn fn_806dfdb0(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
 
-    let state = vmethod0(actor + 0x60, 0xE4);
+    let state = actor_method0(actor, 0xE4);
     let variant = platform::read_i32(actor + 0x658);
     let (height, clamp) = if variant == 0 {
         let target = platform::read_f32(actor + 0x624) + platform::read_f32(actor + 0x648);
@@ -1028,7 +1028,10 @@ pub unsafe fn fn_806e0720(state: usize, free: i32) -> usize {
 /// high - the child walk, the five gates, the signed-byte array index, the
 /// magnitude comparison and the four-slot state machine are literal.
 pub unsafe fn fn_806df820(actor: usize) -> u32 {
-    let mut flags = [0u32; 4];
+    // observed: the four words are zeroed at `r1+8` (`r27`/`r30`) and set
+    // with `stwx` at `r1 + 8 + tag * 4`, so they live in the original's frame.
+    let flags = crate::platform::GuestLocal::at_frame(8, [0u32; 4]);
+    let flags_at = flags.as_ptr() as u32;
     let mut mode = 0u32;
     let mut best = 0i32;
     let mut child = platform::read_u32(actor + 0x484) as usize;
@@ -1050,7 +1053,8 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                 // observed: `extsb` then `<<2` - a signed byte index into the
                 // 4-word array, with no bounds check in the binary.
                 let tag = (platform::read_u8(tag_pointer) as i8) as i32;
-                flags[tag as usize] = 1;
+                let flag_at = flags_at.wrapping_add((tag as u32) << 2) as usize;
+                platform::write_u32(flag_at, 1);
                 call_f32_u32(
                     0x8012_8E60,
                     platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0x6EC),
@@ -1063,7 +1067,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                         best = value;
                     }
                     mode = 2;
-                    flags[tag as usize] = 2;
+                    platform::write_u32(flag_at, 2);
                 }
                 if mode == 0 {
                     mode = 1;
@@ -1075,7 +1079,8 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
 
     for i in 0..4usize {
         let state = platform::read_u32(actor + 0x678 + i * 4);
-        if state != 2 && flags[i] == 2 {
+        let flag = platform::read_u32(flags_at as usize + i * 4);
+        if state != 2 && flag == 2 {
             let counter = platform::read_u32(actor + 0x688 + i * 4) + 1;
             platform::write_u32(actor + 0x688 + i * 4, counter);
             if counter > 1 {
@@ -1084,18 +1089,18 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                 abi_call3!(0x800B_3720, i as u32, 9, 0);
             }
         }
-        if state == 0 && (1..=2).contains(&flags[i]) {
+        if state == 0 && (1..=2).contains(&flag) {
             platform::write_u32(actor + 0x698 + i * 4, 1);
         }
-        if (state == 1 || state == 2) && flags[i] == 0 {
+        if (state == 1 || state == 2) && flag == 0 {
             platform::write_u32(actor + 0x688 + i * 4, 0);
             platform::write_u32(actor + 0x698 + i * 4, 0);
             abi_call3!(0x800B_3750, i as u32, 9, 60);
         }
-        if flags[i] == 0 {
+        if flag == 0 {
             platform::write_u32(actor + 0x698 + i * 4, 0);
         }
-        platform::write_u32(actor + 0x678 + i * 4, flags[i]);
+        platform::write_u32(actor + 0x678 + i * 4, flag);
     }
 
     crate::platform::in_frame(crate::platform::rel(0x806D_F770u32), || fn_806df770(actor));

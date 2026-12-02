@@ -43,7 +43,9 @@ use crate::game::bases::*;
 /// is emitted here directly with the identical `(0x86, 0, &point, 0, 0)`
 /// argument list instead of through that void wrapper.
 pub unsafe fn fn_8074bb00(this: usize) {
-    let delays = [0x3Ci32, 0x5Ai32, 0x78i32, 0x96i32];
+    // observed: the four words are stored at `r1+0x18`; `lwzx` reads
+    // `r1 + 0x18 + row * 4` with no bounds check.
+    let delays = crate::platform::GuestLocal::at_frame(0x18, [0x3Ci32, 0x5Ai32, 0x78i32, 0x96i32]);
 
     let hold = platform::read_i32(this + 0x3D8);
     if hold >= 1 {
@@ -75,8 +77,11 @@ pub unsafe fn fn_8074bb00(this: usize) {
             crate::platform::rel(0x8083_1910u32)
         );
     } else {
-        let row = platform::read_i32(this + 0x3E0) as usize;
-        platform::write_i32(this + 0x3D8, delays[row]);
+        let row = platform::read_u32(this + 0x3E0);
+        platform::write_i32(
+            this + 0x3D8,
+            platform::read_i32((delays.as_ptr() as u32).wrapping_add(row << 2) as usize),
+        );
         let back = (3 - old).wrapping_mul(4) as usize;
         platform::write_f32(this + back + 0x3E4, x);
     }

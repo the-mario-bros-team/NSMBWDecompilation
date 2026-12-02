@@ -55,9 +55,9 @@ pub unsafe fn fn_80c396e0(actor: usize) {
         (actor + 0x604) as u32,
         (actor + 0x644) as u32,
     );
-    platform::call1(crate::platform::rel(0x80C3_9410), actor as u32);
-    // unknown: the export prints this rate call with only the animation object.
-    platform::call1(0x8016_80E0, (actor + 0x644) as u32);
+    // 0x80C39410 returns the rate in f1 (an `lfs`), which 0x801680E0 takes.
+    let rate = call_f32_1(crate::platform::rel(0x80C3_9410), actor as u32) as f64;
+    call_f64_1(0x8016_80E0, rate, (actor + 0x644) as u32);
     call_f64_1(0x8016_8FE0, previous, (actor + 0x644) as u32);
 
     let sub = class_call1(actor, 0x658, actor as u32) as usize;
@@ -702,7 +702,7 @@ pub unsafe fn fn_80c390b0(actor: usize) -> u32 {
     }
 
     let first_object = vcall0(actor + 0x394, 0x28) as usize;
-    let first = vcall1(first_object, 0x14, crate::platform::rel(0x80C6_FCF4));
+    let first = vcall2(first_object, 0x14, first_object as u32, crate::platform::rel(0x80C6_FCF4));
     if first != 0 {
         return 0;
     }
@@ -714,7 +714,7 @@ pub unsafe fn fn_80c390b0(actor: usize) -> u32 {
     }
 
     let second_object = vcall1(actor + 0x394, 0x28, (actor + 0x394) as u32) as usize;
-    let second = vcall1(second_object, 0x14, crate::platform::rel(0x80C6_FC74));
+    let second = vcall2(second_object, 0x14, second_object as u32, crate::platform::rel(0x80C6_FC74));
     let folded = ((second as i32).wrapping_neg() | second as i32) as u32;
     (folded >> 31).leading_zeros() >> 5
 }
@@ -779,7 +779,9 @@ pub unsafe fn fn_80c39380(target: f64, actor: usize) {
     let step = platform::read_f32(crate::platform::rel(0x80C5_85E8)) as f64; // 0.05
     let result;
 
-    if current <= target {
+    // Tested as in the listing (`current > target`, then `current < target`),
+    // so a NaN keeps `current`.
+    if !(current > target) {
         result = if current < target {
             let upper = ((current + step) as f32) as f64;
             if target < upper {
@@ -1801,9 +1803,9 @@ pub unsafe fn fn_80c38230(param_1: usize) -> u32 {
     // observed: `(**(code **)(*(int *)(param_1 + 0x394) + 0x10))();`
     let owner = platform::read_u32(param_1 + 0x394) as usize;
     let slot = platform::read_u32(owner + 0x10) as usize;
-    // inferred: the owner pointer was loaded into r3 immediately before the
-    // indirect call, so it is the callee's first argument.
-    platform::call1(slot, owner as u32);
+    // observed: `lwzu r12,0x394(r3)` leaves r3 = param_1 + 0x394 (the object
+    // whose vtable `owner` is) for the call.
+    platform::call1(slot, (param_1 + 0x394) as u32);
     // observed: `return 1;`
     1
 }

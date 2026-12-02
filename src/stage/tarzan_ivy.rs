@@ -508,7 +508,12 @@ pub unsafe fn fn_80741510(this: usize) {
     // observed: the volume is computed before the crossover test, as `divw` runs
     // unconditionally; the divisor is the record's `0x200` field.
     let divisor = platform::read_u16(record + 4) as i16;
-    let volume = abi_call1!(0x802D_E514, (-(hit as i32) / divisor as i32) as u32) as u16 as i16;
+    // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
+    let negated = (hit as i32).wrapping_neg();
+    let quotient = negated
+        .checked_div(divisor as i32)
+        .unwrap_or(if negated < 0 { -1 } else { 0 });
+    let volume = abi_call1!(0x802D_E514, quotient as u32) as u16 as i16;
 
     if crossed {
         let id = if platform::read_u32(this + 4) & 1 == 0 {

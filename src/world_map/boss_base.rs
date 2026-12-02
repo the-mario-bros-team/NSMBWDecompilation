@@ -405,7 +405,9 @@ pub unsafe fn fn_80789a60() -> u32 {
 /// # Confidence
 /// high - the nine loads and the indexed return are literal.
 pub unsafe fn fn_80789b10(index: i32) -> u32 {
-    let words = [
+    // observed: the nine words are copied to `r1+8` and `lwzx` reads
+    // `r1 + 8 + index * 4` with no bounds check.
+    let words = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(crate::platform::rel(0x807C_FA78)),
         platform::read_u32(crate::platform::rel(0x807C_FA7C)),
         platform::read_u32(crate::platform::rel(0x807C_FA80)),
@@ -415,8 +417,8 @@ pub unsafe fn fn_80789b10(index: i32) -> u32 {
         platform::read_u32(crate::platform::rel(0x807C_FA90)),
         platform::read_u32(crate::platform::rel(0x807C_FA94)),
         platform::read_u32(crate::platform::rel(0x807C_FA98)),
-    ];
-    words[index as usize]
+    ]);
+    platform::read_u32((words.as_ptr() as u32).wrapping_add((index as u32) << 2) as usize)
 }
 
 /// Switches the broom's active part and re-times its animation.

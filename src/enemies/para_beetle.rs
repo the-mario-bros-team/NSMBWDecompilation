@@ -674,7 +674,7 @@ pub unsafe fn fn_80ae0780() {
             continue;
         }
         // observed: `slw r0,r30,r0` then `and.` against the mask byte.
-        if (platform::read_u8(DAT_80429CA8) as u32) & (1u32 << (slot & 0xFF)) == 0 {
+        if (platform::read_u8(DAT_80429CA8) as u32) & ((1u64 << ((slot & 0xFF) & 63)) as u32) == 0 {
             continue;
         }
         if call2(FN_80056CF0, player as u32, 0x53) != 0 {

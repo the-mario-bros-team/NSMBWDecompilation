@@ -572,7 +572,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
         let child = platform::read_u32(node + 4) as usize;
         let kind = platform::read_u8(child + 0x38C) as i8;
         if kind == 1 {
-            if vmethod0(child + 0x60, 0xE0) == 0 {
+            if actor_method0(child, 0xE0) == 0 {
                 count += 1;
                 abi_call2!(0x8005_6C70, child, 0x17);
             }
@@ -938,12 +938,18 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
 
     crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_41a(platform::read_u8(0x8042_9D28));
 
-    call_f64x4_u32x5(
-        0x800D_B180,
+    // observed: f5 = `frsp f5,f0` (the stored +0x774) and f4 = `fneg f4,f5`
+    // (0x806D2A7C..0x806D2A84); both reach 0x800DB180.
+    let rounded = scale as f32 as f64;
+    crate::platform::guest_fn!(
+        0x800D_B180usize,
+        fn(f64, f64, f64, f64, f64, u32, u32, u32, u32, u32)
+    )(
         platform::read_f32(crate::platform::rel(0x807C_B574)) as f64,
         platform::read_f32(crate::platform::rel(0x807C_B578)) as f64,
         platform::read_f32(crate::platform::rel(0x807C_B5C4)) as f64,
-        -scale,
+        -rounded,
+        rounded,
         (this + 0x3D0) as u32,
         this as u32,
         0u32,
@@ -1256,11 +1262,12 @@ pub unsafe fn fn_806d4330(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_806d2840() {
+pub unsafe fn fn_806d2840() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x778) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x806D_2870), object);
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Forwards both register arguments to the interface embedded at

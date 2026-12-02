@@ -2974,7 +2974,7 @@ pub(crate) unsafe fn vcall60_f64(object: usize, slot: usize, a: f64) -> u32 {
 /// high - every allocation, vtable store and field offset is explicit. The
 /// dropped `r3` argument of `0x80064110` is passed as the new object because
 /// every other constructor in the binary calls that helper the same way.
-pub unsafe fn wm_map_object_init() {
+pub unsafe fn wm_map_object_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0xD70) as usize;
     if object != 0 {
         platform::call1(FUN_80064110, object as u32); // inferred: base constructor
@@ -3055,6 +3055,7 @@ pub unsafe fn wm_map_object_init() {
         platform::write_u32(object + 0xD60, (object + 0xC14) as u32);
         platform::write_u32(object + 0xD64, (object + 0xD38) as u32);
     }
+    object // r3: the new actor, or 0 (`mr r3,r31`)
 }
 
 // ===========================================================================
@@ -5222,7 +5223,7 @@ pub(crate) unsafe fn call_f64_u32_u32(addr: usize, a: f64, b: u32, c: u32) -> u3
 /// arguments (the object arrives in `r3`) and `0x802DCD70`/`0x802DCDBC` are
 /// the compiler's `_savegpr`/empty-return helpers, so they are not modelled as
 /// calls.
-pub unsafe fn fn_80110170() {
+pub unsafe fn fn_80110170() -> usize {
     // observed: 0x802DCD70 is the `_savegpr` prologue helper, not a call.
     let object = platform::call1(FUN_801628C0, 0x8A0) as usize;
     if object != 0 {
@@ -5272,6 +5273,7 @@ pub unsafe fn fn_80110170() {
         platform::write_u32(object + 0x868, 0);
     }
     // observed: 0x802DCDBC is an empty `blr`, so it only marks the epilogue.
+    object // r3: the new actor, or 0 (`mr r3,r27`)
 }
 
 // ===========================================================================
@@ -6724,11 +6726,12 @@ pub(crate) const W92_R2_5D38_1_1: usize = SDA2_BASE - 0x5D38;
 /// high - allocation size and constructor call are literal. The export prints
 /// `0x8010CA00()` without the pointer, which the allocator result supplies in
 /// `r3`; the argument is restored here.
-pub unsafe fn fn_8010c9d0() {
+pub unsafe fn fn_8010c9d0() -> usize {
     let object = platform::call1(FUN_801628C0, 0x4A18) as usize;
     if object != 0 {
         platform::call1(W92_FUN_8010CA00, object as u32);
     }
+    object // r3: the new object (the constructor returns it), or 0
 }
 
 /// Allocates `0xB94` bytes and runs the four-subobject controller constructor.
@@ -6752,11 +6755,12 @@ pub unsafe fn fn_8010c9d0() {
 /// # Confidence
 /// high - allocation size and constructor call are literal; the dropped
 /// constructor argument is restored from the allocator result in `r3`.
-pub unsafe fn fn_8010d160() {
+pub unsafe fn fn_8010d160() -> usize {
     let object = platform::call1(FUN_801628C0, 0xB94) as usize;
     if object != 0 {
         platform::call1(W92_FUN_8010D1A0, object as u32);
     }
+    object // r3: the new object (the constructor returns it), or 0
 }
 
 /// Runs one sub-object destructor and optionally frees the base.
@@ -7186,10 +7190,10 @@ pub(crate) const W94_FUN_802DF098: usize = 0x802D_F098;
 /// # Confidence
 /// medium - every allocation, vtable and field store is literal; the sub-object
 /// roles are inferred from their vtable slots and the `+0xE48` table.
-pub unsafe fn fn_8011b500() {
+pub unsafe fn fn_8011b500() -> usize {
     let object = platform::call1(W94_FUN_801628C0, 0xE70) as usize;
     if object == 0 {
-        return;
+        return 0;
     }
     // observed: the fresh object is still in r3 (the base constructor's `this`).
     platform::call1(FUN_80066FC0, object as u32);
@@ -7271,6 +7275,7 @@ pub unsafe fn fn_8011b500() {
     platform::write_u32(object + 0xE5C, (object + 0xBF0) as u32);
     platform::write_u32(object + 0xE60, (object + 0xD14) as u32);
     platform::write_u32(object + 0xE64, (object + 0xE38) as u32);
+    object // r3: the new actor (`mr r3,r31`)
 }
 
 /// Calls a PowerPC function `(f64, f64, u32, u32, u32) -> ()`.
@@ -25278,7 +25283,12 @@ pub unsafe fn fn_8014d7d0(this: usize) {
 /// literal.
 pub unsafe fn fn_8014d820(this: usize) {
     crate::platform::in_frame(0x8004_C480, || crate::game::player::fn_8004c480(this));
-    if vcall60_0(this, 0x44C) != 0 {
+    // observed: the `+0x44C` result is dropped; `0x8004B9A0` and `0x8004C450`
+    // follow, and it is the `+0x374` slot's answer that returns early.
+    vcall60_0(this, 0x44C);
+    platform::call1(0x8004_B9A0, this as u32);
+    platform::call1(0x8004_C450, this as u32);
+    if vcall60_0(this, 0x374) != 0 {
         return;
     }
     if platform::read_u32(this + 0x10D4) & 0x60 != 0 {
@@ -36477,7 +36487,7 @@ pub unsafe fn fn_80111660(this: usize, event: usize, source: usize) -> u32 {
                     position.as_mut_ptr() as u32,
                     other as u32,
                 );
-                let name = vcall0(other + 0x60, 0x6C) as usize;
+                let name = vcall60_0(other, 0x6C) as usize;
                 let index = platform::read_u8(name) as i8;
                 let mut out = crate::platform::GuestLocal::new( [0u32; 3]);
                 crate::platform::in_frame(0x8011_17A0, || fn_801117a0(
@@ -36686,7 +36696,7 @@ pub unsafe fn fn_80111370(this: usize, event: usize, source: usize) -> u32 {
     if vcall1(component, 0x14, C271_DATA_80352DB4 as u32) != 0 {
         return 0;
     }
-    let name = vcall0(actor + 0x60, 0x6C) as usize;
+    let name = vcall60_0(actor, 0x6C) as usize;
     if platform::read_u8(name) as i8 == -1 {
         return 0;
     }
@@ -36700,7 +36710,7 @@ pub unsafe fn fn_80111370(this: usize, event: usize, source: usize) -> u32 {
     if platform::read_i32(this + 0x87C) < 1 && platform::read_u8(this + 0x880) == 0 {
         let mut frame = crate::platform::GuestLocal::new( [0u32; 3]);
         platform::call2(FUN_8006CED0, frame.as_mut_ptr() as u32, actor as u32);
-        let player_index = platform::read_u8(vcall0(actor + 0x60, 0x6C) as usize) as i8;
+        let player_index = platform::read_u8(vcall60_0(actor, 0x6C) as usize) as i8;
         let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
         crate::platform::in_frame(0x8011_17A0, || fn_801117a0(
             record.as_mut_ptr() as usize,
@@ -36907,11 +36917,12 @@ pub unsafe fn fn_80111780(this: usize, event: usize, source: usize) {
 /// # Confidence
 /// high - the allocation size, the null guard and the constructor call are
 /// literal.
-pub unsafe fn fn_8010af40() {
+pub unsafe fn fn_8010af40() -> usize {
     let object = platform::call1(FUN_801628C0, 0xB8) as usize;
     if object != 0 {
         let _ = crate::platform::in_frame(0x8010_AF70, || fn_8010af70(object));
     }
+    object // r3: the new object (the constructor returns it), or 0
 }
 
 /// Allocates and constructs the 0x20C-byte object built by [`fn_8010efa0`].
@@ -36944,11 +36955,12 @@ pub unsafe fn fn_8010af40() {
 /// # Confidence
 /// high - the allocation size, the null guard and the constructor call are
 /// literal.
-pub unsafe fn fn_8010ef70() {
+pub unsafe fn fn_8010ef70() -> usize {
     let object = platform::call1(FUN_801628C0, 0x20C) as usize;
     if object != 0 {
         let _ = crate::platform::in_frame(0x8010_EFA0, || fn_8010efa0(object));
     }
+    object // r3: the new object (the constructor returns it), or 0
 }
 // ===========================================================================
 // Wave 276 lane E (`_E276`) - gap batch 6, worldmap-band bodies

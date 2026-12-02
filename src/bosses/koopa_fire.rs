@@ -132,7 +132,7 @@ pub unsafe fn fn_806bbb90(this: usize) {
 /// # Confidence
 /// high - every constructor call and store is explicit. The initial
 /// `0x802DCD74` call is a compiler register-save thunk and is omitted.
-pub unsafe fn fn_806ba9a0() {
+pub unsafe fn fn_806ba9a0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x718) as usize;
     if actor != 0 {
         // observed: Ghidra lost the `this` argument of 0x80066FC0.
@@ -171,6 +171,7 @@ pub unsafe fn fn_806ba9a0() {
         platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_66C8));
     }
     // observed: 0x802DCDC0 is a compiler register-restore thunk; omitted.
+    actor // r3: the new actor, or 0 (`mr r3,r29`)
 }
 
 /// Loads the `boss_ef_attack` BRRES and binds the `koopa_attack` model.

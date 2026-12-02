@@ -398,12 +398,16 @@ pub unsafe fn fn_80aa0bb0(actor: usize) {
 pub unsafe fn fn_80aa0f90(actor: usize) {
     call1(FN_8008C380, (actor + 0x148) as u32);
 
-    let direction = [
+    // observed: the two words are copied to `r1+8` and `lfsx` reads
+    // `r1 + 8 + (+0x87A) * 4` with no bounds check.
+    let direction = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(crate::platform::rel(0x80B2_F388)), // +1.0
         platform::read_u32(crate::platform::rel(0x80B2_F38C)), // -1.0
-    ];
-    let index = platform::read_u8(actor + 0x87A) as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(direction[index]));
+    ]);
+    let index = platform::read_u8(actor + 0x87A) as u32;
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(
+        platform::read_f32((direction.as_ptr() as u32).wrapping_add(index << 2) as usize),
+    );
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F390))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));

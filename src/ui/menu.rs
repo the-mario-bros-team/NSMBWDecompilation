@@ -2408,8 +2408,10 @@ pub unsafe fn fn_80170670(this: usize, width: u32, height: u32, cell_w: u32, cel
 /// # Confidence
 /// high - one expression.
 pub unsafe fn fn_801706e0(this: usize, x: u32, y: u32) -> u32 {
-    x / platform::read_u32(this + 8)
-        + platform::read_u32(this + 0x14) * (y / platform::read_u32(this + 0xC))
+    // `divwu` by zero gives 0 (no trap).
+    let row = y.checked_div(platform::read_u32(this + 0xC)).unwrap_or(0);
+    let column = x.checked_div(platform::read_u32(this + 8)).unwrap_or(0);
+    column.wrapping_add(platform::read_u32(this + 0x14).wrapping_mul(row))
 }
 
 /// Returns the linear cell offset within one grid page.
@@ -2438,7 +2440,10 @@ pub unsafe fn fn_801706e0(this: usize, x: u32, y: u32) -> u32 {
 pub unsafe fn fn_80170700(this: usize, x: u32, y: u32) -> u32 {
     let cell_w = platform::read_u32(this + 8);
     let cell_h = platform::read_u32(this + 0xC);
-    (x - (x / cell_w) * cell_w) + cell_w * (y - (y / cell_h) * cell_h)
+    // `divwu` by zero gives 0, so the remainder is the dividend (no trap).
+    let column = x.checked_rem(cell_w).unwrap_or(x);
+    let row = y.checked_rem(cell_h).unwrap_or(y);
+    column.wrapping_add(cell_w.wrapping_mul(row))
 }
 
 /// Resolves a grid coordinate to its global cell index.
@@ -5208,7 +5213,8 @@ pub unsafe fn fn_80172000(this: usize) {
         let entry = platform::call2(FN_8018A6E0, p32(this + 8), index & 0xFFFF) as usize;
         let object = read_word(entry, 4) as usize;
         let close = vtable_method(object, 0, 0x10);
-        platform::call0(close);
+        // observed: r3 = object (`lwz r3,0x4(r3)`) at the `bctrl`.
+        platform::call1(close, p32(object));
         index += 1;
     }
 }

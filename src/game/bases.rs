@@ -3194,16 +3194,16 @@ pub unsafe fn fn_807a5230(record: usize, other_record: usize) {
     );
 
     if platform::read_u8(other_actor + 0x38C).wrapping_sub(1) < 2 {
-        let other_name = vmethod0(other_actor, 0x6C) as usize;
+        let other_name = actor_method0(other_actor, 0x6C) as usize;
         let other_first = platform::read_u8(other_name);
-        let self_name = vmethod0(self_actor, 0x6C) as usize;
+        let self_name = actor_method0(self_actor, 0x6C) as usize;
 
         if platform::read_u8(self_name) == other_first {
             platform::write_u16(
                 record + 0x98,
                 platform::read_u16(record + 0x98) & 0xFFFE,
             );
-        } else if vmethod0(other_actor, 0x3F0) == 0 {
+        } else if actor_method0(other_actor, 0x3F0) == 0 {
             if platform::read_i32(other_actor + 0x1090) != 3 {
                 crate::platform::in_frame(crate::platform::rel(0x807A_5410u32), || fn_807a5410(self_actor));
             }
@@ -4575,7 +4575,8 @@ pub unsafe fn fn_8064baa0(this: usize) -> u32 {
         .wrapping_add(platform::read_u32(this + 0x3A4))
         .wrapping_add(10);
     let value = platform::read_u32(this + 0x394);
-    value - (value / divisor) * divisor
+    // `divwu` by a zero divisor gives 0 (no trap).
+    value.wrapping_sub(value.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor))
 }
 
 // ---------------------------------------------------------------------------
@@ -9061,11 +9062,12 @@ pub unsafe fn fn_80668ca0(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_80757a80() {
+pub unsafe fn fn_80757a80() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x384) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8075_7AB0), object);
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Shared body of [`fn_807c2a00`] and [`fn_807c2e50`].
@@ -13369,13 +13371,14 @@ pub unsafe fn fn_807a6790(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_807a67d0() {
+pub unsafe fn fn_807a67d0() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0x384) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
         let _ = crate::platform::in_frame(crate::platform::rel(0x807A_6800u32), || fn_807a6800(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Constructs the two-body actor allocated by [`fn_807a67d0`].
@@ -13835,13 +13838,14 @@ pub unsafe fn fn_807a6f50(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_807a8110() {
+pub unsafe fn fn_807a8110() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0x29C) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
         let _ = crate::platform::in_frame(crate::platform::rel(0x807A_8140u32), || fn_807a8140(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Constructs the two-body actor allocated by [`fn_807a8110`].

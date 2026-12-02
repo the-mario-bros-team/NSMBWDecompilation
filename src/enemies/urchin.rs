@@ -28,7 +28,11 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the single float round-trip and the two stores are literal.
 pub unsafe fn fn_80b177e0(this: usize) {
-    let floored = call1_f64_ret_f32(crate::platform::rel(W131_FN_80B173B0), crate::game::layouts::DBaseActor::at(this as usize).pos().y() as f64);
+    // observed 0x80B177F0..0x80B177F8: r3 is still `this`.
+    let floored = crate::platform::guest_fn!(crate::platform::rel(W131_FN_80B173B0), fn(u32, f64) -> f32)(
+        this as u32,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() as f64,
+    );
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(floored);
     crate::game::layouts::DaEnUnizoo::at(this as usize).set_unk_610(read_f32(crate::platform::rel(W131_DAT_80B69E34)));
     call1(crate::platform::rel(W131_FN_80B16EE0), this as u32);
@@ -54,7 +58,11 @@ pub unsafe fn fn_80b177e0(this: usize) {
 /// # Confidence
 /// high - byte-for-byte the same shape as [`fn_80b177e0`] with `+0xAC`.
 pub unsafe fn fn_80b17860(this: usize) {
-    let floored = call1_f64_ret_f32(crate::platform::rel(W131_FN_80B173B0), crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64);
+    // observed: r3 is still `this`, as in [`fn_80b177e0`].
+    let floored = crate::platform::guest_fn!(crate::platform::rel(W131_FN_80B173B0), fn(u32, f64) -> f32)(
+        this as u32,
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
+    );
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(floored);
     crate::game::layouts::DaEnUnizoo::at(this as usize).set_unk_610(read_f32(crate::platform::rel(W131_DAT_80B69E34)));
     call1(crate::platform::rel(W131_FN_80B16EE0), this as u32);

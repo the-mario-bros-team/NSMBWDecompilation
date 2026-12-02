@@ -3704,7 +3704,8 @@ pub unsafe fn fn_801a3370() -> u32 {
 
     let cursor = read_u32(SDA_VOICE_RING_CURSOR);
     let count = read_u32(SDA_VOICE_RING_COUNT);
-    let next = cursor.wrapping_add(1) % count;
+    // `divwu` by a zero count gives 0, so the remainder is the dividend.
+    let next = cursor.wrapping_add(1).checked_rem(count).unwrap_or(cursor.wrapping_add(1));
     write_u32(SDA_VOICE_RING_CURSOR, next);
     read_u32(SDA_VOICE_RING_TABLE).wrapping_add(cursor.wrapping_mul(0x38))
 }
@@ -13808,10 +13809,10 @@ pub unsafe fn fn_801a3290(position: u32, out_a: u32, out_b: u32) {
 pub unsafe fn fn_801a5c10(
     input: u32,
     state: u32,
-    input_alt: u32,
-    aux_a: u32,
-    aux_b: u32,
-    aux_c: u32,
+    _input_alt: u32,
+    _aux_a: u32,
+    _aux_b: u32,
+    _aux_c: u32,
 ) {
     let s = state as usize;
     if read_u32(s + 0x34) != 0 {
@@ -13821,148 +13822,103 @@ pub unsafe fn fn_801a5c10(
 
     let blend = read_u32(s + 0x28);
     let other = 0x80u32.wrapping_sub(blend);
-    let index = read_u32(s + 0x0C) as usize;
-    let length = read_u32(s + 0x10);
-    let gain = read_u32(s + 0x18) as i32;
-    let input_gain = read_u32(s + 0x2C) as i32;
-    let aux_gain = read_u32(s + 0x30) as i32;
 
-    // The three input planes come from the caller's vector; the extra vector
-    // replaces them (and the second input) when it is installed.
-    let mut plane = [
+    // observed: the three input cursors always come from the caller's vector
+    // (r11/r12/r31). The vector at +0x48, when installed, only supplies three
+    // more input cursors (r3/r5/r6) whose samples are added in, and the vector
+    // at +0x4C the three auxiliary outputs (r7-r9); the trailing arguments are
+    // never read.
+    let mut cursor = [
         read_u32(input as usize),
         read_u32(input as usize + 4),
         read_u32(input as usize + 8),
     ];
-    let mut alt = input_alt;
-    let mut aux = [aux_a, aux_b, aux_c];
-
     let extra_in = read_u32(s + 0x48);
+    let mut extra_cursor = [0u32; 3];
     if extra_in != 0 {
-        plane[0] = read_u32(extra_in as usize);
-        alt = read_u32(extra_in as usize + 4);
-        plane[2] = read_u32(extra_in as usize + 8);
+        extra_cursor = [
+            read_u32(extra_in as usize),
+            read_u32(extra_in as usize + 4),
+            read_u32(extra_in as usize + 8),
+        ];
     }
-    // observed: the extra branch advances the A and C extra cursors; the B
-    // cursor is the second word of the same vector.
-    let mut extra_cursor = if extra_in != 0 {
-        [
-            read_u32(extra_in as usize) as usize,
-            0,
-            read_u32(extra_in as usize + 8) as usize,
-        ]
-    } else {
-        [0usize; 3]
-    };
     let extra_out = read_u32(s + 0x4C);
+    let mut aux_cursor = [0u32; 3];
     if extra_out != 0 {
-        aux[0] = read_u32(extra_out as usize);
-        aux[1] = read_u32(extra_out as usize + 4);
-        aux[2] = read_u32(extra_out as usize + 8);
+        aux_cursor = [
+            read_u32(extra_out as usize),
+            read_u32(extra_out as usize + 4),
+            read_u32(extra_out as usize + 8),
+        ];
     }
-
-    let mut cursor = [plane[0] as usize, plane[1] as usize, plane[2] as usize];
-    let mut alt_cursor = alt as usize;
-    let mut aux_cursor = [aux[0] as usize, aux[1] as usize, aux[2] as usize];
-    let mut out_index = index;
 
     for _ in 0..0x60 {
-        let offset = out_index * 4;
-        let out_base = [
-            read_u32(s) as usize,
-            read_u32(s + 4) as usize,
-            read_u32(s + 8) as usize,
-        ];
+        // observed: the read index lives in the state (+0x0C) and is re-read,
+        // incremented and stored back every frame.
+        let offset = read_u32(s + 0x0C) << 2;
         let sample = [
-            read_i32(out_base[0] + offset),
-            read_i32(out_base[1] + offset),
-            read_i32(out_base[2] + offset),
+            read_i32(read_u32(s).wrapping_add(offset) as usize),
+            read_i32(read_u32(s + 4).wrapping_add(offset) as usize),
+            read_i32(read_u32(s + 8).wrapping_add(offset) as usize),
         ];
 
-        let mixed = if extra_in == 0 {
-            [
-                other
-                    .wrapping_mul(read_i32(cursor[0]) as u32)
-                    .wrapping_add(blend.wrapping_mul(read_u32(s + 0x1C))),
-                other
-                    .wrapping_mul(read_i32(cursor[1]) as u32)
-                    .wrapping_add(blend.wrapping_mul(read_u32(s + 0x20))),
-                other
-                    .wrapping_mul(read_i32(cursor[2]) as u32)
-                    .wrapping_add(blend.wrapping_mul(read_u32(s + 0x24))),
-            ]
-        } else {
-            // observed: the extra branch reads A, then C, then B, and advances
-            // each of the three extra cursors once.
-            let a = read_i32(cursor[0]);
-            let c = read_i32(cursor[2]);
-            let b = read_i32(cursor[1]);
-            let extra_a = read_i32(extra_cursor[0]);
-            extra_cursor[0] += 4;
-            let extra_b = read_i32(alt_cursor);
-            alt_cursor += 4;
-            let extra_c = read_i32(extra_cursor[2]);
-            extra_cursor[2] += 4;
-            [
-                blend.wrapping_mul(read_u32(s + 0x1C)).wrapping_add(
-                    other.wrapping_mul((a as u32).wrapping_add(extra_a as u32)),
-                ),
-                blend.wrapping_mul(read_u32(s + 0x20)).wrapping_add(
-                    other.wrapping_mul((b as u32).wrapping_add(extra_b as u32)),
-                ),
-                blend.wrapping_mul(read_u32(s + 0x24)).wrapping_add(
-                    other.wrapping_mul((c as u32).wrapping_add(extra_c as u32)),
-                ),
-            ]
-        };
+        let mut source = [0u32; 3];
+        for channel in 0..3 {
+            source[channel] = read_u32(cursor[channel] as usize);
+            if extra_in != 0 {
+                source[channel] =
+                    source[channel].wrapping_add(read_u32(extra_cursor[channel] as usize));
+                extra_cursor[channel] = extra_cursor[channel].wrapping_add(4);
+            }
+        }
+        // observed: `srawi` - the mixes are shifted as signed words.
+        let mixed = [
+            (other
+                .wrapping_mul(source[0])
+                .wrapping_add(blend.wrapping_mul(read_u32(s + 0x1C))) as i32)
+                >> 7,
+            (other
+                .wrapping_mul(source[1])
+                .wrapping_add(blend.wrapping_mul(read_u32(s + 0x20))) as i32)
+                >> 7,
+            (other
+                .wrapping_mul(source[2])
+                .wrapping_add(blend.wrapping_mul(read_u32(s + 0x24))) as i32)
+                >> 7,
+        ];
 
         // observed: the order of the three history stores is B, C, then A.
-        write_u32(s + 0x20, mixed[1] >> 7);
-        write_u32(s + 0x24, mixed[2] >> 7);
-        write_u32(s + 0x1C, mixed[0] >> 7);
+        write_u32(s + 0x20, mixed[1] as u32);
+        write_u32(s + 0x24, mixed[2] as u32);
+        write_u32(s + 0x1C, mixed[0] as u32);
 
-        write_u32(
-            out_base[0] + offset,
-            (mixed[0] >> 7).wrapping_add(((sample[0] as i64 * gain as i64) >> 7) as u32),
-        );
-        write_u32(
-            out_base[1] + offset,
-            (mixed[1] >> 7).wrapping_add(((sample[1] as i64 * gain as i64) >> 7) as u32),
-        );
-        write_u32(
-            out_base[2] + offset,
-            (mixed[2] >> 7).wrapping_add(((sample[2] as i64 * gain as i64) >> 7) as u32),
-        );
+        // observed: `mullw` then `srawi` - a 32-bit product shifted as signed.
+        for channel in 0..3 {
+            let gained = sample[channel].wrapping_mul(read_u32(s + 0x18) as i32) >> 7;
+            let at = read_u32(s + channel * 4).wrapping_add(read_u32(s + 0x0C) << 2);
+            write_u32(at as usize, mixed[channel].wrapping_add(gained) as u32);
+        }
 
-        out_index += 1;
-        if length <= out_index as u32 {
-            out_index = 0;
+        let length = read_u32(s + 0x10);
+        let next = read_u32(s + 0x0C).wrapping_add(1);
+        write_u32(s + 0x0C, next);
+        if next >= length {
+            write_u32(s + 0x0C, 0);
         }
 
         // Feed the input sample back into the caller's buffers.
-        write_u32(
-            cursor[0],
-            ((sample[0] as i64 * input_gain as i64) >> 7) as u32,
-        );
-        cursor[0] += 4;
-        write_u32(
-            cursor[1],
-            ((sample[1] as i64 * input_gain as i64) >> 7) as u32,
-        );
-        cursor[1] += 4;
-        write_u32(
-            cursor[2],
-            ((sample[2] as i64 * input_gain as i64) >> 7) as u32,
-        );
-        cursor[2] += 4;
+        for channel in 0..3 {
+            let gained = sample[channel].wrapping_mul(read_u32(s + 0x2C) as i32) >> 7;
+            write_u32(cursor[channel] as usize, gained as u32);
+            cursor[channel] = cursor[channel].wrapping_add(4);
+        }
 
-        if extra_out != 0 {
-            write_u32(aux_cursor[0], ((sample[0] as i64 * aux_gain as i64) >> 7) as u32);
-            aux_cursor[0] += 4;
-            write_u32(aux_cursor[1], ((sample[1] as i64 * aux_gain as i64) >> 7) as u32);
-            aux_cursor[1] += 4;
-            write_u32(aux_cursor[2], ((sample[2] as i64 * aux_gain as i64) >> 7) as u32);
-            aux_cursor[2] += 4;
+        if read_u32(s + 0x4C) != 0 {
+            for channel in 0..3 {
+                let gained = sample[channel].wrapping_mul(read_u32(s + 0x30) as i32) >> 7;
+                write_u32(aux_cursor[channel] as usize, gained as u32);
+                aux_cursor[channel] = aux_cursor[channel].wrapping_add(4);
+            }
         }
     }
 }
@@ -14066,20 +14022,23 @@ pub unsafe fn fn_801a6580(inputs: u32, state: u32) {
                     ))
             };
 
-            write_u32(s + 0x20 + channel * 4, mixed >> 7);
+            // observed: `srawi` after 32-bit `mullw`s - signed shifts of
+            // wrapped products.
+            let mixed = ((mixed as i32) >> 7) as u32;
+            write_u32(s + 0x20 + channel * 4, mixed);
             write_u32(
                 base + index * 4,
-                (mixed >> 7).wrapping_add(((sample as i64 * gain as i64) >> 7) as u32),
+                mixed.wrapping_add((sample.wrapping_mul(gain) >> 7) as u32),
             );
 
-            let forwarded = ((sample as i64 * input_gain as i64) >> 7) as u32;
+            let forwarded = (sample.wrapping_mul(input_gain) >> 7) as u32;
             write_u32(input_cursor[channel], forwarded);
             input_cursor[channel] += 4;
 
             if extra_out != 0 {
                 write_u32(
                     aux_cursor[channel],
-                    ((sample as i64 * aux_gain as i64) >> 7) as u32,
+                    (sample.wrapping_mul(aux_gain) >> 7) as u32,
                 );
                 aux_cursor[channel] += 4;
             }
@@ -14896,7 +14855,8 @@ pub unsafe fn fn_801a6d30(inputs: u32, voice: u32) {
             sum += previous4 * coef3;
             write_f32(filter4 + tap4 * 4, sum);
 
-            let mixed = direct * b * gain_direct + (previous4 - sum * coef3) * b * gain_mix;
+            // observed: `b * gain` is formed once before the loop (f6/f7).
+            let mixed = direct * (b * gain_direct) + (previous4 - sum * coef3) * (b * gain_mix);
             write_u32(input[channel], (mixed * read_f32(s + 0xE0)) as i32 as u32);
             input[channel] += 4;
 
@@ -14909,31 +14869,44 @@ pub unsafe fn fn_801a6d30(inputs: u32, voice: u32) {
             }
         }
 
+        // observed: every index is written back to the voice each frame.
         index += 1;
+        write_u32(s + 0xC, index as u32);
         if read_u32(s + 0x10) <= index as u32 {
             index = 0;
+            write_u32(s + 0xC, 0);
         }
         if read_u32(s + 0x2C) != 0 {
             side_index += 1;
+            write_u32(s + 0x28, side_index as u32);
             if read_u32(s + 0x2C) <= side_index as u32 {
                 side_index = 0;
+                write_u32(s + 0x28, 0);
             }
         }
         tap1 += 1;
+        write_u32(s + 0x4C, tap1 as u32);
         if read_u32(s + 0x54) <= tap1 as u32 {
             tap1 = 0;
+            write_u32(s + 0x4C, 0);
         }
         tap2 += 1;
+        write_u32(s + 0x50, tap2 as u32);
         if read_u32(s + 0x58) <= tap2 as u32 {
             tap2 = 0;
+            write_u32(s + 0x50, 0);
         }
         tap3 += 1;
+        write_u32(s + 0x84, tap3 as u32);
         if read_u32(s + 0x8C) <= tap3 as u32 {
             tap3 = 0;
+            write_u32(s + 0x84, 0);
         }
         tap4 += 1;
+        write_u32(s + 0x88, tap4 as u32);
         if read_u32(s + 0x90) <= tap4 as u32 {
             tap4 = 0;
+            write_u32(s + 0x88, 0);
         }
     }
 }
@@ -15060,7 +15033,8 @@ pub unsafe fn fn_801a7a80(inputs: u32, voice: u32) {
             sum += previous4 * coef3;
             write_f32(filter4 + tap4 * 4, sum);
 
-            let mixed = direct * b * gain_direct + (previous4 - sum * coef3) * b * gain_mix;
+            // observed: `b * gain` is formed once before the loop (f6/f7).
+            let mixed = direct * (b * gain_direct) + (previous4 - sum * coef3) * (b * gain_mix);
             write_u32(input[channel], (mixed * read_f32(s + 0xFC)) as i32 as u32);
             input[channel] += 4;
 
@@ -15073,31 +15047,44 @@ pub unsafe fn fn_801a7a80(inputs: u32, voice: u32) {
             }
         }
 
+        // observed: every index is written back to the voice each frame.
         index += 1;
+        write_u32(s + 0x10, index as u32);
         if read_u32(s + 0x14) <= index as u32 {
             index = 0;
+            write_u32(s + 0x10, 0);
         }
         if read_u32(s + 0x34) != 0 {
             side_index += 1;
+            write_u32(s + 0x30, side_index as u32);
             if read_u32(s + 0x34) <= side_index as u32 {
                 side_index = 0;
+                write_u32(s + 0x30, 0);
             }
         }
         tap1 += 1;
+        write_u32(s + 0x5C, tap1 as u32);
         if read_u32(s + 0x64) <= tap1 as u32 {
             tap1 = 0;
+            write_u32(s + 0x5C, 0);
         }
         tap2 += 1;
+        write_u32(s + 0x60, tap2 as u32);
         if read_u32(s + 0x68) <= tap2 as u32 {
             tap2 = 0;
+            write_u32(s + 0x60, 0);
         }
         tap3 += 1;
+        write_u32(s + 0x9C, tap3 as u32);
         if read_u32(s + 0xA4) <= tap3 as u32 {
             tap3 = 0;
+            write_u32(s + 0x9C, 0);
         }
         tap4 += 1;
+        write_u32(s + 0xA0, tap4 as u32);
         if read_u32(s + 0xA8) <= tap4 as u32 {
             tap4 = 0;
+            write_u32(s + 0xA0, 0);
         }
     }
 }
@@ -16686,14 +16673,18 @@ pub unsafe fn fn_80194da0(object: u32) {
 /// medium - the slot offset, the guard and the call order are literal; the
 /// argument roles are inferred from the identical shape of `0x80195510`.
 pub unsafe fn fn_80195010(key: u32, object: u32, id: u32, value: u32) -> u32 {
-    let obj = object as usize;
-    let accepted = platform::call3(read_u32(obj) as usize + 0xB0, object, (obj + 0x240) as u32, key);
+    // observed: `lwz r12,0(r3)` / `lwz r12,0xb0(r12)` with r3..r6 unchanged:
+    // the receiver is the incoming r3 (`key`), whose `+0x100` word is read
+    // afterwards (`lwz r3,0x100(r27)`); `0x8019B220` gets r4 and r6.
+    let this = key as usize;
+    let slot = read_u32(read_u32(this) as usize + 0xB0) as usize;
+    let accepted = platform::call4(slot, key, object, id, value);
     if accepted != 0 {
-        let status = platform::call2(FN_80275760, read_u32(obj + 0x100), id);
+        let status = platform::call2(FN_80275760, read_u32(this + 0x100), id);
         platform::call4(
             FN_8019B220,
             read_u32(SDA_SOUND_WORD_51E0),
-            key,
+            object,
             value,
             status,
         );
@@ -16729,14 +16720,16 @@ pub unsafe fn fn_80195010(key: u32, object: u32, id: u32, value: u32) -> u32 {
 /// medium - the slot offset, the guard and the call order are literal; the
 /// argument roles are inferred from the identical shape of `0x80195510`.
 pub unsafe fn fn_80195090(key: u32, object: u32, id: u32, value: u32) -> u32 {
-    let obj = object as usize;
-    let accepted = platform::call3(read_u32(obj) as usize + 0xB4, object, (obj + 0x240) as u32, key);
+    // observed: as `fn_80195010`, slot `+0xB4` of the incoming r3's vtable.
+    let this = key as usize;
+    let slot = read_u32(read_u32(this) as usize + 0xB4) as usize;
+    let accepted = platform::call4(slot, key, object, id, value);
     if accepted != 0 {
-        let status = platform::call2(FN_80275760, read_u32(obj + 0x100), id);
+        let status = platform::call2(FN_80275760, read_u32(this + 0x100), id);
         platform::call4(
             FN_8019B220,
             read_u32(SDA_SOUND_WORD_51E0),
-            key,
+            object,
             value,
             status,
         );
@@ -16772,14 +16765,16 @@ pub unsafe fn fn_80195090(key: u32, object: u32, id: u32, value: u32) -> u32 {
 /// medium - the slot offset, the guard and the call order are literal; the
 /// argument roles are inferred from the identical shape of `0x80195510`.
 pub unsafe fn fn_80195110(key: u32, object: u32, id: u32, value: u32) -> u32 {
-    let obj = object as usize;
-    let accepted = platform::call3(read_u32(obj) as usize + 0xBC, object, (obj + 0x240) as u32, key);
+    // observed: as `fn_80195010`, slot `+0xBC` of the incoming r3's vtable.
+    let this = key as usize;
+    let slot = read_u32(read_u32(this) as usize + 0xBC) as usize;
+    let accepted = platform::call4(slot, key, object, id, value);
     if accepted != 0 {
-        let status = platform::call2(FN_80275760, read_u32(obj + 0x100), id);
+        let status = platform::call2(FN_80275760, read_u32(this + 0x100), id);
         platform::call4(
             FN_8019B220,
             read_u32(SDA_SOUND_WORD_51E0),
-            key,
+            object,
             value,
             status,
         );
@@ -16815,14 +16810,16 @@ pub unsafe fn fn_80195110(key: u32, object: u32, id: u32, value: u32) -> u32 {
 /// medium - the slot offset, the guard and the call order are literal; the
 /// argument roles are inferred from the identical shape of `0x80195510`.
 pub unsafe fn fn_80195190(key: u32, object: u32, id: u32, value: u32) -> u32 {
-    let obj = object as usize;
-    let accepted = platform::call3(read_u32(obj) as usize + 0xC0, object, (obj + 0x240) as u32, key);
+    // observed: as `fn_80195010`, slot `+0xC0` of the incoming r3's vtable.
+    let this = key as usize;
+    let slot = read_u32(read_u32(this) as usize + 0xC0) as usize;
+    let accepted = platform::call4(slot, key, object, id, value);
     if accepted != 0 {
-        let status = platform::call2(FN_80275760, read_u32(obj + 0x100), id);
+        let status = platform::call2(FN_80275760, read_u32(this + 0x100), id);
         platform::call4(
             FN_8019B220,
             read_u32(SDA_SOUND_WORD_51E0),
-            key,
+            object,
             value,
             status,
         );
@@ -18512,7 +18509,8 @@ pub unsafe fn fn_801aad60() {
             platform::call2(0x801B_B9E0, STR_EXCEPTION_COMMANDEERED as u32, index & 0xFF);
         } else {
             write_u32(OS_EXCEPTION_MASK, saved_mask | (index & 0xFF));
-            if call0_u32(FN_801BB9C0) != 0 {
+            // observed 0x801AAE50: r3 = the exception index, as in the test above.
+            if platform::call1(FN_801BB9C0, index & 0xFF) != 0 {
                 platform::call2(0x801B_B9E0, STR_EXCEPTION_VECTORED as u32, index & 0xFF);
                 copy_bytes(EXCEPTION_STUB_WORD as u32, DEBUGGER_ENTRY_WORD as u32, 4);
             } else {
@@ -23015,13 +23013,15 @@ pub unsafe fn fn_80196bd0(param_1: u32) -> u32 {
             );
         }
         if read_u8(status.as_ptr() as usize) != 0 {
-            let first = status[3].wrapping_mul(0x3c) / status[1];
-            let second = status[2].wrapping_mul(0x3c) / status[1];
+            // `divwu` by zero gives 0 (no trap).
+            let first = status[3].wrapping_mul(0x3c).checked_div(status[1]).unwrap_or(0);
+            let second = status[2].wrapping_mul(0x3c).checked_div(status[1]).unwrap_or(0);
             if first <= read_u32(p + 0x944) {
                 let mut remainder = read_u32(p + 0x944) - first;
                 if remainder != 0 {
-                    let step = first - second;
-                    remainder -= (remainder / step) * step;
+                    let step = first.wrapping_sub(second);
+                    remainder = remainder
+                        .wrapping_sub(remainder.checked_div(step).unwrap_or(0).wrapping_mul(step));
                 }
                 value = second + remainder;
             }

@@ -41,7 +41,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806ae9d0(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
 
-    let vtable = platform::read_u32(actor + 0x18) as usize;
+    let vtable = platform::read_u32(actor + 0x60) as usize;
     if platform::read_i32(actor + 0x480) > 0 {
         platform::write_i32(actor + 0x480, platform::read_i32(actor + 0x480) - 1);
         abi_call1!(platform::read_u32(vtable + 0x140) as usize, actor);

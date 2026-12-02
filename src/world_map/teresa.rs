@@ -686,7 +686,7 @@ pub unsafe fn fn_80783ce0(actor: usize) {
         }
         0x10 => {
             crate::platform::in_frame(crate::platform::rel(0x8078_3540u32), || fn_80783540(actor));
-            vmethod0(actor + 0x60, 0x68);
+            actor_method0(actor, 0x68);
         }
         _ => {}
     }

@@ -122,7 +122,11 @@ pub unsafe fn fn_80b11cf0(this: usize) {
             platform::in_frame(crate::platform::rel(0x80B1_10F0u32), || fn_80b110f0(this, point.as_mut_ptr() as usize));
             platform::in_frame(crate::platform::rel(0x80B1_1300u32), || fn_80b11300(this, point.as_ptr() as usize));
             let lane = crate::game::layouts::DaEnTogeMet::at(this as usize).unk_5ca() as usize;
-            let entry = this + W96_TRAIL_LANE[lane] as usize * 8;
+            // observed: `lwzx` from the word table at `0x80B32070` (also
+            // `{0, 63}`) by `lane * 4`, unchecked, then `<< 3` and `add`.
+            let entry = (this as u32)
+                .wrapping_add(platform::read_u32(crate::platform::rel(0x80B3_2070usize) + lane * 4) << 3)
+                as usize;
             let inside = call4_f64x2(
                 W96_FN_80076630,
                 read_f32(entry + 0x5EC) as f64,
@@ -610,7 +614,8 @@ pub unsafe fn fn_80b12f50(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80b10110(this: usize) {
     let holder = platform::read_u32(this + 0x544) as usize;
     let slot = platform::read_u32(holder + 0x14) as usize;
-    call1(slot, this as u32);
+    // observed: `lwzu r12,0x544(r3)`: r3 = this + 0x544 at the `bctr`.
+    call1(slot, (this + 0x544) as u32);
 }
 
 /// Same holder step as [`fn_80b10110`], through `+0x5BC`.
@@ -638,7 +643,8 @@ pub unsafe fn fn_80b10110(this: usize) {
 pub unsafe fn fn_80b10120(this: usize) {
     let holder = platform::read_u32(this + 0x5BC) as usize;
     let slot = platform::read_u32(holder + 0x14) as usize;
-    call1(slot, this as u32);
+    // observed: `lwzu r12,0x5bc(r3)`: r3 = this + 0x5BC at the `bctr`.
+    call1(slot, (this + 0x5BC) as u32);
 }
 
 /// Contact dispatcher: bounces off the shell, or starts a fall when the actor
@@ -1112,8 +1118,11 @@ pub unsafe fn fn_80b10d50(this: usize) {
 pub unsafe fn fn_80b10f80(this: usize) {
     let lane = platform::read_u8(this + 0x5CA) as usize;
     let other = (lane ^ 1) & 0xFF;
-    let head = this + W96_TRAIL_LANE[lane] as usize * 8;
-    let tail = this + W96_TRAIL_LANE[other] as usize * 8;
+    // observed: `lwzx` from the word table at `0x80B31FF8` (`W96_TRAIL_LANE`)
+    // by `lane * 4`, unchecked, then `<< 3` and a 32-bit `add`.
+    let lane_word = |n: usize| platform::read_u32(crate::platform::rel(0x80B3_1FF8usize) + n * 4);
+    let head = (this as u32).wrapping_add(lane_word(lane) << 3) as usize;
+    let tail = (this as u32).wrapping_add(lane_word(other) << 3) as usize;
     let mut delta_x = read_f32(head + 0x5EC) - read_f32(tail + 0x5EC);
     if platform::read_u8(this + 0x348) != 0 {
         delta_x = -delta_x;
@@ -1209,13 +1218,17 @@ pub unsafe fn fn_80b110f0(this: usize, out: usize) {
         platform::write_u8(crate::platform::rel(W96_FLAG_80B78D18), 1);
     }
     let lane = platform::read_u8(this + 0x5CA) as usize;
-    let mut step = platform::read_u8(
-        crate::platform::rel(W96_TBL_80B32040) + platform::read_u8(this + 0x5C8) as usize,
-    ) as i8 as i32;
+    // observed: `lwzx r28,r3,r0` - a word table at `0x80B32040` indexed by
+    // `+0x5C8 * 4` (negated with `neg` when the lane is set).
+    let mut step = platform::read_i32(
+        crate::platform::rel(W96_TBL_80B32040) + platform::read_u8(this + 0x5C8) as usize * 4,
+    );
     if lane != 0 {
-        step = -step;
+        step = step.wrapping_neg();
     }
-    let entry = W96_TRAIL_LANE[lane] as usize * 8;
+    // observed: `lwzx` from `0x80B31FF8` (`W96_TRAIL_LANE`) by `lane * 4`,
+    // unchecked, then `<< 3`.
+    let entry = (platform::read_u32(crate::platform::rel(0x80B3_1FF8usize) + lane * 4) << 3) as usize;
     let base_x = read_f32(this + 0xE8) + read_f32(this + 0x5EC + entry);
     let base_y = read_f32(this + 0xEC) + read_f32(this + 0x5F0 + entry);
     let mut side = platform::read_u8(this + 0x5C9) as i32;

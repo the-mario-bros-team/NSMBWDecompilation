@@ -706,7 +706,12 @@ pub unsafe fn fn_80ad4000(this: usize) {
     );
 
     if platform::read_u8(this + 0x694) as i8 != -1 {
-        let player = call0_ret_u32(0x8005_FB90) as usize;
+        // observed 0x80AD4114..0x80AD4134: r3 = the `extsb`'d byte
+        // (`daPyMng_c::getCtrlPlayer(int)`).
+        let player = platform::call1(
+            0x8005_FB90,
+            platform::read_u8(this + 0x694) as i8 as i32 as u32,
+        ) as usize;
         if player != 0 {
             call4(
                 0x8005_7EE0,

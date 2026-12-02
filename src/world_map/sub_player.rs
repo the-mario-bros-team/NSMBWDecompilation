@@ -4164,6 +4164,9 @@ pub unsafe fn fn_8077c670(this: usize) {
         snapshot_source_and_target(this, controller, 9);
     } else if state == 9 || state == 11 {
         // observed: distance arm - the limit is 200 + the frame counter's u16.
+        // `0x8077C8B0`/`0x8077C954`: both arms run the move probes first.
+        abi_call1!(0x8006_CC00, this);
+        abi_call1!(0x8006_CD40, this);
         let mut out = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(0x800F_9CD0, out.as_mut_ptr() as u32, (this + 0xAC) as u32);
         let counter = platform::read_u32(0x8042_A480) as usize;
@@ -4408,7 +4411,7 @@ pub unsafe fn fn_8077c440(this: usize) {
         platform::write_f32(this + 0x1E0, target[2]);
         platform::write_i32(this + 0x274, 4);
         if selection == 3 {
-            vmethod0(this, 0x68);
+            actor_method0(this, 0x68);
         }
     } else if selection == 2 {
         let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);

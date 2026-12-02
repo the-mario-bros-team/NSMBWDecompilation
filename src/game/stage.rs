@@ -13867,6 +13867,8 @@ pub unsafe fn fn_800bf970(this: usize, record: usize, mask: u32) {
 /// # Arguments
 /// - `a1`..`a4`: forwarded to `0x800BEA00`.
 /// - `a5`: bit mask forwarded to `0x800BEB50`.
+/// - `a6`, `f1`: the sixth word (r8) and the entry float, forwarded to
+///   `0x800BEA00` in r7 and f1.
 ///
 /// # Returns
 /// Nothing.
@@ -13881,8 +13883,12 @@ pub unsafe fn fn_800bf970(this: usize, record: usize, mask: u32) {
 /// medium - the second call is literal; the first is printed without arguments,
 /// so the five words are forwarded because `0x800BEA00`'s own export declares
 /// five parameters.
-pub unsafe fn fn_800bfa40(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32) {
-    platform::call5(0x800B_EA00, a1, a2, a3, a4, a5);
+pub unsafe fn fn_800bfa40(a1: u32, a2: u32, a3: u32, a4: u32, a5: u32, a6: u32, f1: f64) {
+    // observed 0x800BFA50..0x800BFA68: `mr r31,r7; mr r7,r8`, and f1 is never
+    // set, so 0x800BEA00 gets r3..r6, the sixth word in r7 and the entry f1.
+    crate::platform::guest_fn!(0x800B_EA00usize, fn(u32, u32, u32, u32, u32, f64))(
+        a1, a2, a3, a4, a6, f1,
+    );
     platform::call3(0x800B_EB50, a1, a2, a5);
 }
 
@@ -17901,7 +17907,8 @@ pub unsafe fn fn_80082be0(
             let raw;
             if layer_mode == 0 {
                 let sum = cell_width.wrapping_add(cursor);
-                let index = (sum.wrapping_sub((sum / cell_width) * cell_width))
+                // `divwu` by zero gives 0 (no trap); likewise `stripes` below.
+                let index = (sum.wrapping_sub(sum.checked_div(cell_width).unwrap_or(0).wrapping_mul(cell_width)))
                     .wrapping_mul(2)
                     .wrapping_add(tiles)
                     .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2));
@@ -17909,7 +17916,7 @@ pub unsafe fn fn_80082be0(
             } else if layer_mode == 1 {
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
-                let index = (sum.wrapping_sub((sum / divisor) * divisor))
+                let index = (sum.wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
                     .wrapping_mul(2)
                     .wrapping_add(tiles)
                     .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
@@ -17918,7 +17925,7 @@ pub unsafe fn fn_80082be0(
             } else if layer_mode == 2 {
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
-                let index = (sum.wrapping_sub((sum / divisor) * divisor))
+                let index = (sum.wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
                     .wrapping_mul(2)
                     .wrapping_add(tiles)
                     .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
@@ -17927,7 +17934,7 @@ pub unsafe fn fn_80082be0(
             } else if layer_mode == 3 {
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
-                let index = (sum.wrapping_sub((sum / divisor) * divisor))
+                let index = (sum.wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
                     .wrapping_mul(2)
                     .wrapping_add(tiles)
                     .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
@@ -18509,7 +18516,8 @@ pub(crate) unsafe fn w117_run(owner: u32, desc: usize, cell: i32, count: i32) ->
 /// `obj` must have a readable vtable whose `slot` entry is a function taking the
 /// object in `r3`.
 pub(crate) unsafe fn w108_call_vtable_slot1_ret(obj: usize, slot: usize) -> u32 {
-    let vtable = read_u32(obj) as usize;
+    // observed: both callers' objects are actors (`lwz r12,0x60(r3)`).
+    let vtable = read_u32(obj + 0x60) as usize;
     let function = read_u32(vtable + slot) as usize;
     platform::call1(function, obj as u32)
 }
@@ -18824,6 +18832,7 @@ pub unsafe fn fn_800883e0(this: u32, record: usize) {
 /// # Arguments
 /// - `target`: the object `0x802BFDA0` copies into the scratch block.
 /// - `dest`: the destination draw record, written by the last three calls.
+/// - `fovy`: the float in f1, handed to `0x802BFDA0` (`PerspectiveData::setFovy`).
 ///
 /// # Returns
 /// Nothing.
@@ -18840,7 +18849,7 @@ pub unsafe fn fn_800883e0(this: u32, record: usize) {
 /// and `r5` (the export's `undefined8` first parameter skips the unused `r4`),
 /// and the internal field roles of the three blocks are inferred from the
 /// callees.
-pub unsafe fn fn_8008a090(target: u32, dest: u32) {
+pub unsafe fn fn_8008a090(target: u32, dest: u32, fovy: f64) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 0x22]);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 0x10]);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 0x1c]);
@@ -18873,8 +18882,9 @@ pub unsafe fn fn_8008a090(target: u32, dest: u32) {
     write_u32(b + 0x80, read_u32(W108_F_ONE_C));
     write_u32(b + 0x84, read_u32(W108_F_ZERO_C));
     platform::call1(W108_CALL_802BEA00, b as u32);
-    // observed: r3 = r1+0x48 (c); f1 stays the entry float.
-    platform::call1(W108_CALL_802BFDA0, c as u32);
+    // observed: r3 = r1+0x48 (c); f1 = the entry float, kept in f29
+    // (0x8008A0B4 `fmr f29,f1`, 0x8008A164 `fmr f1,f29`).
+    crate::platform::guest_fn!(W108_CALL_802BFDA0, fn(u32, f64))(c as u32, fovy);
     let scale_source = call0_ret(W108_CALL_800890E0) as usize;
     w108_call_f64_ptr_void(
         W108_CALL_802BFE10,
@@ -21451,18 +21461,19 @@ pub(crate) const W224_F_ZERO_6C6C_A224: usize = SDA2_BASE - 0x6C6C;
 /// The `+0x1C` word is copied into the stack temporary but never consumed.
 pub(crate) const W224_REACTION_PARAMS_A224: usize = 0x802F_0900;
 
-/// Calls a PowerPC function that takes two floats in `f1`/`f2` and three
-/// integers in `r3`/`r4`/`r5`.
+/// Calls a PowerPC function that takes two floats in `f1`/`f2` and four
+/// integers in `r3`..`r6`.
 ///
 /// Used for `0x800E20A0`, which this module reaches through the 4-argument
 /// `w223_call2_f64_ptr2_F` in the `fn_800a16a0` family; that helper drops the
-/// third integer operand, which [`fn_800a9550`] sets to `6`.
+/// third integer operand, which [`fn_800a9550`] sets to `6`. The callee
+/// (`dScoreMng_c::ScoreSet`) also reads r6, the caller's player byte.
 ///
 /// # Safety
 /// `addr` must use this mixed floating/integer ABI.
-pub(crate) unsafe fn call2_f64_u32x3_A224(addr: usize, a: f64, b: f64, c: u32, d: u32, e: u32) {
-    let f = crate::platform::guest_fn!(addr, fn(f64, f64, u32, u32, u32));
-    f(a, b, c, d, e)
+pub(crate) unsafe fn call2_f64_u32x3_A224(addr: usize, a: f64, b: f64, c: u32, d: u32, e: u32, g: u32) {
+    let f = crate::platform::guest_fn!(addr, fn(f64, f64, u32, u32, u32, u32));
+    f(a, b, c, d, e, g)
 }
 
 // ---------------------------------------------------------------------------

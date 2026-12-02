@@ -295,19 +295,19 @@ pub unsafe fn fn_806d86e0(this: usize) -> u32 {
         if object != 0 {
             let kind = platform::read_u8(object + 0x38C);
             if kind == 1 {
-                let name = vmethod0(object + 0x60, 0x6C) as usize;
+                let name = actor_method0(object, 0x6C) as usize;
                 let slot = platform::read_u8(name) as i8 as i32;
                 // observed: lbzx through the 0x807CB7D0 table, no bound check.
                 mask |= platform::read_u8(crate::platform::rel(0x807C_B7D0u32).wrapping_add(slot as u32) as usize) as u32;
                 let rider = abi_call1!(0x8012_DBE0, object) as usize;
                 if rider != 0 {
-                    let name = vmethod0(rider + 0x60, 0x6C) as usize;
+                    let name = actor_method0(rider, 0x6C) as usize;
                     let slot = platform::read_u8(name) as i8 as i32;
                     mask |=
                         platform::read_u8(crate::platform::rel(0x807C_B7D0u32).wrapping_add(slot as u32) as usize) as u32;
                 }
             } else if kind == 2 && platform::read_u32(object + 0x1524) != 0 {
-                let name = vmethod0(object + 0x60, 0x6C) as usize;
+                let name = actor_method0(object, 0x6C) as usize;
                 let slot = platform::read_u8(name) as i8 as i32;
                 if slot != -1 {
                     mask |=

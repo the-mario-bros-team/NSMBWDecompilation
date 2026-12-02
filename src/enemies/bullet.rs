@@ -422,7 +422,8 @@ pub unsafe fn fn_8001db30(this: usize) {
 /// with no operands (the receiver is dropped).
 pub unsafe fn fn_8001e5a0(this: usize) {
     let reset = vtable_method(this, 0x60, 0x98);
-    call0_r(reset);
+    // observed: r3 = this at the `bctrl`.
+    platform::call1(reset, p32(this));
     let notify = vtable_method(this, 0x394, 0x18);
     platform::call2(notify, p32(this + 0x394), DAT_80352774);
 }
@@ -484,7 +485,8 @@ pub unsafe fn fn_8001f4c0(this: usize) -> usize {
     while probes != 0 {
         let child = platform::read_u32(object + 0x30) as usize;
         let test = vtable_method(object, 0x30, 0xC);
-        if call0_r(test) != 0 {
+        // observed: r3 = the child (`lwz r3,0x30(r3)`) at the `bctrl`.
+        if platform::call1(test, p32(child)) != 0 {
             return object;
         }
         object = child;

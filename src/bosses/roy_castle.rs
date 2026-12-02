@@ -190,19 +190,22 @@ pub unsafe fn fn_80c13560(value: usize, low: usize, high: usize) -> f64 {
         if sample <= first {
             return platform::read_f32(crate::platform::rel(0x80C5_7770)) as f64;
         }
-        if sample < second {
-            return ((sample - first) / (second - first)) as f64;
+        // observed: tested as `sample >= second` (cror gt|eq), so a NaN
+        // sample falls through to the ratio.
+        if sample >= second {
+            return platform::read_f32(crate::platform::rel(0x80C5_777C)) as f64;
         }
-        return platform::read_f32(crate::platform::rel(0x80C5_777C)) as f64;
+        return ((sample - first) / (second - first)) as f64;
     }
 
     if first <= sample {
         return platform::read_f32(crate::platform::rel(0x80C5_7770)) as f64;
     }
-    if second < sample {
-        return ((sample - first) / (second - first)) as f64;
+    // observed: tested as `sample <= second` (cror lt|eq).
+    if sample <= second {
+        return platform::read_f32(crate::platform::rel(0x80C5_777C)) as f64;
     }
-    platform::read_f32(crate::platform::rel(0x80C5_777C)) as f64
+    ((sample - first) / (second - first)) as f64
 }
 
 
@@ -229,13 +232,14 @@ pub unsafe fn fn_80c13560(value: usize, low: usize, high: usize) -> f64 {
 /// high - 20 complete blocks; one recovered name is passed as `symbol + 1`.
 pub unsafe fn fn_80c146b0() {
     // observed: eight static table words written before registration; role unknown.
-    platform::write_u32(crate::platform::rel(0x80C5D284), crate::platform::rel(0x80C57770));
+    // Each is the float `lfs`'d from 0x80C57770 (0.0) or 0x80C577C0, not an address.
+    platform::write_u32(crate::platform::rel(0x80C5D284), platform::read_u32(crate::platform::rel(0x80C57770usize)));
     platform::write_u32(crate::platform::rel(0x80C5D288), platform::read_u32(crate::platform::rel(0x80C577C0usize)));
-    platform::write_u32(crate::platform::rel(0x80C5D28C), crate::platform::rel(0x80C57770));
+    platform::write_u32(crate::platform::rel(0x80C5D28C), platform::read_u32(crate::platform::rel(0x80C57770usize)));
     platform::write_u32(crate::platform::rel(0x80C5D290), platform::read_u32(crate::platform::rel(0x80C577C0usize)));
-    platform::write_u32(crate::platform::rel(0x80C5D294), crate::platform::rel(0x80C57770));
+    platform::write_u32(crate::platform::rel(0x80C5D294), platform::read_u32(crate::platform::rel(0x80C57770usize)));
     platform::write_u32(crate::platform::rel(0x80C5D298), platform::read_u32(crate::platform::rel(0x80C577C0usize)));
-    platform::write_u32(crate::platform::rel(0x80C5D29C), crate::platform::rel(0x80C57770));
+    platform::write_u32(crate::platform::rel(0x80C5D29C), platform::read_u32(crate::platform::rel(0x80C57770usize)));
     platform::write_u32(crate::platform::rel(0x80C5D2A0), platform::read_u32(crate::platform::rel(0x80C577C0usize)));
 
     // observed: s__daEnBossCastleRoy_c__StateID_De_80c5de87 + 1
@@ -281,13 +285,13 @@ pub unsafe fn fn_80c146b0() {
 
     // observed: one-time late table initialization guarded by 0x80C6DE60.
     if platform::read_u8(crate::platform::rel(0x80C6DE60)) == 0 {
-        platform::write_u32(crate::platform::rel(0x80C5D370), crate::platform::rel(0x80C57770));
+        platform::write_u32(crate::platform::rel(0x80C5D370), platform::read_u32(crate::platform::rel(0x80C57770usize)));
         platform::write_u32(crate::platform::rel(0x80C5D374), platform::read_u32(crate::platform::rel(0x80C577C4usize)));
-        platform::write_u32(crate::platform::rel(0x80C5D378), crate::platform::rel(0x80C57770));
+        platform::write_u32(crate::platform::rel(0x80C5D378), platform::read_u32(crate::platform::rel(0x80C57770usize)));
         platform::write_u32(crate::platform::rel(0x80C5D384), platform::read_u32(crate::platform::rel(0x80C577C8usize)));
         platform::write_u32(crate::platform::rel(0x80C5D388), platform::read_u32(crate::platform::rel(0x80C577CCusize)));
         platform::write_u32(crate::platform::rel(0x80C5D38C), platform::read_u32(crate::platform::rel(0x80C577D0usize)));
-        platform::write_u32(crate::platform::rel(0x80C5D390), crate::platform::rel(0x80C57770));
+        platform::write_u32(crate::platform::rel(0x80C5D390), platform::read_u32(crate::platform::rel(0x80C57770usize)));
         platform::write_u32(crate::platform::rel(0x80C5D394), platform::read_u32(crate::platform::rel(0x80C577D4usize)));
         platform::write_u32(crate::platform::rel(0x80C5D398), platform::read_u32(crate::platform::rel(0x80C577D8usize)));
         platform::write_u32(crate::platform::rel(0x80C5D39C), platform::read_u32(crate::platform::rel(0x80C577D8usize)));

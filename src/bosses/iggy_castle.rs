@@ -905,7 +905,8 @@ pub unsafe fn fn_80c02dc0(actor: usize) {
             platform::in_frame(crate::platform::rel(0x80C0_12E0u32), || fn_80c012e0(actor));
 
             let rider = platform::read_u32(actor + 0xE84) as usize;
-            let holder = platform::read_u32(rider + 0x394) as usize;
+            // observed: `lwzu r12,0x394(r3)`: the object is embedded at `+0x394`.
+            let holder = rider + 0x394;
             let linked = vcall0(holder, 0x28) as usize;
 
             let vtable = platform::read_u32(linked) as usize;

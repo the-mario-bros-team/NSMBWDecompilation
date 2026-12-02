@@ -151,7 +151,7 @@ pub unsafe fn fn_807495b0(actor: usize) -> u32 {
         // export loses the return type, the callers use r3.
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player != 0
-            && ((platform::read_u8(0x8042_9CA8) as u32) & (1u32 << (index & 0xFF))) != 0
+            && ((platform::read_u8(0x8042_9CA8) as u32) & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0
             && fn_80749650(actor, player + 0xAC) == 0
         {
             return 0;
@@ -842,6 +842,7 @@ pub unsafe fn fn_80749750(this: usize) -> u32 {
 /// # Arguments
 /// * `param_1` - forwarded in `r3` to the selected slot.
 /// * `param_2` - object whose `+0x400` word selects the 12-byte descriptor.
+/// * `param_3` - the caller's `r5`, passed through to the selected slot.
 ///
 /// # Returns
 /// Nothing.
@@ -854,11 +855,25 @@ pub unsafe fn fn_80749750(this: usize) -> u32 {
 /// slot must accept `param_1`.
 ///
 /// # Confidence
-/// low - the descriptor select and the `bl` target are literal, but Rust cannot
-/// load `r12`; the register assignment is only approximated by `call2`.
-pub unsafe fn fn_80749310(param_1: u32, param_2: u32) {
-    // partial: r12 = 0x807CE508 + *(param_2 + 0x400) * 12 is not modellable.
-    platform::call2(0x802D_CC24, param_1, param_2);
+/// high - Rust cannot load `r12`, so the dispatcher's own steps are done here:
+/// `r4 += descriptor[0]`; a negative `descriptor[4]` means `descriptor[8]` is the
+/// function, else `*(*(r4 + descriptor[8]) + descriptor[4])`. The `bctr` leaves
+/// `r3`, the adjusted `r4`, the caller's `r5` (both targets `0x80749350` and
+/// `0x80749430` read it) and `r6` (the table base) set.
+pub unsafe fn fn_80749310(param_1: u32, param_2: u32, param_3: u32) {
+    // observed: `lis r6,0x807d` / `addi r6,r6,-6904`, `lwz r0,0x400(r4)`,
+    // `mulli r0,r0,12`, `add r12,r6,r0`, `bl 0x802DCC24`.
+    let table = crate::platform::rel(0x807C_E508u32);
+    let desc = table.wrapping_add(platform::read_u32(param_2 as usize + 0x400).wrapping_mul(12)) as usize;
+    let delta = platform::read_u32(desc);
+    let index = platform::read_i32(desc + 4);
+    let mut target = platform::read_u32(desc + 8);
+    let object = param_2.wrapping_add(delta);
+    if index >= 0 {
+        let vtable = platform::read_u32(object.wrapping_add(target) as usize);
+        target = platform::read_u32(vtable.wrapping_add(index as u32) as usize);
+    }
+    platform::call4(target as usize, param_1, object, param_3, table);
 }
 
 /// Builds the 12-byte record for this object and submits it to `0x80064610`.

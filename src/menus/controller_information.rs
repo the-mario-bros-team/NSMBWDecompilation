@@ -72,11 +72,12 @@ pub unsafe fn controller_information_ctor(param_1: usize) -> usize {
 /// # Confidence
 /// medium - allocation and null test are observed; the argument is inferred
 /// from the allocator result and the known constructor signature.
-pub unsafe fn create_controller_information() {
+pub unsafe fn create_controller_information() -> usize {
     let object = call1(0x8016_28C0, 0x210);
     if object != 0 {
         controller_information_ctor(object as usize);
     }
+    object as usize // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Loads the `ControllerInformation` archive and binds its layout and three

@@ -758,7 +758,8 @@ pub unsafe fn fn_80c30560(actor: usize) {
     platform::write_u32(guard + 0x738, actor as u32);
 
     let holder = vcall1(actor + 0x60, 0x3F0, actor as u32) as usize;
-    let height = vcall_f32_0(holder + 0x60, 0x314);
+    // observed: the `+0x314` slot gets its object in r3 (here and below).
+    let height = vcall_f32_arg1(holder + 0x60, 0x314, holder as u32);
     platform::write_f32(
         platform::read_u32(actor + 0x7A8) as usize + 0xB0,
         (platform::read_f32(actor + 0x7A0) as f64 + height as f64) as f32,
@@ -788,13 +789,13 @@ pub unsafe fn fn_80c30560(actor: usize) {
         let delta = (step as f64 * offset as f64) as f32;
         platform::write_f32(effect + 0xAC, (base as f64 + delta as f64) as f32);
 
-        let height = vcall_f32_0(effect + 0x60, 0x314);
+        let height = vcall_f32_arg1(effect + 0x60, 0x314, effect as u32);
         platform::write_f32(
             effect + 0xB0,
             platform::read_f32(actor + 0x7A0)
                 + (height as f64 * platform::read_f32(crate::platform::rel(0x80C5_80A4)) as f64) as f32,
         );
-        let height = vcall_f32_0(effect + 0x60, 0x314);
+        let height = vcall_f32_arg1(effect + 0x60, 0x314, effect as u32);
         platform::write_f32(
             effect + 0xEA4,
             platform::read_f32(actor + 0x7A0)
@@ -961,7 +962,8 @@ pub unsafe fn fn_80c300e0(handler: usize, object: usize) {
 /// None.
 ///
 /// # Returns
-/// Nothing; the C declaration is `void`.
+/// The new actor in `r3` (the constructor's return), or `0` when allocation
+/// fails: the listing returns `r3` untouched after the `bl`.
 ///
 /// # Side effects
 /// Allocates `0xD78` bytes and runs the constructor when allocation succeeds.
@@ -972,11 +974,12 @@ pub unsafe fn fn_80c300e0(handler: usize, object: usize) {
 /// # Confidence
 /// medium - the size and call order are literal; the constructor argument is
 /// the allocated block in `r3`.
-pub unsafe fn fn_80c300b0() {
+pub unsafe fn fn_80c300b0() -> usize {
     let this = platform::call1(0x8016_28C0, 0xD78) as usize;
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C3_0150u32), || fn_80c30150(this));
+        return platform::in_frame(crate::platform::rel(0x80C3_0150u32), || fn_80c30150(this));
     }
+    this
 }
 
 /// Resolves five `+0x30` links and recurses on the sixth.

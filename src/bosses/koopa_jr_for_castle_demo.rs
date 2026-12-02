@@ -1178,11 +1178,12 @@ pub unsafe fn fn_806bea10(this: usize, mut name: u32) -> bool {
 ///
 /// # Confidence
 /// high - the literal size, null test and constructor call are literal.
-pub unsafe fn fn_806bc610() {
+pub unsafe fn fn_806bc610() -> usize {
     let object = abi_call1!(0x8016_28C0, 0xC50);
     if object != 0 {
         platform::in_frame(crate::platform::rel(0x806B_C640u32), || fn_806bc640(object as usize));
     }
+    object as usize // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Returns the shared object at `0x8035_7874`.

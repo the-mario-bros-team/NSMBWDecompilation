@@ -71,45 +71,23 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - REL owners: `tools/rel-owners.py` now places 7,324 of 7,649 ownerless REL
-    functions (new rules from profiles, `__sinit` state tables and file
-    boundaries; all 0 wrong except `tail`, 305 / 1). 325 are still unowned
-    (`docs/LAYOUT.md`, "Still to do"). The code is not moved yet: run, in order,
-    `node tools/reorganize.mjs --between-classes --not-into player,actors/base`
-    (101 functions to the right class file, 8 new class files, 128 that lost
-    their owner back to the game files), then
-    `node tools/reorganize.mjs --from src/game/bases.rs,src/game/enemies.rs,src/game/bosses.rs,src/game/profile.rs --not-into player,actors/base`
-    (840 functions), then build and gate. 15 functions owned by `src/player/`
+  - REL owners: `tools/rel-owners.py` places 7,324 of 7,649 ownerless REL
+    functions and the move has run (`38acf57`): 325 are still unowned
+    (`docs/LAYOUT.md`, "Still to do"); 15 functions owned by `src/player/`
     classes stay in `bases.rs` for that folder's holder.
-  - Coverage: the all-courses sweep calls only ~3,600 of the 15,039 gated
-    bodies (no boss body at all). A plan to reach ~1,200 more (title/file
-    select, boss rooms, power-ups, other worlds' maps, multiplayer menus) is in
-    the 2026-12-01 handoff entry below; it needs `--course w-l:area:entrance`
-    (areas count from 0) and a scene list for `scripts/rust-sweep.ps1`.
-  - Sweep failures in held files (for their holder), from the 147-course
-    sweep: `dAcPy_c::initializeState_WallJump` (72 fails, 27 courses),
-    `daPlBase_c::initializeState_Fall`, `daPlBase_c::setLandJumpEffect`,
-    `dActor_c::ActorScrOutCheck`, `dActor_c::carryFukidashiCheck`,
-    `dBase_c::createBase`, `dEn_c::PlayerFumiJump`,
-    `dStageActor_c::outOfZone`, and the `dAcPy_c`/`daPlBase_c` states in
-    `src/game/worldmap.rs` (`calcJumpDaiReductionScale`,
-    `initializeState_Jump`, `initializeState_Swim`, `finalizeState_Swim`).
-  - Static-audit findings in held files (same bug classes as the fixes in the
-    handoff entry below): stack slots the game keeps in `0x80429D98`
-    (`0x80066630` actor_manager.rs r1+8, `0x8013BB90`
-    `dAcPy_c::createFireBall` r1+0x2C twice, `0x807A4190`/`0x807A4000`
-    yoshi_egg.rs r1+8, `0x8005EF50` py_mng.rs r1+0x5C/0x44/0x38); a missing r4
-    (`0x8005B5D0` py_demo_mng.rs, `0x800967A0` enemy_base.rs, `0x800BCB80`,
-    `0x800CA060`); `dEnBoss_c::postExecute` -> `0x80095480` may need
-    `platform::in_frame`.
-  - Audit leftovers, free: ~30 argument registers in runtime/os, bt, bres,
-    archive, cpp (the audit lists are not in the repo); ~35
-    non-gated bodies that write the GX FIFO (dvd.rs register setters,
-    gx_band.rs, bt.rs glyph quad, cpp.rs); 13 jump tables not matched to a
-    Rust `match` (dsys `0x800F9530`, bases `0x8077C670`, block `0x80A1C8F0`,
-    cpp, dvd, input); rewrites still needed for os.rs `0x802544F0`
-    (look-at matrix), gx_band.rs `0x80292C90`, `0x802A6CB0` and the grid mode
-    of `0x80299840`.
+  - Coverage: `scripts/rust-sweep.ps1 -Scenes <file>` runs scene lists
+    (`scripts/scenes/`: `check.txt`, `a.txt`, `b.txt` ran on 2026-12-01;
+    `c.txt` has untested multiplayer and world-map press scripts) and
+    `NSMBW_POWER_UP=0..7` gives player 1 a power-up. `--course w-l:area:entrance`
+    counts areas from 0. Scenes A+B called 1,227 bodies the 147-course sweep
+    never reached (4,805 checked in all, of 15,039 gated). Their failures are
+    listed in `docs/rust-plan/audit-leftovers.md` (run on `38acf57`, before the
+    last fixes: rerun them).
+  - Everything found but not fixed, held files first, is in
+    `docs/rust-plan/audit-leftovers.md` (course- and scene-sweep failures in
+    `src/player/` and `src/actors/base/`, stack slots and argument registers
+    in held files, unfixed bugs outside them, and what was only partly
+    reviewed). Nothing there is claimed.
   - `MAP.md` (named in step 1 above) is not in the repo.
   - `dBaseActor_c::construct` (`0x8006CA80`, `0x8006CBA0`, base-chain holder's
     files) differs on courses past 1-1: the stack address it leaves in
@@ -251,6 +229,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-02, Claude on TRI-BEAST (last round; stopping here, nothing
+  claimed):** `38acf57` ran the REL move (840 functions out of the game files,
+  101 between class files, 8 new class files, 128 back to the game files) and
+  fixed the last two non-held course-sweep failures (water wheel's `neg` before
+  converting; 0x80A22820's sign-extended table address). Then further audits,
+  in this commit: ~30 argument registers in the SDK code, 32 GX FIFO writers,
+  13 jump tables, the look-at matrix and three gx_band bodies rewritten from
+  their listings, 9 unread boss classes (22 bodies) and `dEnBoss_c`, 55
+  classInits that returned nothing (they return the new actor; adapters to
+  Word), ~140 virtual-call sites (wrong vtable word, slot, object or missing
+  `this`), panics the PowerPC can't hit (divide by zero, Rust array indexing,
+  shift counts, sign-extended addresses), ~30 missing or wrong stores, guest
+  calls whose declared signature disagrees with the callee, and 14 bodies whose
+  comments admitted they were partial. Scene sweep support (see Next). Leftovers:
+  `docs/rust-plan/audit-leftovers.md`. Gate: see the Progress row.
 
 - **2026-12-01 (later), Claude on TRI-BEAST (all-courses sweep fixes and
   static audits):** the all-bodies sweep over 147 courses went from 204

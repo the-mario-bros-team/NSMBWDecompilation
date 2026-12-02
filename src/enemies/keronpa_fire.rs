@@ -103,7 +103,7 @@ pub unsafe fn fn_806b2bb0(this: usize) {
 
     if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_508() != 0 {
         // observed: the virtual takes no explicit argument besides `this`.
-        vmethod0(this, 0x98);
+        actor_method0(this, 0x98);
         crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_508(0);
         crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_50a(1);
     }
@@ -189,7 +189,7 @@ pub unsafe fn fn_806b2d10(this: usize) {
     crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_3d8(platform::read_f32(crate::platform::rel(0x807C_AA08)));
 
     // observed: plain class-vtable dispatch, no extra arguments.
-    vmethod0(this, 0x9C);
+    actor_method0(this, 0x9C);
 
     crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() | 0x80);
 

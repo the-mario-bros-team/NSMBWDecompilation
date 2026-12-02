@@ -193,13 +193,10 @@ pub unsafe fn fn_80a1b560() -> usize {
 /// are named only by address, exactly as in [`fn_80a5c210`].
 pub unsafe fn fn_80a1b910(actor: usize) {
     let period = call1_f64_ret_u32(FN_802DCC4C, read_f32(actor + 0x5AC) as f64);
-    // unknown: the original divides without a zero guard; a zero period would
-    // fault, so the model keeps the frame at zero instead.
-    let frame = if period == 0 {
-        0
-    } else {
-        platform::read_u32(DAT_8042A200) % period
-    };
+    // observed: `divwu`/`mullw`/`subf` with no zero guard; `divwu` by zero
+    // gives 0 (no trap), so a zero period leaves the counter itself.
+    let counter = platform::read_u32(DAT_8042A200);
+    let frame = counter.checked_rem(period).unwrap_or(counter);
     let biased = f64::from_bits((0x4330_0000u64 << 32) | frame as u64);
     let value = (biased - read_f64(crate::platform::rel(W100_DAT_80B2B598))) as f32;
     call2_f64(FN_80168FE0, value as f64, (actor + 0x584) as u32);

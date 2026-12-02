@@ -9838,7 +9838,7 @@ pub unsafe fn fn_8022a120(object: usize, release: i32) -> usize {
         platform::write_u32(object, VT_8034CC40 as u32);
         if platform::read_u8(object + FLAG_VIRTUAL_DONE) != 0 {
             let vtable = platform::read_u32(object) as usize;
-            platform::call1(vtable + VSLOT_RELEASE, object as u32);
+            platform::call1(platform::read_u32(vtable + VSLOT_RELEASE) as usize, object as u32);
         }
         if release > 0 {
             platform::call1(FREE_802B9280, object as u32);
@@ -10566,7 +10566,7 @@ pub unsafe fn fn_8022aad0(object: usize, release: i32) -> usize {
         platform::write_u32(object, VT_8034CD10 as u32);
         if platform::read_u8(object + CLASS16C_VTABLE_ARMED) != 0 {
             let vtable = platform::read_u32(object) as usize;
-            platform::call1(vtable + VSLOT_RELEASE, object as u32);
+            platform::call1(platform::read_u32(vtable + VSLOT_RELEASE) as usize, object as u32);
         }
         if release > 0 {
             platform::call1(FREE_802B9280, object as u32);
@@ -10612,7 +10612,7 @@ pub unsafe fn fn_8022aad0(object: usize, release: i32) -> usize {
 pub unsafe fn fn_8022ab50(object: usize, source: u32, flags: u32) -> u32 {
     if platform::read_u8(object + CLASS16C_VTABLE_ARMED) != 0 {
         let vtable = platform::read_u32(object) as usize;
-        platform::call1(vtable + VSLOT_RELEASE, object as u32);
+        platform::call1(platform::read_u32(vtable + VSLOT_RELEASE) as usize, object as u32);
     }
     // observed: `*(byte *)(param_1 + 0x5a) = (byte)param_3 & 1;`
     platform::write_u8(object + 0x168, (flags & 1) as u8);
@@ -14128,7 +14128,8 @@ const S_SDP_UNKNOWN_SERVER_PDU: u32 = 0x8034_CA88;
 /// medium - the element encoding and the bound are literal; the two opaque
 /// sender arguments are not identified by the export.
 pub unsafe fn fn_802202d0(a: u32, b: u32, count: i32, uuids: usize) {
-    let mut buffer = crate::platform::GuestLocal::new( [0u8; 172]);
+    // The original's buffer is `r1 + 8` (`addi r31,r1,8`), never cleared.
+    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 172]);
     let base = buffer.as_mut_ptr() as usize;
     let mut cursor = 0usize;
     let mut index: i16 = 0;
@@ -14166,7 +14167,8 @@ pub unsafe fn fn_802202d0(a: u32, b: u32, count: i32, uuids: usize) {
         remaining -= 1;
     }
 
-    platform::call4(SDP_SEND_PDU, a, b, 6, cursor as u32);
+    // r7 = `addi r7,r1,8`, the buffer (0x80220374).
+    platform::call5(SDP_SEND_PDU, a, b, 6, cursor as u32, base as u32);
 }
 
 /// Builds a longer list of 16-bit UUIDs, eight per unrolled iteration.
@@ -14199,7 +14201,8 @@ pub unsafe fn fn_802202d0(a: u32, b: u32, count: i32, uuids: usize) {
 /// medium - the unrolled block count `ceil((count - 8) / 8)` is reproduced
 /// literally; the two sender arguments are opaque.
 pub unsafe fn fn_802203a8(a: u32, count: u32, uuids: usize) {
-    let mut buffer = crate::platform::GuestLocal::new( [0u8; 168]);
+    // The original's buffer is `r1 + 8` (`addi r8,r1,8`), never cleared.
+    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 168]);
     let base = buffer.as_mut_ptr() as usize;
     let mut cursor = 0usize;
     let mut written: u32 = 0;
@@ -14243,7 +14246,8 @@ pub unsafe fn fn_802203a8(a: u32, count: u32, uuids: usize) {
         }
     }
 
-    platform::call4(SDP_SEND_PDU, a, 1, 6, cursor as u32);
+    // r7 = `addi r7,r1,8`, the buffer (0x80220500).
+    platform::call5(SDP_SEND_PDU, a, 1, 6, cursor as u32, base as u32);
 }
 
 /// Encodes a list of service-attribute values into an SDP data-element list.
@@ -14696,10 +14700,12 @@ pub unsafe fn fn_80220c38(ccb: u32, pdu: u32) {
         let mut cursor = if platform::read_u16(database + 0x4C) == 0 {
             platform::call3(SDP_ATTRIBUTE_ENCODE, (out + 0x1C) as u32, 0, 0) as usize
         } else {
-            platform::call2(
+            // r5 keeps the `lhz r5,0x4c(r4)` count (0x80220E1C).
+            platform::call3(
                 SDP_ATTRIBUTE_ENCODE,
                 (out + 0x1C) as u32,
                 (database + 0x4E) as u32,
+                platform::read_u16(database + 0x4C) as u32,
             ) as usize
         };
 
@@ -14825,10 +14831,12 @@ pub unsafe fn fn_80220ee0(ccb: u32, pdu: u32) {
         cursor = if platform::read_u16(database + 0x4C) == 0 {
             platform::call3(SDP_ATTRIBUTE_ENCODE, (cursor + 2) as u32, 0, 0) as usize
         } else {
-            platform::call2(
+            // r5 keeps the `lhz r5,0x4c(r4)` count (0x80221028).
+            platform::call3(
                 SDP_ATTRIBUTE_ENCODE,
                 (cursor + 2) as u32,
                 (database + 0x4E) as u32,
+                platform::read_u16(database + 0x4C) as u32,
             ) as usize
         };
 
@@ -17943,18 +17951,20 @@ pub unsafe fn fn_80219be8(port: usize) {
     }
 
     let frame = platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32;
-    platform::write_u16(port + RF_PORT_CREDIT_MAX_RX, (8000 / frame) as u16);
-    platform::write_u16(port + RF_PORT_CREDIT_MAX_TX, (5000 / frame) as u16);
-    platform::write_u16(port + RF_PORT_CREDIT_MAX_TX2, (12000 / frame) as u16);
+    // `divw` by a zero packet size gives 0 for these positive dividends.
+    let credit = |n: u32| n.checked_div(frame).unwrap_or(0);
+    platform::write_u16(port + RF_PORT_CREDIT_MAX_RX, credit(8000) as u16);
+    platform::write_u16(port + RF_PORT_CREDIT_MAX_TX, credit(5000) as u16);
+    platform::write_u16(port + RF_PORT_CREDIT_MAX_TX2, credit(12000) as u16);
 
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 4 {
         platform::call5(
             LOG_5,
             0x0090_0004,
             S_RFCOMM_MTU_CREDIT,
-            8000 / frame,
-            5000 / frame,
-            12000 / frame,
+            credit(8000),
+            credit(5000),
+            credit(12000),
         );
     }
 }
@@ -20373,7 +20383,8 @@ pub unsafe fn fn_80227ae0(user_a: u32, user_b: u32) -> i32 {
 pub unsafe fn fn_802282f0(ring: usize, index: u32) -> usize {
     let count = platform::read_u32(ring + 4);
     let base = platform::read_u32(ring + 8);
-    (base as usize).wrapping_add((index % count) as usize * 8)
+    // `divwu` by a zero count leaves the index as the remainder (no trap).
+    (base as usize).wrapping_add(index.checked_rem(count).unwrap_or(index) as usize * 8)
 }
 
 /// Publishes the EXI transfer object, stores its argument and resets EXI.
@@ -21304,8 +21315,10 @@ pub unsafe fn fn_802057e8(status: i32) {
     platform::write_u8(BTM_INQ_FLAG_33BF, 0);
     platform::write_u32(BTM_INQ_CALLBACK_3228, 0);
 
-    if platform::read_u32(BTM_INQ_BUFFER_3254) != 0 {
-        platform::call0(HEAP_FREE);
+    let buffer = platform::read_u32(BTM_INQ_BUFFER_3254);
+    if buffer != 0 {
+        // observed 0x80205858..0x80205870: r3 is the loaded buffer (`GKI_freebuf`).
+        platform::call1(HEAP_FREE, buffer);
         platform::write_u32(BTM_INQ_BUFFER_3254, 0);
     }
 
@@ -21503,11 +21516,13 @@ pub unsafe fn fn_8020ae04(payload: u32) {
     }
 
     if platform::read_u8(base + 9) == 1 {
-        platform::call3(
+        // r6 = `lbz r6,0xa(r3)`, the payload's byte 10 (0x8020AE64).
+        platform::call4(
             EVENT_8020933C,
             address.as_mut_ptr() as u32,
             len,
             handle,
+            platform::read_u8(base + 10) as u32,
         );
         platform::call3(
             EVENT_80214870,
@@ -22931,7 +22946,13 @@ pub unsafe fn fn_80214dfc(conn: usize, packet: usize) -> u32 {
     if length as u32 > payload_limit as u32 {
         let load = platform::read_u16(G_L2CAP_LOAD) as u32;
         let buffer_size = platform::read_u16(G_HCI_BUFFER_SIZE) as u32;
-        let mut chunks = ((length as u32).wrapping_add(buffer_size).wrapping_sub(5) / buffer_size) & 0xFFFF;
+        // observed: a signed `divw`; by zero it gives -1 for a negative
+        // dividend, 0 otherwise (no trap).
+        let total = (length as u32).wrapping_add(buffer_size).wrapping_sub(5) as i32;
+        let mut chunks = (total
+            .checked_div(buffer_size as i32)
+            .unwrap_or(if total < 0 { -1 } else { 0 }) as u32)
+            & 0xFFFF;
 
         if load < chunks {
             platform::write_u16(packet + 6, load as u16);
@@ -30809,7 +30830,8 @@ pub unsafe fn fn_8021b554(mux: usize, config: usize) {
         }
     } else {
         if platform::read_u8(mux + RF_DLC_CHANNEL_FLAG) != 0 {
-            platform::call1(RFCOMM_START_CFM, mux as u32);
+            // r4 = `lhz r4,0x0(r31)`, the config result (0x8021B5B0).
+            platform::call2(RFCOMM_START_CFM, mux as u32, platform::read_u16(config) as u32);
             platform::in_frame(0x8021_2DEC, || fn_80212dec(platform::read_u16(mux + RF_DLC_EVENT_STATE) as u32));
         }
         platform::in_frame(0x8021_E628, || fn_8021e628(mux));
@@ -31569,9 +31591,10 @@ pub unsafe fn fn_8022c1f0(model: usize, cell: usize, index: u32) {
     let sheet_height = platform::read_u16(sheet + 0x0E) as u32;
     let per_cell = sheet_width.wrapping_mul(sheet_height);
 
-    let cell_index = index / per_cell;
-    let within = index - cell_index * per_cell;
-    let row = (within / sheet_width) as u16 as i16 as i32;
+    // `divwu` by zero gives 0 (no trap).
+    let cell_index = index.checked_div(per_cell).unwrap_or(0);
+    let within = index.wrapping_sub(cell_index.wrapping_mul(per_cell));
+    let row = within.checked_div(sheet_width).unwrap_or(0) as u16 as i16 as i32;
 
     let base = platform::read_u32(sheet + 0x14);
     let stride = platform::read_u32(sheet + 4);
@@ -42377,7 +42400,10 @@ pub unsafe fn fn_802151d0() {
         block += L2CAP_CHANNEL_STRIDE;
     }
 
-    let share = platform::read_u16(L2CAP_LOAD_PENDING) as u32 / platform::read_u16(G_L2CAP_ACTIVE) as u32;
+    // `divw` by zero gives 0 for this non-negative dividend (no trap).
+    let share = (platform::read_u16(L2CAP_LOAD_PENDING) as u32)
+        .checked_div(platform::read_u16(G_L2CAP_ACTIVE) as u32)
+        .unwrap_or(0);
     let window = share.wrapping_add(1) as u16;
 
     let mut index = 0u32;
@@ -45550,7 +45576,7 @@ pub unsafe fn fn_8022e5b0(text: usize, rect: usize, format: u32) {
 /// - `format`: format string (`r4`).
 ///
 /// # Returns
-/// The append result (the `u64` returned by [`TEXT_OUT_8022FA70`]).
+/// The width [`TEXT_OUT_8022FA70`] returns in f1.
 ///
 /// # Side effects
 /// Writes `text + 0x2C`/`+0x30`, formats and appends text, destroys the copy.
@@ -45562,19 +45588,20 @@ pub unsafe fn fn_8022e5b0(text: usize, rect: usize, format: u32) {
 /// medium - every step is literal; the variable-length part of the copy in the
 /// export (`SDA_TEXT_SIZE`-aligned stack) is a fixed `0x100`-byte stand-in, and
 /// the variadic tail is not modelled (the only caller passes two arguments).
-pub unsafe fn fn_8022eaf0(text: usize, format: u32) -> u64 {
+pub unsafe fn fn_8022eaf0(text: usize, format: u32) -> f32 {
     let mut fallback = crate::platform::GuestLocal::new( [0u8; 0x100]);
     let (buffer, length) = text_format_buffer(format, &mut fallback);
 
     let mut copy = crate::platform::GuestLocal::new( [0u32; 0x19]);
     sdp_copy_bytes(copy.as_mut_ptr() as usize, text, 0x64);
-    let result = platform::call4(
-        TEXT_OUT_8022FA70,
+    // observed 0x8022ECB8..0x8022ECDC: `PrintImpl` returns its width in f1,
+    // which is kept in f31 and returned in f1.
+    let result = crate::platform::guest_fn!(TEXT_OUT_8022FA70, fn(u32, u32, u32, u32) -> f32)(
         copy.as_mut_ptr() as u32,
         buffer as u32,
         length,
         0,
-    ) as u64;
+    );
 
     platform::write_u32(text + 0x2C, copy[0x0B]);
     platform::write_u32(text + 0x30, copy[0x0C]);
@@ -45599,7 +45626,7 @@ pub unsafe fn fn_8022eaf0(text: usize, format: u32) -> u64 {
 /// - `length`: number of bytes to append.
 ///
 /// # Returns
-/// The append result (`u64`).
+/// The width [`TEXT_OUT_8022FA70`] returns in f1.
 ///
 /// # Side effects
 /// Writes `text + 0x2C`/`+0x30` and destroys the local copy.
@@ -45611,17 +45638,18 @@ pub unsafe fn fn_8022eaf0(text: usize, format: u32) -> u64 {
 /// medium - the copy, the append call and the two write-backs are literal; the
 /// descriptor's `+0x2C`/`+0x30` fields are the same cursor words the rest of
 /// the palette family uses.
-pub unsafe fn fn_8022eed0(text: usize, buffer: u32, length: u32) -> u64 {
+pub unsafe fn fn_8022eed0(text: usize, buffer: u32, length: u32) -> f32 {
     let mut copy = crate::platform::GuestLocal::new( [0u32; 0x19]);
     sdp_copy_bytes(copy.as_mut_ptr() as usize, text, 0x64);
 
-    let result = platform::call4(
-        TEXT_OUT_8022FA70,
+    // observed 0x8022EFD0..0x8022EFF0: `PrintImpl` returns its width in f1,
+    // which is kept in f31 and returned in f1.
+    let result = crate::platform::guest_fn!(TEXT_OUT_8022FA70, fn(u32, u32, u32, u32) -> f32)(
         copy.as_mut_ptr() as u32,
         buffer,
         length,
         0,
-    ) as u64;
+    );
 
     platform::write_u32(text + 0x2C, copy[0x0B]);
     platform::write_u32(text + 0x30, copy[0x0C]);
@@ -50479,19 +50507,21 @@ unsafe fn call_f32x3_six(
 /// only when [`GX_STATE_DIRTY`] or one key word differs does the body build a
 /// stack `0x20`-byte texture object, program it with
 /// [`TEX_INIT_801C6D90`]/[`TEX_FILTER_801C6FF0`], upload it with
-/// [`TEX_LOAD_801C74C0`] and store the new key. It then selects attribute
-/// group `0x80` and writes one packed FIFO word whose high half is
-/// `(span * 0x8000) / height`.
+/// [`TEX_LOAD_801C74C0`] and store the new key. It then begins a 4-vertex
+/// draw (`0x801C5570(0x80, 0, 4)`) and writes the glyph quad: per vertex
+/// position (`f32` x3), colour word and `u16` s/t texel coordinates.
 ///
 /// # Original
 /// - Ghidra: `FUN_8022D720` at `0x8022D720` (636 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8022d720_FUN_8022d720.c`
 ///
 /// # Arguments
-/// - `object`: palette/render object (`r3`, folded by the `0x802DCD70`
-///   prologue); `+0x38`/`+0x3C` are texture selectors, `+0x10` the FIFO low
-///   half.
-/// - `descriptor`: texture descriptor (`r4`, the folded low half).
+/// - `object`: palette/render object (`r3`); `+0x38`/`+0x3C` are texture
+///   selectors, `+0x24`/`+0x28` the x/y scale, `+0x08`/`+0x0C`/`+0x14`/`+0x10`
+///   the four vertex colours.
+/// - `descriptor`: glyph/texture descriptor (`r4`): `+5`/`+7` cell size,
+///   `+0x10`/`+0x12` cell origin.
+/// - `x`, `y`, `z`: quad origin (`f1`..`f3`).
 ///
 /// # Returns
 /// Nothing.
@@ -50511,13 +50541,25 @@ unsafe fn call_f32x3_six(
 /// `ldexpf`/`CONCAT` blocks are the compiler's paired-single save/restore of
 /// `f27..f31` and are not data flow. A zero height would trap in the original
 /// divide, so the body yields `0` for that impossible case.
-pub unsafe fn fn_8022d720(object: usize, descriptor: usize) {
+pub unsafe fn fn_8022d720(object: usize, descriptor: usize, x: f32, y: f32, z: f32) {
     let data = platform::read_u32(descriptor);
-    let span =
-        platform::read_u16(descriptor + 0x12) as u32 + platform::read_u8(descriptor + 7) as u32;
+    let cell_w = platform::read_u8(descriptor + 5) as u32;
+    let cell_h = platform::read_u8(descriptor + 7) as u32;
+    let left = platform::read_u16(descriptor + 0x10) as u32;
+    let top = platform::read_u16(descriptor + 0x12) as u32;
     let width = platform::read_u16(descriptor + 0x0C) as u32;
     let height = platform::read_u16(descriptor + 0x0E) as u32;
     let format = platform::read_u32(descriptor + 8);
+    // Listing: four `divwu` texel coordinates (`<< 15` then `/ width` or
+    // `/ height`, kept to 16 bits); a zero divisor yields 0 here.
+    let div = |n: u32, d: u32| if d == 0 { 0 } else { (n / d) & 0xFFFF };
+    let s0 = div(left << 15, width);
+    let s1 = div((left + cell_w) << 15, width);
+    let t0 = div(top << 15, height);
+    let t1 = div((top + cell_h) << 15, height);
+    // Listing: each one `fmuls` then one `fadds` (single rounding per op).
+    let right = x + cell_w as f32 * platform::read_f32(object + 0x24);
+    let bottom = y + cell_h as f32 * platform::read_f32(object + 0x28);
     let key_b = platform::read_u32(object + 0x38);
     let key_c = platform::read_u32(object + 0x3C);
 
@@ -50561,11 +50603,22 @@ pub unsafe fn fn_8022d720(object: usize, descriptor: usize) {
 
     platform::call3(GX_ATTR_801C5570, 0x80, 0, 4);
 
-    let scale = if height == 0 { 0 } else { span * 0x8000 / height };
-    // observed: `(short)*(undefined4 *)(iVar8 + 0x10)` - the low 16 bits of
-    // the word, which are bytes `+0x12`/`+0x13` of the object.
-    let value = ((scale & 0xFFFF) << 16) | (platform::read_u32(object + 0x10) & 0xFFFF);
-    platform::write_u32(GX_FIFO_WRITE, value);
+    // Listing: a four-vertex quad, each vertex `stfs` x, y, z, `stw` colour
+    // (object `+0x08`, `+0x0C`, `+0x14`, `+0x10`), `sth` s, `sth` t.
+    let vertices = [
+        (x, y, 0x08usize, s0, t0),
+        (right, y, 0x0C, s1, t0),
+        (right, bottom, 0x14, s1, t1),
+        (x, bottom, 0x10, s0, t1),
+    ];
+    for (vx, vy, colour, s, t) in vertices {
+        platform::write_f32(GX_FIFO_WRITE, vx);
+        platform::write_f32(GX_FIFO_WRITE, vy);
+        platform::write_f32(GX_FIFO_WRITE, z);
+        platform::write_u32(GX_FIFO_WRITE, platform::read_u32(object + colour));
+        platform::write_u16(GX_FIFO_WRITE, s as u16);
+        platform::write_u16(GX_FIFO_WRITE, t as u16);
+    }
 }
 
 /// `0x802DCBFC` - the shared pointer-to-member dispatcher behind the text

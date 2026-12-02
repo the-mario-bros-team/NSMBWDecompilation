@@ -1506,12 +1506,13 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
 /// # Confidence
 /// medium - the allocation and the guarded call are explicit; the constructor
 /// argument is recovered from the constructor body.
-pub unsafe fn fn_80a95d60() {
+pub unsafe fn fn_80a95d60() -> usize {
     let object = call1(FN_801628C0, 0x670) as usize;
     if object != 0 {
         // inferred: `FUN_80a95d90` reads `param_1`, which Ghidra dropped.
         crate::platform::in_frame(crate::platform::rel(0x80A9_5D90u32), || fn_80a95d90(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Clears a node's first flag and arms it for a positive count.

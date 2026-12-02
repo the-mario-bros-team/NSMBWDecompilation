@@ -1,0 +1,25 @@
+pu-fire-1-1 map --course 1-1 env:NSMBW_POWER_UP=2 --press 6300:1:2 --press 6360:1:2 --press 6420:1:2 --press 6480:1:2 --press 6540:1:2 --press 6600:1:2 --press 6660:1:2 --press 6720:1:2 --press 6780:1:2 --press 6840:1:2 --press 6900:1:2 --press 6960:1:2 --press 6320:shake:2 --press 6410:shake:2 --press 6500:shake:2 --press 6590:shake:2 --press 6680:shake:2 --press 6770:shake:2 --press 6860:shake:2 --press 6950:shake:2
+pu-propeller-1-1 map --course 1-1 env:NSMBW_POWER_UP=4 --press 6300:1:2 --press 6360:1:2 --press 6420:1:2 --press 6480:1:2 --press 6540:1:2 --press 6600:1:2 --press 6660:1:2 --press 6720:1:2 --press 6780:1:2 --press 6840:1:2 --press 6900:1:2 --press 6960:1:2 --press 6320:shake:2 --press 6410:shake:2 --press 6500:shake:2 --press 6590:shake:2 --press 6680:shake:2 --press 6770:shake:2 --press 6860:shake:2 --press 6950:shake:2
+pu-ice-1-1 map --course 1-1 env:NSMBW_POWER_UP=6 --press 6300:1:2 --press 6360:1:2 --press 6420:1:2 --press 6480:1:2 --press 6540:1:2 --press 6600:1:2 --press 6660:1:2 --press 6720:1:2 --press 6780:1:2 --press 6840:1:2 --press 6900:1:2 --press 6960:1:2 --press 6320:shake:2 --press 6410:shake:2 --press 6500:shake:2 --press 6590:shake:2 --press 6680:shake:2 --press 6770:shake:2 --press 6860:shake:2 --press 6950:shake:2
+pu-penguin-4-1 map --course 4-1 env:NSMBW_POWER_UP=5 --press 6300:1:2 --press 6360:1:2 --press 6420:1:2 --press 6480:1:2 --press 6540:1:2 --press 6600:1:2 --press 6660:1:2 --press 6720:1:2 --press 6780:1:2 --press 6840:1:2 --press 6900:1:2 --press 6960:1:2
+pause-1-1 map --course 1-1 --press 6500:plus:2 --press 6560:right:2 --press 6620:left:2 --press 6680:plus:2
+e02-06-38-a0-e1 map --course 6-38:0:1   # 108: daEnManholeChoropu_c(41) daBossKoopaJrDemo_c(26) daEnBossKoopaJrB_c(25) daSpana_c(10) daEnMechaKoopa_c(23) daBgCenter_c(
+e04-05-03-a0-e3 map --course 5-3:0:3   # 80: daEnIbaramushi_c(51) daEnGlpole_c(23) daBGpolygon_c(18) daEnEnv_c(1) daTagEnvSound_c(1)
+e06-04-04-a1-e7 map --course 4-4:1:7   # 70: daEnBuku_c(36) daEnBaramakiGesso_c(22) daEnWaterStream_c(9) daEnBlueCoin_c(8) daBubble_c(1) daObjSeaweed_c(1)
+e08-05-24-a1-e0 map --course 5-24:1:0   # 69: daEnBossCastleIggy_c(46) daCastleKokoopaDemo1st_c(19) daEnWhiteBlock_c(16)
+e10-05-02-a1-e14 map --course 5-2:1:14   # 62: daEnBasa_c(33) daEnBigHanachan_c(24) daPropBlock_c(18) daNextGotoBlock_c(2)
+e12-07-24-a0-e1 map --course 7-24:0:1   # 60: daEnHimanBros_c(41) daLiftZenShiro_c(17) daEnPairObjParent_c(5) daEnCloud_c(3)
+e14-04-24-a2-e4 map --course 4-24:2:4   # 54: daEnKopone_c(38) daEnSuperBigPileRight_c(14) daLiftRideHMove_c(7)
+e16-04-21-a2-e0 map --course 4-21:2:0   # 53: daEnMouse_c(35) daStand_c(7) daEnPolter_c(17) daEnCoinAngle_c(8) daEnTeresa_c(4) daObjCenter_c(1) daEnBlockHatenaAngle_c
+e18-06-24-a0-e2 map --course 6-24:0:2   # 50: daEnTogeTekkyu_c(22) daLiftZenKaihei_c(13) daLiftZenShiroYogan_c(12) daEnBubble_c(13)
+e20-07-22-a1-e1 map --course 7-22:1:1   # 48: daEnBossLudwig_c(48)
+e22-05-22-a1-e1 map --course 5-22:1:1   # 38: daEnBossIggy_c(38)
+e24-07-24-a1-e1 map --course 7-24:1:1   # 37: daEnBossCastleLudwig_c(37)
+e26-08-38-a0-e3 map --course 8-38:0:3   # 36: daRotDokanCannon_c(23) daDokanCannon_c(13)
+e28-08-05-a0-e1 map --course 8-5:0:1   # 34: daEnCrow_c(26) daLiftRemoconXline_c(15) daYoganIntermittent_c(10) daEnParaBomhei_c(8)
+e30-08-02-a0-e6 map --course 8-2:0:6   # 32: daEnBigTogetekkyu_c(22) daWakiTogetekkyu_c(9) daFloorGyration_c(4)
+e32-08-38-a0-e6 map --course 8-38:0:6   # 30: daLineSpinLift_c(18) daEnCoinVolt_c(9) daObjSpinChild_c(3)
+e34-03-24-a0-e1 map --course 3-24:0:1   # 27: daEnBounceBall_c(19) daEnCastleDoor_c(8)
+e36-01-27-a1-e0 map --course 1-27:1:0   # 26: daMiniGameWireMesh_c(25) daMiniGameWireMeshMgr_c(1)
+e38-08-38-a0-e2 map --course 8-38:0:2   # 25: daEnBossKoopaJrC_c(25)
+e40-09-08-a0-e1 map --course 9-8:0:1   # 25: daEnKingKiller_c(17) daEnBlockSwich_c(7) daEnLiftRemoconTrpln_c(3)

@@ -779,7 +779,7 @@ pub unsafe fn fn_8074f0d0(actor: usize, target: usize) {
         ]);
         if abi_call3!(0x8013_F9E0, target, position.as_mut_ptr() as u32, 2) != 0 {
             // observed: the returned pointer is dereferenced as a character id.
-            let character = vmethod0(target, 0x6C) as usize;
+            let character = actor_method0(target, 0x6C) as usize;
             fn_8074f550(actor, platform::read_u8(character) as u32);
         }
     }
@@ -965,7 +965,7 @@ pub unsafe fn fn_8074f410(actor: usize, target: usize) -> u32 {
     if result != 0 {
         if platform::read_u8(target + 0x38C) == 1 {
             // observed: the virtual call returns a pointer to the character id.
-            let character_address = vmethod0(target, 0x6C) as usize;
+            let character_address = actor_method0(target, 0x6C) as usize;
             let character = platform::read_u8(character_address) as i8 as i32;
             if (character as u32) < 4 {
                 if (platform::read_u8(actor + 0x6A4) & (1u8 << (character as u32))) == 0 {

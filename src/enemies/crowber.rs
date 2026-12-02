@@ -102,7 +102,8 @@ pub unsafe fn fn_80a4b2b0(actor: usize) {
         if target != 0 {
             let target_vtable = platform::read_u32(target + 0x60) as usize;
             // inferred: the +0x6C slot returns the target's name byte string.
-            let name = call0_ret_u32(platform::read_u32(target_vtable + 0x6C) as usize) as usize;
+            // observed: r3 = target at the `bctrl`.
+            let name = call1(platform::read_u32(target_vtable + 0x6C) as usize, target as u32) as usize;
             platform::write_u8(actor + 0x5D0, platform::read_u8(name));
             let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(

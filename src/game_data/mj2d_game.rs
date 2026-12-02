@@ -94,7 +94,8 @@ pub unsafe fn fn_800ce210(base: usize, area: u32, stage: u32, slot: u32) -> u32 
     let word = read_u32(
         base + area as usize * 0xa8 + stage as usize * 4 + 0x6c,
     );
-    ((1u32 << slot) & word) & 0xff
+    // `slw` takes a six-bit count: 32..63 shift the bit out (gives 0).
+    (((1u64 << (slot & 63)) as u32) & word) & 0xff
 }
 
 // ---------------------------------------------------------------------------

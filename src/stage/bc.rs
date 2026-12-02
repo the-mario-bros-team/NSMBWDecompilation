@@ -2564,7 +2564,8 @@ pub unsafe fn fn_80072bc0(this: usize) -> u32 {
         return 0;
     }
     let previous = crate::game::layouts::DBc::at(this as usize).unk_88();
-    let mut status = call0_ret(0x8006_DB30);
+    // observed 0x80072BF4: r3 is still `this` (`dBc_c::checkFoot()`).
+    let mut status = platform::call1(0x8006_DB30, this as u32);
     let trigger = crate::game::layouts::DBc::at(this as usize).unk_50();
     if trigger != 0 && platform::call4(0x800D_9940, trigger, status, 0, 0) != 0 {
         status |= 0x8000;
@@ -4945,11 +4946,10 @@ pub unsafe fn fn_80075ca0(
 /// camera owner must be live for the `+0x8FE70` bound.
 ///
 /// # Confidence
-/// low - every branch, offset and arithmetic trick is literal, but the export
-/// drops the fourth argument of the `0x800766F0` call (recovered from the
-/// sibling call at `0x80075820` as `layer`), and the two four-float windows
-/// handed to `0x802390D0` are transcribed by stack position because their field
-/// roles are not named in the export.
+/// high - every branch, offset and arithmetic trick is literal; checked against
+/// the listing (2026-12-01): `0x800766F0(r1+0x70, 0, mode (r7), layer (r6))`,
+/// and the two six-float boxes handed to `0x802390D0` are the original's
+/// `r1+0x70`/`r1+0x58` slots, with `t` at `r1+8` and the scan x at `r1+0xC`.
 pub unsafe fn fn_80075fd0(
     start: usize,
     end: usize,
@@ -4963,7 +4963,8 @@ pub unsafe fn fn_80075fd0(
     let mut x1 = read_f32(end);
     let mut y1 = read_f32(end + 4);
     let mut z1 = zero;
-    let block = crate::platform::GuestLocal::new([x0, y0, zero, x1, y1, zero]);
+    // observed: `addi r3,r1,0x70`, the six words stored at `0x70..0x84(r1)`.
+    let block = crate::platform::GuestLocal::at_frame(0x70, [x0, y0, zero, x1, y1, zero]);
     let hit = platform::call4(
         W109_CALL_800766F0,
         block.as_mut_ptr() as u32,
@@ -5007,7 +5008,8 @@ pub unsafe fn fn_80075fd0(
     let one = read_f32(W91_F_ONE);
     let sixteen = read_f32(W109_F_16_ALT);
     let limit = read_f32(W109_F_0_1_7408);
-    let scan_x = crate::platform::GuestLocal::new(x0);
+    // observed: `stfs f0,0xC(r1)` / `addi r3,r1,0xC` for `0x8015F470`.
+    let scan_x = crate::platform::GuestLocal::at_frame(0xC, x0);
     // f28: advanced with fadds, so it stays single precision.
     let mut scan_y = y0;
     loop {
@@ -5067,7 +5069,8 @@ pub unsafe fn fn_80075fd0(
                         let x_high = platform::fadds(sixteen as f64, x_field as f64);
                         let rise = platform::fmuls(sixteen as f64, raw4 as f64);
                         let y_low = platform::fsubs(top as f64, rise as f64);
-                        let block_b = crate::platform::GuestLocal::new([
+                        // observed: `addi r4,r1,0x58`, stored at `0x58..0x6C(r1)`.
+                        let block_b = crate::platform::GuestLocal::at_frame(0x58, [
                             x_field, top, z1, x_high, y_low, z1,
                         ]);
                         let t = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0x8, 0.0f32);

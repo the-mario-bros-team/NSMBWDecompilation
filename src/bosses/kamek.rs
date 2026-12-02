@@ -754,11 +754,12 @@ pub unsafe fn fn_80c1df40(a: usize, b: usize) {
 /// # Confidence
 /// medium - allocation and guard are literal; the dropped receiver of
 /// `FUN_80c1c740` is reconstructed as the allocated object.
-pub unsafe fn fn_80c1c690() {
+pub unsafe fn fn_80c1c690() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1238) as usize;
     if this != 0 {
         platform::in_frame(crate::platform::rel(0x80C1_C740u32), || fn_80c1c740(this));
     }
+    this // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Resolves five `+0x30` links and recurses on the sixth.

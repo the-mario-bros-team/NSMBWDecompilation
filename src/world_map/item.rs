@@ -433,9 +433,10 @@ pub unsafe fn fn_807678c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the size and the constructor address are literal.
-pub unsafe fn fn_80767210() {
+pub unsafe fn fn_80767210() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x210) as usize;
     if object != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8076_7240u32), || fn_80767240(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }

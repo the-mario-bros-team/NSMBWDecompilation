@@ -293,7 +293,8 @@ pub unsafe fn fn_800b1910(this: usize) {
     if read_u8(this + 0x239) != 0 {
         let state_vtable = read_u32(this + 0x19c) as usize;
         let first = read_u32(state_vtable + 0x10) as usize;
-        platform::call0(first);
+        // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
+        platform::call1(first, (this + 0x19c) as u32);
         crate::platform::in_frame(0x800B_1A90, || fn_800b1a90(this));
         crate::platform::in_frame(0x800B_19C0, || fn_800b19c0(this));
         platform::call1(0x800C_9560, (this + 4) as u32);

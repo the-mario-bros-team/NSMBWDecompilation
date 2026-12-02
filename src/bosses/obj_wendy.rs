@@ -386,7 +386,12 @@ pub unsafe fn fn_8071dcc0(this: usize) {
         let cam_x = platform::read_f32(camera + 0x40);
 
         let timer = platform::read_u32(this + 0x1A488);
-        if timer % period == 0 {
+        // observed: `divw r0,r4,r3` / `mullw` / `subf` - a signed remainder;
+        // `divw` by zero (or `MIN / -1`) gives -1 for a negative dividend, else 0.
+        let quotient = (timer as i32)
+            .checked_div(period as i32)
+            .unwrap_or(if (timer as i32) < 0 { -1 } else { 0 });
+        if (timer as i32).wrapping_sub(quotient.wrapping_mul(period as i32)) == 0 {
             let t = call_f32_0(0x800B_2EF0);
             call_f32x2_u32x2(
                 0x8007_8410,

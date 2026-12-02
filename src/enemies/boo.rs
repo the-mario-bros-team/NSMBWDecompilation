@@ -811,7 +811,7 @@ pub unsafe fn fn_80b0d380(this: usize) -> usize {
     let mut slot = 0u32;
     while slot < 4 {
         let player = call1(FN_8005F900, slot) as usize;
-        if player != 0 && (mask & (1u32 << (slot & 0xFF))) != 0 {
+        if player != 0 && (mask & ((1u64 << ((slot & 0xFF) & 63)) as u32)) != 0 {
             let d = px - (read_f32(player + 0xAC) + read_f32(player + 0xD0));
             let mut keep = false;
             if side == 0 {

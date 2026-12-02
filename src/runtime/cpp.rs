@@ -1064,18 +1064,21 @@ pub fn fn_802dcc4c(value: f64) -> i32 {
 /// `iVar10 == 0x40` normalisation case shifts by 32, which the decompiler
 /// cannot express. The reconstruction therefore uses the native 64-bit
 /// operator, which yields exactly the same quotient for every divisor that the
-/// loop can normalise (`divisor != 0`). A zero divisor never normalises; the
-/// guard returns `0`, the value the original's "dividend shorter than divisor"
-/// path would produce, instead of trapping the host.
+/// loop can normalise (`divisor != 0`). A zero divisor gets the loop's own
+/// result, worked out in the body (checked against an interpreter of the
+/// listing).
 ///
 /// # Confidence
-/// high for the role and the result; medium for bit-exact agreement with the
-/// shipped loop on the zero-divisor path, which is undefined in the original.
+/// high for the role and the result, the zero-divisor path included.
 pub fn fn_802dcdd8(dividend: u64, divisor: u64) -> u64 {
     if divisor == 0 {
-        // inferred: the loop cannot normalise a zero divisor, so the shipped
-        // result is undefined; 0 is the quotient the early-out would give.
-        return 0;
+        // observed 0x802DCE00..0x802DCEB4: a zero divisor counts as 64 leading
+        // zeros, so the early-out at 0x802DCE08 is never taken; the loop runs
+        // `65 - clz(dividend)` times and every step after the first shifts a 1
+        // into the quotient (subtracting zero never borrows), plus the final
+        // shift: `2^(65 - clz) - 1`, all ones once that reaches 64 bits.
+        let ones = 65 - dividend.leading_zeros();
+        return if ones >= 64 { u64::MAX } else { (1u64 << ones) - 1 };
     }
     dividend / divisor
 }
@@ -1118,7 +1121,11 @@ pub fn fn_802dcdd8(dividend: u64, divisor: u64) -> u64 {
 /// as [`fn_802dcdd8`].
 pub fn fn_802dcec4(dividend: i64, divisor: i64) -> i64 {
     if divisor == 0 {
-        return 0;
+        // observed: the magnitude goes through the same loop as 0x802DCDD8
+        // (see its zero-divisor result), then is negated when the dividend
+        // was negative (0x802DCFD4: the signs differ).
+        let quotient = fn_802dcdd8(dividend.unsigned_abs(), 0) as i64;
+        return if dividend < 0 { quotient.wrapping_neg() } else { quotient };
     }
     if dividend == i64::MIN && divisor == -1 {
         return i64::MIN;
@@ -1149,8 +1156,7 @@ pub fn fn_802dcec4(dividend: i64, divisor: i64) -> i64 {
 /// None; pure.
 ///
 /// # Safety
-/// Pure arithmetic; a zero divisor returns the dividend to keep the host from
-/// trapping (undefined in the original loop).
+/// Pure arithmetic; a zero divisor gets the loop's own result (see the body).
 ///
 /// # Reconstruction note
 /// The loop is the same restoring-division kernel as [`fn_802dcdd8`]; only the
@@ -1161,7 +1167,10 @@ pub fn fn_802dcec4(dividend: i64, divisor: i64) -> i64 {
 /// high for the role and result; medium on the zero-divisor path.
 pub fn fn_802dcffc(dividend: u64, divisor: u64) -> u64 {
     if divisor == 0 {
-        return dividend;
+        // observed 0x802DD070..0x802DD0D4: the loop shifts the whole dividend
+        // into the remainder pair, except when its top bit is set: then the
+        // pre-shift by `clz - 1 = -1` (0x802DD088) clears it and 0 is left.
+        return if dividend >> 63 != 0 { 0 } else { dividend };
     }
     dividend % divisor
 }
@@ -1197,7 +1206,10 @@ pub fn fn_802dcffc(dividend: u64, divisor: u64) -> u64 {
 /// three helpers.
 pub fn fn_802dd0e0(dividend: i64, divisor: i64) -> i64 {
     if divisor == 0 {
-        return dividend;
+        // observed: the magnitude goes through 0x802DCFFC's loop (top bit set
+        // leaves 0, see there) and is negated back; only `i64::MIN`, whose
+        // magnitude keeps its top bit, comes out as 0.
+        return if dividend == i64::MIN { 0 } else { dividend };
     }
     if dividend == i64::MIN && divisor == -1 {
         return 0;
@@ -1242,7 +1254,8 @@ pub fn fn_802dd1ec(value: u64, count: u32) -> u64 {
 // 0x802DD210 - 64-bit logical shift right
 // ---------------------------------------------------------------------------
 
-/// Shifts a 64-bit value right by `count` bits, filling with zeroes.
+/// Shifts a 64-bit value right by `count` bits, replicating the sign bit
+/// (`__shr2i`).
 ///
 /// # Original
 /// - Ghidra: `FUN_802dd210` at `0x802DD210` (40 bytes)
@@ -1253,10 +1266,10 @@ pub fn fn_802dd1ec(value: u64, count: u32) -> u64 {
 /// - `count`: shift amount in bits (`r5`).
 ///
 /// # Returns
-/// `value >> count` (logical). The decompiled body builds the low word as
-/// `lo >> n | hi << (0x20 - n)` and, for `n > 32`, ORs in
-/// `hi >> (n - 0x20)`; the high word is `hi >> n`. That is a 64-bit logical
-/// shift, not an arithmetic one - the sign bit is never replicated.
+/// `value >> count` (arithmetic). The listing builds the low word as
+/// `srw lo,n | slw hi,(0x20 - n)` and, for `n > 32`, ORs in
+/// `sraw hi,(n - 0x20)`; the high word is `sraw hi,n` (`0x7C632E30`), so the
+/// sign bit is replicated.
 ///
 /// # Side effects
 /// None; pure.
@@ -1268,7 +1281,7 @@ pub fn fn_802dd1ec(value: u64, count: u32) -> u64 {
 /// high - the word formula is unambiguous and the function is four
 /// instructions long.
 pub fn fn_802dd210(value: u64, count: u32) -> u64 {
-    value.wrapping_shr(count)
+    (value as i64).wrapping_shr(count) as u64
 }
 
 // ---------------------------------------------------------------------------
@@ -2587,15 +2600,36 @@ pub unsafe fn fn_802d0830(param_1: usize) -> usize {
 /// - `param_1`: object pointer
 ///
 /// # Confidence
-/// medium
+/// high - the listing's call registers, stack pair and stores are literal.
 pub unsafe fn fn_802d0cc0(param_1: usize) -> usize {
-    // observed uses r13-0x4778, r2 constants, calls FUN_802c6a30, sets fields +0x38 etc, calls FUN_802d1250
-    platform::call5(0x802C_6A30, 0, 0, param_1 as u32, 1, 0); // inferred args
+    // observed: the selector at r13-0x4778 picks a UI_SCALE_TABLE record; its two
+    // u16 sizes are widened (`fsubs` with the 2^52 bias) into the pair at r1+8
+    // (`stfs f0,0x8` / `stfs f3,0xc`).
+    let selector = platform::read_u32(SDA1_BASE - 0x4778) as usize;
+    let record = UI_SCALE_TABLE + selector.wrapping_mul(12);
+    let mut size = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            widen_u16(platform::read_u16(record)),
+            widen_u16(platform::read_u16(record + 2)),
+        ],
+    );
+    // observed: 0x802D0D34 is called with r3 = this, r4 = 1, r5 = r1+8, r6 = 1,
+    // f1/f2 = the r2-0x3B00 / r2-0x3AFC floats.
+    crate::platform::guest_fn!(0x802C_6A30usize, fn(u32, u32, u32, u32, f32, f32))(
+        param_1 as u32,
+        1,
+        size.as_mut_ptr() as u32,
+        1,
+        platform::read_f32(SDA2_BASE - 0x3B00),
+        platform::read_f32(SDA2_BASE - 0x3AFC),
+    );
     platform::write_u32(param_1 + 0x38, 0x8035_0504);
     platform::write_u32(param_1 + 0x3c, 0);
+    // observed: `lfs f0,-0x3B0C(r2)` stored to +0x40..+0x54.
+    let fill = platform::read_f32(SDA2_BASE - 0x3B0C);
     for off in [0x40, 0x44, 0x48, 0x4c, 0x50, 0x54].iter() {
-        // unknown value
-        platform::write_u32(param_1 + *off, 0);
+        platform::write_f32(param_1 + *off, fill);
     }
     fn_802d1250(param_1, 0);
     param_1
@@ -2616,8 +2650,8 @@ pub unsafe fn fn_802d0cc0(param_1: usize) -> usize {
 pub unsafe fn fn_802d1250(param_1: usize, param_2: i32) {
     let mut p2 = param_2;
     if p2 == 0 {
-        // unknown: read from r13-0x4774
-        p2 = 0;
+        // observed: `lwz r4,-0x4774(r13)` (0x802D125C).
+        p2 = platform::read_u32(SDA1_BASE - 0x4774) as i32;
     }
     if platform::read_u32(param_1 + 0x3c) as i32 != p2 {
         platform::write_u32(param_1 + 0x3c, p2 as u32);
@@ -2635,18 +2669,34 @@ pub unsafe fn fn_802d1250(param_1: usize, param_2: i32) {
 /// - Ghidra: `FUN_802d19f0` at `0x802D19F0` (176 bytes)
 /// - C file: `work/ghidra/main-gb/export/802d19f0_FUN_802d19f0.c`
 ///
+/// `param_2`/`param_3` are guest addresses of the two out floats.
+///
 /// # Confidence
-/// medium
+/// high - both branches, the call registers and the two `fadds` are literal.
 pub unsafe fn fn_802d19f0(param_1: usize, param_2: *mut f32, param_3: *mut f32) {
     let i_var1 = platform::read_u32(param_1 + 0x3c) as usize;
     if i_var1 == 0 {
-        // unknown reads
+        // observed: 0x802D1A70 copies +0x40/+0x44 to the two outs.
+        platform::write_f32(param_2 as usize, platform::read_f32(param_1 + 0x40));
+        platform::write_f32(param_3 as usize, platform::read_f32(param_1 + 0x44));
     } else {
-        let mut local14: f32 = 0.0;
-        let mut local18: f32 = 0.0;
-        platform::in_frame(0x802D_19F0, || fn_802d19f0(i_var1, &mut local14, &mut local18));
-        platform::call5(0x802C_6CE0, 0, 0, i_var1 as u32, param_2 as u32, param_3 as u32);
-        // add results - simplified
+        // observed: the parent's pair goes to r1+0xC / r1+8.
+        let mut local14 = crate::platform::GuestLocal::new(0.0f32);
+        let mut local18 = crate::platform::GuestLocal::new(0.0f32);
+        let out14 = local14.as_mut_ptr();
+        let out18 = local18.as_mut_ptr();
+        platform::in_frame(0x802D_19F0, || fn_802d19f0(i_var1, out14, out18));
+        // observed: f1/f2 = this +0x40/+0x44, r3 = parent, r4/r5 = the outs.
+        call_f32x2_u32x3(
+            0x802C_6CE0,
+            platform::read_f32(param_1 + 0x40),
+            platform::read_f32(param_1 + 0x44),
+            i_var1 as u32,
+            param_2 as u32,
+            param_3 as u32,
+        );
+        platform::write_f32(param_2 as usize, platform::read_f32(param_2 as usize) + *local14);
+        platform::write_f32(param_3 as usize, platform::read_f32(param_3 as usize) + *local18);
     }
 }
 
@@ -2983,15 +3033,19 @@ pub unsafe fn fn_802d2c20() {
         platform::call3(0x801C_8600, u_var1, 0, 0);
         u_var1 += 1;
     }
-    // unknown: use r2 constant
+    // observed: `lwz r31,-0x3AC0(r2)` (`0x8042F5C0`), stored to `0xC(r1)` /
+    // `8(r1)` before each call, whose address goes in `r4`.
+    let colour = platform::read_u32(0x8042_F5C0);
     let mut u_var2: u32 = 0;
     while u_var2 < 4 {
-        platform::call2(0x801C_8500, u_var2, 0); // simplified
+        let slot = crate::platform::GuestLocal::at_frame(0xC, colour);
+        platform::call2(0x801C_8500, u_var2, slot.as_ptr() as u32);
         u_var2 += 1;
     }
     let mut u_var3: u32 = 0;
     while u_var3 < 4 {
-        platform::call2(0x801C_8430, u_var3, 0);
+        let slot = crate::platform::GuestLocal::at_frame(0x8, colour);
+        platform::call2(0x801C_8430, u_var3, slot.as_ptr() as u32);
         u_var3 += 1;
     }
     platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
@@ -3107,9 +3161,41 @@ pub unsafe fn fn_802d3040(param_1: u8, param_2: u8) {
 /// # Confidence
 /// medium
 pub unsafe fn fn_802d3090(param_1: *const f32, param_2: *mut i32) {
-    // partial reconstruction
-    let _ = param_1;
-    let _ = param_2;
+    // observed: `0x802DCC4C` converts the double in f1 to an unsigned word.
+    // x and y are clamped below at `sdata2` 0x8042F5C4 (0.0, `fcmpo` + `cror`:
+    // NaN clamps too). The width/height are replaced by `640 - x` / `528 - y`
+    // (`subfic`, unsigned int-to-float) when `x + w` / `y + h` exceeds
+    // 0x8042F5D0 (640.0) / 0x8042F5D4 (528.0).
+    let src = param_1 as usize;
+    let out = param_2 as usize;
+    let to_unsigned = crate::platform::guest_fn!(0x802D_CC4Cusize, fn(f64) -> u32);
+    let zero = platform::read_f32(0x8042_F5C4);
+
+    let x = platform::read_f32(src);
+    let x = if x >= zero { x } else { zero };
+    platform::write_u32(out, to_unsigned(x as f64));
+
+    let y = platform::read_f32(src + 4);
+    let y = if y >= zero { y } else { zero };
+    platform::write_u32(out + 4, to_unsigned(y as f64));
+
+    let left = platform::read_u32(out);
+    let width = platform::read_f32(src + 8);
+    let width = if left as f32 + width > platform::read_f32(0x8042_F5D0) {
+        640u32.wrapping_sub(left) as f32
+    } else {
+        width
+    };
+    platform::write_u32(out + 8, to_unsigned(width as f64));
+
+    let top = platform::read_u32(out + 4);
+    let height = platform::read_f32(src + 0xC);
+    let height = if top as f32 + height > platform::read_f32(0x8042_F5D4) {
+        528u32.wrapping_sub(top) as f32
+    } else {
+        height
+    };
+    platform::write_u32(out + 0xC, to_unsigned(height as f64));
 }
 
 // ---------------------------------------------------------------------------
@@ -3403,8 +3489,12 @@ pub unsafe fn fn_802d31d0() {
 ///
 /// # Confidence
 /// high - `bl 0x801C9C10`, `lhz`/`ori 2`/`sth` at `0x802D3210..0x802D3218`.
-pub unsafe fn fn_802d3200() {
-    platform::call0(0x801C_9C10);
+pub unsafe fn fn_802d3200(x: f32, y: f32, w: f32, h: f32, near: f32, far: f32) {
+    // observed: `StateGX::GXSetViewport_(float x6)`; f1..f6 go through to
+    // `GXSetViewport` untouched.
+    crate::platform::guest_fn!(0x801C_9C10usize, fn(f32, f32, f32, f32, f32, f32))(
+        x, y, w, h, near, far,
+    );
     set_display_state_bit(2);
 }
 
@@ -3761,7 +3851,8 @@ pub unsafe fn fn_802da590() {
 /// # Confidence
 /// high - one indirect slot call; the receiver is the object at `+0xA0`.
 pub unsafe fn fn_802da960(object: usize) {
-    let target = platform::read_u32(object + 0xA0) as usize;
+    // observed: `lwzu r12,0xa0(r3)`: the object is embedded at `+0xA0`.
+    let target = object + 0xA0;
     let vtable = platform::read_u32(target) as usize;
     let method = platform::read_u32(vtable + 0x0C) as usize;
     platform::call1(method, target as u32);
@@ -5497,16 +5588,23 @@ pub unsafe fn fn_802dfa74(value: u32, end: usize, spec: usize) -> usize {
         platform::write_u8(spec + 1, 0);
         base = 16;
     } else {
-        // unknown: the original would divide by zero for an unsupported
-        // conversion; the callers only pass the five characters above.
-        return 0;
+        // observed: any other letter branches straight to the `divwu` at
+        // 0x802DFB48 with `r0` untouched since entry (a zero value has just
+        // loaded `r0` from `spec + 0xC`). The two callers that can get here
+        // (0x802E0E38, 0x802E0F94) store that same `r0` to `spec + 0xC`
+        // right before the `bl`; 0x802E018C always passes 'd'. The base is
+        // therefore taken as `spec + 0xC`, as in `fn_802e278c`.
+        base = platform::read_u32(spec + 0xC);
     }
 
     let mut digits: u32 = 0;
     loop {
-        let digit = magnitude % base;
-        magnitude /= base;
-        let character = if digit < 10 {
+        // `divwu` by zero gives 0 (no trap): the digit is then the value.
+        let quotient = magnitude.checked_div(base).unwrap_or(0);
+        let digit = magnitude.wrapping_sub(quotient.wrapping_mul(base));
+        magnitude = quotient;
+        // observed 0x802DFB58: a signed compare.
+        let character = if (digit as i32) < 10 {
             b'0'.wrapping_add(digit as u8)
         } else if conversion == b'x' {
             b'W'.wrapping_add(digit as u8)
@@ -5631,7 +5729,11 @@ pub unsafe fn fn_802dfcb4(value: u64, end: usize, spec: usize) -> usize {
         platform::write_u8(spec + 1, 0);
         base = 16;
     } else {
-        // unknown: unsupported conversion; the original would divide by zero.
+        // unknown: any other letter goes to 0x802DFDC0 with the divisor pair
+        // r29:r28 never set here, so it is the caller's: at both callers
+        // (0x802E0DF8, 0x802E0F54) r29 is the value's low word and r28 is
+        // 0x802E0BF0's own `r7` argument, which this body cannot see. Both
+        // callers reach this function only from their d/i/o/u/x/X cases.
         return 0;
     }
 
@@ -6982,6 +7084,12 @@ pub unsafe fn fn_802df4b8(format: usize, arguments: usize, spec: usize) -> usize
     let mut width: i32 = 0;
     let mut precision: i32 = 0;
 
+    // observed: the record's second word is `lwz 0xc(r1)`, but only `r1+0xC`
+    // (length) and `r1+0xD` (conversion) are ever stored (`stb`): its low
+    // half is whatever the stack held at `r1+0xE..0xF`.
+    let slot = crate::platform::GuestLocal::at_frame_unwritten(0xC, [0u8; 4]);
+    let leftover = platform::read_u16(slot.as_ptr() as usize + 2) as u32;
+
     let mut cursor = format + 1;
     let mut ch = platform::read_u8(cursor) as u32;
 
@@ -6989,7 +7097,7 @@ pub unsafe fn fn_802df4b8(format: usize, arguments: usize, spec: usize) -> usize
         // observed 0x802DF510: the literal "%%" record has flags 0x01000000
         // and the conversion byte '%'.
         platform::write_u32(spec, 0x0100_0000);
-        platform::write_u32(spec + 4, (b'%' as u32) << 16);
+        platform::write_u32(spec + 4, ((b'%' as u32) << 16) | leftover);
         platform::write_u32(spec + 8, 0);
         platform::write_u32(spec + 0x0C, 0);
         return format + 2;
@@ -7047,7 +7155,7 @@ pub unsafe fn fn_802df4b8(format: usize, arguments: usize, spec: usize) -> usize
             spec,
             pack_flags(flag_zero, flag_sign, flag_precision, flag_alternate),
         );
-        platform::write_u32(spec + 4, 0x00FF_0000);
+        platform::write_u32(spec + 4, 0x00FF_0000 | leftover);
         platform::write_i32(spec + 8, width);
         platform::write_i32(spec + 0x0C, 0);
         return cursor + 1;
@@ -7079,36 +7187,33 @@ pub unsafe fn fn_802df4b8(format: usize, arguments: usize, spec: usize) -> usize
         }
     }
 
-    loop {
-        let mut handled = true;
-        if ch == b'h' as u32 {
-            length = 2;
-            if platform::read_u8(scan + 1) == b'h' {
-                length = 1;
-                scan += 1;
-                ch = b'h' as u32;
-            }
-        } else if ch == b'l' as u32 {
-            length = 3;
-            if platform::read_u8(scan + 1) == b'l' {
-                length = 4;
-                scan += 1;
-                ch = b'l' as u32;
-            }
-        } else if ch == b'L' as u32 {
-            length = 9;
-        } else if ch == b'j' as u32 {
-            length = 6;
-        } else if ch == b't' as u32 {
-            length = 8;
-        } else if ch == b'z' as u32 {
-            length = 7;
-        } else {
-            handled = false;
+    // observed 0x802DF750..0x802DF820: one length modifier at most; after it
+    // the next byte goes straight to the conversion switch (no loop back).
+    let mut handled = true;
+    if ch == b'h' as u32 {
+        length = 2;
+        if platform::read_u8(scan + 1) == b'h' {
+            length = 1;
+            scan += 1;
         }
-        if !handled {
-            break;
+    } else if ch == b'l' as u32 {
+        length = 3;
+        if platform::read_u8(scan + 1) == b'l' {
+            length = 4;
+            scan += 1;
         }
+    } else if ch == b'L' as u32 {
+        length = 9;
+    } else if ch == b'j' as u32 {
+        length = 6;
+    } else if ch == b't' as u32 {
+        length = 8;
+    } else if ch == b'z' as u32 {
+        length = 7;
+    } else {
+        handled = false;
+    }
+    if handled {
         scan += 1;
         ch = platform::read_u8(scan) as u32;
     }
@@ -7217,7 +7322,7 @@ pub unsafe fn fn_802df4b8(format: usize, arguments: usize, spec: usize) -> usize
     );
     platform::write_u32(
         spec + 4,
-        ((length as u32) << 24) | ((conversion as u32) << 16),
+        ((length as u32) << 24) | ((conversion as u32) << 16) | leftover,
     );
     platform::write_i32(spec + 8, width);
     platform::write_i32(spec + 0x0C, precision);
@@ -7248,7 +7353,7 @@ fn pack_flags(zero: u8, sign: u8, precision: u8, alternate: u8) -> u32 {
 ///
 /// `// inferred:` not an original function. The original loads the locale
 /// pointer from `0x80350E68`, follows `+0x8` to the character-class table and
-/// tests bit `0x8` of the 32-bit entry for the character.
+/// tests bit `0x8` of the 16-bit entry for the character.
 unsafe fn is_decimal_digit(ch: u32) -> bool {
     // observed 0x802DF4D0: `extsb` sign-extends the format byte before the
     // `uVar7 < 0x100` test, so bytes 0x80..0xFF never reach the class table.
@@ -7257,7 +7362,8 @@ unsafe fn is_decimal_digit(ch: u32) -> bool {
     }
     let locale = platform::read_u32(LOCALE_TABLE) as usize;
     let classes = platform::read_u32(locale + 8) as usize;
-    platform::read_u32(classes + ch as usize * 4) & 8 != 0
+    // observed 0x802DF650/0x802DF654: `rlwinm r0,r6,1` then `lhzx`.
+    platform::read_u16(classes + ch as usize * 2) & 8 != 0
 }
 
 // ===========================================================================
@@ -12537,10 +12643,12 @@ pub unsafe fn fn_802d3920(this: usize, value: u32) -> u32 {
 pub unsafe fn fn_802d3940(this: usize, argument: u32, argument2: u32, which: i32) -> u32 {
     let vtable = platform::read_u32(this) as usize;
     let mut result = 0;
+    // observed: r3..r6 are passed through unchanged (this, argument,
+    // argument2, which) to the slot.
     if which == 1 {
-        result = platform::call2(platform::read_u32(vtable + 0x10) as usize, argument, argument2);
+        result = platform::call4(platform::read_u32(vtable + 0x10) as usize, this as u32, argument, argument2, which as u32);
     } else if which == 2 {
-        result = platform::call2(platform::read_u32(vtable + 0x14) as usize, argument, argument2);
+        result = platform::call4(platform::read_u32(vtable + 0x14) as usize, this as u32, argument, argument2, which as u32);
     }
     result
 }
@@ -12811,9 +12919,9 @@ pub unsafe fn fn_802d4cd0(this: usize, mode: u32, argument: u32) -> u32 {
 /// with no arguments, so the record's first word being its vtable object is
 /// `// inferred:` from the double indirection in the export.
 pub unsafe fn fn_802d4da0(this: usize, argument: u32) -> u32 {
-    // inferred: `FUN_80260860()` takes no visible argument; `platform` has no
-    // value-returning zero-argument helper, so r3 is passed as 0.
-    let system = platform::call1(0x8026_0860, 0);
+    // observed: `FUN_80260860()` reads no argument; the original leaves r3 =
+    // `this` (`mr r29,r3` then `bl 0x80260860`), so pass it unchanged.
+    let system = platform::call1(0x8026_0860, this as u32);
     platform::call3(0x8026_14E0, system, platform::read_u32(this + 8), argument);
     let mut record = platform::read_u32(this) as usize;
     while record != 0 {
@@ -13173,10 +13281,11 @@ pub unsafe fn fn_802d2730() {
     let device = platform::read_u32(AX_DEVICE_HANDLE) as usize;
     let vtable = platform::read_u32(device) as usize;
     let slot = platform::read_u32(vtable + 0x10) as usize;
-    if call0_word(slot) != 0 {
+    // observed: r3 = device (`lwz r3,-0x4838(r13)`) for both queries.
+    if platform::call1(slot, device as u32) != 0 {
         // observed: the same slot is queried twice; the second result is the
         // object whose mode word is copied out.
-        let object = call0_word(slot) as usize;
+        let object = platform::call1(slot, device as u32) as usize;
         let mode = platform::read_u32(object + 0x14);
         platform::write_u8(AX_MODE_BYTES, (mode >> 24) as u8);
         platform::write_u8(AX_MODE_BYTES + 1, (mode >> 16) as u8);
@@ -14382,7 +14491,8 @@ pub unsafe fn fn_802d7570(
     if voice != 0 {
         let device = platform::read_u32(AX_DEVICE_HANDLE) as usize;
         let vtable = platform::read_u32(device) as usize;
-        let name_slot = call0_word(platform::read_u32(vtable + 8) as usize) as usize;
+        // observed: r3 = device (`lwz r3,-0x4838(r13)`) at the `bctrl`.
+        let name_slot = platform::call1(platform::read_u32(vtable + 8) as usize, device as u32) as usize;
         let mut name = platform::read_u32(name_slot);
         if name == 0 {
             name = 0x8034_10E4;

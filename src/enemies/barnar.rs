@@ -32,7 +32,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - allocation size and every store are explicit; the class label comes
 /// from the adjacent `daEnBaramakiGesso_c` state table.
-pub unsafe fn alloc_baramaki_gesso_actor() {
+pub unsafe fn alloc_baramaki_gesso_actor() -> usize {
     let base = call1(FN_801628C0, 0x998) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
@@ -73,6 +73,7 @@ pub unsafe fn alloc_baramaki_gesso_actor() {
         platform::write_u32(base + 0x98C, 0);
         platform::write_u32(base + 0x990, 0);
     }
+    base // r3: the new actor, or 0 (`mr r3,r28`)
 }
 
 /// Binds the `fire_cannon` model to the `daEnBaramakiGesso_c` actor.

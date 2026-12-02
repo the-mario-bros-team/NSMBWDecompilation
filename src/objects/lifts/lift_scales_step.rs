@@ -565,10 +565,11 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
     ]);
-    abi_call2!(
-        0x800C_0750,
-        actor + 0x394,
-        position.as_ptr() as u32
+    // observed: f1 still holds `lfs f1,0x574(r27)` (0x806DB510) at the call.
+    crate::platform::guest_fn!(0x800C_0750usize, fn(u32, u32, f32))(
+        (actor + 0x394) as u32,
+        position.as_ptr() as u32,
+        platform::read_f32(actor + 0x574),
     );
 
     1

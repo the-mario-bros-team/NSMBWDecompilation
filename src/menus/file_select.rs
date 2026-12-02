@@ -267,15 +267,24 @@ pub unsafe fn fn_80615bd0(screen: usize, index: usize) {
 /// high - the buffer setup, the two indexed clears and the result choice are
 /// explicit.
 pub unsafe fn fn_80615d20(screen: usize) -> u8 {
-    let mut flags = [0u8; 8];
-    flags[1] = platform::read_u8(crate::platform::rel(0x807C_6C24));
-    flags[2] = platform::read_u8(crate::platform::rel(0x807C_6C26));
-    let first = platform::read_i32(screen + 0x2B4) as usize;
-    let second = platform::read_i32(screen + 0x2B8) as usize;
-    flags[first] = 0;
-    flags[second] = 0;
-    let mut result: u8 = if flags[1] != 0 { 1 } else { 0 };
-    if flags[2] != 0 {
+    // observed: `lhzu`/`sth` copy the two bytes at `0x807C6C24` to `r1+8`,
+    // `lbz`/`stb` the byte at `0x807C6C26` to `r1+0xA`; the two `stbx` clear
+    // `r1 + 8 + index` with no bounds check, then bytes 1 and 2 are tested.
+    let flags = crate::platform::GuestLocal::at_frame(8, [
+        platform::read_u8(crate::platform::rel(0x807C_6C24)),
+        platform::read_u8(crate::platform::rel(0x807C_6C25)),
+        platform::read_u8(crate::platform::rel(0x807C_6C26)),
+    ]);
+    let base = flags.as_ptr() as u32;
+    let first = platform::read_u32(screen + 0x2B4);
+    let second = platform::read_u32(screen + 0x2B8);
+    platform::write_u8(base.wrapping_add(first) as usize, 0);
+    platform::write_u8(base.wrapping_add(second) as usize, 0);
+    let mut result: u8 = 0;
+    if platform::read_u8(base as usize + 1) != 0 {
+        result = 1;
+    }
+    if platform::read_u8(base as usize + 2) != 0 {
         result = 2;
     }
     result

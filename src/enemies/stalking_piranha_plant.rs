@@ -228,7 +228,9 @@ pub unsafe fn fn_80b1b4f0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
-    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d0((magnitude / duration) as u16);
+    // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
+    let step = magnitude.checked_div(duration).unwrap_or(if magnitude < 0 { -1 } else { 0 });
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d0(step as u16);
 }
 
 /// `Attack` frame step: advance the clip, steer `+0x102` toward zero and fire
@@ -452,7 +454,9 @@ pub unsafe fn fn_80b1b830(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let angle = read_i16(crate::platform::rel(EN81_DAT_80B32488) + side * 2) as i32;
     let magnitude = call1(EN81_FN_802DE514, angle as u32) as i32;
-    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d0((magnitude / duration) as u16);
+    // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
+    let step = magnitude.checked_div(duration).unwrap_or(if magnitude < 0 { -1 } else { 0 });
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d0(step as u16);
 }
 
 /// `AttackEd` frame step: steer `+0x102` back to the side angle, fire sound

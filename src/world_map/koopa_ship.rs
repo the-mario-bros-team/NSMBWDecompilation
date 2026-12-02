@@ -1529,7 +1529,8 @@ pub unsafe fn fn_8076fba0(this: usize, frames: i32) {
     let rate = call_u32x2_f32(crate::platform::rel(0x8077_0620), this as u32, frames as u32);
     platform::write_f32(this + 0x10C, rate);
     platform::write_u16(this + 0x108, 0);
-    platform::write_u16(this + 0x494, (0x1_0000 / frames) as u16);
+    // `divw` by zero frames gives 0 for this positive dividend (no trap).
+    platform::write_u16(this + 0x494, 0x1_0000i32.checked_div(frames).unwrap_or(0) as u16);
 
     let source = platform::read_u32(this + 0x1E0) as usize;
     let x = platform::read_f32(source + 0xAC);

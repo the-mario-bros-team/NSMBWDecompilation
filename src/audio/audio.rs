@@ -438,7 +438,9 @@ pub unsafe fn fn_80069720(params: u32) {
         0x20,
         0,
     ) as usize;
-    let token = call0_r_A(W213A_FN_802B9170_A);
+    // observed 0x80069758..0x8006975C: r3 is still the new heap
+    // (`EGG::Heap::becomeCurrentHeap(this)`).
+    let token = platform::call1(W213A_FN_802B9170_A, object as u32);
     platform::call0(W213A_FN_80194950_A);
 
     let mut block = crate::platform::GuestLocal::new( [0u32; 8]);

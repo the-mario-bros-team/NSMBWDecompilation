@@ -1,0 +1,2 @@
+# One run to confirm: Larry's room is course2.bin, area 1 counted from 0.
+check-larry map --course 1-24:1:1

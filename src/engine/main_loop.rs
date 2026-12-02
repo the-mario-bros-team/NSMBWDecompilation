@@ -6018,8 +6018,8 @@ pub unsafe fn fn_802e032c(buf: usize, digit: i32) {
             let ch = (platform::read_u8(p) as i8).wrapping_add(carry as i8);
             let value = ch.wrapping_sub(0x30) as u32;
             let x = value ^ 9;
+            // observed 0x802E03F4: `rlwinm. r5,r0,1,31,31` - the carry is 0 or 1.
             carry = ((((x as i32) >> 1) as u32).wrapping_sub(x & value)) >> 31;
-            carry = carry.wrapping_neg();
             if carry == 0 && value != 0 {
                 platform::write_u8(p, ch as u8);
                 break;
@@ -6465,7 +6465,7 @@ pub unsafe fn fn_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
     {
         return cursor;
     }
-    let mut base: u32 = 0;
+    let base: u32;
     let mut negative = false;
     if conv == 100 || conv == 0x69 {
         base = 10;
@@ -6484,15 +6484,23 @@ pub unsafe fn fn_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
     } else if conv == 0x78 || conv == 0x58 {
         platform::write_u8(sp + 1, 0);
         base = 16;
+    } else {
+        // observed: any other letter branches straight to the `divwu` at
+        // 0x802E2858 with `r0` untouched since entry (a zero value has just
+        // loaded `r0` from `spec + 0xC`). Two of the three callers
+        // (0x802E3BE4, 0x802E3D40) store that same `r0` to `spec + 0xC` right
+        // before the `bl`; 0x802E2F3C leaves `spec + 4` in it instead. The
+        // base is therefore taken as `spec + 0xC`.
+        base = platform::read_u32(sp + 0xC);
     }
-    // unknown: any other conversion letter leaves `base` at 0; the original
-    // would divide by zero, so the formatter never calls it that way.
     let mut digits: i32 = 0;
     let mut before_last: u32;
     loop {
         before_last = cursor;
-        let digit = value.wrapping_sub((value / base).wrapping_mul(base));
-        value /= base;
+        // `divwu` by zero gives 0 (no trap): the digit is then the value.
+        let quotient = value.checked_div(base).unwrap_or(0);
+        let digit = value.wrapping_sub(quotient.wrapping_mul(base));
+        value = quotient;
         let ch = if (digit as i32) < 10 {
             (digit as i32 + 0x30) as u16
         } else if platform::read_u16(sp + 6) == 0x78 {
@@ -6511,7 +6519,8 @@ pub unsafe fn fn_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
     {
         cursor = before_last.wrapping_sub(4);
         platform::write_u16(cursor as usize, 0x30);
-        digits += 2;
+        // observed 0x802E28CC: `addi r7,r7,1` - the octal `0` counts once.
+        digits += 1;
     }
     if platform::read_u8(sp) == 2 {
         let mut width = platform::read_u32(sp + 8);
@@ -6638,7 +6647,8 @@ pub unsafe fn fn_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u32 {
     {
         cursor = before_last.wrapping_sub(4);
         platform::write_u16(cursor as usize, 0x30);
-        digits += 2;
+        // observed 0x802E2B70: `addi r26,r26,1` - the octal `0` counts once.
+        digits += 1;
     }
     if platform::read_u8(sp) == 2 {
         let mut width = platform::read_u32(sp + 8);
@@ -8016,7 +8026,8 @@ const FN_802DF42C: usize = 0x802D_F42C;
 /// from the call shape and the `-50000` / `0xc351` clamping constants.
 pub unsafe fn fn_802e825c(x: f64, exp: i32) -> f64 {
     let mut result = x;
-    if (call0_ret(FN_802DF42C) as i32) < 3 {
+    // observed 0x802E826C..0x802E827C: `x` stays in f1 for the classifier.
+    if (crate::platform::guest_fn!(FN_802DF42C, fn(f64) -> u32)(result) as i32) < 3 {
         return result;
     }
     if read_f64(sda2(-0x3500)) == result {
@@ -11550,8 +11561,10 @@ pub unsafe fn fn_802e0454(value: f64, buf_end: u32, spec: usize) -> u32 {
     // `local_44`: sign at `+0`, exponent at `+2`, digit count at `+4`,
     // digits at `+5`.
     let mut out = crate::platform::GuestLocal::new( [0_u8; 48]);
-    platform::call2(
+    // observed 0x802E0468: the value stays in `f1` for the dtoa call.
+    call_f64_2(
         0x802D_E370,
+        value,
         dtoa_in.as_mut_ptr() as u32,
         out.as_mut_ptr() as u32,
     );
@@ -11861,8 +11874,10 @@ pub unsafe fn fn_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
     let mut dtoa_in = crate::platform::GuestLocal::new( [0_u8; 4]);
     dtoa_in[3] = 0x20;
     let mut out = crate::platform::GuestLocal::new( [0_u8; 48]);
-    platform::call2(
+    // observed 0x802E321C: the value stays in `f1` for the dtoa call.
+    call_f64_2(
         0x802D_E370,
+        value,
         dtoa_in.as_mut_ptr() as u32,
         out.as_mut_ptr() as u32,
     );

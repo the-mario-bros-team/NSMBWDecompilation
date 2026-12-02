@@ -598,8 +598,10 @@ pub unsafe fn fn_8076c4e0(this: usize) {
 /// high - the argument order of `0x800D6F40` (`r4` position, `r5` angles, `r6`
 /// scale) and both constants were re-read from the ELF.
 pub unsafe fn fn_8076c580(this: usize) {
-    call_f32x2(
-        0x800F_6910,
+    // observed 0x8076C59C..0x8076C5A4: r3 is still `this`
+    // (`dWmDemoActor_c::CalcShadow(float, float)`).
+    crate::platform::guest_fn!(0x800F_6910usize, fn(u32, f32, f32))(
+        this as u32,
         platform::read_f32(crate::platform::rel(0x807C_F140)), // 0.5
         platform::read_f32(crate::platform::rel(0x807C_F144)), // 0.8
     );
@@ -732,7 +734,9 @@ pub unsafe fn fn_8076d140(this: usize) {
         let current = call_f32_1(0x8016_8080, (object + 0x28) as u32);
         if current == end - 1.0f32 {
             let slot = platform::read_u32(platform::read_u32(object) as usize + 0x84);
-            call_f32_f32(slot as usize, 0.0);
+            // observed: r3 = object (`lwz r3,0x4(r4)`) at the `bctrl`.
+            let set_frame = crate::platform::guest_fn!(slot as usize, fn(u32, f32));
+            set_frame(object as u32, 0.0);
             let next = platform::read_i32(this + 0x1AC) + 1;
             platform::write_i32(this + 0x1AC, next);
         }

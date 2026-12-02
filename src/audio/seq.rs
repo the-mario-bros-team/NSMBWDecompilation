@@ -2973,7 +2973,8 @@ pub unsafe fn fn_802724a0(this: usize) {
 pub unsafe fn fn_802724e0(this: usize, param_2: u32, param_3: u32, param_4: u32) {
     let vtable = platform::read_u32(this) as usize;
     let notify = platform::read_u32(vtable + 0x20) as usize;
-    platform::call0(notify);
+    // observed: r3 = this and r4..r6 still hold the arguments at the `bctrl`.
+    platform::call4(notify, this as u32, param_2, param_3, param_4);
 
     let inner = platform::call1(FUN_80267380, this as u32);
     platform::in_frame(0x8027_12B0, || fn_802712b0(this.wrapping_add(0x110), param_2, param_3, inner, param_4));
@@ -3701,8 +3702,9 @@ pub unsafe fn fn_80272c40(holder: usize, owner: usize) -> usize {
         let vtable = platform::read_u32(chain) as usize;
         let probe = platform::read_u32(vtable + 0x18) as usize;
         if platform::call1(probe, chain as u32) != 0 {
+            // observed: r3 = `*holder` (= chain) at the `bctrl`.
             let notify = platform::read_u32(vtable + 0x1c) as usize;
-            platform::call0(notify);
+            platform::call1(notify, chain as u32);
         }
         platform::write_u32(chain + 0x274, holder as u32);
     }
@@ -10989,7 +10991,8 @@ pub unsafe fn fn_8027bdb0(this: usize, address: u32) {
     let token = call0_r(FUN_801B1140);
     let base = platform::read_u32(this);
     let stride = platform::read_u32(this + 0x08);
-    let index = address.wrapping_sub(base) / stride;
+    // `divwu` by a zero stride gives 0 (no trap).
+    let index = address.wrapping_sub(base).checked_div(stride).unwrap_or(0);
     let at = this + 0x14 + (index >> 3) as usize;
     let mask = 1u8 << (index & 7);
     platform::write_u8(at, platform::read_u8(at) & !mask);
@@ -14783,7 +14786,8 @@ pub unsafe fn fn_80279510(
             return 6;
         }
         let vtable = platform::read_u32(stream) as usize;
-        let required = call0_r(platform::read_u32(vtable + 0x40) as usize);
+        // observed: r3 = stream (the `0x80275850` result) at the `bctrl`.
+        let required = platform::call1(platform::read_u32(vtable + 0x40) as usize, stream as u32);
         let available = fn_802700f0(file) as u32;
         if available < required {
             platform::call1(platform::read_u32(vtable + 0x10) as usize, (stream) as u32);
@@ -15371,8 +15375,10 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
             unlock_seq_manager();
             return 0;
         }
+        // observed: r3 = node - 0x100 (`addic. r3,r0,-256`), the object whose
+        // vtable is the word there.
         let owner = platform::read_u32(node - 0x100) as usize;
-        platform::call0(platform::read_u32(owner + 0x10) as usize);
+        platform::call1(platform::read_u32(owner + 0x10) as usize, (node - 0x100) as u32);
     }
 
     let mut first_ref = crate::platform::GuestLocal::new( (list + 4) as u32);
@@ -15604,8 +15610,10 @@ pub unsafe fn fn_8027b850() {
     let mut link = platform::read_u32(head) as usize;
     while link != head {
         let next = platform::read_u32(link) as usize;
+        // observed: the link is the object (`mr r3,r31`); its vtable word is
+        // at `+8`.
         let owner = platform::read_u32(link + 8) as usize;
-        platform::call0(platform::read_u32(owner + 0x10) as usize);
+        platform::call1(platform::read_u32(owner + 0x10) as usize, link as u32);
         link = next;
     }
 
@@ -15679,8 +15687,9 @@ pub unsafe fn fn_8027b960(this: usize) -> u32 {
     let mut link = platform::read_u32(head) as usize;
     while link != head {
         let next = platform::read_u32(link) as usize;
+        // observed: r3 = the link (`mr r3,r31`); its vtable word is at `+8`.
         let owner = platform::read_u32(link + 8) as usize;
-        platform::call0(platform::read_u32(owner + 0x14) as usize);
+        platform::call1(platform::read_u32(owner + 0x14) as usize, link as u32);
         link = next;
     }
 
@@ -15729,12 +15738,14 @@ pub unsafe fn fn_8027b960(this: usize) -> u32 {
 pub unsafe fn fn_8027baf0(this: usize) {
     lock_seq_manager();
 
+    // observed: in all three loops r3 = the link (`mr r3,rN`), whose vtable
+    // word is at `+8`.
     let first_head = this + 0x37c;
     let mut link = platform::read_u32(first_head) as usize;
     while link != first_head {
         let next = platform::read_u32(link) as usize;
         let owner = platform::read_u32(link + 8) as usize;
-        platform::call0(platform::read_u32(owner + 0x0c) as usize);
+        platform::call1(platform::read_u32(owner + 0x0c) as usize, link as u32);
         link = next;
     }
 
@@ -15750,7 +15761,7 @@ pub unsafe fn fn_8027baf0(this: usize) {
     while link != second_head {
         let next = platform::read_u32(link) as usize;
         let owner = platform::read_u32(link + 8) as usize;
-        platform::call0(platform::read_u32(owner + 0x0c) as usize);
+        platform::call1(platform::read_u32(owner + 0x0c) as usize, link as u32);
         link = next;
     }
 
@@ -15767,7 +15778,7 @@ pub unsafe fn fn_8027baf0(this: usize) {
     while link != first_head {
         let next = platform::read_u32(link) as usize;
         let owner = platform::read_u32(link + 8) as usize;
-        platform::call0(platform::read_u32(owner + 0x10) as usize);
+        platform::call1(platform::read_u32(owner + 0x10) as usize, link as u32);
         link = next;
     }
 
@@ -15882,7 +15893,10 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
             }
             let mut first = crate::platform::GuestLocal::new( [0u16; 28]);
             let mut second = crate::platform::GuestLocal::new( [0u16; 16]);
-            let row = duration / platform::read_i32(this + 0xe8);
+            // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
+            let row = duration
+                .checked_div(platform::read_i32(this + 0xe8))
+                .unwrap_or(if duration < 0 { -1 } else { 0 });
             let count = platform::read_u32(this + 0xc8);
             if fn_8027c600(
                 handle.as_mut_ptr() as usize,
@@ -15991,7 +16005,9 @@ pub unsafe fn fn_8027d960(
 ) -> u32 {
     let mut target = 0usize;
     if source != 0 {
-        let mut node = call0_r(platform::read_u32(source + 8) as usize);
+        // observed: `lwz r12,0(r20)` / `+8` with r3 = source: a virtual.
+        let source_vtable = platform::read_u32(source) as usize;
+        let mut node = platform::call1(platform::read_u32(source_vtable + 8) as usize, source as u32);
         let mut found = false;
         while node != 0 {
             if node as usize == marker {
@@ -16157,14 +16173,17 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
     );
     platform::write_u32(
         this + 0x140,
-        platform::read_u32(this + 0xd4) / platform::read_u32(this + 0xe8),
+        // `divwu` by zero gives 0 (no trap).
+        platform::read_u32(this + 0xd4)
+            .checked_div(platform::read_u32(this + 0xe8))
+            .unwrap_or(0),
     );
 
     if (rate as i32) >= 0x2001 {
         return 0;
     }
 
-    let mut slots = allocator_size / rate;
+    let mut slots = allocator_size.checked_div(rate).unwrap_or(0);
     platform::write_u32(this + 0x120, slots);
     if (slots as i32) < 4 {
         return 0;
@@ -16188,7 +16207,11 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
             - ((platform::read_i32(this + 0x144) - row[0]) + 1);
         let span = (platform::read_i32(this + 0x144) - platform::read_i32(this + 0x140)) + 1;
         let mut limit = last;
-        if remainder == (remainder / span) * span {
+        // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
+        let quotient = remainder
+            .checked_div(span)
+            .unwrap_or(if remainder < 0 { -1 } else { 0 });
+        if remainder == quotient.wrapping_mul(span) {
             limit = slot_count;
         }
         platform::write_u32(this + 0x128, limit as u32);
@@ -16306,7 +16329,10 @@ pub unsafe fn fn_8027ede0(
         }
         let span = platform::read_i32(this + 0xd4);
         let difference = boundary - span;
-        let wraps = (value - boundary) / difference;
+        // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
+        let wraps = (value - boundary)
+            .checked_div(difference)
+            .unwrap_or(if value - boundary < 0 { -1 } else { 0 });
         platform::write_u32(out_count, (wraps + 1) as u32);
         value = span + ((value - boundary) - wraps * difference);
     }
@@ -16822,7 +16848,9 @@ pub unsafe fn fn_8027fc50(out: usize, source: usize) -> u32 {
     if source != 0 {
         let mut object = platform::read_u32(source) as usize;
         if object != 0 {
-            let mut node = call0_r(platform::read_u32(object + 8) as usize);
+            // observed: `lwz r12,0(r30)` / `+8` with r3 = object: a virtual.
+            let object_vtable = platform::read_u32(object) as usize;
+            let mut node = platform::call1(platform::read_u32(object_vtable + 8) as usize, object as u32);
             let mut found = false;
             while node != 0 {
                 if node as usize == crate::boot::entry::SDA1_BASE - 0x4928 {
@@ -16838,7 +16866,7 @@ pub unsafe fn fn_8027fc50(out: usize, source: usize) -> u32 {
             if object != 0 {
                 platform::write_u32(out, object as u32);
                 let vtable = platform::read_u32(object) as usize;
-                if call0_r(platform::read_u32(vtable + 0x18) as usize) != 0 {
+                if platform::call1(platform::read_u32(vtable + 0x18) as usize, object as u32) != 0 {
                     let target = platform::read_u32(out) as usize;
                     let target_vtable = platform::read_u32(target) as usize;
                     platform::call1(platform::read_u32(target_vtable + 0x1c) as usize, (target) as u32);
@@ -18117,7 +18145,9 @@ pub unsafe fn fn_8027eaf0(this: usize) {
             .wrapping_sub(platform::read_i32(this + 0x140))
             .wrapping_add(1);
         let mut length = platform::read_i32(this + 0x124);
-        if wrap == (wrap / period).wrapping_mul(period) {
+        // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
+        let quotient = wrap.checked_div(period).unwrap_or(if wrap < 0 { -1 } else { 0 });
+        if wrap == quotient.wrapping_mul(period) {
             length = candidate;
         }
         platform::write_u32(this + 0x128, length as u32);
@@ -19192,7 +19222,9 @@ unsafe fn track_envelope(track: usize, base: usize, signed: bool) -> i32 {
     };
 
     if position < limit {
-        from.wrapping_add(position.wrapping_mul(to.wrapping_sub(from)) / limit)
+        // `divw`: a zero limit (with a negative position) gives -1 or 0.
+        let scaled = position.wrapping_mul(to.wrapping_sub(from));
+        from.wrapping_add(scaled.checked_div(limit).unwrap_or(if scaled < 0 { -1 } else { 0 }))
     } else {
         to
     }

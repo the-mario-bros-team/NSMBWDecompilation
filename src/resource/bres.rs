@@ -8052,9 +8052,11 @@ pub unsafe fn fn_80238420(out: usize, matrix: usize, vector: usize) {
     let m8 = platform::read_f32(matrix + 0x20);
     let m9 = platform::read_f32(matrix + 0x24);
     let m10 = platform::read_f32(matrix + 0x28);
-    platform::write_f32(out, m2 * vz + m0 * vx + m1 * vy);
-    platform::write_f32(out + 4, m6 * vz + m4 * vx + m5 * vy);
-    platform::write_f32(out + 8, m10 * vz + m8 * vx + m9 * vy);
+    // observed 0x80238464..0x80238494: `x*m0 + y*m1` is summed first, then the
+    // `z` term is added to it.
+    platform::write_f32(out, m2 * vz + (m0 * vx + m1 * vy));
+    platform::write_f32(out + 4, m6 * vz + (m4 * vx + m5 * vy));
+    platform::write_f32(out + 8, m10 * vz + (m8 * vx + m9 * vy));
 }
 
 /// `0x80238690` - expand an axis-aligned box over an array of points.
@@ -9977,7 +9979,13 @@ pub unsafe fn fn_80233ef0(record: usize, renderer: usize) {
                 base.wrapping_add((columns + 1).wrapping_mul(row as usize)) as u32,
             );
         } else {
-            platform::call2(CONSOLE_PAINT_ROW, renderer as u32, CONSOLE_LINE_BUFFER as u32);
+            // r5 = the row's text (`add r5,r4,r0` at 0x80233FDC), as in the print path.
+            platform::call3(
+                CONSOLE_PAINT_ROW,
+                renderer as u32,
+                CONSOLE_LINE_BUFFER as u32,
+                base.wrapping_add((columns + 1).wrapping_mul(row as usize)) as u32,
+            );
         }
         row = row.wrapping_add(1) & 0xFFFF;
         line = line.wrapping_add(1);
@@ -12507,8 +12515,11 @@ pub unsafe fn fn_80236880(queue: usize) {
 
     platform::write_u32(base + 0x18, platform::read_u32(queue + 0x10));
     platform::call1(MSG_STREAM_BEGIN, base as u32);
-    if platform::read_f32(SDA2_QUEUE_THRESHOLD) <= platform::read_u32(queue + 0x14) as i32 as f32 {
-        platform::call1(MSG_STREAM_NARROW, base as u32);
+    // `lfs f1,0x14(r28)`: the `+0x14` field is a float, and it stays in f1
+    // for the call.
+    let scale = platform::read_f32(queue + 0x14);
+    if platform::read_f32(SDA2_QUEUE_THRESHOLD) <= scale {
+        crate::platform::guest_fn!(MSG_STREAM_NARROW, fn(u32, f32))(base as u32, scale);
     }
     platform::call1(MSG_STREAM_COMMIT, base as u32);
 
@@ -12669,8 +12680,11 @@ pub unsafe fn fn_80237610(queue: usize) {
 
     platform::write_u32(base + 0x18, platform::read_u32(queue + 0x10));
     platform::call1(MSG_STREAM_BEGIN, base as u32);
-    if platform::read_f32(SDA2_QUEUE_THRESHOLD) <= platform::read_u32(queue + 0x14) as i32 as f32 {
-        platform::call1(MSG_STREAM_NARROW, base as u32);
+    // `lfs f1,0x14(r28)`: the `+0x14` field is a float, and it stays in f1
+    // for the call.
+    let scale = platform::read_f32(queue + 0x14);
+    if platform::read_f32(SDA2_QUEUE_THRESHOLD) <= scale {
+        crate::platform::guest_fn!(MSG_STREAM_NARROW, fn(u32, f32))(base as u32, scale);
     }
     platform::call1(MSG_STREAM_COMMIT, base as u32);
 
@@ -13485,9 +13499,9 @@ const G3D_TAN: usize = 0x802E_8590;
 /// `0x802389F0` - the beam/billboard matrix builder [`fn_80238930`] calls.
 ///
 /// It is reconstructed as [`fn_802389f0`] (wave 115). Its export declares
-/// `(undefined8, double x5)`, the two pointer words plus five doubles
-/// [`call_matrix_builder`] forwards; the sixth double at `+0xB8` is the one
-/// that helper drops.
+/// `(undefined8, double x5)`, the two pointer words plus five doubles; the
+/// body also reads a sixth (`f6`, its `+0xB8`), which [`call_matrix_builder`]
+/// forwards too.
 const G3D_BILLBOARD: usize = 0x8023_89F0;
 
 /// `0x801D4860` - heap block-size probe.
@@ -14410,6 +14424,7 @@ pub unsafe fn fn_8023f4e0(time: f64, track: usize, gqr: u32) -> usize {
 /// # Arguments
 /// - `table`: base of the u32 colour array.
 /// - `gqr`: the live quantisation register word.
+/// - `frame`: the frame in f1, split by `0x802E83C8` (`modf`).
 ///
 /// # Returns
 /// The interpolated four-byte colour.
@@ -14425,10 +14440,12 @@ pub unsafe fn fn_8023f4e0(time: f64, track: usize, gqr: u32) -> usize {
 /// are literal; `0x802E83C8(r1+24)` is called through
 /// [`call_f64_out_f64`], which supplies the `f1` result and the `f64` index
 /// out-parameter the export describes.
-pub unsafe fn fn_8023f140(table: usize, gqr: u32) -> u32 {
-    let mut split: f64 = 0.0;
-    let fraction = call_f64_out_f64(0x802E_83C8, &mut split);
-    let index = split as i32;
+pub unsafe fn fn_8023f140(table: usize, gqr: u32, frame: f32) -> u32 {
+    // observed 0x8023F154..0x8023F15C: `modf(frame, r1+24)`; f1 is still the
+    // entry `frame` (`GetResColorAnmResult(data, float)`).
+    let split = crate::platform::GuestLocal::at_frame(24, 0.0f64);
+    let fraction = call_f64_out_f64(0x802E_83C8, frame as f64, split.as_mut_ptr() as u32);
+    let index = *split as i32;
 
     let sentinel = platform::read_f32(SDA2_ANM_SENTINEL);
     if sentinel == fraction as f32 {
@@ -14451,8 +14468,9 @@ pub unsafe fn fn_8023f140(table: usize, gqr: u32) -> u32 {
     (b0 << 24) | (b1 << 16) | (b2 << 8) | b3
 }
 
-/// Calls a PowerPC function that takes one pointer in `r3` and returns its
-/// scalar in `f1` while also filling that pointer with a second `f64`.
+/// Calls a PowerPC function that takes a `f64` in `f1` and one pointer in `r3`
+/// and returns its scalar in `f1` while also filling that pointer with a second
+/// `f64`.
 ///
 /// # Original
 /// Host-side helper; no binary address. Models the split helper `0x802E83C8`
@@ -14466,9 +14484,9 @@ pub unsafe fn fn_8023f140(table: usize, gqr: u32) -> u32 {
 /// high - `addi r3,r1,24` / `bl 0x802E83C8` / `lfd f2,24(r1)` at
 /// `0x8023F154..0x8023F15C`.
 #[inline]
-unsafe fn call_f64_out_f64(addr: usize, out: *mut f64) -> f64 {
-    let function = crate::platform::guest_fn!(addr, fn(u32) -> f64);
-    function(out as u32)
+unsafe fn call_f64_out_f64(addr: usize, value: f64, out: u32) -> f64 {
+    let function = crate::platform::guest_fn!(addr, fn(f64, u32) -> f64);
+    function(value, out)
 }
 
 /// `0x802403C0` - component decoder for the 8-bit animation format.
@@ -14492,12 +14510,19 @@ const ANM_DECODE_32: usize = 0x8024_0100;
 ///   float" per component; the caller's data pointer advances by one or three
 ///   floats.
 ///
+/// - `// observed:` `fmr f29,f1` keeps the curve time; `r28 = r3` (out),
+///   `r29 = r4` (desc), `r30 = r5` (data). A component whose "already a
+///   float" bit is clear is decoded by `lwz r0,0(r3)` / `add r3,r0,desc` /
+///   `bl decoder` with `f1` = the time (the first call leaves `f1` as it came
+///   in), so each word is an integer offset from `desc`. The decoders take
+///   only `f1` and `r3` (they write `r4` before reading it). The three results
+///   are stored with `stfs f31`, `stfs f30`, `stfs f1` at `out + 0/4/8`.
+///
 /// # Arguments
-/// - `ctx`: first argument forwarded to the decoders.
-/// - `out`: three-float destination.
-/// - `desc`: animation descriptor (flags at `+4`).
-/// - `data`: current element pointer.
-/// - `gqr`: the live quantisation register word.
+/// - `time`: curve time (`f1`).
+/// - `out`: three-float destination (`r3`).
+/// - `desc`: animation descriptor, flags at `+4` (`r4`).
+/// - `data`: current element pointer (`r5`).
 ///
 /// # Returns
 /// The advanced element pointer.
@@ -14506,16 +14531,13 @@ const ANM_DECODE_32: usize = 0x8024_0100;
 /// Writes three floats at `out`; calls one of the component decoders.
 ///
 /// # Safety
-/// `data` must be readable for the element size and the decoder must accept
-/// `ctx`.
+/// `data` must be readable for the element size and every decoded offset must
+/// lead to a curve record.
 ///
 /// # Confidence
-/// low - all branches and flag masks are literal, but Ghidra drops the first
-/// argument of the first decoder call and types the whole function as variadic;
-/// `ctx` is supplied explicitly and the first call is given the same argument
-/// list as its siblings.
-pub unsafe fn fn_8023fe50(ctx: u32, out: usize, desc: usize, data: usize, gqr: u32) -> usize {
-    let _ = gqr;
+/// high - the register use, branches, flag masks and stores are read from the
+/// listing.
+pub unsafe fn fn_8023fe50(time: f64, out: usize, desc: usize, data: usize) -> usize {
     let flags = platform::read_u32(desc + 4);
     let selector = flags & 0x0600_0000;
     let mut ptr;
@@ -14539,14 +14561,17 @@ pub unsafe fn fn_8023fe50(ctx: u32, out: usize, desc: usize, data: usize, gqr: u
                 0x0400_0000 => ANM_DECODE_16,
                 _ => ANM_DECODE_32,
             };
+            // observed: `f1` = time, `r3` = `desc + *(u32 *)word`; the
+            // result comes back in `f1`.
+            let decode = |word: usize| -> f32 {
+                let f = crate::platform::guest_fn!(decoder, fn(f64, usize) -> f64);
+                f(time, (desc as u32).wrapping_add(platform::read_u32(word)) as usize) as f32
+            };
             ptr = data + 4;
-            // observed: dVar8 is decoded first and copied into dVar7/dVar6.
+            // observed: the first component is decoded, then copied to the
+            // other two when bit `0x10` is set.
             let first = if flags & 0x2000 == 0 {
-                platform::call2(
-                    decoder,
-                    ctx,
-                    desc.wrapping_add(platform::read_f32(data) as i32 as usize) as u32,
-                ) as f32
+                decode(data)
             } else {
                 platform::read_f32(data)
             };
@@ -14554,21 +14579,13 @@ pub unsafe fn fn_8023fe50(ctx: u32, out: usize, desc: usize, data: usize, gqr: u
             let mut third = first;
             if flags & 0x10 == 0 {
                 if flags & 0x4000 == 0 {
-                    second = platform::call2(
-                        decoder,
-                        ctx,
-                        desc.wrapping_add(platform::read_f32(ptr) as i32 as usize) as u32,
-                    ) as f32;
+                    second = decode(data + 4);
                 } else {
-                    second = platform::read_f32(ptr);
+                    second = platform::read_f32(data + 4);
                 }
                 ptr = data + 12;
                 if flags & 0x8000 == 0 {
-                    third = platform::call2(
-                        decoder,
-                        ctx,
-                        desc.wrapping_add(platform::read_f32(data + 8) as i32 as usize) as u32,
-                    ) as f32;
+                    third = decode(data + 8);
                 } else {
                     third = platform::read_f32(data + 8);
                 }
@@ -15277,7 +15294,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                 let value = if flags & 0x20 == 0 {
                     fn_8023f000(
                         time,
-                        at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                        (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                         gqr,
                     ) as f32
                 } else {
@@ -15290,7 +15307,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                     let second = if flags & 0x40 == 0 {
                         fn_8023f000(
                             time,
-                            at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                            (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                             gqr,
                         ) as f32
                     } else {
@@ -15310,7 +15327,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                 let value = if flags & 0x80 == 0 {
                     fn_8023f000(
                         time,
-                        at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                        (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                         gqr,
                     ) as f32
                 } else {
@@ -15326,7 +15343,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                 let value = if flags & 0x100 == 0 {
                     fn_8023f000(
                         time,
-                        at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                        (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                         gqr,
                     ) as f32
                 } else {
@@ -15337,7 +15354,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                 let second = if (flags >> 9) & 1 == 0 {
                     fn_8023f000(
                         time,
-                        at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                        (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                         gqr,
                     ) as f32
                 } else {
@@ -15374,7 +15391,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                 let value = if flags & 0x20 == 0 {
                     fn_8023f000(
                         time,
-                        at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                        (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                         gqr,
                     ) as f32
                 } else {
@@ -15387,7 +15404,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                     let second = if flags & 0x40 == 0 {
                         fn_8023f000(
                             time,
-                            at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                            (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                             gqr,
                         ) as f32
                     } else {
@@ -15408,7 +15425,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                 let value = if flags & 0x80 == 0 {
                     fn_8023f000(
                         time,
-                        at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                        (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                         gqr,
                     ) as f32
                 } else {
@@ -15424,7 +15441,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                 let value = if flags & 0x100 == 0 {
                     fn_8023f000(
                         time,
-                        at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                        (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                         gqr,
                     ) as f32
                 } else {
@@ -15435,7 +15452,7 @@ pub unsafe fn fn_8023fa30(time: f64, out: usize, resource: usize, index: i32, gq
                 let second = if (flags >> 9) & 1 == 0 {
                     fn_8023f000(
                         time,
-                        at.wrapping_add(platform::read_f32(at) as i32 as usize),
+                        (at as u32).wrapping_add(platform::read_u32(at)) as usize,
                         gqr,
                     ) as f32
                 } else {
@@ -15982,7 +15999,8 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
         0
     } else {
         let slot = platform::read_u32(source) as usize;
-        call0_word(platform::read_u32(slot + 0x34) as usize)
+        // observed: r3 = source (`lwz r3,0x48(r22)`) at the `bctrl`.
+        platform::call1(platform::read_u32(slot + 0x34) as usize, source as u32)
     };
     let extent = platform::read_f32(stream + 0x54) + (first as f32) * platform::read_f32(stream + 0x28);
     platform::write_f32(rect + 4, if extent < 0.0 { extent } else { 0.0 });
@@ -15992,7 +16010,8 @@ pub unsafe fn fn_80231cf0(stream: usize, rect: usize, cursor: usize, count: i32)
         0
     } else {
         let slot = platform::read_u32(source) as usize;
-        call0_word(platform::read_u32(slot + 0x34) as usize)
+        // observed: r3 = source (`lwz r3,0x48(r22)`) at the `bctrl`.
+        platform::call1(platform::read_u32(slot + 0x34) as usize, source as u32)
     };
     let extent = platform::read_f32(stream + 0x54) + (second as f32) * platform::read_f32(stream + 0x28);
     platform::write_f32(rect + 12, if 0.0 < extent { extent } else { 0.0 });
@@ -16441,7 +16460,8 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
         let scale = platform::read_f32(stream + 0x28) as f64;
         let slot = platform::read_u32(source) as usize;
         let method = platform::read_u32(slot + 0x1C) as usize;
-        let steps = call0_word(method) as i32;
+        // observed: r3 = source (`lwz r3,0x48(r21)`) at the `bctrl`.
+        let steps = platform::call1(method, source as u32) as i32;
         let shift = ((-(steps as f64)) as f32 as f64 * scale) as f32;
         let pen_y = platform::read_f32(stream + TEXT_STREAM_PEN_Y);
         platform::write_f32(stream + TEXT_STREAM_PEN_Y, pen_y + shift);
@@ -16561,13 +16581,14 @@ unsafe fn call_double(addr: usize, value: f64) -> f64 {
     target(value)
 }
 
-/// Calls `0x802389F0` with two opaque pointer words and five doubles.
+/// Calls `0x802389F0` with two opaque pointer words and six doubles.
 ///
 /// `// observed:` the callee's export declares
 /// `(undefined8, double, double, double, double, double)`, i.e. two words in
-/// `r3`/`r4` followed by five doubles in `f1`..`f5`. The PowerPC EABI assigns
-/// the integer and floating-point register files independently, so the Rust
-/// parameter order below reproduces that mapping.
+/// `r3`/`r4` followed by doubles in `f1`..`f5`; the body also reads `f6`
+/// (its `+0xB8` value), which [`fn_80238930`] sets with `fmr f6,f31`. The
+/// PowerPC EABI assigns the integer and floating-point register files
+/// independently, so the Rust parameter order below reproduces that mapping.
 ///
 /// # Safety
 /// `addr` must be the builder entry, and the two words must be the pointers it
@@ -16581,9 +16602,10 @@ unsafe fn call_matrix_builder(
     c: f64,
     d: f64,
     e: f64,
+    f: f64,
 ) {
-    let target = crate::platform::guest_fn!(addr, fn(usize, usize, f64, f64, f64, f64, f64));
-    target(first, second, a, b, c, d, e);
+    let target = crate::platform::guest_fn!(addr, fn(usize, usize, f64, f64, f64, f64, f64, f64));
+    target(first, second, a, b, c, d, e, f);
 }
 
 /// Finds the script entry that describes `address` and copies its name out.
@@ -16774,14 +16796,15 @@ pub unsafe fn fn_80235ae0(
 /// - `// inferred:` the two words are the pointers `0x80259190` passes as
 ///   `auStack_100` (published through `r13 - 0x49B0`) and `auStack_130` (filled
 ///   by `0x802540B0`), i.e. the caller's output and input matrices.
-/// - `// unknown:` the fourth float of that call site (`+0xB8`) is passed but
-///   never read by the visible body.
+/// - `// observed:` the fourth float of that call site (`+0xB8`, `f4`) is kept
+///   in `f31` and handed to the builder in `f6`.
 ///
 /// # Arguments
 /// - `angle`: rotation angle in the caller's 360-degree scale.
 /// - `cos_ratio`: the second angle term; multiplies the tangent before the
 ///   pair is mirrored.
 /// - `scale`: length multiplier applied to the tangent.
+/// - `carried`: the caller's `f4`, forwarded to the builder in `f6`.
 /// - `first`, `second`: the two opaque words forwarded to the builder.
 ///
 /// # Returns
@@ -16796,9 +16819,15 @@ pub unsafe fn fn_80235ae0(
 ///
 /// # Confidence
 /// medium - the arithmetic, the three constant addresses, the call shape and
-/// the mirroring are literal; only the two pointer roles and the unused fourth
-/// float are inferred.
-pub unsafe fn fn_80238930(angle: f64, cos_ratio: f64, scale: f64, first: usize, second: usize) {
+/// the mirroring are literal; only the two pointer roles are inferred.
+pub unsafe fn fn_80238930(
+    angle: f64,
+    cos_ratio: f64,
+    scale: f64,
+    carried: f64,
+    first: usize,
+    second: usize,
+) {
     // observed: r2 - 0x4B98 = 0x8042E4E8, f32 2*pi/256.
     let table_radian = platform::read_f32(SDA2_TABLE_RADIAN);
     // observed: r2 - 0x4B94 = 0x8042E4EC, f32 256/360.
@@ -16806,11 +16835,17 @@ pub unsafe fn fn_80238930(angle: f64, cos_ratio: f64, scale: f64, first: usize, 
     // observed: r2 - 0x4BA0 = 0x8042E4E0, f32 0.5.
     let half = platform::read_f32(SDA2_BEAM_HALF_ANGLE);
 
-    let radians = (table_radian * degree_scale) * ((half as f64 * angle) as f32);
+    // observed: three `fmuls` in this order (0x80238940, 0x80238978,
+    // 0x80238984): half * angle, then degree_scale *, then table_radian *.
+    let radians = platform::fmuls(
+        table_radian as f64,
+        platform::fmuls(degree_scale as f64, platform::fmuls(half as f64, angle) as f64) as f64,
+    );
     let tangent = call_double(G3D_TAN, radians as f64);
-    let scaled = (((tangent as f32) as f64 * scale) as f32) as f64;
-    let cross = (scaled * cos_ratio) as f32 as f64;
+    let scaled = platform::fmuls((tangent as f32) as f64, scale) as f64;
+    let cross = platform::fmuls(scaled, cos_ratio) as f64;
 
+    // f6 = `fmr f6,f31`, the caller's f4 passed straight through (0x8023899C).
     call_matrix_builder(
         G3D_BILLBOARD,
         first,
@@ -16820,6 +16855,7 @@ pub unsafe fn fn_80238930(angle: f64, cos_ratio: f64, scale: f64, first: usize, 
         -cross,
         cross,
         scale,
+        carried,
     );
 }
 

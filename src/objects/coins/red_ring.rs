@@ -305,7 +305,7 @@ pub unsafe fn fn_80af04a0(actor: usize) {
     for index in 0..4u32 {
         let player = call1(FN_8005F900, index);
         if player != 0
-            && ((platform::read_u8(DAT_80429CA8) as u32) & (1u32 << (index & 0xFF))) != 0
+            && ((platform::read_u8(DAT_80429CA8) as u32) & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0
             && call2(FN_80056CF0, player, 4) == 0
         {
             let slot = actor + index as usize * 8;

@@ -6055,7 +6055,8 @@ pub unsafe fn fn_8005f4d0(object: u32, handle: u32, selector: u32) -> u32 {
 /// is inferred.
 pub unsafe fn fn_8005f570(handle: u32, slot: u32) {
     let character = platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + slot as usize * 4);
-    let mask = platform::read_u8(SDA_SLOT_MASK_80429CA8) | (1u8 << (slot & 0xFF));
+    // `slw` counts with six bits: 32..63 shift the bit out entirely.
+    let mask = platform::read_u8(SDA_SLOT_MASK_80429CA8) | ((1u64 << ((slot & 0xFF) & 63)) as u8);
     platform::write_u8(SDA_SLOT_MASK_80429CA8, mask);
     platform::write_u32(W88_SLOT_HANDLES_80354E50 + slot as usize * 4, 1);
     platform::write_u32(W88_CHAR_FLAGS_80354E80 + character as usize * 4, 8);
@@ -18663,7 +18664,9 @@ pub unsafe fn fn_80040bd0(this: usize) -> u32 {
                 match height {
                     1 => call_actor_slot_f32(this, 0x128, read_f32(this + 0x418)),
                     2 => call_actor_slot_f32(this, 0x128, DBaseActor::at(this as usize).pos().y()),
-                    3 | 4 => call_actor_slot_f32(this, 0x128, read_f32(this + 0x418)),
+                    // observed: height 3 calls `+0x12C`, height 4 `+0x130`.
+                    3 => call_actor_slot_f32(this, 0x12C, read_f32(this + 0x418)),
+                    4 => call_actor_slot_f32(this, 0x130, read_f32(this + 0x418)),
                     _ => {}
                 }
             }
@@ -22341,7 +22344,7 @@ pub unsafe fn fn_80042700(this: usize) -> u32 {
     );
     crate::game::stage::fn_8007f900(this + 0x3FC);
     platform::write_u8(this + 0x4E0, flag);
-    a292_call_entry(this, 0xE0);
+    call_actor_slot1(this, 0xE0);
     1
 }
 
@@ -22377,7 +22380,7 @@ pub unsafe fn fn_80042700(this: usize) -> u32 {
 /// # Confidence
 /// high - the virtual displacement and both call targets are literal.
 pub unsafe fn fn_80042870(this: usize) -> u32 {
-    a292_call_entry(this, 0xE4);
+    call_actor_slot1(this, 0xE4);
     crate::game::stage::fn_8007fda0(this + 0x3FC);
     1
 }

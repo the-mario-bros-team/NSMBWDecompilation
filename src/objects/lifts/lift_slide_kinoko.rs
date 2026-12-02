@@ -575,7 +575,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
             let child = platform::read_u32(node + 4) as usize;
             let kind = platform::read_u8(child + 0x38C) as i8;
             if kind == 1 || kind == 2 {
-                let result = vmethod0(child + 0x60, 0x6C) as usize;
+                let result = actor_method0(child, 0x6C) as usize;
                 let slot = platform::read_u8(result) as i8;
                 if slot != -1 && (slot as usize) < 4 {
                     presence[slot as usize] = 1;
@@ -592,7 +592,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
         let child = platform::read_u32(node + 4) as usize;
         let kind = platform::read_u8(child + 0x38C) as i8;
         if kind == 1 || kind == 2 {
-            let result = vmethod0(child + 0x60, 0x6C) as usize;
+            let result = actor_method0(child, 0x6C) as usize;
             let slot = platform::read_u8(result) as i8;
             if slot != -1 && (slot as usize) < 4 {
                 presence[slot as usize] = 1;

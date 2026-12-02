@@ -324,7 +324,7 @@ pub unsafe fn fn_8069e3d0(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let idle = abi_call1!(platform::read_u32(interface + 0x0C) as usize, interface);
+    let idle = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface);
 
     if idle == 0 && platform::read_i32(actor + 0xD94) > 0 {
         return 0;
@@ -368,7 +368,7 @@ pub unsafe fn fn_8069e6c0(actor: usize) -> u32 {
     if abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) != 0 {
         let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
         let interface = platform::read_u32(holder + 0x5F8) as usize;
-        if abi_call1!(platform::read_u32(interface + 0x14) as usize, interface) != 0 {
+        if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface) != 0 {
             return 3;
         }
     }
@@ -488,7 +488,7 @@ pub unsafe fn fn_8069e9b0(actor: usize) {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let flags = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+    let flags = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
 
     // unknown: 0x80064680 is the actor factory; 0x130 is the spawned kind.
     abi_call6!(
@@ -631,7 +631,7 @@ pub unsafe fn fn_8069f080(actor: usize) {
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let alive = abi_call1!(platform::read_u32(interface + 0x14) as usize, interface);
+    let alive = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
     abi_call2!(
         platform::read_u32(vtable + 0x378) as usize,
         actor,
@@ -640,8 +640,8 @@ pub unsafe fn fn_8069f080(actor: usize) {
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(interface + 0x0C) as usize, interface) == 0 {
-        abi_call1!(platform::read_u32(interface + 0x10) as usize, interface);
+    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface) == 0 {
+        abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x10) as usize, interface);
     }
 
     platform::write_u32(actor + 0xD7C, 1);

@@ -6944,8 +6944,8 @@ const ELEMENT_STRIDE: usize = 0x38;
 /// call with no argument list, so the receiver is inferred as `this`.
 pub unsafe fn fn_80160020(this: usize) -> u32 {
     if platform::read_u16(this) == 0 {
-        let object = platform::read_u32(this + 0x0C) as usize;
-        let vtable = platform::read_u32(object) as usize;
+        // observed: `lwz r12,0xc(r3)`: the vtable is the `+0x0C` word itself.
+        let vtable = platform::read_u32(this + 0x0C) as usize;
         return platform::call1(platform::read_u32(vtable + 0x20) as usize, this as u32);
     }
     1
@@ -13769,78 +13769,83 @@ unsafe fn w89_call0_ret(addr: usize) -> u32 {
     function()
 }
 
-/// Composes one message in two steps.
+/// `cM3d_calcInDivPos1(a, b, t, out)`: `out = a + b * t`.
 ///
-/// `0x801C1450` fills a 16-byte context from `b`; `0x801C13F0` then folds that
-/// context together with `a` and `c` into the final message.
+/// `0x801C1450` (`PSVECScale`) scales `b` by `t` into a 16-byte stack vector;
+/// `0x801C13F0` (`PSVECAdd`) then adds `a` to it into `out`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80161060` at `0x80161060` (80 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80161060_FUN_80161060.c`
 /// - observed: `FUN_801c1450(param_2,auStack_18);
 ///   FUN_801c13f0(auStack_18,param_1,param_3);`
+/// - observed 0x8016107C..0x80161084: r3 = `b` (entry r4), r4 = the stack
+///   vector, and f1 is still the entry `t`.
 ///
 /// # Arguments
-/// - `a`: first message word, handed to `0x801C13F0` as its second argument.
-/// - `b`: source word for the 16-byte context.
-/// - `c`: third message word, handed to `0x801C13F0` as its third argument.
+/// - `a`: vector added last (r3), `0x801C13F0`'s second argument.
+/// - `b`: vector scaled by `t` (r4).
+/// - `out`: result vector (r5), `0x801C13F0`'s third argument.
+/// - `t`: the scale (f1).
 ///
 /// # Side effects
-/// Builds a 16-byte stack context; `0x801C13F0` may then publish a message.
+/// Builds a 16-byte stack vector and writes `out`.
 ///
 /// # Safety
-/// Both callees must accept a host stack pointer, and `c` must stay valid for
-/// the duration of the second call.
+/// `a`, `b` and `out` must be guest vectors.
 ///
 /// # Confidence
-/// medium - both calls and the buffer size are literal, but the three words are
-/// untyped in the export, so only their routing is claimed.
-pub unsafe fn fn_80161060(a: u32, b: u32, c: u32) {
-    let mut context = crate::platform::GuestLocal::new( [0u8; 0x10]);
-    platform::call2(W89_FN_801C1450, b, context.as_mut_ptr() as usize as u32);
+/// high - both calls, their registers and the buffer size are literal.
+pub unsafe fn fn_80161060(a: u32, b: u32, out: u32, t: f32) {
+    let context = crate::platform::GuestLocal::new( [0u8; 0x10]);
+    crate::platform::guest_fn!(W89_FN_801C1450, fn(u32, u32, f32))(
+        b,
+        context.as_mut_ptr() as usize as u32,
+        t,
+    );
     platform::call3(
         W89_FN_801C13F0,
         context.as_mut_ptr() as usize as u32,
         a,
-        c,
+        out,
     );
 }
 
-/// Builds a 24-byte context, then composes a message from it.
+/// `cM3d_calcInDivPos2(a, b, t, out)`: `out = a + (b - a) * t`.
 ///
-/// `tag` is a two-word handle (`r3:r4`) that the original forwards to
-/// [`fn_80161060`] unchanged, which is why it is one `u64` here.
+/// `0x801C1420` (`PSVECSubtract`) writes `b - a` to a stack vector, which
+/// [`fn_80161060`] then scales by `t` and adds to `a`.
 ///
 /// # Original
 /// - Ghidra: `FUN_801610b0` at `0x801610b0` (100 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801610b0_FUN_801610b0.c`
-/// - observed: `FUN_801c1420(param_3,param_2,auStack_28);
-///   FUN_80161060(param_1,param_2,auStack_28,param_4);`
+/// - observed 0x801610C0..0x801610F4: `0x801C1420(r4, r3, r1+8)`, then
+///   `0x80161060(r3, r1+8, r5)` with f1 = the entry `t` (kept in f31).
 ///
 /// # Arguments
-/// - `tag`: the two-word handle, split back into `r3:r4` for the nested call.
-/// - `a`: word forwarded as `fn_80161060`'s third argument.
-/// - `b`: first source word for the 24-byte context.
-/// - `_c`: fourth word of the export; the three-argument callee ignores it.
+/// - `a`: start vector (r3).
+/// - `b`: end vector (r4).
+/// - `out`: result vector (r5).
+/// - `t`: the ratio (f1).
 ///
 /// # Side effects
-/// Builds a 24-byte stack context, then runs [`fn_80161060`].
+/// Builds a 24-byte stack vector, then runs [`fn_80161060`].
 ///
 /// # Safety
-/// `a`/`b` must be acceptable to `0x801C1420` and `0x801C13F0`.
+/// `a`, `b` and `out` must be guest vectors.
 ///
 /// # Confidence
-/// medium - the routing of `r3:r4` follows the wave-78 prologue-fragment rule;
-/// the fourth word is provably unused by the nested three-argument call.
-pub unsafe fn fn_801610b0(tag: u64, a: u32, b: u32, _c: u32) {
-    let mut context = crate::platform::GuestLocal::new( [0u8; 0x18]);
+/// high - both calls and their registers are literal.
+pub unsafe fn fn_801610b0(a: u32, b: u32, out: u32, t: f32) {
+    let context = crate::platform::GuestLocal::new( [0u8; 0x18]);
     platform::call3(
         W89_FN_801C1420,
         b,
         a,
         context.as_mut_ptr() as usize as u32,
     );
-    platform::in_frame(0x8016_1060, || fn_80161060(tag as u32, (tag >> 32) as u32, a));
+    let diff = context.as_mut_ptr() as usize as u32;
+    platform::in_frame(0x8016_1060, || fn_80161060(a, diff, out, t));
 }
 
 /// Advances the shared LCG and returns the high half of `state * range`.
@@ -15442,15 +15447,17 @@ const W93_F32_RECORD_THRESHOLD: usize = SDA2_BASE - 0x5374;
 /// the export and are supplied from the owning fields (`// inferred:`).
 pub unsafe fn fn_80160800(this: usize) -> u32 {
     let owner = platform::read_u32(this + 0x14) as usize;
-    let detach = platform::read_u32(platform::read_u32(owner) as usize + 0x38) as usize;
-    // inferred: receiver - the export shows `(... + 0x38)()` with no argument.
-    platform::call1(detach, owner as u32);
+    // observed: `lwz r4,0x14(r3)` / `lwz r12,0x38(r4)`: the `+0x14` word is
+    // the table itself; r3 stays `this` and r4 holds that word.
+    let detach = platform::read_u32(owner + 0x38) as usize;
+    platform::call2(detach, this as u32, owner as u32);
     platform::in_frame(0x8016_09D0, || fn_801609d0(this + 0x34));
     if platform::call1(W93_FN_801B2190, owner as u32) == 0 {
         return 0;
     }
+    // observed: `lwz r12,0xc(r31)`: `this`'s own vtable is the `+0x0C` word.
     let reader = platform::read_u32(this + 0x0C) as usize;
-    let release = platform::read_u32(platform::read_u32(reader) as usize + 0x10) as usize;
+    let release = platform::read_u32(reader + 0x10) as usize;
     let released = platform::call1(release, this as u32) as i32;
     platform::write_u32(
         G_HANDLE_REMAIN,

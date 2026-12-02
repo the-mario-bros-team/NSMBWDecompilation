@@ -352,7 +352,7 @@ pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
         if abi_call2!(0x8005_6CF0, player, 0xA4) != 0 {
             // observed: virtual `+0x6C` (vtable at `+0x60`) returns a pointer
             // to the character id.
-            let character = platform::read_u8(vmethod0(player + 0x60, 0x6C) as usize);
+            let character = platform::read_u8(actor_method0(player, 0x6C) as usize);
             platform::write_u8(board + 0xAD5, character);
         }
     }

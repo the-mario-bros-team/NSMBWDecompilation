@@ -652,20 +652,6 @@ unsafe fn call0_ret(addr: usize) -> u32 {
     f()
 }
 
-/// Calls a PowerPC function `(f64, f64) -> ()`.
-///
-/// Used for the view-object virtual slot `+8` at `0x800E4968`. Ghidra renders
-/// both arguments as `(double)` conversions of `float` loads, so the
-/// reconstructed call uses `f64`; on the 32-bit PowerPC EABI both arrive in
-/// `f1`/`f2`.
-///
-/// # Safety
-/// `addr` must accept two doubles in floating-point registers.
-unsafe fn call_f64x2(addr: usize, a: f64, b: f64) {
-    let f = crate::platform::guest_fn!(addr, fn(f64, f64));
-    f(a, b);
-}
-
 /// Reads an `f32` from a big-endian word at `addr`.
 ///
 /// # Safety
@@ -895,8 +881,9 @@ pub unsafe fn fn_800e45f0(mem1: u32, mem2: u32) {
 /// # Confidence
 /// high for both call expressions; low for the callbacks' roles.
 pub unsafe fn fn_800e46e0() {
-    platform::call0(child_callback(8));
-    platform::call0(d_sys_vtable_slot(0x24));
+    // observed: r3 = the child (vtable at its `+4`), then r3 = dSys.
+    platform::call1(child_callback(8), d_sys_child());
+    platform::call1(d_sys_vtable_slot(0x24), d_sys());
 }
 
 /// Runs the `dSys` mid-frame step: child callback `+0xC`.
@@ -920,7 +907,8 @@ pub unsafe fn fn_800e46e0() {
 /// # Confidence
 /// high for the call expression; low for the callback's role.
 pub unsafe fn fn_800e4660() {
-    platform::call0(child_callback(0xC));
+    // observed: r3 = the child at the tail `bctr`.
+    platform::call1(child_callback(0xC), d_sys_child());
 }
 
 /// Runs the `dSys` flag step.
@@ -954,7 +942,8 @@ pub unsafe fn fn_800e4680() {
             platform::write_u8(addr, 1);
         }
     }
-    platform::call0(child_callback(0x10));
+    // observed: r3 = the child at the tail `bctr`.
+    platform::call1(child_callback(0x10), d_sys_child());
 }
 
 /// Runs the `dSys` end-of-frame step.
@@ -981,8 +970,9 @@ pub unsafe fn fn_800e4680() {
 /// # Confidence
 /// high for the call expressions; low for the callbacks' roles.
 pub unsafe fn fn_800e4740() {
-    platform::call0(child_callback(0x14));
-    platform::call0(d_sys_vtable_slot(0x28));
+    // observed: r3 = the child (vtable at its `+4`), then r3 = dSys.
+    platform::call1(child_callback(0x14), d_sys_child());
+    platform::call1(d_sys_vtable_slot(0x28), d_sys());
 }
 
 // ---------------------------------------------------------------------------
@@ -1025,7 +1015,8 @@ pub unsafe fn fn_800e47a0(param: u32) -> u32 {
     let allocator = platform::read_u32(G_ALLOCATOR);
     let vtable = platform::read_u32(allocator as usize);
     let getter = platform::read_u32(vtable as usize + 8);
-    let queried = call0_ret(getter as usize);
+    // observed: r3 = the allocator at the `bctrl`.
+    let queried = platform::call1(getter as usize, allocator);
 
     let matches = param == u32::from(platform::read_u8(queried as usize + 4) & 1);
     let already_set = (platform::read_u8(child as usize + 9) & 1) != 0;
@@ -1274,11 +1265,9 @@ pub unsafe fn fn_800e48d0() {
     let view = platform::read_u32(G_VIEW_OBJECT);
     let view_vtable = platform::read_u32(view as usize);
     let view_setter = platform::read_u32(view_vtable as usize + 8);
-    call_f64x2(
-        view_setter as usize,
-        read_f32(F_VIEW_ARG_1) as f64,
-        read_f32(F_VIEW_ARG_2) as f64,
-    );
+    // observed: r3 = the view object (`lwz r3,-0x5218(r13)`) at the `bctrl`.
+    let set_view = crate::platform::guest_fn!(view_setter as usize, fn(u32, f64, f64));
+    set_view(view, read_f32(F_VIEW_ARG_1) as f64, read_f32(F_VIEW_ARG_2) as f64);
 
     platform::call0(FN_8016F410);
 
@@ -4757,8 +4746,8 @@ pub unsafe fn fn_800e1f80(param_1: u32, param_2: u32, param_3: u32, param_4: i32
     if object != 0 {
         let vtable = platform::read_u32(object + 0x60) as usize;
         let slot = platform::read_u32(vtable + 0xE0) as usize;
-        // observed: the veto call is printed with no arguments.
-        if call0_ret(slot) != 0 {
+        // observed: r3 = the object (`0x8005FB90`'s result) at the `bctrl`.
+        if platform::call1(slot, object as u32) != 0 {
             band = 0;
         }
     }
@@ -5071,24 +5060,25 @@ pub unsafe fn fn_800e5790() {
 /// have at least two readable bytes.
 ///
 /// # Confidence
-/// low - the mask test, both `0x800E5DD0`/`0x800E6090` calls and the cursor
-/// increment are literal, but the export prints the `0x800E6030` arm with no
-/// arguments at all although that callee needs `(base, index)`, so it is
-/// emitted as a bare `call0` instead of a guessed argument list.
+/// high - from the listing: `r4 = opcode >> 4` (`srawi`/`addze` of the
+/// zero-extended halfword), `r5` = the cursor, for both `0x800E6030` and
+/// `0x800E5DD0`; then `0x800E6090(param_1, param_2)`; the cursor is re-read
+/// from `+4` after the calls (`lwz r3,4(r31)`) before the `+2` store.
 pub unsafe fn fn_800e6290(param_1: u32, param_2: usize) {
     let cursor = platform::read_u32(param_2 + 4) as usize;
     let opcode = platform::read_u16(cursor);
 
     if (opcode & 0xF) == 2 {
-        // unknown: `0x800E6030` takes a record base and an index, but the
-        // caller's registers are not recoverable from the export.
-        // observed: r3 is still param_1; r4 = opcode >> 4 (srawi + addze).
-        platform::call2(FN_800E6030, param_1, ((opcode as i32) / 16) as u32);
+        // observed: r3 is still param_1; r4 = opcode >> 4 (srawi + addze);
+        // r5 is the cursor (`lwz r5,4(r4)`).
+        platform::call3(FN_800E6030, param_1, ((opcode as i32) / 16) as u32, cursor as u32);
     } else {
-        platform::call2(FN_800E5DD0, param_1, ((opcode as i32) >> 4) as u32);
+        platform::call3(FN_800E5DD0, param_1, ((opcode as i32) >> 4) as u32, cursor as u32);
         platform::call2(FN_800E6090, param_1, param_2 as u32);
     }
-    platform::write_u32(param_2 + 4, (cursor as u32).wrapping_add(2));
+    // observed: `lwz r3,0x4(r31)` / `addi r0,r3,2`: the cursor as it is now.
+    let now = platform::read_u32(param_2 + 4);
+    platform::write_u32(param_2 + 4, now.wrapping_add(2));
 }
 
 // ---------------------------------------------------------------------------
@@ -6042,7 +6032,8 @@ pub unsafe fn fn_800eb410(param_1: usize) {
     } else {
         let counter = platform::read_u32(G_COUNTER_5480);
         let stride = platform::read_u32(param_1 + 0x13C);
-        let remainder = counter.wrapping_sub((counter / stride).wrapping_mul(stride));
+        // `divwu` by a zero stride gives 0 (no trap).
+        let remainder = counter.wrapping_sub(counter.checked_div(stride).unwrap_or(0).wrapping_mul(stride));
         let widened =
             f64::from_bits((0x4330_0000u64 << 32) | remainder as u64) - read_f64(F_BIAS_6280);
         call_f64_u32x2(
@@ -6662,7 +6653,8 @@ fn record_address(base: usize, index: i32) -> usize {
 pub unsafe fn fn_800e24b0(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
     let object = platform::call1(FN_8005F900, param_3) as usize;
     let vtable = platform::read_u32(object + 0x60) as usize;
-    let record = call0_ret(platform::read_u32(vtable + 0x3C0) as usize) as usize;
+    // observed: r3 = the looked-up object at the `bctrl`.
+    let record = platform::call1(platform::read_u32(vtable + 0x3C0) as usize, object as u32) as usize;
 
     let mut band = crate::platform::GuestLocal::new( [0u32; 3]);
     band[0] = platform::read_u32(object + 0xAC);
@@ -9590,8 +9582,8 @@ pub unsafe fn fn_800e6090(param_1: u32, param_2: usize) {
     while mode != 0xF {
         let holder = platform::read_u32(record.as_ptr() as usize + 0x48) as usize;
         let vtable = platform::read_u32(holder) as usize;
-        // observed: the slot is printed with no arguments.
-        let raw = call0_ret(platform::read_u32(vtable + 0x48) as usize);
+        // observed: r3 = holder (`lwz r3,0x50(r1)`) at the `bctrl`.
+        let raw = platform::call1(platform::read_u32(vtable + 0x48) as usize, holder as u32);
         let bits = raw ^ 0x8000_0000;
         offset += 2;
         // observed: the product is narrowed to `f32` before the addition.
@@ -9659,7 +9651,8 @@ pub unsafe fn fn_800e63a0(param_1: u32, param_2: usize, param_3: usize) {
     let rate = read_f32(object + 0x28) as f64;
     let holder = platform::read_u32(object + 0x48) as usize;
     let holder_vtable = platform::read_u32(holder) as usize;
-    let raw_base = call0_ret(platform::read_u32(holder_vtable + 0x10) as usize);
+    // observed: r3 = holder (`lwz r3,0x48(r4)`) at the `bctrl`.
+    let raw_base = platform::call1(platform::read_u32(holder_vtable + 0x10) as usize, holder as u32);
     let base = (f64::from_bits(0x4330_0000_0000_0000 | (raw_base ^ 0x8000_0000) as u64) - read_f64(F_BIAS_6388)) as f32 as f64;
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 0x19]);
@@ -16002,10 +15995,9 @@ pub unsafe fn fn_800f3e80(ctx: u32, buffer: u32, cursor: u32) {
     }
 
     // observed: the field buffer is the 0x48-byte stack view at `r1 + 8`
-    // (`local_48[6]`, `local_42`, `local_41[65]`). Eight more bytes keep a
-    // possible overflow inside the array; the save slots it overlaps in the
-    // original are not modelled.
-    let mut field = crate::platform::GuestLocal::new( [0u8; 0x50]);
+    // (`local_48[6]`, `local_42`, `local_41[65]`), in the original's own frame
+    // (`stwu r1,-0x50(r1)`); it is never cleared, only written byte by byte.
+    let field = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x48]);
     let field_ptr = field.as_mut_ptr();
 
     loop {
@@ -20522,7 +20514,8 @@ pub unsafe fn fn_800f6110(
     let object = param_3 as usize;
     let from = param_4 as usize;
     let to = param_5 as usize;
-    let span = param_6 as f32;
+    // observed 0x800F613C: `xoris r6,r6,0x8000` - a signed int-to-float.
+    let span = param_6 as i32 as f32;
 
     let mut dx = read_f32(to);
     dx -= read_f32(from);
@@ -20530,7 +20523,8 @@ pub unsafe fn fn_800f6110(
     dy -= read_f32(from + 4);
     let mut dz = read_f32(to + 8);
     dz -= read_f32(from + 8);
-    let distance = call_f64_arg_ret(FN_802BE470_F, (dx * dx + dz * dz) as f64) as f32;
+    // observed 0x800F61D8: `fdivs` divides the double result directly.
+    let distance = call_f64_arg_ret(FN_802BE470_F, (dx * dx + dz * dz) as f64);
 
     let turn = if read_f32(from + 4) == read_f32(to + 4) {
         -(2.0 * param_1) / span
@@ -20541,7 +20535,7 @@ pub unsafe fn fn_800f6110(
     platform::write_f32(object + 0x118, param_2);
     platform::write_f32(object + 0x114, turn);
     platform::write_f32(object + 0xEC, param_1);
-    platform::write_f32(object + 0x10C, distance / span);
+    platform::write_f32(object + 0x10C, (distance / span as f64) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -22558,8 +22552,7 @@ pub unsafe fn fn_800f9370(param_1: i32, param_2: i32, param_3: u32) -> u32 {
 /// # Confidence
 /// high - the default arm and the selector guard come from the jump table. The
 /// digit arm re-issues the same `0x802E2108(code + 3)` call at `0x800F958C` that
-/// the head of the function already made (`0x800F955C`); since it is `strlen`
-/// with identical arguments the result is reused here.
+/// the head of the function already made (`0x800F955C`); the body repeats it.
 pub unsafe fn fn_800f9530(param_1: u32) -> i32 {
     let code = param_1 as usize;
     let mut result: i32 = -1;
@@ -22568,7 +22561,11 @@ pub unsafe fn fn_800f9530(param_1: u32) -> i32 {
         let length = platform::call1(FN_802E2108_A, param_1.wrapping_add(3)) as i32;
         let selector = (platform::read_u8(code + 2) as i8 as i32) - 0x30;
         match selector as u32 {
-            0..=9 => result = length + platform::read_i32(G_CODE_BASE_6120_C) - 1,
+            0..=9 => {
+                // observed 0x800F958C: the digit arm calls `strlen(code + 3)` again.
+                let length = platform::call1(FN_802E2108_A, param_1.wrapping_add(3)) as i32;
+                result = length + platform::read_i32(G_CODE_BASE_6120_C) - 1
+            }
             0x11 => result = length + platform::read_i32(G_EDGE_6100_C), // 'A'
             0x13 => result = length + platform::read_i32(G_EDGE_6114_C), // 'C'
             0x17 => result = length + platform::read_i32(G_EDGE_611C_C), // 'G'
@@ -29053,7 +29050,13 @@ pub unsafe fn fn_800fec10(
     call_f32_u32_w218e(FN_801680E0, param_1 as f32, track);
     call_f32_u32_w218e(FN_80168FE0, param_2 as f32, track);
     let owner = platform::call1(vt_method_w218e(param_4, 0x28), param_4);
-    call_f32_u32_w218e(FN_80169F80, param_3 as f32, owner);
+    // observed 0x800FED64..0x800FED6C: `m3d::mdl_c::setAnm(banm_c&, float)`
+    // with r4 = `param_4 + 0x98`.
+    crate::platform::guest_fn!(FN_80169F80, fn(u32, u32, f32))(
+        owner,
+        param_4.wrapping_add(0x98),
+        param_3 as f32,
+    );
 
     let emitter = platform::read_u32(object + 0x24);
     if emitter != 0 {
@@ -31003,6 +31006,7 @@ pub unsafe fn fn_800feed0(param_1: u32) {
 ///
 /// # Arguments
 /// * `param_1` - the actor.
+/// * `value_in` - the float in f1, passed on to `0x800D5C80`.
 ///
 /// # Returns
 /// Nothing.
@@ -31017,9 +31021,11 @@ pub unsafe fn fn_800feed0(param_1: u32) {
 ///
 /// # Confidence
 /// high - the null test, the getter and the slot are literal.
-pub unsafe fn fn_800ff060(param_1: u32) {
+pub unsafe fn fn_800ff060(param_1: u32, value_in: f32) {
     let object = param_1 as usize;
-    platform::call1(FN_800D5C80_E267, param_1);
+    // observed: f1 is never set before this `bl`; the entry float goes on to
+    // `0x80168FE0` (via `0x800D5C80`), which stores it.
+    call_u32_f32_e267(FN_800D5C80_E267, param_1, value_in);
 
     let owner = platform::read_u32(object + 0x24);
     if owner == 0 {
@@ -31051,6 +31057,7 @@ pub unsafe fn fn_800ff060(param_1: u32) {
 ///
 /// # Arguments
 /// * `param_1` - the actor.
+/// * `value_in` - the float in f1, passed on to `0x800D5C90`.
 ///
 /// # Returns
 /// Nothing.
@@ -31065,9 +31072,11 @@ pub unsafe fn fn_800ff060(param_1: u32) {
 ///
 /// # Confidence
 /// high - the null test, the base step, the getter and the slot are literal.
-pub unsafe fn fn_800ff0c0(param_1: u32) {
+pub unsafe fn fn_800ff0c0(param_1: u32, value_in: f32) {
     let object = param_1 as usize;
-    platform::call1(FN_800D5C90_E267, param_1);
+    // observed: f1 is never set before this `bl`; `0x800D5C90` keeps the entry
+    // float (`fmr f31,f1`) and hands it on.
+    call_u32_f32_e267(FN_800D5C90_E267, param_1, value_in);
 
     let owner = platform::read_u32(object + 0x24);
     if owner == 0 {
@@ -36632,7 +36641,8 @@ pub unsafe fn fn_800f9c50(kind: u32, wanted: u32) -> u32 {
         if payload == 0 {
             return 0;
         }
-        let vtable = platform::read_u32(payload as usize) as usize;
+        // observed: an actor virtual (`lwz r12,0x60(r3)`).
+        let vtable = platform::read_u32(payload as usize + 0x60) as usize;
         let value = platform::call1(platform::read_u32(vtable + 0x70) as usize, payload);
         if value == wanted {
             return payload;

@@ -12180,11 +12180,8 @@ pub(crate) const W96_DATA_80377C48: usize = 0x8037_7C48;
 /// Archive manager word; `+4` is passed to the BRRES loader (`main.dol`).
 pub(crate) const W96_DATA_8042A038: usize = 0x8042_A038;
 
-/// Trail-end selector: lane 0 is record 0, lane 1 is record 63.
-pub(crate) const W96_TRAIL_LANE: [i32; 2] = [0, 63];
-
-/// Per-row turn step, two `s8` entries `-1` and `+1`; the following words are
-/// the `f32` halves of unrelated constants.
+/// Per-row turn step, two words `-1` and `+1` (read with `lwzx`); the
+/// following words are unrelated `f32` constants.
 pub(crate) const W96_TBL_80B32040: usize = 0x80B3_2040;
 
 /// `0.00390625f` - one `f32` turn unit (`1/256`).
@@ -25113,22 +25110,27 @@ pub unsafe fn fn_800a8c60(this: usize) -> u32 {
         return 0;
     }
     let member = this + 0x394;
+    // observed: each probe is `member->vf28()` (r3 = member only), then that
+    // object's `+0x14` slot with the state descriptor in r4; the
+    // `neg/or/rlwinm.` test skips ahead when a probe answers non-zero.
     let member_vtable = platform::read_u32(member) as usize;
+    let state = platform::call1(platform::read_u32(member_vtable + 0x28) as usize, member as u32) as usize;
+    let state_vtable = platform::read_u32(state) as usize;
     let first = platform::call2(
-        platform::read_u32(member_vtable + 0x28) as usize,
-        member as u32,
+        platform::read_u32(state_vtable + 0x14) as usize,
+        state as u32,
         W230F_BSS_8035_83C4,
     );
-    if first != 0 {
-        // observed: the member vtable and its `+0x28` slot are reloaded for the
-        // second probe, so the first call may rebind the member.
+    if first == 0 {
         let member_vtable = platform::read_u32(member) as usize;
+        let state = platform::call1(platform::read_u32(member_vtable + 0x28) as usize, member as u32) as usize;
+        let state_vtable = platform::read_u32(state) as usize;
         let second = platform::call2(
-            platform::read_u32(member_vtable + 0x28) as usize,
-            member as u32,
+            platform::read_u32(state_vtable + 0x14) as usize,
+            state as u32,
             W230F_BSS_8035_8604,
         );
-        if second != 0 {
+        if second == 0 {
             let vtable = platform::read_u32(this + 0x60) as usize;
             let value = call1_ret_f32(platform::read_u32(vtable + 0x4B8) as usize, this as u32);
             write_f32(this + 0xDC, value);
@@ -25802,7 +25804,8 @@ pub unsafe fn fn_800a8ea0(this: usize) {
     if platform::read_u32(this + 0x794) & 1 != 0 {
         let vtable = platform::read_u32(this + 0x60) as usize;
         platform::call1(platform::read_u32(vtable + 0x484) as usize, this as u32);
-        let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+        // observed: `addi r3,r1,0x14` / `addi r3,r1,8`: the original's own slots.
+        let mut position = crate::platform::GuestLocal::at_frame(0x14, [0f32; 3]);
         let vtable = platform::read_u32(this + 0x60) as usize;
         platform::call2(
             platform::read_u32(vtable + 0x4E4) as usize,
@@ -25812,7 +25815,7 @@ pub unsafe fn fn_800a8ea0(this: usize) {
         write_f32(this + 0x774, position[0]);
         write_f32(this + 0x778, position[1]);
         write_f32(this + 0x77C, position[2]);
-        let mut direction = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut direction = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
         let vtable = platform::read_u32(this + 0x60) as usize;
         platform::call2(
             platform::read_u32(vtable + 0x4F0) as usize,
@@ -25822,6 +25825,9 @@ pub unsafe fn fn_800a8ea0(this: usize) {
         write_f32(this + 0x784, direction[0]);
         write_f32(this + 0x788, direction[1]);
         write_f32(this + 0x78C, direction[2]);
+        // observed: `lwz r12,0x60(r31)` / slot `+0x4F4` with r3 = this.
+        let vtable = platform::read_u32(this + 0x60) as usize;
+        platform::call1(platform::read_u32(vtable + 0x4F4) as usize, this as u32);
         platform::in_frame(0x800A_A770u32, || crate::game::stage::fn_800aa770(this));
     }
     // observed: `lwz r0,0x794(r31)` is reloaded before the second bit test.
@@ -34519,19 +34525,21 @@ pub(crate) const F32_8042_CC88_C247: usize = 0x8042_CC88;
 /// offset.
 pub(crate) const F32_8042_CC8C_C247: usize = 0x8042_CC8C;
 
-/// Calls a PowerPC function taking two floats in `f1`/`f2` and three integer
-/// words in `r3`/`r4`/`r5`.
+/// Calls a PowerPC function taking two floats in `f1`/`f2` and four integer
+/// words in `r3`..`r6`.
 ///
-/// Only the two retirement bodies below use this shape, for `0x800E20A0`.
+/// Only the two retirement bodies below use this shape, for `0x800E20A0`
+/// (`dScoreMng_c::ScoreSet(dActor_c*, unsigned long, int, float, float)`, which
+/// reads r6 too: the callers leave the sign-extended player byte there).
 /// [`crate::engine::dsys::fn_800e20a0`] declares that callee with a different
 /// argument order (its first slot is the `r3` word, not `f1`), so the raw
 /// mixed ABI is reproduced here, as `crate::game::stage` does for its siblings.
 ///
 /// # Safety
 /// `addr` must use this mixed floating/integer ABI.
-pub(crate) unsafe fn call_2f64_3u_C247(addr: usize, a: f64, b: f64, c: u32, d: u32, e: u32) {
-    let f = crate::platform::guest_fn!(addr, fn(f64, f64, u32, u32, u32));
-    f(a, b, c, d, e)
+pub(crate) unsafe fn call_2f64_3u_C247(addr: usize, a: f64, b: f64, c: u32, d: u32, e: u32, g: u32) {
+    let f = crate::platform::guest_fn!(addr, fn(f64, f64, u32, u32, u32, u32));
+    f(a, b, c, d, e, g)
 }
 
 // ---------------------------------------------------------------------------
@@ -34774,6 +34782,7 @@ pub unsafe fn fn_800a9190(this: usize, other: usize) {
     // compared unsigned, so only 0..3 take the notice branch.
     let kind = platform::read_u8(kind_ptr) as i8 as i32 as u32;
     if kind <= 3 {
+        // observed 0x800A9220: r6 is still the sign-extended byte.
         call_2f64_3u_C247(
             FN_800E20A0_C247,
             read_f32(F32_8042_CC88_C247) as f64,
@@ -34781,6 +34790,7 @@ pub unsafe fn fn_800a9190(this: usize, other: usize) {
             platform::read_u32(NOTICE_OWNER_8042_A050_C247),
             this as u32,
             5,
+            kind,
         );
     }
 
@@ -34895,6 +34905,7 @@ pub unsafe fn fn_800a9280(this: usize, other: usize) {
     // observed: `extsb` then `cmpli cr0,0,r6,3`, i.e. the sign-extended byte is
     // compared unsigned, so only 0..3 take the notice branch.
     if (kind as i8 as i32 as u32) <= 3 {
+        // observed 0x800A933C: r6 is still the sign-extended byte.
         call_2f64_3u_C247(
             FN_800E20A0_C247,
             read_f32(F32_8042_CC88_C247) as f64,
@@ -34902,6 +34913,7 @@ pub unsafe fn fn_800a9280(this: usize, other: usize) {
             platform::read_u32(NOTICE_OWNER_8042_A050_C247),
             this as u32,
             6,
+            kind as i8 as i32 as u32,
         );
     }
 
@@ -35181,9 +35193,9 @@ pub(crate) const F32_8042_C41C_C248: usize = 0x8042_C41C;
 /// Calls a PowerPC function taking two floats in `f1`/`f2` and three integer
 /// words in `r3`/`r4`/`r5`.
 ///
-/// Used for `0x800E20A0`/`0x800E23C0` in this lane. Both callees declare four
-/// parameters; the fifth word lands in `r5`, which `0x800E23C0` never reads and
-/// `0x800E20A0` reads as the notice kind. The raw mixed ABI is reproduced here
+/// Used for `0x800E23C0` in this lane (`0x800E20A0` also reads r6, so its
+/// callers use [`call_2f64_3u_C247`]). The fifth word lands in `r5`, which
+/// `0x800E23C0` never reads. The raw mixed ABI is reproduced here
 /// for the same reason as in [`call_2f64_3u_C247`].
 ///
 /// # Safety
@@ -35272,13 +35284,15 @@ pub unsafe fn fn_800a9720(this: usize, other: usize) {
     // compared unsigned, so only 0..3 take the notice branch.
     let kind = platform::read_u8(kind_ptr) as i8 as i32 as u32;
     if kind <= 3 {
-        call_2f64_3u_C248(
+        // observed 0x800A97B0: r6 is still the sign-extended byte.
+        call_2f64_3u_C247(
             FN_800E20A0,
             read_f32(F32_8042_CC88_C247) as f64,
             read_f32(F32_8042_CC8C_C247) as f64,
             platform::read_u32(NOTICE_OWNER_8042_A050_C247),
             this as u32,
             5,
+            kind,
         );
     }
 
@@ -35389,13 +35403,15 @@ pub unsafe fn fn_800a9810(this: usize, other: usize) {
     let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     if (kind as i8 as i32 as u32) <= 3 {
-        call_2f64_3u_C248(
+        // observed 0x800A98CC: r6 is still the sign-extended byte.
+        call_2f64_3u_C247(
             FN_800E20A0,
             read_f32(F32_8042_CC88_C247) as f64,
             read_f32(F32_8042_CC8C_C247) as f64,
             platform::read_u32(NOTICE_OWNER_8042_A050_C247),
             this as u32,
             6,
+            kind as i8 as i32 as u32,
         );
     }
 
@@ -35629,13 +35645,15 @@ pub unsafe fn fn_800a9bf0(this: usize, other: usize) {
     let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     if (kind as i8 as i32 as u32) <= 3 {
-        call_2f64_3u_C248(
+        // observed 0x800A9C9C: r6 is still the sign-extended byte.
+        call_2f64_3u_C247(
             FN_800E20A0,
             read_f32(F32_8042_CC88_C247) as f64,
             read_f32(F32_8042_CC8C_C247) as f64,
             platform::read_u32(NOTICE_OWNER_8042_A050_C247),
             this as u32,
             5,
+            kind as i8 as i32 as u32,
         );
     }
 
@@ -35724,13 +35742,15 @@ pub unsafe fn fn_800a9d00(this: usize, other: usize) {
     let kind_ptr = call1(platform::read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     if (kind as i8 as i32 as u32) <= 3 {
-        call_2f64_3u_C248(
+        // observed 0x800A9D98: r6 is still the sign-extended byte.
+        call_2f64_3u_C247(
             FN_800E20A0,
             read_f32(F32_8042_CC88_C247) as f64,
             read_f32(F32_8042_CC8C_C247) as f64,
             platform::read_u32(NOTICE_OWNER_8042_A050_C247),
             this as u32,
             6,
+            kind as i8 as i32 as u32,
         );
     }
 

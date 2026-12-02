@@ -155,7 +155,9 @@ pub unsafe fn fn_800c1780(obj: usize) {
 /// medium - the branch and forwarding are literal; the zone roles are
 /// inferred from the argument shapes.
 pub unsafe fn fn_800c17a0(x: f64, y: f64) -> u32 {
-    if platform::call1(W38_ZONE_TEST, 0) == 0 {
+    // observed 0x800C17A8..0x800C17C8: f1/f2 are still the point when
+    // `getUnitType(x, y, 0)` is called.
+    if crate::platform::guest_fn!(W38_ZONE_TEST, fn(u32, f64, f64) -> u32)(0, x, y) == 0 {
         return w33_call2_f64_u32_arg(W38_ZONE_LOOKUP, x, y, 0);
     }
     0

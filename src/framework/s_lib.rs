@@ -51,7 +51,10 @@ pub unsafe fn step_angle_toward(
     if current != target {
         // observed: `(short)(target - current) / divisor`, truncated to i16.
         let delta = target.wrapping_sub(current);
-        let step = (delta as i32 / divisor as i32) as i16;
+        // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
+        let step = (delta as i32)
+            .checked_div(divisor as i32)
+            .unwrap_or(if delta < 0 { -1 } else { 0 }) as i16;
         let step_i = step as i32;
         let threshold_i = snap_threshold as i32;
         if step_i > threshold_i || step_i < -threshold_i {

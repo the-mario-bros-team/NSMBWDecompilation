@@ -285,6 +285,7 @@ pub unsafe fn fn_800a9550(this: usize, other: usize) {
     let kind_ptr = platform::call1(read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
     let kind = read_u8(kind_ptr);
     if (kind as u32) <= 3 {
+        // observed 0x800A95C4..0x800A95E8: r6 is still the `extsb`'d byte.
         call2_f64_u32x3_A224(
             FN_800E20A0_F,
             read_f32(W92_F_SAMPLE_X) as f64,
@@ -292,6 +293,7 @@ pub unsafe fn fn_800a9550(this: usize, other: usize) {
             read_u32(W69_G_NOTICE_OWNER),
             this as u32,
             6,
+            kind as i8 as i32 as u32,
         );
     }
 
@@ -1179,9 +1181,9 @@ pub unsafe fn fn_800aa2a0(this: usize) -> u32 {
         let candidate = platform::call1(W224_PLAYER_LOOKUP_E, slot) as usize;
         if candidate != 0 {
             let active = read_u8(W105_G_ACTIVE_PLAYERS);
-            if (active & (1u8 << (slot & 0xFF))) != 0 {
+            if (active & ((1u64 << ((slot & 0xFF) & 63)) as u8)) != 0 {
                 let best_clear = best_player == 0
-                    || (active & (1u8 << (best & 0xFF))) == 0;
+                    || (active & ((1u64 << ((best & 0xFF) & 63)) as u8)) == 0;
                 if best_clear {
                     best = slot;
                 } else {

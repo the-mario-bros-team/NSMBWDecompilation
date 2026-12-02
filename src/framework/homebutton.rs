@@ -368,16 +368,14 @@ pub unsafe fn fn_801788c0(this: usize) {
         }
     }
 
-    // observed: unsigned `used * 0xFF / total`.
+    // observed: `(used << 8) - used` then a signed `divw` by `total`, with no
+    // guard; `divw` by zero gives -1 for a negative dividend, 0 otherwise.
     let used = platform::read_u32(this + 0x454);
     let total = platform::read_u32(this + 0x458);
-    let alpha = if total == 0 {
-        // unknown: the original divides without a guard; a zero divisor would
-        // trap on the target. Returning 0 keeps the host build alive.
-        0
-    } else {
-        used.wrapping_mul(0xFF) / total
-    };
+    let scaled = used.wrapping_mul(0xFF) as i32;
+    let alpha = scaled
+        .checked_div(total as i32)
+        .unwrap_or(if scaled < 0 { -1 } else { 0 }) as u32;
 
     platform::call0(FN_80175170);
 

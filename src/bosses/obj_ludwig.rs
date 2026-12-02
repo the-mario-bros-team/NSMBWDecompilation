@@ -762,11 +762,12 @@ pub unsafe fn fn_80715170(actor: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole body;
 /// the callee is the shipped `0x802DCBFC` dispatcher.
 
-pub unsafe fn fn_80714490() {
+pub unsafe fn fn_80714490() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x890);
     if object != 0 {
         platform::in_frame(crate::platform::rel(0x8071_44C0u32), || fn_807144c0(object as usize));
     }
+    object as usize // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Destroys the `0x890`-byte Ludwig lift object.

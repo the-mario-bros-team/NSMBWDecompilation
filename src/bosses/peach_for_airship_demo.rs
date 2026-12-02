@@ -188,7 +188,7 @@ pub unsafe fn fn_807215e0(this: usize) {
 /// from the vtable load at `+0x60`.
 pub unsafe fn fn_807216e0(this: usize) -> i32 {
     // inferred: Ghidra prints no argument; the vtable load proves the receiver.
-    let angle = vmethod0(this + 0x60, 0x298) as u16 as i16 as i32;
+    let angle = actor_method0(this, 0x298) as u16 as i16 as i32;
     let face = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let scale = platform::read_u8(0x8042_C1A0 + face) as i8 as i32;
     (scale * angle) as i16 as i32

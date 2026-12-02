@@ -207,8 +207,11 @@ pub unsafe fn fn_807be230(param_1: f64, param_2: f64) -> f64 {
             none
         }
     } else {
-        let low = call_f64_f64(crate::platform::rel(0x807B_E230), ((p - step as f64) as f32) as f64);
-        let high = call_f64_f64(crate::platform::rel(0x807B_E230), ((p + step as f64) as f32) as f64);
+        // observed 0x807BE35C/0x807BE370: `fmr f2,f30` - the recursive calls
+        // pass `q` (kept in f30 since entry) in f2.
+        let recurse = crate::platform::guest_fn!(crate::platform::rel(0x807B_E230usize), fn(f64, f64) -> f64);
+        let low = recurse(((p - step as f64) as f32) as f64, q);
+        let high = recurse(((p + step as f64) as f32) as f64, q);
         half * ((low + high) as f32 as f64)
     };
 

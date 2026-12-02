@@ -10483,7 +10483,7 @@ pub unsafe fn fn_80028fc0(this: usize) {
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
-    platform::call0(vtable_method(first, 0, 0x34));
+    platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
@@ -10502,7 +10502,7 @@ pub unsafe fn fn_80028fc0(this: usize) {
         1,
     );
     let second = platform::read_u32(this + 0x588) as usize;
-    platform::call0(vtable_method(second, 0, 0x34));
+    platform::call1(vtable_method(second, 0, 0x34), p32(second));
     for index in [6u32, 1, 2] {
         let mut slot = crate::platform::GuestLocal::new(model);
         platform::call4(
@@ -17024,7 +17024,24 @@ pub unsafe fn fn_80039010(this: usize, other: usize, contact: usize) {
         }
         0 => {
             if a262_owner_names(this, DAT_803539E4_E) || platform::read_u32(this + 0x778) != 0 {
-                a262_contact_burst(this, sub);
+                // observed: unlike `a262_contact_burst`, no `+0xE0` check here
+                // (`0x80039140` goes straight to `0x8009F5F0`).
+                let mut count = platform::call1(FN_8009F5F0, p32(sub)) as i32;
+                if count < 1 {
+                    count = 1;
+                }
+                let digit_slot = vtable_method(sub, 0x60, 0x6C);
+                let digit = platform::call1(digit_slot, p32(sub)) as usize;
+                let class = platform::read_u8(digit) as i8 as i32;
+                w205d_call_2f_4u(
+                    B261_FN_800E20A0,
+                    read_f32(F32_SDA2_9C08_A262) as f64,
+                    read_f32(F32_SDA2_9C0C_A262) as f64,
+                    platform::read_u32(G_SDA_5630_F),
+                    p32(this),
+                    count as u32,
+                    class as u32,
+                );
                 crate::platform::in_frame(0x8003_96A0, || fn_800396a0(this, other, sub));
                 let slot = vtable_method(this, 0x60, 0xD4);
                 platform::call2(slot, p32(this), p32(DAT_80353A64));
@@ -17940,7 +17957,7 @@ pub unsafe fn fn_80029180(this: usize) {
         0,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
-    platform::call0(vtable_method(first, 0, 0x34));
+    platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
@@ -17959,7 +17976,7 @@ pub unsafe fn fn_80029180(this: usize) {
         0,
     );
     let second = platform::read_u32(this + 0x588) as usize;
-    platform::call0(vtable_method(second, 0, 0x34));
+    platform::call1(vtable_method(second, 0, 0x34), p32(second));
     for index in [6u32, 1, 2] {
         let mut slot = crate::platform::GuestLocal::new(model);
         platform::call4(
@@ -18112,7 +18129,7 @@ pub unsafe fn fn_800284b0(this: usize) {
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
-    platform::call0(vtable_method(first, 0, 0x34));
+    platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(*model);
     platform::call4(
         vtable_method(first, 0, 0x50),
@@ -18139,7 +18156,7 @@ pub unsafe fn fn_800284b0(this: usize) {
         1,
     );
     let second = platform::read_u32(this + 0x588) as usize;
-    platform::call0(vtable_method(second, 0, 0x34));
+    platform::call1(vtable_method(second, 0, 0x34), p32(second));
     for index in [6u32, 1, 2] {
         let mut slot = crate::platform::GuestLocal::new(*model);
         platform::call4(
@@ -18229,7 +18246,7 @@ pub unsafe fn fn_80029340(this: usize) {
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
-    platform::call0(vtable_method(first, 0, 0x34));
+    platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
@@ -18248,7 +18265,7 @@ pub unsafe fn fn_80029340(this: usize) {
         1,
     );
     let second = platform::read_u32(this + 0x588) as usize;
-    platform::call0(vtable_method(second, 0, 0x34));
+    platform::call1(vtable_method(second, 0, 0x34), p32(second));
     for index in [6u32, 1, 2] {
         let mut slot = crate::platform::GuestLocal::new(model);
         platform::call4(
@@ -23737,13 +23754,16 @@ pub unsafe fn fn_800328c0(this: usize, _arg2: u32, player: usize) {
 /// high - the two selectors, the operand order and both return values are
 /// literal.
 pub unsafe fn fn_80031ab0(this: usize, other: usize) -> u32 {
-    if platform::call2(
-        vtable_method(other, 0, 0x3F4),
+    // observed: both are actor virtuals (`lwz r12,0x60(rN)`); the first also
+    // gets `li r5,0`.
+    if platform::call3(
+        vtable_method(other, 0x60, 0x3F4),
         p32(other),
         p32(this),
+        0,
     ) != 0
     {
-        platform::call2(vtable_method(this, 0, 0x2D0), p32(this), p32(other));
+        platform::call2(vtable_method(this, 0x60, 0x2D0), p32(this), p32(other));
         1
     } else {
         0
@@ -24578,7 +24598,8 @@ pub unsafe fn fn_8003cdd0(this: usize, mode: u32) -> u32 {
 pub unsafe fn fn_8003cd60(this: usize) -> u32 {
     let model = platform::read_u32(this + 0x544) as usize;
     let slot = platform::read_u32(model + 0x14) as usize;
-    platform::call1(slot, p32(this));
+    // observed: `lwzu r12,0x544(r3)`: r3 = this + 0x544 at the `bctrl`.
+    platform::call1(slot, p32(this + 0x544));
     1
 }
 
@@ -25500,7 +25521,7 @@ pub unsafe fn fn_80032810(this: usize) {
 /// high - every selector, guard and constant is literal.
 pub unsafe fn fn_800320c0(this: usize) {
     let sub = platform::call1(
-        vtable_method(this, 0x394, 0x28),
+        vtable_method(this, 0x394, 0x2C),
         p32(this + 0x394),
     ) as usize;
     let answered = platform::call2(
@@ -25654,7 +25675,7 @@ pub unsafe fn fn_80032170(this: usize) {
 /// high - the selector, the guard and the `xori`/`stb` pair are literal.
 pub unsafe fn fn_80032370(this: usize) {
     let sub = platform::call1(
-        vtable_method(this, 0x394, 0x28),
+        vtable_method(this, 0x394, 0x2C),
         p32(this + 0x394),
     ) as usize;
     let answered = platform::call2(

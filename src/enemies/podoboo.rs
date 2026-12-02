@@ -611,11 +611,11 @@ pub unsafe fn fn_80a2dcc0(this: usize, _context: u32, holder: usize) -> u32 {
         0,
     );
 
-    // inferred: the +0x6C slot answers with a `char*`; the export prints no
-    // argument, so it is called as a zero-argument virtual getter.
+    // inferred: the +0x6C slot answers with a `char*`.
+    // observed: r3 = child (`lwz r3,0x4(r30)`) at the `bctrl`.
     let child = platform::read_u32(holder + 4) as usize;
     let child_vtable = platform::read_u32(child + 0x60) as usize;
-    let name = call0_ret_u32(platform::read_u32(child_vtable + 0x6C) as usize) as usize;
+    let name = call1(platform::read_u32(child_vtable + 0x6C) as usize, child as u32) as usize;
 
     w90_call6_f64x2(
         FN_800E20A0,

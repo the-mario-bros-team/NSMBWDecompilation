@@ -691,13 +691,14 @@ pub unsafe fn fn_806f9410(actor: usize) {
 /// # Confidence
 /// medium - allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806f8aa0() {
+pub unsafe fn fn_806f8aa0() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0xF4) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
         let _ = crate::platform::in_frame(crate::platform::rel(0x806F_8B90u32), || fn_806f8b90(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Constructs the `0x398`-byte object in place and registers its global

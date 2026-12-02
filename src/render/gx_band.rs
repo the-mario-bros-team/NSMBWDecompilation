@@ -215,8 +215,8 @@
 //!     ellipsoid projection when `0.01*params[3]` is exactly `1.0`; each point
 //!     is scaled by the three radii, normalised against
 //!     `sin(max*node[0x78])` and handed to `0x80299510`. The grid half
-//!     (`flags & 0x00020000`) is left out because its export aliases the
-//!     spiral state machine with the four inner loop counters. The two other
+//!     (`flags & 0x00020000`) was added later from the listing (two face
+//!     spirals and four edge loops per row). The two other
 //!     entries of the bucket (`0x80292C90`, `0x8029F900`) stay open. See
 //!     `docs/COVERAGE_WAVE120_GX_BAND.md`.
 //! 32. **Wave-121 additions** (`0x8028F860`, `0x8028FEA0`). The last two
@@ -251,8 +251,8 @@
 //!     byte `+1` into one of nine direction builders, accumulates the tangent
 //!     into two axis vectors, and arms the [`fn_80291100`] trace from the
 //!     kind-2 key record. All 142 `psq` sites are GQR0, so the export's
-//!     `ldexpf` ladders are dead. The case-4 and case-7 direction builders are
-//!     left as `// partial:`; see `docs/COVERAGE_WAVE124_GX_BAND.md`.
+//!     `ldexpf` ladders are dead. The body was later rewritten from the
+//!     listing with all nine builders; see `docs/COVERAGE_WAVE124_GX_BAND.md`.
 //! 36. **Wave-125 additions** (`0x802A71D0`, partial). The last open entry of
 //!     the `0x802A0000` bucket: the per-strip quadratic emitter called by the
 //!     three-record ring drivers. One `GXBegin(GX_TRIANGLESTRIP, 0, 2*n + 2)`
@@ -13177,10 +13177,12 @@ pub unsafe fn fn_802ac550(object: usize, source: usize, handler: usize) {
                 platform::write_u32(node + 0x04, 0);
                 platform::write_u32(node + 0x08, name);
                 let mut holder = crate::platform::GuestLocal::new( [(object + 0x10) as u32]);
-                call2(
+                // r5 is still the new node (`mr r5,r3` at 0x802AC5FC).
+                call3(
                     FN_80229160,
                     (object + 0x0c) as u32,
                     holder.as_mut_ptr() as u32,
+                    node as u32,
                 );
             }
         }
@@ -14560,25 +14562,27 @@ pub unsafe fn fn_802925d0(this: usize) -> u32 {
     let mut value = 0u32;
     let span = platform::read_u16(this + 0xdc) as i32 - 1;
     let divisor = period as i32;
-    let phase = (span - (span / divisor) * divisor) as u32 & 0xffff;
+    // `divw` by a zero period gives -1 for a negative dividend, 0 otherwise.
+    let divw = |a: i32| a.checked_div(divisor).unwrap_or(if a < 0 { -1 } else { 0 });
+    let phase = span.wrapping_sub(divw(span).wrapping_mul(divisor)) as u32 & 0xffff;
     let weight = platform::read_u8(context + 0x111) as i32;
 
     match mode {
         1 => {
             if period < (phase << 1) {
-                let step = (-(4 * weight * phase as i32)) / divisor;
+                let step = divw(-(4 * weight * phase as i32));
                 value = (3 * weight + step + 0x80) as i16 as u32;
             } else {
-                let step = (weight * phase as i32 * 4) / divisor;
+                let step = divw(weight * phase as i32 * 4);
                 value = (0x80 - weight + step) as i16 as u32;
             }
         }
         2 => {
-            let step = (-(2 * weight * phase as i32)) / divisor;
+            let step = divw(-(2 * weight * phase as i32));
             value = (weight + step + 0x80) as i16 as u32;
         }
         3 => {
-            let step = (weight * phase as i32 * 2) / divisor;
+            let step = divw(weight * phase as i32 * 2);
             value = (0x80 - weight + step) as i16 as u32;
         }
         4 => {
@@ -15286,45 +15290,53 @@ pub unsafe fn fn_8029f5e0() {}
 /// high - the export is a bare `return;` and the entry is four bytes.
 pub unsafe fn fn_8029f630() {}
 
-/// Emits one `GX_QUADS` vertex built from the `+0x08` component of two blocks.
+/// Emits one `GX_QUADS` quad around a centre and two half-edge vectors.
 ///
-/// `GXBegin(GX_QUADS, 0, 4)` is issued first, then the single float
-/// `a[2] + b[2]` is written to the FIFO. When bit 0 of `flags` is set the
-/// position-matrix index byte `3` follows, exactly like the optional byte of
-/// [`fn_8029f4a0`].
+/// `GXBegin(GX_QUADS, 0, 4)` is issued first, then the four corners
+/// `a - p2`, `a - b`, `a + p2`, `a + b` (three floats each). When bit 0 of
+/// `flags` is set each corner is followed by its position-matrix index byte
+/// `0..3`, exactly like the optional byte of [`fn_8029f4a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8029F640` at `0x8029F640` (412 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8029f640_FUN_8029f640.c`
 ///
 /// # Arguments
-/// * `a` - first float block (`r3`), `+0x08` read.
-/// * `_param_2` - forwarded word (`r4`); not read by the body.
-/// * `b` - second float block (`r5`), `+0x08` read.
-/// * `flags` - when bit 0 is set the matrix-index byte is emitted (`r6`).
+/// * `a` - centre `Vec3` (`r3`).
+/// * `param_2` - first half-edge `Vec3` address (`r4`).
+/// * `b` - second half-edge `Vec3` (`r5`).
+/// * `flags` - when bit 0 is set the matrix-index bytes are emitted (`r6`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// One `0x801C5570` begin call, one `stfs` and optionally one `stb` to the GX
-/// FIFO.
+/// One `0x801C5570` begin call, twelve `stfs` and optionally four `stb` to the
+/// GX FIFO.
 ///
 /// # Safety
-/// `a`/`b` readable at `+0x08`; the GX FIFO must be idle enough to accept the
-/// primitive.
+/// `a`/`param_2`/`b` readable for 12 bytes; the GX FIFO must be idle enough to
+/// accept the primitive.
 ///
 /// # Confidence
-/// medium - the two reads, the add, the FIFO float and the optional `3` byte
-/// are literal. The export interleaves the same pair through twelve
-/// `unaff_GQR0` arms; only the type-0/scale-1 arm (a plain single-precision
-/// pair) can be the live one, because both operands are `float *` blocks whose
-/// neighbouring components are read with plain `lfs` by the callers.
-pub unsafe fn fn_8029f640(a: usize, _param_2: u32, b: usize, flags: u32) {
+/// high - the listing's `psq_l`/`ps_sub`/`ps_add` (GQR0, plain singles) and
+/// every FIFO store are literal.
+pub unsafe fn fn_8029f640(a: usize, param_2: u32, b: usize, flags: u32) {
     call3(FN_801C5570, GX_QUADS, 0, 4);
-    write_f32(GX_FIFO, read_f32(a + 0x08) + read_f32(b + 0x08));
-    if flags & 1 != 0 {
-        platform::write_u8(GX_FIFO, 3);
+    // observed 0x8029F67C..0x8029F7B8: four vertices `a - p2`, `a - b`,
+    // `a + p2`, `a + b` (`ps_sub`/`ps_add` per component, single rounding),
+    // each three `stfs` and, when bit 0 of `flags` is set, the byte 0..3.
+    let p2 = param_2 as usize;
+    let corners = [(p2, false), (b, false), (p2, true), (b, true)];
+    for (index, (edge, add)) in corners.into_iter().enumerate() {
+        for k in 0..3usize {
+            let base = read_f32(a + k * 4);
+            let delta = read_f32(edge + k * 4);
+            write_f32(GX_FIFO, if add { base + delta } else { base - delta });
+        }
+        if flags & 1 != 0 {
+            platform::write_u8(GX_FIFO, index as u8);
+        }
     }
 }
 
@@ -18091,7 +18103,7 @@ pub unsafe fn fn_802a40c0(scene: usize, ctx: usize, param: u32) {
 }
 
 /// Opens one draw pass: stage select `1`, optional `GXBegin(0x98,0,8)` with
-/// two zero floats per vertex, then the callee twice.
+/// eight vertices of three (or five) zero floats, then the callee; twice.
 #[allow(clippy::too_many_arguments)]
 unsafe fn range_draw_pair(
     callee: usize,
@@ -18102,15 +18114,24 @@ unsafe fn range_draw_pair(
     with_fourth: Option<u32>,
 ) {
     let zero = read_f32(0x8042_F000);
+    // observed 0x802A4904..0x802A49DC (and 0x802A9788..): eight vertices (a
+    // two-pass loop unrolled four times), each three zero floats plus two more
+    // when bit 0 is set: of `param` (`r5`) in 0x802A47C0, of the fourth
+    // argument (`r6`) in 0x802A9640. Both zero cells (`0x8042F000`,
+    // `0x8042F028`) hold `0.0`.
+    let bit_source = with_fourth.unwrap_or(param);
     let mut pass = 0;
     while pass < 2 {
         call1(FN_801C5860_RANGE, (pass + 1) as u32);
         if extra != 0 {
             call3(FN_801C5570_RANGE, 0x98, 0, 8);
-            let mut vertex = 2;
+            let mut vertex = 8;
             while vertex != 0 {
                 write_f32(GX_FIFO, zero);
-                if param & 1 != 0 {
+                write_f32(GX_FIFO, zero);
+                write_f32(GX_FIFO, zero);
+                if bit_source & 1 != 0 {
+                    write_f32(GX_FIFO, zero);
                     write_f32(GX_FIFO, zero);
                 }
                 vertex -= 1;
@@ -19547,10 +19568,13 @@ pub unsafe fn fn_802ae9c0(
 
     write_f32(out, 0.0);
     write_f32(out + 0x08, 0.0);
-    let advance = call1(FN_802308D0, ctx as u32) as f32;
-    write_f32(out + 0x04, if advance < 0.0 { advance } else { 0.0 });
-    let advance = call1(FN_802308D0, ctx as u32) as f32;
-    write_f32(out + 0x0c, if 0.0 < advance { advance } else { 0.0 });
+    // observed 0x802AEA54..0x802AEA8C: the width comes back in f1 and is
+    // compared as a double before the `stfs`.
+    let advance_of = crate::platform::guest_fn!(FN_802308D0, fn(u32) -> f64);
+    let advance = advance_of(ctx as u32);
+    write_f32(out + 0x04, if advance < 0.0 { advance as f32 } else { 0.0 });
+    let advance = advance_of(ctx as u32);
+    write_f32(out + 0x0c, if 0.0 < advance { advance as f32 } else { 0.0 });
     platform::write_u8(flag, 0);
 
     let mut saved = [0f32; 4];
@@ -19678,12 +19702,14 @@ unsafe fn restore_box(out: usize, flag: usize, first_offset: i32, saved: &[f32; 
     }
 }
 
-/// Blends the `+0x14` field of three matrix blocks into one FIFO vertex.
+/// Blends three 7-float control blocks into one FIFO vertex (the `t = 1` end
+/// of [`fn_802a6cb0`]'s curve).
 ///
 /// The weights are computed from the `sdata2` pair `1.0f`/`0.5f`/`-1.0f`:
-/// `w0 = 0.5 + (0.5 - 1.0)`, `w1 = 0.5`, `w2 = 0.5 + (-1.0 + 1.0)`, so the
-/// result is `0.5 * (a + c)` over `param_3` and `param_4`. When bit 0 of
-/// `flags` is set a second float built from the `+0x18` fields follows.
+/// `w0 = 0.5 + (0.5 - 1.0)` for `a`, `w2 = 0.5 + (-1.0 + 1.0)` for `b` and
+/// `w1 = 0.5` for `c`. The FIFO gets the blended position (floats 0..2), then
+/// (bit 0 of `flags`) `1.0, R`, then the second triple (3..5), then (bit 0)
+/// `0.0, R`, where `R` is the blended float 6.
 ///
 /// # Original
 /// - Ghidra: `FUN_802A6FB0` at `0x802A6FB0` (540 bytes)
@@ -19694,20 +19720,22 @@ unsafe fn restore_box(out: usize, flag: usize, first_offset: i32, saved: &[f32; 
 /// * `a` - first matrix block (`r4`).
 /// * `b` - second matrix block (`r5`).
 /// * `c` - third matrix block (`r6`).
-/// * `flags` - when bit 0 is set the second FIFO float is emitted (`r7`).
+/// * `flags` - when bit 0 is set the `1.0, R` / `0.0, R` pairs are emitted
+///   (`r7`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// One or two `stfs` writes to the GX FIFO.
+/// Six or ten `stfs` writes to the GX FIFO (the stack scratch the
+/// paired-single code spills is not reproduced).
 ///
 /// # Safety
-/// All three blocks readable at `+0x14`/`+0x18`.
+/// All three blocks readable for 0x1C bytes.
 ///
 /// # Confidence
-/// medium - the fixed weights and both FIFO writes are literal; the 40
-/// `ldexpf` blocks are dead register spills around the three column reads.
+/// high - the weights, their assignment and every FIFO write are literal in
+/// the listing.
 pub unsafe fn fn_802a6fb0(_scene: usize, a: usize, b: usize, c: usize, flags: u32) {
     let one = read_f32(0x8042_F02C);
     let half = read_f32(0x8042_F038);
@@ -19717,86 +19745,161 @@ pub unsafe fn fn_802a6fb0(_scene: usize, a: usize, b: usize, c: usize, flags: u3
     let weight0 = half + (weight1 - one);
     let weight2 = half + (minus_one * one + one);
 
-    let va = read_f32(a + 0x14);
-    let vb = read_f32(b + 0x14);
-    let vc = read_f32(c + 0x14);
-    let value = vb * weight0 + va * weight1 + vc * weight2;
-    write_f32(GX_FIFO, value);
-
+    // observed 0x802A6FC8..0x802A71B0: `a` is scaled by `weight0` (f6), `b` by
+    // `weight2` (f2), `c` by `weight1` (f7); every component is
+    // `(a*u + b*v) + c*w` (`ps_muls0`/`ps_add`, single rounding per op).
+    let blend = |offset: usize| {
+        (read_f32(a + offset) * weight0 + read_f32(b + offset) * weight2)
+            + read_f32(c + offset) * weight1
+    };
+    let position = [blend(0x00), blend(0x04), blend(0x08)];
+    let second = [blend(0x0C), blend(0x10), blend(0x14)];
+    let scalar = blend(0x18);
+    // observed: the FIFO gets the position, then (bit 0) `1.0`, R, then the
+    // second triple, then (bit 0) `0.0` (`r2 - 0x4058`), R.
+    for value in position {
+        write_f32(GX_FIFO, value);
+    }
     if flags & 1 != 0 {
-        let extra = read_f32(c + 0x18) * weight2
-            + read_f32(b + 0x18) * weight0
-            + read_f32(a + 0x18) * weight1;
-        write_f32(GX_FIFO, extra);
+        write_f32(GX_FIFO, one);
+        write_f32(GX_FIFO, scalar);
+    }
+    for value in second {
+        write_f32(GX_FIFO, value);
+    }
+    if flags & 1 != 0 {
+        write_f32(GX_FIFO, read_f32(0x8042_F028));
+        write_f32(GX_FIFO, scalar);
     }
 }
 
-/// Emits a segmented line over `count` steps.
+/// Emits a quadratic curve over `count` steps.
 ///
-/// Per step `i` the quadratic weights are `t = i / count`,
-/// `w = 0.01 * t*t`, `u = 0.01 + (w - t)` and `v = 0.01 + t - t*t`. The
-/// `+0x14` field of the three matrix blocks is blended with `(u, v, w)` and
-/// written to the FIFO; when bit 0 of `flags` is set the `+0x18` fields
-/// produce the second float.
+/// Per step `i` the weights are `t = i / count`, `w = 0.5 * t*t`,
+/// `u = 0.5 + (w - t)` and `v = 0.5 + (-t*t + t)`. The three 7-float control
+/// blocks are blended with `(u, v, w)`: floats 0..2 give a position, 3..5 a
+/// second triple and 6 a scalar `R`. The FIFO gets the position, then (bit 0 of
+/// `flags`) `1.0, R`, then the second triple, then (bit 0) `0.0, R`. Every
+/// product and partial sum is also left in the stack scratch at
+/// `r1+0x08..0xA4`, as the paired-single code spills it.
 ///
 /// # Original
 /// - Ghidra: `FUN_802A6CB0` at `0x802A6CB0` (716 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/802a6cb0_FUN_802a6cb0.c`
+/// - Evidence: `node tools/disasm-ppc.js main.elf 0x802a6cb0`
 ///
 /// # Arguments
 /// * `_scene` - unused receiver (`r3`).
-/// * `count` - segment count (`r4`, printed as `extraout_r4`).
-/// * `a` - first matrix block (`r5`).
-/// * `b` - second matrix block (`r6`).
-/// * `c` - third matrix block (`r7`).
-/// * `flags` - when bit 0 is set the second FIFO float is emitted (`r8`).
+/// * `count` - segment count (`r4`).
+/// * `a` - first control block, 7 floats (`r5`).
+/// * `b` - second control block (`r6`).
+/// * `c` - third control block (`r7`).
+/// * `flags` - bit 0 adds the two `R` pairs (`r8`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Up to two `stfs` writes per step to the GX FIFO.
+/// Six or ten `stfs` writes per step to the GX FIFO; the stack scratch.
 ///
 /// # Safety
-/// All three blocks readable at `+0x14`/`+0x18`; `count` must not be negative.
+/// All three blocks readable for 0x1C bytes.
 ///
 /// # Confidence
-/// medium - the weight algebra and the FIFO writes are literal; the 46
-/// `ldexpf` blocks are dead register spills.
+/// high - every `fmuls`/`fadds`/`ps_*` lane and FIFO store is read from the
+/// listing (constants `0x8042F038` 0.5, `0x8042F03C` -1, `0x8042F02C` 1,
+/// `0x8042F028` 0).
 pub unsafe fn fn_802a6cb0(_scene: usize, count: i32, a: usize, b: usize, c: usize, flags: u32) {
-    let one_hundredth = read_f32(0x8042_F048);
-    let minus_one = read_f32(0x8042_F03C);
-    let frames = count as f32;
+    let half = read_f32(0x8042_F038) as f64;
+    let minus_one = read_f32(0x8042_F03C) as f64;
+
+    // observed 0x802A6CEC..0x802A6D0C: `count` becomes a double through the
+    // stack pair at 0xA8/0xAC (bias `0x8042F040`), then `fsubs` to single.
+    let mut convert = crate::platform::GuestLocal::at_frame(
+        0xa8,
+        [0x4330_0000u32, (count as u32) ^ 0x8000_0000],
+    );
+    let _ = convert.as_ptr();
+    let frames = count as f32 as f64;
+    // observed 0x802A6D10..0x802A6D1C: `fres` (the emulator's exact
+    // reciprocal rounded to single), `ps_add` r+r, `ps_mul` r*r and the fused
+    // `ps_nmsub` 2r - n*r*r.
+    let estimate = (1.0 / frames) as f32 as f64;
+    let doubled = platform::fadds(estimate, estimate) as f64;
+    let squared = platform::fmuls(estimate, estimate) as f64;
+    let inverse = platform::fnmsubs(frames, squared, doubled) as f64;
     if count <= 0 {
         return;
     }
-    let inv = 1.0 / frames;
-    // observed: `fres`, `ps_add`, `ps_mul` and the fused `ps_nmsub` (one rounding).
-    let segment = platform::fnmsubs(frames as f64, (inv * inv) as f64, (inv + inv) as f64);
 
+    // observed 0x802A6D64..0x802A6EF0: the scratch words r1+0x08..0xA4
+    // (index = (offset - 8) / 4): per triple `base` 0 (floats 0..2) or 15
+    // (floats 3..5), the sum at `base+j`, a+b at `+3`, a*u `+6`, b*v `+9`,
+    // c*w `+12`; then u, v, w at 30..32, the two sums again at 33..38 and R
+    // at 39.
+    let mut scratch = crate::platform::GuestLocal::at_frame(8, [0u32; 40]);
     let mut i = 0i32;
-    let mut left = count;
-    while left != 0 {
-        let t = i as f32 * segment;
-        let w = one_hundredth * t * t;
-        let u = one_hundredth + (w - t);
-        let v = one_hundredth + (minus_one * (t * t) + t);
+    while i < count {
+        convert[1] = (i as u32) ^ 0x8000_0000;
+        let _ = convert.as_ptr();
+        let t = platform::fmuls(i as f32 as f64, inverse) as f64;
+        let square = platform::fmuls(t, t) as f64;
+        let w = platform::fmuls(half, square) as f64;
+        let negative = platform::fmuls(minus_one, square) as f64;
+        let u = platform::fadds(half, platform::fsubs(w, t) as f64) as f64;
+        let v = platform::fadds(half, platform::fadds(negative, t) as f64) as f64;
 
-        let va = read_f32(a + 0x14);
-        let vb = read_f32(b + 0x14);
-        let vc = read_f32(c + 0x14);
-        let value = va * u + vb * v + vc * w;
-        write_f32(GX_FIFO, value);
+        let mut words = [0u32; 40];
+        let mut sums = [0f32; 6];
+        let mut k = 0usize;
+        while k < 6 {
+            let au = platform::fmuls(read_f32(a + k * 4) as f64, u);
+            let bv = platform::fmuls(read_f32(b + k * 4) as f64, v);
+            let cw = platform::fmuls(read_f32(c + k * 4) as f64, w);
+            let ab = platform::fadds(au as f64, bv as f64);
+            let sum = platform::fadds(ab as f64, cw as f64);
+            let base = if k < 3 { k } else { 15 + k - 3 };
+            words[base] = sum.to_bits();
+            words[base + 3] = ab.to_bits();
+            words[base + 6] = au.to_bits();
+            words[base + 9] = bv.to_bits();
+            words[base + 12] = cw.to_bits();
+            sums[k] = sum;
+            k += 1;
+        }
+        // observed 0x802A6EAC..0x802A6EE0: R = c6*w + (a6*u + b6*v).
+        let au = platform::fmuls(read_f32(a + 0x18) as f64, u);
+        let bv = platform::fmuls(read_f32(b + 0x18) as f64, v);
+        let cw = platform::fmuls(read_f32(c + 0x18) as f64, w);
+        let last = platform::fadds(cw as f64, platform::fadds(au as f64, bv as f64) as f64);
+        words[30] = (u as f32).to_bits();
+        words[31] = (v as f32).to_bits();
+        words[32] = (w as f32).to_bits();
+        k = 0;
+        while k < 6 {
+            words[33 + k] = sums[k].to_bits();
+            k += 1;
+        }
+        words[39] = last.to_bits();
+        *scratch = words;
+        let _ = scratch.as_ptr();
 
+        // observed 0x802A6EBC..0x802A6F30: the FIFO stores, in order.
+        write_f32(GX_FIFO, sums[0]);
+        write_f32(GX_FIFO, sums[1]);
+        write_f32(GX_FIFO, sums[2]);
         if flags & 1 != 0 {
-            let extra = read_f32(c + 0x18) * w
-                + read_f32(a + 0x18) * u
-                + read_f32(b + 0x18) * v;
-            write_f32(GX_FIFO, extra);
+            write_f32(GX_FIFO, read_f32(0x8042_F02C));
+            write_f32(GX_FIFO, last);
+        }
+        write_f32(GX_FIFO, sums[3]);
+        write_f32(GX_FIFO, sums[4]);
+        write_f32(GX_FIFO, sums[5]);
+        if flags & 1 != 0 {
+            write_f32(GX_FIFO, read_f32(0x8042_F028));
+            write_f32(GX_FIFO, last);
         }
 
         i += 1;
-        left -= 1;
     }
 }
 
@@ -20601,8 +20704,10 @@ pub unsafe fn fn_80296ce0(scale: f64, _param_2: u32, value: u32, context: usize)
         platform::write_u32(context + 0xec, seed);
 
         let fraction = (seed >> 16) as f32 / read_f32(0x8042_ED34);
-        let scaled = scale * ((value as f32) * fraction) as f64;
-        let residual = (value as f32) - (scaled as f32);
+        // observed 0x80296D54: `fmuls` - the product is rounded to single, and
+        // that single is what `fctiwz` truncates at 0x80296D94.
+        let scaled = (scale * ((value as f32) * fraction) as f64) as f32;
+        let residual = (value as f32) - scaled;
 
         if 1.0f32 <= residual {
             if residual <= read_f32(0x8042_ED58) {
@@ -21502,12 +21607,13 @@ pub unsafe fn fn_8028c7a0(desc: usize, out: usize, index: u32, seed: i32, frames
         if flags & 0x80 == 0 {
             frame = if index < count { index & 0xffff } else { count };
         } else {
-            frame = count.wrapping_mul(index) / frames & 0xffff;
+            // `divwu` by zero gives 0 (no trap); likewise `count` below.
+            frame = count.wrapping_mul(index).checked_div(frames).unwrap_or(0) & 0xffff;
         }
     } else if flags & 0x80 == 0 {
         if count < 2 || flags & 0x40 == 0 {
             frame = count;
-            sequence = index / count;
+            sequence = index.checked_div(count).unwrap_or(0);
             if flags & 0x20 == 0 && step as u32 <= sequence {
                 sequence = (step as u32).wrapping_sub(1) & 0xff;
             } else {
@@ -21649,7 +21755,10 @@ pub unsafe fn fn_8028c7a0(desc: usize, out: usize, index: u32, seed: i32, frames
                 + platform::read_u32(desc + 0x10) as usize
                 + platform::read_u32(desc + 0x0c) as usize;
             let modulus = platform::read_u16(array) as u32;
-            let pick = combined.wrapping_sub((combined / modulus).wrapping_mul(modulus)) as usize;
+            // `divwu` by a zero modulus gives 0 (no trap).
+            let pick = combined
+                .wrapping_sub(combined.checked_div(modulus).unwrap_or(0).wrapping_mul(modulus))
+                as usize;
             let record = array + pick * 4;
             selected_flags = platform::read_u8(record + 0x04) as u32;
             packed_flags = platform::read_u8(record + 0x05) as u32;
@@ -23414,12 +23523,13 @@ unsafe fn track_group_frame(record: usize, index: u32, frames: u32) -> (u32, u32
         if flags & 0x80 == 0 {
             frame = if index < count { index & 0xffff } else { count };
         } else {
-            frame = count.wrapping_mul(index) / frames & 0xffff;
+            // `divwu` by zero gives 0 (no trap); likewise `count` below.
+            frame = count.wrapping_mul(index).checked_div(frames).unwrap_or(0) & 0xffff;
         }
     } else if flags & 0x80 == 0 {
         frame = count;
         if count < 2 || flags & 0x40 == 0 {
-            group = index / count;
+            group = index.checked_div(count).unwrap_or(0);
             if flags & 0x20 == 0 && step <= group {
                 group = step.wrapping_sub(1) & 0xff;
             } else {
@@ -24035,8 +24145,12 @@ pub unsafe fn fn_8029bab0(
 
         // 11 = CLR0 and 12 = CLR1. The low bit is the RGB/RGBA select, so the
         // run is three or four bytes; the element type is always a byte.
+        // observed 0x8029BEAC: only `low == 0` (3 bytes) and `low == 1`
+        // (4 bytes) store anything.
         if *clr0_desc == 1 {
-            gx_emit_zero_components(3 + *clr0_low, 0);
+            if *clr0_low <= 1 {
+                gx_emit_zero_components(3 + *clr0_low, 0);
+            }
         } else if *clr0_desc == 2 {
             platform::write_u8(GX_FIFO, 0);
         } else if *clr0_desc == 3 {
@@ -24044,7 +24158,9 @@ pub unsafe fn fn_8029bab0(
         }
 
         if *clr1_desc == 1 {
-            gx_emit_zero_components(3 + *clr1_low, 0);
+            if *clr1_low <= 1 {
+                gx_emit_zero_components(3 + *clr1_low, 0);
+            }
         } else if *clr1_desc == 2 {
             platform::write_u8(GX_FIFO, 0);
         } else if *clr1_desc == 3 {
@@ -28430,7 +28546,7 @@ pub unsafe fn fn_8028b6c0(desc: usize, out: usize, index: u32, salt: u32, frames
                 ramp = desc + 0x20 + key as usize * ramp_stride + base_offset;
             } else {
                 let limit = platform::read_u16(wrap) as u32;
-                ramp = wrap.wrapping_add(ramp_stride.wrapping_mul(((seed >> 16) % limit) as usize));
+                ramp = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
                 // observed: the wrapped arm advances the seed before the record.
                 seed = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
             }
@@ -28522,7 +28638,7 @@ pub unsafe fn fn_8028b6c0(desc: usize, out: usize, index: u32, salt: u32, frames
             ramp = desc + 0x20 + key as usize * ramp_stride + base_offset;
         } else {
             let limit = platform::read_u16(wrap) as u32;
-            ramp = wrap.wrapping_add(ramp_stride.wrapping_mul(((seed >> 16) % limit) as usize));
+            ramp = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
             seed = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
         }
         let mut pair = ramp + 4;
@@ -28570,7 +28686,8 @@ pub unsafe fn fn_8028b6c0(desc: usize, out: usize, index: u32, salt: u32, frames
         ramp_first = desc + 0x20 + key_first as usize * ramp_stride + base_offset;
     } else {
         ramp_first =
-            wrap.wrapping_add(ramp_stride.wrapping_mul(((seed_first >> 16) % limit) as usize));
+            // `divwu` by a zero limit leaves the dividend as the remainder.
+            wrap.wrapping_add(ramp_stride.wrapping_mul((seed_first >> 16).checked_rem(limit).unwrap_or(seed_first >> 16) as usize));
         seed_first = seed_first.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
     }
     let mut seed_second = key_hash(salt, track_salt, cell_b, key_second);
@@ -28579,7 +28696,7 @@ pub unsafe fn fn_8028b6c0(desc: usize, out: usize, index: u32, salt: u32, frames
         ramp_second = desc + 0x20 + key_second as usize * ramp_stride + base_offset;
     } else {
         ramp_second =
-            wrap.wrapping_add(ramp_stride.wrapping_mul(((seed_second >> 16) % limit) as usize));
+            wrap.wrapping_add(ramp_stride.wrapping_mul((seed_second >> 16).checked_rem(limit).unwrap_or(seed_second >> 16) as usize));
         seed_second = seed_second.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
     }
     let mut pair_first = ramp_first + 4;
@@ -28707,7 +28824,7 @@ unsafe fn band_ramp_record(
         )
     } else {
         let limit = platform::read_u16(wrap) as u32;
-        let record = wrap.wrapping_add(ramp_stride.wrapping_mul(((seed >> 16) % limit) as usize));
+        let record = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
         (
             record,
             seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3),
@@ -28997,8 +29114,10 @@ pub unsafe fn fn_80289410(desc: usize, out: usize, index: u32, salt: u32, frames
     let mode_second = platform::read_u8(second + 0x02);
     // observed: `(u32)(65536.0 * (position - lower)) / (upper - lower)`; the
     // multiply is `fmuls`, the conversion `fctiwz` and the division `divwu`.
+    // A zero span gives 0 (`divwu` does not trap).
     let t = ((65536.0f32 * (position - lower_time as f32)) as u32)
-        / (upper_time & 0xffff).wrapping_sub(lower_time & 0xffff);
+        .checked_div((upper_time & 0xffff).wrapping_sub(lower_time & 0xffff))
+        .unwrap_or(0);
     let mut modes = first + 4;
     let mut dest = out;
     let mut bit = 1u32;
@@ -29771,8 +29890,8 @@ const GX_TRIANGLE_STRIP: u32 = 0x98;
 /// raw stream. `// inferred:` `0x801C1530` is a three-float cross product (two
 /// operands, one output, used exactly as in [`fn_802a64b0`]), `0x801C0540` is
 /// `PSMTXConcat`-shaped and `0x801C1160` is `PSMTXMultVec`-shaped. The
-/// `node+0x30 * node+0x38 * transform+0x58` product at `0x802A3470` is dead
-/// (only `f29`'s save/restore mention it), which is reproduced and marked. All
+/// `node+0x30 * node+0x38 * transform+0x58` product at `0x802A3470` (`f29`)
+/// scales both `0x802961E0` outputs that fill the side matrix. All
 /// `psq_l`/`psq_st` operands here carry `I = 0` (GQR0 = plain float).
 #[allow(clippy::too_many_arguments)]
 pub unsafe fn fn_802a3160(
@@ -29883,10 +30002,10 @@ pub unsafe fn fn_802a3160(
     centre[0] += read_f32(transform + 0x60);
     centre[1] += read_f32(transform + 0x64);
     centre[2] += read_f32(transform + 0x68);
-    // observed: `fmuls f29,f5,f0` at 0x802A3470 computes this scale and no
-    // later instruction in the entry reads `f29`; it is kept so the transcript
-    // matches the stream.
-    let _dead_scale = read_f32(node + 0x30) * read_f32(node + 0x38) * read_f32(transform + 0x58);
+    // observed: `fmuls f29,f5,f0` at 0x802A3470 computes this scale, and
+    // 0x802A3498/0x802A34A0 (`fmuls f5,f1,f29`, `fmuls f4,f0,f29`) scale both
+    // `0x802961E0` outputs by it.
+    let scale = read_f32(node + 0x30) * read_f32(node + 0x38) * read_f32(transform + 0x58);
 
     let mut sin = crate::platform::GuestLocal::<f32>::new( 0f32);
     let mut cos = crate::platform::GuestLocal::<f32>::new( 0f32);
@@ -29897,22 +30016,24 @@ pub unsafe fn fn_802a3160(
     );
 
     // observed: `0x802A3498..0x802A34F0` fills the side matrix; `f0` is the
-    // `1.0f` at 0x8042EFEC and `f1` the `0.0f` at 0x8042F000.
-    let sin_cos = *sin * *cos;
-    let cos_cos = *cos * *cos;
+    // `1.0f` at 0x8042EFEC and `f1` the `0.0f` at 0x8042F000. `s` is the first
+    // output (`r3`) times `scale`, `c` the second (`r4`) times `scale`; the
+    // translation column is `f1 - c * f1` and `-s * f1`.
+    let s = *sin * scale;
+    let c = *cos * scale;
     let mut side = crate::platform::GuestLocal::new( [0f32; 12]);
-    side[0] = cos_cos;
+    side[0] = c;
     side[1] = zero;
-    side[2] = -sin_cos;
-    side[3] = f1 - cos_cos;
+    side[2] = -s;
+    side[3] = f1 - c * f1;
     side[4] = zero;
     side[5] = one;
     side[6] = zero;
     side[7] = zero;
-    side[8] = sin_cos;
+    side[8] = s;
     side[9] = zero;
-    side[10] = cos_cos;
-    side[11] = -sin_cos;
+    side[10] = c;
+    side[11] = -s * f1;
 
     let mut composed = crate::platform::GuestLocal::new( [0f32; 12]);
     call3(
@@ -30090,9 +30211,9 @@ unsafe fn emit_blended_vertex(record: usize, w1: f32, w0: f32, flags: u32, index
 // ===========================================================================
 //
 // The `0x80290000` bucket still had three open entries (`0x80292C90`,
-// `0x80299840`, `0x8029F900`). Only the random-cloud mode of `0x80299840` was
-// reconstructible with the evidence at hand; the grid mode is left out and the
-// ledger row is `partial`. See `docs/COVERAGE_WAVE120_GX_BAND.md`.
+// `0x80299840`, `0x8029F900`). The random-cloud mode of `0x80299840` came
+// first; its grid mode was added later from the listing
+// (`0x802999C0..0x8029A764`). See `docs/COVERAGE_WAVE120_GX_BAND.md`.
 
 /// Sine-shaped receiver used by the cloud normaliser.
 /// Ghidra: `802e8590_FUN_802e8590.c`; already reconstructed as
@@ -30122,10 +30243,13 @@ const FN_802E8590: usize = 0x802E_8590;
 /// refinement of the reciprocal. Each particle is then handed to
 /// [`fn_80299510`], which applies the transform and the virtual draw.
 ///
-/// **Partial.** The grid mode (`flags & 0x00020000` set) is not reconstructed:
-/// its export aliases the spiral state machine (`r19/r20/r22/r17`) with the
-/// four inner loop counters, so the nest cannot be read without a CFG rebuild.
-/// The body returns before emitting anything in that mode and says so below.
+/// In grid mode (`flags & 0x00020000` set) it covers the box's surface with
+/// an `n x n` lattice per face (`n = count`, step `2 / (n + 1)` on `[-1, 1]`):
+/// a spiral over the `-y` face, then for each lattice row `h` the four side
+/// edges (`-z`, `+x`, `+z`, `-x`), then a spiral over the `+y` face. Each
+/// point's pole coordinate is pulled in by one LCG draw (unless `k == 1`),
+/// and its normal is built as in cloud mode (read from the listing,
+/// `0x802999C0..0x8029A764`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80299840` at `0x80299840` (6,316 bytes)
@@ -30136,9 +30260,11 @@ const FN_802E8590: usize = 0x802E_8590;
 /// * `ctx` - `r3`: context object forwarded to `0x80299510`.
 /// * `node` - `r4`: emitter node; LCG at `+0xEC`, radius at `+0x78`.
 /// * `emitter` - `r5`: emitter object forwarded to `0x80299510`.
-/// * `count` - `r6`: particles to emit in cloud mode.
+/// * `count` - `r6`: particles to emit in cloud mode; the lattice size `n` in
+///   grid mode.
 /// * `flags` - `r7`: bit `0x02000000` collapses the three radii to `params[0]`;
-///   bit `0x00020000` selects the (unimplemented) grid mode.
+///   bit `0x00020000` selects the grid mode, where bit `0x01000000` squares
+///   the LCG pull.
 /// * `params` - `r8`: float record `[0]`/`[1]`/`[2]` radii, `[3]` thickness.
 /// * `param_9` / `param_10` - `r9`/`r10`: forwarded to `0x80299510`.
 ///
@@ -30160,8 +30286,10 @@ const FN_802E8590: usize = 0x802E_8590;
 /// medium - the setup, the LCG order, the face selector, the pole
 /// normalisation and the call record are literal; the export prints the
 /// `0x8029A824` branch with its two arms swapped (the raw stream takes the
-/// ellipsoid arm when `0.01*params[3] == 1.0`), which is corrected here. The
-/// grid half is deliberately absent.
+/// ellipsoid arm when `0.01*params[3] == 1.0`), which is corrected here. Both
+/// halves follow the listing: its `fmuls`/`fsubs` singles, the `fres` +
+/// `ps_nmsub` reciprocal, and the point/normal at the original's stack slots
+/// (cloud 0x14/0x8; grid per loop).
 pub unsafe fn fn_80299840(
     scale: f64,
     ctx: u32,
@@ -30220,257 +30348,393 @@ pub unsafe fn fn_80299840(
     } else {
         (hundredth * thickness) as f64
     };
-    let inv = 1.0 - k;
+    // observed 0x802999A0: `fsubs f28,f2,f29`, 1 - k rounded to single.
+    let inv32 = one - k as f32;
 
     // observed 0x8029998C..0x802999B4: radius comes from node+0x78 and is
-    // nudged off pi by 3.7450704e-7.
-    let mut radius = read_f32(node + 0x78) as f64;
-    if (radius - pi).abs() < near_pi {
-        radius -= near_pi;
+    // nudged off pi by 3.7450704e-7 (`fsubs`, `fabs`, `fsubs`: singles).
+    let mut radius32 = read_f32(node + 0x78);
+    if (radius32 - pi as f32).abs() < near_pi as f32 {
+        radius32 -= near_pi as f32;
     }
 
-    // partial: grid mode. Its export aliases the spiral state machine with the
-    // four inner loop counters (r19/r20/r22/r17), so the nest is not readable
-    // without rebuilding the CFG from `work/dol/main.elf`.
     if flags & 0x0002_0000 != 0 {
+        // Grid mode, 0x802999C0..0x8029A764. Every value is a single (`fmuls`,
+        // `fsubs`, `fdivs` of singles round as f32 does).
+        let rx32 = rx as f32;
+        let ry32 = ry as f32;
+        let rz32 = rz as f32;
+        let eps32 = eps as f32;
+        let divisor32 = read_f32(0x8042_EEE4);
+        let minus_one = read_f32(0x8042_EF14);
+        let squared = flags & 0x0100_0000 != 0;
+        // observed 0x802999C0..0x80299A08: `fdivs f29` = 2 / (n + 1).
+        let step = read_f32(0x8042_EEE8) / count.wrapping_add(1) as f32;
+        let sin_of = crate::platform::guest_fn!(FN_802E8590, fn(f64) -> f64);
+        let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f64) -> f64);
+
+        // One lattice point (e.g. 0x80299B54..0x80299CBC): `point` with its
+        // pole coordinate at `pole`, `peak` the larger of the two lattice
+        // coordinates' sizes, `sign` the pole's default normal, and the
+        // original's stack slots for the point and the normal.
+        let emit = |mut point: [f32; 3], pole: usize, sign: f32, peak: f32, vec_slot: u32, dir_slot: u32| {
+            let (a, b) = match pole {
+                0 => (1, 2),
+                1 => (0, 2),
+                _ => (0, 1),
+            };
+            // Unless 1 - k is zero, one LCG draw `r` pulls the pole in by
+            // `1 - (1 - peak) * ((r*r or r) * (1 - k))`.
+            let rest = one - peak;
+            if zero != inv32 {
+                let seed = particle_lcg(node);
+                let r = ((seed >> 16) as f32) / divisor32;
+                let pull = if squared { (r * r) * inv32 } else { inv32 * r };
+                point[pole] = point[pole] * (one - rest * pull);
+            }
+            // The normal: the pole axis when the radius is zero or both other
+            // coordinates are under 1e-5; else the two coordinates and
+            // `±len / sin(peak * radius)` at the pole (`fres`, one `ps_nmsub`
+            // step; `len = len2 * rsqrt(len2)`, or 0 when `len2 <= 0`).
+            let mut dir = [zero; 3];
+            if radius32 == zero || (point[a].abs() < eps32 && point[b].abs() < eps32) {
+                dir[pole] = sign;
+            } else {
+                let sine = sin_of((peak * radius32) as f64) as f32;
+                let pa = point[a];
+                let pb = point[b];
+                let estimate = 1.0f32 / sine;
+                let doubled = estimate + estimate;
+                let square = estimate * estimate;
+                let length2 = pa * pa + pb * pb;
+                let reciprocal = platform::fnmsubs(sine as f64, square as f64, doubled as f64);
+                let length = if length2 <= zero {
+                    zero
+                } else {
+                    length2 * rsqrt(length2 as f64) as f32
+                };
+                dir[a] = pa;
+                dir[b] = pb;
+                dir[pole] = if sign < zero { reciprocal * -length } else { reciprocal * length };
+            }
+            // The slots' addresses are taken here, in this body's own frame
+            // (`in_frame` moves the frame its closure sees).
+            let vec = crate::platform::GuestLocal::at_frame(vec_slot, point);
+            let dir = crate::platform::GuestLocal::at_frame(dir_slot, dir);
+            let vec_at = vec.as_mut_ptr() as usize;
+            let dir_at = dir.as_mut_ptr() as usize;
+            platform::in_frame(0x8029_9510, || fn_80299510(
+                scale,
+                ctx,
+                vec_at,
+                dir_at,
+                node,
+                emitter,
+                param_9,
+                param_10,
+            ));
+        };
+
+        // observed 0x802999C0..0x80299CC8: the -y face as a spiral from the
+        // centre (column n/2 + 1, row (n-1)/2 + 1), heading 0 for odd n and 2
+        // for even n (0: row-1, 1: column+1, 2: row+1, 3: column-1); a run
+        // grows by one on every even heading. Point (u*rx, -ry, v*rz),
+        // normal slots 0xA4 / 0x98.
+        let total = count.wrapping_mul(count);
+        let mut column = count / 2 + 1;
+        let mut row = (count - 1) / 2 + 1;
+        let mut heading = if count & 1 != 0 { 0 } else { 2 };
+        let mut run = 1i32;
+        let mut left = 1i32;
+        let mut index = 0i32;
+        while index < total {
+            if index != 0 {
+                match heading {
+                    0 => row -= 1,
+                    1 => column += 1,
+                    2 => row += 1,
+                    3 => column -= 1,
+                    _ => {}
+                }
+                left -= 1;
+                if left <= 0 {
+                    heading += 1;
+                    if heading == 4 {
+                        heading = 0;
+                    }
+                    if heading & 1 == 0 {
+                        run += 1;
+                    }
+                    left = run;
+                }
+            }
+            let u = column as f32 * step - one;
+            let v = row as f32 * step - one;
+            let peak = if u.abs() > v.abs() { u.abs() } else { v.abs() };
+            emit([u * rx32, -ry32, v * rz32], 1, minus_one, peak, 0xa4, 0x98);
+            index += 1;
+        }
+
+        // observed 0x80299CCC..0x8029A49C: for each row h = 1..=n (y = h*ry),
+        // the four edges: -z (j up, 0x8C/0x80), +x (j up, 0x74/0x68), +z (j
+        // down, 0x5C/0x50), -x (j down, 0x44/0x38).
+        let mut outer = 1i32;
+        while outer <= count {
+            let h = outer as f32 * step - one;
+            let y = h * ry32;
+            let h_size = h.abs();
+            let mut j = 1i32;
+            while j <= count {
+                let u = j as f32 * step - one;
+                let peak = if u.abs() > h_size { u.abs() } else { h_size };
+                emit([u * rx32, y, -rz32], 2, minus_one, peak, 0x8c, 0x80);
+                j += 1;
+            }
+            j = 1;
+            while j <= count {
+                let u = j as f32 * step - one;
+                let peak = if u.abs() > h_size { u.abs() } else { h_size };
+                emit([rx32, y, u * rz32], 0, one, peak, 0x74, 0x68);
+                j += 1;
+            }
+            j = count;
+            while j >= 1 {
+                let u = j as f32 * step - one;
+                let peak = if u.abs() > h_size { u.abs() } else { h_size };
+                emit([u * rx32, y, rz32], 2, one, peak, 0x5c, 0x50);
+                j -= 1;
+            }
+            j = count;
+            while j >= 1 {
+                let u = j as f32 * step - one;
+                let peak = if u.abs() > h_size { u.abs() } else { h_size };
+                emit([-rx32, y, u * rz32], 0, minus_one, peak, 0x44, 0x38);
+                j -= 1;
+            }
+            outer += 1;
+        }
+
+        // observed 0x8029A4A0..0x8029A760: the +y face as a spiral from the
+        // corner (row 1, column 1, heading 2, run n-1). A turn goes to the
+        // previous heading; an odd new heading shortens the run, except the
+        // first turn to heading 1 while the run is still n-1. Point
+        // (u*rx, ry, v*rz) with u from the row, slots 0x2C / 0x20.
+        let mut limit = count - 1;
+        left = limit;
+        row = 1;
+        column = 1;
+        heading = 2;
+        index = 0;
+        while index < total {
+            if index != 0 {
+                match heading {
+                    0 => row -= 1,
+                    1 => column += 1,
+                    2 => row += 1,
+                    3 => column -= 1,
+                    _ => {}
+                }
+                left -= 1;
+                if left <= 0 {
+                    heading = if heading == 0 { 3 } else { heading - 1 };
+                    if heading & 1 == 1 && (heading != 1 || limit != count - 1) {
+                        limit -= 1;
+                    }
+                    left = limit;
+                }
+            }
+            let u = row as f32 * step - one;
+            let v = column as f32 * step - one;
+            let peak = if u.abs() > v.abs() { u.abs() } else { v.abs() };
+            emit([u * rx32, ry32, v * rz32], 1, one, peak, 0x2c, 0x20);
+            index += 1;
+        }
         return;
     }
 
-    let unit = |seed: u32| -> f64 { (seed >> 16) as f64 / divisor };
+    // Cloud mode, 0x8029A768..0x8029B040: every value is a single (`fmuls`,
+    // `fsubs`, `fadds`, `fdivs` of singles round as f32 does).
+    let rx32 = rx as f32;
+    let ry32 = ry as f32;
+    let rz32 = rz as f32;
+    let k32 = k as f32;
+    let two32 = two as f32;
+    let divisor32 = divisor as f32;
+    let minus_one = read_f32(0x8042_EF14);
     let sin_of = crate::platform::guest_fn!(FN_802E8590, fn(f64) -> f64);
     let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f64) -> f64);
-    // observed 0x8029B...: reciprocal followed by one Newton step, both in
-    // single precision, exactly as the `fres`-shaped ladder in the export.
-    // observed 0x80299C50..0x80299C64: `fres f26,f4`, `ps_add`, `ps_mul` (both
-    // rounded) and the fused `ps_nmsub f26,f4,f2,f3` (one rounding).
-    let reciprocal_of = |sine: f64| -> f64 {
-        let first = (1.0f32 / sine as f32) as f64;
-        let square = platform::fmuls(first, first) as f64;
-        platform::fnmsubs(sine as f32 as f64, square, (first + first) as f32 as f64) as f64
+    // A draw in [-1, 1]: `fdivs` by 65536, `fmuls` by 2, `fsubs` 1.
+    let draw = |seed: u32| two32 * (((seed >> 16) as f32) / divisor32) - one;
+    // `1 - t` for t >= 0, else `-1 - t` (e.g. 0x8029AB7C..0x8029AB90).
+    let fold = |t: f32| if t >= zero { one - t } else { minus_one - t };
+    // The pole's length (e.g. 0x8029AE7C..0x8029AECC): `sin(peak * radius)`,
+    // `fres` and one fused `ps_nmsub` step for its reciprocal, times
+    // `len = len2 * rsqrt(len2)` (0 when `len2 <= 0`).
+    let pole_length = |peak: f32, pa: f32, pb: f32| -> f32 {
+        let sine = sin_of((peak * radius32) as f64) as f32;
+        let estimate = 1.0f32 / sine;
+        let doubled = estimate + estimate;
+        let square = estimate * estimate;
+        let length2 = pa * pa + pb * pb;
+        let reciprocal = platform::fnmsubs(sine as f64, square as f64, doubled as f64);
+        let length = if length2 <= zero {
+            zero
+        } else {
+            length2 * rsqrt(length2 as f64) as f32
+        };
+        reciprocal * length
     };
 
-    let previous = 0.0f64;
-    let mut index = 0i32;    while index < count {
-        let mut f24: f32;
-        let mut f25: f32;
-        let mut f26: f32;
-
-        if previous == k {
-            // observed 0x8029A798..0x8029A81C: three independent draws.
-            // Reachable only when 0.01*params[3] underflows to zero.
+    let mut index = 0i32;
+    while index < count {
+        let f26: f32;
+        let f25: f32;
+        let f24: f32;
+        if zero == k32 {
+            // observed 0x8029A790..0x8029A81C: three independent draws.
             let a = particle_lcg(node);
             let b = particle_lcg(node);
             let c = particle_lcg(node);
-            f26 = (two * unit(a)) as f32 - 1.0;
-            f25 = (two * unit(b)) as f32 - 1.0;
-            f24 = (two * unit(c)) as f32 - 1.0;
-        } else if one as f64 == k {
-            // observed 0x8029AAB4 (the raw branch target when k == 1.0): the
-            // ellipsoid projection. The export prints this block as its last
-            // arm because the compiler made the common face case fall through.
-            let f3 = (rx * ry) as f32;
-            let mut seed = particle_lcg(node);
-            let t1 = (inv * f3 as f64) as f32;
-            let f1 = (rz * t1 as f64) as f32;
-            let t2 = (k * f3 as f64) as f32;
-            let t3 = (rz * t2 as f64) as f32;
-            let f5 = f1 + (inv * t3 as f64) as f32;
-            let t4 = (rx * inv) as f32;
-            let t5 = (ry * t4 as f64) as f32;
-            let t6 = (k * t5 as f64) as f32;
-            let t7 = (rz * t6 as f64) as f32;
-            let f7 = (k * t7 as f64) as f32;
-            let f6 = (f7 + f5) * unit(seed) as f32;
-
-            if f1 <= f6 {
-                if f5 <= f6 {
-                    seed = particle_lcg(node);
-                    let d27 = (inv * ((two * unit(seed)) as f32 - 1.0) as f64) as f64;
-                    let mut d25 = -1.0f64;
-                    if previous <= d27 {
-                        d25 = 1.0;
-                    }
-                    f26 = (d25 - d27) as f32;
-                    let s2 = particle_lcg(node);
-                    let s3 = particle_lcg(node);
-                    f25 = (k * ((two * unit(s2)) as f32 - 1.0) as f64) as f32;
-                    f24 = (k * ((two * unit(s3)) as f32 - 1.0) as f64) as f32;
-                } else {
-                    let s2 = particle_lcg(node);
-                    let s3 = particle_lcg(node);
-                    let s4 = particle_lcg(node);
-                    f26 = (two * unit(s2)) as f32 - 1.0;
-                    f25 = (k * ((two * unit(s3)) as f32 - 1.0) as f64) as f32;
-                    let d25 = (inv * ((two * unit(s4)) as f32 - 1.0) as f64) as f32;
-                    f24 = if (d25 as f64) < previous {
-                        (-1.0 - d25 as f64) as f32
-                    } else {
-                        (1.0 - d25 as f64) as f32
-                    };
-                }
-            } else {
+            f26 = draw(a);
+            f25 = draw(b);
+            f24 = draw(c);
+        } else if one == k32 {
+            // observed 0x8029AAB4..0x8029AD14: the shell. A draw over the
+            // three slabs' weights (`(rx*ry)*(1-k)*rz` with `k*` terms) picks
+            // the axis folded to the surface: y (below the first weight), z
+            // (below the first two), else x.
+            let a = rx32 * inv32;
+            let b = rx32 * ry32;
+            let c = ry32 * a;
+            let d = k32 * b;
+            let e = inv32 * b;
+            let f = k32 * c;
+            let g = rz32 * d;
+            let first = rz32 * e;
+            let h = inv32 * g;
+            let j = rz32 * f;
+            let second = first + h;
+            let l = k32 * j;
+            let seed = particle_lcg(node);
+            let pick = (l + second) * (((seed >> 16) as f32) / divisor32);
+            if pick < first {
+                // observed 0x8029AB24..0x8029ABC4.
+                let s2 = particle_lcg(node);
+                let s3 = particle_lcg(node);
+                f26 = draw(s2);
+                f25 = fold(inv32 * draw(s3));
+                let s4 = particle_lcg(node);
+                f24 = draw(s4);
+            } else if pick < second {
+                // observed 0x8029ABD0..0x8029AC6C.
                 let s2 = particle_lcg(node);
                 let s3 = particle_lcg(node);
                 let s4 = particle_lcg(node);
-                f26 = (two * unit(s2)) as f32 - 1.0;
-                let d27 = (inv * ((two * unit(s3)) as f32 - 1.0) as f64) as f32;
-                let mut d25 = -1.0f64;
-                if previous <= d27 as f64 {
-                    d25 = 1.0;
-                }
-                f25 = (d25 - d27 as f64) as f32;
-                f24 = (two * unit(s4)) as f32 - 1.0;
+                f26 = draw(s2);
+                f25 = k32 * draw(s3);
+                f24 = fold(inv32 * draw(s4));
+            } else {
+                // observed 0x8029AC70..0x8029AD14.
+                let s2 = particle_lcg(node);
+                f26 = fold(inv32 * draw(s2));
+                let s3 = particle_lcg(node);
+                let s4 = particle_lcg(node);
+                f25 = k32 * draw(s3);
+                f24 = k32 * draw(s4);
             }
         } else {
-            // observed 0x8029A828..0x8029AB00: one of the six box faces.
+            // observed 0x8029A828..0x8029AAB0: one of the six box faces from
+            // `(seed >> 16) % 6`, then two draws for the other axes.
             let seed = particle_lcg(node);
             let face = (seed >> 16) % 6;
             let s2 = particle_lcg(node);
             let s3 = particle_lcg(node);
-            let r1 = (two * unit(s2)) as f32 - 1.0;
-            let r2 = (two * unit(s3)) as f32 - 1.0;
             match face {
                 0 => {
-                    f26 = r1;
-                    f25 = r2;
-                    f24 = 1.0;
+                    f24 = one;
+                    f26 = draw(s2);
+                    f25 = draw(s3);
                 }
                 1 => {
-                    f26 = r1;
-                    f25 = r2;
-                    f24 = -1.0;
+                    f24 = minus_one;
+                    f26 = draw(s2);
+                    f25 = draw(s3);
                 }
                 2 => {
-                    f26 = r1;
-                    f24 = r2;
-                    f25 = 1.0;
+                    f25 = one;
+                    f26 = draw(s2);
+                    f24 = draw(s3);
                 }
                 3 => {
-                    f26 = r1;
-                    f24 = r2;
-                    f25 = -1.0;
+                    f25 = minus_one;
+                    f26 = draw(s2);
+                    f24 = draw(s3);
                 }
                 4 => {
-                    f24 = r2;
-                    f25 = r1;
-                    f26 = 1.0;
+                    f26 = one;
+                    f25 = draw(s2);
+                    f24 = draw(s3);
                 }
                 _ => {
-                    f24 = r2;
-                    f25 = r1;
-                    f26 = -1.0;
+                    f26 = minus_one;
+                    f25 = draw(s2);
+                    f24 = draw(s3);
                 }
             }
         }
 
-        // observed 0x8029AD18..0x8029ADC0: the component that was pinned is the
-        // pole; record it as a unit selector triple.
-        let flat = previous as f32;
-        let mut sel_x = flat;
-        let mut sel_y = flat;
-        let mut sel_z = flat;
-        if f25 < flat || f25 < f26.abs() || f25 < f24.abs() {
-            if flat <= f25 || -f25 < f26.abs() || -f25 < f24.abs() {
-                if f26 < flat || f26 < f25.abs() || f26 < f24.abs() {
-                    if flat <= f26 || -f26 < f25.abs() || -f26 < f24.abs() {
-                        sel_z = if f24 < flat { -1.0 } else { 1.0 };
-                    } else {
-                        sel_x = -1.0;
-                    }
-                } else {
-                    sel_x = 1.0;
-                }
-            } else {
-                sel_y = -1.0;
-            }
+        // observed 0x8029AD18..0x8029AE28: the pole is the largest component
+        // (y first, then x, else z by its sign), as a unit selector at 0x8.
+        let mut dir = [zero; 3];
+        if f25 >= zero && f25 >= f26.abs() && f25 >= f24.abs() {
+            dir[1] = one;
+        } else if f25 < zero && -f25 >= f26.abs() && -f25 >= f24.abs() {
+            dir[1] = minus_one;
+        } else if f26 >= zero && f26 >= f25.abs() && f26 >= f24.abs() {
+            dir[0] = one;
+        } else if f26 < zero && -f26 >= f25.abs() && -f26 >= f24.abs() {
+            dir[0] = minus_one;
+        } else if f24 >= zero {
+            dir[2] = one;
         } else {
-            sel_y = 1.0;
+            dir[2] = minus_one;
         }
 
-        let px = (f26 as f64 * rx) as f32;
-        let pz = (f24 as f64 * rz) as f32;
-        let py = (f25 as f64 * ry) as f32;
-
-        // observed 0x8029AF10..0x8029B034: normalise the pole component by
-        // length / sin(max * radius), leaving the other two untouched.
-        let mut dir_x = sel_x;
-        let mut dir_y = sel_y;
-        let mut dir_z = sel_z;
-        if previous != radius {
-            if previous == sel_x as f64 {
-                if previous == sel_y as f64 {
-                    let mut peak = py.abs().max(px.abs()) as f64;
-                    // `fmuls f1,f1,f27`: the radius (a double) is the 25-bit multiplier.
-                    let sine = sin_of(platform::fmuls(peak, radius) as f64) as f32 as f64;
-                    dir_y = py;
-                    dir_x = px;
-                    let reciprocal = reciprocal_of(sine);
-                    // observed 0x8029AF30: `fmuls`, `fmuls`, `fadds` (each rounds to
-                    // single), and `fmuls f0,f14,f1` with the root as the multiplier.
-                    let square = platform::fadds(
-                        platform::fmuls(px as f64, px as f64) as f64,
-                        platform::fmuls(py as f64, py as f64) as f64,
-                    ) as f64;
-                    let mut length = 0.0f64;
-                    if previous < square {
-                        peak = rsqrt(square) as f32 as f64;
-                        length = platform::fmuls(square, peak) as f64;
-                    }
-                    dir_z = sel_z * ((reciprocal * length) as f32);
-                } else {
-                    let mut peak = pz.abs().max(px.abs()) as f64;
-                    // `fmuls f1,f1,f27`: the radius (a double) is the 25-bit multiplier.
-                    let sine = sin_of(platform::fmuls(peak, radius) as f64) as f32 as f64;
-                    dir_x = px;
-                    dir_z = pz;
-                    let reciprocal = reciprocal_of(sine);
-                    let square = platform::fadds(
-                        platform::fmuls(px as f64, px as f64) as f64,
-                        platform::fmuls(pz as f64, pz as f64) as f64,
-                    ) as f64;
-                    let mut length = 0.0f64;
-                    if previous < square {
-                        peak = rsqrt(square) as f32 as f64;
-                        length = platform::fmuls(square, peak) as f64;
-                    }
-                    dir_y = sel_y * ((reciprocal * length) as f32);
-                }
+        // observed 0x8029AE2C..0x8029B010: the point (0x14) is the draws times
+        // the radii. Unless the radius is zero, the normal keeps the other two
+        // coordinates and puts `selector * len / sin(peak * radius)` at the
+        // pole, `peak` the larger size of the other two.
+        let point = [f26 * rx32, f25 * ry32, f24 * rz32];
+        if zero != radius32 {
+            let (x, y, z) = (point[0], point[1], point[2]);
+            if zero != dir[0] {
+                let peak = if y.abs() > z.abs() { y.abs() } else { z.abs() };
+                dir = [dir[0] * pole_length(peak, y, z), y, z];
+            } else if zero != dir[1] {
+                let peak = if x.abs() > z.abs() { x.abs() } else { z.abs() };
+                dir = [x, dir[1] * pole_length(peak, x, z), z];
             } else {
-                let mut peak = pz.abs().max(py.abs()) as f64;
-                // `fmuls f1,f1,f27`: the radius (a double) is the 25-bit multiplier.
-                let sine = sin_of(platform::fmuls(peak, radius) as f64) as f32 as f64;
-                let reciprocal = reciprocal_of(sine);
-                let square = platform::fadds(
-                    platform::fmuls(py as f64, py as f64) as f64,
-                    platform::fmuls(pz as f64, pz as f64) as f64,
-                ) as f64;
-                let mut length = 0.0f64;
-                if previous < square {
-                    peak = rsqrt(square) as f32 as f64;
-                    length = platform::fmuls(square, peak) as f64;
-                }
-                dir_x = sel_x * ((reciprocal * length) as f32);
-                dir_y = py;
-                dir_z = pz;
+                let peak = if x.abs() > y.abs() { x.abs() } else { y.abs() };
+                dir = [x, y, dir[2] * pole_length(peak, x, y)];
             }
         }
 
-        let mut vec = crate::platform::GuestLocal::new( [px, py, pz]);
-        let mut dir = crate::platform::GuestLocal::new( [dir_x, dir_y, dir_z]);
+        // observed 0x8029B014..0x8029B034: the point at 0x14 and the normal
+        // at 0x8, their addresses taken in this body's own frame.
+        let vec = crate::platform::GuestLocal::at_frame(0x14, point);
+        let dir = crate::platform::GuestLocal::at_frame(0x8, dir);
+        let vec_at = vec.as_mut_ptr() as usize;
+        let dir_at = dir.as_mut_ptr() as usize;
         platform::in_frame(0x8029_9510, || fn_80299510(
             scale,
             ctx,
-            vec.as_mut_ptr() as usize,
-            dir.as_mut_ptr() as usize,
+            vec_at,
+            dir_at,
             node,
             emitter,
             param_9,
             param_10,
         ));
-
-        // observed: `dVar26 = dVar25` at 0x8029B038, and the live `dVar25` is
-        // the unchanged `dVar26` (0.0) from the normaliser; the cloud path
-        // therefore never carries state into the next particle.
         index += 1;
     }
 }
@@ -31132,8 +31396,8 @@ pub unsafe fn fn_802a90c0(scene: usize, ctx: usize, param: u32, mode: u32) {
 // leaves at plain float. The body below therefore treats every pair as two
 // `f32` lanes and follows the raw instruction stream for the control flow.
 //
-// Two direction-building arms are deliberately left out and marked
-// `// partial:` - see `docs/COVERAGE_WAVE124_GX_BAND.md`.
+// The body was rewritten from the listing (`node tools/disasm-ppc.js
+// main.elf 0x80292c90`, LEN=1600 STOP=0); all nine direction builders are in.
 // ---------------------------------------------------------------------------
 
 /// Samples every key of every node in the scene's node list and traces the
@@ -31187,10 +31451,13 @@ pub unsafe fn fn_802a90c0(scene: usize, ctx: usize, param: u32, mode: u32) {
 /// so malformed keys can produce wild pointers, exactly as in the original.
 ///
 /// # Confidence
-/// medium - the prologue, list walks, sampler dispatch, record handling, shared
-/// tail, trace call and post-trace matrix work are literal in the raw stream.
-/// The case-4 and case-7 direction builders are marked `// partial:`; their
-/// key gating is reproduced, but the tangent construction is not.
+/// medium - rewritten instruction by instruction from the listing: every
+/// stack slot is the original's (`r1 + offset` of its 0x5C0-byte frame), the
+/// calls are the original's in its order, and the float steps are its
+/// singles (`ps_madd`/`ps_sum0` through `square_length` and
+/// `platform::fmadds`). Unverified: no checker run yet; the trace record
+/// (`r19`) before the first kind-2 key is the caller's `r19`, which the body
+/// cannot see (it starts at 0 here).
 pub unsafe fn fn_80292c90(this: usize) {
     /// Builds a rotation matrix around an axis:
     /// `(angle in radians, dst 3x4, axis 3-float)`. Wraps `0x801C0B50`.
@@ -31200,280 +31467,235 @@ pub unsafe fn fn_80292c90(this: usize) {
     /// Float classifier used by the case-8 arm. Translated in `runtime::cpp`.
     const FN_802DF3B4: usize = 0x802D_F3B4;
 
+    // observed 0x80292E64, 0x80292F70..0x80292FC8, 0x80293F90: the constants
+    // the original keeps in f21..f31 (r2 = 0x80433080).
     let zero = read_f32(0x8042_ECAC);
     let one = read_f32(0x8042_ECA8);
-    let minus_one = read_f32(0x8042_ECD0);
+    let signed_scale = read_f32(0x8042_ECB4);
+    let unsigned_scale = read_f32(0x8042_ECB8);
+    let pi = read_f32(0x8042_ECC0);
+    let two = read_f32(0x8042_ECBC);
     let turn_scale = read_f32(0x8042_ECC4);
-    // observed 0x802E64..0x802E74: `0.57735026 * 0.57735026`, i.e. 1/3.
-    let third = {
-        let inv_sqrt_3 = read_f32(0x8042_ECB0);
-        inv_sqrt_3 * inv_sqrt_3
+    let minus_one = read_f32(0x8042_ECD0);
+    let wrap = read_f64(0x8042_ECC8);
+
+    // The original's frame: every slot below is `r1 + offset`, read and
+    // written in place, so callees get the original's addresses and slots
+    // the original leaves alone keep their bytes. The address is taken here,
+    // in this body's own frame (`in_frame` moves the frame its closure sees).
+    let frame = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x4a4]);
+    let sp = frame.as_ptr() as usize - 8;
+    let dir = sp + 0xec; // r26
+    let axis = sp + 0xf8; // r29
+    let record = sp + 0x14c; // the kind-7 record, 0x1C bytes
+    let payload = sp + 0x2b8; // the kind-2 record, 0x24 bytes
+
+    let get = |at: usize| -> [f32; 3] { [read_f32(at), read_f32(at + 4), read_f32(at + 8)] };
+    let put = |at: usize, v: [f32; 3]| {
+        write_f32(at, v[0]);
+        write_f32(at + 4, v[1]);
+        write_f32(at + 8, v[2]);
+    };
+    let scale_dir = |scale: f32| {
+        let v = get(dir);
+        put(dir, [v[0] * scale, v[1] * scale, v[2] * scale]);
+    };
+    let next_seed = |seed: u32| seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+    let copy_words = |to: usize, from: usize, count: usize| {
+        let mut i = 0;
+        while i < count {
+            platform::write_u32(to + i * 4, platform::read_u32(from + i * 4));
+            i += 1;
+        }
+    };
+    let magnitude = crate::platform::guest_fn!(FN_801C14C0, fn(u32) -> f32);
+    // observed 0x8029310C..0x80293160 (and 0x80293DE0): a node with no key
+    // left, or whose trace says so, is retired.
+    let retire = |node: usize| {
+        if platform::read_u32(node + 0x0c) != 1 {
+            return;
+        }
+        platform::write_u16(this + 0x50, platform::read_u16(this + 0x50).wrapping_sub(1));
+        let release = crate::platform::guest_fn!(
+            platform::read_u32(platform::read_u32(node + 0x1c) as usize + 0x0c) as usize,
+            fn(u32)
+        );
+        release(node as u32);
+        platform::write_u32(node + 0x0c, 2);
+        if platform::read_u32(node + 0x10) == 0 {
+            let finish = crate::platform::guest_fn!(
+                platform::read_u32(platform::read_u32(node + 0x1c) as usize + 0x08) as usize,
+                fn(u32)
+            );
+            finish(node as u32);
+        }
     };
 
-    // observed 0x802D00..0x802D28: `bl 0x802DCD40` only saves the non-volatile
-    // GPRs, so `r3` is still `this`. The list lookup is
-    // `0x80228FF0(this+0x38, this[0x54])`; a null result returns immediately.
+    // observed 0x80292D0C..0x80292D28: the first node; none returns.
     let first_node = call2(
         FN_80228FF0,
         (this + 0x38) as u32,
         platform::read_u32(this + 0x54),
     ) as usize;
+    platform::write_u32(sp + 0x4a8, first_node as u32);
     if first_node == 0 {
         return;
     }
-    let mut node = first_node;
 
-    // observed 0x802D2C..0x802D54: the scene callback at
-    // `*(this[0x20]+0xBC)+0x48`, called as `(this, this+0x38, node)`.
-    let object = platform::read_u32(this + 0x20) as usize;
-    let render = platform::read_u32(object + 0xbc) as usize;
+    // observed 0x80292D2C..0x80292D54: the render object's `+0x48` callback.
+    let render = platform::read_u32(platform::read_u32(this + 0x20) as usize + 0xbc) as usize;
     let callback = platform::read_u32(render + 0x48) as usize;
     if callback != 0 {
         let call = crate::platform::guest_fn!(callback, fn(u32, u32, u32));
-        call(this as u32, (this + 0x38) as u32, node as u32);
+        call(this as u32, (this + 0x38) as u32, first_node as u32);
     }
 
-    // observed 0x802D58..0x802D98: rebuild the local matrix when `[0x8A]` is
-    // set, then clear the flag. The six arguments are the parent matrix, three
-    // `this[0x28]` bits, the signed `this[0x88]` byte and one more bit.
+    // observed 0x80292D58..0x80292D98: rebuild `this+0x8C` from the owner's
+    // matrix (at 0x1C8) when `[0x8A]` is set.
     if platform::read_u8(this + 0x8a) != 0 {
-        let mut parent = crate::platform::GuestLocal::new( [zero; 12]);
-        platform::in_frame(0x8028_9070, || fn_80289070(object, parent.as_mut_ptr() as usize));
+        let owner = platform::read_u32(this + 0x20) as usize;
+        platform::in_frame(0x8028_9070, || fn_80289070(owner, sp + 0x1c8));
         let flags = platform::read_u32(this + 0x28);
+        let mode = platform::read_u8(this + 0x88) as i8 as i32;
         platform::in_frame(0x8028_8E30, || fn_80288e30(
             this + 0x8c,
-            parent.as_ptr() as usize,
+            sp + 0x1c8,
             (flags & 1) as i32,
             ((flags >> 1) & 1) as i32,
-            platform::read_u8(this + 0x88) as i8 as i32,
+            mode,
             ((flags >> 2) & 1) as i32,
         ));
         platform::write_u8(this + 0x8a, 0);
     }
 
-    // observed 0x802D9C..0x802E00: copy `this+0x8C` (twelve words) and invert
-    // it. `0x801C07A0` is the 3x4 inverse (`src`, `dst`).
-    let mut context_matrix = crate::platform::GuestLocal::new( [zero; 12]);
-    let mut index = 0;
-    while index < 12 {
-        context_matrix[index] = read_f32(this + 0x8c + index * 4);
-        index += 1;
-    }
-    let mut inverse_context = crate::platform::GuestLocal::new( [zero; 12]);
-    call2(
-        FN_801C07A0,
-        context_matrix.as_ptr() as u32,
-        inverse_context.as_mut_ptr() as u32,
-    );
+    // observed 0x80292D9C..0x80292E10: 0x460 = this+0x8C, 0x430 = its
+    // inverse, 0x400 = the owner's matrix.
+    copy_words(sp + 0x460, this + 0x8c, 12);
+    call2(FN_801C07A0, (sp + 0x460) as u32, (sp + 0x430) as u32);
+    let owner = platform::read_u32(this + 0x20) as usize;
+    platform::in_frame(0x8028_9070, || fn_80289070(owner, sp + 0x400));
 
-    // observed 0x802E08..0x802E60: ambient matrix, then the sum of each row's
-    // first three components and its length. The length is discarded; only the
-    // 1/3 constant computed beside it survives (see `third`).
-    let mut ambient = crate::platform::GuestLocal::new( [zero; 12]);
-    platform::in_frame(0x8028_9070, || fn_80289070(object, ambient.as_mut_ptr() as usize));
-    let mut row_sums = crate::platform::GuestLocal::new( [
-        (ambient[0] + ambient[1]) + ambient[2],
-        (ambient[4] + ambient[5]) + ambient[6],
-        (ambient[8] + ambient[9]) + ambient[10],
-    ]);
-    let _ = call1(FN_801C14C0, row_sums.as_mut_ptr() as u32);
+    // observed 0x80292E14..0x80292E74: the rows' sums at 0x140 and
+    // f21 = 0.57735026 * their length.
+    let m = |i: usize| read_f32(sp + 0x400 + i * 4);
+    write_f32(sp + 0x148, m(10) + (m(8) + m(9)));
+    write_f32(sp + 0x144, m(6) + (m(4) + m(5)));
+    write_f32(sp + 0x140, m(2) + (m(0) + m(1)));
+    let rows = read_f32(0x8042_ECB0) * magnitude((sp + 0x140) as u32);
 
-    // observed 0x802E64..0x802E84: concat(inverse context, ambient) and its
-    // inverse.
-    let mut concatenated = crate::platform::GuestLocal::new( [zero; 12]);
-    call3(
-        FN_801C0540,
-        inverse_context.as_ptr() as u32,
-        ambient.as_ptr() as u32,
-        concatenated.as_mut_ptr() as u32,
-    );
-    let mut concatenated_inverse = crate::platform::GuestLocal::new( [zero; 12]);
-    call2(
-        FN_801C07A0,
-        concatenated.as_ptr() as u32,
-        concatenated_inverse.as_mut_ptr() as u32,
-    );
+    // observed 0x80292E78..0x80293020: 0x3D0 = 0x430 * 0x400, 0x3A0 its
+    // inverse; 0x370 = 0x430 and 0x310/0x2E0 = 0x3A0/0x3D0 with their
+    // translations zeroed; 0x340 = the inverse of 0x370.
+    call3(FN_801C0540, (sp + 0x430) as u32, (sp + 0x400) as u32, (sp + 0x3d0) as u32);
+    call2(FN_801C07A0, (sp + 0x3d0) as u32, (sp + 0x3a0) as u32);
+    let rotation_copy = |to: usize, from: usize| {
+        copy_words(to, from, 12);
+        write_f32(to + 0x0c, zero);
+        write_f32(to + 0x1c, zero);
+        write_f32(to + 0x2c, zero);
+    };
+    rotation_copy(sp + 0x370, sp + 0x430);
+    call2(FN_801C07A0, (sp + 0x370) as u32, (sp + 0x340) as u32);
+    rotation_copy(sp + 0x310, sp + 0x3a0);
+    rotation_copy(sp + 0x2e0, sp + 0x3d0);
 
-    // observed 0x802E88..0x802F00: a translation-zeroed copy of the inverse
-    // context, its inverse (written to the dead `0x340` slot), and the
-    // translation-zeroed concatenated pair. The copies are made by hand; every
-    // fourth word (the homogeneous slot) is the 0.0 constant.
-    let mut rotation_context_inverse = crate::platform::GuestLocal::new( [zero; 12]);
-    index = 0;
-    while index < 12 {
-        rotation_context_inverse[index] = if index % 4 == 3 {
-            zero
-        } else {
-            inverse_context[index]
-        };
-        index += 1;
-    }
-    let mut dead_inverse = crate::platform::GuestLocal::new( [zero; 12]);
-    call2(
-        FN_801C07A0,
-        rotation_context_inverse.as_ptr() as u32,
-        dead_inverse.as_mut_ptr() as u32,
-    );
-
-    let mut rotation_concatenated = crate::platform::GuestLocal::new( [zero; 12]);
-    let mut rotation_concatenated_inverse = [zero; 12];
-    index = 0;
-    while index < 12 {
-        rotation_concatenated[index] = if index % 4 == 3 {
-            zero
-        } else {
-            concatenated[index]
-        };
-        rotation_concatenated_inverse[index] = if index % 4 == 3 {
-            zero
-        } else {
-            concatenated_inverse[index]
-        };
-        index += 1;
-    }
-
-    let stride = platform::read_u16(this + 0x42) as usize;
-
-    // observed 0x93168..0x93188: only the two axis accumulators are zeroed per
-    // node; the tangent `0xEC` and the first axis `0xF8` persist.
-    let mut direction = crate::platform::GuestLocal::new( [zero; 3]);
-    let mut axis_a = [zero; 3];
-
-    // The 0x1C-byte per-key record at `0x14C` is a stack slot the original
-    // never clears, so later keys reuse an earlier key's record. Zeroing it
-    // once keeps every read defined without changing a normal key order.
-    // unknown: whether the shipped data always places a kind-7 key first.
-    let mut record = crate::platform::GuestLocal::new( [0u8; 0x1c]);
-
+    // r19: the kind-2 key's record. It keeps its value from an earlier node;
+    // before any kind-2 key it is the caller's r19 (unknown here).
+    let mut state = 0usize;
+    let mut node = first_node;
     while node != 0 {
-        // observed 0x93028..0x93030: the next pointer is `*(node+stride+4)`.
-        let next_node = platform::read_u32(node + stride + 4) as usize;
-
-        // observed 0x93034..0x93074: only nodes with `+0xC == 1` and a clear
-        // `+0xD8` latch are sampled; every other node is skipped without being
-        // retired.
+        // observed 0x80293028..0x80293074.
+        let next = platform::read_u32(node + platform::read_u16(this + 0x42) as usize + 4) as usize;
+        platform::write_u32(sp + 0x4a4, next as u32);
         if platform::read_u32(node + 0x0c) != 1 || platform::read_u32(node + 0xd8) != 0 {
-            node = next_node;
+            node = next;
             continue;
         }
         platform::write_u32(node + 0xd8, 1);
         if platform::read_u16(node + 0xe2) != 0 {
-            let owner = platform::read_u32(object + 0xbc) as usize;
-            platform::write_u32(owner + 0x50, platform::read_u32(owner + 0x50) | 0x1_0000);
+            let render = platform::read_u32(platform::read_u32(this + 0x20) as usize + 0xbc) as usize;
+            platform::write_u32(render + 0x50, platform::read_u32(render + 0x50) | 0x1_0000);
         }
 
-        // observed 0x93078..0x930DC: `delta = old +0xAC..+0xB4 minus old
-        // +0xB8..+0xC0`, then `+0xB8..+0xC0 = old +0xAC..+0xB4`.
-        let old_a = [
-            read_f32(node + 0xac),
-            read_f32(node + 0xb0),
-            read_f32(node + 0xb4),
-        ];
-        let delta = [
-            old_a[0] - read_f32(node + 0xb8),
-            old_a[1] - read_f32(node + 0xbc),
-            old_a[2] - read_f32(node + 0xc0),
-        ];
-        write_f32(node + 0xb8, old_a[0]);
-        write_f32(node + 0xbc, old_a[1]);
-        write_f32(node + 0xc0, old_a[2]);
+        // observed 0x80293078..0x80293104: 0x134 = the old +0xAC..+0xB4,
+        // 0x98 and 0x11C = it less +0xB8..+0xC0 (which then takes it), 0x128 =
+        // +0xA0..+0xA8.
+        copy_words(sp + 0x134, node + 0xac, 3);
+        let old = get(node + 0xac);
+        let older = get(node + 0xb8);
+        let delta = [old[0] - older[0], old[1] - older[1], old[2] - older[2]];
+        put(sp + 0x98, delta);
+        put(node + 0xb8, old);
+        copy_words(sp + 0x128, node + 0xa0, 3);
+        put(sp + 0x11c, delta);
 
-        // observed 0x93094..0x93104: the anchor triple is `node+0xA0`.
-        let anchor = [
-            read_f32(node + 0xa0),
-            read_f32(node + 0xa4),
-            read_f32(node + 0xa8),
-        ];
-
-        let total = platform::read_u16(node + 0xdc);
-        let last = platform::read_u16(node + 0xe0);
-        if total >= last {
-            // observed 0x9310C: no key to sample; retire the node.
-            if platform::read_u32(node + 0x0c) == 1 {
-                let pending = platform::read_u16(this + 0x50);
-                platform::write_u16(this + 0x50, pending.wrapping_sub(1));
-                let vtable = platform::read_u32(node + 0x1c) as usize;
-                let release = crate::platform::guest_fn!(platform::read_u32(vtable + 0x0c) as usize, fn(u32));
-                release(node as u32);
-                platform::write_u32(node + 0x0c, 2);
-                if platform::read_u32(node + 0x10) != 0 {
-                    let finish = crate::platform::guest_fn!(platform::read_u32(vtable + 0x08) as usize, fn(u32));
-                    finish(node as u32);
-                }
-            }
-            node = next_node;
+        // observed 0x802930E0..0x80293160: no key left (`+0xE0 <= +0xDC`).
+        let done = platform::read_u16(node + 0xdc);
+        if platform::read_u16(node + 0xe0) <= done {
+            retire(node);
+            node = next;
             continue;
         }
 
-        // observed 0x93164..0x931B0: the key-list start index. When the node
-        // counter is zero the index is zero; otherwise it is the `u16` at
-        // `list+... + 6`.
-        let key_list = platform::read_u32(this + 0x24) as usize;
-        let key_head = key_list + platform::read_u32(key_list + 4) as usize + 8;
-        let key_bound = platform::read_u16(key_head + platform::read_u32(key_head) as usize + 4)
-            as usize;
-        let mut key_index = if total == 0 {
-            0usize
+        // observed 0x80293164..0x802931B0: the two sums (0x110, 0x104) and
+        // the gate (0x4A0) start at zero; the first key is 0 on the node's
+        // first step, else the u16 at the key table + 6.
+        put(sp + 0x110, [zero; 3]);
+        put(sp + 0x104, [zero; 3]);
+        platform::write_u32(sp + 0x4a0, 0);
+        let mut trace = false;
+        let mut key_index = if done == 0 {
+            0u32
         } else {
-            let mut cursor = key_head + platform::read_u32(key_head) as usize;
-            cursor += platform::read_u32(cursor) as usize;
-            platform::read_u16(cursor + 6) as usize
+            let list = platform::read_u32(this + 0x24) as usize;
+            let head = list + platform::read_u32(list + 4) as usize + 8;
+            platform::read_u16(head + platform::read_u32(head) as usize + 6) as u32
         };
 
-        let mut axis_b = [zero; 3];
-        let mut axis_c = [zero; 3];
-        let mut trace = 0u32;
-        let mut state_pointer = 0usize;
-        let mut gate = 0u32;
-        let mut payload_copy = crate::platform::GuestLocal::new( [0u8; 0x24]);
+        loop {
+            // observed 0x80293D10..0x80293D34 and 0x802931B4..0x802931CC:
+            // `table = head + *head`, bound `table[+4]`, key `table[8 + 4i]`.
+            let list = platform::read_u32(this + 0x24) as usize;
+            let head = list + platform::read_u32(list + 4) as usize + 8;
+            let table = head + platform::read_u32(head) as usize;
+            if (key_index & 0xffff) >= platform::read_u16(table + 4) as u32 {
+                break;
+            }
+            let key = platform::read_u32(table + 8 + (key_index & 0xffff) as usize * 4) as usize;
+            key_index = key_index.wrapping_add(1);
 
-        while key_index < key_bound {
-            // observed 0x931B4: `key = *(head + *head + 4 + index*4 + 4)`.
-            let mut slot = key_head + platform::read_u32(key_head) as usize + 4;
-            slot += (key_index & 0xffff) * 4;
-            let key = platform::read_u32(slot + 4) as usize;
-
-            // observed 0x931D0..0x931D8: bit 3 of `key[4]` skips the key.
+            // observed 0x802931D0..0x80293218: bit 3 skips the key; bit 4
+            // takes the sample position from the owner record.
             let key_flags = platform::read_u8(key + 4);
             if key_flags & 0x08 != 0 {
-                key_index += 1;
                 continue;
             }
-
-            // observed 0x931DC..0x93218: the sampler index/salt/frames come
-            // either from the node or from the node's owner record.
-            let (sample_index, sample_salt, sample_frames) = if key_flags & 0x10 == 0 {
-                (
-                    platform::read_u16(node + 0xdc) as u32,
-                    platform::read_u16(node + 0xde) as u32,
-                    platform::read_u16(node + 0xe0) as u32,
-                )
-            } else {
-                let owner = platform::read_u32(node + 0xc8) as usize;
-                let inner = platform::read_u32(owner + 0x20) as usize;
-                let frames = if platform::read_u32(inner + 0x20) & 4 == 0 {
-                    platform::read_u16(inner + 0x3c) as u32
-                } else {
+            let (sample_index, sample_salt, sample_frames) = if key_flags & 0x10 != 0 {
+                let inner = platform::read_u32(platform::read_u32(node + 0xc8) as usize + 0x20) as usize;
+                let frames = if platform::read_u32(inner + 0x20) & 4 != 0 {
                     0xffff_ffff
+                } else {
+                    platform::read_u16(inner + 0x3c) as u32
                 };
                 (
                     platform::read_u32(inner + 0xe4),
                     platform::read_u16(inner + 0xea) as u32,
                     frames,
                 )
+            } else {
+                (
+                    platform::read_u16(node + 0xdc) as u32,
+                    platform::read_u16(node + 0xde) as u32,
+                    platform::read_u16(node + 0xe0) as u32,
+                )
             };
 
-            // observed 0x9321C..0x93270: tag 0xAA/0xAB only; byte +2 selects
-            // the sampler, byte +1 the direction builder.
-            let tag = platform::read_u8(key);
-            if tag.wrapping_add(0x55) > 1 {
-                key_index += 1;
+            // observed 0x8029321C..0x80293270: tags 0xAA/0xAB only.
+            if platform::read_u8(key).wrapping_add(0x55) > 1 {
                 continue;
             }
-            let sample_kind = platform::read_u8(key + 2);
             let builder = platform::read_u8(key + 1);
-
-            match sample_kind {
+            match platform::read_u8(key + 2) {
                 4 => platform::in_frame(0x8028_C7A0, || fn_8028c7a0(
                     key,
                     node,
@@ -31481,7 +31703,13 @@ pub unsafe fn fn_80292c90(this: usize) {
                     sample_salt as i32,
                     sample_frames,
                 )),
-                5 => platform::in_frame(0x8028_CEE0, || fn_8028cee0(key, node, sample_index, sample_salt, sample_frames)),
+                5 => platform::in_frame(0x8028_CEE0, || fn_8028cee0(
+                    key,
+                    node,
+                    sample_index,
+                    sample_salt,
+                    sample_frames,
+                )),
                 6 => platform::in_frame(0x8028_B6C0, || fn_8028b6c0(
                     key,
                     node + 0x40,
@@ -31504,486 +31732,495 @@ pub unsafe fn fn_80292c90(this: usize) {
                     sample_frames,
                 )),
                 2 => {
-                    // observed 0x93C80..0x93D08: the trace carrier. The
-                    // embedded record starts at `key + key[0xC] + 0x20`; the
-                    // gate is a word indexed by the `u16` at record+0x46 from
-                    // the tail block (`record + key[0x14] + key[0x10] +
-                    // key[0xC] + 0x20`).
+                    // observed 0x80293C80..0x80293D08: the trace record. With
+                    // `key[0x1C]`, r22 = key + 0x20 + the first three
+                    // section sizes, r19 = r22 + the fourth; 0x24 bytes go to
+                    // 0x2B8 and the gate is r22's word picked by the u16 at
+                    // r19+0x46. The sampler runs either way.
                     if platform::read_u32(key + 0x1c) != 0 {
-                        let tail = key
-                            + platform::read_u32(key + 0x14) as usize
-                            + platform::read_u32(key + 0x10) as usize
-                            + platform::read_u32(key + 0x0c) as usize
-                            + 0x20;
-                        let record_pointer =
-                            tail + platform::read_u32(key + 0x18) as usize;
-                        core::ptr::copy_nonoverlapping(
-                            record_pointer as *const u8,
-                            payload_copy.as_mut_ptr(),
-                            0x24,
-                        );
+                        let tail = (key as u32)
+                            .wrapping_add(platform::read_u32(key + 0x0c))
+                            .wrapping_add(0x20)
+                            .wrapping_add(platform::read_u32(key + 0x10))
+                            .wrapping_add(platform::read_u32(key + 0x14)) as usize;
+                        state = (tail as u32).wrapping_add(platform::read_u32(key + 0x18)) as usize;
+                        call3(FN_80004364, payload as u32, state as u32, 0x24);
                         if platform::read_u32(key + 0x18) > 4 {
-                            gate = platform::read_u32(
-                                tail
-                                    + (platform::read_u16(record_pointer + 0x46) as usize) * 4
-                                    + 4,
+                            let gate = platform::read_u32(
+                                tail + platform::read_u16(state + 0x46) as usize * 4 + 4,
                             );
+                            platform::write_u32(sp + 0x4a0, gate);
                         }
-                        if platform::read_u32(key + 0x0c) != 0 {
-                            platform::in_frame(0x8028_A6F0, || fn_8028a6f0(
-                                key,
-                                payload_copy.as_ptr() as usize + builder as usize,
-                                sample_index,
-                                sample_salt,
-                                sample_frames,
-                            ));
-                        }
-                        state_pointer = record_pointer;
                     }
-                    trace = 1;
-                }
-                7 => {
-                    // observed 0x93308..0x9335C: copy the 0x1C-byte record and
-                    // optionally sample into its first float.
-                    let record_pointer = key
-                        + platform::read_u32(key + 0x18) as usize
-                        + platform::read_u32(key + 0x14) as usize
-                        + platform::read_u32(key + 0x10) as usize
-                        + platform::read_u32(key + 0x0c) as usize
-                        + 0x20;
-                    core::ptr::copy_nonoverlapping(
-                        record_pointer as *const u8,
-                        record.as_mut_ptr(),
-                        0x1c,
-                    );
                     if platform::read_u32(key + 0x0c) != 0 {
                         platform::in_frame(0x8028_A6F0, || fn_8028a6f0(
                             key,
-                            record.as_ptr() as usize + 4,
+                            payload + builder as usize,
+                            sample_index,
+                            sample_salt,
+                            sample_frames,
+                        ));
+                    }
+                    trace = true;
+                }
+                7 => {
+                    // observed 0x80293308..0x80293358: the 0x1C-byte record
+                    // (key + 0x20 + the four section sizes) goes to 0x14C;
+                    // its float 1 (0x150) is sampled.
+                    let source = (key as u32)
+                        .wrapping_add(platform::read_u32(key + 0x0c))
+                        .wrapping_add(platform::read_u32(key + 0x10))
+                        .wrapping_add(platform::read_u32(key + 0x14))
+                        .wrapping_add(platform::read_u32(key + 0x18))
+                        .wrapping_add(0x20);
+                    call3(FN_80004364, record as u32, source, 0x1c);
+                    if platform::read_u32(key + 0x0c) != 0 {
+                        platform::in_frame(0x8028_A6F0, || fn_8028a6f0(
+                            key,
+                            record + 4,
                             sample_index,
                             sample_salt,
                             sample_frames,
                         ));
                     }
 
-                    // observed 0x9335C..0x93424: the direction builder.
+                    // observed 0x8029335C..0x802933F8: builders 2, 3, 4 and 6
+                    // first set the axis (0xF8): the old position (0x134)
+                    // through 0x3A0 for record tag 1, else through 0x460 less
+                    // 0x400's translation (0x400 applied to zero, at 0x8C).
+                    if builder == 6 || builder.wrapping_sub(2) <= 2 {
+                        if platform::read_u8(record) == 1 {
+                            call3(FN_801C1160, (sp + 0x3a0) as u32, (sp + 0x134) as u32, (sp + 0xb0) as u32);
+                        } else {
+                            call3(FN_801C1160, (sp + 0x460) as u32, (sp + 0x134) as u32, (sp + 0xb0) as u32);
+                            put(sp + 0x8c, [zero; 3]);
+                            call3(FN_801C1160, (sp + 0x400) as u32, (sp + 0x8c) as u32, (sp + 0x8c) as u32);
+                            let p = get(sp + 0xb0);
+                            let t = get(sp + 0x8c);
+                            put(sp + 0xb0, [p[0] - t[0], p[1] - t[1], p[2] - t[2]]);
+                        }
+                        put(axis, get(sp + 0xb0));
+                    }
+
+                    // observed 0x802933FC..0x80293424: the tangent starts at
+                    // zero; builders above 8 leave it so.
+                    put(dir, [zero; 3]);
                     match builder {
                         0 => {
-                            // observed 0x93450..0x93490: three table angles,
-                            // then scale by the record's first float.
-                            let mut angles = crate::platform::GuestLocal::new( [zero; 3]);
-                            angles[0] = read_f32(record.as_ptr() as usize + 8);
-                            angles[1] = read_f32(record.as_ptr() as usize + 0x0c);
-                            angles[2] = read_f32(record.as_ptr() as usize + 0x10);
-                            fn_80296260(angles.as_ptr() as usize, direction.as_mut_ptr() as usize);
-                            let scale = read_f32(record.as_ptr() as usize + 4);
-                            direction[0] *= scale;
-                            direction[1] *= scale;
-                            direction[2] *= scale;
+                            // observed 0x80293450..0x8029348C: the record's
+                            // three angles (0x80) as a direction, times float 1.
+                            put(sp + 0x80, get(record + 8));
+                            platform::in_frame(0x8029_6260, || fn_80296260(sp + 0x80, dir));
+                            scale_dir(read_f32(record + 4));
                         }
                         1 => {
-                            // observed 0x93428..0x9344C: the anchor scaled by
-                            // the record's first float.
-                            let scale = read_f32(record.as_ptr() as usize + 4);
-                            *direction = [
-                                anchor[0] * scale,
-                                anchor[1] * scale,
-                                anchor[2] * scale,
-                            ];
+                            // observed 0x80293428..0x8029344C: the anchor
+                            // (0x128) times (float 1 - 1).
+                            let scale = read_f32(record + 4) - one;
+                            let a = get(sp + 0x128);
+                            put(dir, [a[0] * scale, a[1] * scale, a[2] * scale]);
                         }
                         2 => {
-                            // observed 0x9395C..0x939AC: record floats 2..4
-                            // minus the first axis, normalised, then scaled by
-                            // record float 1.
-                            *direction = [
-                                read_f32(record.as_ptr() as usize + 8) - axis_a[0],
-                                read_f32(record.as_ptr() as usize + 0x0c) - axis_a[1],
-                                read_f32(record.as_ptr() as usize + 0x10) - axis_a[2],
-                            ];
-                            let _ = fn_802960f0(
-                                direction.as_mut_ptr() as usize,
-                                direction.as_ptr() as usize,
-                            );
-                            let scale = read_f32(record.as_ptr() as usize + 4);
-                            direction[0] *= scale;
-                            direction[1] *= scale;
-                            direction[2] *= scale;
+                            // observed 0x8029395C..0x802939AC: floats 2..4 less
+                            // the axis, normalised, times float 1.
+                            let t = get(record + 8);
+                            let a = get(axis);
+                            put(dir, [t[0] - a[0], t[1] - a[1], t[2] - a[2]]);
+                            platform::in_frame(0x8029_60F0, || fn_802960f0(dir, dir));
+                            scale_dir(read_f32(record + 4));
                         }
                         3 => {
-                            // observed 0x939B0..0x93A3C: record floats 3..5
-                            // minus the first axis, normalised, scaled by
-                            // float 2 squared, then clamped by the inverse
-                            // squared length.
-                            *direction = [
-                                read_f32(record.as_ptr() as usize + 0x0c) - axis_a[0],
-                                read_f32(record.as_ptr() as usize + 0x10) - axis_a[1],
-                                read_f32(record.as_ptr() as usize + 0x14) - axis_a[2],
-                            ];
-                            // `ps_mul` [x*x, y*y], fused `ps_madd` z*z + x*x,
-                            // `ps_sum0` adds y*y.
-                            let length2 = square_length(&[direction[2], direction[0], direction[1]]);
-                            let _ = fn_802960f0(
-                                direction.as_mut_ptr() as usize,
-                                direction.as_ptr() as usize,
-                            );
-                            let factor = read_f32(record.as_ptr() as usize + 8);
-                            let scale = factor * factor;
-                            direction[0] *= scale;
-                            direction[1] *= scale;
-                            direction[2] *= scale;
-                            if length2 > scale {
-                                let ratio = scale / length2;
-                                direction[0] *= ratio;
-                                direction[1] *= ratio;
-                                direction[2] *= ratio;
+                            // observed 0x802939B0..0x80293A3C: floats 3..5 less
+                            // the axis; its squared length (`ps_mul`,
+                            // `ps_madd` z*z + x*x, `ps_sum0` + y*y), then
+                            // normalised, times float 1, and times
+                            // float2² / length² when the length² is larger.
+                            let t = get(record + 0x0c);
+                            let a = get(axis);
+                            let v = [t[0] - a[0], t[1] - a[1], t[2] - a[2]];
+                            put(dir, v);
+                            let length2 = square_length(&[v[2], v[0], v[1]]);
+                            platform::in_frame(0x8029_60F0, || fn_802960f0(dir, dir));
+                            let limit = read_f32(record + 8);
+                            let limit2 = limit * limit;
+                            scale_dir(read_f32(record + 4));
+                            if length2 > limit2 {
+                                scale_dir(limit2 / length2);
                             }
                         }
                         4 => {
-                            // partial: 0x93A40..0x93B3C builds a tangent from
-                            // record floats 3..5 (a three-angle basis) and the
-                            // first axis. The paired-single lane order of the
-                            // six `ps_*` merges is not settled by the export,
-                            // so the arm leaves the previous tangent in place.
-                        }
-                        5 => {
-                            // observed 0x93BB0: no direction arm.
+                            // observed 0x80293A40..0x80293B3C: the basis b of
+                            // floats 4..6 (0x38 -> 0x20); p = axis - b*(b.axis)
+                            // at 0x2C (the dot: `ps_mul` y,z, `ps_madd` x*x +
+                            // y, `ps_sum0` + z); float 3 becomes its square.
+                            // Unless |p|² is zero: normalise p, cross it with b
+                            // (0x801C1530) and scale by float 2 when |p|² >=
+                            // float3², else by (1-t)*float1 + t*float2 with
+                            // t = |p|² / float3².
+                            put(sp + 0x38, get(record + 0x10));
+                            platform::in_frame(0x8029_6260, || fn_80296260(sp + 0x38, sp + 0x20));
+                            let b = get(sp + 0x20);
+                            let a = get(axis);
+                            let reach = read_f32(record + 0x0c);
+                            let reach2 = reach * reach;
+                            write_f32(record + 0x0c, reach2);
+                            let yy = b[1] * a[1];
+                            let zz = b[2] * a[2];
+                            let dot = platform::fadds(
+                                platform::fmadds(b[0] as f64, a[0] as f64, yy as f64) as f64,
+                                zz as f64,
+                            );
+                            let p = [a[0] - b[0] * dot, a[1] - b[1] * dot, a[2] - b[2] * dot];
+                            put(sp + 0x2c, p);
+                            let length2 = square_length(&[p[2], p[0], p[1]]);
+                            if zero != length2 {
+                                let scale = if length2 >= reach2 {
+                                    read_f32(record + 8)
+                                } else {
+                                    let t = length2 / reach2;
+                                    (one - t) * read_f32(record + 4) + t * read_f32(record + 8)
+                                };
+                                platform::in_frame(0x8029_60F0, || fn_802960f0(sp + 0x2c, sp + 0x2c));
+                                call3(FN_801C1530, (sp + 0x2c) as u32, (sp + 0x20) as u32, dir as u32);
+                                scale_dir(scale);
+                            }
                         }
                         6 => {
-                            // observed 0x938F0..0x93958: three table angles,
-                            // rotate by `40.7437 * record float 1`, transform
-                            // the tangent, then subtract the first axis.
-                            let mut angles = crate::platform::GuestLocal::new( [zero; 3]);
-                            angles[0] = read_f32(record.as_ptr() as usize + 8);
-                            angles[1] = read_f32(record.as_ptr() as usize + 0x0c);
-                            angles[2] = read_f32(record.as_ptr() as usize + 0x10);
-                            let mut basis = crate::platform::GuestLocal::new( [zero; 3]);
-                            fn_80296260(angles.as_ptr() as usize, basis.as_mut_ptr() as usize);
-                            let angle =
-                                turn_scale * read_f32(record.as_ptr() as usize + 4);
-                            let mut rotation = crate::platform::GuestLocal::new( [zero; 12]);
+                            // observed 0x802938F0..0x80293958: rotate the axis
+                            // by `40.7437 * float 1` around the direction of
+                            // the record's angles (0x50 -> 0x44, matrix at
+                            // 0x168), less the axis.
+                            put(sp + 0x50, get(record + 8));
+                            platform::in_frame(0x8029_6260, || fn_80296260(sp + 0x50, sp + 0x44));
                             let rotate = crate::platform::guest_fn!(FN_80238270, fn(f32, u32, u32) -> u32);
-                            rotate(
-                                angle,
-                                rotation.as_mut_ptr() as u32,
-                                basis.as_ptr() as u32,
-                            );
-                            call3(
-                                FN_801C1160,
-                                rotation.as_ptr() as u32,
-                                direction.as_mut_ptr() as u32,
-                                direction.as_mut_ptr() as u32,
-                            );
-                            direction[0] -= axis_a[0];
-                            direction[1] -= axis_a[1];
-                            direction[2] -= axis_a[2];
+                            rotate(turn_scale * read_f32(record + 4), (sp + 0x168) as u32, (sp + 0x44) as u32);
+                            call3(FN_801C1160, (sp + 0x168) as u32, axis as u32, dir as u32);
+                            let v = get(dir);
+                            let a = get(axis);
+                            put(dir, [v[0] - a[0], v[1] - a[1], v[2] - a[2]]);
                         }
                         7 => {
-                            // observed 0x93494..0x93550: hash gate. The hash
-                            // mixes the sample index, salt and `key[6]`; the
-                            // key then only proceeds when the sample index is a
-                            // multiple of the `u16` at record+8 (plus one).
+                            // observed 0x80293494..0x80293500: the key's hash,
+                            // its bytes folded from the low end, kept at 0x1C.
                             let hash = (sample_index & 0xffff)
                                 .wrapping_mul(0x3710_97e7)
+                                .wrapping_add(0x5_0000)
                                 .wrapping_add(
-                                    sample_salt.wrapping_mul(0x3f81_f635),
+                                    sample_salt.wrapping_mul(0x3f81_f635).wrapping_add(
+                                        (platform::read_u16(key + 6) as u32).wrapping_mul(0x30a7_4193),
+                                    ),
                                 )
-                                .wrapping_add(
-                                    (platform::read_u16(key + 6) as u32)
-                                        .wrapping_mul(0x30a7_4193),
-                                )
-                                .wrapping_add(0x4b_f53);
-                            let mut mixed = hash.to_be_bytes();
-                            mixed[2] ^= mixed[3];
-                            mixed[1] ^= mixed[2];
-                            mixed[0] ^= mixed[1];
+                                .wrapping_sub(0x40ad);
+                            let mut bytes = hash.to_be_bytes();
+                            bytes[2] ^= bytes[3];
+                            bytes[1] ^= bytes[2];
+                            bytes[0] ^= bytes[1];
+                            let seed = u32::from_be_bytes(bytes);
+                            platform::write_u32(sp + 0x1c, seed);
 
-                            let modulus =
-                                platform::read_u16(record.as_ptr() as usize + 0x0c) as u32 + 1;
-                            let gate_ok = if key_flags & 0x10 == 0 {
-                                if platform::read_u16(node + 0xdc) == 0 {
-                                    true
-                                } else {
-                                    sample_index % modulus == 0
-                                }
+                            // observed 0x80293504..0x8029354C: only every
+                            // (u16 at 0x158 + 1)-th sample; with key bit 4 also
+                            // a node's first step, without it never sample 0.
+                            let period = platform::read_u16(record + 0x0c) as u32 + 1;
+                            let due = if key_flags & 0x10 == 0 {
+                                sample_index != 0 && sample_index % period == 0
                             } else {
-                                sample_index != 0 && sample_index % modulus == 0
+                                platform::read_u16(node + 0xdc) == 0 || sample_index % period == 0
                             };
-                            let _ = mixed;
-                            if gate_ok {
-                                // partial: 0x93550..0x938BC builds the
-                                // tangent frame from the record, the node
-                                // anchor and the two dither stages. The frame
-                                // construction (including the three bilinear
-                                // table lookups) is not reproduced here, so the
-                                // previous tangent survives this key.
+                            if due {
+                                // observed 0x80293550..0x80293610: record bit
+                                // 0 sets float 1 to the length of the anchor
+                                // (record byte 1 == 0, or a first step), or of
+                                // the step over +0xC4 (byte 1 == 1), through
+                                // 0x310. Another byte 1 reuses 0x5C as it is.
+                                if platform::read_u8(record + 3) & 1 != 0 {
+                                    match platform::read_u8(record + 1) {
+                                        0 => put(sp + 0x5c, get(sp + 0x128)),
+                                        1 => {
+                                            if platform::read_u16(node + 0xdc) == 0 {
+                                                put(sp + 0x5c, get(sp + 0x128));
+                                            } else {
+                                                let scale = one / read_f32(node + 0xc4);
+                                                let d = get(sp + 0x11c);
+                                                put(sp + 0x74, [d[0] * scale, d[1] * scale, d[2] * scale]);
+                                                put(sp + 0x5c, get(sp + 0x74));
+                                            }
+                                        }
+                                        _ => {}
+                                    }
+                                    call3(FN_801C1160, (sp + 0x310) as u32, (sp + 0x5c) as u32, (sp + 0x5c) as u32);
+                                    write_f32(record + 4, magnitude((sp + 0x5c) as u32));
+                                }
+
+                                if platform::read_u8(record + 3) & 2 != 0 {
+                                    // observed 0x80293620..0x802936E0: three
+                                    // signed draws (hash, then two LCG steps)
+                                    // over 32768, normalised with bit 0 (y = 1
+                                    // when it can't be), times float 1.
+                                    let second = next_seed(seed);
+                                    let third = next_seed(second);
+                                    let signed = |s: u32| ((s >> 16) as u16 as i16) as f32 / signed_scale;
+                                    put(dir, [signed(seed), signed(second), signed(third)]);
+                                    if platform::read_u8(record + 3) & 1 != 0
+                                        && platform::in_frame(0x8029_60F0, || fn_802960f0(dir, dir)) == 0
+                                    {
+                                        write_f32(dir + 4, one);
+                                    }
+                                    scale_dir(read_f32(record + 4));
+                                } else {
+                                    // observed 0x802936E4..0x802938B8: the
+                                    // anchor (first step) or the step, through
+                                    // 0x310 and normalised (y = 1 when it
+                                    // can't be), makes the frame at 0x198. A
+                                    // cone around it: tilt u0 * float 2 and
+                                    // turn 2*(pi*u1) (sin/cos at 0xEC, 0x14,
+                                    // 0x18), times float 1 (bit 0) or u2 *
+                                    // float 1; with float 2 zero, y alone is
+                                    // float 1 or the signed hash draw times it.
+                                    let source = if platform::read_u16(node + 0xdc) == 0 {
+                                        sp + 0x128
+                                    } else {
+                                        sp + 0x11c
+                                    };
+                                    put(sp + 0x68, get(source));
+                                    call3(FN_801C1160, (sp + 0x310) as u32, (sp + 0x68) as u32, (sp + 0x68) as u32);
+                                    if platform::in_frame(0x8029_60F0, || fn_802960f0(sp + 0x68, sp + 0x68)) == 0 {
+                                        write_f32(sp + 0x6c, one);
+                                    }
+                                    platform::in_frame(0x8029_5860, || fn_80295860(sp + 0x198, sp + 0x68));
+                                    let spread = read_f32(record + 8);
+                                    if zero != spread {
+                                        let seed = platform::read_u32(sp + 0x1c);
+                                        let second = next_seed(seed);
+                                        let third = next_seed(second);
+                                        let tilt = ((seed >> 16) as f32 / unsigned_scale) * spread;
+                                        let turn = two * (pi * ((second >> 16) as f32 / unsigned_scale));
+                                        platform::in_frame(0x8029_6160, || fn_80296160(tilt, dir));
+                                        write_f32(dir + 8, read_f32(dir));
+                                        platform::in_frame(0x8029_61E0, || fn_802961e0(turn, sp + 0x14, sp + 0x18));
+                                        write_f32(dir, read_f32(dir) * read_f32(sp + 0x14));
+                                        write_f32(dir + 8, read_f32(dir + 8) * read_f32(sp + 0x18));
+                                        if platform::read_u8(record + 3) & 1 != 0 {
+                                            scale_dir(read_f32(record + 4));
+                                        } else {
+                                            scale_dir(((third >> 16) as f32 / unsigned_scale) * read_f32(record + 4));
+                                        }
+                                    } else {
+                                        write_f32(dir, zero);
+                                        if platform::read_u8(record + 3) & 1 != 0 {
+                                            write_f32(dir + 4, read_f32(record + 4));
+                                        } else {
+                                            let seed = platform::read_u32(sp + 0x1c);
+                                            let draw = ((seed >> 16) as u16 as i16) as f32 / signed_scale;
+                                            write_f32(dir + 4, draw * read_f32(record + 4));
+                                        }
+                                        write_f32(dir + 8, zero);
+                                    }
+                                    call3(FN_801C1160, (sp + 0x198) as u32, dir as u32, dir as u32);
+                                }
+
+                                // observed 0x802938BC..0x802938E8: record bits
+                                // 2..4 keep x, y, z.
+                                let keep = platform::read_u8(record + 3);
+                                if keep & 0x04 == 0 {
+                                    write_f32(dir, zero);
+                                }
+                                if keep & 0x08 == 0 {
+                                    write_f32(dir + 4, zero);
+                                }
+                                if keep & 0x10 == 0 {
+                                    write_f32(dir + 8, zero);
+                                }
                             }
                         }
                         8 => {
-                            // observed 0x93B40..0x93BAC: the owner's matrix
-                            // translation minus the owner vector, scaled by
-                            // record float 1.
+                            // observed 0x80293B40..0x80293BAC: unless the
+                            // owner's +0x114 classifies as 1, its matrix (0x288)
+                            // translation (0xE0) less +0x114..+0x11C, times
+                            // float 1.
                             let owner = platform::read_u32(this + 0x20) as usize;
-                            let classify = crate::platform::guest_fn!(FN_802DF3B4, fn(f64) -> i32);
-                            if classify(read_f32(owner + 0x114) as f64) != 1 {
-                                let mut matrix = crate::platform::GuestLocal::new( [zero; 12]);
-                                platform::in_frame(0x8028_9070, || fn_80289070(owner, matrix.as_mut_ptr() as usize));
-                                let translation = [matrix[3], matrix[7], matrix[11]];
-                                let vector = [
-                                    read_f32(owner + 0x114),
-                                    read_f32(owner + 0x118),
-                                    read_f32(owner + 0x11c),
-                                ];
-                                let scale = read_f32(record.as_ptr() as usize + 4);
-                                *direction = [
-                                    (translation[0] - vector[0]) * scale,
-                                    (translation[1] - vector[1]) * scale,
-                                    (translation[2] - vector[2]) * scale,
-                                ];
+                            let classify = crate::platform::guest_fn!(FN_802DF3B4, fn(u32, f64) -> i32);
+                            if classify(owner as u32, read_f32(owner + 0x114) as f64) != 1 {
+                                let owner = platform::read_u32(this + 0x20) as usize;
+                                platform::in_frame(0x8028_9070, || fn_80289070(owner, sp + 0x288));
+                                put(sp + 0xe0, [read_f32(sp + 0x294), read_f32(sp + 0x2a4), read_f32(sp + 0x2b4)]);
+                                let owner = platform::read_u32(this + 0x20) as usize;
+                                let t = get(sp + 0xe0);
+                                let o = get(owner + 0x114);
+                                let scale = read_f32(record + 4);
+                                put(dir, [
+                                    (t[0] - o[0]) * scale,
+                                    (t[1] - o[1]) * scale,
+                                    (t[2] - o[2]) * scale,
+                                ]);
                             }
-                        }
-                        _ => {
-                            // observed 0x9340C: builders above 8 jump to the
-                            // shared tail with the previous tangent.
-                        }
-                    }
-
-                    // observed 0x93BB0..0x93C1C: the record's first byte
-                    // selects the rotation applied to the tangent.
-                    let record_tag = record[0];
-                    if record_tag == 1 {
-                        call3(
-                            FN_801C1160,
-                            rotation_concatenated.as_ptr() as u32,
-                            direction.as_mut_ptr() as u32,
-                            direction.as_mut_ptr() as u32,
-                        );
-                    } else if record_tag == 0 {
-                        call3(
-                            FN_801C1160,
-                            rotation_context_inverse.as_ptr() as u32,
-                            direction.as_mut_ptr() as u32,
-                            direction.as_mut_ptr() as u32,
-                        );
-                    } else if record_tag == 3 {
-                        direction[0] *= third;
-                        direction[1] *= third;
-                        direction[2] *= third;
-                        call3(
-                            FN_801C1160,
-                            rotation_context_inverse.as_ptr() as u32,
-                            direction.as_mut_ptr() as u32,
-                            direction.as_mut_ptr() as u32,
-                        );
-                    }
-
-                    // observed 0x93C20..0x93C7C: the record's second byte
-                    // accumulates the tangent into one axis.
-                    match record[1] {
-                        0 => {
-                            axis_c[0] += direction[0];
-                            axis_c[1] += direction[1];
-                            axis_c[2] += direction[2];
-                        }
-                        1 => {
-                            axis_b[0] += direction[0];
-                            axis_b[1] += direction[1];
-                            axis_b[2] += direction[2];
                         }
                         _ => {}
                     }
-                }
-                _ => {
-                    // observed: kind 1 and any unknown sampler fall straight
-                    // back to the key advance.
-                }
-            }
 
-            key_index += 1;
-        }
+                    // observed 0x80293BB0..0x80293C1C: record tag 1 turns the
+                    // tangent by 0x2E0, tag 0 by 0x370, tag 3 scales it by f21
+                    // first.
+                    match platform::read_u8(record) {
+                        1 => {
+                            call3(FN_801C1160, (sp + 0x2e0) as u32, dir as u32, dir as u32);
+                        }
+                        0 => {
+                            call3(FN_801C1160, (sp + 0x370) as u32, dir as u32, dir as u32);
+                        }
+                        3 => {
+                            scale_dir(rows);
+                            call3(FN_801C1160, (sp + 0x370) as u32, dir as u32, dir as u32);
+                        }
+                        _ => {}
+                    }
 
-        // observed 0x93D38..0x9408C: only a kind-2 key arms the trace.
-        if trace != 0 {
-            // observed 0x93D40..0x93DD0: the trace record is at
-            // `state_pointer`, its copy is `payload_copy`, and `0xA4`/`0xD4`
-            // are the velocity/direction scratch triples.
-            let mut velocity = crate::platform::GuestLocal::new( axis_b);
-            let mut trace_direction = crate::platform::GuestLocal::new( [
-                read_f32(node + 0xa0) + axis_c[0],
-                read_f32(node + 0xa4) + axis_c[1],
-                read_f32(node + 0xa8) + axis_c[2],
-            ]);
-            let mut hit = crate::platform::GuestLocal::<u8>::new( 0u8);
-            let result = platform::in_frame(0x8029_1100, || fn_80291100(
-                node,
-                payload_copy.as_ptr() as usize,
-                state_pointer,
-                gate as usize,
-                ambient.as_ptr() as usize,
-                inverse_context.as_ptr() as usize,
-                node + 0xac,
-                velocity.as_mut_ptr() as usize,
-                trace_direction.as_mut_ptr() as usize,
-                (hit.as_mut_ptr() as *mut u8) as usize,
-            ));
-
-            if *hit == 0 {
-                // observed 0x93DE0..0x93E34: retire the node.
-                if platform::read_u32(node + 0x0c) == 1 {
-                    let pending = platform::read_u16(this + 0x50);
-                    platform::write_u16(this + 0x50, pending.wrapping_sub(1));
-                    let vtable = platform::read_u32(node + 0x1c) as usize;
-                    let release = crate::platform::guest_fn!(platform::read_u32(vtable + 0x0c) as usize, fn(u32));
-                    release(node as u32);
-                    platform::write_u32(node + 0x0c, 2);
-                    if platform::read_u32(node + 0x10) != 0 {
-                        let finish = crate::platform::guest_fn!(platform::read_u32(vtable + 0x08) as usize, fn(u32));
-                        finish(node as u32);
+                    // observed 0x80293C20..0x80293C7C: record byte 1 adds it
+                    // to 0x110 (0) or 0x104 (1).
+                    let sum = match platform::read_u8(record + 1) {
+                        0 => sp + 0x110,
+                        1 => sp + 0x104,
+                        _ => 0,
+                    };
+                    if sum != 0 {
+                        let s = get(sum);
+                        let v = get(dir);
+                        put(sum, [s[0] + v[0], s[1] + v[1], s[2] + v[2]]);
                     }
                 }
-                node = next_node;
+                _ => {}
+            }
+        }
+
+        if trace {
+            // observed 0x80293D40..0x80293DD0: 0xD4 = +0xA0..+0xA8 + 0x110,
+            // 0xA4 = 0x104; the hit byte 0x10 is cleared and the ninth and
+            // tenth arguments go on the stack (0x8 = 0xD4, 0xC = 0x10).
+            copy_words(sp + 0xd4, node + 0xa0, 3);
+            let a = get(sp + 0xd4);
+            let s = get(sp + 0x110);
+            put(sp + 0xd4, [a[0] + s[0], a[1] + s[1], a[2] + s[2]]);
+            copy_words(sp + 0xa4, sp + 0x104, 3);
+            platform::write_u8(sp + 0x10, 0);
+            platform::write_u32(sp + 0x08, (sp + 0xd4) as u32);
+            platform::write_u32(sp + 0x0c, (sp + 0x10) as u32);
+            let gate = platform::read_u32(sp + 0x4a0) as usize;
+            let traced = platform::in_frame(0x8029_1100, || fn_80291100(
+                node,
+                payload,
+                state,
+                gate,
+                sp + 0x400,
+                sp + 0x430,
+                sp + 0x134,
+                sp + 0xa4,
+                sp + 0xd4,
+                sp + 0x10,
+            ));
+
+            // observed 0x80293DD4..0x80293E34: a set hit byte retires the node.
+            if platform::read_u8(sp + 0x10) != 0 {
+                retire(node);
+                node = next;
                 continue;
             }
 
-            // observed 0x93E38..0x93EBC: the hit flag also reports a point;
-            // when it is set the node position advances by the trace
-            // direction and the two axis vectors.
-            if result != 0 {
-                let d4 = trace_direction[0];
-                let d8 = trace_direction[1];
-                let dc = trace_direction[2];
-                write_f32(node + 0xa0, d4);
-                write_f32(node + 0xa4, d8);
-                write_f32(node + 0xa8, dc);
-                let ac = read_f32(node + 0xac);
-                let b0 = read_f32(node + 0xb0);
-                let b4 = read_f32(node + 0xb4);
-                write_f32(node + 0xac, ac + axis_b[0] * dc + d4 * dc);
-                write_f32(node + 0xb0, b0 + axis_b[1] * dc + d8 * dc);
-                write_f32(node + 0xb4, b4 + axis_b[2] * dc + dc * dc);
+            // observed 0x80293E38..0x80293EBC: the traced point becomes
+            // +0xA0..+0xA8, and +0xAC..+0xB4 += (0x104 + it) * +0xC4.
+            if traced != 0 {
+                let d = get(sp + 0xd4);
+                put(node + 0xa0, d);
+                let v = get(sp + 0x104);
+                let base = [
+                    read_f32(node + 0xac) + v[0] * read_f32(node + 0xc4),
+                    read_f32(node + 0xb0) + v[1] * read_f32(node + 0xc4),
+                    read_f32(node + 0xb4) + v[2] * read_f32(node + 0xc4),
+                ];
+                write_f32(node + 0xac, base[0] + d[0] * read_f32(node + 0xc4));
+                write_f32(node + 0xb0, base[1] + d[1] * read_f32(node + 0xc4));
+                write_f32(node + 0xb4, base[2] + d[2] * read_f32(node + 0xc4));
             }
 
-            // observed 0x93EC0..0x94120: when the record's `+0x48` bit 0 is
-            // set, rebuild the record transform, apply it to the node, and
-            // wrap the three local angles back into `[-1, 1]`.
-            if platform::read_u8(state_pointer + 0x48) & 1 != 0 {
-                let mut local = crate::platform::GuestLocal::new( [zero; 12]);
-                call1(FN_801C04D0, local.as_mut_ptr() as u32);
-                call3(
-                    FN_802965B0,
-                    local.as_mut_ptr() as u32,
-                    (state_pointer + 0x4c) as u32,
-                    local.as_mut_ptr() as u32,
-                );
-                let mut rotation = crate::platform::GuestLocal::new( [zero; 12]);
-                fn_802963b0(
-                    read_f32(state_pointer + 0x58),
-                    read_f32(state_pointer + 0x5c),
-                    read_f32(state_pointer + 0x60),
-                    rotation.as_mut_ptr() as usize,
-                );
-                call3(
-                    FN_801C0540,
-                    rotation.as_ptr() as u32,
-                    local.as_ptr() as u32,
-                    local.as_mut_ptr() as u32,
-                );
+            // observed 0x80293EC0..0x80294088: record bit 0 rebuilds its
+            // transform (0x258) and wraps +0xAC..+0xB4, as seen through its
+            // inverse (0xBC), back into [-1, 1].
+            if platform::read_u8(state + 0x48) & 1 != 0 {
+                call1(FN_801C04D0, (sp + 0x258) as u32);
+                call3(FN_802965B0, (sp + 0x258) as u32, (state + 0x4c) as u32, (sp + 0x258) as u32);
+                let angles = get(state + 0x58);
+                platform::in_frame(0x8029_63B0, || fn_802963b0(angles[0], angles[1], angles[2], sp + 0x228));
+                call3(FN_801C0540, (sp + 0x228) as u32, (sp + 0x258) as u32, (sp + 0x258) as u32);
+                let offset = get(state + 0x64);
                 call_f32x3_2(
                     FN_801C0C10,
-                    read_f32(state_pointer + 0x64),
-                    read_f32(state_pointer + 0x68),
-                    read_f32(state_pointer + 0x6c),
-                    local.as_mut_ptr() as u32,
-                    local.as_mut_ptr() as u32,
+                    offset[0],
+                    offset[1],
+                    offset[2],
+                    (sp + 0x258) as u32,
+                    (sp + 0x258) as u32,
                 );
-                if platform::read_u8(state_pointer + 0x48) & 2 != 0 {
-                    call_f32x3_2(
-                        FN_801C0C10,
-                        ambient[3],
-                        ambient[7],
-                        ambient[11],
-                        local.as_mut_ptr() as u32,
-                        local.as_mut_ptr() as u32,
-                    );
+                if platform::read_u8(state + 0x48) & 2 != 0 {
+                    let t = [read_f32(sp + 0x40c), read_f32(sp + 0x41c), read_f32(sp + 0x42c)];
+                    put(sp + 0xc8, t);
+                    call_f32x3_2(FN_801C0C10, t[0], t[1], t[2], (sp + 0x258) as u32, (sp + 0x258) as u32);
                 }
-                call3(
-                    FN_801C0540,
-                    inverse_context.as_ptr() as u32,
-                    local.as_ptr() as u32,
-                    local.as_mut_ptr() as u32,
-                );
-                let mut inverse = crate::platform::GuestLocal::new( [zero; 12]);
-                call2(
-                    FN_801C07A0,
-                    local.as_ptr() as u32,
-                    inverse.as_mut_ptr() as u32,
-                );
-                let mut angles = crate::platform::GuestLocal::new( [zero; 3]);
-                call3(
-                    FN_801C1160,
-                    inverse.as_ptr() as u32,
-                    (node + 0xac) as u32,
-                    angles.as_mut_ptr() as u32,
-                );
+                call3(FN_801C0540, (sp + 0x430) as u32, (sp + 0x258) as u32, (sp + 0x258) as u32);
+                call2(FN_801C07A0, (sp + 0x258) as u32, (sp + 0x1f8) as u32);
+                call3(FN_801C1160, (sp + 0x1f8) as u32, (node + 0xac) as u32, (sp + 0xbc) as u32);
 
                 let fmod = crate::platform::guest_fn!(FN_802E8614, fn(f64, f64) -> f64);
                 let mut changed = false;
-                let mut wrapped = crate::platform::GuestLocal::new( [zero; 3]);
-                index = 0;
+                let mut index = 0usize;
                 while index < 3 {
-                    let value = angles[index];
+                    let at = sp + 0xbc + index * 4;
+                    let value = read_f32(at);
                     if value > one {
-                        wrapped[index] = fmod((one + value) as f64, 2.0) as f32 - one;
+                        let rest = fmod((one + value) as f64, wrap) as f32;
+                        write_f32(at, rest - one);
                         changed = true;
                     } else if value < minus_one {
-                        wrapped[index] = fmod((value - one) as f64, 2.0) as f32 + one;
+                        let rest = fmod((value - one) as f64, wrap) as f32;
+                        write_f32(at, one + rest);
                         changed = true;
-                    } else {
-                        wrapped[index] = value;
                     }
                     index += 1;
                 }
                 if changed {
-                    call3(
-                        FN_801C1160,
-                        local.as_ptr() as u32,
-                        wrapped.as_ptr() as u32,
-                        (node + 0xac) as u32,
-                    );
+                    call3(FN_801C1160, (sp + 0x258) as u32, (sp + 0xbc) as u32, (node + 0xac) as u32);
                 }
             }
         } else {
-            // observed 0x9408C..0x9411C: without a trace the node position
-            // still advances by the two axis accumulators.
-            write_f32(node + 0xa0, read_f32(node + 0xa0) + axis_c[0]);
-            write_f32(node + 0xa4, read_f32(node + 0xa4) + axis_c[1]);
-            write_f32(node + 0xa8, read_f32(node + 0xa8) + axis_c[2]);
-            let a0 = read_f32(node + 0xa0);
-            let a1 = read_f32(node + 0xa4);
-            let a2 = read_f32(node + 0xa8);
-            let radius = read_f32(node + 0xc4);
-            let ac = read_f32(node + 0xac);
-            let b0 = read_f32(node + 0xb0);
-            let b4 = read_f32(node + 0xb4);
-            write_f32(node + 0xac, ac + axis_b[0] * ac + a0 * a0);
-            write_f32(node + 0xb0, b0 + axis_b[1] * b0 + a1 * radius);
-            write_f32(node + 0xb4, b4 + axis_b[2] * b4 + a2 * radius);
+            // observed 0x8029408C..0x8029411C: +0xA0..+0xA8 += 0x110, then
+            // +0xAC..+0xB4 += (0x104 + the new +0xA0..+0xA8) * +0xC4.
+            let a = get(node + 0xa0);
+            let s = get(sp + 0x110);
+            put(node + 0xa0, [a[0] + s[0], a[1] + s[1], a[2] + s[2]]);
+            let v = get(sp + 0x104);
+            let base = [
+                read_f32(node + 0xac) + v[0] * read_f32(node + 0xc4),
+                read_f32(node + 0xb0) + v[1] * read_f32(node + 0xc4),
+                read_f32(node + 0xb4) + v[2] * read_f32(node + 0xc4),
+            ];
+            let a = get(node + 0xa0);
+            write_f32(node + 0xac, base[0] + a[0] * read_f32(node + 0xc4));
+            write_f32(node + 0xb0, base[1] + a[1] * read_f32(node + 0xc4));
+            write_f32(node + 0xb4, base[2] + a[2] * read_f32(node + 0xc4));
         }
 
-        // observed 0x94120..0x94134: bump the node counter and advance.
-        let counter = platform::read_u16(node + 0xdc);
-        platform::write_u16(node + 0xdc, counter + 1);
-        node = next_node;
+        // observed 0x80294120..0x8029412C: one more step, then the next node.
+        platform::write_u16(node + 0xdc, platform::read_u16(node + 0xdc).wrapping_add(1));
+        node = next;
     }
 
-    // observed 0x94138..0x9416C: refresh the cached list position and call the
-    // scene's `+0x4C` completion callback with the first node.
+    // observed 0x80294138..0x8029416C: refresh the cached position and call
+    // the render object's `+0x4C` callback with the first node.
     let cached = call2(FN_80229010, (this + 0x38) as u32, 0);
     platform::write_u32(this + 0x54, cached);
     let render = platform::read_u32(platform::read_u32(this + 0x20) as usize + 0xbc) as usize;
     let finish = platform::read_u32(render + 0x4c) as usize;
     if finish != 0 {
         let call = crate::platform::guest_fn!(finish, fn(u32, u32, u32));
-        call(this as u32, (this + 0x38) as u32, first_node as u32);
+        call(this as u32, (this + 0x38) as u32, platform::read_u32(sp + 0x4a8));
     }
 }
 
@@ -32008,9 +32245,11 @@ pub unsafe fn fn_80292c90(this: usize) {
 /// emits the strip for `samples + 1` vertex pairs.
 ///
 /// The emit step is `0x801C5570(GX_TRIANGLESTRIP = 0x98, 0, 2*n + 2)` followed
-/// by `n + 1` vertex pairs. Every vertex writes three floats; with bit 0 of
-/// `flags` set it also writes the pair `(sample / n, n)`. Bit 5 of `flags`
-/// swaps the two vertices of every pair.
+/// by `n + 1` vertex pairs, one vertex from the previous outer step's record
+/// (the `t = 0` record first) and one from this step's. A vertex is
+/// `(P1*ramp[s].0 + P2*ramp[s].1) + P0` of its record; with bit 0 of `flags`
+/// set it is followed by `(sample / n, record+0x24)`. Bit 4 (`0x10`) of
+/// `flags` puts the previous record's vertex first.
 ///
 /// # Original
 /// - Ghidra: `FUN_802a71d0` at `0x802A71D0` (2748 bytes)
@@ -32026,11 +32265,11 @@ pub unsafe fn fn_80292c90(this: usize) {
 ///   skips it.
 /// * `first`, `second`, `third` (`r6`, `r7`, `r8`) - the three 0x28-byte
 ///   control records.
-/// * `flags` (`r9`) - bit 0 emits the `(u, v)` texture pair, bit 5 mirrors the
-///   vertex order of each pair.
+/// * `flags` (`r9`) - bit 0 emits the `(u, v)` texture pair, bit 4 (`0x10`)
+///   puts the previous record's vertex of each pair first.
 /// * `ramp` (`r10`) - array of two-float entries; the loop loads one entry per
-///   sample (`lfs f6,0(r3)` / `lfs f5,4(r3)` at `0x802A7928`) and never reads
-///   the values again.
+///   sample (`lfs f6,0(r3)` / `lfs f5,4(r3)` at `0x802A7928`) as the weights
+///   of each record's second and third vectors.
 ///
 /// # Returns
 /// Nothing; `r3` is restored from the stack by the `0x802DCD8C` epilogue.
@@ -32048,14 +32287,10 @@ pub unsafe fn fn_80292c90(this: usize) {
 /// # Confidence
 /// medium - the guard, both loop bounds, the `2*n + 2` GXBegin count, the two
 /// `fres` reciprocals, the three quadratic weights, the texture pair and every
-/// FIFO store are literal in the raw stream. `// partial:` the vertical edge
-/// offsets at `0x802A7928..0x802A7A88` are the two scalars in `ps5[0]` and
-/// `ps6[0]`; this body never writes `ps5`/`ps6` (nor `ps1`, `ps3`, `ps9`,
-/// `ps10`, `ps11`, `ps27`, `ps28`), and none of the nine call sites
-/// (`0x802A8C70`, `0x802A8CC8`, `0x802A8FC0`, `0x802A9038`, `0x802A907C`,
-/// `0x802A93B4`, `0x802A9474`, `0x802A95CC`, `0x802A9600`) sets them, so the
-/// two edge points keep the blended record's first vector. See
-/// `docs/COVERAGE_WAVE125_GX_BAND.md`.
+/// FIFO store are literal in the raw stream; the vertex weights at
+/// `0x802A7928..0x802A7A88` are `f5`/`f6`, loaded from the ramp entry at
+/// `0x802A7928`/`0x802A7938`. The paired-single stack spills are not
+/// reproduced.
 #[allow(clippy::too_many_arguments)]
 pub unsafe fn fn_802a71d0(
     _scene: usize,
@@ -32074,7 +32309,7 @@ pub unsafe fn fn_802a71d0(
 
     // observed 0x802A7224..0x802A729C: `sdata2` with `r2 = 0x80433080`;
     // `r2-0x4058` = 0.0, `r2-0x4048` = 0.5, `r2-0x4044` = -1.0. The 0.0 word
-    // only feeds the prologue's dead `0.5 + 0.0` pair.
+    // is the `t` of the prologue's first record.
     let half = read_f32(0x8042_F038);
     let minus_one = read_f32(0x8042_F03C);
 
@@ -32089,14 +32324,32 @@ pub unsafe fn fn_802a71d0(
     let inv_count = refine(count as f32);
     let inv_samples = refine(samples as f32);
 
-    // observed 0x802A76A0: `stfs f3,724(r1)` keeps `(float)samples`, the second
-    // texture coordinate.
-    let uv_v = samples as f32;
-
     // observed 0x802A74DC/0x802A74E8: `rlwinm r15,r9,0,31,31` (bit 0) and
-    // `rlwinm r0,r9,0,27,27` (bit 5).
+    // `rlwinm r0,r9,0,27,27` (mask `0x10`): set, the previous record's vertex
+    // of each pair goes first (0x802A7904); clear, the new one (0x802A7A90).
     let emit_uv = flags & 1 != 0;
-    let mirrored = flags & 0x20 != 0;
+    let old_first = flags & 0x10 != 0;
+
+    // observed 0x802A7564..0x802A78F0 (and the prologue's `t = 0` copy at
+    // 0x802A7224..0x802A74D0, stored at `r1+0x288`): `w2 = 0.5*t*t`,
+    // `w0 = 0.5 + (w2 - t)`, `w1 = 0.5 + (-1.0*t*t + t)`; every record word is
+    // `(first*w0 + second*w1) + third*w2` (`ps_muls0`/`ps_add`).
+    let blend = |t: f32| {
+        let t2 = t * t;
+        let w2 = half * t2;
+        let w0 = half + (w2 - t);
+        let w1 = half + (minus_one * t2 + t);
+        let mut record = [0f32; 10];
+        let mut k = 0usize;
+        while k < 10 {
+            record[k] = w0 * read_f32(first + k * 4)
+                + w1 * read_f32(second + k * 4)
+                + w2 * read_f32(third + k * 4);
+            k += 1;
+        }
+        record
+    };
+    let mut old = blend(read_f32(0x8042_F028));
 
     // observed 0x802A74D8..0x802A74E4: `2 * r5 + 2`, truncated to 16 bits before
     // the `GXBegin` call.
@@ -32106,45 +32359,11 @@ pub unsafe fn fn_802a71d0(
     // the `cmp`/`bc 4,1` pair loops while it is `<= count`.
     let mut index = 1u32;
     while index <= count {
-        // observed 0x802A7564: `t = (float)index * f28`.
+        // observed 0x802A7564: `t = (float)index * f28`; 0x802A7588..0x802A75B4
+        // build the weights (see `blend`). The previous record moves to
+        // `r1+0x2B0` and the new one is stored at `r1+0x288`.
         let t = index as f32 * inv_count;
-        let t2 = t * t;
-
-        // observed 0x802A7588..0x802A75B4:
-        //   f10 = 0.5*t*t, f0 = -1.0*t*t, f1 = f10 - t, f0 = f0 + t,
-        //   f9 = 0.5 + f1, f8 = 0.5 + f0.
-        let f10 = half * t2;
-        let f0 = minus_one * t2;
-        let f1 = f10 - t;
-        let f0 = f0 + t;
-        let w0 = half + f1; // 0.5*t*t - t + 0.5
-        let w1 = half + f0; // -t*t + t + 0.5
-        let w2 = f10; // 0.5*t*t
-
-        // inferred: 0x802A7248..0x802A78F0 loads all three records' vectors and
-        // adds weight-scaled copies; the blend is reproduced word by word over
-        // the 0x28-byte record.
-        let mut record = [0f32; 10];
-        let mut k = 0usize;
-        while k < 10 {
-            record[k] = w0 * read_f32(first + k * 4)
-                + w1 * read_f32(second + k * 4)
-                + w2 * read_f32(third + k * 4);
-            k += 1;
-        }
-
-        // partial: 0x802A7928..0x802A7A88 mixes the record's three vectors with
-        // the scalars carried in `ps5[0]`/`ps6[0]` (lane 0 of two paired-single
-        // registers this body never writes). Without those two weights the two
-        // edge points collapse onto the record's first vector.
-        let mut edge_first = [0f32; 3];
-        let mut edge_second = [0f32; 3];
-        k = 0;
-        while k < 3 {
-            edge_first[k] = record[k];
-            edge_second[k] = record[k];
-            k += 1;
-        }
+        let record = blend(t);
 
         // observed 0x802A7718/0x802A773C/0x802A7780/0x802A78F4:
         // GXBegin(GX_TRIANGLESTRIP, 0, 2 * samples + 2).
@@ -32156,41 +32375,37 @@ pub unsafe fn fn_802a71d0(
             let last = samples as u32;
             let mut sample = 0u32;
             while sample <= last {
-                // observed 0x802A7928/0x802A7938: two ramp floats loaded and
-                // left unused. They are read here so the walk is faithful.
-                let _ramp0 = read_f32(ramp + sample as usize * 8);
-                let _ramp1 = read_f32(ramp + sample as usize * 8 + 4);
+                // observed 0x802A7928/0x802A7938: `lfs f5,4(r3)` and
+                // `lfs f6,0(r3)`, this sample's two ramp weights.
+                let ramp0 = read_f32(ramp + sample as usize * 8);
+                let ramp1 = read_f32(ramp + sample as usize * 8 + 4);
 
                 // observed 0x802A79C8..0x802A79CC: `sample * (1 / samples)`.
                 let u = sample as f32 * inv_samples;
-                let (va, vb) = if mirrored {
-                    (&edge_second, &edge_first)
-                } else {
-                    (&edge_first, &edge_second)
-                };
+                let pair = if old_first { [&old, &record] } else { [&record, &old] };
 
-                // observed 0x802A79A0..0x802A79B0 (and the three mirrored
-                // blocks): three FIFO floats per vertex.
-                write_f32(GX_FIFO, va[0]);
-                write_f32(GX_FIFO, va[1]);
-                write_f32(GX_FIFO, va[2]);
-                if emit_uv {
-                    // observed 0x802A79D0..0x802A79D4.
-                    write_f32(GX_FIFO, u);
-                    write_f32(GX_FIFO, uv_v);
-                }
-
-                write_f32(GX_FIFO, vb[0]);
-                write_f32(GX_FIFO, vb[1]);
-                write_f32(GX_FIFO, vb[2]);
-                if emit_uv {
-                    write_f32(GX_FIFO, u);
-                    write_f32(GX_FIFO, uv_v);
+                // observed 0x802A7930..0x802A79B0 (and the three other
+                // blocks): each vertex is `(P1*ramp0 + P2*ramp1) + P0` of its
+                // record, then (bit 0) `u` and the record's `+0x24` scalar.
+                for rec in pair {
+                    let mut k = 0usize;
+                    while k < 3 {
+                        write_f32(GX_FIFO, (rec[3 + k] * ramp0 + rec[6 + k] * ramp1) + rec[k]);
+                        k += 1;
+                    }
+                    if emit_uv {
+                        write_f32(GX_FIFO, u);
+                        write_f32(GX_FIFO, rec[9]);
+                    }
                 }
 
                 sample += 1;
             }
         }
+
+        // observed 0x802A7538..0x802A7590: this record is the next
+        // iteration's previous one.
+        old = record;
 
         // observed 0x802A7C18..0x802A7C20.
         index += 1;

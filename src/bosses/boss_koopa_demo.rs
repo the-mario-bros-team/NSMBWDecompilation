@@ -672,7 +672,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
         let mut found = false;
         let mut index = 0u32;
         while index < 4 {
-            if platform::read_u8(0x8042_9CA8) & (1 << (index & 0xFF)) != 0 {
+            if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
                 let actor = platform::call1(0x8005_F900, index) as usize;
                 if limit < platform::read_f32(actor + 0xAC) {
                     found = true;
@@ -685,7 +685,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
         if flag {
             let mut slot_index = 0u32;
             while slot_index < 4 {
-                if platform::read_u8(0x8042_9CA8) & (1 << (slot_index & 0xFF)) != 0 {
+                if platform::read_u8(0x8042_9CA8) & ((1u64 << ((slot_index & 0xFF) & 63)) as u8) != 0 {
                     let actor = platform::call1(0x8005_F900, slot_index) as usize;
                     let target = limit - 0.25 * f32_of_obj(0x800E_7E30, moving); // observed: 0x807C8B18
                     let height = platform::read_f32(actor + 0xAC);
@@ -712,7 +712,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
 
             let mut index = 0u32;
             while index < 4 {
-                if platform::read_u8(0x8042_9CA8) & (1 << (index & 0xFF)) != 0 {
+                if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
                     let actor = platform::call1(0x8005_F900, index) as usize;
                     abi_call2!(0x8005_6C70, actor, 0x73);
                     let count = platform::read_u32(this + 0x9CD0) as usize;
@@ -937,7 +937,7 @@ pub unsafe fn fn_8065f090(this: usize) {
 
     let mut index = 0u32;
     while index < 4 {
-        if platform::read_u8(0x8042_9CA8) & (1 << (index & 0xFF)) != 0 {
+        if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
             let actor = platform::call1(0x8005_F900, index) as usize;
             if platform::read_u32(actor + 0x10D4) & 1 != 0
                 && platform::read_u32(actor + 0x10D8) & 2 == 0
@@ -965,7 +965,7 @@ pub unsafe fn fn_8065f090(this: usize) {
     let mut all_alive = true;
     let mut probe = 0u32;
     while probe < 4 {
-        if platform::read_u8(0x8042_9CA8) & (1 << (probe & 0xFF)) != 0 {
+        if platform::read_u8(0x8042_9CA8) & ((1u64 << ((probe & 0xFF) & 63)) as u8) != 0 {
             let actor = platform::call1(0x8005_F900, probe) as usize;
             if abi_call2!(0x8004_DB40, actor, 4) == 0 {
                 all_alive = false;
@@ -1175,7 +1175,7 @@ pub unsafe fn fn_80661070(this: usize) {
         let mut ready = true;
         let mut index = 0u32;
         while index < 4 {
-            if platform::read_u8(0x8042_9CA8) & (1 << (index & 0xFF)) != 0 {
+            if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
                 let actor = platform::call1(0x8005_F900, index) as usize;
                 if abi_call2!(0x8004_DB40, actor, 4) == 0 {
                     ready = false;
@@ -1200,7 +1200,7 @@ pub unsafe fn fn_80661070(this: usize) {
 
             let mut index = 0u32;
             while index < 4 {
-                if platform::read_u8(0x8042_9CA8) & (1 << (index & 0xFF)) != 0 {
+                if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
                     let actor = platform::call1(0x8005_F900, index) as usize;
                     if platform::read_u32(actor + 0x10D4) & 1 != 0
                         && platform::read_u32(actor + 0x10D8) & 2 == 0
@@ -1280,7 +1280,7 @@ pub unsafe fn fn_80661070(this: usize) {
                 platform::write_u32(platform::read_u32(0x8042_9F10) as usize + 0x15C, 2);
                 let mut index = 0u32;
                 while index < 4 {
-                    if platform::read_u8(0x8042_9CA8) & (1 << (index & 0xFF)) != 0 {
+                    if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
                         let player = platform::call1(0x8005_F900, index) as usize;
                         abi_call2!(0x8005_6CB0, player, 0x5F);
                     }
@@ -1307,7 +1307,7 @@ pub unsafe fn fn_80661070(this: usize) {
                 let mut active = 0u32;
                 let mut slot = 0u32;
                 while slot < 4 {
-                    if platform::read_u8(0x8042_9CA8) & (1 << (slot & 0xFF)) != 0 {
+                    if platform::read_u8(0x8042_9CA8) & ((1u64 << ((slot & 0xFF) & 63)) as u8) != 0 {
                         let actor = platform::call1(0x8005_F900, slot) as usize;
                         // observed: zig-zag (`xor`/`subf.` at 0x806615B8, `bne` =
                         // odd): `-k` for even `k` (`neg`), `k+1` for odd.
@@ -1448,7 +1448,7 @@ pub unsafe fn fn_80661070(this: usize) {
             let mut active = 0u32;
             let mut slot = 0u32;
             while slot < 4 {
-                if platform::read_u8(0x8042_9CA8) & (1 << (slot & 0xFF)) != 0 {
+                if platform::read_u8(0x8042_9CA8) & ((1u64 << ((slot & 0xFF) & 63)) as u8) != 0 {
                     let player = platform::call1(0x8005_F900, slot) as usize;
                     // observed: the ladder at 0x807E73F0 is [-24, 24, -48, 48]
                     let offset = platform::read_f32(crate::platform::rel(0x807E_73F0) + active as usize * 4);
@@ -1513,7 +1513,7 @@ pub unsafe fn fn_80661070(this: usize) {
             if !done {
                 let mut index = 0u32;
                 while index < 4 {
-                    if platform::read_u8(0x8042_9CA8) & (1 << (index & 0xFF)) != 0 {
+                    if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
                         let player = platform::call1(0x8005_F900, index) as usize;
                         abi_call2!(0x8005_6C70, player, 0xC0);
                         let slot =
@@ -1530,7 +1530,7 @@ pub unsafe fn fn_80661070(this: usize) {
         17 => {
             let mut index = 0u32;
             while index < 4 {
-                if platform::read_u8(0x8042_9CA8) & (1 << (index & 0xFF)) != 0 {
+                if platform::read_u8(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u8) != 0 {
                     let player = platform::call1(0x8005_F900, index) as usize;
                     // observed: byte gate at 0x807E7408
                     if platform::read_u8(crate::platform::rel(0x807E_7408)) == 0 {

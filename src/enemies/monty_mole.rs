@@ -1744,7 +1744,7 @@ pub unsafe fn fn_80a37cb0(this: usize) -> i32 {
         if player == 0 {
             continue;
         }
-        if mask & (1u32 << (slot & 0xFF)) == 0 {
+        if mask & ((1u64 << ((slot & 0xFF) & 63)) as u32) == 0 {
             continue;
         }
 

@@ -957,11 +957,12 @@ pub unsafe fn fn_80716b60(this: usize) {
 ///
 /// # Confidence
 /// high - the size, the guard and the call are literal.
-pub unsafe fn fn_80715810() {
+pub unsafe fn fn_80715810() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x7C8);
     if object != 0 {
         platform::in_frame(crate::platform::rel(0x8071_5840u32), || fn_80715840(object as usize));
     }
+    object as usize // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Destroys a registered object and optionally frees its storage.

@@ -861,7 +861,8 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
         return;
     }
     let owner_fn = platform::read_u32(platform::read_u32(this + 0x394) as usize + 0x28) as usize;
-    let owner = call0_ret_u32(owner_fn) as usize;
+    // observed: `lwzu r12,0x394(r3)`: r3 = this + 0x394 at the `bctrl`.
+    let owner = call1(owner_fn, (this + 0x394) as u32) as usize;
     let owner_test = platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize;
     let matched = call2(owner_test, owner as u32, crate::platform::rel(BURST_STATE_FIRST));
     if matched != 0

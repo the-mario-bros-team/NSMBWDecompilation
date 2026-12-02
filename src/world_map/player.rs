@@ -616,8 +616,10 @@ pub unsafe fn fn_80795c40(this: usize) {
     let player = platform::read_u32(this + 0x1D0) as usize;
     let character = platform::read_u8(player + 0x152) as usize;
     let record = 0x8031_D3C0 + character * 0xC;
-    call_f64x4(
-        0x800F_6810,
+    // observed 0x80795C58..0x80795C7C: r3 is still `this`
+    // (`dWmDemoActor_c::CalcShadow(float, float, float, float)`).
+    crate::platform::guest_fn!(0x800F_6810usize, fn(u32, f64, f64, f64, f64))(
+        this as u32,
         platform::read_f32(0x8031_D44C) as f64,
         platform::read_f32(record) as f64,
         platform::read_f32(record + 4) as f64,
@@ -1403,7 +1405,7 @@ pub unsafe fn fn_8079e4e0(this: usize) {
             platform::read_u8(player + 0x151) as u32,
             platform::read_u8(player + 0x152) as u32
         );
-        vmethod0(this + 0x60, 0x68);
+        actor_method0(this, 0x68);
     }
 }
 
@@ -5658,15 +5660,20 @@ pub unsafe fn fn_8079f040(this: usize) -> u32 {
 /// # Confidence
 /// medium - every offset, the `extsh` sign extension and the two flag words are
 /// literal. The divisors are the `r9` register, which the prologue sets to zero
-/// (`li r9,0`) and also stores to `+0x24C`; PowerPC `divw` by zero yields zero,
-/// so the three steps are zero. `checked_div(...).unwrap_or(0)` reproduces that
-/// without panicking. The body at `0x80797120` later uses `+0x24C` as the
+/// (`li r9,0`) and also stores to `+0x24C`; PowerPC `divw` by zero yields -1
+/// for a negative dividend and 0 otherwise (the emulator's rule), so each step
+/// is `0xFFFF` or `0`, by the sign of the `extsh`'d difference. The body at `0x80797120` later uses `+0x24C` as the
 /// countdown, and the four `sth` stores into the local frame are dead and
 /// dropped.
 pub unsafe fn fn_807970a0(this: usize) {
     // observed: `li r9,0`; `divw rX,rX,r9` is the zero-divisor step computation.
+    // The dividend is `extsh` of the difference; `divw` by zero gives -1 for a
+    // negative dividend and 0 otherwise.
     let divisor = 0i32;
-    let step = |delta: i32| delta.checked_div(divisor).unwrap_or(0) as u16;
+    let step = |delta: i32| {
+        let delta = delta as i16 as i32;
+        delta.checked_div(divisor).unwrap_or(if delta < 0 { -1 } else { 0 }) as u16
+    };
 
     let dx = platform::read_u16(this + 0x1D8) as i16 as i32
         - platform::read_u16(this + 0x106) as i16 as i32;

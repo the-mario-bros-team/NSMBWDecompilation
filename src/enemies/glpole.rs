@@ -637,13 +637,15 @@ pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
     );
     let bucket = platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || fn_80a67f40(actor, target, player, 0xFFFF));
     if found != 0xFFFF_FFFF {
-        if platform::read_u8(actor + 0xAAD) & (1u8 << player) != 0 {
-            let bits = platform::read_u8(actor + 0xAAD) | (1u8 << found);
+        // `slw` in 32 bits with a six-bit count, then the byte: counts of 8
+        // and up (and 32..63) leave no bit in the byte.
+        if platform::read_u8(actor + 0xAAD) & ((1u64 << (player & 63)) as u8) != 0 {
+            let bits = platform::read_u8(actor + 0xAAD) | ((1u64 << (found & 63)) as u8);
             platform::write_u8(actor + 0xAAD, bits);
         }
         let sub_target = call1(W124_FN_8005FB90, found) as usize;
         platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || fn_80a67f40(actor, sub_target, found & 0xFF, bucket));
-        let bits = platform::read_u8(actor + 0xAAC) | (1u8 << found);
+        let bits = platform::read_u8(actor + 0xAAC) | ((1u64 << (found & 63)) as u8);
         platform::write_u8(actor + 0xAAC, bits);
     }
 }

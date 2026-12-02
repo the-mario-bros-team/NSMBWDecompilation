@@ -4001,7 +4001,8 @@ pub unsafe fn fn_80a85520(actor: usize) {
 /// receiver stays the actor because the tail call does not reload `r3`.
 pub unsafe fn fn_80a85590(actor: usize) {
     let holder = platform::read_u32(actor + 0x544) as usize;
-    let _ = call1(platform::read_u32(holder + 0x1C) as usize, actor as u32);
+    // observed: `lwzu r12,0x544(r3)`: r3 = actor + 0x544 at the `bctr`.
+    let _ = call1(platform::read_u32(holder + 0x1C) as usize, (actor + 0x544) as u32);
 }
 
 /// Clears the `+0xDFB` latch and switches to the item's landing/idle state.

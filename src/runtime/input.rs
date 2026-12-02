@@ -8090,8 +8090,9 @@ pub unsafe fn fn_801f6ac0(pool: u32, block_size: u32, count: u32, arena: usize) 
         platform::write_u32(block, next as u32);
         platform::write_u8(block + 4, owner);
         platform::write_u8(block + 5, GKI_BUF_FREE_TAG);
+        // observed 0x801F6C8C..0x801F6CA0: bytes 4, 5 and 6 only; byte 7 is
+        // left as it was.
         platform::write_u8(block + 6, 0);
-        platform::write_u8(block + 7, 0);
         platform::write_u32(block + aligned as usize + 8, GKI_BUF_MAGIC);
         tail = block;
         block = next;
@@ -8372,10 +8373,13 @@ pub unsafe fn fn_801f7240(buffer: usize) {
             platform::in_frame(0x801F_8760, || fn_801f8760());
             let pool = platform::read_u8(buffer - 4) as u32;
             let record = gki_pool_offset(pool);
-            if platform::read_u32(GKI_POOL_TAIL + record) == 0 {
+            // observed 0x801F7354..0x801F736C: a non-empty pool links the block
+            // through its old tail block's first word.
+            let tail = platform::read_u32(GKI_POOL_TAIL + record);
+            if tail == 0 {
                 platform::write_u32(GKI_POOL_HEAD + record, block as u32);
             } else {
-                platform::write_u32(GKI_POOL_TAIL + record, block as u32);
+                platform::write_u32(tail as usize, block as u32);
             }
             platform::write_u32(GKI_POOL_TAIL + record, block as u32);
             platform::write_u32(block, 0);
@@ -19355,7 +19359,9 @@ pub unsafe fn fn_801f8e80(length: i16) -> u32 {
     let adjusted = length
         .wrapping_sub(8)
         .wrapping_sub(platform::read_u16(HID_LENGTH_BIAS) as i16);
-    platform::call1(HID_REPORT_DISPATCH, adjusted as i32 as u32);
+    // r3 is the length zero-extended (`rlwinm r3,r0,0,16,31`); r4 is the
+    // receive block (`addi r4,r4,-8792` = 0x803CDDA8) at 0x801F8E90.
+    platform::call2(HID_REPORT_DISPATCH, adjusted as u16 as u32, HID_RX_BLOCK as u32);
     0
 }
 

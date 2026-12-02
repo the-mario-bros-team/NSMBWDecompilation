@@ -127,7 +127,8 @@ pub unsafe fn fn_8001f800(this: usize) {
         let slot = platform::read_u32(this + 0xC + index * 4) as usize;
         if slot != 0 {
             let probe = vtable_method(slot, 0x60, 0x280);
-            if call0_r(probe) != 0 {
+            // observed: r3 = the slot's object at the `bctrl`.
+            if platform::call1(probe, p32(slot)) != 0 {
                 platform::write_u32(this + 8, platform::read_u32(SDA_BASE - 0x5480));
                 platform::write_u8(this, 1);
             }

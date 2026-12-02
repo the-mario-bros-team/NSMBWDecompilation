@@ -42,7 +42,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - allocation size, container arguments and offsets are explicit; the
 /// class label comes from the adjacent `daEnCliffChikuwa_c` state table.
-pub unsafe fn alloc_cliff_chikuwa_actor() {
+pub unsafe fn alloc_cliff_chikuwa_actor() -> usize {
     let base = call1(FN_801628C0, 0x9A60) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
@@ -101,6 +101,7 @@ pub unsafe fn alloc_cliff_chikuwa_actor() {
         );
         platform::write_u32(base + 0x9A4C, 0);
     }
+    base // r3: the new actor, or 0 (`mr r3,r28`)
 }
 
 

@@ -36,11 +36,12 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the allocation and call are explicit; Ghidra drops the `r3`
 /// argument, which is restored here from the callee's body.
-pub unsafe fn fn_807205d0() {
+pub unsafe fn fn_807205d0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x398) as usize;
     if actor != 0 {
         // observed: the C prints `FUN_80720630()` with no arguments, but the
         // callee's body uses its first argument as the newly allocated object.
         abi_call1!(crate::platform::rel(0x8072_0630), actor);
     }
+    actor // r3: the new actor (the constructor returns it), or 0
 }

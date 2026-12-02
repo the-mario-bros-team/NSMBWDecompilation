@@ -85,11 +85,12 @@ pub unsafe fn fn_807429c0(actor: usize) -> usize {
 /// # Confidence
 /// high - the size, the null test and the constructor call are literal (the
 /// constructor's argument is dropped by Ghidra and is the new object).
-pub unsafe fn fn_80742980() {
+pub unsafe fn fn_80742980() -> usize {
     let object = abi_call1!(0x8016_28C0, 0xAA0) as usize;
     if object != 0 {
         platform::in_frame(crate::platform::rel(0x8074_29C0u32), || fn_807429c0(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Returns the static class record `0x80377A04`.

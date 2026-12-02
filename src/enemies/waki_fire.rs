@@ -161,7 +161,7 @@ pub unsafe fn fn_807479e0(actor: usize) -> u32 {
     loop {
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player != 0
-            && (platform::read_u32(0x8042_9CA8) & (1u32 << (index & 0xFF))) != 0
+            && (platform::read_u32(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0
             && fn_80747a80(actor, player + 0xAC) == 0
         {
             return 0;

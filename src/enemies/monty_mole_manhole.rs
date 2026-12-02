@@ -1542,7 +1542,7 @@ pub unsafe fn fn_80abdf80(actor: usize) -> i32 {
     while slot < 4 {
         let player = call1(W120_FN_8005F900, slot) as usize;
         if player != 0
-            && (platform::read_u32(W120_DAT_80429CA8) & (1u32 << (slot & 0xFF))) != 0
+            && (platform::read_u32(W120_DAT_80429CA8) & ((1u64 << ((slot & 0xFF) & 63)) as u32)) != 0
         {
             let dx = read_f32(player + 0xAC) - read_f32(actor + 0xAC);
             let in_front = if platform::read_u8(actor + 0x348) == 0 {

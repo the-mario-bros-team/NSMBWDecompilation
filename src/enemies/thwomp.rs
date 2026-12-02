@@ -231,8 +231,10 @@ pub unsafe fn fn_80a539c0(actor: usize) {
 pub unsafe fn fn_80a53bd0(actor: usize) {
     if platform::read_u8(actor + 0x5DC) == 0 {
         let variant = platform::read_u32(actor + 0x5D0) as usize;
-        if w90_call2_f64x2(
-            FN_800978C0,
+        // observed 0x80A53C08..0x80A53C1C: r3 is still the actor
+        // (`dEn_c::Area_XY_check(float, float)`).
+        if crate::platform::guest_fn!(FN_800978C0, fn(u32, f64, f64) -> u32)(
+            actor as u32,
             read_f32(crate::platform::rel(W91_DAT_80B2CDF0) + variant * 4) as f64,
             read_f32(crate::platform::rel(W91_DAT_80B2CDF8)) as f64,
         ) != 0

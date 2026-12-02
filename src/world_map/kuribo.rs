@@ -322,7 +322,11 @@ pub unsafe fn fn_80792520(this: usize) {
 /// medium - the guard, id, string and store are literal; the role of
 /// `0x800F7CA0` (animation rate) is inferred from its single float argument.
 pub unsafe fn fn_807923f0(this: usize) {
-    let _ = f32_of_f32(0x800F_7CA0, platform::read_f32(crate::platform::rel(0x807C_FEA8)));
+    // observed 0x80792408..0x8079240C: r3 is still `this`.
+    crate::platform::guest_fn!(0x800F_7CA0usize, fn(u32, f32))(
+        this as u32,
+        platform::read_f32(crate::platform::rel(0x807C_FEA8)),
+    );
     if platform::read_i32(this + 0x6E0) < 0 {
         let handle = abi_call6!(
             0x8010_3410,

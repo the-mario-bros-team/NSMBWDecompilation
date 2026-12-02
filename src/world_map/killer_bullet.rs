@@ -136,7 +136,8 @@ pub unsafe fn fn_80768a80(actor: usize) {
 pub unsafe fn fn_80768cf0(actor: usize) -> u32 {
     let state = platform::read_u32(actor + 0x1B0);
     if (state != 0 && state != 1) || platform::read_u32(actor + 4) >> 16 == 1 {
-        vmethod0(platform::read_u32(actor + 0x1A4) as usize, 0x14);
+        // observed: `lwzu r12,0x1a4(r3)`: the object is embedded at `+0x1A4`.
+        vmethod0(actor + 0x1A4, 0x14);
         abi_call2!(0x800F_6920, actor, 1);
     }
     1

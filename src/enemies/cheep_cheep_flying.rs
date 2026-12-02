@@ -81,13 +81,13 @@ pub unsafe fn fn_80b0f800(this: usize) {
         let surface = read_f32(stage + 0x8FEC4);
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(W130_DAT_80B31FB0)) + surface);
         let vtable = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_604() as usize;
-        let _ = call4_f64(
+        // observed: `lwzu r12,0x604(r3)`: r3 = this + 0x604, then r4 = this +
+        // 0x5F8, r5 = r6 = 0 and f1 = surface.
+        let slot_b0 = crate::platform::guest_fn!(
             platform::read_u32(vtable + 0xB0) as usize,
-            surface as f64,
-            (this + 0x5F8) as u32,
-            0,
-            0,
+            fn(u32, f64, u32, u32, u32) -> u32
         );
+        let _ = slot_b0((this + 0x604) as u32, surface as f64, (this + 0x5F8) as u32, 0, 0);
     }
 
     call1(W130_FN_8006CDE0, this as u32);

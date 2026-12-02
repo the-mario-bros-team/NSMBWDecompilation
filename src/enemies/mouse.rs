@@ -1089,7 +1089,7 @@ pub unsafe fn fn_80acaed0(this: usize) -> u32 {
 /// # Confidence
 /// high - the mask, the walk and the byte test are literal.
 pub unsafe fn fn_80acb430(this: usize, slot: usize) -> u32 {
-    if (platform::read_u32(this + 0x274) & (0x15u32 << (slot as u32 & 0xFF))) != 0 {
+    if (platform::read_u32(this + 0x274) & ((0x15u64 << ((slot as u32 & 0xFF) & 63)) as u32)) != 0 {
         return 1;
     }
     let mut node = platform::read_u32(this + 0x5C4 + slot * 4);

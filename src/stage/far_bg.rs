@@ -2266,14 +2266,13 @@ pub unsafe fn fn_80119240(this: usize) {
 /// writable for twelve floats.
 ///
 /// # Confidence
-/// low - the scan (including the `9` class test), the cell arithmetic, the
-/// branch on `+0x5F0`, the size-class guard and every printed operand are
-/// literal. Four `0x801C0BD0` sites drop all three float arguments in the
-/// export (`FUN_801c0bd0(param_1 + 0x5fc)` and the two `auStack_*` sites);
-/// they are reconstructed as the all-zero translation used for identity
-/// builds elsewhere in this module (for example [`fn_8011f1d0`]), but the
-/// export alone cannot confirm the dropped operands. The four calls are
-/// therefore the only unverified part of the body.
+/// high - the scan (including the `9` class test), the cell arithmetic, the
+/// branch on `+0x5F0`, the size-class guard and every operand are literal.
+/// The `0x801C0BD0` sites the export prints without floats were checked
+/// against the listing (2026-12-01): `+0x5FC` gets `(p0, p1, p2)` of the
+/// `r1+0x8C` probe (adjusted in the long chain), the two others `(-p0, -p1,
+/// -p2)` and `(p0, p1, p2)` (`(0, p1, p2)` in the short chain), exactly as
+/// below.
 pub unsafe fn fn_801194a0(this: usize) {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let grid = crate::game::layouts::DaFarBG::at(this as usize).unk_3b8() as usize;
@@ -2298,8 +2297,11 @@ pub unsafe fn fn_801194a0(this: usize) {
     let cell_y = (read_f32(cell + 4) as f64 + crate::game::layouts::DaFarBG::at(this as usize).unk_484() as f64) as f32;
     let size = crate::platform::in_frame(0x8011_A1A0, || fn_8011a1a0(this));
 
-    let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
-    crate::platform::in_frame(0x8011_A100, || fn_8011a100(probe.as_mut_ptr() as usize, this as u32));
+    // observed: `addi r3,r1,0x8C` / `bl 0x8011A100`: the original's own slot.
+    // The address is taken here, in this body's frame, not inside `in_frame`.
+    let mut probe = crate::platform::GuestLocal::at_frame_unwritten(0x8C, [0f32; 3]);
+    let probe_at = probe.as_mut_ptr() as usize;
+    crate::platform::in_frame(0x8011_A100, || fn_8011a100(probe_at, this as u32));
     let depth = read_f32(scene + 0x44) as f64;
 
     let mut buffer = crate::platform::GuestLocal::new( [0f32; 12]);

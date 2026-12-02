@@ -877,7 +877,10 @@ pub unsafe fn fn_80766df0(actor: usize) {
                 }
                 2 => {
                     platform::write_u32(actor + 0x270, 3);
-                    let step = (yaw / platform::read_i32(actor + 0x2D0)) as i16;
+                    // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
+                    let step = yaw
+                        .checked_div(platform::read_i32(actor + 0x2D0))
+                        .unwrap_or(if yaw < 0 { -1 } else { 0 }) as i16;
                     platform::write_u16(actor + 0x2CC, (-step) as u16);
                 }
                 3 => {

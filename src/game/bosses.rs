@@ -1174,18 +1174,6 @@ pub(crate) unsafe fn call_i16_ff(addr: usize, a: f64, b: f64) -> i16 {
     f(a, b)
 }
 
-/// Calls vtable slot `slot` with no arguments and keeps the `f64` in `f1`.
-///
-/// # Safety
-/// `vtable_object` must hold a readable vtable pointer and the slot must be a
-/// valid code address whose prototype returns `f64`.
-pub(crate) unsafe fn vcall_f64_ret(vtable_object: usize, slot: usize) -> f64 {
-    let vtable = platform::read_u32(vtable_object) as usize;
-    let function = platform::read_u32(vtable + slot) as usize;
-    let f = crate::platform::guest_fn!(function, fn() -> f64);
-    f()
-}
-
 // ---------------------------------------------------------------------------
 // Wave 6: boss constructors, damage entries, castle aim/fire handlers
 // (0x80C07870..0x80C4A940)

@@ -736,6 +736,9 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<GameFrame, Str
     let mut click = None;
     let mut click_buttons = 0u16;
     let mut gameplay = crate::gameplay::Gameplay::default();
+    // `NSMBW_POWER_UP=<0..7>` (scripted coverage runs): give player 1 that power-up once a course
+    // or the map is up, as the Settings window's Power-Up does (0 small .. 6 ice, 7 the Star).
+    gameplay.pending = std::env::var("NSMBW_POWER_UP").ok().and_then(|v| v.trim().parse().ok()).filter(|&p: &u8| p <= 7);
     // Skipping the opening cutscene and the hint movies with any button, a
     // click or a tap: a player's game (not a scripted one unless asked, nor
     // a net game).

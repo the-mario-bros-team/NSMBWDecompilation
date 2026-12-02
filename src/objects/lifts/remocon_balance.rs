@@ -773,10 +773,9 @@ pub unsafe fn fn_806cfd00(actor: usize) {
         let entity = platform::read_u32(entry + 4) as usize;
         let status = platform::read_u8(entity + 0x38C) as i8;
         if status == 1 || status == 2 {
-            let sub_object = platform::read_u32(entity + 0x60) as usize;
-            // observed: the C drops the receiver of the virtual call; the
-            // sub-object at +0x60 is the only candidate.
-            let index = platform::read_u8(vmethod0(sub_object, 0x6C) as usize) as i8;
+            // observed: `lwz r12,0x60(r3)` with r3 = the entity: its own
+            // virtual `+0x6C` (vtable at `+0x60`), receiver the entity.
+            let index = platform::read_u8(actor_method0(entity, 0x6C) as usize) as i8;
             if index != -1 {
                 let index = index as usize;
                 if index < slots.len() {

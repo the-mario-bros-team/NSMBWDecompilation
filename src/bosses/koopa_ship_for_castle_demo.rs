@@ -716,11 +716,12 @@ pub unsafe fn fn_806bf670() -> u32 {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_806bf630() {
+pub unsafe fn fn_806bf630() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x948) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x806B_F680), object);
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Copies the `Position_Jr` bone of the ship model into `+0x910`.

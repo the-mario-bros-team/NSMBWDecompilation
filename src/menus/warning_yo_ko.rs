@@ -275,7 +275,8 @@ pub unsafe fn fn_8001aa90(this: usize) {
     if platform::read_u8(this + 0x1E5) != 0 {
         let scene_vtable = platform::read_u32(this + 0x19C) as usize;
         let detach_scene = platform::read_u32(scene_vtable + 0x10) as usize;
-        platform::call1(detach_scene, p32(this));
+        // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
+        platform::call1(detach_scene, p32(this + 0x19C));
 
         platform::call1(FN_800C9560, p32(this + 4));
 

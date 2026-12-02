@@ -150,7 +150,7 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
             if platform::read_u8(crate::platform::rel(0x80C6_1CFC)) != 0 {
                 let mut port = 0u32;
                 while port < 4 {
-                    if platform::read_u32(0x8042_9CA8) & (1u32 << (port & 0xFF)) != 0 {
+                    if platform::read_u32(0x8042_9CA8) & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
                         let other = platform::call1(0x8005_F900, port) as usize;
                         let mut p0 = crate::platform::GuestLocal::new( [0f32; 2]);
                         let mut p1 = crate::platform::GuestLocal::new( [0f32; 2]);
@@ -975,7 +975,7 @@ pub unsafe fn fn_80c23b60(manager: usize) -> u32 {
 
     let mut port: u32 = 0;
     while (port as i32) < 4 {
-        if platform::read_u32(0x8042_9CA8) & (1u32 << (port & 0xFF)) != 0 {
+        if platform::read_u32(0x8042_9CA8) & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
             let other = platform::call1(0x8005_F900, port) as usize;
             let delta = (platform::read_f32(other + 0xAC)
                 - platform::read_f32(manager + 0xAC)) as f64;
@@ -1912,7 +1912,7 @@ pub unsafe fn fn_80c23cd0(actor: usize) -> u32 {
     let mut best_offset = threshold;
     let mut index = 0u32;
     loop {
-        if platform::read_u32(0x8042_9CA8) & (1u32 << (index & 0xFF)) != 0 {
+        if platform::read_u32(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u32) != 0 {
             let player = platform::call1(0x8005_F900, index) as usize;
             let offset =
                 (platform::read_f32(player + 0xAC) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x()) as f64;

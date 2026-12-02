@@ -107,14 +107,19 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
     if abi_call3!(0x800C_E450, window, 2, other) == 0 {
         abi_call4!(0x800B_BC10, menu, 2, other, record.as_mut_ptr() as u32);
         let shifted = record[1] as i32 + span as i32 / 2;
-        shifted - (shifted / span as i32) * span as i32
+        // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
+        let quotient = shifted
+            .checked_div(span as i32)
+            .unwrap_or(if shifted < 0 { -1 } else { 0 });
+        shifted.wrapping_sub(quotient.wrapping_mul(span as i32))
     } else {
         abi_call4!(0x800B_BC10, menu, 2, other, record.as_mut_ptr() as u32);
         let half = abi_call1!(0x800B_2EE0, span / 2) as i32;
         let sum = record[1] as i32 + half;
         // observed: this branch divides the sum unsigned while the first
         // branch divides signed, exactly as the export shows.
-        sum - (((sum as u32) / span) * span) as i32
+        // `divwu` by zero gives 0 (no trap).
+        sum.wrapping_sub(((sum as u32).checked_div(span).unwrap_or(0).wrapping_mul(span)) as i32)
     }
 }
 

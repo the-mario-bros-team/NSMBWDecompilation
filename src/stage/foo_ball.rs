@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// is a state name whose text was not recovered.
 pub unsafe fn fn_80688990(actor: usize) {
     if platform::read_u32(actor + 0x570) != 0 {
-        vmethod1(actor, 0xD4, crate::platform::rel(0x8082_A9B0));
+        actor_method1(actor, 0xD4, crate::platform::rel(0x8082_A9B0));
         vmethod0(actor + 0x394, 0x1C);
     }
 }
@@ -94,7 +94,7 @@ pub unsafe fn fn_80688a40(actor: usize) {
             platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_99DC)));
         }
     } else {
-        vmethod1(actor, 0xD4, crate::platform::rel(0x8082_A9F0));
+        actor_method1(actor, 0xD4, crate::platform::rel(0x8082_A9F0));
     }
 }
 
@@ -132,7 +132,7 @@ pub unsafe fn fn_80688d50(actor: usize) {
     platform::write_u16(actor + 0x104, platform::read_u16(actor + 0x104).wrapping_add(0x400));
 
     if platform::read_f32(actor + 0xB0) <= platform::read_f32(actor + 0x578) {
-        vmethod1(actor, 0xD4, crate::platform::rel(0x8082_AA70));
+        actor_method1(actor, 0xD4, crate::platform::rel(0x8082_AA70));
     }
 }
 
@@ -162,7 +162,7 @@ pub unsafe fn fn_80688d50(actor: usize) {
 /// medium - the stores and constants are literal; the export prints the `+0x98`
 /// dispatch without its receiver, which is `param_1` in `r3`.
 pub unsafe fn fn_80688f80(actor: usize) {
-    vmethod0(actor, 0x98);
+    actor_method0(actor, 0x98);
 
     platform::write_u32(actor + 0xF4, platform::read_u32(crate::platform::rel(0x807C_9998)));
     platform::write_u32(actor + 0xF8, platform::read_u32(crate::platform::rel(0x807C_99FC)));
@@ -346,7 +346,7 @@ pub unsafe fn fn_80688ba0(this: usize) {
         let cosine_old = f32_of_f32(0x8023_7C40, old_angle as f32 * inverse256);
         let cosine_new = f32_of_f32(0x8023_7C40, new_angle as f32 * inverse256);
         if cosine_new <= zero && zero < cosine_old {
-            vmethod1(this, 0xD4, crate::platform::rel(0x8082_AA30));
+            actor_method1(this, 0xD4, crate::platform::rel(0x8082_AA30));
         }
     }
 }
@@ -412,7 +412,7 @@ pub unsafe fn fn_80688e10(this: usize) {
         let cosine_old = f32_of_f32(0x8023_7C40, old_angle as f32 * inverse256);
         let cosine_new = f32_of_f32(0x8023_7C40, new_angle as f32 * inverse256);
         if cosine_new <= zero && zero < cosine_old {
-            vmethod1(this, 0xD4, crate::platform::rel(0x8082_A9B0));
+            actor_method1(this, 0xD4, crate::platform::rel(0x8082_A9B0));
         }
     }
 }

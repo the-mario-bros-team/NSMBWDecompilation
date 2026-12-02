@@ -1384,11 +1384,12 @@ pub unsafe fn fn_8015bea0() -> u32 {
 /// # Confidence
 /// high - the allocation size, the null guard and the constructor call are
 /// literal.
-pub unsafe fn fn_8015b930() {
+pub unsafe fn fn_8015b930() -> usize {
     let object = platform::call1(0x8016_28C0, 0x110) as usize;
     if object != 0 {
         dsc_boot_construct(object);
     }
+    object // r3: the new scene (the constructor returns it), or 0
 }
 
 // ---------------------------------------------------------------------------

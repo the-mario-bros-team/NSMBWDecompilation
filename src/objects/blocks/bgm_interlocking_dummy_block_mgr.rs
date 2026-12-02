@@ -278,11 +278,12 @@ pub unsafe fn fn_80650980(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the size and call are literal, but Ghidra drops the constructor's
 /// `this`; it is restored from the allocation, as in [`fn_80601d50`].
-pub unsafe fn fn_806501a0() {
+pub unsafe fn fn_806501a0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x400) as usize;
     if object != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8065_01D0u32), || fn_806501d0(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Destroys one object and optionally frees it, without the interface teardown.

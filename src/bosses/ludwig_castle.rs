@@ -310,7 +310,8 @@ pub unsafe fn fn_80c0b9e0(actor: usize) {
 /// read from `0x80C57490`.
 pub unsafe fn fn_80c0bea0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
-    let divisor = int_to_double(platform::read_u32(crate::platform::rel(0x80C5_B8A8)), read_f64(crate::platform::rel(0x80C5_7490)));
+    // observed: `lha r4,0x70(r4)` - a signed halfword at 0x80C5B8A8, not a word.
+    let divisor = int_to_double(read_i16(crate::platform::rel(0x80C5_B8A8)) as i32 as u32, read_f64(crate::platform::rel(0x80C5_7490)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7474))));
     crate::game::layouts::DBaseActor::at(actor as usize).set_accel(crate::game::layouts::DBaseActor::at(actor as usize).speed().x().abs() / divisor as f32);
 }
@@ -386,7 +387,9 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
             // unknown: the export prints no argument for slot `+0x280`; the
             // receiver is the second object by convention.
             vcall1(second + 0x60, 0x280, second as u32);
-            speed += platform::read_f32(crate::platform::rel(0x80C5_7478)); // 256.0
+            // observed: +0x11AC is reloaded after the two calls.
+            speed = platform::read_f32(actor + 0x11AC)
+                + platform::read_f32(crate::platform::rel(0x80C5_7478)); // 256.0
             platform::write_f32(actor + 0x11AC, speed);
         }
 

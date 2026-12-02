@@ -396,9 +396,9 @@ pub unsafe fn fn_8070da40(owner: usize) {
         abi_call1!(0x8009_55F0, owner);
         if platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner)) {
             if platform::read_u8(owner + 0x6EC) == 0 {
-                vmethod1(owner + 0x60, 0xD4, crate::platform::rel(0x8082_F5F0));
+                actor_method1(owner, 0xD4, crate::platform::rel(0x8082_F5F0));
             } else {
-                vmethod1(owner + 0x60, 0xD4, crate::platform::rel(0x8082_F6B0));
+                actor_method1(owner, 0xD4, crate::platform::rel(0x8082_F6B0));
             }
         }
     }
@@ -553,7 +553,7 @@ pub unsafe fn fn_8070e1b0(owner: usize) {
     // observed: the C's `(-value | value) < 0` test is the sign bit of the
     // helper's result.
     if (scaled as i32) < 0 {
-        vmethod1(owner + 0x60, 0xD4, crate::platform::rel(0x8082_F5B0));
+        actor_method1(owner, 0xD4, crate::platform::rel(0x8082_F5B0));
     } else {
         abi_call2!(0x8016_A1A0, owner + 0x544, 0);
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
@@ -1111,7 +1111,7 @@ pub unsafe fn fn_8070d790(this: usize) {
 /// # Confidence
 /// high - every call, branch-free store and constant is explicit; the class
 /// identity is `// unknown:`.
-pub unsafe fn fn_8070b0a0() {
+pub unsafe fn fn_8070b0a0() -> usize {
     // observed: 0x802DCD74 is a compiler save/restore helper; omitted.
     // unknown: 0x801628C0 is the shared heap allocator used by this family.
     let object = abi_call1!(0x8016_28C0, 0xB18) as usize;
@@ -1203,6 +1203,7 @@ pub unsafe fn fn_8070b0a0() {
         platform::write_u32(object + 0x9E8, 0x8031_0ED8);
     }
     // observed: 0x802DCDC0 is a compiler save/restore thunk; omitted.
+    object // r3: the new actor, or 0 (`mr r3,r29`)
 }
 
 /// Loads `g3d/wanwan_boss_iggy.brres` and its body parts.

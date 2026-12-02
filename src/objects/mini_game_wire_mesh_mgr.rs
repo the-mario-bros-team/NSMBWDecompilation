@@ -81,11 +81,12 @@ use crate::game::bases::*;
 /// `main.elf`, and the `state == 0` entry at `0x807CEE4C` decodes to
 /// `{0, -1, 0x80762C50}`, which is consistent with that guard.
 
-pub unsafe fn fn_806fc9c0() {
+pub unsafe fn fn_806fc9c0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         // unknown: 0x806FCA20 installs vtable 0x80803330 and registers the
         // global 0x8082F078; it is still untranslated, so it stays address-only.
         abi_call1!(crate::platform::rel(0x806F_CA20), object);
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }

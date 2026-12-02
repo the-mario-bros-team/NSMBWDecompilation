@@ -1,0 +1,28 @@
+# Boot -> title -> file select -> Free Mode (Free-for-All), two players, the first course.
+# For rust-sweep.ps1 -Scenes `fresh` scenes (sweep-scenes.patch), or by hand:
+#   nsmbw-port --unpaced --headless --press-file <this> --frames 8000
+# UNTESTED. Strap screen and title as scripts/to-map.press (600:a, 1550:2, file select up by 2600).
+# The rest is read from the code, not seen:
+# - File select (dFileSelect_c, fn_80616590): files 0..2 in a row, Free Mode (3) and Coin Battle (4)
+#   under them; screen-down from file 1 goes to Free Mode, screen-right from Free Mode to Coin Battle.
+#   The remote is held sideways as in to-map.press (physical down walks right), so screen-down is the
+#   physical `left` button and screen-right the physical `down` button.
+# - Then dNumberOfPeopleChange_c (players join: NowEntrantRecruit), the character cards, and
+#   dMultiCourseSelect_c (world, then course); 2 confirms each. The 2-taps every 150 frames below are
+#   spread so a screen that takes longer still gets one; a stray one on a later screen only confirms
+#   its default (world 1, course 1).
+600:a
+1550:2
+2450:left
+2600:2
+# player 2's remote switches on at its first press, then it joins
+p2:2900:2
+p2:3200:2
+3500:2 3650:2 3800:2 3950:2 4100:2 4250:2 4400:2 4550:2 4700:2 4850:2 5000:2
+p2:3650:2 p2:3950:2 p2:4250:2
+# in the course: both hold right (physical down) and run (1), hopping (2)
+5600:down+1:1500 p2:5600:down+1:1500
+5620:2:20 5700:2:20 5780:2:20 5860:2:20 5940:2:20 6020:2:20 6100:2:20 6180:2:20 6260:2:20 6340:2:20 6420:2:20 6500:2:20 6580:2:20 6660:2:20
+p2:5650:2:20 p2:5730:2:20 p2:5810:2:20 p2:5890:2:20 p2:5970:2:20 p2:6050:2:20 p2:6130:2:20 p2:6210:2:20 p2:6290:2:20 p2:6370:2:20
+# pause (plus) and leave: Free Mode's pause menu can exit to the course select
+7200:plus 7300:left 7360:2 7500:2

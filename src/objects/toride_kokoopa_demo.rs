@@ -71,9 +71,11 @@ pub unsafe fn fn_80743f50() -> usize {
 /// the callee is the shipped `0x802DCBFC` dispatcher.
 
 pub unsafe fn fn_80744010(actor: usize) -> i32 {
-    let table: [i16; 7] = [0x11, 0x2D, 0x2D, 0x2D, 0x2D, 0x28, 0x2D];
-    // observed: no bounds check in the export.
-    table[platform::read_i32(actor + 0x3E0) as usize] as i32
+    // observed: the seven halfwords are stored at `r1+8` and `lhax` reads
+    // `r1 + 8 + index * 2` with no bounds check.
+    let table = crate::platform::GuestLocal::at_frame(8, [0x11u16, 0x2D, 0x2D, 0x2D, 0x2D, 0x28, 0x2D]);
+    let index = platform::read_u32(actor + 0x3E0);
+    platform::read_u16((table.as_ptr() as u32).wrapping_add(index << 1) as usize) as i16 as i32
 }
 
 /// Destroys one registered state object owned by the chikuwa-block actor.

@@ -380,7 +380,7 @@ pub unsafe fn fn_806cc480(actor: usize) -> u32 {
             let rider = abi_call1!(0x8012_DBE0, object);
             count += if rider != 0 { 2 } else { 1 };
         } else if kind == 2 {
-            let name = vmethod0(object + 0x60, 0x6C) as usize;
+            let name = actor_method0(object, 0x6C) as usize;
             let slot = platform::read_u8(name) as i8 as i32;
             if (slot as u32) < 4 {
                 count += 1;

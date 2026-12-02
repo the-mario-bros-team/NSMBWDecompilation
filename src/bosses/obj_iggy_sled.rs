@@ -246,10 +246,12 @@ pub unsafe fn fn_8070a4b0(owner: usize) {
     let centre_x = platform::read_f32(owner + 0x6A0);
     let centre_y = platform::read_f32(owner + 0x6A4);
     let method = ptr_at(ptr_at(owner + 0x6AC) + 0x0C);
-    let set_bounds = crate::platform::guest_fn!(method, fn(f32, f32, f32, f32));
+    let set_bounds = crate::platform::guest_fn!(method, fn(u32, f32, f32, f32, f32));
     // observed: the four arguments are a min/max rectangle in the interface's
-    // own plane; the margins come from three `.sdata` floats.
+    // own plane; the margins come from three `.sdata` floats. r3 is the
+    // embedded interface itself (`lwzu r12,0x6ac(r3)`).
     set_bounds(
+        (owner + 0x6AC) as u32,
         half_width + centre_x,
         centre_y - top_margin,
         centre_x - half_width,
@@ -535,7 +537,9 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
     // observed: `local_30[4]`, `local_20` and `local_1c` are contiguous, so the
     // C's six possible indices cover the pairs (x0,x1) and (x2,x3) plus their
     // two midpoints.
-    let mut samples = [0f32; 6];
+    // observed: they sit at `r1+0x30` and `lfsx f1,r5,r0` reads
+    // `r1 + 0x30 + (+0x6F0) * 4` with no bounds check.
+    let mut samples = crate::platform::GuestLocal::at_frame(0x30, [0f32; 6]);
     samples[0] = platform::read_f32(owner + 0x6C0);
     samples[1] =
         (platform::read_f32(owner + 0x6C0) + platform::read_f32(owner + 0x6C4)) * sample_scale;
@@ -559,11 +563,12 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
         platform::write_u32(owner + 0x6F4, 1);
     }
 
-    let index = platform::read_i32(owner + 0x6F0) as usize;
+    let index = platform::read_u32(owner + 0x6F0);
+    let sample = platform::read_f32((samples.as_ptr() as u32).wrapping_add(index << 2) as usize);
     let mut target = crate::platform::GuestLocal::new( [0f32; 3]);
     call_f32x2_u32x2(
         ptr_at(ptr_at(owner + 0x6AC) + 0x18),
-        samples[index],
+        sample,
         crate::game::layouts::DBaseActor::at(owner as usize).pos().z(),
         target.as_mut_ptr() as u32,
         (owner + 0x6AC) as u32,
@@ -817,11 +822,12 @@ pub unsafe fn fn_8070af20(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_80709e90() {
+pub unsafe fn fn_80709e90() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x828) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8070_9EC0), object);
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Forwards both register arguments to the interface embedded at

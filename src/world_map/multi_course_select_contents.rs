@@ -276,7 +276,8 @@ pub unsafe fn fn_80630620(this: usize, index: i32) {
 /// The pane/label id, or `0x2F` for the two special courses in mode `8`.
 ///
 /// # Side effects
-/// None; one table read.
+/// Clears bit 0 of the `+0x274` pane's `+0xBB` flags and sets it on the
+/// `+0x278` pane; one table read.
 ///
 /// # Safety
 /// `this` must be a live screen.
@@ -285,6 +286,10 @@ pub unsafe fn fn_80630620(this: usize, index: i32) {
 /// medium - the arithmetic and the table base are literal; the table's exact
 /// label meaning is `// unknown:`.
 pub unsafe fn fn_80630660(this: usize, index: i32) -> u32 {
+    // observed 0x80630660..0x80630688: before any test, the `+0x274` pane is
+    // hidden and the `+0x278` pane shown (bit 0 of `+0xBB`).
+    pane_selected(platform::read_u32(this + 0x274) as usize, false);
+    pane_selected(platform::read_u32(this + 0x278) as usize, true);
     if (index as u32).wrapping_sub(0x17) < 2 && platform::read_i32(this + 0x29C) == 8 {
         return 0x2F;
     }

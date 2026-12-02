@@ -810,7 +810,8 @@ pub unsafe fn fn_800269b0(this: usize) -> usize {
     while probes != 0 {
         let child = platform::read_u32(object + 0x30) as usize;
         let test = vtable_method(object, 0x30, 0xC);
-        if call0_r(test) != 0 {
+        // observed: r3 = the child (`lwz r3,0x30(r3)`) at the `bctrl`.
+        if platform::call1(test, p32(child)) != 0 {
             return object;
         }
         object = child;

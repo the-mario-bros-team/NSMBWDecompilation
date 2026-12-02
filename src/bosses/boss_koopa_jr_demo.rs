@@ -173,7 +173,7 @@ pub unsafe fn fn_80663210() -> bool {
 /// None.
 ///
 /// # Returns
-/// `0x8042A180` while `0x80315B98` is zero, otherwise `0`.
+/// The byte at `0x8042A180` while `0x80315B98` is zero, otherwise `0`.
 ///
 /// # Safety
 /// Both globals must be readable.
@@ -185,7 +185,8 @@ pub unsafe fn fn_80663290() -> u32 {
     // observed: countLeadingZeros(0) is 32, so the shifted mask is 1 only for
     // a zero value.
     if platform::read_u32(0x8031_5B98) == 0 {
-        platform::read_u32(0x8042_A180)
+        // observed: `lbz r0,-0x5E80(r3)` - a byte, zero-extended.
+        platform::read_u8(0x8042_A180) as u32
     } else {
         0
     }

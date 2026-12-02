@@ -4511,7 +4511,7 @@ pub unsafe fn fn_8011c750(this: usize) -> u32 {
         if player == 0 {
             continue;
         }
-        if platform::read_u8(W106_SDA_59D8_PAD_BITS) & (1 << (pad & 0xFF)) as u8 == 0 {
+        if platform::read_u8(W106_SDA_59D8_PAD_BITS) & (1u64 << ((pad & 0xFF) & 63)) as u8 == 0 {
             continue;
         }
         let record = player as usize + 0x148;

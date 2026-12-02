@@ -400,7 +400,8 @@ pub unsafe fn fn_80019a80(this: usize, flag: i32) -> usize {
 pub unsafe fn fn_80019d70(this: usize) {
     if platform::read_u8(this + 0x1E5) != 0 {
         let first = vtable_method(this, 0x19C, 0x10);
-        platform::call0(first);
+        // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
+        platform::call1(first, p32(this + 0x19C));
         platform::call1(FN_800C9560, p32(this + 4));
         let second = vtable_method(this, 0xC, 0x10);
         platform::call1(second, p32(this + 4));

@@ -57,8 +57,8 @@ pub unsafe fn fn_80c32380(this: usize) -> usize {
 /// * `actor` - actor instance with the action-runner layout.
 ///
 /// # Side effects
-/// Model update through vtable slot `+0x1C`; position/velocity stores; clip
-/// bindings; mesh flag updates on the `apron` model node at `+0x14`.
+/// Position/velocity stores; clip bindings; mesh flag updates on the `apron`
+/// model node at `+0x14`.
 ///
 /// # Safety
 /// `actor` must be a live actor; its `+0x544`, `+0x600`, `+0x604` and `+0x644`
@@ -75,7 +75,8 @@ pub unsafe fn fn_80c331c0(actor: usize) {
     let anim = actor + ACTOR_ANIM;
     let root = actor + ACTOR_MODEL_ROOT;
 
-    vcall1(model, 0x1C, model as u32);
+    // observed: unlike 0x80C2F0C0, this listing makes no `+0x1C` model call
+    // before the dispatch.
 
     // observed: three jump-family constants; inferred roles from the math.
     let floor = platform::read_f32(crate::platform::rel(0x80C5_81D8));
@@ -940,6 +941,11 @@ pub unsafe fn fn_80c33880(point: usize, actor: usize) {
     platform::write_f32(actor + 0xCA0, y);
     platform::write_f32(actor + 0xCA4, z);
     platform::call1(0x8017_0980, (actor + 0xC9C) as u32);
+    // observed: the listing reloads +0xC9C..+0xCA4 after 0x80170980 rewrites
+    // them in place (normalised).
+    let x = platform::read_f32(actor + 0xC9C);
+    let y = platform::read_f32(actor + 0xCA0);
+    let z = platform::read_f32(actor + 0xCA4);
 
     let near = platform::read_f32(crate::platform::rel(0x80C5_821C));
     let far = platform::read_f32(crate::platform::rel(0x80C5_8224));
@@ -979,13 +985,13 @@ pub unsafe fn fn_80c33880(point: usize, actor: usize) {
 /// medium - the `0x80663290` thunk's meaning is unknown, and the export drops
 /// the receiver argument of slot `+0x314`.
 pub unsafe fn fn_80c32680(actor: usize) {
-    // `addi r5,r1,0x14`: 0x80064610 keeps this slot's address in `0x80429D98`.
-    let mut point = crate::platform::GuestLocal::at_frame(0x14, [0u32; 3]);
-    point[0] = platform::read_u32(actor + 0x788);
-    point[1] = platform::read_u32(actor + 0x78C);
-    point[2] = platform::read_u32(crate::platform::rel(0x80C5_81E4)); // 3064.0
-
     if call0_ret(crate::platform::rel(0x8066_3290)) == 0 {
+        // `addi r5,r1,0x14`: 0x80064610 keeps this slot's address in
+        // `0x80429D98`. The listing fills it only on this path.
+        let mut point = crate::platform::GuestLocal::at_frame(0x14, [0u32; 3]);
+        point[0] = platform::read_u32(actor + 0x788);
+        point[1] = platform::read_u32(actor + 0x78C);
+        point[2] = platform::read_u32(crate::platform::rel(0x80C5_81E4)); // 3064.0
         let guard = platform::call5(0x8006_4610, 0x137, 0, point.as_ptr() as u32, 0, 0) as usize;
         platform::write_u32(actor + 0xC74, guard as u32);
         platform::write_u32(guard + 0x738, actor as u32);
@@ -1277,7 +1283,8 @@ pub unsafe fn fn_80c336f0() -> u32 {
 /// None.
 ///
 /// # Returns
-/// Nothing; the C declaration is `void`.
+/// The new actor in `r3` (the constructor's return), or `0` when allocation
+/// fails: the listing returns `r3` untouched after the `bl`.
 ///
 /// # Side effects
 /// Allocates `0xCB8` bytes and runs the constructor when allocation succeeds.
@@ -1288,11 +1295,12 @@ pub unsafe fn fn_80c336f0() -> u32 {
 /// # Confidence
 /// medium - the size and call order are literal; the constructor argument is
 /// the allocated block in `r3`.
-pub unsafe fn fn_80c32350() {
+pub unsafe fn fn_80c32350() -> usize {
     let this = platform::call1(0x8016_28C0, 0xCB8) as usize;
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C3_2380u32), || fn_80c32380(this));
+        return platform::in_frame(crate::platform::rel(0x80C3_2380u32), || fn_80c32380(this));
     }
+    this
 }
 
 /// Resolves five `+0x30` links and recurses on the sixth.

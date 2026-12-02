@@ -495,6 +495,11 @@ pub unsafe fn fn_80c2edc0(point: usize, actor: usize) {
     platform::write_f32(actor + 0xC4C, y);
     platform::write_f32(actor + 0xC50, z);
     platform::call1(0x8017_0980, (actor + 0xC48) as u32);
+    // observed: the listing reloads +0xC48..+0xC50 after 0x80170980 rewrites
+    // them in place (normalised).
+    let x = platform::read_f32(actor + 0xC48);
+    let y = platform::read_f32(actor + 0xC4C);
+    let z = platform::read_f32(actor + 0xC50);
 
     let near = platform::read_f32(crate::platform::rel(0x80C5_7F50));
     let far = platform::read_f32(crate::platform::rel(0x80C5_7FC8));
@@ -659,7 +664,6 @@ pub unsafe fn fn_80c2eac0(actor: usize) {
     // section header.
     let step = platform::read_f32(crate::platform::rel(0x80C5_7FAC)); // 64
     let start = step * platform::read_f32(crate::platform::rel(0x80C5_7FB0)); // 32
-    let base_x = platform::read_f32(actor + 0x788) - platform::read_f32(crate::platform::rel(0x80C5_7FB4));
     let y = platform::read_f32(actor + 0x78C) - platform::read_f32(crate::platform::rel(0x80C5_7F78));
     let z = platform::read_f32(crate::platform::rel(0x80C5_7F74)); // 0
 
@@ -670,7 +674,10 @@ pub unsafe fn fn_80c2eac0(actor: usize) {
 
     let mut i = 0u32;
     loop {
-        point[0] = (start + base_x + step * i as f32).to_bits();
+        // observed: x is reloaded each pass and summed as
+        // `start + ((x - 224) + 64 * i)` (two `fadds`, in that order).
+        let base_x = platform::read_f32(actor + 0x788) - platform::read_f32(crate::platform::rel(0x80C5_7FB4));
+        point[0] = (start + (base_x + step * i as f32)).to_bits();
         let spawned = platform::call5(0x8006_4610, 300, 0, point.as_ptr() as u32, 0, 0);
         platform::write_u32(actor + 0xD78 + i as usize * 4, spawned);
         i += 1;
@@ -874,7 +881,8 @@ pub unsafe fn fn_80c2ebe0(manager: usize) {
 /// None.
 ///
 /// # Returns
-/// Nothing; the C declaration is `void`.
+/// The new actor in `r3` (the constructor's return), or `0` when allocation
+/// fails: the listing returns `r3` untouched after the `bl`.
 ///
 /// # Side effects
 /// Allocates `0xD98` bytes and runs the constructor when allocation succeeds.
@@ -885,11 +893,12 @@ pub unsafe fn fn_80c2ebe0(manager: usize) {
 /// # Confidence
 /// medium - the size and call order are literal; the export drops the
 /// constructor argument, which is the allocated block in `r3`.
-pub unsafe fn fn_80c2e490() {
+pub unsafe fn fn_80c2e490() -> usize {
     let this = platform::call1(0x8016_28C0, 0xD98) as usize;
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C2_E4D0u32), || fn_80c2e4d0(this));
+        return platform::in_frame(crate::platform::rel(0x80C2_E4D0u32), || fn_80c2e4d0(this));
     }
+    this
 }
 
 /// Resolves five `+0x30` links and recurses on the sixth.

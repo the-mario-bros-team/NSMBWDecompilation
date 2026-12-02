@@ -1645,7 +1645,7 @@ pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
         platform::read_f32(other + 0xAC) + platform::read_f32(other + 0xD0),
     );
 
-    let descriptor_ptr = vmethod0(other, 0x6C) as usize;
+    let descriptor_ptr = actor_method0(other, 0x6C) as usize;
     let descriptor = platform::read_u8(descriptor_ptr);
 
     let mut point = crate::platform::GuestLocal::new( [
@@ -1662,7 +1662,7 @@ pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
         0
     );
 
-    let slot = vmethod0(other, 0x3E8);
+    let slot = actor_method0(other, 0x3E8);
     abi_call3!(0x8006_5B80, other, slot, 0);
 
     let index = abi_call1!(0x8009_F630, other) as i32;
@@ -1679,7 +1679,7 @@ pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
         );
     }
 
-    vmethod0(actor, 0x98);
+    actor_method0(actor, 0x98);
 }
 
 /// Re-arms the `gabon_rock` throw state and picks the launch velocity.

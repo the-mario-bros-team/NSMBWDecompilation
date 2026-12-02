@@ -151,20 +151,24 @@ pub unsafe fn fn_80aef130(this: usize) {
 ///   the two scaled values.
 ///
 /// # Side effects
-/// Writes `+0xDC` and `+0xE0`. The shipped body also writes `+0xE4`, which is
-/// **not** reproduced - see the confidence note.
+/// Writes `+0xDC` and `+0xE0`, and `+0xE4` with the word left in this frame's
+/// unwritten `r1+0x10` slot.
 ///
 /// # Safety
 /// `this` must be live.
 ///
 /// # Confidence
-/// medium - the two `2^52` conversions, the `0.5` multiplier and both stores are
-/// literal, but `+0xE4` copies the caller's uninitialised `0x10(r1)` slot, so
-/// the row is `partial`. `fmuls f1,f2,f3` takes its multiplicand from bits 6-10
+/// high - the two `2^52` conversions, the `0.5` multiplier and the three stores
+/// are literal; `+0xE4` copies the uninitialised `0x10(r1)` slot, read from the
+/// original's own frame. `fmuls f1,f2,f3` takes its multiplicand from bits 6-10
 /// (`0.5 * (1.0 + nibble)`), which the `fadds` before it confirms.
 pub unsafe fn fn_80aeea30(this: usize) {
-    // partial: the `+0xE4` store reads the caller's `0x10(r1)` stack slot,
-    // which this frame never writes; pinning `0x80AED540` is required first.
+    // observed: `lfs f0,0x10(r1)` / `stfs f0,0xE4(r3)` copies this frame's
+    // `r1+0x10` word, which nothing here writes: the stack's leftover bytes,
+    // read from the original's own slot.
+    let leftover = crate::platform::GuestLocal::at_frame_unwritten(0x10, 0u32);
+    let leftover_at = leftover.as_ptr() as usize;
+    platform::write_u32(this + 0xE4, platform::read_u32(leftover_at));
     let word = platform::read_u32(this + 4);
     let low = (word & 0xF) as f32;
     let high = ((word >> 4) & 0xF) as f32;

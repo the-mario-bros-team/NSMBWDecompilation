@@ -28,8 +28,10 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the mask constant and the shift are literal.
 pub unsafe fn fn_8066e2a0(_owner: u32, index: u32) -> u32 {
-    // observed: the powerpc shift uses the low five bits of the count.
-    (platform::read_u32(0x8042_9CA8) >> ((index & 0xFF) & 31)) & 1
+    // observed: `lbz` of the byte at `0x80429CA8`, `slw r0,1,(index & 0xFF)`
+    // (six-bit count: 32..63 give 0), `and`, then `(-x | x) >> 31`.
+    let bit = (1u64 << ((index & 0xFF) & 63)) as u32;
+    u32::from(platform::read_u8(0x8042_9CA8) as u32 & bit != 0)
 }
 
 /// Applies the sound `0x73` cue to every player selected by the global mask.

@@ -328,9 +328,9 @@ pub unsafe fn fn_80635ea0(handler: usize) {
     if animation == 0 {
         platform::write_u8(handler + 0xB8, 0);
     } else if platform::read_u8(handler + 0xB7) == 0 {
-        vmethod0(animation, 0x114);
+        actor_method0(animation, 0x114);
     } else {
-        if vmethod0(animation, 0x110) != 0 {
+        if actor_method0(animation, 0x110) != 0 {
             platform::write_u8(handler + 0xB8, 0);
         }
         // observed: `_DAT_80429F7C + 0xB5A`, i.e. 0x8042AAD6.

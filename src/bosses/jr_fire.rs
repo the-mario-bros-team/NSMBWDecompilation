@@ -37,7 +37,7 @@ use crate::game::bases::*;
 /// high - every virtual call, copy and store is explicit; the class name is
 /// `// unknown:`.
 pub unsafe fn fn_806a74a0(actor: usize) {
-    vmethod0(actor, 0x164);
+    actor_method0(actor, 0x164);
     vmethod0(actor + 0x5B0, 0x10);
     abi_call3!(0x8016_A0F0, actor + 0x3F0, 1, 1);
     abi_call1!(0x8008_C380, actor + 0x148);

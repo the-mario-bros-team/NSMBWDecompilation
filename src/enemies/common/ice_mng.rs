@@ -163,16 +163,15 @@ pub unsafe fn fn_800b86f0(this: usize, a: u32, b: u32, c: u32) {
 /// # Confidence
 /// high - the table, selector and stores are literal.
 pub unsafe fn fn_800b88d0(this: usize) {
-    let mut table = [0u32;
- 6];
-    table[5] = read_u32(0x802F_0CF4);
-    table[0] = 0x1E0;
-    table[1] = 0xF;
-    table[2] = 0x8C;
-    table[3] = 0x3C;
-    table[4] = 0x1E;
+    // observed: the six words are built at `r1+8` and `lwzx` reads
+    // `r1 + 8 + index * 4` with no bounds check, so the table lives in the
+    // original's frame and any index reads what is there.
+    let table = crate::platform::GuestLocal::at_frame(
+        8,
+        [0x1E0u32, 0xF, 0x8C, 0x3C, 0x1E, read_u32(0x802F_0CF4)],
+    );
     let index = read_i32(this + 0x1C);
-    let value = table[index as usize];
+    let value = read_u32((table.as_ptr() as u32).wrapping_add((index as u32) << 2) as usize);
     write_u32(this + 4, value);
     write_u32(this + 8, value);
 }
@@ -210,16 +209,15 @@ pub unsafe fn fn_800b88d0(this: usize) {
 /// medium - the table, guard and stores are literal; the dropped argument of
 /// `0x800B8B30` is inferred from the record being refreshed.
 pub unsafe fn fn_800b8930(this: usize) {
-    let mut table = [0u32;
- 6];
-    table[5] = read_u32(0x802F_0D0C);
-    table[0] = 0x5A;
-    table[1] = 10;
-    table[2] = 0x3C;
-    table[3] = 10;
-    table[4] = 0xF;
+    // observed: the table is built at `r1+8` and read with an unchecked
+    // `lwzx` at `r1 + 8 + index * 4`.
+    let table = crate::platform::GuestLocal::at_frame(
+        8,
+        [0x5Au32, 10, 0x3C, 10, 0xF, read_u32(0x802F_0D0C)],
+    );
     let index = read_i32(this + 0x1C);
-    let value = table[index as usize].wrapping_add(1);
+    let value = read_u32((table.as_ptr() as u32).wrapping_add((index as u32) << 2) as usize)
+        .wrapping_add(1);
     if read_i32(this + 4) < value as i32 {
         write_u32(this + 4, value);
         write_u32(this + 8, value);
@@ -263,16 +261,14 @@ pub unsafe fn fn_800b8930(this: usize) {
 /// medium - the arithmetic is reproduced literally, but the intended meaning
 /// ("at or below") is inferred from the table shape.
 pub unsafe fn fn_800b89b0(this: usize) -> i32 {
-    let mut table = [0u32;
- 6];
-    table[5] = read_u32(0x802F_0D24);
-    table[0] = 0x5A;
-    table[1] = 10;
-    table[2] = 0x3C;
-    table[3] = 10;
-    table[4] = 0xF;
+    // observed: the table is built at `r1+8` and read with an unchecked
+    // `lwzx` at `r1 + 8 + index * 4`.
+    let table = crate::platform::GuestLocal::at_frame(
+        8,
+        [0x5Au32, 10, 0x3C, 10, 0xF, read_u32(0x802F_0D24)],
+    );
     let index = read_i32(this + 0x1C);
-    let limit = table[index as usize];
+    let limit = read_u32((table.as_ptr() as u32).wrapping_add((index as u32) << 2) as usize);
     let value = read_u32(this + 4);
     let sign_limit = (limit as i32) >> 31;
     let within = u32::from(value <= limit) as i32;

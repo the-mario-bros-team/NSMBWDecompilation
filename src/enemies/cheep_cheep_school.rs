@@ -505,8 +505,10 @@ pub unsafe fn fn_80aeb330(actor: usize) {
 /// probe's first output (and therefore of the `0.0` gate) is not established by
 /// the export.
 pub unsafe fn fn_80aeb3d0(actor: usize) -> bool {
-    let mut probe = crate::platform::GuestLocal::new( [0f32; 4]);
-    let point = crate::platform::GuestLocal::new( [read_f32(actor + 0xAC), read_f32(actor + 0xB0)]);
+    // observed: `addi r3,r1,0x10` (the probe the callee fills) and
+    // `addi r4,r1,8` (the point stored at `8..0xC(r1)`).
+    let mut probe = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 4]);
+    let point = crate::platform::GuestLocal::at_frame(8, [read_f32(actor + 0xAC), read_f32(actor + 0xB0)]);
     call2(
         0x8006_4790,
         probe.as_mut_ptr() as u32,

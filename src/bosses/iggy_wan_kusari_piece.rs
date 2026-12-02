@@ -378,7 +378,8 @@ pub unsafe fn fn_800bacd0(this: usize) {
 /// `0x800BA2E0`, which calls `FUN_800bae50(iVar2)` for every list node.
 pub unsafe fn fn_800bae50(this: usize) {
     let interface = read_u32(this + 0x14) as usize;
-    platform::call1(read_u32(interface + 0x14) as usize, this as u32);
+    // observed: `lwzu r12,0x14(r3)`: r3 = this + 0x14 at the `bctr`.
+    platform::call1(read_u32(interface + 0x14) as usize, (this + 0x14) as u32);
 }
 
 // ---------------------------------------------------------------------------

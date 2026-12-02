@@ -183,7 +183,7 @@ pub unsafe fn fn_80a42cc0(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and call is explicit; only the class name is inferred.
-pub unsafe fn alloc_coin_actor() {
+pub unsafe fn alloc_coin_actor() -> usize {
     let base = call1(FN_801628C0, 0xAF8) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
@@ -233,6 +233,7 @@ pub unsafe fn alloc_coin_actor() {
         platform::write_u32(base + 0xAC4, 0);
         platform::write_u32(base + 0xAC8, 0);
     }
+    base // r3: the new actor, or 0 (`mr r3,r27`)
 }
 
 /// Coin spawn/placement update: grid probe, model transfer, target search and

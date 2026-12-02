@@ -462,11 +462,12 @@ pub unsafe fn fn_806bf080(this: usize) -> u32 {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_806beb30() {
+pub unsafe fn fn_806beb30() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x630) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x806B_EB60), object);
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.

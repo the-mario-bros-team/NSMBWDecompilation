@@ -509,11 +509,12 @@ pub unsafe fn register_rail_poly_child_states() {
 ///
 /// # Confidence
 /// high - the size, the null guard and the constructor call are literal.
-pub unsafe fn fn_80aeba00() {
+pub unsafe fn fn_80aeba00() -> usize {
     let actor = call1(FN_801628C0, 0x730) as usize;
     if actor != 0 {
         crate::platform::in_frame(crate::platform::rel(0x80AE_BA30u32), || fn_80aeba30(actor));
     }
+    actor // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Third state destroying-destructor trampoline; byte-identical to

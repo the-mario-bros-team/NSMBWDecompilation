@@ -283,7 +283,7 @@ pub unsafe fn fn_80c0f830(actor: usize) {
 ///   field at `+0x114`.
 ///
 /// # Side effects
-/// Calls slot `+0x4B4` (no arguments, `f64` result), truncates it to `f32` at
+/// Calls slot `+0x4B4` (the actor in `r3`, `f64` result), truncates it to `f32` at
 /// `+0x114`, calls slot `+0x3A8` with the actor, and writes state 1.
 ///
 /// # Safety
@@ -292,7 +292,8 @@ pub unsafe fn fn_80c0f830(actor: usize) {
 /// # Confidence
 /// high - the slot offsets and the conversion are literal.
 pub unsafe fn fn_80c10570(actor: usize) {
-    let gravity = vcall_f64_ret(actor + 0x60, 0x4B4);
+    // observed: `mr r31,r3` keeps r3 = the actor for the slot `+0x4B4` call.
+    let gravity = vcall_f64_arg1(actor + 0x60, 0x4B4, actor as u32);
     platform::write_f32(actor + 0x114, gravity as f32);
     vcall1(actor + 0x60, 0x3A8, actor as u32);
     platform::write_u32(actor + 0x360, 1);
@@ -1145,11 +1146,12 @@ pub unsafe fn fn_80c11890(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - allocation and guard are literal; the dropped receiver of
 /// `FUN_80c0e380` is reconstructed as the allocated object.
-pub unsafe fn fn_80c0e350() {
+pub unsafe fn fn_80c0e350() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1010) as usize;
     if this != 0 {
         platform::in_frame(crate::platform::rel(0x80C0_E380u32), || fn_80c0e380(this));
     }
+    this // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Resolves five `+0x30` links and recurses on the next one.

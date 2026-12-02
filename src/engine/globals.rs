@@ -830,7 +830,8 @@ pub unsafe fn fn_801021d0(param_1: u32, param_2: u32, param_3: u32) {
     // (likely element size/count) are not established by this call site.
     let created = call6(
         FUN_8016E7F0,
-        param_2 / param_3,
+        // `divwu` by zero gives 0 (no trap).
+        param_2.checked_div(param_3).unwrap_or(0),
         param_3,
         param_1,
         DATA_802F4A24 as u32,

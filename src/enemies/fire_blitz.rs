@@ -31,7 +31,7 @@ use crate::game::bases::*;
 /// high - the two-level slot load, the `bctrl`, the `li r0,10` and the store
 /// are literal.
 pub unsafe fn fn_8067b420(this: usize) {
-    vmethod0(this + 0x60, 0x98);
+    actor_method0(this, 0x98);
     platform::write_u32(this + 0x408, 10);
 }
 

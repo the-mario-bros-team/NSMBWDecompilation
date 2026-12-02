@@ -163,7 +163,7 @@ pub unsafe fn register_coin_floor_states() {
 /// medium - the construction flow is explicit, but the profile registry is the
 /// authority for which coin class owns vtable `0x80B40034`; the name therefore
 /// stays address-based.
-pub unsafe fn fn_80a432d0() {
+pub unsafe fn fn_80a432d0() -> usize {
     let base = call1(FN_801628C0, 0x918) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
@@ -192,6 +192,7 @@ pub unsafe fn fn_80a432d0() {
         platform::write_u32(base + 0x8F4, 0);
         platform::write_u32(base + 0x8F8, 0);
     }
+    base // r3: the new actor, or 0 (`mr r3,r29`)
 }
 
 /// Writes the coin model position and facing into the `+0x8D0` block.

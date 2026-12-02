@@ -1745,7 +1745,8 @@ pub unsafe fn fn_80a5e1a0(this: usize, name: usize, loop_flag: u32, rate: f32) {
 pub unsafe fn fn_80a5dbc0(this: usize) -> i32 {
     let speed = read_f32(this + 0x5AC) as i32;
     // observed: `divw r0,r4,r0` with `r4 = 0x10000`, then `extsh r30,r0`.
-    let scaled = 0x1_0000i32.wrapping_div(speed) as i16 as i32;
+    // `divw` by zero gives 0 for this positive dividend (no trap).
+    let scaled = 0x1_0000i32.checked_div(speed).unwrap_or(0) as i16 as i32;
     let gain = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
     let product = (scaled as f32 * gain) as i32;
 

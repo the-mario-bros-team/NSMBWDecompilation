@@ -790,17 +790,15 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
     let shape = abi_call1!(platform::read_u32(vtable + 0x2A4) as usize, this);
     platform::write_u16(this + 0x6D4, shape as u16);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let size = call0_f32(platform::read_u32(vtable + 0x284) as usize);
+    // observed: these float slots all get `this` in r3 (`mr r3,r25`).
+    let size = actor_method0_f32(this, 0x284);
     platform::write_f32(this + 0xDC, size);
     platform::write_f32(this + 0xE0, size);
     platform::write_f32(this + 0xE4, size);
 
     let two = platform::read_f32(crate::platform::rel(0x807C_AAB0)); // 2.0
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let first = two * call0_f32(platform::read_u32(vtable + 0x288) as usize);
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let second = two * call0_f32(platform::read_u32(vtable + 0x288) as usize);
+    let first = two * actor_method0_f32(this, 0x288);
+    let second = two * actor_method0_f32(this, 0x288);
     platform::write_f32(this + 0x320, platform::read_f32(crate::platform::rel(0x807C_AA64)));
     platform::write_f32(this + 0x324, platform::read_f32(crate::platform::rel(0x807C_AA64)));
     platform::write_f32(this + 0x318, second);
@@ -876,8 +874,7 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x806B_5A80u32), || fn_806b5a80(this));
     platform::write_u16(this + 0x6D6, 1);
 
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    let rate = call0_f32(platform::read_u32(vtable + 0x28C) as usize);
+    let rate = actor_method0_f32(this, 0x28C);
     platform::write_f32(this + 0x6D8, rate);
     platform::write_u16(this + 0x6F4, 0);
 

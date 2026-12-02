@@ -211,8 +211,9 @@ pub unsafe fn fn_80019080(this: usize) {
     if platform::read_u8(this + 0x1E5) != 0 {
         let scene_vtable = platform::read_u32(this + 0x19C) as usize;
         let detach_scene = platform::read_u32(scene_vtable + 0x10) as usize;
-        // observed 0x800190A0..0x800190AC: r3 is still `this` at `bctrl`.
-        let _ = call1(detach_scene, this as u32);
+        // observed 0x800190A0: `lwzu r12,0x19c(r3)` leaves r3 = this + 0x19C
+        // at the `bctrl`.
+        let _ = call1(detach_scene, (this + 0x19C) as u32);
 
         let _ = call1(FN_800C9560, (this + 4) as u32);
 

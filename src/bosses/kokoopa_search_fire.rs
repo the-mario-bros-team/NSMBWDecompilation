@@ -205,16 +205,17 @@ pub unsafe fn fn_806b9a30(this: usize) {
         let remaining = (crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_480() as i32) - 1;
         crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_480(remaining as u32);
         if remaining < 1 {
-            vmethod0(this, 0xE4);
+            actor_method0(this, 0xE4);
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_C700));
         } else {
             let period = abi_call1!(crate::platform::rel(0x80C3_DFB0), global) as i32;
-            if remaining % period == 0 {
+            // `divw` by zero leaves the dividend as the remainder (no trap).
+            if remaining.checked_rem(period).unwrap_or(remaining) == 0 {
                 let selector = crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_484();
                 // observed: `lbz` of the main.dol bitmask at 0x80429CA8.
                 let mask = platform::read_u8(0x8042_9CA8) as u32;
                 if abi_call1!(0x8005_F900, selector) == 0
-                    || (mask & (1u32 << (selector & 0xFF))) == 0
+                    || (mask & ((1u64 << ((selector & 0xFF) & 63)) as u32)) == 0
                 {
                     crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(this)));
                 }
@@ -227,7 +228,7 @@ pub unsafe fn fn_806b9a30(this: usize) {
         }
         platform::in_frame(crate::platform::rel(0x806B_92C0u32), || fn_806b92c0(this));
     } else {
-        vmethod0(this, 0xE0);
+        actor_method0(this, 0xE0);
         abi_call1!(0x8016_2510, this);
     }
 }
@@ -855,7 +856,7 @@ pub unsafe fn fn_806b9740(_actor: usize) -> u32 {
     let mut index = 0u32;
     while (index as i32) < 4 {
         let player = abi_call1!(0x8005_F900, index);
-        if player != 0 && (platform::read_u32(0x8042_9CA8) & (1u32 << (index & 0xFF))) != 0 {
+        if player != 0 && (platform::read_u32(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0 {
             candidates[count as usize] = index;
             count += 1;
         }

@@ -587,13 +587,14 @@ pub unsafe fn fn_806f80d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the size and the constructor address are literal.
-pub unsafe fn fn_806f7400() {
+pub unsafe fn fn_806f7400() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x718) as usize;
     if object != 0 {
         // unknown: 0x806F7430 is the in-place constructor for this class; it is
         // still untranslated, so it stays an address-only call.
         abi_call1!(crate::platform::rel(0x806F_7430), object);
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Forwards an in-place destruction request through the interface at

@@ -687,12 +687,14 @@ pub unsafe fn fn_806fdcb0(this: usize) {
 pub unsafe fn fn_806fe020(this: usize) {
     let context = platform::read_u32(0x8042_9DD0) as usize;
     let mut current = crate::platform::GuestLocal::new( platform::read_f32(context + 0x90110));
-    call_f32x3_u32(
-        0x8015_F140,
+    // observed: f4 = `fmr f4,f3` (0x806FE040), the same 0.02 as f3; the
+    // callee clamps against both.
+    crate::platform::guest_fn!(0x8015_F140usize, fn(u32, f32, f32, f32, f32) -> u32)(
+        (current.as_mut_ptr() as *mut f32) as u32,
         1.0,
         0.5,
         0.02,
-        (current.as_mut_ptr() as *mut f32) as u32,
+        0.02,
     );
     platform::write_f32(context + 0x90110, *current);
 
@@ -1349,13 +1351,14 @@ pub unsafe fn fn_806ff180(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806fc9f0() {
+pub unsafe fn fn_806fc9f0() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0x708) as usize;
     if object != 0 {
         // observed: Ghidra loses `this` through the 0x802DCD70 save helper.
         crate::platform::in_frame(crate::platform::rel(0x806F_CAE0u32), || fn_806fcae0(object));
     }
+    object // r3: the new actor (the constructor returns it), or 0
 }
 
 /// Constructs the `0x708`-byte scene/screen object allocated by

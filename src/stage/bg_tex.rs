@@ -381,8 +381,10 @@ pub unsafe fn fn_80082740(record: usize, tiles: usize) {
         (read_f32(W108_F_N0999) + (read_f32(W108_F_28) as f64 / divisor) as f32) as f64;
     let z_probe =
         (read_f32(W108_F_N0999) + (read_f32(W108_F_16) as f64 / divisor) as f32) as f64;
-    let span_x = call1_f64(W108_CALL_802DCC4C, x_probe) as i32;
-    let span_z = call1_f64(W108_CALL_802DCC4C, z_probe) as i32;
+    // observed 0x800827C8/0x800827E0: `__cvt_fp2unsigned` returns in r3.
+    let fp2unsigned = crate::platform::guest_fn!(W108_CALL_802DCC4C, fn(f64) -> u32);
+    let span_x = fp2unsigned(x_probe) as i32;
+    let span_z = fp2unsigned(z_probe) as i32;
     let mut columns = (span_x + 2) as u32;
     if (read_u16(record + 0x30) as u32) < columns {
         columns = read_u16(record + 0x30) as u32;

@@ -401,11 +401,14 @@ pub unsafe fn stage_block_render_apply(this: usize) {
         (colours.as_ptr() as usize + 3 * 4) as u32,
         (colours.as_ptr() as usize + 6 * 4) as u32,
     );
-    let mut selector = [0u32;
- 2];
-    selector[0] = read_u32(W31_COLOUR_WORDS);
-    selector[1] = read_u32(W31_COLOUR_WORDS + 4);
-    let chosen = selector[read_u32(this + 0x24) as usize];
+    // observed: the two words are stored at `r1+0x20` and `lwzx` reads
+    // `r1 + 0x20 + (+0x24) * 4` with no bounds check.
+    let selector = crate::platform::GuestLocal::at_frame(
+        0x20,
+        [read_u32(W31_COLOUR_WORDS), read_u32(W31_COLOUR_WORDS + 4)],
+    );
+    let chosen =
+        read_u32((selector.as_ptr() as u32).wrapping_add(read_u32(this + 0x24) << 2) as usize);
     let mut matrix = crate::platform::GuestLocal::new( [0u32;
  12]);
     call8_f64_ptr(

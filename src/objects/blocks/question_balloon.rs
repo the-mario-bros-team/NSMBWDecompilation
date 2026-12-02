@@ -1471,10 +1471,18 @@ pub unsafe fn fn_80110b10(x: f64, y: f64, other: usize) -> u32 {
     if upper <= x || x < lower {
         return 0;
     }
-    if y < upper && lower <= y {
-        return platform::call1(FUN_800767F0, platform::read_u8(other + 0x38F) as u32);
+    // observed 0x80110B34..0x80110B44: `fcmpo` + `cror`, so an unordered y
+    // falls through to the call.
+    if upper <= y || y < lower {
+        return 0;
     }
-    0
+    // observed 0x80110B54: a tail call with f1/f2 still `x`/`y`
+    // (`dBc_c::checkWireNet(float, float, unsigned char)`).
+    crate::platform::guest_fn!(FUN_800767F0, fn(u32, f64, f64) -> u32)(
+        platform::read_u8(other + 0x38F) as u32,
+        x,
+        y,
+    )
 }
 
 /// Snapshots the actor's position into the controller when the contact gate is

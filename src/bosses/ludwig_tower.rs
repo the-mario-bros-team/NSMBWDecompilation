@@ -1791,15 +1791,15 @@ pub unsafe fn fn_80c3dfe0(this: usize) {
     platform::write_f32(this + 0x16C, platform::read_f32(crate::platform::rel(0x80C6_75B4)));
     platform::write_f32(this + 0x170, platform::read_f32(crate::platform::rel(0x80C6_75B8)));
 
-    // observed: addi r7,r7,0x8748 from 0x80C60000; r5 = +0x10, r6 = +0x00,
-    // r7 = +0x28.
+    // observed: `lis r7,0x80c6; addi r7,r7,-0x78B8` = 0x80C58748; r5 = +0x10,
+    // r6 = +0x00, r7 = +0x28.
     platform::call5(
         0x8006_D090,
         (this + 0x1EC) as u32,
         this as u32,
-        crate::platform::rel(0x80C6_8758),
-        crate::platform::rel(0x80C6_8748),
-        crate::platform::rel(0x80C6_8770),
+        crate::platform::rel(0x80C5_8758),
+        crate::platform::rel(0x80C5_8748),
+        crate::platform::rel(0x80C5_8770),
     );
 }
 
@@ -1838,13 +1838,14 @@ pub unsafe fn fn_80c3e030(this: usize) {
     platform::write_f32(this + 0x16C, platform::read_f32(crate::platform::rel(0x80C6_75C4)));
     platform::write_f32(this + 0x170, platform::read_f32(crate::platform::rel(0x80C6_75C8)));
 
-    // observed: r7 base 0x80C68748; r5 = +0x40, r6 = +0x34, r7 = +0x58.
+    // observed: r7 base 0x80C58748 (`addi r7,r7,-0x78B8`); r5 = +0x40,
+    // r6 = +0x34, r7 = +0x58.
     platform::call5(
         0x8006_D090,
         (this + 0x1EC) as u32,
         this as u32,
-        crate::platform::rel(0x80C6_8788),
-        crate::platform::rel(0x80C6_877C),
-        crate::platform::rel(0x80C6_87A0),
+        crate::platform::rel(0x80C5_8788),
+        crate::platform::rel(0x80C5_877C),
+        crate::platform::rel(0x80C5_87A0),
     );
 }

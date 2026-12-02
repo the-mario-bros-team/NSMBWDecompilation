@@ -293,7 +293,8 @@ pub unsafe fn fn_807a06b0(actor: usize, code: i32, flag: i32) {
         }
         if code == 0x5B {
             if crate::platform::in_frame(crate::platform::rel(0x807A_0D30u32), || fn_807a0d30(actor)) != 0 {
-                vmethod1(actor + 0x60, 0x68, actor as u32);
+                // observed: r3 = actor (`mr r3,r29`); r4 is left over.
+                actor_method0(actor, 0x68);
             }
         } else {
             platform::write_u8(actor + 0x139, 1);
@@ -484,7 +485,8 @@ pub unsafe fn fn_807a0d80(actor: usize) {
         0x8037_7DE0,
     );
 
-    let frame = vmethod1(actor + 0x60, 0xB0, actor as u32);
+    // observed: r3 = actor (`mr r3,r31`); r4 is left over from `0x800F69F0`.
+    let frame = actor_method0(actor, 0xB0);
     platform::write_u16(actor + 0x102, frame as u16);
     platform::write_u16(actor + 0x6B0, platform::read_u16(actor + 0x100));
     platform::write_u16(actor + 0x6B2, frame as u16);
@@ -620,7 +622,7 @@ pub unsafe fn fn_807a0090(this: usize) {
 
     // observed: slot `+0xC0` takes (owner, 0x8081BE40) and returns the element
     // index the motion table should select.
-    let index = vmethod1(this, 0xC0, crate::platform::rel(0x8081_BE40));
+    let index = actor_method1(this, 0xC0, crate::platform::rel(0x8081_BE40));
     abi_call2!(0x800F_71A0, this + 0x184, index);
 
     let mut delta = crate::platform::GuestLocal::new( [0.0f32; 3]);

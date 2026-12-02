@@ -95,7 +95,9 @@ pub unsafe fn fn_80c08dc0(actor: usize) {
     } else if state == 2 {
         let sub = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
         let current = platform::read_u8(sub + 0x89D) as u32;
-        let lifted = int_to_double(current, read_f64(crate::platform::rel(0x80C5_73D8))) as f32;
+        // observed: no `xoris` and the bias at 0x80C573D8 is 0x4330000000000000,
+        // so the byte converts unsigned.
+        let lifted = u32_to_f64(current, crate::platform::rel(0x80C5_73D8)) as f32;
         let scaled = platform::read_f32(crate::platform::rel(0x80C5_73D4)) * lifted;
         platform::write_u8(sub + 0x89D, scaled as i32 as i8 as u8);
     }
@@ -191,7 +193,9 @@ pub unsafe fn fn_80c07a80(actor: usize) {
         if platform::read_u16(actor + 0x500) == 0 {
             platform::write_f32(phase + 0x8A4, platform::read_f32(crate::platform::rel(0x80C5_73BC)));
         }
-        if platform::read_f32(crate::platform::rel(0x80C5_73BC)) <= platform::read_f32(phase + 0x8A0) {
+        // observed: tested as `+0x8A0 < 1.0` (taken to 0x80C07870), so a NaN
+        // takes this branch.
+        if !(platform::read_f32(phase + 0x8A0) < platform::read_f32(crate::platform::rel(0x80C5_73BC))) {
             let other = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
             if platform::read_u8(other + 0x89D) == 0 {
                 platform::call2(crate::platform::rel(0x806B_4ED0), phase as u32, 1);
@@ -423,9 +427,10 @@ pub unsafe fn fn_80c07870(actor: usize) {
     );
 
     let source = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
-    let first = vcall_f64_ret(source + 0x60, 0x288) as f32;
+    // observed: r3 is still `source` (the 0x658 result) at each 0x288 call.
+    let first = vcall_f64_arg1(source + 0x60, 0x288, source as u32) as f32;
     let source = vcall1(actor + 0x60, 0x658, actor as u32) as usize;
-    let second = vcall_f64_ret(source + 0x60, 0x288) as f32;
+    let second = vcall_f64_arg1(source + 0x60, 0x288, source as u32) as f32;
 
     let mut pair = crate::platform::GuestLocal::new( [first, second, platform::read_f32(crate::platform::rel(0x80C5_73BC))]);
     vcall4(
@@ -595,12 +600,16 @@ pub unsafe fn fn_80c06eb0(actor: usize) {
         first[1],
         first[2],
     ]);
-    let mut third = crate::platform::GuestLocal::at_frame(8, [zero + x, -side + y, zero + z]);
-
     let effect = platform::call5(0x8006_4610, 0x1F, 0, first.as_mut_ptr() as u32, 0, 0);
     platform::write_u32(actor + 0xFF0, effect);
     let effect = platform::call5(0x8006_4610, 0x1F, 0, second.as_mut_ptr() as u32, 0, 0);
     platform::write_u32(actor + 0xFF4, effect);
+    // observed: the third point reloads +0xE84/+0xE88/+0xE8C after the two spawns.
+    let mut third = crate::platform::GuestLocal::at_frame(8, [
+        zero + platform::read_f32(actor + 0xE84),
+        -side + platform::read_f32(actor + 0xE88),
+        zero + platform::read_f32(actor + 0xE8C),
+    ]);
     platform::call5(0x8006_4610, 0x20, 0, third.as_mut_ptr() as u32, 0, 0);
 }
 

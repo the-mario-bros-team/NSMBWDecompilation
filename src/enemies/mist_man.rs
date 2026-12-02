@@ -1687,7 +1687,7 @@ pub unsafe fn fn_80ac9310(rate: f64, this: usize) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every store are literal.
-pub unsafe fn fn_80ac7fd0() {
+pub unsafe fn fn_80ac7fd0() -> usize {
     // observed: 0x802DCD74/0x802DCDC0 are the section prologue/epilogue
     // fragments, not functions; they only save and restore the frame.
     let object = call1(FN_801628C0, 0xBE0) as usize;
@@ -1733,6 +1733,7 @@ pub unsafe fn fn_80ac7fd0() {
         call1(W102_FN_802D7AA0, breath as u32);
         platform::write_u32(breath, crate::platform::rel(W102_VT_80B4C310));
     }
+    object // r3: the new actor, or 0 (`mr r3,r29`)
 }
 
 /// Detaches one chain link and, for a positive count, re-arms it.
