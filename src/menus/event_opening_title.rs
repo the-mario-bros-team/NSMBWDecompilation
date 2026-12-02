@@ -1,4 +1,4 @@
-//! `dEventOpeningTitle_c`: 13 functions.
+//! `dEventOpeningTitle_c`: 15 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -530,4 +530,110 @@ pub unsafe fn fn_806148f0(this: usize) {
         }
         abi_call2!(0x8010_17D0, 0, 0);
     }
+}
+
+
+/// Registers the five `dEventOpeningTitle_c` state descriptors.
+///
+/// The states are `WipeOutEndWait`, `OpenAnimeEndWait`,
+/// `PressButtonDispWait`, `PressButtonExitWait` and
+/// `PressButtonExitAnimeEndWait`. All use the shared state vtable `0x807D5F58`
+/// and the destructor [`fn_80615340`].
+///
+/// # Original
+/// `FUN_80614f40`, `0x80614F40`, 1,012 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80614f40_FUN_80614f40.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds five 0x30-byte descriptors from `0x80823EF0` through `0x80823FF0`
+/// (stride 0x40) and pushes each registry node at `descriptor - 0x10`.
+///
+/// # Safety
+/// The REL data and BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - every state string, parameter block and the shared vtable are
+/// explicit.
+pub unsafe fn fn_80614f40() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
+    // have no Rust-visible effect and are omitted.
+    register_state_desc(
+        crate::platform::rel(0x8082_3EF0),
+        crate::platform::rel(0x807D_5E54), // dEventOpeningTitle_c::StateID_WipeOutEndWait
+        crate::platform::rel(0x807D_5F58),
+        crate::platform::rel(0x807D_5DA0),
+        crate::platform::rel(0x8061_5340),
+        crate::platform::rel(0x8082_3EE0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3F30),
+        crate::platform::rel(0x807D_5E84), // dEventOpeningTitle_c::StateID_OpenAnimeEndWait
+        crate::platform::rel(0x807D_5F58),
+        crate::platform::rel(0x807D_5DC4),
+        crate::platform::rel(0x8061_5340),
+        crate::platform::rel(0x8082_3F20),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3F70),
+        crate::platform::rel(0x807D_5EB4), // dEventOpeningTitle_c::StateID_PressButtonDispWait
+        crate::platform::rel(0x807D_5F58),
+        crate::platform::rel(0x807D_5DE8),
+        crate::platform::rel(0x8061_5340),
+        crate::platform::rel(0x8082_3F60),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3FB0),
+        crate::platform::rel(0x807D_5EE8), // dEventOpeningTitle_c::StateID_PressButtonExitWait
+        crate::platform::rel(0x807D_5F58),
+        crate::platform::rel(0x807D_5E0C),
+        crate::platform::rel(0x8061_5340),
+        crate::platform::rel(0x8082_3FA0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_3FF0),
+        crate::platform::rel(0x807D_5F1C), // dEventOpeningTitle_c::StateID_PressButtonExitAnimeEndWait
+        crate::platform::rel(0x807D_5F58),
+        crate::platform::rel(0x807D_5E30),
+        crate::platform::rel(0x8061_5340),
+        crate::platform::rel(0x8082_3FE0),
+    );
+}
+
+/// Destroys one registered `dEventOpeningTitle_c` state object.
+///
+/// # Original
+/// `FUN_80615340`, `0x80615340`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80615340_FUN_80615340.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_80615340(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
 }

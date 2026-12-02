@@ -193,36 +193,6 @@ pub unsafe fn fn_807aee90(_this: usize, value: u32) -> u32 {
     abi_call1!(0x8016_48B0, value)
 }
 
-/// Returns `1` when `0x80162A20` reports zero.
-///
-/// # Original
-/// - Ghidra: `FUN_807af940` at `0x807AF940` (40 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807af940_FUN_807af940.c`
-///
-/// # Arguments
-/// * `this` - first argument forwarded in `r3`.
-///
-/// # Returns
-/// `1` when the callee returns `0`, otherwise `0`.
-///
-/// # Side effects
-/// Only the callee's effects.
-///
-/// # Safety
-/// `this` must be valid for `0x80162A20`.
-///
-/// # Confidence
-/// high - the call, `cntlzw` and `rlwinm 27,5,31` implement `value == 0`;
-/// the export's `countLeadingZeros >> 5` agrees.
-pub unsafe fn fn_807af940(this: usize) -> u32 {
-    if abi_call1!(0x8016_2A20, this) == 0 {
-        1
-    } else {
-        0
-    }
-}
-
 /// A-type destructor: releases `this` through `0x802B9280` when both
 /// `this` and `count` are non-zero, then returns `this`.
 ///
@@ -556,68 +526,6 @@ pub unsafe fn fn_807aed70(_unused: u32, course: u32) {
     }
 }
 
-/// Rebuilds the shared screen display list.
-///
-/// # Original
-/// - Ghidra: `FUN_807af520` at `0x807AF520` (204 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807af520_FUN_807af520.c`
-/// - Raw words: the fixed prologue `0x80163220`, `0x800067B0`, `0x801C4EA0`,
-///   `0x80164E70`, `0x80164EC0`, `0x80164B50(1)`, `0x8006CAE0`,
-///   `0x80164C10(1)`, `0x80164CD0(1)`, `0x80164D60(1)`, `0x80164D50`,
-///   `0x80164E30`, `0x80164E40`; the `lbz 0xAFC(screen)` gate around the two
-///   four-trip `0x80093F10(0, i + 0xB)` / `0x80093F10(0, i + 7)` loops; the
-///   `0x800067C0`, `0x80163170`, `0x80164B90(1)`, `0x80164B50(0)` epilogue.
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Runs the NW4R display-list prologue, resets the eight font slots
-/// `0xB..0xE`/`0x7..0xA` when the byte at `0x80429F7C + 0xAFC` is set, and runs
-/// the matching epilogue.
-///
-/// # Safety
-/// The NW4R display list and the global screen object must be initialised.
-///
-/// # Confidence
-/// high - the call order, both loops and the global byte are literal and
-/// byte-for-byte the same sequence as [`fn_807aa310`] minus its trailing
-/// `0x80093F10(0, 2)`.
-pub unsafe fn fn_807af520() {
-    platform::call0(0x8016_3220);
-    platform::call0(0x8000_67B0);
-    platform::call0(0x801C_4EA0);
-    platform::call0(0x8016_4E70);
-    platform::call0(0x8016_4EC0);
-    abi_call1!(0x8016_4B50, 1);
-    platform::call0(0x8006_CAE0);
-    abi_call1!(0x8016_4C10, 1);
-    abi_call1!(0x8016_4CD0, 1);
-    abi_call1!(0x8016_4D60, 1);
-    platform::call0(0x8016_4D50);
-    platform::call0(0x8016_4E30);
-    platform::call0(0x8016_4E40);
-
-    let screen = platform::read_u32(0x8042_9F7C) as usize;
-    if platform::read_u8(screen + 0xAFC) != 0 {
-        for i in 0..4u32 {
-            abi_call2!(0x8009_3F10, 0, i + 0xB);
-        }
-        for i in 0..4u32 {
-            abi_call2!(0x8009_3F10, 0, i + 7);
-        }
-    }
-
-    platform::call0(0x8000_67C0);
-    platform::call0(0x8016_3170);
-    abi_call1!(0x8016_4B90, 1);
-    abi_call1!(0x8016_4B50, 0);
-}
-
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.
 ///
@@ -722,4 +630,100 @@ pub unsafe fn fn_807af1e0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807af210(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0xC)
+}
+
+
+/// Runs the fixed display-list reset sequence used when the world scene starts.
+///
+/// # Original
+/// - Ghidra: `FUN_807ae400` at `0x807AE400` (164 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807ae400_FUN_807ae400.c`
+/// - Raw words, in order: `bl 0x80163220`; `bl 0x800067B0`; `bl 0x801C4EA0`;
+///   `bl 0x80164E70`; `bl 0x80164EC0`; `li r3,1` + `bl 0x80164B50`;
+///   `bl 0x8006CAE0`; `li r3,1` + `bl 0x80164C10`; `li r3,1` +
+///   `bl 0x80164CD0`; `li r3,1` + `bl 0x80164D60`; `bl 0x80164D50`;
+///   `bl 0x80164E30`; `bl 0x80164E40`; `li r3,128` + `li r4,146` +
+///   `bl 0x800067D0`; `li r3,0` + `li r4,3` + `bl 0x80093F10`; `li r3,0` +
+///   `li r4,2` + `bl 0x80093F10`; `li r3,146` + `li r4,255` +
+///   `bl 0x800067D0`; `bl 0x80163170`; `li r3,1` + `bl 0x80164B90`;
+///   `li r3,0` + `bl 0x80164B50`. No other words exist in the 41-instruction
+///   span.
+///
+/// # Arguments
+/// None. `r3` is live-in and forwarded untouched to the leading
+/// `0x80163220`, exactly like the already-translated twin [`fn_807aa310`]; the
+/// REL never calls this body with a meaningful argument (it is reached from the
+/// scene table), so it keeps the zero-argument Ghidra signature.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Resets the NW4R display-list/font state: five `0x8016xxxx` prologue calls,
+/// font slot clears through `0x80164B50`/`0x80164C10`/`0x80164CD0`/
+/// `0x80164D60`/`0x80164D50`, the `0x80164E30`/`0x80164E40`/`0x80163170`
+/// passes, two `0x800067D0` window/colour writes (`0x80`/`0x92` and
+/// `0x92`/`0xFF`), two `0x80093F10(0, slot)` clears for slots `3` and `2`,
+/// then the `0x80164B90(1)` / `0x80164B50(0)` epilogue.
+///
+/// # Safety
+/// The NW4R and font singletons must be initialised; run once per scene start.
+///
+/// # Confidence
+/// high - a straight-line list of 20 calls and 11 immediates, all read from the
+/// raw words; `0x802DCD74`/`0x802DCDC0`-style helpers are absent from this body.
+pub unsafe fn fn_807ae400() {
+    // observed: `r3` arrives live and is forwarded to 0x80163220 unchanged,
+    // matching fn_807aa310; the exporter declares this body `void(void)`.
+    platform::call0(0x8016_3220);
+    platform::call0(0x8000_67B0);
+    platform::call0(0x801C_4EA0);
+    platform::call0(0x8016_4E70);
+    platform::call0(0x8016_4EC0);
+    abi_call1!(0x8016_4B50, 1);
+    platform::call0(0x8006_CAE0);
+    abi_call1!(0x8016_4C10, 1);
+    abi_call1!(0x8016_4CD0, 1);
+    abi_call1!(0x8016_4D60, 1);
+    platform::call0(0x8016_4D50);
+    platform::call0(0x8016_4E30);
+    platform::call0(0x8016_4E40);
+    abi_call2!(0x8000_67D0, 0x80, 0x92);
+    abi_call2!(0x8009_3F10, 0, 3);
+    abi_call2!(0x8009_3F10, 0, 2);
+    abi_call2!(0x8000_67D0, 0x92, 0xFF);
+    platform::call0(0x8016_3170);
+    abi_call1!(0x8016_4B90, 1);
+    abi_call1!(0x8016_4B50, 0);
+}
+
+/// Returns `1` when `0x80162A20` reports zero.
+///
+/// # Original
+/// - Ghidra: `FUN_807ae6a0` at `0x807AE6A0` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807ae6a0_FUN_807ae6a0.c`
+///
+/// # Arguments
+/// * `this` - first argument forwarded in `r3`.
+///
+/// # Returns
+/// `1` when the callee returns `0`, otherwise `0`.
+///
+/// # Side effects
+/// Only the callee's effects.
+///
+/// # Safety
+/// `this` must be valid for `0x80162A20`.
+///
+/// # Confidence
+/// high - the call, `cntlzw` and `rlwinm 27,5,31` implement `value == 0`;
+/// the export's `countLeadingZeros >> 5` agrees.
+pub unsafe fn fn_807ae6a0(this: usize) -> u32 {
+    if abi_call1!(0x8016_2A20, this) == 0 {
+        1
+    } else {
+        0
+    }
 }

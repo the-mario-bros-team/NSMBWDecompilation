@@ -1,4 +1,4 @@
-//! `daHammer_c`: 7 functions.
+//! `daHammer_c`: 9 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -328,4 +328,125 @@ pub unsafe fn fn_80690150(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80690180(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Builds the `+0x404` model matrix with two extra axis rotations.
+///
+/// # Original
+/// - Ghidra: `FUN_8068f810` at `0x8068F810` (328 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8068f810_FUN_8068f810.c`
+///
+/// # Arguments
+/// * `actor` - live actor; position `+0xAC..+0xB4`, angles `+0x100..+0x104`,
+///   extra pitch `+0x428`, matrix `+0x7C`, transform `+0xDC`, model context
+///   `+0x404`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds the translation and the second angle (`+0x102`), concatenates a
+/// rotation of `+6` about the second axis, writes the first angle (`+0x100`),
+/// writes the `+0x428` pitch, concatenates a rotation of `-6` about the same
+/// axis, writes the third angle (`+0x104`), and binds the `+0x404` context.
+///
+/// # Safety
+/// `actor` must be live and `+0x404` initialised.
+///
+/// # Confidence
+/// high - both `0x801C0BD0`/`0x801C0540` pairs, the constants (`0x807C9C8C` =
+/// `0.0`, `0x807C9CB0` = `6.0`, `0x807C9CB4` = `-6.0`) and the setter order are
+/// literal.
+pub unsafe fn fn_8068f810(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (actor + 0x7C) as u32,
+    );
+
+    let mut angle_b = crate::platform::GuestLocal::new( [angles[1]]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_b.as_mut_ptr() as u32);
+
+    let mut positive = crate::platform::GuestLocal::new( [0u8; 0x38]);
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(crate::platform::rel(0x807C_9C8C)),
+        platform::read_f32(crate::platform::rel(0x807C_9CB0)),
+        platform::read_f32(crate::platform::rel(0x807C_9C8C)),
+        positive.as_mut_ptr() as u32,
+    );
+    abi_call3!(0x801C_0540, actor + 0x7C, positive.as_mut_ptr() as u32, actor + 0x7C);
+
+    let mut angle_a = crate::platform::GuestLocal::new( [angles[0]]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_a.as_mut_ptr() as u32);
+
+    let mut pitch = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x428)]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, pitch.as_mut_ptr() as u32);
+
+    let mut negative = crate::platform::GuestLocal::new( [0u8; 0x30]);
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(crate::platform::rel(0x807C_9C8C)),
+        platform::read_f32(crate::platform::rel(0x807C_9CB4)),
+        platform::read_f32(crate::platform::rel(0x807C_9C8C)),
+        negative.as_mut_ptr() as u32,
+    );
+    abi_call3!(0x801C_0540, actor + 0x7C, negative.as_mut_ptr() as u32, actor + 0x7C);
+
+    let mut angle_c = crate::platform::GuestLocal::new( [angles[2]]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_c.as_mut_ptr() as u32);
+
+    abi_call2!(0x8016_A170, actor + 0x404, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x404, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x404, 0);
+}
+
+/// Tests whether the actor is still below the ground ceiling margin.
+///
+/// # Original
+/// - Ghidra: `FUN_8068f960` at `0x8068F960` (52 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8068f960_FUN_8068f960.c`
+///
+/// # Arguments
+/// * `actor` - live actor; the compared value is `+0xB0`.
+///
+/// # Returns
+/// `true` when `+0xB0` is below `ground[0x3C] - ground[0x44] - 32`.
+///
+/// # Side effects
+/// None; both globals are only read.
+///
+/// # Safety
+/// `0x80429E00` must hold the scene ground table and `actor` must be live.
+///
+/// # Confidence
+/// high - the single comparison and its three terms are literal
+/// (`0x807C9CA0` = `32.0`).
+pub unsafe fn fn_8068f960(actor: usize) -> bool {
+    let ground = platform::read_u32(0x8042_9E00) as usize;
+    platform::read_f32(actor + 0xB0)
+        < (platform::read_f32(ground + 0x3C) - platform::read_f32(ground + 0x44))
+            - platform::read_f32(crate::platform::rel(0x807C_9CA0))
 }

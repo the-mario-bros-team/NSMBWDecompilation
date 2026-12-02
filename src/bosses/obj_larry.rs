@@ -1,4 +1,4 @@
-//! `daObjLarry_c`: 9 functions.
+//! `daObjLarry_c`: 15 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -432,4 +432,331 @@ pub unsafe fn fn_80714370(this: usize, name: usize) -> u32 {
     let other = abi_call2!(0x802E_1C40, text, 0x3A) as usize;
     let compared = abi_call2!(0x802E_1AB4, other + 1, wanted);
     (compared == 0) as u32
+}
+
+
+/// Loads `g3d/boss_larry_block.brres` and its `M`/`L` parts.
+///
+/// # Original
+/// `FUN_80712B90`, `0x80712B90`, 796 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80712b90_FUN_80712b90.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - Larry block object; accessor `+0x524`, resource `+0x540`, model
+///   `+0x544`, clip `+0x584`, magic `+0x5BC`, size record `+0x6D0`, `mt` byte
+///   `+0x6E0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Selects `boss_larry_block_M/L` from the first two words of the size record,
+/// repeats the same selection for `magic_boss_larry_block_M/L` and
+/// `mt_block_M/L`, binds the model, the clip, the magic pane and the `mt`
+/// byte, then releases the accessor.
+///
+/// # Safety
+/// `actor` and the size record at `+0x6D0` must be live.
+///
+/// # Confidence
+/// high - every branch and all six pane names are explicit.
+pub unsafe fn fn_80712b90(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x524,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    let params = platform::read_u32(actor + 0x6D0) as usize;
+    let first = platform::read_i32(params);
+    let second = platform::read_i32(params + 4);
+    let medium = first == 4 && second == 7;
+    let large = first == 5 && second == 7;
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_6C98u32),
+        crate::platform::rel(0x8080_6C7Cu32)
+    );
+    platform::write_u32(actor + 0x540, resource);
+
+    let pane = if medium {
+        crate::platform::rel(0x8080_6CACu32)
+    } else if large {
+        crate::platform::rel(0x8080_6CC0u32)
+    } else {
+        crate::platform::rel(0x8080_6CD4u32)
+    };
+    let model = abi_call2!(0x8023_9E30, actor + 0x540, pane);
+    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x544,
+        model_binding.as_mut_ptr() as u32,
+        actor + 0x524,
+        0x324,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x544);
+
+    let clip = abi_call2!(0x8023_A0B0, actor + 0x540, pane);
+    let mut clip_model = crate::platform::GuestLocal::new( [model]);
+    let mut clip_source = crate::platform::GuestLocal::new( [clip]);
+    abi_call5!(
+        0x8016_50D0,
+        actor + 0x584,
+        clip_model.as_mut_ptr() as u32,
+        clip_source.as_mut_ptr() as u32,
+        actor + 0x524,
+        0
+    );
+    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    call_f32x2_u32x4(
+        0x800E_7970,
+        platform::read_f32(crate::platform::rel(0x807C_CB80)),
+        platform::read_f32(crate::platform::rel(0x807C_CB80)),
+        (actor + 0x544) as u32,
+        (actor + 0x584) as u32,
+        clip_slot.as_mut_ptr() as u32,
+        0,
+    );
+
+    let magic_pane = if medium {
+        crate::platform::rel(0x8080_6CD8u32)
+    } else if large {
+        crate::platform::rel(0x8080_6CF4u32)
+    } else {
+        crate::platform::rel(0x8080_6CD4u32)
+    };
+    let magic = abi_call2!(0x8023_A270, actor + 0x540, magic_pane);
+    let mut magic_pane_source = crate::platform::GuestLocal::new( [pane]);
+    let mut magic_source = crate::platform::GuestLocal::new( [magic]);
+    abi_call6!(
+        0x8016_7420,
+        actor + 0x5BC,
+        magic_pane_source.as_mut_ptr() as u32,
+        magic_source.as_mut_ptr() as u32,
+        actor + 0x524,
+        0,
+        1
+    );
+    let mut magic_slot = crate::platform::GuestLocal::new( [magic]);
+    abi_call5!(
+        0x8016_7800,
+        actor + 0x5BC,
+        actor + 0x544,
+        magic_slot.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    vmethod1(actor + 0x544, 0x18, (actor + 0x5BC) as u32);
+    call_f32_u32x2(
+        0x8016_7B40,
+        platform::read_f32(crate::platform::rel(0x807C_CB70)),
+        (actor + 0x5BC) as u32,
+        0,
+    );
+
+    let mt_pane = if medium {
+        crate::platform::rel(0x8080_6D10u32)
+    } else if large {
+        crate::platform::rel(0x8080_6D1Cu32)
+    } else {
+        crate::platform::rel(0x8080_6CD4u32)
+    };
+    let mut pane_slot = crate::platform::GuestLocal::new( [pane]);
+    let entry = abi_call2!(0x8023_B760, pane_slot.as_mut_ptr() as u32, mt_pane);
+    platform::write_u8(actor + 0x6E0, platform::read_u32(entry as usize + 0xC) as u8);
+    abi_call1!(0x8006_90E0, actor + 0x524);
+}
+
+/// Returns the main.dol table pointer `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_80712870` at `0x80712870` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80712870_FUN_80712870.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04`. The REL has no data there, so the target is a
+/// main.dol pointer table; its contents are `// unknown:`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched; the caller decides whether the pointer is valid.
+///
+/// # Confidence
+/// high - the body is a single literal return.
+pub unsafe fn fn_80712870() -> u32 {
+    0x8037_7A04
+}
+
+/// Second getter of the main.dol table pointer `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_80712880` at `0x80712880` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80712880_FUN_80712880.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04`; see [`fn_80712870`].
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80712870`].
+pub unsafe fn fn_80712880() -> u32 {
+    0x8037_7A04
+}
+
+/// Third getter of the main.dol table pointer `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_80712890` at `0x80712890` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80712890_FUN_80712890.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04`; see [`fn_80712870`].
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80712870`].
+pub unsafe fn fn_80712890() -> u32 {
+    0x8037_7A04
+}
+
+/// Fourth getter of the main.dol table pointer `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_807128a0` at `0x807128A0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807128a0_FUN_807128a0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04`; see [`fn_80712870`].
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_80712870`].
+pub unsafe fn fn_807128a0() -> u32 {
+    0x8037_7A04
+}
+
+/// Scales, rotates and re-attaches the block's `+0x544` model, then forwards one
+/// rounded scale byte to its animation slot.
+///
+/// # Original
+/// - Ghidra: `FUN_80712ff0` at `0x80712FF0` (316 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80712ff0_FUN_80712ff0.c`
+///
+/// # Arguments
+/// * `actor` - live block actor; model at `+0x544`, angle triple at
+///   `+0x100..+0x104`, scale byte source at `+0x6E0`, value at `+0x6DC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Uniform scale `1.0` (`0x807CCB70`), position rotation by the angle triple
+/// (`0x80064AF0`), matrix build and three angle writes, model re-attach, one
+/// `0x8000D5B0` record read and one `0x80168880` write.
+///
+/// # Safety
+/// `actor` and its model object must be live.
+///
+/// # Confidence
+/// medium - every call, offset and the `128` rounding factor are literal; the
+/// record layout behind `0x8000D5B0`/`0x80168880` is `// unknown:`.
+pub unsafe fn fn_80712ff0(actor: usize) {
+    let scale = platform::read_f32(crate::platform::rel(0x807C_CB70));
+    call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + 0x544) as u32);
+
+    let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
+    let mut angle = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angle.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (actor + 0x7C) as u32,
+    );
+    let mut part = crate::platform::GuestLocal::new( [angle[1]]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, part.as_mut_ptr() as u32);
+    let mut part = crate::platform::GuestLocal::new( [angle[0]]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, part.as_mut_ptr() as u32);
+    let mut part = crate::platform::GuestLocal::new( [angle[2]]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, part.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);
+
+    let mut record = crate::platform::GuestLocal::<u32>::new( 0u32);
+    abi_call4!(
+        0x8000_D5B0,
+        (record.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x544,
+        platform::read_u8(actor + 0x6E0) as u32,
+        2
+    );
+    // observed: the C computes `(int)(f * (float)(4503599627370624.0 - DAT_807CCB98))`.
+    // 4503599627370624 is 2^52 + 128 and the double at 0x807CCB98 is 2^52, so the
+    // factor is exactly 128.0.
+    let scaled = (platform::read_f32(actor + 0x6DC)
+        * (4503599627370624.0f64 - read_f64(crate::platform::rel(0x807C_CB98))) as f32) as i32;
+    // observed: `CONCAT31` keeps the upper three bytes and replaces the low one.
+    *record = (*record & 0xFFFF_FF00) | (scaled as u8 as u32);
+    abi_call5!(
+        0x8016_8880,
+        actor + 0x544,
+        platform::read_u8(actor + 0x6E0) as u32,
+        2,
+        (record.as_ptr() as *const u32) as u32,
+        0
+    );
 }

@@ -1,4 +1,4 @@
-//! `daMtHanachan_c`: 2 functions.
+//! `daMtHanachan_c`: 1 function.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -41,29 +41,4 @@ pub unsafe fn fn_806ff7b0() -> usize {
         platform::write_u32(manager + 0x60, crate::platform::rel(0x8080_3930));
     }
     manager
-}
-
-/// Returns the class-name constant `0x80377A04` for the wire-mesh manager.
-///
-/// # Original
-/// `FUN_806ff900`, `0x806FF900`, 12 bytes,
-/// `work/ghidra/rel-d_basesNP/export/806ff900_FUN_806ff900.c`.
-/// Synthetic base `0x80600000`; not a runtime address.
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// The constant `0x80377A04`.
-///
-/// # Side effects
-/// None.
-///
-/// # Safety
-/// No pointer is dereferenced.
-///
-/// # Confidence
-/// high - the body is a single constant return.
-pub unsafe fn fn_806ff900() -> u32 {
-    0x8037_7A04
 }

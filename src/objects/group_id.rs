@@ -1,4 +1,4 @@
-//! `daGroupID_c`: 1 function.
+//! `daGroupID_c`: 2 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -43,4 +43,127 @@ pub unsafe fn fn_8068f0d0() -> usize {
         platform::write_u32(object + 0x60, crate::platform::rel(0x807E_F664));
     }
     object
+}
+
+
+/// Spawns one object from the 40-byte record table and fills its timing fields.
+///
+/// The record is `0x8030A040 + spec[0] * 40`. Its fields become the new object's
+/// timers and scales and are copied into four engine globals
+/// (`0x80429D18/0x80429D20/0x80429D24/0x80429D28`). A screen-effect arm runs
+/// first, selected by bit 3 of `record+0x24` and by `spec[0xD]`; bit 0 of `*flags`
+/// is set on success and bit 3 of `*flags` is the "already spawned" early-out.
+///
+/// # Original
+/// - Ghidra: `FUN_8068f220` at `0x8068F220` (656 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8068f220_FUN_8068f220.c`
+///
+/// # Arguments
+/// * `this` - owner passed to the spawner (`r3`).
+/// * `spec` - spec block: index `+0`, `+2`/`+4` offsets, `+6` timer word,
+///   `+8` spawn argument, `+0xD` effect selector.
+/// * `flags` - byte pointer; bit 3 early-outs, bit 0 is set on success (`r5`).
+/// * `extra` - stored verbatim at `new + 0x350` (`r6`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Safety
+/// `spec` must point to 14 readable bytes and `flags` to one writable byte; the
+/// record table must be filled (it is zero at file level).
+///
+/// # Confidence
+/// medium - every field, the four-global block and both clamp-to-`512.0` scales
+/// are literal; the record table contents and the `0x80064680` spawner contract
+/// are inputs from `main.dol`. `observed:` the `stfs f1,16(r1)` after
+/// `0x801017B0` is a dead store of the incoming `f1` - no path reloads that slot -
+/// so this body has no float parameter.
+pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
+    let index = platform::read_u16(spec) as usize;
+    let record = 0x8030_A040usize + index * 40;
+    let id = platform::read_u16(record) as u32;
+
+    abi_call1!(0x8010_17B0, id);
+
+    if platform::read_u8(flags) & 8 != 0 {
+        return;
+    }
+
+    let screen = platform::read_u32(0x8042_9D48) as usize;
+    let selector = platform::read_u8(spec + 0x0D) != 0;
+    if platform::read_u16(record + 0x24) & 8 != 0 {
+        if selector {
+            abi_call1!(0x8006_8D70, screen);
+        } else {
+            abi_call1!(0x8006_8CE0, screen);
+        }
+    } else if selector {
+        abi_call1!(0x8006_8C50, screen);
+    } else {
+        abi_call1!(0x8006_8BC0, screen);
+    }
+
+    // observed: two signed-`s32` -> `f64` conversions against
+    // `0x807C9C58` (`2^52 + 2^31`), narrowed by `fsubs`. The `neg` after
+    // `subf r5,r7,r5` turns `spec[4] - record[8]` into `record[8] - spec[4]`.
+    let dy = (platform::read_u32(record + 8) as i32 - platform::read_u16(spec + 4) as i32) as f32;
+    let dx = (platform::read_u32(record + 4) as i32 + platform::read_u16(spec + 2) as i32) as f32;
+    // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
+    let mut pair = crate::platform::GuestLocal::at_frame(8, [dx, dy]);
+
+    platform::write_u16(0x8042_9D18, platform::read_u16(spec + 6));
+    platform::write_u8(0x8042_9D28, platform::read_u8(spec + 0x0D));
+    let hi = platform::read_u8(0x8042_9D19);
+    let lo = platform::read_u8(0x8042_9D18);
+    platform::write_u32(0x8042_9D20, 0);
+    platform::write_u32(0x8042_9D24, 0);
+    // observed: 0x802DD1EC returns the low word in `r3` and the high word in
+    // `r4`; the second arm overwrites the first when both bytes are non-zero.
+    let query = crate::platform::guest_fn!(0x802D_D1ECusize, fn(u32, u32, u32) -> u64);
+    if hi != 0 {
+        let mask = query(0, 1, hi as u32 - 1);
+        platform::write_u32(0x8042_9D20, mask as u32);
+        platform::write_u32(0x8042_9D24, (mask >> 32) as u32);
+    }
+    if lo != 0 {
+        let mask = query(0, 1, lo as u32 - 1);
+        platform::write_u32(0x8042_9D20, mask as u32);
+        platform::write_u32(0x8042_9D24, (mask >> 32) as u32);
+    }
+
+    let new = abi_call6!(
+        0x8006_4680,
+        id,
+        this,
+        platform::read_u32(spec + 8),
+        pair.as_mut_ptr() as usize,
+        0,
+        platform::read_u8(spec + 0x0D)
+    ) as usize;
+    if new == 0 {
+        return;
+    }
+
+    platform::write_u8(
+        new + 0x349,
+        platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120F),
+    );
+    platform::write_u32(new + 0x34C, flags as u32);
+    platform::write_u32(new + 0x350, extra);
+    platform::write_u16(new + 0x354, platform::read_u16(0x8042_9D18));
+    platform::write_u32(new + 0x358, platform::read_u32(0x8042_9D20));
+    platform::write_u32(new + 0x35C, platform::read_u32(0x8042_9D24));
+    platform::write_u16(new + 0x364, platform::read_u16(record + 0x24));
+
+    // observed: `record+0x14`/`+0x18` are read with `lwz` + `xoris` + `lfd`, so
+    // they are signed integers, not floats.
+    let sy = platform::read_u32(record + 0x18) as i32 as f32;
+    let sx = platform::read_u32(record + 0x14) as i32 as f32;
+    let sy = if sy < 512.0 { 512.0 } else { sy };
+    let sx = if sx < 512.0 { 512.0 } else { sx };
+    platform::write_f32(new + 0x318, sx * 2.0);
+    platform::write_f32(new + 0x31C, sy * 2.0);
+
+    platform::write_u8(flags, platform::read_u8(flags) | 1);
 }

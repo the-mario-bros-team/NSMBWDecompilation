@@ -1,4 +1,4 @@
-//! `daRotBarnar_c`: 5 functions.
+//! `daRotBarnar_c`: 17 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -224,3 +224,778 @@ pub unsafe fn fn_8072c950(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_8072c980(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
 }
+
+
+/// Loads `g3d/fire_rot_cannon.brres` with its gun pane, flame pane and clip.
+///
+/// # Original
+/// `FUN_8072B8D0`, `0x8072B8D0`, 320 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8072b8d0_FUN_8072b8d0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - rotating-fire-cannon object; accessor `+0x3D0`, resource
+///   `+0x3EC`, gun model `+0x3F0`, flame model `+0x430`, clip word `+0x470`,
+///   clip object `+0x474`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Binds `fire_rot_cannon` at priority `0x20` and
+/// `fire_effect1x4_right` at priority `0x224`, creates the
+/// `fire_effect1x4_right` clip, starts it from the clip word at `+0x470`,
+/// then closes the accessor.
+///
+/// # Safety
+/// `actor` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - both panes, the clip and the two animation calls are explicit.
+pub unsafe fn fn_8072b8d0(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x3D0,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_C3B0u32),
+        crate::platform::rel(0x8080_C394u32)
+    );
+    platform::write_u32(actor + 0x3EC, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_C3B0u32));
+    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x3F0,
+        model_binding.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+
+    let flame = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_C3C0u32));
+    let mut flame_binding = crate::platform::GuestLocal::new( [flame]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x430,
+        flame_binding.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x224,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x430);
+
+    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8080_C3C0u32));
+    platform::write_u32(actor + 0x470, clip);
+    let mut clip_model = crate::platform::GuestLocal::new( [flame]);
+    let mut clip_value = crate::platform::GuestLocal::new( [clip]);
+    abi_call6!(
+        0x8016_7420,
+        actor + 0x474,
+        clip_model.as_mut_ptr() as u32,
+        clip_value.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0,
+        1
+    );
+
+    let mut clip_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x470)]);
+    abi_call5!(
+        0x8016_7800,
+        actor + 0x474,
+        actor + 0x430,
+        clip_slot.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    abi_call1!(0x8006_90E0, actor + 0x3D0);
+}
+
+/// Copies the `fire_rot_cannon_gun` pane transform into the actor's gun
+/// matrix at `+0x4A8`.
+///
+/// # Original
+/// `FUN_8072C180`, `0x8072C180`, 112 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8072c180_FUN_8072c180.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - rotating-fire-cannon object; model `+0x3F0`, gun matrix
+///   `+0x4A8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Looks up the `fire_rot_cannon_gun` pane id, asks `0x80168180` for its
+/// transform in a 60-byte scratch block, and copies it to `+0x4A8`.
+///
+/// # Safety
+/// `actor` must be live and the pane must exist in its bound model.
+///
+/// # Confidence
+/// high - the pane name, the null check and the two calls are explicit.
+pub unsafe fn fn_8072c180(actor: usize) {
+    let mut source = crate::platform::GuestLocal::new( [0u32; 2]);
+    source[0] = abi_call1!(0x8016_8400, actor + 0x3F0);
+    let entry = abi_call2!(0x8023_B200, source.as_ptr() as u32, crate::platform::rel(0x8080_C3D8u32));
+    let pane_id = if entry == 0 {
+        0
+    } else {
+        platform::read_u32(entry as usize + 0xC)
+    };
+
+    // The C passes a 60-byte stack block to 0x80168180.
+    let mut buffer = crate::platform::GuestLocal::new( [0u32; 15]);
+    abi_call3!(0x8016_8180, actor + 0x3F0, pane_id, buffer.as_mut_ptr() as u32);
+    abi_call2!(0x8016_F130, buffer.as_mut_ptr() as u32, actor + 0x4A8);
+}
+
+/// Positions the two `Wm_en_fireburner*` effect panes on the fire cannon.
+///
+/// # Original
+/// `FUN_8072C200`, `0x8072C200`, 264 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8072c200_FUN_8072c200.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - rotating-fire-cannon object; position words `+0x4B4..+0x4BC`,
+///   angle `+0x4A0`, flip word `+0x4D0`, flag word `+4`, effect objects
+///   `+0x1374` and `+0x149C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds one six-word effect record (two pad words, the angle, then the
+/// three-word position) and invokes virtual slot `+0xA0` twice: first on
+/// `+0x1374` with `Wm_en_fireburner4ind`/`Wm_en_fireburner6ind` chosen by
+/// `(flag & 7) < 2`, then on `+0x149C` with `Wm_en_fireburner`.
+///
+/// # Safety
+/// `actor` must be live and both effect objects constructed.
+///
+/// # Confidence
+/// high - the record layout, branch and both virtual calls are explicit.
+pub unsafe fn fn_8072c200(actor: usize) {
+    // Record at the original's `r1+8`: the rotation is three halfwords
+    // (`sth` 0, 0, angle at +0x08/+0x0A/+0x0C of the frame), so the angle is the
+    // high half of word 1; words 2..4 (`r1+0x10`) hold actor +0x4B4, +0x4B8
+    // and +0x4BC.
+    let mut record = crate::platform::GuestLocal::at_frame(8, [0u32; 5]);
+    let raw_angle = platform::read_u16(actor + 0x4A0);
+    let angle = if platform::read_u32(actor + 0x4D0) == 0 {
+        raw_angle
+    } else {
+        // observed: the C subtracts 0x8000 in 16-bit arithmetic.
+        raw_angle ^ 0x8000
+    };
+    record[1] = (angle as u32) << 16;
+    record[2] = platform::read_u32(actor + 0x4B4);
+    record[3] = platform::read_u32(actor + 0x4B8);
+    record[4] = platform::read_u32(actor + 0x4BC);
+
+    let first_name: u32 = if (platform::read_u32(actor + 4) & 7) < 2 {
+        crate::platform::rel(0x8080_C3EC)
+    } else {
+        crate::platform::rel(0x8080_C404)
+    };
+
+    let first_vtable = platform::read_u32(actor + 0x1374) as usize;
+    let first_method = platform::read_u32(first_vtable + 0xA0) as usize;
+    abi_call6!(
+        first_method,
+        actor + 0x1374,
+        first_name,
+        0,
+        (record.as_mut_ptr().add(2) as *mut u32) as u32,
+        (record.as_mut_ptr().add(0) as *mut u32) as u32,
+        0
+    );
+
+    let second_vtable = platform::read_u32(actor + 0x149C) as usize;
+    let second_method = platform::read_u32(second_vtable + 0xA0) as usize;
+    abi_call6!(
+        second_method,
+        actor + 0x149C,
+        crate::platform::rel(0x8080_C41Cu32),
+        0,
+        (record.as_mut_ptr().add(2) as *mut u32) as u32,
+        (record.as_mut_ptr().add(0) as *mut u32) as u32,
+        0
+    );
+}
+
+/// Ends the fire-cannon frame and retires both collision records.
+///
+/// # Original
+/// - Ghidra: `FUN_8072BA10` at `0x8072BA10` (192 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072ba10_FUN_8072ba10.c`
+///
+/// # Arguments
+/// * `actor` - rotating fire cannon; interface `+0x394`, clip `+0x474`, the
+///   two 0x2290-byte motion records at `+0x11A4`/`+0x1288`.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// Refreshes both interfaces, steps the GQR-rejected per-frame body
+/// `0x8072C000`, releases the two motion records, plays sound `0x2F9`, and
+/// calls `0x80064F50(actor, 0)`.
+///
+/// # Safety
+/// `actor` must be live; `0x8072C000` is address-only in this file.
+///
+/// # Confidence
+/// medium - all calls and offsets are literal, but `0x8072C000` is
+/// GQR-rejected and `0x8072C1F0` is a bare `blr`.
+pub unsafe fn fn_8072ba10(actor: usize) {
+    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + 0x474, 0x14);
+    // unknown: 0x8072C000 is the paired-single transform step.
+    abi_call1!(crate::platform::rel(0x8072_C000), actor);
+    abi_call1!(0x8007_FDA0, actor + 0x11A4);
+    // observed: 0x8072C1F0 is a four-byte `blr`; it takes no arguments.
+    platform::call0(crate::platform::rel(0x8072_C1F0));
+    abi_call1!(0x8007_FDA0, actor + 0x1288);
+
+    let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call5!(
+        0x8019_9390,
+        platform::read_u32(0x8042_9D60),
+        0x2F9,
+        platform::read_u32(actor),
+        sample.as_mut_ptr() as u32,
+        0
+    );
+    abi_call2!(0x8006_4F50, actor, 0);
+}
+
+/// Releases every collision record of the fire cannon when the delete reason
+/// is 2.
+///
+/// # Original
+/// - Ghidra: `FUN_8072BAD0` at `0x8072BAD0` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072bad0_FUN_8072bad0.c`
+///
+/// # Arguments
+/// * `actor` - fire cannon; record count `+0x4CC`, first record `+0x4D4`.
+/// * `reason` - actor delete reason forwarded to `0x80064490`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For reason 2, calls `0x8008C2C0` on each `0xA4`-byte record, then calls the
+/// base delete handler.
+///
+/// # Safety
+/// `actor` and its record array must be live.
+///
+/// # Confidence
+/// high - the reason test, stride and count are literal.
+pub unsafe fn fn_8072bad0(actor: usize, reason: i32) {
+    if reason == 2 {
+        let count = platform::read_i32(actor + 0x4CC);
+        let mut record = actor + 0x4D4;
+        let mut index = 0;
+        while index < count {
+            abi_call1!(0x8008_C2C0, record);
+            record += 0xA4;
+            index += 1;
+        }
+    }
+    abi_call2!(0x8006_4490, actor, reason as u32);
+}
+
+/// Runs the two model release hooks of the fire cannon.
+///
+/// # Original
+/// - Ghidra: `FUN_8072BB50` at `0x8072BB50` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072bb50_FUN_8072bb50.c`
+///
+/// # Arguments
+/// * `actor` - fire cannon; model `+0x3F0`, clip holder `+0x430`.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// Calls virtual slot `+0x14` on both model holders.
+///
+/// # Safety
+/// Both holders must have live vtables.
+///
+/// # Confidence
+/// high - both slots and the constant return are literal.
+pub unsafe fn fn_8072bb50(actor: usize) -> u32 {
+    vmethod0(actor + 0x3F0, 0x14);
+    vmethod0(actor + 0x430, 0x14);
+    1
+}
+
+/// Reads the clip model's matrix into `+0x4B4`.
+///
+/// # Original
+/// - Ghidra: `FUN_8072BEA0` at `0x8072BEA0` (68 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072bea0_FUN_8072bea0.c`
+///
+/// # Arguments
+/// * `actor` - fire cannon; clip holder `+0x430`, destination `+0x4B4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Copies a 52-byte matrix through `0x80168180`/`0x8016F130`.
+///
+/// # Safety
+/// `actor` must be live and `+0x4B4` writable.
+///
+/// # Confidence
+/// high - the frame size and both calls are explicit.
+pub unsafe fn fn_8072bea0(actor: usize) {
+    let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    abi_call3!(0x8016_8180, actor + 0x430, 0, matrix.as_mut_ptr() as u32);
+    abi_call2!(0x8016_F130, matrix.as_mut_ptr() as u32, actor + 0x4B4);
+}
+
+/// Rebuilds the fire cannon's `0xA4`-stride collision array.
+///
+/// # Original
+/// - Ghidra: `FUN_8072BF60` at `0x8072BF60` (148 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072bf60_FUN_8072bf60.c`
+///
+/// # Arguments
+/// * `actor` - fire cannon; variant `actor + 4 & 7`, count `+0x4CC`, records
+///   from `+0x4D4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Selects the count from `0x807CD4A0[variant]`, then builds each record with
+/// `0x8008C3E0(record, actor, 0x807CD448)` and finalises it with
+/// `0x8008C330`.
+///
+/// # Safety
+/// `actor` and the record array must be large enough for the selected count.
+///
+/// # Confidence
+/// high - the variant mask, table and stride are literal.
+pub unsafe fn fn_8072bf60(actor: usize) {
+    let variant = (platform::read_u32(actor + 4) & 7) as usize;
+    let count = platform::read_u32(crate::platform::rel(0x807C_D4A0) + variant * 4) as i32;
+    platform::write_u32(actor + 0x4CC, count as u32);
+
+    let mut record = actor + 0x4D4;
+    let mut index = 0;
+    while index < count {
+        abi_call3!(0x8008_C3E0, record, actor, crate::platform::rel(0x807C_D448u32));
+        abi_call1!(0x8008_C330, record);
+        record += 0xA4;
+        index += 1;
+    }
+}
+
+/// Rebuilds the two mount transforms from the position and the signed angle.
+///
+/// Takes the snapshot at `+0xAC`, rotates it by `+0x100..+0x104`, mounts it on
+/// `this+0x3F0`, then repeats the whole block for the second mount `this+0x430`
+/// using the `+0x4A0` angle (flipped by `0x8000` when `+0x4D0` is set) and the
+/// `+0x4A8`/`+0x4AC` radial offset.
+///
+/// # Original
+/// - Ghidra: `FUN_8072bc40` at `0x8072BC40` (604 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072bc40_FUN_8072bc40.c`
+///
+/// # Arguments
+/// * `this` - object with `+0xAC..+0xB4` position, `+0x100..+0x104` angle,
+///   `+0x4A0` angle, `+0x4A8`/`+0x4AC` offsets, `+0x4D0` half-turn flag and the
+///   two mounts at `+0x3F0`/`+0x430`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds three 48-byte matrices, calls `0x80064AF0`, `0x801C0BD0`,
+/// `0x801C0540`, the three mount setters and three binders per mount, then
+/// [`fn_8072c180`] and [`fn_8072bea0`].
+///
+/// # Safety
+/// `this` must expose both mounts and the NW4R matrix helpers must be callable.
+///
+/// # Confidence
+/// high - both `qr3` loads are u16 (GQR3 = 0x00050005); every call, constant and
+/// matrix argument is literal.
+pub unsafe fn fn_8072bc40(this: usize) {
+    let zero = platform::read_f32(crate::platform::rel(0x807C_D480));
+    let eight = platform::read_f32(crate::platform::rel(0x807C_D484));
+    let minus_eight = platform::read_f32(crate::platform::rel(0x807C_D488));
+    let thirteen = platform::read_f32(crate::platform::rel(0x807C_D498));
+    let inverse256 = platform::read_f32(crate::platform::rel(0x807C_D49C));
+
+    // observed: a 3-float position and a 3-halfword angle triple are passed to
+    // 0x80064AF0 in place; the helper rewrites both in the stack slots.
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(this + 0xAC),
+        platform::read_f32(this + 0xB0),
+        platform::read_f32(this + 0xB4),
+    ]);
+    let mut angle3 = crate::platform::GuestLocal::new( [
+        platform::read_u16(this + 0x100),
+        platform::read_u16(this + 0x102),
+        platform::read_u16(this + 0x104),
+    ]);
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as usize,
+        angle3.as_mut_ptr() as usize,
+        1
+    );
+
+    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut offset = crate::platform::GuestLocal::new( [0u32; 12]);
+    let out = matrix.as_mut_ptr() as u32;
+    call_f32x3_u32(0x801C_0BD0, position[0], position[1], position[2], out);
+    // observed: each setter takes a pointer to one halfword.
+    let mut half = crate::platform::GuestLocal::new( [0u16; 1]);
+    half[0] = angle3[1];
+    abi_call2!(0x8016_EDD0, out, half.as_mut_ptr() as usize);
+    half[0] = angle3[0];
+    abi_call2!(0x8016_ECB0, out, half.as_mut_ptr() as usize);
+
+    call_f32x3_u32(
+        0x801C_0BD0,
+        zero,
+        eight,
+        zero,
+        offset.as_mut_ptr() as u32,
+    );
+    abi_call3!(
+        0x801C_0540,
+        out,
+        offset.as_mut_ptr() as u32,
+        out
+    );
+    half[0] = angle3[2];
+    abi_call2!(0x8016_EEF0, out, half.as_mut_ptr() as usize);
+    call_f32x3_u32(
+        0x801C_0BD0,
+        zero,
+        minus_eight,
+        zero,
+        offset.as_mut_ptr() as u32,
+    );
+    abi_call3!(
+        0x801C_0540,
+        out,
+        offset.as_mut_ptr() as u32,
+        out
+    );
+
+    abi_call2!(0x8016_A170, this + 0x3F0, out);
+    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
+    abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
+    crate::platform::in_frame(crate::platform::rel(0x8072_C180u32), || fn_8072c180(this));
+
+    // observed: the second mount uses the radial offset (0.0, 13.0).
+    let mut radial = crate::platform::GuestLocal::new( [zero, thirteen, zero]);
+    let angle = if platform::read_u32(this + 0x4D0) == 0 {
+        platform::read_u16(this + 0x4A0) as i16 as i32
+    } else {
+        (platform::read_u16(this + 0x4A0) as i16 as i32) - 0x8000
+    } as u16;
+    let radians = angle as f32 * inverse256;
+    let cosine = f32_of_f32(0x8023_7C40, radians);
+    let sine = f32_of_f32(0x8023_7BD0, radians);
+    let offset_x = radial[0];
+    let offset_y = radial[1];
+    radial[0] = platform::read_f32(this + 0x4A8) + (offset_x * cosine - offset_y * sine);
+    radial[1] = platform::read_f32(this + 0x4AC) + (offset_x * sine + offset_y * cosine);
+    radial[2] = platform::read_f32(this + 0x4B0);
+    abi_call3!(
+        0x8006_4AF0,
+        radial.as_mut_ptr() as usize,
+        0,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        radial[0],
+        radial[1],
+        radial[2],
+        out,
+    );
+    half[0] = angle;
+    abi_call2!(0x8016_EEF0, out, half.as_mut_ptr() as usize);
+    abi_call2!(0x8016_A170, this + 0x430, out);
+    abi_call2!(0x8016_A150, this + 0x430, this + 0x4C0);
+    abi_call2!(0x8016_A1A0, this + 0x430, 0);
+    crate::platform::in_frame(crate::platform::rel(0x8072_BEA0u32), || fn_8072bea0(this));
+}
+
+/// Rebuilds the per-record radial motion offsets for the current angle.
+///
+/// Rotates the `+0x4A0` angle (flipped by `0x8000` when `+0x4D0` is set), then
+/// fills `+0x4CC` records of stride `0xA4` with the position offset of a ring
+/// whose radius starts at `19.0` and grows by an eight-entry table step.
+///
+/// # Original
+/// - Ghidra: `FUN_8072c000` at `0x8072C000` (372 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072c000_FUN_8072c000.c`
+///
+/// # Arguments
+/// * `this` - object with `+0xAC`/`+0xB0` position, `+0x4A0` angle,
+///   `+0x4A8`/`+0x4AC` offsets, `+0x4CC` record count and `+0x4D0` half-turn flag.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x4F0`/`+0x4F4` of every record and calls the cosine/sine helpers.
+///
+/// # Safety
+/// `this` must have `+0x4CC` valid records of `0xA4` bytes from `this`.
+///
+/// # Confidence
+/// medium - both `qr3` loads are u16 (GQR3 = 0x00050005); the eight-entry table
+/// at `0x807CD4C0` is read as signed integers (its last word is the `19.0`
+/// float cell, transcribed literally).
+pub unsafe fn fn_8072c000(this: usize) {
+    let zero = platform::read_f32(crate::platform::rel(0x807C_D480));
+    let mut radius = platform::read_f32(crate::platform::rel(0x807C_D4DC));
+    let angle = if platform::read_u32(this + 0x4D0) == 0 {
+        platform::read_u16(this + 0x4A0) as i16 as i32
+    } else {
+        (platform::read_u16(this + 0x4A0) as i16 as i32) - 0x8000
+    } as u16;
+    let radians = angle as f32 * platform::read_f32(crate::platform::rel(0x807C_D49C));
+    let cosine = f32_of_f32(0x8023_7C40, radians);
+    let sine = f32_of_f32(0x8023_7BD0, radians);
+
+    // observed: `lwzx` + `xoris 0x8000` + the 2^52 double is the signed-int
+    // to float ladder; the index is `(this[4] & 7)` and bit 8 of `this[4]` adds
+    // the 0.25 cell at 0x807CD4E0.
+    let mut step =
+        platform::read_u32(crate::platform::rel(0x807C_D4C0) + (platform::read_u32(this + 4) & 7) as usize * 4) as i32
+            as f32;
+    if (platform::read_u32(this + 4) >> 8) & 1 != 0 {
+        step += platform::read_f32(crate::platform::rel(0x807C_D4E0));
+    }
+
+    let position_x = platform::read_f32(this + 0x4A8);
+    let position_y = platform::read_f32(this + 0x4AC);
+    for record in 0..platform::read_u32(this + 0x4CC) as usize {
+        let base = this + record * 0xA4;
+        platform::write_f32(
+            base + 0x4F0,
+            (position_x + (zero * cosine - radius * sine)) - platform::read_f32(this + 0xAC),
+        );
+        platform::write_f32(
+            base + 0x4F4,
+            (position_y + (zero * sine + radius * cosine)) - platform::read_f32(this + 0xB0),
+        );
+        radius += step;
+    }
+}
+
+/// Starts the rotating fire cannon: decodes the variant/flip bits, sizes the
+/// two motion records and dispatches the initial state.
+///
+/// Runs the sibling defaults pass, derives `variant = flags & 7` and
+/// `flip = (flags >> 4) & 1`, clears the gun angle, sets the unit scale and the
+/// `min(16 * (variant + 4), 128) / 64` size factor, seeds the near/far planes,
+/// builds the two `0x8007FA40` motion ranges (which differ per flip arm),
+/// rebuilds the collision array, installs the three callbacks, binds the model
+/// and clip pair at frame `1.0` and dispatches interface state `0x80830918`.
+///
+/// # Original
+/// - Ghidra: `FUN_8072b670` at `0x8072B670` (600 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072b670_FUN_8072b670.c`
+///
+/// # Arguments
+/// * `actor` - the fire cannon; flags `+0x04`, scale `+0xDC..+0xE4`,
+///   position `+0xB4`, angle `+0x104`, motion records `+0x11A4`/`+0x1288`,
+///   callbacks `+0x12D4..+0x12DC`, model `+0x3F0`, clip `+0x474`, interface
+///   `+0x394`.
+///
+/// # Returns
+/// `1` - create success.
+///
+/// # Side effects
+/// Writes the scale, size, planes, angle, flip word, motion ranges and the three
+/// callback slots; commits the interface state.
+///
+/// # Safety
+/// The interface at `+0x394` must expose a valid `+0x18` slot and the NW4R
+/// model/clip objects must be constructible at `+0x3F0`/`+0x474`.
+///
+/// # Confidence
+/// high - every operand is a literal or an image constant and all eight call
+/// targets are named. The raw words show the two arms the other way round from
+/// the wave-154 prose: the `flip == 0` arm's second range is `(-8, 24, 8, 8)`
+/// and the flipped arm's is `(-8, 8, 8, -8)`.
+pub unsafe fn fn_8072b670(actor: usize) -> u32 {
+    crate::platform::in_frame(crate::platform::rel(0x8072_B8D0u32), || fn_8072b8d0(actor));
+
+    let flags = platform::read_u32(actor + 4);
+    let variant = flags & 0x7;
+    let flip = (flags >> 4) & 0x1;
+
+    platform::write_u16(actor + 0x4A0, 0);
+    platform::write_u8(actor + 0x348, 1);
+
+    // observed: 0x807CD46C is 1.0f.
+    let one = platform::read_f32(crate::platform::rel(0x807C_D46C));
+    platform::write_f32(actor + 0xDC, one);
+    platform::write_f32(actor + 0xE0, one);
+    platform::write_f32(actor + 0xE4, one);
+
+    // 16.0 * (variant + 4), clamped to 128.0, then divided by 64.
+    let mut size = platform::read_f32(crate::platform::rel(0x807C_D470)) * (variant + 4) as f32;
+    let limit = platform::read_f32(crate::platform::rel(0x807C_D474));
+    if limit < size {
+        size = limit;
+    }
+    size *= platform::read_f32(crate::platform::rel(0x807C_D478));
+
+    platform::write_f32(actor + 0x4C0, one);
+    platform::write_f32(actor + 0x4C4, size);
+    platform::write_f32(actor + 0x4C8, one);
+    platform::write_f32(actor + 0xB4, platform::read_f32(crate::platform::rel(0x807C_D47C)));
+    platform::write_u32(actor + 0x4D0, flip);
+
+    let zero = platform::read_f32(crate::platform::rel(0x807C_D480));
+    let range8 = platform::read_f32(crate::platform::rel(0x807C_D484));
+    let minus8 = platform::read_f32(crate::platform::rel(0x807C_D488));
+    let range24 = platform::read_f32(crate::platform::rel(0x807C_D48C));
+    let range16 = platform::read_f32(crate::platform::rel(0x807C_D470));
+
+    if flip == 0 {
+        platform::write_u16(actor + 0x104, 0);
+    } else {
+        platform::write_u16(actor + 0x104, 0x8000);
+    }
+    platform::write_f32(actor + 0xD0, zero);
+    platform::write_f32(actor + 0xD4, range8);
+    platform::write_f32(actor + 0xD8, zero);
+
+    // observed: the first range is identical in both arms.
+    call_f64x4_u32x8(
+        0x8007_FA40,
+        minus8 as f64,
+        range16 as f64,
+        range8 as f64,
+        zero as f64,
+        (actor + 0x11A4) as u32,
+        actor as u32,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+    );
+    if flip == 0 {
+        call_f64x4_u32x8(
+            0x8007_FA40,
+            minus8 as f64,
+            range24 as f64,
+            range8 as f64,
+            range8 as f64,
+            (actor + 0x1288) as u32,
+            actor as u32,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+        );
+    } else {
+        call_f64x4_u32x8(
+            0x8007_FA40,
+            minus8 as f64,
+            range8 as f64,
+            range8 as f64,
+            minus8 as f64,
+            (actor + 0x1288) as u32,
+            actor as u32,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+        );
+    }
+
+    crate::platform::in_frame(crate::platform::rel(0x8072_BF60u32), || fn_8072bf60(actor));
+    abi_call1!(0x8007_F900, actor + 0x11A4);
+    abi_call2!(0x8007_FD80, actor + 0x1288, actor + 0x4A0);
+    abi_call1!(0x8007_F900, actor + 0x1288);
+
+    // observed: the three callback words are written after the collision
+    // rebuild, so that pass still sees the old (null) slots.
+    platform::write_u32(actor + 0x12D4, crate::platform::rel(0x8073_BF40));
+    platform::write_u32(actor + 0x12D8, crate::platform::rel(0x8073_BF30));
+    platform::write_u32(actor + 0x12DC, crate::platform::rel(0x8073_BF50));
+
+    abi_call2!(0x8016_A000, actor + 0x3F0, actor + 0x136C);
+    abi_call3!(0x8016_7B60, actor + 0x474, 0, 0);
+    // observed: the frame argument is `lfs f1,36(r31)` = 0x807CD46C = 1.0f.
+    call_f32_u32x2(
+        0x8016_9F80,
+        one,
+        (actor + 0x430) as u32,
+        (actor + 0x474) as u32,
+    );
+    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0918));
+    1
+}
+
+/// Empty 4-byte body (`blr`).
+///
+/// # Original
+/// - Ghidra: `FUN_8072c1f0` at `0x8072C1F0` (4 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8072c1f0_FUN_8072c1f0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// None. The whole body is the `blr`.
+///
+/// # Safety
+/// No requirements.
+///
+/// # Confidence
+/// high - the raw word is `4E800020`.
+pub unsafe fn fn_8072c1f0() {}

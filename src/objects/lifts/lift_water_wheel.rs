@@ -1,4 +1,4 @@
-//! `daLiftWaterWheel_c`: 10 functions.
+//! `daLiftWaterWheel_c`: 33 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -144,7 +144,7 @@ pub unsafe fn fn_806e3090(this: usize) {
     // observed: `fmuls f2,f2,f3` (0x807CBBD4 * -delta) first, then
     // `fmuls f1,f1,f2` (0x807CBBF4 * that), then `fdivs`.
     let step = platform::read_f32(crate::platform::rel(0x807C_BBF4))
-        * (platform::read_f32(crate::platform::rel(0x807C_BBD4)) * -(delta as f32))
+        * (platform::read_f32(crate::platform::rel(0x807C_BBD4)) * (delta as i32).wrapping_neg() as f32)
         / platform::read_f32(crate::platform::rel(0x807C_BBF8));
 
     if geo != 0 {
@@ -584,4 +584,1083 @@ pub unsafe fn fn_806e3910(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806e3940(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Loads the main `lift_suisha` pane and then the four `ashiba` sub-blocks.
+///
+/// # Original
+/// `FUN_806E2320`, `0x806E2320`, 180 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806e2320_FUN_806e2320.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live lift actor; accessor `+0x3D0`, resource `+0x3EC`, model
+///   `+0x3F0`, four `0xE0`-byte sub-blocks from `+0x430`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens `s_lift_suisha_807fcbcc` from `s_g3d_lift_suisha_brres_807fcbb4`,
+/// binds the `_4line` pane at `+0x3F0`, releases the accessor and calls
+/// [`fn_806e23e0`] to build the four `ashiba` sub-models.
+///
+/// # Safety
+/// `actor` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - the strings, pane, bind call and loop hand-off are explicit.
+pub unsafe fn fn_806e2320(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x3D0,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807F_CBCCu32),
+        crate::platform::rel(0x807F_CBB4u32)
+    );
+    platform::write_u32(actor + 0x3EC, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_CBD8u32));
+    let mut model_slot = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x3F0,
+        model_slot.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    crate::platform::in_frame(crate::platform::rel(0x806E_23E0u32), || fn_806e23e0(actor));
+}
+
+/// Builds the four `0xE0`-byte `ashiba` sub-blocks of the `lift_suisha`.
+///
+/// # Original
+/// `FUN_806E23E0`, `0x806E23E0`, 72 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806e23e0_FUN_806e23e0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; the blocks start at `+0x430`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_806e3480`] for each block at `+0x430`, `+0x510`, `+0x5F0` and
+/// `+0x6D0`, stopping before `+0x7B0`.
+///
+/// # Safety
+/// The four blocks must be writable and the resource manager initialised.
+///
+/// # Confidence
+/// high - the do/while bounds and `0xE0` stride are explicit.
+pub unsafe fn fn_806e23e0(actor: usize) {
+    let mut block = actor + 0x430;
+    loop {
+        crate::platform::in_frame(crate::platform::rel(0x806E_3480u32), || fn_806e3480(block));
+        block += 0xE0;
+        if block >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// `lift_suisha` rider-lift tail (0x806E20B0..0x806E2FD0)
+//
+// The class is the four-plank `lift_suisha` actor whose model loader is
+// [`fn_806e2320`]. Its planks live in an inline array of four `0xE0`-byte
+// records from `+0x430` to `+0x7B0`; every helper below walks that same range.
+// Per-plank layout observed in this cluster: `+0x00` accessor, `+0x1C`
+// resource, `+0x20` model, `+0x6C` motion block, `+0x7C` collision node link,
+// `+0xCC`/`+0xD0` current position, `+0xD4`/`+0xD8` previous position, `+0xDC`
+// the 16-bit angle. The actor itself keeps the spawn position at
+// `+0x8A8..+0x8B0`, the plank angle at `+0x8C4` and the tilt at `+0x8C6`.
+// ---------------------------------------------------------------------------
+
+/// Clears one `0xE0`-byte `lift_suisha` plank record.
+///
+/// # Original
+/// - Ghidra: `FUN_806E20B0` at `0x806E20B0` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e20b0_FUN_806e20b0.c`
+///
+/// # Arguments
+/// * `plank` - one plank record; the accessor is the record base, the animation
+///   block `+0x20`, the motion block `+0x6C`.
+///
+/// # Returns
+/// The `plank` pointer, as the C returns `param_1`.
+///
+/// # Side effects
+/// Zeroes `+0x1C` and initialises the accessor (`0x80069020`), the animation
+/// block (`0x80169CD0`) and the motion block (`0x800DB130`).
+///
+/// # Safety
+/// `plank` must point to a writable `0xE0`-byte record.
+///
+/// # Confidence
+/// medium - every offset and callee is literal; the export prints
+/// `func_0x80069020()` without the argument, and the pointer is restored from
+/// the identical call shape used by the other constructors in this module.
+pub unsafe fn fn_806e20b0(plank: usize) -> usize {
+    // observed: `func_0x80069020();` loses its `this`; every other call to that
+    // address in this file passes the object pointer.
+    abi_call1!(0x8006_9020, plank);
+    platform::write_u32(plank + 0x1C, 0);
+    abi_call1!(0x8016_9CD0, plank + 0x20);
+    abi_call1!(0x800D_B130, plank + 0x6C);
+    plank
+}
+
+/// Destroys one `lift_suisha` plank record and optionally frees it.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2100` at `0x806E2100` (128 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2100_FUN_806e2100.c`
+///
+/// # Arguments
+/// * `plank` - plank record to release, or `0`.
+/// * `mode` - `> 0` also frees the storage through `0x802B9280`.
+///
+/// # Returns
+/// The `plank` pointer.
+///
+/// # Side effects
+/// Releases the motion block (`0x800DAE00`), the animation block
+/// (`0x80169D20`) and the accessor (`0x80069060`), then frees when requested.
+///
+/// # Safety
+/// `plank` must be a record produced by [`fn_806e20b0`] and must not be used
+/// afterwards when `mode > 0`.
+///
+/// # Confidence
+/// high - the guards, all three releases and the conditional free are literal.
+pub unsafe fn fn_806e2100(plank: usize, mode: i32) -> usize {
+    if plank != 0 {
+        if plank + 0x6C != 0 {
+            abi_call2!(0x800D_AE00, plank + 0x6C, 0);
+        }
+        // observed: the C repeats the `param_1 != 0` test before these two
+        // calls; it cannot fail second time, so the test is folded.
+        abi_call2!(0x8016_9D20, plank + 0x20, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, plank, 0xFFFF_FFFF);
+        if mode > 0 {
+            abi_call1!(0x802B_9280, plank);
+        }
+    }
+    plank
+}
+
+/// Starts the `lift_suisha` actor: loads the model, seeds the plank angles and
+/// selects the first state.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2180` at `0x806E2180` (236 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2180_FUN_806e2180.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; state interface `+0x394`, spawn
+///   position `+0x8A8..+0x8B0`, plank angle `+0x8C4`, tilt `+0x8C6`.
+///
+/// # Returns
+/// `1`, the C's `return 1`.
+///
+/// # Side effects
+/// Runs the model loader [`fn_806e2320`], stores the spawn height from
+/// `0x80068CE0(0x80429D48)`, calls the plank setup [`fn_806e2460`], the
+/// paired-single angle pass `0x806E26B0`, the previous-position copy
+/// [`fn_806e27a0`] and the offset apply [`fn_806e2560`], copies two `+0x04`
+/// bitfields to `+0x8C8`/`+0x8BC`, dispatches state event `0x8082E0F0`
+/// (`0x8082E0B0` when bit `0x1C` is set) on `+0x394` and seeds
+/// `+0x320`/`+0x324` from `0x807CBBD0`.
+///
+/// # Safety
+/// `actor` must be live, the NW4R resource manager initialised and the
+/// interface at `+0x394` valid.
+///
+/// # Confidence
+/// medium - every store is literal; `0x80068CE0`'s meaning and the two
+/// `0x807CBBD0` words are `// unknown:`, and `0x806E26B0` has no readable body.
+pub unsafe fn fn_806e2180(actor: usize) -> u32 {
+    // observed: the export prints `FUN_806e2320()` without the actor, but the
+    // callee's own export uses `param_1` as the actor.
+    crate::platform::in_frame(crate::platform::rel(0x806E_2320u32), || fn_806e2320(actor));
+
+    // observed 0x806E2198: r3 = the object pointer loaded from 0x80429D48;
+    // 0x80068CE0 returns a double in f1, rounded by `frsp` for the height.
+    let query = crate::platform::guest_fn!(0x8006_8CE0usize, fn(u32) -> f64);
+    let height = query(platform::read_u32(0x8042_9D48)) as f32;
+    platform::write_f32(actor + 0xB4, height);
+    platform::write_u32(actor + 0x8A8, platform::read_u32(actor + 0xAC));
+    platform::write_u32(actor + 0x8AC, platform::read_u32(actor + 0xB0));
+    platform::write_f32(actor + 0x8B0, height);
+    platform::write_u16(actor + 0x8C4, 0xF000);
+    platform::write_u16(actor + 0x8C6, 0);
+
+    // observed: the export prints `FUN_806e2460(param_1)` and the callee takes
+    // that word in `r3` (`mr r26,r3` after its prologue `bl`).
+    crate::platform::in_frame(crate::platform::rel(0x806E_2460u32), || fn_806e2460(actor));
+    // observed: the paired-single angle pass at 0x806E26B0 is not
+    // reconstructable from this export; see the coverage doc.
+    abi_call1!(crate::platform::rel(0x806E_26B0), actor);
+    fn_806e27a0(actor);
+
+    let flags = platform::read_u32(actor + 4);
+    let variant = (flags >> 0x1C) & 1;
+    platform::write_u8(actor + 0x8C8, ((flags >> 0x14) & 1) as u8);
+    platform::write_u32(actor + 0x8BC, variant);
+    if variant == 0 {
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E0F0));
+    } else {
+        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E0B0));
+    }
+
+    crate::platform::in_frame(crate::platform::rel(0x806E_2560u32), || fn_806e2560(actor));
+    let idle = platform::read_u32(crate::platform::rel(0x807C_BBD0));
+    platform::write_u32(actor + 0x320, idle);
+    platform::write_u32(actor + 0x324, idle);
+    1
+}
+
+/// Ground probe: tests one `(x, y)` pair.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2430` at `0x806E2430` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2430_FUN_806e2430.c`
+///
+/// # Arguments
+/// * `_actor` - unused by the body (`undefined4 param_1` in the C).
+/// * `point` - two consecutive `f32` values, `x` then `y`.
+///
+/// # Returns
+/// `0x80070BA0(x, y, 0) & 1`, i.e. the low bit of the collision query.
+///
+/// # Side effects
+/// None beyond whatever `0x80070BA0` records.
+///
+/// # Safety
+/// `point` must address two readable `f32` values.
+///
+/// # Confidence
+/// medium - the query and mask are literal; the callee's role is
+/// `// inferred:` from the two-coordinate prototype.
+pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
+    call_f32x2_u32(
+        0x8007_0BA0,
+        platform::read_f32(point),
+        platform::read_f32(point + 4),
+        0,
+    ) & 1
+}
+
+/// Sets up the four `lift_suisha` planks: collision box, previous position and
+/// angle slot.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2460` at `0x806E2460` (164 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2460_FUN_806e2460.c`
+/// - Removed: the modelled `_savegpr_26` prologue call (`0x802DCD70`) and the
+///   `_restgpr_26` epilogue call (`0x802DCDBC`). The prologue `bl` returns no
+///   value; `mr r26,r3` and `addi r28,r3,0x430` right after it consume the
+///   incoming actor, and the epilogue `bl` passes nothing (`void` routine).
+///
+/// # Arguments
+/// - `actor`: the `lift_suisha` actor, incoming `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each plank: stores the `0x80429D28` byte at `+0xB6`, installs the
+/// collision box `+0x6C` through `0x800DB180`, copies the actor spawn position
+/// into `+0xCC..+0xD8` and clears the plank angle `+0xDC`.
+///
+/// # Safety
+/// `actor` must be live and its four planks writable.
+///
+/// # Confidence
+/// medium - all offsets and the five-float call are literal; the two float
+/// constants at `0x807CBBD0`/`0x807CBBD4` and the `0x807CBBD8`/`0x807CBBDC`
+/// pair have unknown values, which is harmless because they are copied
+/// verbatim.
+pub unsafe fn fn_806e2460(actor: usize) {
+    let mut plank = actor + 0x430;
+    loop {
+        platform::write_u8(plank + 0xB6, platform::read_u8(0x8042_9D28));
+        // unknown: 0x800DB180 installs a collision box from five floats and
+        // five words; the export does not name the operation.
+        call_f64x5_u32x5(
+            0x800D_B180,
+            platform::read_f32(crate::platform::rel(0x807C_BBD0)) as f64,
+            platform::read_f32(crate::platform::rel(0x807C_BBD0)) as f64,
+            platform::read_f32(crate::platform::rel(0x807C_BBD4)) as f64,
+            platform::read_f32(crate::platform::rel(0x807C_BBD8)) as f64,
+            platform::read_f32(crate::platform::rel(0x807C_BBDC)) as f64,
+            (plank + 0x6C) as u32,
+            actor as u32,
+            0,
+            1,
+            0,
+        );
+
+        let y = platform::read_u32(actor + 0xB0);
+        let x = platform::read_u32(actor + 0xAC);
+        platform::write_u32(plank + 0xCC, x);
+        platform::write_u32(plank + 0xD0, y);
+        platform::write_u32(plank + 0xD4, x);
+        platform::write_u32(plank + 0xD8, y);
+        platform::write_u16(plank + 0xDC, 0);
+
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+/// Resets the motion block of every `lift_suisha` plank.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2510` at `0x806E2510` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2510_FUN_806e2510.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800DAED0(plank + 0x6C)` for each of the four planks.
+///
+/// # Safety
+/// `actor` must be live and its planks writable.
+///
+/// # Confidence
+/// high - the loop bounds and the single callee are explicit. The twin at
+/// `0x806E2C50` has the identical body.
+pub unsafe fn fn_806e2510(actor: usize) {
+    let mut plank = actor + 0x430;
+    loop {
+        abi_call1!(0x800D_AED0, plank + 0x6C);
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+/// Applies the stored `(x, y, z)` offset to every `lift_suisha` plank.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2560` at `0x806E2560` (112 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2560_FUN_806e2560.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds the stack triple `(plank + 0xCC, plank + 0xD0, actor + 0xB4)` and
+/// passes it to `0x806E3380` once per plank.
+///
+/// # Safety
+/// `actor` must be live; the callee reads three words from the stack triple.
+///
+/// # Confidence
+/// high - the triple order and the loop are literal; the callee at
+/// `0x806E3380` is still untranslated but only consumes the triple.
+pub unsafe fn fn_806e2560(actor: usize) {
+    let mut plank = actor + 0x430;
+    loop {
+        let mut offset = crate::platform::GuestLocal::new( [
+            platform::read_u32(plank + 0xCC),
+            platform::read_u32(plank + 0xD0),
+            platform::read_u32(actor + 0xB4),
+        ]);
+        abi_call2!(crate::platform::rel(0x806E_3380), plank, offset.as_mut_ptr());
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+/// Advances each `lift_suisha` plank's motion block and re-applies its offset.
+///
+/// # Original
+/// - Ghidra: `FUN_806E25D0` at `0x806E25D0` (132 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e25d0_FUN_806e25d0.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls motion virtual `+0x0C` on `plank + 0x6C`, then the same
+/// `0x806E3380` offset apply as [`fn_806e2560`].
+///
+/// # Safety
+/// Each plank must hold a live motion object at `+0x6C` with a valid vtable.
+///
+/// # Confidence
+/// high - the virtual slot, the triple and the loop bounds are literal.
+pub unsafe fn fn_806e25d0(actor: usize) {
+    let mut plank = actor + 0x430;
+    loop {
+        vmethod0(plank + 0x6C, 0x0C);
+        let mut offset = crate::platform::GuestLocal::new( [
+            platform::read_u32(plank + 0xCC),
+            platform::read_u32(plank + 0xD0),
+            platform::read_u32(actor + 0xB4),
+        ]);
+        abi_call2!(crate::platform::rel(0x806E_3380), plank, offset.as_mut_ptr());
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+/// Destroys the sub-object of every `lift_suisha` plank.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2660` at `0x806E2660` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2660_FUN_806e2660.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x806E33A0(plank)` for each of the four planks.
+///
+/// # Safety
+/// `actor` must be live; the callee releases per-plank state.
+///
+/// # Confidence
+/// high - the single callee and the loop bounds are explicit.
+pub unsafe fn fn_806e2660(actor: usize) {
+    let mut plank = actor + 0x430;
+    loop {
+        abi_call1!(crate::platform::rel(0x806E_33A0), plank);
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+/// Snapshots the current plank position into the previous-position words.
+///
+/// # Original
+/// - Ghidra: `FUN_806E27A0` at `0x806E27A0` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e27a0_FUN_806e27a0.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `plank + 0xD4` from `+0xCC` and `+0xD8` from `+0xD0` for each plank.
+///
+/// # Safety
+/// `actor` must be live and its planks writable.
+///
+/// # Confidence
+/// high - the two word copies and the loop bounds are literal.
+pub unsafe fn fn_806e27a0(actor: usize) {
+    let mut plank = actor + 0x430;
+    loop {
+        platform::write_u32(plank + 0xD4, platform::read_u32(plank + 0xCC));
+        platform::write_u32(plank + 0xD8, platform::read_u32(plank + 0xD0));
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+/// Quantises a 16-bit plank angle into one of four quarters.
+///
+/// # Original
+/// - Ghidra: `FUN_806E27D0` at `0x806E27D0` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e27d0_FUN_806e27d0.c`
+///
+/// # Arguments
+/// * `_actor` - unused by the body (`undefined4 param_1` in the C).
+/// * `angle` - unsigned 16-bit angle widened to a word.
+///
+/// # Returns
+/// `1` below `0x3556`, `0` below `0x4AAA`, `-1` below `0xB556`, and the sign of
+/// the folded expression above that.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Pure arithmetic.
+///
+/// # Confidence
+/// high - the three thresholds and the bit-exact tail are literal; the
+/// truncation chain `byte`/`char` is reproduced with widening casts.
+pub unsafe fn fn_806e27d0(_actor: usize, angle: u32) -> i32 {
+    if angle < 0x3556 {
+        return 1;
+    }
+    if angle < 0x4AAA {
+        return 0;
+    }
+    if angle < 0xB556 {
+        return -1;
+    }
+    let mixed = (angle | 0xFFFF_3555).wrapping_sub(angle.wrapping_sub(0xCAAA) >> 1);
+    ((mixed >> 31) as u8) as i8 as i32
+}
+
+/// Counts how many of the four plank-occupancy bytes are set.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2830` at `0x806E2830` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2830_FUN_806e2830.c`
+///
+/// # Arguments
+/// * `_actor` - unused by the body (`undefined4 param_1` in the C).
+/// * `occupied` - four consecutive flag bytes.
+///
+/// # Returns
+/// The number of non-zero bytes in `0..4`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `occupied` must address four readable bytes.
+///
+/// # Confidence
+/// high - the four tests and the additive return are literal.
+pub unsafe fn fn_806e2830(_actor: usize, occupied: usize) -> u8 {
+    let mut count = (platform::read_u8(occupied) != 0) as u8;
+    if platform::read_u8(occupied + 1) != 0 {
+        count += 1;
+    }
+    if platform::read_u8(occupied + 2) != 0 {
+        count += 1;
+    }
+    if platform::read_u8(occupied + 3) == 0 {
+        return count;
+    }
+    count + 1
+}
+
+/// Picks the angle of the single occupied plank that agrees with `side`.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2890` at `0x806E2890` (180 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2890_FUN_806e2890.c`
+///
+/// # Arguments
+/// * `_actor` - unused by the body (`undefined4 param_1` in the C).
+/// * `occupied` - four occupancy bytes.
+/// * `angles` - four 16-bit plank angles.
+/// * `signs` - four signed selection bytes.
+/// * `side` - the required sign; only entries whose `signs[i]` has the same
+///   sign are eligible.
+///
+/// # Returns
+/// The first eligible angle sign-extended, or `0`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// All three arrays must be readable with four entries.
+///
+/// # Confidence
+/// high - the sign tests and the return chain are literal; the C's two-pairs
+/// pointer walk is the same as one index loop over four entries.
+pub unsafe fn fn_806e2890(
+    _actor: usize,
+    occupied: usize,
+    angles: usize,
+    signs: usize,
+    side: i8,
+) -> i32 {
+    let mut index = 0;
+    while index < 4 {
+        if platform::read_u8(occupied + index) != 0 {
+            let sign = platform::read_u8(signs + index) as i8;
+            if (side < 0 && sign < 0) || (side > 0 && sign > 0) {
+                return platform::read_u16(angles + index * 2) as i16 as i32;
+            }
+        }
+        index += 1;
+    }
+    0
+}
+
+/// Tests whether any plank is standing on ground at its angle-shifted position.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2B10` at `0x806E2B10` (216 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2b10_FUN_806e2b10.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+///
+/// # Returns
+/// `1` when a probe hits, `0` when all four planks miss.
+///
+/// # Side effects
+/// Two [`fn_806e2430`] probes per plank; nothing is stored.
+///
+/// # Safety
+/// `actor` must be live and the collision world queryable.
+///
+/// # Confidence
+/// medium - the probe pair and the loop are literal; the two constants at
+/// `0x807CBBE4`/`0x807CBBE8` are read as floats with unknown values, and the
+/// paired-single register saves in the export have no Rust equivalent.
+pub unsafe fn fn_806e2b10(actor: usize) -> u32 {
+    let low = platform::read_f32(crate::platform::rel(0x807C_BBE8));
+    let step = platform::read_f32(crate::platform::rel(0x807C_BBE4));
+    let mut plank = actor + 0x430;
+    loop {
+        let mut probe = crate::platform::GuestLocal::new( [
+            platform::read_f32(plank + 0xCC) - low,
+            platform::read_f32(plank + 0xD0),
+        ]);
+        if crate::platform::in_frame(crate::platform::rel(0x806E_2430u32), || fn_806e2430(actor, probe.as_mut_ptr() as usize)) != 0 {
+            return 1;
+        }
+        probe[0] += step;
+        if crate::platform::in_frame(crate::platform::rel(0x806E_2430u32), || fn_806e2430(actor, probe.as_mut_ptr() as usize)) != 0 {
+            return 1;
+        }
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            return 0;
+        }
+    }
+}
+
+/// Resets the motion block of every `lift_suisha` plank (twin of
+/// [`fn_806e2510`]).
+///
+/// # Original
+/// - Ghidra: `FUN_806E2C50` at `0x806E2C50` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2c50_FUN_806e2c50.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800DAED0(plank + 0x6C)` for each plank.
+///
+/// # Safety
+/// `actor` must be live and its planks writable.
+///
+/// # Confidence
+/// high - the body is byte-for-byte the same call loop as [`fn_806e2510`];
+/// the two addresses are separate entries in `functions.tsv`.
+pub unsafe fn fn_806e2c50(actor: usize) {
+    let mut plank = actor + 0x430;
+    loop {
+        abi_call1!(0x800D_AED0, plank + 0x6C);
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+/// Stops the motion block of every `lift_suisha` plank.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2CA0` at `0x806E2CA0` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2ca0_FUN_806e2ca0.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800DAE80(plank + 0x6C)` for each plank.
+///
+/// # Safety
+/// `actor` must be live and its planks writable.
+///
+/// # Confidence
+/// high - the loop bounds and the callee differ from [`fn_806e2c50`] only by
+/// address (`0x800DAE80` instead of `0x800DAED0`).
+pub unsafe fn fn_806e2ca0(actor: usize) {
+    let mut plank = actor + 0x430;
+    loop {
+        abi_call1!(0x800D_AE80, plank + 0x6C);
+        plank += 0xE0;
+        if plank >= actor + 0x7B0 {
+            break;
+        }
+    }
+}
+
+/// Rebinds the `lift_suisha` model transform from the actor position and plank
+/// angle.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2D00` at `0x806E2D00` (272 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2d00_FUN_806e2d00.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; matrix `+0x7C`, model `+0x3F0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Destroys the plank sub-objects ([`fn_806e2660`]), builds the matrix at
+/// `+0x7C` from `(x, y, z - 0x8042BB90 * 0x807CBBEC)`, applies the `+0x100`,
+/// `+0x102` and `+0x8C4` angles, binds the matrix and the lazily initialised
+/// scale record `0x8082E124`, and runs model virtual `+0x14`.
+///
+/// # Safety
+/// `actor` must be live with an initialised model at `+0x3F0`.
+///
+/// # Confidence
+/// medium - all stores and callees are literal; the export prints only the
+/// matrix argument for `0x801C0BD0`, and the three position floats loaded
+/// immediately before it are restored from the shared call shape used by
+/// [`fn_806b1970`].
+pub unsafe fn fn_806e2d00(actor: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x806E_2660u32), || fn_806e2660(actor));
+
+    let x = platform::read_f32(actor + 0xAC);
+    let y = platform::read_f32(actor + 0xB0);
+    let z = platform::read_f32(actor + 0xB4)
+        - platform::read_f32(0x8042_BB90) * platform::read_f32(crate::platform::rel(0x807C_BBEC));
+    // observed: the C prints `func_0x801c0bd0(param_1 + 0x7c)`; the three
+    // position floats are stored to the stack immediately before the call.
+    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
+
+    // observed: each angle setter receives a pointer to one halfword copy.
+    let mut angle_x = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x100)]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr());
+    let mut angle_y = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x102)]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr());
+    let mut angle_z = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x8C4)]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr());
+
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
+    if platform::read_u8(crate::platform::rel(0x8082_E120)) == 0 {
+        let one = platform::read_u32(crate::platform::rel(0x807C_BBF0));
+        platform::write_u32(crate::platform::rel(0x8082_E124), one);
+        platform::write_u32(crate::platform::rel(0x8082_E128), one);
+        platform::write_u32(crate::platform::rel(0x8082_E12C), one);
+        platform::write_u8(crate::platform::rel(0x8082_E120), 1);
+    }
+    abi_call2!(0x8016_A150, actor + 0x3F0, crate::platform::rel(0x8082_E124u32));
+    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+    vmethod0(actor + 0x3F0, 0x14);
+}
+
+/// Steps the `lift_suisha` tilt toward zero by four units.
+///
+/// # Original
+/// - Ghidra: `FUN_806E2E10` at `0x806E2E10` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2e10_FUN_806e2e10.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; tilt `+0x8C6`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Adds `+4` to a negative tilt (clamping at `0`) or `-4` to a positive one
+/// (clamping at `0`) and stores the halfword back.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - both branches and both clamps are literal.
+pub unsafe fn fn_806e2e10(actor: usize) {
+    let mut tilt = platform::read_u16(actor + 0x8C6) as i16 as i32;
+    if tilt < 0 {
+        tilt += 4;
+        if tilt > 0 {
+            tilt = 0;
+        }
+    } else {
+        tilt -= 4;
+        if tilt < 0 {
+            tilt = 0;
+        }
+    }
+    platform::write_u16(actor + 0x8C6, tilt as u16);
+}
+
+/// Picks the angle of the plank a `lift_suisha` rider should stand on.
+///
+/// Walks the four planks at `+0x430..+0x7B0` (stride `0xE0`). For every plank
+/// the linked list at `plank + 0x7C` is scanned for an owner whose `+0x38C`
+/// byte is `1` or `2`; the last such node wins and contributes the plank angle
+/// `+0xDC`, an occupancy flag and [`fn_806e27d0`]'s classification byte.
+///
+/// # Original
+/// - Ghidra: `FUN_806e2950` at `0x806E2950` (440 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2950_FUN_806e2950.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; planks `+0x430..+0x7B0`.
+/// * `out` - writable `u16` receiving the chosen angle.
+///
+/// # Returns
+/// `1` when exactly one plank is occupied (its angle is stored) or when the
+/// occupied planks agree on a side through [`fn_806e2890`]; `0` otherwise.
+///
+/// # Side effects
+/// Writes `*out` on success; otherwise the four-element stack arrays are
+/// discarded.
+///
+/// # Safety
+/// `actor` must be live, `out` writable, and every plank's `+0x7C` chain must
+/// be a valid list of nodes with a readable `+4` owner.
+///
+/// # Confidence
+/// high - the four-iteration plank walk, the `(kind - 1) <= 1` unsigned test,
+/// the `lha`/`sth` `+0xDC` copy and the `lhax` index scaling were checked
+/// against the raw words. The export's `func_0x802dcd5c`/`func_0x802dcda8`
+/// pair is the `_savegpr`/`_restgpr` pair and is omitted.
+pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
+    let mut occupied = crate::platform::GuestLocal::new( [0u8; 4]);
+    let mut angles = crate::platform::GuestLocal::new( [0u16; 4]);
+    let mut signs = crate::platform::GuestLocal::new( [0u8; 4]);
+
+    let mut slot = 0usize;
+    while slot < 4 {
+        let plank = actor + 0x430 + slot * 0xE0;
+        let mut node = platform::read_u32(plank + 0x7C) as usize;
+        while node != 0 {
+            let owner = platform::read_u32(node + 4) as usize;
+            let kind = platform::read_u8(owner + 0x38C);
+            if kind == 1 || kind == 2 {
+                angles[slot] = platform::read_u16(plank + 0xDC);
+                occupied[slot] = 1;
+                signs[slot] = fn_806e27d0(actor, angles[slot] as u32) as u8;
+            }
+            node = platform::read_u32(node + 0xC) as usize;
+        }
+        slot += 1;
+    }
+
+    let count = fn_806e2830(actor, occupied.as_ptr() as usize);
+    if count == 1 {
+        let mut index = 0usize;
+        while index < 4 {
+            if occupied[index] != 0 {
+                platform::write_u16(out, angles[index]);
+                return 1;
+            }
+            index += 1;
+        }
+    } else if count > 1 {
+        let mut sum = 0i8;
+        if occupied[0] != 0 {
+            sum = signs[0] as i8;
+        }
+        let mut index = 1usize;
+        while index < 4 {
+            if occupied[index] != 0 {
+                sum = sum.wrapping_add(signs[index] as i8);
+            }
+            index += 1;
+        }
+        if sum != 0 {
+            let angle = fn_806e2890(
+                actor,
+                occupied.as_ptr() as usize,
+                angles.as_ptr() as usize,
+                signs.as_ptr() as usize,
+                sum,
+            );
+            platform::write_u16(out, angle as u16);
+            return 1;
+        }
+    }
+    0
+}
+
+/// Rebuilds the four `0xE0`-stride plank nodes at `+0x430` from the `+0x8C4`
+/// base angle.
+///
+/// # Original
+/// - Ghidra: `FUN_806e26b0` at `0x806E26B0` (228 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e26b0_FUN_806e26b0.c`
+///
+/// # Arguments
+/// * `this` - lift actor; base angle `+0x8C4`, anchor `+0xAC`/`+0xB0`, plank
+///   nodes from `+0x430`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// For each of the four nodes it stores `48.0 * cos` at `+0xCC` and `48.0 * sin`
+/// at `+0xD0`, copies the un-translated pair to `+0xB8`/`+0xBC`, adds the actor
+/// anchor to `+0xCC`/`+0xD0`, and records the sample angle at `+0xDC`. The
+/// angle advances by `0x4000` per node.
+///
+/// # Safety
+/// `this` must be live; the four nodes at `+0x430..+0x7B0` must be writable.
+///
+/// # Confidence
+/// high - `0x807CBBE4 = 48.0`, `0x807CBBE0 = 0.00390625`, the `0x430`/`0x7B0`
+/// bounds, the `0xE0` stride, the `0x4000` step and the field offsets are
+/// literal. The GQR noise in the export is the usual `psq_l ...,1,3` halfword
+/// decode: `value as u16 as f32`, and the register helpers `0x802DCD70`/
+/// `0x802DCDBC` are omitted.
+pub unsafe fn fn_806e26b0(this: usize) {
+    let mut angle = platform::read_u16(this + 0x8C4);
+    let mut node = this + 0x430;
+    let end = this + 0x7B0;
+    while node < end {
+        let radians = angle as f32 * 0.00390625;
+        let cosine = f32_of_f32(0x8023_7C40, radians) * 48.0;
+        platform::write_f32(node + 0xCC, cosine);
+        let sine = f32_of_f32(0x8023_7BD0, radians) * 48.0;
+        platform::write_f32(node + 0xD0, sine);
+        platform::write_f32(node + 0xB8, platform::read_f32(node + 0xCC));
+        platform::write_f32(node + 0xBC, sine);
+        platform::write_f32(
+            node + 0xCC,
+            platform::read_f32(node + 0xCC) + platform::read_f32(this + 0xAC),
+        );
+        platform::write_f32(node + 0xD0, sine + platform::read_f32(this + 0xB0));
+        platform::write_u16(node + 0xDC, angle);
+        node += 0xE0;
+        angle = angle.wrapping_add(0x4000);
+    }
+}
+
+/// Steers the `lift_suisha` plank tilt from the probe angle returned by
+/// [`fn_806e2950`].
+///
+/// # Original
+/// - Ghidra: `FUN_806e2e40` at `0x806E_2E40` (272 bytes)
+/// - Synthetic base: `0x8060_0000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2e40_FUN_806e2e40.c`
+///
+/// # Arguments
+/// * `actor` - live `lift_suisha` actor; tilt halfword `+0x8C6`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs the rider probe; when it reports no plank ([`fn_806e2e10`] is still
+/// called) the tilt is decayed. Otherwise the probe angle is shifted by
+/// `+0x4000` and, depending on which quarter it lands in, the tilt is stepped
+/// `+12`/`-12` or replaced by the reflection `-angle` clamped at `-/+0x48`.
+///
+/// # Safety
+/// `actor` must be live; every plank in the `+0x430..+0x7B0` block must be
+/// readable by [`fn_806e2950`].
+///
+/// # Confidence
+/// high - the four `(angle + offset) & 0xFFFF` windows, the `extsh`-based
+/// quarter test and both reflection arms were checked against the raw words.
+/// The export's `local_18[0]` stores are dead (nothing re-reads the probe
+/// buffer), so only the first element is used. Ghidra adds `0x4048`/`0x3FB8`
+/// to the buffer slot in the reflection test; the raw `addi` uses the plain
+/// `+0x48`/`-0x48` on `iVar2`, which is what is reproduced here.
+pub unsafe fn fn_806e2e40(actor: usize) {
+    let mut probe = crate::platform::GuestLocal::new( [0u16; 10]);
+    if crate::platform::in_frame(crate::platform::rel(0x806E_2950u32), || fn_806e2950(actor, probe.as_mut_ptr() as usize)) == 0 {
+        fn_806e2e10(actor);
+        return;
+    }
+
+    let shifted = probe[0].wrapping_add(0x4000) as i16;
+    let angle = shifted as i32;
+    probe[0] = shifted as u16;
+
+    if ((angle + 0x7DFF) as u32 & 0xFFFF) < 0x7BFF {
+        let tilt = platform::read_u16(actor + 0x8C6) as i16 as i32;
+        platform::write_u16(actor + 0x8C6, (tilt + 0xC) as u16);
+        fn_806e2e10(actor);
+    } else if ((angle - 0x201) as u32 & 0xFFFF) < 0x7BFF {
+        let tilt = platform::read_u16(actor + 0x8C6) as i16 as i32;
+        platform::write_u16(actor + 0x8C6, (tilt - 0xC) as u16);
+        fn_806e2e10(actor);
+    } else if ((angle - 0x7E00) as u32 & 0xFFFF) < 0x401 {
+        fn_806e2e10(actor);
+    } else {
+        let tilt = platform::read_u16(actor + 0x8C6) as i16 as i32;
+        if ((tilt + 0x48) as u32 & 0xFFFF) < 0x91 {
+            let next = if angle < 0 {
+                let test = angle + 0x48;
+                if (test as i16) > 0 {
+                    0x48 - test
+                } else {
+                    0x48
+                }
+            } else {
+                let test = angle - 0x48;
+                if (test as i16) < 0 {
+                    -0x48 - test
+                } else {
+                    -0x48
+                }
+            };
+            platform::write_u16(actor + 0x8C6, next as u16);
+        }
+    }
 }

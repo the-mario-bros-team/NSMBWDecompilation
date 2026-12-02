@@ -1,4 +1,4 @@
-//! `daYoganIntermittent_c`: 13 functions.
+//! `daYoganIntermittent_c`: 19 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -730,4 +730,302 @@ pub unsafe fn fn_807a3820(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807a3850(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Builds the firepillar model, its loop clip and its two effect bindings.
+///
+/// # Original
+/// - Ghidra: `FUN_807a1fc0` at `0x807A1FC0` (228 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a1fc0_FUN_807a1fc0.c`
+///
+/// # Arguments
+/// * `actor` - live firepillar actor; accessor `+0x3D0`, resource `+0x3EC`,
+///   model `+0x3F0`, clip `+0x46C`, clip handle `+0x468`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens `g3d/firepillar.brres`, resolves the `firepillar` pane, builds the
+/// model and clip, binds the `firepillar_loop` clip and releases the accessor.
+///
+/// # Safety
+/// `actor` must own the uninitialised model/clip block and the resource
+/// manager must be ready.
+///
+/// # Confidence
+/// high - both resource strings, the pane name and every offset are literal.
+pub unsafe fn fn_807a1fc0(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x3D0,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_C28Cu32), // observed: "g3d/firepillar.brres"
+        crate::platform::rel(0x8081_C2A4u32)  // observed: "firepillar"
+    );
+    platform::write_u32(actor + 0x3EC, resource);
+
+    let pane = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8081_C2A4u32));
+    let mut binding = crate::platform::GuestLocal::new( [pane]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x3F0,
+        binding.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x224,
+        1,
+        0
+    );
+
+    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8081_C2B0u32));
+    platform::write_u32(actor + 0x468, clip);
+    let mut model = crate::platform::GuestLocal::new( pane);
+    let mut clip_arg = crate::platform::GuestLocal::new( clip);
+    abi_call6!(
+        0x8016_7420,
+        actor + 0x46C,
+        (model.as_mut_ptr() as *mut u32) as u32,
+        (clip_arg.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x3D0,
+        0,
+        1
+    );
+    abi_call1!(0x8006_90E0, actor + 0x3D0);
+}
+
+/// Rebuilds the firepillar transform and updates its effect anchor.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2320` at `0x807A2320` (228 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2320_FUN_807a2320.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; position `+0xAC..+0xB4`, rotation
+///   `+0x100..+0x104`, matrix `+0x7C`, scale `+0xDC`, model `+0x3F0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Applies `0x80064AF0` to the position/rotation pair, rebuilds the matrix,
+/// writes the three rotation words into the model, binds the matrix and scale,
+/// then calls [`fn_807a2450`].
+///
+/// # Safety
+/// `actor` must be live and the `+0x3F0` model initialised.
+///
+/// # Confidence
+/// high - the position/rotation copies, all four matrix calls and the final
+/// delegate are explicit.
+pub unsafe fn fn_807a2320(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let mut rotation = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        rotation.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (actor + 0x7C) as u32,
+    );
+
+    let mut rot_y = crate::platform::GuestLocal::new( rotation[1]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, (rot_y.as_mut_ptr() as *mut u16) as u32);
+    let mut rot_x = crate::platform::GuestLocal::new( rotation[0]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, (rot_x.as_mut_ptr() as *mut u16) as u32);
+    let mut rot_z = crate::platform::GuestLocal::new( rotation[2]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, (rot_z.as_mut_ptr() as *mut u16) as u32);
+
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+    crate::platform::in_frame(crate::platform::rel(0x807A_2450u32), || fn_807a2450(actor));
+}
+
+/// Writes the firepillar's vertical scale and two rate words.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2410` at `0x807A2410` (56 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2410_FUN_807a2410.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; height `+0x498`, scale fields
+///   `+0x164..+0x170`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Stores the constant at `0x807D0388` in `+0x164`, `0x807D03A4` in `+0x16C`
+/// and the product `0x807D039C * (0x807D03A0 * height)` in `+0x168`/`+0x170`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the three constants and the two products are literal.
+pub unsafe fn fn_807a2410(actor: usize) {
+    let height = platform::read_f32(actor + 0x498);
+    let scale = platform::read_f32(crate::platform::rel(0x807D_039C)) * (platform::read_f32(crate::platform::rel(0x807D_03A0)) * height);
+    platform::write_u32(actor + 0x164, platform::read_u32(crate::platform::rel(0x807D_0388)));
+    platform::write_u32(actor + 0x16C, platform::read_u32(crate::platform::rel(0x807D_03A4)));
+    platform::write_f32(actor + 0x168, scale);
+    platform::write_f32(actor + 0x170, scale);
+}
+
+/// Samples the `ef_firepillar` model node and records the burst vector.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2450` at `0x807A2450` (140 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2450_FUN_807a2450.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; model `+0x3F0`, effect matrix `+0x4AC`,
+///   height `+0x498`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Looks up the `ef_firepillar` node through `0x80168400`/`0x8023B200`, copies
+/// its transform with `0x80168180`/`0x8016F130`, stores `0x807D03A8` in
+/// `+0x4B4` and the model-relative height in `+0x498`.
+///
+/// # Safety
+/// `actor` must be live and the model node must exist.
+///
+/// # Confidence
+/// high - the lookup string, the null branch and the transform pair are
+/// literal.
+pub unsafe fn fn_807a2450(actor: usize) {
+    let model = abi_call1!(0x8016_8400, actor + 0x3F0);
+    let mut model_arg = crate::platform::GuestLocal::new( [model]);
+    let node = abi_call2!(
+        0x8023_B200,
+        model_arg.as_mut_ptr() as u32,
+        crate::platform::rel(0x8081_C2C0u32) // observed: "ef_firepillar"
+    );
+    let value = if node == 0 {
+        0
+    } else {
+        platform::read_u32(node as usize + 0xC)
+    };
+
+    // 60-byte transform block, matching the C's auStack_40[60] scratch.
+    let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
+    abi_call3!(
+        0x8016_8180,
+        actor + 0x3F0,
+        value,
+        transform.as_mut_ptr() as u32
+    );
+    abi_call2!(
+        0x8016_F130,
+        transform.as_mut_ptr() as u32,
+        actor + 0x4AC
+    );
+    platform::write_u32(actor + 0x4B4, platform::read_u32(crate::platform::rel(0x807D_03A8)));
+    platform::write_f32(
+        actor + 0x498,
+        platform::read_f32(actor + 0x4B0) - platform::read_f32(actor + 0xB0),
+    );
+}
+
+/// Steps `+0x4A0` toward `+0x4A8` by the increment at `+0x4A4`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a24e0` at `0x807A24E0` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a24e0_FUN_807a24e0.c`
+///
+/// # Arguments
+/// * `actor` - firepillar actor; value `+0x4A0`, target `+0x4A8`, step
+///   `+0x4A4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Moves the value and clamps it to the target on both sides.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the three comparisons and the two clamps are explicit.
+pub unsafe fn fn_807a24e0(actor: usize) {
+    let mut value = platform::read_f32(actor + 0x4A0);
+    let target = platform::read_f32(actor + 0x4A8);
+    let step = platform::read_f32(actor + 0x4A4);
+    if value < target {
+        value += step;
+        platform::write_f32(actor + 0x4A0, value);
+        if value <= target {
+            return;
+        }
+        platform::write_f32(actor + 0x4A0, target);
+        return;
+    }
+    if value <= target {
+        return;
+    }
+    value -= step;
+    platform::write_f32(actor + 0x4A0, value);
+    if target <= value {
+        return;
+    }
+    platform::write_f32(actor + 0x4A0, target);
+}
+
+/// Dispatches virtual slot `0x14` on the `0x3F0` interface and returns
+/// `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_807a2200` at `0x807A2200` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807a2200_FUN_807a2200.c`
+///
+/// # Arguments
+/// * `this` - object whose interface pointer lives at `0x3F0`.
+///
+/// # Returns
+/// `1`, always.
+///
+/// # Side effects
+/// Calls `*(*(this + 0x3F0) + 0x14)(this + 0x3F0)`.
+///
+/// # Safety
+/// `this + 0x3F0` must hold a live vtable with a valid `0x14` slot.
+///
+/// # Confidence
+/// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
+/// `li r3,1` after the frame restore are literal.
+pub unsafe fn fn_807a2200(this: usize) -> u32 {
+    vmethod0(this + 0x3F0, 0x14);
+    1
 }

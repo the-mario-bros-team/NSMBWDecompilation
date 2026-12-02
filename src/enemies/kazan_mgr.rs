@@ -1,4 +1,4 @@
-//! `daKazanMgr_c`: 12 functions.
+//! `daKazanMgr_c`: 15 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -531,4 +531,208 @@ pub unsafe fn fn_806b14a0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806b14d0(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Runs the stage-rectangle gate for one table record and spawns actor `0x15A`.
+///
+/// The record is a mixed 12-byte entry: a float at `+0`, an unused word at
+/// `+4` and an integer table index at `+8`. The index selects two words from the
+/// parallel tables at `0x807CA668`/`0x807CA66C` (8 bytes per entry) that are
+/// packed as `high << 4 | low` and handed to the factory. The spawn position is
+/// the current stage origin (`0x80429E00 + 0x38..+0x40`) offset by the record's
+/// float, with the two vertical words taken from `0x807CA8C8`/`0x807CA8CC`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b04e0` at `0x806B04E0` (188 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b04e0_FUN_806b04e0.c`
+///
+/// # Arguments
+/// * `actor` - owner used by the rectangle gate [`fn_806b06b0`].
+/// * `record` - 12-byte table entry; the third word is the table index.
+///
+/// # Returns
+/// The factory result, or `0` when the gate rejects the position.
+///
+/// # Side effects
+/// Two table loads, one gate call and (on acceptance) actor registration.
+///
+/// # Safety
+/// `record..record+12` and both tables must be readable.
+///
+/// # Confidence
+/// medium - every offset and the packing are literal; the third word is
+/// printed as `(int)param_2[2]` because Ghidra typed the record as `float *`,
+/// and the two table words are only known to be a packed pair.
+pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
+    // observed: the record is mixed - `*param_2` is a float, `param_2[2]` is an
+    // integer index, so the index load is a word read at `+8`.
+    let index = platform::read_i32(record + 8) as isize;
+
+    let table = crate::platform::rel(0x807C_A668u32) as isize;
+    let packed = (platform::read_u32((table + 4 + index * 8) as usize) << 4)
+        | platform::read_u32((table + index * 8) as usize);
+
+    // observed: the position is the original's `r1 + 0x10`; 0x80064610 keeps
+    // its address in a global (`0x80429D98`), so it must be the same slot.
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
+    // observed: the stage origin is the object `0x80429E00` points to
+    // (`lwz r8,-0x6200(r5)`): `+0x38` (x), `+0x3C` (y) and `+0x40` (an x scale).
+    let origin = platform::read_u32(0x8042_9E00) as usize;
+    position[0] = platform::read_f32(origin + 0x38)
+        + platform::read_f32(record) * platform::read_f32(origin + 0x40);
+    position[1] = platform::read_f32(crate::platform::rel(0x807C_A8C8)) + platform::read_f32(origin + 0x3C);
+    position[2] = platform::read_f32(crate::platform::rel(0x807C_A8CC));
+
+    let position_addr = position.as_mut_ptr() as usize;
+    if platform::in_frame(crate::platform::rel(0x806B_06B0u32), || fn_806b06b0(actor, position_addr)) == 0 {
+        return 0;
+    }
+
+    // unknown: 0x80064610 registers an actor of type 0x15A from the packed id;
+    // the last two arguments are zero in every caller of this helper.
+    abi_call5!(
+        0x8006_4610,
+        0x15A,
+        packed,
+        position.as_mut_ptr() as usize,
+        0,
+        0
+    )
+}
+
+/// Reports whether any of the four players stands inside the actor's rectangle.
+///
+/// The rectangle is rebuilt every call with `0x8008E890(stage, mask, &rect)`,
+/// where `mask` is the low byte of the actor's `+0x3E0`. The four players are
+/// then walked with `0x8005F900(index)`; the test is `x` in
+/// `[rect.x, rect.x + rect.w)` and `y` in `(rect.y - rect.h, rect.y]`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b05a0` at `0x806B05A0` (268 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b05a0_FUN_806b05a0.c`
+///
+/// # Arguments
+/// * `actor` - owner; player mask at `+0x3E0`.
+///
+/// # Returns
+/// `1` for the first player inside the rectangle, `0` when all four miss.
+///
+/// # Side effects
+/// One rectangle refresh and up to four player lookups.
+///
+/// # Safety
+/// The stage object and the player records must be live.
+///
+/// # Confidence
+/// high - the rectangle fill, the four-slot loop and all four comparisons are
+/// literal; the stage lookup is the same chain already modelled by
+/// [`fn_806514d0`].
+pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
+    let stage_index =
+        platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
+    let stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
+    let stage = if platform::read_u32(stage + 0x2C) == 0 {
+        0
+    } else {
+        stage
+    };
+
+    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    // unknown: 0x8008E890 fills a 16-byte rectangle (x, y, width, height) from
+    // the stage object and a player-mask byte.
+    abi_call3!(
+        0x8008_E890,
+        stage,
+        platform::read_u32(actor + 0x3E0) & 0xFF,
+        rect.as_mut_ptr() as usize
+    );
+
+    let mut index = 0u32;
+    loop {
+        let player = abi_call1!(0x8005_F900, index) as usize;
+        if player != 0 {
+            let x = platform::read_f32(player + 0xAC);
+            let y = platform::read_f32(player + 0xB0);
+            if rect[0] <= x
+                && x < rect[0] + rect[2]
+                && rect[1] <= y
+                && rect[1] - rect[3] < y
+            {
+                return 1;
+            }
+        }
+        index += 1;
+        if index > 3 {
+            return 0;
+        }
+    }
+}
+
+/// Gate used before the spawner drops a new actor: is the point free?
+///
+/// The horizontal extent of the actor's own class comes from
+/// `0x8008E410(stage, character_byte, &extent)`, keyed by the byte at `+0x349`.
+/// A point outside `[extent.x + 0x807CA8C8, extent.x + extent.w - 0x807CA8C8]`
+/// is accepted immediately; otherwise the single active actor of type `0x97` is
+/// consulted and the point is accepted only when it is far enough behind it.
+///
+/// # Original
+/// - Ghidra: `FUN_806b06b0` at `0x806B06B0` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b06b0_FUN_806b06b0.c`
+///
+/// # Arguments
+/// * `actor` - owner; character byte at `+0x349`.
+/// * `position` - three floats; only `x` (the first word) is tested.
+///
+/// # Returns
+/// `1` when the spawn is allowed, `0` when it is blocked.
+///
+/// # Side effects
+/// One extent query and one actor lookup.
+///
+/// # Safety
+/// `position..position+12` must be readable and the stage object live.
+///
+/// # Confidence
+/// medium - both bounds and the comparison direction are literal; the roles of
+/// the two `0x807CA8C8`/`0x807CA8D0` floats are inferred from their use as a
+/// margin and a clearance.
+pub unsafe fn fn_806b06b0(actor: usize, position: usize) -> u32 {
+    let stage_index =
+        platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
+    let stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
+    let stage = if platform::read_u32(stage + 0x2C) == 0 {
+        0
+    } else {
+        stage
+    };
+
+    // observed: `addi r5,r1,8` (the only caller runs this in its own frame).
+    let mut extent = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
+    // unknown: 0x8008E410 returns the horizontal extent of one character class.
+    abi_call3!(
+        0x8008_E410,
+        stage,
+        platform::read_u8(actor + 0x349),
+        extent.as_mut_ptr() as usize
+    );
+
+    let x = platform::read_f32(position);
+    let margin = platform::read_f32(crate::platform::rel(0x807C_A8C8));
+    if x < margin + extent[0] || (extent[0] + extent[2]) - margin < x {
+        return 0;
+    }
+
+    // unknown: 0x80162D50 walks the active-actor list by type id; type 0x97 is
+    // the one actor that can veto the spawn.
+    let other = abi_call2!(0x8016_2D50, 0x97, 0) as usize;
+    if other == 0 || !(x > platform::read_f32(other + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_A8D0))) {
+        1
+    } else {
+        0
+    }
 }

@@ -1,4 +1,4 @@
-//! `daWakiTogetekkyu_c`: 1 function.
+//! `daWakiTogetekkyu_c`: 9 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -60,4 +60,314 @@ pub unsafe fn fn_8074e120() -> usize {
         platform::write_u32(object + 0x394, 0);
     }
     object
+}
+
+
+/// Seeds the spawner retry timer from the low byte of the actor flags.
+///
+/// # Original
+/// `FUN_8074E2F0`, `0x8074E2F0`, 36 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e2f0_FUN_8074e2f0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - object from [`fn_8074e120`]; flags word `+0x04`, timer `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `(flags & 0xFF) * 0x1E` to `+0x394`; when that product is zero the
+/// timer is set to `0xB4` instead.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the whole body is two stores and one zero test.
+pub unsafe fn fn_8074e2f0(actor: usize) {
+    let timer = (platform::read_u32(actor + 4) & 0xFF) * 0x1E;
+    platform::write_u32(actor + 0x394, timer);
+    if timer == 0 {
+        platform::write_u32(actor + 0x394, 0xB4);
+    }
+}
+
+/// Ticks the spawner timer and requests a respawn when it expires.
+///
+/// # Original
+/// `FUN_8074E280`, `0x8074E280`, 104 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e280_FUN_8074e280.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - spawner object; mask `+0x398`, timer `+0x394`, mode `+0x39C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Counts live actors through [`fn_8074e320`] and evaluates the bit test
+/// `(v >> 1) - (v & stored) < 0` where `v` is the XOR of the new and stored
+/// masks `+0x398`. On a true result it decrements the timer; when the timer
+/// drops below one it calls [`fn_8074e460`] and reseeds through
+/// [`fn_8074e2f0`].
+///
+/// # Safety
+/// `actor` must be live and the actor manager initialised.
+///
+/// # Confidence
+/// high - the bit expression is kept exactly as in the C; the call sites lose
+/// their argument in Ghidra, so `actor` is threaded through explicitly.
+pub unsafe fn fn_8074e280(actor: usize) {
+    let new_mask = crate::platform::in_frame(crate::platform::rel(0x8074_E320u32), || fn_8074e320(actor));
+    let current = platform::read_u32(actor + 0x398);
+    let difference = current ^ new_mask;
+    // observed: `(int)(((int)v >> 1) - (v & stored)) < 0` is reproduced
+    // unchanged; its exact mask semantics are not named here.
+    let overlap = ((difference as i32) >> 1).wrapping_sub((difference & current) as i32);
+    if overlap < 0 {
+        let timer = platform::read_i32(actor + 0x394) - 1;
+        platform::write_u32(actor + 0x394, timer as u32);
+        if timer < 1 {
+            crate::platform::in_frame(crate::platform::rel(0x8074_E460u32), || fn_8074e460(actor));
+            fn_8074e2f0(actor);
+        }
+    }
+}
+
+/// Counts the actors that the spawner mode currently watches.
+///
+/// # Original
+/// `FUN_8074E320`, `0x8074E320`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e320_FUN_8074e320.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - spawner object; mode word `+0x39C`.
+///
+/// # Returns
+/// The count produced by the selected recursive counter.
+///
+/// # Side effects
+/// Mode `0` calls `0x8074E380`; mode `1` calls `0x8074E3F0`. Both write through
+/// the stack counter passed as the second argument.
+///
+/// # Safety
+/// `actor` must be live and the actor manager initialised.
+///
+/// # Confidence
+/// high - the two modes, the zero initialiser and the returned stack word are
+/// explicit; the callees remain address-only helpers.
+pub unsafe fn fn_8074e320(actor: usize) -> u32 {
+    let mut count = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let mode = platform::read_i32(actor + 0x39C);
+    if mode == 0 {
+        abi_call3!(
+            crate::platform::rel(0x8074_E380),
+            actor,
+            (count.as_mut_ptr() as *mut u32) as u32,
+            0
+        );
+    } else if mode == 1 {
+        abi_call3!(
+            crate::platform::rel(0x8074_E3F0),
+            actor,
+            (count.as_mut_ptr() as *mut u32) as u32,
+            0
+        );
+    }
+    *count
+}
+
+/// Spawns one actor for the current spawner mode.
+///
+/// # Original
+/// `FUN_8074E460`, `0x8074E460`, 76 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e460_FUN_8074e460.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - spawner object; mode word `+0x39C`.
+///
+/// # Returns
+/// `0`; both callees are declared `void`.
+///
+/// # Side effects
+/// Mode `0` calls `0x8074E4B0`, mode `1` calls `0x8074E520`. Each spawns one
+/// actor through the main.dol factory `0x80064610`.
+///
+/// # Safety
+/// `actor` must be live and the actor manager initialised.
+///
+/// # Confidence
+/// high - dispatch and the two addresses are explicit; the C assigns the void
+/// call result to a local, so the reconstruction returns a defined zero.
+pub unsafe fn fn_8074e460(actor: usize) -> u32 {
+    let mode = platform::read_i32(actor + 0x39C);
+    if mode == 0 {
+        crate::platform::in_frame(crate::platform::rel(0x8074_E4B0u32), || fn_8074e4b0(actor));
+    } else if mode == 1 {
+        crate::platform::in_frame(crate::platform::rel(0x8074_E520u32), || fn_8074e520(actor));
+    }
+    0
+}
+
+/// Spawns the `0x59`-family actor just above the spawner.
+///
+/// # Original
+/// `FUN_8074E4B0`, `0x8074E4B0`, 104 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e4b0_FUN_8074e4b0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - spawner object; flags `+0x04`, position `+0xAC..+0xB4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds the position `(x + 0x807CE69C, y, z)`, derives the spawn flags from
+/// the actor flags word and calls the main.dol factory `0x80064610` with type
+/// `0x59`.
+///
+/// # Safety
+/// `actor` must be live; the factory expects the usual actor-manager state.
+///
+/// # Confidence
+/// high - every argument, shift and constant is visible; the type `0x59` is
+/// kept as an address-only actor id.
+pub unsafe fn fn_8074e4b0(actor: usize) {
+    // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
+        platform::read_f32(crate::platform::rel(0x807C_E69C)) + platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let flags = platform::read_u32(actor + 4);
+    let spawn_flags =
+        ((flags >> 8) & 0x30) | ((flags >> 0x10) & 3) | 0x1000_0000 | 0x1000;
+    abi_call5!(
+        0x8006_4610,
+        0x59,
+        spawn_flags,
+        position.as_mut_ptr() as u32,
+        0,
+        0
+    );
+}
+
+/// Spawns the `0x156`-family actor just above the spawner.
+///
+/// # Original
+/// `FUN_8074E520`, `0x8074E520`, 104 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e520_FUN_8074e520.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - spawner object; flags `+0x04`, position `+0xAC..+0xB4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Reads the spawn flags from the table at `0x807CE6A0` using
+/// `(flags >> 10) & 0xC`, then calls `0x80064610` with type `0x156`.
+///
+/// # Safety
+/// `actor` must be live; the factory expects the usual actor-manager state.
+///
+/// # Confidence
+/// high - the table lookup, type and position are explicit.
+pub unsafe fn fn_8074e520(actor: usize) {
+    // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
+        platform::read_f32(crate::platform::rel(0x807C_E69C)) + platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let index = ((platform::read_u32(actor + 4) >> 10) & 0xC) as usize;
+    let spawn_flags = platform::read_u32(crate::platform::rel(0x807C_E6A0) + index);
+    abi_call5!(
+        0x8006_4610,
+        0x156,
+        spawn_flags,
+        position.as_mut_ptr() as u32,
+        0,
+        0
+    );
+}
+
+/// Counts the children of type `0x59` hanging off a chain head.
+///
+/// Each `0x80162D50(0x59, head)` call returns the next child; when non-null the
+/// counter is incremented and the walk recurses with that child as the new
+/// head. The `actor` argument is unused by the body.
+///
+/// # Original
+/// - Ghidra: `FUN_8074e380` at `0x8074E380` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074e380_FUN_8074e380.c`
+///
+/// # Arguments
+/// * `_actor` - unused receiver.
+/// * `count_out` - pointer to the running count, incremented in place.
+/// * `head` - current chain head.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `*count_out`; recurses once per child.
+///
+/// # Safety
+/// `count_out` must be writable and `head` a valid chain node or zero.
+///
+/// # Confidence
+/// high - the child type, the increment and the recursion are literal.
+pub unsafe fn fn_8074e380(_actor: usize, count_out: usize, head: u32) {
+    let child = abi_call2!(0x8016_2D50, 0x59, head) as usize;
+    if child != 0 {
+        let count = platform::read_i32(count_out) + 1;
+        platform::write_i32(count_out, count);
+        crate::platform::in_frame(crate::platform::rel(0x8074_E380u32), || fn_8074e380(_actor, count_out, child as u32));
+    }
+}
+
+/// Counts a tree/list chain recursively through `0x80162D50`.
+///
+/// Walks the child chain: asks `0x80162D50(0x156, node)` for the next node,
+/// increments the caller's counter and recurses. The counter is passed by
+/// pointer, so the total is written exactly once per visited child.
+///
+/// # Original
+/// - Ghidra: `FUN_8074e3f0` at `0x8074E3F0` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074e3f0_FUN_8074e3f0.c`
+///
+/// # Arguments
+/// * `owner` - opaque first argument, forwarded unchanged on recursion.
+/// * `count` - pointer to the `s32` counter.
+/// * `node` - current chain node.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Increments `*count` once per child and recurses.
+///
+/// # Safety
+/// `count` must point to a writable `s32`; every node returned by `0x80162D50`
+/// must be a valid chain node.
+///
+/// # Confidence
+/// medium - the recursion, the `0x156` query id and the counter update are
+/// literal; `0x80162D50` has no export, so its `(kind, node) -> next` contract
+/// is `// inferred:` from this loop.
+pub unsafe fn fn_8074e3f0(owner: u32, count: usize, node: u32) {
+    let next = abi_call2!(0x8016_2D50, 0x156u32, node);
+    if next != 0 {
+        platform::write_i32(count, platform::read_i32(count) + 1);
+        crate::platform::in_frame(crate::platform::rel(0x8074_E3F0u32), || fn_8074e3f0(owner, count, next));
+    }
 }

@@ -1,4 +1,4 @@
-//! `daDokanWakidashi_c`: 1 function.
+//! `daDokanWakidashi_c`: 7 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -56,4 +56,278 @@ pub unsafe fn fn_80b18940() -> usize {
     platform::write_u32(actor + 0x3B4, platform::read_u32(0x802F_D32C));
     platform::write_u32(actor + 0x3B8, platform::read_u32(0x802F_D330));
     actor
+}
+
+
+/// Spawns effect `0x33` in front of the actor when fewer than eight entries
+/// have already been spawned by the effect manager.
+///
+/// The position is the actor's x/y plus the per-direction offset row selected
+/// by `+0x348`; the third component is the shared constant at `0x80B32380`.
+/// The argument word packs the animation index (`+0x3A8`, shifted left 24),
+/// the direction byte (shifted left 4) and the constant `2`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b189c0` at `0x80B189C0` (148 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b189c0_FUN_80b189c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - actor in the `0x3C0` block.
+///
+/// # Side effects
+/// May enqueue one effect through `0x80064610`.
+///
+/// # Safety
+/// `this` must be a live actor; the effect manager global must be valid.
+///
+/// # Confidence
+/// medium - the guard, the table indexes and the packed word are explicit, but
+/// the meaning of the `0x150` counter and of the `2` flag is inferred.
+pub unsafe fn fn_80b189c0(this: usize) {
+    let manager = platform::read_u32(DAT_80429F10) as usize;
+    if platform::read_i32(manager + 0x150) >= 8 {
+        return;
+    }
+
+    let direction = platform::read_u8(this + 0x348) as usize;
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
+    position[0] = (read_f32(this + 0xAC) + read_f32(crate::platform::rel(DAT_80B32360) + direction * 4)).to_bits();
+    position[1] = (read_f32(this + 0xB0) + read_f32(crate::platform::rel(DAT_80B32370) + direction * 4)).to_bits();
+    position[2] = platform::read_u32(crate::platform::rel(DAT_80B32380));
+
+    let flags = (platform::read_u32(this + 0x3A8) << 24)
+        | ((platform::read_u8(this + 0x348) as u32) << 4)
+        | 2;
+    call5(
+        FN_80064610,
+        0x33,
+        flags,
+        position.as_mut_ptr() as u32,
+        0,
+        0,
+    );
+}
+
+/// Spawns effect `0x85` beside the actor when fewer than eight entries have
+/// already been spawned by the effect manager.
+///
+/// This is the second copy of [`fn_80b189c0`]'s shape: a different offset row
+/// (`0x80B32388`/`0x80B32398`), a different guard field (`+0x14C`) and a
+/// different packed word (direction byte at bits `0..7` plus `0x10000000`).
+///
+/// # Original
+/// - Ghidra: `FUN_80b18a60` at `0x80B18A60` (148 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b18a60_FUN_80b18a60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - actor in the `0x3C0` block.
+///
+/// # Side effects
+/// May enqueue one effect through `0x80064610`.
+///
+/// # Safety
+/// `this` must be a live actor; the effect manager global must be valid.
+///
+/// # Confidence
+/// medium - the guard, the table indexes and the packed word are explicit, but
+/// the meaning of the `0x14C` counter and of the `0x10000000` bit is inferred.
+pub unsafe fn fn_80b18a60(this: usize) {
+    let manager = platform::read_u32(DAT_80429F10) as usize;
+    if platform::read_i32(manager + 0x14C) >= 8 {
+        return;
+    }
+
+    let direction = platform::read_u8(this + 0x348) as usize;
+    // `addi r5,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
+    position[0] = (read_f32(this + 0xAC) + read_f32(crate::platform::rel(DAT_80B32388) + direction * 4)).to_bits();
+    position[1] = (read_f32(this + 0xB0) + read_f32(crate::platform::rel(DAT_80B32398) + direction * 4)).to_bits();
+    position[2] = platform::read_u32(crate::platform::rel(DAT_80B32380));
+
+    let flags = (platform::read_u32(this + 0x3A8) << 24)
+        | platform::read_u8(this + 0x348) as u32
+        | 0x1000_0000;
+    call5(
+        FN_80064610,
+        0x85,
+        flags,
+        position.as_mut_ptr() as u32,
+        0,
+        0,
+    );
+}
+
+/// One step of the block's two-state timer.
+///
+/// The `u16` at `+0x392` counts down. When it reaches zero, flag bit 4 of the
+/// spawn word at `+0x04` selects either the alternate delay `0x153` plus the
+/// `0x85` effect, or advances the `+0x394` counter modulo three and reloads the
+/// delay from the six-entry table at `0x80B323A8` selected by `+0x3AC & 1`.
+/// The animation index at `+0x3A8` advances modulo sixteen in both paths.
+///
+/// # Original
+/// - Ghidra: `FUN_80b18b00` at `0x80B18B00` (192 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b18b00_FUN_80b18b00.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - actor in the `0x3C0` block.
+///
+/// # Side effects
+/// Writes `+0x392`, `+0x394`, `+0x3A8`; may call [`fn_80b18a60`] or
+/// [`fn_80b189c0`].
+///
+/// # Safety
+/// `this` must be a live actor.
+///
+/// # Confidence
+/// medium - the countdown and the table indexes are literal; the bit roles are
+/// inferred from their use as mode/variant selectors.
+pub unsafe fn fn_80b18b00(this: usize) {
+    let mut timer = read_i16(this + 0x392) - 1;
+    platform::write_u16(this + 0x392, timer as u16);
+    if timer != 0 {
+        return;
+    }
+
+    if (platform::read_u32(this + 4) >> 4) & 1 == 1 {
+        platform::write_u16(this + 0x392, 0x153);
+        platform::in_frame(crate::platform::rel(0x80B1_8A60u32), || fn_80b18a60(this));
+    } else {
+        let step = (platform::read_u16(this + 0x394).wrapping_add(1)) % 3;
+        platform::write_u16(this + 0x394, step);
+        let row = step as usize * 2 + (platform::read_u32(this + 0x3AC) & 1) as usize * 6;
+        timer = platform::read_u16(crate::platform::rel(DAT_80B323A8) + row) as i16;
+        platform::write_u16(this + 0x392, timer as u16);
+        platform::in_frame(crate::platform::rel(0x80B1_89C0u32), || fn_80b189c0(this));
+    }
+
+    platform::write_u32(this + 0x3A8, platform::read_u32(this + 0x3A8).wrapping_add(1) & 0xF);
+}
+
+/// Queries the player side through `0x80064740` and resolves it with the
+/// collision helper `0x802DCBFC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b18cc0` at `0x80B18CC0` (84 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b18cc0_FUN_80b18cc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - actor passed to both probes.
+///
+/// # Returns
+/// The collision helper's result, or `0` when the side query fails.
+///
+/// # Side effects
+/// Fills a 20-byte stack record.
+///
+/// # Safety
+/// `this` must be a live actor; both callees must be callable.
+///
+/// # Confidence
+/// high - the branch is literal and the dispatched call now resolves
+/// `this + 0x3B0` and forwards the 20-byte stack record in `r4`; the two
+/// callees' roles are inferred from their use in the wave-47 contact path.
+pub unsafe fn fn_80b18cc0(this: usize) -> u32 {
+    let mut probe = crate::platform::GuestLocal::new( [0u8; 20]);
+    let side = call2(FN_80064740, this as u32, probe.as_mut_ptr() as u32);
+    if side == 0 {
+        0
+    } else {
+        // observed: `addi r4,r1,8` / `addi r12,r31,0x3B0`.
+        interface_call2::<u32>(this, this as u32, 0x3B0, probe.as_ptr() as u32)
+    }
+}
+
+/// Loads the block's overlap window and reports whether no player is inside it.
+///
+/// Four `f32` values are copied from the constants at `0x80B323EC/B323F0/
+/// B323FC/B32400` into `+0x39C`, `+0x398`, `+0x3A0` and `+0x3A4`. The
+/// overlapping-object search [`FN_80B18F20`] then runs with a zero seed.
+/// `countLeadingZeros(result) >> 5` is the compiler's `result == 0` test, so
+/// the function returns `1` when the search found nothing.
+///
+/// # Original
+/// - Ghidra: `FUN_80b18d90` at `0x80B18D90` (84 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b18d90_FUN_80b18d90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - actor in the `0x3C0` block.
+///
+/// # Returns
+/// `1` when the overlap search reports nothing, else `0`.
+///
+/// # Side effects
+/// Writes the four window floats at `+0x398..+0x3A4`.
+///
+/// # Safety
+/// `this` must be a live actor.
+///
+/// # Confidence
+/// medium - the stores and the inverted test are literal; `0x80B18F20` is not
+/// translated in this pass, so its return convention is inferred.
+pub unsafe fn fn_80b18d90(this: usize) -> u32 {
+    platform::write_u32(this + 0x398, platform::read_u32(crate::platform::rel(DAT_80B323F0)));
+    platform::write_u32(this + 0x39C, platform::read_u32(crate::platform::rel(DAT_80B323EC)));
+    platform::write_u32(this + 0x3A0, platform::read_u32(crate::platform::rel(DAT_80B323FC)));
+    platform::write_u32(this + 0x3A4, platform::read_u32(crate::platform::rel(DAT_80B32400)));
+
+    if call2(crate::platform::rel(FN_80B18F20), this as u32, 0) == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+/// Scans the type-`0x19B` actor list for one whose box does not reject `this`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b18f20` at `0x80B18F20` (228 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b18f20_FUN_80b18f20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the queried actor; `+0x398`/`+0x3A0` are its `x` extents and
+///   `+0x39C`/`+0x3A4` its `y` extents around `+0xAC`/`+0xB0`.
+/// - `cursor`: the list-probe cursor handed to `0x80162D50`.
+///
+/// # Returns
+/// `1` when a candidate passes, `0` when the list is exhausted.
+///
+/// # Side effects
+/// Advances the global cursor of `0x80162D50`; recursive self-call per candidate.
+///
+/// # Safety
+/// The candidate objects and `this` must be live.
+///
+/// # Confidence
+/// high - the six probe fields, the four comparisons and their order are
+/// literal. **Corrected against the specification:** `0x80B18F58` is
+/// `or r4,r3,r3`, so the recursive call passes the freshly read candidate as
+/// the cursor; the `lis r4,0x80B3` at `0x80B18F4C` is dead.
+pub unsafe fn fn_80b18f20(this: usize, cursor: u32) -> u32 {
+    let probe = call2(W134_FN_80162D50, 0x19B, cursor) as usize;
+    if probe == 0 {
+        return 0;
+    }
+
+    let half = read_f32(crate::platform::rel(W134_DAT_80B32418)) * read_f32(probe + 0x5B4);
+    let pmaxx = read_f32(probe + 0xAC) + half;
+    let pminx = read_f32(probe + 0xAC) - half;
+    let pmaxy = read_f32(probe + 0xB0) + read_f32(probe + 0x5B8);
+    let pcy = read_f32(probe + 0xB0);
+
+    let tminx = read_f32(this + 0xAC) + read_f32(this + 0x398);
+    let tmaxx = read_f32(this + 0xAC) + read_f32(this + 0x3A0);
+    let tmaxy = read_f32(this + 0xB0) + read_f32(this + 0x3A4);
+    let tminy = read_f32(this + 0xB0) + read_f32(this + 0x39C);
+
+    if pmaxx < tminx || tmaxx < pminx || pmaxy < tmaxy || tminy < pcy {
+        return platform::in_frame(crate::platform::rel(0x80B1_8F20u32), || fn_80b18f20(this, probe as u32));
+    }
+    1
 }

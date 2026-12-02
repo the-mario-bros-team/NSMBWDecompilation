@@ -1,4 +1,4 @@
-//! `daBgmInterlockingDummyBlock_c`: 10 functions.
+//! `daBgmInterlockingDummyBlock_c`: 14 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -754,4 +754,316 @@ pub unsafe fn fn_80650140(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80650170(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Loads the `BGM_anim_dummy` BRRES and its two directional clips.
+///
+/// # Original
+/// `FUN_8064E870`, `0x8064E870`, 484 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8064e870_FUN_8064e870.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - owner actor; the resource block starts at `+0x524`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Loads `s_BGM_anim_dummy_807e4938` from
+/// `s_g3d_BGM_anim_dummy_brres_807e491c`, builds the `RtoL`/`LtoR` bindings
+/// at `+0x5BC`/`+0x584`, records `+0x600 = actor[+4] & 0xFF`, and starts one
+/// clip when that byte is `1`/`3` (RtoL) or `0`/`2` (LtoR).
+///
+/// # Safety
+/// `actor` must be a live actor and the main.dol resource manager at
+/// `0x8042A038` must be initialised.
+///
+/// # Confidence
+/// high - every string, branch and call is explicit; only the meaning of
+/// `+0x600` is `// inferred:` as the direction selector.
+pub unsafe fn fn_8064e870(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x524,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807E_4938u32),
+        crate::platform::rel(0x807E_491Cu32)
+    );
+    platform::write_u32(actor + 0x540, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x807E_4938u32));
+    let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
+    binding[0] = model;
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x544,
+        binding.as_mut_ptr() as u32,
+        actor + 0x524,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BD0, actor + 0x544);
+
+    platform::write_u32(actor + 0x600, platform::read_u32(actor + 4) & 0xFF);
+
+    let r_to_l = abi_call2!(0x8023_A0B0, actor + 0x540, crate::platform::rel(0x807E_4948u32));
+    platform::write_u32(actor + 0x5F8, r_to_l);
+    let mut r_model = crate::platform::GuestLocal::new( model);
+    let mut r_animation = crate::platform::GuestLocal::new( r_to_l);
+    abi_call5!(
+        0x8016_50D0,
+        actor + 0x5BC,
+        (r_model.as_mut_ptr() as *mut u32) as u32,
+        (r_animation.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x524,
+        0
+    );
+    let direction = platform::read_u32(actor + 0x600);
+    if direction == 1 || direction == 3 {
+        let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5F8)]);
+        abi_call4!(
+            0x8016_51F0,
+            actor + 0x5BC,
+            actor + 0x544,
+            clip.as_mut_ptr() as u32,
+            1
+        );
+        call_f32_u32x2(
+            0x8016_9F80,
+            platform::read_f32(crate::platform::rel(0x807C_8708)),
+            (actor + 0x544) as u32,
+            (actor + 0x5BC) as u32,
+        );
+        call_f32_u32(
+            0x8016_80E0,
+            platform::read_f32(crate::platform::rel(0x807C_8708)),
+            (actor + 0x5BC) as u32,
+        );
+        call_f32_u32(
+            0x8016_8FE0,
+            platform::read_f32(crate::platform::rel(0x807C_8708)),
+            (actor + 0x5BC) as u32,
+        );
+    }
+
+    let l_to_r = abi_call2!(0x8023_A0B0, actor + 0x540, crate::platform::rel(0x807E_4958u32));
+    platform::write_u32(actor + 0x5F4, l_to_r);
+    let mut l_model = crate::platform::GuestLocal::new( model);
+    let mut l_animation = crate::platform::GuestLocal::new( l_to_r);
+    abi_call5!(
+        0x8016_50D0,
+        actor + 0x584,
+        (l_model.as_mut_ptr() as *mut u32) as u32,
+        (l_animation.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x524,
+        0
+    );
+    let direction = platform::read_u32(actor + 0x600);
+    if direction == 0 || direction == 2 {
+        let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5F4)]);
+        abi_call4!(
+            0x8016_51F0,
+            actor + 0x584,
+            actor + 0x544,
+            clip.as_mut_ptr() as u32,
+            1
+        );
+        call_f32_u32x2(
+            0x8016_9F80,
+            platform::read_f32(crate::platform::rel(0x807C_8708)),
+            (actor + 0x544) as u32,
+            (actor + 0x584) as u32,
+        );
+        call_f32_u32(
+            0x8016_80E0,
+            platform::read_f32(crate::platform::rel(0x807C_8708)),
+            (actor + 0x584) as u32,
+        );
+        call_f32_u32(
+            0x8016_8FE0,
+            platform::read_f32(crate::platform::rel(0x807C_8708)),
+            (actor + 0x584) as u32,
+        );
+    }
+    abi_call1!(0x8006_90E0, actor + 0x524);
+}
+
+/// Resets the colour and angle triple of a small screen object.
+///
+/// # Original
+/// - Ghidra: `FUN_8064e7d0` at `0x8064E7D0` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8064e7d0_FUN_8064e7d0.c`
+///
+/// # Arguments
+/// * `this` - object to reset.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `0x807C8704` to `+0xDC`, `+0xE0` and `+0xE4`, and zeroes the three
+/// `u16` fields at `+0x100`, `+0x102` and `+0x104`.
+///
+/// # Safety
+/// `this` must point to at least `0x106` writable bytes.
+///
+/// # Confidence
+/// high - every store and the shared constant are literal.
+pub unsafe fn fn_8064e7d0(this: usize) {
+    let colour = platform::read_u32(crate::platform::rel(0x807C_8704));
+    platform::write_u32(this + 0xDC, colour);
+    platform::write_u32(this + 0xE0, colour);
+    platform::write_u32(this + 0xE4, colour);
+    platform::write_u16(this + 0x100, 0);
+    platform::write_u16(this + 0x102, 0);
+    platform::write_u16(this + 0x104, 0);
+}
+
+/// Rebuilds a prop's matrix and model transform from its position and rotation.
+///
+/// Copies `(+0xAC, +0xB0, +0xB4)` and the three `u16` angles at
+/// `(+0x100, +0x102, +0x104)`, lets `0x80064AF0` adjust the pair, builds the
+/// matrix at `+0x7C` through `0x801C0BD0`, applies the three rotation
+/// components through `0x8016EDD0`/`0x8016ECB0`/`0x8016EEF0`, and then hands
+/// `+0x7C` and `+0xDC` to the model holder at `+0x544` through
+/// `0x8016A170`/`0x8016A150`/`0x8016A1A0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8064eb50` at `0x8064EB50` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/8064eb50_FUN_8064eb50.c`
+///
+/// # Arguments
+/// * `this` - actor; position `+0xAC..+0xB4`, rotation `+0x100..+0x104`,
+///   matrix `+0x7C`, secondary record `+0xDC`, model holder `+0x544`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the matrix at `+0x7C` and two model transforms under `+0x544`.
+///
+/// # Safety
+/// `this` must be live and `+0x544` must hold an initialised model holder.
+///
+/// # Confidence
+/// high - identical call shape to the already translated `fn_806b1970`
+/// (`0x806B1970`) with the holder at `+0x544`; every offset and the literal
+/// third argument `1` of `0x80064AF0` are explicit, and the C's `(double)`
+/// prints come from the unprototyped callee while the loads are `lfs`.
+pub unsafe fn fn_8064eb50(this: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(this + 0xAC),
+        platform::read_f32(this + 0xB0),
+        platform::read_f32(this + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(this + 0x100),
+        platform::read_u16(this + 0x102),
+        platform::read_u16(this + 0x104),
+    ]);
+
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (this + 0x7C) as u32,
+    );
+
+    // observed: each setter receives a pointer to one halfword copy; the
+    // Y setter is `0x8016EDD0`, X is `0x8016ECB0`, Z is `0x8016EEF0`.
+    let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
+    abi_call2!(0x8016_EDD0, this + 0x7C, angle_y.as_mut_ptr() as u32);
+    let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
+    abi_call2!(0x8016_ECB0, this + 0x7C, angle_x.as_mut_ptr() as u32);
+    let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
+    abi_call2!(0x8016_EEF0, this + 0x7C, angle_z.as_mut_ptr() as u32);
+
+    abi_call2!(0x8016_A170, this + 0x544, this + 0x7C);
+    abi_call2!(0x8016_A150, this + 0x544, this + 0xDC);
+    abi_call2!(0x8016_A1A0, this + 0x544, 0);
+}
+
+/// Mirrors the current camera clip's position into the shared camera record.
+///
+/// Reads `[0x808283E8]` and, for mode `2`, stores the X/Z of `+0x584` (or
+/// `+0x5BC` when the `+0x3F4` byte is set) into `camera + 0x3E4`/`+0x3EC`.
+/// For mode `3` it stores the X/Z of `+0x584`/`+0x5BC` (selected by `+0x3F5`)
+/// into `camera + 0x3E8`/`+0x3F0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8064ec70` at `0x8064EC70` (256 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/8064ec70_FUN_8064ec70.c`
+///
+/// # Arguments
+/// * `this` - `BGM_anim_dummy` owner; mode `+0x600`, clip movers `+0x584` and
+///   `+0x5BC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes two floats into the `[0x808283E8]` camera record.
+///
+/// # Safety
+/// `this` must be live. `[0x808283E8]` must be a valid camera record for mode
+/// `2` (when non-zero) and is dereferenced unconditionally in mode `3`, so the
+/// global must be non-zero there.
+///
+/// # Confidence
+/// high - exact signature `pub unsafe fn fn_8064ec70(this: usize)`: it takes
+/// only `r3`, has no return value, and the translated `fn_8064eeb0` already
+/// calls it three times per branch through `abi_call1!(0x8064_EC70, this)`.
+/// The mode `2`/`3` split, the `+0x3F4`/`+0x3F5` direction bytes, and the four
+/// camera slots `0x3E4`/`0x3EC`/`0x3E8`/`0x3F0` are literal.
+pub unsafe fn fn_8064ec70(this: usize) {
+    let mode = platform::read_u32(this + 0x600);
+    if mode == 2 {
+        let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
+        if camera != 0 {
+            let mover = if platform::read_u8(camera + 0x3F4) == 0 {
+                this + 0x584
+            } else {
+                this + 0x5BC
+            };
+            platform::write_f32(
+                camera + 0x3E4,
+                call_f32_1(0x8016_8080, mover as u32),
+            );
+            platform::write_f32(
+                camera + 0x3EC,
+                call_f32_1(0x8016_80C0, mover as u32),
+            );
+        }
+    } else if mode == 3 {
+        let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
+        let mover = if platform::read_u8(camera + 0x3F5) == 0 {
+            this + 0x584
+        } else {
+            this + 0x5BC
+        };
+        platform::write_f32(camera + 0x3E8, call_f32_1(0x8016_8080, mover as u32));
+        platform::write_f32(camera + 0x3F0, call_f32_1(0x8016_80C0, mover as u32));
+    }
 }

@@ -1,4 +1,4 @@
-//! `daFloorJrC_c`: 19 functions.
+//! `daFloorJrC_c`: 22 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -801,4 +801,287 @@ pub unsafe fn fn_80685650(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80685680(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Compares a lane offset against the height gap towards a second actor.
+///
+/// The `lane` index selects a signed byte from the `0x8042C1A0` table, which is
+/// turned into a world-space offset (`byte * 32.0 * 0.5`), added to the second
+/// actor's `+0xAC` height, and handed to `0x80072DB0` together with the
+/// transform block at `+0x1EC`. The two floats that routine returns are used as
+/// a lane-dependent X/Z correction of this actor's own `+0xAC` height.
+///
+/// # Original
+/// - Ghidra: `FUN_806843b0` at `0x806843B0` (336 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806843b0_FUN_806843b0.c`
+///
+/// # Arguments
+/// * `this` - live actor; height `+0xAC`, mirror byte `+0x348`, transform
+///   `+0x1EC`.
+/// * `other` - live actor whose height at `+0xAC` is the reference point.
+/// * `lane` - small non-negative index into the byte table at `0x8042C1A0`.
+///
+/// # Returns
+/// `true` when `lane * (this_height - (other_height + lane * 16.0))` is below
+/// zero, i.e. when the two heights straddle the lane-offset plane.
+///
+/// # Side effects
+/// Calls `0x80072DB0` (unknown, two-float out buffer); no memory writes.
+///
+/// # Safety
+/// `this` and `other` must be live and `lane` must index the byte table.
+///
+/// # Confidence
+/// high - the raw words `0x806843B0..0x806844E4` decode to the sequence below.
+/// Two corrections against the export: (a) the `0x4330` word at `0x80684414`
+/// pairs with `xoris r4,r4,0x8000` (`0x80684418`) and subtracts the signed magic
+/// `0x807C9868 = 4503601774854144.0 (2^52 + 2^31)`, so the table byte is
+/// sign-extended by the `extsb` at `0x80684410`; (b) the multipliers really are
+/// single precision (`fmuls f1,f2,f1` at `0x80684408` with `f2 = 32.0` at
+/// `0x807C9874` and `f1 = 0.5` at `0x807C985C`, then `fmuls` by the lane value),
+/// so `byte as f32` is modelled directly instead of the `ldexpf` noise.
+pub unsafe fn fn_806843b0(this: usize, other: usize, lane: i32) -> bool {
+    // observed: lbzx into the 0x8042C1A0 table followed by extsb.
+    let lane_value = platform::read_u8(0x8042_C1A0 + lane as usize) as i8 as f32;
+    // observed: f2 = 32.0 (0x807C9874), f1 = 0.5 (0x807C985C); the compiler
+    // folds the pair into 16.0 before multiplying by the lane byte.
+    let step = platform::read_f32(crate::platform::rel(0x807C_9874)) * platform::read_f32(crate::platform::rel(0x807C_985C));
+    let offset = lane_value * step;
+
+    // unknown: 0x80072DB0 fills two floats from the transform at `this + 0x1EC`
+    // and the lane offset angle.
+    let mut local = crate::platform::GuestLocal::new( [0.0f32; 2]);
+    call_u32x2_f32_arg(
+        0x8007_2DB0,
+        (this + 0x1EC) as u32,
+        local.as_mut_ptr() as u32,
+        offset,
+    );
+
+    let other_height = platform::read_f32(other + 0xAC);
+    let target = offset + other_height;
+    let mut height = platform::read_f32(this + 0xAC);
+    if lane == 0 {
+        if platform::read_u8(this + 0x348) == 0 {
+            height += local[1];
+        } else {
+            // observed: `fneg` of the first output then `fadds`.
+            height -= local[0];
+        }
+    } else if platform::read_u8(this + 0x348) == 0 {
+        height -= local[1];
+    } else {
+        height += local[0];
+    }
+
+    // observed: `fsubs f1,f30,f31`, `fmuls f1,f2,f1` by the lane value, then
+    // `fcmpo` against 0.0 (0x807C9860) and `rlwinm` of the CR0 LT bit.
+    lane_value * (height - target) < 0.0f32
+}
+
+/// Splits a `-0.5` height step over the two `+0x69C` sub-actors of a `0x130`
+/// actor and re-arms both of them.
+///
+/// # Original
+/// - Ghidra: `FUN_80684500` at `0x80684500` (384 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80684500_FUN_80684500.c`
+///
+/// # Arguments
+/// * `owner` - container whose `+4` word is the stepped actor (its `+0x69C`
+///   array holds the two candidates and its `+0xB0` height is the reference).
+/// * `trigger` - container whose `+4` word is the `0x130`-type actor that is
+///   flagged at `+0x5F8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Sets `trigger[+0x5F8] = 1`, calls [`fn_80684fa0`] with `0xFF` on the stepped
+/// actor and on each accepted candidate, and advances each candidate's
+/// `+0x678` accumulator through [`fn_80685050`].
+///
+/// # Safety
+/// Both containers, the two actors and their `+0x69C` entries must be live.
+///
+/// # Confidence
+/// medium - the export loses both parameters through the `0x802DCD6C`
+/// save thunk, which stores `r3`/`r4`; `r3 + 4` and `r4 + 4` are then read
+/// directly at `0x80684524`/`0x80684528`, so the two receivers are recovered
+/// literally. The `0x130` type word, the `0.0 ..= 12.0` window and the `-0.5`
+/// step are literal. The last occupant divides the already-divided value
+/// (`fdivs f30,f30,f0` at `0x80684630` loops over the same `f30`), and a run
+/// with no occupant passes the raw `-0.5`; both are reproduced.
+pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
+    let actor = platform::read_u32(trigger + 4) as usize;
+    let mover = platform::read_u32(owner + 4) as usize;
+    if platform::read_u16(actor + 8) != 0x130 {
+        return;
+    }
+    if platform::in_frame(crate::platform::rel(0x8065_73B0u32), || fn_806573b0(actor)) == 0 {
+        return;
+    }
+    platform::write_u8(actor + 0x5F8, 1);
+
+    let mut slots = [0usize; 2];
+    let mut count = 0u32;
+    for lane in 0..2usize {
+        // observed: `FUN_806843B0(actor, mover, lane) == 0` is the hit test.
+        if !platform::in_frame(crate::platform::rel(0x8068_43B0u32), || fn_806843b0(actor, mover, lane as i32)) {
+            let candidate = platform::read_u32(mover + lane * 4 + 0x69C) as usize;
+            let delta = platform::read_f32(mover + 0xB0) - platform::read_f32(candidate + 0xB0);
+            if 0.0 <= delta && delta <= platform::read_f32(crate::platform::rel(0x807C_9820)) {
+                slots[lane] = candidate;
+                count += 1;
+            }
+        }
+    }
+
+    fn_80684fa0(mover, 0xFF);
+
+    let mut amount = platform::read_f32(crate::platform::rel(0x807C_97FC)); // -0.5
+    for lane in 0..2usize {
+        if slots[lane] != 0 {
+            fn_80684fa0(slots[lane], 0xFF);
+            amount /= count as f32;
+            fn_80685050(amount, slots[lane]);
+        }
+    }
+    fn_80685050(amount, mover);
+}
+
+/// Handles the carried-object contact and the `0x130`/`0x135` spawn replies.
+///
+/// # Original
+/// - Ghidra: `FUN_80684680` at `0x80684680` (936 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80684680_FUN_80684680.c`
+///
+/// # Arguments
+/// * `this` - the ridden actor: slot table `+0x668`, carried flags
+///   `+0x686`, pose id `+0x38D`, body list `+0x69C`.
+/// * `other` - the rider: actor id `+8`, mode byte `+0x38C`, view `+0x60`,
+///   vertical speed `+0xEC`, class-token owner `+0x1464`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Marks the carried slot, spawns the impact amount through `0x80685050`,
+/// posts `0x80828A60` through virtual `+0xD4`, and halves the amount when a
+/// second body is inside the `[0, 12]` height window.
+///
+/// # Safety
+/// `this` and `other` must be live actors; `other+0x60`, `other+0x1464` and the
+/// returned token object must hold valid vtables.
+///
+/// # Confidence
+/// high - the export's `func_0x802dcd6c()` 64-bit return is the documented
+/// `r25-r31` save helper, so `r3 = this`, `r4 = other` survive (the high word is
+/// `this`, the low word `other`). The `char` id is `extsb`-signed, so negative
+/// ids index before `+0x686`.
+pub unsafe fn fn_80684680(this: usize, other: usize) {
+    if platform::read_u8(other + 0x38C) != 1 {
+        let id = platform::read_u16(other + 8);
+        let slot = platform::read_u32(this + 0x668) as usize;
+        if id == 0x130 {
+            platform::write_u8(other + slot + 0x5FA, 1);
+            if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
+                let method = ptr_at(ptr_at(other + 0x60) + 0xD4);
+                abi_call2!(method, other, crate::platform::rel(0x8082_8A60u32));
+                platform::write_u8(
+                    this + 0x38D,
+                    platform::read_u8(actor_method0(other, 0x6C) as usize),
+                );
+            } else if platform::read_u8(other + slot + 0x5FA) != 0
+                && platform::read_u8(other + slot + 0x608) == 0
+                && platform::read_f32(other + 0xEC) <= platform::read_f32(crate::platform::rel(0x807C_9860))
+            {
+                call_f32_u32(
+                    crate::platform::rel(0x8068_5050),
+                    platform::read_f32(other + 0xEC) * platform::read_f32(crate::platform::rel(0x807C_9804)),
+                    this as u32,
+                );
+            }
+        } else if id == 0x135 {
+            if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 && platform::read_u8(crate::platform::rel(0x807C_A498)) != 0 {
+                platform::write_f32(other + 0xEC, platform::read_f32(crate::platform::rel(0x807C_A4A8)));
+            }
+        } else if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
+            platform::write_f32(other + 0xEC, platform::read_f32(crate::platform::rel(0x807C_9870)));
+        }
+        return;
+    }
+
+    // observed: `lbz` + `extsb` - the carried id is a signed byte.
+    let carried = platform::read_u8(actor_method0(other, 0x6C) as usize) as i8;
+    let cell = (this as isize + carried as isize) as usize;
+    platform::write_u8(cell + 0x686, 1);
+    if abi_call2!(crate::platform::rel(0x8068_52C0), this, carried as i32 as u32) == 0 {
+        if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
+            let method = ptr_at(ptr_at(other + 0x60) + 0x3FC);
+            call_f32x2_u32x4(
+                method,
+                platform::read_f32(crate::platform::rel(0x807C_981C)),
+                platform::read_f32(other + 0xE8),
+                other as u32,
+                1,
+                2,
+                0,
+            );
+        }
+        return;
+    }
+
+    if abi_call2!(0x8005_6CF0, other, 0x1C) != 0
+        || abi_call2!(0x8005_6CF0, other, 0x1F) != 0
+    {
+        let zero = platform::read_f32(crate::platform::rel(0x807C_9860));
+        let twelve = platform::read_f32(crate::platform::rel(0x807C_9820));
+        let mut hit = 0usize;
+        let mut index = 0usize;
+        while index < 2 {
+            if abi_call3!(crate::platform::rel(0x8068_43B0), other, this, index) == 0 {
+                let entry = ptr_at(this + index * 4 + 0x69C);
+                let delta = platform::read_f32(this + 0xB0) - platform::read_f32(entry + 0xB0);
+                if zero <= delta && delta <= twelve {
+                    hit = entry;
+                    break;
+                }
+            }
+            index += 1;
+        }
+        abi_call2!(crate::platform::rel(0x8068_4FA0), this, carried as i32 as u32);
+        let mut amount = platform::read_f32(crate::platform::rel(0x807C_97FC));
+        if hit != 0 {
+            abi_call2!(crate::platform::rel(0x8068_4FA0), hit, carried as i32 as u32);
+            amount *= platform::read_f32(crate::platform::rel(0x807C_985C));
+            call_f32_u32(crate::platform::rel(0x8068_5050), amount, hit as u32);
+        }
+        call_f32_u32(crate::platform::rel(0x8068_5050), amount, this as u32);
+        return;
+    }
+
+    // observed: three class tokens are tested in turn; the third shares the
+    // second's `0.05` factor, and only `0.03`/`0.05`/`0.0` are reachable.
+    let mut factor = platform::read_f32(other + 0xEC);
+    let mut token = vmethod0(other + 0x1464, 0x28) as usize;
+    if vmethod1(token, 0x10, 0x8035_425C) != 0 {
+        factor *= platform::read_f32(crate::platform::rel(0x807C_9800));
+    } else {
+        token = vmethod0(other + 0x1464, 0x28) as usize;
+        if vmethod1(token, 0x10, 0x8035_429C) != 0 {
+            factor *= platform::read_f32(crate::platform::rel(0x807C_9808));
+        } else {
+            token = vmethod0(other + 0x1464, 0x28) as usize;
+            if vmethod1(token, 0x10, 0x8035_431C) != 0 {
+                factor *= platform::read_f32(crate::platform::rel(0x807C_9808));
+            } else {
+                factor *= platform::read_f32(crate::platform::rel(0x807C_9860));
+            }
+        }
+    }
+    call_f32_u32(crate::platform::rel(0x8068_5050), factor, this as u32);
 }

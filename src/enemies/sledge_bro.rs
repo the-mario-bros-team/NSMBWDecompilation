@@ -1,4 +1,4 @@
-//! `daEnHimanBros_c`: 25 functions.
+//! `daEnHimanBros_c`: 41 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1266,4 +1266,758 @@ pub unsafe fn fn_80a763f0(state: u32, object: u32) {
 pub unsafe fn fn_80a76420(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     interface_call(state as usize, object, 0x24);
+}
+
+
+/// Binds the `bros_mega` model and its `walk` clip to the actor.
+///
+/// The `+0x524` holder is reset with `0x800690C0` (size `0x20`, alignment
+/// `-1`, heap word `0x80377C48`), the `g3d/bros_mega.brres` archive is loaded
+/// through `0x800DF180` and stored at `+0x540`, the `bros_mega` model is
+/// looked up with `0x80239E30` and bound to `+0x544` with `0x80169D90` (id
+/// `0x20`, flag `1`). `0x80064BD0` finishes the holder, the `walk` clip is
+/// looked up on the model and the `(animation, clip)` pair is bound to
+/// `+0x584` with `0x801650D0`; `0x800690E0` closes the loader.
+///
+/// # Original
+/// - Ghidra: `FUN_80a735d0` at `0x80A735D0` (228 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a735d0_FUN_80a735d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - Hanachan-family actor with the loader at `+0x524` and the three
+///   holders at `+0x540`/`+0x544`/`+0x584`.
+///
+/// # Side effects
+/// Allocates and binds one model plus one clip; writes `+0x540`.
+///
+/// # Safety
+/// The loader and holders must be constructed; the archive name must resolve.
+///
+/// # Confidence
+/// high - both asset strings, the ids and every argument are explicit.
+pub unsafe fn fn_80a735d0(actor: usize) {
+    call5(
+        FN_800690C0,
+        (actor + 0x524) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(DAT_80377C48),
+        0,
+        0x20,
+    );
+
+    let model = call3(
+        FN_800DF180,
+        platform::read_u32(DAT_8042A038) + 4,
+        crate::platform::rel(STR_BROS_MEGA) as u32,
+        crate::platform::rel(STR_G3D_BROS_MEGA) as u32,
+    );
+    platform::write_u32(actor + 0x540, model);
+
+    let animation = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(STR_BROS_MEGA) as u32);
+    let holder = crate::platform::GuestLocal::new( [animation]);
+    call6(
+        FN_80169D90,
+        (actor + 0x544) as u32,
+        holder.as_ptr() as u32,
+        (actor + 0x524) as u32,
+        0x20,
+        1,
+        0,
+    );
+    call1(FN_80064BD0, (actor + 0x544) as u32);
+
+    let mut clip = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(STR_WALK) as u32);
+    // observed: Ghidra lays the clip word below the animation word
+    // (`local_28`/`local_24`), but 0x801650D0 receives the animation first.
+    let pair = crate::platform::GuestLocal::new( [animation, clip]);
+    call5(
+        FN_801650D0,
+        (actor + 0x584) as u32,
+        pair.as_ptr() as u32,
+        (pair.as_ptr() as usize + 4) as u32,
+        (actor + 0x524) as u32,
+        0,
+    );
+
+    call1(FN_800690E0, (actor + 0x524) as u32);
+}
+
+/// Places the `+0x544` holder from the actor position, angles and `+0xD4`.
+///
+/// The world position `+0xAC..+0xB4` and the three halfword angles
+/// `+0x100..+0x104` are rotated through `0x80064AF0`, the base matrix is built
+/// at `+0x7C` with `0x801C0BD0`, and the second angle is applied with
+/// `0x8016EDD0`. Two Y-offset matrices are built from the signed scale at
+/// `+0xD4` (`+scale`, then `-scale`) and concatenated with `0x801C0540`
+/// before the first and third angles are applied with `0x8016ECB0` and
+/// `0x8016EEF0`. The finished matrix and the vector at `+0xDC` are committed
+/// to the `+0x544` holder.
+///
+/// # Original
+/// - Ghidra: `FUN_80a737b0` at `0x80A737B0` (308 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a737b0_FUN_80a737b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor with the pose fields and an initialised `+0x544` holder.
+///
+/// # Side effects
+/// Builds three matrices and writes the holder transform.
+///
+/// # Safety
+/// The holder and the `+0x7C` scratch matrix must be valid.
+///
+/// # Confidence
+/// high - the angle order and all three matrix calls match the wave-5/6
+/// transform helpers in this file.
+pub unsafe fn fn_80a737b0(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        read_f32(actor + 0xAC),
+        read_f32(actor + 0xB0),
+        read_f32(actor + 0xB4),
+    ]);
+    let mut rotation = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+    call3(
+        FN_80064AF0,
+        position.as_mut_ptr() as u32,
+        rotation.as_mut_ptr() as u32,
+        1,
+    );
+
+    call4_f64x3(
+        FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        position[2] as f64,
+        (actor + 0x7C) as u32,
+    );
+
+    let yaw = crate::platform::GuestLocal::new( [rotation[1], 0]);
+    call2(FN_8016EDD0, (actor + 0x7C) as u32, yaw.as_ptr() as u32);
+
+    let zero = read_f32(crate::platform::rel(DAT_80B2DC48)) as f64;
+    let scale = read_f32(actor + 0xD4) as f64;
+    let mut scratch = crate::platform::GuestLocal::new( [0u32; 12]);
+
+    call4_f64x3(FN_801C0BD0, zero, scale, zero, scratch.as_mut_ptr() as u32);
+    call3(
+        0x801C_0540,
+        (actor + 0x7C) as u32,
+        scratch.as_ptr() as u32,
+        (actor + 0x7C) as u32,
+    );
+
+    let pitch = crate::platform::GuestLocal::new( [rotation[0], 0]);
+    call2(FN_8016ECB0, (actor + 0x7C) as u32, pitch.as_ptr() as u32);
+
+    call4_f64x3(FN_801C0BD0, zero, -scale, zero, scratch.as_mut_ptr() as u32);
+    call3(
+        0x801C_0540,
+        (actor + 0x7C) as u32,
+        scratch.as_ptr() as u32,
+        (actor + 0x7C) as u32,
+    );
+
+    let roll = crate::platform::GuestLocal::new( [rotation[2], 0]);
+    call2(FN_8016EEF0, (actor + 0x7C) as u32, roll.as_ptr() as u32);
+
+    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
+    call2(FN_8016A150, (actor + 0x544) as u32, (actor + 0xDC) as u32);
+    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+}
+
+/// Releases the two auxiliary objects at `+0x148` and `+0x5D8`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a73980` at `0x80A73980` (56 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a73980_FUN_80a73980.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - object owning the two containers.
+///
+/// # Side effects
+/// Two `0x8008C380` release calls.
+///
+/// # Safety
+/// Both containers must be initialised.
+///
+/// # Confidence
+/// high - two literal calls.
+pub unsafe fn fn_80a73980(actor: usize) {
+    call1(FN_8008C380, (actor + 0x148) as u32);
+    call1(FN_8008C380, (actor + 0x5D8) as u32);
+}
+
+/// Installs four per-side matrices and two holder matrices.
+///
+/// Four blocks are filled by [`fn_80a73f80`] with matrix slots `0`, `9`, `13`
+/// and `16` into `+0x6B0`, `+0x6BC`, `+0x698` and `+0x6A4`. Then
+/// `0x80168180` copies holder matrix 4 into `+0x6E0` and holder matrix 8 into
+/// `+0x710`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a739c0` at `0x80A739C0` (132 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a739c0_FUN_80a739c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor with the `+0x544` holder and the six matrix blocks.
+///
+/// # Side effects
+/// Writes 48 bytes to each of six blocks.
+///
+/// # Safety
+/// The holder and all destination blocks must be writable.
+///
+/// # Confidence
+/// high - the four slots and two matrix indices are literal.
+pub unsafe fn fn_80a739c0(actor: usize) {
+    platform::in_frame(crate::platform::rel(0x80A7_3F80u32), || fn_80a73f80(actor, actor + 0x6B0, 0));
+    platform::in_frame(crate::platform::rel(0x80A7_3F80u32), || fn_80a73f80(actor, actor + 0x6BC, 9));
+    platform::in_frame(crate::platform::rel(0x80A7_3F80u32), || fn_80a73f80(actor, actor + 0x698, 0xD));
+    platform::in_frame(crate::platform::rel(0x80A7_3F80u32), || fn_80a73f80(actor, actor + 0x6A4, 0x10));
+    call3(FN_80168180, (actor + 0x544) as u32, 4, (actor + 0x6E0) as u32);
+    call3(FN_80168180, (actor + 0x544) as u32, 8, (actor + 0x710) as u32);
+}
+
+/// Copies the current target's matrix into this actor's per-side block.
+///
+/// The target is resolved by [`fn_80a73ed0`]; when it exists, its matrix is
+/// copied into `actor + 0x6E0 + 0x30 * target_side`, where `target_side` is
+/// the target's `+0x348` byte.
+///
+/// # Original
+/// - Ghidra: `FUN_80a73a50` at `0x80A73A50` (72 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a73a50_FUN_80a73a50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor owning the per-side matrix table.
+///
+/// # Side effects
+/// May call `0x806F48A0` once.
+///
+/// # Safety
+/// The resolved target and the destination block must be valid.
+///
+/// # Confidence
+/// medium - the call is explicit, but `0x800A73ED0` is printed with no
+/// argument and `0x806F48A0` has no body in this lane.
+pub unsafe fn fn_80a73a50(actor: usize) {
+    // inferred: the only live receiver at the `FUN_80a73ed0()` call site.
+    let target = platform::in_frame(crate::platform::rel(0x80A7_3ED0u32), || fn_80a73ed0(actor)) as usize;
+    if target != 0 {
+        let side = platform::read_u8(target + 0x348) as usize;
+        call2(
+            crate::platform::rel(FN_806F48A0),
+            target as u32,
+            (actor + side * 0x30 + 0x6E0) as u32,
+        );
+    }
+}
+
+/// Collision dispatch: base response for type 0, damage for type 1.
+///
+/// The victim is read from `collision + 4`. The collision-type query
+/// `0x800964A0` selects the path: type 0 falls through to the base response
+/// `0x80095C80(actor, other, collision)`, type 1 applies `0x800A0FB0` from
+/// the actor to the victim. Any other type does nothing.
+///
+/// # Original
+/// - Ghidra: `FUN_80a73b60` at `0x80A73B60` (132 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a73b60_FUN_80a73b60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor that owns the callback.
+/// * `other` - other participant of the collision.
+/// * `collision` - collision record whose `+4` word is the victim.
+///
+/// # Side effects
+/// Exactly one call to a response helper.
+///
+/// # Safety
+/// The collision record must have at least eight readable bytes.
+///
+/// # Confidence
+/// medium - the branch values and calls are explicit; `0x800964A0` is
+/// printed without arguments, so its operand is implicit.
+pub unsafe fn fn_80a73b60(actor: u32, other: u32, collision: u32) {
+    let victim = platform::read_u32(collision as usize + 4);
+    let kind = crate::platform::call4(FN_800964A0, actor, other, collision, 0);
+    if kind == 0 {
+        call3(FN_80095C80, actor, other, collision);
+    } else if kind == 1 {
+        call2(FN_800A0FB0, actor, victim);
+    }
+}
+
+/// Playfield test: is the actor inside the stage reference rectangle?
+///
+/// The reference object at `0x80429E00` supplies the x origin `+0x38`, z
+/// origin `+0x3C`, horizontal extent `+0x40` and vertical extent `+0x44`. The
+/// actor's half-extents are `+0x318` (x) and `+0x31C` (y). The function
+/// returns 0 when the actor is more than 32 units above the z origin, when its
+/// y plus twice `+0x31C` is below the far z edge minus 16, or when it is left
+/// of the x origin; otherwise it returns 1 unless it is right of the far x
+/// edge.
+///
+/// # Original
+/// - Ghidra: `FUN_80a73e20` at `0x80A73E20` (164 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a73e20_FUN_80a73e20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor with position `+0xAC`/`+0xB0` and extents
+///   `+0x318`/`+0x31C`.
+///
+/// # Returns
+/// `1` when the actor is inside the rectangle, `0` otherwise.
+///
+/// # Side effects
+/// None; the last comparison is printed as a `countLeadingZeros` idiom that
+/// means "return the negated comparison".
+///
+/// # Safety
+/// The reference object and the actor must be valid.
+///
+/// # Confidence
+/// high - every bound is explicit; the identity of the reference object is
+/// outside this lane, but this file already uses it as the stage reference.
+pub unsafe fn fn_80a73e20(actor: usize) -> u32 {
+    let reference = platform::read_u32(DAT_80429E00) as usize;
+    let x = read_f32(actor + 0xAC);
+    let y = read_f32(actor + 0xB0);
+    let half_x = read_f32(actor + 0x318);
+    let half_y = read_f32(actor + 0x31C);
+
+    if read_f32(reference + 0x3C) - read_f32(crate::platform::rel(DAT_80B2DC7C)) < y {
+        return 0;
+    }
+    if y + read_f32(crate::platform::rel(DAT_80B2DC78)) * half_y
+        < (read_f32(reference + 0x3C) - read_f32(reference + 0x44)) - read_f32(crate::platform::rel(DAT_80B2DC4C))
+    {
+        return 0;
+    }
+    if x + half_x < read_f32(reference + 0x38) {
+        return 0;
+    }
+
+    // observed: `countLeadingZeros(cond) >> 5` is `cond == 0`.
+    if read_f32(reference + 0x38) + read_f32(reference + 0x40) < x - half_x {
+        0
+    } else {
+        1
+    }
+}
+
+/// Resolves `+0x740` to a live target that is not already flagged.
+///
+/// The word at `+0x68C` is a latch: when it is zero the function returns 0
+/// without resolving anything. Otherwise the id at `+0x740` goes through
+/// `0x80162D00`; a null result returns 0, and a target whose `+0x414` word is
+/// non-zero is also rejected.
+///
+/// # Original
+/// - Ghidra: `FUN_80a73ed0` at `0x80A73ED0` (76 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a73ed0_FUN_80a73ed0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor with the latch at `+0x68C` and the id at `+0x740`.
+///
+/// # Returns
+/// The resolved actor, or `0`.
+///
+/// # Side effects
+/// One id lookup.
+///
+/// # Safety
+/// The id must be resolvable through `0x80162D00`.
+///
+/// # Confidence
+/// high - the three guards are explicit; only the `0x414` flag's meaning is
+/// `// inferred:` as "already claimed".
+pub unsafe fn fn_80a73ed0(actor: usize) -> usize {
+    if platform::read_u32(actor + 0x68C) == 0 {
+        return 0;
+    }
+    let target = call1(FN_80162D00, platform::read_u32(actor + 0x740)) as usize;
+    if target == 0 {
+        return 0;
+    }
+    if platform::read_u32(target + 0x414) != 0 {
+        return 0;
+    }
+    target
+}
+
+/// Spawns effect `0x75` at the per-side matrix and returns its handle.
+///
+/// The source matrix is `actor + 0x6E0 + 0x30 * side`, where `side` is the
+/// byte at `+0x348`. `0x8016F130` extracts its 12-byte translation and
+/// `0x80064610` spawns the effect with the side byte as its second argument.
+///
+/// # Original
+/// - Ghidra: `FUN_80a73f20` at `0x80A73F20` (84 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a73f20_FUN_80a73f20.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor with the per-side matrix table and the `+0x348` byte.
+///
+/// # Returns
+/// The effect handle produced by `0x80064610`.
+///
+/// # Side effects
+/// Spawns one effect.
+///
+/// # Safety
+/// The selected matrix block must be valid.
+///
+/// # Confidence
+/// medium - the export declares the function `void`, but every caller uses
+/// `r3` as a handle, so the Rust returns the `0x80064610` result.
+pub unsafe fn fn_80a73f20(actor: usize) -> usize {
+    let side = platform::read_u8(actor + 0x348) as usize;
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
+    call2(
+        FN_8016F130,
+        (actor + side * 0x30 + 0x6E0) as u32,
+        position.as_mut_ptr() as u32,
+    );
+    call5(
+        FN_80064610,
+        0x75,
+        side as u32,
+        position.as_ptr() as u32,
+        0,
+        0,
+    ) as usize
+}
+
+/// Copies holder matrix `slot` through a scratch buffer into `dst`.
+///
+/// `0x80168180` writes a 3x4 matrix into the scratch area, then `0x8016F130`
+/// extracts its translation (three words) into `dst`. This is the primitive
+/// used by [`fn_80a739c0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a73f80` at `0x80A73F80` (68 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a73f80_FUN_80a73f80.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - owner of the `+0x544` matrix holder.
+/// * `dst` - three-word destination.
+/// * `slot` - matrix index passed to `0x80168180`.
+///
+/// # Side effects
+/// Writes three words at `dst`.
+///
+/// # Safety
+/// The holder, the scratch buffer and `dst` must be valid.
+///
+/// # Confidence
+/// high - both helpers and the 12-byte output are explicit.
+pub unsafe fn fn_80a73f80(actor: usize, dst: usize, slot: u32) {
+    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    call3(FN_80168180, (actor + 0x544) as u32, slot, matrix.as_mut_ptr() as u32);
+    call2(FN_8016F130, matrix.as_ptr() as u32, dst as u32);
+}
+
+/// Counts down `+0x680` and picks a follow-up state from the `+0x684` phase.
+///
+/// When the countdown reaches zero the phase is set to `2` or `1` from
+/// `0x800B2EE0(2)`, and `+0x680` reloads to `0x800B2EE0(2) + 1`. A non-zero
+/// countdown clears the phase. The class state-switch slot `+0xD4` then enters
+/// `0x80B72BE8` when the phase is 1 or 2 and `0x80B72B68` otherwise.
+///
+/// # Original
+/// - Ghidra: `FUN_80a73fd0` at `0x80A73FD0` (196 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a73fd0_FUN_80a73fd0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor with the countdown at `+0x680`, the phase at `+0x684`
+///   and the class vtable at `+0x60`.
+///
+/// # Side effects
+/// Writes the countdown and phase, draws two random numbers and switches
+/// state.
+///
+/// # Safety
+/// The vtable and both state descriptors must be valid.
+///
+/// # Confidence
+/// high - both paths and the unsigned phase test are literal.
+pub unsafe fn fn_80a73fd0(actor: usize) {
+    let remaining = platform::read_i32(actor + 0x680) - 1;
+    platform::write_i32(actor + 0x680, remaining);
+
+    if remaining == 0 {
+        if call1(FN_800B2EE0, 2) == 1 {
+            platform::write_i32(actor + 0x684, 2);
+        } else {
+            platform::write_i32(actor + 0x684, 1);
+        }
+        let next = call1(FN_800B2EE0, 2) as i32;
+        platform::write_i32(actor + 0x680, next + 1);
+    } else {
+        platform::write_i32(actor + 0x684, 0);
+    }
+
+    let phase = platform::read_i32(actor + 0x684) as u32;
+    let target = if phase.wrapping_sub(1) < 2 {
+        crate::platform::rel(DESC_80B72BE8)
+    } else {
+        crate::platform::rel(DESC_80B72B68)
+    };
+    let vtable = platform::read_u32(actor + 0x60) as usize;
+    call2(
+        platform::read_u32(vtable + 0xD4) as usize,
+        actor as u32,
+        target as u32,
+    );
+}
+
+/// Latches up to four players whose side byte matches this actor.
+///
+/// The actor arrives in `r3` (`mr r25,r3`). For slots 0..3 the per-slot byte at
+/// `+0x694` is cleared, the player is fetched with `0x8005F900(i)`; when the
+/// player exists, its `+0x1EC` probe reports contact and its `+0x349` byte
+/// equals this actor's, the player is latched with `0x80137510(player, 0)`,
+/// `+0x690` is armed to `120` and the slot byte becomes 1.
+///
+/// # Original
+/// - Ghidra: `FUN_80a740a0` at `0x80A740A0` (156 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a740a0_FUN_80a740a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+/// - Removed: the modelled `_savegpr_25` prologue call (`0x802DCD6C`) and the
+///   `_restgpr_25` epilogue call (`0x802DCDB8`); `r3` is the incoming actor
+///   (`mr r25,r3`), not a helper return.
+///
+/// # Arguments
+/// - `actor`: the four-slot owner, passed in `r3`.
+///
+/// # Side effects
+/// Writes the four slot bytes and `+0x690`; may latch up to four players.
+///
+/// # Safety
+/// The getter must return a live actor and the player table must be valid.
+///
+/// # Confidence
+/// medium - all four conditions and writes are explicit; the exact meaning of
+/// the `0x80137510` latch is outside this lane.
+pub unsafe fn fn_80a740a0(actor: usize) {
+    let mut slot = 0usize;
+    while slot < 4 {
+        platform::write_u8(actor + slot + 0x694, 0);
+
+        let player = call1(FN_8005F900, slot as u32) as usize;
+        if player != 0
+            && call1(FN_80070CB0, (player + 0x1EC) as u32) != 0
+            && platform::read_u8(player + 0x349) == platform::read_u8(actor + 0x349)
+        {
+            call2(FN_80137510, player as u32, 0);
+            platform::write_i32(actor + 0x690, 0x78);
+            platform::write_u8(actor + slot + 0x694, 1);
+        }
+
+        slot += 1;
+    }
+}
+
+/// Releases the players latched by [`fn_80a740a0`].
+///
+/// For slots 0..3 the player at `0x8005F900(i)` is fetched; when it exists and
+/// the slot byte at `+0x694` is set, `0x80137650` is called on it. The index
+/// and slot byte are not cleared here.
+///
+/// # Original
+/// - Ghidra: `FUN_80a74140` at `0x80A74140` (100 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a74140_FUN_80a74140.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor owning the four slot bytes at `+0x694`.
+///
+/// # Side effects
+/// Up to four release calls.
+///
+/// # Safety
+/// The player table must be valid; `+0x694..+0x697` must be readable.
+///
+/// # Confidence
+/// medium - the loop and guard are explicit; `0x80137650` is printed without
+/// arguments and receives the player here by inference.
+pub unsafe fn fn_80a74140(actor: usize) {
+    let mut slot = 0usize;
+    while slot < 4 {
+        let player = call1(FN_8005F900, slot as u32);
+        if player != 0 && platform::read_u8(actor + slot + 0x694) != 0 {
+            // inferred: the fetched player is the only candidate receiver.
+            call1(FN_80137650, player);
+        }
+        slot += 1;
+    }
+}
+
+/// Emits the ground-impact smoke effect at a caller-supplied position.
+///
+/// The input is two words (`x`, `y`); the effect position appends the constant
+/// `5500.0` as its z, and the scale triple is `0.9`. The `+0x1EC` probe must
+/// report contact. Its `0x80070720` id selects the short `_s` effect names
+/// when it equals `0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a74410` at `0x80A74410` (184 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a74410_FUN_80a74410.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor owning the `+0x1EC` probe.
+/// * `point` - two readable words: x and y.
+///
+/// # Side effects
+/// May spawn one effect.
+///
+/// # Safety
+/// `point` must have eight readable bytes; the probe must be valid.
+///
+/// # Confidence
+/// high - both names, the constants and the branch are explicit.
+pub unsafe fn fn_80a74410(actor: usize, point: usize) {
+    let position = crate::platform::GuestLocal::new( [
+        platform::read_u32(point),
+        platform::read_u32(point + 4),
+        platform::read_u32(crate::platform::rel(DAT_80B2DC98)),
+    ]);
+    let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(DAT_80B2DC9C)); 3]);
+
+    if call1(FN_80070CB0, (actor + 0x1EC) as u32) != 0 {
+        let kind = call1(FN_80070720, (actor + 0x1EC) as u32) as u16 as i16;
+        let name = if kind == 0xC {
+            crate::platform::rel(STR_WM_EN_SNDLANDSMK_S)
+        } else {
+            crate::platform::rel(STR_WM_EN_LANDSMOKE_S)
+        };
+        call5(
+            FN_8016C890,
+            name as u32,
+            0,
+            position.as_ptr() as u32,
+            0,
+            scale.as_ptr() as u32,
+        );
+    }
+}
+
+/// Emits the ground-impact smoke effect at the actor's `+0x6B0`/`+0xB0`.
+///
+/// The effect position is `(+0x6B0, +0xB0, 5500.0)` and the scale triple is
+/// `0.5`. The `0x80070720` id selects the short names when it is `0xC`; this
+/// variant does not test the `+0x1EC` probe first.
+///
+/// # Original
+/// - Ghidra: `FUN_80a744d0` at `0x80A744D0` (156 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a744d0_FUN_80a744d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - actor with the saved x at `+0x6B0` and y at `+0xB0`.
+///
+/// # Side effects
+/// Spawns one effect.
+///
+/// # Safety
+/// The actor and its `+0x1EC` probe must be valid.
+///
+/// # Confidence
+/// high - the two names, the constants and the branch are explicit.
+pub unsafe fn fn_80a744d0(actor: usize) {
+    let position = crate::platform::GuestLocal::new( [
+        platform::read_u32(actor + 0x6B0),
+        platform::read_u32(actor + 0xB0),
+        platform::read_u32(crate::platform::rel(DAT_80B2DC98)),
+    ]);
+    let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(DAT_80B2DCA0)); 3]);
+
+    let kind = call1(FN_80070720, (actor + 0x1EC) as u32) as u16 as i16;
+    let name = if kind == 0xC {
+        crate::platform::rel(STR_WM_EN_SNDLANDSMK)
+    } else {
+        crate::platform::rel(STR_WM_EN_LANDSMOKE)
+    };
+    call5(
+        FN_8016C890,
+        name as u32,
+        0,
+        position.as_ptr() as u32,
+        0,
+        scale.as_ptr() as u32,
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 102b. `daEnHimanBros_c` jump-clip block (`0x80A74570..0x80A754B0`)
+// ---------------------------------------------------------------------------
+
+/// Plays one clip on the actor's model and animation holders.
+///
+/// The body looks the clip up on the `+0x540` model name table, attaches it to
+/// the `+0x584` animation holder with the `+0x544` model holder and the caller's
+/// attach flag, blends it with the frame argument, and finally sets the clip
+/// rate to `1.0`. Every jump/throw state entry of `daEnHimanBros_c` funnels
+/// through here.
+///
+/// # Original
+/// - Ghidra: `FUN_80a74570` at `0x80A74570` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a74570_FUN_80a74570.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `blend` - frame value handed to the blend helper `0x80169F80`.
+/// * `actor` - actor whose model is at `+0x540` and holders at `+0x544`/
+///   `+0x584`.
+/// * `clip` - NUL-terminated clip name looked up on the model.
+/// * `flag` - fourth argument of the attach helper `0x801651F0`.
+///
+/// # Side effects
+/// Rebinds the animation holder and writes its rate.
+///
+/// # Safety
+/// The model and animation holders must be constructed.
+///
+/// # Confidence
+/// high - the four call shapes bind every argument, including the `double`
+/// that the export types as `undefined8`.
+pub unsafe fn fn_80a74570(blend: f64, actor: usize, clip: usize, flag: u32) {
+    let mut animation = crate::platform::GuestLocal::new( [0u32; 1]);
+    animation[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, clip as u32);
+
+    call4(
+        FN_801651F0,
+        (actor + 0x584) as u32,
+        (actor + 0x544) as u32,
+        animation.as_mut_ptr() as u32,
+        flag,
+    );
+    call3_f64(
+        FN_80169F80,
+        blend,
+        (actor + 0x544) as u32,
+        (actor + 0x584) as u32,
+    );
+    call2_f64(
+        FN_801680E0,
+        read_f32(crate::platform::rel(W121_DAT_80B2DC44)) as f64,
+        (actor + 0x584) as u32,
+    );
 }

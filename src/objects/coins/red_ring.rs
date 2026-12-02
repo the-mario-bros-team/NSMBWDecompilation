@@ -1,4 +1,4 @@
-//! `daEnRedRing_c`: 11 functions.
+//! `daEnRedRing_c`: 14 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -520,4 +520,300 @@ pub unsafe fn fn_80af0c90(first: u32, second: u32) {
 /// high - the call and the argument order are literal.
 pub unsafe fn fn_80af0cc0(first: u32, second: u32) {
     interface_call(first as usize, second, 0x24);
+}
+
+
+/// Places the red-ring actor's two effect holders from its world position.
+///
+/// The body copies the position and the three `u16` angles, rotates the
+/// position by them (`0x80064AF0`), builds the matrix at `+0x7C`
+/// (`0x801C0BD0`), writes the pitch/yaw/roll components and commits the matrix
+/// plus the `+0xDC` scale vector to the `+0x544` holder. It then copies that
+/// matrix into the effect record at `+0x6C8` through [`fn_80af01e0`] and
+/// repeats the whole sequence for the `+0x5EC` holder with the position
+/// lowered by `20.0` (`0x80B312A8`).
+///
+/// # Original
+/// - Ghidra: `FUN_80af0010` at `0x80AF0010` (336 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0010_FUN_80af0010.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: red-ring actor with position `+0xAC`, angles `+0x100`, matrix
+///   `+0x7C` and holders `+0x544`/`+0x5EC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the matrix and both holders, and the 52-byte copy at `+0x6C8`.
+///
+/// # Safety
+/// Both holders and the `+0x544` matrix must be initialised, and every helper
+/// must be callable on the target.
+///
+/// # Confidence
+/// high - the field reads, the two matrix builds and every call are literal;
+/// only the direction convention of `0x80064AF0` is taken from its existing
+/// use elsewhere in this file.
+pub unsafe fn fn_80af0010(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        read_f32(actor + 0xAC),
+        read_f32(actor + 0xB0),
+        read_f32(actor + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+    call2(
+        FN_80064AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+    );
+    call4_f64_f64_f64(
+        FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        position[2] as f64,
+        (actor + 0x7C) as u32,
+    );
+
+    // observed: the export writes angle 1 (pitch), angle 0 (yaw), then angle 2
+    // (roll), each through a pointer to one `u16`.
+    let mut pitch = crate::platform::GuestLocal::new( [angles[1]]);
+    call2(FN_8016EDD0, (actor + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    let mut yaw = crate::platform::GuestLocal::new( [angles[0]]);
+    call2(FN_8016ECB0, (actor + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    let mut roll = crate::platform::GuestLocal::new( [angles[2]]);
+    call2(FN_8016EEF0, (actor + 0x7C) as u32, roll.as_mut_ptr() as u32);
+
+    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
+    call2(FN_8016A150, (actor + 0x544) as u32, (actor + 0xDC) as u32);
+    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    platform::in_frame(crate::platform::rel(0x80AF_01E0u32), || fn_80af01e0(actor));
+
+    let mut position = crate::platform::GuestLocal::new( [
+        read_f32(actor + 0xAC),
+        read_f32(actor + 0xB0),
+        read_f32(actor + 0xB4),
+    ]);
+    call2(FN_80064AF0, position.as_mut_ptr() as u32, 0);
+    call4_f64_f64_f64(
+        FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        // 0x80B312A8 = 20.0: the effect sits twenty units below the actor.
+        (position[2] - read_f32(crate::platform::rel(0x80B3_12A8))) as f64,
+        (actor + 0x7C) as u32,
+    );
+    call2(FN_8016A170, (actor + 0x5EC) as u32, (actor + 0x7C) as u32);
+    call2(FN_8016A150, (actor + 0x5EC) as u32, (actor + 0xDC) as u32);
+    call2(FN_8016A1A0, (actor + 0x5EC) as u32, 0);
+}
+
+/// Advances the red-ring actor's two animation holders and returns `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80af0160` at `0x80AF0160` (84 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0160_FUN_80af0160.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: object with the two holders at `+0x544` and `+0x5EC`.
+///
+/// # Returns
+/// Always `1`, so the state machine keeps the actor alive.
+///
+/// # Side effects
+/// Calls vtable slot `+0x14` of both holders.
+///
+/// # Safety
+/// Both holders must be initialised and expose a callable slot `+0x14`.
+///
+/// # Confidence
+/// high - both virtual calls and the constant return are literal.
+pub unsafe fn fn_80af0160(actor: usize) -> u32 {
+    invoke_slot(actor + 0x544, 0x14);
+    invoke_slot(actor + 0x5EC, 0x14);
+    1
+}
+
+/// `red_ring` actor constructor.
+///
+/// # Original
+/// - Ghidra: `FUN_80aefcf0` at `0x80AEFCF0` (600 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aefcf0_FUN_80aefcf0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor being constructed; model holder `+0x540`, ring holders
+///   `+0x544`/`+0x5C0`/`+0x584`, fog holders `+0x5EC`/`+0x630`/`+0x65C`.
+///
+/// # Side effects
+/// Loads `g3d/red_ring.brres`, binds the `red_ring` and `red_ring_fog` node,
+/// material and clip triples, and commits the 32-byte holder at `+0x524`.
+///
+/// # Safety
+/// The archive handle at `0x8042A038` and the model/archive managers must be
+/// live.
+///
+/// # Confidence
+/// high - all seven names are in-REL strings and every call argument order is
+/// literal in the export.
+pub unsafe fn fn_80aefcf0(this: usize) {
+    call5(
+        W129_FN_800690C0,
+        (this + 0x524) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(W129_PTR_80377C48),
+        0,
+        0x20,
+    );
+
+    let archive = platform::read_u32(W129_PTR_8042A038);
+    let model = call3(
+        W129_FN_800DF180,
+        archive + 4,
+        crate::platform::rel(W129_STR_RED_RING),
+        crate::platform::rel(W129_STR_RED_RING_BRRES),
+    );
+    platform::write_u32(this + 0x540, model);
+
+    let mut ring = crate::platform::GuestLocal::new([call2(
+        W129_FN_80239E30,
+        (this + 0x540) as u32,
+        crate::platform::rel(W129_STR_RED_RING),
+    )]);
+    call6(
+        W129_FN_80169D90,
+        (this + 0x544) as u32,
+        ring.as_mut_ptr() as u32,
+        (this + 0x524) as u32,
+        0x224,
+        1,
+        0,
+    );
+    call1(W129_FN_80064BF0, (this + 0x544) as u32);
+
+    let mut ring_anim = crate::platform::GuestLocal::new([call2(
+        W129_FN_8023A0B0,
+        (this + 0x540) as u32,
+        crate::platform::rel(W129_STR_RED_RING),
+    )]);
+    call5(
+        W129_FN_801650D0,
+        (this + 0x584) as u32,
+        ring.as_ptr() as u32,
+        ring_anim.as_mut_ptr() as u32,
+        (this + 0x524) as u32,
+        0,
+    );
+    let ring_material = call2(W129_FN_8023A270, (this + 0x540) as u32, crate::platform::rel(W129_STR_RED_RING));
+    platform::write_u32(this + 0x5BC, ring_material);
+    let mut material = crate::platform::GuestLocal::new([ring_material]);
+    call6(
+        W129_FN_80167420,
+        (this + 0x5C0) as u32,
+        ring.as_ptr() as u32,
+        material.as_mut_ptr() as u32,
+        (this + 0x524) as u32,
+        0,
+        1,
+    );
+    let mut word = crate::platform::GuestLocal::new([platform::read_u32(this + 0x5BC)]);
+    call5(
+        W129_FN_80167800,
+        (this + 0x5C0) as u32,
+        (this + 0x544) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+    );
+
+    // 0x80AEFE10: the fog sub-object, same shape with `0x32C`/`+0x630`.
+    let mut fog = crate::platform::GuestLocal::new([call2(
+        W129_FN_80239E30,
+        (this + 0x540) as u32,
+        crate::platform::rel(W129_STR_RED_RING_FOG),
+    )]);
+    call6(
+        W129_FN_80169D90,
+        (this + 0x5EC) as u32,
+        fog.as_mut_ptr() as u32,
+        (this + 0x524) as u32,
+        0x32C,
+        1,
+        0,
+    );
+    call1(W129_FN_80064BF0, (this + 0x5EC) as u32);
+    let fog_material = call2(
+        W129_FN_8023A270,
+        (this + 0x540) as u32,
+        crate::platform::rel(W129_STR_RED_RING_FOG),
+    );
+    platform::write_u32(this + 0x62C, fog_material);
+    let mut material = crate::platform::GuestLocal::new([fog_material]);
+    call6(
+        W129_FN_80167420,
+        (this + 0x630) as u32,
+        fog.as_ptr() as u32,
+        material.as_mut_ptr() as u32,
+        (this + 0x524) as u32,
+        0,
+        1,
+    );
+    let mut word = crate::platform::GuestLocal::new([platform::read_u32(this + 0x62C)]);
+    call5(
+        W129_FN_80167800,
+        (this + 0x630) as u32,
+        (this + 0x5EC) as u32,
+        word.as_mut_ptr() as u32,
+        0,
+        0,
+    );
+    call3_f64(
+        W129_FN_80169F80,
+        read_f32(crate::platform::rel(W129_DAT_80B3129C)) as f64,
+        (this + 0x5EC) as u32,
+        (this + 0x630) as u32,
+    );
+
+    let mut fog_clip = crate::platform::GuestLocal::new([call2(
+        W129_FN_8023A190,
+        (this + 0x540) as u32,
+        crate::platform::rel(W129_STR_RED_RING_FOG),
+    )]);
+    call6(
+        W129_FN_80165C30,
+        (this + 0x65C) as u32,
+        fog.as_ptr() as u32,
+        fog_clip.as_mut_ptr() as u32,
+        (this + 0x524) as u32,
+        0,
+        1,
+    );
+    call5(
+        W129_FN_80165FD0,
+        (this + 0x65C) as u32,
+        (this + 0x5EC) as u32,
+        fog_clip.as_ptr() as u32,
+        0,
+        0,
+    );
+    let vtable = platform::read_u32(this + 0x5EC) as usize;
+    let _ = call2(
+        platform::read_u32(vtable + 0x18) as usize,
+        (this + 0x5EC) as u32,
+        (this + 0x65C) as u32,
+    );
+    call3_f64(
+        W129_FN_80166310,
+        read_f32(crate::platform::rel(W129_DAT_80B3129C)) as f64,
+        (this + 0x65C) as u32,
+        0,
+    );
+
+    call1(W129_FN_800690E0, (this + 0x524) as u32);
 }

@@ -1,4 +1,4 @@
-//! `dScGameSetup_c`: 38 functions.
+//! `dScGameSetup_c`: 35 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1032,134 +1032,6 @@ pub unsafe fn fn_807acb80(object: usize, teardown: i32) -> usize {
     object
 }
 
-/// Rebuilds the course-setup scene display list.
-///
-/// # Original
-/// - Ghidra: `FUN_807ACCA0` at `0x807ACCA0` (144 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807acca0_FUN_807acca0.c`
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Runs the display-list prologue, clears font slots `3` and `2`, and runs the
-/// matching epilogue.
-///
-/// # Safety
-/// The NW4R display list must be initialised.
-///
-/// # Confidence
-/// high - the fixed call sequence is literal.
-pub unsafe fn fn_807acca0() {
-    platform::call0(0x8016_3220);
-    platform::call0(0x8000_67B0);
-    platform::call0(0x801C_4EA0);
-    platform::call0(0x8016_4E70);
-    platform::call0(0x8016_4EC0);
-    abi_call1!(0x8016_4B50, 1);
-    platform::call0(0x8006_CAE0);
-    abi_call1!(0x8016_4C10, 1);
-    abi_call1!(0x8016_4CD0, 1);
-    abi_call1!(0x8016_4D60, 1);
-    platform::call0(0x8016_4D50);
-    platform::call0(0x8016_4E30);
-    platform::call0(0x8016_4E40);
-    platform::call0(0x8000_67C0);
-    platform::call0(0x8016_3170);
-    abi_call2!(0x8009_3F10, 0, 3);
-    abi_call2!(0x8009_3F10, 0, 2);
-    abi_call1!(0x8016_4B90, 1);
-    abi_call1!(0x8016_4B50, 0);
-}
-
-/// Tests the three course-setup keys and returns whether all are pressed.
-///
-/// # Original
-/// - Ghidra: `FUN_807ACD30` at `0x807ACD30` (96 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807acd30_FUN_807acd30.c`
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// `1` when `0x8008F620` reports key `0x2C0` pressed after both `0x2BD` and
-/// `0x2E3` returned `1`; `0` otherwise.
-///
-/// # Safety
-/// The input manager must be initialised.
-///
-/// # Confidence
-/// high - the key ids, the early exits and the final `clz(x - 1) >> 5` test
-/// are literal.
-pub unsafe fn fn_807acd30() -> u32 {
-    if abi_call1!(0x8008_F620, 0x2BD) != 1 {
-        return 0;
-    }
-    if abi_call1!(0x8008_F620, 0x2E3) != 1 {
-        return 0;
-    }
-    let third = abi_call1!(0x8008_F620, 0x2C0);
-    third.wrapping_sub(1).leading_zeros() >> 5
-}
-
-/// Runs the scene's per-frame model update and returns `1`.
-///
-/// # Original
-/// - Ghidra: `FUN_807ACD90` at `0x807ACD90` (36 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807acd90_FUN_807acd90.c`
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// `1`, matching the C.
-///
-/// # Side effects
-/// Calls `0x8006A6F0`.
-///
-/// # Safety
-/// The scene manager must be live.
-///
-/// # Confidence
-/// high - one call and a constant return are literal.
-pub unsafe fn fn_807acd90() -> u32 {
-    platform::call0(0x8006_A6F0);
-    1
-}
-
-/// Allocates the `0x2CF` resource for the course-setup scene.
-///
-/// # Original
-/// - Ghidra: `FUN_807ACF30` at `0x807ACF30` (68 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807acf30_FUN_807acf30.c`
-///
-/// # Arguments
-/// * `scene` - scene object receiving the handle.
-///
-/// # Returns
-/// `1`, matching the C.
-///
-/// # Side effects
-/// Calls `0x80162B00(0x2CF, scene, 0, 0)` and stores the result at `+0xB8`.
-///
-/// # Safety
-/// `scene` must be a live allocation target.
-///
-/// # Confidence
-/// high - the resource id, the four arguments and the store are literal.
-pub unsafe fn fn_807acf30(scene: usize) -> u32 {
-    let handle = abi_call4!(0x8016_2B00, 0x2CF, scene, 0, 0);
-    platform::write_u32(scene + 0xB8, handle);
-    1
-}
-
 /// Tail-calls vtable slot `+0x08`.
 ///
 /// # Original
@@ -1635,4 +1507,60 @@ pub unsafe fn fn_807ac2c0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807ac2f0(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0xC)
+}
+
+
+/// Rebuilds the shared screen display list.
+///
+/// # Original
+/// - Ghidra: `FUN_807AA310` at `0x807AA310` (216 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807aa310_FUN_807aa310.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs the `0x8016xxxx` display-list prologue, resets the eight font slots
+/// `0xB..0xE`/`0x7..0xA` when the byte at `0x80429F7C + 0xAFC` is set, clears
+/// font slot `2`, and runs the matching epilogue.
+///
+/// # Safety
+/// The NW4R display list and the global screen object must be initialised.
+///
+/// # Confidence
+/// high - the call order, both loops and the global byte are literal.
+pub unsafe fn fn_807aa310() {
+    platform::call0(0x8016_3220);
+    platform::call0(0x8000_67B0);
+    platform::call0(0x801C_4EA0);
+    platform::call0(0x8016_4E70);
+    platform::call0(0x8016_4EC0);
+    abi_call1!(0x8016_4B50, 1);
+    platform::call0(0x8006_CAE0);
+    abi_call1!(0x8016_4C10, 1);
+    abi_call1!(0x8016_4CD0, 1);
+    abi_call1!(0x8016_4D60, 1);
+    platform::call0(0x8016_4D50);
+    platform::call0(0x8016_4E30);
+    platform::call0(0x8016_4E40);
+
+    let screen = platform::read_u32(0x8042_9F7C) as usize;
+    if platform::read_u8(screen + 0xAFC) != 0 {
+        for i in 0..4u32 {
+            abi_call2!(0x8009_3F10, 0, i + 0xB);
+        }
+        for i in 0..4u32 {
+            abi_call2!(0x8009_3F10, 0, i + 7);
+        }
+    }
+    abi_call2!(0x8009_3F10, 0, 2);
+
+    platform::call0(0x8000_67C0);
+    platform::call0(0x8016_3170);
+    abi_call1!(0x8016_4B90, 1);
+    abi_call1!(0x8016_4B50, 0);
 }

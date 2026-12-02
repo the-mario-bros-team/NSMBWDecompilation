@@ -1,4 +1,4 @@
-//! `daPeachCastleSequenceMgrObj_c`: 14 functions.
+//! `daPeachCastleSequenceMgrObj_c`: 13 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -398,24 +398,6 @@ pub unsafe fn fn_80720630(this: usize) -> usize {
     platform::write_u32(this + 0x60, crate::platform::rel(0x8080_9F38));
     platform::write_u32(crate::platform::rel(0x8083_01F8), abi_call4!(0x8016_2B00, 0x168, this, 0, 0));
     this
-}
-
-/// Returns the shared object at `0x8037_7A04`.
-///
-/// # Original
-/// - Ghidra: `FUN_80721020` at `0x80721020` (12 bytes)
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80721020_FUN_80721020.c`
-///
-/// # Returns
-/// `0x8037_7A04`, always.
-///
-/// # Side effects
-/// None.
-///
-/// # Confidence
-/// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80721020() -> u32 {
-    0x8037_7A04
 }
 
 /// Forwards both register arguments to the interface embedded at

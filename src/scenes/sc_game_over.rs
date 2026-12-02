@@ -323,80 +323,6 @@ pub unsafe fn fn_807b48f0(state: usize, free: i32) -> usize {
     state
 }
 
-/// Unmounts the archives and layers of the movie-scene screen.
-///
-/// # Original
-/// - Ghidra: `FUN_807b4a10` at `0x807b4a10` (116 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b4a10_FUN_807b4a10.c`
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Calls `0x80164C10(0)`, `0x80164CD0(0)`, `0x80164D60(0)`, `0x802D2F80(0)`,
-/// `0x80164E30`, `0x80164E40`, `0x80093F10(0, 1)`, `0x80093F10(0, 0)`,
-/// `0x80093F10(0, 4)`, `0x800067A0` and `0x80164B90(0)` in that order.
-///
-/// # Safety
-/// The main.dol archive, layer and camera managers must be initialised.
-///
-/// # Confidence
-/// high - every call, argument and the order are literal.
-pub unsafe fn fn_807b4a10() {
-    abi_call1!(0x8016_4C10, 0);
-    abi_call1!(0x8016_4CD0, 0);
-    abi_call1!(0x8016_4D60, 0);
-    abi_call1!(0x802D_2F80, 0);
-    call0_ret(0x8016_4E30);
-    call0_ret(0x8016_4E40);
-    abi_call2!(0x8009_3F10, 0, 1);
-    abi_call2!(0x8009_3F10, 0, 0);
-    abi_call2!(0x8009_3F10, 0, 4);
-    call0_ret(0x8000_67A0);
-    abi_call1!(0x8016_4B90, 0);
-}
-
-/// Opens and sizes archive `0xD`.
-///
-/// # Original
-/// - Ghidra: `FUN_807b4cd0` at `0x807b4cd0` (136 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b4cd0_FUN_807b4cd0.c`
-///
-/// # Arguments
-/// None; the mount context is the global `0x8042A44C`.
-///
-/// # Returns
-/// `1` when both probes succeed, otherwise `0`.
-///
-/// # Side effects
-/// Calls `0x80092FD0(0xD, 0, context)` and `0x800930A0(0xD, 0, context)`; when
-/// both are non-zero, passes them to `0x80093440(0xD, opened, sized)`.
-///
-/// # Safety
-/// Archive `0xD` must be present in the main.dol mount context.
-///
-/// # Confidence
-/// medium - the id, the short-circuit order and the success value are literal;
-/// the probe roles are `// inferred:` from the identical triple in
-/// [`fn_807b2d40`].
-pub unsafe fn fn_807b4cd0() -> u32 {
-    let opened = abi_call3!(0x8009_2FD0, 0xD, 0, platform::read_u32(0x8042_A44C));
-    if opened == 0 {
-        return 0;
-    }
-    let sized = abi_call3!(0x8009_30A0, 0xD, 0, platform::read_u32(0x8042_A44C));
-    if sized == 0 {
-        return 0;
-    }
-    abi_call3!(0x8009_3440, 0xD, opened, sized);
-    1
-}
-
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x18`.
 ///
@@ -501,4 +427,58 @@ pub unsafe fn fn_807b43e0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807b4410(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0xC)
+}
+
+
+/// Stops the three background layers before the game-over screen appears.
+///
+/// # Original
+/// - Ghidra: `FUN_807b3a10` at `0x807b3a10` (56 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b3a10_FUN_807b3a10.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800067A0`, then `0x80093F10(0, 3)` and `0x80093F10(0, 2)`.
+///
+/// # Safety
+/// The main.dol layer manager must be initialised.
+///
+/// # Confidence
+/// high - the three calls and their literal layer ids are in the export.
+pub unsafe fn fn_807b3a10() {
+    call0_ret(0x8000_67A0);
+    abi_call2!(0x8009_3F10, 0, 3);
+    abi_call2!(0x8009_3F10, 0, 2);
+}
+
+/// Re-enables player input and reports success.
+///
+/// # Original
+/// - Ghidra: `FUN_807b3ae0` at `0x807b3ae0` (36 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b3ae0_FUN_807b3ae0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `1`.
+///
+/// # Side effects
+/// Calls `0x8006A6F0`.
+///
+/// # Safety
+/// The main.dol input manager must be initialised.
+///
+/// # Confidence
+/// high - a single call and a literal return.
+pub unsafe fn fn_807b3ae0() -> u32 {
+    call0_ret(0x8006_A6F0);
+    1
 }

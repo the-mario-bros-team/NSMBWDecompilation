@@ -1,4 +1,4 @@
-//! `daEnBounceBall_c`: 11 functions.
+//! `daEnBounceBall_c`: 19 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -427,4 +427,383 @@ pub unsafe fn fn_80a2d270(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a2d2a0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     interface_call(param_1 as usize, param_2, 0x24);
+}
+
+
+/// Reports the touch of a player whose state byte is `1`.
+///
+/// `0x38C` (on the other actor) must be `1`; then `0x806B4ED0(this, 1)` runs and
+/// the class slot `+0x29C` is read when the other actor's `+0x1090` kind is
+/// `3`, otherwise `+0x298`. Both slots return a `double` that the export
+/// truncates to `f32` before the damage report. The report goes through the
+/// other actor's `+0x3FC` slot with `(value, other+0xE8, other, 1,
+/// 0x806B4F40(this), 0)`, and the actor's own `+0x2B8` slot closes the step.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2bae0` at `0x80A2BAE0` (216 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2bae0_FUN_80a2bae0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: `daEnBomhei_c` actor with the vtable at `+0x60`.
+/// - `other`: the touching actor (`+0x38C` state byte, `+0x1090` kind,
+///   `+0xE8` weight, vtable at `+0x60`).
+///
+/// # Side effects
+/// Emits a damage report and two virtual calls.
+///
+/// # Safety
+/// Both actors' vtables and the `+0x3FC`/`+0x2B8` slots must be valid.
+///
+/// # Confidence
+/// medium - every call, slot and store is literal; the role of the two `0x298`
+/// / `0x29C` getters and of `0x806B4ED0`/`0x806B4F40` is inferred.
+pub unsafe fn fn_80a2bae0(this: usize, other: usize) {
+    if platform::read_u8(other + 0x38C) != 1 {
+        return;
+    }
+    call2(crate::platform::rel(W92_FN_806B4ED0), this as u32, 1);
+
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let slot = if platform::read_u32(other + 0x1090) == 3 {
+        0x29C
+    } else {
+        0x298
+    };
+    let value = call0_ret_f64(platform::read_u32(vtable + slot) as usize) as f32;
+    let weight = platform::read_f32(other + 0xE8);
+    let tag = call1(crate::platform::rel(W92_FN_806B4F40), this as u32);
+
+    let report = platform::read_u32(other + 0x60) as usize;
+    w90_call6_f64x2(
+        platform::read_u32(report + 0x3FC) as usize,
+        value as f64,
+        weight as f64,
+        other as u32,
+        1,
+        tag,
+        0,
+    );
+
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    call1(platform::read_u32(vtable + 0x2B8) as usize, this as u32);
+}
+
+/// Contact dispatcher for the two modes the actor reacts to.
+///
+/// Mode `1` (the other actor's `+0x38C`) calls `0x806B4ED0(this, 1)` and then
+/// the contact walker `0x80A2BC50` with a third argument derived from the
+/// relative x position: `1` when `this+0xAC` does not exceed `other+0xAC`
+/// (`// observed:` the export computes it with a `countLeadingZeros` of the
+/// `0.0 < dx` compare). Mode `3` raises the one-shot flag through
+/// [`fn_80a2c210`].
+///
+/// # Original
+/// - Ghidra: `FUN_80a2bbc0` at `0x80A2BBC0` (144 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2bbc0_FUN_80a2bbc0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor with the position at `+0xAC`.
+/// - `other`: the touching actor with the state byte `+0x38C`.
+///
+/// # Side effects
+/// May run the whole contact walker `0x80A2BC50`.
+///
+/// # Safety
+/// Both actors must be live; the walker's contract is unknown.
+///
+/// # Confidence
+/// medium - the two branches and the derived flag are literal; the walker
+/// `0x80A2BC50` is untranslated (damaged export) and its role is inferred.
+pub unsafe fn fn_80a2bbc0(this: usize, other: usize) {
+    let mode = platform::read_u8(other + 0x38C);
+    if mode == 1 {
+        call2(crate::platform::rel(W92_FN_806B4ED0), this as u32, 1);
+        let forward = platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC);
+        let behind = if read_f32(crate::platform::rel(W92_DAT_80B2BB78)) < forward {
+            0
+        } else {
+            1
+        };
+        call3(crate::platform::rel(W92_FN_80A2BC50), this as u32, other as u32, behind);
+    } else if mode == 3 {
+        fn_80a2c210(this, 1);
+    }
+}
+
+/// Raises position sound `0x537`.
+///
+/// Copies the `+0xAC` position with `0x8006A4B0` and hands it to the sound
+/// manager `0x80429D5C` through `0x80198C30` with id `0x537`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2c100` at `0x80A2C100` (80 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2c100_FUN_80a2c100.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor with the position at `+0xAC`.
+///
+/// # Side effects
+/// Requests one positional sound.
+///
+/// # Safety
+/// The sound manager must be initialised.
+///
+/// # Confidence
+/// high - the id, the position copy and the four-argument call are literal.
+pub unsafe fn fn_80a2c100(this: usize) {
+    let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call4(
+        FN_80198C30,
+        platform::read_u32(W92_DAT_80429D5C),
+        0x537,
+        point.as_ptr() as u32,
+        0,
+    );
+}
+
+/// Raises position sound `0x538`, the first of the pair.
+///
+/// Identical to [`fn_80a2c100`] with id `0x538`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2c150` at `0x80A2C150` (80 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2c150_FUN_80a2c150.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor with the position at `+0xAC`.
+///
+/// # Side effects
+/// Requests one positional sound.
+///
+/// # Safety
+/// The sound manager must be initialised.
+///
+/// # Confidence
+/// high - same literal sequence as [`fn_80a2c100`], id `0x538`.
+pub unsafe fn fn_80a2c150(this: usize) {
+    let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call4(
+        FN_80198C30,
+        platform::read_u32(W92_DAT_80429D5C),
+        0x538,
+        point.as_ptr() as u32,
+        0,
+    );
+}
+
+/// Raises position sound `0x538`, the second copy.
+///
+/// The export is byte-identical to [`fn_80a2c150`]; the two bodies exist because
+/// the original has two distinct call sites.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2c1a0` at `0x80A2C1A0` (80 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2c1a0_FUN_80a2c1a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor with the position at `+0xAC`.
+///
+/// # Side effects
+/// Requests one positional sound.
+///
+/// # Safety
+/// The sound manager must be initialised.
+///
+/// # Confidence
+/// high - between this body and [`fn_80a2c150`] only the call site differs.
+pub unsafe fn fn_80a2c1a0(this: usize) {
+    let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call4(
+        FN_80198C30,
+        platform::read_u32(W92_DAT_80429D5C),
+        0x538,
+        point.as_ptr() as u32,
+        0,
+    );
+}
+
+/// Latches the one-shot flag at `+0x6F7` and stores its word at `+0x6F8`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2c210` at `0x80A2C210` (16 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2c210_FUN_80a2c210.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor with the flag byte `+0x6F7`.
+/// - `value`: word stored at `+0x6F8`.
+///
+/// # Safety
+/// `this` must point at a live actor.
+///
+/// # Confidence
+/// high - both stores are the whole body.
+pub unsafe fn fn_80a2c210(this: usize, value: u32) {
+    platform::write_u8(this + 0x6F7, 1);
+    platform::write_u32(this + 0x6F8, value);
+}
+
+/// Two-actor push/bounce effect.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2bc50` at `0x80A2BC50` (456 bytes)
+/// - Evidence: `work/ghidra/rel_d_enemiesNP/export/80a2bc50_FUN_80a2bc50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the pushing actor; `+0x6C4` is its floor height and `+0x60` the
+///   class vtable carrying the `+0x294`/`+0x298`/`+0x29C`/`+0x2A0`/`+0x2B8`
+///   slots.
+/// - `other`: the contacted actor; `+0x38C` is its class byte, `+0x1090` its
+///   variant and `+0x60` its vtable (`+0x3FC` receive slot).
+///
+/// # Side effects
+/// Pushes this actor, normalises the horizontal delta into a `Vector3`,
+/// applies the `+0x2A0` height scale and the `+0x294` speed scale, clamps the
+/// height to the `+0x29C`/`+0x298` limit and hands `(f1 = height, f2 = delta x)`
+/// to the contacted actor's `+0x3FC` slot with `r4 = 1`, `r5 = 0x806B4F40`,
+/// `r6 = 0`.
+///
+/// # Safety
+/// Both actors and both vtables must be live.
+///
+/// # Confidence
+/// high - both constants are in-REL, every call argument is literal, and the
+/// two dead `Vector3` copies are reproduced because they are part of the body.
+pub unsafe fn fn_80a2bc50(this: usize, other: usize) {
+    if platform::read_u8(other + 0x38C) != 1 {
+        return;
+    }
+
+    call2(crate::platform::rel(W130_FN_806B4ED0), this as u32, 0);
+
+    let dx = read_f32(other + 0xAC) - read_f32(this + 0xAC);
+    let dy = read_f32(other + 0xB0) - read_f32(this + 0xB0);
+    let mut delta = crate::platform::GuestLocal::new( [0u32; 3]);
+    let base = delta.as_mut_ptr() as usize;
+    write_f32(base, dx);
+    let zero = read_f32(crate::platform::rel(W130_DAT_80B2BB78));
+    write_f32(base + 4, if dy > zero { dy } else { zero });
+    write_f32(base + 8, zero);
+    call1(W130_FN_80170980, base as u32);
+
+    // 0x80A2BCE0: the height term uses the `+0x2A0` scale and the floor.
+    let floor = read_f32(this + 0x6C4);
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let height_scale = call1_ret_f32(
+        platform::read_u32(vtable + 0x2A0) as usize,
+        this as u32,
+    );
+    write_f32(
+        base + 4,
+        read_f32(base + 4) + height_scale * (read_f32(other + 0xB0) - floor),
+    );
+
+    // 0x80A2BD0C: the `+0x294` scale applies to all three words.
+    let speed = call1_ret_f32(
+        platform::read_u32(platform::read_u32(this + 0x60) as usize + 0x294) as usize,
+        this as u32,
+    );
+    write_f32(base, read_f32(base) * speed);
+    write_f32(base + 4, read_f32(base + 4) * speed);
+    write_f32(base + 8, read_f32(base + 8) * speed);
+
+    // 0x80A2BD3C: two dead copies of the contacted actor's position.
+    let mut dead = crate::platform::GuestLocal::new( [0u32; 6]);
+    let dead_base = dead.as_mut_ptr() as usize;
+    write_f32(dead_base + 0x0C, read_f32(other + 0xAC));
+    write_f32(dead_base + 0x14, read_f32(other + 0xB4));
+    write_f32(
+        dead_base + 0x10,
+        read_f32(other + 0xB0) + read_f32(crate::platform::rel(W130_DAT_80B2BB7C)),
+    );
+    write_f32(
+        dead_base + 0x04,
+        read_f32(other + 0xB0) + read_f32(crate::platform::rel(W130_DAT_80B2BB7C)),
+    );
+    write_f32(dead_base + 0x08, read_f32(other + 0xB4));
+    write_f32(dead_base, read_f32(other + 0xAC) + read_f32(base));
+
+    // 0x80A2BD70: the height limit depends on the contacted variant.
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let limit = if platform::read_u32(other + 0x1090) == 3 {
+        call1_ret_f32(
+            platform::read_u32(vtable + 0x29C) as usize,
+            this as u32,
+        )
+    } else {
+        call1_ret_f32(
+            platform::read_u32(vtable + 0x298) as usize,
+            this as u32,
+        )
+    };
+    let mut height = read_f32(base + 4);
+    if height > limit {
+        height = limit;
+    }
+    write_f32(base + 4, height);
+
+    // 0x80A2BDC4: report the push to the contacted actor.
+    let _ = call1(
+        platform::read_u32(platform::read_u32(this + 0x60) as usize + 0x2B8) as usize,
+        this as u32,
+    );
+    let value = call1(crate::platform::rel(W130_FN_806B4F40), this as u32);
+    let vtable = platform::read_u32(other + 0x60) as usize;
+    let _ = call6_f64x2(
+        platform::read_u32(vtable + 0x3FC) as usize,
+        height as f64,
+        read_f32(base) as f64,
+        other as u32,
+        1,
+        value,
+        0,
+    );
+}
+
+/// Truncated square of the `+0xE8` word, negated and sign-extended.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2c2a0` at `0x80A2C2A0` (76 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2c2a0_FUN_80a2c2a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the bounce-ball actor; `+0xE8` holds an `f32` (a raw yaw word).
+///
+/// # Returns
+/// `(i32)(i16)(-(i32)trunc(x * x))` with `x = *(f32*)(this + 0xE8)`.
+///
+/// # Side effects
+/// None; the body is a leaf with no calls and no stores.
+///
+/// # Safety
+/// `this + 0xE8` must be readable.
+///
+/// # Confidence
+/// high - all nineteen words are decoded from the ELF. The `0x80A2C2A4..`
+/// `..0x80A2C2C8` block converts the literal `4096` through the `2^52` idiom
+/// and nothing reads it (Ghidra folds it into the `4.5e15 - DAT_80b2bbb8`
+/// factor, which is why waves 92/123 thought the yaw scale was unrecoverable).
+pub unsafe fn fn_80a2c2a0(this: usize) -> i32 {
+    let x = read_f32(this + 0xE8);
+    let product = x * x;
+    // observed: `fctiwz` truncates toward zero and returns 0x8000_0000 for NaN
+    // and for anything outside the signed 32-bit range.
+    let truncated = if product.is_nan() || product >= 2_147_483_648.0 {
+        i32::MIN
+    } else {
+        product as i32
+    };
+    // observed: `neg r0,r0` then `extsh r3,r0` - negate first, then keep the low
+    // halfword, so i32::MIN also yields 0.
+    (truncated.wrapping_neg() as i16) as i32
 }

@@ -1,4 +1,4 @@
-//! `daBrosIceball_c`: 4 functions.
+//! `daBrosIceball_c`: 9 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -199,4 +199,170 @@ pub unsafe fn fn_80668420(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80668450(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Probes the ground under the actor and reports the contact state.
+///
+/// # Original
+/// - Ghidra: `FUN_80667d00` at `0x80667D00` (200 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80667d00_FUN_80667d00.c`
+///
+/// # Arguments
+/// * `actor` - live actor; collision block `+0x1EC`, probe object `+0x2DC`,
+///   flags `+0x274` and ground mask `+0x38F`.
+///
+/// # Returns
+/// `1` when any flag in `0x3C1FE03F` is set, `2` when the surface test succeeds
+/// and the actor is at or above it, `0` otherwise.
+///
+/// # Side effects
+/// Sets bit `0x8000` of `+0x274` when `0x800D9940` reports a hit, then resets
+/// the two probe helpers.
+///
+/// # Safety
+/// The collision block and the ground query `0x80075270` must be initialised.
+///
+/// # Confidence
+/// medium - the flags, the three returns and the calls are literal; the
+/// meanings of the `0x3C1FE03F` mask and of the `+0x38F` byte are `// inferred:`
+/// from this use.
+pub unsafe fn fn_80667d00(actor: usize) -> u32 {
+    let probe = abi_call1!(0x8006_DB30, actor + 0x1EC);
+    let hit = abi_call4!(0x800D_9940, actor + 0x2DC, probe, 0, 0);
+    if hit != 0 {
+        let flags = platform::read_u32(actor + 0x274);
+        platform::write_u32(actor + 0x274, flags | 0x8000);
+    }
+    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
+    abi_call2!(0x8006_EF40, actor + 0x1EC, 0);
+
+    let flags = platform::read_u32(actor + 0x274);
+    if (flags & 0x3C1F_E03F) != 0 {
+        return 1;
+    }
+
+    let mut ground = crate::platform::GuestLocal::new( [0.0f32; 5]);
+    let found = call_f32x2_u32x2(
+        0x8007_5270,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_u8(actor + 0x38F) as u32,
+        ground.as_mut_ptr() as u32,
+    );
+    if found != 0 && platform::read_f32(actor + 0xB0) <= ground[0] {
+        return 2;
+    }
+    0
+}
+
+/// Emits a point effect at the actor's position.
+///
+/// # Original
+/// - Ghidra: `FUN_80667de0` at `0x80667DE0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80667de0_FUN_80667de0.c`
+///
+/// # Arguments
+/// * `actor` - live actor; position at `+0xAC`/`+0xB0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds a three-float point whose `z` is the constant `0x807C8D1C` and passes
+/// it to `0x800943B0`.
+///
+/// # Safety
+/// `0x800943B0` must accept the point vector.
+///
+/// # Confidence
+/// medium - the vector construction and the call are literal; the role of
+/// `0x800943B0` is `// unknown:`.
+pub unsafe fn fn_80667de0(actor: usize) {
+    let mut point = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(crate::platform::rel(0x807C_8D1C)),
+    ]);
+    abi_call1!(0x8009_43B0, point.as_mut_ptr() as u32);
+}
+
+/// Resets the actor's material interface.
+///
+/// # Original
+/// - Ghidra: `FUN_80667e20` at `0x80667E20` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80667e20_FUN_80667e20.c`
+///
+/// # Arguments
+/// * `actor` - live actor; vtable at `+0x60`, interface object at `+0x394`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls the actor virtual at `+0x98` and the interface virtual at `+0x18` with
+/// the argument `0x80829208`.
+///
+/// # Safety
+/// Both vtables must be valid.
+///
+/// # Confidence
+/// medium - the two dispatches are literal; the slot roles are `// inferred:`
+/// from the surrounding material code.
+pub unsafe fn fn_80667e20(actor: usize) {
+    actor_method0(actor, 0x98);
+    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_9208));
+}
+
+/// Tail-calls `0x80094560` with `this + 0xAC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80667cf0` at `0x80667CF0` (8 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80667cf0_FUN_80667cf0.c`
+///
+/// # Arguments
+/// * `this` - actor whose position starts at `+0xAC`.
+///
+/// # Returns
+/// The callee's return value.
+///
+/// # Side effects
+/// The callee's effects.
+///
+/// # Safety
+/// `this` must be live.
+///
+/// # Confidence
+/// high - `addi r3,r3,0xAC` and the tail `b` are literal.
+pub unsafe fn fn_80667cf0(this: usize) -> u32 {
+    abi_call1!(0x8009_4560, this + 0xAC)
+}
+
+/// Tail-branches to [`fn_80667de0`].
+///
+/// # Original
+/// - Ghidra: `FUN_80667dd0` at `0x80667DD0` (4 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80667dd0_thunk_FUN_80667de0.c`
+///
+/// # Arguments
+/// * `actor` - forwarded unchanged in `r3`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// The callee's effects.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the body is the single tail branch `b 0x80667DE0`.
+pub unsafe fn fn_80667dd0(actor: usize) {
+    fn_80667de0(actor)
 }

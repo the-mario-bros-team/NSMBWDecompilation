@@ -1,4 +1,4 @@
-//! `daEnRailPoly_c`: 4 functions.
+//! `daEnRailPoly_c`: 5 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -334,4 +334,38 @@ pub unsafe fn fn_80aee850() -> usize {
     platform::write_u32(actor + 0x710, (actor + 0x698) as u32);
     platform::write_u32(actor + 0x694, crate::platform::rel(0x80B6_1A08));
     actor
+}
+
+
+/// Deleting destructor of the RailPoly `red_ring` class vtable.
+///
+/// # Original
+/// - Ghidra: `FUN_80aef910` at `0x80AEF910` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aef910_FUN_80aef910.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: slot 0 of the vtable at `0x80B62314`; `0` is a no-op.
+/// - `free_count`: signed; only a positive value frees the actor.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// `0x8015F800(this, 0)` and, for `free_count > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live RailPoly actor.
+///
+/// # Confidence
+/// high - the 22 words are rank 1's body at base `0x80AEF910`; both branch
+/// targets (`0x80AEF94C`) and both callees are literal.
+pub unsafe fn fn_80aef910(this: usize, free_count: i32) -> usize {
+    if this != 0 {
+        call2(W138_FN_8015F800, this as u32, 0);
+        if free_count > 0 {
+            call1(W138_FN_802B9280, this as u32);
+        }
+    }
+    this
 }

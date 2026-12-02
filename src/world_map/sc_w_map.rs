@@ -1,4 +1,4 @@
-//! `dScWMap_c`: 23 functions.
+//! `dScWMap_c`: 26 functions.
 //!
 //! Moved from `src/game/bases.rs`, `src/game/worldmap.rs`, `src/ui/hud.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1218,6 +1218,246 @@ pub unsafe fn fn_807baf50() {
         world += 1;
         counters += 4;
         slot_base += 3;
+    }
+}
+
+/// Shuts the course scene down and restores the default render state.
+///
+/// # Original
+/// - Ghidra: `FUN_807b90f0` at `0x807B90F0` (452 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/807b90f0_FUN_807b90f0.c`
+///
+/// # Arguments
+/// None; the routine works on the two globals `0x8042A284` (scene) and
+/// `0x8042A234` (sound/effect manager).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rebinds the `0x80169220` slot to `0x8042A284 + 0x20C`, releases the ten
+/// `0x8016xxxx` layers, flushes the effect manager, clears font slots `3` and
+/// `2`, and - when the byte at `0x80429F7C + 0x394` is set - runs the full
+/// second display-list pass (including the `+0xAFC` font reset loops) and
+/// flushes the effect manager again.
+///
+/// # Safety
+/// The NW4R display list, the scene at `0x8042A284` and the screen object at
+/// `0x80429F7C` must be initialised.
+///
+/// # Confidence
+/// high - every call, argument and guard is literal; the only inferred part is
+/// the role of the two global objects, taken from the sibling bodies that use
+/// the same `0x8016xxxx` sequence.
+pub unsafe fn fn_807b90f0() {
+    let layer = call0_ret(0x8016_4B40);
+    abi_call2!(
+        0x8016_9220,
+        layer,
+        platform::read_u32(0x8042_A284) + 0x20C
+    );
+    abi_call1!(0x8016_4C10, 0);
+    abi_call1!(0x8016_4CD0, 0);
+    abi_call1!(0x8016_4D60, 0);
+    abi_call1!(0x802D_2F80, 0);
+    platform::call0(0x8016_4E30);
+    platform::call0(0x8016_4E40);
+    abi_call1!(0x8016_4B90, 0);
+    abi_call1!(crate::platform::rel(0x807B_A750), platform::read_u32(0x8042_A234));
+    platform::call0(0x8016_3220);
+    platform::call0(0x8000_67B0);
+    abi_call2!(0x8009_3F10, 0, 3);
+    abi_call2!(0x8009_3F10, 0, 2);
+
+    let screen = platform::read_u32(0x8042_9F7C) as usize;
+    if platform::read_u8(screen + 0x394) != 0 {
+        platform::call0(0x801C_4EA0);
+        platform::call0(0x8016_4E70);
+        platform::call0(0x8016_4EC0);
+        abi_call1!(0x8016_4B50, 1);
+        platform::call0(0x8006_CAE0);
+        abi_call1!(0x8016_4C10, 1);
+        abi_call1!(0x8016_4CD0, 1);
+        abi_call1!(0x8016_4D60, 1);
+        platform::call0(0x8016_4D50);
+        platform::call0(0x8016_4E30);
+        platform::call0(0x8016_4E40);
+        abi_call1!(0x8016_4B90, 1);
+        platform::call0(0x801C_4EA0);
+        platform::call0(0x8016_4E70);
+        platform::call0(0x8016_4EC0);
+        abi_call3!(0x801C_8E70, 0, 7, 0);
+        abi_call2!(0x8000_67D0, 0x80, 0x92);
+        abi_call1!(0x8016_4B50, 1);
+        platform::call0(0x8006_CB40);
+        abi_call1!(0x8016_4C10, 1);
+        abi_call1!(0x8016_4CD0, 1);
+        abi_call1!(0x8016_4D60, 1);
+        platform::call0(0x8016_4D50);
+        platform::call0(0x8016_4E30);
+        platform::call0(0x8016_4E40);
+        abi_call1!(0x8016_4B90, 1);
+        if platform::read_u8(screen + 0xAFC) != 0 {
+            for i in 0..4u32 {
+                abi_call2!(0x8009_3F10, 0, i + 0xB);
+            }
+            for i in 0..4u32 {
+                abi_call2!(0x8009_3F10, 0, i + 7);
+            }
+        }
+        platform::call0(0x801C_4EA0);
+        platform::call0(0x8016_4E70);
+        platform::call0(0x8016_4EC0);
+        abi_call2!(0x8000_67D0, 0x92, 0xFF);
+        platform::call0(0x8016_3170);
+        abi_call1!(0x8016_4B50, 0);
+        abi_call1!(crate::platform::rel(0x807B_A750), platform::read_u32(0x8042_A234));
+    }
+}
+
+/// Returns the boss name/model table for the current world.
+///
+/// Nine cases cover worlds `0`..`8`. Each case stores the number of entries in
+/// `*count_out` and returns the address of that world's string-pointer table.
+///
+/// # Original
+/// - Ghidra: `FUN_807b92c0` at `0x807b92c0` (200 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b92c0_FUN_807b92c0.c`
+///
+/// # Arguments
+/// * `count_out` - receives the table length for the selected world.
+///
+/// # Returns
+/// Address of the world's table (`0x80820818`, `0x80820848`, `0x80820878`,
+/// `0x808208A8`, `0x808208E8`, `0x80820948`, `0x80820980`, `0x808209C8`,
+/// `0x808340E4`), or `0x80430000` for a world outside `0`..`8`.
+///
+/// # Side effects
+/// Writes `*count_out` for every in-range world. The out-of-range path writes
+/// nothing.
+///
+/// # Safety
+/// `count_out` must be a writable 4-byte word.
+///
+/// # Confidence
+/// medium - the switch, all nine counts and all nine table addresses are
+/// literal; that the tables hold boss names/models is `// inferred:` from the
+/// `larry`/`lemmy`/`wendy`/`morton`/`ludwig`/`kameck` string symbols.
+pub unsafe fn fn_807b92c0(count_out: usize) -> usize {
+    // unknown: the C seeds the result with 0x80430000, which looks like
+    // Ghidra's uninitialised-register value rather than a real table.
+    const DEFAULT_TABLE: usize = 0x8043_0000;
+    match platform::read_u8(0x8042_A24D) {
+        0 => {
+            platform::write_u32(count_out, 2);
+            crate::platform::rel(0x8082_0818) // "larry"
+        }
+        1 => {
+            platform::write_u32(count_out, 2);
+            crate::platform::rel(0x8082_0848)
+        }
+        2 => {
+            platform::write_u32(count_out, 2);
+            crate::platform::rel(0x8082_0878) // "lemmy"
+        }
+        3 => {
+            platform::write_u32(count_out, 3);
+            crate::platform::rel(0x8082_08A8) // "wendy"
+        }
+        4 => {
+            platform::write_u32(count_out, 4);
+            crate::platform::rel(0x8082_08E8)
+        }
+        5 => {
+            platform::write_u32(count_out, 4);
+            crate::platform::rel(0x8082_0948) // "morton"
+        }
+        6 => {
+            platform::write_u32(count_out, 2);
+            crate::platform::rel(0x8082_0980) // "ludwig"
+        }
+        7 => {
+            platform::write_u32(count_out, 3);
+            crate::platform::rel(0x8082_09C8) // "kameck"
+        }
+        8 => {
+            platform::write_u32(count_out, 1);
+            crate::platform::rel(0x8083_40E4)
+        }
+        _ => DEFAULT_TABLE,
+    }
+}
+
+/// Returns the course-object table for the current world.
+///
+/// # Original
+/// - Ghidra: `FUN_807b9390` at `0x807b9390` (200 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b9390_FUN_807b9390.c`
+///
+/// # Arguments
+/// * `count_out` - receives the table length for the selected world.
+///
+/// # Returns
+/// Address of the world's table (`0x80820800`, `0x80820830`, `0x80820860`,
+/// `0x8082088C`, `0x808340E0`, `0x80820920`, `0x80820968`, `0x808209A8`,
+/// `0x808209E0`), or `0x80430000` for a world outside `0`..`8`.
+///
+/// # Side effects
+/// Writes `*count_out` for every in-range world; the out-of-range path writes
+/// nothing.
+///
+/// # Safety
+/// `count_out` must be a writable 4-byte word.
+///
+/// # Confidence
+/// medium - the switch, the nine counts and the nine table addresses are
+/// literal; the object-table role is `// inferred:` from the
+/// `cobPeachCastle`/`cobSandpillar`/`cobKiller`/`cobTsuta`/`cobKoopaCastle`/
+/// `cobBoard` symbols stored in those tables.
+pub unsafe fn fn_807b9390(count_out: usize) -> usize {
+    // unknown: same sentinel as `fn_807b92c0`.
+    const DEFAULT_TABLE: usize = 0x8043_0000;
+    match platform::read_u8(0x8042_A24D) {
+        0 => {
+            platform::write_u32(count_out, 1);
+            crate::platform::rel(0x8082_0800) // "cobPeachCastle"
+        }
+        1 => {
+            platform::write_u32(count_out, 2);
+            crate::platform::rel(0x8082_0830) // "cobSandpillar"
+        }
+        2 => {
+            platform::write_u32(count_out, 1);
+            crate::platform::rel(0x8082_0860) // "cobHatenaSwitch"
+        }
+        3 => {
+            platform::write_u32(count_out, 1);
+            crate::platform::rel(0x8082_088C) // "CS_W4_Palm"
+        }
+        4 => {
+            platform::write_u32(count_out, 1);
+            crate::platform::rel(0x8083_40E0)
+        }
+        5 => {
+            platform::write_u32(count_out, 3);
+            crate::platform::rel(0x8082_0920) // "cobKiller"
+        }
+        6 => {
+            platform::write_u32(count_out, 2);
+            crate::platform::rel(0x8082_0968) // "cobTsuta"
+        }
+        7 => {
+            platform::write_u32(count_out, 2);
+            crate::platform::rel(0x8082_09A8) // "cobKoopaCastle"
+        }
+        8 => {
+            platform::write_u32(count_out, 1);
+            crate::platform::rel(0x8082_09E0) // "cobBoard"
+        }
+        _ => DEFAULT_TABLE,
     }
 }
 }

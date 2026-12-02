@@ -1,4 +1,4 @@
-//! `daMiniGameGunBatteryMgrObj_c`: 16 functions.
+//! `daMiniGameGunBatteryMgrObj_c`: 20 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -730,4 +730,169 @@ pub unsafe fn fn_806f8ad0(this: usize) -> usize {
     platform::write_u32(this + 0x60, crate::platform::rel(0x8080_2530));
     platform::write_u32(crate::platform::rel(0x8082_ED60), abi_call4!(0x8016_2B00, 0x164, this, 0, 0));
     this
+}
+
+
+/// Registers the three `daMiniGameGunBatteryMgrObj_c` states.
+///
+/// All three descriptors use the state vtable `0x80802864`, the destructor
+/// `0x806F9B40`, and consecutive parameter blocks starting at `0x80802768`
+/// (stride `0x24`). The state strings are truncated in the export, so only
+/// their addresses are recorded.
+///
+/// # Original
+/// `FUN_806F98C0`, `0x806F98C0`, 636 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806f98c0_FUN_806f98c0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds three state descriptors at `0x8082ECB0..0x8082ED30` and pushes their
+/// nodes at `-0x10`.
+///
+/// # Safety
+/// The REL data/BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - the descriptor layout, parameter blocks and vtable are explicit; the
+/// class prefix is visible even though Ghidra truncates the state suffix.
+pub unsafe fn fn_806f98c0() {
+    register_state_desc(
+        crate::platform::rel(0x8082_ECB0),
+        crate::platform::rel(0x8080_27D4),
+        crate::platform::rel(0x8080_2864),
+        crate::platform::rel(0x8080_2768),
+        crate::platform::rel(0x806F_9B40),
+        crate::platform::rel(0x8082_ECA0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_ECF0),
+        crate::platform::rel(0x8080_2804),
+        crate::platform::rel(0x8080_2864),
+        crate::platform::rel(0x8080_278C),
+        crate::platform::rel(0x806F_9B40),
+        crate::platform::rel(0x8082_ECE0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8082_ED30),
+        crate::platform::rel(0x8080_2830),
+        crate::platform::rel(0x8080_2864),
+        crate::platform::rel(0x8080_27B0),
+        crate::platform::rel(0x806F_9B40),
+        crate::platform::rel(0x8082_ED20),
+    );
+}
+
+/// Destroys one registered `daMiniGameGunBatteryMgrObj_c` state object.
+///
+/// # Original
+/// `FUN_806F9B40`, `0x806F9B40`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806f9b40_FUN_806f9b40.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_806f9b40(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Forwards an interface-dispatch request through `first + 0x18`.
+///
+/// Same four-instruction setup as [`fn_806f8a10`]: `mr r5,r3`, `mr r3,r4`,
+/// `addi r12,r5,24`, `bl 0x802DCBFC`. Its sibling [`fn_806f9890`] forwards the
+/// neighbouring descriptor at `first + 0xC`, and the registration helper
+/// [`fn_806f98c0`] follows directly below.
+///
+/// # Original
+/// - Ghidra: `FUN_806F9860` at `0x806F9860` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f9860_FUN_806f9860.c`
+///
+/// # Arguments
+/// * `first` - interface base; `first + 0x18` holds the descriptor triple.
+/// * `second` - receiver arriving in `r4`, which becomes the dispatch `r3`.
+///
+/// # Returns
+/// Nothing observable; the dispatcher's `r3` survives the wrapper unchanged.
+///
+/// # Side effects
+/// Runs the interface method selected by the `first + 0x18` descriptor.
+///
+/// # Safety
+/// `first + 0x18` must hold a live `{self_adjust, index, table}` descriptor
+/// whose resolved slot is callable with `second` as its receiver.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,24` / `bl 0x802DCBFC` are the
+/// entire body, and the branch displacement resolves to the shipped dispatcher.
+pub unsafe fn fn_806f9860(first: usize, second: usize) {
+    interface_call(first, second as u32, 0x18);
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// Sits next to [`fn_806f9860`], which is the same 48-byte shape but dispatches
+/// the descriptor at `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_806f9890` at `0x806F9890` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806f9890_FUN_806f9890.c`
+///
+/// Raw words:
+///
+/// ```text
+/// 806f9898  mr   r5,r3          ; r5 = interface base (param_1)
+/// 806f989c  mr   r3,r4          ; r3 = receiver (param_2)
+/// 806f98a4  addi r12,r5,0xc     ; descriptor at param_1 + 0xc
+/// 806f98a8  bl   0x802dcbfc
+/// ```
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// Nothing; the dispatcher's `r3` is not propagated, matching the `void`
+/// Ghidra signature (`ori r0,r0,0` then `blr`).
+///
+/// # Side effects
+/// Dispatches the interface method once through the shipped `0x802DCBFC`
+/// dispatcher.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid `{self_adjust, index, table}` descriptor
+/// and the object's vtable chain must be live.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole body, so
+/// the descriptor is `interface + 0xC` and the receiver is the `r4` argument;
+/// the callee is the shipped dispatcher.
+pub unsafe fn fn_806f9890(interface: usize, object: u32) {
+    interface_call(interface, object, 0xC);
 }

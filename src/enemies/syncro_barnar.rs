@@ -1,4 +1,4 @@
-//! `daEnSyncroBarnar_c`: 10 functions.
+//! `daEnSyncroBarnar_c`: 13 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -341,4 +341,114 @@ pub unsafe fn fn_80b0b7b0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80b0b7e0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     interface_call(param_1 as usize, param_2, 0x24);
+}
+
+
+/// Deleting destructor of an unnamed `0x80B0A000`-bucket object.
+///
+/// The body forwards the two arguments to the destructor stub `0x802DCBFC`
+/// with the object's vtable word `0x80B31D50`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0a8d0` at `0x80B0A8D0` (56 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0a8d0_FUN_80b0a8d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the object being destroyed.
+///
+/// # Side effects
+/// One dispatched call with `r3 = this`, `r4 = 0x80B31D50` and
+/// `r12 = 0x80B31D50 + 12 * *(this + 0x348)`.
+///
+/// # Safety
+/// `this` must be a live object of that class.
+///
+/// # Confidence
+/// high - the table base, the index byte and the `mulli 12` are literal at
+/// `0x80B0A8D8..0x80B0A8F0`.
+pub unsafe fn fn_80b0a8d0(this: u32) {
+    // observed 0x80B0A8D8..0x80B0A8F0: index +0x348, table 0x80B31D50 in r4.
+    let _ = interface_call2::<u32>(
+        crate::platform::rel(EN115_DAT_80B31D50),
+        this,
+        (platform::read_u8(this as usize + 0x348) as u32).wrapping_mul(12),
+        crate::platform::rel(EN115_DAT_80B31D50) as u32,
+    );
+}
+
+/// Seeds the three `+0x99C`/`+0x9A0`/`+0x9A4` timers from the word at `+0x39C`.
+///
+/// The word is converted to a double through the classic `0x4330` pair (the
+/// high word is `0x43300000`, the low word is the value with its sign bit
+/// flipped) and the `0x80B31DA0` bias is subtracted; the result is scaled by
+/// `0x80B31D94`, stored at `+0x99C`, divided by `0x80B31D84` into `+0x9A0`
+/// and divided again by `0x80B31D98` into `+0x9A4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0abf0` at `0x80B0ABF0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0abf0_FUN_80b0abf0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor.
+/// - `source`: the record whose `+0x39C` word is converted.
+///
+/// # Side effects
+/// Writes the three timer words.
+///
+/// # Safety
+/// `this` and `source` must be live.
+///
+/// # Confidence
+/// medium - the conversion, both divisors and the scale are literal; the role
+/// of the source word is inferred from the three timers it feeds.
+pub unsafe fn fn_80b0abf0(this: usize, source: usize) {
+    // observed: the 0x4330 word-to-double conversion of the +0x39C word.
+    let biased = f64::from_bits(
+        (0x4330_0000u64 << 32) | (platform::read_u32(source + 0x39C) ^ 0x8000_0000) as u64,
+    );
+    let frames = read_f32(crate::platform::rel(EN115_DAT_80B31D94)) * (biased - read_f64(crate::platform::rel(EN115_DAT_80B31DA0))) as f32;
+    write_f32(this + 0x99C, frames);
+    let first = frames / read_f32(crate::platform::rel(EN115_DAT_80B31D84));
+    write_f32(this + 0x9A0, first);
+    write_f32(this + 0x9A4, first / read_f32(crate::platform::rel(EN115_DAT_80B31D98)));
+}
+
+/// Recursively searches for an actor of class `0x99` that matches `+0x998`.
+///
+/// `0x80162D50(0x99)` returns the first actor of that class; when its `+0x398`
+/// word differs from this actor's `+0x998` the search restarts from the same
+/// argument, so only a matching or empty result is ever returned.
+///
+/// # Original
+/// - Ghidra: `FUN_80b0ac50` at `0x80B0AC50` (104 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80b0ac50_FUN_80b0ac50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the actor whose `+0x998` id must match.
+///
+/// # Returns
+/// The matching actor, or `0` when the class lookup fails.
+///
+/// # Side effects
+/// Repeated class lookups; no writes.
+///
+/// # Safety
+/// `this` must be live and `0x80162D50` must be callable.
+///
+/// # Confidence
+/// high - the lookup id, the compared fields and the recursion are literal.
+pub unsafe fn fn_80b0ac50(this: usize, start: usize) -> usize {
+    // observed: `li r3,0x99` with `r4` (where the search starts) passed
+    // through; the recursion resumes from the object just found (`mr r4,r3`).
+    let found = call2(EN115_FN_80162D50, 0x99, start as u32) as usize;
+    if found == 0 {
+        0
+    } else if platform::read_u32(this + 0x998) != platform::read_u32(found + 0x398) {
+        platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || fn_80b0ac50(this, found))
+    } else {
+        found
+    }
 }

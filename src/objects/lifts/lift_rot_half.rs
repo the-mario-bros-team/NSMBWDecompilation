@@ -1,4 +1,4 @@
-//! `daEnLiftRotHalf_c`: 11 functions.
+//! `daEnLiftRotHalf_c`: 17 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -513,4 +513,265 @@ pub unsafe fn fn_80aba5f0(this: u32, count: i32) -> u32 {
         let _ = call2(FN_802B9280, this, count as u32);
     }
     this
+}
+
+
+/// Registers the two `daEnLiftRotHalf_c` states.
+///
+/// States, in link order: `Create` and `Move`. Both share vtable
+/// `0x80B56F28` and callback `0x80ABB3D0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80abb210` at `0x80ABB210` (448 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abb210_FUN_80abb210.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates two `fState` records and link nodes; pushes each onto the global
+/// state list.
+///
+/// # Safety
+/// Writable BSS and data; parameter blocks and names must be readable.
+///
+/// # Confidence
+/// high - both `daEnLiftRotHalf_c::StateID_*` strings appear verbatim.
+pub unsafe fn register_lift_rot_half_states() {
+    register_state(
+        crate::platform::rel(0x80B7_5580),
+        crate::platform::rel(0x80B7_5590),
+        crate::platform::rel(0x80B5_6EE0),
+        crate::platform::rel(0x80B5_6F28),
+        crate::platform::rel(0x80B5_6E98),
+        crate::platform::rel(0x80AB_B3D0),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_55C0),
+        crate::platform::rel(0x80B7_55D0),
+        crate::platform::rel(0x80B5_6F08),
+        crate::platform::rel(0x80B5_6F28),
+        crate::platform::rel(0x80B5_6EBC),
+        crate::platform::rel(0x80AB_B3D0),
+        None,
+    );
+}
+
+/// Deleting destructor shared by the two `daEnLiftRotHalf_c` state records.
+///
+/// [`register_lift_rot_half_states`] installs this address as the callback of
+/// the `Create` and `Move` states, and the registry drain calls it as
+/// `(state, -1)`, which is why the pattern is the engine's
+/// "destroy then free" pair `0x8015F800`/`0x802B9280`.
+///
+/// # Original
+/// - Ghidra: `FUN_80abb3d0` at `0x80ABB3D0` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abb3d0_FUN_80abb3d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: object to destroy.
+/// - `free_flag`: when positive, the storage is released after the base
+///   destructor.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// Runs the base destructor and may free the object.
+///
+/// # Safety
+/// `this` must be null or a constructed object of the class that owns the
+/// `0x8015F800` destructor.
+///
+/// # Confidence
+/// high - the guard, the two calls and the return are literal, and the caller
+/// (the state registry drain) fixes the role.
+pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
+    if this != 0 {
+        call2(FN_8015F800, this as u32, 0);
+        if free_flag > 0 {
+            call1(FN_802B9280, this as u32);
+        }
+    }
+    this
+}
+
+/// Snapshot of the followed rig into the `+0x5E4` block, with the model
+/// re-placed toward it.
+///
+/// Copies the record's x/z/y at `+0xAC..+0xB4`, stores the record pointer at
+/// `+0x5F0`, copies its heading `+0x104` into `+0x5FE`, and computes the
+/// horizontal distance at `+0x5F8`. The heading at `+0x104` is the `atan2` of
+/// the negated delta pair minus the copied heading, and `+0x5FC` keeps the
+/// relative angle. The `0x800DB180` animator receives `0.0`, `0.0`,
+/// `8.0 + distance`, half the `+0x5F4` period as rate, `-1.0` times that rate,
+/// the `+0x584` holder, the actor and the new heading.
+///
+/// # Original
+/// - Ghidra: `FUN_80abac40` at `0x80ABAC40` (288 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abac40_FUN_80abac40.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `actor`: `test_lift` actor.
+/// - `record`: rig returned by [`fn_80aba9f0`], or zero to do nothing.
+///
+/// # Side effects
+/// Writes ten fields, then the `+0x584` animator.
+///
+/// # Safety
+/// `record` must be zero or a live actor readable through `+0x104`.
+///
+/// # Confidence
+/// medium - all reads, constants and the ten-argument call are literal; the
+/// `atan2`-shaped helper is identified by its argument pair and result use.
+pub unsafe fn fn_80abac40(actor: usize, record: usize) {
+    if record != 0 {
+        platform::write_u32(actor + 0x5F0, platform::read_u32(record));
+        let mut target_x = read_f32(record + 0xAC);
+        write_f32(actor + 0x5E4, target_x);
+        let mut target_z = read_f32(record + 0xB0);
+        target_x -= read_f32(actor + 0xAC);
+        write_f32(actor + 0x5E8, target_z);
+        target_z -= read_f32(actor + 0xB0);
+        platform::write_u32(actor + 0x5EC, platform::read_u32(record + 0xB4));
+        platform::write_u16(actor + 0x5FE, platform::read_u16(record + 0x104));
+
+        let distance = call1_f64_ret_f32(
+            FN_802BE470,
+            (target_x * target_x + target_z * target_z) as f64,
+        );
+        write_f32(actor + 0x5F8, distance);
+
+        let target_heading = call2_f64_f64(W101_FN_80237ED0, -target_z as f64, -target_x as f64)
+            as i32 as i16;
+        let copied = platform::read_u16(actor + 0x5FE) as i16;
+        let relative = target_heading.wrapping_sub(copied);
+        let absolute = copied.wrapping_add(relative);
+        platform::write_u16(actor + 0x5FC, relative as u16);
+
+        let period = read_f32(actor + 0x5F4) * read_f32(crate::platform::rel(W101_DAT_80B2FF90));
+        platform::write_u16(actor + 0x100, 0);
+        platform::write_u16(actor + 0x102, 0);
+        platform::write_u16(actor + 0x104, absolute as u16);
+        platform::write_u8(actor + 0x5CE, platform::read_u8(actor + 0x38F));
+        w101_call10_f64x5(
+            W101_FN_800DB180,
+            read_f32(crate::platform::rel(W101_DAT_80B2FFA4)) as f64,
+            read_f32(crate::platform::rel(W101_DAT_80B2FFA4)) as f64,
+            (read_f32(crate::platform::rel(W101_DAT_80B2FFA8)) + distance) as f64,
+            period as f64,
+            (read_f32(crate::platform::rel(W101_DAT_80B2FFAC)) * period) as f64,
+            (actor + 0x584) as u32,
+            actor as u32,
+            absolute as i32 as u32,
+            1,
+            0,
+        );
+        call1(W101_FN_800DAE80, (actor + 0x584) as u32);
+    }
+}
+
+/// Destructor of the `test_lift` actor.
+///
+/// Tears down the two controller records at `+0x65C` and `+0x620`, the
+/// `+0x584` animator, the `+0x544` holder and the `+0x524` model block, and
+/// releases the allocation for a positive `free`.
+///
+/// # Original
+/// - Ghidra: `FUN_80abad60` at `0x80ABAD60` (208 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abad60_FUN_80abad60.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: actor to destroy; zero is accepted and returned unchanged.
+/// - `free`: when greater than zero, the allocation is released.
+///
+/// # Returns
+/// The same `object` pointer.
+///
+/// # Side effects
+/// Destroys five sub-objects and possibly frees memory.
+///
+/// # Safety
+/// `object` must be a constructed `test_lift` actor or zero.
+///
+/// # Confidence
+/// high - the whole teardown chain is explicit; the three additional null
+/// re-tests cannot fail for a non-null base.
+pub unsafe fn fn_80abad60(object: usize, free: i32) -> usize {
+    if object != 0 {
+        // observed: the export re-tests `object + 0x65C`, `object + 0x620` and
+        // the two holder offsets against null; none can wrap here.
+        call2(W101_FN_8015F9F0, (object + 0x65C) as u32, 0);
+        call2(W101_FN_8015F9F0, (object + 0x620) as u32, 0);
+        call2(FN_800DAE00, (object + 0x584) as u32, 0);
+        call2(FN_80169D20, (object + 0x544) as u32, 0xFFFF_FFFF);
+        call2(FN_80069060, (object + 0x524) as u32, 0xFFFF_FFFF);
+        call2(FN_80095130, object as u32, 0);
+        if free > 0 {
+            call1(FN_80162920, object as u32);
+        }
+    }
+    object
+}
+
+// --- 135c.5 `0x80ABB1B0` deleting-destructor forwarder -----------------------
+
+/// Forwards to the deleting destructor `0x802DCBFC` with the `+0x18` adjust.
+///
+/// The raw stream stages `r3 = r4`, keeps `r4` and `r5 = r3`, and sets the
+/// hidden `r12` (the this-adjust operand of `0x802DCBFC`) to `param_1 + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_80abb1b0` at `0x80ABB1B0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abb1b0_FUN_80abb1b0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: object whose `+0x18` sub-object is being released.
+/// - `param_2`: forwarded destructor argument, used as both memory words.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// `interface_call` models the hidden `r12` operand; `param_1 + 0x18` must
+/// be a valid sub-object.
+///
+/// # Confidence
+/// medium - the visible call and the `+0x18` adjust are literal; the hidden
+/// register is not passed by this translation.
+pub unsafe fn fn_80abb1b0(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0x18);
+}
+
+// --- 135c.6 `0x80ABB1E0` deleting-destructor forwarder -----------------------
+
+/// Forwards to the deleting destructor `0x802DCBFC` with the `+0x0C` adjust.
+///
+/// Same shape as [`fn_80abb1b0`], but the hidden `r12` operand is
+/// `param_1 + 0x0C`, so the two bodies belong to different sub-objects.
+///
+/// # Original
+/// - Ghidra: `FUN_80abb1e0` at `0x80ABB1E0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80abb1e0_FUN_80abb1e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `param_1`: object whose `+0x0C` sub-object is being released.
+/// - `param_2`: forwarded destructor argument, used as both memory words.
+///
+/// # Side effects
+/// Calls `0x802DCBFC(param_2, param_2, param_1)`.
+///
+/// # Safety
+/// `interface_call` models the hidden `r12` operand; `param_1 + 0x0C` must
+/// be a valid sub-object.
+///
+/// # Confidence
+/// medium - the visible call and the `+0x0C` adjust are literal; the hidden
+/// register is not passed by this translation.
+pub unsafe fn fn_80abb1e0(param_1: u32, param_2: u32) {
+    interface_call(param_1 as usize, param_2, 0xc);
 }

@@ -1,4 +1,4 @@
-//! `daBattleGame_c`: 5 functions.
+//! `daBattleGame_c`: 6 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -221,4 +221,41 @@ pub unsafe fn fn_8064c340(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8064c370(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Marks every water-bubble actor in the `0x19A` class as released.
+///
+/// # Original
+/// - Ghidra: `FUN_8064bc60` at `0x8064bc60` (72 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8064bc60_FUN_8064bc60.c`
+///
+/// # Arguments
+/// * `this` - owner actor; the export ignores it but the class walks all peers.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Walks `0x80162D50(0x19A, index)` and writes `1` to `+0x628` on every member.
+///
+/// # Safety
+/// The actor registry `0x80162D50` must be initialised.
+///
+/// # Confidence
+/// high - the class id, the walked field and the stored constant are literal.
+pub unsafe fn fn_8064bc60(this: usize) {
+    let _ = this;
+    // `0x80162D50(profile, prev)` searches after the previous actor found (r4),
+    // not by index.
+    let mut prev = 0u32;
+    loop {
+        let actor = abi_call2!(0x8016_2D50, 0x19A, prev);
+        if actor == 0 {
+            break;
+        }
+        platform::write_u32(actor as usize + 0x628, 1);
+        prev = actor;
+    }
 }

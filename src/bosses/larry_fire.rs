@@ -1,4 +1,4 @@
-//! `daLarryFire_c`: 6 functions.
+//! `daLarryFire_c`: 15 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -280,4 +280,354 @@ pub unsafe fn fn_806c2fb0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806c2fe0(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Starts the Larry boss actor and binds its collision and interface blocks.
+///
+/// # Original
+/// `FUN_806C1820`, `0x806C1820`, 292 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806c1820_FUN_806c1820.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live boss actor; vtable `+0x60`, interface `+0x394`, animation
+///   holder `+0x3F0`, attack-variant index at `+0x484`.
+///
+/// # Returns
+/// `1` (the state-handler convention).
+///
+/// # Side effects
+/// Caches virtual `+0x118` at `+0x484`, runs virtuals `+0x130`/`+0x110`,
+/// writes the three-word constant at `0x807CAFE4` to `+0xDC`, builds the
+/// collision triangle `+0x1EC` and the collision sphere `+0x148`, seeds the
+/// seven words at `+0x318..+0x32C`, copies the current player position into
+/// `+0x468`, sets bit `0x80` at `+0x120`, and switches the interface to
+/// `DAT_8082CB04`.
+///
+/// # Safety
+/// `actor` must be live, both vtables valid, and the main.dol collision
+/// constructors available.
+///
+/// # Confidence
+/// high - every virtual slot, constant and store is explicit. The class name is
+/// `// inferred:` from the adjacent Larry effect strings.
+pub unsafe fn fn_806c1820(actor: usize) -> u32 {
+    let index = actor_method0(actor, 0x118);
+    platform::write_u32(actor + 0x484, index);
+    actor_method0(actor, 0x130);
+
+    let zero = platform::read_u32(crate::platform::rel(0x807C_AFE4));
+    platform::write_u32(actor + 0xDC, zero);
+    platform::write_u32(actor + 0xE0, zero);
+    platform::write_u32(actor + 0xE4, zero);
+
+    abi_call5!(
+        0x8006_D090,
+        actor + 0x1EC,
+        actor,
+        crate::platform::rel(0x807C_AFC8u32),
+        crate::platform::rel(0x807C_AFBCu32),
+        crate::platform::rel(0x807C_AFD4u32)
+    );
+    abi_call3!(0x8008_C3E0, actor + 0x148, actor, crate::platform::rel(0x807C_AF98u32));
+
+    let c_e8 = platform::read_u32(crate::platform::rel(0x807C_AFE8));
+    let c_ec = platform::read_u32(crate::platform::rel(0x807C_AFEC));
+    let c_f0 = platform::read_u32(crate::platform::rel(0x807C_AFF0));
+    platform::write_u32(actor + 0x320, c_e8);
+    platform::write_u32(actor + 0x324, c_e8);
+    platform::write_u32(actor + 0x318, c_ec);
+    platform::write_u32(actor + 0x31C, c_ec);
+    platform::write_u32(actor + 0x328, c_f0);
+    platform::write_u32(actor + 0x32C, c_f0);
+
+    // The virtual call's result is r3 for 0x8005F900 (0x806C18D8).
+    let player_index = actor_method0(actor, 0x110);
+
+    let player = platform::call1(0x8005_F900, player_index);
+    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, player);
+    platform::write_u32(actor + 0x468, position[0]);
+    platform::write_u32(actor + 0x46C, position[1]);
+    platform::write_u32(actor + 0x470, position[2]);
+
+    platform::write_u32(actor + 0x120, platform::read_u32(actor + 0x120) | 0x80);
+    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_CB04));
+    1
+}
+
+/// Looks the Larry attack bone up by variant and copies its transform.
+///
+/// # Original
+/// `FUN_806C1CC0`, `0x806C1CC0`, 124 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806c1cc0_FUN_806c1cc0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live boss actor; model at `+0x3F0`, variant index at `+0x484`,
+///   destination matrix at `+0x474`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Resolves one of the `s_larry_attack_807F7B38` name pointers, looks the bone
+/// up in the actor's model, then copies the bone transform into `+0x474`.
+///
+/// # Safety
+/// `actor` must be live and the model at `+0x3F0` constructed.
+///
+/// # Confidence
+/// high - the table, the variant index and the copy are explicit; the table
+/// entry strings are `// inferred:` from the symbol name.
+pub unsafe fn fn_806c1cc0(actor: usize) {
+    let mut handle = crate::platform::GuestLocal::new( [0u32; 2]);
+    handle[0] = abi_call1!(0x8016_8400, actor + 0x3F0);
+
+    let index = platform::read_u32(actor + 0x484) as usize;
+    let name = platform::read_u32(crate::platform::rel(0x807F_7B38) + index * 4);
+    let bone = abi_call2!(0x8023_B200, handle.as_mut_ptr() as u32, name);
+    let value = if bone == 0 {
+        0
+    } else {
+        platform::read_u32(bone as usize + 0xC)
+    };
+
+    let mut transform = crate::platform::GuestLocal::new( [0u8; 60]);
+    abi_call3!(
+        0x8016_8180,
+        actor + 0x3F0,
+        value,
+        transform.as_mut_ptr() as u32
+    );
+    abi_call2!(
+        0x8016_F130,
+        transform.as_mut_ptr() as u32,
+        actor + 0x474
+    );
+}
+
+/// Spawns the Larry burst and fire-snake effects and queues sound `0x51F`.
+///
+/// # Original
+/// `FUN_806C2140`, `0x806C2140`, 152 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806c2140_FUN_806c2140.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live boss actor; position `+0xAC`, rotation `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Emits `Wm_en_burst_m` and `Wm_en_firesnk_icehitsmk_h` at the actor
+/// position, queues sound `0x51F` through `0x80198C30`, and releases the actor
+/// through `0x80162510`.
+///
+/// # Safety
+/// `actor` must be live and the effect manager initialised.
+///
+/// # Confidence
+/// high - both effect names, the sound id and the release call are explicit.
+pub unsafe fn fn_806c2140(actor: usize) {
+    abi_call5!(
+        0x8016_C890,
+        crate::platform::rel(0x807F_7B60u32),
+        0,
+        actor + 0xAC,
+        0,
+        actor + 0xDC
+    );
+    abi_call5!(
+        0x8016_C890,
+        crate::platform::rel(0x807F_7B70u32),
+        0,
+        actor + 0xAC,
+        0,
+        actor + 0xDC
+    );
+
+    let sound_owner = platform::read_u32(0x8042_9D60);
+    let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call4!(
+        0x8019_8C30,
+        sound_owner,
+        0x51F,
+        position.as_mut_ptr() as u32,
+        0
+    );
+    abi_call1!(0x8016_2510, actor);
+}
+
+/// Runs the interface finaliser at `+0x3F0`.
+///
+/// # Original
+/// - Ghidra: `FUN_806c1b80` at `0x806c1b80` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c1b80_FUN_806c1b80.c`
+///
+/// # Arguments
+/// * `actor` - owner object; the interface pointer sits at `+0x3F0`.
+///
+/// # Returns
+/// `1` (the frame-handler convention).
+///
+/// # Side effects
+/// Calls virtual slot `+0x14` of the interface object.
+///
+/// # Safety
+/// `+0x3F0` must point to a live interface object.
+///
+/// # Confidence
+/// high - the field, the slot and the constant result are literal.
+pub unsafe fn fn_806c1b80(actor: usize) -> u32 {
+    vmethod0(actor + 0x3F0, 0x14);
+    1
+}
+
+/// Returns the shared state descriptor at `0x80377A04`.
+///
+/// The three words are `lis r3,0x8037`, `addi r3,r3,0x7A04`, `blr`; there is no
+/// load and no call.
+///
+/// # Original
+/// - Ghidra: `FUN_806c17e0` at `0x806C17E0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c17e0_FUN_806c17e0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04` (a `main.dol` descriptor).
+///
+/// # Safety
+/// No memory is touched; the address must be read by the caller as a
+/// descriptor, not dereferenced as a function.
+///
+/// # Confidence
+/// high - all three words are literal.
+pub unsafe fn fn_806c17e0() -> usize {
+    0x8037_7A04
+}
+
+/// Returns the constant address `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_806c17f0` at `0x806C17F0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c17f0_FUN_806c17f0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The `main.dol` address `0x80377A04` (`lis`/`addi` pair, no dereference).
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None; the body touches no memory.
+///
+/// # Confidence
+/// high - `addis r3,r0,0x8037` / `addi r3,r3,0x7A04` / `blr`.
+pub unsafe fn fn_806c17f0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the constant address `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_806c1800` at `0x806C1800` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c1800_FUN_806c1800.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `0x80377A04`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_806c17f0`]; the REL keeps both entries.
+pub unsafe fn fn_806c1800() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the constant address `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_806c1810` at `0x806C1810` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806c1810_FUN_806c1810.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `0x80377A04`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None.
+///
+/// # Confidence
+/// high - byte-identical to [`fn_806c17f0`]; the REL keeps a third copy.
+pub unsafe fn fn_806c1810() -> u32 {
+    0x8037_7A04
+}
+
+/// Reports whether the actor is *not* in the `0x8082CB04` event state.
+///
+/// The gate `0x80064540` runs first; when it refuses, the result is `0`.
+/// Otherwise the `+0x394` interface virtual `+0x28` yields a view whose
+/// virtual `+0x14` is asked for the descriptor `0x8082CB04`, and the answer is
+/// folded to a boolean through the file-wide `countLeadingZeros >> 5` idiom
+/// (see [`fn_80781c30`]).
+///
+/// # Original
+/// - Ghidra: `FUN_806C1B00` at `0x806C1B00` (124 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel_d_basesNP/export/806c1b00_FUN_806c1b00.c`
+///
+/// # Arguments
+/// * `this` - live actor; interface pointer at `+0x394`.
+///
+/// # Returns
+/// `0` when `0x80064540(this)` returns `0`, else `1` exactly when the
+/// `0x8082CB04` query returns `0`.
+///
+/// # Side effects
+/// Two virtual dispatches (`+0x28` on `+0x394`, then `+0x14` on the returned
+/// view).
+///
+/// # Safety
+/// `this` and its `+0x394` interface must be live.
+///
+/// # Confidence
+/// high - the guard, both virtual slots and the `0x8082CB04` descriptor are
+/// literal; `0x806C1B54`/`0x806C1B58`/`0x806C1B5C`/`0x806C1B60`/`0x806C1B64`
+/// are `neg`/`or`/`srwi 31`/`cntlzw`/`srwi 5`, i.e. `(value == 0) as u32`.
+pub unsafe fn fn_806c1b00(this: usize) -> u32 {
+    // observed: the export prints `func_0x80064540()` with no argument, but r3
+    // still holds `this` at the call (`mr r31,r3` precedes it at 0x806C1B10),
+    // and the main.dol body reads the actor fields `+0x38C`/`+0x36C`/`+0x120`.
+    if abi_call1!(0x8006_4540, this) == 0 {
+        return 0;
+    }
+
+    let interface = vmethod0(this + 0x394, 0x28) as usize;
+    vmethod1(interface, 0x14, crate::platform::rel(0x8082_CB04)).leading_zeros() >> 5
 }

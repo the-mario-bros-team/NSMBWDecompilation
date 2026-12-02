@@ -1,4 +1,4 @@
-//! `daFlagObj_c`: 11 functions.
+//! `daFlagObj_c`: 14 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -981,4 +981,141 @@ pub unsafe fn fn_8067f470(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8067f4a0(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Finds the first player whose character bit is set in the global mask.
+///
+/// Walks player slots `0` through `3`, resolving each through `0x8005F900` and
+/// asking virtual slot `0x6C` of the player's `+0x60` vtable for a byte pointer.
+/// The first player whose bit is set in the mask byte at `0x80429CA8` is
+/// returned; when none matches, slot `0` is resolved and returned.
+///
+/// # Original
+/// - Ghidra: `FUN_8067dc50` at `0x8067DC50` (156 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067dc50_FUN_8067dc50.c`
+///
+/// # Arguments
+/// None; the player table and the mask are global.
+///
+/// # Returns
+/// A player object in `r3`.
+///
+/// # Safety
+/// The player table must be initialised.
+///
+/// # Confidence
+/// medium - the loop bound, the mask test and the virtual slot are literal; the
+/// slot's meaning (character id) is inferred.
+pub unsafe fn fn_8067dc50() -> usize {
+    for index in 0..4u32 {
+        let player = abi_call1!(0x8005_F900, index) as usize;
+        if player == 0 {
+            continue;
+        }
+
+        // unknown: slot 0x6C of the player vtable returns a byte pointer.
+        let vtable = platform::read_u32(player + 0x60) as usize;
+        let handle = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
+        let id = platform::read_u8(handle);
+
+        // observed: `slw r0,1,id` masks the shift count to five bits, so the
+        // Rust shift uses `id & 31` rather than panicking on a large id.
+        if (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << (id & 31))) != 0 {
+            return player;
+        }
+    }
+    abi_call1!(0x8005_F900, 0) as usize
+}
+
+/// Answers a three-way mode query about an actor's `+0x1EC` sub-object.
+///
+/// Mode `1` returns `8` when `0x80070CB0(actor+0x1EC)` is non-zero; mode `2`
+/// returns `8` when it is zero; mode `3` returns `8` when
+/// `0x80056CF0(actor, 0x33)` is non-zero. Every other mode returns `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_8067dd60` at `0x8067DD60` (140 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067dd60_FUN_8067dd60.c`
+///
+/// # Arguments
+/// * `_this` - unused receiver; the raw stream never reads `r3`.
+/// * `actor` - object probed at `+0x1EC` (and passed to the mode-3 query).
+/// * `mode` - query selector `1`, `2` or `3`.
+///
+/// # Returns
+/// `8` or `0` in `r3`.
+///
+/// # Side effects
+/// One external call on the selected path; no writes.
+///
+/// # Safety
+/// `actor` must be a live object.
+///
+/// # Confidence
+/// medium - all three arms and the return values are literal; the meaning of `8`
+/// and of the two probes is not described by this REL.
+pub unsafe fn fn_8067dd60(_this: usize, actor: usize, mode: i32) -> u32 {
+    if mode == 1 {
+        if abi_call1!(0x8007_0CB0, actor + 0x1EC) != 0 {
+            return 8;
+        }
+    } else if mode == 2 {
+        if abi_call1!(0x8007_0CB0, actor + 0x1EC) == 0 {
+            return 8;
+        }
+    } else if mode == 3 && abi_call2!(0x8005_6CF0, actor, 0x33) != 0 {
+        return 8;
+    }
+    0
+}
+
+/// Tests whether an actor's `(x, y)` lies inside an axis-aligned box.
+///
+/// The box is five floats: `{left, top, width, height}` read from `box + 0`,
+/// `+4`, `+8`, `+0xC`. The object is accepted when
+/// `left <= x <= left + width` and `top - height <= y <= top`, where `x`/`y`
+/// come from the actor's `+0xAC`/`+0xB0`. A null object or a null-free miss
+/// returns `0`; `r3` (the first argument) is never read.
+///
+/// # Original
+/// - Ghidra: `FUN_8067dcf0` at `0x8067DCF0` (104 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8067dcf0_FUN_8067dcf0.c`
+///
+/// # Arguments
+/// * `_owner` - unused first argument.
+/// * `object` - tested actor, or null; position `+0xAC`/`+0xB0`.
+/// * `bounds` - four floats `{left, top, width, height}`.
+///
+/// # Returns
+/// `1` when the point is inside the box, else `0`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `bounds` must point to four readable floats; `object` is null-tested.
+///
+/// # Confidence
+/// high - the null test, four `fcmpo` pairs and both constant returns are
+/// literal. `observed:` Ghidra prints the y inequalities reversed
+/// (`top <= y` and `y <= top - height`); the raw words are
+/// `fcmpo cr0,f2,f0` + `cror 2,1,2` at `0x8067DD30` and `fcmpo cr0,f0,f1` +
+/// `cror 2,1,2` at `0x8067DD3C`, i.e. `box[1] >= y` and `y >= box[1] - box[3]`.
+pub unsafe fn fn_8067dcf0(_owner: usize, object: usize, bounds: usize) -> u32 {
+    if object != 0 {
+        let x = platform::read_f32(object + 0xAC);
+        let y = platform::read_f32(object + 0xB0);
+        let left = platform::read_f32(bounds);
+        let top = platform::read_f32(bounds + 4);
+        let right = left + platform::read_f32(bounds + 8);
+        let bottom = top - platform::read_f32(bounds + 0xC);
+        if left <= x && x <= right && y <= top && bottom <= y {
+            return 1;
+        }
+    }
+    0
 }

@@ -1,4 +1,4 @@
-//! `dOtasukeInfo_c`: 26 functions.
+//! `dOtasukeInfo_c`: 25 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -951,61 +951,6 @@ pub unsafe fn fn_807aa1f0(state: usize, free: i32) -> usize {
         }
     }
     state
-}
-
-/// Rebuilds the shared screen display list.
-///
-/// # Original
-/// - Ghidra: `FUN_807AA310` at `0x807AA310` (216 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807aa310_FUN_807aa310.c`
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Runs the `0x8016xxxx` display-list prologue, resets the eight font slots
-/// `0xB..0xE`/`0x7..0xA` when the byte at `0x80429F7C + 0xAFC` is set, clears
-/// font slot `2`, and runs the matching epilogue.
-///
-/// # Safety
-/// The NW4R display list and the global screen object must be initialised.
-///
-/// # Confidence
-/// high - the call order, both loops and the global byte are literal.
-pub unsafe fn fn_807aa310() {
-    platform::call0(0x8016_3220);
-    platform::call0(0x8000_67B0);
-    platform::call0(0x801C_4EA0);
-    platform::call0(0x8016_4E70);
-    platform::call0(0x8016_4EC0);
-    abi_call1!(0x8016_4B50, 1);
-    platform::call0(0x8006_CAE0);
-    abi_call1!(0x8016_4C10, 1);
-    abi_call1!(0x8016_4CD0, 1);
-    abi_call1!(0x8016_4D60, 1);
-    platform::call0(0x8016_4D50);
-    platform::call0(0x8016_4E30);
-    platform::call0(0x8016_4E40);
-
-    let screen = platform::read_u32(0x8042_9F7C) as usize;
-    if platform::read_u8(screen + 0xAFC) != 0 {
-        for i in 0..4u32 {
-            abi_call2!(0x8009_3F10, 0, i + 0xB);
-        }
-        for i in 0..4u32 {
-            abi_call2!(0x8009_3F10, 0, i + 7);
-        }
-    }
-    abi_call2!(0x8009_3F10, 0, 2);
-
-    platform::call0(0x8000_67C0);
-    platform::call0(0x8016_3170);
-    abi_call1!(0x8016_4B90, 1);
-    abi_call1!(0x8016_4B50, 0);
 }
 
 /// Forwards both register arguments to the interface embedded at

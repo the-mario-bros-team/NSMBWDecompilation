@@ -1,4 +1,4 @@
-//! `daObjCenter2_c`: 7 functions.
+//! `daObjCenter2_c`: 10 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -387,4 +387,108 @@ pub unsafe fn fn_80707ce0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80707d10(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Emits sound `0x23B` when bit 9 of the actor's flag word is set.
+///
+/// # Original
+/// - Ghidra: `FUN_80707040` at `0x80707040` (92 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80707040_FUN_80707040.c`
+///
+/// # Arguments
+/// * `owner` - live actor; flag word at `+0x04`, position `+0xAC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Converts the position and reports sound `0x23B` to the manager at
+/// `0x80429D60`.
+///
+/// # Safety
+/// `owner` must be live and the sound manager initialised.
+///
+/// # Confidence
+/// high - the bit test, the conversion and the four arguments are literal; the
+/// flag's meaning is `// unknown:`.
+pub unsafe fn fn_80707040(owner: usize) {
+    if (platform::read_u32(owner + 4) >> 9) & 1 != 0 {
+        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, owner + 0xAC);
+        abi_call4!(
+            0x8019_8C30,
+            platform::read_u32(0x8042_9D60),
+            0x23B,
+            position.as_mut_ptr() as u32,
+            0
+        );
+    }
+}
+
+/// Latches the `+0x3DF` byte and fires [`fn_80707040`] exactly once.
+///
+/// # Original
+/// - Ghidra: `FUN_80707400` at `0x80707400` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80707400_FUN_80707400.c`
+///
+/// # Arguments
+/// * `owner` - live actor; gate bytes `+0x3DE`/`+0x3DF`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x3DF = 1` after the sound report.
+///
+/// # Safety
+/// `owner` must be live.
+///
+/// # Confidence
+/// high - the two guards, the call and the latch are literal.
+pub unsafe fn fn_80707400(owner: usize) {
+    if platform::read_u8(owner + 0x3DE) != 0 && platform::read_u8(owner + 0x3DF) == 0 {
+        // observed: `FUN_80707040()` prints no argument; the body reads the
+        // flag word at `+0x04` and the position at `+0xAC` of the same actor.
+        crate::platform::in_frame(crate::platform::rel(0x8070_7040u32), || fn_80707040(owner));
+        platform::write_u8(owner + 0x3DF, 1);
+    }
+}
+
+/// Scales the signed byte at `0x8042C1A0[index]` by a nibble of `this + 4`.
+///
+/// # Original
+/// - Ghidra: `FUN_807073d0` at `0x807073D0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807073d0_FUN_807073d0.c`
+///
+/// # Arguments
+/// * `this` - object with the selector byte at `+0x3E1` and the packed word
+///   at `+4`.
+///
+/// # Returns
+/// The sign-extended 16-bit value
+/// `(s8)table[index] * ((word >> 28 & 0xF) << 12) + 0xC000`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// `this + 0x3E1` must index the `0x8042C1A0` signed-byte table.
+///
+/// # Confidence
+/// medium - the `rlwinm` mask is MSB-based (`0xF000`, i.e. bits `28..31` of the
+/// source word) and the `extsb`/`extsh` pair is decoded from the raw words.
+pub unsafe fn fn_807073d0(this: usize) -> i32 {
+    let index = platform::read_u8(this + 0x3E1) as usize;
+    let scale = (platform::read_u8(0x8042_C1A0 + index) as i8) as i32;
+    let word = platform::read_u32(this + 4);
+    let factor = (((word >> 28) & 0xF) << 12) as i32;
+    let product = scale
+        .wrapping_mul(factor)
+        .wrapping_add(0x1_0000)
+        .wrapping_sub(0x4000);
+    product as i16 as i32
 }

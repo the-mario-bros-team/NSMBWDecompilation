@@ -1,4 +1,4 @@
-//! `daCircleRight_c`: 1 function.
+//! `daCircleRight_c`: 2 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -47,4 +47,41 @@ pub unsafe fn fn_80676220() -> usize {
         platform::write_u32(object + 0x41C, 0);
     }
     object
+}
+
+
+/// Publishes the tracked position into the `+0x408` record.
+///
+/// Reads the `f32` result of virtual `+0xF0`, copies the position words
+/// `+0xAC..+0xB4` into `+0x408..+0x410`, stores the float at `+0x414` and runs
+/// virtual `+0xC` on the `+0x404` interface.
+///
+/// # Original
+/// - Ghidra: `FUN_806762A0` at `0x806762A0` (104 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806762a0_FUN_806762a0.c`
+///
+/// # Arguments
+/// * `this` - live actor from [`fn_80676220`].
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x408..+0x414` and runs two virtual methods.
+///
+/// # Safety
+/// The actor vtable and the `+0x404` interface must be live.
+///
+/// # Confidence
+/// medium - the stores and both slots are literal; the dropped `this` argument
+/// of `+0xF0` and the meaning of the float are `// inferred:`.
+pub unsafe fn fn_806762a0(this: usize) {
+    // An actor: its vtable is at `+0x60` (`lwz r12,0x60(r3)`).
+    let value = actor_method0_f32(this, 0xF0);
+    platform::write_u32(this + 0x408, platform::read_u32(this + 0xAC));
+    platform::write_u32(this + 0x40C, platform::read_u32(this + 0xB0));
+    platform::write_u32(this + 0x410, platform::read_u32(this + 0xB4));
+    platform::write_f32(this + 0x414, value);
+    vmethod0(this + 0x404, 0x0C);
 }

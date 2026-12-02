@@ -1,4 +1,4 @@
-//! `dScStage_c`: 22 functions.
+//! `dScStage_c`: 23 functions.
 //!
 //! Moved from `src/game/bases.rs`, `src/game/worldmap.rs`, `src/game/player.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -693,151 +693,6 @@ pub unsafe fn fn_807b8c50(screen: usize) {
     abi_call2!(crate::platform::rel(0x807B_8CB0), screen, 0);
 }
 
-/// Returns the boss name/model table for the current world.
-///
-/// Nine cases cover worlds `0`..`8`. Each case stores the number of entries in
-/// `*count_out` and returns the address of that world's string-pointer table.
-///
-/// # Original
-/// - Ghidra: `FUN_807b92c0` at `0x807b92c0` (200 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b92c0_FUN_807b92c0.c`
-///
-/// # Arguments
-/// * `count_out` - receives the table length for the selected world.
-///
-/// # Returns
-/// Address of the world's table (`0x80820818`, `0x80820848`, `0x80820878`,
-/// `0x808208A8`, `0x808208E8`, `0x80820948`, `0x80820980`, `0x808209C8`,
-/// `0x808340E4`), or `0x80430000` for a world outside `0`..`8`.
-///
-/// # Side effects
-/// Writes `*count_out` for every in-range world. The out-of-range path writes
-/// nothing.
-///
-/// # Safety
-/// `count_out` must be a writable 4-byte word.
-///
-/// # Confidence
-/// medium - the switch, all nine counts and all nine table addresses are
-/// literal; that the tables hold boss names/models is `// inferred:` from the
-/// `larry`/`lemmy`/`wendy`/`morton`/`ludwig`/`kameck` string symbols.
-pub unsafe fn fn_807b92c0(count_out: usize) -> usize {
-    // unknown: the C seeds the result with 0x80430000, which looks like
-    // Ghidra's uninitialised-register value rather than a real table.
-    const DEFAULT_TABLE: usize = 0x8043_0000;
-    match platform::read_u8(0x8042_A24D) {
-        0 => {
-            platform::write_u32(count_out, 2);
-            crate::platform::rel(0x8082_0818) // "larry"
-        }
-        1 => {
-            platform::write_u32(count_out, 2);
-            crate::platform::rel(0x8082_0848)
-        }
-        2 => {
-            platform::write_u32(count_out, 2);
-            crate::platform::rel(0x8082_0878) // "lemmy"
-        }
-        3 => {
-            platform::write_u32(count_out, 3);
-            crate::platform::rel(0x8082_08A8) // "wendy"
-        }
-        4 => {
-            platform::write_u32(count_out, 4);
-            crate::platform::rel(0x8082_08E8)
-        }
-        5 => {
-            platform::write_u32(count_out, 4);
-            crate::platform::rel(0x8082_0948) // "morton"
-        }
-        6 => {
-            platform::write_u32(count_out, 2);
-            crate::platform::rel(0x8082_0980) // "ludwig"
-        }
-        7 => {
-            platform::write_u32(count_out, 3);
-            crate::platform::rel(0x8082_09C8) // "kameck"
-        }
-        8 => {
-            platform::write_u32(count_out, 1);
-            crate::platform::rel(0x8083_40E4)
-        }
-        _ => DEFAULT_TABLE,
-    }
-}
-
-/// Returns the course-object table for the current world.
-///
-/// # Original
-/// - Ghidra: `FUN_807b9390` at `0x807b9390` (200 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b9390_FUN_807b9390.c`
-///
-/// # Arguments
-/// * `count_out` - receives the table length for the selected world.
-///
-/// # Returns
-/// Address of the world's table (`0x80820800`, `0x80820830`, `0x80820860`,
-/// `0x8082088C`, `0x808340E0`, `0x80820920`, `0x80820968`, `0x808209A8`,
-/// `0x808209E0`), or `0x80430000` for a world outside `0`..`8`.
-///
-/// # Side effects
-/// Writes `*count_out` for every in-range world; the out-of-range path writes
-/// nothing.
-///
-/// # Safety
-/// `count_out` must be a writable 4-byte word.
-///
-/// # Confidence
-/// medium - the switch, the nine counts and the nine table addresses are
-/// literal; the object-table role is `// inferred:` from the
-/// `cobPeachCastle`/`cobSandpillar`/`cobKiller`/`cobTsuta`/`cobKoopaCastle`/
-/// `cobBoard` symbols stored in those tables.
-pub unsafe fn fn_807b9390(count_out: usize) -> usize {
-    // unknown: same sentinel as `fn_807b92c0`.
-    const DEFAULT_TABLE: usize = 0x8043_0000;
-    match platform::read_u8(0x8042_A24D) {
-        0 => {
-            platform::write_u32(count_out, 1);
-            crate::platform::rel(0x8082_0800) // "cobPeachCastle"
-        }
-        1 => {
-            platform::write_u32(count_out, 2);
-            crate::platform::rel(0x8082_0830) // "cobSandpillar"
-        }
-        2 => {
-            platform::write_u32(count_out, 1);
-            crate::platform::rel(0x8082_0860) // "cobHatenaSwitch"
-        }
-        3 => {
-            platform::write_u32(count_out, 1);
-            crate::platform::rel(0x8082_088C) // "CS_W4_Palm"
-        }
-        4 => {
-            platform::write_u32(count_out, 1);
-            crate::platform::rel(0x8083_40E0)
-        }
-        5 => {
-            platform::write_u32(count_out, 3);
-            crate::platform::rel(0x8082_0920) // "cobKiller"
-        }
-        6 => {
-            platform::write_u32(count_out, 2);
-            crate::platform::rel(0x8082_0968) // "cobTsuta"
-        }
-        7 => {
-            platform::write_u32(count_out, 2);
-            crate::platform::rel(0x8082_09A8) // "cobKoopaCastle"
-        }
-        8 => {
-            platform::write_u32(count_out, 1);
-            crate::platform::rel(0x8082_09E0) // "cobBoard"
-        }
-        _ => DEFAULT_TABLE,
-    }
-}
-
 /// Returns `1` when `0x800E1BE0` reports a non-zero word.
 ///
 /// The shipped result is `(-value | value) >> 31`, the exact boolean widening
@@ -1173,101 +1028,6 @@ pub unsafe fn fn_807b8ec0(_this: usize, value: u32) -> u32 {
     abi_call1!(0x8016_48B0, value)
 }
 
-/// Shuts the course scene down and restores the default render state.
-///
-/// # Original
-/// - Ghidra: `FUN_807b90f0` at `0x807B90F0` (452 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel_d_basesNP/export/807b90f0_FUN_807b90f0.c`
-///
-/// # Arguments
-/// None; the routine works on the two globals `0x8042A284` (scene) and
-/// `0x8042A234` (sound/effect manager).
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Rebinds the `0x80169220` slot to `0x8042A284 + 0x20C`, releases the ten
-/// `0x8016xxxx` layers, flushes the effect manager, clears font slots `3` and
-/// `2`, and - when the byte at `0x80429F7C + 0x394` is set - runs the full
-/// second display-list pass (including the `+0xAFC` font reset loops) and
-/// flushes the effect manager again.
-///
-/// # Safety
-/// The NW4R display list, the scene at `0x8042A284` and the screen object at
-/// `0x80429F7C` must be initialised.
-///
-/// # Confidence
-/// high - every call, argument and guard is literal; the only inferred part is
-/// the role of the two global objects, taken from the sibling bodies that use
-/// the same `0x8016xxxx` sequence.
-pub unsafe fn fn_807b90f0() {
-    let layer = call0_ret(0x8016_4B40);
-    abi_call2!(
-        0x8016_9220,
-        layer,
-        platform::read_u32(0x8042_A284) + 0x20C
-    );
-    abi_call1!(0x8016_4C10, 0);
-    abi_call1!(0x8016_4CD0, 0);
-    abi_call1!(0x8016_4D60, 0);
-    abi_call1!(0x802D_2F80, 0);
-    platform::call0(0x8016_4E30);
-    platform::call0(0x8016_4E40);
-    abi_call1!(0x8016_4B90, 0);
-    abi_call1!(crate::platform::rel(0x807B_A750), platform::read_u32(0x8042_A234));
-    platform::call0(0x8016_3220);
-    platform::call0(0x8000_67B0);
-    abi_call2!(0x8009_3F10, 0, 3);
-    abi_call2!(0x8009_3F10, 0, 2);
-
-    let screen = platform::read_u32(0x8042_9F7C) as usize;
-    if platform::read_u8(screen + 0x394) != 0 {
-        platform::call0(0x801C_4EA0);
-        platform::call0(0x8016_4E70);
-        platform::call0(0x8016_4EC0);
-        abi_call1!(0x8016_4B50, 1);
-        platform::call0(0x8006_CAE0);
-        abi_call1!(0x8016_4C10, 1);
-        abi_call1!(0x8016_4CD0, 1);
-        abi_call1!(0x8016_4D60, 1);
-        platform::call0(0x8016_4D50);
-        platform::call0(0x8016_4E30);
-        platform::call0(0x8016_4E40);
-        abi_call1!(0x8016_4B90, 1);
-        platform::call0(0x801C_4EA0);
-        platform::call0(0x8016_4E70);
-        platform::call0(0x8016_4EC0);
-        abi_call3!(0x801C_8E70, 0, 7, 0);
-        abi_call2!(0x8000_67D0, 0x80, 0x92);
-        abi_call1!(0x8016_4B50, 1);
-        platform::call0(0x8006_CB40);
-        abi_call1!(0x8016_4C10, 1);
-        abi_call1!(0x8016_4CD0, 1);
-        abi_call1!(0x8016_4D60, 1);
-        platform::call0(0x8016_4D50);
-        platform::call0(0x8016_4E30);
-        platform::call0(0x8016_4E40);
-        abi_call1!(0x8016_4B90, 1);
-        if platform::read_u8(screen + 0xAFC) != 0 {
-            for i in 0..4u32 {
-                abi_call2!(0x8009_3F10, 0, i + 0xB);
-            }
-            for i in 0..4u32 {
-                abi_call2!(0x8009_3F10, 0, i + 7);
-            }
-        }
-        platform::call0(0x801C_4EA0);
-        platform::call0(0x8016_4E70);
-        platform::call0(0x8016_4EC0);
-        abi_call2!(0x8000_67D0, 0x92, 0xFF);
-        platform::call0(0x8016_3170);
-        abi_call1!(0x8016_4B50, 0);
-        abi_call1!(crate::platform::rel(0x807B_A750), platform::read_u32(0x8042_A234));
-    }
-}
-
 /// Pushes the screen dimensions into the GX viewport and scissor.
 ///
 /// # Original
@@ -1523,6 +1283,209 @@ pub unsafe fn fn_807b8cb0(parent: usize) {
     let light = platform::read_u32(crate::platform::rel(0x807D_0828) + index * 4);
     let light_name = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_05ACu32), light);
     abi_call2!(crate::platform::rel(0x807A_C280), lights, light_name);
+}
+
+
+/// Enables the two objects that belong to the active screen mode.
+///
+/// # Original
+/// - Ghidra: `FUN_807b65c0` at `0x807b65c0` (152 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b65c0_FUN_807b65c0.c`
+///
+/// # Arguments
+/// * `actor` - the screen object; its vtable is at `+0`.
+///
+/// # Returns
+/// The constant `0`.
+///
+/// # Side effects
+/// When the byte at `+0xD0` is `0x13` or `0x15`, or the byte at `+0xD1` is
+/// `0`, `1`, `3` or `4`, calls vtable slot `+0x20` twice with `(actor, 6, 1)`
+/// and `(actor, 7, 1)`.
+///
+/// # Safety
+/// `actor` must be a live object with a valid vtable and at least `0xD2` bytes.
+///
+/// # Confidence
+/// medium - the two byte tests, the mask and both virtual calls are literal; the
+/// parameter roles (`6`/`7` = object ids, `1` = visible) are `// inferred:`.
+pub unsafe fn fn_807b65c0(actor: usize) -> u32 {
+    let mode = platform::read_u8(actor + 0xD1);
+    let state = platform::read_u8(actor + 0xD0);
+    if state == 0x13 || state == 0x15 || mode == 0 || mode == 1 || mode == 3 || mode == 4 {
+        let vtable = ptr_at(actor);
+        abi_call3!(ptr_at(vtable + 0x20), actor, 6, 1);
+        abi_call3!(ptr_at(vtable + 0x20), actor, 7, 1);
+    }
+    0
+}
+
+/// Disables the two objects that belong to the active screen mode.
+///
+/// # Original
+/// - Ghidra: `FUN_807b6660` at `0x807b6660` (152 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b6660_FUN_807b6660.c`
+///
+/// # Arguments
+/// * `actor` - the screen object; its vtable is at `+0`.
+///
+/// # Returns
+/// The constant `0`.
+///
+/// # Side effects
+/// With the same guards as [`fn_807b65c0`], calls vtable slot `+0x20` twice
+/// with `(actor, 6, 0)` and `(actor, 7, 0)`.
+///
+/// # Safety
+/// `actor` must be a live object with a valid vtable and at least `0xD2` bytes.
+///
+/// # Confidence
+/// medium - identical guards to [`fn_807b65c0`]; only the second virtual
+/// argument differs, and the `0`/`1` role is `// inferred:`.
+pub unsafe fn fn_807b6660(actor: usize) -> u32 {
+    let mode = platform::read_u8(actor + 0xD1);
+    let state = platform::read_u8(actor + 0xD0);
+    if state == 0x13 || state == 0x15 || mode == 0 || mode == 1 || mode == 3 || mode == 4 {
+        let vtable = ptr_at(actor);
+        abi_call3!(ptr_at(vtable + 0x20), actor, 6, 0);
+        abi_call3!(ptr_at(vtable + 0x20), actor, 7, 0);
+    }
+    0
+}
+
+/// Opens a named object archive when it exists.
+///
+/// # Original
+/// - Ghidra: `FUN_807b6d60` at `0x807b6d60` (88 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b6d60_FUN_807b6d60.c`
+///
+/// # Arguments
+/// * `name` - object name, formatted into the archive path.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Formats a 0x24-byte path with `0x802E17DC(buffer, 0x8081FE60, name)`; when
+/// `0x8016B410(path)` reports the archive exists, calls `0x80101E20(name)`.
+///
+/// # Safety
+/// `name` must be a NUL-terminated string valid for the formatter.
+///
+/// # Confidence
+/// medium - the format pointer is literal but offset by one from the export's
+/// symbol `s_hObject__s_arc_8081fe5f`, so the text is read at `0x8081FE60`
+/// (`// observed:` the export's `+ 1`); the archive-exists role of `0x8016B410`
+/// is `// inferred:` from [`fn_807b29a0`], which uses it the same way.
+pub unsafe fn fn_807b6d60(name: usize) {
+    let mut path = crate::platform::GuestLocal::new( [0u32; 9]); // observed: the export reserves 0x24 bytes.
+    abi_call3!(0x802E_17DC, path.as_mut_ptr() as u32, crate::platform::rel(0x8081_FE60u32), name);
+    if abi_call1!(0x8016_B410, path.as_ptr() as u32) != 0 {
+        abi_call1!(0x8010_1E20, name);
+    }
+}
+
+/// Spawns the child records of a player/course row and fills the handle block.
+///
+/// Calls `0x807B87F0`, plays cue `699` for modes 2/3, stores the `0x2CD` handle
+/// in `0x8042A1F0`, and then assigns the `+0x11E8..+0x1204` handles from the
+/// `0x80162B00` records `0x2C0`, `0x2D7`, `0x2D8`, `0x2D9`, `0x2DA`, ten
+/// `0x2DB`, `0x2DC`, `0x2DD`, `0x2DE`, `0x2E7` and `0x2E8`.
+///
+/// # Original
+/// - Ghidra: `FUN_807b7080` at `0x807B7080` (584 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b7080_FUN_807b7080.c`
+/// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
+///   `_restgpr_27` epilogue call (`0x802DCDC0`), which the translate had already
+///   dropped. The prologue `bl` returns no value; `mr r31,r3` is the incoming
+///   owner.
+/// - Corrected: the epilogue is `li r3,1` before the restore, so the routine
+///   returns `1`.
+///
+/// # Arguments
+/// * `this` - the board owner, incoming `r3`.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// Writes the global handle `0x8042A1F0`, the `+0x11E8..+0x1204` handle block
+/// and the ten `+0xB4..+0xD8` slots of the `0x2D9` record; plays cue `699`.
+///
+/// # Safety
+/// `this` must be live and the `0x80162B00` record
+/// ids must exist. The `0x80315B9D`/`0x8042A21F` mode bytes decide which optional
+/// records are spawned.
+///
+/// # Confidence
+/// medium - every record id, store offset and global is literal; `0x807B87F0`
+/// is unclaimed and is called by address.
+pub unsafe fn fn_807b7080(this: usize) -> u32 {
+    platform::call1(crate::platform::rel(0x807B_87F0), this as u32);
+
+    let mode = platform::read_u32(0x8042_A204);
+    if mode.wrapping_sub(2) < 2 {
+        abi_call4!(0x8006_C6B0, 699, this, 0, 0);
+    }
+
+    let primary = abi_call4!(0x8016_2B00, 0x2CD, this, 0, 0);
+    platform::write_u32(0x8042_A1F0, primary);
+    let handle = abi_call4!(0x8016_2B00, 0x2C0, this, 0, 0);
+    platform::write_u32(this + 0x1204, handle);
+    platform::write_u32(primary as usize + 0xAC, handle);
+    platform::write_u32(this + 0x11F4, 0);
+
+    if platform::read_u32(0x8042_A220) == 0 {
+        platform::write_u32(this + 0x11E8, 0);
+        platform::write_u32(this + 0x11EC, 0);
+    } else {
+        let value = abi_call4!(0x8016_2B00, 0x2D7, this, 0, 0);
+        platform::write_u32(this + 0x11E8, value);
+        let value = abi_call4!(0x8016_2B00, 0x2D8, this, 0, 0);
+        platform::write_u32(this + 0x11EC, value);
+        let value = abi_call4!(0x8016_2B00, 0x2DE, this, 0, 0);
+        platform::write_u32(this + 0x11F4, value);
+    }
+
+    if platform::read_u8(0x8031_5B9D) == 0x28 {
+        let record = abi_call4!(0x8016_2B00, 0x2D9, this, 0, 0) as usize;
+        platform::write_u32(this + 0x11F0, record as u32);
+        let value = abi_call4!(0x8016_2B00, 0x2DA, this, 0, 0);
+        platform::write_u32(record + 0xB0, value);
+        for index in 0..10usize {
+            let value = abi_call4!(0x8016_2B00, 0x2DB, this, 0, 0);
+            platform::write_u32(record + 0xB4 + index * 4, value);
+        }
+        let value = abi_call4!(0x8016_2B00, 0x2DC, this, 0, 0);
+        platform::write_u32(record + 0xDC, value);
+        platform::write_u32(record + 0xE0, handle);
+        let value = abi_call4!(0x8016_2B00, 0x2DE, this, 0, 0);
+        platform::write_u32(this + 0x11F4, value);
+    } else {
+        platform::write_u32(this + 0x11F0, 0);
+    }
+
+    if mode == 4 {
+        let value = abi_call4!(0x8016_2B00, 0x2DD, this, 0, 0);
+        platform::write_u32(this + 0x11F8, value);
+    } else {
+        platform::write_u32(this + 0x11F8, 0);
+    }
+
+    if platform::read_u8(0x8042_A21F) == 0 {
+        platform::write_u32(this + 0x11FC, 0);
+        platform::write_u32(this + 0x1200, 0);
+    } else {
+        let value = abi_call4!(0x8016_2B00, 0x2E7, this, 0, 0);
+        platform::write_u32(this + 0x11FC, value);
+        let value = abi_call4!(0x8016_2B00, 0x2E8, this, 0, 0);
+        platform::write_u32(this + 0x1200, value);
+    }
+    1
 }
 }
 

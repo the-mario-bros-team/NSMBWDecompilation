@@ -1,4 +1,4 @@
-//! `daMiniGameKinopio_c`: 7 functions.
+//! `daMiniGameKinopio_c`: 9 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -379,4 +379,212 @@ pub unsafe fn fn_806faad0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806fab00(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Initialises a `daMiniGameGunBatteryMgrObj_c` manager after model loading.
+///
+/// Runs the model/part initialiser [`fn_806f9e20`], then copies the three
+/// speed words at `0x807CC358` into `+0xDC..+0xE4`, asks `0x80096240` for the
+/// manager's archive index, and stores the per-index limit word from
+/// `0x8042C1A4 + index * 2`. It finishes by copying the movement words at
+/// `0x807CC35C..0x807CC364`, mirroring the spawn position into `+0x63C..+0x644`,
+/// and dispatching virtual slot `0xD4` with the name `0x8082ED88`.
+///
+/// # Original
+/// `FUN_806F9D50`, `0x806F9D50`, 200 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806f9d50_FUN_806f9d50.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daMiniGameGunBatteryMgrObj_c` manager object.
+///
+/// # Returns
+/// The constant `1` (the C function returns `1` on every path).
+///
+/// # Side effects
+/// Writes the transform/speed fields and calls [`fn_806f9e20`], `0x80096240`
+/// and a virtual method.
+///
+/// # Safety
+/// `actor` must be a live manager and its vtable must contain slot `0xD4`.
+///
+/// # Confidence
+/// medium - every call and store is explicit; the class name is `// inferred:`
+/// from the adjacent `daMiniGameGunBatteryMgrObj_c` state table.
+pub unsafe fn fn_806f9d50(actor: usize) -> u32 {
+    crate::platform::in_frame(crate::platform::rel(0x806F_9E20u32), || fn_806f9e20(actor));
+
+    let speed = platform::read_u32(crate::platform::rel(0x807C_C358));
+    platform::write_u32(actor + 0xDC, speed);
+    platform::write_u32(actor + 0xE0, speed);
+    platform::write_u32(actor + 0xE4, speed);
+
+    let index = abi_call2!(0x8009_6240, actor, actor + 0xAC) as u8;
+    let limit = platform::read_u16(0x8042_C1A4 + index as usize * 2);
+    platform::write_u8(actor + 0x348, index);
+    platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(0x807C_C35C)));
+    platform::write_u16(actor + 0x102, limit);
+
+    let forward = platform::read_u32(crate::platform::rel(0x807C_C360));
+    platform::write_u32(actor + 0xD0, forward);
+    platform::write_u32(actor + 0xD4, platform::read_u32(crate::platform::rel(0x807C_C364)));
+    platform::write_u32(actor + 0xD8, forward);
+    platform::write_u8(actor + 0x36D, 2);
+    platform::write_u32(actor + 0x63C, platform::read_u32(actor + 0xAC));
+    platform::write_u32(actor + 0x640, platform::read_u32(actor + 0xB0));
+    platform::write_u32(actor + 0x644, platform::read_u32(crate::platform::rel(0x807C_C35C)));
+
+    // observed: the C dispatches through the class vtable stored at actor +0x60
+    // (not the object's first word), slot +0xD4, with (actor, 0x8082ED88).
+    let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
+    abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8082_ED88u32));
+    1
+}
+
+/// Loads the `MG_kinopio` model parts for a mini-game gun battery manager.
+///
+/// The C body starts with the `0x802DCD74` register-save thunk, which makes
+/// Ghidra lose the incoming `this` argument and reuse the thunk's return value
+/// as the object pointer. This translation restores the `actor` argument.
+///
+/// The function creates the resource accessor at `+0x52C`, loads
+/// `g3d/MG_kinopio.brres` and binds the `KDB_model`/`KDH_model` parts at
+/// `+0x550`/`+0x590`, loads `g3d/model.brres` and binds `P_rcha` at `+0x54C`,
+/// then builds the animation pairs at `+0x5D0` and `+0x60C` and the `PH_wait`
+/// part at `+0x608`.
+///
+/// # Original
+/// `FUN_806F9E20`, `0x806F9E20`, 436 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806f9e20_FUN_806f9e20.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// * `actor` - manager object whose model fields are initialised.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates resource handles, builds model-part adapters and animation
+/// objects, and writes `+0x52C..+0x638`.
+///
+/// # Safety
+/// `actor` must be a live manager and the archive/resource system must be
+/// initialised.
+///
+/// # Confidence
+/// medium - every call and offset is explicit; the class attribution is
+/// `// inferred:` from the adjacent state table, and the dropped `this` is
+/// recorded above.
+pub unsafe fn fn_806f9e20(actor: usize) {
+    // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is a
+    // main.dol allocator/arena handle and 0x20 the alignment.
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x52C,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20,
+    );
+
+    // unknown: 0x800DF180 loads a BRRES from the current stage archive.
+    let kdb_holder = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_28F0u32),
+        crate::platform::rel(0x8080_28D8u32),
+    );
+    platform::write_u32(actor + 0x548, kdb_holder);
+
+    let kdb_model = abi_call2!(0x8023_9E30, actor + 0x548, crate::platform::rel(0x8080_28FCu32));
+    // observed: the C declares `local_20[8]` and initialises only element 0.
+    let mut kdb_binding = crate::platform::GuestLocal::new( [0u32; 8]);
+    kdb_binding[0] = kdb_model;
+    // unknown: 0x80169D90 constructs one model-part adapter.
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x550,
+        (kdb_binding.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x52C,
+        0x23,
+        1,
+        0,
+    );
+    abi_call1!(0x8006_4BC0, actor + 0x550);
+    abi_call2!(0x8016_A000, actor + 0x550, actor + 0x524);
+
+    let kdh_model = abi_call2!(0x8023_9E30, actor + 0x548, crate::platform::rel(0x8080_2908u32));
+    let mut kdh_binding = crate::platform::GuestLocal::new( [kdh_model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x590,
+        (kdh_binding.as_mut_ptr() as *mut u32) as u32,
+        actor + 0x52C,
+        0x23,
+        1,
+        0,
+    );
+    abi_call1!(0x8006_4BC0, actor + 0x590);
+
+    let rcha_holder = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_2928u32),
+        crate::platform::rel(0x8080_2918u32),
+    );
+    platform::write_u32(actor + 0x54C, rcha_holder);
+    let rcha_model = abi_call2!(0x8023_A0B0, actor + 0x54C, crate::platform::rel(0x8080_2930u32));
+
+    // observed: the C passes &local_28 and &local_2c, which are overlapping
+    // two-word views of the same local block [rcha, kdb, kdh].
+    let mut models_2c = crate::platform::GuestLocal::new( [rcha_model, kdb_model, kdh_model]);
+    abi_call5!(
+        0x8016_50D0,
+        actor + 0x5D0,
+        (models_2c.as_mut_ptr().add(1) as *mut u32) as u32,
+        (models_2c.as_mut_ptr().add(0) as *mut u32) as u32,
+        actor + 0x52C,
+        0,
+    );
+
+    let mut model_30 = crate::platform::GuestLocal::new( rcha_model);
+    abi_call4!(
+        0x8016_51F0,
+        actor + 0x5D0,
+        actor + 0x550,
+        (model_30.as_mut_ptr() as *mut u32) as u32,
+        0,
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_C358)),
+        (actor + 0x550) as u32,
+        (actor + 0x5D0) as u32,
+    );
+    call_f32_u32(
+        0x8016_80E0,
+        platform::read_f32(crate::platform::rel(0x807C_C358)),
+        (actor + 0x5D0) as u32,
+    );
+
+    let ph_wait = abi_call2!(0x8023_A200, actor + 0x548, crate::platform::rel(0x8080_2938u32));
+    platform::write_u32(actor + 0x608, ph_wait);
+
+    // observed: the C passes &local_34 and &local_38, two overlapping two-word
+    // views of the same block [ph_wait, kdh, rcha].
+    let mut models_38 = crate::platform::GuestLocal::new( [ph_wait, kdh_model, rcha_model]);
+    abi_call6!(
+        0x8016_6830,
+        actor + 0x60C,
+        (models_38.as_mut_ptr().add(1) as *mut u32) as u32,
+        (models_38.as_mut_ptr().add(0) as *mut u32) as u32,
+        actor + 0x52C,
+        0,
+        1,
+    );
+
+    platform::write_u32(actor + 0x638, platform::read_u32(crate::platform::rel(0x807C_C360)));
+    abi_call1!(0x8006_90E0, actor + 0x52C);
 }

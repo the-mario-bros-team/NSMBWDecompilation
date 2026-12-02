@@ -105,3 +105,4 @@ pub mod ship_window;
 pub mod water_bubble_parent;
 pub mod wire_circle;
 pub mod wire_foothold;
+pub mod peach_castle_block;

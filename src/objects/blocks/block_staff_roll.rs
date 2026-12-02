@@ -612,7 +612,7 @@ pub unsafe fn fn_80a22820(this: usize) {
 
     // observed: `addi r3,r30,0xB8` / `lwzx r4,r3,r29` (r29 = index*4) /
     // `bl 0x80239E30` with r3 = this+0x6B4.
-    let block_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B398B8) as i32 + index * 4) as usize);
+    let block_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B398B8) as i32).wrapping_add(index * 4) as u32 as usize);
     let named = call2(FN_80239E30, (this + 0x6B4) as u32, block_name);
 
     // observed: `li r0,0x69` / `li r4,0x5F` / three `stb` -> `"_ii\0"`, copied
@@ -653,7 +653,7 @@ pub unsafe fn fn_80a22820(this: usize) {
 
     // observed: `addi r4,r30,0xF0` / `lwzx r4,r4,r29` / `bl 0x8023A270`
     // with r3 = this+0x6B4.
-    let srt_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B398F0) as i32 + index * 4) as usize);
+    let srt_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B398F0) as i32).wrapping_add(index * 4) as u32 as usize);
     let srt = call2(FN_8023A270, (this + 0x6B4) as u32, srt_name);
     let mut srt_in = crate::platform::GuestLocal::at_frame(0x18, named);
     let mut srt_name_word = crate::platform::GuestLocal::at_frame(0x14, srt);
@@ -682,7 +682,7 @@ pub unsafe fn fn_80a22820(this: usize) {
     let _ = w156_call_fuu(FN_80167B20, frame, (this + 0x740) as u32, 0);
 
     // observed: `addi r4,r30,0x128` / `lwzx r4,r4,r29` / `bl 0x8023A200`.
-    let pat_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B39928) as i32 + index * 4) as usize);
+    let pat_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B39928) as i32).wrapping_add(index * 4) as u32 as usize);
     let pat = call2(FN_8023A200, (this + 0x6B4) as u32, pat_name);
     let mut pat_in = crate::platform::GuestLocal::at_frame(0x10, named);
     let mut pat_name_word = crate::platform::GuestLocal::at_frame(0xC, pat);

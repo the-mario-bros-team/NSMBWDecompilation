@@ -130,6 +130,7 @@ daEnKiller_c	enemies/bullet_bill
 daWakiKiller_c	enemies/bullet_bill_spawner
 daEnMet_c	enemies/buzzy_beetle
 daEnBigMet_c	enemies/buzzy_beetle_big
+daEnCannonBullet_c	enemies/cannon_bullet
 daEnCastleDoor_c	enemies/castle_door
 daEnSakasaTogezo_c	enemies/ceiling_spiny
 daEnWanWan_c	enemies/chain_chomp
@@ -434,7 +435,9 @@ dYesNoWindow_c	menus/yes_no_window
 dAcCursor_c	objects/ac_cursor
 daAwa_c	objects/awa
 daBgCenter_c	objects/bg_center
+daBigShell_c	objects/big_shell
 daBlockCoin_c	objects/block_coin
+daBlockLight_c	objects/block_light
 daBlockOneUp_c	objects/block_one_up
 daBgmInterlockingDummyBlock_c	objects/blocks/bgm_interlocking_dummy_block
 daBgmInterlockingDummyBlockMgr_c	objects/blocks/bgm_interlocking_dummy_block_mgr
@@ -478,6 +481,7 @@ daBubble_c	objects/bubble
 daCastleLudwigBlitz_c	objects/castle_ludwig_blitz
 daTeamPukuPuku_c	objects/cheep_cheep_team
 daChengeBlock_c	objects/chenge_block
+daChoropooShadow_c	objects/choropoo_shadow
 daCircleRight_c	objects/circle_right
 dCaptureCoin_c	objects/coins/capture_coin
 daEnCoin_c	objects/coins/coin
@@ -509,6 +513,8 @@ daFloorGyration_c	objects/floor_gyration
 daFreefall_c	objects/freefall
 daGroupID_c	objects/group_id
 daHanaMountain_c	objects/hana_mountain
+daHandLight_c	objects/hand_light
+daHouseLight_c	objects/house_light
 daEnFruit_c	objects/items/fruit
 daEnItem_c	objects/items/item
 daEnItemIvy_c	objects/items/item_ivy
@@ -622,6 +628,7 @@ daRiverBarrel_c	objects/river_barrel
 daSlipPenguin2Glasses_c	objects/slip_penguin2_glasses
 daSlowQuickTag_c	objects/slow_quick_tag
 daSpinWire_c	objects/spin_wire
+daStand_c	objects/stand
 daTagEnvSound_c	objects/tag_env_sound
 daTorideKokoopaDemo_c	objects/toride_kokoopa_demo
 daUnitChikuwa_c	objects/unit_chikuwa
@@ -736,6 +743,7 @@ daObjCenter2_c	stage/obj_center2
 daObjSpinChildBase_c	stage/obj_spin_child_base
 dPanelObjList_c	stage/panel_obj_list
 dPanelObjMgr_c	stage/panel_obj_mgr
+daPeachCastleBlock_c	stage/peach_castle_block
 daPeachCastleSequenceMgr_c	stage/peach_castle_sequence_mgr
 daPeachCastleSequenceMgrObj_c	stage/peach_castle_sequence_mgr_obj
 dRail_c	stage/rail

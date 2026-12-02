@@ -1,4 +1,4 @@
-//! `daEnKanibo_c`: 14 functions.
+//! `daEnKanibo_c`: 23 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -630,4 +630,584 @@ pub unsafe fn fn_80a9d930(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a9d960(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     interface_call(param_1 as usize, param_2, 0x24);
+}
+
+
+/// Runs the `killer_rot_houdai` frame update and reports success.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9be80` at `0x80A9BE80` (36 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9be80_FUN_80a9be80.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - the actor that `0x80097D30` arms; passed in `r3`.
+/// * `other` - the partner actor whose player slot and facing are copied;
+///   passed in `r4` by the slot caller and forwarded unchanged.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// Runs `0x80097D30`.
+///
+/// # Safety
+/// Both actors must be live; `0x80097D30` dereferences `other + 0x60` and
+/// `other + 0x348`, so `other` cannot be omitted.
+///
+/// # Confidence
+/// high - the wrapper is four instructions with no argument setup, and it is
+/// slot 33 (word `0x80B5210C`) of the `0x80B52088` vtable, whose base entry is
+/// `0x80097D30`. The base body reads `r4` as the partner actor, and the three
+/// sibling slot-33 overrides (`0x80A9E044`, `0x80A48034`, `0x80AE6ED4`) are the
+/// same pass-through shape, so the `(this, other)` ABI is fixed by the whole
+/// override family.
+pub unsafe fn fn_80a9be80(this: usize, other: usize) -> u32 {
+    call2(FN_80097D30, this as u32, other as u32);
+    1
+}
+
+// ---------------------------------------------------------------------------
+// 32.1 `daEnKanibo_c` helpers and state steps
+// ---------------------------------------------------------------------------
+
+/// Chooses the `daEnKanibo_c` speed pair for one state.
+///
+/// `mode == 0` writes the neutral pair `(0.0, 8.0)` to `+0x600/+0x608`.
+/// Any other mode writes `(-4.0, 12.0)` on the right side and
+/// `(4.0, 12.0)` on the left side, using the side byte at `+0x348`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9c080` at `0x80A9C080` (80 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9c080_FUN_80a9c080.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanibo_c` actor.
+/// * `mode` - `0` selects the neutral pair, anything else the side pair.
+///
+/// # Side effects
+/// Writes the two `f32` words at `+0x600` and `+0x608`.
+///
+/// # Safety
+/// `actor` must be writable through `+0x60B`.
+///
+/// # Confidence
+/// high - both arms and the three constant reads are explicit.
+pub unsafe fn fn_80a9c080(actor: usize, mode: i32) {
+    if mode == 0 {
+        write_f32(actor + 0x600, read_f32(crate::platform::rel(0x80B2_F12C)));
+        write_f32(actor + 0x608, read_f32(crate::platform::rel(0x80B2_F130)));
+        return;
+    }
+    if platform::read_u8(actor + 0x348) == 0 {
+        write_f32(actor + 0x600, read_f32(crate::platform::rel(0x80B2_F148)));
+    } else {
+        write_f32(actor + 0x600, read_f32(crate::platform::rel(0x80B2_F138)));
+    }
+    write_f32(actor + 0x608, read_f32(crate::platform::rel(0x80B2_F14C)));
+}
+
+/// Builds and commits both `daEnKanibo_c` model transforms.
+///
+/// The body first places the main model at the actor position and rotation,
+/// applies the `+0x628` tilt twice (positive then negative), commits the matrix
+/// to the holder at `+0x548`, and stores the translation words of object
+/// indices `4` and `2` at `+0x610` and `+0x61C`. When `+0x638` is `1` the same
+/// sequence runs on the second model at `+0x588` using the `+0x610` snapshot.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9c0d0` at `0x80A9C0D0` (588 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9c0d0_FUN_80a9c0d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanibo_c` actor with both holders initialised.
+///
+/// # Side effects
+/// Rebuilds the shared matrix at `+0x7C`, writes `+0x610..+0x624`, and updates
+/// the holders at `+0x548`/`+0x588`.
+///
+/// # Safety
+/// The holders, the matrix block and the model handles must be valid.
+///
+/// # Confidence
+/// high - every position/rotation read and both matrix paths are explicit.
+pub unsafe fn fn_80a9c0d0(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        read_f32(actor + 0xAC),
+        read_f32(actor + 0xB0),
+        read_f32(actor + 0xB4),
+    ]);
+    let mut rotation = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+    call3(
+        FN_80064AF0,
+        position.as_mut_ptr() as u32,
+        rotation.as_mut_ptr() as u32,
+        1,
+    );
+    call4_f64x3(
+        FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        position[2] as f64,
+        (actor + 0x7C) as u32,
+    );
+
+    let mut middle = crate::platform::GuestLocal::new( [rotation[1]]);
+    call2(
+        FN_8016EDD0,
+        (actor + 0x7C) as u32,
+        middle.as_mut_ptr() as u32,
+    );
+
+    let tilt = read_f32(actor + 0x628);
+    let mut scratch = crate::platform::GuestLocal::new( [0u32; 12]);
+    call4_f64x3(FN_801C0BD0, 0.0, tilt as f64, 0.0, scratch.as_mut_ptr() as u32);
+    call3(
+        FN_801C0540,
+        (actor + 0x7C) as u32,
+        scratch.as_ptr() as u32,
+        (actor + 0x7C) as u32,
+    );
+
+    let mut first = crate::platform::GuestLocal::new( [rotation[0]]);
+    call2(
+        FN_8016ECB0,
+        (actor + 0x7C) as u32,
+        first.as_mut_ptr() as u32,
+    );
+
+    call4_f64x3(
+        FN_801C0BD0,
+        0.0,
+        -(tilt as f64),
+        0.0,
+        scratch.as_mut_ptr() as u32,
+    );
+    call3(
+        FN_801C0540,
+        (actor + 0x7C) as u32,
+        scratch.as_ptr() as u32,
+        (actor + 0x7C) as u32,
+    );
+
+    let mut third = crate::platform::GuestLocal::new( [rotation[2]]);
+    call2(
+        FN_8016EEF0,
+        (actor + 0x7C) as u32,
+        third.as_mut_ptr() as u32,
+    );
+
+    call2(FN_8016A170, (actor + 0x548) as u32, (actor + 0x7C) as u32);
+    call2(FN_8016A150, (actor + 0x548) as u32, (actor + 0xDC) as u32);
+    call2(FN_8016A1A0, (actor + 0x548) as u32, 0);
+    call1(FN_80168400, (actor + 0x548) as u32);
+
+    let mut snapshot = crate::platform::GuestLocal::new( [0u32; 12]);
+    call3(
+        FN_80168180,
+        (actor + 0x548) as u32,
+        4,
+        snapshot.as_mut_ptr() as u32,
+    );
+    platform::write_u32(actor + 0x610, snapshot[3]);
+    platform::write_u32(actor + 0x614, snapshot[7]);
+    platform::write_u32(actor + 0x618, snapshot[11]);
+
+    call3(
+        FN_80168180,
+        (actor + 0x548) as u32,
+        2,
+        snapshot.as_mut_ptr() as u32,
+    );
+    platform::write_u32(actor + 0x61C, snapshot[3]);
+    platform::write_u32(actor + 0x620, snapshot[7]);
+    platform::write_u32(actor + 0x624, snapshot[11]);
+
+    if platform::read_u32(actor + 0x638) == 1 {
+        let mut snapshot_position = crate::platform::GuestLocal::new( [
+            read_f32(actor + 0x610),
+            read_f32(actor + 0x614),
+            read_f32(actor + 0x618),
+        ]);
+        let mut snapshot_rotation = crate::platform::GuestLocal::new( [
+            platform::read_u16(actor + 0x100),
+            platform::read_u16(actor + 0x102),
+            platform::read_u16(actor + 0x104),
+        ]);
+        call3(
+            FN_80064AF0,
+            snapshot_position.as_mut_ptr() as u32,
+            snapshot_rotation.as_mut_ptr() as u32,
+            1,
+        );
+        call4_f64x3(
+            FN_801C0BD0,
+            snapshot_position[0] as f64,
+            snapshot_position[1] as f64,
+            snapshot_position[2] as f64,
+            (actor + 0x7C) as u32,
+        );
+
+        let mut second_middle = crate::platform::GuestLocal::new( [snapshot_rotation[1]]);
+        call2(
+            FN_8016EDD0,
+            (actor + 0x7C) as u32,
+            second_middle.as_mut_ptr() as u32,
+        );
+        let mut second_first = crate::platform::GuestLocal::new( [snapshot_rotation[0]]);
+        call2(
+            FN_8016ECB0,
+            (actor + 0x7C) as u32,
+            second_first.as_mut_ptr() as u32,
+        );
+        let mut second_third = crate::platform::GuestLocal::new( [snapshot_rotation[2]]);
+        call2(
+            FN_8016EEF0,
+            (actor + 0x7C) as u32,
+            second_third.as_mut_ptr() as u32,
+        );
+
+        call2(FN_8016A170, (actor + 0x588) as u32, (actor + 0x7C) as u32);
+        call2(FN_8016A150, (actor + 0x588) as u32, (actor + 0xDC) as u32);
+        call2(FN_8016A1A0, (actor + 0x588) as u32, 0);
+    }
+}
+
+/// Binds the `g3d/kanibo.brres` models and the `wait_L`/`wait_R` clip.
+///
+/// The body resets the holder at `+0x528`, loads `kanibo`, binds it at
+/// `+0x548`, loads the `kanibo_rock` sub-model at `+0x588`, chooses the
+/// side-dependent `wait_L`/`wait_R` clip, binds the pair to `+0x5C8`, applies
+/// a `1.0` blend and finishes the holder.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9c320` at `0x80A9C320` (360 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9c320_FUN_80a9c320.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanibo_c` actor whose holders are initialised.
+///
+/// # Side effects
+/// Allocates the model, writes `+0x544`, binds both holders and the clip
+/// holder, and calls the blend helper `0x80169F80`.
+///
+/// # Safety
+/// The holder objects and the model/animation resources must be valid.
+///
+/// # Confidence
+/// high - both resource names, both clip names and every argument are explicit.
+pub unsafe fn fn_80a9c320(actor: usize) {
+    call5(
+        FN_800690C0,
+        (actor + 0x528) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20,
+    );
+
+    let model = call3(
+        FN_800DF180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x80B5_1FC8), // "kanibo"
+        crate::platform::rel(0x80B5_1FB4), // "g3d/kanibo.brres"
+    );
+    platform::write_u32(actor + 0x544, model);
+
+    let body_name = call2(FN_80239E30, (actor + 0x544) as u32, crate::platform::rel(0x80B5_1FC8));
+    let mut body_slot = crate::platform::GuestLocal::new( [body_name]);
+    call6(
+        FN_80169D90,
+        (actor + 0x548) as u32,
+        body_slot.as_mut_ptr() as u32,
+        (actor + 0x528) as u32,
+        0x20,
+        1,
+        0,
+    );
+    call1(FN_80064BD0, (actor + 0x548) as u32);
+
+    let rock_name = call2(FN_80239E30, (actor + 0x544) as u32, crate::platform::rel(0x80B5_1FD0));
+    let mut rock_slot = crate::platform::GuestLocal::new( [rock_name]);
+    call6(
+        FN_80169D90,
+        (actor + 0x588) as u32,
+        rock_slot.as_mut_ptr() as u32,
+        (actor + 0x528) as u32,
+        0x20,
+        1,
+        0,
+    );
+    call1(FN_80064BD0, (actor + 0x588) as u32);
+
+    let animation = if platform::read_u8(actor + 0x348) == 0 {
+        call2(FN_8023A0B0, (actor + 0x544) as u32, crate::platform::rel(0x80B5_1FDC))
+    } else {
+        call2(FN_8023A0B0, (actor + 0x544) as u32, crate::platform::rel(0x80B5_1FE4))
+    };
+
+    let mut body_id = crate::platform::GuestLocal::new( [body_name]);
+    let mut animation_id = crate::platform::GuestLocal::new( [animation]);
+    call5(
+        FN_801650D0,
+        (actor + 0x5C8) as u32,
+        body_id.as_mut_ptr() as u32,
+        animation_id.as_mut_ptr() as u32,
+        (actor + 0x528) as u32,
+        0,
+    );
+
+    let mut clip_id = crate::platform::GuestLocal::new( [animation]);
+    call4(
+        FN_801651F0,
+        (actor + 0x5C8) as u32,
+        (actor + 0x548) as u32,
+        clip_id.as_mut_ptr() as u32,
+        0,
+    );
+    call3_f64(
+        FN_80169F80,
+        1.0,
+        (actor + 0x548) as u32,
+        (actor + 0x5C8) as u32,
+    );
+    call1(FN_800690E0, (actor + 0x528) as u32);
+}
+
+/// Emits the `0x11F` ground-hit effect at the stored `+0x610` position.
+///
+/// The effect point is `(+0x610, +0x614 - 2.0, +0xB4 - 100.0)`. The global
+/// byte at `0x80429D28` is stamped with `+0x38F`, and the effect selector is
+/// the side byte at `+0x348` combined with `variant << 4`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9c490` at `0x80A9C490` (136 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9c490_FUN_80a9c490.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanibo_c` actor.
+/// * `_unused` - the export passes `+0x610` here but never reads it.
+/// * `variant` - high nibble of the effect selector.
+///
+/// # Side effects
+/// Writes `0x80429D28` and calls `0x80064610`.
+///
+/// # Safety
+/// The effect helper must accept the position pointer.
+///
+/// # Confidence
+/// high - the point, the global store and the selector arithmetic are explicit.
+pub unsafe fn fn_80a9c490(actor: usize, _unused: u32, variant: u32) {
+    let x = platform::read_u32(actor + 0x610);
+    let y = read_f32(actor + 0x614) - read_f32(crate::platform::rel(0x80B2_F154));
+    let z = read_f32(actor + 0xB4) - read_f32(crate::platform::rel(0x80B2_F150));
+    // `addi r5,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [x, y.to_bits(), z.to_bits()]);
+
+    platform::write_u8(0x8042_9D28, platform::read_u8(actor + 0x38F));
+    call5(
+        FN_80064610,
+        0x11F,
+        (platform::read_u8(actor + 0x348) as u32) | (variant << 4),
+        position.as_mut_ptr() as u32,
+        0,
+        0,
+    );
+}
+
+/// Tests whether another actor is inside the `daEnKanibo_c` contact band.
+///
+/// The body queries an object through `0x80064740`, compares the horizontal
+/// distance with the left/right facing at `+0x348`, limits it to `216.0`
+/// (or `182.0` when `extended` is non-zero), and requires the height
+/// difference to be below `96.0`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9c520` at `0x80A9C520` (360 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9c520_FUN_80a9c520.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanibo_c` actor.
+/// * `extended` - non-zero shortens the horizontal range from `216.0` to
+///   `182.0`.
+///
+/// # Returns
+/// `1` when the other actor is inside the band, otherwise `0`.
+///
+/// # Side effects
+/// The query helper receives a 76-byte scratch block.
+///
+/// # Safety
+/// The queried object must return a readable actor-shaped pointer.
+///
+/// # Confidence
+/// high - all four comparisons and both side arms are explicit.
+pub unsafe fn fn_80a9c520(actor: usize, extended: u32) -> u32 {
+    let mut scratch = crate::platform::GuestLocal::new( [0u32; 19]);
+    let other = call2(
+        FN_80064740,
+        actor as u32,
+        scratch.as_mut_ptr() as u32,
+    ) as usize;
+    if other != 0 {
+        let dx = read_f32(other + 0xAC) - read_f32(actor + 0xAC);
+        let mut range = read_f32(crate::platform::rel(0x80B2_F158));
+        if extended != 0 {
+            range = read_f32(crate::platform::rel(0x80B2_F158)) - read_f32(crate::platform::rel(0x80B2_F15C));
+        }
+        if (read_f32(other + 0xB0) - read_f32(actor + 0xB0)).abs() < read_f32(crate::platform::rel(0x80B2_F160))
+        {
+            if platform::read_u8(actor + 0x348) == 0 {
+                if dx < 0.0 {
+                    return 1;
+                }
+                if 0.0 < dx && dx.abs() < range {
+                    return 1;
+                }
+            } else {
+                if 0.0 <= dx {
+                    return 1;
+                }
+                if dx < 0.0 && dx.abs() < range {
+                    return 1;
+                }
+            }
+        }
+    }
+    0
+}
+
+/// Flushes the pending `daEnKanibo_c` ground effect.
+///
+/// When `+0x634` is set, the body calls [`fn_80a9c490`] with the stored
+/// `+0x610` point and clears the flag.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9c770` at `0x80A9C770` (72 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9c770_FUN_80a9c770.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `actor` - `daEnKanibo_c` actor.
+/// * `variant` - forwarded to [`fn_80a9c490`].
+///
+/// # Side effects
+/// May emit one effect and clears `+0x634`.
+///
+/// # Safety
+/// Same requirements as [`fn_80a9c490`].
+///
+/// # Confidence
+/// high - the flag test and the clear are explicit.
+pub unsafe fn fn_80a9c770(actor: usize, variant: u32) {
+    if platform::read_u32(actor + 0x634) != 0 {
+        platform::in_frame(crate::platform::rel(0x80A9_C490u32), || fn_80a9c490(actor, (actor + 0x610) as u32, variant));
+        platform::write_u32(actor + 0x634, 0);
+    }
+}
+
+/// Queries the stage surface below a candidate point.
+///
+/// If `0x80070BA0(0)` reports a special case the answer is `1`. Otherwise the
+/// two-float probe `0x80070BF0(x, z, 0)` is evaluated and the body returns
+/// `1` when its low byte is non-zero, `0` otherwise.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9c7c0` at `0x80A9C7C0` (108 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9c7c0_FUN_80a9c7c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `x` - world X of the probe.
+/// * `z` - world Z of the probe.
+/// * `_actor` - receiver passed in `r3`; the body does not read it.
+///
+/// # Returns
+/// `1` for a clear probe, `0` when the probe reports a hit.
+///
+/// # Safety
+/// The two probe helpers must accept promoted-`f32` arguments.
+///
+/// # Confidence
+/// medium - the probe result is reduced to its low byte, and the export loses
+/// the third argument; the bit reduction is preserved verbatim.
+pub unsafe fn fn_80a9c7c0(x: f64, z: f64, _actor: usize) -> u32 {
+    // `fmr f30,f1` / `fmr f31,f2` / `li r3,0`: the first probe also takes x, z.
+    if call3_f64_f64(FN_80070BA0, x, z, 0) == 0 {
+        let probe = call3_f64_f64(FN_80070BF0, x, z, 0);
+        (0u32.wrapping_sub(probe & 0xFF)) >> 31
+    } else {
+        1
+    }
+}
+
+// --- 130c.2 `0x80A9C690` side-selected `wait`/`throw`/`dead` clip binder ----
+
+/// Binds one of the four side-specific clips to the actor's `+0x5C8` holder.
+///
+/// `index` (0..3) selects `wait`, `throw_1`, `throw_2` or `dead` from the
+/// `0x80B52020` left table or the `0x80B52068` right table, chosen by the
+/// `+0x348` side byte. The clip is bound into `+0x5C8` with the matching kind
+/// from `0x80B2F164`, the animation rate is set to `1.0`, and the index is
+/// latched at `+0x63C`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a9c690` at `0x80A9C690` (212 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a9c690_FUN_80a9c690.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `rate`: `f1`, the animation rate passed through to `0x80169F80`.
+/// - `this`: the actor; `+0x348` side, `+0x544` model, `+0x548` holder,
+///   `+0x5C8` animation holder.
+/// - `index`: 0..3 clip slot.
+///
+/// # Side effects
+/// Binds one clip and writes `+0x63C`.
+///
+/// # Safety
+/// `this` and the model holder must be live; `index` must be below 4.
+///
+/// # Confidence
+/// high - both four-entry tables and the four kinds were read from the cited
+/// addresses; the raw `fmr f31,f1` prologue confirms `f1` is the rate.
+pub unsafe fn fn_80a9c690(rate: f32, this: usize, index: usize) {
+    let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
+    if platform::read_u8(this + 0x348) == 0 {
+        clip[0] = call2(
+            0x8023_A0B0,
+            (this + 0x544) as u32,
+            platform::read_u32(crate::platform::rel(0x80B5_2020) + index * 4),
+        );
+    } else {
+        clip[0] = call2(
+            0x8023_A0B0,
+            (this + 0x544) as u32,
+            platform::read_u32(crate::platform::rel(0x80B5_2068) + index * 4),
+        );
+    }
+    call4(
+        0x8016_51F0,
+        (this + 0x5C8) as u32,
+        (this + 0x548) as u32,
+        clip.as_ptr() as usize as u32,
+        platform::read_u32(crate::platform::rel(0x80B2_F164) + index * 4),
+    );
+    w148_call_f_u32x2(
+        0x8016_9F80,
+        rate,
+        (this + 0x548) as u32,
+        (this + 0x5C8) as u32,
+    );
+    w142_set_anim_rate((this + 0x5C8) as u32, read_f32(crate::platform::rel(0x80B2_F134)));
+    platform::write_u32(this + 0x63C, index as u32);
 }

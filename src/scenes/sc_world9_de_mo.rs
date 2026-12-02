@@ -1,4 +1,4 @@
-//! `dScWorld9DeMo_c`: 13 functions.
+//! `dScWorld9DeMo_c`: 21 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -622,4 +622,454 @@ pub unsafe fn fn_807b0780(this: usize, course: u32) {
     if course == 1 {
         abi_call2!(crate::platform::rel(0x807B_06C0), this, course);
     }
+}
+
+
+/// Rebuilds the shared screen display list.
+///
+/// # Original
+/// - Ghidra: `FUN_807af520` at `0x807AF520` (204 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807af520_FUN_807af520.c`
+/// - Raw words: the fixed prologue `0x80163220`, `0x800067B0`, `0x801C4EA0`,
+///   `0x80164E70`, `0x80164EC0`, `0x80164B50(1)`, `0x8006CAE0`,
+///   `0x80164C10(1)`, `0x80164CD0(1)`, `0x80164D60(1)`, `0x80164D50`,
+///   `0x80164E30`, `0x80164E40`; the `lbz 0xAFC(screen)` gate around the two
+///   four-trip `0x80093F10(0, i + 0xB)` / `0x80093F10(0, i + 7)` loops; the
+///   `0x800067C0`, `0x80163170`, `0x80164B90(1)`, `0x80164B50(0)` epilogue.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Runs the NW4R display-list prologue, resets the eight font slots
+/// `0xB..0xE`/`0x7..0xA` when the byte at `0x80429F7C + 0xAFC` is set, and runs
+/// the matching epilogue.
+///
+/// # Safety
+/// The NW4R display list and the global screen object must be initialised.
+///
+/// # Confidence
+/// high - the call order, both loops and the global byte are literal and
+/// byte-for-byte the same sequence as [`fn_807aa310`] minus its trailing
+/// `0x80093F10(0, 2)`.
+pub unsafe fn fn_807af520() {
+    platform::call0(0x8016_3220);
+    platform::call0(0x8000_67B0);
+    platform::call0(0x801C_4EA0);
+    platform::call0(0x8016_4E70);
+    platform::call0(0x8016_4EC0);
+    abi_call1!(0x8016_4B50, 1);
+    platform::call0(0x8006_CAE0);
+    abi_call1!(0x8016_4C10, 1);
+    abi_call1!(0x8016_4CD0, 1);
+    abi_call1!(0x8016_4D60, 1);
+    platform::call0(0x8016_4D50);
+    platform::call0(0x8016_4E30);
+    platform::call0(0x8016_4E40);
+
+    let screen = platform::read_u32(0x8042_9F7C) as usize;
+    if platform::read_u8(screen + 0xAFC) != 0 {
+        for i in 0..4u32 {
+            abi_call2!(0x8009_3F10, 0, i + 0xB);
+        }
+        for i in 0..4u32 {
+            abi_call2!(0x8009_3F10, 0, i + 7);
+        }
+    }
+
+    platform::call0(0x8000_67C0);
+    platform::call0(0x8016_3170);
+    abi_call1!(0x8016_4B90, 1);
+    abi_call1!(0x8016_4B50, 0);
+}
+
+/// Returns `1` when `0x80162A20` reports zero.
+///
+/// # Original
+/// - Ghidra: `FUN_807af940` at `0x807AF940` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807af940_FUN_807af940.c`
+///
+/// # Arguments
+/// * `this` - first argument forwarded in `r3`.
+///
+/// # Returns
+/// `1` when the callee returns `0`, otherwise `0`.
+///
+/// # Side effects
+/// Only the callee's effects.
+///
+/// # Safety
+/// `this` must be valid for `0x80162A20`.
+///
+/// # Confidence
+/// high - the call, `cntlzw` and `rlwinm 27,5,31` implement `value == 0`;
+/// the export's `countLeadingZeros >> 5` agrees.
+pub unsafe fn fn_807af940(this: usize) -> u32 {
+    if abi_call1!(0x8016_2A20, this) == 0 {
+        1
+    } else {
+        0
+    }
+}
+
+
+/// Registers the ten `dScWorld9DeMo_c` state descriptors.
+///
+/// The world-9 demo scene uses the fade-in, world-on-stage, save-window
+/// and save-end states, the save-error state and the next-scene wait. All
+/// use the shared state vtable `0x8081EB8C` and the destructor
+/// [`fn_807b13f0`].
+///
+/// # Original
+/// `FUN_807b0c50`, `0x807B0C50`, 1,952 bytes,
+/// `work/ghidra/rel-d_basesNP/export/807b0c50_FUN_807b0c50.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Builds 10 0x30-byte descriptors from `0x80833A20` through
+/// `0x80833C60` (stride 0x40) and pushes each registry node with
+/// [`fn_80600160`].
+/// The first node is `descriptor - 0x0C` (`0x80833A14`);
+/// the other nodes sit at `descriptor - 0x10`.
+///
+/// # Safety
+/// The REL data and BSS descriptors must be writable; run once during boot.
+///
+/// # Confidence
+/// high - all ten state strings, the parameter blocks and the shared
+/// vtable are explicit.
+pub unsafe fn fn_807b0c50() {
+    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
+    // have no Rust-visible effect and are omitted.
+    register_state_desc(
+        crate::platform::rel(0x8083_3A20),
+        crate::platform::rel(0x8081_E9E0), // dScWorld9DeMo_c::StateID_FadeInEndWait
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E878),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3A14),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3A60),
+        crate::platform::rel(0x8081_EA08), // dScWorld9DeMo_c::StateID_World9OnStageAnimeEndWait
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E89C),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3A50),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3AA0),
+        crate::platform::rel(0x8081_EA40), // dScWorld9DeMo_c::StateID_SaveWindowOpen
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E8C0),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3A90),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3AE0),
+        crate::platform::rel(0x8081_EA68), // dScWorld9DeMo_c::StateID_SaveButtonSelect
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E8E4),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3AD0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3B20),
+        crate::platform::rel(0x8081_EA94), // dScWorld9DeMo_c::StateID_SaveWindowClose
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E908),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3B10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3B60),
+        crate::platform::rel(0x8081_EAC0), // dScWorld9DeMo_c::StateID_NowSave
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E92C),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3B50),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3BA0),
+        crate::platform::rel(0x8081_EAE4), // dScWorld9DeMo_c::StateID_SaveEndWindowOnStage
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E950),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3B90),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3BE0),
+        crate::platform::rel(0x8081_EB14), // dScWorld9DeMo_c::StateID_SaveEndAnimeWait
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E974),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3BD0),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3C20),
+        crate::platform::rel(0x8081_EB40), // dScWorld9DeMo_c::StateID_SaveError
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E998),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3C10),
+    );
+    register_state_desc(
+        crate::platform::rel(0x8083_3C60),
+        crate::platform::rel(0x8081_EB64), // dScWorld9DeMo_c::StateID_NextSceneWait
+        crate::platform::rel(0x8081_EB8C),
+        crate::platform::rel(0x8081_E9BC),
+        crate::platform::rel(0x807B_13F0),
+        crate::platform::rel(0x8083_3C50),
+    );
+}
+
+/// Destroys one registered `dScWorld9DeMo_c` state object.
+///
+/// # Original
+/// `FUN_807b13f0`, `0x807B13F0`, 88 bytes,
+/// `work/ghidra/rel-d_basesNP/export/807b13f0_FUN_807b13f0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `state` - registered state descriptor, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `state` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F800(state, 0)` and, when `free > 0`, `0x802B9280(state)`.
+///
+/// # Safety
+/// `state` must be null or a live descriptor.
+///
+/// # Confidence
+/// high - standard registered-state destructor shape.
+pub unsafe fn fn_807b13f0(state: usize, free: i32) -> usize {
+    if state != 0 {
+        abi_call2!(0x8015_F800, state, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, state);
+        }
+    }
+    state
+}
+
+/// Initialises one pane's two rectangles and the `+0x198` scale block.
+///
+/// Reads the screen width/height from `[0x8042A480]` (`+6`/`+4`), builds the
+/// rect at `+0xD4` and the second rect at `+0x1BC` through `0x802BF420` /
+/// `0x802BFFF0`, publishes the `6000.0`/`1.0` block at `+0x198..+0x1B8` and
+/// binds the record returned by `0x80164B20(1)`.
+///
+/// # Original
+/// - Ghidra: `FUN_807b08b0` at `0x807B08B0` (460 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b08b0_FUN_807b08b0.c`
+///
+/// # Arguments
+/// * `this` - pane object; rect A `+0xD4`, record block `+0x134`, scale block
+///   `+0x198`, rect B `+0x1BC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes both rectangles and the nine-word block, and calls the two virtual
+/// slots `+0xD4[0x28]` and `+0x134[0x14]`.
+///
+/// # Safety
+/// `this` and `[0x8042A480]` must be live; `0x802DCC4C` is the compiler's
+/// float-to-int helper used by the height branch.
+///
+/// # Confidence
+/// medium - the dimensions, both rect calls, the nine stores and both virtual
+/// slots are literal; `0x800B54B0`'s result is only tested for non-zero.
+pub unsafe fn fn_807b08b0(this: usize) {
+    let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]`
+    record[0] = abi_call1!(0x8016_4B20, 1);
+
+    let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
+    let width = platform::read_u16(screen + 6) as f32;
+    let mut height = platform::read_u16(screen + 4) as f32;
+    if call0_ret(0x800B_54B0) as u8 != 0 {
+        // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
+        // result is converted back through the `0x43300000` pair.
+        height = call_f32_i32(
+            0x802D_CC4C,
+            height * platform::read_f32(0x8042_8750),
+        ) as u32 as f32;
+    }
+
+    call_f32x4_u32(0x802B_F420, width, 0.0, 0.0, height, (this + 0xD4) as u32);
+    call_f32x4_u32(
+        0x802B_FFF0,
+        0.0,
+        0.0,
+        height,
+        width,
+        (this + 0x1BC) as u32,
+    );
+
+    let zero = platform::read_f32(crate::platform::rel(0x807D_07C0));
+    platform::write_f32(this + 0x198, zero);
+    platform::write_f32(this + 0x19C, zero);
+    platform::write_u32(this + 0x1A0, platform::read_u32(crate::platform::rel(0x807D_07D4)));
+    platform::write_f32(this + 0x1A4, zero);
+    platform::write_f32(this + 0x1A8, zero);
+    platform::write_f32(this + 0x1AC, zero);
+    platform::write_f32(this + 0x1B0, zero);
+    platform::write_f32(this + 0x1B4, platform::read_f32(crate::platform::rel(0x807D_07C8)));
+    platform::write_f32(this + 0x1B8, zero);
+
+    abi_call2!(0x802C_0150, this + 0x1BC, record.as_mut_ptr());
+    let vtable = platform::read_u32(this + 0xD4) as usize;
+    abi_call2!(ptr_at(vtable + 0x28), this + 0xD4, record.as_mut_ptr());
+    let vtable = platform::read_u32(this + 0x134) as usize;
+    abi_call1!(ptr_at(vtable + 0x14), this + 0x134);
+    abi_call2!(0x802B_E880, this + 0x134, record.as_mut_ptr());
+}
+
+/// Forwards `r4` to `0x801648B0`, ignoring `r3`.
+///
+/// # Original
+/// - Ghidra: `FUN_807b08a0` at `0x807B08A0` (8 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b08a0_FUN_807b08a0.c`
+///
+/// # Arguments
+/// * `_this` - ignored first argument.
+/// * `value` - copied into `r3` by `mr r3,r4`.
+///
+/// # Returns
+/// The callee's return value.
+///
+/// # Side effects
+/// The callee's effects.
+///
+/// # Safety
+/// `value` must be valid for `0x801648B0`.
+///
+/// # Confidence
+/// high - `mr r3,r4` and the tail `b` are literal; this is one of seven
+/// identical forwarders.
+pub unsafe fn fn_807b08a0(_this: usize, value: u32) -> u32 {
+    abi_call1!(0x8016_48B0, value)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807b0bf0` at `0x807B0BF0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b0bf0_FUN_807b0bf0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0x18`.
+///
+/// # Original
+/// - Ghidra: `FUN_807b0bf0` at `0x807B0BF0` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b0bf0_FUN_807b0bf0.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0x18` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0x18` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807b0bf0(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0x18)
+}
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_807b0c20` at `0x807B0C20` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b0c20_FUN_807b0c20.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+
+/// Forwards both register arguments to the interface embedded at
+/// `interface + 0xC`.
+///
+/// # Original
+/// - Ghidra: `FUN_807b0c20` at `0x807B0C20` (48 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b0c20_FUN_807b0c20.c`
+///
+/// # Arguments
+/// * `interface` - object whose `+0xC` descriptor is read.
+/// * `object` - receiver forwarded in `r4`.
+///
+/// # Returns
+/// The dispatched method's `r3`.
+///
+/// # Side effects
+/// Tail-calls the interface method once.
+///
+/// # Safety
+/// `interface + 0xC` must hold a valid descriptor.
+///
+/// # Confidence
+/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
+/// body; the callee is the shipped `0x802DCBFC` dispatcher.
+pub unsafe fn fn_807b0c20(interface: usize, object: u32) -> u32 {
+    interface_call(interface, object, 0xC)
 }

@@ -1,4 +1,4 @@
-//! `daFooBall_c`: 11 functions.
+//! `daFooBall_c`: 17 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -557,4 +557,265 @@ pub unsafe fn fn_806899e0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80689a10(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Loads the `pakkun_water` model and its `ball` pane.
+///
+/// # Original
+/// `FUN_80688290`, `0x80688290`, 172 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80688290_FUN_80688290.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - owner actor; the resource accessor is at `+0x524`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Loads `s_pakkun_water_807ee5bc` from `s_g3d_pakkun_water_brres_807ee5a4`,
+/// stores the container at `+0x540`, binds
+/// `s_pakkun_water_ball_807ee5cc` at `+0x544`, and finalises it through
+/// `0x80064BD0`.
+///
+/// # Safety
+/// `actor` must be a live actor and the resource manager must be initialised.
+///
+/// # Confidence
+/// high - all three strings and the binding call are explicit.
+pub unsafe fn fn_80688290(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x524,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807E_E5BCu32),
+        crate::platform::rel(0x807E_E5A4u32)
+    );
+    platform::write_u32(actor + 0x540, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x807E_E5CCu32));
+    let mut binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_A3A0,
+        actor + 0x544,
+        binding.as_mut_ptr() as u32,
+        actor + 0x524,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BD0, actor + 0x544);
+    abi_call1!(0x8006_90E0, actor + 0x524);
+}
+
+/// Rebuilds the `+0x544` model transform from the actor position and angles.
+///
+/// # Original
+/// - Ghidra: `FUN_80688610` at `0x80688610` (220 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80688610_FUN_80688610.c`
+///
+/// # Arguments
+/// * `actor` - live actor; position `+0xAC..+0xB4`, angles `+0x100..+0x104`,
+///   matrix `+0x7C`, local transform `+0xDC`, model context `+0x544`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// `0x80064AF0` converts the angle triple into the unit vectors the matrix
+/// builder consumes, `0x801C0BD0` writes the translation, the three
+/// `0x8016Exxx` setters write the Euler angles, and the `+0x544` context is
+/// bound to the finished matrix.
+///
+/// # Safety
+/// `actor` must be live and `+0x544` must hold an initialised model context.
+///
+/// # Confidence
+/// high - every call, offset and constant is literal; the `(double)` casts are
+/// Ghidra's rendering of single-precision arguments.
+pub unsafe fn fn_80688610(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (actor + 0x7C) as u32,
+    );
+
+    // observed: each setter receives a pointer to one halfword copy.
+    let mut angle_b = crate::platform::GuestLocal::new( [angles[1]]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_b.as_mut_ptr() as u32);
+    let mut angle_a = crate::platform::GuestLocal::new( [angles[0]]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_a.as_mut_ptr() as u32);
+    let mut angle_c = crate::platform::GuestLocal::new( [angles[2]]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_c.as_mut_ptr() as u32);
+
+    abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x544, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x544, 0);
+}
+
+/// Releases a heap object, freeing it only when asked.
+///
+/// # Original
+/// - Ghidra: `FUN_80688820` at `0x80688820` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80688820_FUN_80688820.c`
+///
+/// # Arguments
+/// * `object` - object to release; may be null.
+/// * `free` - when positive, the storage returns to the heap.
+///
+/// # Returns
+/// The same `object` pointer.
+///
+/// # Side effects
+/// Calls the main.dol deallocator `0x802B9280` with `object` in `r3` (the C
+/// prints the call without arguments because it has no prototype).
+///
+/// # Safety
+/// `object` must be a live heap block of this family.
+///
+/// # Confidence
+/// high - both guards, the call and the returned pointer are literal.
+pub unsafe fn fn_80688820(object: usize, free: i32) -> usize {
+    if object != 0 && free > 0 {
+        abi_call1!(0x802B_9280, object);
+    }
+    object
+}
+
+/// Forwards three arguments to `0x80095C80` unless the mode test is non-zero.
+///
+/// # Original
+/// - Ghidra: `FUN_80688860` at `0x80688860` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80688860_FUN_80688860.c`
+///
+/// # Arguments
+/// * `a`, `b`, `c` - the three words the C forwards unchanged.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls the no-argument predicate `0x800964A0`; only when it returns zero does
+/// the three-argument `0x80095C80` run.
+///
+/// # Safety
+/// The forwarded words must be valid for `0x80095C80`.
+///
+/// # Confidence
+/// medium - the guard and the forwarding are literal, but both callees are
+/// unprototyped, so the meaning of the three arguments stays `// unknown:`.
+pub unsafe fn fn_80688860(a: u32, b: u32, c: u32) {
+    // r3..r5 pass through; the original sets r6 = 1 (0x80688868).
+    if platform::call4(0x8009_64A0, a, b, c, 1) == 0 {
+        abi_call3!(0x8009_5C80, a, b, c);
+    }
+}
+
+/// Steps one field toward its target and clamps on arrival.
+///
+/// # Original
+/// - Ghidra: `FUN_806888c0` at `0x806888C0` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806888c0_FUN_806888c0.c`
+///
+/// # Arguments
+/// * `actor` - live actor; current value `+0xEC`, target `+0xF8`, step `+0x560`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Moves `+0xEC` toward `+0xF8` by `+0x560` and snaps it to the target once it
+/// would cross. `+0x560` is the positive step; the C compares it directly, so
+/// it is written as a signed `f32`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the two branches and the three stores are literal.
+pub unsafe fn fn_806888c0(actor: usize) {
+    let mut current = platform::read_f32(actor + 0xEC);
+    let target = platform::read_f32(actor + 0xF8);
+    let step = platform::read_f32(actor + 0x560);
+
+    if target < current {
+        current -= step;
+        platform::write_f32(actor + 0xEC, current);
+        if target < current {
+            return;
+        }
+        platform::write_f32(actor + 0xEC, target);
+        return;
+    }
+    if target <= current {
+        return;
+    }
+    current += step;
+    platform::write_f32(actor + 0xEC, current);
+    if current < target {
+        return;
+    }
+    platform::write_f32(actor + 0xEC, target);
+}
+
+/// Copies the first position component of the object behind `+0x570`.
+///
+/// # Original
+/// - Ghidra: `FUN_80688920` at `0x80688920` (76 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80688920_FUN_80688920.c`
+///
+/// # Arguments
+/// * `actor` - live actor; handle `+0x570`, position `+0xAC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Resolves the handle through `0x80162D00` and, when the target is live and its
+/// `+0x390` marker byte is zero, copies the target's `+0xAC` word into `+0xAC`.
+///
+/// # Safety
+/// `actor` must be live; the handle may be stale, which the resolver tolerates.
+///
+/// # Confidence
+/// high - the guard, the resolution and the single-word copy are literal.
+pub unsafe fn fn_80688920(actor: usize) {
+    let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x570)) as usize;
+    if target != 0 && platform::read_u8(target + 0x390) == 0 {
+        platform::write_u32(actor + 0xAC, platform::read_u32(target + 0xAC));
+    }
 }

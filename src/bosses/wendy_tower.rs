@@ -1,4 +1,4 @@
-//! `daEnBossWendy_c`: 19 functions.
+//! `daEnBossWendy_c`: 20 functions.
 //!
 //! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1019,4 +1019,106 @@ pub unsafe fn fn_80c4a920() -> u32 {
 /// high - the export body is one constant return.
 pub unsafe fn fn_80c4a930() -> u32 {
     0x8037_7A04
+}
+
+
+/// Registers Wendy's 17 `daEnBossWendy_c` states.
+///
+/// # Original
+/// Synthetic base `0x80C00000`; this address is not a runtime address.
+/// `FUN_80c4e010`, address `0x80C4E010`, size 3,880 bytes,
+/// `work/ghidra/rel-d_en_bossNP/export/80c4e010_FUN_80c4e010.c`.
+/// - Removed: the modelled `_savegpr_25` prologue call (`0x802DCD6C`) and the
+///   `_restgpr_25` epilogue call (`0x802DCDB8`); the body has no incoming
+///   register read and no return value.
+///
+/// # Side effects
+/// Writes eight table words and fifteen state-id words, runs the guarded table
+/// initialization keyed by `0x80C71100`, then registers seventeen 0x34-byte
+/// states with vtable `0x80C6B8AC`, runner `0x80C4EFA0` and the
+/// `0x80C4F0xx`/`0x80C4A9xx` factories.
+///
+/// # Safety
+/// The table, state, descriptor and node ranges must be writable.
+///
+/// # Confidence
+/// high - seventeen complete blocks plus exact table data.
+pub unsafe fn fn_80c4e010() {
+    // observed: eight static table words written before registration; role unknown.
+    platform::write_u32(crate::platform::rel(0x80C6A75C), platform::read_u32(crate::platform::rel(0x80C58F74usize)));
+    platform::write_u32(crate::platform::rel(0x80C6A760), platform::read_u32(crate::platform::rel(0x80C58FE8usize)));
+    platform::write_u32(crate::platform::rel(0x80C6A764), platform::read_u32(crate::platform::rel(0x80C58F74usize)));
+    platform::write_u32(crate::platform::rel(0x80C6A768), platform::read_u32(crate::platform::rel(0x80C58FF0usize)));
+    platform::write_u32(crate::platform::rel(0x80C6A76C), platform::read_u32(crate::platform::rel(0x80C58F74usize)));
+    platform::write_u32(crate::platform::rel(0x80C6A770), platform::read_u32(crate::platform::rel(0x80C59060usize)));
+    platform::write_u32(crate::platform::rel(0x80C6A774), platform::read_u32(crate::platform::rel(0x80C58F74usize)));
+    platform::write_u32(crate::platform::rel(0x80C6A778), platform::read_u32(crate::platform::rel(0x80C59064usize)));
+
+    // observed: fifteen state-id words; 0x449 repeats as a separator value.
+    platform::write_u32(crate::platform::rel(0x80C6AA30), 0x48B);
+    platform::write_u32(crate::platform::rel(0x80C6AA38), 0x48C);
+    platform::write_u32(crate::platform::rel(0x80C6AA40), 0x48D);
+    platform::write_u32(crate::platform::rel(0x80C6AA48), 0x48E);
+    platform::write_u32(crate::platform::rel(0x80C6AA50), 0x449);
+    platform::write_u32(crate::platform::rel(0x80C6AA58), 0x48F);
+    platform::write_u32(crate::platform::rel(0x80C6AA60), 0x484);
+    platform::write_u32(crate::platform::rel(0x80C6AA68), 0x485);
+    platform::write_u32(crate::platform::rel(0x80C6AA70), 0x486);
+    platform::write_u32(crate::platform::rel(0x80C6AA78), 0x487);
+    platform::write_u32(crate::platform::rel(0x80C6AA80), 0x449);
+    platform::write_u32(crate::platform::rel(0x80C6AA88), 0x488);
+    platform::write_u32(crate::platform::rel(0x80C6AA90), 0x489);
+    platform::write_u32(crate::platform::rel(0x80C6AA98), 0x449);
+    platform::write_u32(crate::platform::rel(0x80C6AAA0), 0x449);
+
+    // observed: one-time table initialization guarded by 0x80C71100.
+    if platform::read_u8(crate::platform::rel(0x80C71100)) == 0 {
+        platform::write_u32(crate::platform::rel(0x80C6AB00), platform::read_u32(crate::platform::rel(0x80C58F78usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB04), platform::read_u32(crate::platform::rel(0x80C59068usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB08), platform::read_u32(crate::platform::rel(0x80C58FA0usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB0C), platform::read_u32(crate::platform::rel(0x80C59068usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB10), platform::read_u32(crate::platform::rel(0x80C58F78usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB14), platform::read_u32(crate::platform::rel(0x80C59008usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB18), platform::read_u32(crate::platform::rel(0x80C59008usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB1C), platform::read_u32(crate::platform::rel(0x80C59008usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB20), platform::read_u32(crate::platform::rel(0x80C58F78usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB24), platform::read_u32(crate::platform::rel(0x80C58F78usize)));
+        platform::write_u32(crate::platform::rel(0x80C6AB28), platform::read_u32(crate::platform::rel(0x80C58F7Cusize)));
+        platform::write_u8(crate::platform::rel(0x80C71100), 1);
+    }
+
+    // observed: s__daEnBossWendy_c__StateID_DieFum_80c6b623 + 1
+    register_state(crate::platform::rel(0x80C70CCC), crate::platform::rel(0x80C6B3C0), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F0B0), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70CC0), crate::platform::rel(0x80C6B624));
+    // observed: s_daEnBossWendy_c__StateID_ShellOu_80c6b648
+    register_state(crate::platform::rel(0x80C70D0C), crate::platform::rel(0x80C6B3E4), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F0A0), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70D00), crate::platform::rel(0x80C6B648));
+    // observed: s_daEnBossWendy_c__StateID_Attack_80c6b670
+    register_state(crate::platform::rel(0x80C70D4C), crate::platform::rel(0x80C6B408), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F090), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70D40), crate::platform::rel(0x80C6B670));
+    // observed: s_daEnBossWendy_c__StateID_Jump_80c6b690
+    register_state(crate::platform::rel(0x80C70D8C), crate::platform::rel(0x80C6B42C), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F080), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70D80), crate::platform::rel(0x80C6B690));
+    // observed: s_daEnBossWendy_c__StateID_BigJump_80c6b6b0
+    register_state(crate::platform::rel(0x80C70DCC), crate::platform::rel(0x80C6B450), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F070), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70DC0), crate::platform::rel(0x80C6B6B0));
+    // observed: s_daEnBossWendy_c__StateID_DemoAwa_80c6b6d4
+    register_state(crate::platform::rel(0x80C70E0C), crate::platform::rel(0x80C6B474), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F060), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70E00), crate::platform::rel(0x80C6B6D4));
+    // observed: s_daEnBossWendy_c__StateID_DemoAwa_80c6b6f8
+    register_state(crate::platform::rel(0x80C70E4C), crate::platform::rel(0x80C6B498), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F050), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70E40), crate::platform::rel(0x80C6B6F8));
+    // observed: s_daEnBossWendy_c__StateID_DemoIka_80c6b720
+    register_state(crate::platform::rel(0x80C70E8C), crate::platform::rel(0x80C6B4BC), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F040), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70E80), crate::platform::rel(0x80C6B720));
+    // observed: s_daEnBossWendy_c__StateID_DemoIka_80c6b748
+    register_state(crate::platform::rel(0x80C70ECC), crate::platform::rel(0x80C6B4E0), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F030), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70EC0), crate::platform::rel(0x80C6B748));
+    // observed: s_daEnBossWendy_c__StateID_DemoFal_80c6b770
+    register_state(crate::platform::rel(0x80C70F0C), crate::platform::rel(0x80C6B504), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4A8F0), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70F00), crate::platform::rel(0x80C6B770));
+    // observed: s_daEnBossWendy_c__StateID_DemoFal_80c6b794
+    register_state(crate::platform::rel(0x80C70F4C), crate::platform::rel(0x80C6B528), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4A900), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70F40), crate::platform::rel(0x80C6B794));
+    // observed: s_daEnBossWendy_c__StateID_DemoEsc_80c6b7b8
+    register_state(crate::platform::rel(0x80C70F8C), crate::platform::rel(0x80C6B54C), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F020), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70F80), crate::platform::rel(0x80C6B7B8));
+    // observed: s_daEnBossWendy_c__StateID_DemoEsc_80c6b7e0
+    register_state(crate::platform::rel(0x80C70FCC), crate::platform::rel(0x80C6B570), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4A910), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C70FC0), crate::platform::rel(0x80C6B7E0));
+    // observed: s_daEnBossWendy_c__StateID_DemoEsc_80c6b80c
+    register_state(crate::platform::rel(0x80C7100C), crate::platform::rel(0x80C6B594), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4A920), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C71000), crate::platform::rel(0x80C6B80C));
+    // observed: s_daEnBossWendy_c__StateID_ShellAt_80c6b838
+    register_state(crate::platform::rel(0x80C7104C), crate::platform::rel(0x80C6B5B8), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F010), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C71040), crate::platform::rel(0x80C6B838));
+    // observed: s_daEnBossWendy_c__StateID_ShellAt_80c6b860
+    register_state(crate::platform::rel(0x80C7108C), crate::platform::rel(0x80C6B5DC), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4F000), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C71080), crate::platform::rel(0x80C6B860));
+    // observed: s_daEnBossWendy_c__StateID_ShellAt_80c6b884
+    register_state(crate::platform::rel(0x80C710CC), crate::platform::rel(0x80C6B600), crate::platform::rel(0x80C6B8AC), crate::platform::rel(0x80C4A930), crate::platform::rel(0x80C4EFA0), crate::platform::rel(0x80C710C0), crate::platform::rel(0x80C6B884));
 }

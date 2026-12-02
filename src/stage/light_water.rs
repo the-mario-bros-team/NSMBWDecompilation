@@ -1,4 +1,4 @@
-//! `daLightWater_c`: 5 functions.
+//! `daLightWater_c`: 8 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -221,4 +221,230 @@ pub unsafe fn fn_8073b560(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8073b590(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Loads `g3d/shinkai_light.brres` with model, torch clip and effect pane.
+///
+/// # Original
+/// `FUN_8073B020`, `0x8073B020`, 400 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8073b020_FUN_8073b020.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - deep-sea light object; accessor `+0x3D0`, resource `+0x3EC`,
+///   model `+0x3F0`, effect pane `+0x430`, torch clip `+0x45C`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens the six-argument accessor `0x8016A7F0`, binds `shinkai_light` at
+/// priority `0x32C`, looks up a `shinkai_light` clip with `0x8023A190` and
+/// attaches it to the model, starts it, creates the `shinkai_light` effect
+/// pane with `0x8023A270`, applies the time at `0x807CDCB0`, and closes the
+/// accessor with `0x8016A8E0`.
+///
+/// # Safety
+/// `actor` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - both pane names, the virtual slot and all three animation calls are
+/// explicit.
+pub unsafe fn fn_8073b020(actor: usize) {
+    abi_call6!(
+        0x8016_A7F0,
+        actor + 0x3D0,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20,
+        0
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_E748u32),
+        crate::platform::rel(0x8080_E730u32)
+    );
+    platform::write_u32(actor + 0x3EC, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
+    let mut model_binding = crate::platform::GuestLocal::at_frame(0x18, [model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x3F0,
+        model_binding.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x32C,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+
+    // unknown: 0x8023A190 looks up a clip for the named pane.
+    let torch = abi_call2!(0x8023_A190, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
+    let mut torch_model = crate::platform::GuestLocal::at_frame(0x14, [model]);
+    let mut torch_value = crate::platform::GuestLocal::at_frame(0x10, [torch]);
+    abi_call6!(
+        0x8016_5C30,
+        actor + 0x45C,
+        torch_model.as_mut_ptr() as u32,
+        torch_value.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0,
+        1
+    );
+    vmethod1(actor + 0x3F0, 0x18, (actor + 0x45C) as u32);
+    abi_call3!(0x8016_6340, actor + 0x45C, 0, 0);
+    call_f32_u32x2(
+        0x8016_6310,
+        platform::read_f32(crate::platform::rel(0x807C_DCB0)),
+        (actor + 0x45C) as u32,
+        0,
+    );
+
+    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
+    // The clip goes to the frame slot `r1+8` only (`stw r3,0x8(r1)`); `+0x430`
+    // is the object 0x80167420 builds.
+    let mut clip_model = crate::platform::GuestLocal::at_frame(0xC, [model]);
+    let mut clip_value = crate::platform::GuestLocal::at_frame(8, [clip]);
+    abi_call6!(
+        0x8016_7420,
+        actor + 0x430,
+        clip_model.as_mut_ptr() as u32,
+        clip_value.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0,
+        1
+    );
+    let mut clip_slot = crate::platform::GuestLocal::at_frame(0x1C, [clip]);
+    abi_call5!(
+        0x8016_7800,
+        actor + 0x430,
+        actor + 0x3F0,
+        clip_slot.as_mut_ptr() as u32,
+        0,
+        0
+    );
+    call_f32_u32x2(
+        0x8016_9F80,
+        platform::read_f32(crate::platform::rel(0x807C_DCB0)),
+        (actor + 0x3F0) as u32,
+        (actor + 0x430) as u32,
+    );
+    abi_call1!(0x8016_A8E0, actor + 0x3D0);
+}
+
+/// Copies the actor position into a `+0x4A8` vector and notifies the `+0x4A4`
+/// sub-object.
+///
+/// Stores `(x, y + 8.0, z, 266.0)` from `+0xAC..+0xB4` into `+0x4A8..+0x4B4`,
+/// then dispatches virtual slot `+0xC` of the embedded object at `+0x4A4`
+/// (`lwzu r12,0x4A4(r3)` makes the receiver `this+0x4A4`).
+///
+/// # Original
+/// - Ghidra: `FUN_8073b1b0` at `0x8073_B1B0` (104 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8073b1b0_FUN_8073b1b0.c`
+///
+/// # Arguments
+/// * `this` - object with position `+0xAC..+0xB4` and sub-object `+0x4A4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x4A8..+0x4B4` and calls `*(*(this+0x4A4) + 0xC)(this+0x4A4)`.
+///
+/// # Safety
+/// `this` must be live and `this+0x4A4` must hold a valid vtable with a `+0xC`
+/// slot.
+///
+/// # Confidence
+/// medium - the four stores and the `lwzu` receiver are literal (`8.0` at
+/// `0x807C_DCAC`, `266.0` at `0x807C_DCB4`). The three additional stack stores
+/// at `r1+8..r1+0x10` are the EABI 12-byte by-value position copy that the
+/// callee reads from the outgoing parameter area; Ghidra renders the dispatch
+/// without arguments and no existing helper passes an aggregate by value, so the
+/// call is modelled receiver-only, like the other `lwzu` wrappers.
+pub unsafe fn fn_8073b1b0(this: usize) {
+    let x = platform::read_f32(this + 0xAC);
+    let y = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_DCAC));
+    let z = platform::read_f32(this + 0xB4);
+
+    platform::write_f32(this + 0x4A8, x);
+    platform::write_f32(this + 0x4AC, y);
+    platform::write_f32(this + 0x4B0, z);
+    platform::write_f32(this + 0x4B4, platform::read_f32(crate::platform::rel(0x807C_DCB4)));
+
+    vmethod0(this + 0x4A4, 0x0C);
+}
+
+/// Rebuilds the actor transform raised by `8.0` and refreshes the `+0x4A4`
+/// interface.
+///
+/// Copies the position `+0xAC..+0xB4` (with `y += 8.0`, constant `0x807CDCAC`)
+/// and the three signed rotation halfwords `+0x100`, `+0x102`, `+0x104`, lets
+/// `0x80064AF0` adjust the pair, builds the `+0x7C` matrix with `0x801C0BD0`,
+/// installs yaw `+0x102`, then pitch `+0x100` and roll `+0x104`, binds the
+/// matrix and the `+0xDC` transform to the model `+0x3F0`, and finally calls
+/// virtual slot `+0x10` on the `+0x4A4` interface.
+///
+/// # Original
+/// - Ghidra: `FUN_8073af20` at `0x8073AF20` (256 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8073af20_FUN_8073af20.c`
+///
+/// # Arguments
+/// * `this` - live actor with an initialised `+0x3F0` model.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rewrites the `+0x7C` matrix from the stack copies, applies the parent
+/// transform and draw flag, and runs the `+0x4A4` virtual.
+///
+/// # Safety
+/// `this`, its `+0x3F0` model and its `+0x4A4` vtable must be live.
+///
+/// # Confidence
+/// high - the stack slots are the lost by-pointer position/angle pair of
+/// `0x80064AF0`; the three angle setters and the `+0x10` virtual are literal,
+/// and `0x807CDCAC` is `8.0`.
+pub unsafe fn fn_8073af20(this: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(this + 0xAC),
+        platform::read_f32(this + 0xB0) + 8.0, // 0x807CDCAC
+        platform::read_f32(this + 0xB4),
+    ]);
+    let mut rotation = crate::platform::GuestLocal::new( [
+        platform::read_u16(this + 0x100),
+        platform::read_u16(this + 0x102),
+        platform::read_u16(this + 0x104),
+    ]);
+
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        rotation.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (this + 0x7C) as u32,
+    );
+    abi_call2!(0x8016_EDD0, (this + 0x7C) as u32, rotation.as_ptr().add(1) as u32);
+    abi_call2!(0x8016_ECB0, (this + 0x7C) as u32, rotation.as_ptr() as u32);
+    abi_call2!(0x8016_EEF0, (this + 0x7C) as u32, rotation.as_ptr().add(2) as u32);
+    abi_call2!(0x8016_A170, (this + 0x3F0) as u32, (this + 0x7C) as u32);
+    abi_call2!(0x8016_A150, (this + 0x3F0) as u32, (this + 0xDC) as u32);
+    abi_call2!(0x8016_A1A0, (this + 0x3F0) as u32, 0);
+    vmethod0(this + 0x4A4, 0x10);
 }

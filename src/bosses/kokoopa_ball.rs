@@ -1,4 +1,4 @@
-//! `daKokoopaBall_c`: 7 functions.
+//! `daKokoopaBall_c`: 24 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -414,4 +414,800 @@ pub unsafe fn fn_806b6d80(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806b6db0(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Resets the unnamed actor's transform records and rebuilds its layout.
+///
+/// Clears the nine words at `+0x5BC..+0x5DC`, converts the three values
+/// returned by virtual `+0x288` into fixed-point words (`<< 12`, `* -0x1000`,
+/// `<< 12`), and hands the three blocks to `0x8006D090`.
+///
+/// # Original
+/// `FUN_806b53f0`, `0x806b53f0`, 220 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806b53f0_FUN_806b53f0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live object whose vtable at `+0x60` exposes slot `+0x288`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x5BC`, `+0x5C0`, `+0x5C4`, `+0x5C8`, `+0x5CC`, `+0x5D0`,
+/// `+0x5D4`, `+0x5D8` and `+0x5DC`; calls `0x8006D090` with three of the
+/// cleared blocks and the actor's `+0x1EC` block.
+///
+/// # Safety
+/// `actor` must be live and its vtable must provide `+0x288` returning a
+/// `float`; `0x8006D090` must accept the five pointers.
+///
+/// # Confidence
+/// high - three identical virtual calls and every store are explicit; only the
+/// meaning of the returned value is `// unknown:`.
+pub unsafe fn fn_806b53f0(actor: usize) {
+    platform::write_u32(actor + 0x5BC, 0);
+    platform::write_u32(actor + 0x5C0, 0);
+
+    // observed: the first C call prints no arguments, but the same slot is
+    // called with `param_1` twice below; `this` stays in `r3`.
+    let first = actor_method0_f32(actor, 0x288);
+
+    platform::write_u32(actor + 0x5C8, 0);
+    platform::write_u32(actor + 0x5CC, 0);
+    platform::write_u32(actor + 0x5C4, (first as i32).wrapping_shl(12) as u32);
+
+    let second = actor_method0_f32(actor, 0x288);
+    platform::write_u32(actor + 0x5D4, 0);
+    platform::write_u32(actor + 0x5D0, (second as i32).wrapping_mul(-0x1000) as u32);
+
+    let third = actor_method0_f32(actor, 0x288);
+    platform::write_u32(actor + 0x5DC, 0);
+    platform::write_u32(actor + 0x5D8, (third as i32).wrapping_shl(12) as u32);
+
+    abi_call5!(
+        0x8006_D090,
+        actor + 0x1EC,
+        actor,
+        actor + 0x5C8,
+        actor + 0x5BC,
+        actor + 0x5D4
+    );
+}
+
+/// Refreshes the sub-interface at `+0x544` while the flag at `+0x6D0` is set.
+///
+/// # Original
+/// `FUN_806b58e0`, `0x806b58e0`, 60 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806b58e0_FUN_806b58e0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live object; flag `+0x6D0`, interface `+0x544`.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// When `+0x6D0` is non-zero, calls virtual `+0x14` on the interface object at
+/// `+0x544`.
+///
+/// # Safety
+/// `actor` must be live and `+0x544` must hold a valid interface vtable.
+///
+/// # Confidence
+/// high - the flag test and the single virtual call are explicit.
+pub unsafe fn fn_806b58e0(actor: usize) -> u32 {
+    if platform::read_u32(actor + 0x6D0) != 0 {
+        vmethod0(actor + 0x544, 0x14);
+    }
+    1
+}
+
+/// Copies a nine-word palette block and the source actor's variant byte.
+///
+/// # Original
+/// `FUN_806b59a0`, `0x806b59a0`, 212 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806b59a0_FUN_806b59a0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live object; palette at `+0x414..+0x432`.
+/// * `source` - optional source object whose virtual `+0x6C` returns a pointer
+///   to a byte; `0` keeps the default `0xFF` variant.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x432`, `+0x414..+0x42C`, `+0x430` and `+0x431`.
+///
+/// # Safety
+/// `source`, when non-zero, must be live with the same vtable shape.
+///
+/// # Confidence
+/// high - every constant word is explicit; the palette meaning is `// unknown:`.
+pub unsafe fn fn_806b59a0(actor: usize, source: usize) {
+    let mut variant = 0xFFu8;
+    if source != 0 {
+        let vtable = platform::read_u32(source + 0x60) as usize;
+        let function = platform::read_u32(vtable + 0x6C) as usize;
+        let byte_ptr = abi_call1!(function, source) as usize;
+        variant = platform::read_u8(byte_ptr);
+    }
+
+    platform::write_u8(actor + 0x432, 1);
+    platform::write_u32(actor + 0x414, platform::read_u32(crate::platform::rel(0x807C_AAE0)));
+    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(0x807C_AAE4)));
+    platform::write_u32(actor + 0x41C, platform::read_u32(crate::platform::rel(0x807C_AAE8)));
+    platform::write_u32(actor + 0x420, platform::read_u32(crate::platform::rel(0x807C_AAEC)));
+    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(0x807C_AAF0)));
+    platform::write_u32(actor + 0x428, platform::read_u32(crate::platform::rel(0x807C_AAF4)));
+    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(0x807C_AAF8)));
+    platform::write_u8(
+        actor + 0x430,
+        (platform::read_u32(crate::platform::rel(0x807C_AAFC)) >> 24) as u8,
+    );
+    platform::write_u8(actor + 0x431, variant);
+}
+
+/// Sets the actor's starting angles from the local player's variant table.
+///
+/// The byte at `+0x348` indexes two `main.dol` tables at `0x8042C1A0` (signed
+/// bytes) and `0x8042C1A4` (signed halfwords). With no player the angles are
+/// rebuilt from those tables; with a player the source angle at `+0x102` is
+/// kept and shifted by the table delta.
+///
+/// # Original
+/// `FUN_806b5a80`, `0x806b5a80`, 308 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806b5a80_FUN_806b5a80.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - live object; variant byte `+0x348`, angles `+0x100..+0x104`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Optionally writes `+0x348`; always writes `+0x100` (zero), `+0x102` and
+/// `+0x104` (zero).
+///
+/// # Safety
+/// `actor` must be live. The `main.dol` tables must be readable.
+///
+/// # Confidence
+/// high - the table indexing and both arithmetic paths are explicit.
+/// `// unknown:` the physical meaning of the table entries.
+pub unsafe fn fn_806b5a80(actor: usize) {
+    let player = abi_call1!(0x8016_2590, actor) as usize;
+    let scale = platform::read_f32(crate::platform::rel(0x807C_AA9C));
+
+    // observed: `(double)CONCAT44(0x43300000, x ^ 0x80000000)` minus the
+    // double at `0x807CAB00` (0x43300000_80000000 = 2^52 + 2^31) is the
+    // compiler's signed-integer-to-double conversion. The expressions below are
+    // therefore plain signed table values.
+    if player == 0 {
+        let index = platform::read_u8(actor + 0x348) as usize;
+        let angle = platform::read_u16(0x8042_C1A4 + index * 2) as i16;
+        let table_char = platform::read_u8(0x8042_C1A0 + index) as i8;
+
+        platform::write_u16(actor + 0x100, 0);
+        let y = (angle as f32) + (table_char as f32) * scale;
+        platform::write_u16(actor + 0x102, (y as i32 as i16) as u16);
+    } else {
+        let index = platform::read_u8(player + 0x348) as usize;
+        let table_char = platform::read_u8(0x8042_C1A0 + index) as i8;
+        let previous = platform::read_u16(player + 0x102) as i16;
+
+        platform::write_u8(actor + 0x348, index as u8);
+        platform::write_u16(actor + 0x100, platform::read_u16(player + 0x100));
+
+        let y = (previous as f32) + (table_char as f32) * scale;
+        platform::write_u16(actor + 0x102, (y as i32 as i16) as u16);
+    }
+
+    platform::write_u16(actor + 0x104, 0);
+}
+
+// ---------------------------------------------------------------------------
+// Wave 118: vtable constant getters (0x806B4D70..0x806B4F40)
+// ---------------------------------------------------------------------------
+
+/// Returns the shared main.dol object at `0x80377A04`.
+///
+/// One of five identical twelve-byte vtable slots (`0x806B4D70`, `0x806B4D80`,
+/// `0x806B4D90` and `0x806B4DA0`); every one returns the same address, which is
+/// why they are kept as separate bodies rather than folded into one.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4d70` at `0x806B4D70` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4d70_FUN_806b4d70.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched.
+///
+/// # Confidence
+/// high - the body is a single literal return.
+pub unsafe fn fn_806b4d70() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the shared main.dol object at `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4d80` at `0x806B4D80` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4d80_FUN_806b4d80.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched.
+///
+/// # Confidence
+/// high - the body is a single literal return.
+pub unsafe fn fn_806b4d80() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the shared main.dol object at `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4d90` at `0x806B4D90` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4d90_FUN_806b4d90.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched.
+///
+/// # Confidence
+/// high - the body is a single literal return.
+pub unsafe fn fn_806b4d90() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the shared main.dol object at `0x80377A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4da0` at `0x806B4DA0` (12 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4da0_FUN_806b4da0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `0x80377A04`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched.
+///
+/// # Confidence
+/// high - the body is a single literal return.
+pub unsafe fn fn_806b4da0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the constant `2`.
+///
+/// Sits in the same vtable group as the four `0x80377A04` getters and is
+/// probably this class's "mode"/"kind" slot.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4f40` at `0x806B4F40` (8 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4f40_FUN_806b4f40.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant `2`.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// No memory is touched.
+///
+/// # Confidence
+/// high - the body is a single literal return; only the slot's meaning is
+/// inferred.
+pub unsafe fn fn_806b4f40() -> u32 {
+    2
+}
+
+/// Initialises the stomp actor's scale, timing and six-record jump table.
+///
+/// A fixed sequence of virtual calls on the `+0x60` owner drives a lazy `.bss`
+/// block of six 40-byte records (`0x8082C340`) through `0x802BE800`, then binds
+/// the `0x6DC` timer, the `+0x6D6` state halfword and the `0x8082C43C` message.
+///
+/// # Original
+/// - Ghidra: `FUN_806b5180` at `0x806B5180` (620 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b5180_FUN_806b5180.c`
+///
+/// # Arguments
+/// * `this` - actor: scale `+0x6C4`/`+0x6C8`, timer block `+0x6CC`, anim
+///   `+0x31C`/`+0x318`, message binding `+0x6DC`.
+///
+/// # Returns
+/// `1` (`li r3,1` before the epilogue).
+///
+/// # Side effects
+/// Runs the `+0x300`, `+0x2A4`, `+0x284`, `+0x288` (twice), `+0x304`, `+0x28C`,
+/// `+0xD4` and `+0x2F8` virtuals, seeds the 24-float static block, and calls
+/// `0x806B53F0`, `0x802BE800` (six times), `0x800E81A0` and `0x806B5A80`.
+///
+/// # Safety
+/// `this` must be a live actor whose `+0x60` owner holds a valid vtable.
+///
+/// # Confidence
+/// high - every virtual slot, constant and the `+0x28`-stride loop is literal;
+/// the `unaff_GQR0` noise is the `f31` spill pair.
+pub unsafe fn fn_806b5180(this: usize) -> u32 {
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    abi_call1!(platform::read_u32(vtable + 0x300) as usize, this);
+
+    platform::write_f32(this + 0x6C8, platform::read_f32(crate::platform::rel(0x807C_AA68))); // 1.0
+    platform::write_f32(this + 0x6C4, platform::read_f32(crate::platform::rel(0x807C_AA64))); // 0.0
+    platform::write_u32(this + 0x6CC, 0);
+    platform::write_u32(this + 0x6D0, 0);
+
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let shape = abi_call1!(platform::read_u32(vtable + 0x2A4) as usize, this);
+    platform::write_u16(this + 0x6D4, shape as u16);
+
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let size = call0_f32(platform::read_u32(vtable + 0x284) as usize);
+    platform::write_f32(this + 0xDC, size);
+    platform::write_f32(this + 0xE0, size);
+    platform::write_f32(this + 0xE4, size);
+
+    let two = platform::read_f32(crate::platform::rel(0x807C_AAB0)); // 2.0
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let first = two * call0_f32(platform::read_u32(vtable + 0x288) as usize);
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let second = two * call0_f32(platform::read_u32(vtable + 0x288) as usize);
+    platform::write_f32(this + 0x320, platform::read_f32(crate::platform::rel(0x807C_AA64)));
+    platform::write_f32(this + 0x324, platform::read_f32(crate::platform::rel(0x807C_AA64)));
+    platform::write_f32(this + 0x318, second);
+    platform::write_f32(this + 0x31C, first);
+
+    crate::platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
+
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
+
+    platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_AA64)));
+
+    // unknown: 0x8082C320 is a six-element static block of 40-byte records with
+    // a shared word counter at 0x8082C32C; the record element type is not
+    // visible in this REL.
+    if platform::read_u32(crate::platform::rel(0x8082_C32C)) == 0 {
+        const BLOCK: usize = 0x8082_C340;
+        let zero = platform::read_f32(crate::platform::rel(0x807C_AA64));
+        let one = platform::read_f32(crate::platform::rel(0x807C_AA68));
+        let one2 = platform::read_f32(crate::platform::rel(0x807C_AAC4)); // 1.2
+        let eighth = platform::read_f32(crate::platform::rel(0x807C_AAC8)); // 0.8
+        let c95 = platform::read_f32(crate::platform::rel(0x807C_AACC)); // 0.95
+        let c115 = platform::read_f32(crate::platform::rel(0x807C_AAD0)); // 1.15
+        let c11 = platform::read_f32(crate::platform::rel(0x807C_AAD4)); // 1.1
+        let c09 = platform::read_f32(crate::platform::rel(0x807C_AAD8)); // 0.9
+        let c105 = platform::read_f32(crate::platform::rel(0x807C_AADC)); // 1.05
+        let c2 = platform::read_f32(crate::platform::rel(0x807C_AAB0)); // 2.0
+        let c5 = platform::read_f32(crate::platform::rel(0x807C_AAB4)); // 5.0
+        let c8 = platform::read_f32(crate::platform::rel(0x807C_AAB8)); // 8.0
+        let c11b = platform::read_f32(crate::platform::rel(0x807C_AABC)); // 11.0
+        let c14 = platform::read_f32(crate::platform::rel(0x807C_AAC0)); // 14.0
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x24, zero);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x4C, c2);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x74, c5);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x9C, c8);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0xC4, c11b);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0xEC, c14);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x0C, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x10, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x14, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x34, one2);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x38, eighth);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x3C, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x5C, c95);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x60, c115);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x64, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x84, c11);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x88, c09);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0x8C, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0xAC, c95);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0xB0, c105);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0xB4, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0xD4, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0xD8, one);
+        platform::write_f32(crate::platform::rel(BLOCK) + 0xDC, one);
+
+        let mut record = crate::platform::rel(BLOCK);
+        let mut k = 0;
+        while k < 6 {
+            abi_call2!(0x802B_E800, crate::platform::rel(0x8082_C320u32), record);
+            k += 1;
+            record += 0x28;
+            platform::write_u32(crate::platform::rel(0x8082_C32C), platform::read_u32(crate::platform::rel(0x8082_C32C)) + 1);
+        }
+    }
+
+    call_f32x2_u32(
+        0x800E_81A0,
+        platform::read_f32(crate::platform::rel(0x807C_AA64)), // 0.0
+        platform::read_f32(crate::platform::rel(0x807C_AAC0)), // 14.0
+        (this + 0x6DC) as u32,
+    );
+    crate::platform::in_frame(crate::platform::rel(0x806B_5A80u32), || fn_806b5a80(this));
+    platform::write_u16(this + 0x6D6, 1);
+
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    let rate = call0_f32(platform::read_u32(vtable + 0x28C) as usize);
+    platform::write_f32(this + 0x6D8, rate);
+    platform::write_u16(this + 0x6F4, 0);
+
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    abi_call2!(
+        platform::read_u32(vtable + 0xD4) as usize,
+        this,
+        crate::platform::rel(0x8082_C43Cu32)
+    );
+    let vtable = platform::read_u32(this + 0x60) as usize;
+    abi_call1!(platform::read_u32(vtable + 0x2F8) as usize, this);
+    1
+}
+
+/// Emits the `"Wm_en_landsmoke_s"` effect at the actor's lifted position.
+///
+/// Builds `(x, +0x6C4, z)`, calls vtable slot `+0x2AC` three times on `this`
+/// for the three parameter floats, and spawns the named effect with the store
+/// order `(third, second, first)`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4f90` at `0x806B4F90` (208 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4f90_FUN_806b4f90.c`
+///
+/// # Arguments
+/// * `this` - actor: vtable `+0x60`, height `+0x6C4`, position `+0xAC..+0xB4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Three virtual calls and one five-argument spawn (`0x8016C890`).
+///
+/// # Safety
+/// `this` must be a live actor whose vtable slot `+0x2AC` returns `f32`.
+///
+/// # Confidence
+/// medium - all 52 words decode and the height override plus the spawn are
+/// literal; the contract of vtable slot `0x2AC` and the meaning of the three
+/// parameter floats are not in this artifact.
+pub unsafe fn fn_806b4f90(this: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(this + 0xAC),
+        // observed: `y` is replaced by the height at `+0x6C4`.
+        platform::read_f32(this + 0x6C4),
+        platform::read_f32(this + 0xB4),
+    ]);
+
+    // unknown: vtable slot 0x2AC is a scalar getter on `this`, called three
+    // times; each site re-loads the vtable and the slot word.
+    let getter = ptr_at(ptr_at(this + 0x60) + 0x2AC);
+    let first = call_f32_1(getter, this as u32);
+    let getter = ptr_at(ptr_at(this + 0x60) + 0x2AC);
+    let second = call_f32_1(getter, this as u32);
+    let getter = ptr_at(ptr_at(this + 0x60) + 0x2AC);
+    let third = call_f32_1(getter, this as u32);
+
+    // observed: `[0] = third`, `[1] = second`, `[2] = first`.
+    let params = crate::platform::GuestLocal::new( [third, second, first]);
+    // unknown: 0x8016C890(name, 0, &pos, 0, &params) spawns the named effect.
+    abi_call5!(
+        0x8016_C890,
+        crate::platform::rel(0x807F_5824u32),
+        0,
+        position.as_ptr(),
+        0,
+        params.as_ptr()
+    );
+}
+
+/// Returns the shared object at `0x8037_7A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4db0` at `0x806B4DB0` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4db0_FUN_806b4db0.c`
+///
+/// # Returns
+/// `0x8037_7A04`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Confidence
+/// high - `lis`/`addi`/`blr`; no loads or branches.
+pub unsafe fn fn_806b4db0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns `0`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4ec0` at `0x806B4EC0` (8 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4ec0_FUN_806b4ec0.c`
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// `0`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// None; the body performs no memory access.
+///
+/// # Confidence
+/// high - `li r3,0` and `blr`.
+pub unsafe fn fn_806b4ec0() -> u32 {
+    0
+}
+
+/// Throws this actor along the direction away from a state-1 `other` actor.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4ba0` at `0x806B4BA0` (456 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4ba0_FUN_806b4ba0.c`
+///
+/// The closest already-translated sibling is [`fn_806c3790`], which shares the
+/// `0x806B4ED0`/`0x80170980`/virtual `+0x2A0`/`+0x294`/`+0x2B8`/`0x806B4F40`/
+/// `+0x3FC` skeleton. This body differs in three ways: it has no `+0x898`
+/// ground-band step, it clamps the vertical component against the virtual
+/// `+0x298`/`+0x29C` limit picked by `other + 0x1090 == 3`, and it builds a
+/// second, unread position pair on the stack (see the notes).
+///
+/// # Arguments
+/// * `this` - the reacting actor; vtable `+0x60`, motion word `+0x6C4`,
+///   position `+0xAC`.
+/// * `other` - the reference actor; state byte `+0x38C` (body runs only for
+///   `1`), position `+0xAC`, mode word `+0x1090`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x806B4ED0(this, 0)` and the `0x80170980` vector normaliser, reads
+/// virtual `+0x2A0`/`+0x294`/`+0x298`/`+0x29C` of `this`, dispatches virtual
+/// `+0x2B8` of `this`, and finally calls `other`'s virtual `+0x3FC` with the
+/// derived `(vertical, horizontal)` pair, `other`, `1`, `2` and `0`.
+///
+/// # Safety
+/// Both actors must be live and their `+0x60` vtables valid; `other` must be a
+/// readable actor object.
+///
+/// # Confidence
+/// medium - every offset and both constants were re-read from the words
+/// (`0x807CAA64` = `0.0`, used for the `max(dy, 0)` fold and the `z` slot;
+/// `0x807CAA68` = `1.0`, consumed only by the dead store block). The A-form
+/// operands `0xEC2100B2` (`fmuls f1,f1,f2`) and `0xEC00082A`
+/// (`fadds f0,f0,f1`), the `fcmpo`/`bc 4,0` max fold and the `fc000840`;
+/// `bc 4,1` min fold were all decoded by hand. The reaction's meaning is
+/// `// inferred:` from the shared skeleton with [`fn_806c3790`].
+pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
+    if platform::read_u8(other + 0x38C) != 1 {
+        return;
+    }
+
+    abi_call2!(crate::platform::rel(0x806B_4ED0), this, 0);
+
+    let dx = platform::read_f32(other + 0xAC) - platform::read_f32(this + 0xAC);
+    let dy = platform::read_f32(other + 0xB0) - platform::read_f32(this + 0xB0);
+    let zero = platform::read_f32(crate::platform::rel(0x807C_AA64)); // 0.0
+    let mut vector = crate::platform::GuestLocal::new( [dx, if dy > zero { dy } else { zero }, zero]);
+    abi_call1!(0x8017_0980, vector.as_mut_ptr() as u32);
+
+    let base = platform::read_f32(this + 0x6C4);
+    let gain = actor_method0_f32(this, 0x2A0);
+    vector[1] += gain * (platform::read_f32(other + 0xB0) - base);
+
+    let scale = actor_method0_f32(this, 0x294);
+    vector[0] *= scale;
+    vector[1] *= scale;
+    vector[2] *= scale;
+
+    let limit = if platform::read_u32(other + 0x1090) == 3 {
+        actor_method0_f32(this, 0x29C)
+    } else {
+        actor_method0_f32(this, 0x298)
+    };
+    if vector[1] > limit {
+        vector[1] = limit;
+    }
+
+    actor_method0(this, 0x2B8);
+    let kinematic = fn_806b4f40();
+    let slot = platform::read_u32(platform::read_u32(other + 0x60) as usize + 0x3FC) as usize;
+    call_f32x2_u32x4(slot, vector[1], vector[0], other as u32, 1, kinematic, 0);
+}
+
+/// Notifies the side of a state-1 `other` actor and re-aims this actor.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4b20` at `0x806B4B20` (124 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4b20_FUN_806b4b20.c`
+///
+/// This is the twin of [`fn_806c3710`]: same `+0x38C == 1` gate, same
+/// `0x806B_4ED0(this, 1)`, same `fcmpu`/`mfcr`/`rlwinm`/`cntlzw` sign fold, and
+/// the same `delta = this.x - other.x` subtraction (the raw `fsubs f1,f2,f1`
+/// loads `f2` from `r30` = `this`, which is the reverse of the C text).
+///
+/// # Arguments
+/// * `this` - reacting actor; x at `+0xAC`, target state at `+0x6EC`.
+/// * `other` - reference actor; the body runs only for state byte `+0x38C == 1`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls [`fn_806b4ed0`]`(this, 1)` and then [`fn_806b4ba0`]`(this, other)`.
+///
+/// # Safety
+/// Both actors must be live; `fn_806b4ed0` touches `+0x6DC..+0x6EE`.
+///
+/// # Confidence
+/// high - every instruction of the 124-byte extent decodes literally. The
+/// compare block (`0xFC010040`, `0x7C000026`, `0x540017FE`, `0x7C000034`,
+/// `0x5405DE3E`) isolates the CR0 **GT** bit, so Ghidra's spelling
+/// `cntlzw(0.0 < delta) >> 5` is `1` exactly when `delta <= 0.0`. The result
+/// (r5) is computed for `fn_806b4ba0`, which never reads r5 (its whole body
+/// uses only r3, r4, r12, r0 and the float registers), so it is not forwarded.
+pub unsafe fn fn_806b4b20(this: usize, other: usize) {
+    if platform::read_u8(other + 0x38C) == 1 {
+        crate::platform::in_frame(crate::platform::rel(0x806B_4ED0u32), || fn_806b4ed0(this, 1));
+        let delta = platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC);
+        // observed: `cntlzw(0.0 < delta) >> 5`, i.e. 1 unless the delta is positive.
+        // `fn_806b4ba0` has no third parameter and never reads r5.
+        let _flag = (delta <= 0.0) as u32;
+        crate::platform::in_frame(crate::platform::rel(0x806B_4BA0u32), || fn_806b4ba0(this, other));
+    }
+}
+
+/// Clears the actor's aim vector and stores a 16-bit state word.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4ed0` at `0x806B4ED0` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4ed0_FUN_806b4ed0.c`
+///
+/// # Arguments
+/// * `this` - actor carrying the enable byte `+0x6EC`, the vector `+0x6DC` and
+///   the halfword `+0x6D6`.
+/// * `value` - halfword written to `+0x6D6` (`sth r31,0x6d6(r30)`; the C's
+///   `undefined2`).
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// When `*(u8*)(this + 0x6EC) != 0`: stores `0.0` at `+0x6DC` (`stfsu`, which
+/// also advances `r3` to that same address), calls `0x800E_81C0` with
+/// `f1 = 1.0`, `r3 = this + 0x6DC`, `r4 = 0`, then stores `value` at `+0x6D6`.
+///
+/// # Safety
+/// `this + 0x6D6..this + 0x6EE` must be writable and `0x800E_81C0` must accept
+/// the destination pointer.
+///
+/// # Confidence
+/// high - the guard, both offsets and both constants were re-read from the raw
+/// words (`0x807C_AA64` = `0.0f` loaded by `lfs`, not the double the C prints;
+/// `0x807C_AA68` = `1.0f`). `// unknown:` the element contract of `0x800E_81C0`
+/// (the same helper the translated [`fn_806bf2c0`] calls with a count), here
+/// invoked with `r4 = 0`.
+pub unsafe fn fn_806b4ed0(this: usize, value: u16) {
+    if platform::read_u8(this + 0x6EC) != 0 {
+        platform::write_f32(this + 0x6DC, 0.0);
+        call_f32_u32x2(0x800E_81C0, 1.0, (this + 0x6DC) as u32, 0);
+        platform::write_u16(this + 0x6D6, value);
+    }
+}
+
+/// Rides the player's `+0xE8..+0xF0` velocity into the actor's carry slot.
+///
+/// For a player in mode `+0x38C == 1` this arms `0x806B4ED0(this, 1)`, reads
+/// the player's speed vector, asks this actor's virtual `+0x298`/`+0x29C`
+/// (selected by `player[+0x1090] == 3`) for a height, then calls the player's
+/// `+0x3FC` method with `(height, player[+0xE8], player, 1, kinematic, 0)`.
+/// Finally it runs this actor's `+0x2B8` method and, when `0x806B4EC0` reports
+/// a state, its `+0xD4` method with the tag `0x8082C4FC`.
+///
+/// # Original
+/// - Ghidra: `FUN_806b4a10` at `0x806b4a10` (268 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4a10_FUN_806b4a10.c`
+///
+/// # Arguments
+/// * `this` - carrier actor; `+0x60` vtable.
+/// * `player` - ridden player; `+0x38C` mode, `+0x1090` state, `+0xE8..+0xF0`
+///   speed, `+0x60` vtable.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// One `0x806B4ED0`, up to five virtual calls, one `0x806B4F40` and one
+/// `0x806B4EC0`.
+///
+/// # Safety
+/// Both actors must be live with valid `+0x60` vtables.
+///
+/// # Confidence
+/// high - the mode guard, the `0x29C`/`0x298` switch on `== 3`, the
+/// `(f1, f2, r3, r4, r5, r6)` argument order of the `+0x3FC` call (re-read from
+/// `0x806B4AB4..0x806B4AC0`) and the constant callees (`0x806B4F40` returns 2,
+/// `0x806B4EC0` returns 0) are literal. The three stack floats are the player
+/// speed vector; only `+0xE8` survives as the second float.
+pub unsafe fn fn_806b4a10(this: usize, player: usize) {
+    if platform::read_u8(player + 0x38C) != 1 {
+        return;
+    }
+
+    abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
+
+    let x = platform::read_f32(player + 0xE8);
+    let height = if platform::read_u32(player + 0x1090) == 3 {
+        actor_method0_f32(this, 0x29C)
+    } else {
+        actor_method0_f32(this, 0x298)
+    };
+    let kinematic = abi_call1!(crate::platform::rel(0x806B_4F40), this);
+
+    let vtable = platform::read_u32(player + 0x60) as usize;
+    let method = platform::read_u32(vtable + 0x3FC) as usize;
+    call_f32x2_u32x4(method, height, x, player as u32, 1, kinematic, 0);
+
+    actor_method0(this, 0x2B8);
+    if abi_call1!(crate::platform::rel(0x806B_4EC0), this) != 0 {
+        actor_method1(this, 0xD4, crate::platform::rel(0x8082_C4FC));
+    }
 }

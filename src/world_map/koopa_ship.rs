@@ -1,4 +1,4 @@
-//! `daWmKoopaShip_c`: 32 functions.
+//! `daWmKoopaShip_c`: 33 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -2303,4 +2303,46 @@ pub unsafe fn fn_80770be0(this: usize) {
         1u32,
         1u32
     );
+}
+
+
+/// Scans the actor registry for the first entry of one 4-bit kind.
+///
+/// # Original
+/// - Ghidra: `FUN_8076e660` at `0x8076E660` (84 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8076e660_FUN_8076e660.c`
+/// - Raw words: `li r3,0x284` + `li r4,0` before the first call,
+///   `mr r4,r3` after each `bl 0x80162D50`, `lwz r0,0x4(r3)`,
+///   `rlwinm r0,r0,0,28,31` (the `& 0xF`), `cmp cr0,r31,r0` + `bc 4,2` looping
+///   with `r4` holding the previous result, `mr r3,r4` at the exit.
+///
+/// # Arguments
+/// * `kind` - the 4-bit kind to match against `(record + 4) & 0xF`.
+///
+/// # Returns
+/// The matching record pointer, or `0` when the list is exhausted.
+///
+/// # Side effects
+/// Walks the `0x284`-pool list through `0x8016_2D50(size, previous)`.
+///
+/// # Safety
+/// The registry must be initialised; every returned record must be readable.
+///
+/// # Confidence
+/// high - the pool id `0x284`, the `& 0xF` mask and the carry of the previous
+/// record into `r4` are literal. The existing [`fn_80770c50`] doc already calls
+/// this the spawn-by-type factory.
+pub unsafe fn fn_8076e660(kind: u32) -> u32 {
+    let mut previous = 0u32;
+    loop {
+        let found = abi_call2!(0x8016_2D50, 0x284, previous);
+        if found == 0 {
+            return 0;
+        }
+        previous = found;
+        if (platform::read_u32(found as usize + 4) & 0xF) == kind {
+            return found;
+        }
+    }
 }

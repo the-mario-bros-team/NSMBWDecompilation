@@ -1,4 +1,4 @@
-//! `dScCrsin_c`: 26 functions.
+//! `dScCrsin_c`: 24 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1381,59 +1381,6 @@ pub unsafe fn fn_807b38f0(state: usize, free: i32) -> usize {
         }
     }
     state
-}
-
-/// Stops the three background layers before the game-over screen appears.
-///
-/// # Original
-/// - Ghidra: `FUN_807b3a10` at `0x807b3a10` (56 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b3a10_FUN_807b3a10.c`
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// Calls `0x800067A0`, then `0x80093F10(0, 3)` and `0x80093F10(0, 2)`.
-///
-/// # Safety
-/// The main.dol layer manager must be initialised.
-///
-/// # Confidence
-/// high - the three calls and their literal layer ids are in the export.
-pub unsafe fn fn_807b3a10() {
-    call0_ret(0x8000_67A0);
-    abi_call2!(0x8009_3F10, 0, 3);
-    abi_call2!(0x8009_3F10, 0, 2);
-}
-
-/// Re-enables player input and reports success.
-///
-/// # Original
-/// - Ghidra: `FUN_807b3ae0` at `0x807b3ae0` (36 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/807b3ae0_FUN_807b3ae0.c`
-///
-/// # Arguments
-/// None.
-///
-/// # Returns
-/// The constant `1`.
-///
-/// # Side effects
-/// Calls `0x8006A6F0`.
-///
-/// # Safety
-/// The main.dol input manager must be initialised.
-///
-/// # Confidence
-/// high - a single call and a literal return.
-pub unsafe fn fn_807b3ae0() -> u32 {
-    call0_ret(0x8006_A6F0);
-    1
 }
 
 /// Forwards both register arguments to the interface embedded at

@@ -1,4 +1,4 @@
-//! `daMegaHammer_c`: 6 functions.
+//! `daMegaHammer_c`: 8 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -287,4 +287,89 @@ pub unsafe fn fn_806f51c0(interface: usize, object: u32) -> u32 {
 /// `+0x18` setup is likewise literal; both bodies end in `bl 0x802DCBFC`.
 pub unsafe fn fn_806f51f0(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Loads `g3d/bros_mega.brres` and binds the `mega_hammer` pane.
+///
+/// # Original
+/// `FUN_806F46A0`, `0x806F46A0`, 136 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806f46a0_FUN_806f46a0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - object built by [`fn_806ef6a0`]; resource `+0x400`, model
+///   `+0x404`, accessor `+0x3D0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens the BRRES, resolves `mega_hammer`, binds it with priority `0x20` and
+/// finalises it with `0x80064BD0`.
+///
+/// # Safety
+/// `actor` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - both strings and every store are explicit.
+pub unsafe fn fn_806f46a0(actor: usize) {
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8080_12A8u32),
+        crate::platform::rel(0x8080_1294u32)
+    );
+    platform::write_u32(actor + 0x400, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x400, crate::platform::rel(0x8080_12B4u32));
+    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_A3A0,
+        actor + 0x404,
+        model_binding.as_mut_ptr() as u32,
+        actor + 0x3D0,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BD0, actor + 0x404);
+}
+
+/// Copies a 12-word transform onto the `bros_mega` model.
+///
+/// # Original
+/// `FUN_806F48A0`, `0x806F48A0`, 172 bytes,
+/// `work/ghidra/rel-d_basesNP/export/806f48a0_FUN_806f48a0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - object whose model lives at `+0x404`.
+/// * `source` - pointer to 12 words copied to `+0x7C..+0xA8`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the transform block and applies it with `0x8016A170` plus the
+/// position/visibility setters.
+///
+/// # Safety
+/// `source` must point to at least 48 readable bytes and `actor` must be live.
+///
+/// # Confidence
+/// high - the copy and the three calls are explicit.
+pub unsafe fn fn_806f48a0(actor: usize, source: usize) {
+    let mut index = 0usize;
+    while index < 12 {
+        platform::write_u32(
+            actor + 0x7C + index * 4,
+            platform::read_u32(source + index * 4),
+        );
+        index += 1;
+    }
+    abi_call2!(0x8016_A170, actor + 0x404, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x404, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x404, 0);
 }

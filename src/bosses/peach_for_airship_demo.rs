@@ -1,4 +1,4 @@
-//! `daPeachForAirshipDemo_c`: 24 functions.
+//! `daPeachForAirshipDemo_c`: 25 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1262,4 +1262,23 @@ pub unsafe fn fn_807228a0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807228d0(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Returns the shared object at `0x8037_7A04`.
+///
+/// # Original
+/// - Ghidra: `FUN_80721020` at `0x80721020` (12 bytes)
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80721020_FUN_80721020.c`
+///
+/// # Returns
+/// `0x8037_7A04`, always.
+///
+/// # Side effects
+/// None.
+///
+/// # Confidence
+/// high - `lis`/`addi`/`blr`; no loads or branches.
+pub unsafe fn fn_80721020() -> u32 {
+    0x8037_7A04
 }

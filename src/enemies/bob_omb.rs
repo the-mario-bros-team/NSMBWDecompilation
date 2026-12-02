@@ -1,4 +1,4 @@
-//! `daEnBomhei_c`: 34 functions.
+//! `daEnBomhei_c`: 48 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -1900,4 +1900,981 @@ pub unsafe fn fn_80a2b170(first: u32, second: u32) {
 pub unsafe fn fn_80a2b1a0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     interface_call(first as usize, second, 0x24);
+}
+
+
+/// Binds the `bombhei` model, its `walk` clip and its damage animation to a
+/// `daEnBomhei_c` actor.
+///
+/// The body is the module's standard model recipe: build the `0x20`-entry
+/// model record at `+0x528`, load `g3d/bombhei.brres` and store the model at
+/// `+0x544`, attach the `bombhei` node to the `0x128` matrix holder at
+/// `+0x548` and to the clip holder at `+0x588` with `walk`, build the second
+/// clamp holder at `+0x5C0` from the same node, commit it into the matrix
+/// holder and close through class vtable slot `+0x294`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a263c0` at `0x80A263C0` (356 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a263c0_FUN_80a263c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance whose model layer is empty.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Allocates the model record, the model, three holders and their clips, and
+/// writes `+0x528`, `+0x544`, `+0x548`, `+0x588` and `+0x5C0`.
+///
+/// # Safety
+/// `this` must be a live actor with room up to `+0x62C`; the resource manager
+/// behind [`W105_DAT_8042A038`] must be initialised.
+///
+/// # Confidence
+/// high - every offset, node name and clip name is literal in the export.
+pub unsafe fn fn_80a263c0(this: usize) {
+    call5(
+        W105_FN_800690C0,
+        (this + 0x528) as u32,
+        0xFFFF_FFFF,
+        platform::read_u32(W105_DAT_80377C48),
+        0,
+        0x20,
+    );
+
+    let model = call3(
+        W105_FN_800DF180,
+        (platform::read_u32(W105_DAT_8042A038) + 4) as u32,
+        crate::platform::rel(W105_STR_BOMBHEI) as u32,
+        crate::platform::rel(W105_STR_G3D_BOMBHEI) as u32,
+    );
+    platform::write_u32(this + 0x544, model);
+
+    let animation = crate::platform::GuestLocal::new( call2(
+        W105_FN_80239E30,
+        (this + 0x544) as u32,
+        crate::platform::rel(W105_STR_BOMBHEI) as u32,
+    ));
+    call6(
+        W105_FN_80169D90,
+        (this + 0x548) as u32,
+        ((animation.as_ptr() as *const u32)) as u32,
+        (this + 0x528) as u32,
+        0x128,
+        1,
+        0,
+    );
+    call1(W105_FN_80064BD0, (this + 0x548) as u32);
+
+    let clip = call2(W105_FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W105_STR_WALK) as u32);
+    // observed: 0x801650D0 takes the two words as two adjacent pointers, so the
+    // pair is materialised in one array and passed as `&pair[0]`, `&pair[1]`.
+    let pair = crate::platform::GuestLocal::new( [*animation, clip]);
+    call5(
+        W105_FN_801650D0,
+        (this + 0x588) as u32,
+        pair.as_ptr() as u32,
+        (pair.as_ptr() as usize + 4) as u32,
+        (this + 0x528) as u32,
+        0,
+    );
+
+    let damage = call2(
+        W105_FN_8023A190,
+        (this + 0x544) as u32,
+        crate::platform::rel(W105_STR_BOMBHEI) as u32,
+    );
+    let second = crate::platform::GuestLocal::new( [*animation, damage]);
+    call6(
+        W105_FN_80165C30,
+        (this + 0x5C0) as u32,
+        second.as_ptr() as u32,
+        (second.as_ptr() as usize + 4) as u32,
+        (this + 0x528) as u32,
+        0,
+        1,
+    );
+
+    let matrix_vtable = platform::read_u32(this + 0x548) as usize;
+    call2(
+        platform::read_u32(matrix_vtable + 0x18) as usize,
+        (this + 0x548) as u32,
+        (this + 0x5C0) as u32,
+    );
+    call3(W105_FN_80166340, (this + 0x5C0) as u32, 1, 0);
+    call3_f64(W105_FN_801662F0, 0.0, (this + 0x5C0) as u32, 0);
+
+    let class_vtable = platform::read_u32(this + 0x60) as usize;
+    call1(platform::read_u32(class_vtable + 0x294) as usize, this as u32);
+    call1(W105_FN_800690E0, (this + 0x528) as u32);
+}
+
+/// Releases the `+0x548` matrix holder through its `+0x14` slot.
+///
+/// # Original
+/// - Ghidra: `FUN_80a26740` at `0x80A26740` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a26740_FUN_80a26740.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance.
+///
+/// # Returns
+/// Always `1`, the destructor "handled" answer.
+///
+/// # Side effects
+/// Runs the holder's `+0x14` slot.
+///
+/// # Safety
+/// The `+0x548` holder and its vtable must be live.
+///
+/// # Confidence
+/// high - the slot offset and the constant return are literal. The export
+/// prints an empty argument list for the slot call, so the receiver is not
+/// modelled.
+pub unsafe fn fn_80a26740(this: usize) -> u32 {
+    let vtable = platform::read_u32(this + 0x548) as usize;
+    call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x548) as u32);
+    1
+}
+
+/// Rebuilds the `+0x7C` transform from the current position, the three angles
+/// and two Ã‚±8/Ã‚±16 y offsets, then commits it to the `+0x548` holder.
+///
+/// While the actor still reports the `Carry` state, `0x80097A20` supplies a
+/// player-relative probe position instead of `+0xAC..+0xB4`, and that probe is
+/// written back to `+0xAC`/`+0xB0`. The matrix is built from the position,
+/// translated by `(0, 8, 0)`, given the yaw, translated by `(0, -8, 0)`,
+/// translated by `(0, 16, 0)`, given the roll, translated by `(0, -16, 0)` and
+/// given the pitch; `0x8016A170`/`0x8016A150`/`0x8016A1A0` then install it and
+/// [`fn_80a26ac0`] refreshes the effect block.
+///
+/// # Original
+/// - Ghidra: `FUN_80a26770` at `0x80A26770` (496 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a26770_FUN_80a26770.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May write `+0xAC`/`+0xB0`, writes the `+0x7C` matrix and the `+0x548`
+/// holder.
+///
+/// # Safety
+/// The animator at `+0x394`, the player table and the holder vtable must be
+/// live.
+///
+/// # Confidence
+/// medium - every call, offset and angle slot is literal; the export also
+/// copies the finished footprint to a dead 8-float block, and the roles of the
+/// `+0x604` probe source are inferred from the `Carry` gate.
+pub unsafe fn fn_80a26770(this: usize) {
+    // `r1+0x28`: the original's position slot.
+    let mut position = crate::platform::GuestLocal::at_frame(0x28, [
+        read_f32(this + 0xAC),
+        read_f32(this + 0xB0),
+        read_f32(this + 0xB4),
+    ]);
+    // `r1+0x14..0x18`: the three angle halves.
+    let mut angles = crate::platform::GuestLocal::at_frame(0x14, [
+        platform::read_u16(this + 0x100),
+        platform::read_u16(this + 0x102),
+        platform::read_u16(this + 0x104),
+    ]);
+
+    let animator_vtable = platform::read_u32(this + 0x394) as usize;
+    let states = call1(
+        platform::read_u32(animator_vtable + 0x28) as usize,
+        (this + 0x394) as u32,
+    ) as usize;
+    let state_vtable = platform::read_u32(states) as usize;
+    let query = call2(
+        platform::read_u32(state_vtable + 0x14) as usize,
+        states as u32,
+        crate::platform::rel(W105_STATE_CARRY),
+    );
+    if query != 0 {
+        // `r1+0x1C`: filled by the callee.
+        let probe = crate::platform::GuestLocal::at_frame_unwritten(0x1C, [0f32; 3]);
+        call3(
+            W105_FN_80097A20,
+            probe.as_mut_ptr() as u32,
+            this as u32,
+            (this + 0x604) as u32,
+        );
+        *position = *probe;
+        write_f32(this + 0xAC, probe[0]);
+        write_f32(this + 0xB0, probe[1]);
+    }
+
+    call3(
+        W105_FN_80064AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1,
+    );
+
+    // `addi r3,r30,124`: the matrix is the actor's own `+0x7C`.
+    let matrix = (this + 0x7C) as u32;
+    call4_f64_f64_f64(
+        W105_FN_801C0BD0,
+        position[0] as f64,
+        position[1] as f64,
+        position[2] as f64,
+        matrix,
+    );
+    // `r1+0x10`: the yaw half (`lhz 0x16` -> `sth 0x10`).
+    let yaw = crate::platform::GuestLocal::at_frame(0x10, [angles[1]]);
+    call2(
+        W105_FN_8016EDD0,
+        matrix,
+        yaw.as_ptr() as u32,
+    );
+
+    // Each translation has its own slot: `r1+0xC8`, `0x98`, `0x68`, `0x38`.
+    let step = crate::platform::GuestLocal::at_frame_unwritten(0xC8, [0u32; 12]);
+    call4_f64_f64_f64(W105_FN_801C0BD0, 0.0, 8.0, 0.0, step.as_mut_ptr() as u32);
+    call3(
+        W105_FN_801C0540,
+        matrix,
+        step.as_ptr() as u32,
+        matrix,
+    );
+
+    // `r1+0xC`: the roll half (`lhz 0x14` -> `sth 0xC`).
+    let roll = crate::platform::GuestLocal::at_frame(0xC, [angles[0]]);
+    call2(
+        W105_FN_8016ECB0,
+        matrix,
+        roll.as_ptr() as u32,
+    );
+
+    let step = crate::platform::GuestLocal::at_frame_unwritten(0x98, [0u32; 12]);
+    call4_f64_f64_f64(W105_FN_801C0BD0, 0.0, -8.0, 0.0, step.as_mut_ptr() as u32);
+    call3(
+        W105_FN_801C0540,
+        matrix,
+        step.as_ptr() as u32,
+        matrix,
+    );
+
+    let step = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u32; 12]);
+    call4_f64_f64_f64(W105_FN_801C0BD0, 0.0, 16.0, 0.0, step.as_mut_ptr() as u32);
+    call3(
+        W105_FN_801C0540,
+        matrix,
+        step.as_ptr() as u32,
+        matrix,
+    );
+
+    // `r1+0x8`: the pitch half (`lhz 0x18` -> `sth 0x8`).
+    let pitch = crate::platform::GuestLocal::at_frame(0x8, [angles[2]]);
+    call2(
+        W105_FN_8016EEF0,
+        matrix,
+        pitch.as_ptr() as u32,
+    );
+
+    let step = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
+    call4_f64_f64_f64(W105_FN_801C0BD0, 0.0, -16.0, 0.0, step.as_mut_ptr() as u32);
+    call3(
+        W105_FN_801C0540,
+        matrix,
+        step.as_ptr() as u32,
+        matrix,
+    );
+
+    // dead: the export copies the four footprint words to `local_18..local_c`
+    // after each call; nothing ever reads them.
+
+    call2(
+        W105_FN_8016A170,
+        (this + 0x548) as u32,
+        matrix,
+    );
+    call2(W105_FN_8016A150, (this + 0x548) as u32, (this + 0xDC) as u32);
+    call2(W105_FN_8016A1A0, (this + 0x548) as u32, 0);
+    platform::in_frame(crate::platform::rel(0x80A2_6AC0u32), || fn_80a26ac0(this));
+}
+
+/// Copies the `skl_root` node matrix into the `+0x62C` effect block.
+///
+/// # Original
+/// - Ghidra: `FUN_80a26ac0` at `0x80A26AC0` (112 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a26ac0_FUN_80a26ac0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance whose model is loaded.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the fifteen-word block at `+0x62C`.
+///
+/// # Safety
+/// The `+0x548` holder must contain a live model and the `skl_root` node.
+///
+/// # Confidence
+/// medium - the node search, the `+0xC` word and both copies are literal; the
+/// callee at `0x8023B200` is printed with one argument in its own export but
+/// called here with two and its result is consumed, so the call site is
+/// followed.
+pub unsafe fn fn_80a26ac0(this: usize) {
+    // `stw r3,8(r1)`: the record sits at `r1+8`.
+    let mut record = crate::platform::GuestLocal::at_frame(0x8, [0u32; 1]);
+    record[0] = call1(W105_FN_80168400, (this + 0x548) as u32);
+    let node = call2(
+        W105_FN_8023B200,
+        record.as_ptr() as u32,
+        crate::platform::rel(W105_STR_SKL_ROOT) as u32,
+    ) as usize;
+    let source = if node == 0 {
+        0
+    } else {
+        platform::read_u32(node + 0x0C)
+    };
+
+    // `r1+0x10`: filled by the callee.
+    let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 15]);
+    call3(
+        W105_FN_80168180,
+        (this + 0x548) as u32,
+        source,
+        matrix.as_mut_ptr() as u32,
+    );
+    call2(
+        W105_FN_8016F130,
+        matrix.as_ptr() as u32,
+        (this + 0x62C) as u32,
+    );
+}
+
+/// Probes the ground `16` units to either side of the actor and stores the
+/// result in the `+0x164` position/width block.
+///
+/// The two probe endpoints share the y and z of
+/// `0x8006CED0(this)` and differ only in x: the yaw's sign selects the
+/// `-8`/`+8` table word and the `0x8042C1A0` sign byte widens the far endpoint
+/// by another `Ã‚±16`. On a hit the block becomes
+/// `(midpoint - +0xAC, 8, 0, |half width|)`; the `+0x610..+0x61C` copy that
+/// precedes the probe is the actor's previous block.
+///
+/// # Original
+/// - Ghidra: `FUN_80a26b30` at `0x80A26B30` (356 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a26b30_FUN_80a26b30.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x164..+0x170`.
+///
+/// # Safety
+/// The probe callback and the angle tables must be valid.
+///
+/// # Confidence
+/// medium - the endpoint construction and the four stores are literal; the
+/// `0x80075FD0` output is read as a single x coordinate, which is the only
+/// interpretation consistent with the midpoint arithmetic.
+pub unsafe fn fn_80a26b30(this: usize) {
+    let sign = (platform::read_u16(this + 0x102) as i16 >> 15) as i32;
+
+    let mut base = crate::platform::GuestLocal::new( [0f32; 3]);
+    call2(W105_FN_8006CED0, base.as_mut_ptr() as u32, this as u32);
+    let mut middle = crate::platform::GuestLocal::new( [0f32; 3]);
+    call2(W105_FN_8006CED0, middle.as_mut_ptr() as u32, this as u32);
+    let mut last = crate::platform::GuestLocal::new( [0f32; 3]);
+    call2(W105_FN_8006CED0, last.as_mut_ptr() as u32, this as u32);
+
+    // observed: `iVar3 * -4` selects offset 0 for a non-negative yaw and 4 for
+    // a negative one, i.e. the -8/+8 pair at 0x80B2B958.
+
+    let lane = if sign == 0 {
+        read_f32(crate::platform::rel(W105_TBL_80B2B958))
+    } else {
+        read_f32(crate::platform::rel(W105_TBL_80B2B958) + 4)
+    };
+    let step_byte = if sign == 0 {
+        platform::read_u8(W105_TBL_8042C1A0) as i8
+    } else {
+        platform::read_u8(W105_TBL_8042C1A0 + 1) as i8
+    };
+    let step = step_byte as f32;
+
+    let near = crate::platform::GuestLocal::new( [base[0] + lane, middle[1], last[2]]);
+    let far = crate::platform::GuestLocal::new( [base[0] + lane + 16.0 * step, middle[1], last[2]]);
+
+    platform::write_u32(this + 0x164, platform::read_u32(this + 0x610));
+    platform::write_u32(this + 0x168, platform::read_u32(this + 0x614));
+    platform::write_u32(this + 0x16C, platform::read_u32(this + 0x618));
+    platform::write_u32(this + 0x170, platform::read_u32(this + 0x61C));
+
+    let mut fraction = crate::platform::GuestLocal::<f32>::new( 0f32);
+    let hit = call6(
+        W105_FN_80075FD0,
+        near.as_ptr() as u32,
+        far.as_ptr() as u32,
+        ((fraction.as_mut_ptr() as *mut f32)) as u32,
+        platform::read_u8(this + 0x38F) as u32,
+        1,
+        0,
+    );
+    if hit != 0 {
+        platform::write_u32(this + 0x168, 0x4100_0000); // f32 8.0
+        platform::write_u32(this + 0x170, 0x4100_0000); // f32 8.0
+        write_f32(
+            this + 0x164,
+            0.5 * (near[0] + *fraction) - read_f32(this + 0xAC),
+        );
+        write_f32(this + 0x16C, (0.5 * (near[0] - *fraction)).abs());
+    }
+}
+
+/// Builds the pair-contact record at `+0x414..+0x432` for the frame owner.
+///
+/// This is the `daEnBomhei_c` twin of `fn_80ac2a50`: the owner is the incoming
+/// `r3`, the token `r4` (the two words the export reads back through
+/// `0x802DCD6C`), the partner `r5` (and its `+4` word), the side from the
+/// `0x80064A30` test over both `X + 0xD0` terms, and the slot from the
+/// `0x80026C00` target index (fewer than four targets left) or the `0x17B`
+/// sound event with the owner's position. The export also builds `_local_24`
+/// from the two bytes; it is never read and is recorded as `// dead:`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a277a0` at `0x80A277A0` (440 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a277a0_FUN_80a277a0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+/// - Removed: the modelled `0x802DCD6C` entry call and the `0x802DCDB8` exit
+///   call; they are the `_savegpr_25`/`_restgpr_25` pair. The `r3:r4` words the
+///   export returned became `owner`/`token`, and `record` became `r5`.
+///
+/// # Arguments
+/// * `owner` - the frame owner (`r3`, `mr r28,r3`).
+/// * `token` - the owner token (`r4`, `mr r26,r4`).
+/// * `record` - the contact record (`r5`); its `+4` word is the partner actor.
+///
+/// # Returns
+/// `1`, the value `li r3,1` leaves before `_restgpr_25`; the export prints it
+/// as the exit call's argument.
+///
+/// # Side effects
+/// May advance `partner + 0x134`, call `0x80065B80`/`0x8009F710` or emit sound
+/// `0x17B`, and writes the whole `+0x414..+0x432` record on the frame owner.
+///
+/// # Safety
+/// The frame owner, the partner and the sound manager must be live.
+///
+/// # Confidence
+/// medium - every store, table base and call is literal; the record field roles
+/// are taken from the already-translated twin `fn_80ac2a50`.
+pub unsafe fn fn_80a277a0(owner: usize, token: u32, record: usize) -> u32 {
+    let partner = platform::read_u32(record + 4) as usize;
+
+    let side = call2_f64_f64(
+        W105_FN_80064A30,
+        (read_f32(owner + 0xAC) + read_f32(owner + 0xD0)) as f64,
+        (read_f32(partner + 0xAC) + read_f32(partner + 0xD0)) as f64,
+    ) as u8;
+
+    let target = call2(W105_FN_80026C00, owner as u32, partner as u32);
+    call3(W105_FN_80026CA0, owner as u32, token, partner as u32);
+
+    let mut slot = 0xFFFF_FFFFu32;
+    if target < 4 {
+        call3(
+            W105_FN_80065B80,
+            partner as u32,
+            platform::read_u32(partner + 0x134),
+            (platform::read_u32(owner + 0x510) == 2) as u32,
+        );
+        let next = platform::read_u32(partner + 0x134) + 1;
+        platform::write_u32(partner + 0x134, next);
+        if next > 7 {
+            platform::write_u32(partner + 0x134, 8);
+        }
+        slot = call2(
+            W105_FN_8009F710,
+            (owner + 0x510) as u32,
+            platform::read_u32(partner + 0x134),
+        );
+    } else {
+        let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+        call2(
+            W105_FN_8006A4B0,
+            position.as_mut_ptr() as u32,
+            (owner + 0xAC) as u32,
+        );
+        call4(
+            W105_FN_80197F00,
+            platform::read_u32(W105_DAT_80429D5C),
+            0x17B,
+            position.as_mut_ptr() as u32,
+            0,
+        );
+    }
+
+    platform::write_u8(owner + 0x432, 1);
+    platform::write_u32(
+        owner + 0x414,
+        platform::read_u32(DAT_8042C1B0 + side as usize * 4),
+    );
+    platform::write_u32(owner + 0x418, platform::read_u32(DAT_8042C2D4));
+    platform::write_u32(owner + 0x41C, platform::read_u32(DAT_8042C2D8));
+    platform::write_u32(owner + 0x420, platform::read_u32(DAT_8042C2D0));
+    platform::write_u32(owner + 0x424, W105_WORD_80357BF4);
+    platform::write_u32(owner + 0x428, slot);
+    platform::write_u32(owner + 0x42C, 0xFFFF_FFFF);
+    platform::write_u8(owner + 0x430, side);
+    platform::write_u8(owner + 0x431, target as u8);
+
+    // dead: `_local_24 = CONCAT13(side, CONCAT12(target, ...))` is never read.
+
+    1
+}
+
+/// Grabs the partner actor and forces `Explode` on the first frame after
+/// `+0x490` is cleared.
+///
+/// The `+0x480` byte mirrors whether the partner's x speed is negative, the
+/// `+0x5C0` clip is rewound to `0.0`, every player whose linked actor is this
+/// one is told about the contact, the partner's vtable slot `+0x6C` supplies
+/// the character byte stored at `+0x4B4`, and the state becomes
+/// `0x80358004` (`InIceLump`) with the `+0x5EC` countdown set to `-1`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a27ae0` at `0x80A27AE0` (292 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a27ae0_FUN_80a27ae0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance.
+/// * `_unused` - printed by the export but never read.
+/// * `record` - contact record whose `+4` word is the partner actor.
+///
+/// # Returns
+/// Always `1`.
+///
+/// # Side effects
+/// Writes `+0x480`, `+0x4B4`, `+0x5EC` and `+0x38D`, reports the contact and
+/// switches state.
+///
+/// # Safety
+/// Both actors, the player table and the class vtable must be live.
+///
+/// # Confidence
+/// medium - all offsets and the state word are literal; the `+0x6C` string is
+/// named only by its use as the character byte.
+pub unsafe fn fn_80a27ae0(this: usize, _unused: u32, record: usize) -> u32 {
+    if platform::read_u32(this + 0x490) == 0 {
+        let partner = platform::read_u32(record + 4) as usize;
+        platform::write_u8(
+            this + 0x480,
+            (read_f32(partner + 0xE8) < read_f32(crate::platform::rel(W105_FLOAT_80B2B93C))) as u8,
+        );
+        call3_f64(W105_FN_801662F0, 0.0, (this + 0x5C0) as u32, 0);
+
+        let mut index = 0usize;
+        while index < 4 {
+            let player = call1(W105_FN_8005F900, index as u32) as usize;
+            if player != 0
+                && call1(W105_FN_80162D00, platform::read_u32(player + 0x2A78)) as usize
+                    == this
+            {
+                call2(W105_FN_8012E510, player as u32, this as u32);
+            }
+            index += 1;
+        }
+
+        let partner_vtable = platform::read_u32(partner + 0x60) as usize;
+        let text = call1(
+            platform::read_u32(partner_vtable + 0x6C) as usize,
+            partner as u32,
+        ) as usize;
+        platform::write_u32(this + 0x4B4, (platform::read_u8(text) as i8 as i32) as u32);
+
+        let vtable = platform::read_u32(this + 0x60) as usize;
+        call2(
+            platform::read_u32(vtable + 0xD4) as usize,
+            this as u32,
+            W105_WORD_80358004,
+        );
+        platform::write_u32(this + 0x5EC, 0xFFFF_FFFF);
+        platform::write_u8(this + 0x38D, 0xFF);
+    }
+    1
+}
+
+/// Switches to `Explode` and plays sound `0x194` when the actor does **not**
+/// yet report that state.
+///
+/// # Original
+/// - Ghidra: `FUN_80a27d90` at `0x80A27D90` (184 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a27d90_FUN_80a27d90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance.
+/// * `_unused` - printed by the export but never read.
+/// * `record` - contact record whose `+4` word is forwarded to `0x800A0FB0`.
+///
+/// # Returns
+/// `true` when the state query answered zero and the reaction ran.
+///
+/// # Side effects
+/// May switch state, emit sound `0x194` and call `0x800A0FB0`.
+///
+/// # Safety
+/// The animator, the state object, the sound manager and the partner must be
+/// live.
+///
+/// # Confidence
+/// medium - the query and the sound are literal; `0x800A0FB0`'s role is
+/// inferred from its `(this, partner)` shape.
+pub unsafe fn fn_80a27d90(this: usize, _unused: u32, record: usize) -> bool {
+    let animator_vtable = platform::read_u32(this + 0x394) as usize;
+    let states = call1(
+        platform::read_u32(animator_vtable + 0x28) as usize,
+        (this + 0x394) as u32,
+    ) as usize;
+    let state_vtable = platform::read_u32(states) as usize;
+    let query = call2(
+        platform::read_u32(state_vtable + 0x14) as usize,
+        states as u32,
+        crate::platform::rel(W105_STATE_EXPLODE),
+    );
+    let matches = query == 0;
+    if matches {
+        let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+        call2(
+            W105_FN_8006A4B0,
+            position.as_mut_ptr() as u32,
+            (this + 0xAC) as u32,
+        );
+        call4(
+            W105_FN_80197F00,
+            platform::read_u32(W105_DAT_80429D5C),
+            0x194,
+            position.as_mut_ptr() as u32,
+            0,
+        );
+        call2(
+            W105_FN_800A0FB0,
+            this as u32,
+            platform::read_u32(record + 4),
+        );
+    }
+    matches
+}
+
+/// Contact responder of the sleep/idle state.
+///
+/// The `0x80096060` guard short-circuits every contact. Otherwise the
+/// `0x200` flag of the other record decides: with the flag set the responder
+/// marks `record + 0xA1` with `2` and switches to `Explode`; without it only a
+/// partner whose `+8` type word is `0x6A`/`0x6B` reacts - its `+0x408` hit
+/// latch and `Wm_mr_fireball_hit` effect are raised by `0x80040EC0`, and the
+/// `+0x5EC` countdown is armed at `0xF0` with the `Sleep` record when it is
+/// still negative.
+///
+/// # Original
+/// - Ghidra: `FUN_80a28030` at `0x80A28030` (316 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a28030_FUN_80a28030.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `_unused` - printed by the export but never read.
+/// * `record` - record of the contacted actor; its `+4` word is that actor.
+/// * `other_record` - record of the hitter; `+0x38` is its flag word and `+4`
+///   its actor.
+///
+/// # Returns
+/// `1` when the contact was handled, `0` for a non-`0x6A`/`0x6B` partner with
+/// the flag clear.
+///
+/// # Safety
+/// Both records, both actors and the state objects must be live.
+///
+/// # Confidence
+/// medium - the guard, the type window and the timer value are literal; the
+/// `0x80096060` gate and the two record shapes are named from their use.
+pub unsafe fn fn_80a28030(_unused: u32, record: usize, other_record: usize) -> u32 {
+    if call0_ret_u32(W105_FN_80096060) != 0 {
+        return 1;
+    }
+
+    let other = platform::read_u32(other_record + 4) as usize;
+    let me = platform::read_u32(record + 4) as usize;
+
+    if (platform::read_u16(other_record + 0x38) & 0x200) == 0 {
+        if platform::read_u16(other + 8).wrapping_sub(0x6A) < 2 {
+            if platform::read_i32(me + 0x5EC) < 0 {
+                platform::write_i32(me + 0x5EC, 0xF0);
+                call3_f64(W105_FN_801662F0, 0.0, (me + 0x5C0) as u32, 0);
+                let vtable = platform::read_u32(me + 0x60) as usize;
+                call2(
+                    platform::read_u32(vtable + 0xD4) as usize,
+                    me as u32,
+                    crate::platform::rel(W105_STATE_SLEEP),
+                );
+            }
+            call1(W105_FN_80040EC0, other as u32);
+            return 1;
+        }
+        return 0;
+    }
+
+    platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
+    let animator_vtable = platform::read_u32(me + 0x394) as usize;
+    let states = call1(
+        platform::read_u32(animator_vtable + 0x28) as usize,
+        (me + 0x394) as u32,
+    ) as usize;
+    let state_vtable = platform::read_u32(states) as usize;
+    let query = call2(
+        platform::read_u32(state_vtable + 0x14) as usize,
+        states as u32,
+        crate::platform::rel(W105_STATE_EXPLODE),
+    );
+    if query == 0 {
+        let vtable = platform::read_u32(me + 0x60) as usize;
+        call2(
+            platform::read_u32(vtable + 0xD4) as usize,
+            me as u32,
+            crate::platform::rel(W105_STATE_EXPLODE),
+        );
+    }
+    1
+}
+
+/// Re-seats the `+0x1EC` ground-probe record on this actor and copies the side
+/// byte into `+0x284`.
+///
+/// `0x8006D090` stores `(owner, mask0, mask1, mask2)` and links the record's
+/// position pointers to the owner's `+0xAC`/`+0xB8`/`+0xE8`; the three mask
+/// words are the `0x40000` limits at `0x80B2B8A4`, `0x80B2B8B0` and
+/// `0x80B2B8BC`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a28170` at `0x80A28170` (80 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a28170_FUN_80a28170.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Rewrites the record at `+0x1EC` and writes `+0x284`.
+///
+/// # Safety
+/// `this` must stay live while the probe record holds its pointers.
+///
+/// # Confidence
+/// high - the initialiser and the byte copy are literal.
+pub unsafe fn fn_80a28170(this: usize) {
+    call5(
+        W105_FN_8006D090,
+        (this + 0x1EC) as u32,
+        this as u32,
+        crate::platform::rel(W105_DAT_80B2B8B0) as u32,
+        crate::platform::rel(W105_DAT_80B2B8A4) as u32,
+        crate::platform::rel(W105_DAT_80B2B8BC) as u32,
+    );
+    platform::write_u8(this + 0x284, platform::read_u8(this + 0x38D));
+}
+
+/// Writes the fixed `Carry` hit record from the constant block at
+/// `0x80B2B9B0`.
+///
+/// The seven words are `0`, `3.0`, `-4.0`, `-0.1875`, the descriptor word
+/// `0x80357BF4` and two `-1` sentinels; `+0x430` takes the side byte and
+/// `+0x431` the first character of the partner's name string (vtable slot
+/// `+0x6C`).
+///
+/// # Original
+/// - Ghidra: `FUN_80a281e0` at `0x80A281E0` (224 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a281e0_FUN_80a281e0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance.
+/// * `partner` - actor whose name byte fills `+0x431`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes `+0x414..+0x432`.
+///
+/// # Safety
+/// `partner`'s class vtable must expose the `+0x6C` name slot.
+///
+/// # Confidence
+/// high - all seven words and the two byte stores are literal.
+pub unsafe fn fn_80a281e0(this: usize, partner: usize) {
+    let side = platform::read_u8(this + 0x348);
+    let partner_vtable = platform::read_u32(partner + 0x60) as usize;
+    let text = call1(
+        platform::read_u32(partner_vtable + 0x6C) as usize,
+        partner as u32,
+    ) as usize;
+
+    platform::write_u8(this + 0x432, 1);
+    platform::write_u32(this + 0x414, 0);
+    write_f32(this + 0x418, 3.0);
+    write_f32(this + 0x41C, -4.0);
+    write_f32(this + 0x420, -0.1875);
+    platform::write_u32(this + 0x424, W105_WORD_80357BF4);
+    platform::write_u32(this + 0x428, 0xFFFF_FFFF);
+    platform::write_u32(this + 0x42C, 0xFFFF_FFFF);
+    platform::write_u8(this + 0x430, side);
+    platform::write_u8(this + 0x431, platform::read_u8(text));
+}
+
+/// Draws the actor's two collision footprints with `0x800768D0`.
+///
+/// The first quad runs between `(x + table[side*2 + 1], z + 15)` and
+/// `(x + table[side*2], z + 1)`; the second between `(x - 8, z + 31)` and
+/// `(x + 8, z - 15)`. The side table at `0x80B2B9D0` holds `40, -24, 24, -40`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a282c0` at `0x80A282C0` (244 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a282c0_FUN_80a282c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `this` - `daEnBomhei_c` instance.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Feeds two quads to the `+0x1EC` render record.
+///
+/// # Safety
+/// The probe record must be live.
+///
+/// # Confidence
+/// medium - the two point pairs are literal; the export also copies each pair
+/// to a dead 8-float block, and the `0x800768D0` argument order is taken from
+/// the printed pointer pair.
+pub unsafe fn fn_80a282c0(this: usize) {
+    let x = read_f32(this + 0xAC);
+    let z = read_f32(this + 0xB0);
+    let side = platform::read_u8(this + 0x348) as usize * 8;
+
+    // observed: `&DAT_80b2b9d0 + side*8` addresses the two per-side words, so
+    // the second word (`+4`) belongs to the first point.
+    let mut near = crate::platform::GuestLocal::new( [
+        x + read_f32(crate::platform::rel(W105_TBL_80B2B9D0) + side + 4),
+        z + 15.0,
+    ]);
+    let mut far = crate::platform::GuestLocal::new( [x + read_f32(crate::platform::rel(W105_TBL_80B2B9D0) + side), z + 1.0]);
+    call3(
+        W105_FN_800768D0,
+        (this + 0x1EC) as u32,
+        near.as_mut_ptr() as u32,
+        far.as_mut_ptr() as u32,
+    );
+
+    let mut left = crate::platform::GuestLocal::new( [x - 8.0, z + 31.0]);
+    let mut right = crate::platform::GuestLocal::new( [x + 8.0, z - 15.0]);
+    call3(
+        W105_FN_800768D0,
+        (this + 0x1EC) as u32,
+        left.as_mut_ptr() as u32,
+        right.as_mut_ptr() as u32,
+    );
+}
+
+/// Writes the `Carry` effect offset of one of the nine grid cells.
+///
+/// The mode word at `+0x5F0` selects one of the nine `-16/0/+16` x offsets at
+/// `0x80B2B9E8` and one of the nine matching z offsets at `0x80B2BA0C`. The
+/// position is first snapped to the 16-unit grid by truncating
+/// `coordinate * 0.0625` (the export converts the integer through the `2^52`
+/// magic). Modes of 9 or more write `(0, 0)`.
+///
+/// # Original
+/// - Ghidra: `FUN_80a284d0` at `0x80A284D0` (188 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a284d0_FUN_80a284d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// * `out` - two-float output.
+/// * `this` - `daEnBomhei_c` instance whose `+0x5F0` mode is read.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Writes the two output floats.
+///
+/// # Safety
+/// `out` must address two writable floats.
+///
+/// # Confidence
+/// medium - the grid arithmetic and both tables are literal; the `+0x5F0`
+/// role (an effect cell index) is inferred from the nine-entry bounds test.
+pub unsafe fn fn_80a284d0(out: usize, this: usize) {
+    let mode = platform::read_i32(this + 0x5F0);
+    if mode < 9 {
+        let cell = mode as usize * 4;
+        let height = read_f32(crate::platform::rel(W105_TBL_80B2BA0C) + cell);
+        let snapped_y = 16.0 * ((read_f32(this + 0xB0) * 0.0625) as i32 as f32);
+        let snapped_x = 16.0 * ((read_f32(this + 0xAC) * 0.0625) as i32 as f32);
+        write_f32(out, snapped_x + read_f32(crate::platform::rel(W105_TBL_80B2B9E8) + cell));
+        write_f32(out + 4, snapped_y + height);
+    } else {
+        write_f32(out, 0.0);
+        write_f32(out + 4, 0.0);
+    }
+}
+
+/// Binds the `+0x1EC` placement record to the three static descriptors.
+///
+/// # Original
+/// - Ghidra: `FUN_80a281c0` at `0x80A281C0` (32 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a281c0_FUN_80a281c0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: the owner; `+0x1EC` is the record.
+///
+/// # Side effects
+/// Tail-branches to `0x8006D090` with `r3 = this+0x1EC`, `r4 = this`,
+/// `r5 = 0x80B2B888`, `r6 = 0x80B2B87C` and `r7 = 0x80B2B898`. The callee stores
+/// the three words at `+0x08`/`+0x0C`/`+0x10` of the record, links it back to
+/// the owner at `+0x14..+0x1C` and calls the owner's `+0x6C` vtable slot.
+///
+/// # Safety
+/// The owner must be live and the callee's vtable dispatch must be valid.
+///
+/// # Confidence
+/// high - the `lis 0x80B3` + `addi -0x4798` base and the three `+0x14`/`+0x20`/
+/// `+0x30` offsets are literal, and the descriptor words were read from the
+/// file-backed image.
+pub unsafe fn fn_80a281c0(this: usize) {
+    let _ = call5(
+        W139_FN_8006D090,
+        (this + 0x1EC) as u32,
+        this as u32,
+        crate::platform::rel(W139_DESC_80B2B888) as u32,
+        crate::platform::rel(W139_DESC_80B2B87C) as u32,
+        crate::platform::rel(W139_DESC_80B2B898) as u32,
+    );
 }

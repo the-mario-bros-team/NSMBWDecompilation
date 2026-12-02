@@ -1,4 +1,4 @@
-//! `daWakiWoodBox_c`: 5 functions.
+//! `daWakiWoodBox_c`: 9 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -226,4 +226,196 @@ pub unsafe fn fn_8074ed50(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8074ed80(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Copies the box-iron-machine actor transform into its model.
+///
+/// # Original
+/// `FUN_8074E7D0`, `0x8074E7D0`, 252 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e7d0_FUN_8074e7d0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - box-iron-machine object; position `+0xAC..+0xB4`, rotation
+///   halfwords `+0x100..+0x104`, height `+0x518`, model `+0x3F4`, scale/matrix
+///   `+0x7C` and `+0xDC`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Adds the constant at `0x807CE6B8` to x and y, converts the position to a
+/// matrix at `+0x7C`, applies the three Euler angles, then copies the transform
+/// and scale into the model and enables it.
+///
+/// # Safety
+/// `actor` must be live and the NW4R model initialised.
+///
+/// # Confidence
+/// high - the position/angle order and every model call are explicit.
+pub unsafe fn fn_8074e7d0(actor: usize) {
+    let mut position = crate::platform::GuestLocal::new( [
+        platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_E6B8)),
+        platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_E6B8)),
+        platform::read_f32(actor + 0x518),
+    ]);
+    let mut angles = crate::platform::GuestLocal::new( [
+        platform::read_u16(actor + 0x100),
+        platform::read_u16(actor + 0x102),
+        platform::read_u16(actor + 0x104),
+    ]);
+
+    abi_call3!(
+        0x8006_4AF0,
+        position.as_mut_ptr() as u32,
+        angles.as_mut_ptr() as u32,
+        1
+    );
+    call_f32x3_u32(
+        0x801C_0BD0,
+        position[0],
+        position[1],
+        position[2],
+        (actor + 0x7C) as u32,
+    );
+
+    let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
+    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
+    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
+    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+
+    abi_call2!(0x8016_A170, actor + 0x3F4, actor + 0x7C);
+    abi_call2!(0x8016_A150, actor + 0x3F4, actor + 0xDC);
+    abi_call2!(0x8016_A1A0, actor + 0x3F4, 0);
+}
+
+/// Loads `g3d/box_iron_machine.brres` and binds its pane.
+///
+/// # Original
+/// `FUN_8074E8D0`, `0x8074E8D0`, 172 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e8d0_FUN_8074e8d0.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - box-iron-machine object; accessor `+0x3D4`, resource `+0x3F0`,
+///   model `+0x3F4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens accessor `+0x3D4` at priority `0x20`, loads the BRRES, binds the
+/// `box_iron_machine` pane at priority `0x20`, finalises the model and closes
+/// the accessor.
+///
+/// # Safety
+/// `actor` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - the BRRES name, pane name, priority and all five calls are explicit.
+pub unsafe fn fn_8074e8d0(actor: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        actor + 0x3D4,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x8081_1F40u32),
+        crate::platform::rel(0x8081_1F24u32)
+    );
+    platform::write_u32(actor + 0x3F0, resource);
+
+    let model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x8081_1F40u32));
+    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    abi_call6!(
+        0x8016_9D90,
+        actor + 0x3F4,
+        model_binding.as_mut_ptr() as u32,
+        actor + 0x3D4,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_4BF0, actor + 0x3F4);
+    abi_call1!(0x8006_90E0, actor + 0x3D4);
+}
+
+/// Spawns the box-iron-machine hit effect.
+///
+/// # Original
+/// `FUN_8074E980`, `0x8074E980`, 104 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8074e980_FUN_8074e980.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - box-iron-machine object; position `+0xAC..+0xB4`, type bits
+///   `+0x04`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Adds `0x807CE6BC` to y, allocates effect type `4` through `0x800B2EE0`
+/// and starts it through `0x80B29A10` with `(flags >> 8) & 0xF`.
+///
+/// # Safety
+/// `actor` must be live; the effect system must be initialised.
+///
+/// # Confidence
+/// high - the effect flag extraction and all three arguments are explicit;
+/// `0x80B29A10` is outside this REL and is called by address.
+pub unsafe fn fn_8074e980(actor: usize) {
+    // `addi r3,r1,8`: 0x80B29A10 hands it to 0x80064610, which keeps this
+    // slot's address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_E6BC)),
+        platform::read_f32(actor + 0xB4),
+    ]);
+    let effect = abi_call1!(0x800B_2EE0, 4);
+    abi_call3!(
+        crate::platform::rel(0x80B2_9A10),
+        position.as_mut_ptr() as u32,
+        effect,
+        (platform::read_u32(actor + 4) >> 8) & 0xF
+    );
+}
+
+/// Unlinks `this + 0x434` from its intrusive list and returns `1`.
+///
+/// # Original
+/// - Ghidra: `FUN_8074e7a0` at `0x8074E7A0` (40 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/8074e7a0_FUN_8074e7a0.c`
+///
+/// # Arguments
+/// * `this` - object whose `+0x434` link node is removed from the list.
+///
+/// # Returns
+/// `1`.
+///
+/// # Side effects
+/// `0x8007F950` rewrites the neighbours' `+4`/`+8` links and publishes the new
+/// head/tail words; its export is
+/// `work/ghidra/main-gb/export/8007f950_FUN_8007f950.c`.
+///
+/// # Safety
+/// `this` must be a live object with an initialised link node at `+0x434`.
+///
+/// # Confidence
+/// high - the single call, its `addi r3,r3,0x434` argument and the `li r3,1`
+/// return are literal.
+pub unsafe fn fn_8074e7a0(this: usize) -> u32 {
+    abi_call1!(0x8007_F950, this + 0x434);
+    1
 }

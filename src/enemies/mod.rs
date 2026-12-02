@@ -209,3 +209,4 @@ pub mod waki_togetekkyu;
 pub mod wall_insect;
 pub mod water_stream;
 pub mod yajirushi;
+pub mod cannon_bullet;

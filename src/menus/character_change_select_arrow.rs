@@ -1,4 +1,4 @@
-//! `dCharacterChangeSelectArrow_c`: 13 functions.
+//! `dCharacterChangeSelectArrow_c`: 23 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -562,4 +562,377 @@ pub unsafe fn fn_80601780(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806017b0(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0xC)
+}
+
+
+/// Constructs the character-change select screen that owns the arrow family.
+///
+/// Runs the actor base constructor, installs class vtable `0x807D0F08`, builds
+/// the layout at `+0x70`, the interface group at `+0x208..+0x21C`, and the NW4R
+/// interface wrapper at `+0x220`. The interface context is `0x80822918`, the
+/// first `dCharacterChangeSelectArrow_c` state descriptor. `+0x25C` receives
+/// the low four bits of the object id at `+0x04`.
+///
+/// # Original
+/// `FUN_80600890`, `0x80600890`, 188 bytes,
+/// `work/ghidra/rel-d_basesNP/export/80600890_FUN_80600890.c`.
+/// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
+///
+/// # Arguments
+/// * `actor` - storage for the new object, already allocated by the caller.
+///
+/// # Returns
+/// `actor` unchanged.
+///
+/// # Side effects
+/// Calls `0x8006C420`, `0x800C8950` and `0x8015FC90`; writes `+0x60`,
+/// `+0x208..+0x220`, `+0x25C` and `+0x268`.
+///
+/// # Safety
+/// `actor` must point to at least `0x269` writable bytes and the base/NW4R
+/// constructors must be initialised.
+///
+/// # Confidence
+/// medium - the body is explicit; the class attribution is `// inferred:` from
+/// the shared arrow descriptor context.
+pub unsafe fn fn_80600890(actor: usize) -> usize {
+    // observed: Ghidra drops the `this` argument of the base constructor.
+    abi_call1!(0x8006_C420, actor);
+    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_0F08));
+    abi_call1!(0x800C_8950, actor + 0x70);
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_0F88));
+    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_0FB8));
+    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_0FD0));
+    platform::write_u32(actor + 0x218, actor as u32);
+    platform::write_u32(actor + 0x21C, 0);
+    // unknown: 0x8015FC90 builds the NW4R interface wrapper.
+    abi_call4!(
+        0x8015_FC90,
+        actor + 0x220,
+        actor + 0x20C,
+        actor + 0x210,
+        crate::platform::rel(0x8082_2918u32)
+    );
+    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_0F58));
+    platform::write_u8(actor + 0x268, 0);
+    platform::write_u32(actor + 0x25C, platform::read_u32(actor + 0x04) & 0x0F);
+    actor
+}
+
+/// Conditionally frees an object and returns it (delete wrapper 1 of 5).
+///
+/// When `this` is non-null and `count` is positive it calls
+/// `0x802B9280(this, count)`. The pointer is returned either way.
+///
+/// # Original
+/// - Ghidra: `FUN_80600990` at `0x80600990` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80600990_FUN_80600990.c`
+///
+/// # Arguments
+/// * `this` - object to free; may be null.
+/// * `count` - element count passed through to the free entry.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// At most one free call.
+///
+/// # Safety
+/// `this` must be null or an allocation owned by this allocator.
+///
+/// # Confidence
+/// high - the two guards, the call and the `mr r3,r31` return are literal; the
+/// callee is the same `0x802B9280` free entry used by [`fn_80681480`].
+pub unsafe fn fn_80600990(this: usize, count: i32) -> usize {
+    if this != 0 && count > 0 {
+        // unknown: 0x802B9280(this, count) frees the allocation.
+        abi_call2!(0x802B_9280, this, count as u32);
+    }
+    this
+}
+
+/// Conditionally frees an object and returns it (delete wrapper 2 of 5).
+///
+/// Byte-identical to [`fn_80600990`] apart from the relocated branch word.
+///
+/// # Original
+/// - Ghidra: `FUN_806009d0` at `0x806009D0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806009d0_FUN_806009d0.c`
+///
+/// # Arguments
+/// * `this` - object to free; may be null.
+/// * `count` - element count passed through to the free entry.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// At most one free call.
+///
+/// # Safety
+/// `this` must be null or an allocation owned by this allocator.
+///
+/// # Confidence
+/// high - instruction-identical to [`fn_80600990`].
+pub unsafe fn fn_806009d0(this: usize, count: i32) -> usize {
+    if this != 0 && count > 0 {
+        abi_call2!(0x802B_9280, this, count as u32);
+    }
+    this
+}
+
+/// Conditionally frees an object and returns it (delete wrapper 3 of 5).
+///
+/// Byte-identical to [`fn_80600990`] apart from the relocated branch word.
+///
+/// # Original
+/// - Ghidra: `FUN_80600a10` at `0x80600A10` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80600a10_FUN_80600a10.c`
+///
+/// # Arguments
+/// * `this` - object to free; may be null.
+/// * `count` - element count passed through to the free entry.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// At most one free call.
+///
+/// # Safety
+/// `this` must be null or an allocation owned by this allocator.
+///
+/// # Confidence
+/// high - instruction-identical to [`fn_80600990`].
+pub unsafe fn fn_80600a10(this: usize, count: i32) -> usize {
+    if this != 0 && count > 0 {
+        abi_call2!(0x802B_9280, this, count as u32);
+    }
+    this
+}
+
+/// Conditionally frees an object and returns it (delete wrapper 4 of 5).
+///
+/// Byte-identical to [`fn_80600990`] apart from the relocated branch word.
+///
+/// # Original
+/// - Ghidra: `FUN_80600a50` at `0x80600A50` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80600a50_FUN_80600a50.c`
+///
+/// # Arguments
+/// * `this` - object to free; may be null.
+/// * `count` - element count passed through to the free entry.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// At most one free call.
+///
+/// # Safety
+/// `this` must be null or an allocation owned by this allocator.
+///
+/// # Confidence
+/// high - instruction-identical to [`fn_80600990`].
+pub unsafe fn fn_80600a50(this: usize, count: i32) -> usize {
+    if this != 0 && count > 0 {
+        abi_call2!(0x802B_9280, this, count as u32);
+    }
+    this
+}
+
+/// Conditionally frees an object and returns it (delete wrapper 5 of 5).
+///
+/// Byte-identical to [`fn_80600990`] apart from the relocated branch word.
+///
+/// # Original
+/// - Ghidra: `FUN_80600a90` at `0x80600A90` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80600a90_FUN_80600a90.c`
+///
+/// # Arguments
+/// * `this` - object to free; may be null.
+/// * `count` - element count passed through to the free entry.
+///
+/// # Returns
+/// `this`, unchanged.
+///
+/// # Side effects
+/// At most one free call.
+///
+/// # Safety
+/// `this` must be null or an allocation owned by this allocator.
+///
+/// # Confidence
+/// high - instruction-identical to [`fn_80600990`].
+pub unsafe fn fn_80600a90(this: usize, count: i32) -> usize {
+    if this != 0 && count > 0 {
+        abi_call2!(0x802B_9280, this, count as u32);
+    }
+    this
+}
+
+/// Fourth release-only wrapper, registered in the `0x807D0FC0` table block.
+///
+/// # Original
+/// - Ghidra: `FUN_80600ad0` at `0x80600AD0` (64 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80600ad0_FUN_80600ad0.c`
+///
+/// # Arguments
+/// * `this` - state object, or null.
+/// * `free` - positive when the storage must be released.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Calls `0x802B9280(this)` when `this != 0 && free > 0`.
+///
+/// # Safety
+/// `this` must be null or a live allocation owned by the calling allocator.
+///
+/// # Confidence
+/// high - identical to [`fn_80600a90`] except the `bl` displacement
+/// (`0x4BCB878D`); the data word at `0x807D0FC0` opens the record
+/// `{0x80600AD0, 0x80601610, 0x80601670, 0}`.
+pub unsafe fn fn_80600ad0(this: usize, free: i32) -> usize {
+    if this != 0 && free > 0 {
+        abi_call1!(0x802B_9280, this);
+    }
+    this
+}
+
+/// Destroys the embedded member at `+0x18`, then optionally releases the block.
+///
+/// Belongs to the same registration family as the release-only wrappers
+/// [`fn_80600990`]..[`fn_80600ad0`]; unlike those it first runs the `+0x18`
+/// sub-object teardown.
+///
+/// # Original
+/// - Ghidra: `FUN_80600b10` at `0x80600B10` (96 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80600b10_FUN_80600b10.c`
+///
+/// # Arguments
+/// * `this` - registered state object, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `this` unchanged (the epilogue reloads `r3` from `r30`).
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this + 0x18, 0)` and, when `free > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object with a constructed member at `+0x18`.
+///
+/// # Confidence
+/// high - both guards, both call targets and the `li r4,0` are literal in the
+/// raw words at `0x80600B18..0x80600B50`.
+pub unsafe fn fn_80600b10(this: usize, free: i32) -> usize {
+    if this != 0 {
+        // observed: `addic. r3,r3,24` only null-checks `this + 0x18`, which can
+        // only fail when the whole object is the null page; the call always runs.
+        // unknown: 0x8015F9F0 destroys the embedded object at `+0x18`.
+        abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Second copy of [`fn_80600b10`] with a redundant outer null test.
+///
+/// The raw body repeats the `this != 0` compare (`0x80600B90`, `0x80600B94`)
+/// before the `addic.`; the extra compare is the only difference, and it is
+/// what makes the body 100 bytes instead of 96.
+///
+/// # Original
+/// - Ghidra: `FUN_80600b70` at `0x80600B70` (100 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80600b70_FUN_80600b70.c`
+///
+/// # Arguments
+/// * `this` - registered state object, or 0.
+/// * `free` - free flag; only a positive value releases the memory.
+///
+/// # Returns
+/// `this` unchanged.
+///
+/// # Side effects
+/// Calls `0x8015F9F0(this + 0x18, 0)` and, when `free > 0`, `0x802B9280(this)`.
+///
+/// # Safety
+/// `this` must be null or a live object with a constructed member at `+0x18`.
+///
+/// # Confidence
+/// high - the same instruction sequence as [`fn_80600b10`] plus the duplicate
+/// `cmpi cr0,3,r3,0`.
+pub unsafe fn fn_80600b70(this: usize, free: i32) -> usize {
+    if this != 0 {
+        // unknown: 0x8015F9F0 destroys the embedded object at `+0x18`.
+        abi_call2!(0x8015_F9F0, this + 0x18, 0);
+        if free > 0 {
+            abi_call1!(0x802B_9280, this);
+        }
+    }
+    this
+}
+
+/// Mounts `charaChangeSelectArrow_02.brlyt` and binds the four arrow
+/// animations, the two arrow panes and the two pane-animation groups.
+///
+/// # Original
+/// - Ghidra: `FUN_80600d40` at `0x8060_0D40` (180 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80600d40_FUN_80600d40.c`
+///
+/// # Arguments
+/// * `this` - character-change select arrow object; archive latch `+0xF4`,
+///   layout `+0x70` with its vtable word at `+0x78`, animation handle `+0x244`
+///   and pane array `+0x248`.
+///
+/// # Returns
+/// `true` when `+0xF4` is non-zero; `false` otherwise (the whole load is
+/// skipped and the raw words return `0`).
+///
+/// # Side effects
+/// Calls vtable slot `+0x14` of `*(this+0x78)` with
+/// `charaChangeSelectArrow_02.brlyt` (`0x807D_0EE8`); binds the four
+/// `*_inArrow`/`_loopArrow`/`_hitArrow`/`_outArrow` `.brlan` pointers through
+/// the table at `0x807D_0E80` (count 4); binds the `A00_arrowR`/`A01_arrowL`
+/// pane table at `0x807D_0EA8` with header `0x807C_6620` (count 8); stores the
+/// returned animation in `+0x244`; binds the `P_arrowR_00`/`P_arrowL_01` table
+/// at `0x807D_0EE0` (count 2) into `+0x248`.
+///
+/// # Safety
+/// `this` must be live and the layout at `+0x70` plus the vtable word at
+/// `+0x78` must be initialised.
+///
+/// # Confidence
+/// high - the guard, every string table, both counts and all five call targets
+/// are literal in the raw words; the `+0x14` slot is the same layout loader
+/// used by [`fn_80614680`].
+pub unsafe fn fn_80600d40(this: usize) -> bool {
+    if platform::read_u32(this + 0xF4) == 0 {
+        return false;
+    }
+    // observed: `lwz r12,0x78(r3)` + `lwz r12,0x14(r12)` + `bcctr`; the vtable
+    // word lives at `+0x78`, not at offset 0, so the slot is loaded by hand.
+    let load_layout = ptr_at(ptr_at(this + 0x78) + 0x14);
+    abi_call3!(load_layout, this + 0x70, crate::platform::rel(0x807D_0EE8u32), 0);
+    abi_call3!(0x800C_8FB0, this + 0x70, crate::platform::rel(0x807D_0E80u32), 4);
+    abi_call4!(0x800C_90F0, this + 0x70, crate::platform::rel(0x807D_0EA8u32), crate::platform::rel(0x807C_6620u32), 8);
+    let animation = abi_call1!(0x8000_7220, this + 0x70);
+    platform::write_u32(this + 0x244, animation);
+    abi_call4!(0x800C_8E40, this + 0x70, crate::platform::rel(0x807D_0EE0u32), this + 0x248, 2);
+    true
 }

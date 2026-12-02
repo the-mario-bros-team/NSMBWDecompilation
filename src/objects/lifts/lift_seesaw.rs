@@ -1,4 +1,4 @@
-//! `daLiftSeesaw_c`: 6 functions.
+//! `daLiftSeesaw_c`: 8 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -296,4 +296,131 @@ pub unsafe fn fn_806dcde0(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806dce10(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Loads `g3d/test_lift.brres` and binds its single pane.
+///
+/// # Original
+/// - Ghidra: `FUN_806dc5b0` at `0x806DC5B0` (164 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dc5b0_FUN_806dc5b0.c`
+///
+/// # Arguments
+/// * `this` - live lift actor; accessor `+0x3D0`, resource `+0x3EC`, model
+///   `+0x3F0`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Opens `s_test_lift_807fbdd8` from `s_g3d_test_lift_brres_807fbdc4`, resolves
+/// the `test_lift` pane with `0x80239E30`, binds it with `0x80169D90` (node count
+/// `0x20`) and releases the accessor.
+///
+/// # Safety
+/// `this` must be live and the NW4R resource manager initialised.
+///
+/// # Confidence
+/// high - both strings, the pane name and the whole call sequence are literal.
+pub unsafe fn fn_806dc5b0(this: usize) {
+    abi_call5!(
+        0x8006_90C0,
+        this + 0x3D0,
+        0xFFFF_FFFF,
+        platform::read_u32(0x8037_7C48),
+        0,
+        0x20
+    );
+    // unknown: 0x800DF180 is the main.dol BRRES loader.
+    let resource = abi_call3!(
+        0x800D_F180,
+        platform::read_u32(0x8042_A038) + 4,
+        crate::platform::rel(0x807F_BDD8u32),
+        crate::platform::rel(0x807F_BDC4u32)
+    );
+    platform::write_u32(this + 0x3EC, resource);
+
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + 0x3EC, crate::platform::rel(0x807F_BDD8u32))]);
+    abi_call6!(
+        0x8016_9D90,
+        this + 0x3F0,
+        binding.as_mut_ptr() as u32,
+        this + 0x3D0,
+        0x20,
+        1,
+        0
+    );
+    abi_call1!(0x8006_90E0, this + 0x3D0);
+}
+
+/// Picks a lateral steering direction from the players next to the lift.
+///
+/// # Original
+/// - Ghidra: `FUN_806dc660` at `0x806DC660` (228 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dc660_FUN_806dc660.c`
+///
+/// # Arguments
+/// * `this` - lift actor; child list `+0x440`, position x `+0xAC`, steering byte
+///   `+0x4A4`.
+///
+/// # Returns
+/// `1` when at least one player kind was seen, `0` otherwise.
+///
+/// # Side effects
+/// For every player child, compares the horizontal distance against the two
+/// thresholds `0x807CB950` and `0x807CB980` (`1` = far, `2` = very far, sign
+/// from the x order), sums the votes, clamps the sum to `-2..2` and stores
+/// `-2 * sum` into `+0x4A4` when the sum is non-zero.
+///
+/// # Safety
+/// `this` must be live and the child list consistent.
+///
+/// # Confidence
+/// medium - every branch, threshold and store is literal; the two thresholds are
+/// `// inferred:` as near/far distances and the vote meaning is `// inferred:`.
+pub unsafe fn fn_806dc660(this: usize) -> i32 {
+    let mut seen = 0i32;
+    let mut vote = 0i32;
+
+    let mut node = platform::read_u32(this + 0x440) as usize;
+    while node != 0 {
+        let other = platform::read_u32(node + 4) as usize;
+        let kind = platform::read_u8(other + 0x38C);
+        if kind == 1 || kind == 2 {
+            seen = 0;
+            let distance =
+                (platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC)).abs();
+            let near = platform::read_f32(crate::platform::rel(0x807C_B950));
+            let far = platform::read_f32(crate::platform::rel(0x807C_B980));
+            if distance <= near || far < distance {
+                if far < distance {
+                    seen = 2;
+                }
+            } else {
+                seen = 1;
+            }
+            if platform::read_f32(other + 0xAC) < platform::read_f32(this + 0xAC) {
+                seen = -seen;
+            }
+            vote += seen;
+            seen = 1;
+        }
+        node = platform::read_u32(node + 0xC) as usize;
+    }
+
+    if seen != 0 {
+        if vote < -2 {
+            vote = -2;
+        }
+        if vote > 2 {
+            vote = 2;
+        }
+        if vote == 0 {
+            seen = 0;
+        }
+        platform::write_u8(this + 0x4A4, (-(vote << 1)) as u8);
+    }
+    seen
 }

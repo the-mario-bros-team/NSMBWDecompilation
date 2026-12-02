@@ -1,4 +1,4 @@
-//! `daWakiKiller_c`: 4 functions.
+//! `daWakiKiller_c`: 7 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -238,4 +238,186 @@ pub unsafe fn fn_80749120(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80749150(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Releases the actor when no live player carries its character byte.
+///
+/// All four player slots are scanned; any match keeps the actor alive, and the
+/// absence of a match calls `0x80064D10(actor, 1)`.
+///
+/// # Original
+/// - Ghidra: `FUN_807489c0` at `0x807489C0` (140 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/807489c0_FUN_807489c0.c`
+///
+/// # Arguments
+/// * `actor` - the owning object; character byte at `+0x349`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// May queue the actor's removal through `0x80064D10`.
+///
+/// # Safety
+/// `actor` must be live.
+///
+/// # Confidence
+/// high - the four-slot scan and the single conditional call are literal.
+pub unsafe fn fn_807489c0(actor: usize) {
+    let character = platform::read_u8(actor + 0x349) as i8;
+    let mut present = false;
+    for index in 0..4 {
+        let player = abi_call1!(0x8005_F900, index) as usize;
+        if player != 0 && platform::read_u8(player + 0x349) as i8 == character {
+            present = true;
+        }
+    }
+
+    if !present {
+        abi_call2!(0x8006_4D10, actor, 1);
+    }
+}
+
+/// Tests one player against the rectangle stored at `+0x3D8..+0x3E4`.
+///
+/// The rectangle is rebuilt through `0x8008E890` from the view selected by the
+/// byte at `+0x3EB`; the player's `+0xAC`/`+0xB0` position must lie inside the
+/// closed bounds.
+///
+/// # Original
+/// - Ghidra: `FUN_80748a50` at `0x80748A50` (196 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80748a50_FUN_80748a50.c`
+///
+/// # Arguments
+/// * `actor` - the owning object; view byte at `+0x3EB`.
+/// * `player` - the player to test; position at `+0xAC`/`+0xB0`.
+///
+/// # Returns
+/// `1` when the player is inside the rectangle, `0` otherwise.
+///
+/// # Side effects
+/// Calls `0x8008E890` once.
+///
+/// # Safety
+/// The stage view must be live and `player` must be a real actor.
+///
+/// # Confidence
+/// high - the view index, the four comparisons and both results are literal.
+pub unsafe fn fn_80748a50(actor: usize, player: usize) -> u32 {
+    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    abi_call3!(
+        0x8008_E890,
+        stage_view(),
+        platform::read_u8(actor + 0x3EB) as u32,
+        rect.as_mut_ptr() as u32
+    );
+
+    let x = platform::read_f32(player + 0xAC);
+    let y = platform::read_f32(player + 0xB0);
+    if x < rect[0] || rect[0] + rect[2] < x || rect[1] < y || y < rect[1] - rect[3] {
+        0
+    } else {
+        1
+    }
+}
+
+/// Places one to four score-popup quads at the tracked actor's height.
+///
+/// The anchor comes from the global prop at `0x80429E00` (`+0x38`/`+0x40`) plus
+/// 8.0; the horizontal offset is mode-dependent (`+0x3EA`: 0 random, 1 actor
+/// lookup, else a `+0x3E0`/`+0x3E4` table lookup). The quad x is then shifted by
+/// the four-entry table at `0x807CE4C0`, the `+0x3ED` sub-index and the
+/// `+0x3EC` mode, with a `14.0 + d` step between copies.
+///
+/// # Original
+/// - Ghidra: `FUN_80748b20` at `0x80748B20` (520 bytes)
+/// - Synthetic base: `0x80600000`; this is not a runtime address.
+/// - Evidence: `work/ghidra/rel-d_basesNP/export/80748b20_FUN_80748b20.c`
+///
+/// # Arguments
+/// * `this` - actor: placement mode `+0x3EA`, quad count `+0x3EC`, sub-index
+///   `+0x3ED`, x base `+0x3E0`, random bound `+0x3E4`.
+///
+/// # Returns
+/// Nothing.
+///
+/// # Side effects
+/// Calls `0x800B2EE0`, `0x80064740` and `0x80064610` (once per quad).
+///
+/// # Safety
+/// `0x80429E00` and the actor returned by `0x80064740` must be live.
+///
+/// # Confidence
+/// medium - offsets are exact but the three-float layout of the global prop and
+/// of the `0x80064740` actor is not visible in this REL.
+pub unsafe fn fn_80748b20(this: usize) {
+    // unknown: the global prop at 0x80429E00 exposes +0x38/+0x3C/+0x40, and the
+    // actor returned by 0x80064740 exposes +0xB0/+0xD4; which lane is the anchor
+    // height and which two form a bounding box is not visible here.
+    let prop = platform::read_u32(0x8042_9E00) as usize;
+    let height = platform::read_f32(prop + 0x38) + platform::read_f32(prop + 0x40);
+    let z = platform::read_f32(crate::platform::rel(0x807C_E4D8)) + height; // 8.0 + height
+    let y = platform::read_f32(crate::platform::rel(0x807C_E4D4)); // 1500.0
+
+    let x = match platform::read_u8(this + 0x3EA) {
+        0 => {
+            let jitter = abi_call1!(0x800B_2EE0, 127);
+            let offset = platform::read_f32(crate::platform::rel(0x807C_E4DC)) + jitter as f32; // 32.0
+            platform::read_f32(prop + 0x3C) - offset
+        }
+        1 => {
+            let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
+            let actor = abi_call2!(
+                0x8006_4740,
+                this,
+                scratch.as_mut_ptr() as usize
+            );
+            if actor == 0 {
+                return;
+            }
+            platform::read_f32(actor as usize + 0xB0)
+                + platform::read_f32(actor as usize + 0xD4)
+        }
+        _ => {
+            let jitter = abi_call1!(0x800B_2EE0, platform::read_u32(this + 0x3E4));
+            (platform::read_f32(this + 0x3E0)
+                + platform::read_f32(crate::platform::rel(0x807C_E4E0)) * jitter as f32) // 16.0
+                - platform::read_f32(crate::platform::rel(0x807C_E4D8)) // 8.0
+        }
+    };
+
+    let mode = platform::read_u8(this + 0x3EC) as usize;
+    let sub = platform::read_u8(this + 0x3ED) as u32;
+    let mut middle = x + platform::read_f32(crate::platform::rel(0x807C_E4C0) + mode * 4);
+    let span = platform::read_f32(crate::platform::rel(0x807C_E4E0)) * sub as f32; // 16.0 * sub
+    if (mode & 1) == 0 {
+        if mode == 2 {
+            middle += span;
+        }
+    } else {
+        middle += platform::read_f32(crate::platform::rel(0x807C_E4E4)) * span; // 0.5
+        if mode == 3 {
+            middle += span;
+        }
+    }
+    let step = platform::read_f32(crate::platform::rel(0x807C_E4E8)) + span; // 14.0 + span
+
+    // `addi r5,r1,0x10`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut quad = crate::platform::GuestLocal::at_frame(0x10, [z, middle, y]);
+    let mut copy = 0u32;
+    while copy < platform::read_u8(this + 0x3EC) as u32 + 1 {
+        abi_call5!(
+            0x8006_4610,
+            127,
+            4,
+            ((quad.as_ptr() as *const [f32; 3])) as u32,
+            0,
+            0
+        );
+        quad[1] -= step;
+        copy += 1;
+    }
 }

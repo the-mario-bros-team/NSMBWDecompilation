@@ -1,4 +1,4 @@
-//! `daEnRotPakkun_c`: 1 function.
+//! `daEnRotPakkun_c`: 2 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -41,3 +41,21 @@ pub unsafe fn fn_80af6310() -> usize {
     }
     base
 }
+
+
+/// Empty hook left in the `daEnRotBlock_c` state machine.
+///
+/// # Original
+/// - Ghidra: `FUN_80af63d0` at `0x80AF63D0` (4 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af63d0_FUN_80af63d0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// None.
+///
+/// # Safety
+/// Safe to call; no target memory is touched.
+///
+/// # Confidence
+/// high - the body is literally empty.
+pub unsafe fn fn_80af63d0() {}

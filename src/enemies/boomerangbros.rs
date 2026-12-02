@@ -1,4 +1,4 @@
-//! `daEnBoomerangbros_c`: 6 functions.
+//! `daEnBoomerangbros_c`: 7 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -266,4 +266,45 @@ pub unsafe fn fn_80a2b490() -> f32 {
     let bias = read_f64(crate::platform::rel(W138_DAT_80B2BB18));
     // observed: `fsubs f1,f0,f1` rounds both operands to single precision.
     (biased as f32) - (bias as f32)
+}
+
+
+/// Raises effect `0x6C` at the model origin, four units lower.
+///
+/// The `+0x5EC` point is copied out, its Y component loses `0x80B2BB20`
+/// (`4.0`), and `0x80064610` is called with the effect id `0x6C`, the word
+/// `0x000E0000 | side` (side from `+0x348`) and the adjusted point.
+///
+/// # Original
+/// - Ghidra: `FUN_80a2b780` at `0x80A2B780` (100 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a2b780_FUN_80a2b780.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `this`: actor with the origin `+0x5EC` and the side byte `+0x348`.
+///
+/// # Side effects
+/// Spawns one effect through `0x80064610`.
+///
+/// # Safety
+/// The effect manager behind `0x80064610` must be initialised.
+///
+/// # Confidence
+/// high - the id, the composed argument and the `4.0` drop are literal.
+pub unsafe fn fn_80a2b780(this: usize) {
+    let mut origin = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
+    call2(
+        FN_8016F130,
+        (this + 0x5EC) as u32,
+        origin.as_mut_ptr() as u32,
+    );
+    origin[1] -= read_f32(crate::platform::rel(W92_DAT_80B2BB20));
+    call5(
+        FN_80064610,
+        0x6C,
+        platform::read_u8(this + 0x348) as u32 | 0x000E_0000,
+        origin.as_mut_ptr() as u32,
+        0,
+        0,
+    );
 }

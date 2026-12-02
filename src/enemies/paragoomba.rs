@@ -1,4 +1,4 @@
-//! `daEnPataKuribo_c`: 11 functions.
+//! `daEnPataKuribo_c`: 15 functions.
 //!
 //! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -642,4 +642,119 @@ pub unsafe fn fn_80adf160(this: usize, _contact: u32, record: usize) -> u32 {
         );
     }
     1
+}
+
+
+/// Registers the two `daEnPataKuribo_c` states: `Pata_W` (walk) and `Pata_T`
+/// (turn). Both use vtable `0x80B5FA58` and callback `0x80ADFC50`.
+///
+/// # Original
+/// - Ghidra: `FUN_80adfa90` at `0x80ADFA90` (448 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adfa90_FUN_80adfa90.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Side effects
+/// Creates two `fState` records and link nodes.
+///
+/// # Safety
+/// Writable BSS/data and readable parameter blocks/name strings.
+///
+/// # Confidence
+/// high - two distinct `daEnPataKuribo_c::StateID_*` strings.
+pub unsafe fn register_pata_kuribo_states() {
+    register_state(
+        crate::platform::rel(0x80B7_6DD8),
+        crate::platform::rel(0x80B7_6DE8),
+        crate::platform::rel(0x80B5_FA10), // StateID_Pata_W
+        crate::platform::rel(0x80B5_FA58),
+        crate::platform::rel(0x80B5_F9C8),
+        crate::platform::rel(0x80AD_FC50),
+        None,
+    );
+    register_state(
+        crate::platform::rel(0x80B7_6E18),
+        crate::platform::rel(0x80B7_6E28),
+        crate::platform::rel(0x80B5_FA34), // StateID_Pata_T
+        crate::platform::rel(0x80B5_FA58),
+        crate::platform::rel(0x80B5_F9EC),
+        crate::platform::rel(0x80AD_FC50),
+        None,
+    );
+}
+
+/// Fifth deleting destructor of the bucket, identical to [`fn_80adbf70`].
+///
+/// # Original
+/// - Ghidra: `FUN_80adfc50` at `0x80ADFC50` (88 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adfc50_FUN_80adfc50.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `object`: the object being destroyed; may be null.
+/// - `mode`: positive values also release the storage.
+///
+/// # Returns
+/// `object`, unchanged.
+///
+/// # Safety
+/// `object` must be null or a fully constructed object of this class.
+///
+/// # Confidence
+/// high - the body is byte-identical to [`fn_80adbf70`].
+pub unsafe fn fn_80adfc50(object: usize, mode: i32) -> usize {
+    if object != 0 {
+        call2(FN_8015F800, object as u32, 0);
+        if mode > 0 {
+            call1(FN_802B9280, object as u32);
+        }
+    }
+    object
+}
+
+/// Argument-swapping forwarder in front of a deleting destructor.
+///
+/// # Original
+/// - Ghidra: `FUN_80adfd70` at `0x80ADFD70` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adfd70_FUN_80adfd70.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - the reshuffle is literal; the target's role is not established.
+pub unsafe fn fn_80adfd70(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x18);
+}
+
+/// Second copy of the forwarder above.
+///
+/// # Original
+/// - Ghidra: `FUN_80adfda0` at `0x80ADFDA0` (48 bytes)
+/// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80adfda0_FUN_80adfda0.c`
+/// - Synthetic base: `0x80A00000`; this is not a runtime address.
+///
+/// # Arguments
+/// - `first`: object whose embedded descriptor supplies the `r12` interface.
+/// - `second`: the payload word, passed first and second.
+///
+/// # Side effects
+/// Everything `0x802DCBFC` does; nothing local.
+///
+/// # Safety
+/// Both values must be valid for the target.
+///
+/// # Confidence
+/// low - same literal reshuffle as [`fn_80adfd70`].
+pub unsafe fn fn_80adfda0(first: u32, second: u32) {
+    // observed: interface_call builds the r12 descriptor from the first operand.
+    interface_call(first as usize, second, 0x24);
 }

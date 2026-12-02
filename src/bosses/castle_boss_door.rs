@@ -1,4 +1,4 @@
-//! `daCastleBossDoor_c`: 10 functions.
+//! `daCastleBossDoor_c`: 13 functions.
 //!
 //! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -451,4 +451,60 @@ pub unsafe fn fn_8066be10(interface: usize, object: u32) -> u32 {
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8066be40(interface: usize, object: u32) -> u32 {
     interface_call(interface, object, 0x24)
+}
+
+
+/// Returns the constant `0x80377A04`.
+///
+/// The same value is returned by `0x8066AFF0` and `0x8066B000`, which suggests
+/// three vtable slots that publish one main.dol descriptor. The concrete type
+/// or class-name pointer is not named by the REL.
+///
+/// # Original
+/// `FUN_8066AFE0`, `0x8066AFE0`, 12 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066afe0_FUN_8066afe0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Arguments
+/// None.
+///
+/// # Returns
+/// The constant address `0x80377A04`.
+///
+/// # Confidence
+/// high - one constant materialisation; the role is `// unknown:`.
+pub unsafe fn fn_8066afe0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the constant `0x80377A04`; see [`fn_8066afe0`].
+///
+/// # Original
+/// `FUN_8066AFF0`, `0x8066AFF0`, 12 bytes,
+/// `work/ghidra/rel-d_basesNP/export/8066aff0_FUN_8066aff0.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Returns
+/// The constant address `0x80377A04`.
+///
+/// # Confidence
+/// high - one constant materialisation; the role is `// unknown:`.
+pub unsafe fn fn_8066aff0() -> u32 {
+    0x8037_7A04
+}
+
+/// Returns the constant `0x80377A04`; see [`fn_8066afe0`].
+///
+/// # Original
+/// `FUN_8066B000`, `0x8066B000`, 12 bytes,
+/// `work/ghidra/rel-d-basesNP/export/8066b000_FUN_8066b000.c`.
+/// Synthetic base `0x80600000`; not a runtime address.
+///
+/// # Returns
+/// The constant address `0x80377A04`.
+///
+/// # Confidence
+/// high - one constant materialisation; the role is `// unknown:`.
+pub unsafe fn fn_8066b000() -> u32 {
+    0x8037_7A04
 }
