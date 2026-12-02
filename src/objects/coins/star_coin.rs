@@ -29,10 +29,10 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the three calls and the state switch are literal.
 pub unsafe fn fn_80b07ce0(this: usize) {
-    let target = fn_80b071e0(this);
+    let target = crate::platform::in_frame(crate::platform::rel(0x80B0_71E0u32), || fn_80b071e0(this));
     if target != 0 {
         fn_80b07240(this, target);
-        fn_80b07250(this);
+        crate::platform::in_frame(crate::platform::rel(0x80B0_7250u32), || fn_80b07250(this));
         let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(class + 0xD4) as usize,
@@ -96,7 +96,8 @@ pub unsafe fn fn_80b07ed0(this: usize) {
         } else {
             let limit = crate::game::layouts::DBaseActor::at(this as usize).speed_target().y();
             let mut speed =
-                (read_f32(crate::platform::rel(EN82_DAT_80B31BB0)) as f64 + crate::game::layouts::DBaseActor::at(this as usize).speed().y() as f64) as f32;
+                // observed: `lfd` (the double 0.4375 at 0x80B31BB0) / `fadd` / `frsp`.
+                (read_f64(crate::platform::rel(EN82_DAT_80B31BB0)) + crate::game::layouts::DBaseActor::at(this as usize).speed().y() as f64) as f32;
             if limit < speed {
                 speed = limit;
             }
@@ -196,7 +197,7 @@ pub unsafe fn fn_80b080b0(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(chosen));
         }
     }
-    fn_80b07880(this);
+    crate::platform::in_frame(crate::platform::rel(0x80B0_7880u32), || fn_80b07880(this));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(EN82_DAT_80429E82)) as i16);
 }
 
@@ -516,18 +517,22 @@ pub unsafe fn fn_80b073a0(slot: usize) -> u32 {
 /// # Confidence
 /// medium - all four conditions are literal; the meaning of the two player
 /// bytes and of `0x800CE210` is inferred.
-pub unsafe fn fn_80b073d0() -> u32 {
+pub unsafe fn fn_80b073d0(this: usize) -> u32 {
     let player = platform::read_u32(EN82_DAT_8042A1C8) as usize;
-    call2(
+    let first = call2(
         EN82_FN_800E0380,
         platform::read_u32(EN82_DAT_8042A040),
         0xFFFF_FFFF,
     );
     let mut result = 0;
+    let world = platform::read_u8(player + 0x120C);
+    let level = platform::read_u8(player + 0x120D);
+    // observed: 0x800CE210 gets `r3` = 0x800E0380's result (still live),
+    // `r4`/`r5` = the two bytes just compared and `r6` = this (`mr r6,r29`).
     if platform::read_u32(EN82_DAT_80315B98) == 0
-        && platform::read_u8(player + 0x120C) < 10
-        && platform::read_u8(player + 0x120D) < 0x2A
-        && call0_ret_u32(EN82_FN_800CE210) as u8 != 0
+        && world < 10
+        && level < 0x2A
+        && call4(EN82_FN_800CE210, first, world as u32, level as u32, this as u32) as u8 != 0
     {
         result = 1;
     }
@@ -749,7 +754,7 @@ pub unsafe fn fn_80b07650(this: usize) {
         if fn_80b07530(this) != 0 {
             call1(EN82_FN_800CE8C0, platform::read_u32(EN82_DAT_80429FB0));
         }
-        if fn_80b07580(this) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x80B0_7580u32), || fn_80b07580(this)) != 0 {
             call1(EN82_FN_80058170, player as u32);
             let owner = call1(EN82_FN_80069530, slot);
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -851,7 +856,7 @@ pub unsafe fn fn_80b07650(this: usize) {
 pub unsafe fn fn_80b07880(this: usize) -> bool {
     let attached = platform::read_u8(this + 0x6C2) as i8 != -1;
     if attached {
-        fn_80b07650(this);
+        crate::platform::in_frame(crate::platform::rel(0x80B0_7650u32), || fn_80b07650(this));
     }
     attached
 }

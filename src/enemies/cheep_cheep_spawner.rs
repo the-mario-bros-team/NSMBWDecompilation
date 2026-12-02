@@ -178,7 +178,7 @@ pub unsafe fn fn_8074ca70(this: usize) {
     let mut index = 0u32;
     while index < 4 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if player != 0 && fn_8074c280(this, player) != 0 {
+        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_C280u32), || fn_8074c280(this, player)) != 0 {
             found = true;
             last = player;
             if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_41c() != index {
@@ -199,9 +199,9 @@ pub unsafe fn fn_8074ca70(this: usize) {
     }
     if crate::game::layouts::DaWakiPukuPuku::at(this as usize).unk_42a() == 0 {
         crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_unk_42a(0x1F);
-        let slot = fn_8074c350(this);
+        let slot = platform::in_frame(crate::platform::rel(0x8074_C350u32), || fn_8074c350(this));
         if slot < 2 {
-            fn_8074c3d0(this, last, slot as u32);
+            platform::in_frame(crate::platform::rel(0x8074_C3D0u32), || fn_8074c3d0(this, last, slot as u32));
         }
     }
 }
@@ -524,7 +524,7 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     platform::write_u16(this + 0x422, confirmed | (1u16 << slot_c));
 
     let y = (platform::read_f32(screen + 0x3C) - 16.0 * slot_b as f32) - 32.0;
-    let position = crate::platform::GuestLocal::new( [x, y, depth]);
+    let position = crate::platform::GuestLocal::at_frame(8, [x, y, depth]);
     // observed: (mode << 12) | (use_base << 31) | mode byte.
     let draw_arg =
         (mode << 12) | ((use_base as u32) << 31) | platform::read_u8(this + 0x431) as u32;
@@ -653,7 +653,7 @@ pub unsafe fn fn_8074c3d0(panel: usize, player: usize, slot: u32) {
         platform::read_f32(crate::platform::rel(0x807C_E630)) + platform::read_f32(player + 0xB0)
     };
 
-    let position = crate::platform::GuestLocal::new( [x, y, depth]);
+    let position = crate::platform::GuestLocal::at_frame(8, [x, y, depth]);
     let draw_arg = platform::read_u8(panel + 0x431) as u32 | (variant << 12) | 0x8000_0000;
     // observed: `rlwinm r0,r30,12,0,19` + `oris 0x8000` = bit 31 plus bits 12+.
     let created = abi_call5!(
@@ -704,7 +704,7 @@ pub unsafe fn fn_8074c990(this: usize, player: usize) {
     let slot = platform::read_u8(actor_method0(player, 0x6C) as usize) as i8;
     let base = (this as isize + slot as isize * 4) as usize;
 
-    if fn_8074c280(this, player) != 0 {
+    if platform::in_frame(crate::platform::rel(0x8074_C280u32), || fn_8074c280(this, player)) != 0 {
         let travel = (platform::read_f32(base + 0x3F8) - platform::read_f32(player + 0xAC)).abs();
         platform::write_f32(base + 0x408, platform::read_f32(base + 0x408) + travel);
     }

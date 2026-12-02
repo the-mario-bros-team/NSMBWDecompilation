@@ -74,9 +74,9 @@ pub unsafe fn fn_80776df0(this: usize) -> usize {
 /// # Confidence
 /// high - the call order, both copies and the constant are literal.
 pub unsafe fn fn_80776f60(this: usize) -> u32 {
-    fn_80777150(this);
-    fn_807772a0(this);
-    fn_807770b0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8077_7150u32), || fn_80777150(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_72A0u32), || fn_807772a0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_70B0u32), || fn_807770b0(this));
     platform::write_u32(this + 0x128, platform::read_u32(this + 0xAC));
     platform::write_u32(this + 0x12C, platform::read_u32(this + 0xB0));
     platform::write_u32(this + 0x130, platform::read_u32(this + 0xB4));
@@ -110,7 +110,7 @@ pub unsafe fn fn_80776f60(this: usize) -> u32 {
 /// call and the event arguments are literal.
 pub unsafe fn fn_807770b0(this: usize) {
     // observed: the export prints `FUN_807774d0()` without its `this`.
-    fn_807774d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8077_74D0u32), || fn_807774d0(this));
     // observed: the C calls the vtable slot at +0x18 with (model, animation).
     vmethod1(this + 0x1A8, 0x18, (this + 0x290) as u32);
     fn_80777130(this);
@@ -334,7 +334,7 @@ pub unsafe fn fn_80777350(this: usize, event: i32, start: u32) {
     }
     if start != 0 {
         if event == 0x11 || event == 0x13 {
-            fn_80777550(this);
+            crate::platform::in_frame(crate::platform::rel(0x8077_7550u32), || fn_80777550(this));
             call_f32_u32(
                 0x8016_8FE0,
                 platform::read_f32(crate::platform::rel(0x807C_F4E0)),
@@ -354,9 +354,9 @@ pub unsafe fn fn_80777350(this: usize, event: i32, start: u32) {
             );
         } else if event == 0x4E || event == 0x14 {
             if event == 0x4E {
-                fn_80777670(this as u32);
+                crate::platform::in_frame(crate::platform::rel(0x8077_7670u32), || fn_80777670(this as u32));
             }
-            fn_807775e0(this);
+            crate::platform::in_frame(crate::platform::rel(0x8077_75E0u32), || fn_807775e0(this));
             call_f32_u32(
                 0x8016_8FE0,
                 platform::read_f32(crate::platform::rel(0x807C_F4E0)),

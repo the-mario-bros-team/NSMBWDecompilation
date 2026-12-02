@@ -122,7 +122,8 @@ pub unsafe fn fn_80ac2e70(this: usize) {
     platform::write_u8(this + 0x5FA, countdown);
     if countdown == 0 {
         platform::write_u8(this + 0x5FA, 0x28);
-        let partner = probe_contact(this);
+        // observed: `bl 0x80AC1CD0`, the body `probe_contact` repeats.
+        let partner = crate::platform::in_frame(crate::platform::rel(0x80AC_1CD0u32), || probe_contact(this));
         if partner != 0 {
             let partner_behind = read_f32(partner + 0xAC) < crate::game::layouts::DBaseActor::at(this as usize).pos().x();
             if partner_behind != (side != 0) {
@@ -233,8 +234,8 @@ pub unsafe fn fn_80ac31a0(this: usize) {
     release_via_slot(this + 0x5C0, 0x14);
     release_via_slot(this + 0x548, 0x1C);
     call1(FN_8006CDE0, this as u32);
-    fn_80ac1d50(this);
-    if fn_80ac1e10(this) == 0 {
+    platform::in_frame(crate::platform::rel(0x80AC_1D50u32), || fn_80ac1d50(this));
+    if platform::in_frame(crate::platform::rel(0x80AC_1E10u32), || fn_80ac1e10(this)) == 0 {
         switch_state(this, crate::platform::rel(EN84_DAT_80B75B20));
     }
 }
@@ -267,7 +268,7 @@ pub unsafe fn fn_80ac3650(this: usize) {
     release_via_slot(this + 0x548, 0x1C);
     call1(EN84_FN_8006CD90, this as u32);
     call1(FN_8006CDE0, this as u32);
-    fn_80ac1d50(this);
+    platform::in_frame(crate::platform::rel(0x80AC_1D50u32), || fn_80ac1d50(this));
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
     if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
@@ -278,7 +279,7 @@ pub unsafe fn fn_80ac3650(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
     }
 
-    if fn_80ac1e10(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80AC_1E10u32), || fn_80ac1e10(this)) == 0 {
         switch_state(this, crate::platform::rel(EN84_DAT_80B75B20));
     } else if crate::game::layouts::DBaseActor::at(this as usize).speed().x() == read_f32(crate::platform::rel(DAT_80B3027C)) {
         switch_state(this, crate::platform::rel(EN84_DAT_80B75A20));
@@ -333,7 +334,7 @@ pub unsafe fn fn_80ac3770(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(EN84_DAT_80B3034C))));
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_30(crate::game::layouts::DActor::at(this as usize).cc().unk_30() | 0x90);
-    fn_80ac1d00(this);
+    platform::in_frame(crate::platform::rel(0x80AC_1D00u32), || fn_80ac1d00(this));
 }
 
 /// Per-frame step that emits `0x20B` on a button press, turns the actor around
@@ -361,7 +362,7 @@ pub unsafe fn fn_80ac3870(this: usize) {
     release_via_slot(this + 0x5C0, 0x14);
     release_via_slot(this + 0x548, 0x1C);
     call1(FN_8006CDE0, this as u32);
-    fn_80ac1d50(this);
+    platform::in_frame(crate::platform::rel(0x80AC_1D50u32), || fn_80ac1d50(this));
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
     if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
@@ -386,7 +387,7 @@ pub unsafe fn fn_80ac3870(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
     }
 
-    if fn_80ac1e10(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80AC_1E10u32), || fn_80ac1e10(this)) == 0 {
         crate::game::layouts::DActor::at(this as usize).set_owner_player((0xFF as u8) as i8);
         switch_state(this, crate::platform::rel(EN84_DAT_80B75B20));
     } else if crate::game::layouts::DBaseActor::at(this as usize).speed().x() == read_f32(crate::platform::rel(DAT_80B3027C)) {

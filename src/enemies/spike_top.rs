@@ -108,19 +108,19 @@ pub unsafe fn fn_80b11cf0(this: usize) {
     let previous_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnTogeMet::at(this as usize).unk_6ec());
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaEnTogeMet::at(this as usize).unk_6f0());
-    fn_80b10f80(this);
-    fn_80b11020(this);
+    platform::in_frame(crate::platform::rel(0x80B1_0F80u32), || fn_80b10f80(this));
+    platform::in_frame(crate::platform::rel(0x80B1_1020u32), || fn_80b11020(this));
     let speed = crate::game::layouts::DaEnTogeMet::at(this as usize).unk_7ec();
     if w96_abs(speed) <= 0.525 {
         let mut hit = crate::platform::GuestLocal::new( [0u32; 1]);
-        if fn_80b10440(this, hit.as_mut_ptr() as usize) != 0 {
-            fn_80b11a70(this, hit[0] as usize);
-        } else if fn_80b10be0(this) {
-            fn_80b10940(this);
+        if platform::in_frame(crate::platform::rel(0x80B1_0440u32), || fn_80b10440(this, hit.as_mut_ptr() as usize)) != 0 {
+            platform::in_frame(crate::platform::rel(0x80B1_1A70u32), || fn_80b11a70(this, hit[0] as usize));
+        } else if platform::in_frame(crate::platform::rel(0x80B1_0BE0u32), || fn_80b10be0(this)) {
+            platform::in_frame(crate::platform::rel(0x80B1_0940u32), || fn_80b10940(this));
         } else {
             let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-            fn_80b110f0(this, point.as_mut_ptr() as usize);
-            fn_80b11300(this, point.as_ptr() as usize);
+            platform::in_frame(crate::platform::rel(0x80B1_10F0u32), || fn_80b110f0(this, point.as_mut_ptr() as usize));
+            platform::in_frame(crate::platform::rel(0x80B1_1300u32), || fn_80b11300(this, point.as_ptr() as usize));
             let lane = crate::game::layouts::DaEnTogeMet::at(this as usize).unk_5ca() as usize;
             let entry = this + W96_TRAIL_LANE[lane] as usize * 8;
             let inside = call4_f64x2(
@@ -832,12 +832,13 @@ pub unsafe fn fn_80b10940(this: usize) {
     let frames = platform::read_u32(manager + 0x158) as i32;
     let frames = if frames > 8 { 8 } else { frames };
     if frames >= 0 {
-        call2_f64_2u32(
+        crate::game::stage::call2_f64_3u32(
             W96_FN_800E23C0,
             0.0,
             24.0,
-            W96_DATA_8042A050 as u32,
+            platform::read_u32(W96_DATA_8042A050),
             this as u32,
+            frames as u32,
         );
     }
     let cell = (read_f32(this + 0xAC) * 0.0625) as i32;
@@ -938,7 +939,8 @@ pub unsafe fn fn_80b10b20(this: usize) -> bool {
 /// medium - the offsets and mask are literal; the two trigonometric callees are
 /// identified only by the unit-vector use.
 pub unsafe fn fn_80b10be0(this: usize) -> bool {
-    let angle = (read_i16(this + 0x100).wrapping_sub(0x4000)) as f32 * W96_ANGLE_UNIT;
+    // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
+    let angle = (read_i16(this + 0x100).wrapping_sub(0x4000) as u16) as f32 * W96_ANGLE_UNIT;
     let sine = call1_f64_ret_f64(W96_FN_80237C40, angle as f64) as f32;
     let cosine = call1_f64_ret_f64(W96_FN_80237BD0, angle as f64) as f32;
     let (x, y) = if platform::read_u8(this + 0x348) == 0 {
@@ -1147,7 +1149,8 @@ pub unsafe fn fn_80b10f80(this: usize) {
 /// medium - both stores and the constants are literal; the sine/cosine roles
 /// are inferred from the perpendicular use.
 pub unsafe fn fn_80b11020(this: usize) {
-    let angle = (read_i16(this + 0x100).wrapping_add(0x4000)) as f32 * W96_ANGLE_UNIT;
+    // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
+    let angle = (read_i16(this + 0x100).wrapping_add(0x4000) as u16) as f32 * W96_ANGLE_UNIT;
     let sine = call1_f64_ret_f64(W96_FN_80237C40, angle as f64) as f32;
     let cosine = call1_f64_ret_f64(W96_FN_80237BD0, angle as f64) as f32;
     if platform::read_u8(this + 0x348) == 0 {
@@ -1396,9 +1399,10 @@ pub unsafe fn fn_80b11780(this: usize) {
     } else {
         read_i16(this + 0x100).wrapping_neg()
     };
-    let sine = call1_f64_ret_f64(W96_FN_80237C40, (angle as f32 * W96_ANGLE_UNIT) as f64) as f32;
+    // `sth r30` then `psq_l ..,1,3`: the halfword is widened unsigned.
+    let sine = call1_f64_ret_f64(W96_FN_80237C40, ((angle as u16) as f32 * W96_ANGLE_UNIT) as f64) as f32;
     let cosine =
-        call1_f64_ret_f64(W96_FN_80237BD0, (angle as f32 * W96_ANGLE_UNIT) as f64) as f32;
+        call1_f64_ret_f64(W96_FN_80237BD0, ((angle as u16) as f32 * W96_ANGLE_UNIT) as f64) as f32;
     let corner_0x = read_f32(crate::platform::rel(W96_TBL_80B78D48));
     let corner_0y = read_f32(crate::platform::rel(W96_TBL_80B78D48) + 0x04);
     let corner_1x = read_f32(crate::platform::rel(W96_TBL_80B78D48) + 0x08);
@@ -1533,12 +1537,12 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
         W96_FN_800E20A0,
         24.0,
         read_f32(W96_DATA_8042CC8C) as f64,
-        W96_DATA_8042A050 as u32,
+        platform::read_u32(W96_DATA_8042A050),
         this as u32,
         1,
         0,
     );
-    fn_80b11780(this);
+    platform::in_frame(crate::platform::rel(0x80B1_1780u32), || fn_80b11780(this));
     let position = crate::platform::GuestLocal::new( [
         read_f32(this + 0x5D0),
         read_f32(this + 0x5D4) + 0.5 * read_f32(this + 0x5E0),

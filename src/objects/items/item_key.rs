@@ -42,7 +42,7 @@ pub unsafe fn fn_80696ea0(this: usize) {
     // the bl.
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8006_CD40, this);
-    fn_80696e00(this);
+    crate::platform::in_frame(crate::platform::rel(0x8069_6E00u32), || fn_80696e00(this));
 
     if crate::game::layouts::DaItemKey::at(this as usize).unk_443() != 0 && crate::game::layouts::DaItemKey::at(this as usize).unk_442() != 0xFF {
         abi_call4!(

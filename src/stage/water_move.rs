@@ -417,9 +417,9 @@ pub unsafe fn fn_80752730(this: usize) {
     // 8. Advance the first spin angle.
     platform::write_f32(
         this + 0x488,
+        // observed: `250 + blend * span` first, then added to the angle.
         platform::read_f32(this + 0x488)
-            + 250.0
-            + platform::read_f32(this + 0x4A0) * (2550.0 - 250.0),
+            + (250.0 + platform::read_f32(this + 0x4A0) * (2550.0 - 250.0)),
     );
 
     // 9. Second lean by -(i32)(+0x48C).
@@ -442,8 +442,7 @@ pub unsafe fn fn_80752730(this: usize) {
     platform::write_f32(
         this + 0x48C,
         platform::read_f32(this + 0x48C)
-            + 150.0
-            + platform::read_f32(this + 0x4A0) * (2550.0 - 150.0),
+            + (150.0 + platform::read_f32(this + 0x4A0) * (2550.0 - 150.0)),
     );
 
     // 13. Hand the matrix to the model holder.

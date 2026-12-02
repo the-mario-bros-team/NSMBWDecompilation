@@ -445,8 +445,9 @@ pub unsafe fn fn_8066cb40(actor: usize) {
 
     call_f64x2_u32x4(
         0x800E_20A0,
-        read_f64(0x8042_CC88),
-        read_f64(0x8042_CC8C),
+        // observed: `lfs f1` / `lfs f2` (two f32s 4 bytes apart).
+        platform::read_f32(0x8042_CC88) as f64,
+        platform::read_f32(0x8042_CC8C) as f64,
         platform::read_u32(0x8042_A050),
         actor as u32,
         5,
@@ -585,7 +586,7 @@ pub unsafe fn fn_8066cd70(actor: usize) {
             crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(*value));
             crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(*value));
             crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(*value));
-            fn_8066c6a0(actor);
+            platform::in_frame(crate::platform::rel(0x8066_C6A0u32), || fn_8066c6a0(actor));
         }
         _ => {}
     }
@@ -721,7 +722,7 @@ pub unsafe fn fn_8066bea0(sender: usize, other: usize) {
         }
     }
 
-    let target = platform::read_u32(0x8042_9D40 + 0x18) as usize;
+    let target = platform::read_u32(platform::read_u32(0x8042_9D40) as usize + 0x18) as usize;
     if target != 0 {
         platform::write_u32(target + 0x454, 1);
         platform::write_u32(target + 0x458, target_word);

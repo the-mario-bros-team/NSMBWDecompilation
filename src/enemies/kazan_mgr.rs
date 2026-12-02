@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// medium - the gate, the clear and both slots are literal; the manager
 /// identity behind `0x80429D40` is unknown.
 pub unsafe fn fn_806b07e0(actor: usize) {
-    if fn_806b05a0(actor) != 0 {
+    if platform::in_frame(crate::platform::rel(0x806B_05A0u32), || fn_806b05a0(actor)) != 0 {
         let manager = platform::read_u32(platform::read_u32(0x8042_9D40) as usize + 0x1C) as usize;
         if manager != 0 && platform::read_i32(manager + 0x3E8) != 0 {
             platform::write_u32(manager + 0x3E8, 0);
@@ -117,7 +117,7 @@ pub unsafe fn fn_806b0870(actor: usize) {
 /// medium - the branch tree, the states and the decrement are literal; only the
 /// meaning of the two state descriptors is inferred.
 pub unsafe fn fn_806b0900(actor: usize) {
-    if fn_806b05a0(actor) == 0 {
+    if platform::in_frame(crate::platform::rel(0x806B_05A0u32), || fn_806b05a0(actor)) == 0 {
         set_actor_state(actor, crate::platform::rel(0x8082_BF08));
         actor_state_leave(actor);
         return;

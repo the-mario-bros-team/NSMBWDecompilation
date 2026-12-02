@@ -129,8 +129,9 @@ pub unsafe fn fn_800b1250(this: usize, release: i32) -> usize {
 /// # Confidence
 /// medium - the table index is literal; the export drops the argument passed to
 /// `0x800B1410`, which is supplied as `0` here.
-pub unsafe fn fn_800b12d0() -> u32 {
-    let index = fn_800b1410(0) & 0xFF;
+pub unsafe fn fn_800b12d0(name: usize) -> u32 {
+    // observed: `r3` (the name) passes straight through to 0x800B1410.
+    let index = crate::platform::in_frame(0x800B_1410, || fn_800b1410(name)) & 0xFF;
     read_u32(W50_FONT_INDEX + index as usize * 4)
 }
 
@@ -199,7 +200,7 @@ pub unsafe fn fn_800b1310(index: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop, strides and table addresses are literal.
-pub unsafe fn fn_800b1330(param_1: u32) {
+pub unsafe fn fn_800b1330(param_1: u32) -> u32 {
     let ok = param_1;
     let mut scratch = crate::platform::GuestLocal::new( [0u8;
  0x88]);
@@ -219,7 +220,8 @@ pub unsafe fn fn_800b1330(param_1: u32) {
                     ok,
                 );
                 if handle == 0 {
-                    return;
+                    // observed: `li r3,0` on this exit; callers read `r3`.
+                    return 0;
                 }
                 write_u32(handle_slot, handle);
                 platform::call2(0x8022_C3A0, record as u32, handle);
@@ -227,6 +229,8 @@ pub unsafe fn fn_800b1330(param_1: u32) {
         }
         slot += 1;
     }
+    // observed: `li r3,1` before the shared epilogue.
+    1
 }
 
 // ---------------------------------------------------------------------------

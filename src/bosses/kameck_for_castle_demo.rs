@@ -139,7 +139,7 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
 pub unsafe fn fn_806ab680() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x968) as usize;
     if actor != 0 {
-        fn_806ab6e0(actor);
+        platform::in_frame(crate::platform::rel(0x806A_B6E0u32), || fn_806ab6e0(actor));
     }
     actor
 }
@@ -537,7 +537,7 @@ pub unsafe fn fn_806adf30(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_806adf30(object)
+    platform::in_frame(crate::platform::rel(0x806A_DF30u32), || fn_806adf30(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

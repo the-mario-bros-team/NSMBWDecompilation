@@ -432,7 +432,7 @@ pub unsafe fn fn_80ace510(param_1: u32, param_2: u32) {
 /// width, which the `lfs`/`stfd`/`fmr` sequence settles.
 pub unsafe fn fn_80acdb00(this: usize, frame: f32) {
     // observed: `addi r3,r3,0x544` / `bl 0x8023A0B0` / `stw r3,8(r1)`.
-    let clip = crate::platform::GuestLocal::new( call1(FN_8023A0B0, (this + 0x544) as u32));
+    let clip = crate::platform::GuestLocal::new( call2(FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W155_STR_80B5A7FC) as u32));
     // observed: `lbz r0,0x348(r31)` / `slwi` / `lwzx` on `0x80B30750`.
     let side = platform::read_u8(this + 0x348) as usize;
     let mode = platform::read_u32(crate::platform::rel(W155_TABLE_80B30750) + side * 4);

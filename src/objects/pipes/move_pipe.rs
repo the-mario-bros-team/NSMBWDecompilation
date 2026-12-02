@@ -189,7 +189,8 @@ pub unsafe fn fn_80044550(owner: usize) {
         write_f32(cursor, radius);
         platform::write_u16(cursor + 4, quantised as u16);
 
-        let argument = quantised as f32 * W103_ANGLE_SCALE_8042B8C0;
+        // `sth r27` then `psq_l ..,1,3`: widened unsigned.
+        let argument = quantised as u16 as f32 * W103_ANGLE_SCALE_8042B8C0;
         let cosine = w103_sin_cos(W103_COS_80237C40, argument);
         write_f32(owner + 0x394, read_f32(owner + 0x394) + radius * cosine);
         let sine = w103_sin_cos(W103_SIN_80237BD0, argument);
@@ -209,7 +210,7 @@ pub unsafe fn fn_80044550(owner: usize) {
     write_f32(owner + 0x3A0, sum_x);
     write_f32(owner + 0x3A4, sum_y);
 
-    let argument = quantised as f32 * W103_ANGLE_SCALE_8042B8C0;
+    let argument = quantised as u16 as f32 * W103_ANGLE_SCALE_8042B8C0;
     let cosine = w103_sin_cos(W103_COS_80237C40, argument);
     write_f32(owner + 0x3A0, sum_x + W106_RING_TAIL_A_8042B7F0 * cosine);
     let sine = w103_sin_cos(W103_SIN_80237BD0, argument);

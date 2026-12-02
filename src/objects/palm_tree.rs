@@ -1219,7 +1219,7 @@ pub unsafe fn fn_807203d0(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_807203d0(object)
+    crate::platform::in_frame(crate::platform::rel(0x8072_03D0u32), || fn_807203d0(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

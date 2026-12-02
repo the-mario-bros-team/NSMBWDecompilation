@@ -331,7 +331,7 @@ pub unsafe fn fn_80acee40(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0x5F4));
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((read_i16(W145_TABLE_8042B540 + slot * 2) as u16) as i16);
         if call1(FN_80169020, (this + 0x588) as u32) != 0 {
-            w141_vcall(this as u32, 0xD4, crate::platform::rel(W134_TOKEN_80B76270));
+            let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W134_TOKEN_80B76270));
         }
     }
 }

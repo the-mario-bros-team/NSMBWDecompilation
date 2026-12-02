@@ -529,7 +529,7 @@ pub unsafe fn fn_80a66780(object: usize) -> usize {
         step += 1;
         if step == 5 {
             // observed: the export re-enters on the fifth owner itself.
-            return fn_80a66780(owner);
+            return platform::in_frame(crate::platform::rel(0x80A6_6780u32), || fn_80a66780(owner));
         }
         current = owner;
     }

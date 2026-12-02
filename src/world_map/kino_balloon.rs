@@ -76,15 +76,15 @@ pub unsafe fn fn_8076a270(actor: usize) -> usize {
 /// high - the store chain, the two handle invalidations and the three calls are
 /// literal.
 pub unsafe fn fn_8076a3a0(actor: usize) -> u32 {
-    fn_8076a560(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_A560u32), || fn_8076a560(actor));
     platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
     platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
     platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
     platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_F050)));
-    fn_8076a6a0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_A6A0u32), || fn_8076a6a0(actor));
     platform::write_u32(actor + 0x1FC, 0xFFFF_FFFF);
     platform::write_u32(actor + 0x200, 0xFFFF_FFFF);
-    fn_8076a750(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_A750u32), || fn_8076a750(actor));
     abi_call3!(0x8016_A2A0, actor + 0x1A8, 0xFFFF_FFFF, 0x81);
     platform::write_u32(actor + 0x204, 0);
     1
@@ -293,7 +293,7 @@ pub unsafe fn fn_8076a750(actor: usize) {
     if variant == 0 {
         call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
         call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-        fn_8076afe0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8076_AFE0u32), || fn_8076afe0(actor));
     } else if variant == 1 {
         platform::write_u8(actor + 0x124, 0);
         platform::write_u32(actor + 0xDC, white);
@@ -441,7 +441,7 @@ pub unsafe fn fn_8076aa40(actor: usize) {
         actor + 0xAC,
         1
     );
-    fn_8076b040(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_B040u32), || fn_8076b040(actor));
 }
 
 /// Restores the player's character byte when a carried Toad is released.
@@ -550,9 +550,9 @@ pub unsafe fn fn_8076aee0() {
         platform::read_u32(crate::platform::rel(0x807C_F098)),
     ];
     for kind in kinds {
-        let found = fn_8076ae80(kind);
+        let found = crate::platform::in_frame(crate::platform::rel(0x8076_AE80u32), || fn_8076ae80(kind));
         if found != 0 {
-            fn_8076aa40(found);
+            crate::platform::in_frame(crate::platform::rel(0x8076_AA40u32), || fn_8076aa40(found));
         }
     }
 }
@@ -589,9 +589,9 @@ pub unsafe fn fn_8076af60() {
         platform::read_u32(crate::platform::rel(0x807C_F0A4)),
     ];
     for kind in kinds {
-        let found = fn_8076ae80(kind);
+        let found = crate::platform::in_frame(crate::platform::rel(0x8076_AE80u32), || fn_8076ae80(kind));
         if found != 0 {
-            fn_8076a8b0(found);
+            crate::platform::in_frame(crate::platform::rel(0x8076_A8B0u32), || fn_8076a8b0(found));
             return;
         }
     }
@@ -659,7 +659,7 @@ pub unsafe fn fn_8076afe0(actor: usize) {
 /// high - the guard and the two stores are literal.
 pub unsafe fn fn_8076b040(actor: usize) {
     if platform::read_i32(actor + 0x1FC) >= 0 {
-        abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+        abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(actor + 0x1FC));
         platform::write_u32(actor + 0x1FC, 0xFFFF_FFFF);
     }
 }

@@ -98,7 +98,7 @@ pub unsafe fn fn_80aa0700(actor: usize) {
         platform::read_u32(holder_vtable + 0x1C) as usize,
         (actor + 0x54C) as u32,
     );
-    fn_80aa00a0(actor);
+    platform::in_frame(crate::platform::rel(0x80AA_00A0u32), || fn_80aa00a0(actor));
 }
 
 /// `daEnKanon_c` impact entry: zero the motion and start clip `3`.
@@ -259,7 +259,7 @@ pub unsafe fn fn_80aa0970(actor: usize) {
     }
 
     if call1_ret_f32(FN_80168080, (actor + 0x70C) as u32) == read_f32(crate::platform::rel(0x80B2_F2E4)) {
-        fn_80aa01d0(actor);
+        platform::in_frame(crate::platform::rel(0x80AA_01D0u32), || fn_80aa01d0(actor));
     }
 
     if call1(FN_80169020, (actor + 0x70C) as u32) != 0 {
@@ -366,7 +366,7 @@ pub unsafe fn fn_80aa0bb0(actor: usize) {
         crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(flags);
     }
 
-    if fn_80aa0340() != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(actor)) != 0 {
         // inferred: the retire helper takes the actor in r3.
         call1(FN_80162510, actor as u32);
     }
@@ -452,8 +452,8 @@ pub unsafe fn fn_80aa0f90(actor: usize) {
 pub unsafe fn fn_80aa0c20(this: usize) {
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
-    fn_80a9ff20(this);
-    let target = fn_80aa0340() as usize;
+    platform::in_frame(crate::platform::rel(0x80A9_FF20u32), || fn_80a9ff20(this));
+    let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(this)) as usize;
 
     let mut delta = read_f32(crate::platform::rel(W145_F32_80B2F2F4));
     let mut probed = false;
@@ -498,7 +498,7 @@ pub unsafe fn fn_80aa0c20(this: usize) {
             position.as_mut_ptr() as u32,
             0,
         );
-        fn_80a9fd50(this, 2);
+        platform::in_frame(crate::platform::rel(0x80A9_FD50u32), || fn_80a9fd50(this, 2));
     }
 
     if call1_ret_f32(FN_80168080, (this + 0x70C) as u32)
@@ -514,7 +514,7 @@ pub unsafe fn fn_80aa0c20(this: usize) {
     {
         let clip = platform::read_u32(this + 0x844) as usize;
         if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74688)) != 0 {
-            w141_vcall(this as u32, 0xD4, clip as u32);
+            let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
         } else if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B746C8)) != 0 {
             let side = call2(FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
             let chosen = if side == crate::game::layouts::DActor::at(this as usize).facing() {
@@ -522,17 +522,17 @@ pub unsafe fn fn_80aa0c20(this: usize) {
             } else {
                 crate::platform::rel(W145_CLIP_80B74688)
             };
-            w141_vcall(this as u32, 0xD4, chosen);
+            let _ = w144_actor_vcall1(this as u32, 0xD4, chosen);
         } else {
             let side = call2(FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
             if side == crate::game::layouts::DActor::at(this as usize).facing() {
                 if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74788)) != 0 {
-                    w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74648));
+                    let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74648));
                 } else {
-                    w141_vcall(this as u32, 0xD4, clip as u32);
+                    let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
                 }
             } else {
-                w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74688));
+                let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74688));
             }
         }
     }
@@ -582,7 +582,7 @@ pub unsafe fn fn_80aa0530(this: usize) {
     call1(0x8009_55F0, this as u32);
     // observed: read after the helpers, consumed only by the step-6 wall test.
     let dx = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DActor::at(this as usize).bc().unk_4c();
-    let flags = fn_80a9ff20(this);
+    let flags = platform::in_frame(crate::platform::rel(0x80A9_FF20u32), || fn_80a9ff20(this));
 
     if (flags & 1) != 0 {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
@@ -625,7 +625,7 @@ pub unsafe fn fn_80aa0530(this: usize) {
 
     let vtable = platform::read_u32(this + 0x54C) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x54C) as u32);
-    fn_80aa00a0(this);
+    platform::in_frame(crate::platform::rel(0x80AA_00A0u32), || fn_80aa00a0(this));
 }
 
 // --- 134c.1 `0x80AA1030` base per-frame step ---------------------------------
@@ -944,7 +944,7 @@ pub unsafe fn fn_80aa1db0(node: usize) -> usize {
         }
         current = child;
     }
-    fn_80aa1db0(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80AA_1DB0u32), || fn_80aa1db0(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the object's virtual `+0x20` name with a supplied name, suffix only.

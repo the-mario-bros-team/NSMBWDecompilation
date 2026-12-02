@@ -505,7 +505,7 @@ pub unsafe fn fn_806245f0(this: usize) -> f32 {
 /// asserted (float in `f1`, binding pointer in `r3`, slot address for the
 /// release).
 pub unsafe fn fn_80624880(this: usize) {
-    let frame = fn_806245f0(this);
+    let frame = crate::platform::in_frame(crate::platform::rel(0x8062_45F0u32), || fn_806245f0(this));
     if platform::read_u8(this + 0x257) != 0 {
         // unknown: 0x800C9380 stops an NW4R layout animation by index.
         abi_call2!(0x800C_9380, this + 0xAC, 2);
@@ -557,7 +557,7 @@ pub unsafe fn fn_80624880(this: usize) {
 /// offsets and the trailing stores are literal; the callee roles are the same
 /// `// unknown:` set used by [`fn_80624880`].
 pub unsafe fn fn_80624a20(this: usize) {
-    let frame = fn_806245f0(this);
+    let frame = crate::platform::in_frame(crate::platform::rel(0x8062_45F0u32), || fn_806245f0(this));
     if platform::read_i32(this + 0x25C) == 2 {
         abi_call2!(0x800C_9380, this + 0xAC, 2);
         let model = platform::read_u32(this + 0x230) as usize;

@@ -227,7 +227,7 @@ pub unsafe fn fn_80744910(mut object: usize) -> usize {
         }
         object = probe;
     }
-    fn_80744910(platform::read_u32(object + 0x30) as usize)
+    crate::platform::in_frame(crate::platform::rel(0x8074_4910u32), || fn_80744910(platform::read_u32(object + 0x30) as usize))
 }
 
 /// Compares the part of `name` after the first `:` with the actor's own name.

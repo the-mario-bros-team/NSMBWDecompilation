@@ -81,12 +81,12 @@ pub unsafe fn fn_8075ede0(actor: usize) -> usize {
 /// medium - every store and call is literal; `0x8075F270` is not translated in
 /// this pass and is called by address only.
 pub unsafe fn fn_8075ef20(actor: usize) -> u32 {
-    fn_8075f080(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_F080u32), || fn_8075f080(actor));
     platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
     platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
     platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
     platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_ECE8)));
-    fn_8075f1c0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_F1C0u32), || fn_8075f1c0(actor));
     // unknown: 0x8075F270 is the 768-byte per-frame body of the same object; it
     // is outside this pass and is called by address only.
     abi_call1!(crate::platform::rel(0x8075_F270), actor);
@@ -297,7 +297,7 @@ pub unsafe fn fn_8075f570(actor: usize) {
 pub unsafe fn fn_8075f980(actor: usize) {
     if platform::read_u8(actor + 0x2B0) == 0 {
         platform::write_u8(actor + 0x2B0, 1);
-        fn_8075fb30(actor, actor + 0x2A4);
+        crate::platform::in_frame(crate::platform::rel(0x8075_FB30u32), || fn_8075fb30(actor, actor + 0x2A4));
         abi_call5!(
             0x800F_2A00,
             0x29D,
@@ -490,7 +490,9 @@ pub unsafe fn fn_8075f270(this: usize) {
         let state = platform::read_i32(this + 0x298);
         if (state as u32).wrapping_sub(0x1B) <= 1 {
             // observed: the destination of the first message is never read.
-            let mut scratch = crate::platform::GuestLocal::new( [0f32; 3]);
+            // `addi r6,r1,0x14`, left unwritten: 0x800F2A00 keeps this slot's
+            // address in `0x80429D98`.
+            let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
             abi_call5!(
                 0x800F_2A00,
                 0x284u32,
@@ -500,7 +502,8 @@ pub unsafe fn fn_8075f270(this: usize) {
                 0u32
             );
             if platform::read_i32(this + 0x298) == 0x1C {
-                let position = crate::platform::GuestLocal::new( [
+                // `addi r6,r1,8`: 0x800F2A00 keeps this slot's address in `0x80429D98`.
+                let position = crate::platform::GuestLocal::at_frame(8, [
                     platform::read_f32(this + 0xAC),
                     platform::read_f32(this + 0xB0),
                     platform::read_f32(this + 0xB4) - platform::read_f32(crate::platform::rel(0x807C_ED10)),
@@ -516,7 +519,8 @@ pub unsafe fn fn_8075f270(this: usize) {
             }
         }
         if abi_call1!(0x800F_D8A0, this) == 0 {
-            let vector = crate::platform::GuestLocal::new( [
+            // `addi r6,r1,0x14`: 0x800F2A00 keeps this slot's address in `0x80429D98`.
+            let vector = crate::platform::GuestLocal::at_frame(0x14, [
                 platform::read_f32(0x8037_7DC8),
                 platform::read_f32(0x8037_7DCC),
                 platform::read_f32(0x8037_7DD0),
@@ -568,7 +572,7 @@ pub unsafe fn fn_8075f9e0(a: f32, b: f32) {
     if owner != 0 {
         // observed: the guest prototype keeps the owner in `r3` and the pair in
         // `f1`/`f2`; the host wrapper takes the floats first.
-        fn_8075fa40(owner as usize, a, b);
+        crate::platform::in_frame(crate::platform::rel(0x8075_FA40u32), || fn_8075fa40(owner as usize, a, b));
     }
 }
 

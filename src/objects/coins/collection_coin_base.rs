@@ -141,7 +141,7 @@ pub unsafe fn fn_80608d10(this: usize) -> u32 {
         // receiver at `this+0xA0`.
         let vtable = platform::read_u32(this + 0xA8) as usize;
         abi_call1!(platform::read_u32(vtable + 0x10) as usize, this + 0xA0);
-        fn_80608df0(this);
+        crate::platform::in_frame(crate::platform::rel(0x8060_8DF0u32), || fn_80608df0(this));
     } else {
         // observed: the clear arm re-reads `+0x238` after the branch.
         let record = platform::read_u32(this + 0x238) as usize;

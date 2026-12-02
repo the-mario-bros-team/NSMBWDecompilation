@@ -120,7 +120,7 @@ pub unsafe fn fn_8002cd10(this: usize) {
         FN_800690C0,
         p32(this + 0x524),
         0xFFFF_FFFF,
-        DAT_80377C48,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -514,7 +514,7 @@ pub unsafe fn fn_8002d480(this: usize, _unused: u32, contact: usize) -> u32 {
         0,
     );
 
-    fn_8002db10(this, player);
+    platform::in_frame(0x8002_DB10u32, || fn_8002db10(this, player));
     1
 }
 

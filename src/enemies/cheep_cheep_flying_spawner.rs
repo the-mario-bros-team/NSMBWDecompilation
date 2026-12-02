@@ -49,21 +49,21 @@ pub unsafe fn fn_8074dd30(this: usize) {
     let mut hit = false;
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if player != 0 && fn_8074da00(this, player) != 0 {
+        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_DA00u32), || fn_8074da00(this, player)) != 0 {
             hit = true;
         }
     }
     if !hit {
         return;
     }
-    if fn_8074dad0(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x8074_DAD0u32), || fn_8074dad0(this)) == 0 {
         return;
     }
     if platform::read_u8(platform::read_u32(0x8042_9D48) as usize + 0xBCA) != 0 {
         return;
     }
 
-    fn_8074dba0(this);
+    platform::in_frame(crate::platform::rel(0x8074_DBA0u32), || fn_8074dba0(this));
     let count = platform::read_i32(this + 0x3D8) + 1;
     platform::write_i32(this + 0x3D8, count);
     if count < 5 {

@@ -271,7 +271,7 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
         0x8006_90C0,
         (this + 0x60) as u32,
         0xFFFF_FFFF,
-        TILE_HEAP as u32,
+        platform::read_u32(TILE_HEAP),
         0,
         0x20,
     );

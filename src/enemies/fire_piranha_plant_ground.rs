@@ -50,7 +50,7 @@ pub unsafe fn fn_80a90250(actor: usize) {
 
     let facing = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
     crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
-    fn_80a90110(actor);
+    platform::in_frame(crate::platform::rel(0x80A9_0110u32), || fn_80a90110(actor));
 
     let timer = platform::read_u32(actor + 0x770).wrapping_sub(1);
     platform::write_u32(actor + 0x770, timer);
@@ -108,8 +108,8 @@ pub unsafe fn fn_80a90330(actor: usize) {
     // observed: the export passes an unused stack block as the query's second
     // argument; the definition itself takes the actor only.
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 5]);
-    let mut target = fn_80a90030(actor, scratch.as_mut_ptr() as usize);
-    fn_80a90110(actor);
+    let mut target = platform::in_frame(crate::platform::rel(0x80A9_0030u32), || fn_80a90030(actor, scratch.as_mut_ptr() as usize));
+    platform::in_frame(crate::platform::rel(0x80A9_0110u32), || fn_80a90110(actor));
 
     if call1(FN_80169020, (actor + 0x584) as u32) != 0 {
         if target == 0xFFFF_FFFF {

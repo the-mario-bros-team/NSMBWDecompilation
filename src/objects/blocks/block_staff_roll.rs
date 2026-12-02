@@ -403,7 +403,7 @@ pub unsafe fn fn_80a22b50(this: usize) -> u32 {
     if platform::read_u32(this + 0x7F8) == 10 {
         let result = call4(
             EN58_FN_800E76A0,
-            EN58_DAT_8042A0D0 as u32,
+            platform::read_u32(EN58_DAT_8042A0D0),
             (this + 0x7C0) as u32,
             platform::read_u32(this + 0x804),
             1,

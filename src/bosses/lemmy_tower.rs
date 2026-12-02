@@ -160,7 +160,7 @@ pub unsafe fn fn_80c39eb0(actor: usize) {
 pub unsafe fn fn_80c3ae00(actor: usize) {
     let table = platform::read_u32(actor + 0x760) as usize;
     if table != 0 && platform::read_u32(table) != 0 {
-        let mut clip_word = crate::platform::GuestLocal::new( [platform::call1(0x8023_A0B0, (actor + 0x600) as u32)]);
+        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + 0x600) as u32, platform::read_u32(table))]);
         let previous = call_f32_1(0x8016_8080, (actor + 0x644) as u32) as f64;
         platform::call4(
             0x8016_51F0,
@@ -582,13 +582,15 @@ pub unsafe fn fn_80c38c30(actor: usize, other: usize) {
 
         let flags = class_call1(other, 0x6C, other as u32) as usize;
         if platform::read_u8(flags) < 4 {
-            call_ff_uuu(
+            // observed: r6 keeps the sign-extended kind byte.
+            call_ff_uuuu(
                 0x800E_20A0,
                 platform::read_f32(0x8042_CC88) as f64,
                 platform::read_f32(0x8042_CC8C) as f64,
                 platform::read_u32(0x8042_A050),
                 actor as u32,
                 5,
+                platform::read_u8(flags) as i8 as i32 as u32,
             );
         }
 
@@ -996,7 +998,7 @@ pub unsafe fn fn_80c3d3a0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c3d3a0(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C3_D3A0u32), || fn_80c3d3a0(platform::read_u32(current + 0x30) as usize))
     }
 }
 

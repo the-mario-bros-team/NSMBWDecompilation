@@ -51,7 +51,7 @@ pub unsafe fn fn_806f2e50() -> usize {
         return this;
     }
     // observed: the base initialiser keeps its `this` argument in `r3`.
-    fn_800cd710(this);
+    crate::platform::in_frame(0x800C_D710, || fn_800cd710(this));
     platform::write_u32(this + 0x60, crate::platform::rel(0x8080_1210));
     // unknown: 0x80069020 initialises the +0x138 animation holder.
     abi_call1!(0x8006_9020, this + 0x138);

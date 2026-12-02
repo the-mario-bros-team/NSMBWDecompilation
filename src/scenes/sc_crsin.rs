@@ -441,7 +441,7 @@ pub unsafe fn fn_807b1f40(actor: usize) {
 /// # Confidence
 /// high - the query, the guard and the descriptor are literal.
 pub unsafe fn fn_807b1fe0(actor: usize) {
-    if fn_807b1ee0() != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x807B_1EE0u32), || fn_807b1ee0()) != 0 {
         vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3D28));
     }
 }
@@ -561,7 +561,7 @@ pub unsafe fn fn_807b29a0(actor: usize) {
         vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3EA8));
     } else if platform::read_u8(actor + 0x3C4) == 0 {
         platform::write_u32(0x8031_5B98, 0);
-        platform::write_u32(0x8042_A224, 0);
+        platform::write_u8(0x8042_A224, 0);
         vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3EA8));
     } else {
         vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3E68));

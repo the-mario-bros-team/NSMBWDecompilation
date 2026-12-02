@@ -62,8 +62,9 @@ pub unsafe fn fn_806d4af0(actor: usize) {
 /// literal; the burst callee 0x806D4A20 stays untranslated (paired-single
 /// export) and is called by address.
 pub unsafe fn fn_806d4b50(actor: usize) {
-    let input_a = platform::read_u32(0x8042_A078 + 4);
-    let input_b = platform::read_u32(0x8042_A078);
+    let masks = platform::read_u32(0x8042_A078) as usize;
+    let input_a = platform::read_u32(masks + 4);
+    let input_b = platform::read_u32(masks);
     if (input_a & platform::read_u32(actor + 0x35C)) != 0
         || (input_b & platform::read_u32(actor + 0x358)) != 0
     {
@@ -124,8 +125,9 @@ pub unsafe fn fn_806d4c10(actor: usize) {
     }
 
     if platform::read_u32(actor + 0x5B4) != 0 {
-        let input_a = platform::read_u32(0x8042_A078 + 4);
-        let input_b = platform::read_u32(0x8042_A078);
+        let masks = platform::read_u32(0x8042_A078) as usize;
+        let input_a = platform::read_u32(masks + 4);
+        let input_b = platform::read_u32(masks);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
             && (input_b & platform::read_u32(actor + 0x358)) == 0
         {

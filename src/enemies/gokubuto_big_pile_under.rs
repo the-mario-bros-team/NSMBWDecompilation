@@ -295,7 +295,7 @@ pub unsafe fn fn_80a69670(actor: usize) {
         write_f32(base + 4, call0_ret_f32(FN_800B30E0));
         platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
 
-        let ratio = (fn_80a695a0(actor) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -318,7 +318,7 @@ pub unsafe fn fn_80a69670(actor: usize) {
         write_f32(base + 4, call0_ret_f32(FN_800B30E0));
         platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
 
-        let ratio = (fn_80a69600(actor) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -368,7 +368,7 @@ pub unsafe fn fn_80a697a0(actor: usize) {
         write_f32(base + 4, call0_ret_f32(FN_800B30E0));
         platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
 
-        let ratio = (fn_80a695a0(actor) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -392,7 +392,7 @@ pub unsafe fn fn_80a697a0(actor: usize) {
         write_f32(base + 4, call0_ret_f32(FN_800B30E0));
         platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
 
-        let ratio = (fn_80a69600(actor) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -443,7 +443,7 @@ pub unsafe fn fn_80a69a00(actor: usize) {
         write_f32(base + 4, call0_ret_f32(FN_800B30E0));
         platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
 
-        let ratio = (fn_80a695a0(actor) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_95A0u32), || fn_80a695a0(actor)) / read_f32(crate::platform::rel(DAT_80B2D734)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -467,7 +467,7 @@ pub unsafe fn fn_80a69a00(actor: usize) {
         write_f32(base + 4, call0_ret_f32(FN_800B30E0));
         platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
 
-        let ratio = (fn_80a69600(actor) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
+        let ratio = (platform::in_frame(crate::platform::rel(0x80A6_9600u32), || fn_80a69600(actor)) / read_f32(crate::platform::rel(DAT_80B2D738)) as f64) as f32;
         let amount = (read_f32(crate::platform::rel(DAT_80B2D730)) * ratio) as i32;
         if (amount as i16) < 600 {
             let mut out = crate::platform::GuestLocal::new( [0u32; 2]);

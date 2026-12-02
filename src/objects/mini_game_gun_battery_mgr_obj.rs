@@ -572,7 +572,7 @@ pub unsafe fn fn_806f93b0(actor: usize) {
     platform::write_u32(actor + 0xDC, 0);
     platform::write_u32(actor + 0xEC, 0);
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
-    fn_806f8ee0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806F_8EE0u32), || fn_806f8ee0(actor));
     fn_806f8fc0(actor, 0x2D);
 }
 
@@ -696,7 +696,7 @@ pub unsafe fn fn_806f8aa0() {
     let object = abi_call1!(0x8016_28C0, 0xF4) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
-        let _ = fn_806f8b90(object);
+        let _ = crate::platform::in_frame(crate::platform::rel(0x806F_8B90u32), || fn_806f8b90(object));
     }
 }
 

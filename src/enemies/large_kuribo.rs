@@ -109,8 +109,9 @@ pub unsafe fn fn_80ab7e50(actor: usize) {
         [x - dx, y, z],
     ];
     for (index, corner) in corners.iter().enumerate() {
-        // The callee reads the corner through its address: give it guest memory.
-        let corner = crate::platform::GuestLocal::new(*corner);
+        // observed: the corners are the original's `r1 + 0x2C/0x20/0x14/0x8`;
+        // 0x80064610 keeps the address in a global (`0x80429D98`).
+        let corner = crate::platform::GuestLocal::at_frame([0x2C, 0x20, 0x14, 0x8][index], *corner);
         call5(
             FN_80064610,
             0x33,

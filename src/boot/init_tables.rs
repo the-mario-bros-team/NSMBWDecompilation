@@ -3979,7 +3979,7 @@ pub unsafe fn fn_800aed40() {
 /// high - one constructor call and one registry call, both with literal
 /// operands.
 pub unsafe fn fn_800b1490() {
-    crate::game::stage::fn_800b11d0(0x8035_8848);
+    platform::in_frame(0x800B_11D0, || crate::game::stage::fn_800b11d0(0x8035_8848));
     platform::call3(FN_802DC780, 0x8035_8848, 0x800B_1250, 0x8035_8838);
 }
 
@@ -7656,7 +7656,8 @@ pub unsafe fn fn_801573b0() {
     }
     platform::write_u16(
         BLOCK_80376F78_E234 + 0xE0,
-        platform::read_u16(HALF_8042C498_E234),
+        // observed: `lwz` of the word, then `sth` of its low half.
+        platform::read_u32(HALF_8042C498_E234) as u16,
     );
     platform::write_u8(GUARD_535C_E234, 1);
 }

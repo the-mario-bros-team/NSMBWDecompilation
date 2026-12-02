@@ -240,7 +240,7 @@ pub unsafe fn fn_80af0440(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x() as f64,
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y() as f64,
         platform::read_u32(DAT_80429F30),
-        platform::read_u8(DAT_8042A1C8 + 0x120E) as u32,
+        platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
         1,
     );
     if platform::read_u8(actor + 0x355) != 0 {
@@ -311,8 +311,8 @@ pub unsafe fn fn_80af04a0(actor: usize) {
             let slot = actor + index as usize * 8;
             platform::write_u32(slot + 0x6A8, platform::read_u32(slot + 0x688));
             platform::write_u32(slot + 0x6AC, platform::read_u32(slot + 0x68C));
-            fn_80af02c0(actor, index);
-            if fn_80af0230(actor, index) != 0 {
+            crate::platform::in_frame(crate::platform::rel(0x80AF_02C0u32), || fn_80af02c0(actor, index));
+            if crate::platform::in_frame(crate::platform::rel(0x80AF_0230u32), || fn_80af0230(actor, index)) != 0 {
                 call3(FN_80195380, platform::read_u32(DAT_8042A488), 0xB6, 1);
                 call5(
                     FN_8016C890,

@@ -386,7 +386,7 @@ pub unsafe fn fn_80613380(this: usize) {
     platform::write_i32(this + 0x298, 10);
     platform::write_i32(this + 0x2A8, 10);
 
-    fn_806131d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
 
     for index in 0..4usize {
         let state = this + 0x27C + index * 4;
@@ -714,7 +714,7 @@ pub unsafe fn fn_80613960(this: usize) {
 /// high - the loop bound, the four state offsets, the guard and both the callee
 /// and descriptor are literal in the raw words.
 pub unsafe fn fn_80613530(this: usize) {
-    fn_806131d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation".
     if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) != 0 {

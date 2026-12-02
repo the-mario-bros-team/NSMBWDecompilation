@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 /// dispatched state records come from their use as virtual-call arguments.
 pub unsafe fn fn_80ab2050(this: usize) {
     call1(FN_800955F0, this as u32);
-    if fn_80ab1ec0(this) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) != 0 {
         return;
     }
     let mut heading = crate::platform::GuestLocal::new( (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16);
@@ -57,7 +57,7 @@ pub unsafe fn fn_80ab2050(this: usize) {
     let owner_vtable = platform::read_u32(owner) as usize;
     let query = platform::read_u32(owner_vtable + 0x14) as usize;
     let result = call2(query, owner as u32, crate::platform::rel(EN86_DAT_80B75010) as u32);
-    if result == 0 && fn_80ab1b10(this) != 0 {
+    if result == 0 && platform::in_frame(crate::platform::rel(0x80AB_1B10u32), || fn_80ab1b10(this)) != 0 {
         call2(dispatch, this as u32, crate::platform::rel(EN86_DAT_80B75050) as u32);
     }
     fn_80ab1df0(this);
@@ -436,7 +436,7 @@ pub unsafe fn fn_80ab2620(this: usize) {
 /// high - the probe gate, the `0.3` gain, the `0x80B74FD0` argument and the
 /// three-way sub-step branch are literal; the `qr3` load is the pinned widen.
 pub unsafe fn fn_80ab21d0(this: usize) {
-    if fn_80ab1a10(this) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AB_1A10u32), || fn_80ab1a10(this)) != 0 {
         let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W144_DAT_80B74FD0) as u32);
     }
 
@@ -445,7 +445,7 @@ pub unsafe fn fn_80ab21d0(this: usize) {
             * w141_sin16((yaw as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FB48))));
 
     let _ = call1(0x8009_55F0, this as u32);
-    if fn_80ab1ec0(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) == 0 {
         fn_80ab1890(this);
         fn_80ab1df0(this);
         fn_80ab1830(this);
@@ -509,10 +509,13 @@ pub unsafe fn fn_80ab26a0(this: usize) {
     platform::write_u32(base + 4, platform::read_u32(crate::platform::rel(0x80B2_FAE4)));
     platform::write_u32(base + 8, platform::read_u32(crate::platform::rel(0x80B2_FAE4)));
 
-    if w149_aim(this, base, read_i16(crate::platform::rel(0x80B5_4BBA)) as i32) != 0 {
+    // observed: `bl 0x80AB1D60`; `w149_aim` is its body, so its calls run in
+    // that function's frame.
+    let rate = read_i16(crate::platform::rel(0x80B5_4BBA)) as i32;
+    if crate::platform::in_frame(crate::platform::rel(0x80AB_1D60u32), || w149_aim(this, base, rate)) != 0 {
         arrived += 1;
     }
-    fn_80ab1900(this);
+    platform::in_frame(crate::platform::rel(0x80AB_1900u32), || fn_80ab1900(this));
 
     if arrived == 2 {
         if crate::game::layouts::DActor::at(this as usize).facing() == 0 {

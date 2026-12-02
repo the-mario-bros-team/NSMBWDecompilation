@@ -125,7 +125,7 @@ pub unsafe fn fn_806f1d70(actor: usize) -> bool {
 /// medium - the call order and the constant return are literal; `0x80064F50`
 /// is a main.dol actor notification whose exact role is `// unknown:`.
 pub unsafe fn fn_806f1e10(actor: usize) -> u32 {
-    fn_806f1ea0(actor);
+    platform::in_frame(crate::platform::rel(0x806F_1EA0u32), || fn_806f1ea0(actor));
     abi_call2!(0x8006_4F50, actor, 0);
     1
 }

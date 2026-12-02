@@ -765,7 +765,7 @@ pub unsafe fn fn_8078e9a0(this: usize) {
         }
         // observed: 0x8079BC10 has no Rust body yet; its only argument is the
         // word at +0x1CC.
-        fn_8079bc10(selector);
+        crate::platform::in_frame(crate::platform::rel(0x8079_BC10u32), || fn_8079bc10(selector));
         platform::write_u32(this + 0x1C8, 2);
     } else if phase == 2 {
         if fn_8079bd40() != 0 {
@@ -792,7 +792,7 @@ pub unsafe fn fn_8078e9a0(this: usize) {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         if platform::read_u8(player + 0x547) == 0 {
             fn_8078e690(this);
-            fn_8079bce0();
+            crate::platform::in_frame(crate::platform::rel(0x8079_BCE0u32), || fn_8079bce0());
             platform::write_u32(this + 0x1C8, 6);
         }
     } else if phase == 6 {
@@ -1110,7 +1110,7 @@ pub unsafe fn fn_8078ed10(this: usize) -> u32 {
     }
 
     if platform::read_u8(this + 0x1B0) == 0 {
-        let code = if fn_8078eee0() == 0 { 0x12 } else { 0x1C };
+        let code = if crate::platform::in_frame(crate::platform::rel(0x8078_EEE0u32), || fn_8078eee0()) == 0 { 0x12 } else { 0x1C };
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         platform::write_u8(player + 0x547, 1);
         platform::write_u32(player + 0x55C, code);
@@ -1177,7 +1177,7 @@ pub unsafe fn fn_8078edf0(this: usize) -> u32 {
         return 1;
     }
 
-    if fn_8078eee0() == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8078_EEE0u32), || fn_8078eee0()) == 0 {
         if platform::read_u8(0x8042_A25A) == 0 {
             platform::write_u8(0x8042_A25A, 1);
             return 1;
@@ -1360,7 +1360,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 let course = platform::read_u32(0x8042_9F7C) as usize;
                 let kind = platform::read_i32(course + 0x54);
                 if kind == 0x15 || kind == 0x17 || kind == 0x25 {
-                    if fn_8078eb40() == 0 {
+                    if crate::platform::in_frame(crate::platform::rel(0x8078_EB40u32), || fn_8078eb40()) == 0 {
                         abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
                     } else {
                         fn_8078e7c0(this);
@@ -1402,7 +1402,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                         let capacity = abi_call1!(0x800F_C390, index) as i32;
                         let again = abi_call2!(0x800C_E190, handle, index) as i32;
                         if again < capacity {
-                            fn_807baf10();
+                            crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || fn_807baf10());
                         } else {
                             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                             if index == 8 {
@@ -1481,7 +1481,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 }
             }
             0x86 => {
-                fn_8076b0a0();
+                crate::platform::in_frame(crate::platform::rel(0x8076_B0A0u32), || fn_8076b0a0());
             }
             0x8C => {
                 let _ = abi_call1!(0x8010_1630, scheduler);
@@ -1490,7 +1490,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             0x8D => {
                 if call0_ret(0x800B_52F0) == 0 {
                     let _ = abi_call1!(0x8010_1630, scheduler);
-                    fn_8078e910();
+                    crate::platform::in_frame(crate::platform::rel(0x8078_E910u32), || fn_8078e910());
                 }
             }
             0x96 => {
@@ -1505,10 +1505,10 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 }
             }
             0x9C => {
-                fn_8078ecc0(this);
+                crate::platform::in_frame(crate::platform::rel(0x8078_ECC0u32), || fn_8078ecc0(this));
             }
             0x9D => {
-                fn_8078f060(this);
+                crate::platform::in_frame(crate::platform::rel(0x8078_F060u32), || fn_8078f060(this));
             }
             0xA1 => {
                 let course = platform::read_u32(0x8042_9F7C) as usize;
@@ -1527,7 +1527,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             }
             0xA7 => {
                 platform::write_u32(this + 0x1B8, 0);
-                if fn_8078f1a0() == 0 {
+                if crate::platform::in_frame(crate::platform::rel(0x8078_F1A0u32), || fn_8078f1a0()) == 0 {
                     abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
                 } else {
                     let course = platform::read_u32(0x8042_9F7C) as usize;
@@ -1539,7 +1539,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 }
             }
             0xA8 => {
-                fn_8078f2d0(this);
+                crate::platform::in_frame(crate::platform::rel(0x8078_F2D0u32), || fn_8078f2d0(this));
             }
             _ => {}
         }
@@ -1572,12 +1572,12 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
         }
         0x50 => {
             if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
-                fn_8078e6d0(this);
+                crate::platform::in_frame(crate::platform::rel(0x8078_E6D0u32), || fn_8078e6d0(this));
             }
         }
         0x4F | 0x53 => {
             if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
-                fn_8078e7e0(this);
+                crate::platform::in_frame(crate::platform::rel(0x8078_E7E0u32), || fn_8078e7e0(this));
             }
         }
         0x6F => {
@@ -1622,16 +1622,16 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
         }
         0x96 => {
             if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
-                fn_8078e9a0(this);
+                crate::platform::in_frame(crate::platform::rel(0x8078_E9A0u32), || fn_8078e9a0(this));
             }
         }
         0x9C => {
-            if fn_8078ed10(this) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x8078_ED10u32), || fn_8078ed10(this)) != 0 {
                 abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
             }
         }
         0x9D => {
-            if fn_8078f0e0(this) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x8078_F0E0u32), || fn_8078f0e0(this)) != 0 {
                 abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x68), this as u32);
             }
         }
@@ -1643,7 +1643,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 platform::write_i32(this + 0x1B8, timer - 1);
                 fn_8078e950(this);
             } else if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
-                fn_8078e9a0(this);
+                crate::platform::in_frame(crate::platform::rel(0x8078_E9A0u32), || fn_8078e9a0(this));
             }
         }
         0xA7 => {
@@ -1654,11 +1654,11 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 platform::write_i32(this + 0x1B8, timer - 1);
                 fn_8078f1d0(this);
             } else if abi_call1!(ptr_at(ptr_at(this + 0x60) + 0x64), this as u32) == 0 {
-                fn_8078f1f0(this);
+                crate::platform::in_frame(crate::platform::rel(0x8078_F1F0u32), || fn_8078f1f0(this));
             }
         }
         0xA8 => {
-            fn_8078f350(this);
+            crate::platform::in_frame(crate::platform::rel(0x8078_F350u32), || fn_8078f350(this));
         }
         _ => {
             platform::write_u8(this + 0x139, 1);

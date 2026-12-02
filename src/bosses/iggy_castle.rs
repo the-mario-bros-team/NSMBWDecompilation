@@ -338,11 +338,11 @@ pub unsafe fn fn_80c012e0(actor: usize) {
 /// high - exact sequence; the action string's text is not in the export.
 pub unsafe fn fn_80c013e0(actor: usize) {
     vcall2(actor + 0x60, 0xD4, actor as u32, crate::platform::rel(0x80C6_C958));
-    fn_80c00d50(actor);
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
     let rider = platform::read_u32(actor + 0xE80) as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        fn_80c00ea0(actor);
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
     }
 }
 
@@ -427,11 +427,11 @@ pub unsafe fn fn_80c01440(actor: usize) {
 /// the probe's return meaning is inferred from the two action strings.
 pub unsafe fn fn_80c01500(actor: usize) {
     vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
-    fn_80c00d50(actor);
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
     let rider = platform::read_u32(actor + 0xE80) as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        fn_80c00ea0(actor);
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
         vcall2(actor + 0x60, 0xD4, actor as u32, crate::platform::rel(0x80C6_C9D8));
     }
 
@@ -557,11 +557,11 @@ pub unsafe fn fn_80c016e0(actor: usize) {
 /// high - exact call order and branch.
 pub unsafe fn fn_80c01750(actor: usize) {
     vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
-    fn_80c00d50(actor);
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
     let rider = platform::read_u32(actor + 0xE80) as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        fn_80c00ea0(actor);
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
     }
 
     if platform::read_u8(actor + 0xF6C) != 0 {
@@ -657,11 +657,11 @@ pub unsafe fn fn_80c01810(actor: usize) {
 /// return is used only as the export uses it.
 pub unsafe fn fn_80c018d0(actor: usize) {
     vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
-    fn_80c00d50(actor);
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
     let rider = platform::read_u32(actor + 0xE80) as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        fn_80c00ea0(actor);
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
     }
 
     vcall1(actor + 0x60, 0x480, actor as u32);
@@ -762,11 +762,11 @@ pub unsafe fn fn_80c02770(actor: usize) {
 /// high - state numbers, clip names, ids and branch conditions are exact.
 pub unsafe fn fn_80c02850(actor: usize) {
     vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
-    fn_80c00d50(actor);
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
     let rider = platform::read_u32(actor + 0xE80) as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        fn_80c00ea0(actor);
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
     }
 
     match crate::game::layouts::DActor::at(actor as usize).action_state() as i32 {
@@ -796,7 +796,7 @@ pub unsafe fn fn_80c02850(actor: usize) {
             }
         }
         2 => {
-            fn_80c00ff0(actor);
+            platform::in_frame(crate::platform::rel(0x80C0_0FF0u32), || fn_80c00ff0(actor));
             let rider2 = platform::read_u32(actor + 0xE84) as usize;
             if platform::read_u8(rider2 + 0x791) == 0
                 && platform::read_u16(actor + 0x500) == 0
@@ -898,11 +898,11 @@ pub unsafe fn fn_80c02b20(actor: usize) {
 /// meaning is inferred.
 pub unsafe fn fn_80c02dc0(actor: usize) {
     vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
-    fn_80c00d50(actor);
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
 
     match crate::game::layouts::DActor::at(actor as usize).action_state() as i32 {
         1 => {
-            fn_80c012e0(actor);
+            platform::in_frame(crate::platform::rel(0x80C0_12E0u32), || fn_80c012e0(actor));
 
             let rider = platform::read_u32(actor + 0xE84) as usize;
             let holder = platform::read_u32(rider + 0x394) as usize;
@@ -918,7 +918,8 @@ pub unsafe fn fn_80c02dc0(actor: usize) {
             let rider = platform::read_u32(actor + 0xE84) as usize;
             let current = u32_to_f64(platform::read_u8(rider + 0x61C) as u32, crate::platform::rel(0x80C5_7240));
             let scaled = platform::read_f32(crate::platform::rel(0x80C5_7268)) * (current as f32);
-            let value = scaled as u32;
+            // `fctiwz` + `lwz`: a signed 32-bit conversion.
+            let value = scaled as i32 as u32;
 
             platform::write_u8(rider + 0x61C, value as u8);
             platform::call2(0x800B_95B0, (rider + 0x674) as u32, value & 0xFF);
@@ -1132,15 +1133,15 @@ pub unsafe fn fn_80c04a10(object: usize, name: usize) -> bool {
 /// high - 18 complete blocks with contiguous descriptors and recovered names.
 pub unsafe fn fn_80c03880() {
     // observed: s_daEnBossCastleIggy_c__StateID_Dr_80c59ee0
-    register_state(crate::platform::rel(0x80C6C918), crate::platform::rel(0x80C59C58), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6C908), crate::platform::rel(0x80C59EE0));
+    register_state(crate::platform::rel(0x80C6C918), crate::platform::rel(0x80C59C58), crate::platform::rel(0x80C5A200), 0, crate::platform::rel(0x80C0_46D0usize), crate::platform::rel(0x80C6C908), crate::platform::rel(0x80C59EE0));
     // observed: s_daEnBossCastleIggy_c__StateID_Dr_80c59f0c
-    register_state(crate::platform::rel(0x80C6C958), crate::platform::rel(0x80C59C7C), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6C948), crate::platform::rel(0x80C59F0C));
+    register_state(crate::platform::rel(0x80C6C958), crate::platform::rel(0x80C59C7C), crate::platform::rel(0x80C5A200), 0, crate::platform::rel(0x80C0_46D0usize), crate::platform::rel(0x80C6C948), crate::platform::rel(0x80C59F0C));
     // observed: s_daEnBossCastleIggy_c__StateID_Fu_80c59f34
-    register_state(crate::platform::rel(0x80C6C998), crate::platform::rel(0x80C59CA0), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6C988), crate::platform::rel(0x80C59F34));
+    register_state(crate::platform::rel(0x80C6C998), crate::platform::rel(0x80C59CA0), crate::platform::rel(0x80C5A200), 0, crate::platform::rel(0x80C0_46D0usize), crate::platform::rel(0x80C6C988), crate::platform::rel(0x80C59F34));
     // observed: s_daEnBossCastleIggy_c__StateID_To_80c59f60
-    register_state(crate::platform::rel(0x80C6C9D8), crate::platform::rel(0x80C59CC4), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6C9C8), crate::platform::rel(0x80C59F60));
+    register_state(crate::platform::rel(0x80C6C9D8), crate::platform::rel(0x80C59CC4), crate::platform::rel(0x80C5A200), 0, crate::platform::rel(0x80C0_46D0usize), crate::platform::rel(0x80C6C9C8), crate::platform::rel(0x80C59F60));
     // observed: s_daEnBossCastleIggy_c__StateID_Up_80c59f88
-    register_state(crate::platform::rel(0x80C6CA18), crate::platform::rel(0x80C59CE8), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6CA08), crate::platform::rel(0x80C59F88));
+    register_state(crate::platform::rel(0x80C6CA18), crate::platform::rel(0x80C59CE8), crate::platform::rel(0x80C5A200), 0, crate::platform::rel(0x80C0_46D0usize), crate::platform::rel(0x80C6CA08), crate::platform::rel(0x80C59F88));
     // observed: s_daEnBossCastleIggy_c__StateID_At_80c59fb4
     register_state(crate::platform::rel(0x80C6CA54), crate::platform::rel(0x80C59D0C), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C04840), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CA48), crate::platform::rel(0x80C59FB4));
     // observed: s_daEnBossCastleIggy_c__StateID_At_80c59fe0
@@ -1166,7 +1167,7 @@ pub unsafe fn fn_80c03880() {
     // observed: s_daEnBossCastleIggy_c__StateID_De_80c5a178
     register_state(crate::platform::rel(0x80C6CD14), crate::platform::rel(0x80C59E98), crate::platform::rel(0x80C5A1CC), crate::platform::rel(0x80C04790), crate::platform::rel(0x80C04730), crate::platform::rel(0x80C6CD08), crate::platform::rel(0x80C5A178));
     // observed: s_daEnBossCastleIggy_c__StateID_De_80c5a1a0
-    register_state(crate::platform::rel(0x80C6CD58), crate::platform::rel(0x80C59EBC), crate::platform::rel(0x80C5A200), 0, fn_80c046d0 as *const () as usize, crate::platform::rel(0x80C6CD48), crate::platform::rel(0x80C5A1A0));
+    register_state(crate::platform::rel(0x80C6CD58), crate::platform::rel(0x80C59EBC), crate::platform::rel(0x80C5A200), 0, crate::platform::rel(0x80C0_46D0usize), crate::platform::rel(0x80C6CD48), crate::platform::rel(0x80C5A1A0));
 }
 
 /// Iggy-family destructor variant: clear the base actor, then free if asked.
@@ -1274,7 +1275,7 @@ pub unsafe fn fn_80c04930(this: usize) -> usize {
                     node = platform::read_u32(node + 0x30) as usize;
                     probe = chain_probe(node);
                     if probe == 0 {
-                        node = fn_80c04930(platform::read_u32(node + 0x30) as usize);
+                        node = platform::in_frame(crate::platform::rel(0x80C0_4930u32), || fn_80c04930(platform::read_u32(node + 0x30) as usize));
                     }
                 }
             }
@@ -1333,8 +1334,8 @@ pub unsafe fn fn_80c00240() -> usize {
         platform::call5(
             0x802D_C9A0,
             (actor + 0xECC) as u32,
-            fn_80c00500 as *const () as usize as u32,
-            fn_80c00550 as *const () as usize as u32,
+            crate::platform::rel(0x80C0_0500usize) as u32,
+            crate::platform::rel(0x80C0_0550usize) as u32,
             0x18,
             6,
         );
@@ -1512,7 +1513,8 @@ pub unsafe fn fn_80c005b0(this: usize, free_it: i32) -> usize {
 /// high - id, offsets and store order are exact; the effect role is inferred
 /// from the sibling spawners and the `+0xE80/+0xE84` rider/sled slots.
 pub unsafe fn fn_80c00900(actor: usize) {
-    let mut pos = crate::platform::GuestLocal::new( [
+    // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut pos = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(actor + 0xE94),
         platform::read_u32(actor + 0xE98),
         platform::read_u32(actor + 0xE9C),
@@ -1546,7 +1548,8 @@ pub unsafe fn fn_80c00900(actor: usize) {
 /// # Confidence
 /// high - id and destination offsets are exact.
 pub unsafe fn fn_80c00980(actor: usize) {
-    let mut pos = crate::platform::GuestLocal::new( [
+    // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut pos = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(actor + 0xE94),
         platform::read_u32(actor + 0xE98),
         platform::read_u32(actor + 0xE9C),

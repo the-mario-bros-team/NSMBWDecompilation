@@ -255,12 +255,13 @@ pub unsafe fn fn_80650d40(
 ) {
     // observed: the three position words are the x/y/z arguments of
     // 0x801C0BD0; Ghidra loses them and prints only the matrix pointer.
-    let position_x = f32::from_bits(core::ptr::read(position));
-    let position_y = f32::from_bits(core::ptr::read(position.add(1)));
-    let position_z = f32::from_bits(core::ptr::read(position.add(2)));
-    let angle_x = core::ptr::read(angles);
-    let angle_y = core::ptr::read(angles.add(1));
-    let angle_z = core::ptr::read(angles.add(2));
+    // observed 0x80650D64: r4/r5 are guest addresses (`lfs`/`lha` through them).
+    let position_x = f32::from_bits(platform::read_u32(position as usize));
+    let position_y = f32::from_bits(platform::read_u32(position as usize + 4));
+    let position_z = f32::from_bits(platform::read_u32(position as usize + 8));
+    let angle_x = platform::read_u16(angles as usize);
+    let angle_y = platform::read_u16(angles as usize + 2);
+    let angle_z = platform::read_u16(angles as usize + 4);
 
     // unknown: 0x801C0BD0 builds an NW4R transform from the position and
     // matrix pointer. The list of position words above is the lost argument
@@ -701,7 +702,7 @@ pub unsafe fn fn_80650980(actor: usize, free: i32) -> usize {
 pub unsafe fn fn_806501a0() {
     let object = abi_call1!(0x8016_28C0, 0x400) as usize;
     if object != 0 {
-        fn_806501d0(object);
+        crate::platform::in_frame(crate::platform::rel(0x8065_01D0u32), || fn_806501d0(object));
     }
 }
 

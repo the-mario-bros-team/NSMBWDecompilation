@@ -111,12 +111,12 @@ pub unsafe fn fn_8000f4b0(owner: usize, size_out: u32, index: i32, label: u32) -
     }
 
     // observed 0x8000F52C..0x8000F534: constructor(owner, new+0xE8, index).
-    let object = fn_8000f460(
+    let object = crate::platform::in_frame(0x8000_F460, || fn_8000f460(
         memory as usize,
         owner as u32,
         memory.wrapping_add(0xE8),
         index as u32,
-    );
+    ));
 
     // observed 0x8000F538..0x8000F548.
     if object != 0 {

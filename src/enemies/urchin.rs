@@ -309,7 +309,7 @@ pub unsafe fn fn_80b179d0(this: usize) {
                 crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((pitch.wrapping_add(drift)) as i16);
             }
         } else {
-            fn_80b17670(this);
+            platform::in_frame(crate::platform::rel(0x80B1_7670u32), || fn_80b17670(this));
         }
     }
 }
@@ -942,7 +942,8 @@ pub unsafe fn fn_80b174f0(this: usize) -> u32 {
     let value = read_f32(this + 0xDC);
     write_f32(this + 0xE0, value);
     write_f32(this + 0xE4, value);
-    if platform::read_u32(this + 0x63C) > 5 {
+    // observed: `cmpwi r0,6` / `blt` (signed).
+    if platform::read_i32(this + 0x63C) > 5 {
         platform::write_u32(this + 0x638, 0);
         return 0;
     }
@@ -1065,7 +1066,7 @@ pub unsafe fn fn_80b173b0(this: usize, value: f32) -> f32 {
 /// ramp are literal; `0x80078470` is an unnamed stage helper, so its effect
 /// role is inferred from the same call shape in the neighbouring bodies.
 pub unsafe fn fn_80b171b0(this: usize) {
-    fn_80b17340(this);
+    platform::in_frame(crate::platform::rel(0x80B1_7340u32), || fn_80b17340(this));
 
     if platform::read_u32(this + 0x624) != 0 {
         platform::write_u32(
@@ -1209,8 +1210,9 @@ pub unsafe fn fn_80b162c0(this: usize) -> u32 {
     let scale = read_f32(crate::platform::rel(W146_F32_80B322C8));
     let base = read_f32(this + 0x610);
     if platform::read_i32(this + 0x628) == 1 {
-        write_f32(this + 0x170, scale * base * read_f32(this + 0xE0));
-        write_f32(this + 0x16C, scale * base * read_f32(this + 0xDC));
+        // observed: `base * +0xE0` first, then `scale *`.
+        write_f32(this + 0x170, scale * (base * read_f32(this + 0xE0)));
+        write_f32(this + 0x16C, scale * (base * read_f32(this + 0xDC)));
     } else {
         write_f32(this + 0x170, base * read_f32(this + 0xE0));
         write_f32(this + 0x16C, base * read_f32(this + 0xDC));
@@ -1222,7 +1224,7 @@ pub unsafe fn fn_80b162c0(this: usize) -> u32 {
         || w146_state_is(this, crate::platform::rel(W146_STATE_80B78EF8)) != 0
         || w146_state_is(this, crate::platform::rel(W146_STATE_80B78F38)) != 0
     {
-        fn_80b171b0(this);
+        platform::in_frame(crate::platform::rel(0x80B1_71B0u32), || fn_80b171b0(this));
     }
 
     call2(FN_80064F50, this as u32, 0);

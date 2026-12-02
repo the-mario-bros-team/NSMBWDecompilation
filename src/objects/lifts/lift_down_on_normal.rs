@@ -307,7 +307,7 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
 
             let mut node = platform::read_u32(group + 0xC) as usize;
             while node != 0 {
-                count = fn_806c97d0(platform::read_u32(node + 4) as usize, entries, count);
+                count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(platform::read_u32(node + 4) as usize, entries, count));
                 node = platform::read_u32(node + 0x6C) as usize;
             }
         }
@@ -321,7 +321,7 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
                 count += 1;
                 let child =
                     abi_call1!(0x8016_2D00, platform::read_u32(this + 0x2A78)) as usize;
-                count = fn_806c97d0(child, entries, count);
+                count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(child, entries, count));
             }
         }
     } else if platform::read_u8(this + 0x38C) == 3 {

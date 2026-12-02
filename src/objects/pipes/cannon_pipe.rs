@@ -75,16 +75,15 @@ pub unsafe fn fn_8066a040(actor: usize) {
 /// # Arguments
 /// * `actor` - live `daCannonPipe_c` object. Ghidra loses this argument because
 ///   the body starts with the `0x802DCD74` register-save thunk; the C recovers
-///   it as `puVar2`, and the Rust passes it explicitly.
-/// * `angle` - signed halfword stored at `+0x44C`. The first instruction after
-///   the save thunk is `sth r4,0x44C(r3)`, so Ghidra dropped a second register
-///   argument.
+///   it as `puVar2`, and the Rust passes it explicitly. The first instruction
+///   after the save thunk is `lha r4,0x44C(r3)` (`0xA883044C`), a load: `r4` is
+///   not an argument and `+0x44C` is not written.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x44C`, calls `0x8015F4F0`, `0x80044550`, `0x80669560`,
+/// Calls `0x8015F4F0`, `0x80044550`, `0x80669560`,
 /// `0x80069530`, `0x8006A4B0` and `0x80199390`; may dispatch the interface
 /// virtual at `object+0x18`.
 ///
@@ -93,11 +92,10 @@ pub unsafe fn fn_8066a040(actor: usize) {
 /// object when the name lookup returns non-zero.
 ///
 /// # Confidence
-/// high - the lost `this` and the lost `angle` are reconstructed from the
-/// prologue instructions; every other call and store is explicit.
-pub unsafe fn fn_8066a0b0(actor: usize, angle: i16) {
+/// high - the lost `this` is reconstructed from the prologue instructions;
+/// every other call and store is explicit.
+pub unsafe fn fn_8066a0b0(actor: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
-    platform::write_u16(actor + 0x44C, angle as u16);
     // unknown: 0x8015F4F0 formats/copies the actor name into +0x44E; its second
     // argument is the signed halfword at +0x44C and its third is the size 0x100.
     let name_result = abi_call3!(
@@ -147,25 +145,22 @@ pub unsafe fn fn_8066a0b0(actor: usize, angle: i16) {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - live `daCannonPipe_c` object.
-/// * `angle` - signed halfword stored at `+0x44C`. The body begins with
-///   `sth r4,0x44C(r3)`, so Ghidra dropped a second register argument.
+/// * `actor` - live `daCannonPipe_c` object. (`lha r4,0x44C(r3)` loads the
+///   halfword for `0x8015F4F0`; nothing is stored there.)
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x44C`; calls `0x8015F4F0`, `0x80044550`, `0x80669560`; may
+/// Calls `0x8015F4F0`, `0x80044550`, `0x80669560`; may
 /// dispatch through the interface at `+0x454`.
 ///
 /// # Safety
 /// `actor` must be live and `+0x454` must be a valid interface object.
 ///
 /// # Confidence
-/// high - the body is one store, three calls and one conditional virtual call;
-/// the lost `angle` is reconstructed from the prologue.
-pub unsafe fn fn_8066a2c0(actor: usize, angle: i16) {
-    platform::write_u16(actor + 0x44C, angle as u16);
+/// high - the body is three calls and one conditional virtual call.
+pub unsafe fn fn_8066a2c0(actor: usize) {
     let name_result = abi_call3!(
         0x8015_F4F0,
         actor + 0x44E,
@@ -206,7 +201,7 @@ pub unsafe fn fn_8066a2c0(actor: usize, angle: i16) {
 /// receiver is `r3` at `0x80669FB0`, which still holds the player returned by
 /// `0x80669230`.
 pub unsafe fn fn_80669f70(actor: usize) {
-    let player = fn_80669230(actor);
+    let player = crate::platform::in_frame(crate::platform::rel(0x8066_9230u32), || fn_80669230(actor));
     if player == 0 || abi_call1!(0x8013_FAC0, player) != 0 {
         vmethod1(actor + 0x454, 0x18, crate::platform::rel(0x8082_9488));
     }
@@ -319,7 +314,7 @@ pub unsafe fn fn_8066a820() {
     platform::write_f32(crate::platform::rel(0x8082_95F8), sum);
 
     if platform::read_u8(crate::platform::rel(0x8082_9630)) == 0 {
-        platform::write_u32(crate::platform::rel(0x8082_9604), crate::platform::rel(0x807C_8DC0));
+        platform::write_u32(crate::platform::rel(0x8082_9604), platform::read_u32(crate::platform::rel(0x807C_8DC0usize)));
         platform::write_u32(crate::platform::rel(0x8082_9608), 0x2600);
         platform::write_u32(crate::platform::rel(0x8082_960C), 6);
         platform::write_u8(crate::platform::rel(0x8082_9630), 1);

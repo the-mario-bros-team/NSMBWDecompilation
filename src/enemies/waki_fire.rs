@@ -37,7 +37,7 @@ use crate::game::bases::*;
 /// `0x80747B30` is left untranslated (its export is a mangled paired-single
 /// block), so only its consumed `r3` result is modelled here.
 pub unsafe fn fn_80747c30(actor: usize) {
-    if platform::read_i32(actor + 0x3D4) > 0 && fn_807479e0(actor) == 0 {
+    if platform::read_i32(actor + 0x3D4) > 0 && platform::in_frame(crate::platform::rel(0x8074_79E0u32), || fn_807479e0(actor)) == 0 {
         fn_80747ae0(actor);
         return;
     }
@@ -350,7 +350,7 @@ pub unsafe fn fn_80747e20(state: usize, free: i32) -> usize {
 /// spawn-variant argument and the deliberate `pos[0]` height override are
 /// inferred from the instruction order.
 pub unsafe fn fn_80747b30(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_f32(this + 0xAC),
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),

@@ -47,20 +47,20 @@ pub unsafe fn fn_80176410(this: usize) {
     // observed: `uVar3 = FUN_801e3420();` then `uVar3 & 0xff`.
     let level = (call0_r(FN_801E3420) & 0xFF) as f32;
 
+    // observed: `lfd` of the double 2^52 at 0x802F5D98 / `fsubs` is the unsigned
+    // int-to-float conversion of `level` itself, then `fmuls`/`fadds`.
     let gauge = platform::read_f32(DAT_802F5DB4)
-        + platform::read_f32(DAT_802F5DB8) * (level - platform::read_f32(DAT_802F5D98));
+        + platform::read_f32(DAT_802F5DB8) * level;
     // observed: the result is truncated to `int` and stored at `+0x84`.
     platform::write_u32(this + 0x84, gauge as i32 as u32);
 
     platform::call1(FN_801E3460, 0x7F);
 
     // observed: four widgets, one per controller channel.
-    let value = platform::read_u32(this + 0x84) as f32;
-    let offset = platform::read_f32(DAT_802F5DC0) as f64;
-    let divisor = platform::read_f32(DAT_802F5DBC) as f64;
-    // observed: the difference is rounded to `f32` before the `f64` divide.
-    let difference = (value as f64 - offset) as f32;
-    let normalized = (difference as f64 / divisor) as f32;
+    // observed: `lwz 0x84` / `xoris 0x8000` / `lfd` of the double 2^52 + 2^31 at
+    // 0x802F5DC0 / `fsubs`: the signed int as f32, then `fdivs`.
+    let value = platform::read_i32(this + 0x84) as f32;
+    let normalized = value / platform::read_f32(DAT_802F5DBC);
 
     for player in 0..4usize {
         let widget = platform::read_u32(this + 0x2AC + player * 4);
@@ -201,7 +201,7 @@ pub unsafe fn fn_80176740(this: usize, players: usize) {
             let trans = platform::call3(
                 vtable_method(layout, 0, 0x3C),
                 p32(layout),
-                p32(S_N_TRANS),
+                platform::read_u32(S_N_TRANS),
                 1,
             ) as usize;
             platform::write_u8(
@@ -392,5 +392,11 @@ pub unsafe fn fn_801788c0(this: usize) {
 
     platform::call2(FN_801C8430, 1, color.as_ptr() as u32);
     platform::call3(FN_801C5570, 0x80, 0, 4);
-    platform::write_f32(GX_FIFO, read_f32(DAT_802F5DA8));
+    // observed: eight `stfs` (four `x, y` corners) of the floats at 0x802F5DA8
+    // (`a`) and 0x802F5DE0 (`b`): (a, a), (a, b), (b, b), (b, a).
+    let a = read_f32(DAT_802F5DA8);
+    let b = read_f32(0x802F_5DE0);
+    for value in [a, a, a, b, b, b, b, a] {
+        platform::write_f32(GX_FIFO, value);
+    }
 }

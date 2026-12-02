@@ -190,8 +190,12 @@ pub unsafe fn fn_80710690(actor: usize) {
         0
     );
 
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    // observed: 0x8006CED0 fills a stack vector from the actor and that copy
+    // (not `actor + 0xAC`) is what 0x8006A4B0 converts.
+    let mut center = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 3]);
+    abi_call2!(0x8006_CED0, center.as_mut_ptr() as u32, actor);
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, center.as_mut_ptr() as u32);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -296,8 +300,12 @@ pub unsafe fn fn_80711270(actor: usize) {
     abi_call1!(0x8007_F950, actor + 0x5B0);
     platform::write_u32(actor + 0x1610, platform::read_u32(crate::platform::rel(0x807C_CA7C)));
 
+    // observed: `bl 0x8006CED0` into `r1 + 0x18` first; the projection takes
+    // that centre, not the bare `+0xAC` position.
+    let mut centre = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    abi_call2!(0x8006_CED0, centre.as_mut_ptr() as u32, actor);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, centre.as_ptr() as u32);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -595,7 +603,8 @@ pub unsafe fn fn_807108b0(this: usize) {
                     * (base_x as f32 / count as f32)
                     * (0.5 + order[index] as f32);
                 let offset_y = 16.0f32 * (0.5 * -(base_y.wrapping_add(span_y) as f32));
-                let pos = crate::platform::GuestLocal::new( [
+                // `addi r5,r1,0x90`: 0x80064610 keeps this slot's address in `0x80429D98`.
+                let pos = crate::platform::GuestLocal::at_frame(0x90, [
                     crate::game::layouts::DBaseActor::at(this as usize).pos().x() + offset_x,
                     crate::game::layouts::DBaseActor::at(this as usize).pos().y() + offset_y,
                     crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
@@ -670,7 +679,8 @@ pub unsafe fn fn_807108b0(this: usize) {
 
             let coins = platform::read_i32(row + 0xC);
             if coins > 0 {
-                let coin_pos = crate::platform::GuestLocal::new( [
+                // `addi r5,r1,0x78`: 0x80064610 keeps this slot's address in `0x80429D98`.
+                let coin_pos = crate::platform::GuestLocal::at_frame(0x78, [
                     crate::game::layouts::DBaseActor::at(this as usize).pos().x() + 8.0 * base_x as f32,
                     crate::game::layouts::DBaseActor::at(this as usize).pos().y()
                         + 8.0 * -(base_y.wrapping_add(1) as f32),
@@ -1285,7 +1295,7 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
     let record = crate::platform::rel(PLACEMENT_TABLE) + 4 + index as usize * 20;
     platform::write_u32(this + 0x7B0, record as u32);
     if index < count {
-        fn_8070f630(this);
+        platform::in_frame(crate::platform::rel(0x8070_F630u32), || fn_8070f630(this));
     }
 
     let one = platform::read_f32(crate::platform::rel(0x807C_CA78)); // 1.0

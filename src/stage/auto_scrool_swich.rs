@@ -199,7 +199,7 @@ pub unsafe fn fn_8064a290(this: usize) -> u32 {
         this + 0x758,
         platform::read_u16(crate::platform::rel(0x807C_8568) + (packed & 0xF) as usize * 2),
     );
-    fn_8064a6d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8064_A6D0u32), || fn_8064a6d0(this));
     let colour = platform::read_u32(crate::platform::rel(0x807C_8570));
     platform::write_u32(this + 0xDC, colour);
     platform::write_u32(this + 0xE0, colour);
@@ -649,7 +649,7 @@ pub unsafe fn fn_8064aac0(this: usize) {
     platform::write_f32(this + 0xDC, one);
     platform::write_f32(this + 0xE0, one);
     platform::write_f32(this + 0xE4, one);
-    abi_call2!(0x8016_6EF0, this + 0x704, 0);
+    crate::platform::guest_fn!(0x8016_6EF0usize, fn(u32, u32, f32))((this + 0x704) as u32, 0, one);
     platform::write_u32(this + 0x740, 0);
     platform::write_u32(this + 0x744, 0);
     platform::write_u32(this + 0x748, 0);

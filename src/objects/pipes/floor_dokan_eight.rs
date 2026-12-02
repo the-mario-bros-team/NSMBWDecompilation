@@ -48,7 +48,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_80680fd0(this: usize) {
     // observed: the two prologue helpers run before the tilt update.
     abi_call1!(crate::platform::rel(0x8068_0CD0), this); // unknown: unexported REL helper
-    fn_80680e80(this);
+    crate::platform::in_frame(crate::platform::rel(0x8068_0E80u32), || fn_80680e80(this));
 
     let step = platform::read_u16(this + 0x3732) as i16;
     if crate::game::layouts::DActor::at(this as usize).facing() != 0 {

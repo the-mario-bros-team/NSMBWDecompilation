@@ -56,6 +56,119 @@ pub fn fsubs(a: f64, b: f64) -> f32 {
     (a - b) as f32
 }
 
+/// Broadway's fused negative multiply-subtract (`fnmsubs`, `ps_nmsub`):
+/// `-(a * c - b)` with one rounding to double, then to single; the
+/// multiplier (frC) keeps 25 significant bits as in [`fmuls`]. Matches
+/// `guest_cpu::fp` (`fma`, `force25`, `round_single`), which is the oracle.
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - same arithmetic as the interpreter's `fp_single`; without
+/// `guest-memory` (host type-check only) the product is not fused.
+#[inline]
+pub fn fnmsubs(a: f64, c: f64, b: f64) -> f32 {
+    let c = if c.is_finite() {
+        let bits = c.to_bits();
+        f64::from_bits((bits & 0xFFFF_FFFF_F800_0000).wrapping_add(bits & 0x0800_0000))
+    } else {
+        c
+    };
+    #[cfg(feature = "guest-memory")]
+    {
+        (-guest_cpu::fp::fma(a, c, -b)) as f32
+    }
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        (-(a * c - b)) as f32
+    }
+}
+
+/// `a * c + b` with one rounding to double (frC keeps 25 significant bits),
+/// as the interpreter's fused single ops compute it before rounding to single.
+#[inline]
+fn fused(a: f64, c: f64, b: f64) -> f64 {
+    let c = if c.is_finite() {
+        let bits = c.to_bits();
+        f64::from_bits((bits & 0xFFFF_FFFF_F800_0000).wrapping_add(bits & 0x0800_0000))
+    } else {
+        c
+    };
+    #[cfg(feature = "guest-memory")]
+    {
+        guest_cpu::fp::fma(a, c, b)
+    }
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        a * c + b
+    }
+}
+
+/// Broadway's fused multiply-add (`fmadds`, `ps_madd`, `ps_madds0/1`):
+/// `a * c + b`, rounded once to single. See [`fnmsubs`].
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - same arithmetic as the interpreter's `fp_single`.
+#[inline]
+pub fn fmadds(a: f64, c: f64, b: f64) -> f32 {
+    fused(a, c, b) as f32
+}
+
+/// Broadway's fused multiply-subtract (`fmsubs`, `ps_msub`): `a * c - b`,
+/// rounded once to single. See [`fnmsubs`].
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - same arithmetic as the interpreter's `fp_single`.
+#[inline]
+pub fn fmsubs(a: f64, c: f64, b: f64) -> f32 {
+    fused(a, c, -b) as f32
+}
+
+/// Broadway's fused negative multiply-add (`fnmadds`, `ps_nmadd`):
+/// `-(a * c + b)`, rounded once to single. See [`fnmsubs`].
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - same arithmetic as the interpreter's `fp_single`.
+#[inline]
+pub fn fnmadds(a: f64, c: f64, b: f64) -> f32 {
+    (-fused(a, c, b)) as f32
+}
+
+/// Broadway's reciprocal square-root estimate (`frsqrte`, `ps_rsqrte`) as the
+/// emulator computes it (`guest_cpu::fp::rsqrt_estimate`, the oracle).
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high with `guest-memory`; without it (host type-check only) a Newton
+/// square root stands in, since this `no_std` crate has no `f64::sqrt`.
+#[inline]
+pub fn frsqrte(v: f64) -> f64 {
+    #[cfg(feature = "guest-memory")]
+    {
+        guest_cpu::fp::rsqrt_estimate(v)
+    }
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        let mut y = if v > 0.0 { f64::from_bits((v.to_bits() >> 1) + 0x1FF8_0000_0000_0000) } else { v };
+        for _ in 0..6 {
+            y = 0.5 * (y + v / y);
+        }
+        1.0 / y
+    }
+}
+
 #[cfg(feature = "guest-memory")]
 extern crate std;
 

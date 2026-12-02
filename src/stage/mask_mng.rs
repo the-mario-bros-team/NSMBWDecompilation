@@ -365,7 +365,7 @@ pub unsafe fn fn_800cd520(manager: usize) {
         0x20,
         0,
     );
-    fn_800cd580(manager);
+    crate::platform::in_frame(0x800C_D580, || fn_800cd580(manager));
     let finish = crate::platform::guest_fn!(W71_ALLOC_FINISH, fn(u32) -> u32);
     let _ = finish((manager + 4) as u32);
 }

@@ -251,7 +251,7 @@ pub unsafe fn fn_80772eb0(owner: usize) {
     let mut i = 0i32;
     while i < count as i32 {
         let id = abi_call4!(0x800F_5730, block, which, set, i);
-        fn_80772e60(owner + 0x3180, id);
+        crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(owner + 0x3180, id));
         i += 1;
     }
 
@@ -262,7 +262,7 @@ pub unsafe fn fn_80772eb0(owner: usize) {
         let id = abi_call4!(0x800F_5730, block, which, set, i);
         let models = owner + platform::read_i32(owner + 0x338C) as usize * 0xBF8 + 0x1A0;
         if abi_call2!(0x800F_0CC0, models, id) != 0 {
-            fn_80772e60(owner + 0x32D0, id);
+            crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(owner + 0x32D0, id));
         }
         i += 1;
     }
@@ -274,7 +274,7 @@ pub unsafe fn fn_80772eb0(owner: usize) {
         let id = abi_call4!(0x800F_59A0, block, which, set, i);
         let models = owner + platform::read_i32(owner + 0x338C) as usize * 0xBF8 + 0x1A0;
         if abi_call2!(0x800F_0C10, models, id) != 0 {
-            fn_80772e60(owner + 0x3228, id);
+            crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(owner + 0x3228, id));
         }
         i += 1;
     }
@@ -707,7 +707,9 @@ pub unsafe fn fn_80774090(_this: usize, record: usize) -> u32 {
 /// no null guard in the shipped words.
 pub unsafe fn fn_80774750(this: usize) {
     let mut name = crate::platform::GuestLocal::new( [0u8; 4]);
-    let mut position = crate::platform::GuestLocal::new( [0u32; 5]);
+    // `addi r5,r1,0xC` (filled by 0x801006C0): 0x800F29F0 keeps this slot's
+    // address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(0xC, [0u32; 5]);
     name[0] = b'W';
     name[1] = platform::read_u32(this + 0x3388) as u8 + b'1';
     name[2] = b'S';
@@ -1114,7 +1116,9 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
     } else {
         0
     };
-    let mut position = crate::platform::GuestLocal::new( [0u32; 5]);
+    // `addi r5,r1,8` (filled by 0x801006C0): 0x800F2A00 keeps this slot's
+    // address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     abi_call3!(
         0x8010_06C0,
         owner,
@@ -1281,10 +1285,10 @@ pub unsafe fn fn_80773ef0(speed: f32, this: usize, row: u32, slot: u32, side: u3
     let mut i = 0i32;
     while i < count {
         let record = abi_call4!(0x800F_5730, table as u32, index, slot, i as u32);
-        let state = fn_80773ad0(this, record);
+        let state = crate::platform::in_frame(crate::platform::rel(0x8077_3AD0u32), || fn_80773ad0(this, record));
         // observed: only the `state == 1` arm either binds or falls through to
         // the mask writers; every other answer jumps straight to the loop tail.
-        if state != 1 || fn_80774090(this, record as usize) == 0 {
+        if state != 1 || crate::platform::in_frame(crate::platform::rel(0x8077_4090u32), || fn_80774090(this, record as usize)) == 0 {
             if state == 1 {
                 let bank = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
                 call_f32_u32x2(0x800F_0580, speed, bank as u32, record);
@@ -1394,7 +1398,9 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     };
     // observed: the frame reserves 40 bytes, but only the shared five-word
     // position record is read back, exactly as in [`fn_80774a60`].
-    let mut position = crate::platform::GuestLocal::new( [0u32; 5]);
+    // `addi r5,r1,8` (filled by 0x801006C0): 0x800F2A00 keeps this slot's
+    // address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     abi_call3!(0x8010_06C0, this, id_word, position.as_mut_ptr() as u32);
 
     let committed_name_offset = platform::read_u32(committed + 8);
@@ -1543,7 +1549,7 @@ pub unsafe fn fn_80774bd0(this: usize, needle: u32) -> u32 {
                     let element =
                         abi_call4!(0x800F_5730, list as u32, selector, unit as u32, i as u32);
                     if abi_call2!(0x802E_1AB4, needle, element) == 0 {
-                        return (fn_80774df0(this, needle) != 0) as u32;
+                        return (crate::platform::in_frame(crate::platform::rel(0x8077_4DF0u32), || fn_80774df0(this, needle)) != 0) as u32;
                     }
                     i += 1;
                 }
@@ -1619,7 +1625,7 @@ pub unsafe fn fn_807740d0(this: usize) {
     } else {
         0
     };
-    fn_80774750(this);
+    crate::platform::in_frame(crate::platform::rel(0x8077_4750u32), || fn_80774750(this));
     let mut index: u32 = 0;
     loop {
         if index >= abi_call1!(0x8023_B360, (list.as_ptr() as *const u32) as u32) {
@@ -1653,7 +1659,9 @@ pub unsafe fn fn_807740d0(this: usize) {
                 );
             }
         } else if first == 0x46 {
-            let mut position = crate::platform::GuestLocal::new( [0u32; 17]);
+            // `addi r5,r1,0x1C` (filled by 0x801006C0): 0x800F29F0 keeps this
+            // slot's address in `0x80429D98`.
+            let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x1C, [0u32; 17]);
             abi_call3!(0x8010_06C0, this, index, position.as_mut_ptr() as u32);
             if abi_call3!(0x800F_57A0, table, name_id, 2) != 0 {
                 flags |= 0xFF;
@@ -1710,7 +1718,9 @@ pub unsafe fn fn_807740d0(this: usize) {
                         0x30..=0x39 | 0x41 | 0x43 | 0x47 | 0x4B | 0x54 | 0x57 | 0x58
                     );
                 if in_table {
-                    let mut position = crate::platform::GuestLocal::new( [0u32; 17]);
+                    // `addi r5,r1,0x1C` (filled by 0x801006C0): 0x800F29F0 keeps
+                    // this slot's address in `0x80429D98`.
+                    let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x1C, [0u32; 17]);
                     let object_id = abi_call2!(
                         0x800F_31E0,
                         this + platform::read_i32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4,
@@ -1786,7 +1796,7 @@ pub unsafe fn fn_807740d0(this: usize) {
             }
             if !handled {
                 if owner_ptr == 0 {
-                    fn_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize);
+                    crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || fn_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize));
                 } else {
                     let sub_offset = platform::read_u32(owner_ptr + 8);
                     let sub = if sub_offset != 0 {
@@ -1796,9 +1806,9 @@ pub unsafe fn fn_807740d0(this: usize) {
                     };
                     let variant = abi_call2!(0x800F_53A0, table, sub) as i32;
                     if variant < 0 {
-                        fn_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize);
+                        crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || fn_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize));
                     } else {
-                        spawned = fn_80774880(this, (record.as_mut_ptr() as *mut u32) as usize, variant as u32);
+                        spawned = crate::platform::in_frame(crate::platform::rel(0x8077_4880u32), || fn_80774880(this, (record.as_mut_ptr() as *mut u32) as usize, variant as u32));
                     }
                 }
             }
@@ -1809,7 +1819,8 @@ pub unsafe fn fn_807740d0(this: usize) {
         index = index.wrapping_add(1);
     }
     if abi_call2!(0x8016_2D50, 0x2A7, 0) == 0 {
-        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        // `addi r5,r1,0x10`: 0x800F29F0 keeps this slot's address in `0x80429D98`.
+        let mut position = crate::platform::GuestLocal::at_frame(0x10, [0u32; 3]);
         position[0] = platform::read_u32(0x8037_7DC8);
         position[1] = platform::read_u32(0x8037_7DCC);
         position[2] = platform::read_u32(0x8037_7DD0);
@@ -1919,8 +1930,8 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
         1 => {
             let mut first = crate::platform::GuestLocal::new( [0u32; 4]);
             let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
-            fn_80773bb0(first.as_mut_ptr() as usize, this);
-            fn_80773ca0(second.as_mut_ptr() as usize, this);
+            crate::platform::in_frame(crate::platform::rel(0x8077_3BB0u32), || fn_80773bb0(first.as_mut_ptr() as usize, this));
+            crate::platform::in_frame(crate::platform::rel(0x8077_3CA0u32), || fn_80773ca0(second.as_mut_ptr() as usize, this));
             abi_call3!(
                 crate::platform::rel(0x80C5_6AD0),
                 manager as u32,
@@ -1945,18 +1956,18 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
         // Rejects records of kind 2, then emits the position pair and waits.
         3 => {
             let record = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
-            if fn_80774090(this, record) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x8077_4090u32), || fn_80774090(this, record)) != 0 {
                 return 1;
             }
             let flags = fn_80773a40(this);
             let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
             let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
             if flags & 1 != 0 {
-                fn_80773bb0(first.as_mut_ptr() as usize, this);
-                fn_80773ca0(second.as_mut_ptr() as usize, this);
+                crate::platform::in_frame(crate::platform::rel(0x8077_3BB0u32), || fn_80773bb0(first.as_mut_ptr() as usize, this));
+                crate::platform::in_frame(crate::platform::rel(0x8077_3CA0u32), || fn_80773ca0(second.as_mut_ptr() as usize, this));
             } else {
-                fn_80775540(first.as_mut_ptr() as usize, this);
-                fn_80775540(second.as_mut_ptr() as usize, this);
+                crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || fn_80775540(first.as_mut_ptr() as usize, this));
+                crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || fn_80775540(second.as_mut_ptr() as usize, this));
             }
             let slot = platform::read_u32(platform::read_u32(manager + 4) as usize + 0x10) as usize;
             abi_call4!(
@@ -1976,11 +1987,11 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                 let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
                 let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
                 if flags & 1 != 0 {
-                    fn_80773bb0(first.as_mut_ptr() as usize, this);
-                    fn_80773ca0(second.as_mut_ptr() as usize, this);
+                    crate::platform::in_frame(crate::platform::rel(0x8077_3BB0u32), || fn_80773bb0(first.as_mut_ptr() as usize, this));
+                    crate::platform::in_frame(crate::platform::rel(0x8077_3CA0u32), || fn_80773ca0(second.as_mut_ptr() as usize, this));
                 } else {
-                    fn_80775540(first.as_mut_ptr() as usize, this);
-                    fn_80775540(second.as_mut_ptr() as usize, this);
+                    crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || fn_80775540(first.as_mut_ptr() as usize, this));
+                    crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || fn_80775540(second.as_mut_ptr() as usize, this));
                 }
                 let slot =
                     platform::read_u32(platform::read_u32(manager + 4) as usize + 0x10) as usize;
@@ -2005,9 +2016,9 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
         5 => {
             if platform::read_u32(manager + 0x74) == 0 {
                 let flags = fn_80773a40(this);
-                fn_80775190(this);
+                crate::platform::in_frame(crate::platform::rel(0x8077_5190u32), || fn_80775190(this));
                 if flags & 1 != 0 {
-                    let id = fn_80773a60(this) as i32;
+                    let id = crate::platform::in_frame(crate::platform::rel(0x8077_3A60u32), || fn_80773a60(this)) as i32;
                     if id >= 0 {
                         let table = this
                             + platform::read_i32(this + 0x338C) as usize * 0x16518
@@ -2058,7 +2069,7 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                             this + 0x3224,
                             platform::read_i32(this + 0x3224) + 1,
                         );
-                        if fn_80775660(this) != 0 {
+                        if crate::platform::in_frame(crate::platform::rel(0x8077_5660u32), || fn_80775660(this)) != 0 {
                             platform::write_u32(this + 0x6C448, state);
                             platform::write_u32(this + 0x6C444, 4);
                             break;
@@ -2078,7 +2089,7 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
         8 => {
             let slot_base = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
             let record = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
-            if crate::engine::dsys::fn_800f0800(slot_base, record) != 0 {
+            if crate::platform::in_frame(0x800F_0800, || crate::engine::dsys::fn_800f0800(slot_base, record)) != 0 {
                 if platform::read_i32(this + 0x3224) == platform::read_i32(this + 0x3220) - 1 {
                     platform::write_u32(this + 0x6C448, state);
                     platform::write_u32(this + 0x6C444, 0xB);
@@ -2088,7 +2099,7 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                             this + 0x3224,
                             platform::read_i32(this + 0x3224) + 1,
                         );
-                        if fn_80775660(this) != 0 {
+                        if crate::platform::in_frame(crate::platform::rel(0x8077_5660u32), || fn_80775660(this)) != 0 {
                             platform::write_u32(this + 0x6C448, state);
                             platform::write_u32(this + 0x6C444, 4);
                             break;
@@ -2118,7 +2129,7 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                             this + 0x3224,
                             platform::read_i32(this + 0x3224) + 1,
                         );
-                        if fn_80775660(this) != 0 {
+                        if crate::platform::in_frame(crate::platform::rel(0x8077_5660u32), || fn_80775660(this)) != 0 {
                             platform::write_u32(this + 0x6C448, state);
                             platform::write_u32(this + 0x6C444, 4);
                             break;
@@ -2142,7 +2153,7 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
         // Tail wait: `0x8031_C9B4` is the frame threshold (signed 16-bit).
         0xC => {
             let threshold = platform::read_u16(0x8031_C9B4) as i16 as i32;
-            if threshold < platform::read_i32(this + 0x6C44C) && fn_807754d0() != 0 {
+            if threshold < platform::read_i32(this + 0x6C44C) && crate::platform::in_frame(crate::platform::rel(0x8077_54D0u32), || fn_807754d0()) != 0 {
                 platform::write_u32(this + 0x6C44C, 0);
                 platform::write_u32(this + 0x6C448, state);
                 platform::write_u32(this + 0x6C444, 0xD);
@@ -2754,8 +2765,10 @@ pub unsafe fn fn_80775d00(this: usize) -> u32 {
             platform::write_u32(this + 0x6C508, 5);
         }
     } else if state == 5 {
-        abi_call2!(0x801C_1650, this + 0x6C4F0, this + 0x6C4FC);
-        let len = call0_f32(0x802B_E470);
+        // observed: 0x801C1650 returns the squared distance in f1, and
+        // 0x802BE470 (a square root) takes it straight from f1.
+        let squared = call_u32x2_f32(0x801C_1650, (this + 0x6C4F0) as u32, (this + 0x6C4FC) as u32);
+        let len = f32_of_f32(0x802B_E470, squared);
         if len < platform::read_f32(crate::platform::rel(0x807C_F460)) {
             result = 1; // 0.1
         }
@@ -3051,7 +3064,7 @@ pub unsafe fn fn_807754d0() -> u32 {
         // observed: 0x800F9BE0(type, index) walks the shared actor registry.
         let object = abi_call2!(0x800F_9BE0, 0x27E, index) as usize;
         if object != 0 {
-            let alive = fn_80761310(object);
+            let alive = crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || fn_80761310(object));
             // observed: shipped `neg`/`or`/`rlwinm` pair is a nonzero test.
             result = ((result & alive) != 0) as u32;
         }

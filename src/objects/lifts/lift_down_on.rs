@@ -148,7 +148,7 @@ pub unsafe fn fn_806c91b0(actor: usize) {
 
     // 8-byte variant records: { pane name pointer, size-class byte }.
     let name = platform::read_u32(crate::platform::rel(0x807C_B188) + variant as usize * 8);
-    fn_806c9100(actor, name);
+    crate::platform::in_frame(crate::platform::rel(0x806C_9100u32), || fn_806c9100(actor, name));
     let scale = platform::read_u8(crate::platform::rel(0x807C_B18C) + variant as usize * 8) as f64;
 
     platform::write_f32(actor + 0x320, 96.0);

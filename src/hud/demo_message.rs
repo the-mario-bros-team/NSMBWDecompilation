@@ -308,7 +308,7 @@ pub unsafe fn fn_80611330(this: u32) -> u32 {
 /// Sends row `0x130`/`0x131` to both textboxes through `0x800C9A60`, restarts
 /// layout animation `0` (`0x800C92F0`), writes the label's fade/accent words at
 /// `+0x2C..+0x34`, shows the label (`+0xBB` bit 0) and sets the `+0x25C`
-/// latch. The `0x807C6A4C` word is also rewritten with its own value.
+/// latch.
 ///
 /// # Safety
 /// `screen`, both textboxes and the label pane must be live.
@@ -332,9 +332,8 @@ pub unsafe fn fn_806114a0(screen: usize) {
         };
         (0x131u32, accent)
     };
-    let clip_at = (0x807C_6A40isize + (state as isize - 1) * 4) as usize;
+    let clip_at = (crate::platform::rel(0x807C_6A40usize) as isize + (state as isize - 1) * 4) as usize;
     let clip = platform::read_u32(clip_at);
-    platform::write_u32(crate::platform::rel(0x807C_6A4C), fade);
     abi_call5!(
         0x800C_9A60,
         platform::read_u32(screen + 0x24C),

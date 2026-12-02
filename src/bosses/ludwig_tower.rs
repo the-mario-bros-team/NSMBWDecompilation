@@ -299,7 +299,7 @@ pub unsafe fn fn_80c403d0(actor: usize) {
 pub unsafe fn fn_80c40ad0(actor: usize) {
     let gate = platform::read_u32(actor + 0x754) as usize;
     if platform::read_u32(gate) != 0 {
-        let mut clip_word = crate::platform::GuestLocal::new( [platform::call1(0x8023_A0B0, (actor + 0x600) as u32)]);
+        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + 0x600) as u32, platform::read_u32(gate))]);
         platform::call4(
             0x8016_51F0,
             (actor + 0x644) as u32,
@@ -388,7 +388,7 @@ pub unsafe fn fn_80c3f840(actor: usize) {
 pub unsafe fn fn_80c3ff40(actor: usize) {
     if platform::read_u32(platform::read_u32(actor + 0x758) as usize) != 0 {
         let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
-        handle[0] = platform::call1(0x8023_A0B0, (actor + 0x600) as u32);
+        handle[0] = platform::call2(0x8023_A0B0, (actor + 0x600) as u32, platform::read_u32(platform::read_u32(actor + 0x758) as usize));
         platform::call4(
             0x8016_51F0,
             (actor + 0x644) as u32,
@@ -564,8 +564,8 @@ pub unsafe fn fn_80c3d5a0() -> usize {
         platform::call5(
             0x802D_C9A0,
             (this + 0xEC4) as u32,
-            fn_80c0a250 as *const () as usize as u32,
-            fn_80c005b0 as *const () as usize as u32,
+            crate::platform::rel(0x80C0_A250usize) as u32,
+            crate::platform::rel(0x80C0_05B0usize) as u32,
             0x128,
             2,
         );
@@ -962,7 +962,7 @@ pub unsafe fn fn_80c42a80(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c42a80(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C4_2A80u32), || fn_80c42a80(platform::read_u32(current + 0x30) as usize))
     }
 }
 

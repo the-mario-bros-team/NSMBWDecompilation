@@ -101,16 +101,16 @@ mod from_hud {
 /// `0.0f`), the `lhax` from `r2-0x79C4 + idx*2`, all eighteen stores and the
 /// `bcctr` through `+0x300` are explicit.
 pub unsafe fn fn_8003dbd0(this: usize) -> u32 {
-    fn_8003dcd0(this);
+    platform::in_frame(0x8003_DCD0u32, || fn_8003dcd0(this));
 
-    fn_800381b0(
+    platform::in_frame(0x8003_81B0u32, || fn_800381b0(
         this,
         p32(S_TOGEZO_ARCHIVE_C),
         p32(S_G3D_TOGEZO_BRRES_C),
         p32(S_TOGEZO_SHELL_C),
         0,
         read_f32(F32_SDA2_79C0_C),
-    );
+    ));
 
     crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(read_f32(F32_SDA2_79C0_C));
     crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(read_f32(F32_SDA2_79BC_C));
@@ -196,7 +196,7 @@ pub unsafe fn fn_8003dcd0(this: usize) {
         FN_800690C0,
         p32(this + 0x7DC),
         0xFFFF_FFFF,
-        DAT_80377C48,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );

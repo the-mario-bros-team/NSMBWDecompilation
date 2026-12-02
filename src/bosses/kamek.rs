@@ -97,8 +97,8 @@ pub unsafe fn fn_80c1c740(this: usize) -> usize {
     platform::call5(
         0x802D_C9A0,
         (this + 0x1114) as u32,
-        fn_80c04c80 as *const () as usize as u32,
-        fn_80c04cc0 as *const () as usize as u32,
+        crate::platform::rel(0x80C0_4C80usize) as u32,
+        crate::platform::rel(0x80C0_4CC0usize) as u32,
         0x114,
         1,
     );
@@ -505,10 +505,10 @@ pub unsafe fn fn_80c1e420(actor: usize) {
     let found = platform::read_i32(actor + 0x1080) < 1
         && platform::call3(crate::platform::rel(0x80C1_D350), actor as u32, probe_point.as_mut_ptr() as u32, 0x85) != 0
         && platform::call3(crate::platform::rel(0x80C1_D350), actor as u32, probe_point.as_mut_ptr() as u32, 0x51) != 0
-        && fn_80c1d430(actor, probe_point.as_mut_ptr() as usize) != 0;
+        && platform::in_frame(crate::platform::rel(0x80C1_D430u32), || fn_80c1d430(actor, probe_point.as_mut_ptr() as usize)) != 0;
 
     if found {
-        platform::write_u32(actor + 0x1080, fn_80c1d6f0() as u32);
+        platform::write_u32(actor + 0x1080, platform::in_frame(crate::platform::rel(0x80C1_D6F0u32), || fn_80c1d6f0()) as u32);
         class_call1(actor, 0x4B0, actor as u32);
         class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_E744));
     } else {
@@ -757,7 +757,7 @@ pub unsafe fn fn_80c1df40(a: usize, b: usize) {
 pub unsafe fn fn_80c1c690() {
     let this = platform::call1(0x8016_28C0, 0x1238) as usize;
     if this != 0 {
-        fn_80c1c740(this);
+        platform::in_frame(crate::platform::rel(0x80C1_C740u32), || fn_80c1c740(this));
     }
 }
 
@@ -797,7 +797,7 @@ pub unsafe fn fn_80c213c0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c213c0(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C2_13C0u32), || fn_80c213c0(platform::read_u32(current + 0x30) as usize))
     }
 }
 

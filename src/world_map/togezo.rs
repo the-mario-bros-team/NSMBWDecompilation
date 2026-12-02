@@ -302,11 +302,12 @@ pub unsafe fn fn_80784740(actor: usize) {
     if abi_call1!(0x800F_6AB0, actor) != 0 {
         abi_call1!(0x800F_6CB0, actor);
         platform::write_u8(actor + 0x124, 0);
-        abi_call4!(
+        abi_call5!(
             0x8010_3390,
             platform::read_u32(0x8042_A26C),
             0x0E,
             actor + 0xAC,
+            0,
             0
         );
         abi_call4!(

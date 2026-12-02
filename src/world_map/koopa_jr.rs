@@ -115,7 +115,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             platform::write_f32(this + 0x348, target[1]);
             platform::write_f32(this + 0x34C, target[2]);
 
-            call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 1.0, 0.0, this as u32);
+            crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 3);
             // observed: 10.0, 0.2 * 2.5, 1.0 * 2.5, the vector, 0, 0x3C.
             call_f32x3_u32x5(
                 0x800F_69F0,
@@ -142,14 +142,14 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             if abi_call1!(0x800F_6AB0, this) != 0 {
                 abi_call4!(0x8010_5240, world, 0x40, this + 0xAC, 1);
                 abi_call5!(0x8010_3390, manager, 0xC, this + 0xAC, 0, 0);
-                call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 1.5, 0.0, this as u32);
+                crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.5, 0.0, this as u32, 4);
                 platform::write_i32(this + 0x340, 2);
             }
         }
         2 => {
             if abi_call1!(0x8016_9020, this + 0x2C8) != 0 {
                 platform::write_i32(this + 0x350, 0x2D);
-                call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 1.5, 0.0, this as u32);
+                crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.5, 0.0, this as u32, 1);
                 platform::write_f32(this + 0x10C, platform::read_f32(crate::platform::rel(0x807C_F1D0)));
                 let up = crate::platform::GuestLocal::new( [1.0f32, 0.0, 0.0]);
                 abi_call2!(0x800F_6410, this, up.as_ptr() as u32);
@@ -172,12 +172,12 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             let timer = platform::read_i32(this + 0x350);
             if timer < 0xB {
                 if timer < 1 {
-                    call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 1.0, 0.0, this as u32);
+                    crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 0);
                     platform::write_i32(this + 0x340, 4);
                     abi_call1!(exit, this);
                 } else {
                     if platform::read_i32(this + 0x35C) >= 0 {
-                        abi_call1!(0x8010_34E0, manager);
+                        abi_call2!(0x8010_34E0, manager, platform::read_u32(this + 0x35C));
                         platform::write_i32(this + 0x35C, -1);
                     }
                     // observed: the `0x43300000` ladder converts the literal 10,
@@ -244,18 +244,20 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 platform::read_f32(this + 0x34C),
             ]);
             abi_call4!(0x800F_6CD0, this, this + 0x344, probe.as_ptr() as u32, 5);
-            abi_call2!(0x801C_1650, this + 0xAC, this + 0x344);
-            // observed: `dVar7` is 200.0 here, so this is `200.0 < elapsed`.
-            if call_f32_0(0x802B_E470) > platform::read_f32(crate::platform::rel(0x807C_F1DC)) {
+            // observed: 0x801C1650 returns the squared distance in f1, and
+            // 0x802BE470 (a square root) takes it straight from f1.
+            let squared = call_u32x2_f32(0x801C_1650, (this + 0xAC) as u32, (this + 0x344) as u32);
+            // observed: `dVar7` is 200.0 here, so this is `200.0 < distance`.
+            if f32_of_f32(0x802B_E470, squared) > platform::read_f32(crate::platform::rel(0x807C_F1DC)) {
                 if platform::read_i32(this + 0x35C) >= 0 {
-                    abi_call1!(0x8010_34E0, manager);
+                    abi_call2!(0x8010_34E0, manager, platform::read_u32(this + 0x35C));
                     platform::write_i32(this + 0x35C, -1);
                 }
                 abi_call1!(exit, this);
             }
         }
         5 => {
-            call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 1.0, 0.0, this as u32);
+            crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 0);
             platform::write_f32(this + 0x10C, 0.0);
             platform::write_i32(this + 0x350, 10);
             platform::write_i32(this + 0x340, 6);
@@ -276,7 +278,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             platform::write_i32(this + 0x350, platform::read_i32(this + 0x350) - 1);
         }
         7 => {
-            call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 1.0, 0.0, this as u32);
+            crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 5);
             abi_call4!(0x8010_5240, world, 0x42, this + 0xAC, 1);
             abi_call4!(0x8010_5240, world, 0x43, this + 0xAC, 1);
             platform::write_f32(this + 0x344, platform::read_f32(this + 0xAC));
@@ -304,7 +306,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             if abi_call1!(0x8016_9020, this + 0x300) != 0 {
                 platform::write_i32(this + 0x340, 9);
                 platform::write_i32(this + 0x350, 4);
-                call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 2.0, 0.0, this as u32);
+                crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 2.0, 0.0, this as u32, 1);
             }
         }
         9 => {
@@ -397,13 +399,13 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 platform::write_f32(this + 0x10C, 0.0);
                 platform::write_i32(this + 0x340, 0xC);
                 if platform::read_i32(this + 0x35C) >= 0 {
-                    abi_call1!(0x8010_34E0, manager);
+                    abi_call2!(0x8010_34E0, manager, platform::read_u32(this + 0x35C));
                     platform::write_i32(this + 0x35C, -1);
                 }
             }
         }
         0xC => {
-            call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 1.0, 0.0, this as u32);
+            crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 2);
             platform::write_i32(this + 0x340, 0xD);
         }
         0xD => {
@@ -413,7 +415,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             abi_call3!(0x800F_64C0, this, step as i32 as i16 as u32, 1);
             if abi_call1!(0x8016_9020, this + 0x258) != 0 {
                 let t = abi_call2!(0x8006_C500, 0x284, 0) as usize;
-                call_f32x3_u32(crate::platform::rel(0x8076_E490), 5.0, 1.0, 0.0, this as u32);
+                crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 3);
                 let target = crate::platform::GuestLocal::new( [
                     platform::read_f32(t + 0xAC),
                     platform::read_f32(t + 0xB0),
@@ -557,8 +559,9 @@ pub unsafe fn fn_8076d8a0(this: usize) {
 ///
 /// # Confidence
 /// high - the call, the literal `1` and the `stw` are literal.
-pub unsafe fn fn_8076d8e0(this: usize) {
-    abi_call1!(crate::platform::rel(0x8076_DA10), this);
+pub unsafe fn fn_8076d8e0(this: usize, index: u32) {
+    // observed: `r4` (the index) passes straight through to 0x8076DA10.
+    abi_call2!(crate::platform::rel(0x8076_DA10), this, index);
     platform::write_u32(this + 0x33C, 1);
 }
 

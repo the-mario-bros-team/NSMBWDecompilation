@@ -448,19 +448,27 @@ pub unsafe fn fn_80a9f460(actor: usize, contact: usize, record: usize, variant: 
         (read_f32(actor + 0xB4) + read_f32(actor + 0xD8)).to_bits(),
     ]);
     if platform::read_u16(actor + 0x872) == 1 {
+        // observed: `bl 0x8006A4B0` projects the position into an 8-byte
+        // record first; the effect gets the record.
+        let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
+        call2(0x8006_A4B0, record.as_mut_ptr() as u32, sound_position.as_ptr() as u32);
         call4(
             W118_FN_80197F00,
             manager,
             0x1D5,
-            sound_position.as_mut_ptr() as u32,
+            record.as_mut_ptr() as u32,
             0,
         );
     } else {
+        // observed: `bl 0x8006A4B0` projects the position into an 8-byte
+        // record first; the effect gets the record.
+        let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
+        call2(0x8006_A4B0, record.as_mut_ptr() as u32, sound_position.as_ptr() as u32);
         call4(
             W118_FN_80197F00,
             manager,
             0x1D2,
-            sound_position.as_mut_ptr() as u32,
+            record.as_mut_ptr() as u32,
             0,
         );
     }
@@ -487,14 +495,13 @@ pub unsafe fn fn_80a9f460(actor: usize, contact: usize, record: usize, variant: 
 /// medium - every instruction is literal, but the 28-byte callee
 /// `0x80A9F750` also reads `r4`, which this stream never sets; only its `r3`
 /// argument is reproduced here.
-pub unsafe fn fn_80a9f770(this: usize) {
+pub unsafe fn fn_80a9f770(this: usize, param: u32) {
     if platform::read_u16(this + 0x872) != 0 {
         return;
     }
 
-    // unknown: 0x80A9F750 reads `r4`; the stream does not set it, so the value
-    // is whatever the callback slot's caller left behind.
-    let _ = call1(crate::platform::rel(W135_FN_80A9F750), this as u32);
+    // observed: 0x80A9F750 reads `r4`, which is still the incoming one.
+    let _ = call2(crate::platform::rel(W135_FN_80A9F750), this as u32, param);
 
     let mut pos = crate::platform::GuestLocal::new( [0u32; 3]);
     let _ = call2(

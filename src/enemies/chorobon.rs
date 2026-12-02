@@ -418,7 +418,7 @@ pub unsafe fn fn_80a34c40(this: usize) {
 
     let model = call3(
         FN_800DF180,
-        (DAT_8042A038 + 4) as u32,
+        (platform::read_u32(DAT_8042A038) as usize + 4) as u32,
         crate::platform::rel(W99_STR_80B3D988) as u32,
         crate::platform::rel(W99_STR_80B3D974) as u32,
     );

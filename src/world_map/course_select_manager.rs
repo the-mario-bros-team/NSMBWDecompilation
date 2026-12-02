@@ -950,7 +950,7 @@ pub unsafe fn fn_807c2b70(this: usize) {
     let object = platform::read_u32(this + 0x530) as usize;
     if platform::read_u8(object + 0x295) == 0 {
         if platform::read_u32(object + 0x284) == 1 {
-            fn_807c1fe0(this);
+            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || fn_807c1fe0(this));
             platform::write_u8(this + 0x542, 0);
         } else {
             let vtable = platform::read_u32(this + 0x70) as usize;
@@ -1310,7 +1310,7 @@ pub unsafe fn fn_807c28a0(this: usize) {
                 abi_call1!(0x800B_4710, slot);
             }
             platform::write_u32(this + 0x558, 4);
-            fn_807c1fe0(this);
+            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || fn_807c1fe0(this));
             platform::write_i32(this + 0x4D4, -10);
         }
     } else {

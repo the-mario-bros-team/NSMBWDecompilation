@@ -37,7 +37,7 @@ use crate::game::bases::*;
 /// high - the base call, the vtable word and the two stores are literal; the
 /// shape is byte-for-byte the sibling [`fn_8076b210`] with a different vtable.
 pub unsafe fn fn_8076c090(actor: usize) -> usize {
-    fn_8076b3f0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_B3F0u32), || fn_8076b3f0(actor));
     platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_67E8));
     platform::write_u32(actor + 0x290, 0);
     actor

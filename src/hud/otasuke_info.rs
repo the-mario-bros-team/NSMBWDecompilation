@@ -239,7 +239,7 @@ pub unsafe fn fn_807a8db0(actor: usize) -> bool {
         abi_call4!(0x800C_8E40, actor + 0x70, crate::platform::rel(0x8081_D5C8u32), actor + 0x260, 2);
         // observed: the six `T_infoS_00` textboxes.
         abi_call4!(0x800C_8EB0, actor + 0x70, crate::platform::rel(0x8081_D610u32), actor + 0x248, 6);
-        fn_807a9020(actor);
+        crate::platform::in_frame(crate::platform::rel(0x807A_9020u32), || fn_807a9020(actor));
     }
     loaded != 0
 }
@@ -332,7 +332,7 @@ pub unsafe fn fn_807a9020(actor: usize) {
 pub unsafe fn fn_807a90e0(actor: usize) {
     // unknown: 0x801020F0 is the shared pause/close prelude.
     platform::call0(0x8010_20F0);
-    platform::write_u8(0x8042_9FD8 + 0x1C, 1);
+    platform::write_u8(platform::read_u32(0x8042_9FD8) as usize + 0x1C, 1);
     platform::write_u8(actor + 0x26C, 1);
     vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3560));
 }
@@ -511,12 +511,12 @@ pub unsafe fn fn_807a9420(actor: usize) {
 
     if platform::read_u8(actor + 0x26A) == 0 {
         // observed: first pad record `0x80429F50[0] + 4`, button 4.
-        if abi_call2!(0x800B_63A0, platform::read_u32(0x8042_9F50 + 4), 4) != 0 {
+        if abi_call2!(0x800B_63A0, platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4), 4) != 0 {
             platform::write_u8(actor + 0x26A, 1);
             vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_34E0));
             return;
         }
-    } else if abi_call2!(0x800B_63A0, platform::read_u32(0x8042_9F50 + 4), 8) != 0 {
+    } else if abi_call2!(0x800B_63A0, platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4), 8) != 0 {
         platform::write_u8(actor + 0x26A, 0);
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_34E0));
         return;
@@ -524,12 +524,12 @@ pub unsafe fn fn_807a9420(actor: usize) {
 
     // unknown: the virtual at 0x80377C88 slot +0x20 with id 0x900 reports the
     // "special" state.
-    let special = vmethod1(0x8037_7C88, 0x20, 0x900);
+    let special = vmethod1(platform::read_u32(0x8037_7C88) as usize, 0x20, 0x900);
     if special == 0 {
         if abi_call1!(0x800B_53A0, 0) != 0 {
             platform::write_u8(actor + 0x26A, 0);
             if platform::read_i32(0x8042_A204) == 1 {
-                platform::write_u8(0x8042_9FD8 + 0x1C, 1);
+                platform::write_u8(platform::read_u32(0x8042_9FD8) as usize + 0x1C, 1);
             }
             vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3560));
         }
@@ -674,7 +674,7 @@ pub unsafe fn fn_807a9730(actor: usize) {
     platform::write_u8(actor + 0x26C, 0);
     if platform::read_u8(actor + 0x26A) == 0 {
         if platform::read_i32(0x8042_A204) == 1 {
-            platform::write_u8(0x8042_9FD8 + 0x1C, 1);
+            platform::write_u8(platform::read_u32(0x8042_9FD8) as usize + 0x1C, 1);
         }
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8083_3560));
         return;
@@ -682,9 +682,9 @@ pub unsafe fn fn_807a9730(actor: usize) {
 
     let mode = platform::read_i32(0x8042_A204);
     if mode == 1 {
-        fn_807a90e0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x807A_90E0u32), || fn_807a90e0(actor));
     } else if mode == 0 {
-        fn_807a9150(actor);
+        crate::platform::in_frame(crate::platform::rel(0x807A_9150u32), || fn_807a9150(actor));
     } else if mode == 4 {
         // unknown: 0x801018C0 is the mode-4 exit prelude.
         platform::call0(0x8010_18C0);
@@ -760,7 +760,7 @@ pub unsafe fn fn_807a98a0(actor: usize) {
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
 
     if platform::read_u8(actor + 0x26C) != 0 {
-        fn_807a9020(actor);
+        crate::platform::in_frame(crate::platform::rel(0x807A_9020u32), || fn_807a9020(actor));
         abi_call1!(0x8015_9D20, platform::read_u32(0x8042_A328));
     }
     if platform::read_i32(0x8042_A204) == 4 {
@@ -790,7 +790,7 @@ pub unsafe fn fn_807a98a0(actor: usize) {
 /// # Confidence
 /// high - a single word store; the role of the global is `// unknown:`.
 pub unsafe fn fn_807a9960() {
-    platform::write_u32(0x8042_9FE0, 0);
+    platform::write_u8(0x8042_9FE0, 0);
 }
 
 /// Clears the exit latch and releases the driver in mode `0`.

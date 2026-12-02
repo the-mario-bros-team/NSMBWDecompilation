@@ -69,16 +69,16 @@ pub unsafe fn fn_80a92450(actor: usize) {
 
     let mut pair = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    fn_80a92320(
+    platform::in_frame(crate::platform::rel(0x80A9_2320u32), || fn_80a92320(
         actor,
         pair.as_mut_ptr() as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
-    );
-    fn_80a923b0(
+    ));
+    platform::in_frame(crate::platform::rel(0x80A9_23B0u32), || fn_80a923b0(
         f32::from_bits(pair[0]) as f64,
         f32::from_bits(*second) as f64,
         actor,
-    );
+    ));
 
     if platform::read_u8(actor + 0x724) == 0 {
         platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(DAT_80B2EAF0)));
@@ -130,21 +130,21 @@ pub unsafe fn fn_80a925c0(actor: usize) {
 
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    fn_80a92320(
+    platform::in_frame(crate::platform::rel(0x80A9_2320u32), || fn_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
-    );
+    ));
     call1(FN_8006CD40, actor as u32);
 
     let delta = call0_ret_f64(crate::platform::rel(FN_80A91D70));
     write_f32(actor + 0xAC, (read_f32(actor + 0xAC) as f64 + delta) as f32);
 
-    fn_80a923b0(
+    platform::in_frame(crate::platform::rel(0x80A9_23B0u32), || fn_80a923b0(
         f32::from_bits(*first) as f64,
         f32::from_bits(*second) as f64,
         actor,
-    );
+    ));
 
     let mut crossed = false;
     if platform::read_u8(actor + 0x724) == 0 {
@@ -259,11 +259,11 @@ pub unsafe fn fn_80a92710(actor: usize) {
 pub unsafe fn fn_80a92800(actor: usize) {
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    fn_80a92320(
+    platform::in_frame(crate::platform::rel(0x80A9_2320u32), || fn_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
-    );
+    ));
     call1(FN_8006CD90, actor as u32);
     call1(FN_8006CD40, actor as u32);
 
@@ -293,11 +293,11 @@ pub unsafe fn fn_80a92800(actor: usize) {
         }
     }
 
-    fn_80a923b0(
+    platform::in_frame(crate::platform::rel(0x80A9_23B0u32), || fn_80a923b0(
         f32::from_bits(*first) as f64,
         f32::from_bits(*second) as f64,
         actor,
-    );
+    ));
 
     let per_frame = read_f32(crate::platform::rel(DAT_80B2EB10));
     let mut height = read_f32(actor + 0xB4) + read_f32(actor + 0x700);
@@ -356,11 +356,11 @@ pub unsafe fn fn_80a92800(actor: usize) {
 pub unsafe fn fn_80a929b0(actor: usize) {
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let contact = fn_80a92320(
+    let contact = platform::in_frame(crate::platform::rel(0x80A9_2320u32), || fn_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
-    );
+    ));
     if contact == 0 {
         return;
     }
@@ -380,7 +380,7 @@ pub unsafe fn fn_80a929b0(actor: usize) {
         0,
         0,
     );
-    fn_80a921f0(actor, variant as i32);
+    platform::in_frame(crate::platform::rel(0x80A9_21F0u32), || fn_80a921f0(actor, variant as i32));
     platform::write_u32(actor + 0x11C, platform::read_u32(crate::platform::rel(DAT_80B2EB18)));
 }
 
@@ -411,11 +411,11 @@ pub unsafe fn fn_80a929b0(actor: usize) {
 pub unsafe fn fn_80a92a50(actor: usize) {
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let contact = fn_80a92320(
+    let contact = platform::in_frame(crate::platform::rel(0x80A9_2320u32), || fn_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
-    );
+    ));
     if contact == 0 {
         return;
     }
@@ -434,14 +434,14 @@ pub unsafe fn fn_80a92a50(actor: usize) {
     call1(FN_8006DB30, (actor + 0x1EC) as u32);
 
     if read_f32(actor + 0xE8) == read_f32(actor + 0xF4) {
-        fn_80a921f0(actor, variant);
+        platform::in_frame(crate::platform::rel(0x80A9_21F0u32), || fn_80a921f0(actor, variant));
     }
 
-    fn_80a923b0(
+    platform::in_frame(crate::platform::rel(0x80A9_23B0u32), || fn_80a923b0(
         f32::from_bits(*first) as f64,
         f32::from_bits(*second) as f64,
         actor,
-    );
+    ));
 
     if platform::read_i32(actor + 0x704) == 1 && platform::read_u16(actor + 0x438) as i16 != 0 {
         switch_state(actor, crate::platform::rel(STATE_80B73FF8));
@@ -485,11 +485,11 @@ pub unsafe fn fn_80a92a50(actor: usize) {
 pub unsafe fn fn_80a92bc0(actor: usize) {
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let contact = fn_80a92320(
+    let contact = platform::in_frame(crate::platform::rel(0x80A9_2320u32), || fn_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
-    );
+    ));
     if contact == 0 {
         return;
     }
@@ -506,11 +506,11 @@ pub unsafe fn fn_80a92bc0(actor: usize) {
     write_f32(actor + 0xAC, (read_f32(actor + 0xAC) as f64 + delta) as f32);
     call1(FN_8006DB30, (actor + 0x1EC) as u32);
 
-    fn_80a923b0(
+    platform::in_frame(crate::platform::rel(0x80A9_23B0u32), || fn_80a923b0(
         f32::from_bits(*first) as f64,
         f32::from_bits(*second) as f64,
         actor,
-    );
+    ));
 
     call1(crate::platform::rel(FN_80A91F40), actor as u32);
     let holder_vtable = platform::read_u32(actor + 0x548) as usize;
@@ -1679,7 +1679,8 @@ pub unsafe fn fn_80a91f40(actor: usize) {
     let mut any = false;
     let mut blocked = false;
 
-    let mut node = call0_ret_u32(W118_FN_801625B0) as usize;
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(W118_FN_801625B0, actor as u32) as usize;
     if node != 0 {
         any = true;
         loop {
@@ -1698,7 +1699,7 @@ pub unsafe fn fn_80a91f40(actor: usize) {
     }
 
     if !any || blocked {
-        fn_80a92050(actor);
+        platform::in_frame(crate::platform::rel(0x80A9_2050u32), || fn_80a92050(actor));
     }
 }
 

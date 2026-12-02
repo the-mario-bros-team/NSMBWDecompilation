@@ -440,7 +440,7 @@ pub unsafe fn fn_80af7e80(actor: usize) -> u32 {
             };
             request[2] = read_f32(actor + 0xB4).to_bits();
             request[3] = (platform::read_u8(actor + 0x694) as u32) << 24;
-            request[4] = fn_80af8000(actor);
+            request[4] = platform::in_frame(crate::platform::rel(0x80AF_8000u32), || fn_80af8000(actor));
             request[5] = 2 << 24;
             call2(
                 W73_FN_80022600,
@@ -513,7 +513,7 @@ pub unsafe fn fn_80af8000(actor: usize) -> u32 {
 /// medium - every field and call is literal; the gate's meaning is inferred
 /// from the early return.
 pub unsafe fn fn_80af8050(actor: usize) {
-    let item = fn_80af8000(actor);
+    let item = platform::in_frame(crate::platform::rel(0x80AF_8000u32), || fn_80af8000(actor));
     if call2(W73_FN_80022770, actor as u32, item) != 0 {
         return;
     }
@@ -669,10 +669,10 @@ pub unsafe fn fn_80af8200(actor: usize) {
             read_f32(actor + 0x7BC) as f64,
             read_f32(actor + 0x7C0) as f64,
             platform::read_u32(DAT_80429F30),
-            platform::read_u8(DAT_8042A1C8 + 0x120E) as u32,
+            platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
             1,
         );
-        fn_80af8050(actor);
+        platform::in_frame(crate::platform::rel(0x80AF_8050u32), || fn_80af8050(actor));
     }
 
     platform::write_u8(actor + 0x7D1, 1);
@@ -789,7 +789,7 @@ pub unsafe fn fn_80af8800(this: usize) -> usize {
         }
         current = node;
     }
-    fn_80af8800(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80AF_8800u32), || fn_80af8800(platform::read_u32(current + 0x30) as usize))
 }
 
 /// `:`-suffix name predicate: compares the text after the last name prefix.

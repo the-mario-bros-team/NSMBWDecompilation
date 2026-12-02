@@ -49,7 +49,7 @@ use crate::game::bases::*;
 /// `0x800DB7D0` are `fneg f3,f1`, `fmr f4,f2`, `fmr f5,f3` (`0xFC600850`,
 /// `0xFC801090`, `0xFCA01890`), i.e. `(400.0, 0.0, -400.0, 0.0, -400.0)`.
 pub unsafe fn fn_80683200(this: usize) {
-    fn_80682f40(this);
+    crate::platform::in_frame(crate::platform::rel(0x8068_2F40u32), || fn_80682f40(this));
     abi_call1!(crate::platform::rel(0x8068_30D0), this);
 
     let step = platform::read_u16(this + 0xAB2) as i16;

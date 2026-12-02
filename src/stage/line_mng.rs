@@ -293,15 +293,26 @@ pub unsafe fn fn_800c1a40(a: f64, b: f64, v: f64) -> u32 {
 /// high - the squared distances and the comparison chain are literal.
 pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
     let zero = read_f32(W38_F_6844);
-    let d_b = ((read_f32(b) as f64) * (read_f32(b) as f64)
-        + (read_f32(b + 4) as f64) * (read_f32(b + 4) as f64)
-        - radius) as f32;
+    // observed: `fmuls`, `fmuls`, `fadds`, `fsubs`: each rounds to single.
+    let (bx, by) = (read_f32(b) as f64, read_f32(b + 4) as f64);
+    let d_b = crate::platform::fsubs(
+        crate::platform::fadds(
+            crate::platform::fmuls(bx, bx) as f64,
+            crate::platform::fmuls(by, by) as f64,
+        ) as f64,
+        radius,
+    );
     if d_b == zero {
         return 1;
     }
-    let d_a = ((read_f32(a) as f64) * (read_f32(a) as f64)
-        + (read_f32(a + 4) as f64) * (read_f32(a + 4) as f64)
-        - radius) as f32;
+    let (ax, ay) = (read_f32(a) as f64, read_f32(a + 4) as f64);
+    let d_a = crate::platform::fsubs(
+        crate::platform::fadds(
+            crate::platform::fmuls(ax, ax) as f64,
+            crate::platform::fmuls(ay, ay) as f64,
+        ) as f64,
+        radius,
+    );
     if (zero <= d_b || d_a < zero) && (d_b < zero || zero <= d_a) {
         return 0;
     }
@@ -1010,7 +1021,7 @@ pub unsafe fn fn_800c3c30(obj: usize, base: i16, flag: u32) {
 /// medium - the switch, stores and transitions are literal; the object and
 /// state meanings are inferred from the dispatcher call sites.
 pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
-    let kind = fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let result = match kind {
         1 => {
             write_f32(obj + 0x50, read_f32(point));
@@ -1067,7 +1078,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0x7fff);
             } else {
-                fn_800c3bc0(obj, 0x7fff, flag);
+                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x7fff, flag));
             }
             if flag == 0 {
                 fn_800c1780(obj);
@@ -1081,7 +1092,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0xc000);
             } else {
-                fn_800c3c30(obj, 0xc000u16 as i16, flag);
+                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0xc000u16 as i16, flag));
             }
             if flag != 0 {
                 fn_800c1780(obj);
@@ -1096,7 +1107,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0x7fff);
             } else {
-                fn_800c3bc0(obj, 0x7fff, flag);
+                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x7fff, flag));
             }
             if flag == 0 {
                 fn_800c1780(obj);
@@ -1111,7 +1122,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0xc000);
             } else {
-                fn_800c3c30(obj, 0xc000u16 as i16, flag);
+                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0xc000u16 as i16, flag));
             }
             if flag != 0 {
                 fn_800c1780(obj);
@@ -1162,7 +1173,7 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
-    let kind = fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let result = match kind {
         2 => {
             write_f32(obj + 0x50, read_f32(point));
@@ -1199,7 +1210,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0x3fff);
             } else {
-                fn_800c3bc0(obj, 0x3fff, flag);
+                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x3fff, flag));
             }
             if flag == 0 {
                 fn_800c1780(obj);
@@ -1213,7 +1224,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0x8000);
             } else {
-                fn_800c3c30(obj, 0x8000u16 as i16, flag);
+                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x8000u16 as i16, flag));
             }
             if flag != 0 {
                 fn_800c1780(obj);
@@ -1227,7 +1238,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0x3fff);
             } else {
-                fn_800c3bc0(obj, 0x3fff, flag);
+                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x3fff, flag));
             }
             if flag == 0 {
                 fn_800c1780(obj);
@@ -1241,7 +1252,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0x8000);
             } else {
-                fn_800c3c30(obj, 0x8000u16 as i16, flag);
+                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x8000u16 as i16, flag));
             }
             if flag != 0 {
                 fn_800c1780(obj);
@@ -1294,7 +1305,7 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
     let blend = flag.leading_zeros() >> 5;
-    let kind = fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let result = match kind {
         2 => {
             write_f32(obj + 0x50, read_f32(point));
@@ -1353,7 +1364,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0);
             } else {
-                fn_800c3c30(obj, 0, blend);
+                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0, blend));
             }
             if flag == 0 {
                 fn_800c1780(obj);
@@ -1367,7 +1378,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0xbfff);
             } else {
-                fn_800c3bc0(obj, 0xbfffu16 as i16, blend);
+                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0xbfffu16 as i16, blend));
             }
             if flag != 0 {
                 fn_800c1780(obj);
@@ -1382,7 +1393,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0);
             } else {
-                fn_800c3c30(obj, 0, blend);
+                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0, blend));
             }
             if flag == 0 {
                 fn_800c1780(obj);
@@ -1397,7 +1408,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0xbfff);
             } else {
-                fn_800c3bc0(obj, 0xbfffu16 as i16, blend);
+                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0xbfffu16 as i16, blend));
             }
             if flag != 0 {
                 fn_800c1780(obj);
@@ -1449,7 +1460,7 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
     let blend = flag.leading_zeros() >> 5;
-    let kind = fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let result = match kind {
         1 => {
             write_f32(obj + 0x50, read_f32(point));
@@ -1506,7 +1517,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0x4000);
             } else {
-                fn_800c3c30(obj, 0x4000, blend);
+                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x4000, blend));
             }
             if flag == 0 {
                 fn_800c1780(obj);
@@ -1520,7 +1531,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0xffff);
             } else {
-                fn_800c3bc0(obj, -1, blend);
+                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, -1, blend));
             }
             if flag != 0 {
                 fn_800c1780(obj);
@@ -1535,7 +1546,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0x4000);
             } else {
-                fn_800c3c30(obj, 0x4000, blend);
+                crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x4000, blend));
             }
             if flag == 0 {
                 fn_800c1780(obj);
@@ -1550,7 +1561,7 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             if fn_800c1740(prev_id) == 0 {
                 write_u16(obj + 100, 0xffff);
             } else {
-                fn_800c3bc0(obj, -1, blend);
+                crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, -1, blend));
             }
             if flag != 0 {
                 fn_800c1780(obj);
@@ -1605,17 +1616,17 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// high - the lookup, the three offset updates and the retry chain are
 /// literal.
 pub unsafe fn fn_800c4b50(obj: usize, point: usize, flag: u32) {
-    let kind = fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let off = read_f32(W38_F_6818);
     let mut local = crate::platform::GuestLocal::new( [read_f32(point) + off, read_f32(point + 4)]);
-    let mut result = fn_800c4060(obj, kind, local.as_ptr() as usize, flag);
+    let mut result = crate::platform::in_frame(0x800C_4060, || fn_800c4060(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
         local[1] = read_f32(point + 4) + off;
-        result = fn_800c3ca0(obj, kind, local.as_ptr() as usize, flag);
+        result = crate::platform::in_frame(0x800C_3CA0, || fn_800c3ca0(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = read_f32(point);
             let blend = flag.leading_zeros() >> 5;
-            result = fn_800c43a0(obj, kind, local.as_ptr() as usize, blend);
+            result = crate::platform::in_frame(0x800C_43A0, || fn_800c43a0(obj, kind, local.as_ptr() as usize, blend));
             if result == 0 {
                 w38_transition(obj, 0x8035_8E50);
             }
@@ -1659,17 +1670,17 @@ pub unsafe fn fn_800c4b50(obj: usize, point: usize, flag: u32) {
 /// # Confidence
 /// high - the retry chain is literal.
 pub unsafe fn fn_800c4c50(obj: usize, point: usize, flag: u32) {
-    let kind = fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let off = read_f32(W38_F_6818);
     let mut local = crate::platform::GuestLocal::new( [read_f32(point) - off, read_f32(point + 4)]);
-    let mut result = fn_800c43a0(obj, kind, local.as_ptr() as usize, flag);
+    let mut result = crate::platform::in_frame(0x800C_43A0, || fn_800c43a0(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
         local[1] = read_f32(point + 4) - off;
-        result = fn_800c4780(obj, kind, local.as_ptr() as usize, flag);
+        result = crate::platform::in_frame(0x800C_4780, || fn_800c4780(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = read_f32(point);
             let blend = flag.leading_zeros() >> 5;
-            result = fn_800c4060(obj, kind, local.as_ptr() as usize, blend);
+            result = crate::platform::in_frame(0x800C_4060, || fn_800c4060(obj, kind, local.as_ptr() as usize, blend));
             if result == 0 {
                 w38_transition(obj, 0x8035_8E50);
             }
@@ -1713,17 +1724,17 @@ pub unsafe fn fn_800c4c50(obj: usize, point: usize, flag: u32) {
 /// # Confidence
 /// high - the retry chain is literal.
 pub unsafe fn fn_800c4d50(obj: usize, point: usize, flag: u32) {
-    let kind = fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let off = read_f32(W38_F_6818);
     let mut local = crate::platform::GuestLocal::new( [read_f32(point) + off, read_f32(point + 4)]);
-    let mut result = fn_800c3ca0(obj, kind, local.as_ptr() as usize, flag);
+    let mut result = crate::platform::in_frame(0x800C_3CA0, || fn_800c3ca0(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
         local[1] = read_f32(point + 4) - off;
-        result = fn_800c4060(obj, kind, local.as_ptr() as usize, flag);
+        result = crate::platform::in_frame(0x800C_4060, || fn_800c4060(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = read_f32(point);
             let blend = flag.leading_zeros() >> 5;
-            result = fn_800c4780(obj, kind, local.as_ptr() as usize, blend);
+            result = crate::platform::in_frame(0x800C_4780, || fn_800c4780(obj, kind, local.as_ptr() as usize, blend));
             if result == 0 {
                 w38_transition(obj, 0x8035_8E50);
             }
@@ -1767,17 +1778,17 @@ pub unsafe fn fn_800c4d50(obj: usize, point: usize, flag: u32) {
 /// # Confidence
 /// high - the retry chain is literal.
 pub unsafe fn fn_800c4e50(obj: usize, point: usize, flag: u32) {
-    let kind = fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64);
+    let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let off = read_f32(W38_F_6818);
     let mut local = crate::platform::GuestLocal::new( [read_f32(point) - off, read_f32(point + 4)]);
-    let mut result = fn_800c4780(obj, kind, local.as_ptr() as usize, flag);
+    let mut result = crate::platform::in_frame(0x800C_4780, || fn_800c4780(obj, kind, local.as_ptr() as usize, flag));
     if result == 0 {
         local[1] = read_f32(point + 4) + off;
-        result = fn_800c43a0(obj, kind, local.as_ptr() as usize, flag);
+        result = crate::platform::in_frame(0x800C_43A0, || fn_800c43a0(obj, kind, local.as_ptr() as usize, flag));
         if result == 0 {
             local[0] = read_f32(point);
             let blend = flag.leading_zeros() >> 5;
-            result = fn_800c3ca0(obj, kind, local.as_ptr() as usize, blend);
+            result = crate::platform::in_frame(0x800C_3CA0, || fn_800c3ca0(obj, kind, local.as_ptr() as usize, blend));
             if result == 0 {
                 w38_transition(obj, 0x8035_8E50);
             }
@@ -1866,10 +1877,10 @@ pub unsafe fn fn_800c5650(obj: usize) {
         let anchor_x = read_f32(obj + 0x50);
         if anchor_x <= read_f32(obj + 0x40) {
             if half + anchor_x <= read_f32(obj + 0x40) {
-                fn_800c4b50(obj, obj + 0x50, 0);
+                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
             }
         } else {
-            fn_800c4c50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
         }
     } else {
         let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67C8);
@@ -1965,10 +1976,10 @@ pub unsafe fn fn_800c57a0(obj: usize) {
         let anchor_x = read_f32(obj + 0x50);
         if anchor_x <= read_f32(obj + 0x40) {
             if half + anchor_x <= read_f32(obj + 0x40) {
-                fn_800c4d50(obj, obj + 0x50, 0);
+                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 0));
             }
         } else {
-            fn_800c4e50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + 0x50, 0));
         }
     } else {
         let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67C8);
@@ -2054,10 +2065,10 @@ pub unsafe fn fn_800c58f0(obj: usize) {
         let anchor_x = read_f32(obj + 0x50);
         if anchor_x <= read_f32(obj + 0x40) {
             if half + anchor_x <= read_f32(obj + 0x40) {
-                fn_800c4d50(obj, obj + 0x50, 0);
+                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 0));
             }
         } else {
-            fn_800c4c50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
         }
     } else {
         write_u32(obj + 0x40, saved_x);
@@ -2142,10 +2153,10 @@ pub unsafe fn fn_800c5a20(obj: usize) {
         let limit = read_f32(obj + 0x54);
         if limit - half <= read_f32(obj + 0x44) {
             if limit <= read_f32(obj + 0x44) {
-                fn_800c4b50(obj, obj + 0x50, 0);
+                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
             }
         } else {
-            fn_800c4d50(obj, obj + 0x50, 1);
+            crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 1));
         }
     } else {
         write_u32(obj + 0x40, saved_x);
@@ -2230,7 +2241,7 @@ pub unsafe fn fn_800c5b50(obj: usize) {
         let limit = read_f32(obj + 0x54);
         if limit - half <= read_f32(obj + 0x44) {
             if limit <= read_f32(obj + 0x44) {
-                fn_800c4b50(obj, obj + 0x50, 0);
+                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
             }
         } else {
             w38_transition(obj, 0x8035_8FD0);
@@ -2321,7 +2332,7 @@ pub unsafe fn fn_800c5c90(obj: usize) {
                 w38_transition(obj, 0x8035_8F90);
             }
         } else {
-            fn_800c4c50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
         }
     } else {
         write_u32(obj + 0x40, saved_x);
@@ -2683,7 +2694,7 @@ pub unsafe fn fn_800c5df0(obj: usize) {
                 let border_x = anchor_x + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(border_x, +0x54)` is queried.
-                let kind = fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64);
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64));
                 if kind == 8 {
                     write_f32(obj + 0x50, border_x);
                     w38_transition(obj, 0x8035_9050);
@@ -2695,7 +2706,7 @@ pub unsafe fn fn_800c5df0(obj: usize) {
                 }
             }
         } else {
-            fn_800c4c50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
         }
     } else {
         let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
@@ -2757,13 +2768,13 @@ pub unsafe fn fn_800c6000(obj: usize) {
         let anchor_x = read_f32(obj + 0x50);
         if anchor_x <= read_f32(obj + 0x40) {
             if half + anchor_x <= read_f32(obj + 0x40) {
-                fn_800c4b50(obj, obj + 0x50, 0);
+                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
             }
         } else {
             let border_x = anchor_x - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(border_x, +0x54)` is queried.
-            let kind = fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64);
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64));
             if kind == 9 {
                 write_f32(obj + 0x50, border_x);
                 w38_transition(obj, 0x8035_9010);
@@ -2836,7 +2847,7 @@ pub unsafe fn fn_800c6200(obj: usize) {
                 let border_x = anchor_x + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(border_x, +0x54)` is queried.
-                let kind = fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64);
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64));
                 if kind == 8 {
                     write_f32(obj + 0x50, border_x);
                     write_u32(obj + 0x54, saved_limit);
@@ -2850,7 +2861,7 @@ pub unsafe fn fn_800c6200(obj: usize) {
                 }
             }
         } else {
-            fn_800c4e50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + 0x50, 0));
         }
     } else {
         let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
@@ -2911,14 +2922,14 @@ pub unsafe fn fn_800c6410(obj: usize) {
         let anchor_x = read_f32(obj + 0x50);
         if anchor_x <= read_f32(obj + 0x40) {
             if half + anchor_x <= read_f32(obj + 0x40) {
-                fn_800c4d50(obj, obj + 0x50, 0);
+                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 0));
             }
         } else {
             let saved_limit = read_u32(obj + 0x54);
             let border_x = anchor_x - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(border_x, +0x54)` is queried.
-            let kind = fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64);
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64));
             if kind == 9 {
                 write_f32(obj + 0x50, border_x);
                 w38_transition(obj, 0x8035_9010);
@@ -2995,7 +3006,7 @@ pub unsafe fn fn_800c6630(obj: usize) {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(+0x40, border_y)` is queried.
-                let kind = fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64);
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64));
                 if kind == 0xd {
                     write_f32(obj + 0x54, border_y);
                     w38_transition(obj, 0x8035_9150);
@@ -3007,7 +3018,7 @@ pub unsafe fn fn_800c6630(obj: usize) {
                 }
             }
         } else {
-            fn_800c4b50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
         }
     } else {
         let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
@@ -3070,7 +3081,7 @@ pub unsafe fn fn_800c6850(obj: usize) {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(+0x40, border_y)` is queried.
-                let kind = fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64);
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64));
                 if kind == 0xc {
                     write_f32(obj + 0x54, border_y);
                     w38_transition(obj, 0x8035_9110);
@@ -3082,7 +3093,7 @@ pub unsafe fn fn_800c6850(obj: usize) {
                 }
             }
         } else {
-            fn_800c4c50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
         }
     } else {
         let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
@@ -3145,7 +3156,7 @@ pub unsafe fn fn_800c6a70(obj: usize) {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(+0x40, border_y)` is queried.
-                let kind = fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64);
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64));
                 if kind == 0xc {
                     write_f32(obj + 0x54, border_y);
                     w38_transition(obj, 0x8035_9110);
@@ -3157,7 +3168,7 @@ pub unsafe fn fn_800c6a70(obj: usize) {
                 }
             }
         } else {
-            fn_800c4d50(obj, obj + 0x50, 0);
+            crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 0));
         }
     } else {
         let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67A8);
@@ -3220,13 +3231,13 @@ pub unsafe fn fn_800c6c80(obj: usize) {
         let limit = read_f32(obj + 0x54);
         if limit - half <= read_f32(obj + 0x44) {
             if limit <= read_f32(obj + 0x44) {
-                fn_800c4e50(obj, obj + 0x50, 0);
+                crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + 0x50, 0));
             }
         } else {
             let border_y = limit - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(+0x40, border_y)` is queried.
-            let kind = fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64);
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x40) as f64, border_y as f64));
             if kind == 0xd {
                 write_f32(obj + 0x54, border_y);
                 w38_transition(obj, 0x8035_9150);
@@ -4100,7 +4111,11 @@ pub unsafe fn fn_800c10f0(speed: f64, this: usize, point: usize, mode: u8, varia
 /// medium - the single float argument is literal, and the pass-through of
 /// `r4`..`r6` is inferred from the shared callee's argument count.
 pub unsafe fn fn_800c2030(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    fn_800c1e90(this, point, a, b, read_f32(W38_F_6844))
+    // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x6844, f2 = r2-0x6818.
+    let slack = read_f32(W38_F_6818);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - slack]);
+    let target = probe.as_ptr() as usize;
+    crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W38_F_6844), slack))
 }
 
 // ---------------------------------------------------------------------------
@@ -4137,7 +4152,11 @@ pub unsafe fn fn_800c2030(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// medium - the limit, the call and the transition are literal; the forwarded
 /// pointers are inferred as in [`fn_800c2030`].
 pub unsafe fn fn_800c2070(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = fn_800c1e90(this, point, a, b, read_f32(W98_F_680C));
+    // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x680C, f2 = r2-0x6818.
+    let slack = read_f32(W38_F_6818);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - slack]);
+    let target = probe.as_ptr() as usize;
+    let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_680C), slack));
     if hit != 0 {
         w38_transition(this, 0x8035_8E90);
     }
@@ -4173,7 +4192,7 @@ pub unsafe fn fn_800c2070(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// medium - the call and the transition are literal; `0x800C2030`'s argument
 /// list is dropped by the export, so the forwarding is inferred.
 pub unsafe fn fn_800c2160(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = fn_800c2030(this, point, a, b);
+    let hit = crate::platform::in_frame(0x800C_2030, || fn_800c2030(this, point, a, b));
     if hit != 0 {
         w38_transition(this, 0x8035_8FD0);
     }
@@ -4210,7 +4229,7 @@ pub unsafe fn fn_800c2160(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c2160`].
 pub unsafe fn fn_800c2220(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = fn_800c2030(this, point, a, b);
+    let hit = crate::platform::in_frame(0x800C_2030, || fn_800c2030(this, point, a, b));
     if hit != 0 {
         w38_transition(this, 0x8035_8F10);
     }
@@ -4248,7 +4267,11 @@ pub unsafe fn fn_800c2220(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// medium - the limit, the call and the transition are literal; the forwarded
 /// pointers are inferred as in [`fn_800c2030`].
 pub unsafe fn fn_800c22e0(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = fn_800c1e90(this, point, a, b, read_f32(W98_F_6804));
+    // observed: r7 = r1+8 = (x, y - f2), f1 = r2-0x6804, f2 = r2-0x6818.
+    let slack = read_f32(W38_F_6818);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - slack]);
+    let target = probe.as_ptr() as usize;
+    let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_6804), slack));
     if hit != 0 {
         w38_transition(this, 0x8035_9010);
     }
@@ -4286,7 +4309,12 @@ pub unsafe fn fn_800c22e0(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// medium - the limit, the call and the transition are literal; the forwarded
 /// pointers are inferred as in [`fn_800c2030`].
 pub unsafe fn fn_800c24f0(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = fn_800c1e90(this, point, a, b, read_f32(W98_F_67F8));
+    // observed: r7 = r1+8 = (x + f2, y - r2-0x6818), f1 = r2-0x67F8,
+    // f2 = r2-0x6800.
+    let slack = read_f32(W38_F_6800);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point) + slack, read_f32(point + 4) - read_f32(W38_F_6818)]);
+    let target = probe.as_ptr() as usize;
+    let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_67F8), slack));
     if hit != 0 {
         w38_transition(this, 0x8035_9110);
     }
@@ -4324,7 +4352,11 @@ pub unsafe fn fn_800c24f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// medium - the limit, the call and the transition are literal; the forwarded
 /// pointers are inferred as in [`fn_800c2030`].
 pub unsafe fn fn_800c2610(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = fn_800c1e90(this, point, a, b, read_f32(W98_F_67F4));
+    // observed: r7 = r1+8 = (x + f2, y), f1 = r2-0x67F4, f2 = r2-0x6800.
+    let slack = read_f32(W38_F_6800);
+    let probe = crate::platform::GuestLocal::at_frame(8, [read_f32(point) + slack, read_f32(point + 4)]);
+    let target = probe.as_ptr() as usize;
+    let hit = crate::platform::in_frame(0x800C_1E90, || fn_800c1e90(this, point, a, b, target, read_f32(W98_F_67F4), slack));
     if hit != 0 {
         w38_transition(this, 0x8035_9190);
     }
@@ -4552,13 +4584,13 @@ pub unsafe fn fn_800c1f20(
     // observed 0x800C1F28: `f1` is the `r2-0x6818` half extent loaded at entry
     // and still live at `bl 0x800C1C80`; the incoming `f1` is not used.
     let _ = limit;
-    let hit = fn_800c1c80(
+    let hit = crate::platform::in_frame(0x800C_1C80, || fn_800c1c80(
         half,
         query.as_mut_ptr() as usize,
         first.as_mut_ptr() as usize,
         second.as_mut_ptr() as usize,
         contact.as_mut_ptr() as usize,
-    );
+    ));
     if hit != 0 {
         write_f32(this + 0x40, query[0]);
         // observed 0x800C1FAC: the y is re-read from the query slot.
@@ -4610,14 +4642,15 @@ pub unsafe fn fn_800c1f20(
 /// medium - both limits and the transition are literal; the four forwarded
 /// registers are inferred from the shared callee.
 pub unsafe fn fn_800c20f0(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = w102_call2_f64_ptr4(
-        0x800C_1E90,
+    // observed: r7 = r4 (the point) as well.
+    let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W102_F_6808) as f64,
         read_f32(W38_F_6818) as f64,
         this as u32,
         point as u32,
         a as u32,
         b as u32,
+        point as u32,
     );
     if hit != 0 {
         w38_transition(this, 0x8035_8ED0);
@@ -4656,7 +4689,7 @@ pub unsafe fn fn_800c20f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// is dropped by the export, so the four registers and the float are inferred
 /// from [`fn_800c1f20`]'s own body.
 pub unsafe fn fn_800c21c0(this: usize, point: usize, a: usize, b: usize, limit: f32) -> u32 {
-    let hit = fn_800c1f20(this, point, a, b, limit);
+    let hit = crate::platform::in_frame(0x800C_1F20, || fn_800c1f20(this, point, a, b, limit));
     if hit != 0 {
         w38_transition(this, 0x8035_8F90);
     }
@@ -4694,7 +4727,7 @@ pub unsafe fn fn_800c21c0(this: usize, point: usize, a: usize, b: usize, limit: 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c21c0`].
 pub unsafe fn fn_800c2280(this: usize, point: usize, a: usize, b: usize, limit: f32) -> u32 {
-    let hit = fn_800c1f20(this, point, a, b, limit);
+    let hit = crate::platform::in_frame(0x800C_1F20, || fn_800c1f20(this, point, a, b, limit));
     if hit != 0 {
         w38_transition(this, 0x8035_8F50);
     }
@@ -4730,14 +4763,16 @@ pub unsafe fn fn_800c2280(this: usize, point: usize, a: usize, b: usize, limit: 
 /// # Confidence
 /// medium - both limits and the transition are literal.
 pub unsafe fn fn_800c2360(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = w102_call2_f64_ptr4(
-        0x800C_1E90,
+    // observed: r7 = r1+8, the point with its y lowered by `W38_F_6800`.
+    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - read_f32(W38_F_6800)]);
+    let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W98_F_6804) as f64,
         read_f32(W38_F_6818) as f64,
         this as u32,
         point as u32,
         a as u32,
         b as u32,
+        lowered.as_ptr() as u32,
     );
     if hit != 0 {
         w38_transition(this, 0x8035_9050);
@@ -4774,14 +4809,15 @@ pub unsafe fn fn_800c2360(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - both limits and the transition are literal.
 pub unsafe fn fn_800c23f0(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = w102_call2_f64_ptr4(
-        0x800C_1E90,
+    // observed: r7 = r4 (the point) as well.
+    let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W102_F_67FC) as f64,
         read_f32(W38_F_6818) as f64,
         this as u32,
         point as u32,
         a as u32,
         b as u32,
+        point as u32,
     );
     if hit != 0 {
         w38_transition(this, 0x8035_9090);
@@ -4820,14 +4856,16 @@ pub unsafe fn fn_800c23f0(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - both limits and the transition are literal.
 pub unsafe fn fn_800c2460(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = w102_call2_f64_ptr4(
-        0x800C_1E90,
+    // observed: r7 = r1+8, the point with its y lowered by `W38_F_6800`.
+    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - read_f32(W38_F_6800)]);
+    let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W102_F_67FC) as f64,
         read_f32(W38_F_6818) as f64,
         this as u32,
         point as u32,
         a as u32,
         b as u32,
+        lowered.as_ptr() as u32,
     );
     if hit != 0 {
         w38_transition(this, 0x8035_90D0);
@@ -4864,14 +4902,16 @@ pub unsafe fn fn_800c2460(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - both limits and the transition are literal.
 pub unsafe fn fn_800c2580(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = w102_call2_f64_ptr4(
-        0x800C_1E90,
+    // observed: r7 = r1+8, the point with its y lowered by `W38_F_6818`.
+    let lowered = crate::platform::GuestLocal::at_frame(8, [read_f32(point), read_f32(point + 4) - read_f32(W38_F_6818)]);
+    let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W98_F_67F8) as f64,
         read_f32(W38_F_6800) as f64,
         this as u32,
         point as u32,
         a as u32,
         b as u32,
+        lowered.as_ptr() as u32,
     );
     if hit != 0 {
         w38_transition(this, 0x8035_9150);
@@ -4908,14 +4948,15 @@ pub unsafe fn fn_800c2580(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - both limits and the transition are literal.
 pub unsafe fn fn_800c2690(this: usize, point: usize, a: usize, b: usize) -> u32 {
-    let hit = w102_call2_f64_ptr4(
-        0x800C_1E90,
+    // observed: r7 = r4 (the point) as well.
+    let hit = crate::platform::guest_fn!(0x800C_1E90usize, fn(f64, f64, u32, u32, u32, u32, u32) -> u32)(
         read_f32(W98_F_67F4) as f64,
         read_f32(W38_F_6800) as f64,
         this as u32,
         point as u32,
         a as u32,
         b as u32,
+        point as u32,
     );
     if hit != 0 {
         w38_transition(this, 0x8035_91D0);
@@ -4967,7 +5008,7 @@ pub unsafe fn fn_800c18b0(this: usize) -> u32 {
     loop {
         let x = read_f32(cursor) as f64;
         let y = read_f32(cursor + 4) as f64;
-        if fn_800c17a0(x, y) == 0x22 {
+        if crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(x, y)) == 0x22 {
             if read_u8(this + 0x69) == 0 {
                 fn_800c1780(this);
             }
@@ -5137,7 +5178,8 @@ pub unsafe fn fn_800c3a10(step: f64, this: usize, offset: usize) {
     write_f32(this + 0x58, x);
     write_f32(this + 0x40, x);
     write_f32(this + 0x44, y);
-    let radians = (read_f32(W106_F_67E0) * (read_u16(this + 100) as i16) as f32) as f64;
+    // `lha`, `sth`, `psq_l ..,1,3`: the halfword is widened unsigned.
+    let radians = (read_f32(W106_F_67E0) * read_u16(this + 100) as f32) as f64;
     let cosine = call1_f64(W100_TRIG_COS, radians);
     write_f32(this + 0x40, read_f32(this + 0x40) + (step * cosine) as f32);
     let sine = call1_f64(W102_TRIG_SIN, radians);
@@ -5256,8 +5298,8 @@ pub unsafe fn fn_800c51a0(step: f64, rate: f64, this: usize) {
     let saved_x = read_u32(this + 0x40);
     let saved_y = read_u32(this + 0x44);
     let saved_angle = read_u16(this + 100);
-    fn_800c4f50(step, rate, this);
-    if fn_800c18b0(this) == 0 {
+    crate::platform::in_frame(0x800C_4F50, || fn_800c4f50(step, rate, this));
+    if crate::platform::in_frame(0x800C_18B0, || fn_800c18b0(this)) == 0 {
         let angle = read_u16(this + 100) as i16 as i32;
         let below_quarter = ((angle - 0x4000) as i16) < 0;
         if below_quarter {
@@ -5267,7 +5309,7 @@ pub unsafe fn fn_800c51a0(step: f64, rate: f64, this: usize) {
                 read_f32(this + 0x54),
             ]);
             write_f32(this + 0x38, -read_f32(this + 0x60));
-            fn_800c4b50(this, point.as_mut_ptr() as usize, 1);
+            crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(this, point.as_mut_ptr() as usize, 1));
         } else if (angle - 0x8000) as i16 >= 0 {
             write_f32(this + 0x38, read_f32(W38_F_6844));
             let mut point = crate::platform::GuestLocal::new( [
@@ -5275,7 +5317,7 @@ pub unsafe fn fn_800c51a0(step: f64, rate: f64, this: usize) {
                 ((read_f32(this + 0x54) as f64 - step) as f32) + read_f32(W38_F_6818),
             ]);
             write_f32(this + 0x3C, -read_f32(this + 0x60));
-            fn_800c4c50(this, point.as_mut_ptr() as usize, 1);
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(this, point.as_mut_ptr() as usize, 1));
         }
     } else {
         write_u32(this + 0x40, saved_x);

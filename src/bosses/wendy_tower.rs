@@ -722,7 +722,7 @@ pub unsafe fn fn_80c4b0e0() -> usize {
 /// medium - the export drops the argument to `0x806B7690`; the translation
 /// passes the selected object, by convention.
 pub unsafe fn fn_80c4b230(actor: usize) -> u32 {
-    let target = fn_80c4b0e0();
+    let target = platform::in_frame(crate::platform::rel(0x80C4_B0E0u32), || fn_80c4b0e0());
     if target != 0 {
         // unknown: 0x806B7690 takes no printed argument; the selected object
         // is passed here because the surrounding code only uses it for this
@@ -735,7 +735,8 @@ pub unsafe fn fn_80c4b230(actor: usize) -> u32 {
     } else {
         0x105
     };
-    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+    // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
+    let mut point = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     point[0] = platform::read_u32(actor + 0xAC);
     point[1] = platform::read_u32(actor + 0xB0);
     point[2] = platform::read_u32(actor + 0xB4);

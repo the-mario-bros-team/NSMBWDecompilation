@@ -595,7 +595,7 @@ pub unsafe fn fn_80a39410(this: usize) {
 /// positions, and the `0x800DB180` record is the same ten-argument shape the
 /// wave-101 lane documented.
 pub unsafe fn fn_80a390f0(this: usize) -> u32 {
-    fn_80a39410(this);
+    platform::in_frame(crate::platform::rel(0x80A3_9410u32), || fn_80a39410(this));
 
     let x = platform::read_u32(this + 0xAC);
     let y = platform::read_u32(this + 0xB0);

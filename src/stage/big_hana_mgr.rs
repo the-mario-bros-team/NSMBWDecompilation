@@ -32,7 +32,7 @@ use crate::game::bases::*;
 /// medium - the call and dispatch are explicit; the lost argument is inferred
 /// from the callee's body.
 pub unsafe fn fn_80651910(actor: usize) {
-    if fn_806517c0(actor) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8065_17C0u32), || fn_806517c0(actor)) != 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_86A0));
     }
 }
@@ -132,7 +132,8 @@ pub unsafe fn fn_80651a60(this: usize) {
     // frame slot, which 0x80651640 (through fn_806515b0) fills with three
     // floats when it accepts; the factory below gets the same slot.
     let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0u32; 5]);
-    if !platform::in_frame(crate::platform::rel(0x8065_15B0u32), || fn_806515b0(this, scratch.as_mut_ptr() as usize)) {
+    let scratch_ptr = scratch.as_mut_ptr() as usize;
+    if !platform::in_frame(crate::platform::rel(0x8065_15B0u32), || fn_806515b0(this, scratch_ptr)) {
         return;
     }
 
@@ -174,9 +175,9 @@ pub unsafe fn fn_80651a60(this: usize) {
     }
 
     // observed: `addi r4,r1,0x14` (0x80651BF0): the slot filled above.
-    let created = fn_806514d0(this, scratch.as_mut_ptr() as usize, descriptor.as_ptr() as usize);
+    let created = crate::platform::in_frame(crate::platform::rel(0x8065_14D0u32), || fn_806514d0(this, scratch.as_mut_ptr() as usize, descriptor.as_ptr() as usize));
     crate::game::layouts::DaBigHanaMgr::at(this as usize).set_unk_3d8(created);
-    fn_80651830(this, descriptor.as_ptr() as usize);
+    crate::platform::in_frame(crate::platform::rel(0x8065_1830u32), || fn_80651830(this, descriptor.as_ptr() as usize));
 }
 
 

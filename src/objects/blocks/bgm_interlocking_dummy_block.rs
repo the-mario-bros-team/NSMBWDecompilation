@@ -222,7 +222,7 @@ pub unsafe fn fn_8064eeb0(this: usize) {
         if camera == 0 || platform::read_u8(camera + 0x3DC) == 0 {
             return;
         }
-        let span = fn_806505b0();
+        let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
         let quotient = (platform::read_f32(this + 0x5AC) - 1.0) / span;
         platform::write_f32(this + 0x5FC, quotient);
         call_f32_u32(0x8016_80E0, quotient, (this + 0x584) as u32);
@@ -235,7 +235,7 @@ pub unsafe fn fn_8064eeb0(this: usize) {
     if mode != 3 || camera == 0 || platform::read_u8(camera + 0x3DC) == 0 {
         return;
     }
-    let span = fn_806505b0();
+    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
     let quotient = (platform::read_f32(this + 0x5E4) - 1.0) / span;
     platform::write_f32(this + 0x5FC, quotient);
     call_f32_u32(0x8016_80E0, quotient, (this + 0x5BC) as u32);
@@ -305,7 +305,7 @@ pub unsafe fn fn_8064f390(this: usize) {
         (this + 0x5BC) as u32,
     );
 
-    let span = fn_806505b0();
+    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
     let speed = (platform::read_f32(this + 0x5E4) - one) / span;
     platform::write_f32(this + 0x5FC, speed);
     // observed: `f1` still holds the quotient here; the export prints no
@@ -389,7 +389,7 @@ pub unsafe fn fn_8064f6a0(this: usize) {
         (this + 0x584) as u32,
     );
 
-    let span = fn_806505b0();
+    let span = crate::platform::in_frame(crate::platform::rel(0x8065_05B0u32), || fn_806505b0());
     let speed = (platform::read_f32(this + 0x5AC) - one) / span;
     platform::write_f32(this + 0x5FC, speed);
     call_f32_u32(0x8016_80E0, speed, (this + 0x584) as u32);

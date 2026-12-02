@@ -35,9 +35,9 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80a42bc0(actor: usize) {
     // inferred: Ghidra prints no argument for the search, but the actor is
     // still live in r3.
-    let target = fn_80a42810(actor);
+    let target = crate::platform::in_frame(crate::platform::rel(0x80A4_2810u32), || fn_80a42810(actor));
     if target != 0 {
-        fn_80a428b0(actor, target);
+        crate::platform::in_frame(crate::platform::rel(0x80A4_28B0u32), || fn_80a428b0(actor, target));
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -279,11 +279,13 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
     platform::write_u32(actor + 0x6EC, platform::read_u32(actor + 0xB0));
     platform::write_u32(actor + 0x6F0, platform::read_u32(actor + 0xB4));
 
-    let probe = call3(
+    // observed: r6 = the byte at 0x80429D28 tested just before.
+    let probe = call4(
         0x8007_7810,
         platform::read_u32(0x8042_9DD0),
         ((read_f32(actor + 0xAC) as i32) & 0xFFFF) as u32,
         (((-read_f32(actor + 0xB0)) as i32) & 0xFFFF) as u32,
+        platform::read_u8(0x8042_9D28) as u32,
     );
 
     if probe != 0 {
@@ -351,7 +353,7 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
         (actor + 0x698) as u32,
     );
 
-    let target = fn_80a42810(actor);
+    let target = crate::platform::in_frame(crate::platform::rel(0x80A4_2810u32), || fn_80a42810(actor));
     if target == 0 {
         let vtable = platform::read_u32(actor + 0x60) as usize;
         call2(
@@ -360,11 +362,11 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
             crate::platform::rel(0x80B7_0AE8),
         );
     } else {
-        fn_80a428b0(actor, target);
+        crate::platform::in_frame(crate::platform::rel(0x80A4_28B0u32), || fn_80a428b0(actor, target));
         // unknown: 0x80A429C0 is a 476-byte transform helper not translated
         // in this pass; the export calls it with the actor.
         call1(crate::platform::rel(0x80A4_29C0), actor as u32);
-        fn_80a426f0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A4_26F0u32), || fn_80a426f0(actor));
         let vtable = platform::read_u32(actor + 0x60) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,

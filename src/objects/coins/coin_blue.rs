@@ -54,7 +54,7 @@ pub unsafe fn fn_80a258a0(actor: usize) {
         crate::game::layouts::DActor::at(actor as usize).layer() as u32,
     );
     if platform::read_u32(actor + 0x938) != 0 {
-        fn_80a257e0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A2_57E0u32), || fn_80a257e0(actor));
     }
 }
 

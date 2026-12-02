@@ -278,7 +278,7 @@ pub unsafe fn fn_806535e0(object: usize) -> usize {
         }
         current = child;
     }
-    fn_806535e0(ptr_at(current + 0x30))
+    crate::platform::in_frame(crate::platform::rel(0x8065_35E0u32), || fn_806535e0(ptr_at(current + 0x30)))
 }
 
 /// Compares the `:`-suffixed tails of two object names.

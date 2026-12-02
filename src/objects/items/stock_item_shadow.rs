@@ -142,7 +142,7 @@ pub unsafe fn fn_80644b30(actor: usize) -> bool {
 /// high - the two guards, the call and the virtual dispatch are literal.
 pub unsafe fn fn_80644c40(this: usize) -> u32 {
     if platform::read_u8(this + 0x260) != 0 && platform::read_u8(this + 0x261) != 0 {
-        fn_80644cf0(this);
+        crate::platform::in_frame(crate::platform::rel(0x8064_4CF0u32), || fn_80644cf0(this));
         let vtable = platform::read_u32(this + 0x78) as usize;
         let draw = platform::read_u32(vtable + 0x10) as usize;
         abi_call1!(draw, this + 0x70);

@@ -644,8 +644,8 @@ pub unsafe fn fn_807630c0(this: usize) {
 /// the final call are literal; `0x80762EA0` has no Rust body yet, so it is
 /// called by address.
 pub unsafe fn fn_80762bf0(this: usize) {
-    fn_80762ce0(this);
-    fn_80762ea0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8076_2CE0u32), || fn_80762ce0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_2EA0u32), || fn_80762ea0(this));
     let one = platform::read_f32(crate::platform::rel(0x8081_5494)); // 1.0
     platform::write_f32(this + 0xDC, one);
     platform::write_f32(this + 0xE0, one);
@@ -756,13 +756,13 @@ pub unsafe fn fn_80762ea0(this: usize) {
         if abi_call2!(0x800F_AD60, player, name) != 0
             && abi_call3!(0x800F_AE80, player, name, platform::read_u32(board + 0x44)) == 0
         {
-            value = fn_80763290(this);
+            value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || fn_80763290(this));
         }
     } else if kind == 0
         && abi_call2!(0x800F_ADB0, player, name) != 0
         && abi_call3!(0x800F_AF70, player, name, platform::read_u32(board + 0x44)) == 0
     {
-        value = fn_80763290(this);
+        value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || fn_80763290(this));
     }
     call_f32_u32(0x8016_8FE0, value, (this + 0x1EC) as u32);
     call_f32_u32(

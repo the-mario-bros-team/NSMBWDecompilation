@@ -262,7 +262,7 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
         (actor + 0x544) as u32,
         (actor + 0x584) as u32,
     );
-    fn_80a5c210(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A5_C210u32), || fn_80a5c210(actor));
     call1(FN_800690E0, (actor + 0x524) as u32);
 }
 
@@ -475,7 +475,7 @@ pub unsafe fn fn_80a5c660(this: usize, position: usize) {
                     && platform::read_u32(mode + 0x10) == 3);
         }
         if hit {
-            call2_f64(0x8026_7420, read_f32(this + 0x64) as f64, reference as u32);
+            call3_f64(0x8026_7420, read_f32(this + 0x64) as f64, reference as u32, 0);
         }
 
         if (mask & 8) != 0 {

@@ -30,7 +30,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the base call, the vtable and the store are literal.
 pub unsafe fn fn_8076b210(actor: usize) -> usize {
-    fn_8076b3f0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_B3F0u32), || fn_8076b3f0(actor));
     platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_6418));
     platform::write_u32(actor + 0x290, 0);
     actor

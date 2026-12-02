@@ -72,9 +72,9 @@ pub unsafe fn fn_80af57a0(this: usize) -> usize {
 /// export prints [`fn_80af5e50`] without an argument, so the receiver is
 /// passed explicitly here.
 pub unsafe fn fn_80af5be0(this: usize) {
-    let target = fn_80af5e50(this);
+    let target = crate::platform::in_frame(crate::platform::rel(0x80AF_5E50u32), || fn_80af5e50(this));
     if target != 0 {
-        fn_80af5ee0(this, target);
+        crate::platform::in_frame(crate::platform::rel(0x80AF_5EE0u32), || fn_80af5ee0(this, target));
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, crate::platform::rel(0x80B7_7BB0));
     }
@@ -128,8 +128,8 @@ pub unsafe fn fn_80af5c60(this: usize) {
     let radius_z = read_f32(this + 0x648);
 
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z() - crate::game::layouts::DBaseActor::at(this as usize).center_offset().z());
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x((guide_x + radius_x * cosine - radius_z * sine) - crate::game::layouts::DBaseActor::at(this as usize).center_offset().x());
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((guide_y + radius_x * sine + radius_z * cosine) - crate::game::layouts::DBaseActor::at(this as usize).center_offset().y());
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x((guide_x + (radius_x * cosine - radius_z * sine)) -crate::game::layouts::DBaseActor::at(this as usize).center_offset().x());
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((guide_y + (radius_x * sine + radius_z * cosine)) -crate::game::layouts::DBaseActor::at(this as usize).center_offset().y());
 }
 
 

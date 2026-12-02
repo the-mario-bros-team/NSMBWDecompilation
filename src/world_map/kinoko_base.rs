@@ -316,7 +316,7 @@ pub unsafe fn fn_8076ba60() {}
 /// transcribed as [`fn_8076ba60`], and `0x8076B9B0` has no Rust body yet, so it
 /// is called by address with the observed `this`.
 pub unsafe fn fn_8076b560(this: usize) -> u32 {
-    fn_8076b710(this);
+    crate::platform::in_frame(crate::platform::rel(0x8076_B710u32), || fn_8076b710(this));
     platform::write_f32(this + 0x128, platform::read_f32(this + 0xAC));
     platform::write_f32(this + 0x12C, platform::read_f32(this + 0xB0));
     platform::write_f32(this + 0x130, platform::read_f32(this + 0xB4));

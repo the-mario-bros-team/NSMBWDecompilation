@@ -214,8 +214,10 @@ pub unsafe fn fn_800cfbf0(this: usize) {
 /// medium - the allocation and the guard are literal; `0x802B9170` is a
 /// lock/token pair whose exact signature the export does not print, and the
 /// constructor's argument is supplied from the allocation.
-pub unsafe fn fn_800cfc10() {
-    let token = call0_ret(0x802B_9170);
+pub unsafe fn fn_800cfc10(heap: u32) {
+    // observed: `bl 0x8016E4F0` (a `b 0x802B9170` thunk) with `r3` (the heap)
+    // passed straight through.
+    let token = crate::platform::call1(0x802B_9170, heap);
     let record = platform::call1(0x802B_9210, 0x24) as usize;
     if record != 0 {
         fn_800cfbf0(record);

@@ -478,6 +478,6 @@ pub unsafe fn fn_80a46200(this: usize) {
     }
 
     write_f32(this + 0xB0, disp + (meas + read_f32(this + 0x61C)));
-    fn_80a46180(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A4_6180u32), || fn_80a46180(this));
     platform::write_u32(this + 0xAD4, platform::read_u32(manager as usize + 0x2C));
 }

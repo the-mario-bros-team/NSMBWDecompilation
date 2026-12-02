@@ -587,7 +587,7 @@ pub unsafe fn fn_806211e0(this: usize) {
             let pane = platform::read_u32(this + field) as usize;
             platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) | 1);
         }
-        fn_80620b60(this);
+        crate::platform::in_frame(crate::platform::rel(0x8062_0B60u32), || fn_80620b60(this));
     } else {
         for field in [0x2B8usize, 0x2BC] {
             let pane = platform::read_u32(this + field) as usize;

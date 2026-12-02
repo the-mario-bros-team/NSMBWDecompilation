@@ -71,7 +71,7 @@ pub unsafe fn fn_807304d0(actor: usize) {
 pub unsafe fn fn_80730570(actor: usize) {
     // observed: the export prints `FUN_8072fc60()` with the `this` argument
     // dropped; the sibling body fn_8072fc60 takes the actor.
-    if fn_8072fc60(actor) {
+    if crate::platform::in_frame(crate::platform::rel(0x8072_FC60u32), || fn_8072fc60(actor)) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0B18));
     }
 }
@@ -101,7 +101,7 @@ pub unsafe fn fn_80730570(actor: usize) {
 /// neighbouring call sites.
 pub unsafe fn fn_807305d0(actor: usize) {
     // observed: the export prints `FUN_8072fd20()` with the argument dropped.
-    fn_8072fd20(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8072_FD20u32), || fn_8072fd20(actor));
     abi_call1!(crate::platform::rel(0x8072_FE10), actor);
 }
 
@@ -131,7 +131,7 @@ pub unsafe fn fn_807305d0(actor: usize) {
 pub unsafe fn fn_80730610(actor: usize) {
     // observed: the export prints `FUN_80730360()` with the argument dropped.
     abi_call1!(crate::platform::rel(0x8073_0360), actor);
-    if fn_8072fcc0(actor) {
+    if crate::platform::in_frame(crate::platform::rel(0x8072_FCC0u32), || fn_8072fcc0(actor)) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0AD8));
     }
 }
@@ -576,8 +576,8 @@ pub unsafe fn fn_8072f370(this: usize) {
         0x20,
         0
     );
-    fn_8072f3d0(this);
-    fn_8072f430(this);
+    crate::platform::in_frame(crate::platform::rel(0x8072_F3D0u32), || fn_8072f3d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8072_F430u32), || fn_8072f430(this));
     abi_call1!(0x8016_A9B0, this + 0x3D0);
 }
 
@@ -720,14 +720,17 @@ pub unsafe fn fn_8072fa90(this: usize) {
 /// # Confidence
 /// medium - the comparison and the recursive retry are literal; the object's
 /// `+0x3E2` role is `// inferred:` from the equality test.
-pub unsafe fn fn_8072fb30(this: usize) -> usize {
-    let object = abi_call1!(0x8016_2D50, 0x1A4) as usize;
+pub unsafe fn fn_8072fb30(this: usize, start: usize) -> usize {
+    // observed: `li r3,0x1A4` with `r4` (where the search starts) passed
+    // through; the recursive call resumes from the object just found
+    // (`mr r4,r3` is still live at the `bl`).
+    let object = abi_call2!(0x8016_2D50, 0x1A4, start) as usize;
     if object == 0 {
         0
     } else if platform::read_u8(object + 0x3E2)
         != (platform::read_u32(this + 4) & 0xFF) as u8
     {
-        fn_8072fb30(this)
+        crate::platform::in_frame(crate::platform::rel(0x8072_FB30u32), || fn_8072fb30(this, object))
     } else {
         object
     }

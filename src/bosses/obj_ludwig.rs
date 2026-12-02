@@ -536,7 +536,8 @@ pub unsafe fn fn_80714eb0(actor: usize) {
         (actor + 0x6B8) as u32,
     );
     // observed: the CONCAT44 form is Ghidra's signed-int-to-double conversion.
-    let step = ((value * read_f64(0x8042_DCDC)) as i32) as i16;
+    // observed: `lfs f0,-0x2324(r3)` (an f32 at 0x8042_DCDC) / `fmuls` / `fctiwz`.
+    let step = ((value * platform::read_f32(0x8042_DCDC) as f64) as f32 as i32) as i16;
     let angle = (platform::read_f32(actor + 0x75C) * step as f32) as i32 as i16;
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
 }
@@ -661,7 +662,7 @@ pub unsafe fn fn_80714fd0(actor: usize) {
 pub unsafe fn fn_80715070(actor: usize) {
     vmethod0(actor + 0x554, 0x14);
     abi_call1!(0x8006_CDE0, actor);
-    fn_80714eb0(actor);
+    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
     platform::write_u16(actor + 0x5C4, crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
 }
@@ -690,12 +691,12 @@ pub unsafe fn fn_80715070(actor: usize) {
 /// # Confidence
 /// high - all six calls and the copy are literal.
 pub unsafe fn fn_807150f0(actor: usize) {
-    fn_80714d40(actor);
+    platform::in_frame(crate::platform::rel(0x8071_4D40u32), || fn_80714d40(actor));
     abi_call1!(0x8006_CDE0, actor);
-    fn_80714eb0(actor);
+    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
     platform::write_u16(actor + 0x5C4, crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
-    fn_80714f40(actor);
+    platform::in_frame(crate::platform::rel(0x8071_4F40u32), || fn_80714f40(actor));
 }
 
 /// Per-frame step of the lift that also decays the `+0x75C` rate.
@@ -722,9 +723,9 @@ pub unsafe fn fn_807150f0(actor: usize) {
 /// # Confidence
 /// high - the compare and both constants are literal.
 pub unsafe fn fn_80715170(actor: usize) {
-    fn_80714d40(actor);
+    platform::in_frame(crate::platform::rel(0x8071_4D40u32), || fn_80714d40(actor));
     abi_call1!(0x8006_CDE0, actor);
-    fn_80714eb0(actor);
+    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
     let floor = platform::read_f32(crate::platform::rel(0x807C_CC88));
     let rate = platform::read_f32(actor + 0x75C) * platform::read_f32(crate::platform::rel(0x807C_CC84));
@@ -764,7 +765,7 @@ pub unsafe fn fn_80715170(actor: usize) {
 pub unsafe fn fn_80714490() {
     let object = abi_call1!(0x8016_28C0, 0x890);
     if object != 0 {
-        fn_807144c0(object as usize);
+        platform::in_frame(crate::platform::rel(0x8071_44C0u32), || fn_807144c0(object as usize));
     }
 }
 

@@ -147,7 +147,7 @@ pub unsafe fn fn_80a0ba80(this: usize) {
         0x859,
     );
     if gate == 0 {
-        fn_80a0b690(this);
+        platform::in_frame(crate::platform::rel(0x80A0_B690u32), || fn_80a0b690(this));
         return;
     }
 
@@ -406,7 +406,7 @@ pub unsafe fn fn_80a0bfe0(this: usize) {
     );
     if ground == 0 {
         let bound = read_f32(crate::platform::rel(W98_DAT_80B2AC98))
-            + (read_f32(W98_DAT_80429E00 + 0x3C) - read_f32(W98_DAT_80429E00 + 0x44));
+            + (read_f32(platform::read_u32(W98_DAT_80429E00) as usize + 0x3C) - read_f32(platform::read_u32(W98_DAT_80429E00) as usize + 0x44));
         if crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= bound {
             switch_state(this, crate::platform::rel(W98_STATE_80B6ECD8));
         }
@@ -486,7 +486,7 @@ pub unsafe fn fn_80a0c160(this: usize) {
         );
     }
 
-    let side = fn_80a0b770(this) as u8;
+    let side = platform::in_frame(crate::platform::rel(0x80A0_B770u32), || fn_80a0b770(this)) as u8;
     crate::game::layouts::DActor::at(this as usize).set_facing(side);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W98_DAT_80B2AC00) + side as usize * 4)));
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(read_f32(crate::platform::rel(W98_DAT_80B2AC38)));
@@ -866,7 +866,7 @@ pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
         }
         object = child;
     }
-    fn_80a0d150(platform::read_u32(object + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A0_D150u32), || fn_80a0d150(platform::read_u32(object + 0x30) as usize))
 }
 
 /// Compares the part of `name` after its last `:` with the part of the
@@ -1085,9 +1085,9 @@ pub unsafe fn fn_80a0a6c0(this: usize) {
         0,
         0x20,
     );
-    fn_80a0a730(this);
-    fn_80a0a8a0(this);
-    fn_80a0aa10(this);
+    platform::in_frame(crate::platform::rel(0x80A0_A730u32), || fn_80a0a730(this));
+    platform::in_frame(crate::platform::rel(0x80A0_A8A0u32), || fn_80a0a8a0(this));
+    platform::in_frame(crate::platform::rel(0x80A0_AA10u32), || fn_80a0aa10(this));
     call1(W98_FN_800690E0, (this + 0x524) as u32);
 }
 
@@ -1496,8 +1496,8 @@ pub unsafe fn fn_80a0adc0(this: usize) {
     call2(W98_FN_8016A150, (this + 0x54C) as u32, (this + 0xDC) as u32);
     call2(W98_FN_8016A1A0, (this + 0x54C) as u32, 0);
 
-    fn_80a0b210(this);
-    fn_80a0b260(this);
+    platform::in_frame(crate::platform::rel(0x80A0_B210u32), || fn_80a0b210(this));
+    platform::in_frame(crate::platform::rel(0x80A0_B260u32), || fn_80a0b260(this));
 
     if platform::read_u32(this + 0x750) != 0 && platform::read_u8(this + 0x390) == 0 {
         let sub = this + 0x394;
@@ -1631,7 +1631,7 @@ pub unsafe fn fn_80a0b080(this: usize) {
     call2(W98_FN_8016A150, (this + 0x58C) as u32, (this + 0xDC) as u32);
     call2(W98_FN_8016A1A0, (this + 0x58C) as u32, 0);
 
-    fn_80a0b2b0(this);
+    platform::in_frame(crate::platform::rel(0x80A0_B2B0u32), || fn_80a0b2b0(this));
 
     if platform::read_u32(this + 0x750) != 0 && platform::read_u8(this + 0x390) == 0 {
         let mut matrix = crate::platform::GuestLocal::new( [0u8; 44]);
@@ -2010,5 +2010,5 @@ pub unsafe fn fn_80a0b8a0(this: usize, cursor: usize) -> usize {
     {
         return found;
     }
-    fn_80a0b8a0(this, found)
+    platform::in_frame(crate::platform::rel(0x80A0_B8A0u32), || fn_80a0b8a0(this, found))
 }

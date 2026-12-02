@@ -40,7 +40,7 @@ use crate::game::bases::*;
 /// `0x807498C0` is declared `void` in its own export although this caller
 /// consumes its `r3` result as the chosen mode.
 pub unsafe fn fn_80749f60(actor: usize) {
-    if platform::read_i32(actor + 0x404) > 0 && fn_807495b0(actor) == 0 {
+    if platform::read_i32(actor + 0x404) > 0 && platform::in_frame(crate::platform::rel(0x8074_95B0u32), || fn_807495b0(actor)) == 0 {
         fn_807496e0(actor);
         return;
     }
@@ -57,7 +57,7 @@ pub unsafe fn fn_80749f60(actor: usize) {
         // `r3` as the selection mode, so the address call preserves that.
         let mode = abi_call1!(crate::platform::rel(0x8074_98C0), actor);
         let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-        fn_807499d0(position.as_mut_ptr() as usize, actor, mode);
+        platform::in_frame(crate::platform::rel(0x8074_99D0u32), || fn_807499d0(position.as_mut_ptr() as usize, actor, mode));
 
         // unknown: 0x807492B0 assembles the `0x118` spawn position; declared
         // `void`, but this caller uses `r3` as the spawned object.
@@ -350,7 +350,7 @@ pub unsafe fn fn_80749710(actor: usize) {
 /// medium - the counting loop and the 30-attempt bound are literal; the
 /// shuffle table's contents are `// unknown:`, so the index is bounds-checked
 /// instead of reading stack garbage as the C would.
-pub unsafe fn fn_807498c0(actor: usize) {
+pub unsafe fn fn_807498c0(actor: usize) -> u32 {
     let mut counts = [0i32; 11];
     for slot in 0..8i32 {
         let mut count = 0i32;
@@ -366,13 +366,15 @@ pub unsafe fn fn_807498c0(actor: usize) {
     loop {
         let roll = abi_call1!(0x800B_2EE0, 0x10) as usize;
         let entry = platform::read_i32(crate::platform::rel(0x807C_E540) + roll * 4);
+        // observed: `lwzx r3,r30,r0` leaves the drawn entry in `r3` at both
+        // exits; the caller (0x80749F60) uses it as the mode.
         if (entry as usize) < counts.len() && counts[entry as usize] < 3 {
-            return;
+            return entry as u32;
         }
 
         attempt += 1;
         if attempt >= 0x1E {
-            return;
+            return entry as u32;
         }
     }
 }
@@ -549,15 +551,15 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
     let mode = if count < 2 { 0 } else { mode };
 
     match mode {
-        0 => fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3DC)),
-        1 => fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3E0)),
+        0 => platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3DC))),
+        1 => platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3E0))),
         2 => {
             let mut index = count - 2;
             if index < 0 {
                 index = 0;
             }
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            fn_80749c00(out, actor as u32, platform::read_u32(slot));
+            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         3 => {
             let mut index = count - 1;
@@ -565,22 +567,22 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
                 index = 0;
             }
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            fn_80749c00(out, actor as u32, platform::read_u32(slot));
+            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         4 => {
-            let index = fn_80749d00(actor);
+            let index = platform::in_frame(crate::platform::rel(0x8074_9D00u32), || fn_80749d00(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            fn_80749c00(out, actor as u32, platform::read_u32(slot));
+            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         5 => {
-            let index = fn_80749de0(actor);
+            let index = platform::in_frame(crate::platform::rel(0x8074_9DE0u32), || fn_80749de0(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            fn_80749c00(out, actor as u32, platform::read_u32(slot));
+            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         6 => {
-            let index = fn_80749e90(actor);
+            let index = platform::in_frame(crate::platform::rel(0x8074_9E90u32), || fn_80749e90(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            fn_80749c00(out, actor as u32, platform::read_u32(slot));
+            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         7 => {
             // unknown: 0x80749C50 blends the first two entries; it has no
@@ -782,17 +784,21 @@ pub unsafe fn fn_80749e90(actor: usize) -> i32 {
 /// # Confidence
 /// high - both loops are fixed-bound, the sentinel and the mask are literal, and
 /// every stack array is fully written before the sort reads it.
-pub unsafe fn fn_80749750(this: usize) {
+pub unsafe fn fn_80749750(this: usize) -> u32 {
     let sentinel = platform::read_f32(crate::platform::rel(0x807C_E53C)); // -500000.0
     let mut values = [sentinel; 4];
     let mut ids = [0u32; 4];
     let mode = platform::read_i32(this + 0x400);
+    // observed: `r31` counts the active players and is `mr r3,r31` at the
+    // exit; the caller (0x80749F60) stores it at `+0x3D4`.
+    let mut count = 0u32;
     let mut slot = 0usize;
     while slot < 4 {
         let player = abi_call1!(0x8005_F900, slot) as usize;
         values[slot] = sentinel;
         ids[slot] = slot as u32;
         if player != 0 && (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << slot)) != 0 {
+            count += 1;
             values[slot] = if mode == 1 {
                 platform::read_f32(player + 0xAC)
             } else {
@@ -819,6 +825,7 @@ pub unsafe fn fn_80749750(this: usize) {
     platform::write_u32(this + 0x3E0, ids[1]);
     platform::write_u32(this + 0x3E4, ids[2]);
     platform::write_u32(this + 0x3E8, ids[3]);
+    count
 }
 
 /// Calls the `r12`-descriptor dispatcher at `0x802DCC24`.
@@ -885,7 +892,7 @@ pub unsafe fn fn_80749310(param_1: u32, param_2: u32) {
 /// the zero arguments are literal.
 pub unsafe fn fn_807492b0(this: usize, param: u32) {
     // observed: Ghidra sizes the block as 20 bytes (`auStack_18[20]`).
-    let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     abi_call3!(
         crate::platform::rel(0x8074_9310),
         record.as_mut_ptr() as u32,
@@ -936,9 +943,9 @@ pub unsafe fn fn_807492b0(this: usize, param: u32) {
 /// `param_4`; the multiply/add order is the `fmuls` chain at `0x80749CA0`.
 pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_index: u32) {
     let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
-    fn_80749c00(first.as_mut_ptr() as usize, actor as u32, first_index);
+    platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(first.as_mut_ptr() as usize, actor as u32, first_index));
     let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
-    fn_80749c00(second.as_mut_ptr() as usize, actor as u32, second_index);
+    platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(second.as_mut_ptr() as usize, actor as u32, second_index));
 
     let low = platform::read_f32(crate::platform::rel(0x807C_E584));
     let high = platform::read_f32(crate::platform::rel(0x807C_E588));

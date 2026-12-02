@@ -174,7 +174,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                 platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
             }
             let index = platform::read_i32(0x8042_A464);
-            let record = platform::read_u32(0x8042_9F50 + index as usize * 4 + 4) as usize;
+            let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
             let flagged = platform::read_u32(record + 0x1C) & 0x900 != 0;
             if platform::read_i32(this + 0x198) == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
@@ -222,7 +222,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                 platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
             }
             let index = platform::read_i32(0x8042_A464);
-            let record = platform::read_u32(0x8042_9F50 + index as usize * 4 + 4) as usize;
+            let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
             let flagged = platform::read_u32(record + 0x1C) & 0x900 != 0;
             if platform::read_i32(this + 0x198) == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
@@ -556,7 +556,7 @@ pub unsafe fn fn_8076c4e0(this: usize) {
         crate::platform::rel(0x8081_68CCu32),
         1
     );
-    if fn_8076d280() != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8076_D280u32), || fn_8076d280()) != 0 {
         let object = abi_call5!(0x800F_2A00, 0x28F, this, 0x1_0000, 0, 0);
         platform::write_u32(this + 0x1B8, object);
     }

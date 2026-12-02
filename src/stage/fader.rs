@@ -305,7 +305,8 @@ pub unsafe fn fn_800b0b50(archive: usize) -> u32 {
     if handle5 == 0 {
         return 0;
     }
-    platform::call0(0x800E_DF70);
+    // observed: r3 is still 0x800EDF20's result (the handle just stored).
+    platform::call1(0x800E_DF70, handle5);
     1
 }
 

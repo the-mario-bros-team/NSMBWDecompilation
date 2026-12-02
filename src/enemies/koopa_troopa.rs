@@ -54,12 +54,12 @@ pub unsafe fn fn_80ad10a0(this: usize) {
             0x18,
         ) != 0
     {
-        fn_80ad0e40(
+        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(
             read_f32(crate::platform::rel(DAT_80B30820)) as f64,
             this,
             crate::platform::rel(STR_WALK_A) as u32,
             0,
-        );
+        ));
     }
 
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
@@ -117,7 +117,7 @@ pub unsafe fn fn_80ad1240(this: usize) {
     );
 
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let distance = fn_80ad0e00(this);
+    let distance = platform::in_frame(crate::platform::rel(0x80AD_0E00u32), || fn_80ad0e00(this));
     if distance.abs() <= read_f32(crate::platform::rel(DAT_80B30890)) {
         crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B30810) + direction * 4)));
     } else {
@@ -151,7 +151,7 @@ pub unsafe fn fn_80ad1240(this: usize) {
         }
     } else {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B30824)));
-        if platform::read_u8(this + 0x8AA) == 1 && fn_80ad0f20(this) == 0 {
+        if platform::read_u8(this + 0x8AA) == 1 && platform::in_frame(crate::platform::rel(0x80AD_0F20u32), || fn_80ad0f20(this)) == 0 {
             switch_state(this, crate::platform::rel(DAT_80B763F0));
             return;
         }
@@ -281,7 +281,7 @@ pub unsafe fn fn_80ad17a0(this: usize) {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call1(platform::read_u32(vtable + 0x2E4) as usize, this as u32);
 
-    if fn_80ad0e00(this).abs() < read_f32(crate::platform::rel(DAT_80B30894)) {
+    if platform::in_frame(crate::platform::rel(0x80AD_0E00u32), || fn_80ad0e00(this)).abs() < read_f32(crate::platform::rel(DAT_80B30894)) {
         switch_state(this, crate::platform::rel(DAT_80B763F0));
     }
 }
@@ -305,12 +305,12 @@ pub unsafe fn fn_80ad17a0(this: usize) {
 /// # Confidence
 /// high - the clip name, the constant and the reset call are literal.
 pub unsafe fn fn_80ad1860(this: usize) {
-    fn_80ad0e40(
+    platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(
         read_f32(crate::platform::rel(DAT_80B30820)) as f64,
         this,
         crate::platform::rel(STR_WALK_A) as u32,
         0,
-    );
+    ));
     crate::game::layouts::DEn::at(this as usize).set_timer_0(0x28);
     call1(FN_8008C380, (this + 0x148) as u32);
 }
@@ -385,12 +385,12 @@ pub unsafe fn fn_80ad1920(this: usize) {
 /// high - the table read, the countdown and the two stores are literal.
 pub unsafe fn fn_80ad19c0(this: usize) {
     let index = platform::read_i32(this + 0x8D4) as usize;
-    fn_80ad0e40(
+    platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(
         read_f32(crate::platform::rel(DAT_80B30898)) as f64,
         this,
         platform::read_u32(crate::platform::rel(PTR_BGM_WALK_A) + index * 4),
         1,
-    );
+    ));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B30824))));
     platform::write_u32(this + 0x8CC, 3);
 
@@ -478,12 +478,12 @@ pub unsafe fn fn_80ad1a50(this: usize) {
 /// # Confidence
 /// high - every table read and store is literal.
 pub unsafe fn fn_80ad1b20(this: usize) {
-    fn_80ad0e40(
+    platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(
         read_f32(crate::platform::rel(DAT_80B3086C)) as f64,
         this,
         crate::platform::rel(STR_WALK_A) as u32,
         1,
-    );
+    ));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B30824))));
 
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
@@ -1549,7 +1549,7 @@ pub unsafe fn fn_80ad2820(object: usize) -> usize {
         }
         current = child;
     }
-    fn_80ad2820(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80AD_2820u32), || fn_80ad2820(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the `:`-suffix of the object's name against `name`.
@@ -1820,7 +1820,7 @@ pub unsafe fn fn_80acf950(this: usize) -> u32 {
     let variant = spawn & 1;
     platform::write_u8(this + 0x8AA, variant as u8);
 
-    fn_80acfc20(this);
+    platform::in_frame(crate::platform::rel(0x80AC_FC20u32), || fn_80acfc20(this));
 
     // observed: `2^52` idiom for `(f32)variant`, then `fsubs` into `f1`.
     let variant_f = (f64::from_bits(0x4330_0000_0000_0000 | variant as u64)

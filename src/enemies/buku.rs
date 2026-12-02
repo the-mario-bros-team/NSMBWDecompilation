@@ -32,7 +32,7 @@ pub unsafe fn fn_80a04ca0(actor: usize) {
     platform::write_u32(actor + 0xE8, zero);
     platform::write_u32(actor + 0xEC, zero);
     platform::write_u32(actor + 0xF0, zero);
-    fn_80a045a0(actor, 0);
+    platform::in_frame(crate::platform::rel(0x80A0_45A0u32), || fn_80a045a0(actor, 0));
     platform::write_u32(actor + 0x11C, platform::read_u32(crate::platform::rel(DAT_80B2A9B0)));
     platform::write_u8(actor + 0x6DF, 0);
 }
@@ -69,7 +69,7 @@ pub unsafe fn fn_80a04ea0(actor: usize) {
         read_f32(crate::platform::rel(DAT_80B2A990)) as f64,
         actor as u32,
     );
-    fn_80a048d0(actor);
+    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(actor));
     if platform::read_u8(actor + 0x6E0) == 0 {
         let dx = read_f32(actor + 0x670);
         let dy = read_f32(actor + 0x674);
@@ -114,7 +114,7 @@ pub unsafe fn fn_80a04ea0(actor: usize) {
 /// # Confidence
 /// high - the clip bind, two constants and eight stores are explicit.
 pub unsafe fn fn_80a04f70(actor: usize) {
-    fn_80a045a0(actor, 1);
+    platform::in_frame(crate::platform::rel(0x80A0_45A0u32), || fn_80a045a0(actor, 1));
     let hover_speed = platform::read_u32(crate::platform::rel(DAT_80B2AA34));
     platform::write_u32(actor + 0xB4, platform::read_u32(crate::platform::rel(DAT_80B2AA30)));
     platform::write_u32(actor + 0x6A4, hover_speed);
@@ -155,7 +155,7 @@ pub unsafe fn fn_80a05290(actor: usize) {
         read_f32(actor + 0x6A4) as f64,
         actor as u32,
     );
-    fn_80a048d0(actor);
+    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(actor));
     if platform::read_u16(actor + 0x500) == 0 {
         let vtable = platform::read_u32(actor + 0x60) as usize;
         call2(
@@ -235,12 +235,12 @@ pub unsafe fn fn_80a05000(this: usize) {
     }
 
     if frame >= read_f32(crate::platform::rel(W146_F32_80B2AA40)) {
-        fn_80a04bf0(this, read_f32(this + 0x6A4));
+        platform::in_frame(crate::platform::rel(0x80A0_4BF0u32), || fn_80a04bf0(this, read_f32(this + 0x6A4)));
     } else {
         w132_call_fu(crate::platform::rel(W146_FN_80A04A90), read_f32(this + 0x6A4), this as u32);
     }
 
-    fn_80a048d0(this);
+    platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(this));
 
     if frame < read_f32(crate::platform::rel(W146_F32_80B2AA44)) || read_f32(crate::platform::rel(W146_F32_80B2A9B8)) < frame {
         platform::write_u8(this + 0x6DD, 0);
@@ -265,10 +265,10 @@ pub unsafe fn fn_80a05000(this: usize) {
         }
     }
 
-    fn_80a03ff0(this, frame);
+    platform::in_frame(crate::platform::rel(0x80A0_3FF0u32), || fn_80a03ff0(this, frame));
 
     if frame == read_f32(crate::platform::rel(W146_F32_80B2AA48)) {
-        fn_80a03ed0(this);
+        platform::in_frame(crate::platform::rel(0x80A0_3ED0u32), || fn_80a03ed0(this));
     }
     if platform::read_u16(this + 0x6B2) == 0 {
         w141_vcall0((this + 0x544) as u32, 0x1C);
@@ -311,8 +311,8 @@ pub unsafe fn fn_80a05000(this: usize) {
 /// stack stores to `r1+0x10..0x3F` are dead scratch (no call reads them) and are
 /// dropped.
 pub unsafe fn fn_80a04d10(this: usize) {
-    fn_80a049d0(this);
-    if fn_80a048d0(this) != 0 {
+    platform::in_frame(crate::platform::rel(0x80A0_49D0u32), || fn_80a049d0(this));
+    if platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(this)) != 0 {
         call2_f64(FN_801680E0, read_f32(crate::platform::rel(0x80B2_A9FC)) as f64, (this + 0x584) as u32);
     }
 
@@ -468,7 +468,7 @@ pub unsafe fn fn_80a05ac0(mut object: usize) -> usize {
         }
         object = child;
     }
-    fn_80a05ac0(platform::read_u32(object + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A0_5AC0u32), || fn_80a05ac0(platform::read_u32(object + 0x30) as usize))
 }
 
 /// Compares a suffix of one name against another name after a colon.

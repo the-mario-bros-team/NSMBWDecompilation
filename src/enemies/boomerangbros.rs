@@ -101,7 +101,7 @@ pub unsafe fn fn_80a2b1d0() -> usize {
 /// medium - every store is literal; the child's `+0x100` slot is inferred to be
 /// its yaw from the `+0x4000` quarter-turn bias in [`fn_80a2b570`].
 pub unsafe fn fn_80a2b4c0(this: usize) {
-    let child = fn_80a2b630(this);
+    let child = platform::in_frame(crate::platform::rel(0x80A2_B630u32), || fn_80a2b630(this));
     if child != 0 {
         let mut origin = crate::platform::GuestLocal::new( [0.0f32; 3]);
         call2(
@@ -111,7 +111,7 @@ pub unsafe fn fn_80a2b4c0(this: usize) {
         );
         let roll = platform::read_u16(child + 0x104);
         let pitch = platform::read_u16(child + 0x102);
-        let yaw = fn_80a2b570(this);
+        let yaw = platform::in_frame(crate::platform::rel(0x80A2_B570u32), || fn_80a2b570(this));
         origin[1] -= read_f32(crate::platform::rel(W92_DAT_80B2BB20));
         platform::write_f32(child + 0xAC, origin[0]);
         platform::write_f32(child + 0xB0, origin[1]);

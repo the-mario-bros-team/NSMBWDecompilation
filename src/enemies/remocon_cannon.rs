@@ -264,7 +264,7 @@ pub unsafe fn fn_80af2810(this: usize) {
     let zero = read_f32(crate::platform::rel(0x80B3_13A0));
     call3_f64(FN_80166EF0, zero as f64, (this + 0x898) as u32, 0);
     call3_f64(FN_80166F10, zero as f64, (this + 0x898) as u32, 0);
-    fn_80af22f0(this + 0x7BC, this + 0x524);
+    platform::in_frame(crate::platform::rel(0x80AF_22F0u32), || fn_80af22f0(this + 0x7BC, this + 0x524));
     crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4c(0);
     crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4d(0);
     crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4e(0);
@@ -510,7 +510,7 @@ pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
 pub unsafe fn fn_80af3130(this: usize) -> u32 {
     let mut ids = crate::platform::GuestLocal::new( [0xFFFF_FFFFu32; 4]);
     let count = fn_80af3210(this, ids.as_mut_ptr());
-    if fn_80af2ff0(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80AF_2FF0u32), || fn_80af2ff0(this)) == 0 {
         return 0;
     }
     if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7b4() as i32) < 1 {
@@ -721,7 +721,7 @@ pub unsafe fn fn_80af33a0(this: usize) -> u32 {
     if slot == u32::MAX {
         return 1;
     }
-    fn_80af3400(this, slot);
+    platform::in_frame(crate::platform::rel(0x80AF_3400u32), || fn_80af3400(this, slot));
     fn_80af3540(this);
     let head = platform::read_u32(this + 0x778).wrapping_add(1);
     // observed: `countLeadingZeros(x) >> 5`, i.e. "head == 0".
@@ -922,10 +922,10 @@ pub unsafe fn fn_80af3a90(this: usize) {
             }
         }
     } else if state == 2 {
-        if fn_80af3060() != 0 {
+        if platform::in_frame(crate::platform::rel(0x80AF_3060u32), || fn_80af3060()) != 0 {
             crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b4(0);
         }
-        if fn_80af3130(this) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80AF_3130u32), || fn_80af3130(this)) != 0 {
             let set_state =
                 platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
             call2(set_state, this as u32, crate::platform::rel(BURST_STATE_SECOND));
@@ -1040,7 +1040,7 @@ pub unsafe fn fn_80af3c80(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0x8000 as u16) as i16);
     crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b8(0xD);
     crate::game::layouts::DActor::at(this as usize).set_action_state(1);
-    fn_80af2bf0(this);
+    platform::in_frame(crate::platform::rel(0x80AF_2BF0u32), || fn_80af2bf0(this));
 
     let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_CHANGE_MARK));
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
@@ -1056,7 +1056,7 @@ pub unsafe fn fn_80af3c80(this: usize) {
     call3_f64(FN_80169F80, one as f64, (this + 0x544) as u32, (this + 0x8C4) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    fn_80af45b0(position.as_mut_ptr() as usize, this);
+    platform::in_frame(crate::platform::rel(0x80AF_45B0u32), || fn_80af45b0(position.as_mut_ptr() as usize, this));
     // observed: the export overwrites the third word with 0x80B313C8 (5500.0)
     // before spawning the effect.
     position[2] = read_f32(crate::platform::rel(0x80B3_13C8)).to_bits();
@@ -1103,7 +1103,7 @@ pub unsafe fn fn_80af3d60(this: usize) {
     let previous = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
 
     if state == 1 {
-        fn_80af2520(this + 0x7BC);
+        platform::in_frame(crate::platform::rel(0x80AF_2520u32), || fn_80af2520(this + 0x7BC));
         crate::game::layouts::DActor::at(this as usize).set_action_state((2) as u32);
     } else if state == 2 {
         let timer = (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7b8() as i32) - 1;
@@ -1114,7 +1114,7 @@ pub unsafe fn fn_80af3d60(this: usize) {
     } else if state == 3 {
         let steer = call1(crate::platform::rel(BURST_FN_80AF3850), this as u32) as i16;
         crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7a6(steer as u16);
-        fn_80af3690(this, steer);
+        platform::in_frame(crate::platform::rel(0x80AF_3690u32), || fn_80af3690(this, steer));
         let current = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
 
         if current < previous {
@@ -1160,11 +1160,12 @@ pub unsafe fn fn_80af3d60(this: usize) {
             crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(((-1) as i32) as u32);
         }
 
-        if fn_80af3350(this) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80AF_3350u32), || fn_80af3350(this)) != 0 {
             call6(
                 BURST_FN_800D8B00,
                 platform::read_u32(BURST_DAT_8042A008),
-                platform::read_u8(this + 0x778) as i8 as i32 as u32,
+                // observed: `lwz r0,0x778` / `extsb r4,r0`: the word's low byte.
+                platform::read_u32(this + 0x778) as u8 as i8 as i32 as u32,
                 8,
                 2,
                 0,
@@ -1330,7 +1331,7 @@ pub unsafe fn fn_80af4150(this: usize) {
     let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
     if state == 1 {
         if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
-            if fn_80af33a0(this) == 0 {
+            if platform::in_frame(crate::platform::rel(0x80AF_33A0u32), || fn_80af33a0(this)) == 0 {
                 crate::game::layouts::DEn::at(this as usize).set_timer_0(3);
             } else {
                 crate::game::layouts::DEn::at(this as usize).set_timer_0(0x78);
@@ -1825,7 +1826,7 @@ pub unsafe fn fn_80af42c0(this: usize) {
 /// are literal, and the only callee is translated ([`fn_80af38b0`]).
 pub unsafe fn fn_80af3850(this: usize) -> i32 {
     // observed: `bl 0x80AF38B0` then `extsh r0,r0` on the `r3` result.
-    let value = (fn_80af38b0(this) as u16) as i16;
+    let value = (platform::in_frame(crate::platform::rel(0x80AF_38B0u32), || fn_80af38b0(this)) as u16) as i16;
     // observed: `addi r0,r3,-400` / `addi r0,r3,400` with `blt` between them.
     let biased = if value < 0 {
         value.wrapping_sub(400)

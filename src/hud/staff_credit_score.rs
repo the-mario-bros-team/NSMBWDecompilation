@@ -329,7 +329,7 @@ pub unsafe fn fn_80640bb0(this: usize) {
     platform::write_u32(this + 0x2A0, 0xFFFF_FFFF);
     platform::write_u32(this + 0x294, 0);
     platform::write_u32(this + 0x2A4, 0xFFFF_FFFF);
-    fn_80640b40(this);
+    crate::platform::in_frame(crate::platform::rel(0x8064_0B40u32), || fn_80640b40(this));
     platform::write_u8(this + 0x27E, 0);
     platform::write_u8(this + 0x27F, 0);
 }
@@ -450,7 +450,7 @@ pub unsafe fn fn_80640d80(this: usize) {
 /// high - the three-way flag ladder and all three block addresses are literal.
 pub unsafe fn fn_80640de0(this: usize) {
     // observed: the export drops the `this` argument of 0x80640B40.
-    fn_80640b40(this);
+    crate::platform::in_frame(crate::platform::rel(0x8064_0B40u32), || fn_80640b40(this));
     if platform::read_u8(this + 0x27E) == 0 {
         if platform::read_u8(this + 0x27F) == 0 {
             if platform::read_u8(this + 0x280) != 0 {

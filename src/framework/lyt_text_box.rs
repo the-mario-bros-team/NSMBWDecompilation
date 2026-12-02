@@ -245,7 +245,7 @@ pub unsafe fn fn_800c9df0(
         save.as_mut_ptr() as u32,
     ]);
 
-    fn_800c9e80(this as usize, format, a3, va.as_mut_ptr() as u32, 0);
+    crate::platform::in_frame(0x800C_9E80, || fn_800c9e80(this as usize, format, a3, va.as_mut_ptr() as u32, 0));
 }
 
 // ---------------------------------------------------------------------------
@@ -360,7 +360,7 @@ pub unsafe fn fn_800c9b50(
     write_u32(state + 0x3d4, end);
 
     let text = platform::call3(W116_CALL_802D7860, message, start, end);
-    fn_800c9e80(this, text, arg5, arg6, message);
+    crate::platform::in_frame(0x800C_9E80, || fn_800c9e80(this, text, arg5, arg6, message));
 
     let units = platform::call3(W116_CALL_800CE7A0, message, start, end) as u16;
     let unit_size = read_f32(W116_F_WIDTH_UNIT);

@@ -153,7 +153,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
 
         let mut next = platform::read_u32(this + 0x3D4)
             .wrapping_add(platform::read_u32(this + 0x3D0));
-        if platform::read_u16(obj + 4) as u32 <= next {
+        if (platform::read_u16(obj + 4) as i32) <= next as i32 {
             // observed: `rlwinm r0,0x04,16,30,31` keeps `(flags >> 16) & 3`.
             match (flags >> 16) & 3 {
                 0 => w141_vcall((this + 0x394) as u32, 0x18, crate::platform::rel(W141_MSG_80B776D0)),

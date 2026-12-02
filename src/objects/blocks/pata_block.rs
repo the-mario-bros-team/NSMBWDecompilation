@@ -805,7 +805,7 @@ pub unsafe fn fn_80addac0(this: usize) {
             * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W144_F32_80B30B50)));
     write_f32(this + 0x888, spring);
 
-    fn_80adda40(this);
+    crate::platform::in_frame(crate::platform::rel(0x80AD_DA40u32), || fn_80adda40(this));
 }
 
 // --- 130b.3 `0x80ADDE10` bubble/impact state entry --------------------------

@@ -120,7 +120,8 @@ pub unsafe fn fn_800ce210(base: usize, area: u32, stage: u32, slot: u32) -> u32 
 /// # Confidence
 /// high - the clamp and the store are literal.
 pub unsafe fn fn_800ce330(base: usize, slot: u32, value: u8) {
-    let stored = if value > 0x63 { 0x63 } else { value };
+    // `extsb r0,r5; cmpi r0,99; ble`: a signed byte compare.
+    let stored = if value as i8 > 0x63 { 0x63 } else { value };
     write_u8(base + slot as usize + 9, stored);
 }
 

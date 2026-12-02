@@ -552,7 +552,7 @@ pub unsafe fn fn_807aed70(_unused: u32, course: u32) {
         3,
     );
     if course == 1 {
-        fn_807aecb0(_unused, course);
+        crate::platform::in_frame(crate::platform::rel(0x807A_ECB0u32), || fn_807aecb0(_unused, course));
     }
 }
 

@@ -164,7 +164,13 @@ pub unsafe fn fn_8010f980(object: usize) -> u32 {
     let axis_100 = crate::game::layouts::DBaseActor::at(object as usize).angle().x() as u16;
     let axis_102 = crate::game::layouts::DBaseActor::at(object as usize).angle().y() as u16;
     let axis_104 = crate::game::layouts::DBaseActor::at(object as usize).angle().z() as u16;
-    platform::call1(W103_FUN_801C0BD0, (object + 0x584) as u32);
+    // observed: f1..f3 = the object's position (+0xAC/+0xB0/+0xB4).
+    crate::platform::guest_fn!(W103_FUN_801C0BD0, fn(u32, f32, f32, f32))(
+        (object + 0x584) as u32,
+        platform::read_f32(object + 0xAC),
+        platform::read_f32(object + 0xB0),
+        platform::read_f32(object + 0xB4),
+    );
     let mut half = crate::platform::GuestLocal::new( [axis_102, 0u16]);
     platform::call2(
         W103_FUN_8016EDD0,
@@ -226,7 +232,7 @@ pub unsafe fn fn_8010fb50(object: usize) {
         W103_FUN_800690C0,
         (object + 0x524) as u32,
         0xFFFF_FFFF,
-        0x8037_7C48,
+        platform::read_u32(0x8037_7C48),
         0,
         0x20,
     );
@@ -288,5 +294,5 @@ pub unsafe fn fn_8010ff70(object: usize) -> usize {
         }
         current = child;
     }
-    fn_8010ff70(platform::read_u32(current + 0x30) as usize)
+    crate::platform::in_frame(0x8010_FF70, || fn_8010ff70(platform::read_u32(current + 0x30) as usize))
 }

@@ -93,10 +93,10 @@ pub unsafe fn fn_80aa28c0(actor: usize) {
 /// # Confidence
 /// high - the spin add, the owner query and the state switch are literal.
 pub unsafe fn fn_80aa29b0(actor: usize) {
-    fn_80aa26c0(actor);
+    platform::in_frame(crate::platform::rel(0x80AA_26C0u32), || fn_80aa26c0(actor));
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(platform::read_u16(actor + 0x5DC))) as i16);
 
-    let target = call0_ret_u32(FN_80162590) as usize;
+    let target = call1(FN_80162590, actor as u32) as usize;
     if target == 0 {
         return;
     }
@@ -147,7 +147,7 @@ pub unsafe fn fn_80aa2a80(actor: usize) {
     if platform::read_u16(actor + 0x500) == 0 {
         switch_state(actor, crate::platform::rel(0x80B7_4948));
     } else {
-        fn_80aa26c0(actor);
+        platform::in_frame(crate::platform::rel(0x80AA_26C0u32), || fn_80aa26c0(actor));
 
         let count = platform::read_u8(actor + 0x5DE).wrapping_add(1);
         platform::write_u8(actor + 0x5DE, count);
@@ -156,7 +156,7 @@ pub unsafe fn fn_80aa2a80(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16)
                 .wrapping_add(platform::read_u16(crate::platform::rel(0x80B2_F3F8) + index))) as i16);
 
-        fn_80aa2620(actor);
+        platform::in_frame(crate::platform::rel(0x80AA_2620u32), || fn_80aa2620(actor));
     }
 
     let holder_vtable = platform::read_u32(actor + 0x544) as usize;
@@ -222,7 +222,7 @@ pub unsafe fn fn_80aa2b40(actor: usize) {
         switch_state(actor, crate::platform::rel(0x80B7_4988));
     }
 
-    fn_80aa2620(actor);
+    platform::in_frame(crate::platform::rel(0x80AA_2620u32), || fn_80aa2620(actor));
 
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16) != 0 {
         let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(0x800);
@@ -636,7 +636,7 @@ pub unsafe fn fn_80aa26c0(actor: usize) {
         }
 
         if platform::read_i32(actor + 0x5D4) < 4 {
-            fn_80aa2580(actor);
+            platform::in_frame(crate::platform::rel(0x80AA_2580u32), || fn_80aa2580(actor));
         }
 
         platform::write_u32(actor + 0x5BC, platform::read_u32(actor + 0x20C));

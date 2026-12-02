@@ -87,24 +87,24 @@ pub unsafe fn fn_807848c0(actor: usize) -> usize {
 /// medium - the branch tree and every call address are literal; the
 /// `0x800FD8A0`/`0x800FD820` predicates are named by argument shape only.
 pub unsafe fn fn_80784a30(actor: usize) -> u32 {
-    fn_80784c70(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8078_4C70u32), || fn_80784c70(actor));
     let scale = platform::read_u32(crate::platform::rel(0x807C_F8F0));
     platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
     platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
     platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
     platform::write_u32(actor + 0x134, scale);
-    fn_80784e50(actor);
-    fn_80784f00(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8078_4E50u32), || fn_80784e50(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8078_4F00u32), || fn_80784f00(actor));
     let world = platform::read_u8(0x8042_A24D) as u32;
     if abi_call1!(0x800F_B2D0, world) == 0 {
         if abi_call1!(0x800F_D8A0, actor) == 0
-            && fn_807856e0() != 0
+            && crate::platform::in_frame(crate::platform::rel(0x8078_56E0u32), || fn_807856e0()) != 0
             && abi_call2!(0x8016_2D50, 0x284, 0) == 0
         {
             let manager = abi_call1!(crate::platform::rel(0x8078_9B10), world);
             abi_call3!(crate::platform::rel(0x8078_9A80), manager, actor, 2);
         }
-    } else if abi_call1!(0x800F_D8A0, actor) == 0 && fn_807856e0() != 0 {
+    } else if abi_call1!(0x800F_D8A0, actor) == 0 && crate::platform::in_frame(crate::platform::rel(0x8078_56E0u32), || fn_807856e0()) != 0 {
         let variant = if abi_call1!(0x800F_D820, actor) == 1 {
             2
         } else {
@@ -339,14 +339,14 @@ pub unsafe fn fn_80784f00(actor: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_F908)),
                 (actor + 0x1B4) as u32,
             );
-            fn_80785580(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || fn_80785580(actor));
         } else if mode == 6 {
             if abi_call1!(0x800F_D880, actor) == 0 {
                 platform::write_u32(actor + 0x2C4, 7);
             } else {
                 platform::write_u32(actor + 0x2C4, 6);
             }
-            fn_80785580(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || fn_80785580(actor));
         } else if mode == 5 || mode == 7 {
             abi_call2!(0x8016_5780, actor + 0x294, 1);
             call_f32_u32x3(
@@ -362,7 +362,7 @@ pub unsafe fn fn_80784f00(actor: usize) {
                 (actor + 0x1B4) as u32,
             );
             platform::write_u32(actor + 0x2C4, 5);
-            fn_80785580(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || fn_80785580(actor));
         } else if (mode == 0 || mode == 8) && abi_call1!(0x800F_D880, actor) == 0 {
             platform::write_u8(actor + 0x2C0, 1);
             abi_call2!(0x8016_5780, actor + 0x294, 1);
@@ -378,7 +378,7 @@ pub unsafe fn fn_80784f00(actor: usize) {
                 platform::read_f32(actor + 0x1DC) - platform::read_f32(crate::platform::rel(0x807C_F90C)),
                 (actor + 0x1B4) as u32,
             );
-            fn_80785580(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || fn_80785580(actor));
         }
     }
     let state = platform::read_i32(actor + 0x2C4);

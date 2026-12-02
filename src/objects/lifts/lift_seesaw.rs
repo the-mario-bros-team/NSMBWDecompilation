@@ -109,8 +109,8 @@ pub unsafe fn fn_806dc850(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((heading as u16) as i16);
 
     if platform::read_u32(this + 0x49C) != 0 {
-        let quiet = (platform::read_u32(0x8042_A07C) & platform::read_u32(this + 0x35C)) == 0
-            && (platform::read_u32(0x8042_A078) & platform::read_u32(this + 0x358)) == 0;
+        let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & platform::read_u32(this + 0x35C)) == 0
+            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + 0x358)) == 0;
         if quiet {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DC68));
         }

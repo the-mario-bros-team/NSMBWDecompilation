@@ -703,8 +703,9 @@ pub unsafe fn fn_80079b60(this: usize) {
 /// # Confidence
 /// high - the mask and the sentinel test are literal; the callee itself is
 /// translated elsewhere by address.
-pub unsafe fn fn_80077610() -> u32 {
-    let mut value = crate::game::actor::call0_r(W83_CALL_800775A0);
+pub unsafe fn fn_80077610(this: u32, x: u32, y: u32, layer: u32) -> u32 {
+    // observed: `li r7,1`, with `r3..r6` passed straight through.
+    let mut value = crate::platform::call5(W83_CALL_800775A0 as usize, this, x, y, layer, 1);
     if (value & 0xffff) != 0xffff {
         value &= 0x3ff;
     }
@@ -1099,14 +1100,16 @@ pub unsafe fn fn_80078800() -> u32 {
 ///
 /// # Confidence
 /// high - the address arithmetic and the single call are literal.
-pub unsafe fn fn_80078830() {
+pub unsafe fn fn_80078830(area: u32) -> u32 {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage =
         read_u32(G_STAGE_OBJECTS) as usize + read_u8(info + 0x120e) as usize * 0x3b0;
     if read_u32(stage + 0x2c) == 0 {
         stage = 0;
     }
-    platform::call1(W83_CALL_8008EAF0, stage as u32);
+    // observed: a tail call (`b 0x8008EAF0`): `r4` passes through and the
+    // callee's `r3` is the result.
+    platform::call2(W83_CALL_8008EAF0, stage as u32, area)
 }
 
 // ---------------------------------------------------------------------------
@@ -1200,8 +1203,9 @@ pub unsafe fn fn_80078cf0(this: usize) -> f32 {
 /// medium - both calls are literal, but neither callee is translated yet, so
 /// their effects are only described by their exports.
 pub unsafe fn fn_80078eb0(param_1: u32) {
-    platform::call0(W83_CALL_80078D00);
-    platform::call1(W83_CALL_80078860, param_1);
+    // observed: r3 is still `param_1`, and the f1 result goes on to 0x80078860.
+    let value = crate::platform::guest_fn!(W83_CALL_80078D00, fn(u32) -> f32)(param_1);
+    crate::platform::guest_fn!(W83_CALL_80078860, fn(u32, f32))(param_1, value);
 }
 
 // ---------------------------------------------------------------------------
@@ -1233,8 +1237,9 @@ pub unsafe fn fn_80078eb0(param_1: u32) {
 /// # Confidence
 /// medium - both calls are literal; the callee effects come from their exports.
 pub unsafe fn fn_80079020(param_1: u32) {
-    platform::call0(W83_CALL_80078EF0);
-    platform::call1(W83_CALL_80078860, param_1);
+    // observed: r3 is still `param_1`, and the f1 result goes on to 0x80078860.
+    let value = crate::platform::guest_fn!(W83_CALL_80078EF0, fn(u32) -> f32)(param_1);
+    crate::platform::guest_fn!(W83_CALL_80078860, fn(u32, f32))(param_1, value);
 }
 
 // ---------------------------------------------------------------------------
@@ -1494,9 +1499,9 @@ pub unsafe fn fn_80077650(this: usize, index: u32, param_3: u32, param_4: u32) {
     // unsigned-int-to-double bias, i.e. just `index as f64`.
     let widened = call1_f64(W91_WRAP_HELPER, index as f64);
     let cell_index = (widened as i32 as u32) & 0xffff;
-    let cell = fn_80077520(this as u32, cell_index, param_3, param_4, 0, 0);
+    let cell = crate::platform::in_frame(0x8007_7520, || fn_80077520(this as u32, cell_index, param_3, param_4, 0, 0));
     let tile = read_u16(cell);
-    fn_800774a0(this, tile as u32);
+    crate::platform::in_frame(0x8007_74A0, || fn_800774a0(this, tile as u32));
 }
 
 // ---------------------------------------------------------------------------
@@ -1752,7 +1757,7 @@ pub unsafe fn fn_80078ef0(this: usize) -> f64 {
     } else if mode == 2 {
         read_f32(W91_TBL_B2 + index * 4) as f64
     } else {
-        fn_80078d00(this)
+        crate::platform::in_frame(0x8007_8D00, || fn_80078d00(this))
     }
 }
 
@@ -1798,7 +1803,7 @@ pub unsafe fn fn_80079060(this: usize) -> f64 {
     } else if mode == 2 {
         read_f32(W91_TBL_C2 + index * 4) as f64
     } else {
-        fn_80078d00(this)
+        crate::platform::in_frame(0x8007_8D00, || fn_80078d00(this))
     };
     let colour_a = read_f32(G_BG_COL_A) as f64;
     let colour_b = read_f32(G_BG_COL_B) as f64;
@@ -1843,7 +1848,7 @@ pub unsafe fn fn_80079060(this: usize) -> f64 {
 /// medium - both calls and the clamps are literal; the two dropped arguments
 /// (the ratio in `f1`, the scene in `r3`) are restored from the callee exports.
 pub unsafe fn fn_800791d0(this: usize) {
-    let ratio = fn_80079060(this);
+    let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this));
     let mut value = fn_80078860(ratio, this);
     let colour_a = read_f32(G_BG_COL_A) as f64;
     let colour_b = read_f32(G_BG_COL_B) as f64;
@@ -2126,12 +2131,12 @@ pub unsafe fn fn_800789a0(this: usize) -> f32 {
     let mode = crate::game::layouts::DBg::at(this as usize).unk_900fe();
     if mode != 1 && mode != 4 {
         let zoom = crate::game::layouts::DBg::at(this as usize).unk_9000c();
-        let ratio = fn_80079060(this) as f32;
+        let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
         if read_f32(W91_F_ONE_ALT) / zoom < ratio {
             let colour = read_f32(G_BG_COL_A);
             let scale = read_f32(W70_F_PANEL_STEP);
             let zoom2 = crate::game::layouts::DBg::at(this as usize).unk_9000c();
-            let ratio2 = fn_80079060(this) as f32;
+            let ratio2 = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
             value += scale * (ratio2 * colour)
                 - scale * ((read_f32(W91_F_ONE_ALT) / zoom2) * colour);
         }
@@ -2166,12 +2171,12 @@ pub unsafe fn fn_80078a70(this: usize) -> f32 {
     let mode = crate::game::layouts::DBg::at(this as usize).unk_900fe();
     if mode != 1 && mode != 4 {
         let zoom = crate::game::layouts::DBg::at(this as usize).unk_9000c();
-        let ratio = fn_80079060(this) as f32;
+        let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
         if read_f32(W91_F_ONE_ALT) / zoom < ratio {
             let colour = read_f32(G_BG_COL_A);
             let scale = read_f32(W70_F_PANEL_STEP);
             let zoom2 = crate::game::layouts::DBg::at(this as usize).unk_9000c();
-            let ratio2 = fn_80079060(this) as f32;
+            let ratio2 = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
             value += scale * (ratio2 * colour)
                 - scale * ((read_f32(W91_F_ONE_ALT) / zoom2) * colour);
         }
@@ -2208,12 +2213,12 @@ pub unsafe fn fn_80078b40(this: usize) -> f32 {
     let mode = crate::game::layouts::DBg::at(this as usize).unk_900fe();
     if mode != 1 && mode != 4 {
         let zoom = crate::game::layouts::DBg::at(this as usize).unk_9000c();
-        let ratio = fn_80079060(this) as f32;
+        let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
         if read_f32(W91_F_ONE_ALT) / zoom < ratio {
             let colour = read_f32(G_BG_COL_A);
             let scale = read_f32(W70_F_PANEL_STEP);
             let zoom2 = crate::game::layouts::DBg::at(this as usize).unk_9000c();
-            let ratio2 = fn_80079060(this) as f32;
+            let ratio2 = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
             value -= scale * (ratio2 * colour)
                 - scale * ((read_f32(W91_F_ONE_ALT) / zoom2) * colour);
         }
@@ -2248,12 +2253,12 @@ pub unsafe fn fn_80078c10(this: usize) -> f32 {
     let mode = crate::game::layouts::DBg::at(this as usize).unk_900fe();
     if mode != 1 && mode != 4 {
         let zoom = crate::game::layouts::DBg::at(this as usize).unk_9000c();
-        let ratio = fn_80079060(this) as f32;
+        let ratio = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
         if read_f32(W91_F_ONE_ALT) / zoom < ratio {
             let colour = read_f32(G_BG_COL_A);
             let scale = read_f32(W70_F_PANEL_STEP);
             let zoom2 = crate::game::layouts::DBg::at(this as usize).unk_9000c();
-            let ratio2 = fn_80079060(this) as f32;
+            let ratio2 = crate::platform::in_frame(0x8007_9060, || fn_80079060(this)) as f32;
             value -= scale * (ratio2 * colour)
                 - scale * ((read_f32(W91_F_ONE_ALT) / zoom2) * colour);
         }
@@ -2308,7 +2313,7 @@ pub unsafe fn fn_80079780(this: usize) {
     let scale = read_f32(W91_F_32) / zoom;
     crate::game::layouts::DBg::at(this as usize).set_unk_8fe4c(scale);
     crate::game::layouts::DBg::at(this as usize).set_unk_8fe50(scale);
-    let preset = fn_800785e0();
+    let preset = crate::platform::in_frame(0x8007_85E0, || fn_800785e0());
     let mut upper = read_f32(W96_F_SCENE_A);
     let mut lower = read_f32(W96_F_SCENE_B);
     let area = crate::game::layouts::DBg::at(this as usize).unk_90101() as u32;
@@ -2407,10 +2412,13 @@ pub unsafe fn fn_80079bf0(this: usize) {
     }
     let scene_x = read_f32(scene + 0x38);
     let mut effect = read_f32(W96_F_BG_EFFECT);
-    if (read_f32(W96_F_BG_ZONE_A0) < scene_x && scene_x < read_f32(W96_F_BG_ZONE_A1))
-        || (read_f32(W96_F_BG_ZONE_B0) < scene_x && scene_x < read_f32(W96_F_BG_ZONE_B1))
-        || (read_f32(W96_F_BG_ZONE_C0) < scene_x && scene_x < read_f32(W96_F_BG_ZONE_C1))
-        || (read_f32(W96_F_BG_ZONE_D0) < scene_x && scene_x < read_f32(W96_F_BG_ZONE_D1))
+    // observed: the eight bounds are doubles (`lfd` from r2, 675.0 .. 5900.0)
+    // compared with the single `scene_x` (`fcmpo`).
+    let x = scene_x as f64;
+    if (read_f64(W96_F_BG_ZONE_A0) < x && x < read_f64(W96_F_BG_ZONE_A1))
+        || (read_f64(W96_F_BG_ZONE_B0) < x && x < read_f64(W96_F_BG_ZONE_B1))
+        || (read_f64(W96_F_BG_ZONE_C0) < x && x < read_f64(W96_F_BG_ZONE_C1))
+        || (read_f64(W96_F_BG_ZONE_D0) < x && x < read_f64(W96_F_BG_ZONE_D1))
     {
         effect = read_f32(W96_F_BG_EFFECT_HIGH);
     }
@@ -2550,7 +2558,7 @@ pub unsafe fn fn_8007bef0(this: usize) {
     crate::game::layouts::DBg::at(this as usize).set_unk_8fe54(f32::from_bits(read_u32(W96_F_SCENE_A)));
     crate::game::layouts::DBg::at(this as usize).set_unk_8fe58(f32::from_bits(read_u32(W96_F_SCENE_B)));
     crate::game::layouts::DBg::at(this as usize).set_unk_8fe60(f32::from_bits(zero));
-    fn_80079710(this);
+    crate::platform::in_frame(0x8007_9710, || fn_80079710(this));
     if read_u8(stage_info + 0x120c) == 7 && read_u8(stage_info + 0x120d) == 6 {
         crate::game::layouts::DBg::at(this as usize).set_unk_8fe48(crate::game::layouts::DBg::at(this as usize).unk_8fe48() + read_f32(W96_F_BG_AREA_PAD));
     }
@@ -2764,7 +2772,7 @@ pub unsafe fn fn_8007e0e0(this: usize) -> f32 {
 /// medium - the null test and both arms are literal; `r7` is recovered from the
 /// call site rather than the export.
 pub unsafe fn fn_800775a0(owner: u32, x: u32, y: u32, layer: u32, convert: i32) -> u32 {
-    let cell = fn_80077520(owner, x, y, layer, 0, 0);
+    let cell = crate::platform::in_frame(0x8007_7520, || fn_80077520(owner, x, y, layer, 0, 0));
     if cell == 0 {
         return 0xffff;
     }
@@ -2843,7 +2851,8 @@ pub unsafe fn fn_80077eb0(
             4,
         );
         if block != 0 {
-            tilemap = call0_ret(W101_TILEMAP_ALLOC);
+            // observed: the fresh block is still in r3 (the constructor's `this`).
+            tilemap = platform::call1(W101_TILEMAP_ALLOC, block);
         }
         call9(
             W101_TILEMAP_INIT,
@@ -3174,13 +3183,13 @@ pub unsafe fn fn_80078300(this: usize) {
         if countdown != 0 {
             platform::write_i32(entry + 8, countdown - 1);
             if countdown - 1 == 0 {
-                fn_80077860(
+                crate::platform::in_frame(0x8007_7860, || fn_80077860(
                     this,
                     read_u16(entry) as u32,
                     read_u16(entry + 2) as u32,
                     read_u32(entry + 4),
-                    read_u16(entry + 0xc) as u32 & 0xffff,
-                );
+                    read_u32(entry + 0xc) & 0xffff,
+                ));
                 crate::game::layouts::DBg::at(this as usize).set_unk_74(crate::game::layouts::DBg::at(this as usize).unk_74() - 1);
                 let source = crate::platform::GuestLocal::new( [
                     w101_word(read_u16(entry) as u32, W101_D_7360) as f32,
@@ -3406,7 +3415,8 @@ pub unsafe fn fn_80077b40(this: usize) {
     let top = crate::game::layouts::DBg::at(this as usize).unk_8fe6c();
     let mut span_x =
         (crate::game::layouts::DBg::at(this as usize).unk_8fe68() - crate::game::layouts::DBg::at(this as usize).unk_8fe64()) as u32;
-    let origin_x = (crate::game::layouts::DBg::at(this as usize).unk_8fe64() * read_f32(W101_F_7358)) as u32;
+    // `fctiwz` + `lwz`: a signed 32-bit conversion.
+    let origin_x = (crate::game::layouts::DBg::at(this as usize).unk_8fe64() * read_f32(W101_F_7358)) as i32 as u32;
     let mut span_z = (top - crate::game::layouts::DBg::at(this as usize).unk_8fe70()) as u32;
     if span_x & 0xf == 0 {
         span_x = (span_x >> 4) & 0xfff;
@@ -3477,7 +3487,8 @@ pub unsafe fn fn_80077b40(this: usize) {
             4,
         ) as usize;
         if node != 0 {
-            platform::call0(W101_SUB_CTOR_A);
+            // observed: the fresh node is still in r3 (the constructor's `this`).
+            platform::call1(W101_SUB_CTOR_A, node as u32);
             write_u32(node, W101_VT_802FE488 as u32);
             platform::call1(W101_SUB_CTOR_B, (node + 8) as u32);
             write_u32(node + 0x24, 0);
@@ -3604,7 +3615,7 @@ pub unsafe fn fn_80077810(this: u32, token: u32, x: u32, layer: u32) -> u32 {
     let mut tile = crate::platform::GuestLocal::<u16>::new( 0u16);
     let mut mask = crate::platform::GuestLocal::<u16>::new( 0u16);
     let mut index = crate::platform::GuestLocal::<u16>::new( 0u16);
-    fn_80077730(
+    crate::platform::in_frame(0x8007_7730, || fn_80077730(
         this,
         token,
         x,
@@ -3612,7 +3623,7 @@ pub unsafe fn fn_80077810(this: u32, token: u32, x: u32, layer: u32) -> u32 {
         (tile.as_mut_ptr() as *mut u16) as usize,
         (mask.as_mut_ptr() as *mut u16) as usize,
         (index.as_mut_ptr() as *mut u16) as usize,
-    );
+    ));
     ((*tile & *mask) != 0) as u32
 }
 
@@ -3851,20 +3862,20 @@ pub unsafe fn fn_8007a6c0(scene: usize, point: usize, param_3: u32) {
             );
         }
     }
-    fn_8007ca90(
+    crate::platform::in_frame(0x8007_CA90, || fn_8007ca90(
         scene,
         scene + 0x909d8,
         read_u8(scene + 0x90079) as u32,
         1,
-    );
-    fn_8007ca90(
+    ));
+    crate::platform::in_frame(0x8007_CA90, || fn_8007ca90(
         scene,
         scene + 0x909d8,
         read_u8(scene + 0x9007a) as u32,
         1,
-    );
+    ));
     if read_u8(read_u32(G_CAMERA_OWNER) as usize + 0x909ca) == 0 {
-        fn_8007cd70(scene, scene + 0x90a0c, scene + 0x909d8, 1);
+        crate::platform::in_frame(0x8007_CD70, || fn_8007cd70(scene, scene + 0x90a0c, scene + 0x909d8, 1));
     }
 }
 
@@ -3987,13 +3998,17 @@ pub unsafe fn fn_80079e80(scene: usize) {
             );
             let dx = direction[0] as f64;
             let dz = direction[1] as f64;
-            let length = call1_f64(W107_CALL_802BE470, dx * dx);
+            // observed: `fmuls`/`fmuls`/`fadds` of `+0x50` and `+0x58` (the
+            // normalised third component) in single precision.
+            let squared = direction[0] * direction[0] + direction[2] * direction[2];
+            let length = call1_f64(W107_CALL_802BE470, squared as f64);
             let angle_x = call2_f64_i32(
                 W109_CALL_801611C0,
                 dz,
                 length,
             ) as i16;
-            let angle_z = call2_f64_i32(W109_CALL_801611C0, dx, 0.0) as i16;
+            // observed: `lfs f1,0x50(r1)` / `lfs f2,0x58(r1)`.
+            let angle_z = call2_f64_i32(W109_CALL_801611C0, dx, direction[2] as f64) as i16;
             if (read_u32(scene + 0x900f0) == 0 && read_u32(scene + 0x900ec) < 2)
                 || read_u8(scene + 0x900c1) != 0
             {
@@ -4591,10 +4606,10 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     let mut span_x = (read_f32(rect) - read_f32(rect + 4)).abs() as f64 / colour_a;
     let mut span_y = (read_f32(rect + 0xc) - read_f32(rect + 8)).abs() as f64 / colour_b;
 
-    let fit_a = fn_80079250(this);
-    let fit_b = fn_80079380(this);
-    let fit_c = fn_800794b0(this);
-    let fit_d = fn_800795e0(this);
+    let fit_a = crate::platform::in_frame(0x8007_9250, || fn_80079250(this));
+    let fit_b = crate::platform::in_frame(0x8007_9380, || fn_80079380(this));
+    let fit_c = crate::platform::in_frame(0x8007_94B0, || fn_800794b0(this));
+    let fit_d = crate::platform::in_frame(0x8007_95E0, || fn_800795e0(this));
     let store_a = call1_f32(W115_CALL_80078EB0, this as u32) as f64;
     let store_b = call1_f32(W115_CALL_80079020, this as u32) as f64;
     let store_c = call1_f32(W115_CALL_800791D0, this as u32) as f64;
@@ -4610,13 +4625,13 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     let mut window = crate::platform::GuestLocal::new( [0f32; 2]);
     // observed: the export omits the second float argument; it is `fVar3`
     // (`r2-0x7274` / `r2-0x7270`), which the caller keeps in `f2`.
-    fn_8007bd40(
+    crate::platform::in_frame(0x8007_BD40, || fn_8007bd40(
         inv_zoom_y as f32,
         mode_scale,
         window.as_mut_ptr() as usize,
         this,
         rect,
-    );
+    ));
     if mode == 1 {
         // observed: `local_118 = local_114` copies the vertical fit over the
         // horizontal one, but neither stack word has a later reader; only the
@@ -4642,13 +4657,13 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
         if (compact && inv_zoom_x < limit || !compact && inv_zoom_x <= limit) && fit < span_x {
             span_x = fit;
         }
-        if fn_80078540() == 0 && crate::game::layouts::DBg::at(this as usize).unk_90022() == 0 && fit < span_y {
+        if crate::platform::in_frame(0x8007_8540, || fn_80078540()) == 0 && crate::game::layouts::DBg::at(this as usize).unk_90022() == 0 && fit < span_y {
             span_y = fit;
         }
     }
 
     if mode == 0 && sub == 10 {
-        if fn_80078670(this) == 1 {
+        if crate::platform::in_frame(0x8007_8670, || fn_80078670(this)) == 1 {
             span_x = (read_f32(W96_F_BG_CURVE_A) as f64 + fit_b) as f32 as f64;
         } else {
             span_y = (fit_d - read_f32(W96_F_BG_CURVE_A) as f64) as f32 as f64;
@@ -4798,9 +4813,9 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
         crate::game::layouts::DBg::at(this as usize).set_unk_90088(depth as f32);
     }
 
-    if no_limit < fn_8007e0e0(this) as f64 {
+    if no_limit < crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64 {
         let cache = crate::game::layouts::DBg::at(this as usize).unk_8fe70() as f64;
-        let target = fn_8007e0e0(this) as f64;
+        let target = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
         let smoothed = (-(cache - target) as f32 as f64 / colour_b) as f32 as f64;
         if crate::game::layouts::DBg::at(this as usize).unk_90022() == 0 {
             crate::game::layouts::DBg::at(this as usize).set_unk_909d4(f32::from_bits(read_u32(W91_F_ONE_ALT)));
@@ -4822,8 +4837,8 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     crate::game::layouts::DBg::at(this as usize).set_unk_9000c((one / depth) as f32);
 
     let half_a = ((colour_a * depth) as f32 as f64 * half) as f32 as f64;
-    let near = fn_800789a0(this) as f64;
-    let far = fn_80078b40(this) as f64;
+    let near = crate::platform::in_frame(0x8007_89A0, || fn_800789a0(this)) as f64;
+    let far = crate::platform::in_frame(0x8007_8B40, || fn_80078b40(this)) as f64;
     let mut centre_x =
         (read_f32(W115_F_HALF) * (read_f32(rect + 4) + read_f32(rect))) as f64;
     let cache_front = crate::game::layouts::DBg::at(this as usize).unk_8fe6c() as f64;
@@ -4854,15 +4869,15 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     }
 
     held = false;
-    if mode != 1 && mode != 4 && fn_8007bc40(depth as f32, this, rect) {
-        fn_8007ba70(this, rect);
+    if mode != 1 && mode != 4 && crate::platform::in_frame(0x8007_BC40, || fn_8007bc40(depth as f32, this, rect)) {
+        crate::platform::in_frame(0x8007_BA70, || fn_8007ba70(this, rect));
         held = true;
     }
     let mut final_z = z;
     if read_u32(G_GAME_MODE) != 2 {
-        let front = fn_80078a70(this) as f64;
+        let front = crate::platform::in_frame(0x8007_8A70, || fn_80078a70(this)) as f64;
         let cache_x = crate::game::layouts::DBg::at(this as usize).unk_8fe80() as f64;
-        let back = fn_80078c10(this) as f64;
+        let back = crate::platform::in_frame(0x8007_8C10, || fn_80078c10(this)) as f64;
         if front <= z {
             final_z = z;
             if ((back - cache_x) as f32 as f64) < z {
@@ -4942,7 +4957,7 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
     let track = (crate::game::layouts::DBg::at(this as usize).unk_900a4() + scale * (depth - one) as f32) as f64;
 
     let base_z = track;
-    fn_80079780(this);
+    crate::platform::in_frame(0x8007_9780, || fn_80079780(this));
     let zoom = crate::game::layouts::DBg::at(this as usize).unk_9000c() as f64;
     let fit = call1_f32(W115_CALL_80078EB0, this as u32) as f64;
     let y = crate::game::layouts::DBg::at(this as usize).unk_8fe94();
@@ -4989,19 +5004,19 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
 
     crate::game::layouts::DBg::at(this as usize).set_unk_90022(0);
     let mut target = crate::game::layouts::DBg::at(this as usize).unk_8fe98() as f64;
-    if no_limit < fn_8007e0e0(this) as f64 {
+    if no_limit < crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64 {
         let ceiling = read_f32(owner + 0x3c) as f64;
-        let value = fn_8007e0e0(this) as f64;
+        let value = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
         if value < ceiling {
             crate::game::layouts::DBg::at(this as usize).set_unk_90022(1);
         } else {
-            let value2 = fn_8007e0e0(this) as f64;
+            let value2 = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
             if value2 < target {
                 let back = crate::game::layouts::DBg::at(this as usize).unk_8fe70() as f64;
-                let value3 = fn_8007e0e0(this) as f64;
+                let value3 = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
                 let slope = (-(back - value3) as f32 as f64 / colour_b) as f32 as f64;
-                if fn_80078540() == 0 && depth <= slope {
-                    target = fn_8007e0e0(this) as f64;
+                if crate::platform::in_frame(0x8007_8540, || fn_80078540()) == 0 && depth <= slope {
+                    target = crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64;
                 }
             }
         }
@@ -5032,7 +5047,7 @@ pub unsafe fn fn_8007ac40(this: usize, rect: usize, keep: u32) {
         crate::game::layouts::DBg::at(this as usize).set_unk_909cc(1);
     }
 
-    if keep != 0 || fn_8007e0e0(this) as f64 <= no_limit {
+    if keep != 0 || crate::platform::in_frame(0x8007_E0E0, || fn_8007e0e0(this)) as f64 <= no_limit {
         crate::game::layouts::DBg::at(this as usize).set_unk_8fe94(target as f32);
     } else {
         call_f64x2_ptr(

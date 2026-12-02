@@ -435,7 +435,7 @@ pub unsafe fn fn_800b5c60(this: usize) {
         bit += 2;
     }
 
-    fn_800b61a0(this);
+    crate::platform::in_frame(0x800B_61A0, || fn_800b61a0(this));
 
     let plane = read_f32(this + 0x3c);
     let depth = read_f32(this + 0x34);

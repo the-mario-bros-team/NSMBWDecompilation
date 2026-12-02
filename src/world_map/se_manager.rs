@@ -793,7 +793,14 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
         }
     } else {
         let mut transform = crate::platform::GuestLocal::new( [0u32; 3]);
-        platform::call1(FUN_800FC4F0, transform.as_mut_ptr() as u32);
+        // observed: r4/r5 still hold `+0x28`/`+0x2C` from the tests, and
+        // 0x800FC4F0 reads both.
+        platform::call3(
+            FUN_800FC4F0,
+            transform.as_mut_ptr() as u32,
+            platform::read_u32(record + 0x28),
+            platform::read_u32(record + 0x2C),
+        );
         platform::write_u32(record + 0x34, transform[0]);
         platform::write_u32(record + 0x38, transform[1]);
         platform::write_u32(record + 0x3C, transform[2]);

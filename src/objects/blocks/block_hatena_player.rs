@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 /// translated (its export carries GQR conversion artifacts).
 pub unsafe fn fn_80a20e70(this: usize) {
     if platform::read_u32(this + 0x6FC) != 3 {
-        fn_80a20bd0(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A2_0BD0u32), || fn_80a20bd0(this));
         if platform::read_u32(this + 0x6F8) != 0 {
             call1(crate::platform::rel(EN58_FN_80A20900), this as u32);
         }
@@ -185,14 +185,14 @@ pub unsafe fn fn_80a20b10(this: usize) {
     request[3] = 0;
     call2(
         EN58_FN_80087F40,
-        EN58_DAT_80429E18 as u32,
+        platform::read_u32(EN58_DAT_80429E18),
         request.as_mut_ptr() as u32,
     );
     call5(
         EN58_FN_800D0470,
-        EN58_DAT_80429FC8 as u32,
+        platform::read_u32(EN58_DAT_80429FC8),
         (this + 0x6EC) as u32,
-        platform::read_u8(EN58_DAT_8042A1C8 + 0x120E) as u32,
+        platform::read_u8(platform::read_u32(EN58_DAT_8042A1C8) as usize + 0x120E) as u32,
         3,
         platform::read_u32(this + 0x700),
     );
@@ -234,7 +234,7 @@ pub unsafe fn fn_80a20bd0(this: usize) {
     if (platform::read_u32(this + 0x60C) & 0xE) != 0 {
         platform::write_u8(this + 0x68D, 3);
         platform::write_u8(this + 0x694, 0xFF);
-        fn_80a20b10(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A2_0B10u32), || fn_80a20b10(this));
         return;
     }
 
@@ -264,9 +264,9 @@ pub unsafe fn fn_80a20bd0(this: usize) {
 
     call5(
         EN58_FN_800D0470,
-        EN58_DAT_80429FC8 as u32,
+        platform::read_u32(EN58_DAT_80429FC8),
         (this + 0x6EC) as u32,
-        platform::read_u8(EN58_DAT_8042A1C8 + 0x120E) as u32,
+        platform::read_u8(platform::read_u32(EN58_DAT_8042A1C8) as usize + 0x120E) as u32,
         0,
         platform::read_u32(this + 0x700),
     );
@@ -434,6 +434,7 @@ pub unsafe fn fn_80a21370(first: u32, second: u32) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
+/// - `_this`: the incoming `r3` (the block; unread).
 /// - `radius`: the incoming `f1`.
 /// - `vec`: the incoming `r4`, two `f32` components.
 /// - `angle`: the incoming `r5` low halfword, in 16-bit turn units.
@@ -452,7 +453,7 @@ pub unsafe fn fn_80a21370(first: u32, second: u32) {
 /// # Confidence
 /// high - both sqrt calls, the `1/256` pre-scale and the CR0.GT return idiom
 /// are literal in the export.
-pub unsafe fn fn_80a20810(radius: f32, vec: *const f32, angle: i16) -> bool {
+pub unsafe fn fn_80a20810(_this: usize, radius: f32, vec: *const f32, angle: i16) -> bool {
     let angle_units = (angle as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2B764));
     let cos = w141_cos16(angle_units);
     let sin = w141_sin16(angle_units);
@@ -518,8 +519,8 @@ pub unsafe fn fn_80a20900(this: usize) {
                     write_f32(base + 0x0C, py);
                     platform::write_u32(base + 0x10, platform::read_u32(player + 0xB4));
 
-                    let angle = fn_80a207e0(base) as i16;
-                    if fn_80a20810(limit, rec.as_ptr() as *const f32, angle) {
+                    let angle = crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || fn_80a207e0(base)) as i16;
+                    if crate::platform::in_frame(crate::platform::rel(0x80A2_0810u32), || fn_80a20810(this, limit, rec.as_ptr() as *const f32, angle)) {
                         let squared =
                             read_f32(base) * read_f32(base) + read_f32(base + 4) * read_f32(base + 4);
                         let distance = (call1_f64_ret_f64(0x802B_E470, squared as f64) as f32).abs();

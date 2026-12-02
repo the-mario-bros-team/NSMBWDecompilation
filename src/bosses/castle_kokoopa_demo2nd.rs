@@ -238,7 +238,7 @@ pub unsafe fn fn_80670440(this: usize) -> usize {
         }
         node = child;
     }
-    fn_80670440(node)
+    platform::in_frame(crate::platform::rel(0x8067_0440u32), || fn_80670440(node))
 }
 
 /// Compares the object's class/name string with a caller-supplied name.

@@ -399,8 +399,9 @@ pub unsafe fn fn_806c4aa0(actor: usize) {
     abi_call1!(0x8009_55F0, actor);
 
     let height = platform::read_f32(crate::platform::rel(0x807C_B06C)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y();
-    let floor = platform::read_f32(0x8042_9E00 + 0x3C)
-        - platform::read_f32(0x8042_9E00 + 0x44);
+    let scene = platform::read_u32(0x8042_9E00) as usize;
+    let floor = platform::read_f32(scene + 0x3C)
+        - platform::read_f32(scene + 0x44);
     if height < floor {
         abi_call1!(0x8016_2510, actor);
     }

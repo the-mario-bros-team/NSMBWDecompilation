@@ -142,12 +142,13 @@ pub unsafe fn fn_8068ca80(actor: usize) {
 
     // observed: the C prints `(double)FUN_8068c5a0(...)`; the helper returns a
     // single-precision height in f1 despite its paired-single save bracket.
-    let height = call_f32_u32(
+    // (`stfs f1,0x4A8` after the call: the result is read from f1, not r3.)
+    let height = call_f32_ret_u32(
         crate::platform::rel(0x8068_C5A0),
         platform::read_f32(actor + 0x4A8),
         actor as u32,
     );
-    platform::write_f32(actor + 0x4A8, f32::from_bits(height));
+    platform::write_f32(actor + 0x4A8, height);
 
     platform::write_u8(actor + 0x175, 9);
     if (platform::read_u32(actor + 4) >> 0x1C) & 1 != 0 {
@@ -260,8 +261,9 @@ pub unsafe fn fn_8068cd70(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_9AF4)));
         crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(platform::read_f32(crate::platform::rel(0x807C_9AF8)));
 
-        let height = call_f32_u32(crate::platform::rel(0x8068_C5A0), drop, actor as u32);
-        platform::write_f32(actor + 0x4A8, f32::from_bits(height));
+        // observed: the result is in f1 (`stfs f1,0x4A8`), not r3.
+        let height = call_f32_ret_u32(crate::platform::rel(0x8068_C5A0), drop, actor as u32);
+        platform::write_f32(actor + 0x4A8, height);
 
         let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
@@ -588,7 +590,7 @@ pub unsafe fn fn_8068d510(actor: usize) {
 /// floor (`extsh` before `cmpi 192`) and the single-precision damping test are
 /// both preserved.
 pub unsafe fn fn_8068d060(actor: usize) {
-    fn_8068c450(actor);
+    platform::in_frame(crate::platform::rel(0x8068_C450u32), || fn_8068c450(actor));
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
 
@@ -628,7 +630,7 @@ pub unsafe fn fn_8068d060(actor: usize) {
         }
     } else {
         if contact == 0 {
-            fn_8068c720(actor);
+            platform::in_frame(crate::platform::rel(0x8068_C720u32), || fn_8068c720(actor));
             let volume = fn_8068c400(actor);
             let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
@@ -672,15 +674,15 @@ pub unsafe fn fn_8068d060(actor: usize) {
             platform::write_u32(actor + 0x494, mode);
         }
 
-        if fn_8068bb70(actor) != 0 {
-            fn_8068bbf0(actor);
+        if platform::in_frame(crate::platform::rel(0x8068_BB70u32), || fn_8068bb70(actor)) != 0 {
+            platform::in_frame(crate::platform::rel(0x8068_BBF0u32), || fn_8068bbf0(actor));
         } else if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() != 0.0 {
-            fn_8068c6b0(actor);
+            platform::in_frame(crate::platform::rel(0x8068_C6B0u32), || fn_8068c6b0(actor));
         }
     }
 
     if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
-        fn_8068c140(actor, platform::read_u32(actor + 0x484) ^ 1);
+        platform::in_frame(crate::platform::rel(0x8068_C140u32), || fn_8068c140(actor, platform::read_u32(actor + 0x484) ^ 1));
     }
 }
 
@@ -724,9 +726,11 @@ pub unsafe fn fn_8068cb40(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(0x80)) as i16);
 
     if raised < crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
-        let hit = call_f32_u32x2(
-            0x8007_5270,
+        // observed: f2 still holds `+0xB0` (y) from the compare, and 0x80075270
+        // reads it.
+        let hit = crate::platform::guest_fn!(0x8007_5270usize, fn(f32, f32, u32, u32) -> u32)(
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+            crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             crate::game::layouts::DActor::at(this as usize).layer() as u32,
             0,
         );
@@ -769,12 +773,13 @@ pub unsafe fn fn_8068cb40(this: usize) {
 
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_9B8C)));
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(raised);
-    let next = call_f32_u32(
+    // observed: the result is in f1 (`stfs f1,0x4A8`), not r3.
+    let next = call_f32_ret_u32(
         crate::platform::rel(0x8068_C5A0),
         height - platform::read_f32(crate::platform::rel(0x807C_9B80)),
         this as u32,
     );
-    crate::game::layouts::DaGabonRock::at(this as usize).set_unk_4a8(f32::from_bits(next));
+    crate::game::layouts::DaGabonRock::at(this as usize).set_unk_4a8(next);
 }
 
 /// Clears the actor's three speed words, runs the `+0x98` class slot and sets
@@ -1417,7 +1422,7 @@ pub unsafe fn fn_8068b860(actor: usize) {
 
     if attached != 0 {
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-        fn_8068b9f0(matrix.as_mut_ptr() as usize, actor);
+        platform::in_frame(crate::platform::rel(0x8068_B9F0u32), || fn_8068b9f0(matrix.as_mut_ptr() as usize, actor));
         for (index, word) in matrix.iter().enumerate() {
             platform::write_u32(actor + 0x7C + index * 4, *word);
         }
@@ -1458,7 +1463,7 @@ pub unsafe fn fn_8068b860(actor: usize) {
     abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
     abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
     abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
-    fn_8068bb00(actor);
+    platform::in_frame(crate::platform::rel(0x8068_BB00u32), || fn_8068bb00(actor));
 }
 
 /// Copies the attached target's twelve-word transform into an output block.
@@ -1664,8 +1669,9 @@ pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
     if index >= 0 && descriptor < 4 {
         call_f64x2_u32x4(
             0x800E_20A0,
-            read_f64(0x8042_CC88),
-            read_f64(0x8042_CC8C),
+            // observed: `lfs f1` / `lfs f2` (two f32s 4 bytes apart).
+            platform::read_f32(0x8042_CC88) as f64,
+            platform::read_f32(0x8042_CC8C) as f64,
             platform::read_u32(0x8042_A050),
             actor as u32,
             index as u32,

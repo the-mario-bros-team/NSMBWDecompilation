@@ -253,7 +253,7 @@ pub unsafe fn fn_80697dc0(this: usize, point: usize, offset: usize) -> u32 {
 /// high - the two descriptors, the counter reload and the `+0x394 + 0x28` /
 /// `+0x14` chain are literal.
 pub unsafe fn fn_80697f10(this: usize) {
-    if fn_80697d00(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x8069_7D00u32), || fn_80697d00(this)) == 0 {
         let counter = platform::read_u32(this + 0xD7C) as i32 - 1;
         platform::write_u32(this + 0xD7C, counter as u32);
         if counter < 0 {
@@ -552,7 +552,7 @@ pub unsafe fn fn_806990b0(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_806990b0(object)
+    platform::in_frame(crate::platform::rel(0x8069_90B0u32), || fn_806990b0(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

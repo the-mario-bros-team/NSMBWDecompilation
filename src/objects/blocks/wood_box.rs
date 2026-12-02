@@ -71,8 +71,8 @@ pub unsafe fn fn_80b299a0(this: usize) {
     write_f32(this + 0x704, read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
     let _ = call1(W137_FN_800955F0, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
-    fn_80b297a0(this);
-    fn_80b29450(this);
+    crate::platform::in_frame(crate::platform::rel(0x80B2_97A0u32), || fn_80b297a0(this));
+    crate::platform::in_frame(crate::platform::rel(0x80B2_9450u32), || fn_80b29450(this));
 }
 
 
@@ -416,7 +416,9 @@ pub unsafe fn fn_80b29450(this: usize) {
         return;
     }
 
-    let mut position = crate::platform::GuestLocal::new( [
+    // observed: `r1 + 0x40`, which reaches 0x80064610 (directly and through
+    // 0x80066740); it keeps the address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x40, [
         platform::read_u32(this + 0xAC),
         platform::read_u32(this + 0xB0),
         platform::read_u32(this + 0xB4),

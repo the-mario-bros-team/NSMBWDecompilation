@@ -353,7 +353,7 @@ pub unsafe fn fn_80ab6430(actor: usize) {
 /// from their slots (`+0x2C`, `+0x18`).
 pub unsafe fn fn_80ab6020(actor: usize) {
     write_f32(actor + 0x11C, read_f32(crate::platform::rel(DAT_80B2FD28)));
-    let owner = platform::read_u32(actor + 0x394) as usize;
+    let owner = actor + 0x394;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x2C) as usize;
     let target = call1(getter, owner as u32) as usize;
     let test = platform::read_u32(platform::read_u32(target) as usize + 0x18) as usize;
@@ -671,9 +671,11 @@ pub unsafe fn fn_80ab5bd0(actor: usize) {
         let tilt = platform::read_u16(actor + 0x552) as i16;
         // observed: (double)(float)(1/256 * tilt) is passed to 0x80237BD0.
         let curved =
-            call1_f64_ret_f32(FN_80237BD0, (read_f32(crate::platform::rel(DAT_80B2FD08)) * tilt as f32) as f64);
+            // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
+            call1_f64_ret_f32(FN_80237BD0, (read_f32(crate::platform::rel(DAT_80B2FD08)) * tilt as u16 as f32) as f64);
         platform::write_u16(actor + 0x552, tilt.wrapping_add(0x0C00) as u16);
-        let offset = (f64::from(timer as f32) * f64::from(curved)) as i32 as i16;
+        // observed: `fmuls` (rounded to single) before `fctiwz`.
+        let offset = (timer as f32 * curved) as i32 as i16;
         platform::write_u16(actor + 0x104, offset as u16);
     }
 }

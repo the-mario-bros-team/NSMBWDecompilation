@@ -52,7 +52,7 @@ pub unsafe fn fn_80afdca0(actor: usize) {
 /// `0x80AFD860` even though that body reads `param_1`.
 pub unsafe fn fn_80afdcf0(actor: usize) {
     fn_80afd860(actor);
-    fn_80afd880(actor);
+    platform::in_frame(crate::platform::rel(0x80AF_D880u32), || fn_80afd880(actor));
 }
 
 /// Updates the side/landing bytes from the roll sign and the scale rest value.
@@ -290,7 +290,7 @@ pub unsafe fn fn_80afe2c0(actor: usize) {
 /// (`docs/SPEC_WAVE140_ENEMIES.md` rank 5) has the two y arms swapped; the
 /// literal `fcmpo`/`bge` tests bank while `this.y >= target`.
 pub unsafe fn fn_80afdac0(this: usize) {
-    let player = w141_current_player();
+    let player = w141_current_player(this);
     let arrived = call3_f64_f64(
         W141_FN_8015F470,
         read_f32(player + 0xAC) as f64,
@@ -377,7 +377,7 @@ pub unsafe fn fn_80afdac0(this: usize) {
 /// are literal, but `0x80AFD170` is not translated here, so its delta is used as
 /// returned with the role taken from the specification.
 pub unsafe fn fn_80afd910(this: usize) {
-    let player = w141_current_player();
+    let player = w141_current_player(this);
     let delta = call1_ret_f32(crate::platform::rel(W141_FN_80AFD170), this as u32);
     // observed: `lfs f0,0xAC(r29)`: the x follows the player's x.
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(delta + read_f32(player + 0xAC));
@@ -740,7 +740,7 @@ pub unsafe fn fn_80afcc50(actor: usize) -> u32 {
     let sub = actor + 0x394;
     let sub_vtable = platform::read_u32(sub) as usize;
     call1(platform::read_u32(sub_vtable + 0x10) as usize, sub as u32);
-    fn_80afd210(actor);
+    platform::in_frame(crate::platform::rel(0x80AF_D210u32), || fn_80afd210(actor));
     let rest = platform::read_u32(crate::platform::rel(W119_DAT_80B317A8));
     if platform::read_i32(actor + 0x60C) < 1 {
         platform::write_u32(actor + 0x5E0, rest);
@@ -824,9 +824,9 @@ pub unsafe fn fn_80afcdd0(actor: usize) {
 /// inferred from the two matrix writers that follow it.
 pub unsafe fn fn_80afced0(actor: usize) {
     if platform::read_i32(actor + 0x5C4) == 0 || platform::read_i32(actor + 0x604) == 0 {
-        fn_80afcfa0(actor);
+        platform::in_frame(crate::platform::rel(0x80AF_CFA0u32), || fn_80afcfa0(actor));
     } else {
-        fn_80afd060(actor);
+        platform::in_frame(crate::platform::rel(0x80AF_D060u32), || fn_80afd060(actor));
     }
     let slot = platform::read_i32(actor + 0x5C4) as isize;
     let holder = (actor as isize + slot * 0x40 + 0x544) as usize;
@@ -1318,6 +1318,10 @@ pub unsafe fn fn_80afd860(actor: usize) {
 /// medium - the adds are literal; the export passes the player into
 /// `0x80AFA570` although its body ignores every argument but the output.
 pub unsafe fn fn_80afd880(actor: usize) {
+    // observed: `bl 0x80162590` first; its result goes to 0x80AFA570 in r4,
+    // which that body overwrites (`li r4,0`) without reading, so the Rust
+    // body keeps its one argument.
+    let _ = call1(0x8016_2590, actor as u32);
     let mut delta = crate::platform::GuestLocal::new( [0i16; 3]);
     fn_80afa570(delta.as_mut_ptr() as usize);
     platform::write_u16(
@@ -1397,7 +1401,7 @@ pub unsafe fn fn_80afedd0(this: usize) -> usize {
         return node;
     }
     node = platform::read_u32(node + 0x30) as usize;
-    fn_80afedd0(platform::read_u32(node + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80AF_EDD0u32), || fn_80afedd0(platform::read_u32(node + 0x30) as usize))
 }
 
 /// Compares the text after the last `:` on both sides and returns `1` on a

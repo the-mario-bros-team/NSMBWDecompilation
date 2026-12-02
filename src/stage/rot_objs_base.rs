@@ -186,9 +186,9 @@ pub unsafe fn fn_80062380(tag: u32) -> usize {
 /// caller [`fn_80062520`] tests that result for zero, which only makes sense
 /// with the pointer returned.
 pub unsafe fn fn_800623e0(tag: u32) -> usize {
-    let found = fn_80062320(tag);
+    let found = crate::platform::in_frame(0x8006_2320, || fn_80062320(tag));
     if found == 0 {
-        fn_80062380(tag)
+        crate::platform::in_frame(0x8006_2380, || fn_80062380(tag))
     } else {
         found
     }
@@ -275,7 +275,8 @@ pub unsafe fn fn_80062450(this: usize, source: usize) {
     platform::write_u16(this + 0x104, angle as u16);
 
     let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAB8_E);
-    let theta = angle as f32 * unit;
+    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
+    let theta = angle as u16 as f32 * unit;
     let cosine = call_f64_E(FN_COS_80237C40_E, theta as f64) as f32;
     let sine = call_f64_E(FN_SIN_80237BD0_E, theta as f64) as f32;
 
@@ -320,10 +321,10 @@ pub unsafe fn fn_80062450(this: usize, source: usize) {
 /// / `bcctr` idiom, i.e. [`call_interface_slot`] with the object at
 /// `this + 0x394`.
 pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
-    let source = fn_800623e0(tag);
+    let source = crate::platform::in_frame(0x8006_23E0, || fn_800623e0(tag));
     if source != 0 {
         fn_80062420(this, source);
-        fn_80062450(this, source);
+        crate::platform::in_frame(0x8006_2450, || fn_80062450(this, source));
         call_interface_slot(this + 0x394, 0x18, S_INTERFACE_ARG_80355D8C_E as u32);
     }
     source
@@ -358,7 +359,7 @@ pub unsafe fn fn_80062520(this: usize, tag: u32) -> usize {
 pub unsafe fn fn_800625a0(this: usize) -> usize {
     let source = platform::call1(FN_80162D00_E, platform::read_u32(this + 0x3D8)) as usize;
     if source != 0 {
-        fn_80062450(this, source);
+        crate::platform::in_frame(0x8006_2450, || fn_80062450(this, source));
     }
     source
 }
@@ -541,7 +542,7 @@ pub unsafe fn fn_80062d00(this: usize) -> usize {
         node = child;
         probe += 1;
     }
-    fn_80062d00(platform::read_u32(node + 0x30) as usize)
+    crate::platform::in_frame(0x8006_2D00, || fn_80062d00(platform::read_u32(node + 0x30) as usize))
 }
 
 // ---------------------------------------------------------------------------

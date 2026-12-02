@@ -443,7 +443,7 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
         platform::write_u32(scene + 0x54, 0xFF);
         platform::write_u32(crate::platform::rel(0x8083_2EB0), 0);
         platform::write_u8(scene + 0x6C, 0);
-        fn_807baf10();
+        crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || fn_807baf10());
         platform::write_u8(scene + 0x6D, 0);
     }
 
@@ -464,7 +464,7 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
 
     platform::write_u8(scene + 0xAFC, 0);
     platform::write_u8(0x8042_A259, call0_ret(0x800F_BDE0) as u8);
-    fn_807ba5d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x807B_A5D0u32), || fn_807ba5d0(this));
     abi_call1!(0x800E_4830, 1);
     let mut scratch = crate::platform::GuestLocal::<u32>::new( 0u32);
     abi_call1!(0x800E_4850, (scratch.as_mut_ptr() as *mut u32) as u32);
@@ -582,7 +582,7 @@ pub unsafe fn fn_807ba860(this: usize) {
 
     let mut index = 0u32;
     while index < 10 {
-        fn_807bac40(this, index);
+        crate::platform::in_frame(crate::platform::rel(0x807B_AC40u32), || fn_807bac40(this, index));
         index += 1;
     }
 }
@@ -740,7 +740,7 @@ pub unsafe fn fn_807ba920(this: usize) {
     for world in 0..9u32 {
         for character in 0..0x2Au32 {
             if abi_call1!(0x800F_9930, character) != 0
-                && fn_807bab20(this, world, character) != 0
+                && crate::platform::in_frame(crate::platform::rel(0x807B_AB20u32), || fn_807bab20(this, world, character)) != 0
             {
                 abi_call3!(0x8010_26D0, world, character, 1);
             }
@@ -755,7 +755,7 @@ pub unsafe fn fn_807ba920(this: usize) {
 
     for world in 0..9u32 {
         for character in 0..0x2Au32 {
-            fn_807baa30(this as u32, world, character, 0);
+            crate::platform::in_frame(crate::platform::rel(0x807B_AA30u32), || fn_807baa30(this as u32, world, character, 0));
         }
     }
 }
@@ -995,9 +995,9 @@ pub unsafe fn fn_807ba660(_unused: u32, index: u32) {
     );
 
     if index == 0 {
-        fn_807ba440(_unused, index);
+        crate::platform::in_frame(crate::platform::rel(0x807B_A440u32), || fn_807ba440(_unused, index));
     } else if index == 1 {
-        fn_807ba510(_unused, index);
+        crate::platform::in_frame(crate::platform::rel(0x807B_A510u32), || fn_807ba510(_unused, index));
     }
 }
 

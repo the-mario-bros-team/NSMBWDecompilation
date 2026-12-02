@@ -606,7 +606,7 @@ pub unsafe fn fn_806c7040(this: usize) -> usize {
         }
         owner = next;
     }
-    fn_806c7040(platform::read_u32(owner + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x806C_7040u32), || fn_806c7040(platform::read_u32(owner + 0x30) as usize))
 }
 
 /// Forwards both register arguments to the interface embedded at

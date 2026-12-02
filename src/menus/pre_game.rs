@@ -142,7 +142,7 @@ pub unsafe fn fn_80c4ff10(manager: usize) {
 
         let base = platform::read_f32(object_a + 0x4C);
         let mut offset = crate::platform::GuestLocal::new( [0f32; 3]);
-        platform::call1(0x802A_E3D0, offset.as_mut_ptr() as u32);
+        platform::call2(0x802A_E3D0, offset.as_mut_ptr() as u32, object_a as u32);
         let delta = (base - (offset[2] - offset[0]))
             * platform::read_f32(crate::platform::rel(0x80C5_9280));
 

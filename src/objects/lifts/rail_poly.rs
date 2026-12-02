@@ -124,7 +124,7 @@ pub unsafe fn fn_80aef130(this: usize) {
     if inside_x && inside_y {
         let mut next = platform::read_u32(this + 0x670)
             .wrapping_add(platform::read_u32(this + 0x66C));
-        if platform::read_u16(obj + 4) as u32 <= next {
+        if (platform::read_u16(obj + 4) as i32) <= next as i32 {
             // observed: unlike rank 2 there is no `+0x3E0` latch and no
             // `rec + 0xC` test; the `0x80B77790` payload belongs to variant 0.
             match (flags >> 16) & 3 {

@@ -174,8 +174,8 @@ pub unsafe fn fn_80c2c350() -> usize {
         platform::call5(
             0x802D_C9A0,
             (this + 0x638) as u32,
-            fn_80c0a250 as *const () as usize as u32,
-            fn_80c005b0 as *const () as usize as u32,
+            crate::platform::rel(0x80C0_A250usize) as u32,
+            crate::platform::rel(0x80C0_05B0usize) as u32,
             0x128,
             1,
         );
@@ -246,7 +246,7 @@ pub unsafe fn fn_80c2e290(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c2e290(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C2_E290u32), || fn_80c2e290(platform::read_u32(current + 0x30) as usize))
     }
 }
 

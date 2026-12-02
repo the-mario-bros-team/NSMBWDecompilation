@@ -103,7 +103,7 @@ pub unsafe fn fn_80041a00(this: usize) -> usize {
     if platform::call1(method, child as u32) != 0 {
         return node;
     }
-    fn_80041a00(child)
+    crate::platform::in_frame(0x8004_1A00, || fn_80041a00(child))
 }
 
 // ---------------------------------------------------------------------------

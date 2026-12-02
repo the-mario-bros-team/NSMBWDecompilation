@@ -182,7 +182,7 @@ pub unsafe fn fn_80c19f50(actor: usize) {
 /// `0x8023A0B0`, so the clip-name argument is missing from the evidence.
 pub unsafe fn fn_80c1a0d0(actor: usize) {
     if platform::read_u32(platform::read_u32(actor + 0x760) as usize + 4) != 0 {
-        let mut clip_word = crate::platform::GuestLocal::new( [platform::call1(0x8023_A0B0, (actor + 0x600) as u32)]);
+        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + 0x600) as u32, platform::read_u32(platform::read_u32(actor + 0x760) as usize + 4))]);
         platform::call4(
             0x8016_51F0,
             (actor + 0x644) as u32,
@@ -231,7 +231,7 @@ pub unsafe fn fn_80c1a0d0(actor: usize) {
 pub unsafe fn fn_80c1ad50(actor: usize) {
     let table = platform::read_u32(actor + 0x754) as usize;
     if platform::read_u32(table) != 0 {
-        let mut clip_word = crate::platform::GuestLocal::new( [platform::call1(0x8023_A0B0, (actor + 0x600) as u32)]);
+        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + 0x600) as u32, platform::read_u32(table))]);
         platform::call4(
             0x8016_51F0,
             (actor + 0x644) as u32,
@@ -287,7 +287,7 @@ pub unsafe fn fn_80c1ad50(actor: usize) {
 pub unsafe fn fn_80c1a330(actor: usize) {
     let table = platform::read_u32(actor + 0x760) as usize;
     if platform::read_u32(table + 0x0C) != 0 {
-        let mut clip_word = crate::platform::GuestLocal::new( [platform::call1(0x8023_A0B0, (actor + 0x600) as u32)]);
+        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + 0x600) as u32, platform::read_u32(table + 0x0C))]);
         platform::call4(
             0x8016_51F0,
             (actor + 0x644) as u32,
@@ -630,7 +630,7 @@ pub unsafe fn fn_80c191a0(actor: usize) {
         if target != 0 {
             let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);
             platform::call2(0x8006_CED0, buffer.as_mut_ptr() as u32, source);
-            vcall2(target as usize, 0x128, target, buffer.as_mut_ptr() as u32);
+            vcall2(target as usize + 0x60, 0x128, target, buffer.as_mut_ptr() as u32);
         }
     }
 }
@@ -799,7 +799,7 @@ pub unsafe fn fn_80c1c490(start: usize) -> usize {
         }
         object = child;
     }
-    fn_80c1c490(object)
+    platform::in_frame(crate::platform::rel(0x80C1_C490u32), || fn_80c1c490(object))
 }
 
 /// Compares the object's `:`-suffix name with a candidate string.

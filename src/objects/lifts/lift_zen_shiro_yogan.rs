@@ -406,7 +406,7 @@ pub unsafe fn fn_806e7080(this: usize) -> u32 {
     platform::write_f32(this + 0xD4, off_z);
     platform::write_f32(this + 0xD8, platform::read_f32(crate::platform::rel(0x807C_BD58))); // 0.0
 
-    fn_806e6f00(this);
+    crate::platform::in_frame(crate::platform::rel(0x806E_6F00u32), || fn_806e6f00(this));
 
     // 0x8007FA40(element, owner, f1..f4, cb1, cb2, cb3, 3, 0, 0).
     call_f32x4_u32x8(
@@ -429,7 +429,7 @@ pub unsafe fn fn_806e7080(this: usize) -> u32 {
     platform::write_u32(this + 0x4C8, crate::platform::rel(0x806E_6EA0));
     platform::write_u32(this + 0x544, 1);
     abi_call1!(0x8007_F900, this + 0x474);
-    fn_806e7010(this, flags);
+    crate::platform::in_frame(crate::platform::rel(0x806E_7010u32), || fn_806e7010(this, flags));
     fn_806e6fe0(this);
     1
 }

@@ -36,7 +36,7 @@ use crate::game::bases::*;
 /// medium - the loop, the table address and the state pointer are literal; the
 /// export prints [`fn_8068e8e0`] without its argument.
 pub unsafe fn fn_8068eb80(actor: usize) {
-    let target = fn_8068e8e0(actor);
+    let target = crate::platform::in_frame(crate::platform::rel(0x8068_E8E0u32), || fn_8068e8e0(actor));
     if target == 0 {
         return;
     }

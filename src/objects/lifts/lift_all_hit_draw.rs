@@ -39,7 +39,7 @@ pub unsafe fn fn_800be340(this: usize) {
         W88_INSTANCE_OPEN,
         this as u32,
         0xffff_ffff,
-        W88_DAT_80377C48 as u32,
+        platform::read_u32(W88_DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -210,7 +210,7 @@ pub unsafe fn fn_800be000(this: usize) {
     let mut y = (read_f32(W104_F_6910) * ((columns << 4) as f32)) as f64;
     if flags & 8 != 0 {
         y += read_f32(W104_F_6914) as f64;
-        fn_800bd7a0(x, y, this, 0, 0);
+        crate::platform::in_frame(0x800B_D7A0, || fn_800bd7a0(x, y, this, 0, 0));
         y -= read_f32(W104_F_6914) as f64;
     }
     let mut slot = u32::from(flags & 8 != 0);
@@ -228,13 +228,13 @@ pub unsafe fn fn_800be000(this: usize) {
     slot += 1;
     call2_f64_3u32(0x800B_D970, x, y, this as u32, slot, 2);
     if flags & 4 != 0 {
-        fn_800bd7a0(
+        crate::platform::in_frame(0x800B_D7A0, || fn_800bd7a0(
             x,
             y - read_f32(W104_F_6914) as f64,
             this,
             slot as i32 + 1,
             1,
-        );
+        ));
     }
 }
 

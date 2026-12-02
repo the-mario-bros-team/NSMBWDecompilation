@@ -190,7 +190,7 @@ pub unsafe fn fn_80014710(this: usize) -> f32 {
 /// multiply is `fmuls`.
 pub unsafe fn fn_80014750(this: usize) -> f32 {
     // observed 0x80014758: `bl 0x800147a0` with r3 = this.
-    let raw = fn_800147a0(this);
+    let raw = crate::platform::in_frame(0x8001_47A0, || fn_800147a0(this));
     // observed: `extsh` then `oris ...,0x8000`, the standard signed-int to
     // double bit pattern; the final scaling is single precision.
     let angle = raw as i16;

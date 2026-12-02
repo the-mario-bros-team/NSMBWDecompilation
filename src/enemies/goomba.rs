@@ -33,7 +33,7 @@ pub unsafe fn fn_80ab3ae0(this: usize) {
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
     if platform::read_u32(EN81_DAT_80429CA0) == 1 {
-        fn_80ab4510(this);
+        platform::in_frame(crate::platform::rel(0x80AB_4510u32), || fn_80ab4510(this));
     }
 }
 

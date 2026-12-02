@@ -49,7 +49,7 @@ pub unsafe fn fn_80a9c860(actor: usize) {
         call3_f64(crate::platform::rel(0x80A9_C690), 1.0, actor as u32, 0);
     }
 
-    if fn_80a9c520(actor, 0) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A9_C520u32), || fn_80a9c520(actor, 0)) == 0 {
         platform::write_u32(actor + 0x654, 0);
     } else {
         let timer = platform::read_u32(actor + 0x654);
@@ -217,11 +217,11 @@ pub unsafe fn fn_80a9cbd0(actor: usize) {
     } else {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(crate::platform::rel(0x80B2_F178))
     };
-    let clear = fn_80a9c7c0(
+    let clear = platform::in_frame(crate::platform::rel(0x80A9_C7C0u32), || fn_80a9c7c0(
         probe_x as f64,
         (read_f32(crate::platform::rel(0x80B2_F190)) + read_f32(actor + 0x630)) as f64,
         actor,
-    );
+    ));
 
     if clear == 0 {
         if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
@@ -536,7 +536,7 @@ pub unsafe fn fn_80a9d790(node: usize) -> usize {
         }
         current = owner;
     }
-    fn_80a9d790(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A9_D790u32), || fn_80a9d790(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied name.

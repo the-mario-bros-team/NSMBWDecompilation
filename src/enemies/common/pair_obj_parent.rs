@@ -32,8 +32,8 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - both masks, all three branches and the state words are literal.
 pub unsafe fn fn_80adb940(this: usize) {
-    let mask_high = platform::read_u32(W95_MASK_8042A07C);
-    let mask_low = platform::read_u32(W95_MASK_8042A078);
+    let mask_high = platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize + 4);
+    let mask_low = platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize);
     if platform::read_u32(this + 0x35C) & mask_high == 0
         && platform::read_u32(this + 0x358) & mask_low == 0
     {
@@ -91,8 +91,8 @@ pub unsafe fn fn_80adb940(this: usize) {
 /// high - both masks and the early-out condition are literal.
 pub unsafe fn fn_80adbb30(this: usize) {
     let carried = (platform::read_u32(this + 4) >> 0x15) & 1 != 0;
-    let touched = platform::read_u32(this + 0x35C) & platform::read_u32(W95_MASK_8042A07C) != 0
-        || platform::read_u32(this + 0x358) & platform::read_u32(W95_MASK_8042A078) != 0;
+    let touched = platform::read_u32(this + 0x35C) & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize + 4) != 0
+        || platform::read_u32(this + 0x358) & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize) != 0;
     if carried && touched {
         return;
     }

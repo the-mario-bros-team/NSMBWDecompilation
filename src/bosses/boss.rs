@@ -88,7 +88,7 @@ pub unsafe fn fn_8009aaa0(this: usize) -> usize {
         }
         node = parent;
     }
-    fn_8009aaa0(read_u32(node + 0x30) as usize)
+    platform::in_frame(0x8009_AAA0u32, || fn_8009aaa0(read_u32(node + 0x30) as usize))
 }
 
 // ---------------------------------------------------------------------------
@@ -292,7 +292,7 @@ pub unsafe fn fn_80098700(this: usize) {
         0x8016_A960,
         (this + 0x524) as u32,
         0xFFFF_FFFF,
-        W84_DAT_80377C48 as u32,
+        platform::read_u32(W84_DAT_80377C48 as usize),
         0,
         0x20,
         0,
@@ -336,7 +336,7 @@ pub unsafe fn fn_80098700(this: usize) {
 /// base-update receiver is printed without arguments but is restored from the
 /// callee's own signature.
 pub unsafe fn fn_80098830(this: usize) -> u32 {
-    if fn_80095240(this) == 0 {
+    if platform::in_frame(0x8009_5240u32, || fn_80095240(this)) == 0 {
         return 0;
     }
     if (crate::game::layouts::DEnBoss::at(this as usize).unk_540() as i32) > 0 {
@@ -404,7 +404,8 @@ pub unsafe fn fn_80098ad0(this: usize) -> u32 {
         object as u32,
         W84_DESC_803576B4 as u32,
     ) as i32;
-    if tag <= 0 {
+    // `neg`/`or`/`rlwinm. 1,31,31` is `tag != 0`; only a zero goes on to the ground probe.
+    if tag != 0 {
         return 0;
     }
     platform::call1(0x8007_0CB0, (this + 0x1EC) as u32)
@@ -451,7 +452,7 @@ pub unsafe fn fn_80098d90(this: usize, other: usize) {
         let amount = platform::call1(read_u32(source_vtable + 0x20) as usize, source as u32) as i32;
         let before = read_i32(source + 4);
         write_u32(source + 4, before.wrapping_sub(amount) as u32);
-        if before - amount > 0 {
+        if before.wrapping_sub(amount) > 0 {
             platform::call2(
                 read_u32(source_vtable + 0x3C) as usize,
                 source as u32,
@@ -475,7 +476,8 @@ pub unsafe fn fn_80098d90(this: usize, other: usize) {
         let handle = read_u32(W84_G_SOUND_MANAGER);
         let other_vtable = read_u32(other + 0x60) as usize;
         let name = platform::call1(read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
-        platform::call2(0x8005_CB60, handle, read_u8(name) as u32);
+        // `lbz` then `extsb r4`: the byte goes signed.
+        platform::call2(0x8005_CB60, handle, read_u8(name) as i8 as i32 as u32);
         platform::call2(read_u32(vtable + 0x2F8) as usize, this as u32, other as u32);
         platform::call1(read_u32(vtable + 0x330) as usize, this as u32);
     } else {
@@ -796,15 +798,17 @@ pub unsafe fn fn_80098900(this: usize, mode: u32) {
                                 out.as_mut_ptr() as u32,
                             );
                             let offset = crate::game::layouts::DEnBoss::at(this as usize).unk_5ac() as i32;
+                            // `lwz r0,0x1C(r1)` with the record at `r1+0x10`: its
+                            // fourth word, added as a full word (`add r4,r0,r4`).
                             let layer = if offset < 0 {
-                                (out[0] as i32).wrapping_add(offset) as u8
+                                out[3].wrapping_add(offset as u32)
                             } else {
-                                out[0] as u8
+                                out[3]
                             };
                             platform::call2(
                                 W113_CALL_80267390,
                                 object as u32,
-                                layer as u32,
+                                layer,
                             );
                         }
                         if mask & 2 != 0 {

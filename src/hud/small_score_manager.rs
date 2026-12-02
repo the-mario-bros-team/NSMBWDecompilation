@@ -126,11 +126,13 @@ pub unsafe fn fn_8010ca90(this: usize, free_base: i32) -> usize {
 /// # Confidence
 /// medium - the stores and the wrap are literal; the two floats are inferred
 /// to be fade values.
-pub unsafe fn fn_8010cef0(this: usize) {
+pub unsafe fn fn_8010cef0(this: usize, position: u32, score: u32, player: u32) {
     let index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a10() as usize;
     let record = this + index * 0x224;
-    platform::call1(W92_FUN_80015CE0, (record + 0x148) as u32);
-    let value = if call0_u32(W92_FUN_801DD1D0) == 0 {
+    // observed: `r4..r6` pass straight through to 0x80015CE0.
+    platform::call4(W92_FUN_80015CE0, (record + 0x148) as u32, position, score, player);
+    // observed: `rlwinm. r0,r3,0,24,31` tests the low byte only.
+    let value = if call0_u32(W92_FUN_801DD1D0) & 0xFF == 0 {
         platform::read_f32(W92_R2_5D40_0_8)
     } else {
         platform::read_f32(W92_R2_5D3C_1_0)
@@ -167,7 +169,7 @@ pub unsafe fn fn_8010cef0(this: usize) {
 /// # Confidence
 /// medium - the scan, stores and constants are literal; the fade role is
 /// inferred from the neighbouring [`fn_8010cef0`].
-pub unsafe fn fn_8010cfa0(this: usize) {
+pub unsafe fn fn_8010cfa0(this: usize, position: u32, score: u32, player: u32) {
     let mut index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a14() as usize;
     let record = loop {
         if index > 3 {
@@ -180,9 +182,11 @@ pub unsafe fn fn_8010cfa0(this: usize) {
         index += 1;
         crate::game::layouts::DSmallScoreManager::at(this as usize).set_unk_4a14(index as u32);
     };
-    platform::call1(W92_FUN_80015CE0, (record + 0x4180) as u32);
+    // observed: `r4..r6` pass straight through to 0x80015CE0.
+    platform::call4(W92_FUN_80015CE0, (record + 0x4180) as u32, position, score, player);
     platform::write_u8(record + 0x439C, 1);
-    let value = if call0_u32(W92_FUN_801DD1D0) == 0 {
+    // observed: `rlwinm. r0,r3,0,24,31` tests the low byte only.
+    let value = if call0_u32(W92_FUN_801DD1D0) & 0xFF == 0 {
         platform::read_f32(W92_R2_5D40_0_8)
     } else {
         platform::read_f32(W92_R2_5D38_1_1)

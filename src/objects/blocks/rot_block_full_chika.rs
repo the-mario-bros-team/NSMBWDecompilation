@@ -130,7 +130,7 @@ pub unsafe fn fn_8072cc60(this: usize) -> u32 {
         variant = 2;
     }
 
-    fn_8072cab0(this, variant as usize);
+    crate::platform::in_frame(crate::platform::rel(0x8072_CAB0u32), || fn_8072cab0(this, variant as usize));
     call_f32x2_u32(
         0x8006_20F0,
         platform::read_f32(crate::platform::rel(0x807C_D510) + variant as usize * 8),

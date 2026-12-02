@@ -680,8 +680,9 @@ pub unsafe fn fn_80069c50() {
 /// free test are literal; the dead branches are noted in prose.
 pub unsafe fn fn_80069cf0(object: usize, flag: i32) -> usize {
     if object != 0 {
+        // observed 0x80069D30: `bl 0x802DCA98` (__destroy_arr), not the constructor.
         platform::call4(
-            W92_TIMER_REGISTER_802DC9A0,
+            0x802D_CA98,
             (object + 0x64) as u32,
             W213B_FN_80069A00 as u32,
             0x14,
@@ -1413,14 +1414,15 @@ pub unsafe fn fn_8006a5e0(a: u32, b: u32) {
 /// # Confidence
 /// medium - the branch and the `(b != 0)` reduction are literal; `0x2EE` and
 /// state `5` are unnamed magic states.
-pub unsafe fn fn_8006a620(state: u32) {
+pub unsafe fn fn_8006a620(state: u32, mode: u32) {
     if state == 0x2EE {
         return;
     }
 
-    let id = call0_u32(FN_80069610_D);
+    // observed: `r3` (the scene) and `r4` pass straight through to 0x80069610.
+    let id = crate::platform::call2(FN_80069610_D, state, mode);
     if id != 0 {
-        fn_8006a6a0(id);
+        crate::platform::in_frame(0x8006_A6A0, || fn_8006a6a0(id));
     }
 
     if platform::read_u16(DAT_80427934_D) == 5 && state == 5 {

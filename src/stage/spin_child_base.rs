@@ -250,7 +250,7 @@ pub unsafe fn fn_80063900(this: usize) -> usize {
 /// `+0x18` context slot are literal; `// unknown:` the contents of
 /// `0x80355E10` (BSS) are not decoded here.
 pub unsafe fn fn_80063960(this: usize, tag: u32) -> usize {
-    let anchor = fn_80063820(tag);
+    let anchor = crate::platform::in_frame(0x8006_3820, || fn_80063820(tag));
     if anchor != 0 {
         fn_80063880(this, anchor);
         fn_80063890(this, anchor);
@@ -300,7 +300,7 @@ pub unsafe fn fn_80063ac0(this: usize) -> u32 {
         return 1;
     }
 
-    if platform::read_u32(this + 0x3D0) == 0 || fn_80063900(this) != 0 {
+    if platform::read_u32(this + 0x3D0) == 0 || crate::platform::in_frame(0x8006_3900, || fn_80063900(this)) != 0 {
         call_interface_slot0(this + W211A_MODEL_CONTEXT, 0x10);
         w211a_class_slot(this, 0xE8);
     } else {

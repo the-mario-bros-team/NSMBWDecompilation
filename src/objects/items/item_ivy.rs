@@ -91,7 +91,7 @@ pub unsafe fn fn_80a8b3f0(actor: usize) {
 
     fn_80a8b300(actor);
     if platform::read_u32(actor + 0x6F8) == 0 {
-        if fn_80a8b230(actor) == 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x80A8_B230u32), || fn_80a8b230(actor)) == 0 {
             platform::write_u32(actor + 0x6F4, 0);
         } else if platform::read_u32(actor + 0x6F4) == 0 {
             switch_state(actor, crate::platform::rel(DESC_80B73C38));
@@ -125,9 +125,11 @@ pub unsafe fn fn_80a8b3f0(actor: usize) {
 /// `FUN_80a8b300()` without the actor, which `r3` still carries.
 pub unsafe fn fn_80a8b4d0(actor: usize) {
     fn_80a8b300(actor);
-    call1(FN_80168080, (actor + 0x58C) as u32);
+    // observed: the frame 0x80168080 returns is still in f1 for the
+    // float-to-unsigned conversion 0x802DCC4C.
+    let frame = call1_ret_f32(FN_80168080, (actor + 0x58C) as u32);
 
-    let ticks = call0_ret_u32(FN_802DCC4C);
+    let ticks = crate::platform::guest_fn!(FN_802DCC4C, fn(f32) -> u32)(frame);
     if (ticks & 0xF) != 0 {
         let animation_vtable = platform::read_u32(actor + 0x54C) as usize;
         call1(
@@ -277,7 +279,7 @@ pub unsafe fn fn_80a8aa90(actor: usize) -> u32 {
     platform::write_u16(actor + 0x100, 0);
     platform::write_u16(actor + 0x102, 0);
     platform::write_u16(actor + 0x104, 0);
-    fn_80a8ae30(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_AE30u32), || fn_80a8ae30(actor));
 
     // Seven words of probe scratch: words 0..3 are the near vector, words 4..6
     // a trailing zero used by the original stack layout.
@@ -289,12 +291,12 @@ pub unsafe fn fn_80a8aa90(actor: usize) -> u32 {
             platform::write_u16(actor + 0x104, 0x8000);
         }
         probe[1] = platform::read_u32(crate::platform::rel(DAT_80B2E74C));
-        fn_80a8acf0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || fn_80a8acf0(actor));
         switch_state(actor, crate::platform::rel(DESC_80B73BF8));
     } else {
         platform::write_u8(actor + 0x38E, platform::read_u8(actor + 0x38E) & 0xF7);
         switch_state(actor, crate::platform::rel(DESC_80B73C78));
-        fn_80a8acf0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || fn_80a8acf0(actor));
         probe[1] = (read_f32(actor + 0x6DC) - read_f32(actor + 0xB0)).to_bits();
     }
     probe[0] = platform::read_u32(crate::platform::rel(DAT_80B2E750));
@@ -706,14 +708,14 @@ pub unsafe fn fn_80a8b230(actor: usize) -> u32 {
     }
 
     let probe = if platform::read_u32(actor + 0x6EC) == 3 {
-        fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E758)) as f64, actor)
+        crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E758)) as f64, actor))
     } else {
-        fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E75C)) as f64, actor)
+        crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E75C)) as f64, actor))
     };
     if probe != 0 {
         platform::write_u32(actor + 0x6F0, 1);
     }
-    fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E74C)) as f64, actor)
+    crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E74C)) as f64, actor))
 }
 
 /// Steps the animation rate `+0x6E4` toward `0.0` or `1.0` by `0.1`.

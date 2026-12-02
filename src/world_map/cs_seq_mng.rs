@@ -70,8 +70,8 @@ pub unsafe fn fn_807a7030(actor: usize) -> usize {
 /// medium - both guards and the two calls are literal; the meaning of the two
 /// global bytes is `// unknown:`.
 pub unsafe fn fn_807a7a20(actor: usize) {
-    if platform::read_u8(crate::platform::rel(0x8083_4470) + 0x53E) == 0
-        && platform::read_u8(crate::platform::rel(0x8083_4470) + 0x53F) == 0
+    if platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x53E) == 0
+        && platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x53F) == 0
     {
         abi_call1!(crate::platform::rel(0x8078_E690), platform::read_u32(actor + 0x1CC));
         // unknown: 0x807A7550 is the one-instruction setter that writes 0 to
@@ -257,7 +257,7 @@ pub unsafe fn fn_807a78c0(owner: usize) {
 pub unsafe fn fn_807a7cf0(owner: usize) {
     // observed: FUN_807a7e60() is printed without arguments; r3 still holds
     // the owner.
-    fn_807a7e60(owner);
+    crate::platform::in_frame(crate::platform::rel(0x807A_7E60u32), || fn_807a7e60(owner));
     platform::write_u32(owner + 0x154, 6);
 }
 
@@ -373,7 +373,7 @@ pub unsafe fn fn_807a7e60(owner: usize) {
     platform::write_u32(owner + 0x158, 0);
     platform::write_u32(owner + 0x15C, 0);
     platform::write_u8(owner + 0x164, 1);
-    fn_807a7df0(owner);
+    crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || fn_807a7df0(owner));
     platform::write_u8(owner + 0x165, 1);
 }
 
@@ -406,7 +406,7 @@ pub unsafe fn fn_807a7eb0(owner: usize) {
         platform::write_u8(owner + 0x164, 0);
     } else {
         let _ = platform::call1(0x8010_15E0, owner as u32);
-        fn_807a7df0(owner);
+        crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || fn_807a7df0(owner));
         platform::write_u8(owner + 0x164, 1);
         platform::write_u32(owner + 0x15C, platform::read_u32(owner + 0x158));
     }
@@ -440,7 +440,7 @@ pub unsafe fn fn_807a7f10(owner: usize) {
     let event = platform::call1(0x8010_15E0, owner as u32) as i32;
     if event == 5 {
         fn_807a7550(owner);
-    } else if event != 0x27 && fn_807a7d70() != 0 {
+    } else if event != 0x27 && crate::platform::in_frame(crate::platform::rel(0x807A_7D70u32), || fn_807a7d70()) != 0 {
         platform::write_i32(owner + 0x158, platform::read_i32(owner + 0x158) + 1);
     }
 }
@@ -730,7 +730,7 @@ pub unsafe fn fn_807a8110() {
     let object = abi_call1!(0x8016_28C0, 0x29C) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
-        let _ = fn_807a8140(object);
+        let _ = crate::platform::in_frame(crate::platform::rel(0x807A_8140u32), || fn_807a8140(object));
     }
 }
 

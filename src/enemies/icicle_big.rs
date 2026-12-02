@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 /// high - the two branches and the descriptor address are literal.
 pub unsafe fn fn_80a12420(actor: usize) {
     if platform::read_u32(actor + 0x918) == 0 {
-        fn_80a122f0(actor, platform::read_u32(actor + 0x9A4));
+        platform::in_frame(crate::platform::rel(0x80A1_22F0u32), || fn_80a122f0(actor, platform::read_u32(actor + 0x9A4)));
         return;
     }
 
@@ -39,9 +39,9 @@ pub unsafe fn fn_80a12420(actor: usize) {
     }
 
     let ready = if platform::read_u32(actor + 0x9AC) == 0 {
-        fn_80a12120(actor) != 0
+        platform::in_frame(crate::platform::rel(0x80A1_2120u32), || fn_80a12120(actor)) != 0
     } else {
-        fn_80a12240(actor) != 0
+        platform::in_frame(crate::platform::rel(0x80A1_2240u32), || fn_80a12240(actor)) != 0
     };
     if ready {
         switch_state(actor, crate::platform::rel(0x80B6_EFD8));
@@ -271,7 +271,7 @@ pub unsafe fn fn_80a12820(actor: usize) {
     platform::write_u32(actor + 0x9CC, 0);
     platform::write_u32(actor + 0x9D0, 0);
 
-    fn_80a12070(actor, 1);
+    platform::in_frame(crate::platform::rel(0x80A1_2070u32), || fn_80a12070(actor, 1));
 }
 
 /// Main per-frame handler of the falling big-icicle actor: landing check,
@@ -664,7 +664,7 @@ pub unsafe fn fn_80a11cb0(actor: usize, info: usize) {
 /// # Confidence
 /// high - the one forwarding call and the constant return are literal.
 pub unsafe fn fn_80a11e20(actor: usize, _unused: u32, info: usize) -> u32 {
-    fn_80a11cb0(actor, info);
+    platform::in_frame(crate::platform::rel(0x80A1_1CB0u32), || fn_80a11cb0(actor, info));
     1
 }
 
@@ -944,7 +944,7 @@ pub unsafe fn fn_80a12200() -> u32 {
 /// medium - the comparison and the scale are explicit; the timer role and the
 /// target's `+0x7A0` field are inferred.
 pub unsafe fn fn_80a12240(actor: usize) -> u32 {
-    let target = fn_80a12200();
+    let target = platform::in_frame(crate::platform::rel(0x80A1_2200u32), || fn_80a12200());
     if target != 0 {
         let target_x = read_f32(target as usize + 0x7A0);
         let delta = (target_x - read_f32(actor + 0xAC)).abs();

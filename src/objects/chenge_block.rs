@@ -71,8 +71,9 @@ pub unsafe fn fn_80673da0() -> usize {
 /// medium - the two branches are literal mirrors; the input-mask semantics and
 /// the `0x80673F50` prototype are inferred.
 pub unsafe fn fn_806741e0(this: usize) {
-    let first = platform::read_u32(this + 0x358) & platform::read_u32(0x8042_A078);
-    let second = platform::read_u32(this + 0x35C) & platform::read_u32(0x8042_A07C);
+    let masks = platform::read_u32(0x8042_A078) as usize;
+    let first = platform::read_u32(this + 0x358) & platform::read_u32(masks);
+    let second = platform::read_u32(this + 0x35C) & platform::read_u32(masks + 4);
     let changed = second != platform::read_u32(this + 0x39C)
         || first != platform::read_u32(this + 0x398);
 

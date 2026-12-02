@@ -170,10 +170,10 @@ pub unsafe fn fn_800b6e50(scale: f64, this: usize) {
         ((read_u16(source + 0x102) as i16) >> 1) as u16,
         read_u16(source + 0x104),
     ]);
-    fn_800b6830(
+    platform::in_frame(0x800B_6830u32, || fn_800b6830(
         scale,
         this,
         position.as_mut_ptr() as usize,
         angles.as_mut_ptr() as usize,
-    );
+    ));
 }

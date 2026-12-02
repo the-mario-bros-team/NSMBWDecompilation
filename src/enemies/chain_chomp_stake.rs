@@ -46,8 +46,8 @@ pub unsafe fn fn_80b20550(actor: usize) {
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= target {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(target);
         if platform::read_i32(actor + 0x568) < 1 {
-            fn_80b20450(actor);
-            fn_80b204a0(actor);
+            platform::in_frame(crate::platform::rel(0x80B2_0450u32), || fn_80b20450(actor));
+            platform::in_frame(crate::platform::rel(0x80B2_04A0u32), || fn_80b204a0(actor));
             call2(FN_80064D10, actor as u32, 1);
         } else {
             switch_state(actor, crate::platform::rel(W79_DESC_80B794B8));
@@ -449,8 +449,10 @@ pub unsafe fn fn_80b1ff30(this: usize) {
         crate::platform::rel(W96_MODEL_WANWAN) as u32,
     );
     platform::write_u32(this + 0x540, model);
+    // observed: both lookups are `bl 0x80239E30` (the model lookup), not
+    // 0x8023A0B0.
     let joint = crate::platform::GuestLocal::new( [call2(
-        W96_FN_8023A0B0,
+        0x8023_9E30,
         (this + 0x540) as u32,
         crate::platform::rel(W96_JOINT_WANWAN_KUI) as u32,
     )]);
@@ -465,7 +467,7 @@ pub unsafe fn fn_80b1ff30(this: usize) {
     );
     call1(W96_FN_80064BD0, (this + 0x544) as u32);
     let ring = crate::platform::GuestLocal::new( [call2(
-        W96_FN_8023A0B0,
+        0x8023_9E30,
         (this + 0x540) as u32,
         crate::platform::rel(W96_JOINT_WANWAN_CHAIN) as u32,
     )]);
@@ -511,7 +513,7 @@ pub unsafe fn fn_80b1ff30(this: usize) {
 /// the export does not bound.
 pub unsafe fn fn_80b20010(this: usize) {
     let index = call2(FN_80096240, this as u32, (this + 0xAC) as u32) as i32;
-    let mut record = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut record = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     record[0] = read_f32(this + 0xAC)
         + read_f32(crate::platform::rel(0x80B3_2760usize).wrapping_add((index as isize * 4) as usize));
     record[1] = (read_f32(this + 0xB0) as f64 + read_f32(crate::platform::rel(0x80B3_2768)) as f64) as f32;

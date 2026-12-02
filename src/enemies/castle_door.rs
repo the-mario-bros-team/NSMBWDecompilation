@@ -224,7 +224,7 @@ pub unsafe fn fn_80a31db0(this: usize) {
 /// the export prints the first call without arguments, so the `+0x394` object
 /// is passed as its receiver.
 pub unsafe fn fn_80a31e00(this: usize) -> u32 {
-    let object = platform::read_u32(this + 0x394) as usize;
+    let object = this + 0x394;
     let vtable = platform::read_u32(object) as usize;
     let resolve = platform::read_u32(vtable + 0x28) as usize;
     let inner = call1(resolve, object as u32) as usize;

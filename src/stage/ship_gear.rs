@@ -336,7 +336,7 @@ pub unsafe fn fn_80734950() -> usize {
 /// gives the `+0x524 + i*4` stride.
 pub unsafe fn fn_80734b00(this: usize) -> u32 {
     vmethod0(this + 0x394, 0x10);
-    fn_80734e30(this);
+    crate::platform::in_frame(crate::platform::rel(0x8073_4E30u32), || fn_80734e30(this));
 
     if platform::read_u8(this + 0x348) == 0 {
         let angle = platform::read_u16(this + 0x104) as i16 as i32

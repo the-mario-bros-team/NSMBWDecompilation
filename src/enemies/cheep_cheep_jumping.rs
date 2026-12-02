@@ -32,7 +32,7 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80a990f0(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
-    fn_80a98ea0(actor, 0);
+    platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 0));
 }
 
 /// `Swim` step: clamps the fall, turns toward zero, ages the state timer.
@@ -143,7 +143,7 @@ pub unsafe fn fn_80a99460(actor: usize) {
     call1(FN_8006CE70, actor as u32);
     call1(FN_800955F0, actor as u32);
 
-    if fn_80a98ea0(actor, 1) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 1)) == 0 {
         if read_f32(actor + 0xEC) == read_f32(actor + 0x118) {
             write_f32(actor + 0x118, read_f32(crate::platform::rel(DAT_80B2EF84)));
         }
@@ -297,7 +297,7 @@ pub unsafe fn fn_80a996d0(actor: usize) {
             platform::write_u8(actor + 0x601, 1);
         }
     } else {
-        fn_80a98ea0(actor, 0);
+        platform::in_frame(crate::platform::rel(0x80A9_8EA0u32), || fn_80a98ea0(actor, 0));
     }
 
     let holder_vtable = platform::read_u32(actor + 0x544) as usize;
@@ -1019,7 +1019,7 @@ pub unsafe fn fn_80a9a600(node: usize) -> usize {
         }
         current = owner;
     }
-    fn_80a9a600(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A9_A600u32), || fn_80a9a600(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_80a98950(actor: usize, contact: usize, event: usize) -> u32 {
     );
 
     platform::write_u8(actor + 0x600, 1);
-    fn_80a98780(actor, attacker);
+    platform::in_frame(crate::platform::rel(0x80A9_8780u32), || fn_80a98780(actor, attacker));
     1
 }
 

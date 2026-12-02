@@ -41,12 +41,14 @@ use crate::game::stage::*;
 /// medium - the calls are literal, but the first `0x802B9170` argument and the
 /// dropped `0x800B5930` argument are recovered from the single-translation
 /// pattern (lock with 0, unlock with the saved state, constructor on `r3`).
-pub unsafe fn fn_800b58e0() {
-    let saved = platform::call1(0x802B_9170, 0);
+pub unsafe fn fn_800b58e0(heap: u32) {
+    // observed: `bl 0x8016E4F0` (a `b 0x802B9170` thunk) with `r3` (the heap)
+    // passed straight through.
+    let saved = platform::call1(0x802B_9170, heap);
     let object = platform::call1(W71_ALLOC_SMALL, 0x14);
     if object != 0 {
         // inferred: the export prints `FUN_800b5930()` without its receiver.
-        fn_800b5930(object as usize);
+        crate::platform::in_frame(0x800B_5930, || fn_800b5930(object as usize));
     }
     platform::call1(0x802B_9170, saved);
 }
@@ -92,7 +94,7 @@ pub unsafe fn fn_800b5930(this: usize) -> usize {
         let child = platform::call1(W71_ALLOC_SMALL, 0x94);
         let mut value = 0u32;
         if child != 0 {
-            value = fn_800b5b00(child as usize, index) as u32;
+            value = crate::platform::in_frame(0x800B_5B00, || fn_800b5b00(child as usize, index)) as u32;
         }
         index += 1;
         slot += 4;

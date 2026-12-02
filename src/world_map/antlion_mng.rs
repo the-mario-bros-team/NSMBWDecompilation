@@ -158,10 +158,10 @@ pub unsafe fn fn_8075c070(this: usize) -> u32 {
             platform::write_u32(this + 0x1A4, 3);
         }
     } else if state == 3 {
-        fn_8075be90(this, 0, 1);
+        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || fn_8075be90(this, 0, 1));
         platform::write_u32(this + 0x1A4, 4);
     } else if state == 4 {
-        fn_8075be90(this, 0, 1);
+        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || fn_8075be90(this, 0, 1));
         platform::write_u32(this + 0x1A4, 5);
         platform::write_u32(this + 0x1AC, 0x14);
     } else if state == 5 {
@@ -233,13 +233,13 @@ pub unsafe fn fn_8075bd20(this: usize) {
         let mut found = crate::platform::GuestLocal::new( [0u32; 2]);
         // unknown: 0x8075BB60 fills up to two ids of one class and returns 1
         // when it found the requested count.
-        if fn_8075bb60(
+        if crate::platform::in_frame(crate::platform::rel(0x8075_BB60u32), || fn_8075bb60(
             this,
             found.as_mut_ptr() as usize,
             2u32,
             ids[pass],
             platform::read_u8(crate::platform::rel(0x8081_4560)) as u32,
-        ) == 0
+        )) == 0
         {
             continue;
         }
@@ -255,12 +255,13 @@ pub unsafe fn fn_8075bd20(this: usize) {
             }
             // unknown: 0x800F56B0 resolves the current element of the actor
             // table; its `+3` byte is a decimal digit.
-            let entry = abi_call1!(0x800F_56B0, scene + platform::read_u32(scene + 0x338C) as usize * 0x16518 + 0x3394);
+            // observed: r4 = the slot's id (`lwz r4,0(r26)`), the element index.
+            let entry = abi_call2!(0x800F_56B0, scene + platform::read_u32(scene + 0x338C) as usize * 0x16518 + 0x3394, id);
             let digit = platform::read_u8(entry as usize + 3) as i8;
 
-            // unknown: 0x800BBDD0 writes one id into the name/count cache.
+            // observed: `bl 0x800BBBD0` (dInfo_c::SetMapEnemyInfo).
             abi_call5!(
-                0x800B_BDD0,
+                0x800B_BBD0,
                 names,
                 platform::read_u32(scene + 0x3388),
                 (slot + pass * 2) as u32,
@@ -603,7 +604,7 @@ pub unsafe fn fn_8075be90(_this: usize, first: u32, second: u32) {
             );
             if record[1] as i32 >= 0 {
                 let index = platform::read_u32(scene + 0x338C) as usize;
-                let part = abi_call1!(0x800F_56B0, scene + index * 0x16518 + 0x3394);
+                let part = abi_call2!(0x800F_56B0, scene + index * 0x16518 + 0x3394, record[1]);
                 let character = (platform::read_u8(part as usize + 3) as i8 as i32) - 0x30;
                 abi_call4!(
                     0x800E_F570,

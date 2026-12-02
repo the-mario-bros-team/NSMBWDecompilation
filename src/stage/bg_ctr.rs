@@ -373,8 +373,10 @@ pub unsafe fn stage_circle_wrap(this: usize, position: usize) {
     let radius = call1_f64(0x802B_E470, (dx * dx + dy * dy) as f64);
     let atan = call2_f64_i16(0x8023_7ED0, dy as f64, dx as f64);
     let angle = stored_angle.wrapping_add(atan);
+    // observed: `sth` then `psq_l ...,1,3`: GQR3 reads the halfword back
+    // unsigned.
     let radians =
-        (read_f32(W23_F_ANGLE_SCALE) as f64 * angle as f64) as f32 as f64;
+        (read_f32(W23_F_ANGLE_SCALE) as f64 * angle as u16 as f64) as f32 as f64;
     // observed: the original evaluates sin/cos twice; the first pair's results
     // are discarded but the calls remain in the body.
     call1_f64(0x8023_7C40, radians);
@@ -1234,14 +1236,14 @@ pub unsafe fn fn_8007fa40(
         mask as u8,
         group as u8,
     );
-    fn_8007fbf0(
+    crate::platform::in_frame(0x8007_FBF0, || fn_8007fbf0(
         x0 as f32,
         y0 as f32,
         x1 as f32,
         y1 as f32,
         layer as usize,
         scale as usize,
-    );
+    ));
     write_u32(layer as usize + 200, 0);
-    fn_8007fda0(layer as usize);
+    crate::platform::in_frame(0x8007_FDA0, || fn_8007fda0(layer as usize));
 }

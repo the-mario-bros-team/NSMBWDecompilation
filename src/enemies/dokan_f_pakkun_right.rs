@@ -69,10 +69,10 @@ pub unsafe fn fn_80a4e400() -> usize {
 /// high - the call, the point and the `^ 1` are literal, and the helper's role is
 /// now read from its own translated body.
 pub unsafe fn fn_80a4ea00(this: usize) -> u32 {
-    u32::from(crate::game::stage::fn_800962a0(
+    u32::from(platform::in_frame(0x8009_62A0u32, || crate::game::stage::fn_800962a0(
         this as u32,
         this + 0xAC,
-    )) ^ 1
+    ))) ^ 1
 }
 
 /// Deleting destructor of the third state skeleton of this run.
@@ -141,7 +141,7 @@ pub unsafe fn fn_80a4ed80(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    fn_80a4ed80(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A4_ED80u32), || fn_80a4ed80(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Third copy of the `:`-suffix name predicate.

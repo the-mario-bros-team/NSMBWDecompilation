@@ -442,5 +442,5 @@ pub unsafe fn fn_800cddb0(
     padding: i32,
 ) {
     fn_800cdc70(value, text, max_digits, digits, padding);
-    fn_800cddf0(text);
+    crate::platform::in_frame(0x800C_DDF0, || fn_800cddf0(text));
 }

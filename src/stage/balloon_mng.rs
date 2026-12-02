@@ -95,7 +95,7 @@ pub unsafe fn fn_8006c120(this: usize) -> u32 {
     while index < 5 {
         let slot = this + 4 + index * 4;
         let id = platform::read_u32(slot);
-        if id != 0 && crate::resource::registry::fn_80162d00(id) == 0 {
+        if id != 0 && crate::platform::in_frame(0x8016_2D00, || crate::resource::registry::fn_80162d00(id)) == 0 {
             platform::write_u32(slot, 0);
         }
         if platform::read_u32(slot) != 0 {

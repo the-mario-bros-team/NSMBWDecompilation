@@ -304,7 +304,7 @@ pub unsafe fn fn_800693e0(_unused: u32, exclude: usize, origin: usize) -> usize 
     let mut slot = 0usize;
     while slot < 4 {
         let actor = fn_8005f900(slot) as usize;
-        if actor != 0 && actor != exclude && fn_8004dd00(actor) == 0 {
+        if actor != 0 && actor != exclude && crate::platform::in_frame(0x8004_DD00, || fn_8004dd00(actor)) == 0 {
             let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
             let mut second = crate::platform::GuestLocal::new( [0f32; 2]);
             call_actor_pos_F(actor, first.as_mut_ptr());

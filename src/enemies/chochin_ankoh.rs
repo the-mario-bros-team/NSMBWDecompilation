@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the two table bases, the selector and the three stores are literal.
 pub unsafe fn fn_80a33b20(this: usize) {
-    fn_80a33ab0(read_f32(crate::platform::rel(W99_F32_80B2BF50)) as f64, this, crate::platform::rel(W99_STR_80B3D538));
+    platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || fn_80a33ab0(read_f32(crate::platform::rel(W99_F32_80B2BF50)) as f64, this, crate::platform::rel(W99_STR_80B3D538)));
 
     let zero = read_f32(crate::platform::rel(W99_F32_80B2BF50));
     let table = if crate::game::layouts::DaEnChochinAnkoh::at(this as usize).unk_678() == 0 {
@@ -78,7 +78,7 @@ pub unsafe fn fn_80a33bd0(this: usize) {
         W99_FN_80170A00,
         direction.as_mut_ptr() as usize as u32,
     );
-    fn_80a33970(this, direction.as_ptr() as usize, 0x100);
+    platform::in_frame(crate::platform::rel(0x80A3_3970u32), || fn_80a33970(this, direction.as_ptr() as usize, 0x100));
 }
 
 /// Steps the holders, rechecks the target and refreshes the offset pair.
@@ -117,7 +117,7 @@ pub unsafe fn fn_80a33c70(this: usize) {
         crate::platform::rel(W99_STATE_80B70218) as u32,
     );
     if matched != 0 {
-        fn_80a33ab0(read_f32(crate::platform::rel(W99_F32_80B2BF50)) as f64, this, crate::platform::rel(W99_STR_80B3D538));
+        platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || fn_80a33ab0(read_f32(crate::platform::rel(W99_F32_80B2BF50)) as f64, this, crate::platform::rel(W99_STR_80B3D538)));
     }
 
     let zero = read_f32(crate::platform::rel(W99_F32_80B2BF50));
@@ -204,7 +204,7 @@ pub unsafe fn fn_80a33ef0(this: usize) {
     invoke_slot(this + 0x630, 0x14);
     call1(FN_8006CD90, this as u32);
     call1(FN_800955F0, this as u32);
-    if fn_80a33920(this) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A3_3920u32), || fn_80a33920(this)) != 0 {
         switch_state(this, crate::platform::rel(W99_STATE_80B70218));
     }
 }
@@ -228,7 +228,7 @@ pub unsafe fn fn_80a33ef0(this: usize) {
 /// # Confidence
 /// high - the clip address, the rate and the three stores are literal.
 pub unsafe fn fn_80a33f90(this: usize) {
-    fn_80a33ab0(read_f32(crate::platform::rel(W99_F32_80B2BF50)) as f64, this, crate::platform::rel(W99_STR_80B3D540));
+    platform::in_frame(crate::platform::rel(0x80A3_3AB0u32), || fn_80a33ab0(read_f32(crate::platform::rel(W99_F32_80B2BF50)) as f64, this, crate::platform::rel(W99_STR_80B3D540)));
     let zero = read_f32(crate::platform::rel(W99_F32_80B2BF50));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
@@ -377,7 +377,7 @@ pub unsafe fn fn_80a33230(this: usize) {
 
     let model = call3(
         FN_800DF180,
-        (DAT_8042A038 + 4) as u32,
+        (platform::read_u32(DAT_8042A038) as usize + 4) as u32,
         crate::platform::rel(W99_STR_80B3D530) as u32,
         crate::platform::rel(W99_STR_80B3D520) as u32,
     );
@@ -421,7 +421,7 @@ pub unsafe fn fn_80a33230(this: usize) {
         (this + 0x584) as u32,
     );
 
-    fn_80a34240(this + 0x5BC, this + 0x524);
+    platform::in_frame(crate::platform::rel(0x80A3_4240u32), || fn_80a34240(this + 0x5BC, this + 0x524));
     call1(FN_800690E0, (this + 0x524) as u32);
 }
 
@@ -464,7 +464,7 @@ pub unsafe fn fn_80a33350(this: usize) -> u32 {
     if (platform::read_u32(this + 4) >> 0x1C) & 1 == 0 {
         call2(FN_80064F50, this as u32, 0);
     } else {
-        fn_80a339f0(this);
+        platform::in_frame(crate::platform::rel(0x80A3_39F0u32), || fn_80a339f0(this));
     }
     1
 }
@@ -658,9 +658,10 @@ pub unsafe fn fn_80a33970(this: usize, direction: usize, blend: u32) {
 pub unsafe fn fn_80a339f0(this: usize) {
     let step = call0_ret_f64(FN_800B30C0);
     let distance = (read_f32(this + 0xAC) as f64 - step) as f32;
-    let reach = read_f32(crate::platform::rel(W99_F32_80B2BFD0)) as f64
-        + read_f32(crate::platform::rel(W99_F32_80B2C014)) as f64 * read_f32(W99_DAT_80429E00 + 0x40) as f64;
-    if reach <= (distance as f64).abs() {
+    // observed: `fmuls` then `fadds`, each rounded to single.
+    let reach = read_f32(crate::platform::rel(W99_F32_80B2BFD0))
+        + read_f32(crate::platform::rel(W99_F32_80B2C014)) * read_f32(platform::read_u32(W99_DAT_80429E00) as usize + 0x40);
+    if reach <= distance.abs() {
         let side = platform::read_u8(this + 0x348) as usize;
         let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as f32;
         if 0.0 <= sign * distance {
@@ -746,7 +747,7 @@ pub unsafe fn fn_80a34240(sub: usize, model_block: usize) {
     // printed results are the two arguments above.
     let model = call3(
         FN_800DF180,
-        (DAT_8042A038 + 4) as u32,
+        (platform::read_u32(DAT_8042A038) as usize + 4) as u32,
         crate::platform::rel(W99_STR_80B3D530) as u32,
         crate::platform::rel(W99_STR_80B3D520) as u32,
     );
@@ -1122,7 +1123,7 @@ pub unsafe fn fn_80a337c0(this: usize) {
 /// high - both clamp edges, the two lane offsets, the `96.0` probe and the three
 /// BSS reads are literal; the jitter copy is an identity (`+0.0`) kept as-is.
 pub unsafe fn fn_80a334d0(this: usize) {
-    fn_80a33630(this);
+    platform::in_frame(crate::platform::rel(0x80A3_3630u32), || fn_80a33630(this));
     if platform::read_u8(this + 0x390) == 0 && call1(FN_8006A200, 1) != 0 {
         // 0x80A337B0 is a 4-byte `b` thunk to 0x80A337C0, which tail-calls
         // 0x80078470(*(0x80429DD0), 2, +0x6CC, +0x6D0, 4).
@@ -1158,7 +1159,7 @@ pub unsafe fn fn_80a334d0(this: usize) {
         platform::read_u32(this + 0x6C0),
         (read_f32(this + 0x6C4) + read_f32(crate::platform::rel(0x80B2_BFD0))).to_bits(),
     ]);
-    fn_80a343b0(this + 0x5BC, probe.as_mut_ptr() as usize);
+    platform::in_frame(crate::platform::rel(0x80A3_43B0u32), || fn_80a343b0(this + 0x5BC, probe.as_mut_ptr() as usize));
 }
 
 // --- 137f.3 `0x80A337B0` four-byte alias of `0x80A337C0` --------------------

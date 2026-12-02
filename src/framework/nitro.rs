@@ -109,104 +109,153 @@ pub unsafe fn fn_8010a350(out: usize) {
     );
 }
 
-/// Writes one scaled emitter coordinate to the GX FIFO.
+/// Emits one `16 x 16` textured quad of a nitro background layer (position as
+/// `s16` pairs) to the GX FIFO.
 ///
 /// # Original
-/// - Ghidra: `FUN_8010a6c0` at `0x8010A6C0` (236 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8010a6c0_FUN_8010a6c0.c`
+/// - Ghidra: `FUN_8010a6c0` at `0x8010A6C0` (236 bytes); `dNitro::drawBg2_sub_ex`
+/// - Evidence: the listing (`r3` tile word, `r4`/`r5` cell `x`/`y`).
 ///
 /// # Arguments
-/// * `param` - packed coordinate word; bits `5..9` plus four is the emitter
-///   index, bit `0x800` suppresses the extra offset.
+/// * `tile` - packed tile word: column `tile & 0x1F` and row `(tile >> 5) & 0x1F`
+///   pick the texture cell (`(n * 32 + 4) / 1024`); bit `0x400` mirrors it
+///   horizontally and bit `0x800` vertically.
+/// * `x`, `y` - cell coordinates; each corner is written as `(n << 4)` and
+///   `(n << 4) + 16`, low halfword.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Two `0xCC008000` MMIO float writes; the second is the first value plus
-/// `24/1024` when bit `0x800` is clear.
+/// Sixteen `0xCC008000` writes: four corners of `sth x, sth y, stfs s, stfs t`.
 ///
 /// # Safety
 /// The GX FIFO gate must be writable (it always is in this build).
 ///
 /// # Confidence
-/// high - both MMIO stores and the gate are literal; the `2^52` idiom is the
-/// compiler's.
-pub unsafe fn fn_8010a6c0(param: u32) {
-    let scaled = read_f32(R2_5DAC_INV_1024)
-        * (u32_as_double((param & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
-    write_f32(GX_FIFO_WRITE, scaled);
-    if param & 0x800 == 0 {
-        write_f32(GX_FIFO_WRITE, read_f32(R2_5DA8_24_1024) + scaled);
+/// high - every store and its order is literal in the listing.
+pub unsafe fn fn_8010a6c0(tile: u32, x: u32, y: u32) {
+    let (s0, s1, t0, t1) = nitro_cell(tile);
+    let x0 = ((x << 4) & 0xFFF0) as u16;
+    let y0 = ((y << 4) & 0xFFF0) as u16;
+    let x1 = (x << 4).wrapping_add(16) as u16;
+    let y1 = (y << 4).wrapping_add(16) as u16;
+    for (px, py, s, t) in [(x0, y0, s0, t0), (x1, y0, s1, t0), (x1, y1, s1, t1), (x0, y1, s0, t1)] {
+        platform::write_u16(GX_FIFO_WRITE, px);
+        platform::write_u16(GX_FIFO_WRITE, py);
+        write_f32(GX_FIFO_WRITE, s);
+        write_f32(GX_FIFO_WRITE, t);
     }
 }
 
-/// Second, byte-identical GX FIFO emitter writer.
+/// The texture coordinates of a nitro tile: `(s0, s1, t0, t1)`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8010a7b0` at `0x8010A7B0` (240 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8010a7b0_FUN_8010a7b0.c`
+/// The shared head of `0x8010A6C0`/`0x8010A7B0`: `fmuls 1/1024` of the
+/// unsigned `2^52`-biased cell values, then `fadds 24/1024` for the far edge,
+/// swapped by the `0x400`/`0x800` mirror bits.
+unsafe fn nitro_cell(tile: u32) -> (f32, f32, f32, f32) {
+    let scale = read_f32(R2_5DAC_INV_1024);
+    let size = read_f32(R2_5DA8_24_1024);
+    let s = scale * (u32_as_double(((tile << 5) & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
+    let t = scale * (u32_as_double((tile & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
+    let (s0, s1) = if tile & 0x400 != 0 { (size + s, s) } else { (s, size + s) };
+    let (t0, t1) = if tile & 0x800 != 0 { (size + t, t) } else { (t, size + t) };
+    (s0, s1, t0, t1)
+}
+
+/// Emits one textured quad of a nitro panel object at a float position.
+///
+/// # Original
+/// - Ghidra: `FUN_8010a7b0` at `0x8010A7B0` (240 bytes); `dNitro::drawBg2_sub_ex2`
+/// - Evidence: the listing (`r3` tile word, `f1`/`f2`/`f3` position).
 ///
 /// # Arguments
-/// * `param` - packed coordinate word, same layout as [`fn_8010a6c0`].
+/// * `tile` - packed tile word, as in [`fn_8010a6c0`].
+/// * `x`, `y`, `z` - the corner position; the far corner adds `r2 - 0x5D98`
+///   to `x` and `y`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Same two `0xCC008000` writes as [`fn_8010a6c0`]; the record only differs in
-/// its address (a second emitter bank).
+/// Twenty `0xCC008000` float writes: four corners of `x, y, z, s, t`.
 ///
 /// # Safety
 /// The GX FIFO gate must be writable.
 ///
 /// # Confidence
-/// high - the export is byte-identical to `FUN_8010a6c0`.
-pub unsafe fn fn_8010a7b0(param: u32) {
-    let scaled = read_f32(R2_5DAC_INV_1024)
-        * (u32_as_double((param & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
-    write_f32(GX_FIFO_WRITE, scaled);
-    if param & 0x800 == 0 {
-        write_f32(GX_FIFO_WRITE, read_f32(R2_5DA8_24_1024) + scaled);
+/// high - every store and its order is literal in the listing.
+pub unsafe fn fn_8010a7b0(tile: u32, x: f32, y: f32, z: f32) {
+    let (s0, s1, t0, t1) = nitro_cell(tile);
+    let size = read_f32(SDA2_BASE - 0x5D98);
+    let x1 = size + x;
+    let y1 = size + y;
+    for (px, py, s, t) in [(x, y, s0, t0), (x1, y, s1, t0), (x1, y1, s1, t1), (x, y1, s0, t1)] {
+        write_f32(GX_FIFO_WRITE, px);
+        write_f32(GX_FIFO_WRITE, py);
+        write_f32(GX_FIFO_WRITE, z);
+        write_f32(GX_FIFO_WRITE, s);
+        write_f32(GX_FIFO_WRITE, t);
     }
 }
 
-/// GX FIFO emitter writer with an explicit offset mode.
+/// Emits one half-size textured quad of a nitro panel part at a float position.
 ///
 /// # Original
-/// - Ghidra: `FUN_8010a8a0` at `0x8010A8A0` (264 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8010a8a0_FUN_8010a8a0.c`
+/// - Ghidra: `FUN_8010a8a0` at `0x8010A8A0` (264 bytes);
+///   `dNitro::drawBg2_sub_ex4`
+/// - Evidence: the listing (`r3` tile word, `r4` quarter, `f1`/`f2`/`f3`
+///   position).
 ///
 /// # Arguments
-/// * `param` - packed coordinate word, bits `5..9` plus four scaled by
-///   `1/1024`.
-/// * `mode` - `1` writes no offset, `2`/`3` add `12/1024`, any other value
-///   also adds `12/1024` before the final store.
+/// * `tile` - packed tile word: column and row as in [`fn_8010a6c0`] (no
+///   mirror bits).
+/// * `part` - which quarter: `1` moves right (`x`, `s`), `2` down (`y`, `t`),
+///   `3` both; anything else stays at the top left.
+/// * `x`, `y`, `z` - the corner position; the quarter is `r2 - 0x5D94` wide in
+///   position and `r2 - 0x5D90` in texture space.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// One `0xCC008000` MMIO float write, always with the `12/1024` offset added.
+/// Twenty `0xCC008000` float writes: four corners of `x, y, z, s, t`.
 ///
 /// # Safety
 /// The GX FIFO gate must be writable.
 ///
 /// # Confidence
-/// medium - the two `mode` branches are printed identically in the export, so
-/// the distinction between them cannot be recovered; the final store and the
-/// arithmetic are literal.
-pub unsafe fn fn_8010a8a0(param: u32, mode: i32) {
-    let mut scaled = read_f32(R2_5DAC_INV_1024)
-        * (u32_as_double((param & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
-    if mode != 1 {
-        if mode == 2 {
-            scaled += read_f32(R2_5D90_12_1024);
-        } else if mode == 3 {
-            scaled += read_f32(R2_5D90_12_1024);
-        }
+/// high - every branch, store and its order is literal in the listing.
+pub unsafe fn fn_8010a8a0(tile: u32, part: i32, x: f32, y: f32, z: f32) {
+    let scale = read_f32(R2_5DAC_INV_1024);
+    let mut s = scale * (u32_as_double(((tile << 5) & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
+    let mut t = scale * (u32_as_double((tile & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
+    let step = read_f32(SDA2_BASE - 0x5D94);
+    let (mut x, mut y) = (x, y);
+    if part == 1 {
+        x += step;
+        s += read_f32(R2_5D90_12_1024);
+    } else if part == 2 {
+        y += step;
+        t += read_f32(R2_5D90_12_1024);
+    } else if part == 3 {
+        x += step;
+        y += step;
+        s += read_f32(R2_5D90_12_1024);
+        t += read_f32(R2_5D90_12_1024);
     }
-    write_f32(GX_FIFO_WRITE, read_f32(R2_5D90_12_1024) + scaled);
+    let x1 = x + step;
+    let y1 = y + step;
+    let s1 = read_f32(R2_5D90_12_1024) + s;
+    let t1 = read_f32(R2_5D90_12_1024) + t;
+    for (px, py, u, v) in [(x, y, s, t), (x1, y, s1, t), (x1, y1, s1, t1), (x, y1, s, t1)] {
+        write_f32(GX_FIFO_WRITE, px);
+        write_f32(GX_FIFO_WRITE, py);
+        write_f32(GX_FIFO_WRITE, z);
+        write_f32(GX_FIFO_WRITE, u);
+        write_f32(GX_FIFO_WRITE, v);
+    }
 }
 
 /// Four-byte thunk to [`fn_8010a6c0`].
@@ -216,7 +265,7 @@ pub unsafe fn fn_8010a8a0(param: u32, mode: i32) {
 /// - Evidence: `work/ghidra/main-gb/export/8010aa60_thunk_FUN_8010a6c0.c`
 ///
 /// # Arguments
-/// * `param` - forwarded unchanged.
+/// * `tile`, `x`, `y` - forwarded unchanged.
 ///
 /// # Returns
 /// Nothing.
@@ -229,8 +278,8 @@ pub unsafe fn fn_8010a8a0(param: u32, mode: i32) {
 ///
 /// # Confidence
 /// high - the record is a four-byte unconditional branch to `0x8010A6C0`.
-pub unsafe fn fn_8010aa60(param: u32) {
-    fn_8010a6c0(param);
+pub unsafe fn fn_8010aa60(tile: u32, x: u32, y: u32) {
+    fn_8010a6c0(tile, x, y);
 }
 
 /// Four-byte thunk to [`fn_8010a7b0`].
@@ -240,7 +289,7 @@ pub unsafe fn fn_8010aa60(param: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/8010aa70_thunk_FUN_8010a7b0.c`
 ///
 /// # Arguments
-/// * `param` - forwarded unchanged.
+/// * `tile`, `x`, `y`, `z` - forwarded unchanged.
 ///
 /// # Returns
 /// Nothing.
@@ -253,8 +302,8 @@ pub unsafe fn fn_8010aa60(param: u32) {
 ///
 /// # Confidence
 /// high - the record is a four-byte unconditional branch to `0x8010A7B0`.
-pub unsafe fn fn_8010aa70(param: u32) {
-    fn_8010a7b0(param);
+pub unsafe fn fn_8010aa70(tile: u32, x: f32, y: f32, z: f32) {
+    fn_8010a7b0(tile, x, y, z);
 }
 
 /// Four-byte thunk to [`fn_8010a8a0`].
@@ -264,7 +313,7 @@ pub unsafe fn fn_8010aa70(param: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/8010aa80_thunk_FUN_8010a8a0.c`
 ///
 /// # Arguments
-/// * `param`, `mode` - forwarded unchanged.
+/// * `tile`, `part`, `x`, `y`, `z` - forwarded unchanged.
 ///
 /// # Returns
 /// Nothing.
@@ -277,8 +326,8 @@ pub unsafe fn fn_8010aa70(param: u32) {
 ///
 /// # Confidence
 /// high - the record is a four-byte unconditional branch to `0x8010A8A0`.
-pub unsafe fn fn_8010aa80(param: u32, mode: i32) {
-    fn_8010a8a0(param, mode);
+pub unsafe fn fn_8010aa80(tile: u32, part: i32, x: f32, y: f32, z: f32) {
+    fn_8010a8a0(tile, part, x, y, z);
 }
 
 /// Draws the goal-manager screen's animated texture layer.
@@ -478,9 +527,22 @@ pub unsafe fn fn_8010ad00(object: usize, tile: u32, x: i32, y: i32) {
     );
     platform::call2(W103_FUN_801C74C0, block.as_ptr() as u32, 0);
     platform::call3(W103_FUN_801C5570, 0x80, 0, 4);
-    let left = (f64::from_bits(0x4330_0000_0000_0000) - read_f64(W103_R2_5DA0)) as u32;
-    platform::write_u32(0xCC00_8000, platform::read_u32(W103_R2_5DB0));
-    let right = (zero_extended_to_double(rows) - read_f64(W103_R2_5DA0)) as u32;
+    // observed: sixteen `stfs` to 0xCC008000 between `0x801C5570` and
+    // `0x801C5960`: four corners of `x, y, s, t` (a 32 x 32 quad at
+    // `(0, rows)`, texture 0..1). The 0x43300000 blocks are 0, `rows` and 32.
+    let bias = read_f64(W103_R2_5DA0);
+    let zero = read_f32(W103_R2_5DB4);
+    let one = read_f32(W103_R2_5DB0);
+    let x0 = (f64::from_bits(0x4330_0000_0000_0000) - bias) as f32;
+    let y0 = (zero_extended_to_double(rows) - bias) as f32;
+    let size = (f64::from_bits(0x4330_0000_0000_0020) - bias) as f32;
+    let x1 = x0 + size;
+    let y1 = y0 + size;
+    for value in [x0, y0, zero, zero, x1, y0, one, zero, x1, y1, one, one, x0, y1, zero, one] {
+        write_f32(0xCC00_8000, value);
+    }
+    let left = x0 as i32 as u32;
+    let right = y0 as i32 as u32;
     platform::call4(
         W103_FUN_801C5960,
         left & 0xFFFF,
@@ -522,7 +584,7 @@ pub unsafe fn fn_8010aaa0() {
     platform::call2(W103_FUN_80014380, 0x8037_49A0, 0x1FF);
     let render = call0_u32(W103_FUN_8024D5D0) as usize;
     let rows = platform::read_u16(render + 6) as u32;
-    fn_8010a3e0(1);
+    crate::platform::in_frame(0x8010_A3E0, || fn_8010a3e0(1));
     let bias = read_f64(W103_R2_5DA0);
     let scale = read_f32(W103_R2_5DB4) as f64;
     let edge = read_f32(W103_R2_5DB0) as f64;

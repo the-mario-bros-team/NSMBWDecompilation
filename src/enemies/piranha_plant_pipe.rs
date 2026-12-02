@@ -221,7 +221,7 @@ pub unsafe fn fn_8002c970(node: usize) -> usize {
     // Recursion head: the child of the fifth node, matching `lwz r3,0x30(r31)`
     // at `0x8002CA24` followed by `bl 0x8002c970`.
     let child = platform::read_u32(current + 0x30) as usize;
-    fn_8002c970(child)
+    platform::in_frame(0x8002_C970u32, || fn_8002c970(child))
 }
 
 /// Compares the tail of `name` after the first `':'` against this object's

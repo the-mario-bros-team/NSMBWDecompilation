@@ -32,7 +32,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - both branches and the switch are literal.
 pub unsafe fn fn_80a08ff0(actor: usize) {
-    if fn_80a08dc0(actor) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0x550)));
     } else {
         call4_f64x2(
@@ -71,11 +71,11 @@ pub unsafe fn fn_80a08ff0(actor: usize) {
 /// medium - the flow is literal, the timer's unit and the type byte's meaning
 /// are inferred from the neighbouring steps.
 pub unsafe fn fn_80a090a0(actor: usize) {
-    if fn_80a08dc0(actor) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         platform::write_u16(actor + 0x560, 0x14);
         switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA18));
     } else if platform::read_u8(actor + 0x567) == 3 {
-        if fn_80a08dc0(actor) == 0 {
+        if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
             switch_state(actor, crate::platform::rel(EN112_STATE_80B6EA18));
         }
     } else {
@@ -107,7 +107,7 @@ pub unsafe fn fn_80a090a0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal; the timer and type roles are inferred.
 pub unsafe fn fn_80a091b0(actor: usize) {
-    if fn_80a08dc0(actor) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         if platform::read_u8(actor + 0x567) == 3 {
             platform::write_u16(actor + 0x560, 0x14);
         } else {
@@ -151,7 +151,7 @@ pub unsafe fn fn_80a091b0(actor: usize) {
 /// # Confidence
 /// medium - the three branch tails are literal, the state roles are inferred.
 pub unsafe fn fn_80a09310(actor: usize) {
-    if fn_80a08dc0(actor) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + read_f32(actor + 0x558));
         if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
             crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x550));
@@ -203,7 +203,7 @@ pub unsafe fn fn_80a09310(actor: usize) {
 /// medium - the arithmetic and the flag writes are literal; the three constants
 /// keep their export names because no text identifies them.
 pub unsafe fn fn_80a09460(actor: usize) {
-    if fn_80a08dc0(actor) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) == 0 {
         platform::write_u16(actor + 0x55E, 0x14);
         switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB98));
         return;
@@ -272,7 +272,7 @@ pub unsafe fn fn_80a09460(actor: usize) {
 /// # Confidence
 /// medium - the flow is literal, the state roles are inferred.
 pub unsafe fn fn_80a09650(actor: usize) {
-    let has_rider = fn_80a08dc0(actor) != 0;
+    let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) != 0;
     if !has_rider || platform::read_u8(actor + 0x567) == 3 {
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(EN112_DAT_80B2ABB0)) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(actor + 0x554));
@@ -289,7 +289,8 @@ pub unsafe fn fn_80a09650(actor: usize) {
     } else {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * read_f32(crate::platform::rel(EN112_DAT_80B2ABA8)));
         switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB18));
-        platform::write_u32(actor + 0x554, crate::platform::rel(EN112_DAT_80B2ABAC));
+        // observed: `lfs r0,0x64(r31)` (0x80B2ABAC) / `stfs`: the float at the address.
+        platform::write_u32(actor + 0x554, platform::read_u32(crate::platform::rel(EN112_DAT_80B2ABAC) as usize));
     }
 }
 
@@ -318,7 +319,7 @@ pub unsafe fn fn_80a09650(actor: usize) {
 /// medium - the arithmetic is literal; the `+0x566` role is inferred from its
 /// use as a distance.
 pub unsafe fn fn_80a09880(actor: usize) {
-    let has_rider = fn_80a08dc0(actor) != 0;
+    let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || fn_80a08dc0(actor)) != 0;
     if !has_rider || platform::read_u8(actor + 0x567) == 3 {
         let reduced = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(actor + 0x554);
         let slow = read_f32(actor + 0x554) <= read_f32(crate::platform::rel(EN112_DAT_80B2AB4C));
@@ -326,7 +327,8 @@ pub unsafe fn fn_80a09880(actor: usize) {
         if slow {
             if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > read_f32(actor + 0x550) {
                 let scaled = reduced * read_f32(crate::platform::rel(EN112_DAT_80B2ABA8));
-                platform::write_u32(actor + 0x554, crate::platform::rel(EN112_DAT_80B2ABC4));
+                // observed: `lfs`/`stfs`: the float at the address.
+                platform::write_u32(actor + 0x554, platform::read_u32(crate::platform::rel(EN112_DAT_80B2ABC4) as usize));
                 crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scaled);
                 if platform::read_u8(actor + 0x566) == 0 {
                     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0x550));
@@ -337,7 +339,8 @@ pub unsafe fn fn_80a09880(actor: usize) {
             < read_f32(actor + 0x550) - platform::read_u8(actor + 0x566) as f32
         {
             let scaled = reduced * read_f32(crate::platform::rel(EN112_DAT_80B2AB94));
-            platform::write_u32(actor + 0x554, crate::platform::rel(EN112_DAT_80B2ABA4));
+            // observed: `lfs`/`stfs`: the float at the address.
+            platform::write_u32(actor + 0x554, platform::read_u32(crate::platform::rel(EN112_DAT_80B2ABA4) as usize));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scaled);
             platform::write_u8(
                 actor + 0x566,

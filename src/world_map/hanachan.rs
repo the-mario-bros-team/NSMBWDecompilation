@@ -175,12 +175,12 @@ pub unsafe fn fn_807656b0(actor: usize) {
     platform::write_f32(actor + 0xB0, vector[1]);
     platform::write_f32(actor + 0xB4, vector[2]);
 
-    fn_80765860(vector.as_mut_ptr() as usize, actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_5860u32), || fn_80765860(vector.as_mut_ptr() as usize, actor));
     platform::write_f32(actor + 0x460, vector[0]);
     platform::write_f32(actor + 0x464, vector[1]);
     platform::write_f32(actor + 0x468, vector[2]);
 
-    fn_807657f0(vector.as_mut_ptr() as usize, actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_57F0u32), || fn_807657f0(vector.as_mut_ptr() as usize, actor));
     platform::write_f32(actor + 0x46C, vector[0]);
     platform::write_f32(actor + 0x470, vector[1]);
     platform::write_f32(actor + 0x474, vector[2]);
@@ -221,7 +221,7 @@ pub unsafe fn fn_80765770(actor: usize) {
     let mut index = 0;
     loop {
         let mut vector = crate::platform::GuestLocal::new( [0f32; 3]);
-        fn_807657f0(vector.as_mut_ptr() as usize, actor);
+        crate::platform::in_frame(crate::platform::rel(0x8076_57F0u32), || fn_807657f0(vector.as_mut_ptr() as usize, actor));
         platform::write_f32(actor + 0x484 + record, vector[0]);
         platform::write_f32(actor + 0x488 + record, vector[1]);
         platform::write_f32(actor + 0x48C + record, vector[2]);
@@ -789,7 +789,7 @@ pub unsafe fn fn_80764910(this: usize) -> u32 {
         }
         slot += 0x40;
     }
-    fn_80765ba0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8076_5BA0u32), || fn_80765ba0(this));
     1
 }
 
@@ -832,7 +832,7 @@ pub unsafe fn fn_80764f00(this: usize) {
     abi_call1!(0x800F_6CB0, this);
     platform::write_f32(this + 0x10C, platform::read_f32(crate::platform::rel(0x8081_5990))); // 2.5
     let mut sample = crate::platform::GuestLocal::new( [0f32; 3]);
-    fn_80765860(sample.as_mut_ptr() as usize, this);
+    crate::platform::in_frame(crate::platform::rel(0x8076_5860u32), || fn_80765860(sample.as_mut_ptr() as usize, this));
     let mut delta = crate::platform::GuestLocal::new( [0f32; 3]);
     delta[0] = sample[0] - platform::read_f32(this + 0xAC);
     delta[1] = sample[1] - platform::read_f32(this + 0xB0);

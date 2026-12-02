@@ -33,7 +33,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_8072a270(actor: usize) {
     let index = platform::read_u32(0x8042_9CA4) as usize;
     if index < 4 {
-        let pad = platform::read_u32(0x8042_9F50 + index * 4 + 4);
+        let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
         // unknown: same `0x800B5C50` halfword result as fn_80728550.
         let value = abi_call1!(0x800B_5C50, pad) as i16;
         if value > 0x1FFF {
@@ -80,7 +80,7 @@ pub unsafe fn fn_8072a310(actor: usize) {
     if returned == platform::read_f32(crate::platform::rel(0x807C_D3C4)) {
         let index = platform::read_u32(0x8042_9CA4) as usize;
         if index < 4 {
-            let pad = platform::read_u32(0x8042_9F50 + index * 4 + 4);
+            let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
             let value = abi_call1!(0x800B_5C50, pad) as i16;
             if value < 0x1001 {
                 vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_08D8));

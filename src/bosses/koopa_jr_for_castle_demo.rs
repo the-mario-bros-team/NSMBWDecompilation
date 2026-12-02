@@ -33,7 +33,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806bc7e0(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
     if platform::read_u32(actor + 0xC3C) != 0 {
-        fn_806bca10(actor);
+        platform::in_frame(crate::platform::rel(0x806B_CA10u32), || fn_806bca10(actor));
     }
     1
 }
@@ -128,7 +128,7 @@ pub unsafe fn fn_806bcc20(actor: usize) {
 
     let variant = abi_call2!(0x8009_6240, actor, actor + 0xAC) as u8;
     crate::game::layouts::DActor::at(actor as usize).set_facing(variant);
-    vmethod1(actor + 0x544, 0x24, 0x4E3);
+    vmethod2(actor + 0x544, 0x24, 0x4E3, 0);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((platform::read_u16(0x8042_C1A4 + variant as usize * 2)) as i16);
 }
 
@@ -351,8 +351,8 @@ pub unsafe fn fn_806bce60(actor: usize) {
             let denominator = (last + 3) as f32;
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x((transform[0] - crate::game::layouts::DBaseActor::at(actor as usize).pos().x()) / denominator);
 
-            vmethod1(actor + 0x544, 0x24, 0x59E);
-            vmethod1(actor + 0x544, 0x24, 0x4E5);
+            vmethod2(actor + 0x544, 0x24, 0x59E, 0);
+            vmethod2(actor + 0x544, 0x24, 0x4E5, 0);
             abi_call1!(0x8009_C810, actor);
             crate::game::layouts::DActor::at(actor as usize).set_action_state(crate::game::layouts::DActor::at(actor as usize).action_state() + 1);
         }
@@ -417,7 +417,7 @@ pub unsafe fn fn_806bce60(actor: usize) {
                     (actor + 0x644) as u32,
                 );
                 abi_call1!(0x8009_C810, actor);
-                vmethod1(actor + 0x544, 0x24, 0x5A4);
+                vmethod2(actor + 0x544, 0x24, 0x5A4, 0);
                 actor_method1(actor, 0xD4, crate::platform::rel(0x8082_C948));
             }
         }
@@ -538,7 +538,7 @@ pub unsafe fn fn_806bd2f0(actor: usize) {
             (actor + 0x644) as u32,
         ) != 0
         {
-            vmethod1(actor + 0x544, 0x24, 0x4E6);
+            vmethod2(actor + 0x544, 0x24, 0x4E6, 0);
         }
         if abi_call1!(0x8016_9020, actor + 0x644) != 0 {
             let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, actor + 0x600, crate::platform::rel(0x807F_69E8u32))]);
@@ -615,7 +615,7 @@ pub unsafe fn fn_806bd510(actor: usize) {
 
     let variant = abi_call2!(0x8009_6240, actor, actor + 0xAC) as u8;
     crate::game::layouts::DActor::at(actor as usize).set_facing(variant);
-    vmethod1(actor + 0x544, 0x24, 0x4E3);
+    vmethod2(actor + 0x544, 0x24, 0x4E3, 0);
 
     let player = abi_call2!(0x8016_2D50, 0x1B, 0);
     actor_method1(player as usize, 0xD4, crate::platform::rel(0x8082_CAC4));
@@ -681,7 +681,7 @@ pub unsafe fn fn_806bd610(actor: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_AD80)),
                 (actor + 0x644) as u32,
             );
-            vmethod1(actor + 0x544, 0x24, 0x4E4);
+            vmethod2(actor + 0x544, 0x24, 0x4E4, 0);
             crate::game::layouts::DActor::at(actor as usize).set_action_state(crate::game::layouts::DActor::at(actor as usize).action_state() + 1);
         }
     } else if state == 2 {
@@ -706,7 +706,7 @@ pub unsafe fn fn_806bd610(actor: usize) {
                 (actor + 0x644) as u32,
             ) != 0
         {
-            vmethod1(actor + 0x544, 0x24, 0x5A4);
+            vmethod2(actor + 0x544, 0x24, 0x5A4, 0);
         }
         if abi_call1!(0x8016_9020, actor + 0x644) != 0 {
             actor_method1(actor, 0xD4, crate::platform::rel(0x8082_C9C8));
@@ -824,14 +824,14 @@ pub unsafe fn fn_806bd880(actor: usize) {
             (actor + 0x644) as u32,
         ) != 0
         {
-            vmethod1(actor + 0x544, 0x24, 0x4E8);
+            vmethod2(actor + 0x544, 0x24, 0x4E8, 0);
         } else if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_ADB0)),
             (actor + 0x644) as u32,
         ) != 0
         {
-            vmethod1(actor + 0x544, 0x24, 0x4E7);
+            vmethod2(actor + 0x544, 0x24, 0x4E7, 0);
         } else if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_ADB4)),
@@ -864,10 +864,10 @@ pub unsafe fn fn_806bd880(actor: usize) {
                     (actor + 0x644) as u32,
                 ) != 0
             {
-                vmethod1(actor + 0x544, 0x24, 0x5A4);
+                vmethod2(actor + 0x544, 0x24, 0x5A4, 0);
             }
         } else {
-            vmethod1(actor + 0x544, 0x24, 0x59D);
+            vmethod2(actor + 0x544, 0x24, 0x59D, 0);
         }
         if abi_call1!(0x8016_9020, actor + 0x644) != 0 {
             actor_method1(actor, 0xD4, crate::platform::rel(0x8082_CA08));
@@ -936,8 +936,8 @@ pub unsafe fn fn_806bdb70(actor: usize) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AD58))));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AD5C))));
             abi_call1!(0x8009_C810, actor);
-            vmethod1(actor + 0x544, 0x24, 0x59E);
-            vmethod1(actor + 0x544, 0x24, 0x4E5);
+            vmethod2(actor + 0x544, 0x24, 0x59E, 0);
+            vmethod2(actor + 0x544, 0x24, 0x4E5, 0);
             crate::game::layouts::DActor::at(actor as usize).set_action_state(crate::game::layouts::DActor::at(actor as usize).action_state() + 1);
         }
     } else if state == 2
@@ -1113,7 +1113,7 @@ pub unsafe fn fn_806be930(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    fn_806be930(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x806B_E930u32), || fn_806be930(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the actor's name with `name` after trimming both at the first `:`.
@@ -1181,7 +1181,7 @@ pub unsafe fn fn_806bea10(this: usize, mut name: u32) -> bool {
 pub unsafe fn fn_806bc610() {
     let object = abi_call1!(0x8016_28C0, 0xC50);
     if object != 0 {
-        fn_806bc640(object as usize);
+        platform::in_frame(crate::platform::rel(0x806B_C640u32), || fn_806bc640(object as usize));
     }
 }
 

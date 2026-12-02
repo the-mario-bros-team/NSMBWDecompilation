@@ -86,7 +86,7 @@ pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
         FN_800690C0,
         (actor + 0x394) as u32,
         0xFFFF_FFFF,
-        DAT_80377C48 as u32,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );

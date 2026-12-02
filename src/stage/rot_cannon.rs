@@ -431,7 +431,7 @@ pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
     let tilt = platform::read_f32(crate::platform::rel(0x807C_D5A8) + ((flags >> 2) & 4) as usize);
     platform::write_f32(actor + 0xB0, platform::read_f32(actor + 0xB0) + tilt);
 
-    fn_8072e460(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8072_E460u32), || fn_8072e460(actor));
 
     // Ten-word parameter block: the 1.0 triple followed by the offset vector
     // (-17, 24, 17, 4) that also serves as `0x8007FB10`'s third argument.
@@ -897,7 +897,7 @@ pub unsafe fn fn_8072e520(this: usize) {
         quarter = true;
     }
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut position = crate::platform::GuestLocal::at_frame(0x24, [0f32; 3]);
     for index in 0..4usize {
         let radians = arm_angle as f32 * inverse256;
         let cosine = f32_of_f32(0x8023_7C40, radians);

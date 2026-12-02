@@ -29,8 +29,10 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the call and the vtable store are explicit; Ghidra prints the base
 /// constructor without arguments because `r3` is unchanged.
-pub unsafe fn ddyl_loader_construct(this: usize) -> usize {
-    platform::call1(DDYL_BASE_CONSTRUCT, this as u32);
+pub unsafe fn ddyl_loader_construct(this: usize, r4: u32, r5: u32) -> usize {
+    // observed: r4/r5 pass straight through to the base constructor, which
+    // keeps both.
+    platform::call3(DDYL_BASE_CONSTRUCT, this as u32, r4, r5);
     write_u32(this + 0xc, DDYL_LOADER_VTABLE as u32);
     this
 }

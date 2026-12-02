@@ -111,12 +111,12 @@ pub unsafe fn fn_80aaf5a0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W125_F32_80B2F994))));
 
     match side {
-        0 => crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(read_f32(W125_SCENE + 0x38) - read_f32(crate::platform::rel(W125_F32_80B2FA10))),
+        0 => crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(read_f32(platform::read_u32(W125_SCENE) as usize + 0x38) - read_f32(crate::platform::rel(W125_F32_80B2FA10))),
         1 => crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(read_f32(crate::platform::rel(W125_F32_80B2FA10))
-                + read_f32(W125_SCENE + 0x38)
-                + read_f32(W125_SCENE + 0x40)),
-        2 => crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(crate::platform::rel(W125_F32_80B2F998)) + read_f32(W125_SCENE + 0x3C)),
-        3 => crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y((read_f32(W125_SCENE + 0x3C) - read_f32(W125_SCENE + 0x44))
+                + read_f32(platform::read_u32(W125_SCENE) as usize + 0x38)
+                + read_f32(platform::read_u32(W125_SCENE) as usize + 0x40)),
+        2 => crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(crate::platform::rel(W125_F32_80B2F998)) + read_f32(platform::read_u32(W125_SCENE) as usize + 0x3C)),
+        3 => crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y((read_f32(platform::read_u32(W125_SCENE) as usize + 0x3C) - read_f32(platform::read_u32(W125_SCENE) as usize + 0x44))
                 - read_f32(crate::platform::rel(W125_F32_80B2F998))),
         _ => {}
     }
@@ -155,7 +155,7 @@ pub unsafe fn fn_80aaf5a0(actor: usize) {
 /// high - the three per-side loops, the effect name and the sound are literal.
 pub unsafe fn fn_80aaf6f0(actor: usize) {
     call1(W125_FN_8006CD40, actor as u32);
-    fn_80aaf3f0(actor);
+    platform::in_frame(crate::platform::rel(0x80AA_F3F0u32), || fn_80aaf3f0(actor));
 
     let variant = crate::game::layouts::DActor::at(actor as usize).facing();
     if variant < 2 {
@@ -792,12 +792,12 @@ pub unsafe fn fn_80aaf3f0(actor: usize) {
 /// # Confidence
 /// high - both comparisons are literal.
 pub unsafe fn fn_80aaf470(actor: usize) -> u32 {
-    let left = read_f32(W125_SCENE + 0x38);
+    let left = read_f32(platform::read_u32(W125_SCENE) as usize + 0x38);
     let x = read_f32(actor + 0xAC);
     if platform::read_u8(actor + 0x348) == 0 {
         return (x < left) as u32;
     }
-    (left <= x && x <= left + read_f32(W125_SCENE + 0x40)) as u32
+    (left <= x && x <= left + read_f32(platform::read_u32(W125_SCENE) as usize + 0x40)) as u32
 }
 
 /// Frees one `0x638`-byte descriptor record and returns it.
@@ -868,7 +868,7 @@ pub unsafe fn fn_80aafb90(record: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the variant table, both collision templates, the three ring arms and
 /// the Q12 truncation are literal in the raw stream.
-pub unsafe fn fn_80aae520(this: usize) {
+pub unsafe fn fn_80aae520(this: usize) -> u32 {
     let param = platform::read_u32(this + 4);
     let variant = (param & 3) as usize;
     let side = platform::read_u8(crate::platform::rel(W145_TABLE_80B2F988) + variant);
@@ -880,7 +880,7 @@ pub unsafe fn fn_80aae520(this: usize) {
     let half_length = (bias - read_f64(crate::platform::rel(W145_F64_80B2F9B0))) as f32;
     write_f32(this + 0x1808, read_f32(crate::platform::rel(W145_F32_80B2F98C)) * half_length);
 
-    fn_80aaf050(this);
+    platform::in_frame(crate::platform::rel(0x80AA_F050u32), || fn_80aaf050(this));
 
     let one = read_f32(crate::platform::rel(W145_F32_80B2F990));
     write_f32(this + 0xDC, one);
@@ -928,7 +928,7 @@ pub unsafe fn fn_80aae520(this: usize) {
     write_f32(this + 0x704, read_f32(this + 0x8E4));
     write_f32(this + 0x708, read_f32(this + 0x8E8));
 
-    fn_80aaeb30(this);
+    platform::in_frame(crate::platform::rel(0x80AA_EB30u32), || fn_80aaeb30(this));
 
     let radius = read_f32(crate::platform::rel(W145_F32_80B2F998));
     let step = read_f32(crate::platform::rel(W145_F32_80B2F9A0));
@@ -1055,7 +1055,8 @@ pub unsafe fn fn_80aae520(this: usize) {
 
     write_f32(this + 0x318, read_f32(crate::platform::rel(W145_F32_80B2F9AC)));
     write_f32(this + 0x31C, read_f32(crate::platform::rel(W145_F32_80B2F9AC)));
-    w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74F50));
+    let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74F50));
+    1
 }
 
 // --- 134c.5 `0x80AAFCB0` deleting-destructor forwarder -----------------------

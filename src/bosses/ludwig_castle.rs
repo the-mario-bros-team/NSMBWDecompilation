@@ -68,11 +68,12 @@ pub unsafe fn fn_80c0cf60(actor: usize) {
     let selector = vcall1(actor + 0x60, 0x4C4, actor as u32) as u16 as i16;
     platform::call2(0x800A_A620, actor as u32, selector as i32 as u32);
 
-    let elapsed = f32::from_bits(call0_ret(0x800B_30E0));
+    // observed: `stfs f1,0x113C` straight after the call: the result is in f1.
+    let elapsed = call_f32_0(0x800B_30E0);
     platform::write_f32(actor + 0x113C, elapsed);
 
     if (crate::game::layouts::DActor::at(actor as usize).action_state() as i32) == 1 {
-        fn_80c0ab10(actor);
+        platform::in_frame(crate::platform::rel(0x80C0_AB10u32), || fn_80c0ab10(actor));
 
         let mut limit = platform::read_f32(actor + 0x112C) + platform::read_f32(actor + 0x1130);
         let ceiling = platform::read_f32(crate::platform::rel(0x80C5_74A4));
@@ -439,8 +440,10 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
             platform::read_f32(actor + 0x11AC) - platform::read_f32(actor + 0x112C),
         );
 
-        platform::call1(crate::platform::rel(0x8074_3080), target as u32);
-        platform::call1(crate::platform::rel(0x8066_DAA0), context as u32);
+        // observed: 0x80743080 returns the target's y in f1, which 0x8066DAA0
+        // hands on to 0x8066B470 (it stores f1).
+        let target_y_now = crate::platform::guest_fn!(crate::platform::rel(0x8074_3080usize), fn(u32) -> f32)(target as u32);
+        crate::platform::guest_fn!(crate::platform::rel(0x8066_DAA0usize), fn(u32, f32))(context as u32, target_y_now);
 
         target_y = platform::read_f32(target + 0xB0);
         if (target_y as f64) <= trigger {
@@ -467,8 +470,8 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
                 actor + 0x11AC,
                 (drop - platform::read_f32(crate::platform::rel(0x80C5_7478)) as f64) as f32,
             );
-            platform::call1(crate::platform::rel(0x8074_3080), target_again as u32);
-            platform::call1(crate::platform::rel(0x8066_DAA0), context as u32);
+            let again_y = crate::platform::guest_fn!(crate::platform::rel(0x8074_3080usize), fn(u32) -> f32)(target_again as u32);
+            crate::platform::guest_fn!(crate::platform::rel(0x8066_DAA0usize), fn(u32, f32))(context as u32, again_y);
             class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_D328));
         }
     }
@@ -518,8 +521,8 @@ pub unsafe fn fn_80c0a0d0() -> usize {
         platform::call5(
             0x802D_C9A0,
             (this + 0xEC4) as u32,
-            fn_80c0a250 as *const () as usize as u32,
-            fn_80c005b0 as *const () as usize as u32,
+            crate::platform::rel(0x80C0_A250usize) as u32,
+            crate::platform::rel(0x80C0_05B0usize) as u32,
             0x128,
             2,
         );
@@ -528,7 +531,7 @@ pub unsafe fn fn_80c0a0d0() -> usize {
             0x802D_C9A0,
             (this + 0x114C) as u32,
             crate::platform::rel(0x80C0_A330),
-            fn_80c0a350 as *const () as usize as u32,
+            crate::platform::rel(0x80C0_A350usize) as u32,
             0x10,
             3,
         );
@@ -669,7 +672,8 @@ pub unsafe fn fn_80c0a6f0(actor: usize) {
 
     let mut index = 0usize;
     while index < 3 {
-        let mut position = crate::platform::GuestLocal::new( [
+        // `addi r5,r1,0x14`: 0x80064610 keeps this slot's address in `0x80429D98`.
+        let mut position = crate::platform::GuestLocal::at_frame(0x14, [
             platform::read_f32(actor + 0x1118) + offsets[index * 3],
             platform::read_f32(actor + 0x111C) + offsets[index * 3 + 1],
             platform::read_f32(actor + 0x1120) + offsets[index * 3 + 2],
@@ -718,7 +722,8 @@ pub unsafe fn fn_80c0a6f0(actor: usize) {
 /// # Confidence
 /// high - id, position and store are literal.
 pub unsafe fn fn_80c0a890(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(actor + 0x1118),
         (platform::read_f32(crate::platform::rel(0x80C5_7488)) + platform::read_f32(actor + 0x111C)).to_bits(),
         platform::read_u32(crate::platform::rel(0x80C5_748C)),
@@ -1045,7 +1050,8 @@ pub unsafe fn fn_80c0e230(this: usize, candidate: u32) -> u32 {
 /// `0x802BE800` list role and the paired-single staging are inferred.
 pub unsafe fn fn_80c0a910(actor: usize) {
     // The export stages local_68/local_64/local_60 as one three-float vector.
-    let mut node = crate::platform::GuestLocal::new( [0f32; 3]);
+    // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut node = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     node[0] = platform::read_f32(actor + 0x1118);
     node[1] = platform::read_f32(actor + 0x111C);
     node[2] = platform::read_f32(crate::platform::rel(0x80C5_7474)); // 0.0
@@ -1310,7 +1316,7 @@ pub unsafe fn fn_80c0e150(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c0e150(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C0_E150u32), || fn_80c0e150(platform::read_u32(current + 0x30) as usize))
     }
 }
 

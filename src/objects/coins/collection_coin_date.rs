@@ -452,7 +452,7 @@ pub unsafe fn fn_80609370(this: usize) -> u32 {
 /// the descriptor address `0x8082_3240` are all literal.
 pub unsafe fn fn_80609860(this: usize) {
     // observed: r3 still holds `this` at the `bl 0x80609440`.
-    fn_80609440(this);
+    crate::platform::in_frame(crate::platform::rel(0x8060_9440u32), || fn_80609440(this));
     // observed: the descriptor name string at 0x807D2C88 is
     // "dCollectionCoinDate_c::StateID_NowDisp".
     vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3240));
@@ -487,7 +487,7 @@ pub unsafe fn fn_80609860(this: usize) {
 /// literal; only the two latch roles are inferred from their call sites.
 pub unsafe fn fn_806098e0(this: usize) {
     if crate::game::layouts::DActor::at(this as usize).bc().unk_9f() != 0 {
-        fn_80609440(this);
+        crate::platform::in_frame(crate::platform::rel(0x8060_9440u32), || fn_80609440(this));
         crate::game::layouts::DActor::at(this as usize).bc().set_unk_9f(0);
     }
     if crate::game::layouts::DActor::at(this as usize).bc().unk_9e() != 0 {

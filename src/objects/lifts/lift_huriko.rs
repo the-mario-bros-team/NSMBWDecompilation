@@ -221,7 +221,7 @@ pub unsafe fn fn_806cae40(actor: usize, names: usize) {
 
     let mut slot = actor + 0x484;
     while slot < actor + 0x53C {
-        fn_806cabd0(slot, actor + 0x3D4, actor + 0x3F0);
+        crate::platform::in_frame(crate::platform::rel(0x806C_ABD0u32), || fn_806cabd0(slot, actor + 0x3D4, actor + 0x3F0));
         slot += 0x5C;
     }
     abi_call1!(0x8006_90E0, actor + 0x3D4);
@@ -319,8 +319,8 @@ pub unsafe fn fn_806cafb0(kind: u32) -> usize {
 /// incoming selector in `r3` through the `mr r31,r3` prologue, so the dropped
 /// first argument is recovered.
 pub unsafe fn fn_806cb010(kind: u32) {
-    if fn_806caf50(kind) == 0 {
-        fn_806cafb0(kind);
+    if crate::platform::in_frame(crate::platform::rel(0x806C_AF50u32), || fn_806caf50(kind)) == 0 {
+        crate::platform::in_frame(crate::platform::rel(0x806C_AFB0u32), || fn_806cafb0(kind));
     }
 }
 
@@ -467,7 +467,7 @@ pub unsafe fn fn_806cb270(this: usize, param: u32) -> usize {
     let found = abi_call1!(crate::platform::rel(0x806C_B010), param) as usize;
     if found != 0 {
         abi_call2!(crate::platform::rel(0x806C_B050), this, found);
-        fn_806cb140(this, found as usize);
+        crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || fn_806cb140(this, found as usize));
         let vtable = platform::read_u32(this + 0x394) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
         abi_call2!(method, (this + 0x394) as u32, crate::platform::rel(0x8082_D2D0u32));
@@ -572,7 +572,7 @@ pub unsafe fn fn_806caa70(this: usize, free: i32) -> usize {
 pub unsafe fn fn_806cb210(this: usize) -> usize {
     let found = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x40C));
     if found != 0 {
-        fn_806cb140(this, found as usize);
+        crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || fn_806cb140(this, found as usize));
     }
     found as usize
 }
@@ -664,11 +664,11 @@ pub unsafe fn fn_806cb050(this: usize, other: usize) {
             dz,
         ]);
         let mut offset = crate::platform::GuestLocal::new( [dx, dy]);
-        fn_806cac40(
+        crate::platform::in_frame(crate::platform::rel(0x806C_AC40u32), || fn_806cac40(
             this + 0x484 + index * 0x5C,
             position.as_ptr(),
             offset.as_mut_ptr(),
-        );
+        ));
     }
 }
 

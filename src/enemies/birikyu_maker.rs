@@ -209,8 +209,8 @@ pub unsafe fn fn_80a1af40(actor: usize) -> u32 {
     let period = scale * ((biased - read_f64(crate::platform::rel(W100_DAT_80B2B538))) as f32);
     platform::write_f32(actor + 0x620, period);
 
-    fn_80a1b060(actor);
-    fn_80a1b0d0(actor);
+    platform::in_frame(crate::platform::rel(0x80A1_B060u32), || fn_80a1b060(actor));
+    platform::in_frame(crate::platform::rel(0x80A1_B0D0u32), || fn_80a1b0d0(actor));
     1
 }
 
@@ -362,7 +362,7 @@ pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
     let mut spawned = 0;
     let state = platform::read_i32(actor + 0x610);
     if state == 0 {
-        let object = fn_80a1b3f0(actor);
+        let object = platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor));
         if object != 0 {
             spawned = 1;
             platform::write_u16(actor + 0x618, 0);
@@ -378,7 +378,7 @@ pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
         let timer = (read_f32(actor + 0x61C) as f64 + delta) as f32;
         platform::write_f32(actor + 0x61C, timer);
 
-        if read_f32(actor + 0x620) <= timer && fn_80a1b3f0(actor) != 0 {
+        if read_f32(actor + 0x620) <= timer && platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor)) != 0 {
             spawned = 1;
             platform::write_u16(actor + 0x61A, platform::read_u16(actor + 0x618));
         }
@@ -387,7 +387,7 @@ pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
         platform::write_u16(actor + 0x618, count);
         if count == 0 {
             platform::write_u16(actor + 0x618, platform::read_u16(actor + 0x61A));
-            if fn_80a1b3f0(actor) != 0 {
+            if platform::in_frame(crate::platform::rel(0x80A1_B3F0u32), || fn_80a1b3f0(actor)) != 0 {
                 spawned = 1;
             }
         }
@@ -423,7 +423,7 @@ pub unsafe fn fn_80a1b300(actor: usize) -> u32 {
 /// `0x80ABC610` and of the stored `+0x610` word are inferred from the call
 /// shape.
 pub unsafe fn fn_80a1b3f0(actor: usize) -> usize {
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(actor + 0x624),
         platform::read_u32(actor + 0x628),
         platform::read_u32(actor + 0x62C),

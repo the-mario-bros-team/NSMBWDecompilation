@@ -133,7 +133,7 @@ pub unsafe fn fn_80a0e220(actor: usize) {
 pub unsafe fn fn_80a0e3b0(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(EN112_FN_800955F0, actor as u32);
-    fn_80a0e0f0(actor);
+    platform::in_frame(crate::platform::rel(0x80A0_E0F0u32), || fn_80a0e0f0(actor));
     if call3(
         FN_80097B30,
         actor as u32,
@@ -635,7 +635,7 @@ pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
         }
         object = child;
     }
-    fn_80a0f020(platform::read_u32(object + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A0_F020u32), || fn_80a0f020(platform::read_u32(object + 0x30) as usize))
 }
 
 /// `:`-suffix name predicate of the third shell.
@@ -998,7 +998,7 @@ pub unsafe fn fn_80a0d9e0(actor: usize) {
 /// medium - the double dispatch is literal; the meaning of `0x80B6EE98` is not
 /// established by the export.
 pub unsafe fn fn_80a0da30(actor: usize, first: u32, second: u32) -> u32 {
-    let holder = platform::read_u32(actor + 0x394) as usize;
+    let holder = actor + 0x394;
     let vtable = platform::read_u32(holder) as usize;
     let get_record = platform::read_u32(vtable + 0x28) as usize;
     let record = call1(get_record, (actor + 0x394) as u32) as usize;
@@ -1072,9 +1072,10 @@ pub unsafe fn fn_80a0dac0(actor: usize, _other: u32, record: usize) -> u32 {
 /// best-effort reading (a state switch with record `0x80358044`).
 pub unsafe fn fn_80a0db40(actor: usize, other: usize) {
     if read_f32(actor + 0xAC) <= read_f32(other + 0xAC) {
-        platform::write_u32(actor + 0xE8, crate::platform::rel(EN112_DAT_80B2AD20));
+        // observed: `lfs`/`stfs`: the float at the address, not the address.
+        platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD20) as usize));
     } else {
-        platform::write_u32(actor + 0xE8, crate::platform::rel(EN112_DAT_80B2AD1C));
+        platform::write_u32(actor + 0xE8, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD1C) as usize));
     }
     // partial: the indirect jump at `0x80A0DB80` is not recovered.
     switch_state(actor, EN112_DAT_80358044);
@@ -1116,12 +1117,14 @@ pub unsafe fn fn_80a0dcc0(actor: usize, other: usize) {
 
     platform::write_u8(actor + 0x432, 1);
     platform::write_u32(actor + 0x414, first);
-    platform::write_u32(actor + 0x418, crate::platform::rel(EN112_DAT_80B2AD3C));
-    platform::write_u32(actor + 0x41C, crate::platform::rel(EN112_DAT_80B2AD40));
-    platform::write_u32(actor + 0x420, crate::platform::rel(EN112_DAT_80B2AD44));
-    platform::write_u32(actor + 0x424, crate::platform::rel(EN112_DAT_80B2AD48));
-    platform::write_u32(actor + 0x428, crate::platform::rel(EN112_DAT_80B2AD4C));
-    platform::write_u32(actor + 0x42C, crate::platform::rel(EN112_DAT_80B2AD50));
+    // observed: the words are copied from the 0x80B2AD38 record (`lwzu`/`lwz`
+    // into a stack copy, then `stfs`/`stw`), not the record's addresses.
+    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD3C) as usize));
+    platform::write_u32(actor + 0x41C, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD40) as usize));
+    platform::write_u32(actor + 0x420, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD44) as usize));
+    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD48) as usize));
+    platform::write_u32(actor + 0x428, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD4C) as usize));
+    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD50) as usize));
     platform::write_u8(actor + 0x430, side as u8);
     platform::write_u8(actor + 0x431, player);
     call1(EN112_FN_8008C380, (actor + 0x148) as u32);
@@ -1155,7 +1158,7 @@ pub unsafe fn fn_80a0ddd0(actor: usize) {
         EN83_FN_800690C0,
         (actor + 0x524) as u32,
         0xFFFF_FFFF,
-        EN83_DAT_80377C48 as u32,
+        platform::read_u32(EN83_DAT_80377C48 as usize),
         0,
         0x20,
     );

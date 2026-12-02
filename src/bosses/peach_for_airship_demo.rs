@@ -288,12 +288,17 @@ pub unsafe fn fn_807219f0(this: usize) {
 
     // observed: the export sizes the matrix block by the four `f32` slots it
     // reads at -0x38/-0x28/-0x18, i.e. the first column of a 4x4 matrix.
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 12]);
     abi_call3!(0x8016_8180, this + 0x544, value, matrix.as_mut_ptr() as u32);
     abi_call2!(0x8016_F130, matrix.as_mut_ptr() as u32, this + 0x610);
-    platform::write_u32(this + 0x61C, platform::read_u32(this + 0x610));
-    platform::write_u32(this + 0x620, platform::read_u32(this + 0x614));
-    platform::write_u32(this + 0x624, platform::read_u32(this + 0x618));
+    // observed: `+0x61C..+0x624` take the matrix's first column (r1+0x18,
+    // +0x28, +0x38) after 0x8016F130, not the `+0x610` vector.
+    // observed: the column is also stored to the stack copy at r1+0xC..0x14.
+    let column = crate::platform::GuestLocal::at_frame(0xC, [matrix[0], matrix[4], matrix[8]]);
+    let _ = column.as_ptr();
+    platform::write_u32(this + 0x61C, matrix[0]);
+    platform::write_u32(this + 0x620, matrix[4]);
+    platform::write_u32(this + 0x624, matrix[8]);
     abi_call1!(0x8017_0980, this + 0x61C);
 }
 
@@ -596,7 +601,7 @@ pub unsafe fn fn_80721e20(this: usize) {
         );
     }
 
-    fn_80721a90(this);
+    platform::in_frame(crate::platform::rel(0x8072_1A90u32), || fn_80721a90(this));
     // observed: the export calls 0x80721800 here; that body is out of scope.
     abi_call1!(crate::platform::rel(0x8072_1800), this);
 }
@@ -1150,7 +1155,7 @@ pub unsafe fn fn_80722700(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_80722700(object)
+    platform::in_frame(crate::platform::rel(0x8072_2700u32), || fn_80722700(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

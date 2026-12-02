@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// `lwz r12,0x394` / `lwz r12,0x18(r12)` / `addi r3,r31,916` /
 /// `addi r4,r4,-8472` sequence is the exact `vmethod1` shape.
 pub unsafe fn fn_806e0ea0(this: usize) {
-    let found = fn_806e0dc0(this);
+    let found = crate::platform::in_frame(crate::platform::rel(0x806E_0DC0u32), || fn_806e0dc0(this));
     if found != 0 {
         fn_806e0e20(this, found);
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DEE8));

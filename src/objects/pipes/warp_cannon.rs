@@ -36,7 +36,7 @@ use crate::game::bases::*;
 /// from the C's pointer arithmetic.
 pub unsafe fn fn_8074fa80(actor: usize) {
     let required = platform::read_i32(0x8042_9CA0);
-    if required > 0 && fn_8074f580(actor) >= required as u32 {
+    if required > 0 && crate::platform::in_frame(crate::platform::rel(0x8074_F580u32), || fn_8074f580(actor)) >= required as u32 {
         let manager = platform::read_u32(0x8042_9E00) as usize;
         platform::write_u32(manager + 0x58, platform::read_u32(manager + 0x38));
 

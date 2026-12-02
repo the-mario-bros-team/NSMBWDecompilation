@@ -54,7 +54,7 @@ use crate::ui::hud::*;
 /// `0x802EE6B8` descriptor and of the two virtual slots are inferred from the
 /// data-block shape and from the neighbouring actor bodies.
 pub unsafe fn fn_800356d0(this: usize) -> u32 {
-    fn_80035820(this);
+    platform::in_frame(0x8003_5820u32, || fn_80035820(this));
 
     let flags = platform::read_u32(this + 4);
     crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_5f0(flags & 1);
@@ -94,7 +94,7 @@ pub unsafe fn fn_800356d0(this: usize) -> u32 {
     platform::write_u32(this + 0x4FC, platform::read_u32(this + 0x4FC) | 2);
     crate::game::layouts::DActor::at(this as usize).set_unk_36d(1);
 
-    fn_80035b10(this);
+    platform::in_frame(0x8003_5B10u32, || fn_80035b10(this));
 
     let first = vtable_method(this, 0x60, 0x2A0);
     platform::call1(first, p32(this));
@@ -330,7 +330,7 @@ pub unsafe fn fn_80035ca0(this: usize, other: usize) -> u32 {
     let class_ptr = platform::call1(vtable_method(other, 0x60, 0x6C), p32(other));
     let class_byte = platform::read_u8(class_ptr as usize);
 
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
@@ -565,7 +565,7 @@ pub unsafe fn fn_80036730(this: usize) -> usize {
             // observed: `lwz r31,0x30(r31)` then `lwz r3,0x30(r31)` - the
             // recursion is entered one link below the fifth tested node.
             let next = platform::read_u32(child + 0x30) as usize;
-            return fn_80036730(next);
+            return platform::in_frame(0x8003_6730u32, || fn_80036730(next));
         }
         node = child;
         level += 1;

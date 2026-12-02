@@ -243,13 +243,13 @@ pub unsafe fn fn_80786780(object: usize, size: i32) -> usize {
 /// # Confidence
 /// high - every store, table index and allocator size is literal.
 pub unsafe fn fn_80786980(actor: usize) -> u32 {
-    fn_80786cf0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8078_6CF0u32), || fn_80786cf0(actor));
     let initial = platform::read_u32(crate::platform::rel(0x807C_F9D8));
     platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
     platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
     platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
     platform::write_u32(actor + 0x134, initial);
-    fn_80786c00(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8078_6C00u32), || fn_80786c00(actor));
 
     let index = (platform::read_u32(actor + 4) & 0xFF) as usize * 4;
     platform::write_u32(actor + 0x254, platform::read_u32(actor + 0xAC));
@@ -453,12 +453,14 @@ pub unsafe fn fn_80786cf0(actor: usize) {
 /// # Confidence
 /// high - the table strides, stores and three calls are literal.
 pub unsafe fn fn_80786e10(actor: usize) {
-    abi_call1!(0x8010_2E00, platform::read_u32(actor + 0x2B4));
-    abi_call3!(
-        0x8010_38F0,
+    // observed: 0x80102E00's f1 result is still in f1 for 0x801038F0, which
+    // compares it with its 'no frame' value.
+    let frame = crate::platform::guest_fn!(0x8010_2E00usize, fn(u32) -> f32)(platform::read_u32(actor + 0x2B4));
+    crate::platform::guest_fn!(0x8010_38F0usize, fn(u32, u32, u32, f32))(
         platform::read_u32(actor + 0x2B8),
         0,
-        0xFFFF_FFFF
+        0xFFFF_FFFF,
+        frame,
     );
     let index = (platform::read_u32(actor + 4) & 0xFF) as usize;
     call_f32_u32(

@@ -36,13 +36,13 @@ use crate::game::enemies::*;
 /// medium - every store and table is literal; the role of bit 8 of `+0x4` is
 /// inferred as the reversed-spawn direction.
 pub unsafe fn fn_80ae25e0(this: usize) {
-    fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0);
-    fn_80ae2570(
+    platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
+    platform::in_frame(crate::platform::rel(0x80AE_2570u32), || fn_80ae2570(
         read_f32(crate::platform::rel(W89_F32_ONE)) as f64,
         this,
         crate::platform::rel(W89_STR_WING_PATA) as u32,
         0,
-    );
+    ));
     platform::write_u32(this + 0x77C, 4);
 
     let side = platform::read_u8(this + 0xA94) as usize;
@@ -97,7 +97,7 @@ pub unsafe fn fn_80ae26c0(this: usize) {
     if platform::read_u32(this + 0xAA4) != 0
         && call1(FN_80169020, (this + 0x83C) as u32) != 0
     {
-        fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0);
+        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
         platform::write_u32(this + 0xAA4, 0);
     }
 
@@ -153,13 +153,13 @@ pub unsafe fn fn_80ae26c0(this: usize) {
 /// medium - the tables, the flip and every store are literal; the role of bit
 /// 8 of `+0x4` is inferred as the reversed-spawn direction.
 pub unsafe fn fn_80ae2800(this: usize) {
-    fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0);
-    fn_80ae2570(
+    platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
+    platform::in_frame(crate::platform::rel(0x80AE_2570u32), || fn_80ae2570(
         read_f32(crate::platform::rel(W89_F32_ONE)) as f64,
         this,
         crate::platform::rel(W89_STR_WING_PATA) as u32,
         0,
-    );
+    ));
     platform::write_u32(this + 0x77C, 3);
 
     if (platform::read_u32(this + 4) >> 8) & 1 == 0 {
@@ -220,7 +220,7 @@ pub unsafe fn fn_80ae2910(this: usize) {
     if platform::read_u32(this + 0xAA4) != 0
         && call1(FN_80169020, (this + 0x83C) as u32) != 0
     {
-        fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0);
+        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
         platform::write_u32(this + 0xAA4, 0);
     }
 
@@ -278,13 +278,13 @@ pub unsafe fn fn_80ae2910(this: usize) {
 pub unsafe fn fn_80ae2a70(this: usize) {
     let node = controller_slot(this + 0x394, 0x2C);
     if object_has_name(node, crate::platform::rel(W89_STATE_B), 0x18) != 0 {
-        fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0);
-        fn_80ae2570(
+        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
+        platform::in_frame(crate::platform::rel(0x80AE_2570u32), || fn_80ae2570(
             read_f32(crate::platform::rel(W89_F32_ONE)) as f64,
             this,
             crate::platform::rel(W89_STR_WING_PATA) as u32,
             0,
-        );
+        ));
     }
     platform::write_u32(this + 0x77C, 2);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(0x80B3_0DC0))); // -0.140625
@@ -348,13 +348,13 @@ pub unsafe fn fn_80ae2b50(this: usize) {
     call1(FN_80097050, this as u32);
 
     if call1(FN_80070CB0, (this + 0x1EC) as u32) != 0 {
-        fn_80ad1010(this);
+        platform::in_frame(crate::platform::rel(0x80AD_1010u32), || fn_80ad1010(this));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_0DA0))); // 3.5625
     }
     if platform::read_u32(this + 0xAA4) != 0
         && call1(FN_80169020, (this + 0x83C) as u32) != 0
     {
-        fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0);
+        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
         platform::write_u32(this + 0xAA4, 0);
     }
 
@@ -406,7 +406,7 @@ pub unsafe fn fn_80ae2d00(this: usize) {
     if platform::read_u32(this + 0xAA4) != 0
         && call1(FN_80169020, (this + 0x83C) as u32) != 0
     {
-        fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0);
+        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
         platform::write_u32(this + 0xAA4, 0);
     }
 
@@ -604,7 +604,7 @@ pub unsafe fn fn_80ae15b0() -> usize {
 /// is printed without arguments, so its receiver is inferred from the register
 /// it can only still hold at that point.
 pub unsafe fn fn_80ae19b0(this: usize) -> u32 {
-    fn_80ad0070(this);
+    platform::in_frame(crate::platform::rel(0x80AD_0070u32), || fn_80ad0070(this));
     if platform::read_i32(this + 0x77C) > 1 {
         invoke_slot(this + 0xA1C, 0x14);
     }
@@ -743,7 +743,7 @@ pub unsafe fn fn_80ae1d30(this: usize) {
     if object_has_name(state, crate::platform::rel(W89_STATE_B), 0x14) != 0 {
         switch_state(this, crate::platform::rel(W89_STATE_A));
     } else {
-        fn_80ad07d0(this);
+        platform::in_frame(crate::platform::rel(0x80AD_07D0u32), || fn_80ad07d0(this));
     }
 }
 

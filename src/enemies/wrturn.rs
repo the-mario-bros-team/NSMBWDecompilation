@@ -248,31 +248,31 @@ pub unsafe fn fn_80b281c0(this: usize) {
                 ]);
                 let player = call1(W137_FN_8005F900, i as u32);
                 let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 as u32;
-                let _ = call3_f64(
-                    crate::platform::rel(W137_FN_80B27DC0),
-                    read_f32(slot + 0x744) as f64,
+                // observed: 0x80B27DC0's f1 result is still in f1 for the next call.
+                let spin = crate::platform::guest_fn!(crate::platform::rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
+                    read_f32(slot + 0x744),
                     this as u32,
                     angle,
                 );
-                let _ = call3(
-                    W137_FN_80133950,
+                let _ = crate::platform::guest_fn!(W137_FN_80133950, fn(u32, u32, u32, f32) -> u32)(
                     player,
                     crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32 as u32,
                     out.as_mut_ptr() as u32,
+                    spin,
                 );
             } else {
                 let player = call1(W137_FN_8005F900, i as u32);
                 let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 as u32;
-                let _ = call3_f64(
-                    crate::platform::rel(W137_FN_80B27DC0),
-                    read_f32(slot + 0x744) as f64,
+                // observed: 0x80B27DC0's f1 result is still in f1 for the next call.
+                let spin = crate::platform::guest_fn!(crate::platform::rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
+                    read_f32(slot + 0x744),
                     this as u32,
                     angle,
                 );
-                let _ = call2(
-                    W137_FN_80133860,
+                let _ = crate::platform::guest_fn!(W137_FN_80133860, fn(u32, u32, f32) -> u32)(
                     player,
                     crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32 as u32,
+                    spin,
                 );
             }
         }
@@ -305,7 +305,7 @@ pub unsafe fn fn_80b281c0(this: usize) {
 pub unsafe fn fn_80b283b0(this: usize) {
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b4(0);
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b0(0);
-    fn_80b27ce0(this, 1);
+    platform::in_frame(crate::platform::rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 1));
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bc(0);
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8bd(0);
     crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8be(0);
@@ -361,30 +361,9 @@ pub unsafe fn fn_80b283b0(this: usize) {
 /// medium - every offset, both delta tables and the reset path are literal; the
 /// `0x800212C0` mode values and the effect ids are inferred from this cluster.
 pub unsafe fn fn_80b28480(this: usize) {
-    if crate::game::layouts::DaEnWrturn::at(this as usize).unk_734() == 1 {
-        return;
-    }
-    if platform::read_u8(this + 0x73E) != 0 {
-        let _ = call1(W137_FN_80162510, this as u32);
-        return;
-    }
-
-    crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_694(0xFF);
-    let mut attached = false;
-    let mode = call1(W137_FN_800212C0, this as u32);
-    if mode == 2 || mode == 3 {
-        attached = true;
-    }
-    if (crate::game::layouts::DaEnWrturn::at(this as usize).unk_60c() & 0x0E) != 0 {
-        attached = true;
-    }
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_e0() & 0x04) != 0 {
-        attached = true;
-    }
-    if !attached {
-        return;
-    }
-
+    // observed: the listing starts with the `+0x8AC` test; there is no
+    // `+0x734`/`+0x73E`/0x800212C0 attach gate here (that gate is
+    // 0x80B29450's, in `objects/blocks/wood_box.rs`).
     // observed: `+0x8AC` selects between the two signed delta tables.
     let variant = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8ac();
     let direction = crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b8() as usize;
@@ -445,8 +424,8 @@ pub unsafe fn fn_80b28480(this: usize) {
         }
     }
 
-    fn_80b281c0(this);
-    fn_80b28080(this, crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32);
+    platform::in_frame(crate::platform::rel(0x80B2_81C0u32), || fn_80b281c0(this));
+    platform::in_frame(crate::platform::rel(0x80B2_8080u32), || fn_80b28080(this, crate::game::layouts::DaEnWrturn::at(this as usize).unk_8b4() as i16 as i32));
 
     let finished = if variant == 1 {
         (call1(
@@ -461,7 +440,7 @@ pub unsafe fn fn_80b28480(this: usize) {
     if finished {
         crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b4(0x8000);
         crate::game::layouts::DaEnWrturn::at(this as usize).set_unk_8b0(0);
-        fn_80b27ce0(this, 0);
+        platform::in_frame(crate::platform::rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 0));
         let _ = call1(crate::platform::rel(W137_FN_80B28310), this as u32);
         let _ = call2(
             crate::platform::rel(W137_FN_80B28100),
@@ -655,8 +634,10 @@ pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
         );
     }
 
+    // observed: r3 is `this` (`mr r3,r27`) and r4 the yaw at the call.
     let speed = w151_radius_speed(
         read_f32(offset + 0x774),
+        this as u32,
         (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32,
     );
     write_f32(target + 0xDC, speed);

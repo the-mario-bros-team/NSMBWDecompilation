@@ -87,7 +87,7 @@ pub unsafe fn fn_80a213a0() -> usize {
 /// so it is written as `(count as f32) as f64`, and the callbacks at `+0x580`
 /// are only known by their installed slots.
 pub unsafe fn fn_80a21470(this: usize) -> u32 {
-    fn_80a217b0(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A2_17B0u32), || fn_80a217b0(this));
 
     let one = platform::read_u32(crate::platform::rel(EN58_DAT_80B2B784));
     platform::write_u32(this + 0xDC, one);
@@ -123,7 +123,7 @@ pub unsafe fn fn_80a21470(this: usize) -> u32 {
     platform::write_u32(this + 0x588, EN58_FN_800211A0 as u32);
     call1(FN_8007F900, (this + 0x534) as u32);
 
-    let players = platform::read_u8(EN58_DAT_80429D40 + 0xD) as i8 as i32;
+    let players = platform::read_u8(platform::read_u32(EN58_DAT_80429D40) as usize + 0xD) as i8 as i32;
     if players != 0 {
         call3_f64(
             FN_80166EF0,
@@ -310,13 +310,13 @@ pub unsafe fn fn_80a217b0(this: usize) {
         FN_800690C0,
         (this + 0x698) as u32,
         0xFFFF_FFFF,
-        EN58_DAT_80377C48 as u32,
+        platform::read_u32(EN58_DAT_80377C48 as usize),
         0,
         0x20,
     );
     let model = call3(
         FN_800DF180,
-        (EN58_DAT_8042A038 + 4) as u32,
+        (platform::read_u32(EN58_DAT_8042A038) as usize + 4) as u32,
         crate::platform::rel(EN58_NAME_REMO_LIFT),
         crate::platform::rel(EN58_RES_REMO_LIFT),
     );

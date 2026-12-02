@@ -110,8 +110,8 @@ pub unsafe fn fn_8002aba0(key: u32) -> usize {
 /// Ghidra prints `FUN_8002ab40()` with no argument; `r3` still holds the
 /// incoming parameter at `0x8002AC14`, so `key` is passed through.
 pub unsafe fn fn_8002ac00(key: u32) {
-    if fn_8002ab40(key) == 0 {
-        fn_8002aba0(key);
+    if platform::in_frame(0x8002_AB40u32, || fn_8002ab40(key)) == 0 {
+        platform::in_frame(0x8002_ABA0u32, || fn_8002aba0(key));
     }
 }
 
@@ -247,7 +247,7 @@ pub unsafe fn fn_8002ac90(this: usize, reference: usize) {
 pub unsafe fn fn_8002ad70(this: usize) -> usize {
     let reference = platform::call1(FN_80162D00_A, crate::game::layouts::DaEnDoor::at(this as usize).unk_5bc()) as usize;
     if reference != 0 {
-        fn_8002ac90(this, reference);
+        platform::in_frame(0x8002_AC90u32, || fn_8002ac90(this, reference));
     }
     reference
 }
@@ -292,13 +292,18 @@ pub unsafe fn fn_8002ad70(this: usize) -> usize {
 /// "first list, else second list" contract, which is byte-for-byte what
 /// `0x8002AC00` does; calling the void body would silently drop the result.
 pub unsafe fn fn_8002add0(this: usize, key: u32) -> usize {
-    let mut record = fn_8002ab40(key);
-    if record == 0 {
-        record = fn_8002aba0(key);
-    }
+    // observed: `bl 0x8002AC00`, which calls both lookups from its own frame.
+    let record = platform::in_frame(0x8002_AC00u32, || {
+        let found = platform::in_frame(0x8002_AB40u32, || fn_8002ab40(key));
+        if found == 0 {
+            platform::in_frame(0x8002_ABA0u32, || fn_8002aba0(key))
+        } else {
+            found
+        }
+    });
     if record != 0 {
         fn_8002ac40(this, record);
-        fn_8002ac90(this, record);
+        platform::in_frame(0x8002_AC90u32, || fn_8002ac90(this, record));
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
             p32(this),
@@ -341,7 +346,7 @@ pub unsafe fn fn_8002afd0(this: usize) {
         FN_800690C0,
         p32(this + 0x524),
         0xFFFF_FFFF,
-        DAT_80377C48,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );

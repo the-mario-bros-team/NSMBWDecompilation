@@ -139,7 +139,8 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
             platform::read_u32(vtable + 0x2CC) as usize,
             this as u32,
         );
-        if call1(FN_801690E0, (this + 0x584) as u32) != 0 {
+        // observed: the `+0x2CC` result is still in f1 for 0x801690E0.
+        if crate::platform::guest_fn!(FN_801690E0, fn(u32, f32) -> u32)((this + 0x584) as u32, limit) != 0 {
             call1(
                 platform::read_u32(vtable + 0x2F0) as usize,
                 this as u32,
@@ -639,7 +640,7 @@ pub unsafe fn fn_80a70300(node: usize) -> usize {
                     current = platform::read_u32(current + 0x30) as usize;
                     taken = chain_probe_80a70300(current);
                     if taken == 0 {
-                        current = fn_80a70300(platform::read_u32(current + 0x30) as usize);
+                        current = platform::in_frame(crate::platform::rel(0x80A7_0300u32), || fn_80a70300(platform::read_u32(current + 0x30) as usize));
                     }
                 }
             }

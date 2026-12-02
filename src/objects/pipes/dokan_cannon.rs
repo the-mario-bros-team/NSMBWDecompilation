@@ -47,7 +47,7 @@ pub unsafe fn fn_80677390(actor: usize) {
         }
         if timer == 0 {
             platform::write_u32(actor + 0x630, 0xB4);
-            fn_80676f30(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8067_6F30u32), || fn_80676f30(actor));
         }
     }
 }

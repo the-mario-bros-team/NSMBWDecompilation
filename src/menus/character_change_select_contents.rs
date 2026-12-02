@@ -410,16 +410,16 @@ pub unsafe fn fn_80605ba0(screen: usize, mode: u32, index: i32) {
 
     let row = (index as u32).wrapping_mul(4) as usize;
     match mode {
-        2 => fn_80605a20(screen, index as usize),
-        0 => fn_80605aa0(screen, index as usize),
-        1 => fn_80605b20(screen, index as usize),
+        2 => crate::platform::in_frame(crate::platform::rel(0x8060_5A20u32), || fn_80605a20(screen, index as usize)),
+        0 => crate::platform::in_frame(crate::platform::rel(0x8060_5AA0u32), || fn_80605aa0(screen, index as usize)),
+        1 => crate::platform::in_frame(crate::platform::rel(0x8060_5B20u32), || fn_80605b20(screen, index as usize)),
         5 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
             platform::write_u8(
                 pane + 0xBB,
                 platform::read_u8(pane + 0xBB) & 0xFE | 1,
             );
-            fn_80605a20(screen, index as usize);
+            crate::platform::in_frame(crate::platform::rel(0x8060_5A20u32), || fn_80605a20(screen, index as usize));
         }
         3 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
@@ -427,7 +427,7 @@ pub unsafe fn fn_80605ba0(screen: usize, mode: u32, index: i32) {
                 pane + 0xBB,
                 platform::read_u8(pane + 0xBB) & 0xFE | 1,
             );
-            fn_80605aa0(screen, index as usize);
+            crate::platform::in_frame(crate::platform::rel(0x8060_5AA0u32), || fn_80605aa0(screen, index as usize));
         }
         4 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
@@ -435,7 +435,7 @@ pub unsafe fn fn_80605ba0(screen: usize, mode: u32, index: i32) {
                 pane + 0xBB,
                 platform::read_u8(pane + 0xBB) & 0xFE | 1,
             );
-            fn_80605b20(screen, index as usize);
+            crate::platform::in_frame(crate::platform::rel(0x8060_5B20u32), || fn_80605b20(screen, index as usize));
         }
         _ => {}
     }

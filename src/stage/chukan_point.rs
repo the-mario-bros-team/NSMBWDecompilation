@@ -114,7 +114,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         platform::read_u32(0x8042_9F30),
-        platform::read_u8(0x8042_A1C8 + 0x120E) as u32,
+        platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as u32,
         (slot as u32).wrapping_add(1) & 0xFFFF,
     );
 
@@ -255,7 +255,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
             0
         );
     }
-    fn_806752a0(actor, player);
+    crate::platform::in_frame(crate::platform::rel(0x8067_52A0u32), || fn_806752a0(actor, player));
     let vtable = platform::read_u32(player + 0x60) as usize;
     abi_call1!(platform::read_u32(vtable + 0x41C) as usize, player);
     platform::write_u8(actor + 0x38D, player_slot);
@@ -270,7 +270,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xAC, 1);
     let global = platform::read_u32(0x8042_9DD0) as usize;
     platform::write_u8(global + 0x90124, 1);
-    fn_806751f0(actor, player);
+    crate::platform::in_frame(crate::platform::rel(0x8067_51F0u32), || fn_806751f0(actor, player));
 }
 
 /// Switches the touched player onto the flag-pole capture pose.
@@ -440,8 +440,8 @@ pub unsafe fn fn_80675720(this: usize, name: usize, flag: u32) {
 /// high - the two calls are literal; `4503601774854152.0 - DAT_807C9270` is
 /// Ghidra's signed-int-to-float bias for the literal `8.0`.
 pub unsafe fn fn_80675790(this: usize) {
-    fn_806756b0(this, 8.0, crate::platform::rel(0x807E_AE68), 0);
-    fn_80675720(this, crate::platform::rel(0x807E_AE68), 0);
+    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 8.0, crate::platform::rel(0x807E_AE68), 0));
+    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE68), 0));
 }
 
 /// Advances the swing pose and hands the normalised time to both clip blocks.
@@ -511,8 +511,8 @@ pub unsafe fn fn_80675820(this: usize) {
 /// high - both names, both constants and the flag are literal; the time is
 /// `4503601774854148.0 - DAT_807C9270` = `4.0`.
 pub unsafe fn fn_806758b0(this: usize) {
-    fn_806756b0(this, 4.0, crate::platform::rel(0x807E_AE70), 1);
-    fn_80675720(this, crate::platform::rel(0x807E_AE70), 1);
+    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 4.0, crate::platform::rel(0x807E_AE70), 1));
+    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE70), 1));
     let reset = platform::read_f32(crate::platform::rel(0x807C_9248));
     call_f32_u32(0x8016_80E0, reset, (this + 0x430) as u32);
     call_f32_u32x2(0x8016_7B40, reset, (this + 0x49C) as u32, 0);
@@ -541,8 +541,8 @@ pub unsafe fn fn_806758b0(this: usize) {
 /// high - the two calls are literal; the time is
 /// `4503601774854174.0 - DAT_807C9270` = `30.0`.
 pub unsafe fn fn_80675a60(this: usize) {
-    fn_806756b0(this, 30.0, crate::platform::rel(0x807E_AE78), 0);
-    fn_80675720(this, crate::platform::rel(0x807E_AE78), 0);
+    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 30.0, crate::platform::rel(0x807E_AE78), 0));
+    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE78), 0));
 }
 
 /// Holds the current pose by copying the `+0x4D8` scale into both blocks.
@@ -600,8 +600,8 @@ pub unsafe fn fn_80675af0(this: usize) {
 /// high - the two different names, the time and the flag are literal; the second
 /// name really is `swing`, not `swing_sea`, in the export.
 pub unsafe fn fn_80675b60(this: usize) {
-    fn_806756b0(this, 4.0, crate::platform::rel(0x807E_AE84), 1);
-    fn_80675720(this, crate::platform::rel(0x807E_AE70), 1);
+    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 4.0, crate::platform::rel(0x807E_AE84), 1));
+    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE70), 1));
     let reset = platform::read_f32(crate::platform::rel(0x807C_9248));
     call_f32_u32(0x8016_80E0, reset, (this + 0x430) as u32);
     call_f32_u32x2(0x8016_7B40, reset, (this + 0x49C) as u32, 0);
@@ -1047,7 +1047,7 @@ pub unsafe fn fn_80674e50(this: usize) {
     abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
     abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
     abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
-    fn_80674f40(this);
+    crate::platform::in_frame(crate::platform::rel(0x8067_4F40u32), || fn_80674f40(this));
 }
 
 /// Samples animation frame `4` and copies it into the `+0x4C8` clip state.
@@ -1104,7 +1104,7 @@ pub unsafe fn fn_80674f40(this: usize) {
 /// # Confidence
 /// high - the three constants and the clamp are literal.
 pub unsafe fn fn_80674f90(this: usize) {
-    let speed = fn_80674ff0();
+    let speed = crate::platform::in_frame(crate::platform::rel(0x8067_4FF0u32), || fn_80674ff0());
     let mut scale = platform::read_f32(crate::platform::rel(0x807C_9248))
         + platform::read_f32(crate::platform::rel(0x807C_925C)) * speed;
     let cap = platform::read_f32(crate::platform::rel(0x807C_9260));

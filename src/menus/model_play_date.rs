@@ -456,7 +456,7 @@ pub unsafe fn fn_80627350(this: usize) {
         let countdown = platform::read_i32(this + 0x284);
         platform::write_u8(this + 0x27A, 1);
         platform::write_i32(this + 0x284, countdown - 1);
-        fn_80626db0(this);
+        crate::platform::in_frame(crate::platform::rel(0x8062_6DB0u32), || fn_80626db0(this));
     }
     let state = platform::read_i32(this + 0x27C);
     if state == 0 || state == 5 {
@@ -561,7 +561,7 @@ pub unsafe fn fn_80627240(this: usize) {
     } else {
         abi_call3!(0x800C_93D0, this + 0xAC, entry, 0);
     }
-    fn_80627080(this);
+    crate::platform::in_frame(crate::platform::rel(0x8062_7080u32), || fn_80627080(this));
     abi_call1!(crate::platform::rel(0x8062_7160), this);
 }
 

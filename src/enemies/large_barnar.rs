@@ -355,7 +355,7 @@ pub unsafe fn fn_80ab7730(this: usize) -> usize {
         }
         node = child;
     }
-    fn_80ab7730(node)
+    platform::in_frame(crate::platform::rel(0x80AB_7730u32), || fn_80ab7730(node))
 }
 
 /// Reports whether the object's virtual name ends with the same

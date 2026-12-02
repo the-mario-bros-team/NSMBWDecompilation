@@ -329,7 +329,7 @@ pub unsafe fn fn_8067a1e0(this: usize) {
 /// high - the slot, the helper call and the constant return are literal.
 pub unsafe fn fn_8067a330(this: usize) -> u32 {
     vmethod0(this + 0x394, 0x10);
-    fn_8067a3e0(this);
+    platform::in_frame(crate::platform::rel(0x8067_A3E0u32), || fn_8067a3e0(this));
     abi_call2!(0x8006_4F50, this, 0);
     1
 }
@@ -394,7 +394,7 @@ pub unsafe fn fn_8067a3e0(this: usize) {
     abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
     abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
     abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
-    fn_8067a4d0(this);
+    platform::in_frame(crate::platform::rel(0x8067_A4D0u32), || fn_8067a4d0(this));
 }
 
 /// Samples animation frame `0` and copies it into the `+0x46C` clip state.

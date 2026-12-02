@@ -421,7 +421,7 @@ pub unsafe fn fn_80adede0(this: usize) {
     }
 
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 52]);
-    fn_80adee60(this, matrix.as_mut_ptr() as usize);
+    platform::in_frame(crate::platform::rel(0x80AD_EE60u32), || fn_80adee60(this, matrix.as_mut_ptr() as usize));
     call2(
         FN_8016A170,
         (this + 0x860) as u32,

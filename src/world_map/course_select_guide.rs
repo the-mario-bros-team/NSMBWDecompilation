@@ -694,8 +694,8 @@ pub unsafe fn fn_800126a0(this: usize) {
         } else {
             0x0E
         };
-        call5(FN_800C9A60, (this + 0x3CC) as u32, stamp, 4, action, 0);
-        call5(FN_800C9A60, (this + 0x3D0) as u32, stamp, 4, 0x0F, 0);
+        call5(FN_800C9A60, platform::read_u32(this + 0x3CC), stamp, 4, action, 0);
+        call5(FN_800C9A60, platform::read_u32(this + 0x3D0), stamp, 4, 0x0F, 0);
     }
 }
 }
@@ -1615,7 +1615,7 @@ pub unsafe fn fn_80010950(this: usize) {
     }
 
     if platform::read_u8(this + 0x44E) != 0 {
-        fn_80010800(this);
+        crate::platform::in_frame(0x8001_0800, || fn_80010800(this));
     }
 
     for offset in [0x1A0usize, 0x1DC] {

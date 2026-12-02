@@ -51,7 +51,7 @@ pub unsafe fn fn_80671620(this: usize) {
     );
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
-    fn_806b53f0(this);
+    platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
 
     if clamp == 0 {
         let mut resource = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -192,7 +192,7 @@ pub unsafe fn fn_80671810(this: usize) {
         );
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
-        fn_806b53f0(this);
+        platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
 
         // observed: the CONCAT44(0x43300000, byte) sequence only widens the
         // `+0x89D` byte to a float before the multiply.
@@ -1067,7 +1067,8 @@ pub unsafe fn fn_806708e0(this: usize, free: i32) -> usize {
         abi_call2!(0x8006_9060, this + 0x524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);
         if free > 0 {
-            abi_call1!(0x802B_9280, this);
+            // observed: `bl 0x80162920` (`fBase_c::operator delete`).
+            abi_call1!(0x8016_2920, this);
         }
     }
     this
@@ -1155,7 +1156,8 @@ pub unsafe fn fn_80672390(this: usize, free: i32) -> usize {
         abi_call2!(0x8006_9060, this + 0x524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);
         if free > 0 {
-            abi_call1!(0x802B_9280, this);
+            // observed: `bl 0x80162920` (`fBase_c::operator delete`).
+            abi_call1!(0x8016_2920, this);
         }
     }
     this
@@ -1220,7 +1222,7 @@ pub unsafe fn fn_80670bb0(this: usize) {
         value.as_mut_ptr() as u32,
         0
     );
-    fn_806b58e0(this);
+    platform::in_frame(crate::platform::rel(0x806B_58E0u32), || fn_806b58e0(this));
 }
 
 /// Returns the Lemmy-ball actor's ball-size multiplier.
@@ -1310,7 +1312,7 @@ pub unsafe fn fn_80672e20(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    fn_80672e20(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x8067_2E20u32), || fn_80672e20(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the actor's name with `name` after trimming both at the first `:`.

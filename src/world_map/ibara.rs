@@ -139,7 +139,7 @@ pub unsafe fn fn_80790160(this: usize) {
     let mut slot = 0usize;
     while slot < 0x11 {
         if platform::read_i32(this + 0x21C + slot * 4) >= 0 {
-            abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+            abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(this + 0x21C + slot * 4));
             platform::write_u32(this + 0x21C + slot * 4, 0xFFFF_FFFF);
         }
         slot += 1;
@@ -626,7 +626,7 @@ pub unsafe fn fn_8078fb80(this: usize, mode: i32, active: i32) {
         if abi_call2!(0x8016_7B50, this + 0x1E8, 0) != 0
             && abi_call1!(0x8016_9020, this + 0x1B0) != 0
         {
-            fn_80790160(this);
+            crate::platform::in_frame(crate::platform::rel(0x8079_0160u32), || fn_80790160(this));
             platform::write_u8(this + 0x139, 1);
         }
     } else {

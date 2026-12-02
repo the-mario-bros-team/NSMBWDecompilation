@@ -696,8 +696,8 @@ pub unsafe fn fn_806fe020(this: usize) {
     );
     platform::write_f32(context + 0x90110, *current);
 
-    fn_806fd820(this);
-    fn_806fd6e0(this);
+    crate::platform::in_frame(crate::platform::rel(0x806F_D820u32), || fn_806fd820(this));
+    crate::platform::in_frame(crate::platform::rel(0x806F_D6E0u32), || fn_806fd6e0(this));
     abi_call1!(crate::platform::rel(0x806F_D7A0), this);
     abi_call1!(crate::platform::rel(0x806F_E310), this);
     if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0 || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0 {
@@ -885,12 +885,12 @@ pub unsafe fn fn_806fe210(this: usize, player: u32) {
     }
 
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_208(player);
-    fn_806fd3d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x806F_D3D0u32), || fn_806fd3d0(this));
 
     let resolved = abi_call1!(0x8005_F900, crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208()) as usize;
     if resolved != 0 {
         abi_call1!(0x800B_4C70, platform::read_u32(resolved + 0x14D4));
-        fn_806fd510(this);
+        crate::platform::in_frame(crate::platform::rel(0x806F_D510u32), || fn_806fd510(this));
     }
 }
 
@@ -1057,7 +1057,7 @@ pub unsafe fn fn_806fdf80(this: usize) {
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(1);
     abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 0);
     abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 3);
-    fn_806fd440(this, 1);
+    crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || fn_806fd440(this, 1));
 }
 
 /// Advances the active player id to the next resolvable player.
@@ -1219,7 +1219,7 @@ pub unsafe fn fn_806fe310(this: usize) {
         let other = abi_call1!(0x8005_4220, player) as usize;
         let other_text = actor_method0(other, 0x6C) as usize;
         let other_character = platform::read_u8(other_text) as i8 as i32;
-        fn_806fe210(this, other_character as u32);
+        crate::platform::in_frame(crate::platform::rel(0x806F_E210u32), || fn_806fe210(this, other_character as u32));
     }
 }
 
@@ -1354,7 +1354,7 @@ pub unsafe fn fn_806fc9f0() {
     let object = abi_call1!(0x8016_28C0, 0x708) as usize;
     if object != 0 {
         // observed: Ghidra loses `this` through the 0x802DCD70 save helper.
-        fn_806fcae0(object);
+        crate::platform::in_frame(crate::platform::rel(0x806F_CAE0u32), || fn_806fcae0(object));
     }
 }
 
@@ -1645,7 +1645,7 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
                     sample.as_ptr() as u32,
                     0
                 );
-                fn_806fbf90(owner, kind as u32);
+                crate::platform::in_frame(crate::platform::rel(0x806F_BF90u32), || fn_806fbf90(owner, kind as u32));
 
                 let misses7 = platform::read_u32(manager + 0x1E0);
                 let misses8 = platform::read_u32(manager + 0x1E4);
@@ -1675,8 +1675,8 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
 
     platform::write_u8(candidate + 0x7C, 1);
     platform::write_u8(slot + 0x7C, 1);
-    fn_806fbdc0(platform::read_u32(candidate + 0x80) as usize);
-    fn_806fbdc0(platform::read_u32(slot + 0x80) as usize);
+    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || fn_806fbdc0(platform::read_u32(candidate + 0x80) as usize));
+    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || fn_806fbdc0(platform::read_u32(slot + 0x80) as usize));
 
     let kind = platform::read_i32(slot + 0x78);
     let candidate_kind = platform::read_i32(candidate + 0x78);
@@ -1854,13 +1854,13 @@ pub unsafe fn fn_806fd440(manager: usize, mode: u32) {
         3
     );
     abi_call1!(0x8016_CFD0, manager + 0x224);
-    fn_806fd3d0(manager);
+    crate::platform::in_frame(crate::platform::rel(0x806F_D3D0u32), || fn_806fd3d0(manager));
 
     let player = abi_call1!(0x8005_F900, platform::read_u32(manager + 0x208)) as usize;
     if player != 0 {
         // unknown: 0x800B4C70 releases the player's cursor handle.
         abi_call1!(0x800B_4C70, platform::read_u32(player + 0x14D4));
-        fn_806fd510(manager);
+        crate::platform::in_frame(crate::platform::rel(0x806F_D510u32), || fn_806fd510(manager));
     }
 }
 

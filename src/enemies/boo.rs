@@ -240,19 +240,19 @@ pub unsafe fn fn_80b0db50(this: usize) {
 /// # Confidence
 /// high - all four callees are translated and every field and store is literal.
 pub unsafe fn fn_80b0de10(this: usize) {
-    if fn_80b0d4d0(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80B0_D4D0u32), || fn_80b0d4d0(this)) == 0 {
         platform::write_u8(this + 0x9E7, 1);
         w130_state_call(this, crate::platform::rel(W154_STATE_80B78988));
         return;
     }
 
-    fn_80b0c890(this);
-    if platform::read_u16(this + 0x9E0) == 0 && fn_80b0d150(this) != 0 {
+    platform::in_frame(crate::platform::rel(0x80B0_C890u32), || fn_80b0c890(this));
+    if platform::read_u16(this + 0x9E0) == 0 && platform::in_frame(crate::platform::rel(0x80B0_D150u32), || fn_80b0d150(this)) != 0 {
         platform::write_u16(this + 0x9E2, 2);
         platform::write_u32(this + 0x9C8, 0);
         w130_state_call(this, crate::platform::rel(W154_STATE_80B78948));
     }
-    fn_80b0cfd0(this);
+    platform::in_frame(crate::platform::rel(0x80B0_CFD0u32), || fn_80b0cfd0(this));
 }
 
 

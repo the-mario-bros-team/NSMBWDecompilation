@@ -1212,7 +1212,7 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
 pub unsafe fn fn_80637310(this: usize) {
     for _pass in 0..4 {
         for index in 0..3i32 {
-            fn_80637120(this, index);
+            crate::platform::in_frame(crate::platform::rel(0x8063_7120u32), || fn_80637120(this, index));
         }
     }
 }
@@ -1412,22 +1412,18 @@ pub unsafe fn fn_806373c0(this: usize, slot: i32) {
 /// # Confidence
 /// high - the three mode arms and every `cmpl` pair are literal; the four keys
 /// are the `+0x04` word of records 0..3 (`0x7C0 + n*0x3C`). The comparisons are
-/// emitted as unsigned `u32` because the raw instruction is `cmpl`, while the
-/// export prints signed `int`.
+/// signed `i32`: the raw instruction is `cmp` (`0x7C002000`), not `cmpl`.
 pub unsafe fn fn_80637560(this: usize) -> u32 {
+    let key = |offset: usize| platform::read_u32(this + offset) as i32;
     if platform::read_u8(this + 0x899) != 0 {
-        let ordered = platform::read_u32(this + 0x7FC) <= platform::read_u32(this + 0x7C0)
-            && platform::read_u32(this + 0x838) <= platform::read_u32(this + 0x7FC)
-            && platform::read_u32(this + 0x874) <= platform::read_u32(this + 0x838);
+        let ordered = key(0x7FC) <= key(0x7C0) && key(0x838) <= key(0x7FC) && key(0x874) <= key(0x838);
         return ordered as u32;
     }
     if platform::read_u8(this + 0x85D) == 0 {
-        let ordered = platform::read_u8(this + 0x821) != 0
-            && platform::read_u32(this + 0x7FC) <= platform::read_u32(this + 0x7C0);
+        let ordered = platform::read_u8(this + 0x821) != 0 && key(0x7FC) <= key(0x7C0);
         return ordered as u32;
     }
-    let ordered = platform::read_u32(this + 0x7FC) <= platform::read_u32(this + 0x7C0)
-        && platform::read_u32(this + 0x838) <= platform::read_u32(this + 0x7FC);
+    let ordered = key(0x7FC) <= key(0x7C0) && key(0x838) <= key(0x7FC);
     ordered as u32
 }
 
@@ -1559,7 +1555,7 @@ pub unsafe fn fn_80638680(this: usize) {
         return;
     }
     if abi_call1!(crate::platform::rel(0x8063_7560), this) == 0 {
-        fn_80637310(this);
+        crate::platform::in_frame(crate::platform::rel(0x8063_7310u32), || fn_80637310(this));
         vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6D20));
     } else {
         abi_call2!(crate::platform::rel(0x8063_7610), this, 0);
@@ -1851,8 +1847,8 @@ pub unsafe fn fn_80638d90(this: usize) {
         platform::write_u32(this + 0x8D0, remaining);
         let slot = platform::read_u32(this + remaining as usize * 0x3C + 0x7E0);
         abi_call3!(0x800C_92F0, this + 0x70, slot + 0xC, 0);
-        fn_806376e0(this);
-        fn_80637910(this);
+        crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || fn_806376e0(this));
+        crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || fn_80637910(this));
     }
 }
 
@@ -2043,7 +2039,7 @@ pub unsafe fn fn_80637450(this: usize) {
             platform::write_f32(record + 0x828, platform::read_f32(record + 0x828));
             platform::write_f32(record + 0x82C, platform::read_f32(record + 0x82C));
             platform::write_f32(record + 0x830, platform::read_f32(record + 0x830));
-            fn_80637450(this);
+            crate::platform::in_frame(crate::platform::rel(0x8063_7450u32), || fn_80637450(this));
         }
     }
 }
@@ -2101,7 +2097,7 @@ pub unsafe fn fn_80638440(this: usize) {
         abi_call3!(0x800C_92F0, this + 0x70, pane + 0x1D, 0);
         let channel = platform::read_u32(crate::platform::rel(0x807C_7EC0) + pane as usize * 12 + count as usize * 4);
         abi_call3!(0x800C_92F0, this + 0x70, channel, 0);
-        fn_80637050(this);
+        crate::platform::in_frame(crate::platform::rel(0x8063_7050u32), || fn_80637050(this));
         vmethod1(this + 0x6A8, 0x18, crate::platform::rel(0x8082_6C60));
         return;
     }
@@ -2187,8 +2183,8 @@ pub unsafe fn fn_80638c80(this: usize) {
     abi_call3!(0x800C_92F0, this + 0x70, pane + 0xC, 0);
     platform::write_u32(this + 0x8D4, 0);
     platform::write_u32(this + 0x8D8, 0x1E);
-    fn_806376e0(this);
-    fn_80637910(this);
+    crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || fn_806376e0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || fn_80637910(this));
 }
 
 /// Rebuilds the four `0x3C`-strided track-tilt words from the geometry table.

@@ -31,7 +31,6 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Claude (TRI-BEAST), since 2026-12-01: the all-bodies course sweep (every `GATED` body, lockstep on courses past 1-1), fixing what differs outside the base chain and the player (those go to their holder).
 
 
 ## Current state (keep this true)
@@ -72,12 +71,45 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 - **Next:** all 4 REL modules (9,972 REL bodies) are switched (the 31
   adapters skipped by signature were done in `e002da6`). Keep typing switched
   bodies onto the layout views and widening Phase 2's course coverage. Known bugs not fixed yet, free for anyone (claim first):
-  - About 1,000 REL functions still have no owner class (`bases.rs` 484,
-    `enemies.rs` 809, `bosses.rs` 171): each sits between the end of one
-    class's file and a class whose constructor has no name, so the split
-    point is unknown (`docs/LAYOUT.md`, "Still to do"). 15 placed functions
-    whose owners live in `src/player/` were left in `bases.rs` for that
-    folder's holder (`docs/rust-plan/phase1-rel-owners.tsv` names them).
+  - REL owners: `tools/rel-owners.py` now places 7,324 of 7,649 ownerless REL
+    functions (new rules from profiles, `__sinit` state tables and file
+    boundaries; all 0 wrong except `tail`, 305 / 1). 325 are still unowned
+    (`docs/LAYOUT.md`, "Still to do"). The code is not moved yet: run, in order,
+    `node tools/reorganize.mjs --between-classes --not-into player,actors/base`
+    (101 functions to the right class file, 8 new class files, 128 that lost
+    their owner back to the game files), then
+    `node tools/reorganize.mjs --from src/game/bases.rs,src/game/enemies.rs,src/game/bosses.rs,src/game/profile.rs --not-into player,actors/base`
+    (840 functions), then build and gate. 15 functions owned by `src/player/`
+    classes stay in `bases.rs` for that folder's holder.
+  - Coverage: the all-courses sweep calls only ~3,600 of the 15,039 gated
+    bodies (no boss body at all). A plan to reach ~1,200 more (title/file
+    select, boss rooms, power-ups, other worlds' maps, multiplayer menus) is in
+    the 2026-12-01 handoff entry below; it needs `--course w-l:area:entrance`
+    (areas count from 0) and a scene list for `scripts/rust-sweep.ps1`.
+  - Sweep failures in held files (for their holder), from the 147-course
+    sweep: `dAcPy_c::initializeState_WallJump` (72 fails, 27 courses),
+    `daPlBase_c::initializeState_Fall`, `daPlBase_c::setLandJumpEffect`,
+    `dActor_c::ActorScrOutCheck`, `dActor_c::carryFukidashiCheck`,
+    `dBase_c::createBase`, `dEn_c::PlayerFumiJump`,
+    `dStageActor_c::outOfZone`, and the `dAcPy_c`/`daPlBase_c` states in
+    `src/game/worldmap.rs` (`calcJumpDaiReductionScale`,
+    `initializeState_Jump`, `initializeState_Swim`, `finalizeState_Swim`).
+  - Static-audit findings in held files (same bug classes as the fixes in the
+    handoff entry below): stack slots the game keeps in `0x80429D98`
+    (`0x80066630` actor_manager.rs r1+8, `0x8013BB90`
+    `dAcPy_c::createFireBall` r1+0x2C twice, `0x807A4190`/`0x807A4000`
+    yoshi_egg.rs r1+8, `0x8005EF50` py_mng.rs r1+0x5C/0x44/0x38); a missing r4
+    (`0x8005B5D0` py_demo_mng.rs, `0x800967A0` enemy_base.rs, `0x800BCB80`,
+    `0x800CA060`); `dEnBoss_c::postExecute` -> `0x80095480` may need
+    `platform::in_frame`.
+  - Audit leftovers, free: ~30 argument registers in runtime/os, bt, bres,
+    archive, cpp (the audit lists are not in the repo); ~35
+    non-gated bodies that write the GX FIFO (dvd.rs register setters,
+    gx_band.rs, bt.rs glyph quad, cpp.rs); 13 jump tables not matched to a
+    Rust `match` (dsys `0x800F9530`, bases `0x8077C670`, block `0x80A1C8F0`,
+    cpp, dvd, input); rewrites still needed for os.rs `0x802544F0`
+    (look-at matrix), gx_band.rs `0x80292C90`, `0x802A6CB0` and the grid mode
+    of `0x80299840`.
   - `MAP.md` (named in step 1 above) is not in the repo.
   - `dBaseActor_c::construct` (`0x8006CA80`, `0x8006CBA0`, base-chain holder's
     files) differs on courses past 1-1: the stack address it leaves in
@@ -180,6 +212,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Checker notes
 
+- **Writes to the GX FIFO (0xCC008000) are not compared.** A body that draws
+  wrong passes the gate; review FIFO-writing bodies against their listing.
+- `tools/disasm-ppc.js` decodes every opcode since 2026-12-01 (extsh/extsb,
+  neg, paired singles, fsel, ...). Before that it printed `X31_<n>` / `OP_4`
+  and printed `xor` as `xnor`: bodies written from its older output may read
+  those instructions wrongly. Its mfspr/mtspr SPR numbers still print with
+  the two halves swapped (mflr shows as `mfspr r0,256`).
+
 - A call is **inconclusive** (not failed) when another thread ran, an
   exception or interrupt happened, an async IOS reply wrote RAM, or the
   original read the timebase (`mftb`).
@@ -211,6 +251,46 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-01 (later), Claude on TRI-BEAST (all-courses sweep fixes and
+  static audits):** the all-bodies sweep over 147 courses went from 204
+  failing bodies to 34 (14 in held files, listed under Next) with `0d49901`
+  and `bea60a5` (both gated). Then ten helpers audited every body outside the
+  held files against its listing, one bug class at a time (scripts compared
+  listing and Rust; every hit was reviewed by hand). Fixed in this commit,
+  roughly:
+  - ~5,500 direct Rust-to-Rust calls wrapped in `platform::in_frame` (the
+    original `bl`s into a callee with its own frame that makes calls), plus
+    frameless dispatchers whose handlers have frames; `at_frame` locals hoisted
+    out of the closures so they keep the caller's slot;
+  - ~180 stack locals put at the original's slot where `0x8006CA70` keeps
+    their address in `0x80429D98`/`0x80429D9C`;
+  - ~200 call sites passing fewer argument registers than the callee reads
+    (r3 `this`, r4..r10, f1/f2, results of the previous call in r3/f1 such as
+    OSRestoreInterrupts' mask), ~110 adapters/signatures in `generated.rs`
+    (registers, Void -> Word/Float returns);
+  - ~130 pointer globals read as the object (`0x8042A078`, `0x80429E00`,
+    `0x8042A1C8`, the heap `*0x80377C48`, ...), 97 static-initializer stores of
+    a constant's address instead of its value, 90 Rust function pointers handed
+    to the game as host addresses, one host array;
+  - float: ~190 sqrt calls without f1, constants read at the wrong width, the
+    2^52 int-to-float bias subtracted from a plain integer (~25 bodies),
+    results taken from r3 instead of f1, single-precision rounding per op,
+    fused ops (`platform::fmadds`/`fmsubs`/`fnmadds`/`fnmsubs`), association
+    order, unsigned qr3 angles, `psq_st` saturation, `fctiwz` signedness;
+  - widths/signedness (~110 bodies), actor vtable at +0x60 (21), embedded
+    objects vs pointers (13), wrong call targets (~40), missing stores (13),
+    switch arms (2), REL addresses without `rel()` (1), `xor` misread as xnor
+    (2), boss base `dEnBoss_c::isQuakeDamage` inverted, GX FIFO bodies (2
+    gated, 61 not gated).
+  Gate on this commit: see the Progress row. Not verified past 1-1: most of
+  these bodies are never called by a course sweep.
+  Coverage plan (not applied): add a scene list to `scripts/rust-sweep.ps1`
+  (boot -> title -> file select -> map with bodies on; `--course w-l:area:entrance`
+  with 0-based areas for boss rooms such as 1-24:1:1, 6-38, 6-22, 5-24;
+  power-ups through an env var; press scripts for multiplayer and the other
+  worlds' maps, which `--course` reaches because losing a life returns to that
+  world's map). Expected ~1,200 more bodies called in ~65 minutes of sweep.
 
 - **2026-12-01, Claude on TRI-BEAST (ownerless REL functions placed in classes):**
   `tools/rel-owners.py` writes `docs/rust-plan/phase1-rel-owners.tsv`: an owner

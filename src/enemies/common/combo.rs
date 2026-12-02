@@ -181,16 +181,21 @@ pub unsafe fn fn_8009f710(this: usize, index: u32) -> u32 {
 /// # Confidence
 /// medium - all three calls and both kinds are literal; the two `r2` floats and
 /// the unused `param_2` are noted as such.
-pub unsafe fn fn_8009f770(this: usize, _arg: u32, selector: i32) {
+pub unsafe fn fn_8009f770(this: usize, actor: u32, selector: i32, extra: u32) {
     if selector < 0 {
         return;
     }
     let x = read_f32(W92_F_SAMPLE_X) as f64;
     let y = read_f32(W69_F_SAMPLE_Y) as f64;
     let owner = read_u32(W69_G_NOTICE_OWNER);
+    // observed: tail calls (`b`) with `r4..r6` passed straight through.
+    let score = |addr: usize| {
+        let f = crate::platform::guest_fn!(addr, fn(f64, f64, u32, u32, i32, u32));
+        f(x, y, owner, actor, selector, extra)
+    };
     match read_u32(this) {
-        2 => call2_f64_ptr(0x800E_22F0, x, y, owner),
-        1 => call2_f64_ptr(0x800E_20A0, x, y, owner),
+        2 => score(0x800E_22F0),
+        1 => score(0x800E_20A0),
         _ => {}
     }
 }

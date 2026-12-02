@@ -81,7 +81,7 @@ pub unsafe fn fn_800a2870(context: usize, actor: usize, mode: u32) -> u32 {
     let other_probe = second + 0x1ec;
     let rejected = fn_80070cb0(probe) == 0
         || fn_80070cb0(other_probe) == 0
-        || fn_80070760(probe) == 0;
+        || platform::in_frame(0x8007_0760u32, || fn_80070760(probe)) == 0;
     if !rejected {
         return 0;
     }

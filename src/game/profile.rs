@@ -940,7 +940,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
             // observed: *(u32 *)(0x80429F7C + 0x3B4) = DAT_8042A24D + 1.
             // unknown: Ghidra prints DAT_8042A24D without a width; the address
             // is unaligned, so this reconstruction reads one byte.
-            write_u32(0x8042_9F7C + 0x3b4, read_u8(0x8042_A24D) as u32 + 1);
+            write_u32(read_u32(0x8042_9F7C) as usize + 0x3b4, read_u8(0x8042_A24D) as u32 + 1);
         }
         if index == 0x14
             && read_u8(HINT_VARIANT_A) == 7

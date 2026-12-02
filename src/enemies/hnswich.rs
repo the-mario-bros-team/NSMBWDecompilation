@@ -314,8 +314,8 @@ pub unsafe fn fn_80a78220(actor: usize) {
 /// medium - the branch tree is explicit; the `(variant - 3) < 2` unsigned test
 /// and the `0x80064D10` retirement are `// inferred:` from their shapes.
 pub unsafe fn fn_80a785e0(actor: usize) {
-    fn_80a779e0(actor);
-    fn_80a77e60(actor);
+    platform::in_frame(crate::platform::rel(0x80A7_79E0u32), || fn_80a779e0(actor));
+    platform::in_frame(crate::platform::rel(0x80A7_7E60u32), || fn_80a77e60(actor));
 
     if platform::read_u16(actor + 0x500) == 0
         && call1(FN_80169020, (actor + 0x584) as u32) != 0
@@ -394,8 +394,8 @@ pub unsafe fn fn_80a786a0(actor: usize) {
 /// medium - the branch tree and masks are explicit; the seven-argument
 /// `0x800E41C0` role is `// inferred:` from its argument shape.
 pub unsafe fn fn_80a787d0(actor: usize) {
-    fn_80a779e0(actor);
-    fn_80a77e60(actor);
+    platform::in_frame(crate::platform::rel(0x80A7_79E0u32), || fn_80a779e0(actor));
+    platform::in_frame(crate::platform::rel(0x80A7_7E60u32), || fn_80a77e60(actor));
 
     if platform::read_u8(actor + 0x355) == 0 {
         if call1(FN_800D87D0, platform::read_u32(DAT_8042A000)) == 0
@@ -404,14 +404,15 @@ pub unsafe fn fn_80a787d0(actor: usize) {
             switch_state(actor, crate::platform::rel(DESC_80B72F68));
         }
     } else if platform::read_i32(actor + 0x880) == 0 {
-        let low_mask = platform::read_u32(DAT_8042A078);
-        let high_mask = platform::read_u32(DAT_8042A078 + 4);
+        let masks = platform::read_u32(DAT_8042A078) as usize;
+        let low_mask = platform::read_u32(masks);
+        let high_mask = platform::read_u32(masks + 4);
         if (platform::read_u32(actor + 0x35C) & high_mask) == 0
             && (platform::read_u32(actor + 0x358) & low_mask) == 0
         {
             call7_u32(
                 FN_800E41C0,
-                DAT_8042A078 as u32,
+                masks as u32,
                 (platform::read_u16(actor + 0x89E) & 0xFF) as u32,
                 0,
                 0,
@@ -422,14 +423,15 @@ pub unsafe fn fn_80a787d0(actor: usize) {
             switch_state(actor, crate::platform::rel(DESC_80B72F68));
         }
     } else {
-        let low_mask = platform::read_u32(DAT_8042A078);
-        let high_mask = platform::read_u32(DAT_8042A078 + 4);
+        let masks = platform::read_u32(DAT_8042A078) as usize;
+        let low_mask = platform::read_u32(masks);
+        let high_mask = platform::read_u32(masks + 4);
         if (platform::read_u32(actor + 0x35C) & high_mask) != 0
             || (platform::read_u32(actor + 0x358) & low_mask) != 0
         {
             call7_u32(
                 FN_800E41C0,
-                DAT_8042A078 as u32,
+                masks as u32,
                 (platform::read_u16(actor + 0x89E) & 0xFF) as u32,
                 0,
                 1,
@@ -486,8 +488,8 @@ pub unsafe fn fn_80a78940(actor: usize) {
             let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
             call4(FN_80198C30, sound, 0x28C, point.as_ptr() as u32, 0);
-            fn_80a77420(actor, 1);
-            fn_80a78140(actor);
+            platform::in_frame(crate::platform::rel(0x80A7_7420u32), || fn_80a77420(actor, 1));
+            platform::in_frame(crate::platform::rel(0x80A7_8140u32), || fn_80a78140(actor));
         }
     } else {
         let index = platform::read_i32(actor + 0x890) as usize;
@@ -556,7 +558,7 @@ pub unsafe fn fn_80a78a20(actor: usize) {
 /// high - the comma-expression in the export is kept as an unconditional
 /// [`fn_80a77820`] step guarded only by the timer test.
 pub unsafe fn fn_80a78a70(actor: usize) {
-    fn_80a779e0(actor);
+    platform::in_frame(crate::platform::rel(0x80A7_79E0u32), || fn_80a779e0(actor));
 
     if read_i16(actor + 0x8A4) != 0 {
         let next = read_i16(actor + 0x8A4).wrapping_sub(1);
@@ -581,15 +583,15 @@ pub unsafe fn fn_80a78a70(actor: usize) {
             let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
             call4(FN_80198C30, sound, 0x28C, point.as_ptr() as u32, 0);
-            fn_80a77420(actor, 1);
-            fn_80a78140(actor);
+            platform::in_frame(crate::platform::rel(0x80A7_7420u32), || fn_80a77420(actor, 1));
+            platform::in_frame(crate::platform::rel(0x80A7_8140u32), || fn_80a78140(actor));
         }
     }
 
     if read_i16(actor + 0x8A4) == 0 {
-        fn_80a77820(actor);
+        platform::in_frame(crate::platform::rel(0x80A7_7820u32), || fn_80a77820(actor));
         if read_i16(actor + 0x89C) == 0 {
-            fn_80a77e60(actor);
+            platform::in_frame(crate::platform::rel(0x80A7_7E60u32), || fn_80a77e60(actor));
             if call1(FN_80169020, (actor + 0x584) as u32) != 0 {
                 if platform::read_i32(actor + 0x88C) == 4 {
                     platform::write_u8(actor + 0x5B8, 1);
@@ -668,8 +670,8 @@ pub unsafe fn fn_80a78700(this: usize) {
 /// literal; `0x800B1100` is called with the same five-word shape as
 /// [`fn_80a88d50`].
 pub unsafe fn fn_80a78350(this: usize) {
-    fn_80a779e0(this);
-    fn_80a77e60(this);
+    platform::in_frame(crate::platform::rel(0x80A7_79E0u32), || fn_80a779e0(this));
+    platform::in_frame(crate::platform::rel(0x80A7_7E60u32), || fn_80a77e60(this));
 
     let frame = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
     let variant = crate::game::layouts::DaEnHnswich::at(this as usize).unk_88c();
@@ -1586,8 +1588,9 @@ pub unsafe fn fn_80a79430(state: u32, object: u32) {
 /// (the mask is MSB-numbered, so the shift extracts bits 0..26 of the rotated
 /// word); it reduces to `both == 0` with a zero sign word.
 pub unsafe fn fn_80a77c30(this: usize) -> i32 {
-    let pad0 = platform::read_u32(W130_PTR_8042A078);
-    let pad1 = platform::read_u32(W130_PTR_8042A078 + 4);
+    let pads = platform::read_u32(W130_PTR_8042A078) as usize;
+    let pad0 = platform::read_u32(pads);
+    let pad1 = platform::read_u32(pads + 4);
 
     if platform::read_u32(this + 0x880) == 0 {
         // 0x80A77C54: arm A, two independent masked terms.

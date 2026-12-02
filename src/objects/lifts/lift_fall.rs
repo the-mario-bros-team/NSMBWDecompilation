@@ -92,7 +92,7 @@ pub unsafe fn fn_806ca130(actor: usize) -> u32 {
 /// stream keeps the incoming actor in `r3` at the `0x806CA130` call
 /// (`0x806CA250`), so the dropped receiver is recovered.
 pub unsafe fn fn_806ca240(actor: usize) {
-    if fn_806ca130(actor) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x806C_A130u32), || fn_806ca130(actor)) != 0 {
         if (platform::read_u32(actor + 4) >> 4) & 0xF == 0 {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D208));
         } else {

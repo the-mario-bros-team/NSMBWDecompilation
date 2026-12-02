@@ -334,7 +334,7 @@ pub unsafe fn fn_80635ea0(handler: usize) {
             platform::write_u8(handler + 0xB8, 0);
         }
         // observed: `_DAT_80429F7C + 0xB5A`, i.e. 0x8042AAD6.
-        platform::write_u8(0x8042_9F7C + 0xB5A, 1);
+        platform::write_u8(platform::read_u32(0x8042_9F7C) as usize + 0xB5A, 1);
     }
 }
 

@@ -1364,7 +1364,7 @@ pub unsafe fn fn_8019f1f0(callback_arg: u32) {
         // observed: 0xFFFFFF8A clears bits 0, 2, 4, 5 and 6; 0x20 raises bit 5.
         write_u32(AI_CONTROL, (read_u32(AI_CONTROL) & 0xFFFF_FF8A) | 0x20);
         let state = call0_u32(FN_801B1140);
-        fn_8019f490();
+        platform::in_frame(0x8019_F490, || fn_8019f490());
         write_u32(AI_CONTROL, read_u32(AI_CONTROL) | 0x40);
         platform::call1(FN_801B1180, state);
         control = read_u32(AI_CONTROL);
@@ -1373,7 +1373,7 @@ pub unsafe fn fn_8019f1f0(callback_arg: u32) {
 
     write_u32(SDA_IRQ_CALLBACK, 0);
     write_u32(SDA_IRQ_CALLBACK_ARG, callback_arg);
-    platform::call2(FN_801B11B0, 5, fn_8019f370 as *const () as usize as u32);
+    platform::call2(FN_801B11B0, 5, 0x8019_F370usize as u32);
     platform::call1(FN_801B1590, 0x0400_0000);
     write_u32(SDA_AI_INIT_DONE, 1);
 }
@@ -1844,10 +1844,10 @@ pub unsafe fn fn_801a1940() -> i32 {
     } else {
         let index = advanced & 1;
         write_u32(SDA_JAS_DMA_INDEX, index);
-        fn_8019f100(
+        platform::in_frame(0x8019_F100, || fn_8019f100(
             (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x60)),
             0x180,
-        );
+        ));
     }
 
     write_u64(JAS_TIMING_F, platform::call_u64(FN_801B5F80));
@@ -1904,7 +1904,7 @@ pub unsafe fn fn_801a1ba0() {
     if read_u32(SDA_JAS_TASK_FLAG) != 1 {
         if read_u32(SDA_JAS_DMA_STATE) == 1 {
             write_u32(SDA_JAS_DMA_STATE, 0);
-            fn_801a1940();
+            platform::in_frame(0x801A_1940, || fn_801a1940());
         } else {
             write_u32(SDA_JAS_DMA_STATE, 2);
             platform::call1(FN_801D5880, JAS_DSP_TASK as u32);
@@ -1912,10 +1912,10 @@ pub unsafe fn fn_801a1ba0() {
 
         if read_u32(SDA_JAS_MODE) == 1 {
             let index = read_u32(SDA_JAS_DMA_INDEX_B);
-            fn_8019f100(
+            platform::in_frame(0x8019_F100, || fn_8019f100(
                 (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x60)),
                 0x180,
-            );
+            ));
             let next = index.wrapping_add(1) % 3;
             if next != read_u32(SDA_JAS_DMA_INDEX) {
                 write_u32(SDA_JAS_DMA_INDEX_B, next);
@@ -1952,7 +1952,7 @@ pub unsafe fn fn_801a1ba0() {
 pub unsafe fn fn_801a1c60() {
     if read_u32(SDA_JAS_DMA_STATE) == 2 {
         write_u32(SDA_JAS_DMA_STATE, 0);
-        fn_801a1940();
+        platform::in_frame(0x801A_1940, || fn_801a1940());
         let callback = read_u32(SDA_JAS_FRAME_END_CB);
         if callback != 0 {
             call0_u32(callback as usize);
@@ -2028,7 +2028,7 @@ pub unsafe fn fn_801a1dd0(mode: u32) {
     platform::call2(FN_801AC470, JAS_RING_A as u32, 0x5A0);
 
     platform::call0(FN_801A1CE0);
-    fn_8019f0b0(fn_801a1ba0 as *const () as usize as u32);
+    platform::in_frame(0x8019_F0B0, || fn_8019f0b0(0x801A_1BA0usize as u32));
 
     let routes = crate::platform::GuestLocal::new( [
         JAS_RING_A as u32,
@@ -2061,17 +2061,17 @@ pub unsafe fn fn_801a1dd0(mode: u32) {
 
     if mode == 1 {
         let index = read_u32(SDA_JAS_DMA_INDEX_B);
-        fn_8019f100(
+        platform::in_frame(0x8019_F100, || fn_8019f100(
             (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x60)),
             0x180,
-        );
+        ));
         write_u32(SDA_JAS_DMA_INDEX_B, index.wrapping_add(1));
     } else {
         let index = read_u32(SDA_JAS_DMA_INDEX);
-        fn_8019f100(
+        platform::in_frame(0x8019_F100, || fn_8019f100(
             (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x60)),
             0x180,
-        );
+        ));
     }
 
     fn_8019f180();
@@ -2269,9 +2269,9 @@ pub unsafe fn fn_801a0050() {
         fn_801a0190();
         platform::call0(FN_801A2E70);
         fn_801a23f0();
-        fn_801a05b0();
+        platform::in_frame(0x801A_05B0, || fn_801a05b0());
         fn_801a1850();
-        fn_801a1dd0(0);
+        platform::in_frame(0x801A_1DD0, || fn_801a1dd0(0));
         write_u32(SDA_JAS_INIT_DONE, 1);
     }
 }
@@ -2660,7 +2660,7 @@ pub unsafe fn fn_801a1ce0() {
     write_u32(DSP_TASK_1C, 0x40);
     write_u32(DSP_TASK_20, 0xCD2);
     write_u32(DSP_TASK_28, 0x801A_1C50);
-    write_u32(DSP_TASK_2C, fn_801a1c60 as *const () as usize as u32);
+    write_u32(DSP_TASK_2C, 0x801A_1C60usize as u32);
     write_u32(DSP_TASK_30, 0x801A_1CC0);
     write_u32(DSP_TASK_34, 0x801A_1CD0);
 
@@ -3823,7 +3823,7 @@ pub unsafe fn fn_801a34f0(voice: u32) -> u32 {
             return 0;
         }
 
-        fn_801a3f30(voice);
+        platform::in_frame(0x801A_3F30, || fn_801a3f30(voice));
         if platform::call1(FN_801A4180, voice) == 0 {
             let inner = call0_u32(FN_801B1140);
             write_u32(v + 0x10C, read_u32(v + 0x10C) | 1);
@@ -4060,7 +4060,7 @@ pub unsafe fn fn_801a55f0(ctx: u32) -> u32 {
             return 0;
         }
 
-        if fn_801a5e90(ctx) == 0 {
+        if platform::in_frame(0x801A_5E90, || fn_801a5e90(ctx)) == 0 {
             let inner = call0_u32(FN_801B1140);
             write_u32(v + 0x34, read_u32(v + 0x34) | 1);
             wave5_free_three(ctx);
@@ -4120,7 +4120,7 @@ pub unsafe fn fn_801a58c0(ctx: u32) -> u32 {
     wave5_free_three(ctx);
     platform::call1(FN_801B1180, inner);
 
-    if fn_801a55f0(ctx) == 0 {
+    if platform::in_frame(0x801A_55F0, || fn_801a55f0(ctx)) == 0 {
         let inner = call0_u32(FN_801B1140);
         write_u32(v + 0x34, read_u32(v + 0x34) | 1);
         wave5_free_three(ctx);
@@ -4319,7 +4319,7 @@ pub unsafe fn fn_801a60c0(ctx: u32) -> u32 {
                 }
             }
 
-            if ok && fn_801a67a0(ctx) != 0 {
+            if ok && platform::in_frame(0x801A_67A0, || fn_801a67a0(ctx)) != 0 {
                 write_u32(v + 0x3C, (read_u32(v + 0x3C) & 0xFFFF_FFFE) | 2);
                 platform::call1(FN_801B1180, state);
                 return 1;
@@ -4379,7 +4379,7 @@ pub unsafe fn fn_801a62f0(ctx: u32) -> u32 {
     wave5_free_four(ctx);
     platform::call1(FN_801B1180, inner);
 
-    if fn_801a60c0(ctx) == 0 {
+    if platform::in_frame(0x801A_60C0, || fn_801a60c0(ctx)) == 0 {
         let inner = call0_u32(FN_801B1140);
         write_u32(v + 0x3C, read_u32(v + 0x3C) | 1);
         wave5_free_four(ctx);
@@ -4421,7 +4421,7 @@ pub unsafe fn fn_801a6420(ctx: u32) -> u32 {
     let state = call0_u32(FN_801B1140);
     write_u32(v + 0x3C, read_u32(v + 0x3C) | 1);
 
-    if fn_801a67a0(ctx) == 0 {
+    if platform::in_frame(0x801A_67A0, || fn_801a67a0(ctx)) == 0 {
         let inner = call0_u32(FN_801B1140);
         write_u32(v + 0x3C, read_u32(v + 0x3C) | 1);
         wave5_free_four(ctx);
@@ -4578,7 +4578,7 @@ pub unsafe fn fn_801a6b40(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0xB0, read_u32(v + 0xB0) | 1);
-    fn_801a72f0(voice);
+    platform::in_frame(0x801A_72F0, || fn_801a72f0(voice));
     platform::call1(FN_801B1180, inner);
 
     if platform::call1(FN_801A69C0, voice) != 0 {
@@ -4589,7 +4589,7 @@ pub unsafe fn fn_801a6b40(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0xB0, read_u32(v + 0xB0) | 1);
-    fn_801a72f0(voice);
+    platform::in_frame(0x801A_72F0, || fn_801a72f0(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, outer);
     0
@@ -4620,7 +4620,7 @@ pub unsafe fn fn_801a6c10(voice: u32) -> u32 {
     let outer = call0_u32(FN_801B1140);
     write_u32(v + 0xB0, read_u32(v + 0xB0) | 1);
 
-    fn_801a71f0(voice);
+    platform::in_frame(0x801A_71F0, || fn_801a71f0(voice));
     if platform::call1(FN_801A73E0, voice) != 0 {
         write_u32(v + 0xB0, (read_u32(v + 0xB0) & 0xFFFF_FFFE) | 2);
         platform::call1(FN_801B1180, outer);
@@ -4629,7 +4629,7 @@ pub unsafe fn fn_801a6c10(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0xB0, read_u32(v + 0xB0) | 1);
-    fn_801a72f0(voice);
+    platform::in_frame(0x801A_72F0, || fn_801a72f0(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, outer);
     0
@@ -4659,7 +4659,7 @@ pub unsafe fn fn_801a6cd0(voice: u32) {
     let v = voice as usize;
     let state = call0_u32(FN_801B1140);
     write_u32(v + 0xB0, read_u32(v + 0xB0) | 1);
-    fn_801a72f0(voice);
+    platform::in_frame(0x801A_72F0, || fn_801a72f0(voice));
     platform::call1(FN_801B1180, state);
 }
 
@@ -5191,7 +5191,7 @@ pub unsafe fn fn_801a18b0() -> u32 {
 /// high - the pass-through and constant return are observed; only the dropped
 /// argument name is inferred.
 pub unsafe fn fn_801a3420(voice: u32) -> u32 {
-    fn_801a3820(voice);
+    platform::in_frame(0x801A_3820, || fn_801a3820(voice));
     1
 }
 
@@ -5266,10 +5266,10 @@ pub unsafe fn fn_801a3690(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0x10C, read_u32(v + 0x10C) | 1);
-    fn_801a4060(voice);
+    platform::in_frame(0x801A_4060, || fn_801a4060(voice));
     platform::call1(FN_801B1180, inner);
 
-    if fn_801a34f0(voice) != 0 {
+    if platform::in_frame(0x801A_34F0, || fn_801a34f0(voice)) != 0 {
         write_u32(v + 0x10C, (read_u32(v + 0x10C) & 0xFFFF_FFFE) | 2);
         platform::call1(FN_801B1180, outer);
         return 1;
@@ -5277,7 +5277,7 @@ pub unsafe fn fn_801a3690(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0x10C, read_u32(v + 0x10C) | 1);
-    fn_801a4060(voice);
+    platform::in_frame(0x801A_4060, || fn_801a4060(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, outer);
     0
@@ -5308,7 +5308,7 @@ pub unsafe fn fn_801a3760(voice: u32) -> u32 {
     let v = voice as usize;
     let outer = call0_u32(FN_801B1140);
     write_u32(v + 0x10C, read_u32(v + 0x10C) | 1);
-    fn_801a3f30(voice);
+    platform::in_frame(0x801A_3F30, || fn_801a3f30(voice));
 
     if platform::call1(FN_801A4180, voice) != 0 {
         write_u32(v + 0x10C, (read_u32(v + 0x10C) & 0xFFFF_FFFE) | 2);
@@ -5318,7 +5318,7 @@ pub unsafe fn fn_801a3760(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0x10C, read_u32(v + 0x10C) | 1);
-    fn_801a4060(voice);
+    platform::in_frame(0x801A_4060, || fn_801a4060(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, outer);
     0
@@ -5417,8 +5417,8 @@ pub unsafe fn fn_801a4540(voice: u32) -> u32 {
         write_u32(v + 0x11C, read_u32(DAT_80331754));
         write_u32(v + 0x120, read_u32(DAT_80331758));
 
-        if fn_801a4eb0(voice) != 0 {
-            fn_801a5030(voice);
+        if platform::in_frame(0x801A_4EB0, || fn_801a4eb0(voice)) != 0 {
+            platform::in_frame(0x801A_5030, || fn_801a5030(voice));
             if platform::call1(FN_801A5280, voice) != 0 {
                 write_u32(v + 0x13C, read_u32(v + 0x13C) & 0xFFFF_FFFE);
                 platform::call1(FN_801B1180, state);
@@ -5429,7 +5429,7 @@ pub unsafe fn fn_801a4540(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0x13C, read_u32(v + 0x13C) | 1);
-    fn_801a5160(voice);
+    platform::in_frame(0x801A_5160, || fn_801a5160(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, state);
     0
@@ -5463,10 +5463,10 @@ pub unsafe fn fn_801a4700(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0x13C, read_u32(v + 0x13C) | 1);
-    fn_801a5160(voice);
+    platform::in_frame(0x801A_5160, || fn_801a5160(voice));
     platform::call1(FN_801B1180, inner);
 
-    if fn_801a4540(voice) != 0 {
+    if platform::in_frame(0x801A_4540, || fn_801a4540(voice)) != 0 {
         write_u32(v + 0x13C, (read_u32(v + 0x13C) & 0xFFFF_FFFE) | 2);
         platform::call1(FN_801B1180, outer);
         return 1;
@@ -5474,7 +5474,7 @@ pub unsafe fn fn_801a4700(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0x13C, read_u32(v + 0x13C) | 1);
-    fn_801a5160(voice);
+    platform::in_frame(0x801A_5160, || fn_801a5160(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, outer);
     0
@@ -5505,7 +5505,7 @@ pub unsafe fn fn_801a47d0(voice: u32) -> u32 {
     let v = voice as usize;
     let outer = call0_u32(FN_801B1140);
     write_u32(v + 0x13C, read_u32(v + 0x13C) | 1);
-    fn_801a5030(voice);
+    platform::in_frame(0x801A_5030, || fn_801a5030(voice));
 
     if platform::call1(FN_801A5280, voice) != 0 {
         write_u32(v + 0x13C, (read_u32(v + 0x13C) & 0xFFFF_FFFE) | 2);
@@ -5515,7 +5515,7 @@ pub unsafe fn fn_801a47d0(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0x13C, read_u32(v + 0x13C) | 1);
-    fn_801a5160(voice);
+    platform::in_frame(0x801A_5160, || fn_801a5160(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, outer);
     0
@@ -5546,7 +5546,7 @@ pub unsafe fn fn_801a4890(voice: u32) {
     let v = voice as usize;
     let state = call0_u32(FN_801B1140);
     write_u32(v + 0x13C, read_u32(v + 0x13C) | 1);
-    fn_801a5160(voice);
+    platform::in_frame(0x801A_5160, || fn_801a5160(voice));
     platform::call1(FN_801B1180, state);
 }
 
@@ -5831,7 +5831,7 @@ pub unsafe fn fn_801a5a50(ctx: u32) -> u32 {
     let state = call0_u32(FN_801B1140);
     write_u32(v + 0x34, read_u32(v + 0x34) | 1);
 
-    if fn_801a5e90(ctx) != 0 {
+    if platform::in_frame(0x801A_5E90, || fn_801a5e90(ctx)) != 0 {
         write_u32(v + 0x34, (read_u32(v + 0x34) & 0xFFFF_FFFE) | 2);
         platform::call1(FN_801B1180, state);
         return 1;
@@ -5925,8 +5925,8 @@ pub unsafe fn fn_801a69c0(voice: u32) -> u32 {
         write_u32(v + 0x94, read_u32(DAT_803317E8));
         write_u32(v + 0x98, read_u32(DAT_803317EC));
 
-        if fn_801a70a0(voice) != 0 {
-            fn_801a71f0(voice);
+        if platform::in_frame(0x801A_70A0, || fn_801a70a0(voice)) != 0 {
+            platform::in_frame(0x801A_71F0, || fn_801a71f0(voice));
             if platform::call1(FN_801A73E0, voice) != 0 {
                 write_u32(v + 0xB0, read_u32(v + 0xB0) & 0xFFFF_FFFE);
                 platform::call1(FN_801B1180, state);
@@ -5937,7 +5937,7 @@ pub unsafe fn fn_801a69c0(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0xB0, read_u32(v + 0xB0) | 1);
-    fn_801a72f0(voice);
+    platform::in_frame(0x801A_72F0, || fn_801a72f0(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, state);
     0
@@ -5992,8 +5992,8 @@ pub unsafe fn fn_801a76f0(voice: u32) -> u32 {
         write_u32(v + 0xAC, read_u32(DAT_80331878));
         write_u32(v + 0xB0, read_u32(DAT_8033187C));
 
-        if fn_801a7e10(voice) != 0 {
-            fn_801a7f60(voice);
+        if platform::in_frame(0x801A_7E10, || fn_801a7e10(voice)) != 0 {
+            platform::in_frame(0x801A_7F60, || fn_801a7f60(voice));
             if platform::call1(FN_801A8150, voice) != 0 {
                 write_u32(v + 0xCC, read_u32(v + 0xCC) & 0xFFFF_FFFE);
                 platform::call1(FN_801B1180, state);
@@ -6004,7 +6004,7 @@ pub unsafe fn fn_801a76f0(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0xCC, read_u32(v + 0xCC) | 1);
-    fn_801a8060(voice);
+    platform::in_frame(0x801A_8060, || fn_801a8060(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, state);
     0
@@ -6038,10 +6038,10 @@ pub unsafe fn fn_801a7890(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0xCC, read_u32(v + 0xCC) | 1);
-    fn_801a8060(voice);
+    platform::in_frame(0x801A_8060, || fn_801a8060(voice));
     platform::call1(FN_801B1180, inner);
 
-    if fn_801a76f0(voice) != 0 {
+    if platform::in_frame(0x801A_76F0, || fn_801a76f0(voice)) != 0 {
         write_u32(v + 0xCC, (read_u32(v + 0xCC) & 0xFFFF_FFFE) | 2);
         platform::call1(FN_801B1180, outer);
         return 1;
@@ -6049,7 +6049,7 @@ pub unsafe fn fn_801a7890(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0xCC, read_u32(v + 0xCC) | 1);
-    fn_801a8060(voice);
+    platform::in_frame(0x801A_8060, || fn_801a8060(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, outer);
     0
@@ -6080,7 +6080,7 @@ pub unsafe fn fn_801a7960(voice: u32) -> u32 {
     let v = voice as usize;
     let outer = call0_u32(FN_801B1140);
     write_u32(v + 0xCC, read_u32(v + 0xCC) | 1);
-    fn_801a7f60(voice);
+    platform::in_frame(0x801A_7F60, || fn_801a7f60(voice));
 
     if platform::call1(FN_801A8150, voice) != 0 {
         write_u32(v + 0xCC, (read_u32(v + 0xCC) & 0xFFFF_FFFE) | 2);
@@ -6090,7 +6090,7 @@ pub unsafe fn fn_801a7960(voice: u32) -> u32 {
 
     let inner = call0_u32(FN_801B1140);
     write_u32(v + 0xCC, read_u32(v + 0xCC) | 1);
-    fn_801a8060(voice);
+    platform::in_frame(0x801A_8060, || fn_801a8060(voice));
     platform::call1(FN_801B1180, inner);
     platform::call1(FN_801B1180, outer);
     0
@@ -6121,7 +6121,7 @@ pub unsafe fn fn_801a7a20(voice: u32) {
     let v = voice as usize;
     let state = call0_u32(FN_801B1140);
     write_u32(v + 0xCC, read_u32(v + 0xCC) | 1);
-    fn_801a8060(voice);
+    platform::in_frame(0x801A_8060, || fn_801a8060(voice));
     platform::call1(FN_801B1180, state);
 }
 
@@ -6990,7 +6990,7 @@ pub unsafe fn fn_801a2b10(voice_base: u32) -> u32 {
                 }
 
                 if cost < read_u32(SDA_VOICE_COST_LIMIT) {
-                    fn_801a25c0(node);
+                    platform::in_frame(0x801A_25C0, || fn_801a25c0(node));
                 } else {
                     let block = read_u32(SDA_VOICE_PARAM_TABLE)
                         .wrapping_add(slot.wrapping_mul(0x140));
@@ -7002,7 +7002,7 @@ pub unsafe fn fn_801a2b10(voice_base: u32) -> u32 {
                     fn_801a0260(node);
                 }
             } else {
-                fn_801a25c0(node);
+                platform::in_frame(0x801A_25C0, || fn_801a25c0(node));
             }
 
             write_u32(n + 0x1C, 0);
@@ -7262,7 +7262,7 @@ pub unsafe fn fn_801a8410(voice: u32) -> u32 {
         }
     }
 
-    if ok && fn_801a8c10(voice) != 0 {
+    if ok && platform::in_frame(0x801A_8C10, || fn_801a8c10(voice)) != 0 {
         write_u32(v + 0x7C, read_u32(v + 0x7C) & 0xFFFF_FFFE);
         platform::call1(FN_801B1180, outer);
         return 1;
@@ -7322,7 +7322,7 @@ pub unsafe fn fn_801a8670(voice: u32) -> u32 {
         write_u32(v + 0x18, read_u32(v + 0x1C) << 16);
     }
 
-    if ok && fn_801a8c10(voice) != 0 {
+    if ok && platform::in_frame(0x801A_8C10, || fn_801a8c10(voice)) != 0 {
         write_u32(
             v + 0x7C,
             (read_u32(v + 0x7C) & 0xFFFF_FFFE) | 2,
@@ -7649,7 +7649,7 @@ pub unsafe fn fn_801a8f30(voice: u32) -> u32 {
         }
     }
 
-    if ok && fn_801a9780(voice) != 0 {
+    if ok && platform::in_frame(0x801A_9780, || fn_801a9780(voice)) != 0 {
         write_u32(v + 0x90, read_u32(v + 0x90) & 0xFFFF_FFFE);
         platform::call1(FN_801B1180, outer);
         return 1;
@@ -7709,7 +7709,7 @@ pub unsafe fn fn_801a91b0(voice: u32) -> u32 {
         write_u32(v + 0x1C, read_u32(v + 0x20) << 16);
     }
 
-    if ok && fn_801a9780(voice) != 0 {
+    if ok && platform::in_frame(0x801A_9780, || fn_801a9780(voice)) != 0 {
         write_u32(
             v + 0x90,
             (read_u32(v + 0x90) & 0xFFFF_FFFE) | 2,
@@ -8249,7 +8249,7 @@ pub unsafe fn fn_8019bc50(sound: u32, cue: u32) {
             write_u8(p + 0x1E, 0xFF);
         }
 
-        fn_8019be70(sound);
+        platform::in_frame(0x8019_BE70, || fn_8019be70(sound));
     }
 }
 
@@ -8288,7 +8288,7 @@ pub unsafe fn fn_8019bd20(sound: u32, cue: u32) {
     let seq_state = read_i32(seq + 0x10);
     if (seq_state != 0x16 && seq_state != 0x10 && seq_state != 0x13) || cue == 1 {
         fn_8019bda0(sound, cue, 0);
-        fn_8019be70(sound);
+        platform::in_frame(0x8019_BE70, || fn_8019be70(sound));
     }
 }
 
@@ -8448,7 +8448,7 @@ pub unsafe fn fn_8019c150(sound: u32, action: i32) {
     match action {
         1 => {
             platform::call2(FN_80195F10, system, 1);
-            fn_8019bd20(sound, 1);
+            platform::in_frame(0x8019_BD20, || fn_8019bd20(sound, 1));
         }
         2 => {
             platform::call2(FN_801954A0, system, 0x783);
@@ -8676,7 +8676,7 @@ pub unsafe fn fn_8019c730(sound: u32) {
 /// high - the skip set, parameter pair and flag bit are explicit.
 pub unsafe fn fn_8019c7f0(sound: u32) {
     let p = sound as usize;
-    fn_8019d1c0(sound);
+    platform::in_frame(0x8019_D1C0, || fn_8019d1c0(sound));
 
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
@@ -8948,7 +8948,7 @@ pub unsafe fn fn_8019cef0(sound: u32) {
 /// high - the skip set, parameter pair and flag bit are explicit.
 pub unsafe fn fn_8019cfb0(sound: u32) {
     let p = sound as usize;
-    fn_8019d1c0(sound);
+    platform::in_frame(0x8019_D1C0, || fn_8019d1c0(sound));
 
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
@@ -9313,7 +9313,7 @@ pub unsafe fn fn_8019b440() -> u32 {
     if object == 0 {
         let allocated = platform::call1(FN_802B9210, 0x58);
         object = if allocated != 0 {
-            fn_8019b4a0(allocated)
+            platform::in_frame(0x8019_B4A0, || fn_8019b4a0(allocated))
         } else {
             0
         };
@@ -9682,7 +9682,7 @@ pub unsafe fn fn_8019ddd0() -> u32 {
     if handle == 0 {
         let allocated = platform::call1(FN_802B9210, 0x6C);
         handle = if allocated != 0 {
-            fn_8019de30(allocated)
+            platform::in_frame(0x8019_DE30, || fn_8019de30(allocated))
         } else {
             0
         };
@@ -11122,7 +11122,7 @@ pub unsafe fn fn_80194df0(manager: u32) {
     fn_8019b490();
     fn_8019b1d0();
     fn_8019de20();
-    fn_8019eca0(read_u32(manager as usize + 0x94C), 1);
+    platform::in_frame(0x8019_ECA0, || fn_8019eca0(read_u32(manager as usize + 0x94C), 1));
 }
 
 /// Reports whether one BRSAR bank-group lookup returned no entry.
@@ -11294,7 +11294,7 @@ pub unsafe fn fn_80195890(manager: u32) -> u32 {
     }
 
     write_u8(m + 0x942, 1);
-    fn_80196350(manager);
+    platform::in_frame(0x8019_6350, || fn_80196350(manager));
 
     let stream = read_u32(m + 0x910);
     if stream != 0 {
@@ -11418,8 +11418,8 @@ pub unsafe fn fn_80195990(manager: u32) {
     }
 
     if active {
-        fn_80195890(manager);
-        fn_80195900(manager);
+        platform::in_frame(0x8019_5890, || fn_80195890(manager));
+        platform::in_frame(0x8019_5900, || fn_80195900(manager));
         write_u8(m + 0x8F4, 0);
     }
 }
@@ -11450,11 +11450,12 @@ pub unsafe fn fn_80195990(manager: u32) {
 /// # Confidence
 /// medium - the release call is shown with one argument; the second zero word
 /// is taken from the established `0x80266250` call shape.
-pub unsafe fn fn_80195bf0(manager: u32) -> u32 {
+pub unsafe fn fn_80195bf0(manager: u32, frames: u32) -> u32 {
     let m = manager as usize;
     let handle = read_u32(m + 0x904);
     if handle != 0 {
-        platform::call2(FN_80266250, handle, 0);
+        // observed: `r4` (the fade frames) passes straight through.
+        platform::call2(FN_80266250, handle, frames);
         write_u8(m + 0x8F1, 0);
         fn_8019df50(read_u32(SDA_SOUND_SEQ_HANDLE));
     }
@@ -11485,11 +11486,12 @@ pub unsafe fn fn_80195bf0(manager: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the release argument shape is inferred as in [`fn_80195bf0`].
-pub unsafe fn fn_80195c50(manager: u32) -> u32 {
+pub unsafe fn fn_80195c50(manager: u32, frames: u32) -> u32 {
     let m = manager as usize;
     let handle = read_u32(m + 0x908);
     if handle != 0 {
-        platform::call2(FN_80266250, handle, 0);
+        // observed: `r4` (the fade frames) passes straight through.
+        platform::call2(FN_80266250, handle, frames);
         write_u8(m + 0x8F3, 0);
     }
     if handle != 0 {
@@ -11522,14 +11524,15 @@ pub unsafe fn fn_80195c50(manager: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the release argument shape is inferred as in [`fn_80195bf0`].
-pub unsafe fn fn_80195d30(manager: u32) -> u32 {
+pub unsafe fn fn_80195d30(manager: u32, frames: u32) -> u32 {
     let m = manager as usize;
     let handle = read_u32(m + 0x910);
     write_u8(m + 0x942, 0);
     write_u8(m + 0x8F4, 0);
 
     if handle != 0 {
-        platform::call2(FN_80266250, handle, 0);
+        // observed: `r4` (the fade frames) passes straight through.
+        platform::call2(FN_80266250, handle, frames);
         write_u8(m + 0x8F2, 0);
     }
     if handle != 0 {
@@ -11664,12 +11667,13 @@ pub unsafe fn fn_80195e80(manager: u32, param: u32, mode: u32) {
         platform::call2(FN_80196B90, manager, 1);
         fn_8019df50(read_u32(SDA_SOUND_SEQ_HANDLE));
         write_u8(m + 0x942, 0);
-        fn_80195e20(manager);
-        fn_80195d30(manager);
+        platform::in_frame(0x8019_5E20, || fn_80195e20(manager));
+        // observed: `mr r4,r31` (the incoming `r4`).
+        platform::in_frame(0x8019_5D30, || fn_80195d30(manager, param));
     } else {
         write_u8(m + 0x942, 0);
-        fn_80195e20(manager);
-        fn_80195d90(manager, param);
+        platform::in_frame(0x8019_5E20, || fn_80195e20(manager));
+        platform::in_frame(0x8019_5D90, || fn_80195d90(manager, param));
     }
 }
 
@@ -11701,10 +11705,11 @@ pub unsafe fn fn_80195e80(manager: u32, param: u32, mode: u32) {
 /// arguments on the first three calls are inferred.
 pub unsafe fn fn_80195f10(manager: u32, param: u32) {
     let m = manager as usize;
-    fn_80195bf0(manager);
-    fn_80195c50(manager);
-    fn_80195d30(manager);
-    fn_80195e80(manager, param, 0);
+    // observed: `r4` (the incoming one, kept in r31) for all three.
+    platform::in_frame(0x8019_5BF0, || fn_80195bf0(manager, param));
+    platform::in_frame(0x8019_5C50, || fn_80195c50(manager, param));
+    platform::in_frame(0x8019_5D30, || fn_80195d30(manager, param));
+    platform::in_frame(0x8019_5E80, || fn_80195e80(manager, param, 0));
     write_u8(m + 0x8F1, 0);
     write_u8(m + 0x8F2, 0);
     write_u8(m + 0x8F3, 0);
@@ -11773,10 +11778,11 @@ pub unsafe fn fn_80195fb0(manager: u32, first: u32, second: u32) {
 /// # Confidence
 /// medium - the existence test is explicit; the query argument is inferred
 /// from the handle field because Ghidra drops it.
-pub unsafe fn fn_80196010(manager: u32) -> u32 {
+pub unsafe fn fn_80196010(manager: u32, frames: u32) -> u32 {
     let handle = read_u32(manager as usize + 0x904);
     if handle != 0 {
-        platform::call1(FN_802666C0, handle);
+        // observed: `r4` (the fade-in frames) passes straight through.
+        platform::call2(FN_802666C0, handle, frames);
         1
     } else {
         0
@@ -12489,7 +12495,7 @@ pub unsafe fn fn_801954a0(manager: u32, second: u32) {
 pub unsafe fn fn_80195820(manager: u32, handle_a: u32, handle_b: u32, arg: u32) -> u32 {
     let result = platform::call3(FN_80195760, manager, handle_a, arg);
     if handle_b != 0 {
-        fn_801957c0(manager, handle_b, arg);
+        platform::in_frame(0x8019_57C0, || fn_801957c0(manager, handle_b, arg));
     }
     result
 }
@@ -12519,10 +12525,11 @@ pub unsafe fn fn_80195820(manager: u32, handle_a: u32, handle_b: u32, arg: u32) 
 /// # Confidence
 /// medium - the guard, the call and the returned boolean are explicit, but the
 /// callee's second argument is dropped by Ghidra and is not modelled here.
-pub unsafe fn fn_80196050(manager: u32) -> u32 {
+pub unsafe fn fn_80196050(manager: u32, frames: u32) -> u32 {
     let stream = read_u32(manager as usize + 0x910);
     if stream != 0 {
-        platform::call1(FN_802666C0, stream);
+        // observed: `r4` (the fade-in frames) passes straight through.
+        platform::call2(FN_802666C0, stream, frames);
         1
     } else {
         0
@@ -12600,16 +12607,16 @@ pub unsafe fn fn_80196410(manager: u32) -> u8 {
 /// two calls.
 pub unsafe fn fn_80196470(manager: u32) {
     let m = manager as usize;
-    let present = fn_80196410(manager);
+    let present = platform::in_frame(0x8019_6410, || fn_80196410(manager));
     if present == 0 || read_u8(m + 0x96C) != 0 {
-        let again = fn_80196410(manager);
+        let again = platform::in_frame(0x8019_6410, || fn_80196410(manager));
         if again == 0 && read_u8(m + 0x96C) != 0 {
-            fn_8019d140(read_u32(SDA_SOUND_OBJECT));
+            platform::in_frame(0x8019_D140, || fn_8019d140(read_u32(SDA_SOUND_OBJECT)));
         }
     } else {
-        fn_8019d0f0(read_u32(SDA_SOUND_OBJECT));
+        platform::in_frame(0x8019_D0F0, || fn_8019d0f0(read_u32(SDA_SOUND_OBJECT)));
     }
-    write_u8(m + 0x96C, fn_80196410(manager));
+    write_u8(m + 0x96C, platform::in_frame(0x8019_6410, || fn_80196410(manager)));
 }
 
 /// Builds a bitmask from the BGM stream's current playback position.
@@ -13461,11 +13468,12 @@ pub unsafe fn fn_801a0e90(param_1: u32, param_2: u32, param_3: u32) {
     push((table >> 16) as u16);
     push(table as u16);
 
-    let select_a = read_u32(SDA_DSP_SELECT_A) as u16;
-    let select_b = read_u32(SDA_DSP_SELECT_B) as u16;
-    let select_c = read_u32(SDA_DSP_SELECT_C) as u16;
-    let select_d = read_u32(SDA_DSP_SELECT_D) as u16;
-    let select_e = read_u32(SDA_DSP_SELECT_E) as u16;
+    // observed: each selector is a halfword (`lhz`); `read_u32(..) as u16` took the next one.
+    let select_a = read_u16(SDA_DSP_SELECT_A);
+    let select_b = read_u16(SDA_DSP_SELECT_B);
+    let select_c = read_u16(SDA_DSP_SELECT_C);
+    let select_d = read_u16(SDA_DSP_SELECT_D);
+    let select_e = read_u16(SDA_DSP_SELECT_E);
 
     let mut out = crate::platform::GuestLocal::<u32>::new( 0u32);
     if mode == 2 {
@@ -13739,7 +13747,8 @@ pub unsafe fn fn_801a3290(position: u32, out_a: u32, out_b: u32) {
     let scale = read_f32(SDA2_PAN_SCALE);
     let divisor = read_f32(SDA2_PAN_DIVISOR);
 
-    let position = position as f64 - offset;
+    // observed: `0x43300000` above `position` (`lfd`) minus the 2^52 double.
+    let position = f64::from_bits(0x4330_0000_0000_0000 | position as u64) - offset;
     let angle = (scale as f64 * position) / divisor as f64;
     let curve = wave90_call_f64(FN_802E7FBC, angle) as f32;
 
@@ -14077,8 +14086,11 @@ pub unsafe fn fn_801a6580(inputs: u32, state: u32) {
         }
 
         index += 1;
+        // observed 0x801A6758: the index is stored back to `+0x10` every frame.
+        write_u32(s + 0x10, index as u32);
         if length <= index as u32 {
             index = 0;
+            write_u32(s + 0x10, 0);
         }
     }
 }
@@ -14238,7 +14250,9 @@ pub unsafe fn fn_801a73e0(voice: u32) -> u32 {
                                 read_u32(JAS_MIX2_TAP_TABLE + selector * 0x10 + tap * 4) as u32;
                             write_u32(v + 0x54 + tap * 4, index);
                             let ratio = (((ramp_scale
-                                * ((((index as f64) - ramp_offset) as f32) as f64))
+                                // observed: `0x43300000` above `index` (`lfd`) minus the
+                                // 2^52 double: the unsigned index.
+                                * (((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32) as f64))
                                 as f32) as f64)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio);
@@ -14355,7 +14369,9 @@ pub unsafe fn fn_801a8150(voice: u32) -> u32 {
                                 read_u32(JAS_MIX4_TAP_TABLE + selector * 0x10 + tap * 4) as u32;
                             write_u32(v + 0x64 + tap * 4, index);
                             let ratio = (((ramp_scale
-                                * ((((index as f64) - ramp_offset) as f32) as f64))
+                                // observed: `0x43300000` above `index` (`lfd`) minus the
+                                // 2^52 double: the unsigned index.
+                                * (((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32) as f64))
                                 as f32) as f64)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio);
@@ -14533,7 +14549,9 @@ pub unsafe fn fn_801a88b0(inputs: u32, voice: u32) {
                 let sum = read_i32(main_in[channel]).wrapping_add(read_i32(extra[channel]));
                 (sum as u32) ^ 0x8000_0000
             };
-            let input = (raw as f64) - offset;
+            // observed: `0x43300000` above the XORed word (`lfd`), minus the
+            // 2^52 + 2^31 double: the signed sample.
+            let input = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset;
 
             let out_base = read_u32(s + channel * 4) as usize;
             write_f32(out_base + out_index as usize * 4, input as f32 + fir * env);
@@ -14554,6 +14572,13 @@ pub unsafe fn fn_801a88b0(inputs: u32, voice: u32) {
         out_index = out_index.wrapping_add(1);
         if read_u32(s + 0x1C) <= out_index {
             out_index = 0;
+        }
+        // observed 0x801A8BC4: the ring position `+0x10` advances by 0x10000
+        // every frame and wraps to 0 at `+0x18`.
+        let advanced = read_u32(s + 0x10).wrapping_add(0x1_0000);
+        write_u32(s + 0x10, advanced);
+        if read_u32(s + 0x18) <= advanced {
+            write_u32(s + 0x10, 0);
         }
     }
 
@@ -14692,7 +14717,9 @@ pub unsafe fn fn_801a93f0(inputs: u32, voice: u32) {
                 let sum = read_i32(main_in[channel]).wrapping_add(read_i32(extra[channel]));
                 (sum as u32) ^ 0x8000_0000
             };
-            let input = (raw as f64) - offset;
+            // observed: `0x43300000` above the XORed word (`lfd`), minus the
+            // 2^52 + 2^31 double: the signed sample.
+            let input = f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset;
 
             let out_base = read_u32(s + channel * 4) as usize;
             write_f32(out_base + out_index as usize * 4, input as f32 + fir * env);
@@ -14832,7 +14859,9 @@ pub unsafe fn fn_801a6d30(inputs: u32, voice: u32) {
                 let sum = read_i32(input[channel]).wrapping_add(read_i32(extra[channel]));
                 (sum as u32) ^ 0x8000_0000
             };
-            let mut sample = ((raw as f64) - offset) as f32;
+            // observed: `0x43300000` above the XORed word (`lfd`), minus the
+            // 2^52 + 2^31 double: the signed sample.
+            let mut sample = (f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset) as f32;
 
             let plane = read_u32(s + channel * 4) as usize;
             let direct = read_f32(plane + index * 4);
@@ -14994,7 +15023,9 @@ pub unsafe fn fn_801a7a80(inputs: u32, voice: u32) {
                 let sum = read_i32(input[channel]).wrapping_add(read_i32(extra[channel]));
                 (sum as u32) ^ 0x8000_0000
             };
-            let mut sample = ((raw as f64) - offset) as f32;
+            // observed: `0x43300000` above the XORed word (`lfd`), minus the
+            // 2^52 + 2^31 double: the signed sample.
+            let mut sample = (f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - offset) as f32;
 
             let plane = read_u32(s + channel * 4) as usize;
             let direct = read_f32(plane + index * 4);
@@ -15216,7 +15247,9 @@ pub unsafe fn fn_801a4180(voice: u32) -> u32 {
                                 read_u32(JAS_TAP3_RAMP + selector_offset + tap * 4) as u32;
                             write_u32(v + 0x74 + tap * 4, index);
                             let ratio = (((ramp_scale
-                                * ((((index as f64) - ramp_offset) as f32) as f64))
+                                // observed: `0x43300000` above `index` (`lfd`) minus the
+                                // 2^52 double: the unsigned index.
+                                * (((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32) as f64))
                                 as f32) as f64)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio);
@@ -15342,7 +15375,9 @@ pub unsafe fn fn_801a5280(voice: u32) -> u32 {
                                 read_u32(JAS_TAP4_RAMP + selector_offset + tap * 4) as u32;
                             write_u32(v + 0x88 + tap * 4, index);
                             let ratio = (((ramp_scale
-                                * ((((index as f64) - ramp_offset) as f32) as f64))
+                                // observed: `0x43300000` above `index` (`lfd`) minus the
+                                // 2^52 double: the unsigned index.
+                                * (((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32) as f64))
                                 as f32) as f64)
                                 / divisor;
                             let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio);
@@ -16576,7 +16611,7 @@ unsafe fn call_f32_1(addr: usize, value: f32, first: u32) {
 /// literal; the level-apply role of the tail is the one [`fn_80194da0`] and
 /// [`fn_8019ce00`] already document.
 pub unsafe fn fn_80194d40(this: usize, argument: u32) {
-    fn_8019ce00(read_u32(SDA_SOUND_SYSTEM));
+    platform::in_frame(0x8019_CE00, || fn_8019ce00(read_u32(SDA_SOUND_SYSTEM)));
     platform::call2(FN_802D4250, (this + 0xF8) as u32, argument);
     let stamp = call0_u32(FN_80260860);
     call_f32_2(FN_802610C0, read_f32(SDA2_SILENCE_52E4), stamp, argument);
@@ -16817,9 +16852,10 @@ pub unsafe fn fn_80195190(key: u32, object: u32, id: u32, value: u32) -> u32 {
 /// medium - the flag store is literal; the export lists no operands for
 /// `0x80195820`, so only the manager receiver is restored and the other three
 /// argument words stay `// unknown:`.
-pub unsafe fn fn_80195490(manager: u32) {
+pub unsafe fn fn_80195490(manager: u32, first: u32, second: u32) {
     write_u8(manager as usize + 0x8F4, 1);
-    platform::call1(FN_80195820, manager);
+    // observed: a tail call (`b`) with `r4`/`r5` passed through and `li r6,0`.
+    platform::call4(FN_80195820, manager, first, second, 0);
 }
 
 /// Releases the stage handle at `+0x900` and clears the stage block.
@@ -16852,18 +16888,21 @@ pub unsafe fn fn_80195490(manager: u32) {
 /// release call shows one argument (the second is restored as 0 from the
 /// shared release primitive) and `0x8019E9A0` is called here with two words
 /// even though its body takes a leading float.
-pub unsafe fn fn_80195cb0(manager: u32) -> bool {
+pub unsafe fn fn_80195cb0(manager: u32, frames: u32) -> bool {
     let m = manager as usize;
     let handle = read_u32(m + 0x900);
     if handle != 0 {
-        platform::call2(FN_80266250, handle, 0);
+        // observed: `r4` (the fade frames) passes straight through.
+        platform::call2(FN_80266250, handle, frames);
         let level = read_u32(SDA2_LEVEL_52E8);
         write_u32(m + 0x91C, 0xFFFF_FFFF);
         write_u32(m + 0x920, 0);
         write_u32(m + 0x924, level);
         write_u32(m + 0x928, 0);
         write_u8(m + 0x92C, 0);
-        platform::call2(FN_8019E9A0, read_u32(SDA_SOUND_SEQ_HANDLE), 0);
+        // observed: f1 still holds the level loaded from r2-0x52E8.
+        let f = crate::platform::guest_fn!(FN_8019E9A0, fn(u32, u32, f32) -> u32);
+        f(read_u32(SDA_SOUND_SEQ_HANDLE), 0, f32::from_bits(level));
     }
     handle != 0
 }
@@ -16889,10 +16928,11 @@ pub unsafe fn fn_80195cb0(manager: u32) -> bool {
 /// # Confidence
 /// medium - the guard and the receiver are literal; the export shows no
 /// control words for `0x80266440`, so `r4`/`r5` stay `// unknown:`.
-pub unsafe fn fn_80195f90(manager: u32) {
+pub unsafe fn fn_80195f90(manager: u32, pause: u32, frames: u32) {
     let stream = read_u32(manager as usize + 0x910);
     if stream != 0 {
-        platform::call1(FN_80266440, stream);
+        // observed: a tail call (`b`) with `r4`/`r5` passed through.
+        platform::call3(FN_80266440, stream, pause, frames);
     }
 }
 
@@ -17187,7 +17227,7 @@ pub unsafe fn fn_80197380(this: u32, free_it: i32) -> u32 {
     if this != 0 {
         let t = this as usize;
         write_u32(t, VTABLE_CUE_OBJECT);
-        fn_8019eca0(read_u32(t + 0x5C), 1);
+        platform::in_frame(0x8019_ECA0, || fn_8019eca0(read_u32(t + 0x5C), 1));
         platform::call2(FN_802754B0, this, 0);
         if free_it > 0 {
             platform::call1(FN_802B9280, this);
@@ -17307,7 +17347,7 @@ pub unsafe fn fn_80199e60() -> u32 {
 pub unsafe fn fn_8019b180() -> u32 {
     if read_u32(SDA_SOUND_WORD_51E0) == 0 {
         let block = platform::call1(FN_802B9210, 0x10);
-        let created = if block != 0 { fn_8019b1e0(block) } else { 0 };
+        let created = if block != 0 { platform::in_frame(0x8019_B1E0, || fn_8019b1e0(block)) } else { 0 };
         write_u32(SDA_SOUND_WORD_51E0, created);
         write_u32(SDA_SOUND_WORD_51DC, created);
     }
@@ -17432,7 +17472,7 @@ pub unsafe fn fn_8019d470(this: u32, value: u32) {
 /// namesakes in the surrounding cue code.
 pub unsafe fn fn_8019e940(object: u32) {
     let o = object as usize;
-    fn_8019e9a0(read_f32(o + 0x40), object, 0);
+    platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(o + 0x40), object, 0));
     call_f32_1(FN_801962D0, read_f32(o + 0x44), read_u32(SDA_SOUND_SYSTEM));
     fn_8019e7e0(object, read_u8(o + 0x48), 0, 0);
 }
@@ -17468,10 +17508,10 @@ pub unsafe fn fn_8019e940(object: u32) {
 pub unsafe fn fn_8019e9a0(value: f32, object: u32, param: u32) {
     let manager = read_u32(SDA_SOUND_SYSTEM);
     if read_u32(manager as usize + 0x908) == 0 {
-        fn_80196090(value, manager, param);
-        fn_801960d0(value, manager, param);
+        platform::in_frame(0x8019_6090, || fn_80196090(value, manager, param));
+        platform::in_frame(0x8019_60D0, || fn_801960d0(value, manager, param));
     } else {
-        fn_80196110(value, manager, param);
+        platform::in_frame(0x8019_6110, || fn_80196110(value, manager, param));
     }
     write_f32(object as usize + 0x40, value);
 }
@@ -18369,7 +18409,7 @@ pub unsafe fn fn_801aa550() {
     report3(STR_KERNEL_BUILT, STR_BUILD_DATE as u32, STR_BUILD_TIME as u32);
     report1(STR_CONSOLE_TYPE);
 
-    let code = fn_801a9ee0();
+    let code = platform::in_frame(0x801A_9EE0, || fn_801a9ee0());
     let family = code & 0xF000_0000;
     if family == 0 {
         match code {
@@ -18453,8 +18493,10 @@ pub unsafe fn fn_801aa550() {
 pub unsafe fn fn_801aad60() {
     let saved_mask = read_u32(OS_EXCEPTION_MASK);
 
+    // observed: every message here goes through `bl 0x801BB9E0` (DBPrintf),
+    // not OSReport.
     if read_u32(OS_OSDB_INTEGRATOR) == 0 {
-        report1(STR_INSTALL_OSDB);
+        platform::call1(0x801B_B9E0, STR_INSTALL_OSDB as u32);
         copy_bytes(OS_OSDB_INTEGRATOR as u32, 0x801A_AFE0, 0x24);
         platform::call2(FN_801AC4D0, OS_OSDB_INTEGRATOR as u32, 0x24);
         platform::call2(FN_801AC560, OS_OSDB_INTEGRATOR as u32, 0x24);
@@ -18467,11 +18509,11 @@ pub unsafe fn fn_801aad60() {
             && read_u32(pool as usize) >= 2
             && platform::call1(FN_801BB9C0, index & 0xFF) != 0;
         if already_hooked {
-            report2(STR_EXCEPTION_COMMANDEERED, index & 0xFF);
+            platform::call2(0x801B_B9E0, STR_EXCEPTION_COMMANDEERED as u32, index & 0xFF);
         } else {
             write_u32(OS_EXCEPTION_MASK, saved_mask | (index & 0xFF));
             if call0_u32(FN_801BB9C0) != 0 {
-                report2(STR_EXCEPTION_VECTORED, index & 0xFF);
+                platform::call2(0x801B_B9E0, STR_EXCEPTION_VECTORED as u32, index & 0xFF);
                 copy_bytes(EXCEPTION_STUB_WORD as u32, DEBUGGER_ENTRY_WORD as u32, 4);
             } else {
                 // observed: the export's one-iteration do/while writes the
@@ -18496,7 +18538,12 @@ pub unsafe fn fn_801aad60() {
     }
 
     write_u32(OS_EXCEPTION_MASK, saved_mask);
-    report1(STR_EXCEPTIONS_READY);
+    platform::call3(
+        0x801B_B9E0,
+        STR_EXCEPTIONS_READY as u32,
+        read_u32(SDA_OS_EXCEPTION_TABLE),
+        EXCEPTION_VECTOR_STUB as u32,
+    );
 }
 
 /// `0xCD800180` - Hollywood register whose bits 8..15 are replaced by the mode
@@ -19437,8 +19484,9 @@ pub unsafe fn fn_801955f0(manager: u32) {
     }
 
     if read_u8(m + 0x92C) != 0 {
-        let _ = fn_80195bf0(manager);
-        fn_80195e80(manager, 5, 0);
+        // observed: `li r4,5`.
+        let _ = platform::in_frame(0x8019_5BF0, || fn_80195bf0(manager, 5));
+        platform::in_frame(0x8019_5E80, || fn_80195e80(manager, 5, 0));
         call_f32_2(FN_80196110, read_f32(SDA2_LEVEL_52E4), manager, 5);
     }
 
@@ -19458,21 +19506,21 @@ pub unsafe fn fn_801955f0(manager: u32) {
 
     if read_i32(m + 0x91C) < 0 {
         if read_u8(m + 0x92C) == 0 {
-            fn_8019e9a0(
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(
                 read_f32(m + 0x924),
                 read_u32(SDA_SOUND_SEQ_HANDLE),
                 read_u32(m + 0x928),
-            );
+            ));
         } else if read_i32(read_u32(SDA_SOUND_OBJECT) as usize + 0x14) == 0x11 {
-            fn_8019e4c0(read_u32(SDA_SOUND_SEQ_HANDLE));
-            fn_8019e9a0(read_f32(m + 0x924), read_u32(SDA_SOUND_SEQ_HANDLE), 0);
+            platform::in_frame(0x8019_E4C0, || fn_8019e4c0(read_u32(SDA_SOUND_SEQ_HANDLE)));
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(m + 0x924), read_u32(SDA_SOUND_SEQ_HANDLE), 0));
             if read_u32(read_u32(SDA_SOUND_OBJECT) as usize + 0x34) == 1 {
-                fn_8019e9a0(
+                platform::in_frame(0x8019_E9A0, || fn_8019e9a0(
                     read_f32(SDA2_LEVEL_52E0),
                     read_u32(SDA_SOUND_SEQ_HANDLE),
                     0,
-                );
-                fn_8019ca00(read_u32(SDA_SOUND_OBJECT), 9);
+                ));
+                platform::in_frame(0x8019_CA00, || fn_8019ca00(read_u32(SDA_SOUND_OBJECT), 9));
             }
         }
         let level = read_u32(SDA2_LEVEL_52E8);
@@ -19671,7 +19719,7 @@ pub unsafe fn fn_80197bf0(param_1: u32, param_2: u32, param_3: u32, param_4: u32
                 slot,
                 param_3,
             );
-            fn_80197400(table, slot, id, param_4);
+            platform::in_frame(0x8019_7400, || fn_80197400(table, slot, id, param_4));
             return;
         }
         row += 8;
@@ -19731,7 +19779,7 @@ pub unsafe fn fn_8019a490(param_1: u32, param_2: u32, param_3: u32, param_4: u32
                 slot,
                 param_3,
             );
-            fn_80197400(table, slot, id, param_4);
+            platform::in_frame(0x8019_7400, || fn_80197400(table, slot, id, param_4));
             return;
         }
         row += 8;
@@ -19873,7 +19921,7 @@ pub unsafe fn fn_80198bb0(object: u32, count: i32) -> u32 {
             0x14,
             0x0E,
         );
-        let _ = fn_80197380(object, 0);
+        let _ = platform::in_frame(0x8019_7380, || fn_80197380(object, 0));
         if count > 0 {
             platform::call1(FN_802B9280, object);
         }
@@ -19912,7 +19960,7 @@ unsafe fn wave99_start_stream(
     // observed: the incoming `r4` (the cue id) is still live at the
     // `bl 0x8019DC90` (the callee follows `mr r28,r4`), so the gate is called
     // with `id`, not 0. `beq` after the call means zero proceeds.
-    if fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id) == 0 {
+    if platform::in_frame(0x8019_DC90, || fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id)) == 0 {
         let mut row = table;
         let mut i = 0u32;
         while i < count {
@@ -19968,7 +20016,7 @@ unsafe fn wave99_start_stream(
                     slot,
                     param_4,
                 );
-                fn_80197400(table, slot, id, param_5);
+                platform::in_frame(0x8019_7400, || fn_80197400(table, slot, id, param_5));
             }
         }
     }
@@ -20124,7 +20172,7 @@ pub unsafe fn fn_8019a310(param_1: u32, param_2: u32, param_3: u32, param_4: u32
     if slot != 0 {
         platform::call4(FN_8027B1C0, table, slot, id, 0);
         if read_u32(slot as usize) != 0 {
-            fn_80197400(table, slot, id, param_4);
+            platform::in_frame(0x8019_7400, || fn_80197400(table, slot, id, param_4));
             let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
             if platform::call2(FN_80275770, owner, id) == 1 {
                 let mut record = crate::platform::GuestLocal::new( [0u32; 10]);
@@ -20328,7 +20376,7 @@ pub unsafe fn fn_8019abb0(base: u32) {
                 record.as_mut_ptr() as u32,
                 node.wrapping_sub(0x108),
             );
-            fn_8019ab20(record.as_mut_ptr() as u32);
+            platform::in_frame(0x8019_AB20, || fn_8019ab20(record.as_mut_ptr() as u32));
             platform::call1(FN_8027A200, record.as_mut_ptr() as u32);
             node = next;
         }
@@ -20372,7 +20420,7 @@ pub unsafe fn fn_8019baf0(param_1: u32, param_2: u32, param_3: u32) {
         6 => (read_f32(SDA2_LEVEL_527C), 8u32),
         _ => return,
     };
-    fn_8019e9a0(level, read_u32(SDA_SOUND_SEQ_HANDLE), param_2);
+    platform::in_frame(0x8019_E9A0, || fn_8019e9a0(level, read_u32(SDA_SOUND_SEQ_HANDLE), param_2));
     fn_8019e7e0(
         read_u32(SDA_SOUND_SEQ_HANDLE),
         mode as u8,
@@ -20488,7 +20536,7 @@ pub unsafe fn fn_8019ca00(param_1: u32, param_2: u32) {
         _ => {}
     }
 
-    fn_8019e9a0(level, read_u32(SDA_SOUND_SEQ_HANDLE), parameter);
+    platform::in_frame(0x8019_E9A0, || fn_8019e9a0(level, read_u32(SDA_SOUND_SEQ_HANDLE), parameter));
 }
 
 /// Re-applies the group volumes and advances the cue state.
@@ -20547,28 +20595,29 @@ pub unsafe fn fn_8019d2d0(param_1: u32) {
         let state = read_i32(p + 0x14);
         if (state.wrapping_sub(8) as u32) < 9 {
             if read_u8(p + 0x3F) != 0 {
-                fn_8019e2e0(sound);
+                platform::in_frame(0x8019_E2E0, || fn_8019e2e0(sound));
             }
         } else if state == 0x11 {
             if read_u32(manager + 0x908) != 0 {
                 return;
             }
             if read_u16(p + 0x1C) & 1 != 0 {
-                fn_8019e2e0(sound);
+                platform::in_frame(0x8019_E2E0, || fn_8019e2e0(sound));
             }
         } else {
-            fn_8019e2e0(sound);
+            platform::in_frame(0x8019_E2E0, || fn_8019e2e0(sound));
         }
-        fn_8019e940(sound);
+        platform::in_frame(0x8019_E940, || fn_8019e940(sound));
         if read_u8(p + 0x3D) == 0 {
-            let _ = fn_80196010(manager as u32);
-            let _ = fn_80196050(manager as u32);
+            // observed: `li r4,30` before each call.
+            let _ = platform::in_frame(0x8019_6010, || fn_80196010(manager as u32, 30));
+            let _ = platform::in_frame(0x8019_6050, || fn_80196050(manager as u32, 30));
         }
         if fn_8019c9c0(sound) != 0 {
-            fn_8019d1c0(sound);
+            platform::in_frame(0x8019_D1C0, || fn_8019d1c0(sound));
         }
     } else {
-        fn_80195f10(manager as u32, 0);
+        platform::in_frame(0x8019_5F10, || fn_80195f10(manager as u32, 0));
     }
 }
 
@@ -20664,7 +20713,8 @@ pub unsafe fn fn_8019e2e0(param_1: u32) -> u32 {
         2 => {
             started = fn_80195960(manager as u32);
             if started == 0 {
-                fn_80195490(manager as u32);
+                // observed: `lwz r4,0x14(r31)` / `lwz r5,0x18(r31)`.
+                fn_80195490(manager as u32, read_u32(p + 0x14), read_u32(p + 0x18));
             }
             write_u32(p + 0x58, read_u32(p + 0x14));
             write_u32(p + 0x38, read_u32(p + 0x14));
@@ -20698,7 +20748,7 @@ pub unsafe fn fn_8019e2e0(param_1: u32) -> u32 {
         write_u32(p + 0x4C, read_u32(p + 0x20));
     }
     if fn_8019c9c0(sound) != 0 {
-        fn_8019d1c0(sound);
+        platform::in_frame(0x8019_D1C0, || fn_8019d1c0(sound));
     }
     platform::call1(FN_8027FD50, record.as_mut_ptr() as u32);
     started
@@ -20747,37 +20797,39 @@ pub unsafe fn fn_8019e4c0(param_1: u32) {
 
     match read_u8(sound + 0x1F) {
         0 => {
-            fn_80195f10(manager, 1);
+            platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 1));
             if read_u32(p + 0x10) != 0x0D
                 && platform::call2(FN_80196600, manager, 0xAF) != 0
             {
-                let _ = fn_80195cb0(manager);
+                // observed: `li r4,1`.
+                let _ = platform::in_frame(0x8019_5CB0, || fn_80195cb0(manager, 1));
             }
             write_u32(p + 0x58, 0);
             write_u32(p + 0x38, 0x76);
             write_u32(p + 0x3C, 0x76);
         }
         1 => {
-            let _ = fn_80195c50(manager);
+            // observed: `li r4,15`.
+            let _ = platform::in_frame(0x8019_5C50, || fn_80195c50(manager, 15));
             platform::call1(FN_8027A200, manager + 0x908);
-            fn_8019e2e0(param_1);
-            fn_8019e6f0(param_1);
+            platform::in_frame(0x8019_E2E0, || fn_8019e2e0(param_1));
+            platform::in_frame(0x8019_E6F0, || fn_8019e6f0(param_1));
         }
         2 => {
-            fn_80195f10(manager, 0);
-            fn_801953b0(manager, 0x75);
+            platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0));
+            platform::in_frame(0x8019_53B0, || fn_801953b0(manager, 0x75));
             write_u32(p + 0x58, 0x75);
             write_u32(p + 0x38, 0x76);
             write_u32(p + 0x3C, 0x76);
         }
         4 => {
-            fn_80195f10(manager, 0x0F);
-            fn_80195420(manager, 0x767);
+            platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0x0F));
+            platform::in_frame(0x8019_5420, || fn_80195420(manager, 0x767));
             let cue = if read_u8(sound + 0x38) == 0 {
-                fn_80195420(manager, 0x767);
+                platform::in_frame(0x8019_5420, || fn_80195420(manager, 0x767));
                 0x767u32
             } else {
-                fn_80195420(manager, 0x768);
+                platform::in_frame(0x8019_5420, || fn_80195420(manager, 0x768));
                 0x768u32
             };
             write_u32(p + 0x58, cue);
@@ -20787,11 +20839,11 @@ pub unsafe fn fn_8019e4c0(param_1: u32) {
             let status = platform::call2(FN_80275760, owner, cue) & 0x3FF;
             write_u32(p + 0x2C, fn_8019f090(status as i32) as u32);
             write_u32(p + 0x3C, 0x76);
-            fn_8019e6f0(param_1);
+            platform::in_frame(0x8019_E6F0, || fn_8019e6f0(param_1));
         }
         8 => {
-            fn_80195f10(manager, 0x0F);
-            fn_80195420(manager, 0x74A);
+            platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0x0F));
+            platform::in_frame(0x8019_5420, || fn_80195420(manager, 0x74A));
             write_u32(p + 0x58, 0x74A);
             write_u32(p + 0x38, 0x74A);
             write_u32(p + 0x3C, 0x76);
@@ -20804,7 +20856,7 @@ pub unsafe fn fn_8019e4c0(param_1: u32) {
     }
 
     if fn_8019c9c0(sound as u32) != 0 {
-        fn_8019d1c0(sound as u32);
+        platform::in_frame(0x8019_D1C0, || fn_8019d1c0(sound as u32));
     }
 }
 
@@ -21046,7 +21098,7 @@ pub unsafe fn fn_8019ece0(param_1: u32, param_2: *mut f32, param_3: u32, param_4
     }
 
     if flags & 2 != 0 {
-        fn_8019ef90(param_1, param_2 as usize + 0x0C, param_3 as usize);
+        platform::in_frame(0x8019_EF90, || fn_8019ef90(param_1, param_2 as usize + 0x0C, param_3 as usize));
     }
 }
 
@@ -21268,7 +21320,9 @@ pub unsafe fn fn_801a3880(planes: u32, state: u32) {
                 raw = raw.wrapping_add(read_i32(extra[channel]));
                 extra[channel] += 4;
             }
-            let mut sample = (((raw as u32) ^ 0x8000_0000) as f64 - offset) as f32;
+            // observed: `0x43300000` above the XORed word (`lfd`), minus the
+            // 2^52 + 2^31 double: the signed sample.
+            let mut sample = (f64::from_bits(0x4330_0000_0000_0000 | ((raw as u32) ^ 0x8000_0000) as u64) - offset) as f32;
 
             let base = read_u32(s + channel * 4) as usize;
             let tap_index_0 = read_u32(s + 0x0C) as usize;
@@ -21479,7 +21533,9 @@ pub unsafe fn fn_801a48f0(planes: u32, state: u32) {
                 raw = raw.wrapping_add(read_i32(extra[channel]));
                 extra[channel] += 4;
             }
-            let mut sample = (((raw as u32) ^ 0x8000_0000) as f64 - offset) as f32;
+            // observed: `0x43300000` above the XORed word (`lfd`), minus the
+            // 2^52 + 2^31 double: the signed sample.
+            let mut sample = (f64::from_bits(0x4330_0000_0000_0000 | ((raw as u32) ^ 0x8000_0000) as u64) - offset) as f32;
 
             let base = read_u32(s + channel * 4) as usize;
             let tap_index_0 = read_u32(s + 0x10) as usize;
@@ -21652,7 +21708,7 @@ const DSP_DMA_WORD_5028: usize = 0xCC00_5028;
 /// high - every instruction in the 464-byte extent is represented literally.
 pub unsafe fn fn_801ac180() {
     if read_u32(SDA92_MACHINE_FLAG) == 0 {
-        fn_801abf60(1);
+        platform::in_frame(0x801A_BF60, || fn_801abf60(1));
     }
 
     let arena_low = fn_801abe80();
@@ -21900,7 +21956,7 @@ pub unsafe fn fn_801af5d4(param_1: u32, param_2: u32, param_3: u32) {
     platform::call0(FN_801B4B70);
     platform::call1(FN_801ACF80, BOOT_CONTEXT);
     platform::call1(FN_801ACD40, BOOT_CONTEXT);
-    fn_801ac350();
+    platform::in_frame(0x801A_C350, || fn_801ac350());
     platform::call0(FN_801BC7A0);
     platform::call1(FN_801B1590, 0x80);
     platform::call1(FN_801BDE50, 1);
@@ -22632,7 +22688,7 @@ pub unsafe fn fn_80195510(
         write_u32(o + 0x928, stamp);
         write_u8(o + 0x92C, flag);
         write_u32(o + 0x924, (level_b as f32) as i32 as u32);
-        fn_8019e9a0(level_b as f32, read_u32(SDA_SOUND_SEQ_HANDLE), mode);
+        platform::in_frame(0x8019_E9A0, || fn_8019e9a0(level_b as f32, read_u32(SDA_SOUND_SEQ_HANDLE), mode));
     }
 }
 
@@ -22706,7 +22762,7 @@ pub unsafe fn fn_80195a20(param_1: u32) {
     } else {
         platform::call1(FN_8027D440, record[0].wrapping_add(0x110))
     };
-    let converted = fn_80196b30(param_1, position, status[1] as i32);
+    let converted = platform::in_frame(0x8019_6B30, || fn_80196b30(param_1, position, status[1] as i32));
 
     let old = read_u32(p + 0x90C);
     let owner = if old == 0 {
@@ -22716,8 +22772,8 @@ pub unsafe fn fn_80195a20(param_1: u32) {
         platform::call2(FN_80266250, old, 0);
         handle
     };
-    fn_801957c0(param_1, owner, converted);
-    let _ = fn_80195900(param_1);
+    platform::in_frame(0x8019_57C0, || fn_801957c0(param_1, owner, converted));
+    let _ = platform::in_frame(0x8019_5900, || fn_80195900(param_1));
     platform::call1(FN_8027FD50, record.as_mut_ptr() as u32);
 }
 
@@ -22760,7 +22816,7 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
         return;
     }
     let p = param_1 as usize;
-    let _ = fn_80196660(param_1, read_u32(stream as usize + 0x9C));
+    let _ = platform::in_frame(0x8019_6660, || fn_80196660(param_1, read_u32(stream as usize + 0x9C)));
 
     let mut record = crate::platform::GuestLocal::new( [0f32; 4]);
     record[0] = read_f32(SDA2_LEVEL_52E8);
@@ -22769,13 +22825,13 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
     record[3] = read_f32(SDA2_LEVEL_52E4);
 
     let id = read_u32(stream as usize + 0x9C);
-    let resolved = fn_80196660(param_1, id);
-    fn_8019ece0(
+    let resolved = platform::in_frame(0x8019_6660, || fn_80196660(param_1, id));
+    platform::in_frame(0x8019_ECE0, || fn_8019ece0(
         read_u32(p + 0x94C),
         record.as_mut_ptr(),
         param_3,
         resolved,
-    );
+    ));
 
     call_f32_2(FN_80267420, record[0], stream, 0);
     call_f32_1(FN_802674B0, record[2], stream);
@@ -22977,7 +23033,7 @@ pub unsafe fn fn_80196bd0(param_1: u32) -> u32 {
     }
 
     if read_u32(p + 0x90C) != 0
-        && fn_801967a0(param_1) != 0
+        && platform::in_frame(0x8019_67A0, || fn_801967a0(param_1)) != 0
         && read_u32(p + 0x944).wrapping_sub(read_u32(p + 0x948)) > 0xF
     {
         let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -22989,15 +23045,15 @@ pub unsafe fn fn_80196bd0(param_1: u32) -> u32 {
         let position = if record[0] == 0 {
             0
         } else {
-            call0_u32(FN_80272A40)
+            platform::call1(FN_80272A40, record[0])
         };
         if position != 0 {
             let current = if record[0] == 0 {
                 0
             } else {
-                call0_u32(FN_80272A40)
+                platform::call1(FN_80272A40, record[0])
             };
-            let ticks = fn_801967a0(param_1) as u32;
+            let ticks = platform::in_frame(0x8019_67A0, || fn_801967a0(param_1)) as u32;
             let numerator = current.wrapping_mul(60000);
             let denominator = ticks.wrapping_mul(0x60);
             let arg = ((numerator as f64) as f32) / ((denominator as f64) as f32);
@@ -23031,7 +23087,7 @@ pub unsafe fn fn_80196bd0(param_1: u32) -> u32 {
     } else {
         platform::call1(FN_8027D440, record[0].wrapping_add(0x110))
     };
-    let mut result = fn_80196b30(param_1, position, status[1] as i32);
+    let mut result = platform::in_frame(0x8019_6B30, || fn_80196b30(param_1, position, status[1] as i32));
     if (result as i32) < 0 {
         result = 0;
     }
@@ -23127,11 +23183,11 @@ unsafe fn wave104_spawn_player_se(
     param_4: u32,
     default_level: usize,
     second_level: usize,
-) {
+) -> u32 {
     // observed: `mr r26,r4` keeps the cue id live at `bl 0x8019DC90`
     // (`0x80197F28`/`0x80198C58`), so the gate takes the id, not 0.
-    if fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id) != 0 {
-        return;
+    if platform::in_frame(0x8019_DC90, || fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
+        return 0;
     }
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     let raw = platform::call2(FN_80275760, owner, id);
@@ -23193,12 +23249,12 @@ unsafe fn wave104_spawn_player_se(
     }
 
     if slot < 0 {
-        return;
+        return 0;
     }
     let record_ptr = table + slot as u32 * 0x14 + 0x64;
     platform::call4(FN_8027B160, table, record_ptr, id, 0);
     if read_u32(record_ptr as usize) == 0 {
-        return;
+        return 0;
     }
     // observed: `sp+0x8` level, `sp+0xC` an integer word (`stw 0`, read
     // back with `lwz`), `sp+0x10` level, `sp+0x14` the second level.
@@ -23207,12 +23263,12 @@ unsafe fn wave104_spawn_player_se(
     levels[1] = 0;
     levels[2] = levels[0];
     levels[3] = read_u32(second_level);
-    fn_8019ece0(read_u32(table as usize + 0x5C), levels.as_mut_ptr() as *mut f32, param_3, 0);
+    platform::in_frame(0x8019_ECE0, || fn_8019ece0(read_u32(table as usize + 0x5C), levels.as_mut_ptr() as *mut f32, param_3, 0));
     // observed: every use below re-reads the row's handle.
     let handle = || read_u32(record_ptr as usize);
     if handle() != 0 {
         let id_of = |h: u32| if h == 0 { 0xFFFF_FFFF } else { read_u32(h as usize + 0x9C) };
-        let flags = !fn_80196660(read_u32(SDA_SOUND_SYSTEM), id_of(handle()));
+        let flags = !platform::in_frame(0x8019_6660, || fn_80196660(read_u32(SDA_SOUND_SYSTEM), id_of(handle())));
         let base = table + slot as u32 * 0x14;
         let apply_level = flags & 1 != 0 || {
             let sound = read_u32(SDA_SOUND_OBJECT);
@@ -23247,7 +23303,11 @@ unsafe fn wave104_spawn_player_se(
             call_f32_1(FN_802674C0, f32::from_bits(levels[3]), handle());
         }
     }
-    fn_80197400(table, record_ptr, id, param_4);
+    platform::in_frame(0x8019_7400, || fn_80197400(table, record_ptr, id, param_4));
+    // observed: `r30` (the row's handle slot, `table + slot * 0x14 + 0x64`) is
+    // `mr r3,r30` at the shared epilogue, and every early exit sets it to 0
+    // (`li r30,0`); callers read it as the started sound's handle.
+    record_ptr
 }
 
 /// Spawns a player-SE row using the `0x52B8`/`0x52B4` level pair.
@@ -23276,7 +23336,7 @@ unsafe fn wave104_spawn_player_se(
 /// # Confidence
 /// medium - the scan, row updates and call order are literal; the `sdata2`
 /// level roles and the row-field meanings are inferred.
-pub unsafe fn fn_80197f00(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn fn_80197f00(param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
     let id = param_2;
     let table = param_1;
     wave104_spawn_player_se(
@@ -23286,7 +23346,7 @@ pub unsafe fn fn_80197f00(param_1: u32, param_2: u32, param_3: u32, param_4: u32
         param_4,
         SDA2_LEVEL_52B8,
         SDA2_SPAWN_LEVEL_52B4,
-    );
+    )
 }
 
 /// Spawns a player-SE row using the `0x52B0`/`0x52AC` level pair.
@@ -23315,7 +23375,7 @@ pub unsafe fn fn_80197f00(param_1: u32, param_2: u32, param_3: u32, param_4: u32
 /// # Confidence
 /// medium - byte-for-byte the same flow as [`fn_80197f00`]; only the two
 /// `sdata2` defaults differ.
-pub unsafe fn fn_80198c30(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn fn_80198c30(param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
     let id = param_2;
     let table = param_1;
     wave104_spawn_player_se(
@@ -23325,7 +23385,7 @@ pub unsafe fn fn_80198c30(param_1: u32, param_2: u32, param_3: u32, param_4: u32
         param_4,
         SDA2_LEVEL_52B0,
         SDA2_SPAWN_LEVEL_52AC,
-    );
+    )
 }
 
 /// Calls a one-word helper that returns a single-precision float.
@@ -23513,14 +23573,17 @@ pub unsafe fn fn_8019a6d0(param_1: f64, param_2: u32, param_3: u32) -> u32 {
 /// medium - the guards, field splits and call order are literal; the pan
 /// channel numbering and the `sdata2` bias/scale roles are inferred.
 pub unsafe fn fn_8019b220(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
-    let id = param_1;
+    let _ = param_1; // observed: `r3` is never read.
     let record = param_2;
     if param_4 & 0xFFFF_FF00 == 0 || record == 0 {
         return;
     }
 
     let manager = read_u32(SDA_SOUND_SYSTEM);
-    let bias = read_f32(SDA2_BIAS_5288) as f64;
+    // observed: `lfd` of the `0x4330_0000_0000_0000` conversion constant, subtracted
+    // from the integer stored under `0x4330` (the unsigned int-to-float idiom).
+    let bias = read_f64(SDA2_BIAS_5288);
+    let magic = |v: u32| f64::from_bits(0x4330_0000_0000_0000 | v as u64) - bias;
     let scale = read_f32(SDA2_PAN_SCALE_5290);
     let mut first = (param_4 >> 24) & 0x7F;
     let second = (param_4 >> 16) & 0x7F;
@@ -23536,14 +23599,16 @@ pub unsafe fn fn_8019b220(param_1: u32, param_2: u32, param_3: u32, param_4: u32
         first = 0;
     }
 
-    let muted = platform::call3(FN_802D6C70, id, record, param_3) as u8;
+    // observed: `lwz r3,-0x51F8(r13)` (the sound manager) is still in `r3` at
+    // the `bl`; `r4`/`r5` are the incoming record and mode.
+    let muted = platform::call3(FN_802D6C70, manager, record, param_3) as u8;
     let handle = read_u32(record as usize);
     if muted == 0 || first == 0 {
         if handle != 0 {
             platform::call1(FN_802674E0, handle);
         }
         if read_u32(record as usize) != 0 {
-            let value = ((third as f64 - bias) as f32) / scale;
+            let value = (magic(third) as f32) / scale;
             call_f32_1(FN_802674F0, value, read_u32(record as usize));
         }
     } else {
@@ -23551,14 +23616,14 @@ pub unsafe fn fn_8019b220(param_1: u32, param_2: u32, param_3: u32, param_4: u32
         if second != 0 {
             mask |= 1;
             if read_u32(record as usize) != 0 {
-                let value = ((second as f64 - bias) as f32) / scale;
+                let value = (magic(second) as f32) / scale;
                 call_f32_1(FN_802674F0, value, read_u32(record as usize));
             }
         }
         let mut channel = 0u32;
         while channel < 4 {
             if param_3 & (1 << (channel + 1)) != 0 && read_u32(record as usize) != 0 {
-                let value = ((third as f64 - bias) as f32) / scale;
+                let value = (magic(third) as f32) / scale;
                 call_f32_2(
                     FN_80267510,
                     value,
@@ -23620,18 +23685,18 @@ pub unsafe fn fn_8019bed0(param_1: u32, param_2: u32) {
         1 => {
             envelope = 1;
             mode = 0;
-            fn_8019e9a0(read_f32(SDA2_LEVEL_5278), seq, 0);
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(SDA2_LEVEL_5278), seq, 0));
         }
         2 => {
             envelope = 1;
-            fn_8019e9a0(read_f32(SDA2_LEVEL_5274), seq, 0x0F);
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(SDA2_LEVEL_5274), seq, 0x0F));
         }
         3 => {
             envelope = 3;
-            fn_8019e9a0(read_f32(SDA2_LEVEL_5280), seq, 0x0F);
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(SDA2_LEVEL_5280), seq, 0x0F));
         }
         4 | 5 => {
-            fn_80195510(
+            platform::in_frame(0x8019_5510, || fn_80195510(
                 read_f32(SDA2_LEVEL_526C) as f64,
                 read_f32(SDA2_LEVEL_5280) as f64,
                 manager,
@@ -23640,7 +23705,7 @@ pub unsafe fn fn_8019bed0(param_1: u32, param_2: u32) {
                 0x28,
                 0,
                 1000,
-            );
+            ));
             write_u32(p + 0x2C, if param_2 == 4 { 0xC } else { 0xD });
             level = if param_2 == 4 {
                 read_f32(SDA2_LEVEL_5270) as f64
@@ -23650,7 +23715,7 @@ pub unsafe fn fn_8019bed0(param_1: u32, param_2: u32) {
             envelope = 3;
         }
         6 | 7 => {
-            fn_80195510(
+            platform::in_frame(0x8019_5510, || fn_80195510(
                 read_f32(SDA2_LEVEL_5264) as f64,
                 read_f32(SDA2_LEVEL_5260) as f64,
                 manager,
@@ -23659,22 +23724,22 @@ pub unsafe fn fn_8019bed0(param_1: u32, param_2: u32) {
                 0x1E,
                 0,
                 if param_2 == 6 { 0x8FC } else { 0x708 },
-            );
+            ));
             write_u32(p + 0x2C, if param_2 == 6 { 0xE } else { 0xF });
             envelope = 3;
         }
         8 => {
             envelope = 3;
             mode = 0x1E;
-            fn_8019e9a0(read_f32(SDA2_LEVEL_5260), seq, 0x1E);
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(SDA2_LEVEL_5260), seq, 0x1E));
         }
         9 => {
             envelope = 2;
             mode = 0x1E;
-            fn_8019e9a0(read_f32(SDA2_LEVEL_5260), seq, 0x1E);
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(SDA2_LEVEL_5260), seq, 0x1E));
         }
         10 => {
-            fn_80195510(
+            platform::in_frame(0x8019_5510, || fn_80195510(
                 read_f32(SDA2_LEVEL_5264) as f64,
                 read_f32(SDA2_LEVEL_5260) as f64,
                 manager,
@@ -23683,13 +23748,13 @@ pub unsafe fn fn_8019bed0(param_1: u32, param_2: u32) {
                 0x1E,
                 0,
                 0x708,
-            );
+            ));
             envelope = 3;
         }
         0x0B => {
             envelope = 2;
             mode = 0x1E;
-            fn_8019e9a0(read_f32(SDA2_LEVEL_5260), seq, 0x1E);
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(SDA2_LEVEL_5260), seq, 0x1E));
         }
         0x0C => {
             level = read_f32(SDA2_LEVEL_5270) as f64;
@@ -23704,12 +23769,12 @@ pub unsafe fn fn_8019bed0(param_1: u32, param_2: u32) {
         }
         _ => {
             envelope = 2;
-            fn_8019e9a0(read_f32(SDA2_LEVEL_5280), seq, 0x0F);
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(read_f32(SDA2_LEVEL_5280), seq, 0x0F));
         }
     }
 
     fn_8019e7e0(seq, envelope as u8, mode, 0);
-    fn_801962d0(level as f32, manager);
+    platform::in_frame(0x8019_62D0, || fn_801962d0(level as f32, manager));
 }
 
 /// Advances the 120-frame cue level curve.
@@ -23777,13 +23842,13 @@ pub unsafe fn fn_8019c370(param_1: u32) {
             } else {
                 high
             };
-            fn_801962d0(out_first as f32, read_u32(SDA_SOUND_SYSTEM));
-            fn_8019e9a0(out_second as f32, read_u32(SDA_SOUND_SEQ_HANDLE), 10);
+            platform::in_frame(0x8019_62D0, || fn_801962d0(out_first as f32, read_u32(SDA_SOUND_SYSTEM)));
+            platform::in_frame(0x8019_E9A0, || fn_8019e9a0(out_second as f32, read_u32(SDA_SOUND_SEQ_HANDLE), 10));
         }
     } else if frame == 0x78 {
-        fn_8019bd20(param_1, 1);
+        platform::in_frame(0x8019_BD20, || fn_8019bd20(param_1, 1));
     } else if frame == 0x87 {
-        fn_801954a0(read_u32(SDA_SOUND_SYSTEM), 0x74B);
+        platform::in_frame(0x8019_54A0, || fn_801954a0(read_u32(SDA_SOUND_SYSTEM), 0x74B));
     }
 }
 
@@ -23823,7 +23888,7 @@ pub unsafe fn fn_8019c370(param_1: u32) {
 /// # Confidence
 /// medium - the two arms, all stores and the call order are literal; the state
 /// names and the `+0x1C` kind meaning are inferred.
-pub unsafe fn fn_8019e080(param_1: u32, param_2: u32, param_3: u32) {
+pub unsafe fn fn_8019e080(param_1: u32, param_2: u32, param_3: u32) -> u32 {
     let object = param_1;
     let id = param_2;
     let o = object as usize;
@@ -23842,20 +23907,21 @@ pub unsafe fn fn_8019e080(param_1: u32, param_2: u32, param_3: u32) {
                 write_u32(o + 0x14, 0);
                 write_u32(o + 0x18, 0);
                 write_u32(o + 0x1C, 0);
-                fn_80195f10(manager, 0x32);
+                platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0x32));
                 break 'body;
             }
             if previous == 0 {
-                fn_80195f10(manager, 0x32);
+                platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0x32));
             } else {
                 if previous == new_id {
                     break 'body;
                 }
                 if read_u16(sound as usize + 0x1C) & 1 == 0 {
-                    fn_80195f10(manager, 0x32);
+                    platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0x32));
                 } else {
-                    let _ = fn_80195bf0(manager);
-                    fn_80195e80(manager, 0x32, 0);
+                    // observed: `li r4,50`.
+                    let _ = platform::in_frame(0x8019_5BF0, || fn_80195bf0(manager, 0x32));
+                    platform::in_frame(0x8019_5E80, || fn_80195e80(manager, 0x32, 0));
                 }
             }
         } else {
@@ -23866,17 +23932,17 @@ pub unsafe fn fn_8019e080(param_1: u32, param_2: u32, param_3: u32) {
                 write_u32(o + 0x14, 0);
                 write_u32(o + 0x18, 0);
                 write_u32(o + 0x1C, 0);
-                fn_80195f10(manager, 0x32);
+                platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0x32));
                 write_u8(sound as usize + 0x3E, 1);
                 break 'body;
             }
             if previous == 0 {
-                fn_80195f10(manager, 0x32);
+                platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0x32));
             } else {
                 if previous == new_id {
                     break 'body;
                 }
-                fn_80195f10(manager, 0x32);
+                platform::in_frame(0x8019_5F10, || fn_80195f10(manager, 0x32));
             }
             write_u8(sound as usize + 0x3E, 1);
         }
@@ -23918,6 +23984,9 @@ pub unsafe fn fn_8019e080(param_1: u32, param_2: u32, param_3: u32) {
             }
         }
     }
+    // observed: every exit is `li r3,1` before the shared epilogue; callers
+    // read `r3`.
+    1
 }
 
 /// Matches the current stream position against the cue's frame window.
@@ -24548,16 +24617,16 @@ pub unsafe fn fn_8019d480(param_1: u32) {
     let third = call0_u32(FN_802D50A0);
     platform::call3(FN_802D5080, manager.wrapping_add(0x8AC), 2, third);
 
-    fn_801964f0(d7, manager, 0x8032_E1EC, 0);
-    fn_801964f0(d6, manager, 0x8032_E1EC, 1);
-    fn_801964f0(d7, manager, 0x8032_E1FC, 0);
-    fn_801964f0(d6, manager, 0x8032_E1FC, 1);
-    fn_801964f0(d7, manager, 0x8032_E20C, 0);
-    fn_801964f0(d6, manager, 0x8032_E20C, 1);
-    fn_801964f0(d7, manager, 0x8032_E21C, 0);
-    fn_801964f0(d6, manager, 0x8032_E21C, 1);
-    fn_801964f0(d5, manager, 0x8032_E22C, 0);
-    fn_801964f0(d4, manager, 0x8032_E22C, 1);
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d7, manager, 0x8032_E1EC, 0));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d6, manager, 0x8032_E1EC, 1));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d7, manager, 0x8032_E1FC, 0));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d6, manager, 0x8032_E1FC, 1));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d7, manager, 0x8032_E20C, 0));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d6, manager, 0x8032_E20C, 1));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d7, manager, 0x8032_E21C, 0));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d6, manager, 0x8032_E21C, 1));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d5, manager, 0x8032_E22C, 0));
+    platform::in_frame(0x8019_64F0, || fn_801964f0(d4, manager, 0x8032_E22C, 1));
 }
 
 // ===========================================================================
@@ -25569,9 +25638,9 @@ pub unsafe fn fn_801ae840(
         let argv = fn_801abf20(0x2000, 1) as usize;
         write_u32(record + 0x18, argv as u32);
         if read_u32(OS_EXEC_MODE) == 2 && read_u32(OS_EXEC_ALT) == 0 {
-            fn_801ade80(argv as u32, param_6, param_7);
+            platform::in_frame(0x801A_DE80, || fn_801ade80(argv as u32, param_6, param_7));
         } else {
-            fn_801adba0(argv as u32, param_6, param_7);
+            platform::in_frame(0x801A_DBA0, || fn_801adba0(argv as u32, param_6, param_7));
         }
     }
 
@@ -25584,7 +25653,7 @@ pub unsafe fn fn_801ae840(
     platform::call1(FN_801B1590, 0x10);
     platform::call0(FN_801B1160);
     while read_u32(OS_EXEC_LAUNCH_DONE) != 1 {}
-    fn_801ae0e0();
+    platform::in_frame(0x801A_E0E0, || fn_801ae0e0());
 
     let mut skip = false;
     if image_flag == 0xA000_0000 && read_u32(OS_EXEC_ALT) == 0 {
@@ -25628,7 +25697,7 @@ pub unsafe fn fn_801ae840(
             platform::call2(FN_801AC560, OS_EXEC_STAGE_ADDR, stage_words);
             platform::call0(FN_801B1140);
             platform::call0(FN_801AC5A0);
-            fn_801ae050(OS_EXEC_STAGE_ADDR as usize);
+            platform::in_frame(0x801A_E050, || fn_801ae050(OS_EXEC_STAGE_ADDR as usize));
         } else {
             let mut stage_position = stage_word;
             if stage_position == 0xFFFF_FFFF {
@@ -25682,7 +25751,7 @@ pub unsafe fn fn_801ae840(
             write_u32(OS_EXEC_VI_REG, 7);
             write_u32(OS_EXEC_PARAM_COPY, live as u32);
             platform::call0(FN_801B1140);
-            fn_801ae050(stop_arg as usize);
+            platform::in_frame(0x801A_E050, || fn_801ae050(stop_arg as usize));
         }
     }
 }
@@ -25885,13 +25954,13 @@ pub unsafe fn fn_801af7c0() {
     }
 
     platform::call1(FN_801BDDD0, frame as u32);
-    fn_801af4b0(BOOT_FB_WIDTH as u16, BOOT_FB_HEIGHT as u16);
+    platform::in_frame(0x801A_F4B0, || fn_801af4b0(BOOT_FB_WIDTH as u16, BOOT_FB_HEIGHT as u16));
     platform::call0(FN_801BDCB0);
     let start = call0_u32(FN_801BDED0) as i32;
     while (call0_u32(FN_801BDED0) as i32).wrapping_sub(start) < 2 {}
 
     let ink = crate::platform::GuestLocal::new( boot_yuv(read_u32(BOOT_SAVED_PAIR_HI)));
-    fn_801af180(
+    platform::in_frame(0x801A_F180, || fn_801af180(
         frame as u32,
         BOOT_FB_WIDTH,
         BOOT_FB_HEIGHT as i32,
@@ -25900,7 +25969,7 @@ pub unsafe fn fn_801af7c0() {
         100,
         read_u16(font + 0xE) as i32,
         text,
-    );
+    ));
 
     platform::call2(FN_801AC470, frame as u32, BOOT_FB_BYTES);
     platform::call1(FN_801BDE50, 0);
@@ -26577,7 +26646,7 @@ pub unsafe fn fn_80197650(this: usize, id: u32, param_3: u32) -> u32 {
     if read_u32(slot) == 0 {
         return 0;
     }
-    fn_80197400(this as u32, slot as u32, id, param_3);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_3));
     slot as u32
 }
 
@@ -26623,7 +26692,7 @@ pub unsafe fn fn_801977a0(this: usize, id: u32, param_3: u32) -> u32 {
     if read_u32(slot) == 0 {
         return 0;
     }
-    fn_80197400(this as u32, slot as u32, id, param_3);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_3));
     slot as u32
 }
 
@@ -26677,7 +26746,7 @@ pub unsafe fn fn_801978f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u
     if read_u32(slot) == 0 {
         return 0;
     }
-    fn_80197400(this as u32, slot as u32, id, param_4);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_4));
 
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     if platform::call2(FN_80275770, owner, id) == 1 {
@@ -26736,7 +26805,7 @@ pub unsafe fn fn_80197a70(this: usize, id: u32, param_3: u32, param_4: u32) -> u
     if read_u32(slot) == 0 {
         return 0;
     }
-    fn_80197400(this as u32, slot as u32, id, param_4);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_4));
 
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     if platform::call2(FN_80275770, owner, id) == 1 {
@@ -26800,7 +26869,7 @@ pub unsafe fn fn_80197ce0(this: usize, id: u32, param_3: u32, param_4: u32) -> u
         slot as u32,
         param_3,
     );
-    fn_80197400(this as u32, slot as u32, id, param_4);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_4));
     slot as u32
 }
 
@@ -26907,7 +26976,7 @@ pub unsafe fn fn_80199fb0(this: usize, id: u32, param_3: u32) -> u32 {
     if read_u32(slot) == 0 {
         return 0;
     }
-    fn_80197400(this as u32, slot as u32, id, param_3);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_3));
     slot as u32
 }
 
@@ -26953,7 +27022,7 @@ pub unsafe fn fn_8019a0a0(this: usize, id: u32, param_3: u32) -> u32 {
     if read_u32(slot) == 0 {
         return 0;
     }
-    fn_80197400(this as u32, slot as u32, id, param_3);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_3));
     slot as u32
 }
 
@@ -27001,7 +27070,7 @@ pub unsafe fn fn_8019a1f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u
     if read_u32(slot) == 0 {
         return 0;
     }
-    fn_80197400(this as u32, slot as u32, id, param_4);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_4));
 
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     if platform::call2(FN_80275770, owner, id) == 1 {
@@ -27069,7 +27138,7 @@ pub unsafe fn fn_8019a580(this: usize, id: u32, param_3: u32, param_4: u32) -> u
         slot as u32,
         param_3,
     );
-    fn_80197400(this as u32, slot as u32, id, param_4);
+    platform::in_frame(0x8019_7400, || fn_80197400(this as u32, slot as u32, id, param_4));
     slot as u32
 }
 
@@ -27115,7 +27184,7 @@ pub unsafe fn fn_8019b9c0(sound: u32, mode: u32) -> u32 {
     // observed: `cmpi r4,1` + `bc 4,2` skips the call when `mode != 1`, so
     // the call runs only for `mode == 1`.
     if mode == 1 {
-        fn_8019bba0(sound);
+        platform::in_frame(0x8019_BBA0, || fn_8019bba0(sound));
     }
     1
 }
@@ -27171,7 +27240,7 @@ pub unsafe fn fn_8019b9c0(sound: u32, mode: u32) -> u32 {
 pub unsafe fn fn_8019cd30(sound: u32) {
     let p = sound as usize;
     platform::call0(0x802D_6CD0);
-    fn_8019d1c0(sound);
+    platform::in_frame(0x8019_D1C0, || fn_8019d1c0(sound));
     let flags = read_u8(p + 0x30);
     write_u8(p + 0x30, flags | 0x08);
 }
@@ -27300,7 +27369,7 @@ unsafe fn c287_destroy_record(
             4,
             count,
         );
-        let _ = fn_80197380(this, 0);
+        let _ = platform::in_frame(0x8019_7380, || fn_80197380(this, 0));
         if free_it > 0 {
             platform::call1(FN_802B9280, this);
         }
@@ -27375,7 +27444,7 @@ unsafe fn c287_alloc_and_publish(
     if read_u32(link as usize) == 0 {
         return 0;
     }
-    fn_80197400(this, link, id, override_value);
+    platform::in_frame(0x8019_7400, || fn_80197400(this, link, id, override_value));
     link
 }
 
@@ -27848,7 +27917,7 @@ pub unsafe fn fn_801998e0(this: u32, id: u32, value: u32) -> u32 {
     if fn_80199e60() != 0 {
         return 0;
     }
-    if fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id) != 0 {
+    if platform::in_frame(0x8019_DC90, || fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
     fn_8006a9b0(this, id, value)
@@ -27890,7 +27959,7 @@ pub unsafe fn fn_801999f0(this: u32, id: u32, control: u32, override_value: u32)
     if fn_80199e60() != 0 {
         return 0;
     }
-    if fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id) != 0 {
+    if platform::in_frame(0x8019_DC90, || fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
     fn_8006aa90(this, id, control, override_value)
@@ -27929,7 +27998,7 @@ pub unsafe fn fn_80199b40(this: u32, id: u32, value: u32) -> u32 {
     if fn_80199e60() != 0 {
         return 0;
     }
-    if fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id) != 0 {
+    if platform::in_frame(0x8019_DC90, || fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
     fn_8006abb0(this, id, value)
@@ -27972,7 +28041,7 @@ pub unsafe fn fn_80199cb0(this: u32, id: u32, control: u32, override_value: u32)
     if fn_80199e60() != 0 {
         return 0;
     }
-    if fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id) != 0 {
+    if platform::in_frame(0x8019_DC90, || fn_8019dc90(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
     fn_8006acf0(this, id, control, override_value)

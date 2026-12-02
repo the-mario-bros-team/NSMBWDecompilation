@@ -667,14 +667,14 @@ pub unsafe fn fn_80778770(this: usize) {
 /// high - every store is a literal `lfs`/`stfs` pair and both table bases are
 /// read out of the ELF.
 pub unsafe fn fn_80777ba0(this: usize) -> u32 {
-    fn_80777e10(this);
+    crate::platform::in_frame(crate::platform::rel(0x8077_7E10u32), || fn_80777e10(this));
 
     platform::write_f32(this + 0x128, platform::read_f32(this + 0xAC));
     platform::write_f32(this + 0x12C, platform::read_f32(this + 0xB0));
     platform::write_f32(this + 0x130, platform::read_f32(this + 0xB4));
     platform::write_f32(this + 0x134, platform::read_f32(crate::platform::rel(0x807C_F57C))); // 350.0
 
-    fn_80777d20(this);
+    crate::platform::in_frame(crate::platform::rel(0x8077_7D20u32), || fn_80777d20(this));
 
     let index = (platform::read_u32(this + 4) & 0xFF) as usize * 4;
     let height = platform::read_f32(crate::platform::rel(0x807C_F51C) + index); // -320.0

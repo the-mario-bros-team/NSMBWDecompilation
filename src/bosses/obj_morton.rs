@@ -176,7 +176,7 @@ pub unsafe fn fn_80715840(actor: usize) -> usize {
 pub unsafe fn fn_80715a60(actor: usize, player: usize) {
     if platform::read_u8(player + 0x38C) == 1 {
         if abi_call2!(0x8005_6CF0, player, 0x1D) != 0 {
-            fn_80715f20(actor, 1);
+            platform::in_frame(crate::platform::rel(0x8071_5F20u32), || fn_80715f20(actor, 1));
         }
         abi_call3!(0x8005_6370, player, actor, 3);
     } else if platform::read_u16(player + 0x08) == 0xFE
@@ -184,7 +184,7 @@ pub unsafe fn fn_80715a60(actor: usize, player: usize) {
     {
         let holder = platform::read_u32(player + 0x5F8) as usize;
         let armed = vmethod0(holder, 0x14);
-        fn_80715f20(actor, if armed == 0 { 0 } else { 1 });
+        platform::in_frame(crate::platform::rel(0x8071_5F20u32), || fn_80715f20(actor, if armed == 0 { 0 } else { 1 }));
     }
 }
 
@@ -394,7 +394,7 @@ pub unsafe fn fn_80715f20(actor: usize, mode: i32) {
     for index in 0..2 {
         let slot = platform::read_u32(actor + 0x668 + index * 4) as usize;
         if slot != 0 {
-            fn_807160b0(slot, mode);
+            platform::in_frame(crate::platform::rel(0x8071_60B0u32), || fn_807160b0(slot, mode));
         }
     }
 }
@@ -801,7 +801,7 @@ pub unsafe fn fn_80716590(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
     crate::game::layouts::DaObjMorton::at(this as usize).set_unk_7c4(20); // observed: `li r0,20` / `sth`
-    fn_80715ed0(this);
+    platform::in_frame(crate::platform::rel(0x8071_5ED0u32), || fn_80715ed0(this));
 
     // observed: 0x8006A4B0(&dst[3], this+0xAC) copies three floats.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -960,7 +960,7 @@ pub unsafe fn fn_80716b60(this: usize) {
 pub unsafe fn fn_80715810() {
     let object = abi_call1!(0x8016_28C0, 0x7C8);
     if object != 0 {
-        fn_80715840(object as usize);
+        platform::in_frame(crate::platform::rel(0x8071_5840u32), || fn_80715840(object as usize));
     }
 }
 

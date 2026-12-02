@@ -231,7 +231,7 @@ pub unsafe fn fn_806e6450(this: usize) {
 /// (`0x807FD564 = 0`, `0x807FD568 = -1`, `0x807FD56C = 0x806E5F30`) and the
 /// stores are unswapped (`+0x584` gets the first word, `+0x588` the second).
 pub unsafe fn fn_806e64d0(this: usize) {
-    fn_806e60d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x806E_60D0u32), || fn_806e60d0(this));
 
     // observed: `lwzu r3,-0xd564(r4)` / `lwz r0,4(r4)` / `lwz r0,8(r4)`.
     crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_584(0);

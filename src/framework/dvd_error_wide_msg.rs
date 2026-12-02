@@ -33,7 +33,7 @@ use crate::game::worldmap::*;
 /// loops cover `0x00..0xE0` exactly.
 pub unsafe fn fn_80107890(this: usize) -> usize {
     fn_80107c70(this + 0xE0);
-    fn_80107ad0(this + 0xF4);
+    crate::platform::in_frame(0x8010_7AD0, || fn_80107ad0(this + 0xF4));
     let mut i = 0usize;
     while i < 7 {
         let pair = this + 0xA8 + i * 8;
@@ -88,12 +88,12 @@ pub unsafe fn fn_80107920(param_1: u32, param_2: u32) {
         platform::write_u32(owner + 0xA8 + i * 4, value);
         let mut column = 0u32;
         while column < 3 {
-            fn_801079e0(owner, i as u32, column);
+            crate::platform::in_frame(0x8010_79E0, || fn_801079e0(owner, i as u32, column));
             column += 1;
         }
         i += 1;
     }
-    fn_80107c90(owner + 0xE0, 1, (owner + 0xF4) as u32);
+    crate::platform::in_frame(0x8010_7C90, || fn_80107c90(owner + 0xE0, 1, (owner + 0xF4) as u32));
 }
 
 /// Returns one string-slot word for a message column.

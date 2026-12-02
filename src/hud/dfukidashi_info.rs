@@ -294,8 +294,8 @@ pub unsafe fn fn_800b1910(this: usize) {
         let state_vtable = read_u32(this + 0x19c) as usize;
         let first = read_u32(state_vtable + 0x10) as usize;
         platform::call0(first);
-        fn_800b1a90(this);
-        fn_800b19c0(this);
+        crate::platform::in_frame(0x800B_1A90, || fn_800b1a90(this));
+        crate::platform::in_frame(0x800B_19C0, || fn_800b19c0(this));
         platform::call1(0x800C_9560, (this + 4) as u32);
         let layout_vtable = read_u32(this + 0xc) as usize;
         let second = read_u32(layout_vtable + 0x10) as usize;
@@ -442,7 +442,8 @@ pub unsafe fn fn_800b1a90(this: usize) {
     if subject == 0 {
         return;
     }
-    let other = call0_ret(0x8012_DBE0) as usize;
+    // observed: `subject` (0x8005F900's result) is still in r3 for 0x8012DBE0.
+    let other = platform::call1(0x8012_DBE0, subject as u32) as usize;
     let mut position = crate::platform::GuestLocal::new( [0.0_f32;
  3]);
     if other == 0 {
@@ -679,7 +680,7 @@ pub unsafe fn fn_800b1f80(this: usize) {
 /// # Confidence
 /// high - the two calls and the descriptor address are literal.
 pub unsafe fn fn_800b1fd0(this: usize) {
-    fn_800b1bd0(this);
+    crate::platform::in_frame(0x800B_1BD0, || fn_800b1bd0(this));
     let state = this + 0x19c;
     let vtable = read_u32(state) as usize;
     let slot = read_u32(vtable + 0x18) as usize;
@@ -740,7 +741,7 @@ pub unsafe fn fn_800b2070(this: usize) {
     write_u32(target + 0x2c, x);
     write_u32(target + 0x30, y);
     write_u32(target + 0x34, z);
-    fn_800b1eb0(this);
+    crate::platform::in_frame(0x800B_1EB0, || fn_800b1eb0(this));
 }
 
 // ---------------------------------------------------------------------------

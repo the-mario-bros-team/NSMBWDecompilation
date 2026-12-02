@@ -245,8 +245,9 @@ pub unsafe fn fn_8011d8c0(object: usize) {
 ///
 /// # Confidence
 /// high - the null check and single load are literal.
-pub unsafe fn fn_8011f3f0() -> u32 {
-    let object = call0_u32(FUN_80162590);
+pub unsafe fn fn_8011f3f0(this: u32) -> u32 {
+    // observed: `r3` passes straight through to 0x80162590.
+    let object = crate::platform::call1(FUN_80162590, this);
     if object == 0 {
         return 0;
     }
@@ -733,7 +734,7 @@ pub unsafe fn fn_8011e020(object: usize, other: usize) {
         return;
     }
     if (platform::read_u32(object + 0x538) & 0xE) == 0
-        && fn_8011dcf0(object, other) == 0
+        && crate::platform::in_frame(0x8011_DCF0, || fn_8011dcf0(object, other)) == 0
     {
         return;
     }
@@ -814,7 +815,7 @@ pub unsafe fn fn_8011e1a0(object: usize, other: usize) {
         if !any_present {
             return;
         }
-        if fn_8011dbb0(object, other) != 0 {
+        if crate::platform::in_frame(0x8011_DBB0, || fn_8011dbb0(object, other)) != 0 {
             vcall1(base, 0x18, DATA_803756F8 as u32);
         }
         return;
@@ -886,7 +887,7 @@ pub unsafe fn fn_8011e420(object: usize, other: usize) {
     let side = (!(read_f32(object + 0xAC) >= read_f32(other + 0xAC))) as u32;
     let kind = platform::read_u8(other + 0x38C);
     let gate = (platform::read_u32(object + 0x538) & 0xE) != 0
-        || fn_8011de50(object, other) != 0;
+        || crate::platform::in_frame(0x8011_DE50, || fn_8011de50(object, other)) != 0;
     if kind == 1 {
         if !gate {
             return;
@@ -1535,8 +1536,9 @@ pub unsafe fn fn_8011f8d0(object: usize) {
         {
             let child = platform::call1(FUN_8011DCE0, object as u32) as usize;
             platform::write_u32(child + 0x2C, 1);
-            let _ = platform::call1(FUN_8011DCE0, object as u32);
-            platform::call0(FUN_800B8930);
+            // observed: the child 0x8011DCE0 returns is still in r3 for 0x800B8930.
+            let child_ice = platform::call1(FUN_8011DCE0, object as u32);
+            platform::call1(FUN_800B8930, child_ice);
             vcall1(object + 0x394, 0x18, DATA_80375738 as u32);
             return;
         }
@@ -1545,8 +1547,9 @@ pub unsafe fn fn_8011f8d0(object: usize) {
     {
         let child = platform::call1(FUN_8011DCE0, object as u32) as usize;
         platform::write_u32(child + 0x2C, 1);
-        let _ = platform::call1(FUN_8011DCE0, object as u32);
-        platform::call0(FUN_800B8930);
+        // observed: the child 0x8011DCE0 returns is still in r3 for 0x800B8930.
+        let child_ice = platform::call1(FUN_8011DCE0, object as u32);
+        platform::call1(FUN_800B8930, child_ice);
         platform::call1(FUN_8008C380, (object + 0x148) as u32);
         wm_magma_wave_effect(object);
         let child_again = platform::call1(FUN_8011DCE0, object as u32) as usize;
@@ -1733,7 +1736,7 @@ pub unsafe fn fn_8011fed0(object: usize) {
         - read_f32(R2_5B5C_HALF) * read_f32(object + 0x5B8);
     if read_f32(object + 0xB0) < limit {
         if platform::call2(FUN_8006EF40, (object + 0x1EC) as u32, 0) != 0 {
-            fn_8011ebb0(object);
+            crate::platform::in_frame(0x8011_EBB0, || fn_8011ebb0(object));
         }
     } else {
         vcall1(object + 0x394, 0x18, DATA_803757B8 as u32);
@@ -2186,7 +2189,7 @@ pub unsafe fn fn_80120780(object: usize) {
             vcall1(object + 0x394, 0x18, W91_DATA_80375838 as u32);
         }
     } else {
-        fn_8011ebb0(object);
+        crate::platform::in_frame(0x8011_EBB0, || fn_8011ebb0(object));
     }
 }
 
@@ -2264,7 +2267,7 @@ pub unsafe fn fn_80120950(object: usize) {
         write_f32(object + 0xB0, floor);
     }
     if platform::call2(FUN_8006EF40, (object + 0x1EC) as u32, 0) != 0 {
-        fn_8011ebb0(object);
+        crate::platform::in_frame(0x8011_EBB0, || fn_8011ebb0(object));
     }
 }
 
@@ -2367,7 +2370,8 @@ pub unsafe fn fn_80120fd0(object: usize) {
     let child = fn_8011dce0(object) as usize;
     platform::write_u32(child + 0x2C, 1);
     platform::write_u32(child + 0x04, platform::read_u32(child + 0x08));
-    platform::call0(W91_FUN_800B8B30);
+    // observed: the child is still in r3 for 0x800B8B30.
+    platform::call1(W91_FUN_800B8B30, child as u32);
     platform::write_u32(object + 0x5DC, 0);
     platform::write_u32(
         object + 0x608,
@@ -2412,7 +2416,8 @@ pub unsafe fn fn_801211e0(object: usize) {
     let child = fn_8011dce0(object) as usize;
     platform::write_u32(child + 0x2C, 1);
     platform::write_u32(child + 0x04, platform::read_u32(child + 0x08));
-    platform::call0(W91_FUN_800B8B30);
+    // observed: the child is still in r3 for 0x800B8B30.
+    platform::call1(W91_FUN_800B8B30, child as u32);
     platform::write_u32(object + 0x5DC, 0);
     platform::write_u32(object + 0x530, 8);
     platform::write_u32(
@@ -2458,9 +2463,10 @@ pub unsafe fn fn_80121390(object: usize) {
     let child = fn_8011dce0(object) as usize;
     platform::write_u32(child + 0x2C, 1);
     platform::write_u32(child + 0x04, platform::read_u32(child + 0x08));
-    platform::call0(W91_FUN_800B8B30);
+    // observed: the child is still in r3 for 0x800B8B30.
+    platform::call1(W91_FUN_800B8B30, child as u32);
     platform::write_u32(object + 0x5DC, 0);
-    fn_8011d590(object);
+    crate::platform::in_frame(0x8011_D590, || fn_8011d590(object));
     let half = read_f32(R2_5B5C_HALF);
     let one = read_f32(R2_5B68_ONE);
     platform::write_u8(object + 0x175, 9);
@@ -2543,7 +2549,7 @@ pub unsafe fn fn_801214a0(object: usize) {
         write_f32(object + 0xEC, read_f32(R2_5B54_ZERO));
         if on_ground != 0 {
             platform::write_u8(object + 0x348, (side ^ 1) as u8);
-            fn_8011eb00(object, side as u8, platform::read_u32(object + 0x5C4));
+            crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(object, side as u8, platform::read_u32(object + 0x5C4)));
             return;
         }
         let mut contact = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -2553,7 +2559,7 @@ pub unsafe fn fn_801214a0(object: usize) {
             ((contact.as_mut_ptr() as *mut u32)) as u32,
         );
         if hit != 0 && *contact != 0 {
-            fn_8011eb00(object, side as u8, platform::read_u32(object + 0x5C4));
+            crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(object, side as u8, platform::read_u32(object + 0x5C4)));
             return;
         }
     }
@@ -2613,7 +2619,8 @@ pub unsafe fn fn_80121760(object: usize) {
     let child = fn_8011dce0(object) as usize;
     platform::write_u32(child + 0x2C, 0);
     platform::write_u32(child + 0x04, platform::read_u32(child + 0x08));
-    platform::call0(W91_FUN_800B8B30);
+    // observed: the child is still in r3 for 0x800B8B30.
+    platform::call1(W91_FUN_800B8B30, child as u32);
     platform::write_u8(object + 0x175, 0);
     platform::write_u8(object + 0x38D, 0xFF);
 }
@@ -2677,7 +2684,7 @@ pub unsafe fn fn_801217c0(object: usize) {
         vcall1(object + 0x394, 0x18, DATA_80375978 as u32);
     } else if probe == 4 {
         platform::call1(FUN_8008C380, (object + 0x148) as u32);
-        fn_8011f520(object);
+        crate::platform::in_frame(0x8011_F520, || fn_8011f520(object));
         platform::write_u32(child + 0x14, 1);
         vcall1(object + 0x394, 0x18, DATA_80375978 as u32);
     } else if platform::call1(FUN_80072BC0, (object + 0x1EC) as u32) == 0 {
@@ -2689,11 +2696,11 @@ pub unsafe fn fn_801217c0(object: usize) {
             write_f32(object + 0xE8, -read_f32(object + 0xE8));
         }
     } else {
-        fn_8011eb00(
+        crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(
             object,
             platform::read_u8(object + 0x348) ^ 1,
             0xFFFF_FFFF,
-        );
+        ));
     }
 }
 
@@ -2751,7 +2758,7 @@ pub unsafe fn fn_80121b00(object: usize) {
         vcall1(object + 0x394, 0x18, DATA_80375978 as u32);
     } else if probe == 4 {
         platform::call1(FUN_8008C380, (object + 0x148) as u32);
-        fn_8011f520(object);
+        crate::platform::in_frame(0x8011_F520, || fn_8011f520(object));
         vcall1(object + 0x394, 0x18, DATA_80375978 as u32);
     } else {
         let state = platform::call1(FUN_80070CB0, (object + 0x1EC) as u32);
@@ -2792,11 +2799,11 @@ pub unsafe fn fn_80121b00(object: usize) {
             );
         }
         if platform::call2(FUN_8006FA40, (object + 0x1EC) as u32, 0) != 0 {
-            fn_8011eb00(
+            crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(
                 object,
                 platform::read_u8(object + 0x348) ^ 1,
                 platform::read_u8(object + 0x38D) as i8 as i32 as u32,
-            );
+            ));
         }
         let scene = platform::read_u32(SDA_5880_PTR) as usize;
         let rail = call_f64_u32_f32(
@@ -2835,7 +2842,7 @@ pub unsafe fn fn_80121b00(object: usize) {
 /// medium - both calls are literal; the export prints `0x8011DF90` without
 /// arguments, so the actor is supplied from the caller.
 pub unsafe fn fn_80121d50(object: usize) {
-    fn_8011df90(object);
+    crate::platform::in_frame(0x8011_DF90, || fn_8011df90(object));
     platform::call1(FUN_8007F950, (object + 0x460) as u32);
 }
 
@@ -2868,7 +2875,7 @@ pub unsafe fn fn_80121d50(object: usize) {
 /// medium - the state ladder and stores are literal; the `+0x614` case roles are
 /// inferred from the four name records and the `0x80075270` range test.
 pub unsafe fn fn_8011b770(object: usize) -> u32 {
-    fn_8011b9f0(object);
+    crate::platform::in_frame(0x8011_B9F0, || fn_8011b9f0(object));
     let one = platform::read_u32(R2_5B68_ONE);
     platform::write_u32(object + 0xDC, one);
     platform::write_u32(object + 0xE0, one);
@@ -2899,7 +2906,7 @@ pub unsafe fn fn_8011b770(object: usize) -> u32 {
     write_f32(object + 0x588, read_f32(owner + 0xB0) - read_f32(object + 0xB0));
     write_f32(object + 0x58C, read_f32(owner + 0xB4) - read_f32(object + 0xB4));
     platform::write_u32(object + 0x61C, (owner + 0x484) as u32);
-    fn_8011be70(object);
+    crate::platform::in_frame(0x8011_BE70, || fn_8011be70(object));
     platform::write_u32(object + 0x600, 2);
     platform::write_u32(object + 0x5EC, 0);
     write_f32(object + 0x610, read_f32(object + 0xAC));
@@ -2978,7 +2985,7 @@ pub unsafe fn fn_8011b9f0(object: usize) {
         W94_FUN_800690C0,
         (object + 0x3D0) as u32,
         0xFFFF_FFFF,
-        W89_DATA_80377C48 as u32,
+        platform::read_u32(W89_DATA_80377C48 as usize),
         0,
         0x24,
     );
@@ -3303,7 +3310,7 @@ pub unsafe fn fn_8011d050(object: usize) {
         }
     }
     let flag = platform::call1(FUN_800B2EE0, 2);
-    fn_8011eb00(object, flag as u8, 0xFFFF_FFFF);
+    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(object, flag as u8, 0xFFFF_FFFF));
 }
 
 /// Advances the `+0x134` sound slot and posts one placement event.
@@ -3366,7 +3373,7 @@ pub unsafe fn fn_8011d100(owner: u32, low: u32, event: usize) {
             name as i32 as u32,
         );
     }
-    fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF);
+    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF));
     platform::write_u8(player + 0x38D, name as u8);
 }
 
@@ -3423,7 +3430,7 @@ pub unsafe fn fn_8011d1e0(owner: u32, low: u32, event: usize) {
             name as i32 as u32,
         );
     }
-    fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF);
+    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF));
     platform::write_u8(player + 0x38D, name as u8);
 }
 
@@ -3476,7 +3483,7 @@ pub unsafe fn fn_8011d2b0(owner: u32, low: u32, event: usize) {
         channel,
         name as i32 as u32,
     );
-    fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF);
+    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF));
     let vtable = platform::read_u32(event + 0x60) as usize;
     let get_name = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(usize) -> usize);
     platform::write_u8(player + 0x38D, platform::read_u8(get_name(event)));
@@ -3530,7 +3537,7 @@ pub unsafe fn fn_8011d380(owner: u32, low: u32, event: usize) {
         channel,
         name as i32 as u32,
     );
-    fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF);
+    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF));
     let vtable = platform::read_u32(event + 0x60) as usize;
     let get_name = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(usize) -> usize);
     platform::write_u8(player + 0x38D, platform::read_u8(get_name(event)));
@@ -3580,7 +3587,7 @@ pub unsafe fn fn_8011ea00(second: usize, first: usize) {
         }
     }
     if platform::read_u8(first + 0x2D) == 4 {
-        fn_8011eb00(object, ordered as u8, 0xFFFF_FFFF);
+        crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(object, ordered as u8, 0xFFFF_FFFF));
         platform::write_u8(second + 0xA1, platform::read_u8(second + 0xA1) | 2);
     }
 }
@@ -3617,7 +3624,7 @@ pub unsafe fn fn_8011ea00(second: usize, first: usize) {
 pub unsafe fn fn_8011c310(this: usize) {
     let player = platform::call1(FUN_80162590, this as u32) as usize;
     crate::game::layouts::DActor::at(this as usize).set_layer(platform::read_u8(player + 0x38F));
-    fn_8011d450(this);
+    crate::platform::in_frame(0x8011_D450, || fn_8011d450(this));
     let component = this + 0x394;
     let name = vcall0(component, 0x28) as usize;
     if vcall1(name, 0x14, DATA_803758F8 as u32) != 0 {
@@ -4975,7 +4982,7 @@ pub unsafe fn fn_80120310(object: usize) {
             vcall1(object + 0x394, 0x18, W102_DAT_803756F8 as u32);
         }
     } else {
-        fn_8011ebb0(object);
+        crate::platform::in_frame(0x8011_EBB0, || fn_8011ebb0(object));
     }
 }
 

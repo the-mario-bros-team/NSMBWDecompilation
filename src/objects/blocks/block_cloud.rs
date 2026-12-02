@@ -29,7 +29,7 @@ use crate::game::enemies::*;
 /// medium - the two calls are literal; the first callee's receiver is the
 /// still-live `r3`, which Ghidra prints as a zero-argument call.
 pub unsafe fn fn_80a1fce0(this: usize) {
-    fn_80a1fa70(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A1_FA70u32), || fn_80a1fa70(this));
     w131_vt(this + 0x6B8, 0x1C);
 }
 
@@ -198,7 +198,7 @@ pub unsafe fn fn_80a1f950(this: usize) {
         W133_FN_800690C0,
         (this + 0x698) as u32,
         0xFFFF_FFFF,
-        W133_WORD_80377C48 as u32,
+        platform::read_u32(W133_WORD_80377C48 as usize),
         0,
         0x20,
     );
@@ -332,7 +332,9 @@ pub unsafe fn fn_80a1fa70(this: usize) {
     );
     platform::write_u32(this + 0x7AC, 4);
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    // observed: `r1 + 0x10`, which 0x80A933E0 hands to 0x80064610; it keeps
+    // the address in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
     position[0] = read_f32(this + 0xAC);
     position[1] = read_f32(this + 0xB0);
     position[2] = read_f32(this + 0xB4);

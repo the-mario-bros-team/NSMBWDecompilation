@@ -169,7 +169,7 @@ pub unsafe fn fn_80b13e60(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).set_accel(zero);
     } else {
         if platform::read_u32(actor + 0x550) == 0 {
-            fn_80b13950(actor);
+            platform::in_frame(crate::platform::rel(0x80B1_3950u32), || fn_80b13950(actor));
             let amount = fn_80b13a10(actor) as i16 as i32 as u32;
             let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
             call2(FN_8006A4B0, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
@@ -185,11 +185,11 @@ pub unsafe fn fn_80b13e60(actor: usize) {
         }
 
         if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() != zero {
-            fn_80b138e0(actor);
+            platform::in_frame(crate::platform::rel(0x80B1_38E0u32), || fn_80b138e0(actor));
         }
 
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
-        fn_80b13840(actor);
+        platform::in_frame(crate::platform::rel(0x80B1_3840u32), || fn_80b13840(actor));
     }
 
     if (crate::game::layouts::DActor::at(actor as usize).unk_34a() & 4) == 0 {
@@ -226,7 +226,7 @@ pub unsafe fn fn_80b13e60(actor: usize) {
         }
         crate::game::layouts::DActor::at(actor as usize).set_facing(side ^ 1);
         fn_80b13a00();
-        fn_80b137a0(actor);
+        platform::in_frame(crate::platform::rel(0x80B1_37A0u32), || fn_80b137a0(actor));
     }
 
     fn_80b13a60(actor);
@@ -426,14 +426,14 @@ pub unsafe fn fn_80b12f80() -> usize {
 pub unsafe fn fn_80b13040(actor: usize) -> u32 {
     // observed: the export prints `FUN_80b13300()` with no argument because
     // r3 still holds the actor; the Rust call below passes it explicitly.
-    fn_80b13300(actor);
+    platform::in_frame(crate::platform::rel(0x80B1_3300u32), || fn_80b13300(actor));
 
-    if fn_80b13220(actor) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80B1_3220u32), || fn_80b13220(actor)) == 0 {
         call1(FN_80162510, actor as u32);
         return 0;
     }
 
-    fn_80b13370(actor);
+    platform::in_frame(crate::platform::rel(0x80B1_3370u32), || fn_80b13370(actor));
 
     let one = read_f32(crate::platform::rel(DAT_80B32118));
     let zero = read_f32(crate::platform::rel(DAT_80B32120));
@@ -526,8 +526,8 @@ pub unsafe fn fn_80b13040(actor: usize) -> u32 {
 /// the side-byte role is inferred from the neighbouring handlers.
 pub unsafe fn fn_80b13220(actor: usize) -> u32 {
     if platform::read_u8(DAT_80429D19) != 0 {
-        let second = platform::read_u32(DAT_8042A07C) & platform::read_u32(DAT_80429D24);
-        let first = platform::read_u32(DAT_8042A078) & platform::read_u32(DAT_80429D20);
+        let second = platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(DAT_80429D24);
+        let first = platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(DAT_80429D20);
         if second != 0 || first != 0 {
             return 0;
         }

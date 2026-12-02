@@ -636,7 +636,7 @@ pub unsafe fn fn_8069b650(actor: usize) {
         platform::write_u32(actor + 0xDB8, platform::read_u32(crate::platform::rel(0x807F_13EC)));
     }
 
-    platform::write_u16(actor + 0x500, fn_8069a290(actor) as u16);
+    platform::write_u16(actor + 0x500, platform::in_frame(crate::platform::rel(0x8069_A290u32), || fn_8069a290(actor)) as u16);
     platform::write_u32(actor + 0x360, 1);
 }
 
@@ -693,7 +693,7 @@ pub unsafe fn fn_8069bce0(actor: usize) {
     }
 
     if !fn_8069a140(actor) {
-        platform::write_u16(actor + 0x500, fn_8069a7d0(actor) as u16);
+        platform::write_u16(actor + 0x500, platform::in_frame(crate::platform::rel(0x8069_A7D0u32), || fn_8069a7d0(actor)) as u16);
     } else {
         platform::write_u32(actor + 0xDCC, 0);
         platform::write_u16(actor + 0x500, platform::read_u32(crate::platform::rel(0x807F_13DC)) as u16);
@@ -995,7 +995,7 @@ pub unsafe fn fn_8069a6e0(this: usize, point: usize) -> u32 {
 
     let mut i = 0u32;
     while i < 4 {
-        if fn_8069a680(this, i) != 0 {
+        if platform::in_frame(crate::platform::rel(0x8069_A680u32), || fn_8069a680(this, i)) != 0 {
             // unknown: 0x8005F900(player_index) returns the player actor.
             let player = abi_call1!(0x8005_F900, i) as usize;
             let dy = platform::read_f32(player + 0xB0) - platform::read_f32(point + 0xB0);
@@ -1891,7 +1891,7 @@ pub unsafe fn fn_8069c170(this: usize) {
 /// `+0x14` chain are literal; this is the `0x80697F10` twin with a different
 /// counter field.
 pub unsafe fn fn_80699e30(this: usize) {
-    if fn_80699c00(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x8069_9C00u32), || fn_80699c00(this)) == 0 {
         let counter = platform::read_u32(this + 0xDB0) as i32 - 1;
         platform::write_u32(this + 0xDB0, counter as u32);
         if counter < 0 {
@@ -2114,7 +2114,7 @@ pub unsafe fn fn_80699320(this: usize, free: i32) -> usize {
 pub unsafe fn fn_80699b60(this: usize) -> u32 {
     let mut actor = abi_call2!(0x8016_2D50, 299, 0) as usize;
     while actor != 0 {
-        if fn_8069a6e0(this, actor) == 0 && fn_806a3d60(actor) != 0 {
+        if platform::in_frame(crate::platform::rel(0x8069_A6E0u32), || fn_8069a6e0(this, actor)) == 0 && platform::in_frame(crate::platform::rel(0x806A_3D60u32), || fn_806a3d60(actor)) != 0 {
             return 1;
         }
         actor = abi_call2!(0x8016_2D50, 299, actor) as usize;
@@ -2219,8 +2219,8 @@ pub unsafe fn fn_80699940(this: usize, other: usize) -> u32 {
     // observed: the height component is re-read after the normalisation.
     let dy = vector[1];
 
-    let upper = call_f32_f32(0x802B_E4A0, fn_8069a300(this));
-    let lower = call_f32_f32(0x802B_E4A0, -fn_8069a300(this));
+    let upper = call_f32_f32(0x802B_E4A0, platform::in_frame(crate::platform::rel(0x8069_A300u32), || fn_8069a300(this)));
+    let lower = call_f32_f32(0x802B_E4A0, -platform::in_frame(crate::platform::rel(0x8069_A300u32), || fn_8069a300(this)));
     if dy <= lower || upper <= dy {
         0
     } else {
@@ -2309,7 +2309,7 @@ pub unsafe fn fn_80699a30(this: usize) -> u32 {
 pub unsafe fn fn_806992b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xDE8) as usize;
     if actor != 0 {
-        fn_806992e0(actor);
+        platform::in_frame(crate::platform::rel(0x8069_92E0u32), || fn_806992e0(actor));
     }
     actor
 }
@@ -2527,7 +2527,7 @@ pub unsafe fn fn_8069d990(node: usize) -> usize {
         }
         current = child;
     }
-    fn_8069d990(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x8069_D990u32), || fn_8069d990(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the actor's name with `name` after trimming both at the first `:`.

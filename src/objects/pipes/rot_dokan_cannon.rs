@@ -540,8 +540,8 @@ pub unsafe fn fn_80730be0(actor: usize) {
 
     // observed: the export prints `FUN_80731550()` with the receiver dropped;
     // both loaders take the actor in r3 (see their own exports).
-    fn_80731550(actor);
-    fn_80731610(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8073_1550u32), || fn_80731550(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8073_1610u32), || fn_80731610(actor));
 
     platform::write_u8(actor + 0xA04, 0xFF);
     let armed = platform::read_u32(actor + 0x9CC);
@@ -823,7 +823,8 @@ pub unsafe fn fn_807318f0(this: usize) {
         let theta = (bump as u16) as f32 * scale;
         let cos = f32_of_f32(0x8023_7C40, theta);
         let sin = f32_of_f32(0x8023_7BD0, theta);
-        let point = crate::platform::GuestLocal::new( [
+        // observed: `r1 + 0x24`, whose address 0x80064610 keeps in `0x80429D98`.
+        let point = crate::platform::GuestLocal::at_frame(0x24, [
             platform::read_f32(this + 0x978) + radius * cos,
             platform::read_f32(this + 0x97C) + radius * sin,
             platform::read_f32(crate::platform::rel(0x807C_D778)), // -50.0

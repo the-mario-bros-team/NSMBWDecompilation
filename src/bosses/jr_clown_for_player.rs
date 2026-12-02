@@ -479,7 +479,7 @@ pub unsafe fn fn_806a3960(this: usize, other: usize) {
 
     platform::write_u32(this + 0x738, 0);
     platform::write_u8(this + 0xE94, 1);
-    fn_806a3700(this, other);
+    platform::in_frame(crate::platform::rel(0x806A_3700u32), || fn_806a3700(this, other));
 }
 
 /// Rebuilds the mounted actor's orientation matrix from the rider's facing.
@@ -1275,7 +1275,7 @@ pub unsafe fn fn_806a4ca0(this: usize) {
 pub unsafe fn fn_806a2290() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xFD0) as usize;
     if actor != 0 {
-        fn_806a2e00(actor);
+        platform::in_frame(crate::platform::rel(0x806A_2E00u32), || fn_806a2e00(actor));
     }
     actor
 }
@@ -1349,7 +1349,7 @@ pub unsafe fn fn_806a2ca0(this: usize, other: usize) {
 
     let mut mounted = 0;
     if !tagged {
-        mounted = fn_806a3700(this, other);
+        mounted = platform::in_frame(crate::platform::rel(0x806A_3700u32), || fn_806a3700(this, other));
     }
     if mounted != 0 {
         return;
@@ -1375,7 +1375,7 @@ pub unsafe fn fn_806a2ca0(this: usize, other: usize) {
         if rider != 0 {
             let accept = ptr_at(ptr_at(rider + 0x60) + 0x3F4);
             if abi_call3!(accept, rider, other, 4) != 0 {
-                fn_806a3960(this, other);
+                platform::in_frame(crate::platform::rel(0x806A_3960u32), || fn_806a3960(this, other));
             }
         }
     }
@@ -1770,7 +1770,7 @@ pub unsafe fn fn_806a5ee0(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_806a5ee0(object)
+    platform::in_frame(crate::platform::rel(0x806A_5EE0u32), || fn_806a5ee0(object))
 }
 
 /// Separates the `Wm_jr` actor pair along their facing axis and picks the
@@ -1968,7 +1968,7 @@ pub unsafe fn fn_806a24f0(this: usize, other: usize) {
         platform::read_f32(this + 0xB4),
     ]);
     if platform::read_u8(this + 0xE8C) == 0 {
-        fn_806a2300(sample.as_mut_ptr() as usize, variant);
+        platform::in_frame(crate::platform::rel(0x806A_2300u32), || fn_806a2300(sample.as_mut_ptr() as usize, variant));
     }
     if actor_method0(other, 0x320) == 1 && variant == 2 {
         let owner = actor_method0(other, 0x3B4) as usize;

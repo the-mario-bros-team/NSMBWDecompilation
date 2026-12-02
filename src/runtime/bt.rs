@@ -1778,10 +1778,10 @@ pub unsafe fn fn_80200310(
                 // observed: `puVar7[0x87] = uVar1` -> u16 at +0x10E.
                 platform::write_u16(peer + SLOT_REMOTE_TIMEOUT, timeout);
                 if platform::read_u8(peer + SLOT_CALLBACK_BYTE) == 0 {
-                    fn_8020ea68(
+                    platform::in_frame(0x8020_EA68, || fn_8020ea68(
                         platform::read_u16(peer + SLOT_ID) as u32,
                         timeout as u32,
-                    );
+                    ));
                 }
             }
 
@@ -2489,7 +2489,7 @@ pub unsafe fn fn_8020e55c(bd_addr: usize, reason: u8) -> bool {
     }
     platform::write_u8(packet as usize + HCI_PARAMS + 6, reason);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -2684,7 +2684,7 @@ pub unsafe fn fn_8020e83c(value: u8) -> bool {
     platform::write_u8(buf + HCI_OPCODE + 1, 0x0C);
     platform::write_u8(buf + HCI_PARAM_LEN, 1);
     platform::write_u8(buf + HCI_PARAMS, value);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -2722,7 +2722,7 @@ pub unsafe fn fn_8020e8b0(value: u8) -> bool {
     platform::write_u8(buf + HCI_OPCODE + 1, 0x0C);
     platform::write_u8(buf + HCI_PARAM_LEN, 1);
     platform::write_u8(buf + HCI_PARAMS, value);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -2843,7 +2843,7 @@ pub unsafe fn fn_8020e9ac(handle: u32, flag: u8, first: u32, second: u32) -> boo
     platform::write_u8(buf + HCI_PARAMS + 4, (first >> 8) as u8);
     platform::write_u8(buf + HCI_PARAMS + 5, second as u8);
     platform::write_u8(buf + HCI_PARAMS + 6, (second >> 8) as u8);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -2884,7 +2884,7 @@ pub unsafe fn fn_8020ea68(first: u32, second: u32) -> bool {
     platform::write_u8(buf + HCI_PARAMS + 1, (first >> 8) as u8);
     platform::write_u8(buf + HCI_PARAMS + 2, second as u8);
     platform::write_u8(buf + HCI_PARAMS + 3, (second >> 8) as u8);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -2983,7 +2983,7 @@ pub unsafe fn fn_8020eb6c() -> bool {
     platform::write_u8(buf + HCI_OPCODE, 0x01);
     platform::write_u8(buf + HCI_OPCODE + 1, 0x10);
     platform::write_u8(buf + HCI_PARAM_LEN, 0);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -3020,7 +3020,7 @@ pub unsafe fn fn_8020ebcc() -> bool {
     platform::write_u8(buf + HCI_OPCODE, 0x03);
     platform::write_u8(buf + HCI_OPCODE + 1, 0x10);
     platform::write_u8(buf + HCI_PARAM_LEN, 0);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -3095,7 +3095,7 @@ pub unsafe fn fn_8020ec50() -> bool {
     platform::write_u8(buf + HCI_OPCODE, 0x09);
     platform::write_u8(buf + HCI_OPCODE + 1, 0x10);
     platform::write_u8(buf + HCI_PARAM_LEN, 0);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -3134,7 +3134,7 @@ pub unsafe fn fn_8020ecb0(value: u32) -> bool {
     platform::write_u8(buf + HCI_PARAM_LEN, 2);
     platform::write_u8(buf + HCI_PARAMS, value as u8);
     platform::write_u8(buf + HCI_PARAMS + 1, (value >> 8) as u8);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -3173,7 +3173,7 @@ pub unsafe fn fn_8020ed2c(value: u32) -> bool {
     platform::write_u8(buf + HCI_PARAM_LEN, 2);
     platform::write_u8(buf + HCI_PARAMS, value as u8);
     platform::write_u8(buf + HCI_PARAMS + 1, (value >> 8) as u8);
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -3437,15 +3437,16 @@ pub unsafe fn fn_80214b5c(handle: u32, reason: u8) -> u32 {
         }
 
         // observed: `FUN_80207240(iVar1 + 0x2a)` - connection slot release.
-        fn_80207240(channel.wrapping_add(L2CAP_CH_BDADDR as u32));
+        platform::in_frame(0x8020_7240, || fn_80207240(channel.wrapping_add(L2CAP_CH_BDADDR as u32)));
         // observed: `FUN_802169ac(iVar1)` - full channel teardown.
-        fn_802169ac(channel as usize);
+        platform::in_frame(0x8021_69AC, || fn_802169ac(channel as usize));
     }
 
     // observed: `iVar1 = FUN_80218624(1); if (iVar1 != 0) FUN_8021843c();`
     let pending = platform::call1(L2CAP_FIND_BY_STATE, 1);
     if pending != 0 {
-        platform::call0(L2CAP_CREATE_CONN);
+        // observed: the found channel is still in r3 for 0x8021843C.
+        platform::call1(L2CAP_CREATE_CONN, pending);
     }
 
     result
@@ -3510,13 +3511,13 @@ pub unsafe fn fn_802169ac(channel: usize) {
         if child == 0 {
             break;
         }
-        fn_80217de4(child as usize);
+        platform::in_frame(0x8021_7DE4, || fn_80217de4(child as usize));
     }
 
     // observed: `if (*(int *)(param_1 + 4) - 4U < 2) FUN_80200624(param_1+0x2a)`
     let state = platform::read_u32(channel + L2CAP_CH_STATE);
     if state.wrapping_sub(4) < 2 {
-        fn_80200624((channel + L2CAP_CH_BDADDR) as u32);
+        platform::in_frame(0x8020_0624, || fn_80200624((channel + L2CAP_CH_BDADDR) as u32));
     }
 
     // observed: drain the queue at +0x44, freeing each popped buffer.
@@ -3941,7 +3942,7 @@ pub unsafe fn fn_8021ce04(channel: usize, value: u32) {
         platform::write_u16(buf + 2, 4);
 
         // observed: `FUN_8021ebc8(iVar2, iVar3)`.
-        fn_8021ebc8(channel as u32, packet);
+        platform::in_frame(0x8021_EBC8, || fn_8021ebc8(channel as u32, packet));
     }
 
 }
@@ -4333,7 +4334,7 @@ pub unsafe fn fn_8020df6c(bd_addr: usize, extra: u8) -> bool {
     }
     platform::write_u8(buf + HCI_PARAMS + 6, extra);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -4382,7 +4383,7 @@ pub unsafe fn fn_8020e01c(handle: u32, mask: u32) -> bool {
     platform::write_u8(buf + HCI_PARAMS + 2, mask as u8);
     platform::write_u8(buf + HCI_PARAMS + 3, (mask >> 8) as u8);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -4524,7 +4525,7 @@ pub unsafe fn fn_8020e60c(buf: usize, src: usize) {
         i += 1;
     }
 
-    fn_8020ac78(buf as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(buf as u32));
 }
 
 /// Allocates, builds and queues HCI command `0x0C3F` (event mask page 2).
@@ -4589,7 +4590,7 @@ pub unsafe fn fn_8020eda4(start: u32, end: u32) -> u32 {
         platform::write_u8(buf + HCI_PARAMS + i, *byte);
     }
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     1
 }
 
@@ -4788,10 +4789,10 @@ pub unsafe fn fn_80200ad8(bd_addr: u32, mask: usize) -> u32 {
         return 7;
     }
 
-    if fn_8020e01c(
+    if platform::in_frame(0x8020_E01C, || fn_8020e01c(
         platform::read_u16(found + SLOT_ID) as u32,
         platform::read_u16(mask) as u32,
-    ) {
+    )) {
         1
     } else {
         3
@@ -5045,7 +5046,7 @@ pub unsafe fn fn_80200e68(report: usize) {
     }
 
     if platform::read_u16(G_803D203C) != 0 {
-        fn_80200ad8((slot + SLOT_BDADDR) as u32, G_803D203C);
+        platform::in_frame(0x8020_0AD8, || fn_80200ad8((slot + SLOT_BDADDR) as u32, G_803D203C));
     }
 
     let timeout = platform::read_u16(G_803D203E);
@@ -5075,7 +5076,7 @@ pub unsafe fn fn_80200e68(report: usize) {
     if peer != 0 {
         platform::write_u16(peer + SLOT_REMOTE_TIMEOUT, timeout);
         if platform::read_u8(peer + SLOT_CALLBACK_BYTE) == 0 {
-            fn_8020ea68(platform::read_u16(peer + SLOT_ID) as u32, timeout as u32);
+            platform::in_frame(0x8020_EA68, || fn_8020ea68(platform::read_u16(peer + SLOT_ID) as u32, timeout as u32));
         }
     }
 
@@ -5218,11 +5219,11 @@ pub unsafe fn fn_8020074c(_param_1: u32, _param_2: u32, param_3: u32) {
                         platform::write_u8(slot + 0x11B, 1);
                     }
                 } else {
-                    let record = fn_80202460(bd_addr);
+                    let record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr));
                     if record == 0
                         || platform::read_u8(record + BTM_DEV_FLAGS) & 4 == 0
                     {
-                        if !fn_8020df6c(bd_addr, tag as u8) {
+                        if !platform::in_frame(0x8020_DF6C, || fn_8020df6c(bd_addr, tag as u8)) {
                             accepted = false;
                             result = 3;
                         } else {
@@ -5590,12 +5591,12 @@ pub unsafe fn fn_80216bd4(handle: u32, len: u32, code: u8, ident: u8) -> usize {
 /// high - every field and the send path are explicit.
 pub unsafe fn fn_80216e58(channel: usize, result: u32, status: u32) {
     let owner = platform::read_u32(channel + L2CAP_CH_OWNER) as usize;
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(owner + L2CAP_CH_HANDLE) as u32,
         8,
         3,
         platform::read_u8(channel + L2CAP_CH_IDENT2),
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x80001, S_L2CAP_NO_BUFFER as u32);
@@ -5668,12 +5669,12 @@ pub unsafe fn fn_80216ff0(channel: usize, cfg: usize) {
         size += 0x0B;
     }
 
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(owner + L2CAP_CH_HANDLE) as u32,
         size + 4,
         4,
         platform::read_u8(channel + L2CAP_CH_IDENT),
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x80001, S_L2CAP_NO_BUFFER as u32);
@@ -5784,12 +5785,12 @@ pub unsafe fn fn_802172e8(channel: usize, cfg: usize) {
         size += 0x0B;
     }
 
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(owner + L2CAP_CH_HANDLE) as u32,
         size + 6,
         5,
         platform::read_u8(channel + L2CAP_CH_IDENT2),
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x80001, S_L2CAP_NO_BUFFER as u32);
@@ -5887,12 +5888,12 @@ pub unsafe fn fn_80217794(channel: usize) {
     platform::write_u8(owner + L2CAP_CONN_IDENT, ident);
     platform::write_u8(channel + L2CAP_CH_IDENT, ident);
 
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(owner + L2CAP_CH_HANDLE) as u32,
         4,
         6,
         ident,
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x80001, S_L2CAP_NO_BUFFER as u32);
@@ -5940,12 +5941,12 @@ pub unsafe fn fn_80217794(channel: usize) {
 /// # Confidence
 /// high - the two id stores and the send path are explicit.
 pub unsafe fn fn_80217868(connection: usize, ident: u32, local_cid: u32, remote_cid: u32) {
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(connection + L2CAP_CH_HANDLE) as u32,
         4,
         7,
         ident as u8,
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x80001, S_L2CAP_NO_BUFFER as u32);
@@ -6446,7 +6447,8 @@ pub unsafe fn fn_802340a0(record: usize) {
 /// # Confidence
 /// high - the mask/unmask pair, the modulo and the two counters are explicit.
 pub unsafe fn fn_802345c0(state: usize) -> i32 {
-    platform::call0(OS_DEBUG_ENTER);
+    // observed: the disable's result is still in r3 at the restore.
+    let irq_mask = crate::platform::guest_fn!(OS_DEBUG_ENTER, fn() -> u32)();
 
     let mut pending =
         platform::read_u16(state + 0x0C) as u32 - platform::read_u16(state + 0x10) as u32;
@@ -6462,7 +6464,7 @@ pub unsafe fn fn_802345c0(state: usize) -> i32 {
     }
 
     let base = platform::read_i32(state + 0x14);
-    platform::call0(OS_DEBUG_RESTORE);
+    platform::call1(OS_DEBUG_RESTORE, irq_mask);
 
     base.wrapping_add(pending as i32)
 }
@@ -7683,7 +7685,7 @@ pub unsafe fn fn_802027d0(tag: u32) {
     }
 
     platform::call0(BTM_DEV_CLEAR);
-    fn_80202720();
+    platform::in_frame(0x8020_2720, || fn_80202720());
     platform::write_u8(BTM_DEV_STATE, 0);
     platform::write_u8(BTM_STATE_RETRY, 5);
     platform::write_u32(BTM_RESET_CB, tag);
@@ -7730,7 +7732,7 @@ pub unsafe fn fn_8020286c(tag: u32) {
     }
 
     platform::call0(BTM_DEV_CLEAR);
-    fn_80202720();
+    platform::in_frame(0x8020_2720, || fn_80202720());
     platform::write_u8(BTM_DEV_STATE, 0);
     platform::write_u8(BTM_STATE_RETRY, 5);
     platform::write_u32(BTM_RESET_DONE_CB, tag);
@@ -7989,14 +7991,14 @@ pub unsafe fn fn_80202e7c(event: usize) {
             | ((platform::read_u8(event + 5) as u32) << 8);
         platform::call1(L2CAP_SET_WINDOW, count);
 
-        fn_8020e9ac(0x69B, 0x1E, 0x14, 10);
+        platform::in_frame(0x8020_E9AC, || fn_8020e9ac(0x69B, 0x1E, 0x14, 10));
     }
 
     platform::write_u8(BTM_DEV_STATE, 3);
     platform::write_u8(BTM_STATE_RETRY, 4);
     platform::call3(TIMER_ARM, BTM_INIT_TIMER as u32, 1, 1);
-    fn_8020eb6c();
-    fn_8020ec50();
+    platform::in_frame(0x8020_EB6C, || fn_8020eb6c());
+    platform::in_frame(0x8020_EC50, || fn_8020ec50());
     platform::call0(BTM_QUEUE_DRAIN);
 }
 
@@ -8964,7 +8966,7 @@ pub unsafe fn fn_80203c4c(bd_addr: usize, callback: u32) -> u32 {
     }
 
     platform::write_u32(BTM_STORED_KEY_CB, callback);
-    if fn_8020e55c(address, delete_all as u8) {
+    if platform::in_frame(0x8020_E55C, || fn_8020e55c(address, delete_all as u8)) {
         0
     } else {
         3
@@ -10430,7 +10432,7 @@ const CLASS16C_ARRAY_READY: usize = 0x16C;
 pub unsafe fn fn_8022a6b0(object: usize, release: i32) -> usize {
     // observed: `if ((param_1 != 0) && (FUN_8022a120(param_1,0), 0 < param_2))`
     if object != 0 {
-        fn_8022a120(object, 0);
+        platform::in_frame(0x8022_A120, || fn_8022a120(object, 0));
         if release > 0 {
             platform::call1(FREE_802B9280, object as u32);
         }
@@ -10481,7 +10483,7 @@ pub unsafe fn fn_8022a9f0(object: usize) -> usize {
     platform::write_u32(object + 0x10, 0); // param_1[4]
     platform::write_u32(object + 0x08, 0); // param_1[2]
     platform::write_u32(object + 0x164, object as u32); // param_1[0x59]
-    fn_8022ab50(object, 0, 0);
+    platform::in_frame(0x8022_AB50, || fn_8022ab50(object, 0, 0));
     object
 }
 
@@ -11264,7 +11266,7 @@ pub unsafe fn fn_8022c300(object: usize) -> usize {
 pub unsafe fn fn_8022c340(object: usize, release: i32) -> usize {
     // observed: `if ((param_1 != 0) && (FUN_8022bbe0(param_1,0), 0 < param_2))`
     if object != 0 {
-        fn_8022bbe0(object, 0);
+        platform::in_frame(0x8022_BBE0, || fn_8022bbe0(object, 0));
         if release > 0 {
             platform::call1(FREE_802B9280, object as u32);
         }
@@ -11387,7 +11389,7 @@ pub unsafe fn fn_8020d4c8(bd_addr: usize) -> bool {
         );
     }
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11438,7 +11440,7 @@ pub unsafe fn fn_8020d568(handle: u16, value: u16) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS + 2, value as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 3, (value >> 8) as u8);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11482,7 +11484,7 @@ pub unsafe fn fn_8020d5f8(value: u16) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS, value as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 1, (value >> 8) as u8);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11529,7 +11531,7 @@ pub unsafe fn fn_8020d674(handle: u16, value: u8) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS + 1, (handle >> 8) as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 2, value);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11584,7 +11586,7 @@ pub unsafe fn fn_8020d700(bd_addr: usize, first: u8, second: u8, value: u16) -> 
     platform::write_u8(packet as usize + HCI_PARAMS + 8, value as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 9, (value >> 8) as u8);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11632,7 +11634,7 @@ pub unsafe fn fn_8020d7d8(bd_addr: usize) -> bool {
         );
     }
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11675,7 +11677,7 @@ pub unsafe fn fn_8020d878(value: u16) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS, value as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 1, (value >> 8) as u8);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11718,7 +11720,7 @@ pub unsafe fn fn_8020d8f4(value: u16) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS, value as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 1, (value >> 8) as u8);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11761,7 +11763,7 @@ pub unsafe fn fn_8020d970(value: u16) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS, value as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 1, (value >> 8) as u8);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11813,7 +11815,7 @@ pub unsafe fn fn_8020cc2c(id: usize, first: u8, second: u8) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS + 3, first);
     platform::write_u8(packet as usize + HCI_PARAMS + 4, second);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11852,7 +11854,7 @@ pub unsafe fn fn_8020ccd4() -> bool {
     platform::write_u8(packet as usize + HCI_OPCODE + 1, 0x04);
     platform::write_u8(packet as usize + HCI_PARAM_LEN, 0);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11898,7 +11900,7 @@ pub unsafe fn fn_8020ced4(handle: u16, value: u8) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS + 1, (handle >> 8) as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 2, value);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -11945,7 +11947,7 @@ pub unsafe fn fn_8020cf5c(first: u16, second: u16) -> bool {
     platform::write_u8(packet as usize + HCI_PARAMS + 2, second as u8);
     platform::write_u8(packet as usize + HCI_PARAMS + 3, (second >> 8) as u8);
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -12212,7 +12214,7 @@ pub unsafe fn fn_8020ba74() {
     platform::write_u32(HID_CTRL_803D4340 + 0x20, 0x8020_C7E8);
     platform::write_u32(HID_CTRL_803D4340 + 0x24, 0x8020_C7F4);
     // observed: DAT_803d4368 = 5.
-    platform::write_u32(HID_CTRL_803D4340 + 0x28, 5);
+    platform::write_u8(HID_CTRL_803D4340 + 0x28, 5);
     fn_8020bad4();
 }
 
@@ -12282,15 +12284,15 @@ pub unsafe fn fn_8020bad4() {
 pub unsafe fn fn_8020f348() {
     platform::call3(MEMSET_WRAPPER, HID_CTRL_803D46F0 as u32, 0, 0x144);
     // observed: DAT_803d47ba = 1; DAT_803d47bc = 0x40.
-    platform::write_u16(HID_CTRL_803D46F0 + 0xCA, 1);
+    platform::write_u8(HID_CTRL_803D46F0 + 0xCA, 1);
     platform::write_u16(HID_CTRL_803D46F0 + 0xCC, 0x40);
     // observed: DAT_803d47f6 = 1; DAT_803d47f8 = 0x40.
-    platform::write_u16(HID_CTRL_803D46F0 + 0x106, 1);
+    platform::write_u8(HID_CTRL_803D46F0 + 0x106, 1);
     platform::write_u16(HID_CTRL_803D46F0 + 0x108, 0x40);
     // observed: DAT_803d471c = FUN_8020f470 (repage timeout handler).
     platform::write_u32(
         HID_CTRL_803D46F0 + 0x2C,
-        fn_8020f470 as *const () as usize as u32,
+        0x8020_F470usize as u32,
     );
     // observed: DAT_803d4831 = 0 (trace level).
     platform::write_u8(HID_TRACE_LEVEL, 0);
@@ -12395,7 +12397,7 @@ pub unsafe fn fn_8020f470() {
     platform::write_u8(HID_REPAGE_COUNT, count);
 
     let callback = platform::read_u32(HID_REPAGE_CALLBACK) as usize;
-    if fn_8020f3b0() == 0 {
+    if platform::in_frame(0x8020_F3B0, || fn_8020f3b0()) == 0 {
         // observed: (*DAT_803d47b4)(2, DAT_803d46f9, 0);
         platform::call3(callback, 2, count as u32, 0);
     } else if count < 0x10 {
@@ -12622,7 +12624,7 @@ pub unsafe fn fn_8021c6e4(dlc: usize, value: u32) {
     platform::write_u8(G_RFCOMM_CONTROL_803D548C, 0);
 
     // observed: `FUN_8021d358(param_1, 0);`
-    fn_8021d358(dlc, 0);
+    platform::in_frame(0x8021_D358, || fn_8021d358(dlc, 0));
 
     // observed: `if (*(char *)(param_1 + 0x73) == '\0') FUN_8021982c(param_1,0,1);`
     if platform::read_u8(dlc + RF_DLC_STOP_FLAG) == 0 {
@@ -12671,7 +12673,7 @@ pub unsafe fn fn_8021c748(dlc: usize, value: u32) {
     }
 
     // observed: `FUN_8021d3dc(param_1, 0);`
-    fn_8021d3dc(dlc, 0);
+    platform::in_frame(0x8021_D3DC, || fn_8021d3dc(dlc, 0));
 }
 
 /// Stores the DLC stop flag and reports the matching port state.
@@ -12706,7 +12708,7 @@ pub unsafe fn fn_8021c7ac(dlc: usize, value: u32) {
 
     if value == 0 {
         // observed: `FUN_8021ebc8(param_1, 0);`
-        fn_8021ebc8(dlc as u32, 0);
+        platform::in_frame(0x8021_EBC8, || fn_8021ebc8(dlc as u32, 0));
     }
 
     if platform::read_u8(G_RFCOMM_CONTROL_803D548C) == 0 {
@@ -12943,7 +12945,7 @@ pub unsafe fn fn_8021ceb4(channel: usize, value: u32) {
         platform::write_u8(buf + 0x14, checksum as u8);
 
         platform::write_u16(buf + 2, 4);
-        fn_8021ebc8(channel as u32, packet);
+        platform::in_frame(0x8021_EBC8, || fn_8021ebc8(channel as u32, packet));
     }
 
 }
@@ -13003,7 +13005,7 @@ pub unsafe fn fn_8021cf64(_a: u32, _b: u32, value: u32) {
         platform::write_u8(buf + 0x14, checksum as u8);
 
         platform::write_u16(buf + 2, 4);
-        fn_8021ebc8(channel as u32, packet);
+        platform::in_frame(0x8021_EBC8, || fn_8021ebc8(channel as u32, packet));
     }
 
 }
@@ -13057,7 +13059,7 @@ pub unsafe fn fn_8021d028(channel: usize, value: u32) {
         platform::write_u8(buf + 0x14, checksum as u8);
 
         platform::write_u16(buf + 2, 4);
-        fn_8021ebc8(channel as u32, packet);
+        platform::in_frame(0x8021_EBC8, || fn_8021ebc8(channel as u32, packet));
     }
 
 }
@@ -13164,7 +13166,7 @@ pub unsafe fn fn_8021d0d8(channel: u32, mode: u32, packet: u32) {
     platform::write_u8(start + len as usize + 8, checksum as u8);
 
     if mode == 0 {
-        fn_8021ebc8(channel, packet);
+        platform::in_frame(0x8021_EBC8, || fn_8021ebc8(channel, packet));
     } else {
         let handle = platform::read_u16(channel as usize + 0x68);
         platform::call2(L2CAP_DATA_WRITE, handle as u32, packet);
@@ -13209,7 +13211,7 @@ pub unsafe fn fn_8021d358(channel: usize, value: u32) {
         platform::write_u8(buf + 0x15, 1);
         platform::write_u16(buf + 2, 2);
 
-        fn_8021d0d8(channel as u32, 0, packet);
+        platform::in_frame(0x8021_D0D8, || fn_8021d0d8(channel as u32, 0, packet));
     }
 }
 
@@ -13244,7 +13246,7 @@ pub unsafe fn fn_8021d3dc(channel: usize, value: u32) {
         platform::write_u8(buf + 0x15, 1);
         platform::write_u16(buf + 2, 2);
 
-        fn_8021d0d8(channel as u32, 0, packet);
+        platform::in_frame(0x8021_D0D8, || fn_8021d0d8(channel as u32, 0, packet));
     }
 }
 
@@ -13331,7 +13333,7 @@ pub unsafe fn fn_8021d460(_channel: u32, _arg2: u32, flag: u32, src: usize) {
 
         platform::write_u16(buf + 2, size as u16 + 2);
 
-        fn_8021d0d8(_channel, 0, packet);
+        platform::in_frame(0x8021_D0D8, || fn_8021d0d8(_channel, 0, packet));
     }
 
 }
@@ -13376,7 +13378,7 @@ pub unsafe fn fn_8021d580(channel: usize, mode: u8, flag: u32, extra: u8) {
         platform::write_u8(buf + 0x17, extra | 1);
         platform::write_u16(buf + 2, 4);
 
-        fn_8021d0d8(channel as u32, 0, packet);
+        platform::in_frame(0x8021_D0D8, || fn_8021d0d8(channel as u32, 0, packet));
     }
 }
 
@@ -13446,7 +13448,7 @@ pub unsafe fn fn_8021d630(_channel: u32, _arg2: u32, flag: u32, src: usize, trai
             platform::write_u16(buf + 2, 10);
         }
 
-        fn_8021d0d8(_channel, 0, packet);
+        platform::in_frame(0x8021_D0D8, || fn_8021d0d8(_channel, 0, packet));
     }
 
 }
@@ -14350,7 +14352,7 @@ pub unsafe fn fn_8022084c(ccb: u32, length: u32, data: u32) {
 
     let packet = platform::call1(HEAP_ALLOC, 2);
     if packet == 0 {
-        fn_80222364(ccb, 6);
+        platform::in_frame(0x8022_2364, || fn_80222364(ccb, 6));
         return;
     }
 
@@ -14479,16 +14481,16 @@ pub unsafe fn fn_802209b0(ccb: u32, packet: u32) {
     let mut unexpected = true;
     if pdu_type == 5 {
         if platform::read_u8(this + SDP_CCB_PDU_STATE) == 2 {
-            fn_80220c38(ccb, (header + 9) as u32);
+            platform::in_frame(0x8022_0C38, || fn_80220c38(ccb, (header + 9) as u32));
             unexpected = false;
         }
     } else if pdu_type < 5 {
         if pdu_type == 3 && platform::read_u8(this + SDP_CCB_PDU_STATE) == 1 {
-            fn_80220af0(ccb, (header + 9) as u32);
+            platform::in_frame(0x8022_0AF0, || fn_80220af0(ccb, (header + 9) as u32));
             unexpected = false;
         }
     } else if pdu_type == 7 && platform::read_u8(this + SDP_CCB_PDU_STATE) == 3 {
-        fn_80220ee0(ccb, (header + 9) as u32);
+        platform::in_frame(0x8022_0EE0, || fn_80220ee0(ccb, (header + 9) as u32));
         unexpected = false;
     }
 
@@ -14502,7 +14504,7 @@ pub unsafe fn fn_802209b0(ccb: u32, packet: u32) {
                 platform::read_u8(this + SDP_CCB_PDU_STATE) as u32,
             );
         }
-        fn_80222364(ccb, 0xFFF3);
+        platform::in_frame(0x8022_2364, || fn_80222364(ccb, 0xFFF3));
     }
 }
 
@@ -14550,7 +14552,7 @@ pub unsafe fn fn_80220af0(ccb: u32, packet: u32) {
         if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x000A_0001, S_SDP_NO_SERVICE_RECORDS);
         }
-        fn_80222364(ccb, 0xFFF0);
+        platform::in_frame(0x8022_2364, || fn_80222364(ccb, 0xFFF0));
         return;
     }
 
@@ -14573,11 +14575,11 @@ pub unsafe fn fn_80220af0(ccb: u32, packet: u32) {
     let continuation = platform::read_u8(source);
     if continuation == 0 {
         platform::write_u8(this + SDP_CCB_PDU_STATE, 2);
-        fn_80220c38(ccb, 0);
+        platform::in_frame(0x8022_0C38, || fn_80220c38(ccb, 0));
     } else if continuation < 0x11 {
-        fn_8022084c(ccb, continuation as u32, (source + 1) as u32);
+        platform::in_frame(0x8022_084C, || fn_8022084c(ccb, continuation as u32, (source + 1) as u32));
     } else {
-        fn_80222364(ccb, 5);
+        platform::in_frame(0x8022_2364, || fn_80222364(ccb, 5));
     }
 }
 
@@ -14624,7 +14626,7 @@ pub unsafe fn fn_80220c38(ccb: u32, pdu: u32) {
         let accumulated = platform::read_u16(this + SDP_CCB_RX_LEN) as u32;
 
         if accumulated + fragment > SDP_RX_LIMIT {
-            fn_80222364(ccb, 4);
+            platform::in_frame(0x8022_2364, || fn_80222364(ccb, 4));
             return;
         }
 
@@ -14640,13 +14642,13 @@ pub unsafe fn fn_80220c38(ccb: u32, pdu: u32) {
         continuation = buffer + 6 + fragment as usize;
         let finish = platform::read_u8(continuation);
         if finish == 0 {
-            let parsed = fn_802211b4(
+            let parsed = platform::in_frame(0x8022_11B4, || fn_802211b4(
                 ccb,
                 (this + SDP_CCB_RX_BUFFER) as u32,
                 (this + total as usize + SDP_CCB_RX_BUFFER) as u32,
-            );
+            ));
             if parsed == 0 {
-                fn_80222364(ccb, 0xFFF4);
+                platform::in_frame(0x8022_2364, || fn_80222364(ccb, 0xFFF4));
                 return;
             }
             platform::write_u16(this + SDP_CCB_RX_LEN, 0);
@@ -14654,7 +14656,7 @@ pub unsafe fn fn_80220c38(ccb: u32, pdu: u32) {
             platform::write_u16(this + SDP_CCB_HANDLE_INDEX, index);
         } else {
             if finish > 0x10 {
-                fn_80222364(ccb, 5);
+                platform::in_frame(0x8022_2364, || fn_80222364(ccb, 5));
                 return;
             }
             has_continuation = true;
@@ -14666,7 +14668,7 @@ pub unsafe fn fn_80220c38(ccb: u32, pdu: u32) {
     {
         let packet = platform::call1(HEAP_ALLOC, 2);
         if packet == 0 {
-            fn_80222364(ccb, 6);
+            platform::in_frame(0x8022_2364, || fn_80222364(ccb, 6));
             return;
         }
 
@@ -14723,7 +14725,7 @@ pub unsafe fn fn_80220c38(ccb: u32, pdu: u32) {
         );
         platform::call3(TIMER_ARM, (this + SDP_CCB_TIMER) as u32, 5, 0x1E);
     } else {
-        fn_80222364(ccb, 0);
+        platform::in_frame(0x8022_2364, || fn_80222364(ccb, 0));
     }
 }
 
@@ -14768,7 +14770,7 @@ pub unsafe fn fn_80220ee0(ccb: u32, pdu: u32) {
         let accumulated = platform::read_u16(this + SDP_CCB_RX_LEN) as u32;
 
         if accumulated + fragment > SDP_RX_LIMIT {
-            fn_80222364(ccb, 4);
+            platform::in_frame(0x8022_2364, || fn_80222364(ccb, 4));
             return;
         }
 
@@ -14786,7 +14788,7 @@ pub unsafe fn fn_80220ee0(ccb: u32, pdu: u32) {
         data = buffer + 6 + fragment as usize;
         if platform::read_u8(data) != 0 {
             if platform::read_u8(data) > 0x10 {
-                fn_80222364(ccb, 5);
+                platform::in_frame(0x8022_2364, || fn_80222364(ccb, 5));
                 return;
             }
             has_data = true;
@@ -14796,7 +14798,7 @@ pub unsafe fn fn_80220ee0(ccb: u32, pdu: u32) {
     if has_data || data == 0 {
         let packet = platform::call1(HEAP_ALLOC, 2);
         if packet == 0 {
-            fn_80222364(ccb, 6);
+            platform::in_frame(0x8022_2364, || fn_80222364(ccb, 6));
             return;
         }
 
@@ -14865,17 +14867,17 @@ pub unsafe fn fn_80220ee0(ccb: u32, pdu: u32) {
             let mut cursor = decoded;
             loop {
                 if end <= cursor {
-                    fn_80222364(ccb, 0);
+                    platform::in_frame(0x8022_2364, || fn_80222364(ccb, 0));
                     return;
                 }
-                cursor = fn_802211b4(ccb, cursor as u32, end as u32);
+                cursor = platform::in_frame(0x8022_11B4, || fn_802211b4(ccb, cursor as u32, end as u32));
                 if cursor == 0 {
                     break;
                 }
             }
-            fn_80222364(ccb, 0xFFF4);
+            platform::in_frame(0x8022_2364, || fn_80222364(ccb, 0xFFF4));
         } else {
-            fn_80222364(ccb, 5);
+            platform::in_frame(0x8022_2364, || fn_80222364(ccb, 5));
         }
     } else if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
         platform::call2(LOG_1, 0x000A_0001, S_SDP_WRONG_TYPE);
@@ -14932,7 +14934,7 @@ pub unsafe fn fn_802211b4(ccb: u32, pdu: u32, end: u32) -> usize {
             }
         } else {
             let database = platform::read_u32(this + SDP_CCB_DB) as usize;
-            let record = fn_802213a0(database as u32, (this + 2) as u32);
+            let record = platform::in_frame(0x8022_13A0, || fn_802213a0(database as u32, (this + 2) as u32));
 
             if record == 0 {
                 if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
@@ -15135,15 +15137,15 @@ pub unsafe fn fn_802219d8() {
     platform::write_u8(SDP_TRACE_LEVEL, 0);
 
     // observed: the nine L2CAP callback slots, in table order.
-    platform::write_u32(SDP_CALLBACK_TABLE + 0x00, fn_80221b78 as *const () as usize as u32);
-    platform::write_u32(SDP_CALLBACK_TABLE + 0x04, fn_80221c3c as *const () as usize as u32);
+    platform::write_u32(SDP_CALLBACK_TABLE + 0x00, 0x8022_1B78usize as u32);
+    platform::write_u32(SDP_CALLBACK_TABLE + 0x04, 0x8022_1C3Cusize as u32);
     platform::write_u32(SDP_CALLBACK_TABLE + 0x08, 0);
-    platform::write_u32(SDP_CALLBACK_TABLE + 0x0C, fn_80221dcc as *const () as usize as u32);
-    platform::write_u32(SDP_CALLBACK_TABLE + 0x10, fn_80221f08 as *const () as usize as u32);
-    platform::write_u32(SDP_CALLBACK_TABLE + 0x14, fn_80222084 as *const () as usize as u32);
-    platform::write_u32(SDP_CALLBACK_TABLE + 0x18, fn_80222400 as *const () as usize as u32);
+    platform::write_u32(SDP_CALLBACK_TABLE + 0x0C, 0x8022_1DCCusize as u32);
+    platform::write_u32(SDP_CALLBACK_TABLE + 0x10, 0x8022_1F08usize as u32);
+    platform::write_u32(SDP_CALLBACK_TABLE + 0x14, 0x8022_2084usize as u32);
+    platform::write_u32(SDP_CALLBACK_TABLE + 0x18, 0x8022_2400usize as u32);
     platform::write_u32(SDP_CALLBACK_TABLE + 0x1C, 0);
-    platform::write_u32(SDP_CALLBACK_TABLE + 0x20, fn_8022217c as *const () as usize as u32);
+    platform::write_u32(SDP_CALLBACK_TABLE + 0x20, 0x8022_217Cusize as u32);
 
     let registered = platform::call2(L2CAP_PSM_REGISTER, 1, SDP_CALLBACK_TABLE as u32);
     if registered == 0 && platform::read_u8(SDP_TRACE_LEVEL) != 0 {
@@ -15179,7 +15181,7 @@ pub unsafe fn fn_802219d8() {
 /// medium - the CCB stores and both L2CAP calls are literal; the fourth
 /// argument's role is unknown.
 pub unsafe fn fn_80221b78(bdaddr: u32, cid: u32, _unused: u32, context: u32) {
-    let ccb = fn_802232e4();
+    let ccb = platform::in_frame(0x8022_32E4, || fn_802232e4());
     if ccb == 0 {
         return;
     }
@@ -15282,7 +15284,7 @@ pub unsafe fn fn_80221c3c(cid: u32, result: u32) {
         platform::call1(callback, code);
     }
 
-    fn_80223358(ccb as u32);
+    platform::in_frame(0x8022_3358, || fn_80223358(ccb as u32));
 }
 
 /// Handles an incoming L2CAP configuration indication.
@@ -15423,7 +15425,7 @@ pub unsafe fn fn_80221f08(cid: u32, result: usize) {
         if callback != 0 {
             platform::call1(callback, 0xFFF2);
         }
-        fn_80223358(ccb as u32);
+        platform::in_frame(0x8022_3358, || fn_80223358(ccb as u32));
     } else {
         platform::call1(
             L2CAP_DISCONNECT_REQUEST,
@@ -15485,7 +15487,7 @@ pub unsafe fn fn_80222084(cid: u32, reason: u32) {
         platform::call1(callback, code);
     }
 
-    fn_80223358(ccb as u32);
+    platform::in_frame(0x8022_3358, || fn_80223358(ccb as u32));
 }
 
 /// Routes a received L2CAP data packet to the client or server PDU handler.
@@ -15523,9 +15525,9 @@ pub unsafe fn fn_8022217c(cid: u32, packet: u32) {
         }
     } else if platform::read_u8(ccb) == 3 {
         if platform::read_u8(ccb + SDP_CCB_FLAGS) & 1 == 0 {
-            fn_80222544(ccb as u32, packet);
+            platform::in_frame(0x8022_2544, || fn_80222544(ccb as u32, packet));
         } else {
-            fn_802209b0(ccb as u32, packet);
+            platform::in_frame(0x8022_09B0, || fn_802209b0(ccb as u32, packet));
         }
     } else if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
         platform::call4(
@@ -15565,7 +15567,7 @@ pub unsafe fn fn_8022217c(cid: u32, packet: u32) {
 /// # Confidence
 /// high - every store and both failure paths are literal.
 pub unsafe fn fn_80222250(bdaddr: u32) -> usize {
-    let ccb = fn_802232e4();
+    let ccb = platform::in_frame(0x8022_32E4, || fn_802232e4());
     if ccb == 0 {
         if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x000A_0001, S_SDP_NO_SPARE_CCB);
@@ -15590,7 +15592,7 @@ pub unsafe fn fn_80222250(bdaddr: u32) -> usize {
         if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x000A_0001, S_SDP_ORIGINATE_FAILED);
         }
-        fn_80223358(ccb as u32);
+        platform::in_frame(0x8022_3358, || fn_80223358(ccb as u32));
         return 0;
     }
 
@@ -15642,7 +15644,7 @@ pub unsafe fn fn_80222364(ccb: u32, code: u32) {
         if callback != 0 {
             platform::call1(callback, code);
         }
-        fn_80223358(ccb);
+        platform::in_frame(0x8022_3358, || fn_80223358(ccb));
     } else {
         platform::call1(
             L2CAP_DISCONNECT_REQUEST,
@@ -15693,7 +15695,7 @@ pub unsafe fn fn_80222400(cid: u32) {
         );
     }
 
-    fn_80223358(ccb as u32);
+    platform::in_frame(0x8022_3358, || fn_80223358(ccb as u32));
 }
 
 /// Handles an SDP CCB timeout: log the state, disconnect and report `0xFFF1`.
@@ -15738,7 +15740,7 @@ pub unsafe fn fn_802224bc(ccb: usize) {
         platform::call1(callback, 0xFFF1);
     }
 
-    fn_80223358(ccb as u32);
+    platform::in_frame(0x8022_3358, || fn_80223358(ccb as u32));
 }
 
 /// Server side of a received SDP request: validates the header and dispatches.
@@ -16122,7 +16124,7 @@ pub unsafe fn fn_8020dc30(buf: usize, first: u32, second: u32, third: u32) -> u3
     platform::write_u8(packet + HCI_PARAMS + 4, third as u8);
     platform::write_u8(packet + HCI_PARAMS + 5, (third >> 8) as u8);
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     1
 }
 
@@ -16167,7 +16169,7 @@ pub unsafe fn fn_8020ddb0(buf: usize, value: u32) -> u32 {
     platform::write_u8(packet + HCI_PARAMS, value as u8);
     platform::write_u8(packet + HCI_PARAMS + 1, (value >> 8) as u8);
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     1
 }
 
@@ -16216,7 +16218,7 @@ pub unsafe fn fn_8020de34(buf: usize, first: u32, second: u32, third: u32) -> u3
     platform::write_u8(packet + HCI_PARAMS + 4, third as u8);
     platform::write_u8(packet + HCI_PARAMS + 5, (third >> 8) as u8);
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     1
 }
 
@@ -16259,7 +16261,7 @@ pub unsafe fn fn_8020dee8(buf: usize, value: u32) -> u32 {
     platform::write_u8(packet + HCI_PARAMS, value as u8);
     platform::write_u8(packet + HCI_PARAMS + 1, (value >> 8) as u8);
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     1
 }
 
@@ -16292,7 +16294,7 @@ pub unsafe fn fn_8020e0b0() -> bool {
         platform::write_u8(packet + HCI_OPCODE, 0x03);
         platform::write_u8(packet + HCI_OPCODE + 1, 0x0C);
         platform::write_u8(packet + HCI_PARAM_LEN, 0);
-        fn_8020ac78(packet as u32);
+        platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     }
     packet != 0
 }
@@ -16327,7 +16329,7 @@ pub unsafe fn fn_8020e2c8(value: u8) -> bool {
         platform::write_u8(packet + HCI_OPCODE + 1, 0x0C);
         platform::write_u8(packet + HCI_PARAM_LEN, 1);
         platform::write_u8(packet + HCI_PARAMS, value);
-        fn_8020ac78(packet as u32);
+        platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     }
     packet != 0
 }
@@ -16753,7 +16755,7 @@ pub unsafe fn fn_80207818(pin_type: u32, pin: u32, len: u32) {
         platform::call5(LOG_5, 0x000D_0002, S_BTM_SET_PIN_TYPE, pin_type, pin, len);
     }
     if platform::read_u8(HCI_DRAIN_GATE) > 1 {
-        fn_8020e2c8(pin_type as u8);
+        platform::in_frame(0x8020_E2C8, || fn_8020e2c8(pin_type as u8));
     }
 
     platform::write_u8(BTM_PIN_TYPE, pin_type as u8);
@@ -16792,7 +16794,7 @@ pub unsafe fn fn_80204008() {
     platform::call3(MEMSET_WRAPPER, BTM_DISCOVERY_BLOCK as u32, 0, BTM_DISCOVERY_LEN);
 
     // observed: one attribute, type 2, value 0x1002.
-    platform::write_u32(BTM_DISCOVERY_ATTRS, 1);
+    platform::write_u16(BTM_DISCOVERY_ATTRS, 1);
     platform::write_u16(BTM_DISCOVERY_ATTRS + 4, 2);
     platform::write_u16(BTM_DISCOVERY_ATTRS + 8, 0x1002);
 
@@ -16847,7 +16849,7 @@ pub unsafe fn fn_80204080() {
 
     platform::write_u32(BTM_DISCOVERY_PTR, BTM_DISCOVERY_DB as u32);
     platform::call3(MEMSET_WRAPPER, BTM_DISCOVERY_BLOCK as u32, 0, BTM_DISCOVERY_LEN);
-    platform::write_u32(BTM_DISCOVERY_ATTRS, 1);
+    platform::write_u16(BTM_DISCOVERY_ATTRS, 1);
     platform::write_u16(BTM_DISCOVERY_ATTRS + 4, 2);
     platform::write_u16(BTM_DISCOVERY_ATTRS + 8, 0x1002);
     platform::call6(
@@ -17036,7 +17038,7 @@ pub unsafe fn fn_80204af4() -> u32 {
     if platform::read_u8(BTM_REMOTE_NAME + 6) & 1 == 0 {
         return 6;
     }
-    if fn_8020d7d8(BTM_REMOTE_NAME) {
+    if platform::in_frame(0x8020_D7D8, || fn_8020d7d8(BTM_REMOTE_NAME)) {
         1
     } else {
         3
@@ -17438,7 +17440,7 @@ pub unsafe fn fn_80210100(index: u32) -> u32 {
 
         if platform::read_u8(base + HID_REC_PEER_STATE) == 1 {
             platform::write_u8(base + HID_REC_FLAG, 1);
-            fn_8021078c(index);
+            platform::in_frame(0x8021_078C, || fn_8021078c(index));
         }
 
         platform::write_u8(base + HID_REC_IN_USE, 0);
@@ -17538,7 +17540,7 @@ pub unsafe fn fn_8021036c(index: u32) -> u32 {
 
         if platform::read_u8(base + HID_REC_PEER_STATE) == 1 {
             platform::write_u8(base + HID_REC_FLAG, 1);
-            status = fn_8021078c(index);
+            status = platform::in_frame(0x8021_078C, || fn_8021078c(index));
         } else {
             status = 4;
         }
@@ -17579,9 +17581,10 @@ pub unsafe fn fn_8021036c(index: u32) -> u32 {
 /// medium - the control flow and the 32 clears are literal; the four default
 /// stores' widths are inferred from the layout (see [`HID_CFG_4B7E`]).
 pub unsafe fn fn_80210634() -> u32 {
-    platform::write_u16(HID_CFG_4B7E, 1);
-    platform::write_u32(HID_CFG_4B80, 0x280);
-    platform::write_u16(HID_CFG_4B9C, 1);
+    // observed: `stb`, `sth`, `stb` (`0x8021066C..0x80210674`).
+    platform::write_u8(HID_CFG_4B7E, 1);
+    platform::write_u16(HID_CFG_4B80, 0x280);
+    platform::write_u8(HID_CFG_4B9C, 1);
     platform::write_u16(HID_CFG_4B9E, 0xFFFF);
 
     if platform::call2(
@@ -18486,7 +18489,7 @@ pub unsafe fn fn_8021a9a4(lcid: u32, value: u32) {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
             platform::call3(LOG_2, 0x0090_0003, S_RFCOMM_CONGESTION, lcid);
         }
-        fn_8021c7ac(block, value);
+        platform::in_frame(0x8021_C7AC, || fn_8021c7ac(block, value));
     }
 }
 
@@ -18523,7 +18526,7 @@ pub unsafe fn fn_8021aad8(block: u32, lcid: u32) {
 /// Start of the twenty `0x298`-byte service records (`0x803D6A64`).
 const SDP_RECORD_TABLE: usize = 0x803D_6A64;
 
-/// `u8` number of live service records (`0x803D6A62`).
+/// `u16` number of live service records (`0x803D6A62`, `lhz`/`sth`).
 const SDP_RECORD_COUNT: usize = 0x803D_6A62;
 
 /// Byte size of one service record (`0x298` = `0xA6` words).
@@ -18535,7 +18538,7 @@ const SDP_RECORD_MAX: u8 = 0x14;
 /// `u32` handle of the record that was touched last (`0x803D6A5C`).
 const SDP_RECORD_LAST: usize = 0x803D_6A5C;
 
-/// `u32` "last record changed" flag (`0x803D6A60`).
+/// `u8` "last record changed" flag (`0x803D6A60`, `stb`).
 const SDP_RECORD_DIRTY: usize = 0x803D_6A60;
 
 /// `u16` attribute count inside a service record (`+0x08`).
@@ -18585,7 +18588,7 @@ const SDP_ATTRIBUTE_EQUAL: usize = 0x8022_3F40;
 /// decompiler printed `FUN_80222250()` without arguments; `bdaddr` is the only
 /// unread parameter of this function and is that callee's required argument.
 pub unsafe fn fn_8021efa4(bdaddr: u32, db: u32, callback: u32) -> bool {
-    let ccb = fn_80222250(bdaddr);
+    let ccb = platform::in_frame(0x8022_2250, || fn_80222250(bdaddr));
     if ccb != 0 {
         platform::write_u8(ccb + SDP_CCB_PDU_STATE, 0);
         platform::write_u32(ccb + SDP_CCB_DB, db);
@@ -18621,7 +18624,7 @@ pub unsafe fn fn_8021efa4(bdaddr: u32, db: u32, callback: u32) -> bool {
 /// medium - the stores are literal; `bdaddr` is inferred exactly as in
 /// [`fn_8021efa4`].
 pub unsafe fn fn_8021f000(bdaddr: u32, db: u32, callback: u32) -> bool {
-    let ccb = fn_80222250(bdaddr);
+    let ccb = platform::in_frame(0x8022_2250, || fn_80222250(bdaddr));
     if ccb != 0 {
         platform::write_u8(ccb + SDP_CCB_PDU_STATE, 0);
         platform::write_u32(ccb + SDP_CCB_DB, db);
@@ -18764,7 +18767,7 @@ pub unsafe fn fn_8021fbd0(data: u32, len: u32, value: u32, value_len: u32, depth
                     break;
                 }
             } else if class == 6
-                && fn_8021fbd0(element as u32, *element_len, value, value_len, depth + 1) != 0
+                && platform::in_frame(0x8021_FBD0, || fn_8021fbd0(element as u32, *element_len, value, value_len, depth + 1)) != 0
             {
                 result = 1;
                 break;
@@ -18802,7 +18805,7 @@ pub unsafe fn fn_8021fbd0(data: u32, len: u32, value: u32, value_len: u32, depth
 /// # Confidence
 /// high - the stride, the handle test and the loop bound are literal.
 pub unsafe fn fn_8021fca8(handle: u32) -> usize {
-    let count = platform::read_u8(SDP_RECORD_COUNT) as u32;
+    let count = platform::read_u16(SDP_RECORD_COUNT) as u32;
 
     // observed: `uVar1 = (count * 0x298 + 0x297) / 0x298` - an integer round-up
     // that is just `count`; kept as a loop count below.
@@ -18905,8 +18908,8 @@ pub unsafe fn fn_8021fd04(records: usize, lo: u32, hi: u32) -> usize {
 /// medium - the arithmetic and the big-endian handle bytes are literal; the
 /// callee's role as "insert attribute" is inferred from its body.
 pub unsafe fn fn_8021fd44() -> u32 {
-    let count = platform::read_u8(SDP_RECORD_COUNT);
-    if count >= SDP_RECORD_MAX {
+    let count = platform::read_u16(SDP_RECORD_COUNT);
+    if count >= SDP_RECORD_MAX as u16 {
         return 0;
     }
 
@@ -18926,7 +18929,7 @@ pub unsafe fn fn_8021fd44() -> u32 {
     bytes[2] = (handle >> 8) as u8;
 
     platform::write_u32(record, handle);
-    platform::write_u8(SDP_RECORD_COUNT, count.wrapping_add(1));
+    platform::write_u16(SDP_RECORD_COUNT, count.wrapping_add(1));
     bytes[3] = handle as u8;
 
     platform::call5(
@@ -18970,12 +18973,12 @@ pub unsafe fn fn_8021fd44() -> u32 {
 /// writes them as an unrolled 8-way pair copy, translated here as the plain
 /// word copy it implements.
 pub unsafe fn fn_8021fe24(handle: u32) -> u32 {
-    let count = platform::read_u8(SDP_RECORD_COUNT) as u32;
+    let count = platform::read_u16(SDP_RECORD_COUNT) as u32;
 
     if handle == 0 || count == 0 {
-        platform::write_u8(SDP_RECORD_COUNT, 0);
+        platform::write_u16(SDP_RECORD_COUNT, 0);
         platform::write_u32(SDP_RECORD_LAST, 0);
-        platform::write_u32(SDP_RECORD_DIRTY, 0);
+        platform::write_u8(SDP_RECORD_DIRTY, 0);
         return 1;
     }
 
@@ -19018,10 +19021,10 @@ pub unsafe fn fn_8021fe24(handle: u32) -> u32 {
         current += 1;
     }
 
-    platform::write_u8(SDP_RECORD_COUNT, (count - 1) as u8);
+    platform::write_u16(SDP_RECORD_COUNT, (count - 1) as u16);
     if platform::read_u32(SDP_RECORD_LAST) == handle {
         platform::write_u32(SDP_RECORD_LAST, 0);
-        platform::write_u32(SDP_RECORD_DIRTY, 0);
+        platform::write_u8(SDP_RECORD_DIRTY, 0);
     }
 
     1
@@ -19541,7 +19544,7 @@ pub unsafe fn fn_802247d0() -> u32 {
     }
     platform::write_u32(SDA_IPC_STARTED, 1);
 
-    fn_802242a0();
+    platform::in_frame(0x8022_42A0, || fn_802242a0());
 
     // observed: `iVar1 = FUN_80224370()` (frontier) and
     // `uVar2 = FUN_80224360()` (end), then `if (uVar2 < iVar1 + 0x1000)`.
@@ -20138,7 +20141,7 @@ pub unsafe fn fn_80227810(
     platform::write_u32(completion + 0x104, user_b);
     platform::write_u32(completion + 0x108, 0);
 
-    fn_80225330(id, value, len, IPC_DONE_802265C0, completion as u32)
+    platform::in_frame(0x8022_5330, || fn_80225330(id, value, len, IPC_DONE_802265C0, completion as u32))
 }
 
 /// Validates a destination buffer and submits a kind-3 request for it.
@@ -20194,7 +20197,7 @@ pub unsafe fn fn_802278c0(
     platform::write_u32(completion + 0x104, user_b);
     platform::write_u32(completion + 0x108, 0);
 
-    fn_80224f10(id, buffer, len, IPC_DONE_802265C0, completion as u32)
+    platform::in_frame(0x8022_4F10, || fn_80224f10(id, buffer, len, IPC_DONE_802265C0, completion as u32))
 }
 
 /// Validates a source buffer and submits a kind-4 request for it.
@@ -20247,7 +20250,7 @@ pub unsafe fn fn_80227990(
     platform::write_u32(completion + 0x104, user_b);
     platform::write_u32(completion + 0x108, 0);
 
-    fn_80225120(id, buffer, len, IPC_DONE_802265C0, completion as u32)
+    platform::in_frame(0x8022_5120, || fn_80225120(id, buffer, len, IPC_DONE_802265C0, completion as u32))
 }
 
 /// Allocates a completion block and submits a kind-2 request for it.
@@ -20285,7 +20288,7 @@ pub unsafe fn fn_80227a50(id: u32, user_a: u32, user_b: u32) -> i32 {
     platform::write_u32(completion + 0x104, user_b);
     platform::write_u32(completion + 0x108, 0);
 
-    fn_80224da0(id, IPC_DONE_802265C0, completion as u32)
+    platform::in_frame(0x8022_4DA0, || fn_80224da0(id, IPC_DONE_802265C0, completion as u32))
 }
 
 /// Sends command `0x0D` on the resource handle stored in SDA1.
@@ -21279,7 +21282,7 @@ pub unsafe fn fn_802024e8() -> usize {
 /// after).
 pub unsafe fn fn_802057e8(status: i32) {
     let callback = platform::read_u32(BTM_INQ_CALLBACK_3228);
-    if platform::read_u32(BTM_INQ_STATE) == 0 {
+    if platform::read_u8(BTM_INQ_STATE) == 0 {
         return;
     }
 
@@ -21292,12 +21295,12 @@ pub unsafe fn fn_802057e8(status: i32) {
         platform::write_u8(BTM_INQ_EVENT_33B6, 0);
     }
 
-    if platform::read_u32(BTM_INQ_STATE) & 4 != 0 {
+    if platform::read_u8(BTM_INQ_STATE) & 4 != 0 {
         return;
     }
 
     platform::write_u32(BTM_INQ_WORD_322C, 0);
-    platform::write_u32(BTM_INQ_STATE, 0);
+    platform::write_u8(BTM_INQ_STATE, 0);
     platform::write_u8(BTM_INQ_FLAG_33BF, 0);
     platform::write_u32(BTM_INQ_CALLBACK_3228, 0);
 
@@ -21448,8 +21451,8 @@ pub unsafe fn fn_80208988(mode: u8) {
 /// high - the equality test and both calls are literal.
 pub unsafe fn fn_802089a4() {
     if platform::read_u8(BTM_SEC_MODE_803D34F0) == 3 {
-        fn_8020e83c(1);
-        fn_8020e8b0(1);
+        platform::in_frame(0x8020_E83C, || fn_8020e83c(1));
+        platform::in_frame(0x8020_E8B0, || fn_8020e8b0(1));
     }
 }
 
@@ -21578,10 +21581,13 @@ pub unsafe fn fn_8020aee0(payload: u32) {
             block.as_mut_ptr() as u32,
         );
     } else {
-        platform::call2(
+        // observed: r5 still holds the `+9` byte from the compare, and
+        // 0x80206C70 stores it.
+        platform::call3(
             EVENT_80206C70,
             block.as_mut_ptr() as u32 + 4,
             block.as_mut_ptr() as u32,
+            platform::read_u8(base + 9) as u32,
         );
     }
 }
@@ -21934,7 +21940,7 @@ pub unsafe fn fn_8020b2a4(event: u32, len: u32) {
     }
 
     fn_8020b14c(opcode, event + 3, len.wrapping_sub(3));
-    fn_8020ac78(0);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(0));
 }
 
 /// Handles a command-status event.
@@ -22007,12 +22013,12 @@ pub unsafe fn fn_8020b5bc(packet: u32) {
         }
     }
 
-    fn_8020b3bc(opcode, status, payload);
+    platform::in_frame(0x8020_B3BC, || fn_8020b3bc(opcode, status, payload));
 
     if queued != 0 {
         platform::call1(HEAP_FREE, queued as u32);
     }
-    fn_8020ac78(0);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(0));
 }
 
 /// Dispatches a command-complete payload by opcode.
@@ -22067,7 +22073,7 @@ pub unsafe fn fn_8020b3bc(opcode: u32, status: u32, payload: u32) {
         platform::call3(EVENT_80208A98, 0, 0, status);
     } else if (opcode as i32) < 0x0419 {
         if opcode == 0x0401 {
-            fn_802057e8(status as i32);
+            platform::in_frame(0x8020_57E8, || fn_802057e8(status as i32));
             return;
         }
         if (opcode as i32) < 0x0401 {
@@ -22200,7 +22206,7 @@ pub unsafe fn fn_8020b6e4() {
         || (opcode > 0x0800 && opcode < 0x0807 && opcode != 0x0802);
 
     if carries_payload {
-        fn_8020b3bc(opcode, 0x1F, (entry + 10) as u32);
+        platform::in_frame(0x8020_B3BC, || fn_8020b3bc(opcode, 0x1F, (entry + 10) as u32));
     } else {
         let mut status = crate::platform::GuestLocal::new( [0x1Fu8; 1]);
         fn_8020b14c(opcode, status.as_mut_ptr() as u32, 1);
@@ -22208,7 +22214,7 @@ pub unsafe fn fn_8020b6e4() {
 
     platform::call1(HEAP_FREE, queued as u32);
     platform::call1(EVENT_80203FE8, 2);
-    fn_8020ac78(0);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(0));
 }
 
 /// Splits a link-key notification into its address, key and type.
@@ -22314,7 +22320,7 @@ pub unsafe fn fn_8020d244(bd_addr: u32) -> bool {
         index += 1;
     }
 
-    fn_8020ac78(packet);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet));
     true
 }
 
@@ -22829,7 +22835,7 @@ pub unsafe fn fn_80214c88(conn: usize) {
 
     if state == 1 || state == 2 || state == 3 || state == 5 {
         close_children(conn, 3);
-        fn_802169ac(conn);
+        platform::in_frame(0x8021_69AC, || fn_802169ac(conn));
     }
 
     if platform::read_u32(conn + L2CAP_CH_STATE) == 4 {
@@ -23068,7 +23074,7 @@ pub unsafe fn fn_80215630() -> u32 {
 /// `0x80216AAC` is dropped by the export (the only caller passes `&local_28`)
 /// and the meaning of `+0x30` is unknown.
 pub unsafe fn fn_8021569c(bd_addr: usize, mode: u8) {
-    let conn = fn_80216aac(bd_addr);
+    let conn = platform::in_frame(0x8021_6AAC, || fn_80216aac(bd_addr));
     if conn != 0 {
         platform::write_u8(conn + L2CAP_CONN_MODE, mode);
     }
@@ -23190,7 +23196,7 @@ pub unsafe fn fn_80215788(packet: usize) {
 /// medium - the guard and the timer call are literal; the `BD_ADDR` argument was
 /// dropped by the export and recovered from the caller `0x8020A6C0`.
 pub unsafe fn fn_80215864(bd_addr: usize) {
-    let conn = fn_80216aac(bd_addr);
+    let conn = platform::in_frame(0x8021_6AAC, || fn_80216aac(bd_addr));
     if conn != 0 && platform::read_u32(conn + L2CAP_CH_NEXT) == 0 {
         platform::call3(TIMER_ARM, (conn + L2CAP_CONN_TIMER) as u32, 2, 0x78);
     }
@@ -23545,7 +23551,7 @@ pub unsafe fn fn_802183d0() {
         if platform::read_u8(block + L2CAP_CH_IN_USE) != 0
             && platform::read_u16(block + L2CAP_CH_HANDLE) != 0xFFFF
         {
-            fn_80214b5c(platform::read_u16(block + L2CAP_CH_HANDLE) as u32, 0xFF);
+            platform::in_frame(0x8021_4B5C, || fn_80214b5c(platform::read_u16(block + L2CAP_CH_HANDLE) as u32, 0xFF));
         }
         block += L2CAP_CHANNEL_STRIDE;
         index += 1;
@@ -24929,7 +24935,7 @@ pub unsafe fn fn_802243c0(frame: u32, restore: u32) {
         );
         platform::call1(CALLBACK_GUARD_801ACF80, frame_ptr as u32);
         platform::call1(CALLBACK_GUARD_801ACD40, restore);
-        fn_802260c0(platform::read_u32(SDA_IPC_POOL), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_POOL), block as u32));
     }
 
     let status = fn_80224340(1);
@@ -24971,7 +24977,7 @@ pub unsafe fn fn_802243c0(frame: u32, restore: u32) {
 pub unsafe fn fn_80224620(frame: u32, restore: u32) {
     let status = fn_80224340(1);
     if (status & 0x14) == 0x14 {
-        fn_802243c0(frame, restore);
+        platform::in_frame(0x8022_43C0, || fn_802243c0(frame, restore));
     }
 
     let status = fn_80224340(1);
@@ -25139,13 +25145,13 @@ pub unsafe fn fn_80224910(request: u32, asynchronous: u32) -> i32 {
     } else {
         platform::call1(OS_DEBUG_RESTORE, state);
         if asynchronous != 0 {
-            fn_802260c0(platform::read_u32(SDA_IPC_POOL), request);
+            platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_POOL), request));
         }
     }
 
     if asynchronous == 0 {
         // observed: the synchronous path frees the block after reading `+4`.
-        fn_802260c0(platform::read_u32(SDA_IPC_POOL), request);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_POOL), request));
     }
 
     rc
@@ -25569,7 +25575,7 @@ pub unsafe fn fn_802258b0(
     platform::write_u32(block, 7);
     platform::write_u32(block + 8, id);
 
-    let rc = fn_80225770(block as u32, table, count_a, count_b, entries);
+    let rc = platform::in_frame(0x8022_5770, || fn_80225770(block as u32, table, count_a, count_b, entries));
     if rc != 0 {
         return rc;
     }
@@ -25624,7 +25630,7 @@ pub unsafe fn fn_802259a0(
     platform::write_u32(block, 7);
     platform::write_u32(block + 8, id);
 
-    let rc = fn_80225770(block as u32, table, count_a, count_b, entries);
+    let rc = platform::in_frame(0x8022_5770, || fn_80225770(block as u32, table, count_a, count_b, entries));
     if rc != 0 {
         return rc;
     }
@@ -25663,7 +25669,8 @@ pub unsafe fn fn_802259a0(
 /// four header words are literal.
 pub unsafe fn fn_80225d80(base: u32, size: u32) -> i32 {
     // observed: `FUN_801b1140();` with no visible argument or result.
-    platform::call0(OS_DEBUG_ENTER);
+    // observed: the disable's result is still in r3 at the restore.
+    let irq_mask = crate::platform::guest_fn!(OS_DEBUG_ENTER, fn() -> u32)();
 
     let index: i32;
     if base & 0x1F == 0 {
@@ -25694,7 +25701,7 @@ pub unsafe fn fn_80225d80(base: u32, size: u32) -> i32 {
         index = -4;
     }
 
-    platform::call0(OS_DEBUG_RESTORE);
+    platform::call1(OS_DEBUG_RESTORE, irq_mask);
     index
 }
 
@@ -25734,7 +25741,8 @@ pub unsafe fn fn_80225d80(base: u32, size: u32) -> i32 {
 pub unsafe fn fn_80225eb0(pool: u32, size: u32, align: u32) -> usize {
     let mut result: usize = 0;
 
-    platform::call0(OS_DEBUG_ENTER);
+    // observed: the disable's result is still in r3 at the restore.
+    let irq_mask = crate::platform::guest_fn!(OS_DEBUG_ENTER, fn() -> u32)();
 
     if size != 0 && align != 0 && (align & align.wrapping_sub(1)) == 0 {
         let align = if align < 0x20 { 0x20 } else { align };
@@ -25828,7 +25836,7 @@ pub unsafe fn fn_80225eb0(pool: u32, size: u32, align: u32) -> usize {
         }
     }
 
-    platform::call0(OS_DEBUG_RESTORE);
+    platform::call1(OS_DEBUG_RESTORE, irq_mask);
     result
 }
 
@@ -25864,7 +25872,8 @@ pub unsafe fn fn_80225eb0(pool: u32, size: u32, align: u32) -> usize {
 pub unsafe fn fn_802260c0(pool: u32, payload: u32) -> u32 {
     let mut status: u32 = 0xFFFF_FFFC;
 
-    platform::call0(OS_DEBUG_ENTER);
+    // observed: the disable's result is still in r3 at the restore.
+    let irq_mask = crate::platform::guest_fn!(OS_DEBUG_ENTER, fn() -> u32)();
 
     if payload != 0 && pool < IPC_HEAP_SLOTS {
         let record = IPC_HEAP_TABLE + pool as usize * IPC_HEAP_STRIDE;
@@ -25965,7 +25974,7 @@ pub unsafe fn fn_802260c0(pool: u32, payload: u32) -> u32 {
         }
     }
 
-    platform::call0(OS_DEBUG_RESTORE);
+    platform::call1(OS_DEBUG_RESTORE, irq_mask);
     status
 }
 
@@ -26100,7 +26109,7 @@ pub unsafe fn fn_80226490() -> i32 {
     // observed: `FUN_802e1938(uVar1, r13 - 0x5d08);`
     platform::call2(ARENA_CALL_802E1938, base, SDA_IPC_ARENA_OBJECT as u32);
 
-    let status = fn_80224c70(base as usize, 0);
+    let status = platform::in_frame(0x8022_4C70, || fn_80224c70(base as usize, 0));
     platform::write_u32(SDA_IPC_RESOURCE, status as u32);
     if status < 0 {
         return status;
@@ -26119,7 +26128,7 @@ pub unsafe fn fn_80226490() -> i32 {
         platform::write_u32(SDA_IPC_ARENA_ACTIVE, 1);
     }
 
-    let heap = fn_80225d80(base, 0x1540);
+    let heap = platform::in_frame(0x8022_5D80, || fn_80225d80(base, 0x1540));
     platform::write_u32(SDA_IPC_BLOCK_HEAP, heap as u32);
     if heap < 0 {
         return -0x16;
@@ -26220,7 +26229,7 @@ pub unsafe fn fn_802265c0(status: i32, block: usize) -> i32 {
 
     // observed: `if (param_2 != 0) FUN_802260c0(...)`.
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_POOL), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_POOL), block as u32));
     }
 
     status
@@ -26450,7 +26459,7 @@ pub unsafe fn fn_80200968(handle: u32, _unused: u32, cancel: u32) {
 
         // observed: the second 0x080B argument is `(callback_byte == 0)`.
         let quiet = platform::read_u8(slot + SLOT_CALLBACK_BYTE) == 0;
-        if !fn_8020df6c(slot + SLOT_BDADDR, quiet as u8) {
+        if !platform::in_frame(0x8020_DF6C, || fn_8020df6c(slot + SLOT_BDADDR, quiet as u8)) {
             platform::write_u8(slot + SLOT_ROLE_STATE, 0);
             let callback = platform::read_u32(G_ROLE_RESULT);
             if callback != 0 {
@@ -26554,13 +26563,13 @@ pub unsafe fn fn_80201320(role: u32, bd_addr: u32, tag: u32) {
         if peer != 0 {
             platform::write_u16(peer + SLOT_REMOTE_TIMEOUT, timeout);
             if platform::read_u8(peer + SLOT_CALLBACK_BYTE) == 0 {
-                fn_8020ea68(platform::read_u16(peer + SLOT_ID) as u32, timeout as u32);
+                platform::in_frame(0x8020_EA68, || fn_8020ea68(platform::read_u16(peer + SLOT_ID) as u32, timeout as u32));
             }
         }
     }
 
     if platform::read_u8(slot + SLOT_ROLE_STATE) == 3
-        && fn_8020d674(platform::read_u16(slot + SLOT_ID), 1)
+        && platform::in_frame(0x8020_D674, || fn_8020d674(platform::read_u16(slot + SLOT_ID), 1))
     {
         platform::write_u8(slot + SLOT_ROLE_STATE, 4);
     } else {
@@ -26650,7 +26659,7 @@ pub unsafe fn fn_8020182c(bd_addr: u32, marker: u32) -> u32 {
 
     platform::call3(TIMER_ARM, BTM_CMD_TIMER as u32, 9, 3);
     platform::write_u32(BTM_CB_2158, marker);
-    if !fn_8020ed2c(platform::read_u16(slot + SLOT_ID) as u32) {
+    if !platform::in_frame(0x8020_ED2C, || fn_8020ed2c(platform::read_u16(slot + SLOT_ID) as u32)) {
         platform::write_u32(BTM_CB_2158, 0);
         platform::call1(TIMER_CANCEL, BTM_CMD_TIMER as u32);
         return 3;
@@ -26723,7 +26732,7 @@ pub unsafe fn fn_80201968(bd_addr: u32, marker: u32) -> u32 {
 
     platform::call3(TIMER_ARM, BTM_LINK_QUALITY_TIMER as u32, 9, 3);
     platform::write_u32(BTM_LINK_QUALITY_CB, marker);
-    if !fn_8020ecb0(platform::read_u16(slot + SLOT_ID) as u32) {
+    if !platform::in_frame(0x8020_ECB0, || fn_8020ecb0(platform::read_u16(slot + SLOT_ID) as u32)) {
         platform::call1(TIMER_CANCEL, BTM_LINK_QUALITY_TIMER as u32);
         platform::write_u32(BTM_LINK_QUALITY_CB, 0);
         return 3;
@@ -26813,10 +26822,10 @@ pub unsafe fn fn_80201d94(flag: u32) {
                         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
                             platform::call3(LOG_2, 0x000D_0003, MSG_SET_PACKET_TYPE, mask);
                         }
-                        if fn_8020d568(
+                        if platform::in_frame(0x8020_D568, || fn_8020d568(
                             platform::read_u16(cursor + SLOT_ID),
                             mask as u16,
-                        ) {
+                        )) {
                             platform::write_u16(cursor + SLOT_LINK_POLICY, mask as u16);
                         }
                         platform::write_u16(cursor + SLOT_ZERO_04, 0);
@@ -26852,7 +26861,7 @@ pub unsafe fn fn_80201d94(flag: u32) {
                 if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
                     platform::call3(LOG_2, 0x000D_0003, MSG_SET_PACKET_TYPE, mask);
                 }
-                if fn_8020d568(platform::read_u16(cursor + SLOT_ID), mask as u16) {
+                if platform::in_frame(0x8020_D568, || fn_8020d568(platform::read_u16(cursor + SLOT_ID), mask as u16)) {
                     platform::write_u16(cursor + SLOT_LINK_POLICY, mask as u16);
                 }
             }
@@ -26922,7 +26931,7 @@ pub unsafe fn fn_80201fb4(
         platform::write_u32(record + BTM_DEV_LOAD, platform::read_u32(BTM_DEV_NEXT_ID));
         platform::write_u32(BTM_DEV_NEXT_ID, platform::read_u32(BTM_DEV_NEXT_ID) + 1);
     } else {
-        record = fn_80202288(bd_addr) as usize;
+        record = platform::in_frame(0x8020_2288, || fn_80202288(bd_addr)) as usize;
         if record == 0 {
             return 0;
         }
@@ -27043,7 +27052,7 @@ pub unsafe fn fn_80202288(bd_addr: u32) -> u32 {
     platform::write_u8(record + BTM_DEV_FLAGS, 0x80);
     platform::write_u8(record + 0x85, 0);
 
-    let inquiry = fn_80204b6c(bd_addr) as usize;
+    let inquiry = platform::in_frame(0x8020_4B6C, || fn_80204b6c(bd_addr)) as usize;
     if inquiry == 0 {
         platform::call3(MEMCPY, (record + 0x22) as u32, BTM_DEFAULT_COD_4332 as u32, 3);
     } else {
@@ -27053,7 +27062,7 @@ pub unsafe fn fn_80202288(bd_addr: u32) -> u32 {
     }
 
     platform::call3(MEMCPY, (record + BTM_DEV_BDADDR) as u32, bd_addr, 6);
-    let handle = fn_802011e8(bd_addr);
+    let handle = platform::in_frame(0x8020_11E8, || fn_802011e8(bd_addr));
     platform::write_u16(record + 0x18, handle);
     platform::write_u32(record + BTM_DEV_LOAD, platform::read_u32(BTM_DEV_NEXT_ID));
     platform::write_u32(BTM_DEV_NEXT_ID, platform::read_u32(BTM_DEV_NEXT_ID) + 1);
@@ -27129,9 +27138,10 @@ pub unsafe fn fn_802023a8(handle: u32) -> u32 {
 pub unsafe fn fn_80202680() {
     platform::call3(MEMCPY, BTM_LOCAL_COD as u32, BTM_DEFAULT_COD_SDA as u32, 3);
     platform::write_u16(BTM_PAGE_TIMEOUT, 0x1400);
-    platform::write_u8(BTM_INIT_BYTE_20FC, 1);
-    platform::write_u8(BTM_INIT_BYTE_2118, 2);
-    platform::write_u8(BTM_INIT_BYTE_2134, 4);
+    // observed: all three are `stw` (`0x802026E0..0x802026E8`).
+    platform::write_u32(BTM_INIT_BYTE_20FC, 1);
+    platform::write_u32(BTM_INIT_BYTE_2118, 2);
+    platform::write_u32(BTM_INIT_BYTE_2134, 4);
     platform::write_u16(G_PACKET_TYPE_MASK, 0xCC18);
     platform::write_u16(BTM_SCO_PACKET_TYPES, 0x003F);
     platform::write_u8(BTM_DEFAULT_BYTE_4335, 0xFF);
@@ -27139,7 +27149,7 @@ pub unsafe fn fn_80202680() {
     platform::write_u8(HCI_DRAIN_GATE, 0);
     platform::write_u8(BTM_STATE_RETRY, 5);
     platform::call3(TIMER_ARM, BTM_INIT_TIMER as u32, 1, 4);
-    fn_8020e0b0();
+    platform::in_frame(0x8020_E0B0, || fn_8020e0b0());
 }
 
 /// Bring-up retry timer callback.
@@ -27185,7 +27195,7 @@ pub unsafe fn fn_80202a20(event: u32) {
                 platform::write_u8(BTM_DEV_STATE, 0);
                 platform::write_u8(BTM_STATE_RETRY, 5);
                 platform::call3(TIMER_ARM, BTM_INIT_TIMER as u32, 1, 4);
-                fn_8020e0b0();
+                platform::in_frame(0x8020_E0B0, || fn_8020e0b0());
             } else {
                 platform::call3(TIMER_ARM, BTM_INIT_TIMER as u32, 1, 1);
                 let packet = platform::call1(HEAP_ALLOC, 2);
@@ -27200,7 +27210,7 @@ pub unsafe fn fn_80202a20(event: u32) {
                 platform::write_u8(BTM_DEV_STATE, 0);
                 platform::write_u8(BTM_STATE_RETRY, 5);
                 platform::call3(TIMER_ARM, BTM_INIT_TIMER as u32, 1, 4);
-                fn_8020e0b0();
+                platform::in_frame(0x8020_E0B0, || fn_8020e0b0());
             } else {
                 platform::write_u8(BTM_DEV_STATE, 2);
                 platform::write_u8(BTM_STATE_RETRY, 4);
@@ -27228,14 +27238,14 @@ pub unsafe fn fn_80202a20(event: u32) {
                 {
                     let packet = platform::call1(HEAP_ALLOC, 2);
                     if packet != 0 {
-                        fn_8020e60c(packet as usize, BTM_LOCAL_NAME);
+                        platform::in_frame(0x8020_E60C, || fn_8020e60c(packet as usize, BTM_LOCAL_NAME));
                     }
                 }
-                fn_80207818(
+                platform::in_frame(0x8020_7818, || fn_80207818(
                     platform::read_u8(BTM_PIN_TYPE) as u32,
                     (BTM_PIN_TYPE + 2) as u32,
                     platform::read_u8(BTM_PIN_TYPE + 1) as u32,
-                );
+                ));
             }
         } else if state < 4 {
             let retry = platform::read_u8(BTM_STATE_RETRY).wrapping_sub(1);
@@ -27244,11 +27254,11 @@ pub unsafe fn fn_80202a20(event: u32) {
                 platform::write_u8(BTM_DEV_STATE, 0);
                 platform::write_u8(BTM_STATE_RETRY, 5);
                 platform::call3(TIMER_ARM, BTM_INIT_TIMER as u32, 1, 4);
-                fn_8020e0b0();
+                platform::in_frame(0x8020_E0B0, || fn_8020e0b0());
             } else {
                 platform::call3(TIMER_ARM, BTM_INIT_TIMER as u32, 1, 1);
-                fn_8020eb6c();
-                fn_8020ec50();
+                platform::in_frame(0x8020_EB6C, || fn_8020eb6c());
+                platform::in_frame(0x8020_EC50, || fn_8020ec50());
                 // unknown: 0x80205F74 takes no printed argument in this export.
                 platform::call0(0x8020_5F74);
             }
@@ -27575,14 +27585,14 @@ pub unsafe fn fn_802058ec(
         platform::call3(MEMCPY, BTM_REMOTE_NAME as u32, bd_addr, 6);
         platform::call3(TIMER_ARM, BTM_REMOTE_TIMER as u32, 10, timeout);
         queued = if params == 0 {
-            fn_8020d700(bd_addr as usize, 1, 0, 0)
+            platform::in_frame(0x8020_D700, || fn_8020d700(bd_addr as usize, 1, 0, 0))
         } else {
-            fn_8020d700(
+            platform::in_frame(0x8020_D700, || fn_8020d700(
                 bd_addr as usize,
                 platform::read_u8(params as usize + 0x0B),
                 platform::read_u8(params as usize + 0x0D),
                 platform::read_u16(params as usize) | 0x8000,
-            )
+            ))
         };
     }
 
@@ -27654,7 +27664,7 @@ pub unsafe fn fn_802072f8(index: u32, params: u32) -> u32 {
                 mask as u32,
             );
         }
-        if !fn_8020d568(platform::read_u16(slot + 0x0A), (mask & 7) << 5) {
+        if !platform::in_frame(0x8020_D568, || fn_8020d568(platform::read_u16(slot + 0x0A), (mask & 7) << 5)) {
             return 3;
         }
     } else {
@@ -28311,18 +28321,18 @@ pub unsafe fn fn_8020c800(status_block: u32) {
         {
             let record = platform::read_u32(GAP_NAME_RECORD);
             platform::call3(MEMCPY, GAP_NAME_BDADDR as u32, record + 2, 6);
-            platform::write_u32(GAP_NAME_RESULT, 0);
+            platform::write_u16(GAP_NAME_RESULT, 0);
         } else {
             let record = platform::call1(0x8020_4CE4, platform::read_u32(GAP_NAME_RECORD));
             platform::write_u32(GAP_NAME_RECORD, record);
             if record == 0 {
-                platform::write_u32(GAP_NAME_RESULT, 0x102);
+                platform::write_u16(GAP_NAME_RESULT, 0x102);
             } else {
                 if platform::call2(0x8020_4A0C, record + 2, 0x8020_C800) == 1 {
                     return;
                 }
                 // observed: `switch (*param_1 & 0xff)` - status is zero here.
-                platform::write_u32(GAP_NAME_RESULT, 0);
+                platform::write_u16(GAP_NAME_RESULT, 0);
             }
         }
     } else {
@@ -28339,7 +28349,7 @@ pub unsafe fn fn_8020c800(status_block: u32) {
             8 => 0x115,
             _ => 0x114,
         };
-        platform::write_u32(GAP_NAME_RESULT, mapped);
+        platform::write_u16(GAP_NAME_RESULT, mapped as u16);
     }
 
     let callback = platform::read_u32(GAP_NAME_CALLBACK);
@@ -28396,21 +28406,21 @@ pub unsafe fn fn_8020ca18(event: u32) {
     }
 
     if status == 0 {
-        platform::write_u32(GAP_NAME_RESULT, 0x111);
+        platform::write_u16(GAP_NAME_RESULT, 0x111);
         // observed: `DAT_803d4370 = FUN_80204c2c();` - a no-argument call that
         // returns the first inquiry record.
         let fetch = crate::platform::guest_fn!(0x8020_4C2Cusize, fn() -> u32);
         let record = fetch();
         platform::write_u32(GAP_NAME_RECORD, record);
         if record == 0 {
-            platform::write_u32(GAP_NAME_RESULT, 0x102);
+            platform::write_u16(GAP_NAME_RESULT, 0x102);
         } else {
             if platform::call2(0x8020_4A0C, record + 2, 0x8020_C800) == 1 {
                 return;
             }
             // observed: the switch reads the zero status byte, so the result
             // becomes `0` on this path.
-            platform::write_u32(GAP_NAME_RESULT, 0);
+            platform::write_u16(GAP_NAME_RESULT, 0);
         }
     } else {
         let mapped = match status {
@@ -28423,7 +28433,7 @@ pub unsafe fn fn_8020ca18(event: u32) {
             8 => 0x115,
             _ => 0x114,
         };
-        platform::write_u32(GAP_NAME_RESULT, mapped);
+        platform::write_u16(GAP_NAME_RESULT, mapped as u16);
     }
 
     let callback = platform::read_u32(GAP_NAME_CALLBACK);
@@ -28642,10 +28652,10 @@ pub unsafe fn fn_80210830(_tag: u32, record: usize, status: u32) {
             0,
             0,
         );
-        fn_80212c64(
+        platform::in_frame(0x8021_2C64, || fn_80212c64(
             platform::read_u16(record + HID_REC_CTRL_CID) as u32,
             HID_L2CAP_CONFIG_BLOCK,
-        );
+        ));
     } else if status != 0 {
         platform::write_u16(record + HID_REC_MTU, 0x0F);
         if platform::read_u8(BTM_POOL_FLAG) > 3 {
@@ -28659,10 +28669,10 @@ pub unsafe fn fn_80210830(_tag: u32, record: usize, status: u32) {
             platform::write_u8(record + HID_REC_STATE, 5);
             if intr != 0 {
                 // observed: `FUN_80212dec();` - the tested id is the argument.
-                fn_80212dec(intr as u32);
+                platform::in_frame(0x8021_2DEC, || fn_80212dec(intr as u32));
             }
             if ctrl != 0 {
-                fn_80212dec(ctrl as u32);
+                platform::in_frame(0x8021_2DEC, || fn_80212dec(ctrl as u32));
             }
         }
         let _ = index;
@@ -28785,7 +28795,7 @@ pub unsafe fn fn_80210960(bd_addr: u32, cid: u32, psm: u32, setup: u32) {
             platform::write_u8(record + HID_REC_STATE, 3);
             platform::write_u16(record + HID_REC_INTR_CID, cid as u16);
             platform::call5(L2CAP_CONNECT_ACCEPT, bd_addr, setup, cid, 0, 0);
-            fn_80212c64(cid, HID_L2CAP_CONFIG_BLOCK);
+            platform::in_frame(0x8021_2C64, || fn_80212c64(cid, HID_L2CAP_CONFIG_BLOCK));
             if platform::read_u8(BTM_POOL_FLAG) > 3 {
                 platform::call4(LOG_2, 0x001E_0003, S_HID_INTR_SENT_CFM, psm, cid);
             }
@@ -28929,10 +28939,10 @@ pub unsafe fn fn_80210d04(_tag: u32, record: usize, status: u32) {
             } else {
                 platform::write_u8(record + HID_REC_STATE, 5);
                 if intr != 0 {
-                    fn_80212dec(intr as u32);
+                    platform::in_frame(0x8021_2DEC, || fn_80212dec(intr as u32));
                 }
                 if ctrl != 0 {
-                    fn_80212dec(ctrl as u32);
+                    platform::in_frame(0x8021_2DEC, || fn_80212dec(ctrl as u32));
                 }
             }
             let owner = platform::read_u32(HID_OWNER_CALLBACK) as usize;
@@ -28954,10 +28964,10 @@ pub unsafe fn fn_80210d04(_tag: u32, record: usize, status: u32) {
         } else {
             platform::write_u8(record + HID_REC_STATE, 5);
             if intr != 0 {
-                fn_80212dec(intr as u32);
+                platform::in_frame(0x8021_2DEC, || fn_80212dec(intr as u32));
             }
             if ctrl != 0 {
-                fn_80212dec(ctrl as u32);
+                platform::in_frame(0x8021_2DEC, || fn_80212dec(ctrl as u32));
             }
         }
     }
@@ -29066,10 +29076,10 @@ pub unsafe fn fn_80210f18(cid: u32, status: u32) {
         } else {
             platform::write_u8(record + HID_REC_STATE, 5);
             if intr != 0 {
-                fn_80212dec(intr as u32);
+                platform::in_frame(0x8021_2DEC, || fn_80212dec(intr as u32));
             }
             if ctrl != 0 {
-                fn_80212dec(ctrl as u32);
+                platform::in_frame(0x8021_2DEC, || fn_80212dec(ctrl as u32));
             }
         }
         // observed: `(*DAT_803d4b78)(bVar5, 1, param_2 | 0x100, 0)`.
@@ -29150,7 +29160,7 @@ pub unsafe fn fn_80211260(cid: u32, config: usize) {
     platform::write_u8(config + 2, 0);
     platform::write_u16(config, 0);
 
-    fn_80212d1c(cid, config);
+    platform::in_frame(0x8021_2D1C, || fn_80212d1c(cid, config));
 
     let flags = platform::read_u8(record + HID_REC_SUBSTATE);
     if platform::read_u16(record + HID_REC_CTRL_CID) as u32 == cid {
@@ -29261,10 +29271,10 @@ pub unsafe fn fn_80211508(cid: u32, config: usize) {
     } else {
         platform::write_u8(record + HID_REC_STATE, 5);
         if intr != 0 {
-            fn_80212dec(intr as u32);
+            platform::in_frame(0x8021_2DEC, || fn_80212dec(intr as u32));
         }
         if ctrl != 0 {
-            fn_80212dec(ctrl as u32);
+            platform::in_frame(0x8021_2DEC, || fn_80212dec(ctrl as u32));
         }
     }
     let owner = platform::read_u32(HID_OWNER_CALLBACK) as usize;
@@ -29590,10 +29600,10 @@ pub unsafe fn fn_80211f18(cid: u32, packet: u32) {
                 } else {
                     platform::write_u8(record + HID_REC_STATE, 5);
                     if intr != 0 {
-                        fn_80212dec(intr as u32);
+                        platform::in_frame(0x8021_2DEC, || fn_80212dec(intr as u32));
                     }
                     if ctrl != 0 {
-                        fn_80212dec(ctrl as u32);
+                        platform::in_frame(0x8021_2DEC, || fn_80212dec(ctrl as u32));
                     }
                 }
                 platform::call4(owner, index, 8, 0, 0);
@@ -29800,9 +29810,9 @@ pub unsafe fn fn_8021471c(bd_addr: u32) {
         return;
     }
 
-    let channel = fn_80216aac(bd_addr as usize);
+    let channel = platform::in_frame(0x8021_6AAC, || fn_80216aac(bd_addr as usize));
     if channel == 0 {
-        let created = fn_802168d8(bd_addr as usize);
+        let created = platform::in_frame(0x8021_68D8, || fn_802168d8(bd_addr as usize));
         if created == 0 {
             platform::call3(L2CAP_REJECT_CONNECTION, packet, bd_addr, 0x14);
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) != 0 {
@@ -29811,15 +29821,17 @@ pub unsafe fn fn_8021471c(bd_addr: u32) {
         } else {
             let ident = fn_80216bc4();
             platform::write_u8(created + 0x30, ident);
-            platform::call3(L2CAP_START_CONNECTION, packet, bd_addr, ident as u32);
+            // observed 0x802147C0: `bl 0x8020CFE8` (btsnd_hcic_accept_conn).
+            platform::call3(0x8020_CFE8, packet, bd_addr, ident as u32);
             platform::write_u32(created + L2CAP_CH_STATE, 3);
             platform::call3(TIMER_ARM, (created + L2CAP_CONN_TIMER) as u32, 2, 0x3C);
         }
     } else {
         let state = platform::read_u32(channel + L2CAP_CH_STATE);
         if state == 3 || state == 1 {
+            // observed 0x80214800: `bl 0x8020CFE8` (btsnd_hcic_accept_conn).
             platform::call3(
-                L2CAP_START_CONNECTION,
+                0x8020_CFE8,
                 packet,
                 bd_addr,
                 platform::read_u8(channel + L2CAP_CONN_MODE) as u32,
@@ -29873,7 +29885,7 @@ pub unsafe fn fn_80214870(result: u32, handle: u32, bd_addr: u32) -> u32 {
     platform::call3(MEMCPY, local.as_mut_ptr() as u32, bd_addr, 6);
     let address = local.as_mut_ptr() as u32;
 
-    let channel = fn_80216aac(address as usize);
+    let channel = platform::in_frame(0x8021_6AAC, || fn_80216aac(address as usize));
     if channel == 0 {
         let known = platform::call1(0x8020_92FC, result);
         if known == 0 && platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
@@ -29893,7 +29905,7 @@ pub unsafe fn fn_80214870(result: u32, handle: u32, bd_addr: u32) -> u32 {
             );
         }
         if result != 0 {
-            fn_80214b5c(platform::read_u16(channel + L2CAP_CH_HANDLE) as u32, result as u8);
+            platform::in_frame(0x8021_4B5C, || fn_80214b5c(platform::read_u16(channel + L2CAP_CH_HANDLE) as u32, result as u8));
         }
         return 0;
     }
@@ -29902,23 +29914,23 @@ pub unsafe fn fn_80214870(result: u32, handle: u32, bd_addr: u32) -> u32 {
     if result == 0 {
         platform::write_u32(channel + L2CAP_CH_STATE, 4);
 
-        let record = fn_80202460(bd_addr as usize);
+        let record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr as usize));
         if record == 0 {
-            fn_80200310(
+            platform::in_frame(0x8020_0310, || fn_80200310(
                 address,
                 0,
                 0,
                 handle,
                 platform::read_u8(channel + L2CAP_CONN_MODE),
-            );
+            ));
         } else {
-            fn_80200310(
+            platform::in_frame(0x8020_0310, || fn_80200310(
                 address,
                 (record + 0x22) as u32,
                 (record + 0x35) as u32,
                 handle,
                 platform::read_u8(channel + L2CAP_CONN_MODE),
-            );
+            ));
         }
 
         platform::call1(L2CAP_HOLD_POLL, 0);
@@ -29936,7 +29948,7 @@ pub unsafe fn fn_80214870(result: u32, handle: u32, bd_addr: u32) -> u32 {
                 platform::call3(TIMER_ARM, (channel + L2CAP_CONN_TIMER) as u32, 2, 0x3C);
             }
         } else {
-            fn_80217928(channel, 0, 0);
+            platform::in_frame(0x8021_7928, || fn_80217928(channel, 0, 0));
             platform::call3(TIMER_ARM, (channel + L2CAP_CONN_TIMER) as u32, 2, 0x1E);
         }
     } else if result == 9 && fn_802186b4() != 0 {
@@ -29949,7 +29961,7 @@ pub unsafe fn fn_80214870(result: u32, handle: u32, bd_addr: u32) -> u32 {
             platform::call3(L2CAP_CHANNEL_EVENT, packet as u32, 1, address);
             packet = next;
         }
-        fn_802169ac(channel);
+        platform::in_frame(0x8021_69AC, || fn_802169ac(channel));
     }
     1
 }
@@ -29987,12 +29999,12 @@ pub unsafe fn fn_80216d94(event: usize) {
     platform::write_u8(owner + L2CAP_CONN_IDENT, ident);
     platform::write_u8(event + 0x35, ident);
 
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(owner + L2CAP_CH_HANDLE) as u32,
         4,
         2,
         ident,
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_BUFFER_CONN_REQ);
@@ -30035,12 +30047,12 @@ pub unsafe fn fn_80216d94(event: usize) {
 /// # Confidence
 /// high - the eight literal stores and the submission call are exact.
 pub unsafe fn fn_80216f30(channel: usize, destination_cid: u32, ident: u32, status: u32) {
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(channel + L2CAP_CH_HANDLE) as u32,
         8,
         3,
         ident as u8,
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_BUFFER_CONN_REQ);
@@ -30090,12 +30102,12 @@ pub unsafe fn fn_80217928(channel: usize, data: usize, length: u32) {
     let ident = platform::read_u8(channel + L2CAP_CONN_IDENT).wrapping_add(1);
     platform::write_u8(channel + L2CAP_CONN_IDENT, ident);
 
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(channel + L2CAP_CH_HANDLE) as u32,
         length,
         8,
         ident,
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_BUFFER_ECHO);
@@ -30155,12 +30167,12 @@ pub unsafe fn fn_80217a98(channel: usize, ident_arg: u32, data: usize, length: u
         length = 0;
     }
 
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(channel + L2CAP_CH_HANDLE) as u32,
         length,
         9,
         ident_arg as u8,
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_BUFFER_CONN_REQ);
@@ -30206,12 +30218,12 @@ pub unsafe fn fn_80217a98(channel: usize, ident_arg: u32, data: usize, length: u
 /// # Confidence
 /// high - the four stores and the submission are literal.
 pub unsafe fn fn_80217c34(channel: usize, ident: u32, cid: u32) {
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(channel + L2CAP_CH_HANDLE) as u32,
         4,
         0x0B,
         ident as u8,
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_BUFFER_CONN_REQ);
@@ -30361,7 +30373,7 @@ pub unsafe fn fn_80218554(channel: usize) -> u32 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) != 0 {
             platform::call2(LOG_1, 0x0008_0000, S_L2CAP_NO_BUFFER_CONN_CFG);
         }
-        fn_802169ac(channel);
+        platform::in_frame(0x8021_69AC, || fn_802169ac(channel));
         return 0;
     }
 
@@ -30460,13 +30472,13 @@ pub unsafe fn fn_8021894c(dlc: u32) {
     while count != 0 {
         let owner = platform::read_u32(port + RF_PORT_DLC);
         if owner == 0 || owner == dlc {
-            fn_8021c8d8(dlc, 0);
+            platform::in_frame(0x8021_C8D8, || fn_8021c8d8(dlc, 0));
             return;
         }
         port += RF_PORT_STRIDE;
         count -= 1;
     }
-    fn_8021c8d8(dlc, 1);
+    platform::in_frame(0x8021_C8D8, || fn_8021c8d8(dlc, 1));
 }
 
 /// Closes one RFCOMM port and reports the state change.
@@ -30507,13 +30519,13 @@ pub unsafe fn fn_80219a54(port: usize, reason: u32) {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
             platform::call2(LOG_1, 0x0009_0003, S_RFC_PORT_CLOSED_OPENING);
         }
-        fn_8021e7fc(port);
+        platform::in_frame(0x8021_E7FC, || fn_8021e7fc(port));
         platform::write_u8(port + RF_DLC_EVENT_STATE, 0);
         if dlc != 0 {
             let dlc = dlc as usize;
             let lcid = platform::read_u8(port + RF_PORT_LCID) as usize;
             platform::write_u8(dlc + RF_PORT_INDEX_TABLE + lcid, 0);
-            fn_8021e854(dlc);
+            platform::in_frame(0x8021_E854, || fn_8021e854(dlc));
             platform::write_u32(port + RF_PORT_DLC, 0);
         }
         platform::write_u8(
@@ -30560,7 +30572,7 @@ pub unsafe fn fn_80219a54(port: usize, reason: u32) {
         platform::call2(close_cb as usize, reason, platform::read_u8(port) as u32);
     }
     platform::write_u8(port + RF_DLC_EVENT_STATE, 0);
-    fn_80219d64(port);
+    platform::in_frame(0x8021_9D64, || fn_80219d64(port));
 }
 
 /// Releases an RFCOMM port: drains both queues, clears the counters and frees
@@ -30621,9 +30633,9 @@ pub unsafe fn fn_80219d64(port: usize) {
             let dlc = dlc as usize;
             let lcid = platform::read_u8(port + RF_PORT_LCID) as usize;
             platform::write_u8(dlc + RF_PORT_INDEX_TABLE + lcid, 0);
-            fn_8021e854(dlc);
+            platform::in_frame(0x8021_E854, || fn_8021e854(dlc));
         }
-        fn_8021e7fc(port);
+        platform::in_frame(0x8021_E7FC, || fn_8021e7fc(port));
         platform::call3(MEMSET_WRAPPER, port as u32, 0, RF_PORT_STRIDE as u32);
     }
 }
@@ -30792,15 +30804,15 @@ pub unsafe fn fn_8021b554(mux: usize, config: usize) {
                 platform::write_u8(mux + RF_DLC_STATE, 4);
             } else {
                 platform::write_u8(mux + RF_DLC_STATE, 3);
-                fn_8021ce04(mux, 0);
+                platform::in_frame(0x8021_CE04, || fn_8021ce04(mux, 0));
             }
         }
     } else {
         if platform::read_u8(mux + RF_DLC_CHANNEL_FLAG) != 0 {
             platform::call1(RFCOMM_START_CFM, mux as u32);
-            fn_80212dec(platform::read_u16(mux + RF_DLC_EVENT_STATE) as u32);
+            platform::in_frame(0x8021_2DEC, || fn_80212dec(platform::read_u16(mux + RF_DLC_EVENT_STATE) as u32));
         }
-        fn_8021e628(mux);
+        platform::in_frame(0x8021_E628, || fn_8021e628(mux));
     }
 }
 
@@ -30851,7 +30863,7 @@ pub unsafe fn fn_8021b648(mux: usize, config: usize) {
     platform::write_u8(config + 6, 0);
     platform::write_u16(config, 0);
 
-    fn_80212d1c(platform::read_u16(mux + RF_DLC_EVENT_STATE) as u32, config);
+    platform::in_frame(0x8021_2D1C, || fn_80212d1c(platform::read_u16(mux + RF_DLC_EVENT_STATE) as u32, config));
 
     platform::write_u8(mux + RF_PORT_CONFIG_B, 1);
     if platform::read_u8(mux + RF_DLC_STATE) == 2
@@ -30861,7 +30873,7 @@ pub unsafe fn fn_8021b648(mux: usize, config: usize) {
             platform::write_u8(mux + RF_DLC_STATE, 4);
         } else {
             platform::write_u8(mux + RF_DLC_STATE, 3);
-            fn_8021ce04(mux, 0);
+            platform::in_frame(0x8021_CE04, || fn_8021ce04(mux, 0));
         }
     }
 }
@@ -31753,20 +31765,20 @@ pub unsafe fn fn_80226740(name: usize, tag: u8, at_46: u8, at_47: u8, at_48: u8)
                 platform::write_u8(block + 0x46, at_46);
                 platform::write_u8(block + 0x47, at_47);
                 platform::write_u8(block + 0x48, at_48);
-                status = fn_80225640(
+                status = platform::in_frame(0x8022_5640, || fn_80225640(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     3,
                     block as u32,
                     0x4C,
                     0,
                     0,
-                );
+                ));
             }
         }
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -31836,7 +31848,7 @@ pub unsafe fn fn_80226840(
                 platform::write_u8(block + 0x46, at_46);
                 platform::write_u8(block + 0x47, at_47);
                 platform::write_u8(block + 0x48, at_48);
-                status = fn_80225500(
+                status = platform::in_frame(0x8022_5500, || fn_80225500(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     3,
                     block as u32,
@@ -31845,7 +31857,7 @@ pub unsafe fn fn_80226840(
                     0,
                     IPC_DONE_802265C0,
                     block as u32,
-                );
+                ));
             }
         }
     }
@@ -31929,13 +31941,13 @@ pub unsafe fn fn_80226940(name: usize, buffer: u32, count: usize) -> i32 {
                     (2u32, 2u32)
                 };
 
-                status = fn_802259a0(
+                status = platform::in_frame(0x8022_59A0, || fn_802259a0(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     4,
                     entry_count,
                     extra,
                     block as u32,
-                );
+                ));
                 if status == 0 {
                     platform::write_u32(count, platform::read_u32(aligned + 0x40));
                 }
@@ -31944,7 +31956,7 @@ pub unsafe fn fn_80226940(name: usize, buffer: u32, count: usize) -> i32 {
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -32029,7 +32041,7 @@ pub unsafe fn fn_80226aa0(
 
                 // observed: the path that skips the guard jumps straight here
                 // with `uVar5` still holding `0xFFFFFF9B`.
-                status = fn_802258b0(
+                status = platform::in_frame(0x8022_58B0, || fn_802258b0(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     4,
                     entry_count,
@@ -32037,7 +32049,7 @@ pub unsafe fn fn_80226aa0(
                     block as u32,
                     IPC_DONE_802265C0,
                     block as u32,
-                );
+                ));
             }
         }
     }
@@ -32116,14 +32128,14 @@ pub unsafe fn fn_80226bf0(
             } else {
                 platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
                 let tail = (block + 0x5F) & !0x1F;
-                status = fn_80225640(
+                status = platform::in_frame(0x8022_5640, || fn_80225640(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     6,
                     block as u32,
                     0x40,
                     tail as u32,
                     0x4C,
-                );
+                ));
                 if status == 0 {
                     platform::write_u32(out_word, platform::read_u32(tail));
                     platform::write_u16(out_half, platform::read_u16(tail + 4));
@@ -32137,7 +32149,7 @@ pub unsafe fn fn_80226bf0(
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -32215,7 +32227,7 @@ pub unsafe fn fn_80226d50(
                 platform::write_u32(block + 0x104, context);
                 platform::write_u32(block + 0x108, 3);
                 platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
-                status = fn_80225500(
+                status = platform::in_frame(0x8022_5500, || fn_80225500(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     6,
                     block as u32,
@@ -32224,7 +32236,7 @@ pub unsafe fn fn_80226d50(
                     0x4C,
                     IPC_DONE_802265C0,
                     block as u32,
-                );
+                ));
             }
         }
     }
@@ -32274,20 +32286,20 @@ pub unsafe fn fn_80226e90(name: usize) -> i32 {
                 status = -0x16;
             } else {
                 platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
-                status = fn_80225640(
+                status = platform::in_frame(0x8022_5640, || fn_80225640(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     7,
                     block as u32,
                     0x40,
                     0,
                     0,
-                );
+                ));
             }
         }
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -32344,7 +32356,7 @@ pub unsafe fn fn_80226f70(name: usize, value: u32, context: u32) -> i32 {
                 platform::write_u32(block + 0x100, value);
                 platform::write_u32(block + 0x104, context);
                 platform::write_u32(block + 0x108, 0);
-                status = fn_80225500(
+                status = platform::in_frame(0x8022_5500, || fn_80225500(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     7,
                     block as u32,
@@ -32353,7 +32365,7 @@ pub unsafe fn fn_80226f70(name: usize, value: u32, context: u32) -> i32 {
                     0,
                     IPC_DONE_802265C0,
                     block as u32,
-                );
+                ));
             }
         }
     }
@@ -32417,20 +32429,20 @@ pub unsafe fn fn_80227040(first: usize, second: usize) -> i32 {
                     second as u32,
                     (second_len + 1) as u32,
                 );
-                status = fn_80225640(
+                status = platform::in_frame(0x8022_5640, || fn_80225640(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     8,
                     block as u32,
                     0x80,
                     0,
                     0,
-                );
+                ));
             }
         }
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -32491,7 +32503,7 @@ pub unsafe fn fn_80227150(
                     second as u32,
                     (second_len + 1) as u32,
                 );
-                status = fn_80225500(
+                status = platform::in_frame(0x8022_5500, || fn_80225500(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     8,
                     block as u32,
@@ -32500,7 +32512,7 @@ pub unsafe fn fn_80227150(
                     0,
                     IPC_DONE_802265C0,
                     block as u32,
-                );
+                ));
             }
         }
     }
@@ -32563,13 +32575,13 @@ pub unsafe fn fn_80227260(name: usize, out0: usize, out1: usize) -> i32 {
                 platform::write_u32(block + 0x10, (aligned + 0x60) as u32);
                 platform::write_u32(block + 0x14, 4);
 
-                status = fn_802259a0(
+                status = platform::in_frame(0x8022_59A0, || fn_802259a0(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     0x0C,
                     1,
                     2,
                     block as u32,
-                );
+                ));
                 if status == 0 {
                     platform::write_u32(out0, platform::read_u32(aligned + 0x40));
                     platform::write_u32(out1, platform::read_u32(aligned + 0x60));
@@ -32579,7 +32591,7 @@ pub unsafe fn fn_80227260(name: usize, out0: usize, out1: usize) -> i32 {
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -32632,20 +32644,20 @@ pub unsafe fn fn_802273a0(name: usize, tag: u8, at_46: u8, at_47: u8, at_48: u8)
                 platform::write_u8(block + 0x46, at_46);
                 platform::write_u8(block + 0x47, at_47);
                 platform::write_u8(block + 0x48, at_48);
-                status = fn_80225640(
+                status = platform::in_frame(0x8022_5640, || fn_80225640(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     9,
                     block as u32,
                     0x4C,
                     0,
                     0,
-                );
+                ));
             }
         }
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -32707,7 +32719,7 @@ pub unsafe fn fn_802274a0(
                 platform::write_u8(block + 0x46, at_46);
                 platform::write_u8(block + 0x47, at_47);
                 platform::write_u8(block + 0x48, at_48);
-                status = fn_80225500(
+                status = platform::in_frame(0x8022_5500, || fn_80225500(
                     platform::read_u32(SDA_IPC_RESOURCE),
                     9,
                     block as u32,
@@ -32716,7 +32728,7 @@ pub unsafe fn fn_802274a0(
                     0,
                     IPC_DONE_802265C0,
                     block as u32,
-                );
+                ));
             }
         }
     }
@@ -32769,13 +32781,13 @@ pub unsafe fn fn_802275a0(name: usize, context: u32) -> i32 {
                 status = -0x16;
             } else {
                 platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
-                status = fn_80224c70(block, context);
+                status = platform::in_frame(0x8022_4C70, || fn_80224c70(block, context));
             }
         }
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -32830,7 +32842,7 @@ pub unsafe fn fn_80227670(
                 platform::write_u32(block + 0x104, callback_context);
                 platform::write_u32(block + 0x108, 0);
                 platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
-                status = fn_80224b50(block, context, IPC_DONE_802265C0, block as u32);
+                status = platform::in_frame(0x8022_4B50, || fn_80224b50(block, context, IPC_DONE_802265C0, block as u32));
             }
         }
     }
@@ -32875,7 +32887,7 @@ pub unsafe fn fn_80227730(resource: u32, dst: usize) -> i32 {
         if block == 0 {
             status = -0x16;
         } else {
-            status = fn_80225640(resource, 0x0B, 0, 0, block as u32, 8);
+            status = platform::in_frame(0x8022_5640, || fn_80225640(resource, 0x0B, 0, 0, block as u32, 8));
             if status == 0 {
                 platform::call3(MEMCPY, dst as u32, block as u32, 8);
             }
@@ -32883,7 +32895,7 @@ pub unsafe fn fn_80227730(resource: u32, dst: usize) -> i32 {
     }
 
     if block != 0 {
-        fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32);
+        platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_BLOCK_HEAP), block as u32));
     }
     status
 }
@@ -33096,7 +33108,7 @@ pub unsafe fn fn_8020885c(bd_addr: usize, cod: usize) {
     let accepted = if platform::read_u8(BTM_SEC_NEED_AUTH) == 0 {
         true
     } else {
-        let record = fn_80202460(bd_addr) as usize;
+        let record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
         record != 0 && platform::read_u8(record + BTM_DEV_FLAGS) & 0x10 != 0
     };
 
@@ -33108,7 +33120,7 @@ pub unsafe fn fn_8020885c(bd_addr: usize, cod: usize) {
             // observed: the two copies run before the originate call.
             platform::call3(MEMCPY, BTM_SEC_CONNECT_ADDR as u32, bd_addr as u32, 6);
             platform::call3(MEMCPY, BTM_DEFAULT_COD_4332 as u32, cod as u32, 3);
-            fn_8021471c(bd_addr as u32);
+            platform::in_frame(0x8021_471C, || fn_8021471c(bd_addr as u32));
         } else {
             let packet = platform::call1(HEAP_ALLOC, 2) as usize;
             if packet != 0 {
@@ -33176,7 +33188,7 @@ pub unsafe fn fn_80208a98(bd_addr: usize, name: usize, status: u8) {
             cursor += BTM_DEV_STRIDE;
         }
     } else {
-        record = fn_80202460(bd_addr) as usize;
+        record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
     }
 
     if platform::read_u8(BTM_SEC_LOG_LEVEL) > 3 {
@@ -33291,7 +33303,7 @@ pub unsafe fn fn_80208a98(bd_addr: usize, name: usize, status: u8) {
             record + BTM_DEV_SEC_FLAGS,
             platform::read_u8(record + BTM_DEV_SEC_FLAGS) & 0xAF,
         );
-        fn_8020ced4(platform::read_u16(record + BTM_DEV_HANDLE), 0x13);
+        platform::in_frame(0x8020_CED4, || fn_8020ced4(platform::read_u16(record + BTM_DEV_HANDLE), 0x13));
     }
 }
 
@@ -33325,7 +33337,7 @@ pub unsafe fn fn_80208a98(bd_addr: usize, name: usize, status: u8) {
 /// `FUN_80202460()` call and the callback's argument order is taken from
 /// `80208a98_FUN_80208a98.c`, which uses the same block.
 pub unsafe fn fn_802089e4(bd_addr: usize) {
-    let record = fn_80202460(bd_addr) as usize;
+    let record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
     if record == 0 {
         return;
     }
@@ -33401,7 +33413,7 @@ pub unsafe fn fn_80208d80(handle: u32, status: u32) {
     if platform::read_u8(BTM_SEC_RESTORE_AUTH) != 0 {
         platform::write_u8(BTM_SEC_RESTORE_AUTH, 0);
         // observed: `countLeadingZeros(mode - 3) >> 5` is 1 only when mode == 3.
-        let enable = if platform::read_u32(BTM_SEC_MODE_803D34F0) == 3 {
+        let enable = if platform::read_u8(BTM_SEC_MODE_803D34F0) == 3 {
             1u8
         } else {
             0u8
@@ -33409,12 +33421,12 @@ pub unsafe fn fn_80208d80(handle: u32, status: u32) {
         if platform::read_u8(BTM_SEC_LOG_LEVEL) > 4 {
             platform::call3(LOG_2, 0x000D_0004, S_BTM_SEC_RESTORE_AUTH, enable as u32);
         }
-        fn_8020e83c(enable);
+        platform::in_frame(0x8020_E83C, || fn_8020e83c(enable));
     }
 
     if platform::read_u8(BTM_SEC_RESTORE_SNIFF) != 0 {
         platform::write_u8(BTM_SEC_RESTORE_SNIFF, 0);
-        fn_8020e2c8(platform::read_u8(BTM_SEC_UNIT_MODE));
+        platform::in_frame(0x8020_E2C8, || fn_8020e2c8(platform::read_u8(BTM_SEC_UNIT_MODE)));
     }
 
     let mut queued = platform::read_u8(BTM_SEC_QUEUED_HANDLE);
@@ -33434,7 +33446,7 @@ pub unsafe fn fn_80208d80(handle: u32, status: u32) {
                 let previous = platform::read_u8(other + BTM_SEC_STATE);
                 if previous != 5 {
                     platform::write_u8(other + BTM_SEC_STATE, 5);
-                    if !fn_8020ced4(handle as u16, queued) {
+                    if !platform::in_frame(0x8020_CED4, || fn_8020ced4(handle as u16, queued)) {
                         platform::write_u8(other + BTM_SEC_STATE, previous);
                     }
                 }
@@ -33494,14 +33506,14 @@ pub unsafe fn fn_80208d80(handle: u32, status: u32) {
                     );
                     platform::write_u32(record + 4, 0);
                 }
-                fn_8020ced4(platform::read_u16(record + BTM_DEV_HANDLE), 5);
+                platform::in_frame(0x8020_CED4, || fn_8020ced4(platform::read_u16(record + BTM_DEV_HANDLE), 5));
             }
         } else {
             platform::write_u8(
                 record + BTM_DEV_SEC_FLAGS,
                 platform::read_u8(record + BTM_DEV_SEC_FLAGS) & 0xAF,
             );
-            fn_8020ced4(platform::read_u16(record + BTM_DEV_HANDLE), 0x13);
+            platform::in_frame(0x8020_CED4, || fn_8020ced4(platform::read_u16(record + BTM_DEV_HANDLE), 0x13));
         }
     } else {
         let callback = platform::read_u32(BTM_SEC_COMPLETE_CB);
@@ -33665,7 +33677,7 @@ pub unsafe fn fn_802092fc(handle: u32) -> u32 {
 /// are recovered from their uses (`bd_addr` feeds [`fn_80202288`], the other is
 /// stored as the `u16` handle).
 pub unsafe fn fn_8020933c(handle: u32, bd_addr: usize, status: u32, authenticated: u32) {
-    let mut record = fn_80202460(bd_addr) as usize;
+    let mut record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
     let mut result = status;
 
     if platform::read_u8(BTM_SEC_LOG_LEVEL) > 3 {
@@ -33683,7 +33695,7 @@ pub unsafe fn fn_8020933c(handle: u32, bd_addr: usize, status: u32, authenticate
         if result != 0 {
             return;
         }
-        record = fn_80202288(bd_addr as u32) as usize;
+        record = platform::in_frame(0x8020_2288, || fn_80202288(bd_addr as u32)) as usize;
         if record == 0 {
             return;
         }
@@ -33702,7 +33714,7 @@ pub unsafe fn fn_8020933c(handle: u32, bd_addr: usize, status: u32, authenticate
     if platform::read_u8(record + BTM_DEV_SEC_FLAGS) & 0x40 != 0 {
         if platform::read_u8(BTM_SEC_RESTORE_AUTH) != 0 {
             platform::write_u8(BTM_SEC_RESTORE_AUTH, 0);
-            let enable = if platform::read_u32(BTM_SEC_MODE_803D34F0) == 3 {
+            let enable = if platform::read_u8(BTM_SEC_MODE_803D34F0) == 3 {
                 1u8
             } else {
                 0u8
@@ -33710,11 +33722,11 @@ pub unsafe fn fn_8020933c(handle: u32, bd_addr: usize, status: u32, authenticate
             if platform::read_u8(BTM_SEC_LOG_LEVEL) > 4 {
                 platform::call3(LOG_2, 0x000D_0004, S_BTM_SEC_RESTORE_AUTH, enable as u32);
             }
-            fn_8020e83c(enable);
+            platform::in_frame(0x8020_E83C, || fn_8020e83c(enable));
         }
         if platform::read_u8(BTM_SEC_RESTORE_SNIFF) != 0 {
             platform::write_u8(BTM_SEC_RESTORE_SNIFF, 0);
-            fn_8020e2c8(platform::read_u8(BTM_SEC_UNIT_MODE));
+            platform::in_frame(0x8020_E2C8, || fn_8020e2c8(platform::read_u8(BTM_SEC_UNIT_MODE)));
         }
     }
 
@@ -33733,7 +33745,7 @@ pub unsafe fn fn_8020933c(handle: u32, bd_addr: usize, status: u32, authenticate
                     platform::read_u8(record + BTM_DEV_FLAGS) | 6,
                 );
             }
-            if platform::read_u32(BTM_SEC_MODE_803D34F0) == 3 {
+            if platform::read_u8(BTM_SEC_MODE_803D34F0) == 3 {
                 platform::write_u8(
                     record + BTM_DEV_FLAGS,
                     platform::read_u8(record + BTM_DEV_FLAGS) | 2,
@@ -33800,7 +33812,7 @@ pub unsafe fn fn_8020933c(handle: u32, bd_addr: usize, status: u32, authenticate
                 record + BTM_DEV_SEC_FLAGS,
                 platform::read_u8(record + BTM_DEV_SEC_FLAGS) & 0xAF,
             );
-            fn_8020ced4(handle as u16, 0x13);
+            platform::in_frame(0x8020_CED4, || fn_8020ced4(handle as u16, 0x13));
         }
     } else if matches!(
         result,
@@ -33900,7 +33912,7 @@ pub unsafe fn fn_802097bc(handle: u32, value: u32) -> u32 {
         return 1;
     }
     platform::write_u8(record + BTM_SEC_STATE, 5);
-    if fn_8020ced4(handle as u16, value as u8) {
+    if platform::in_frame(0x8020_CED4, || fn_8020ced4(handle as u16, value as u8)) {
         1
     } else {
         platform::write_u8(record + BTM_SEC_STATE, previous);
@@ -34025,9 +34037,9 @@ pub unsafe fn fn_80209878(handle: u32, status: u32) {
 /// split from their uses (the address feeds [`fn_80202288`], the other is the
 /// sixteen-byte key).
 pub unsafe fn fn_802099b4(bd_addr: usize, link_key: usize, key_type: u32) {
-    let mut record = fn_80202460(bd_addr) as usize;
+    let mut record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
     if record == 0 {
-        record = fn_80202288(bd_addr as u32) as usize;
+        record = platform::in_frame(0x8020_2288, || fn_80202288(bd_addr as u32)) as usize;
         if record == 0 {
             return;
         }
@@ -34130,7 +34142,7 @@ pub unsafe fn fn_802099b4(bd_addr: usize, link_key: usize, key_type: u32) {
 /// parameterless `FUN_80202460()` call and one callback result is read from a
 /// stack buffer the export leaves uninitialised.
 pub unsafe fn fn_80209b60(bd_addr: usize) {
-    let mut record = fn_80202460(bd_addr) as usize;
+    let mut record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
 
     if platform::read_u8(BTM_SEC_LOG_LEVEL) > 3 {
         call8(
@@ -34147,11 +34159,11 @@ pub unsafe fn fn_80209b60(bd_addr: usize) {
     }
 
     if record != 0 && platform::read_u8(record + BTM_DEV_FLAGS) & 0x10 != 0 {
-        fn_8020d0a4(bd_addr, record + BTM_DEV_LINK_KEY);
+        platform::in_frame(0x8020_D0A4, || fn_8020d0a4(bd_addr, record + BTM_DEV_LINK_KEY));
         return;
     }
     if record == 0 {
-        record = fn_80202288(bd_addr as u32) as usize;
+        record = platform::in_frame(0x8020_2288, || fn_80202288(bd_addr as u32)) as usize;
     }
 
     if platform::read_u8(record + BTM_DEV_SEC_FLAGS) & 0x40 == 0 {
@@ -34167,7 +34179,7 @@ pub unsafe fn fn_80209b60(bd_addr: usize) {
                     scratch.as_mut_ptr() as u32,
                 ) & 0xFF;
                 if found == 0 {
-                    fn_8020d0a4(bd_addr, scratch.as_ptr() as usize);
+                    platform::in_frame(0x8020_D0A4, || fn_8020d0a4(bd_addr, scratch.as_ptr() as usize));
                     return;
                 }
             } else {
@@ -34177,14 +34189,14 @@ pub unsafe fn fn_80209b60(bd_addr: usize) {
                     (record + BTM_DEV_LINK_KEY) as u32,
                 ) & 0xFF;
                 if found == 0 {
-                    fn_8020d0a4(bd_addr, record + BTM_DEV_LINK_KEY);
+                    platform::in_frame(0x8020_D0A4, || fn_8020d0a4(bd_addr, record + BTM_DEV_LINK_KEY));
                     return;
                 }
             }
         }
     }
 
-    fn_8020d244(bd_addr as u32);
+    platform::in_frame(0x8020_D244, || fn_8020d244(bd_addr as u32));
 }
 
 /// Handles the PIN-code request timeout.
@@ -34217,7 +34229,7 @@ pub unsafe fn fn_80209c90() {
     }
     platform::write_u32(BTM_SEC_TIMER_ACTIVE, 0);
     platform::call3(MEMSET_WRAPPER, BTM_SEC_KEY_803D34CC as u32, 0xFF, 6);
-    fn_8020d4c8(BTM_SEC_CONNECT_ADDR);
+    platform::in_frame(0x8020_D4C8, || fn_8020d4c8(BTM_SEC_CONNECT_ADDR));
 }
 
 /// Handles a PIN-code request from the controller.
@@ -34271,7 +34283,7 @@ pub unsafe fn fn_80209d04(bd_addr: usize) {
     if platform::read_u8(BTM_SEC_PAIRING_OFF) == 0
         && platform::read_u8(BTM_SEC_UNIT_MODE) == 1
     {
-        let record = fn_80202460(bd_addr) as usize;
+        let record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
         let mut free_index = 0u32;
         if record == 0 {
             // observed: the export unrolls sixteen tests; the count is the
@@ -34290,20 +34302,20 @@ pub unsafe fn fn_80209d04(bd_addr: usize) {
             }
         }
         if free_index < BTM_DEV_COUNT {
-            fn_8020d2e4(
+            platform::in_frame(0x8020_D2E4, || fn_8020d2e4(
                 bd_addr,
                 platform::read_u8(BTM_SEC_DEFAULT_PIN_LEN) as i32,
                 BTM_SEC_DEFAULT_PIN,
-            );
+            ));
         } else {
-            fn_8020d4c8(bd_addr);
+            platform::in_frame(0x8020_D4C8, || fn_8020d4c8(bd_addr));
         }
         return;
     }
 
-    let mut record = fn_80202460(bd_addr) as usize;
+    let mut record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
     if record == 0 {
-        record = fn_80202288(bd_addr as u32) as usize;
+        record = platform::in_frame(0x8020_2288, || fn_80202288(bd_addr as u32)) as usize;
     }
     platform::call3(MEMCPY, BTM_SEC_KEY_803D34CC as u32, bd_addr as u32, 6);
 
@@ -34368,10 +34380,10 @@ pub unsafe fn fn_80209d04(bd_addr: usize) {
             if platform::read_u8(BTM_SEC_LOG_LEVEL) > 3 {
                 platform::call2(LOG_1, 0x000D_0003, S_BTM_SEC_PIN_BONDING);
             }
-            fn_8020d2e4(bd_addr, platform::read_u8(BTM_SEC_PIN_LEN) as i32, BTM_SEC_PIN);
+            platform::in_frame(0x8020_D2E4, || fn_8020d2e4(bd_addr, platform::read_u8(BTM_SEC_PIN_LEN) as i32, BTM_SEC_PIN));
             if platform::read_u8(BTM_SEC_RESTORE_AUTH) != 0 {
                 platform::write_u8(BTM_SEC_RESTORE_AUTH, 0);
-                let enable = if platform::read_u32(BTM_SEC_MODE_803D34F0) == 3 {
+                let enable = if platform::read_u8(BTM_SEC_MODE_803D34F0) == 3 {
                     1u8
                 } else {
                     0u8
@@ -34379,7 +34391,7 @@ pub unsafe fn fn_80209d04(bd_addr: usize) {
                 if platform::read_u8(BTM_SEC_LOG_LEVEL) > 4 {
                     platform::call3(LOG_2, 0x000D_0004, S_BTM_SEC_PIN_RESTORE, enable as u32);
                 }
-                fn_8020e83c(enable);
+                platform::in_frame(0x8020_E83C, || fn_8020e83c(enable));
             }
         }
     }
@@ -34395,7 +34407,7 @@ pub unsafe fn fn_80209d04(bd_addr: usize) {
                 record as u32,
             );
         }
-        fn_8020d4c8(bd_addr);
+        platform::in_frame(0x8020_D4C8, || fn_8020d4c8(bd_addr));
     }
 }
 
@@ -34430,7 +34442,7 @@ pub unsafe fn fn_8020a060(handle: u32, value: u16) {
         return;
     }
     platform::write_u16(record + 0x1A, value | 0x8000);
-    let inquiry = fn_80204b6c((record + BTM_DEV_BDADDR) as u32) as usize;
+    let inquiry = platform::in_frame(0x8020_4B6C, || fn_80204b6c((record + BTM_DEV_BDADDR) as u32)) as usize;
     if inquiry != 0 {
         platform::write_u16(inquiry, value | 0x8000);
     }
@@ -34471,7 +34483,7 @@ pub unsafe fn fn_8020a490(record: usize) -> u32 {
     {
         let previous = platform::read_u8(record + BTM_SEC_STATE);
         platform::write_u8(record + BTM_SEC_STATE, 3);
-        let started = fn_802058ec((record + BTM_DEV_BDADDR) as u32, 0, 2, 0x1E, 0);
+        let started = platform::in_frame(0x8020_58EC, || fn_802058ec((record + BTM_DEV_BDADDR) as u32, 0, 2, 0x1E, 0));
         if started != 1 {
             platform::write_u8(record + BTM_SEC_STATE, previous);
         }
@@ -34588,7 +34600,7 @@ pub unsafe fn fn_8020a5ac() {
 /// medium - the addend and the null test are literal; the address argument is
 /// recovered from the parameterless `FUN_80202460()` call.
 pub unsafe fn fn_8020a68c(bd_addr: usize) -> usize {
-    let record = fn_80202460(bd_addr) as usize;
+    let record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr)) as usize;
     if record == 0 {
         0
     } else {
@@ -34655,7 +34667,7 @@ pub unsafe fn fn_8020cd34(
     platform::write_u8(packet + HCI_PARAMS + 7, inquiry_length);
     platform::write_u8(packet + HCI_PARAMS + 8, num_responses);
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     true
 }
 
@@ -34725,7 +34737,7 @@ pub unsafe fn fn_8020cdf4(
     platform::write_u8(packet + HCI_PARAMS + 11, (clock_offset >> 8) as u8);
     platform::write_u8(packet + HCI_PARAMS + 12, allow_role_switch);
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     true
 }
 
@@ -34780,7 +34792,7 @@ pub unsafe fn fn_8020d0a4(bd_addr: usize, link_key: usize) {
         index += 1;
     }
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
 }
 
 /// Builds and queues HCI `0x040D` (PIN code request reply).
@@ -34850,7 +34862,7 @@ pub unsafe fn fn_8020d2e4(bd_addr: usize, pin_len: i32, pin: usize) -> u32 {
         copied += 1;
     }
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     1
 }
 
@@ -34919,7 +34931,7 @@ pub unsafe fn fn_8020d9ec(
     platform::write_u8(packet + HCI_PARAMS + 15, packet_type as u8);
     platform::write_u8(packet + HCI_PARAMS + 16, (packet_type >> 8) as u8);
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     true
 }
 
@@ -34994,7 +35006,7 @@ pub unsafe fn fn_8020dae8(
     platform::write_u8(buf + HCI_PARAMS + 19, packet_type as u8);
     platform::write_u8(buf + HCI_PARAMS + 20, (packet_type >> 8) as u8);
 
-    fn_8020ac78(buf as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(buf as u32));
 }
 
 /// Builds and queues HCI `0x0803` (ten parameter bytes).
@@ -35057,7 +35069,7 @@ pub unsafe fn fn_8020dce4(
     platform::write_u8(packet + HCI_PARAMS + 8, fifth as u8);
     platform::write_u8(packet + HCI_PARAMS + 9, (fifth >> 8) as u8);
 
-    fn_8020ac78(packet as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(packet as u32));
     true
 }
 
@@ -35127,7 +35139,7 @@ pub unsafe fn fn_8020e39c(buf: usize, count: u32, bd_addr: usize, link_key: usiz
         remaining -= 1;
     }
 
-    fn_8020ac78(buf as u32);
+    platform::in_frame(0x8020_AC78, || fn_8020ac78(buf as u32));
 }
 
 // ===========================================================================
@@ -35317,7 +35329,7 @@ pub unsafe fn fn_802187ec(chan: usize, result: i32) {
 
                 // observed: the retry timer belongs to the channel block, so the
                 // channel pointer, not the port, is passed here.
-                fn_8021e628(chan);
+                platform::in_frame(0x8021_E628, || fn_8021e628(chan));
                 platform::write_u32(port + RF_PORT_DLC, 0);
 
                 let event = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
@@ -35338,7 +35350,7 @@ pub unsafe fn fn_802187ec(chan: usize, result: i32) {
     }
 
     if unmatched {
-        fn_8021e854(chan);
+        platform::in_frame(0x8021_E854, || fn_8021e854(chan));
     }
 }
 
@@ -35392,7 +35404,7 @@ pub unsafe fn fn_802189e8(chan: usize, index: u32, mtu: u32, flow_mask: u8, cred
         port = fn_80219e94(index);
         if port == 0 {
             platform::call3(RFCOMM_DLC_EMPTY_8021CF64, chan as u32, index, 0);
-            fn_8021e854(chan);
+            platform::in_frame(0x8021_E854, || fn_8021e854(chan));
             if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
                 platform::call2(LOG_1, 0x0009_0003, S_RFCOMM_PAR_NEG_NO_PORT);
             }
@@ -35407,7 +35419,7 @@ pub unsafe fn fn_802189e8(chan: usize, index: u32, mtu: u32, flow_mask: u8, cred
 
     // observed: `FUN_80004364(puVar3 + 6, iVar2 + 0x62, 6);`
     platform::call3(MEMCPY, (port + 6) as u32, (chan + 0x62) as u32, 6);
-    fn_80219be8(port);
+    platform::in_frame(0x8021_9BE8, || fn_80219be8(port));
     platform::write_u32(port + RF_PORT_DLC, chan as u32);
 
     let mut mtu = mtu;
@@ -35580,7 +35592,7 @@ pub unsafe fn fn_80218c9c(chan: usize, index: u32, mtu: u32) {
         platform::write_u16(port + RF_PORT_WINDOW, mtu as u16);
     }
 
-    fn_8021e724(chan as u32);
+    platform::in_frame(0x8021_E724, || fn_8021e724(chan as u32));
     platform::call4(
         RFCOMM_DLC_ESTABLISH_8021C96C,
         chan as u32,
@@ -35657,7 +35669,7 @@ pub unsafe fn fn_80218ddc(chan: usize, index: u32, mtu: u32, result: u32) {
             platform::write_u16(port + RF_PORT_WINDOW, mtu as u16);
         }
 
-        fn_8021e724(chan as u32);
+        platform::in_frame(0x8021_E724, || fn_8021e724(chan as u32));
 
         let event = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
         if event != 0 && platform::read_u32(port + RF_PORT_STATUS_MASK) & 0x200 != 0 {
@@ -35691,7 +35703,7 @@ pub unsafe fn fn_80218ddc(chan: usize, index: u32, mtu: u32, result: u32) {
         }
     } else {
         platform::write_u8(port + RF_PORT_CLOSE_REASON, 0x0C);
-        fn_80219a54(port, 0x0C);
+        platform::in_frame(0x8021_9A54, || fn_80219a54(port, 0x0C));
     }
 }
 
@@ -35758,7 +35770,7 @@ pub unsafe fn fn_80219070(chan: usize, index: u32, _descriptor: usize, result: u
             platform::read_u8(port + RF_PORT_LCID) as u32,
             0,
         );
-        fn_80219a54(port, 0x0E);
+        platform::in_frame(0x8021_9A54, || fn_80219a54(port, 0x0E));
     }
 }
 
@@ -35830,7 +35842,7 @@ pub unsafe fn fn_80219188(chan: usize, index: u32, frame: usize) {
             status |= platform::read_u32(port + RF_PORT_STATUS_MASK) & 0x200;
         }
         if flags & 2 != 0 {
-            status |= fn_8021995c(port);
+            status |= platform::in_frame(0x8021_995C, || fn_8021995c(port));
         }
     }
 
@@ -35907,7 +35919,7 @@ pub unsafe fn fn_80219300(chan: usize, index: u32) {
             }
         }
         if updated & 4 != 0 {
-            status |= fn_8021995c(port);
+            status |= platform::in_frame(0x8021_995C, || fn_8021995c(port));
         }
         let callback = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
         if status != 0 && callback != 0 {
@@ -36009,7 +36021,7 @@ pub unsafe fn fn_8021948c(chan: usize, index: u32) {
     }
 
     if port != 0 {
-        fn_80219a54(port, 0x13);
+        platform::in_frame(0x8021_9A54, || fn_80219a54(port, 0x13));
     }
 }
 
@@ -36047,13 +36059,13 @@ pub unsafe fn fn_802194f4(chan: usize) {
     let mut port = RF_PORT_TABLE;
     while scanned < RF_PORT_SCAN_COUNT {
         if platform::read_u32(port + RF_PORT_DLC) as usize == chan {
-            fn_80219a54(port, 0x10);
+            platform::in_frame(0x8021_9A54, || fn_80219a54(port, 0x10));
         }
         scanned += 1;
         port += RF_PORT_STRIDE;
     }
 
-    fn_8021e628(chan);
+    platform::in_frame(0x8021_E628, || fn_8021e628(chan));
 }
 
 /// Handles an incoming data indication.
@@ -36137,7 +36149,7 @@ pub unsafe fn fn_8021962c(chan: usize, index: u32, packet: usize) {
                 port + RF_PORT_BUFFERED,
                 platform::read_u32(port + RF_PORT_BUFFERED) + platform::read_u16(packet + 2) as u32,
             );
-            fn_80219ff4(port, 0, 0);
+            platform::in_frame(0x8021_9FF4, || fn_80219ff4(port, 0, 0));
 
             if platform::read_u8(port + RF_PORT_FLOW_PAUSE) == 0 {
                 let masked = (status | 1) & platform::read_u32(port + RF_PORT_STATUS_MASK);
@@ -36156,7 +36168,7 @@ pub unsafe fn fn_8021962c(chan: usize, index: u32, packet: usize) {
             platform::call3(RFCOMM_DATA_ERROR_8021CD08, chan as u32, index, 2);
         }
     } else {
-        fn_80219ff4(port, 1, 1);
+        platform::in_frame(0x8021_9FF4, || fn_80219ff4(port, 1, 1));
         let callback = platform::read_u32(port + RF_PORT_DATA_CB) as usize;
         platform::call3(
             callback,
@@ -36237,7 +36249,7 @@ pub unsafe fn fn_8021982c(chan: usize, index: u32, flow: u32) {
         };
 
         if entry != 0 {
-            let status = (fn_80219f1c(entry) | fn_8021995c(entry))
+            let status = (fn_80219f1c(entry) | platform::in_frame(0x8021_995C, || fn_8021995c(entry)))
                 & platform::read_u32(entry + RF_PORT_STATUS_MASK);
             let callback = platform::read_u32(entry + RF_PORT_EVENT_CB) as usize;
             if callback != 0 && status != 0 {
@@ -36305,7 +36317,7 @@ pub unsafe fn fn_8021d7f4(chan: usize, index: u32, status: u8) {
     platform::write_u8(buffer + 0x15, checksum as u8);
     platform::write_u16(buffer + 2, 5);
 
-    fn_8021ebc8(chan as u32, buffer as u32);
+    platform::in_frame(0x8021_EBC8, || fn_8021ebc8(chan as u32, buffer as u32));
 }
 
 /// Closes one port after its channel closed.
@@ -36383,7 +36395,7 @@ pub unsafe fn fn_8021e9a8(port: usize) {
         }
     }
 
-    fn_80219a54(port, 0x13);
+    platform::in_frame(0x8021_9A54, || fn_80219a54(port, 0x13));
 }
 
 /// Multiplexer entry for one received PN (parameter negotiation) frame.
@@ -36427,14 +36439,14 @@ pub unsafe fn fn_8021c0ec(chan: usize, flag: u32, frame: usize) {
                 port + RF_DLC_FLAGS,
                 platform::read_u8(port + RF_DLC_FLAGS) & 0xFE,
             );
-            fn_8021e7fc(port);
-            fn_80218b98(
+            platform::in_frame(0x8021_E7FC, || fn_8021e7fc(port));
+            platform::in_frame(0x8021_8B98, || fn_80218b98(
                 chan,
                 index,
                 platform::read_u16(frame + 0x0E) as u32,
                 platform::read_u8(frame + 0x10),
                 platform::read_u8(frame + 0x11),
-            );
+            ));
         }
     } else if platform::read_u8(chan + RF_DLC_STATE) == 6 {
         platform::call3(RFCOMM_DLC_EMPTY_8021CF64, chan as u32, index, 0);
@@ -36442,13 +36454,13 @@ pub unsafe fn fn_8021c0ec(chan: usize, flag: u32, frame: usize) {
             platform::call2(LOG_1, 0x0009_0001, S_RFCOMM_PN_WHILE_DISCONNECTING);
         }
     } else {
-        fn_802189e8(
+        platform::in_frame(0x8021_89E8, || fn_802189e8(
             chan,
             index,
             platform::read_u16(frame + 0x0E) as u32,
             platform::read_u8(frame + 0x10),
             platform::read_u8(frame + 0x11),
-        );
+        ));
     }
 }
 
@@ -36490,11 +36502,11 @@ pub unsafe fn fn_8021c64c(chan: usize, flag: u32, frame: usize) {
                 port + RF_DLC_FLAGS,
                 platform::read_u8(port + RF_DLC_FLAGS) & 0xEF,
             );
-            fn_8021e7fc(port);
+            platform::in_frame(0x8021_E7FC, || fn_8021e7fc(port));
         }
     } else {
-        fn_802193c4(chan, index, platform::read_u8(frame + 9));
-        fn_8021d580(chan, index as u8, 0, platform::read_u8(frame + 9));
+        platform::in_frame(0x8021_93C4, || fn_802193c4(chan, index, platform::read_u8(frame + 9)));
+        platform::in_frame(0x8021_D580, || fn_8021d580(chan, index as u8, 0, platform::read_u8(frame + 9)));
     }
 }
 
@@ -36570,34 +36582,34 @@ pub unsafe fn fn_8021c4e0(chan: usize, flag: u32, frame: usize) {
                 port + RF_DLC_FLAGS,
                 platform::read_u8(port + RF_DLC_FLAGS) & 0xF7,
             );
-            fn_8021e7fc(port);
-            fn_80219300(
+            platform::in_frame(0x8021_E7FC, || fn_8021e7fc(port));
+            platform::in_frame(0x8021_9300, || fn_80219300(
                 platform::read_u32(port + RF_PORT_DLC) as usize,
                 platform::read_u8(port + RF_PORT_LCID) as u32,
-            );
+            ));
         }
     } else {
-        fn_8021d460(
+        platform::in_frame(0x8021_D460, || fn_8021d460(
             chan as u32,
             platform::read_u8(frame) as u32,
             0,
             descriptor.as_mut_ptr() as usize,
-        );
+        ));
 
         if platform::read_u8(platform::read_u32(port + RF_PORT_DLC) as usize + RF_DLC_PEER_MODE) != 2
         {
             platform::write_u8(port + RF_PORT_LINE_BITS, descriptor[4]);
             if descriptor[4] != platform::read_u8(port + RF_PORT_INDEX_TABLE) {
                 let flow = if descriptor[4] == 0 { 1 } else { 0 };
-                fn_8021982c(chan, platform::read_u8(frame) as u32, flow);
+                platform::in_frame(0x8021_982C, || fn_8021982c(chan, platform::read_u8(frame) as u32, flow));
             }
         }
 
-        fn_80219188(
+        platform::in_frame(0x8021_9188, || fn_80219188(
             chan,
             platform::read_u8(frame) as u32,
             descriptor.as_mut_ptr() as usize,
-        );
+        ));
     }
 }
 
@@ -36670,13 +36682,13 @@ pub unsafe fn fn_8021c1d4(chan: usize, flag: u32, mode: u32, frame: usize) {
             index += 1;
         }
     } else {
-        fn_8021d630(
+        platform::in_frame(0x8021_D630, || fn_8021d630(
             chan as u32,
             platform::read_u8(frame) as u32,
             0,
             (port + RF_PORT_RPN_BLOCK) as usize,
             0,
-        );
+        ));
         return;
     }
 
@@ -36685,7 +36697,7 @@ pub unsafe fn fn_8021c1d4(chan: usize, flag: u32, mode: u32, frame: usize) {
     if flag == 0 {
         port = fn_80219e40(chan, platform::read_u8(frame) as u32) as usize;
         if port != 0 && platform::read_u8(port + RF_DLC_FLAGS) & 6 != 0 {
-            fn_8021e7fc(port);
+            platform::in_frame(0x8021_E7FC, || fn_8021e7fc(port));
 
             let flags = platform::read_u8(port + RF_DLC_FLAGS);
             if flags & 2 == 0 {
@@ -36708,14 +36720,14 @@ pub unsafe fn fn_8021c1d4(chan: usize, flag: u32, mode: u32, frame: usize) {
                         port + RF_DLC_FLAGS,
                         platform::read_u8(port + RF_DLC_FLAGS) | 4,
                     );
-                    fn_8021d630(
+                    platform::in_frame(0x8021_D630, || fn_8021d630(
                         chan as u32,
                         platform::read_u8(frame) as u32,
                         1,
                         (port + RF_PORT_RPN_BLOCK) as usize,
                         0x0C00,
-                    );
-                    fn_8021e77c(port, 0x3C);
+                    ));
+                    platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 0x3C));
                     return;
                 }
 
@@ -36724,34 +36736,34 @@ pub unsafe fn fn_8021c1d4(chan: usize, flag: u32, mode: u32, frame: usize) {
 
             let mask = platform::read_u16(frame + 0x12);
             if mask & 0x0C00 == 0x0C00 || mask & 0x3000 == 0x3000 {
-                fn_80219070(
+                platform::in_frame(0x8021_9070, || fn_80219070(
                     chan,
                     platform::read_u8(port + RF_PORT_LCID) as u32,
                     descriptor.as_mut_ptr() as usize,
                     0,
-                );
+                ));
             } else if platform::read_u8(port + RF_PORT_RPN_BLOCK + 5) == 0x0C {
                 platform::write_u8(port + RF_PORT_RPN_BLOCK + 5, 0x30);
                 platform::write_u8(
                     port + RF_DLC_FLAGS,
                     platform::read_u8(port + RF_DLC_FLAGS) | 4,
                 );
-                fn_8021d630(
+                platform::in_frame(0x8021_D630, || fn_8021d630(
                     chan as u32,
                     platform::read_u8(frame) as u32,
                     1,
                     (port + RF_PORT_RPN_BLOCK) as usize,
                     0x3000,
-                );
-                fn_8021e77c(port, 0x3C);
+                ));
+                platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 0x3C));
             } else if platform::read_u8(port + RF_PORT_RPN_BLOCK + 5) == 0x30 {
                 platform::write_u8(port + RF_PORT_RPN_BLOCK + 5, 0);
-                fn_80219070(
+                platform::in_frame(0x8021_9070, || fn_80219070(
                     chan,
                     platform::read_u8(port + RF_PORT_LCID) as u32,
                     descriptor.as_mut_ptr() as usize,
                     0,
-                );
+                ));
             }
         }
     } else {
@@ -36913,7 +36925,7 @@ pub unsafe fn fn_8021f158(record: usize, value: u32, start: usize) -> usize {
             if tag == 1 && kind == 6 {
                 break;
             }
-            if tag == 3 && kind == 3 && fn_802241b4(value as usize, node) != 0 {
+            if tag == 3 && kind == 3 && platform::in_frame(0x8022_41B4, || fn_802241b4(value as usize, node)) != 0 {
                 return container;
             }
 
@@ -36925,7 +36937,7 @@ pub unsafe fn fn_8021f158(record: usize, value: u32, start: usize) -> usize {
             let mut child = platform::read_u32(node + 8) as usize;
             while child != 0 {
                 if platform::read_u16(child + 6) as u32 >> 12 == 3
-                    && fn_802241b4(value as usize, child) != 0
+                    && platform::in_frame(0x8022_41B4, || fn_802241b4(value as usize, child)) != 0
                 {
                     return container;
                 }
@@ -36985,7 +36997,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
 
     let mut handle = platform::read_u32(SDP_RECORD_LAST);
     if platform::read_u8(record + 8) != 1 || handle == 0 {
-        handle = fn_8021fd44();
+        handle = platform::in_frame(0x8021_FD44, || fn_8021fd44());
         if handle == 0 {
             return 6;
         }
@@ -37006,7 +37018,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
         value[0] = 0;
         value[1] = 9;
-        if fn_8021ff38(handle, 0x200, 1, 2, value.as_ptr() as usize) == 0 {
+        if platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 0x200, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
     }
@@ -37016,7 +37028,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
         let length = platform::call1(STRING_LEN, (record + 9) as u32);
         if length + 1 < 0x51 {
             let length = platform::call1(STRING_LEN, (record + 9) as u32);
-            ok = fn_8021ff38(handle, 0x0B, 8, length + 1, record + 9) != 0;
+            ok = platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 0x0B, 8, length + 1, record + 9)) != 0;
         }
         if !ok {
             status = 7;
@@ -37028,7 +37040,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
         let length = platform::call1(STRING_LEN, (record + 0x59) as u32);
         if length + 1 < 0x51 {
             let length = platform::call1(STRING_LEN, (record + 0x59) as u32);
-            ok = fn_8021ff38(handle, 0x101, 4, length + 1, record + 0x59) != 0;
+            ok = platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 0x101, 4, length + 1, record + 0x59)) != 0;
         }
         if !ok {
             status = 7;
@@ -37040,7 +37052,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
         let length = platform::call1(STRING_LEN, (record + 0xA9) as u32);
         if length + 1 < 0x51 {
             let length = platform::call1(STRING_LEN, (record + 0xA9) as u32);
-            ok = fn_8021ff38(handle, 10, 8, length + 1, record + 0xA9) != 0;
+            ok = platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 10, 8, length + 1, record + 0xA9)) != 0;
         }
         if !ok {
             status = 7;
@@ -37051,7 +37063,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
         value[0] = (platform::read_u16(record) >> 8) as u8;
         value[1] = platform::read_u16(record) as u8;
-        if fn_8021ff38(handle, 0x201, 1, 2, value.as_ptr() as usize) == 0 {
+        if platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 0x201, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
     }
@@ -37060,7 +37072,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
         value[0] = (platform::read_u16(record + 4) >> 8) as u8;
         value[1] = platform::read_u16(record + 4) as u8;
-        if fn_8021ff38(handle, 0x202, 1, 2, value.as_ptr() as usize) == 0 {
+        if platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 0x202, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
     }
@@ -37069,12 +37081,12 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
         value[0] = (platform::read_u16(record + 6) >> 8) as u8;
         value[1] = platform::read_u16(record + 6) as u8;
-        if fn_8021ff38(handle, 0x203, 1, 2, value.as_ptr() as usize) == 0 {
+        if platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 0x203, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
     }
 
-    if status == 0 && fn_8021ff38(handle, 0x204, 5, 1, record + 8) == 0 {
+    if status == 0 && platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 0x204, 5, 1, record + 8)) == 0 {
         status = 7;
     }
 
@@ -37082,7 +37094,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
         value[0] = (platform::read_u16(record + 2) >> 8) as u8;
         value[1] = platform::read_u16(record + 2) as u8;
-        if fn_8021ff38(handle, 0x205, 1, 2, value.as_ptr() as usize) == 0 {
+        if platform::in_frame(0x8021_FF38, || fn_8021ff38(handle, 0x205, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
     }
@@ -37130,7 +37142,7 @@ pub unsafe fn fn_8021f260(record: usize, out_handle: usize) -> i32 {
 /// medium - the walk, the two type tests and the "all entries must match" rule
 /// are literal; the entry layout is the one [`fn_8021ff38`] writes.
 pub unsafe fn fn_8021fa94(record: usize, search: usize) -> usize {
-    let count = platform::read_u8(SDP_RECORD_COUNT) as usize;
+    let count = platform::read_u16(SDP_RECORD_COUNT) as usize;
     let end = SDP_RECORD_TABLE + count * SDP_RECORD_LEN;
     let mut base = if record == 0 {
         SDP_RECORD_TABLE
@@ -37158,9 +37170,9 @@ pub unsafe fn fn_8021fa94(record: usize, search: usize) -> usize {
                 let wanted_value = wanted_entry + 4;
 
                 let matched = if kind == 3 {
-                    fn_80223f40(value as usize, length, wanted_value, wanted_len) != 0
+                    platform::in_frame(0x8022_3F40, || fn_80223f40(value as usize, length, wanted_value, wanted_len)) != 0
                 } else if kind == 6 {
-                    fn_8021fbd0(value, length, wanted_value as u32, wanted_len, 0) != 0
+                    platform::in_frame(0x8021_FBD0, || fn_8021fbd0(value, length, wanted_value as u32, wanted_len, 0)) != 0
                 } else {
                     false
                 };
@@ -37231,7 +37243,7 @@ pub unsafe fn fn_8021ff38(
     value_len: u32,
     value: usize,
 ) -> u32 {
-    let count = platform::read_u8(SDP_RECORD_COUNT) as u32;
+    let count = platform::read_u16(SDP_RECORD_COUNT) as u32;
     let mut record = 0usize;
     let mut index = 0u32;
     while index < count {
@@ -37760,8 +37772,9 @@ pub unsafe fn fn_8022c600(object: usize) {
     platform::write_u32(object + 0x48, 0);
     // unknown: the two bytes below are written by absolute address, which is
     // why the export shows them without a base register.
-    platform::write_u8(0x803D_A0F8, 0xFF);
-    platform::write_u8(0x803D_A0FC, 0);
+    // observed: both are `stw` (`0x8022C688`, `0x8022C68C`).
+    platform::write_u32(0x803D_A0F8, 0xFF);
+    platform::write_u32(0x803D_A0FC, 0);
 
     platform::write_u8(object, 0);
     platform::write_u8(object + 1, 0);
@@ -38235,7 +38248,7 @@ pub unsafe fn fn_8022dde0(object: usize) -> usize {
 /// high - both guards and the free call are literal.
 pub unsafe fn fn_8022de40(object: usize, release: i32) -> usize {
     if object != 0 {
-        fn_8022c980(object, 0);
+        platform::in_frame(0x8022_C980, || fn_8022c980(object, 0));
         if release > 0 {
             platform::call1(FREE_802B9280, object as u32);
         }
@@ -38337,7 +38350,7 @@ pub unsafe fn fn_8022e730(source: usize, second: u32, third: u32) -> f64 {
         second,
         third,
     );
-    fn_8022c980(object, 0);
+    platform::in_frame(0x8022_C980, || fn_8022c980(object, 0));
     (platform::read_f32(base + 8) - level) as f64
 }
 
@@ -38466,7 +38479,7 @@ pub unsafe fn fn_80227cc0(buf: usize, len: u32) -> u32 {
     }
 
     if platform::read_u32(SDA_EXI_READY) == 0 {
-        if fn_80227b70() == 0 {
+        if platform::in_frame(0x8022_7B70, || fn_80227b70()) == 0 {
             return 2;
         }
         // observed: `*(undefined4 *)(unaff_r13 + -0x4a94) = 1;`
@@ -38851,7 +38864,7 @@ pub unsafe fn fn_8022852c(buf: usize, len: u32) {
     let mut status = crate::platform::GuestLocal::<u32>::new( 0);
 
     loop {
-        fn_802289e8(0x3400_0000, (status.as_mut_ptr() as *mut u32) as usize, 1);
+        platform::in_frame(0x8022_89E8, || fn_802289e8(0x3400_0000, (status.as_mut_ptr() as *mut u32) as usize, 1));
         if *status & 4 == 0 {
             break;
         }
@@ -38863,13 +38876,13 @@ pub unsafe fn fn_8022852c(buf: usize, len: u32) {
     let window = (((tag & 1) as u32).wrapping_neg() & 0x800) + 0x00D1_0000;
     let window = window * 0x40 | 0x8000_0000;
     loop {
-        if fn_80228cf0(window, buf, (len + 3) as i32 & !3) != 0 {
+        if platform::in_frame(0x8022_8CF0, || fn_80228cf0(window, buf, (len + 3) as i32 & !3)) != 0 {
             break;
         }
     }
 
     loop {
-        fn_802289e8(0x3400_0000, (status.as_mut_ptr() as *mut u32) as usize, 1);
+        platform::in_frame(0x8022_89E8, || fn_802289e8(0x3400_0000, (status.as_mut_ptr() as *mut u32) as usize, 1));
         if *status & 4 == 0 {
             break;
         }
@@ -38878,13 +38891,13 @@ pub unsafe fn fn_8022852c(buf: usize, len: u32) {
     let tag = platform::read_u8(SDA_XFER_TAG);
     let mut command = crate::platform::GuestLocal::new( (tag as u32) << 16 | (buf as u32 & 0x1FFF) | 0x1F00_0000);
     loop {
-        if fn_80228b0c(0xB400_0100, (command.as_mut_ptr() as *mut u32) as usize, 4) != 0 {
+        if platform::in_frame(0x8022_8B0C, || fn_80228b0c(0xB400_0100, (command.as_mut_ptr() as *mut u32) as usize, 4)) != 0 {
             break;
         }
     }
 
     loop {
-        fn_802289e8(0x3400_0000, (status.as_mut_ptr() as *mut u32) as usize, 1);
+        platform::in_frame(0x8022_89E8, || fn_802289e8(0x3400_0000, (status.as_mut_ptr() as *mut u32) as usize, 1));
         if *status & 4 == 0 {
             break;
         }
@@ -39041,7 +39054,7 @@ pub unsafe fn fn_80229ff0(object: usize, source: usize, owns: u8) -> usize {
 /// medium - every store and both calls are literal; the two forwarded
 /// arguments are inferred from the base constructor's signature.
 pub unsafe fn fn_8022a590(object: usize, source: u32) -> usize {
-    fn_80229f30(object, source);
+    platform::in_frame(0x8022_9F30, || fn_80229f30(object, source));
     platform::write_u32(object, VT_8034CCA8 as u32);
     platform::write_u8(object + 0x6F, 0);
 
@@ -39084,7 +39097,7 @@ pub unsafe fn fn_8022a590(object: usize, source: u32) -> usize {
 /// medium - the body is literal; the three forwarded arguments are the copy
 /// constructor's own parameters, which the export does not print here.
 pub unsafe fn fn_8022a620(object: usize, source: usize, owns: u8) -> usize {
-    fn_80229ff0(object, source, owns);
+    platform::in_frame(0x8022_9FF0, || fn_80229ff0(object, source, owns));
     platform::write_u32(object, VT_8034CCA8 as u32);
     platform::write_u8(object + 0x6F, 0);
 
@@ -39732,10 +39745,10 @@ pub unsafe fn fn_80204858(request: usize, result_cb: u32, complete_cb: u32) -> u
         platform::write_u8(request + 3, 0);
     }
 
-    let filtered = fn_8020526c(
+    let filtered = platform::in_frame(0x8020_526C, || fn_8020526c(
         platform::read_u8(request + 3) as u32,
         request + 4,
-    );
+    ));
     if filtered & 0xFF != 1 {
         platform::write_u8(BTM_INQ_FLAG_33BF, 0);
     }
@@ -39805,7 +39818,7 @@ pub unsafe fn fn_80204a0c(bd_addr: usize, value: u32) {
         record += BTM_INQ_DB_STRIDE;
     }
 
-    fn_802058ec(bd_addr as u32, payload, 1, 0x28, value);
+    platform::in_frame(0x8020_58EC, || fn_802058ec(bd_addr as u32, payload, 1, 0x28, value));
 }
 
 /// Returns the first occupied inquiry-database record.
@@ -40182,15 +40195,15 @@ pub unsafe fn fn_80205350(status: usize) {
 
     if !failed {
         if platform::read_u8(BTM_INQ_FLAG_33BF) == 1 {
-            event[0] = fn_8020526c(
+            event[0] = platform::in_frame(0x8020_526C, || fn_8020526c(
                 platform::read_u8(BTM_INQ_FILTER) as u32,
                 BTM_INQ_ADDR,
-            ) as u8;
+            )) as u8;
             if event[0] == 1 {
                 platform::write_u8(BTM_INQ_FLAG_33BF, 2);
             } else {
                 platform::write_u8(BTM_INQ_FILTER_DONE, 0);
-                fn_802057e8(10);
+                platform::in_frame(0x8020_57E8, || fn_802057e8(10));
             }
         } else {
             platform::write_u8(BTM_INQ_FLAG_33BF, 3);
@@ -40225,21 +40238,21 @@ pub unsafe fn fn_80205350(status: usize) {
                     platform::call3(MEMSET_WRAPPER, buffer, 0, 0x708);
                 }
 
-                if !fn_8020cc2c(lap, platform::read_u8(BTM_INQ_REQUEST_ID), 0) {
-                    fn_802057e8(3);
+                if !platform::in_frame(0x8020_CC2C, || fn_8020cc2c(lap, platform::read_u8(BTM_INQ_REQUEST_ID), 0)) {
+                    platform::in_frame(0x8020_57E8, || fn_802057e8(3));
                 }
-            } else if !fn_8020cd34(
+            } else if !platform::in_frame(0x8020_CD34, || fn_8020cd34(
                 platform::read_u16(BTM_INQ_EVENT_33BA),
                 platform::read_u16(BTM_INQ_EVENT_33B8),
                 lap,
                 platform::read_u8(BTM_INQ_REQUEST_ID),
                 limit,
-            ) {
-                fn_802057e8(3);
+            )) {
+                platform::in_frame(0x8020_57E8, || fn_802057e8(3));
             }
         }
     } else {
-        fn_802057e8(10);
+        platform::in_frame(0x8020_57E8, || fn_802057e8(10));
         platform::write_u8(BTM_INQ_FILTER_DONE, 0);
         platform::write_u8(BTM_INQ_STATE, 0);
         platform::write_u8(BTM_INQ_FLAG_33BF, 0);
@@ -40347,7 +40360,7 @@ pub unsafe fn fn_80205f74() {
         0,
     );
     platform::write_u8(SCO_ACTIVE_INDEX, 4);
-    platform::write_u32(SCO_SERVICE_WORD_20D8, 0);
+    platform::write_u8(SCO_SERVICE_WORD_20D8, 0);
 
     if callback != 0 {
         platform::call4(callback as usize, SCO_EVENT_BLOCK_2024 as u32, 5, 0x0C, 0);
@@ -40564,7 +40577,7 @@ pub unsafe fn fn_802063b8(source: u32, index: u32, current: usize) -> u32 {
     let mut merged = crate::platform::GuestLocal::new( [0u8; SCO_RANGE_LEN]);
     let out = merged.as_mut_ptr() as usize;
 
-    let status = fn_80206258(source, record, current, out);
+    let status = platform::in_frame(0x8020_6258, || fn_80206258(source, record, current, out));
     let previous = platform::read_u8(record + SCO_POOL_STATE);
     let mut changed = false;
 
@@ -40604,23 +40617,23 @@ pub unsafe fn fn_802063b8(source: u32, index: u32, current: usize) -> u32 {
 
     match status {
         2 => {
-            fn_8020dce4(packet, handle, first, second, third, fourth);
+            platform::in_frame(0x8020_DCE4, || fn_8020dce4(packet, handle, first, second, third, fourth));
         }
         0 => {
             let state = platform::read_u8(record + SCO_POOL_STATE);
             if state == 3 {
-                fn_8020dee8(packet, handle as u32);
+                platform::in_frame(0x8020_DEE8, || fn_8020dee8(packet, handle as u32));
             } else if state > 1 && state < 3 {
-                fn_8020ddb0(packet, handle as u32);
+                platform::in_frame(0x8020_DDB0, || fn_8020ddb0(packet, handle as u32));
             } else {
                 platform::write_u8(SCO_ACTIVE_INDEX, 4);
             }
         }
         1 => {
-            fn_8020dc30(packet, handle as u32, first as u32, second as u32);
+            platform::in_frame(0x8020_DC30, || fn_8020dc30(packet, handle as u32, first as u32, second as u32));
         }
         3 => {
-            fn_8020de34(packet, handle as u32, first as u32, second as u32);
+            platform::in_frame(0x8020_DE34, || fn_8020de34(packet, handle as u32, first as u32, second as u32));
         }
         _ => {
             platform::write_u8(SCO_ACTIVE_INDEX, 4);
@@ -40755,10 +40768,10 @@ pub unsafe fn fn_8020669c(extra: u32, handle: u32, mode: u32, interval: u32) {
                 platform::read_u16(slot + SLOT_LINK_POLICY) as u32,
             );
         }
-        fn_8020d568(
+        platform::in_frame(0x8020_D568, || fn_8020d568(
             platform::read_u16(slot + SLOT_ID),
             platform::read_u16(slot + SLOT_LINK_POLICY),
-        );
+        ));
     }
 
     platform::write_u8(record + SCO_POOL_STATE, mode as u8);
@@ -40772,7 +40785,7 @@ pub unsafe fn fn_8020669c(extra: u32, handle: u32, mode: u32, interval: u32) {
     }
 
     if platform::read_u8(record + SCO_POOL_FLAG) == 1 {
-        fn_802063b8(0x80, index, 0);
+        platform::in_frame(0x8020_63B8, || fn_802063b8(0x80, index, 0));
     }
 
     let mut service = 0u32;
@@ -40798,17 +40811,17 @@ pub unsafe fn fn_8020669c(extra: u32, handle: u32, mode: u32, interval: u32) {
     }
 
     if platform::read_u8(slot + SLOT_ROLE_STATE) == 1 {
-        let device = fn_80202460((slot + SLOT_BDADDR) as usize);
+        let device = platform::in_frame(0x8020_2460, || fn_80202460((slot + SLOT_BDADDR) as usize));
         if device == 0 || platform::read_u8(device + BTM_DEV_FLAGS) & 4 == 0 {
             // observed: `countLeadingZeros(byte) >> 5` is `1` when the byte is
             // zero, else `0`.
             let mode_byte = platform::read_u8(slot + SLOT_CALLBACK_BYTE);
             let selector = if mode_byte == 0 { 1u32 } else { 0u32 };
-            if fn_8020df6c((slot + SLOT_BDADDR) as usize, selector as u8) {
+            if platform::in_frame(0x8020_DF6C, || fn_8020df6c((slot + SLOT_BDADDR) as usize, selector as u8)) {
                 platform::write_u8(slot + SLOT_ROLE_STATE, 0);
                 return;
             }
-        } else if fn_8020d674(handle as u16, 0) {
+        } else if platform::in_frame(0x8020_D674, || fn_8020d674(handle as u16, 0)) {
             platform::write_u8(slot + SLOT_ROLE_STATE, 2);
             return;
         }
@@ -40870,7 +40883,7 @@ pub unsafe fn fn_80206908(index: u32, reject: u32, bd_addr: usize, params: usize
     }
 
     if reject == 0 {
-        fn_80201d94(1);
+        platform::in_frame(0x8020_1D94, || fn_80201d94(1));
         if slot != 0 {
             platform::write_u16(slot + CONN_SLOT_IN_USE, 3);
         }
@@ -40906,7 +40919,7 @@ pub unsafe fn fn_80206908(index: u32, reject: u32, bd_addr: usize, params: usize
                 policy |= (stored | platform::read_u16(BTM_SCO_PACKET_TYPES)) & 0x03C0;
             }
 
-            fn_8020dae8(
+            platform::in_frame(0x8020_DAE8, || fn_8020dae8(
                 packet,
                 bd_addr,
                 platform::read_u32(slot + CONN_SLOT_TXBW),
@@ -40915,7 +40928,7 @@ pub unsafe fn fn_80206908(index: u32, reject: u32, bd_addr: usize, params: usize
                 platform::read_u16(slot + CONN_SLOT_LATENCY),
                 platform::read_u8(slot + CONN_SLOT_DATA_22),
                 policy,
-            );
+            ));
             platform::write_u16(slot + CONN_SLOT_POLICY, policy);
         }
         return;
@@ -40978,14 +40991,14 @@ pub unsafe fn fn_80206ae4(flag: u32, handle: u32, arg3: u32) {
                         platform::read_u8(BTM_LINK_FLAG_803D3481) as u32,
                     );
                 }
-                fn_80201d94(1);
+                platform::in_frame(0x8020_1D94, || fn_80201d94(1));
 
                 let mut accepted;
                 if platform::read_u8(G_AFH_AVAILABLE) == 0 {
-                    accepted = fn_8020cf5c(
+                    accepted = platform::in_frame(0x8020_CF5C, || fn_8020cf5c(
                         handle as u16,
                         platform::read_u16(slot + CONN_SLOT_POLICY) & 7 << 5,
-                    );
+                    ));
                 } else {
                     let stored_mask = platform::read_u16(slot + CONN_SLOT_POLICY);
                     let mut policy = stored_mask & platform::read_u16(BTM_SCO_PACKET_TYPES) & 0x3F;
@@ -41005,7 +41018,7 @@ pub unsafe fn fn_80206ae4(flag: u32, handle: u32, arg3: u32) {
                             policy as u32,
                         );
                     }
-                    accepted = fn_8020d9ec(
+                    accepted = platform::in_frame(0x8020_D9EC, || fn_8020d9ec(
                         handle as u16,
                         platform::read_u32(slot + CONN_SLOT_TXBW),
                         platform::read_u32(slot + CONN_SLOT_RXBW),
@@ -41013,7 +41026,7 @@ pub unsafe fn fn_80206ae4(flag: u32, handle: u32, arg3: u32) {
                         platform::read_u16(slot + CONN_SLOT_LATENCY),
                         platform::read_u8(slot + CONN_SLOT_DATA_22),
                         policy,
-                    );
+                    ));
                     if accepted {
                         platform::write_u16(slot + CONN_SLOT_POLICY, policy);
                     }
@@ -41084,7 +41097,7 @@ pub unsafe fn fn_80206c70(bd_addr: usize, token: usize, mode: u8) {
             platform::call3(MEMCPY, (slot + CONN_SLOT_BDADDR) as u32, bd_addr as u32, 6);
 
             if platform::read_u32(slot + CONN_SLOT_PENDING_CB) == 0 {
-                fn_80206908(index, 0, bd_addr, 0);
+                platform::in_frame(0x8020_6908, || fn_80206908(index, 0, bd_addr, 0));
             } else {
                 let callback = platform::read_u32(slot + CONN_SLOT_PENDING_CB);
                 let mut event = crate::platform::GuestLocal::new( [0u8; 12]);
@@ -41141,7 +41154,7 @@ pub unsafe fn fn_80206c70(bd_addr: usize, token: usize, mode: u8) {
     if platform::read_u8(G_BTM_LOG_LEVEL) > 1 {
         platform::call2(LOG_1, 0x000D_0001, MSG_SCO_NO_TAKER);
     }
-    fn_80206908(3, 0x0D, bd_addr, 0);
+    platform::in_frame(0x8020_6908, || fn_80206908(3, 0x0D, bd_addr, 0));
 }
 
 /// Dispatches a connection response to its slot callback.
@@ -41216,7 +41229,7 @@ pub unsafe fn fn_80206e50(status: u32, bd_addr: usize, handle: u16, params: usiz
                 range[0..2].copy_from_slice(&platform::read_u16(slot + CONN_SLOT_PARAM_1C).to_be_bytes());
                 range[2..4].copy_from_slice(&platform::read_u16(slot + CONN_SLOT_LATENCY).to_be_bytes());
                 range[4] = platform::read_u8(slot + CONN_SLOT_DATA_22);
-                fn_802072f8(index, range.as_mut_ptr() as u32);
+                platform::in_frame(0x8020_72F8, || fn_802072f8(index, range.as_mut_ptr() as u32));
             }
         } else if params != 0 {
             let mut word = 0usize;
@@ -41416,18 +41429,18 @@ pub unsafe fn fn_802074a0(
 /// medium - every store and both report calls are literal; the argument halves
 /// come from the register-save pair.
 pub unsafe fn fn_80207af0(bd_addr: usize, status: u32, first: u32, second: u32, params: usize) {
-    if platform::read_u8(BTM_SEC_TIMER_ACTIVE) == 0 {
+    if platform::read_u32(BTM_SEC_TIMER_ACTIVE) == 0 {
         return;
     }
 
     platform::call1(TIMER_CANCEL, BTM_SEC_TIMER as u32);
-    platform::write_u8(BTM_SEC_TIMER_ACTIVE, 0);
+    platform::write_u32(BTM_SEC_TIMER_ACTIVE, 0);
     platform::call3(MEMSET_WRAPPER, BTM_SEC_KEY_803D34CC as u32, 0xFF, 6);
 
     if status == 0 {
         platform::write_u8(G_DISCONNECT_REASON, 0);
         platform::call3(HCI_CONN_COMPLETE_8020D2E4, bd_addr as u32, first, second);
-        let record = fn_80202460(bd_addr);
+        let record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr));
         if record != 0 {
             platform::write_u32(record + 0x10, platform::read_u32(params));
             platform::write_u32(record + 0x14, platform::read_u32(params + 4));
@@ -41469,7 +41482,7 @@ pub unsafe fn fn_80207af0(bd_addr: usize, status: u32, first: u32, second: u32, 
 /// conditionals on `+0x7F`/`+0` are `// inferred:` to be the queued-procedure
 /// handshake described in the wave-93 header.
 pub unsafe fn fn_80207bb4(bd_addr: usize, status: u32, callback: usize) {
-    let record = fn_80202460(bd_addr);
+    let record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr));
     if record == 0 {
         if platform::read_u8(G_BTM_LOG_LEVEL) > 1 {
             call8(
@@ -41604,7 +41617,7 @@ pub unsafe fn fn_8020bb44(bd_addr: usize, cid: u32, token: u32, extra: u32) {
             platform::call2(LOG_1, 0x000E_0001, MSG_GAP_CONN_UNKNOWN);
             platform::call2(LOG_1, 0x000E_0001, MSG_GAP_CONN_ALT);
         }
-        fn_80212dec(cid);
+        platform::in_frame(0x8021_2DEC, || fn_80212dec(cid));
         return;
     }
 
@@ -41622,7 +41635,7 @@ pub unsafe fn fn_8020bb44(bd_addr: usize, cid: u32, token: u32, extra: u32) {
         );
     }
 
-    fn_80212c64(cid, record + GAP_CONN_SPARE);
+    platform::in_frame(0x8021_2C64, || fn_80212c64(cid, record + GAP_CONN_SPARE));
 }
 
 // ===========================================================================
@@ -41952,16 +41965,16 @@ pub unsafe fn fn_802128a0(psm: u32, addr: usize) -> u16 {
         return 0;
     }
 
-    let mut conn = fn_80216aac(addr);
+    let mut conn = platform::in_frame(0x8021_6AAC, || fn_80216aac(addr));
     if conn == 0 {
-        conn = fn_802168d8(addr);
+        conn = platform::in_frame(0x8021_68D8, || fn_802168d8(addr));
         if conn == 0 {
             if platform::read_u8(L2CAP_CONTEXT) > 1 {
                 platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_LCB_CONN_REQ);
             }
             return 0;
         }
-        if fn_8021843c(conn) == 0 {
+        if platform::in_frame(0x8021_843C, || fn_8021843c(conn)) == 0 {
             return 0;
         }
     }
@@ -42056,7 +42069,7 @@ pub unsafe fn fn_80212ad4(
         );
     }
 
-    let conn = fn_80216aac(bd_addr);
+    let conn = platform::in_frame(0x8021_6AAC, || fn_80216aac(bd_addr));
     if conn == 0 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_LCB_CONN_RSP);
@@ -42156,7 +42169,7 @@ pub unsafe fn fn_80213120(bd_addr: usize, value: u16) -> u32 {
         return 1;
     }
 
-    let block = fn_80216aac(bd_addr);
+    let block = platform::in_frame(0x8021_6AAC, || fn_80216aac(bd_addr));
     if block == 0
         || platform::read_u8(block + L2CAP_CH_IN_USE) == 0
         || platform::read_u32(block + L2CAP_CH_STATE) != 4
@@ -42249,7 +42262,7 @@ pub unsafe fn fn_80214f04(conn: usize, _arg2: u32, packet: u32) {
     }
 
     let mut state = crate::platform::GuestLocal::new( [0u8; 6]);
-    let peer_open = fn_80205ebc(conn + L2CAP_CH_BDADDR, state.as_mut_ptr() as usize);
+    let peer_open = platform::in_frame(0x8020_5EBC, || fn_80205ebc(conn + L2CAP_CH_BDADDR, state.as_mut_ptr() as usize));
     if peer_open == 0 && state[0] == 3 && platform::read_u16(conn + L2CAP_RECV_PENDING) != 0 {
         // unknown: the eight bytes after this word are uninitialised stack in
         // the export; byte `+8` is the only field the body clears.
@@ -42264,7 +42277,7 @@ pub unsafe fn fn_80214f04(conn: usize, _arg2: u32, packet: u32) {
         return;
     }
 
-    while platform::read_u32(G_L2CAP_CREDITED) != 0
+    while platform::read_u16(G_L2CAP_CREDITED) != 0
         && platform::read_u16(conn + L2CAP_CH_WINDOW) != 0
         && platform::read_u32(conn + L2CAP_CH_QUEUE) != 0
         && platform::read_u16(platform::read_u32(conn + L2CAP_CH_QUEUE) as usize + 6) == 0
@@ -42275,7 +42288,7 @@ pub unsafe fn fn_80214f04(conn: usize, _arg2: u32, packet: u32) {
             return;
         }
         let queued = platform::call1(QUEUE_POP, (conn + L2CAP_CH_QUEUE) as u32);
-        if queued == 0 || fn_80214dfc(conn, queued as usize) == 0 {
+        if queued == 0 || platform::in_frame(0x8021_4DFC, || fn_80214dfc(conn, queued as usize)) == 0 {
             break;
         }
     }
@@ -42347,7 +42360,7 @@ pub unsafe fn fn_80214f04(conn: usize, _arg2: u32, packet: u32) {
 /// high - the division, the two window values and all three thresholds are
 /// literal.
 pub unsafe fn fn_802151d0() {
-    if platform::read_u32(G_L2CAP_ACTIVE) == 0 {
+    if platform::read_u16(G_L2CAP_ACTIVE) as u32 == 0 {
         return;
     }
 
@@ -42364,7 +42377,7 @@ pub unsafe fn fn_802151d0() {
         block += L2CAP_CHANNEL_STRIDE;
     }
 
-    let share = platform::read_u16(L2CAP_LOAD_PENDING) as u32 / platform::read_u32(G_L2CAP_ACTIVE);
+    let share = platform::read_u16(L2CAP_LOAD_PENDING) as u32 / platform::read_u16(G_L2CAP_ACTIVE) as u32;
     let window = share.wrapping_add(1) as u16;
 
     let mut index = 0u32;
@@ -42474,11 +42487,11 @@ pub unsafe fn fn_80215368(credits: usize) {
             platform::write_u16(conn + L2CAP_CH_LOAD, 0);
         }
 
-        platform::write_u32(
+        platform::write_u16(
             G_L2CAP_CREDITED,
-            platform::read_u32(G_L2CAP_CREDITED).wrapping_add(amount as u32),
+            platform::read_u16(G_L2CAP_CREDITED).wrapping_add(amount as u16),
         );
-        fn_80214f04(conn, 0, 0);
+        platform::in_frame(0x8021_4F04, || fn_80214f04(conn, 0, 0));
     }
 }
 
@@ -42668,12 +42681,12 @@ pub unsafe fn fn_802159bc(packet: usize) {
                     platform::read_u16(packet + 6) as u32,
                     1,
                     control as u32,
-                    platform::read_u32(L2CAP_HOLD_FLAG),
+                    platform::read_u16(L2CAP_HOLD_FLAG) as u32,
                 );
             }
             platform::write_u16(packet + 6, 2);
             platform::call2(QUEUE_PUSH, L2CAP_HOLD_QUEUE as u32, packet as u32);
-            if platform::read_u32(L2CAP_HOLD_FLAG) == 1 {
+            if platform::read_u16(L2CAP_HOLD_FLAG) as u32 == 1 {
                 platform::call3(TIMER_ARM, L2CAP_HOLD_TIMER as u32, 4, 1);
             }
         } else {
@@ -42776,7 +42789,7 @@ pub unsafe fn fn_802159bc(packet: usize) {
 /// medium - the queue walk and the decrement are literal; the `0xFFFF` marker
 /// is documented only by this function.
 pub unsafe fn fn_802167ac(status: u32) {
-    if platform::read_u32(L2CAP_HOLD_FLAG) == 0 {
+    if platform::read_u16(L2CAP_HOLD_FLAG) as u32 == 0 {
         return;
     }
 
@@ -42804,13 +42817,13 @@ pub unsafe fn fn_802167ac(status: u32) {
         if expired {
             platform::call2(QUEUE_UNLINK, L2CAP_HOLD_QUEUE as u32, packet as u32);
             platform::write_u16(packet + 6, 0xFFFF);
-            fn_802159bc(packet);
+            platform::in_frame(0x8021_59BC, || fn_802159bc(packet));
         }
 
         packet = next;
     }
 
-    if platform::read_u32(L2CAP_HOLD_FLAG) != 0 {
+    if platform::read_u16(L2CAP_HOLD_FLAG) as u32 != 0 {
         platform::call3(TIMER_ARM, L2CAP_HOLD_TIMER as u32, 4, 1);
     }
 }
@@ -42861,12 +42874,12 @@ pub unsafe fn fn_80216c98(
         0u32
     };
 
-    let packet = fn_80216bd4(
+    let packet = platform::in_frame(0x8021_6BD4, || fn_80216bd4(
         platform::read_u16(conn + L2CAP_CH_HANDLE) as u32,
         width + 2,
         1,
         ident,
-    );
+    ));
     if packet == 0 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_BUFFER_CMD_REJ);
@@ -42883,7 +42896,7 @@ pub unsafe fn fn_80216c98(
         platform::write_u16(packet + 0x18, second);
     }
 
-    fn_80214f04(conn, 0, packet as u32);
+    platform::in_frame(0x8021_4F04, || fn_80214f04(conn, 0, packet as u32));
 }
 
 /// Builds and queues an L2CAP configuration-reject packet with echoed options.
@@ -42968,11 +42981,11 @@ pub unsafe fn fn_802175e0(ccb: usize, data: usize, len: u32, reason: u32) {
     platform::write_u16(buf + 0x0A, copied as u16);
     platform::write_u16(buf + 2, copied as u16 + 4);
 
-    fn_80214f04(
+    platform::in_frame(0x8021_4F04, || fn_80214f04(
         platform::read_u32(ccb + 0x10) as usize,
         ccb as u32,
         packet,
-    );
+    ));
 }
 
 /// Starts an L2CAP connection unless the peer already has a SCO link.
@@ -43017,7 +43030,7 @@ pub unsafe fn fn_8021843c(conn: usize) -> u32 {
             && platform::read_u8(block + L2CAP_CH_IN_USE) != 0
             && platform::read_u8(block + L2CAP_CCB_SERVICE) == 1
         {
-            let sco = fn_80207674((block + L2CAP_CH_BDADDR) as u32);
+            let sco = platform::in_frame(0x8020_7674, || fn_80207674((block + L2CAP_CH_BDADDR) as u32));
             if platform::read_u8(L2CAP_CONTEXT) > 2 {
                 let text = if sco == 1 { S_R13_5D38 } else { S_R13_5D30 };
                 platform::call3(LOG_2, 0x0008_0002, S_L2CU_CREATE_CONN_SCO, text);
@@ -43028,7 +43041,7 @@ pub unsafe fn fn_8021843c(conn: usize) -> u32 {
                 platform::write_u8(conn + 6, 0);
                 platform::write_u8(conn + 7, 2);
                 platform::write_u8(conn + L2CAP_CCB_SERVICE, 0);
-                fn_8020074c((block + L2CAP_CH_BDADDR) as u32, 0, 0);
+                platform::in_frame(0x8020_074C, || fn_8020074c((block + L2CAP_CH_BDADDR) as u32, 0, 0));
                 platform::call3(TIMER_ARM, (conn + L2CAP_CONN_TIMER) as u32, 2, 10);
                 return 1;
             }
@@ -43037,7 +43050,7 @@ pub unsafe fn fn_8021843c(conn: usize) -> u32 {
         index += 1;
         block += L2CAP_CHANNEL_STRIDE;
         if index > 3 {
-            return fn_80218554(conn);
+            return platform::in_frame(0x8021_8554, || fn_80218554(conn));
         }
     }
 }
@@ -43087,7 +43100,7 @@ pub unsafe fn fn_8021c904(chan: usize, index: u32) {
     if platform::read_u8(chan + RF_DLC_STATE) == RF_DLC_OPEN {
         platform::call3(RFCOMM_EVENT_8021B738, port as u32, 9, 0);
     } else {
-        fn_80218ddc(chan, index, 0, 1);
+        platform::in_frame(0x8021_8DDC, || fn_80218ddc(chan, index, 0, 1));
     }
 }
 
@@ -43132,7 +43145,7 @@ pub unsafe fn fn_8021c96c(chan: usize, index: u32, _arg3: u16, value: u16) {
             status.as_ptr() as u32,
         );
     } else {
-        fn_8021948c(chan, index);
+        platform::in_frame(0x8021_948C, || fn_8021948c(chan, index));
     }
 }
 
@@ -43188,8 +43201,8 @@ pub unsafe fn fn_8021c9dc(chan: usize, index: u32, mtu: u16) {
     }
 
     platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | 1);
-    fn_8021d270(chan as u32, index, 1, mtu, extra, credit);
-    fn_8021e77c(port, 0x3C);
+    platform::in_frame(0x8021_D270, || fn_8021d270(chan as u32, index, 1, mtu, extra, credit));
+    platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 0x3C));
 }
 
 /// Reports the result of a DLC disconnect request.
@@ -43225,10 +43238,10 @@ pub unsafe fn fn_8021cae4(chan: usize, index: u32, flag: u32) {
     if platform::read_u8(chan + RF_DLC_STATE) == RF_DLC_OPEN {
         let bit = if flag == 0 { 2 } else { 4 };
         platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | bit);
-        fn_8021d630(chan as u32, index, 1, flag as usize, 0x3F7F);
-        fn_8021e77c(port, 0x3C);
+        platform::in_frame(0x8021_D630, || fn_8021d630(chan as u32, index, 1, flag as usize, 0x3F7F));
+        platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 0x3C));
     } else {
-        fn_80219070(chan, index, 0, 1);
+        platform::in_frame(0x8021_9070, || fn_80219070(chan, index, 0, 1));
     }
 }
 
@@ -43270,8 +43283,8 @@ pub unsafe fn fn_8021cbc0(chan: usize, index: u32, descriptor: usize) {
             platform::read_u8(port + RF_PORT_CONTROL_FLAGS) | RF_DLC_ACCEPT_FLAG,
         );
         platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | 8);
-        fn_8021d460(chan as u32, index, 1, descriptor);
-        fn_8021e77c(port, 0x3C);
+        platform::in_frame(0x8021_D460, || fn_8021d460(chan as u32, index, 1, descriptor));
+        platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 0x3C));
     }
 }
 
@@ -43313,8 +43326,8 @@ pub unsafe fn fn_8021cc64(chan: usize, index: u32, flag: u32) {
             if flag == 0 { 1 } else { 0 },
         );
         platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | 8);
-        fn_8021d460(chan as u32, index, 1, port + RF_DLC_CONTROL);
-        fn_8021e77c(port, 0x3C);
+        platform::in_frame(0x8021_D460, || fn_8021d460(chan as u32, index, 1, port + RF_DLC_CONTROL));
+        platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 0x3C));
     }
 }
 
@@ -43350,8 +43363,8 @@ pub unsafe fn fn_8021cd08(chan: usize, index: u32, flag: u32) {
         && platform::read_u8(port + RF_DLC_EVENT_STATE) == 4
     {
         platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | 0x10);
-        fn_8021d580(chan, index as u8, 1, flag as u8);
-        fn_8021e77c(port, 0x3C);
+        platform::in_frame(0x8021_D580, || fn_8021d580(chan, index as u8, 1, flag as u8));
+        platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 0x3C));
     }
 }
 
@@ -43478,7 +43491,7 @@ pub unsafe fn fn_8021d270(
     platform::write_u8(buf + 0x1D, credit);
     platform::write_u16(buf + 2, 10);
 
-    fn_8021d0d8(channel, 0, packet);
+    platform::in_frame(0x8021_D0D8, || fn_8021d0d8(channel, 0, packet));
 }
 
 /// Classifies one received RFCOMM frame and reports its type.
@@ -43976,7 +43989,7 @@ unsafe fn sdp_store_integer(node: usize, payload: usize, length: u32) {
 /// keeps the two counters separate, which is the only loop shape consistent
 /// with the table walk.
 pub unsafe fn fn_80220524(handle: u32, attribute: u32) -> u32 {
-    let record_count = platform::read_u8(SDP_RECORD_COUNT) as u32;
+    let record_count = platform::read_u16(SDP_RECORD_COUNT) as u32;
     let mut index = 0u32;
 
     while index < record_count {
@@ -44166,14 +44179,14 @@ pub unsafe fn fn_80221440(
                     }
                     return result;
                 }
-                result = fn_80221440(
+                result = platform::in_frame(0x8022_1440, || fn_80221440(
                     payload + 2,
                     database,
                     record,
                     4,
                     node,
                     (depth & 0x7F) + 1,
-                );
+                ));
             }
         }
         // signed integer
@@ -44253,7 +44266,7 @@ pub unsafe fn fn_80221440(
                 }
                 let mut child = payload;
                 while child < value_end {
-                    let next = fn_80221440(child, database, record, 0, node, (flags + 1) & 0xFF);
+                    let next = platform::in_frame(0x8022_1440, || fn_80221440(child, database, record, 0, node, (flags + 1) & 0xFF));
                     if next == 0 {
                         break;
                     }
@@ -44354,7 +44367,7 @@ pub unsafe fn fn_80222698(ccb: usize, transaction: u16, request_size: u32, reque
 
     let cursor = fn_802237f0(request, request_size, pattern.as_mut_ptr() as usize) as usize;
     if cursor == 0 || pattern[0] == 0 {
-        fn_802236b4(ccb, transaction, 3, 0);
+        platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 3, 0));
         return;
     }
 
@@ -44367,7 +44380,7 @@ pub unsafe fn fn_80222698(ccb: usize, transaction: u16, request_size: u32, reque
     let mut found = 0u32;
     let mut record = 0usize;
     while found < max {
-        record = fn_8021fa94(record, pattern.as_mut_ptr() as usize);
+        record = platform::in_frame(0x8021_FA94, || fn_8021fa94(record, pattern.as_mut_ptr() as usize));
         if record == 0 {
             break;
         }
@@ -44382,7 +44395,7 @@ pub unsafe fn fn_80222698(ccb: usize, transaction: u16, request_size: u32, reque
             || sdp_read_be16(cursor + 3) as u32
                 != platform::read_u16(ccb + SDP_CCB_CONTINUATION) as u32
         {
-            fn_802236b4(ccb, transaction, 5, 0);
+            platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 5, 0));
             return;
         }
         start = sdp_read_be16(cursor + 3) as u32;
@@ -44505,7 +44518,7 @@ pub unsafe fn fn_80222aa8(
     request_end: usize,
 ) {
     if request_end < request + 4 {
-        fn_802236b4(ccb, transaction, 2, 0);
+        platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 2, 0));
         return;
     }
 
@@ -44519,13 +44532,13 @@ pub unsafe fn fn_80222aa8(
     let mut ids = crate::platform::GuestLocal::new( [0u16; 0x40]);
     let cursor = fn_80223b40(request + 6, request_size, ids.as_mut_ptr() as usize) as usize;
     if cursor == 0 || ids[0] == 0 || request_end < cursor {
-        fn_802236b4(ccb, transaction, 3, 0);
+        platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 3, 0));
         return;
     }
 
     let record = fn_8021fca8(handle);
     if record == 0 {
-        fn_802236b4(ccb, transaction, 2, 0);
+        platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 2, 0));
         return;
     }
 
@@ -44534,7 +44547,7 @@ pub unsafe fn fn_80222aa8(
             || sdp_read_be16(cursor + 1) as u32
                 != platform::read_u16(ccb + SDP_CCB_CONTINUATION) as u32
         {
-            fn_802236b4(ccb, transaction, 5, 0);
+            platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 5, 0));
             return;
         }
     } else {
@@ -44744,7 +44757,7 @@ pub unsafe fn fn_802293b0(_unused: u32, kind: i32, context: usize) -> u32 {
             let object = platform::read_u32(context) as usize;
             let offset = platform::read_i32(context + 8) as f32;
             let y = platform::read_f32(object + 0x30);
-            let step = fn_8022df30(object);
+            let step = platform::in_frame(0x8022_DF30, || fn_8022df30(object));
             platform::write_f32(object + 0x2C, offset);
             platform::write_f32(object + 0x30, (y as f64 + step) as f32);
             3
@@ -44754,7 +44767,7 @@ pub unsafe fn fn_802293b0(_unused: u32, kind: i32, context: usize) -> u32 {
             let count = platform::read_u32(object + 0x58) as i32;
             if count > 0 {
                 let step = if platform::read_u8(object + 0x43) == 0 {
-                    fn_8022d440(object) as f32
+                    platform::in_frame(0x8022_D440, || fn_8022d440(object)) as f32
                 } else {
                     platform::read_f32(object + 0x44)
                 };
@@ -44816,7 +44829,7 @@ pub unsafe fn fn_80229860(_unused: u32, kind: i32, context: usize) -> u32 {
             let count = platform::read_u32(object + 0x58) as i32;
             if count > 0 {
                 let step = if platform::read_u8(object + 0x43) == 0 {
-                    fn_8022d440(object) as f32
+                    platform::in_frame(0x8022_D440, || fn_8022d440(object)) as f32
                 } else {
                     platform::read_f32(object + 0x44)
                 };
@@ -44884,7 +44897,7 @@ pub unsafe fn fn_802296d0(_unused: u32, context: usize) {
     let object = platform::read_u32(context) as usize;
     let offset = platform::read_f32(context + 8);
     let y = platform::read_f32(object + 0x30);
-    let step = fn_8022df30(object);
+    let step = platform::in_frame(0x8022_DF30, || fn_8022df30(object));
     platform::write_f32(object + 0x2C, offset);
     platform::write_f32(object + 0x30, (y as f64 + step) as f32);
 }
@@ -44988,7 +45001,7 @@ pub unsafe fn fn_80229990(_unused: u32, out: usize, kind: i32, context: usize) {
 
         platform::write_f32(out, platform::read_f32(first + 0x2C));
         let y2 = platform::read_f32(first + 0x30);
-        let bottom = (y2 as f64 + fn_8022d4a0(first)) as f32;
+        let bottom = (y2 as f64 + platform::in_frame(0x8022_D4A0, || fn_8022d4a0(first))) as f32;
 
         let old_top = platform::read_f32(out + 4);
         let old_left = platform::read_f32(out);
@@ -45015,7 +45028,7 @@ pub unsafe fn fn_80229990(_unused: u32, out: usize, kind: i32, context: usize) {
         let count = platform::read_u32(object + 0x58) as i32;
         if count > 0 {
             let step = if platform::read_u8(object + 0x43) == 0 {
-                fn_8022d440(object) as f32
+                platform::in_frame(0x8022_D440, || fn_8022d440(object)) as f32
             } else {
                 platform::read_f32(object + 0x44)
             };
@@ -45033,7 +45046,7 @@ pub unsafe fn fn_80229990(_unused: u32, out: usize, kind: i32, context: usize) {
         let left = platform::read_f32(out);
         let y0 = platform::read_f32(out + 4);
         let right = platform::read_f32(out + 8);
-        let bottom = (y0 as f64 + fn_8022d4a0(first)) as f32;
+        let bottom = (y0 as f64 + platform::in_frame(0x8022_D4A0, || fn_8022d4a0(first))) as f32;
 
         let (min_x, max_x) = if right - left < 0.0 {
             (right, left)
@@ -45183,7 +45196,7 @@ pub unsafe fn fn_8022c9c0(object: usize) {
         }
         gx_default_state(extra);
     } else {
-        fn_8022daf0(object, object + 4);
+        platform::in_frame(0x8022_DAF0, || fn_8022daf0(object, object + 4));
     }
 }
 
@@ -45424,7 +45437,7 @@ pub unsafe fn fn_8022dfb0(text: usize, format: u32) -> f64 {
         buffer as u32,
         length,
     );
-    fn_8022c980(copy.as_mut_ptr() as usize, 0);
+    platform::in_frame(0x8022_C980, || fn_8022c980(copy.as_mut_ptr() as usize, 0));
     (rect[2] - rect[0]) as f64
 }
 
@@ -45469,7 +45482,7 @@ pub unsafe fn fn_8022e1c0(text: usize, format: u32) -> f64 {
         buffer as u32,
         length,
     );
-    fn_8022c980(copy.as_mut_ptr() as usize, 0);
+    platform::in_frame(0x8022_C980, || fn_8022c980(copy.as_mut_ptr() as usize, 0));
     (rect[3] - rect[1]) as f64
 }
 
@@ -45518,7 +45531,7 @@ pub unsafe fn fn_8022e5b0(text: usize, rect: usize, format: u32) {
         buffer as u32,
         length,
     );
-    fn_8022c980(copy.as_mut_ptr() as usize, 0);
+    platform::in_frame(0x8022_C980, || fn_8022c980(copy.as_mut_ptr() as usize, 0));
 }
 
 /// Formats and appends a string, then writes the advanced cursor back.
@@ -45565,7 +45578,7 @@ pub unsafe fn fn_8022eaf0(text: usize, format: u32) -> u64 {
 
     platform::write_u32(text + 0x2C, copy[0x0B]);
     platform::write_u32(text + 0x30, copy[0x0C]);
-    fn_8022c980(copy.as_mut_ptr() as usize, 0);
+    platform::in_frame(0x8022_C980, || fn_8022c980(copy.as_mut_ptr() as usize, 0));
     result
 }
 
@@ -45612,7 +45625,7 @@ pub unsafe fn fn_8022eed0(text: usize, buffer: u32, length: u32) -> u64 {
 
     platform::write_u32(text + 0x2C, copy[0x0B]);
     platform::write_u32(text + 0x30, copy[0x0C]);
-    fn_8022c980(copy.as_mut_ptr() as usize, 0);
+    platform::in_frame(0x8022_C980, || fn_8022c980(copy.as_mut_ptr() as usize, 0));
     result
 }
 
@@ -45990,7 +46003,7 @@ pub unsafe fn fn_80200080(
         platform::call1(HEAP_BLOCK_RELEASE, (record + 4) as u32);
         let length = platform::read_u16(descriptor);
         if length != 0 {
-            let block = call0_u32(HID_ALLOC_801F6FB0) as usize;
+            let block = platform::call1(HID_ALLOC_801F6FB0, length as u32) as usize;
             platform::write_u32(record + 4, block as u32);
             if block != 0 {
                 platform::write_u16(record, length);
@@ -46283,7 +46296,7 @@ pub unsafe fn fn_80205570(results: usize, flag: u32) {
         let mut bd_addr = crate::platform::GuestLocal::new( [0u8; 6]);
         copy_bd_addr(bd_addr.as_mut_ptr() as usize, address);
 
-        let known = fn_8020508c(bd_addr.as_ptr() as u32) != 0;
+        let known = platform::in_frame(0x8020_508C, || fn_8020508c(bd_addr.as_ptr() as u32)) != 0;
         let filter = platform::read_u32(BTM_INQ_FILTER_CB);
         let accepted = filter == 0
             || platform::call2(
@@ -46298,13 +46311,13 @@ pub unsafe fn fn_80205570(results: usize, flag: u32) {
             continue;
         }
 
-        let mut record = fn_80205168(bd_addr.as_ptr() as u32) as usize;
+        let mut record = platform::in_frame(0x8020_5168, || fn_80205168(bd_addr.as_ptr() as u32)) as usize;
         let mut fresh = true;
         if record != 0 && platform::read_u32(record + 4) == platform::read_u32(BTM_INQ_COUNT_3238) {
             fresh = false;
         }
         if record == 0 {
-            record = fn_80205168(bd_addr.as_ptr() as u32) as usize;
+            record = platform::in_frame(0x8020_5168, || fn_80205168(bd_addr.as_ptr() as u32)) as usize;
             fresh = true;
         }
 
@@ -46337,7 +46350,7 @@ pub unsafe fn fn_80205570(results: usize, flag: u32) {
                 && platform::read_u8(BTM_INQ_EVENT_COUNT)
                     == platform::read_u8(BTM_INQ_REQUEST_LIMIT)
             {
-                fn_8020ccd4();
+                platform::in_frame(0x8020_CCD4, || fn_8020ccd4());
             }
 
             platform::write_u8(record + 0x18, 0);
@@ -46531,7 +46544,7 @@ pub unsafe fn fn_80205cec(slot_hint: u32, bd_addr: usize, range: usize) -> u32 {
         return 0x0D;
     }
 
-    fn_802063b8(slot_flag, slot, range)
+    platform::in_frame(0x8020_63B8, || fn_802063b8(slot_flag, slot, range))
 }
 
 /// Four-byte tail branch to the buffer release [`HEAP_FREE`].
@@ -46862,9 +46875,9 @@ pub unsafe fn fn_80207d90(
         return 5;
     }
 
-    let mut record = fn_80202460(bd_addr);
+    let mut record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr));
     if record == 0 {
-        record = fn_80202288(bd_addr as u32) as usize;
+        record = platform::in_frame(0x8020_2288, || fn_80202288(bd_addr as u32)) as usize;
     }
     if record == 0 {
         if platform::read_u8(G_BTM_LOG_LEVEL) != 0 {
@@ -46881,7 +46894,7 @@ pub unsafe fn fn_80207d90(
         return 0;
     }
 
-    if fn_80203c4c(bd_addr, 0) != 0 {
+    if platform::in_frame(0x8020_3C4C, || fn_80203c4c(bd_addr, 0)) != 0 {
         return 3;
     }
 
@@ -46903,16 +46916,16 @@ pub unsafe fn fn_80207d90(
         && platform::read_u8(BTM_SEC_UNIT_MODE) != 1
     {
         platform::write_u8(BTM_SEC_RESTORE_SNIFF, 1);
-        fn_8020e2c8(1);
+        platform::in_frame(0x8020_E2C8, || fn_8020e2c8(1));
     }
     platform::write_u8(BTM_SEC_QUEUED_HANDLE, 0);
 
     if handle == 0xFFFF {
-        if platform::read_u32(BTM_SEC_MODE_803D34F0) != 3 {
+        if platform::read_u8(BTM_SEC_MODE_803D34F0) != 3 {
             if platform::read_u8(G_BTM_LOG_LEVEL) > 4 {
                 platform::call2(LOG_1, 0x000D_0004, S_BTM_SEC_BOND_AUTH);
             }
-            if !fn_8020e83c(1) {
+            if !platform::in_frame(0x8020_E83C, || fn_8020e83c(1)) {
                 if platform::read_u8(G_BTM_LOG_LEVEL) != 0 {
                     platform::call2(LOG_1, 0x000D_0000, S_BTM_SEC_BOND_NO_BUFFER);
                 }
@@ -46926,26 +46939,26 @@ pub unsafe fn fn_80207d90(
         platform::write_u8(record + BTM_DEV_AUTH_MARK, 0);
         let role_switch = platform::read_u8(features) >> 5 & 1;
 
-        let inquiry = fn_80204b6c(bd_addr as u32);
+        let inquiry = platform::in_frame(0x8020_4B6C, || fn_80204b6c(bd_addr as u32));
         let queued = if inquiry == 0 {
-            fn_8020cdf4(
+            platform::in_frame(0x8020_CDF4, || fn_8020cdf4(
                 bd_addr,
                 0x18,
                 1,
                 0,
                 platform::read_u16(record + 0x1A),
                 role_switch,
-            )
+            ))
         } else {
             let entry = inquiry as usize;
-            fn_8020cdf4(
+            platform::in_frame(0x8020_CDF4, || fn_8020cdf4(
                 bd_addr,
                 0x18,
                 platform::read_u8(entry + 0x0B),
                 platform::read_u8(entry + 0x0D),
                 platform::read_u16(entry) | 0x8000,
                 role_switch,
-            )
+            ))
         };
 
         if !queued {
@@ -46959,10 +46972,10 @@ pub unsafe fn fn_80207d90(
                         LOG_2,
                         0x000D_0004,
                         S_BTM_SEC_RESTORE_AUTH,
-                        (platform::read_u32(BTM_SEC_MODE_803D34F0) == 3) as u32,
+                        (platform::read_u8(BTM_SEC_MODE_803D34F0) == 3) as u32,
                     );
                 }
-                fn_8020e83c((platform::read_u32(BTM_SEC_MODE_803D34F0) == 3) as u8);
+                platform::in_frame(0x8020_E83C, || fn_8020e83c((platform::read_u8(BTM_SEC_MODE_803D34F0) == 3) as u8));
             }
             return 3;
         }
@@ -46975,7 +46988,7 @@ pub unsafe fn fn_80207d90(
         platform::read_u8(record + BTM_DEV_FLAGS) & 0xEF,
     );
     platform::write_u8(record + BTM_SEC_STATE, 1);
-    if !fn_8020d5f8(handle) {
+    if !platform::in_frame(0x8020_D5F8, || fn_8020d5f8(handle)) {
         return 3;
     }
     platform::write_u8(BTM_SEC_QUEUE_BLOCKED, 0);
@@ -47027,9 +47040,9 @@ pub unsafe fn fn_8020815c(
     originator: u32,
     callback: usize,
 ) -> u32 {
-    let mut record = fn_80202460(bd_addr);
+    let mut record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr));
     if record == 0 {
-        record = fn_80202288(bd_addr as u32) as usize;
+        record = platform::in_frame(0x8020_2288, || fn_80202288(bd_addr as u32)) as usize;
     }
 
     if record == 0 {
@@ -47141,7 +47154,7 @@ pub unsafe fn fn_8020815c(
         }
     }
 
-    let status = fn_8020a0b0(record);
+    let status = platform::in_frame(0x8020_A0B0, || fn_8020a0b0(record));
     if status & 0xFF != 1 && callback != 0 {
         platform::call2(
             callback,
@@ -47199,9 +47212,9 @@ pub unsafe fn fn_802085c0(
     callback: usize,
     context: u32,
 ) -> u32 {
-    let mut record = fn_80202460(bd_addr);
+    let mut record = platform::in_frame(0x8020_2460, || fn_80202460(bd_addr));
     if record == 0 {
-        record = fn_80202288(bd_addr as u32) as usize;
+        record = platform::in_frame(0x8020_2288, || fn_80202288(bd_addr as u32)) as usize;
     }
     if record == 0 {
         if callback != 0 {
@@ -47261,7 +47274,7 @@ pub unsafe fn fn_802085c0(
         platform::read_u8(record + BTM_DEV_FLAGS) & 0xFE,
     );
 
-    let status = fn_8020a0b0(record);
+    let status = platform::in_frame(0x8020_A0B0, || fn_8020a0b0(record));
     if status != 1 && callback != 0 {
         // observed: `if (record[0x80] != 0) { owner = *(int**)record;
         // if (owner != 0 && owner[0] == 3) owner[1] = 0; }`
@@ -47385,14 +47398,14 @@ pub unsafe fn fn_8020a0b0(record: usize) -> u32 {
 
     let handle = platform::read_u16(record + BTM_DEV_HANDLE);
     if handle == 0xFFFF {
-        let lcb = fn_802168d8(record + 0x1C);
+        let lcb = platform::in_frame(0x8021_68D8, || fn_802168d8(record + 0x1C));
         if lcb == 0 {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
                 platform::call2(LOG_1, 0x0008_0001, S_BTM_SEC_NO_LCB);
             }
             return 3;
         }
-        if fn_8021843c(lcb) == 0 {
+        if platform::in_frame(0x8021_843C, || fn_8021843c(lcb)) == 0 {
             return 3;
         }
         platform::write_u8(record + BTM_DEV_ORIGIN, 1);
@@ -47405,7 +47418,7 @@ pub unsafe fn fn_8020a0b0(record: usize) -> u32 {
         }
         let previous = platform::read_u8(record + BTM_SEC_STATE);
         platform::write_u8(record + BTM_SEC_STATE, 3);
-        if fn_802058ec((record + BTM_DEV_BDADDR) as u32, 0, 2, 0x1E, 0) == 1 {
+        if platform::in_frame(0x8020_58EC, || fn_802058ec((record + BTM_DEV_BDADDR) as u32, 0, 2, 0x1E, 0)) == 1 {
             return 1;
         }
         platform::write_u8(record + BTM_SEC_STATE, previous);
@@ -47427,7 +47440,7 @@ pub unsafe fn fn_8020a0b0(record: usize) -> u32 {
             platform::call2(LOG_1, 0x000D_0003, S_BTM_SEC_AUTH);
         }
         platform::write_u8(record + BTM_SEC_STATE, 1);
-        return if fn_8020d5f8(handle) { 1 } else { 3 };
+        return if platform::in_frame(0x8020_D5F8, || fn_8020d5f8(handle)) { 1 } else { 3 };
     }
 
     if flags & 4 == 0
@@ -47437,7 +47450,7 @@ pub unsafe fn fn_8020a0b0(record: usize) -> u32 {
         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
             platform::call2(LOG_1, 0x000D_0003, S_BTM_SEC_ENCRYPT);
         }
-        if !fn_8020d674(handle, 1) {
+        if !platform::in_frame(0x8020_D674, || fn_8020d674(handle, 1)) {
             return 3;
         }
         platform::write_u8(record + BTM_SEC_STATE, 2);
@@ -47460,7 +47473,7 @@ pub unsafe fn fn_8020a0b0(record: usize) -> u32 {
                     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
                         platform::call2(LOG_1, 0x000D_0003, S_BTM_SEC_AUTHORIZE);
                     }
-                    return fn_8020a490(record);
+                    return platform::in_frame(0x8020_A490, || fn_8020a490(record));
                 }
             }
         }
@@ -47557,49 +47570,50 @@ pub unsafe fn fn_8020a6c0(packet: usize) {
     let mut address = crate::platform::GuestLocal::new( [0u8; 6]);
 
     match event {
-        0x01 => fn_802057e8(event_u8(payload, 0) as i32),
-        0x02 => fn_80205570(payload, 0),
-        0x03 => fn_8020ae04(payload as u32),
-        0x04 => fn_8020aee0(payload as u32),
+        0x01 => platform::in_frame(0x8020_57E8, || fn_802057e8(event_u8(payload, 0) as i32)),
+        0x02 => platform::in_frame(0x8020_5570, || fn_80205570(payload, 0)),
+        0x03 => platform::in_frame(0x8020_AE04, || fn_8020ae04(payload as u32)),
+        0x04 => platform::in_frame(0x8020_AEE0, || fn_8020aee0(payload as u32)),
         0x05 => {
             let handle = event_le16(payload, 1) & 0xFFF;
             let reason = event_u8(payload, 3);
-            if fn_80214b5c(handle, reason) == 0 {
-                fn_8020712c(handle, reason as u16);
+            if platform::in_frame(0x8021_4B5C, || fn_80214b5c(handle, reason)) == 0 {
+                platform::in_frame(0x8020_712C, || fn_8020712c(handle, reason as u16));
             }
-            fn_80209878(handle, reason as u32);
+            platform::in_frame(0x8020_9878, || fn_80209878(handle, reason as u32));
         }
-        0x06 => fn_80208d80(event_le16(payload, 1) & 0xFFF, event_u8(payload, 0) as u32),
+        0x06 => platform::in_frame(0x8020_8D80, || fn_80208d80(event_le16(payload, 1) & 0xFFF, event_u8(payload, 0) as u32)),
         0x07 => {
             copy_bd_addr(address.as_mut_ptr() as usize, payload + 1);
             let status = event_u8(payload, 0);
             let length = platform::read_u8(header + 9).wrapping_sub(7);
             // observed: the export passes a stack address the callee never reads.
-            fn_80205a3c(0, payload + 7, length as u32, status as u32);
-            fn_80208a98(address.as_ptr() as usize, payload + 7, status);
+            platform::in_frame(0x8020_5A3C, || fn_80205a3c(0, payload + 7, length as u32, status as u32));
+            platform::in_frame(0x8020_8A98, || fn_80208a98(address.as_ptr() as usize, payload + 7, status));
         }
         0x08 => {
             let handle = event_le16(payload, 1) & 0xFFF;
             let status = event_u8(payload, 0);
             let enabled = event_u8(payload, 3);
-            fn_80200968(handle, status as u32, enabled as u32);
+            platform::in_frame(0x8020_0968, || fn_80200968(handle, status as u32, enabled as u32));
             // observed: the export passes the enable byte a third time; the
             // translated callee takes two arguments.
-            fn_802091c0(handle, status as u32);
+            platform::in_frame(0x8020_91C0, || fn_802091c0(handle, status as u32));
         }
-        0x0A => fn_802090c4(event_le16(payload, 1) & 0xFFF, event_u8(payload, 0) as u32, event_u8(payload, 3) as u32),
-        0x0B => fn_80200e68(payload),
+        0x0A => platform::in_frame(0x8020_90C4, || fn_802090c4(event_le16(payload, 1) & 0xFFF, event_u8(payload, 0) as u32, event_u8(payload, 3) as u32)),
+        0x0B => platform::in_frame(0x8020_0E68, || fn_80200e68(payload)),
         0x0C => fn_80200ddc(payload),
-        0x0D => fn_8020af6c(payload as u32),
+        0x0D => platform::in_frame(0x8020_AF6C, || fn_8020af6c(payload as u32)),
         0x0E => {
-            // unknown: `fn_8020b2a4` takes a length the export does not print.
-            platform::call1(0x8020_B2A4, payload as u32);
+            // observed: the export does not print it, but r4 still holds the
+            // header's `+9` length byte (`lbz r4,0x9(r7)` before the dispatch).
+            platform::call2(0x8020_B2A4, payload as u32, platform::read_u8(header + 9) as u32);
         }
-        0x0F => fn_8020b5bc(payload as u32),
+        0x0F => platform::in_frame(0x8020_B5BC, || fn_8020b5bc(payload as u32)),
         0x10 => {
             platform::call2(LOG_1, 0x0007_0000, S_HCI_CTRL_ERROR);
             if fn_80202914() != 0 {
-                fn_802027d0(0);
+                platform::in_frame(0x8020_27D0, || fn_802027d0(0));
             }
         }
         0x12 => {
@@ -47607,58 +47621,58 @@ pub unsafe fn fn_8020a6c0(packet: usize) {
             copy_bd_addr(address.as_mut_ptr() as usize, payload + 1);
             let role = event_u8(payload, 7);
             if status == 0 {
-                fn_8021569c(address.as_ptr() as usize, role);
+                platform::in_frame(0x8021_569C, || fn_8021569c(address.as_ptr() as usize, role));
             }
-            fn_80201320(status as u32, address.as_ptr() as u32, role as u32);
+            platform::in_frame(0x8020_1320, || fn_80201320(status as u32, address.as_ptr() as u32, role as u32));
         }
-        0x13 => fn_80215368(payload),
+        0x13 => platform::in_frame(0x8021_5368, || fn_80215368(payload)),
         0x14 => {
             let status = event_u8(payload, 0);
             let handle = event_le16(payload, 1);
             let third = event_u8(payload, 3);
             let interval = event_le16(payload, 4);
-            fn_80206ae4(status as u32, handle, third as u32);
-            fn_8020669c(status as u32, handle, third as u32, interval);
-            fn_8020f710(status, third as u32, interval as u16);
+            platform::in_frame(0x8020_6AE4, || fn_80206ae4(status as u32, handle, third as u32));
+            platform::in_frame(0x8020_669C, || fn_8020669c(status as u32, handle, third as u32, interval));
+            platform::in_frame(0x8020_F710, || fn_8020f710(status, third as u32, interval as u16));
         }
         0x15 => {
             if event_u8(payload, 0) != 0 {
                 platform::write_u8(header + 9, 1);
-                fn_80203e5c(header + 9);
+                platform::in_frame(0x8020_3E5C, || fn_80203e5c(header + 9));
             }
         }
         0x16 => {
             copy_bd_addr(address.as_mut_ptr() as usize, payload);
-            fn_80215864(address.as_ptr() as usize);
-            fn_80209d04(address.as_ptr() as usize);
+            platform::in_frame(0x8021_5864, || fn_80215864(address.as_ptr() as usize));
+            platform::in_frame(0x8020_9D04, || fn_80209d04(address.as_ptr() as usize));
         }
         0x17 => {
             copy_bd_addr(address.as_mut_ptr() as usize, payload);
-            fn_80209b60(address.as_ptr() as usize);
+            platform::in_frame(0x8020_9B60, || fn_80209b60(address.as_ptr() as usize));
         }
-        0x18 => fn_8020b83c(payload as u32),
+        0x18 => platform::in_frame(0x8020_B83C, || fn_8020b83c(payload as u32)),
         0x1C => {
             if event_u8(payload, 0) == 0 {
                 let handle = event_le16(payload, 1) & 0xFFF;
                 let value = event_u16(payload, 3);
                 fn_80201284(handle, value);
-                fn_8020a060(handle, value);
+                platform::in_frame(0x8020_A060, || fn_8020a060(handle, value));
             }
         }
         0x1E => {
-            fn_80214c18(event_le16(payload, 0) & 0xFFF);
+            platform::in_frame(0x8021_4C18, || fn_80214c18(event_le16(payload, 0) & 0xFFF));
         }
-        0x22 => fn_80205570(payload, 1),
-        0x2C => fn_8020b06c(payload as u32),
-        0x2D => fn_802074a0(
+        0x22 => platform::in_frame(0x8020_5570, || fn_80205570(payload, 1)),
+        0x2C => platform::in_frame(0x8020_B06C, || fn_8020b06c(payload as u32)),
+        0x2D => platform::in_frame(0x8020_74A0, || fn_802074a0(
             event_u8(payload, 0) as u32,
             event_le16(payload, 1),
             event_u8(payload, 3),
             event_u8(payload, 4),
             event_u16(payload, 5),
             event_u16(payload, 7),
-        ),
-        0xEF | 0xFF => fn_8020396c(payload as u32, 0),
+        )),
+        0xEF | 0xFF => platform::in_frame(0x8020_396C, || fn_8020396c(payload as u32, 0)),
         _ => {}
     }
 }
@@ -47794,24 +47808,24 @@ pub unsafe fn fn_8020f538(record: usize) -> u32 {
 
     if mode == 2 {
         if stored_mode == 0 {
-            result[0] = fn_80205cec(0x80, HID_CTRL_803D46F0, record) as u8;
+            result[0] = platform::in_frame(0x8020_5CEC, || fn_80205cec(0x80, HID_CTRL_803D46F0, record)) as u8;
             platform::write_u8(HID_DISC_PENDING, 1);
         } else {
-            fn_8020f538(fallback.as_mut_ptr() as usize);
+            platform::in_frame(0x8020_F538, || fn_8020f538(fallback.as_mut_ptr() as usize));
         }
     } else if mode < 2 {
         if mode == 0 {
             if stored_mode == 2 || stored_mode == 3 {
-                result[0] = fn_80205cec(0x80, HID_CTRL_803D46F0, record) as u8;
+                result[0] = platform::in_frame(0x8020_5CEC, || fn_80205cec(0x80, HID_CTRL_803D46F0, record)) as u8;
                 platform::write_u8(HID_DISC_PENDING, 1);
             }
         }
     } else if mode < 4 {
         if stored_mode == 0 {
-            result[0] = fn_80205cec(0x80, HID_CTRL_803D46F0, record) as u8;
+            result[0] = platform::in_frame(0x8020_5CEC, || fn_80205cec(0x80, HID_CTRL_803D46F0, record)) as u8;
             platform::write_u8(HID_DISC_PENDING, 1);
         } else {
-            fn_8020f538(fallback.as_mut_ptr() as usize);
+            platform::in_frame(0x8020_F538, || fn_8020f538(fallback.as_mut_ptr() as usize));
         }
     }
 
@@ -47890,7 +47904,7 @@ pub unsafe fn fn_8020f710(kind: u8, mode: u32, window: u16) {
                     HID_DISC_SEED as u32,
                     10,
                 );
-                fn_8020f538(HID_DISC_REQUEST);
+                platform::in_frame(0x8020_F538, || fn_8020f538(HID_DISC_REQUEST));
                 platform::write_u8(HID_DISC_TAG, 0);
                 platform::write_u32(HID_DISC_TIMER_CB, HID_DISC_RESTART_8020F868 as u32);
                 platform::call3(TIMER_ARM, HID_DISC_TIMER as u32, 0x16, 0x3C);
@@ -47902,7 +47916,7 @@ pub unsafe fn fn_8020f710(kind: u8, mode: u32, window: u16) {
         {
             platform::write_u8(HID_DISC_RETRY, 0xFF);
         } else {
-            fn_8020f538(HID_DISC_REQUEST);
+            platform::in_frame(0x8020_F538, || fn_8020f538(HID_DISC_REQUEST));
         }
 
         let callback = platform::read_u32(HID_REPAGE_CALLBACK);
@@ -47968,11 +47982,11 @@ pub unsafe fn fn_8020f97c(status: u32) {
     platform::write_u16(pattern.as_mut_ptr() as usize, 2);
     platform::write_u16(pattern.as_mut_ptr() as usize + 4, 0x1124);
 
-    let record = fn_8021f158(
+    let record = platform::in_frame(0x8021_F158, || fn_8021f158(
         platform::read_u32(HID_SDP_CONTEXT2) as usize,
         pattern.as_ptr() as u32,
         0,
-    );
+    ));
     if record == 0 {
         platform::call3(callback as usize, 0x0C, 0, 0);
         return;
@@ -48044,7 +48058,7 @@ pub unsafe fn fn_8020f97c(status: u32) {
 
     let attribute = fn_8021f064(record, 0x100);
     if attribute == 0 {
-        platform::write_u32(HID_SDP_BLOCK, 0);
+        platform::write_u8(HID_SDP_BLOCK, 0);
     } else {
         let length = (platform::read_u16(attribute + 6) & 0x0FFF) as u32;
         if length < 0x20 {
@@ -48058,7 +48072,7 @@ pub unsafe fn fn_8020f97c(status: u32) {
 
     let attribute = fn_8021f064(record, 0x101);
     if attribute == 0 {
-        platform::write_u32(HID_SDP_BLOCK + 0x20, 0);
+        platform::write_u8(HID_SDP_BLOCK + 0x20, 0);
     } else {
         let length = (platform::read_u16(attribute + 6) & 0x0FFF) as u32;
         if length < 0x20 {
@@ -48072,7 +48086,7 @@ pub unsafe fn fn_8020f97c(status: u32) {
 
     let attribute = fn_8021f064(record, 0x102);
     if attribute == 0 {
-        platform::write_u32(HID_SDP_BLOCK + 0x40, 0);
+        platform::write_u8(HID_SDP_BLOCK + 0x40, 0);
     } else {
         let length = (platform::read_u16(attribute + 6) & 0x0FFF) as u32;
         if length < 0x20 {
@@ -48080,10 +48094,7 @@ pub unsafe fn fn_8020f97c(status: u32) {
             platform::write_u8(HID_SDP_BLOCK + 0x40 + length as usize, 0);
         } else {
             sdp_copy_bytes(HID_SDP_BLOCK + 0x40, attribute + 8, 0x1F);
-            platform::write_u32(
-                HID_SDP_BLOCK + 0x60,
-                platform::read_u32(HID_SDP_BLOCK + 0x60) & 0xFF,
-            );
+            platform::write_u8(HID_SDP_BLOCK + 0x60, 0);
         }
     }
 
@@ -48458,7 +48469,7 @@ pub unsafe fn fn_802122b0(
         );
 
         if platform::read_u8(record + HID_REC_SUBSTATE) & HID_REC_SUBSTATE_BUSY != 0
-            || fn_80212f34(cid as u32, packet as u32) == 0
+            || platform::in_frame(0x8021_2F34, || fn_80212f34(cid as u32, packet as u32)) == 0
         {
             return 8;
         }
@@ -48731,7 +48742,7 @@ pub unsafe fn fn_8021a704(lcid: u32, packet: usize) {
         return;
     }
 
-    let kind = fn_8021d8b4(mcb, RFCOMM_CONTEXT, packet) as u8;
+    let kind = platform::in_frame(0x8021_D8B4, || fn_8021d8b4(mcb, RFCOMM_CONTEXT, packet)) as u8;
     if kind == 0x32 {
         platform::call1(HEAP_FREE, packet as u32);
         return;
@@ -48756,11 +48767,11 @@ pub unsafe fn fn_8021a704(lcid: u32, packet: usize) {
             let role = platform::read_u8(mcb + RF_MCB_ROLE) != 0;
             let cr = platform::read_u8(RFCOMM_CONTEXT + RF_CTX_CR) != 0;
             if (role && !cr) || (!role && cr) {
-                fn_8021cf64(
+                platform::in_frame(0x8021_CF64, || fn_8021cf64(
                     mcb as u32,
                     dlci,
                     platform::read_u8(RFCOMM_CONTEXT + RF_CTX_FLAG_4) as u32,
-                );
+                ));
             }
             platform::call1(HEAP_FREE, packet as u32);
             return;
@@ -48768,7 +48779,7 @@ pub unsafe fn fn_8021a704(lcid: u32, packet: usize) {
 
         let allocated = fn_80219e94(dlci);
         if allocated == 0 {
-            fn_8021cf64(mcb as u32, dlci, 1);
+            platform::in_frame(0x8021_CF64, || fn_8021cf64(mcb as u32, dlci, 1));
             platform::call1(HEAP_FREE, packet as u32);
             return;
         }
@@ -48789,7 +48800,7 @@ pub unsafe fn fn_8021a704(lcid: u32, packet: usize) {
         }
 
         if platform::read_u8(RFCOMM_CONTEXT + RF_CTX_FLAG_5) != 0 {
-            platform::call1(RFCOMM_INC_CREDIT_8021EB00, port as u32);
+            platform::call2(RFCOMM_INC_CREDIT_8021EB00, port as u32, platform::read_u8(RFCOMM_CONTEXT + RF_CTX_FLAG_5) as u32);
         }
     } else {
         fn_8021b738(port, kind as u32, 0);
@@ -48890,13 +48901,13 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
     let dlci = platform::read_u8(port + RF_PORT_LCID) as u32;
 
     match state {
-        0 => match event {
+        0 => platform::in_frame(0x8021_B7C8, || match event {
             0 | 9 => {
                 // The two open paths differ only in the "originator" argument
                 // and the state they enter.
                 let originator = if event == 9 { 1 } else { 0 };
                 platform::write_u8(port + RF_PORT_STATE_BYTE, if event == 9 { 2 } else { 3 });
-                fn_802085c0(
+                platform::in_frame(0x8020_85C0, || fn_802085c0(
                     chan + RF_MCB_BDADDR,
                     3,
                     originator,
@@ -48904,17 +48915,17 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                     dlci >> 1,
                     RF_PORT_TIMEOUT_CB_8021E954,
                     port as u32,
-                );
+                ));
             }
             1 => {}
-            2 => fn_8021e9a8(port),
-            3 => fn_8021cf64(chan as u32, dlci, 0),
+            2 => platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port)),
+            3 => platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, dlci, 0)),
             4 => {
                 platform::call1(HEAP_FREE, packet);
-                fn_8021cf64(chan as u32, dlci, 0);
+                platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, dlci, 0));
             }
             5 => {
-                fn_80219594(chan as u32);
+                platform::in_frame(0x8021_9594, || fn_80219594(chan as u32));
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
                     platform::call4(
                         LOG_3,
@@ -48937,49 +48948,49 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                     platform::call3(LOG_2, 0x0009_0001, S_RFC_CLOSED_IGNORED, event);
                 }
             }
-        },
-        1 => match event {
-            0 => fn_8021ceb4(chan, dlci),
+        }),
+        1 => platform::in_frame(0x8021_B93C, || match event {
+            0 => platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, dlci)),
             1 => {
-                fn_8021e7fc(port);
+                platform::in_frame(0x8021_E7FC, || fn_8021e7fc(port));
                 platform::write_u8(port + RF_PORT_STATE_BYTE, 4);
-                fn_80218ddc(
+                platform::in_frame(0x8021_8DDC, || fn_80218ddc(
                     chan,
                     dlci,
                     platform::read_u16(chan + RF_MCB_MTU) as u32,
                     0,
-                );
+                ));
             }
             2 => {
-                fn_80218ddc(
+                platform::in_frame(0x8021_8DDC, || fn_80218ddc(
                     chan,
                     dlci,
                     platform::read_u16(chan + RF_MCB_MTU) as u32,
                     1,
-                );
-                fn_8021e9a8(port);
+                ));
+                platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port));
             }
             3 => {
-                fn_8021ceb4(chan, dlci);
-                fn_80218ddc(
+                platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, dlci));
+                platform::in_frame(0x8021_8DDC, || fn_80218ddc(
                     chan,
                     dlci,
                     platform::read_u16(chan + RF_MCB_MTU) as u32,
                     1,
-                );
-                fn_8021e9a8(port);
+                ));
+                platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port));
             }
             4 => {
                 platform::call1(HEAP_FREE, packet);
             }
             5 => {
                 platform::write_u8(port + RF_PORT_STATE_BYTE, 0);
-                fn_80218ddc(
+                platform::in_frame(0x8021_8DDC, || fn_80218ddc(
                     chan,
                     dlci,
                     platform::read_u16(chan + RF_MCB_MTU) as u32,
                     1,
-                );
+                ));
             }
             9 | 0x0B => {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
@@ -48993,12 +49004,12 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                 }
             }
             0x0C => {
-                fn_8021e77c(port, 3);
-                fn_8021d028(chan, dlci);
+                platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 3));
+                platform::in_frame(0x8021_D028, || fn_8021d028(chan, dlci));
                 platform::write_u8(port + RF_DLC_FLAGS, 0);
                 platform::write_u8(port + RF_PORT_STATE_BYTE, 5);
             }
-            0x0D => fn_8021e9a8(port),
+            0x0D => platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port)),
             0x0E => {
                 platform::call1(HEAP_FREE, packet);
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
@@ -49010,8 +49021,8 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                     platform::call3(LOG_2, 0x0009_0001, S_RFC_SABME_WAIT_IGNORED, event);
                 }
             }
-        },
-        2 => match event {
+        }),
+        2 => platform::in_frame(0x8021_BC94, || match event {
             0 | 9 => {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
                     platform::call4(
@@ -49027,8 +49038,8 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                 platform::call1(HEAP_FREE, packet);
             }
             0x0C => {
-                fn_802089e4(chan + RF_MCB_BDADDR);
-                fn_8021e9a8(port);
+                platform::in_frame(0x8020_89E4, || fn_802089e4(chan + RF_MCB_BDADDR));
+                platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port));
             }
             0x0E => {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
@@ -49038,12 +49049,12 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
             }
             0x0F => {
                 if platform::read_u8(packet as usize) == 0 {
-                    fn_8021ce04(chan, dlci);
-                    fn_8021e77c(port, 0x3C);
+                    platform::in_frame(0x8021_CE04, || fn_8021ce04(chan, dlci));
+                    platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 0x3C));
                     platform::write_u8(port + RF_PORT_STATE_BYTE, 1);
                 } else {
-                    fn_80218ddc(chan, dlci, 0, 0x70);
-                    fn_8021e9a8(port);
+                    platform::in_frame(0x8021_8DDC, || fn_80218ddc(chan, dlci, 0, 0x70));
+                    platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port));
                 }
             }
             _ => {
@@ -49051,14 +49062,14 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                     platform::call3(LOG_2, 0x0009_0001, S_RFC_ORIG_WAIT_CHECK, event);
                 }
             }
-        },
-        3 => match event {
+        }),
+        3 => platform::in_frame(0x8021_BAD8, || match event {
             0 => {}
             3 => {
-                fn_802089e4(chan + RF_MCB_BDADDR);
+                platform::in_frame(0x8020_89E4, || fn_802089e4(chan + RF_MCB_BDADDR));
                 platform::write_u8(port + RF_PORT_STATE_BYTE, 0);
-                fn_8021ceb4(chan, dlci);
-                fn_8021948c(chan, dlci);
+                platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, dlci));
+                platform::in_frame(0x8021_948C, || fn_8021948c(chan, dlci));
             }
             4 => {
                 platform::call1(HEAP_FREE, packet);
@@ -49076,15 +49087,15 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
             }
             0x0B => {
                 if platform::read_u8(packet as usize) == 0 {
-                    fn_8021ceb4(chan, dlci);
+                    platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, dlci));
                     platform::write_u8(port + RF_PORT_STATE_BYTE, 4);
                 } else if chan != 0 {
-                    fn_8021cf64(chan as u32, dlci, 1);
+                    platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, dlci, 1));
                 }
             }
             0x0D => {
-                fn_802089e4(chan + RF_MCB_BDADDR);
-                fn_8021e9a8(port);
+                platform::in_frame(0x8020_89E4, || fn_802089e4(chan + RF_MCB_BDADDR));
+                platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port));
             }
             0x0E => {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
@@ -49094,10 +49105,10 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
             }
             0x0F => {
                 if platform::read_u8(packet as usize) == 0 {
-                    fn_80218c9c(chan, dlci, platform::read_u16(chan + RF_MCB_MTU) as u32);
+                    platform::in_frame(0x8021_8C9C, || fn_80218c9c(chan, dlci, platform::read_u16(chan + RF_MCB_MTU) as u32));
                 } else if chan != 0 {
-                    fn_8021cf64(chan as u32, dlci, 1);
-                    fn_80219a54(port, 0x0F);
+                    platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, dlci, 1));
+                    platform::in_frame(0x8021_9A54, || fn_80219a54(port, 0x0F));
                 }
             }
             _ => {
@@ -49105,22 +49116,22 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                     platform::call3(LOG_2, 0x0009_0001, S_RFC_TERM_WAIT_CHECK, event);
                 }
             }
-        },
-        4 => match event {
-            0 => fn_8021ceb4(chan, dlci),
+        }),
+        4 => platform::in_frame(0x8021_BDE4, || match event {
+            0 => platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, dlci)),
             1 => {}
             2 => {
-                fn_8021948c(chan, dlci);
-                fn_8021e9a8(port);
+                platform::in_frame(0x8021_948C, || fn_8021948c(chan, dlci));
+                platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port));
             }
             3 => {
                 platform::write_u8(port + RF_PORT_STATE_BYTE, 0);
-                fn_8021ceb4(chan, dlci);
-                fn_8021948c(chan, dlci);
+                platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, dlci));
+                platform::in_frame(0x8021_948C, || fn_8021948c(chan, dlci));
             }
-            4 => fn_8021962c(chan, dlci, packet as usize),
+            4 => platform::in_frame(0x8021_962C, || fn_8021962c(chan, dlci, packet as usize)),
             5 => {
-                fn_80219594(chan as u32);
+                platform::in_frame(0x8021_9594, || fn_80219594(chan as u32));
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
                     platform::call4(
                         LOG_3,
@@ -49143,12 +49154,12 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                 }
             }
             0x0C => {
-                fn_8021e77c(port, 3);
-                fn_8021d028(chan, dlci);
+                platform::in_frame(0x8021_E77C, || fn_8021e77c(port, 3));
+                platform::in_frame(0x8021_D028, || fn_8021d028(chan, dlci));
                 platform::write_u8(port + RF_DLC_FLAGS, 0);
                 platform::write_u8(port + RF_PORT_STATE_BYTE, 5);
             }
-            0x0D => fn_8021e9a8(port),
+            0x0D => platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port)),
             0x0E => {
                 let credit_mode = platform::read_u8(chan + RF_DLC_PEER_MODE) == 2;
                 let fits = (platform::read_u16(packet as usize + 2) as u32)
@@ -49172,7 +49183,7 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                     platform::write_u8(packet as usize + 7, 0);
                 }
 
-                fn_8021d0d8(chan as u32, dlci, packet);
+                platform::in_frame(0x8021_D0D8, || fn_8021d0d8(chan as u32, dlci, packet));
                 fn_8021eb8c(port);
             }
             _ => {
@@ -49180,17 +49191,17 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                     platform::call3(LOG_2, 0x0009_0001, S_RFC_OPENED_IGNORED, event);
                 }
             }
-        },
-        5 => match event {
-            0 => fn_8021cf64(chan as u32, dlci, 1),            1 => {
+        }),
+        5 => platform::in_frame(0x8021_BFD0, || match event {
+            0 => platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, dlci, 1)),            1 => {
                 platform::write_u8(chan + RF_CHAN_RESUME, 1);
-                fn_8021e9a8(port);
+                platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port));
             }
-            2 | 5 | 0x0D => fn_8021e9a8(port),
-            3 => fn_8021cf64(chan as u32, dlci, 1),
+            2 | 5 | 0x0D => platform::in_frame(0x8021_E9A8, || fn_8021e9a8(port)),
+            3 => platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, dlci, 1)),
             4 => {
                 platform::call1(HEAP_FREE, packet);
-                fn_8021cf64(chan as u32, dlci, 0);
+                platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, dlci, 0));
             }
             9 | 0x0B => {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
@@ -49212,7 +49223,7 @@ pub unsafe fn fn_8021b738(port: usize, event: u32, packet: u32) {
                     platform::call3(LOG_2, 0x0009_0001, S_RFC_DISC_WAIT_IGNORED, event);
                 }
             }
-        },
+        }),
         _ => {}
     }
 }
@@ -49295,22 +49306,22 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
     let trace = platform::read_u8(G_RFCOMM_TRACE_LEVEL);
 
     match state {
-        0 => {
+        0 => platform::in_frame(0x8021_AB38, || {
             if trace > 3 {
                 platform::call3(LOG_2, 0x0009_0003, S_RFC_MX_IDLE, event);
             }
 
             match event {
                 1 | 2 => {}
-                3 => fn_8021cf64(chan as u32, 0, 1),
-                4 => fn_8021cf64(chan as u32, 0, 0),
+                3 => platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, 0, 1)),
+                4 => platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, 0, 0)),
                 6 => {
                     // observed: `*(undefined2 *)(param_1 + 0x6a) = 0x29a;`
                     platform::write_u16(chan + RF_MCB_MTU, 0x29A);
-                    let new_cid = fn_802128a0(3, chan + RF_MCB_BDADDR);
+                    let new_cid = platform::in_frame(0x8021_28A0, || fn_802128a0(3, chan + RF_MCB_BDADDR));
                     platform::write_u16(chan + RF_MCB_CID, new_cid);
                     if new_cid == 0 {
-                        fn_802187ec(chan, 1);
+                        platform::in_frame(0x8021_87EC, || fn_802187ec(chan, 1));
                     } else {
                         // inferred: the second argument is the cid just stored.
                         fn_8021aad8(chan as u32, new_cid as u32);
@@ -49331,14 +49342,14 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                 10 => {
                     let role = platform::read_u8(frame);
                     if platform::read_u8(chan + RF_MCB_ROLE) == 0 {
-                        fn_8021e6b0(chan, 0x78);
-                        fn_80212ad4(
+                        platform::in_frame(0x8021_E6B0, || fn_8021e6b0(chan, 0x78));
+                        platform::in_frame(0x8021_2AD4, || fn_80212ad4(
                             chan + RF_MCB_BDADDR,
                             role as u32,
                             cid as u32,
                             0,
                             0,
-                        );
+                        ));
                         if trace > 3 {
                             platform::call2(LOG_1, 0x0009_0003, S_RFC_MX_SEND_CONFIG);
                         }
@@ -49350,16 +49361,16 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                         platform::write_u8(base + 2, 1);
                         platform::write_u16(base + 4, 0x069B);
                         platform::write_u8(base + 0x20, 0);
-                        fn_80212c64(cid as u32, base);
+                        platform::in_frame(0x8021_2C64, || fn_80212c64(cid as u32, base));
                         platform::write_u8(chan + RF_MCB_STATE, 2);
                     } else {
-                        fn_80212ad4(
+                        platform::in_frame(0x8021_2AD4, || fn_80212ad4(
                             chan + RF_MCB_BDADDR,
                             role as u32,
                             cid as u32,
                             1,
                             0,
-                        );
+                        ));
                     }
                 }
                 _ => {
@@ -49374,8 +49385,8 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                     }
                 }
             }
-        }
-        1 => {
+        }),
+        1 => platform::in_frame(0x8021_AD4C, || {
             // observed: state 1 has no case list of its own; it shares the
             // post-switch block that follows the outer switch.
             if trace > 3 {
@@ -49386,7 +49397,7 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                 let status = platform::read_u8(frame);
                 if status != 0 {
                     platform::write_u8(chan + RF_MCB_STATE, 0);
-                    fn_802187ec(chan, status as i32);
+                    platform::in_frame(0x8021_87EC, || fn_802187ec(chan, status as i32));
                     return;
                 }
 
@@ -49399,7 +49410,7 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                 platform::write_u8(base + 2, 1);
                 platform::write_u16(base + 4, 0x069B);
                 platform::write_u8(base + 0x20, 0);
-                fn_80212c64(cid as u32, base);
+                platform::in_frame(0x8021_2C64, || fn_80212c64(cid as u32, base));
                 return;
             }
 
@@ -49418,13 +49429,13 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                 }
                 if event < 6 && event > 4 {
                     platform::write_u8(chan + RF_MCB_STATE, 0);
-                    fn_80212dec(cid as u32);
-                    fn_802194f4(chan);
+                    platform::in_frame(0x8021_2DEC, || fn_80212dec(cid as u32));
+                    platform::in_frame(0x8021_94F4, || fn_802194f4(chan));
                     return;
                 }
             } else if event == 0x0E {
                 platform::write_u8(chan + RF_MCB_STATE, 0);
-                fn_802194f4(chan);
+                platform::in_frame(0x8021_94F4, || fn_802194f4(chan));
                 return;
             }
 
@@ -49437,8 +49448,8 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                     state as u32,
                 );
             }
-        }
-        2 => {
+        }),
+        2 => platform::in_frame(0x8021_AF08, || {
             if trace > 3 {
                 platform::call3(LOG_2, 0x0009_0003, S_RFC_MX_CONFIGURE, event);
             }
@@ -49455,11 +49466,11 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                         );
                     }
                 }
-                0x0B => fn_8021b554(chan, frame),
-                0x0C => fn_8021b648(chan, frame),
+                0x0B => platform::in_frame(0x8021_B554, || fn_8021b554(chan, frame)),
+                0x0C => platform::in_frame(0x8021_B648, || fn_8021b648(chan, frame)),
                 0x0E => {
                     platform::write_u8(chan + RF_MCB_STATE, 0);
-                    fn_802194f4(chan);
+                    platform::in_frame(0x8021_94F4, || fn_802194f4(chan));
                 }
                 _ => {
                     if trace > 3 {
@@ -49473,30 +49484,30 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                     }
                 }
             }
-        }
-        3 => {
+        }),
+        3 => platform::in_frame(0x8021_B030, || {
             if trace > 3 {
                 platform::call3(LOG_2, 0x0009_0003, S_RFC_MX_SABME_WAIT, event);
             }
 
             match event {
                 1 => {
-                    fn_8021e724(chan as u32);
+                    platform::in_frame(0x8021_E724, || fn_8021e724(chan as u32));
                     platform::write_u8(chan + RF_MCB_STATE, 5);
                     platform::write_u8(chan + RF_MCB_RUNNING, 1);
-                    fn_802187ec(chan, 0);
+                    platform::in_frame(0x8021_87EC, || fn_802187ec(chan, 0));
                 }
                 2 => {
                     // observed: case 2 falls through into case 5.
-                    fn_8021e724(chan as u32);
+                    platform::in_frame(0x8021_E724, || fn_8021e724(chan as u32));
                     platform::write_u8(chan + RF_MCB_STATE, 0);
-                    fn_80212dec(cid as u32);
-                    fn_802187ec(chan, 1);
+                    platform::in_frame(0x8021_2DEC, || fn_80212dec(cid as u32));
+                    platform::in_frame(0x8021_87EC, || fn_802187ec(chan, 1));
                 }
                 5 => {
                     platform::write_u8(chan + RF_MCB_STATE, 0);
-                    fn_80212dec(cid as u32);
-                    fn_802187ec(chan, 1);
+                    platform::in_frame(0x8021_2DEC, || fn_80212dec(cid as u32));
+                    platform::in_frame(0x8021_87EC, || fn_802187ec(chan, 1));
                 }
                 6 | 9 => {
                     if trace != 0 {
@@ -49509,11 +49520,11 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                         );
                     }
                 }
-                0x0B => fn_8021b554(chan, frame),
-                0x0C => fn_8021b648(chan, frame),
+                0x0B => platform::in_frame(0x8021_B554, || fn_8021b554(chan, frame)),
+                0x0C => platform::in_frame(0x8021_B648, || fn_8021b648(chan, frame)),
                 0x0E => {
                     platform::write_u8(chan + RF_MCB_STATE, 0);
-                    fn_802194f4(chan);
+                    platform::in_frame(0x8021_94F4, || fn_802194f4(chan));
                 }
                 _ => {
                     if trace > 3 {
@@ -49527,31 +49538,31 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                     }
                 }
             }
-        }
-        4 => {
+        }),
+        4 => platform::in_frame(0x8021_B1A4, || {
             if trace > 3 {
                 platform::call3(LOG_2, 0x0009_0003, S_RFC_MX_WAIT_SABME, event);
             }
 
             if event == 7 {
                 if platform::read_u8(frame) == 0 {
-                    fn_8021ceb4(chan, 0);
+                    platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, 0));
                     platform::write_u8(chan + RF_MCB_STATE, 5);
                     platform::write_u8(chan + RF_MCB_RUNNING, 1);
                 } else {
-                    fn_8021cf64(chan as u32, 0, 1);
+                    platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, 0, 1));
                 }
                 return;
             }
 
             if event < 7 {
                 if event == 0 {
-                    fn_8021894c(chan as u32);
+                    platform::in_frame(0x8021_894C, || fn_8021894c(chan as u32));
                     return;
                 }
             } else if event == 0x0E {
                 platform::write_u8(chan + RF_MCB_STATE, 0);
-                fn_802194f4(chan);
+                platform::in_frame(0x8021_94F4, || fn_802194f4(chan));
                 return;
             }
 
@@ -49564,28 +49575,28 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                     state as u32,
                 );
             }
-        }
-        5 => {
+        }),
+        5 => platform::in_frame(0x8021_B2C4, || {
             if trace > 3 {
                 platform::call3(LOG_2, 0x0009_0003, S_RFC_MX_CONNECTED, event);
             }
 
             match event {
                 3 => {
-                    fn_8021ceb4(chan, 0);
+                    platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, 0));
                     if platform::read_u8(chan + RF_MCB_ROLE) != 0 {
-                        fn_80212dec(cid as u32);
+                        platform::in_frame(0x8021_2DEC, || fn_80212dec(cid as u32));
                     }
-                    fn_802194f4(chan);
+                    platform::in_frame(0x8021_94F4, || fn_802194f4(chan));
                 }
                 5 | 8 => {
-                    fn_8021e6b0(chan, 3);
+                    platform::in_frame(0x8021_E6B0, || fn_8021e6b0(chan, 3));
                     platform::write_u8(chan + RF_MCB_STATE, 6);
-                    fn_8021d028(chan, 0);
+                    platform::in_frame(0x8021_D028, || fn_8021d028(chan, 0));
                 }
                 0x0E => {
                     platform::write_u8(chan + RF_MCB_STATE, 0);
-                    fn_802194f4(chan);
+                    platform::in_frame(0x8021_94F4, || fn_802194f4(chan));
                 }
                 _ => {
                     if trace > 3 {
@@ -49599,22 +49610,22 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                     }
                 }
             }
-        }
-        6 => {
+        }),
+        6 => platform::in_frame(0x8021_B3DC, || {
             if trace > 3 {
                 platform::call3(LOG_2, 0x0009_0003, S_RFC_MX_DISC_WAIT, event);
             }
 
             match event {
                 1 | 2 | 5 => {
-                    fn_80212dec(cid as u32);
+                    platform::in_frame(0x8021_2DEC, || fn_80212dec(cid as u32));
                     if platform::read_u8(chan + RF_MCB_RESTART) == 0 {
-                        fn_8021e628(chan);
+                        platform::in_frame(0x8021_E628, || fn_8021e628(chan));
                     } else {
-                        let new_cid = fn_802128a0(3, chan + RF_MCB_BDADDR);
+                        let new_cid = platform::in_frame(0x8021_28A0, || fn_802128a0(3, chan + RF_MCB_BDADDR));
                         platform::write_u16(chan + RF_MCB_CID, new_cid);
                         if new_cid == 0 {
-                            fn_802187ec(chan, 1);
+                            platform::in_frame(0x8021_87EC, || fn_802187ec(chan, 1));
                         } else {
                             // inferred: the table key is the cid just stored.
                             fn_8021aad8(chan as u32, new_cid as u32);
@@ -49625,16 +49636,16 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                         }
                     }
                 }
-                3 => fn_8021ceb4(chan, 0),
+                3 => platform::in_frame(0x8021_CEB4, || fn_8021ceb4(chan, 0)),
                 4 => {
                     platform::call1(HEAP_FREE, frame as u32);
-                    fn_8021cf64(chan as u32, 0, 0);
+                    platform::in_frame(0x8021_CF64, || fn_8021cf64(chan as u32, 0, 0));
                 }
                 6 => platform::write_u8(chan + RF_MCB_RESTART, 1),
                 8 => {}
                 0x0E => {
                     platform::write_u8(chan + RF_MCB_STATE, 0);
-                    fn_802194f4(chan);
+                    platform::in_frame(0x8021_94F4, || fn_802194f4(chan));
                 }
                 _ => {
                     if trace > 3 {
@@ -49648,7 +49659,7 @@ pub unsafe fn fn_8021aaf4(chan: usize, event: u32, frame: usize) {
                     }
                 }
             }
-        }
+        }),
         _ => {}
     }
 }
@@ -49806,7 +49817,7 @@ pub unsafe fn fn_8021de28(mcb: usize, packet: usize) {
             let mtu = platform::read_u16(params + 6);
             if dlci > 1 && dlci < 0x3E && mtu > 0x16 && mtu < 0x8000 {
                 platform::call1(HEAP_FREE, packet as u32);
-                fn_8021c0ec(mcb, cr as u32, ctx);
+                platform::in_frame(0x8021_C0EC, || fn_8021c0ec(mcb, cr as u32, ctx));
                 return;
             }
 
@@ -49827,7 +49838,7 @@ pub unsafe fn fn_8021de28(mcb: usize, packet: usize) {
 
                 if p0 & 1 != 0 && p0 & 2 != 0 && dlci > 1 && dlci < 0x3E {
                     platform::call1(HEAP_FREE, packet as u32);
-                    fn_8021c64c(mcb, cr as u32, ctx);
+                    platform::in_frame(0x8021_C64C, || fn_8021c64c(mcb, cr as u32, ctx));
                     return;
                 }
 
@@ -49874,7 +49885,7 @@ pub unsafe fn fn_8021de28(mcb: usize, packet: usize) {
             }
         } else if command == 0x60 && len == 0 {
             platform::call1(HEAP_FREE, packet as u32);
-            fn_8021c748(mcb, cr as u32);
+            platform::in_frame(0x8021_C748, || fn_8021c748(mcb, cr as u32));
             return;
         }
     } else if command == 0xA0 {
@@ -49920,7 +49931,7 @@ pub unsafe fn fn_8021de28(mcb: usize, packet: usize) {
                 }
 
                 platform::call1(HEAP_FREE, packet as u32);
-                fn_8021c1d4(mcb, cr as u32, platform::read_u8(params + 1) as u32, ctx);
+                platform::in_frame(0x8021_C1D4, || fn_8021c1d4(mcb, cr as u32, platform::read_u8(params + 1) as u32, ctx));
                 return;
             }
 
@@ -49952,7 +49963,7 @@ pub unsafe fn fn_8021de28(mcb: usize, packet: usize) {
             }
 
             platform::call1(HEAP_FREE, packet as u32);
-            fn_8021c4e0(mcb, cr as u32, ctx);
+            platform::in_frame(0x8021_C4E0, || fn_8021c4e0(mcb, cr as u32, ctx));
             return;
         }
 
@@ -49977,7 +49988,7 @@ pub unsafe fn fn_8021de28(mcb: usize, packet: usize) {
                     | (platform::read_u8(ctx + RF_CTX_CR) << 1),
             );
             platform::write_u16(response + 2, 3);
-            fn_8021d0d8(mcb as u32, 0, response as u32);
+            platform::in_frame(0x8021_D0D8, || fn_8021d0d8(mcb as u32, 0, response as u32));
         }
     }
 }
@@ -50077,7 +50088,7 @@ pub unsafe fn fn_80222e38(
     let mut pattern = crate::platform::GuestLocal::new( [0u16; 146]);
     let cursor = fn_802237f0(request, request_size, pattern.as_mut_ptr() as usize) as usize;
     if cursor == 0 || pattern[0] == 0 {
-        fn_802236b4(ccb, transaction, 3, 0);
+        platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 3, 0));
         return;
     }
 
@@ -50092,7 +50103,7 @@ pub unsafe fn fn_80222e38(
     let mut ids = crate::platform::GuestLocal::new( [0u16; 0x22]);
     let attribute = fn_80223b40(cursor + 2, request_size, ids.as_mut_ptr() as usize) as usize;
     if attribute == 0 || ids[0] == 0 {
-        fn_802236b4(ccb, transaction, 3, 0);
+        platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 3, 0));
         return;
     }
 
@@ -50104,7 +50115,7 @@ pub unsafe fn fn_80222e38(
         platform::write_u16(ccb + SDP_CCB_CONTINUATION, 0);
 
         let mut split = false;
-        let mut record = fn_8021fa94(0, pattern.as_mut_ptr() as usize);
+        let mut record = platform::in_frame(0x8021_FA94, || fn_8021fa94(0, pattern.as_mut_ptr() as usize));
         while record != 0 {
             // observed: `for (iVar19 = ...; puVar17 = puVar18, iVar19 != 0; ...)`
             out = header;
@@ -50146,7 +50157,7 @@ pub unsafe fn fn_80222e38(
                 header = out;
             }
 
-            record = fn_8021fa94(record, pattern.as_mut_ptr() as usize);
+            record = platform::in_frame(0x8021_FA94, || fn_8021fa94(record, pattern.as_mut_ptr() as usize));
         }
 
         // observed: `uVar8 = (int)puVar17 - (iVar10 + 0x26);` then the short
@@ -50169,7 +50180,7 @@ pub unsafe fn fn_80222e38(
             || sdp_read_be16(attribute + 1) as u32
                 != platform::read_u16(ccb + SDP_CCB_CONTINUATION) as u32
         {
-            fn_802236b4(ccb, transaction, 5, 0);
+            platform::in_frame(0x8022_36B4, || fn_802236b4(ccb, transaction, 5, 0));
             return;
         }
     }
@@ -50319,7 +50330,7 @@ pub unsafe fn fn_80225a80(
             // observed: `local_28[10] = 1;` - mark the block as synchronous.
             platform::write_u32(block + 0x28, 1);
 
-            rc = fn_80225770(block as u32, table, count_a, count_b, entries);
+            rc = platform::in_frame(0x8022_5770, || fn_80225770(block as u32, table, count_a, count_b, entries));
             if rc == 0 {
                 platform::call3(
                     MEMCPY,
@@ -50392,7 +50403,7 @@ pub unsafe fn fn_80225a80(
         platform::write_u32(SDA_IPC_DONE_REQUEST, 0);
         platform::write_u32(SDA_IPC_SYNC_BLOCK, 0);
         if block != 0 && rc != 0 {
-            fn_802260c0(platform::read_u32(SDA_IPC_POOL), block as u32);
+            platform::in_frame(0x8022_60C0, || fn_802260c0(platform::read_u32(SDA_IPC_POOL), block as u32));
         }
     }
 
@@ -50707,12 +50718,12 @@ pub unsafe fn fn_8022f350(
                     > sentinel;
                 let moved = platform::read_f32(state_ptr + 0x2C) - zero;
                 if !wide || moved <= limit {
-                    fn_8022c980(state_ptr, 0);
+                    platform::in_frame(0x8022_C980, || fn_8022c980(state_ptr, 0));
                 } else {
                     retry = 1;
                     code = 10;
                     platform::write_u32(record.as_mut_ptr() as usize, saved);
-                    fn_8022c980(state_ptr, 0);
+                    platform::in_frame(0x8022_C980, || fn_8022c980(state_ptr, 0));
                     continue;
                 }
             }
@@ -50871,7 +50882,7 @@ pub unsafe fn fn_8022f960(object: usize, out: usize, start: u32, length: u32) {
         let mut rect = crate::platform::GuestLocal::new( [sentinel; 4]);
         let base = rect.as_mut_ptr() as usize;
         let remaining = end.wrapping_sub(cursor);
-        let _ = fn_8022f350(object, base, &mut cursor, remaining);
+        let _ = platform::in_frame(0x8022_F350, || fn_8022f350(object, base, &mut cursor, remaining));
 
         platform::write_f32(out, platform::read_f32(out).min(platform::read_f32(base)));
         platform::write_f32(
@@ -51017,7 +51028,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
     let remote_cid = platform::read_u16(ccb + L2CAP_CH_REMOTE_CID) as u32;
 
     match state {
-        0 => {
+        0 => platform::in_frame(0x8021_328C, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(LOG_2, 0x0008_0003, S_L2CAP_ST_CLOSED, event);
             }
@@ -51025,13 +51036,13 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                 0 => {
                     platform::write_u32(ccb + L2CAP_CH_STATE, 1);
                     // observed: `conn + 0x2A`, service `+2`, handle, originator 1.
-                    fn_8020815c(
+                    platform::in_frame(0x8020_815C, || fn_8020815c(
                         connection + 0x2A,
                         platform::read_u16(service + 2),
                         platform::read_u16(connection + L2CAP_CH_HANDLE),
                         1,
                         L2CAP_CONNECT_COMPLETE_80214AA8,
-                    );
+                    ));
                 }
                 1 => {
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
@@ -51043,7 +51054,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             platform::read_u8(payload + 6) as u32,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
                     platform::call2(
@@ -51061,13 +51072,13 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 7 => {
-                    fn_80216d94(ccb);
+                    platform::in_frame(0x8021_6D94, || fn_80216d94(ccb));
                     platform::write_u32(ccb + L2CAP_CH_STATE, 3);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x3C);
                 }
@@ -51081,37 +51092,37 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             3,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
                     platform::call2(callback, local_cid, 3);
                 }
                 10 => {
                     platform::write_u32(ccb + L2CAP_CH_STATE, 2);
-                    fn_8020815c(
+                    platform::in_frame(0x8020_815C, || fn_8020815c(
                         connection + 0x2A,
                         platform::read_u16(service + 2),
                         platform::read_u16(connection + L2CAP_CH_HANDLE),
                         0,
                         L2CAP_CONNECT_COMPLETE_80214AA8,
-                    );
+                    ));
                 }
                 0x13 | 0x1D => {
                     platform::call1(HEAP_FREE, payload as u32);
                 }
                 0x14 => {
-                    let result = fn_8020815c(
+                    let result = platform::in_frame(0x8020_815C, || fn_8020815c(
                         connection + 0x2A,
                         platform::read_u16(service + 2),
                         platform::read_u16(connection + L2CAP_CH_HANDLE),
                         1,
                         L2CAP_CONNECT_COMPLETE_80214AA8,
-                    );
+                    ));
                     if result == 1 {
                         platform::write_u32(ccb + L2CAP_CH_STATE, 1);
                     }
                 }
-                0x1A => fn_80217de4(ccb),
+                0x1A => platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb)),
                 0x1E => {
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call4(
@@ -51122,15 +51133,15 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             0xEEEE,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
                     platform::call2(callback, local_cid, 0xEEEE);
                 }
                 _ => {}
             }
-        }
-        1 => {
+        }),
+        1 => platform::in_frame(0x8021_3520, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(LOG_2, 0x0008_0003, S_L2CAP_ST_ORIG_W4_SEC_COMP, event);
             }
@@ -51144,7 +51155,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
@@ -51152,7 +51163,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                 7 => {
                     platform::write_u32(ccb + L2CAP_CH_STATE, 3);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x3C);
-                    fn_80216d94(ccb);
+                    platform::in_frame(0x8021_6D94, || fn_80216d94(ccb));
                     platform::write_u8(ccb + L2CAP_CH_STATE_37, 0);
                 }
                 8 => {
@@ -51165,7 +51176,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             5,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
                     platform::call2(callback, local_cid, 5);
@@ -51174,13 +51185,13 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     platform::call1(HEAP_FREE, payload as u32);
                 }
                 0x1A => {
-                    fn_802089e4(connection + 0x2A);
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8020_89E4, || fn_802089e4(connection + 0x2A));
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                 }
                 _ => {}
             }
-        }
-        2 => {
+        }),
+        2 => platform::in_frame(0x8021_3690, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(LOG_2, 0x0008_0003, S_L2CAP_ST_TERM_W4_SEC_COMP, event);
             }
@@ -51188,8 +51199,8 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
             // uses `param_1` directly rather than the recovered `iVar4`.
             match event {
                 3 => {
-                    fn_802089e4(connection + 0x2A);
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8020_89E4, || fn_802089e4(connection + 0x2A));
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                 }
                 7 => {
                     platform::write_u32(ccb + L2CAP_CH_STATE, 4);
@@ -51213,27 +51224,27 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     );
                 }
                 8 => {
-                    fn_80216e58(ccb, 3, 0);
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_6E58, || fn_80216e58(ccb, 3, 0));
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                 }
                 0x11 => {
-                    fn_80217868(
+                    platform::in_frame(0x8021_7868, || fn_80217868(
                         connection,
                         platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
                         local_cid,
                         remote_cid,
-                    );
-                    fn_802089e4(connection + 0x2A);
-                    fn_80217de4(ccb);
+                    ));
+                    platform::in_frame(0x8020_89E4, || fn_802089e4(connection + 0x2A));
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                 }
                 0x13 | 0x1D => {
                     platform::call1(HEAP_FREE, payload as u32);
                 }
-                0x1A => fn_80217de4(ccb),
+                0x1A => platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb)),
                 _ => {}
             }
-        }
-        3 => {
+        }),
+        3 => platform::in_frame(0x8021_37F8, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(LOG_2, 0x0008_0003, S_L2CAP_ST_W4_L2CAP_CON_RSP, event);
             }
@@ -51248,7 +51259,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
@@ -51296,7 +51307,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             platform::read_u16(payload + 0x0A) as u32,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
                     platform::call2(callback, local_cid, platform::read_u16(payload + 0x0A) as u32);
@@ -51304,7 +51315,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                 0x13 | 0x1D => {
                     platform::call1(HEAP_FREE, payload as u32);
                 }
-                0x1A => fn_80217de4(ccb),
+                0x1A => platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb)),
                 0x1E => {
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
@@ -51314,15 +51325,15 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
                     platform::call2(callback, local_cid, 0xEEEE);
                 }
                 _ => {}
             }
-        }
-        4 => {
+        }),
+        4 => platform::in_frame(0x8021_3A3C, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(LOG_2, 0x0008_0003, S_L2CAP_ST_W4_L2CA_CON_RSP, event);
             }
@@ -51336,7 +51347,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
@@ -51346,33 +51357,33 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                 }
                 0x15 => {
                     if payload == 0 || platform::read_u16(payload + 0x0A) == 0 {
-                        fn_80216e58(ccb, 0, 0);
+                        platform::in_frame(0x8021_6E58, || fn_80216e58(ccb, 0, 0));
                         platform::write_u32(ccb + L2CAP_CH_STATE, 5);
                         platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                     } else {
-                        fn_80216e58(
+                        platform::in_frame(0x8021_6E58, || fn_80216e58(
                             ccb,
                             platform::read_u16(payload + 0x0A) as u32,
                             platform::read_u16(payload + 0x0C) as u32,
-                        );
+                        ));
                         platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x78);
                     }
                 }
                 0x16 => {
-                    fn_80216e58(
+                    platform::in_frame(0x8021_6E58, || fn_80216e58(
                         ccb,
                         platform::read_u16(payload + 0x0A) as u32,
                         platform::read_u16(payload + 0x0C) as u32,
-                    );
-                    fn_80217de4(ccb);
+                    ));
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                 }
                 0x1A => {
-                    fn_80217794(ccb);
+                    platform::in_frame(0x8021_7794, || fn_80217794(ccb));
                     platform::write_u32(ccb + L2CAP_CH_STATE, 7);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1E => {
-                    fn_80216e58(ccb, 2, 0);
+                    platform::in_frame(0x8021_6E58, || fn_80216e58(ccb, 2, 0));
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
                             LOG_2,
@@ -51381,15 +51392,15 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 _ => {}
             }
-        }
-        5 => {
+        }),
+        5 => platform::in_frame(0x8021_3C14, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(LOG_2, 0x0008_0003, S_L2CAP_ST_CONFIG, event);
             }
@@ -51403,14 +51414,14 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 0x0E => {
                     if fn_802180f8(ccb, payload) == 0 {
-                        fn_802172e8(ccb, payload);
+                        platform::in_frame(0x8021_72E8, || fn_802172e8(ccb, payload));
                     } else {
                         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                             platform::call3(
@@ -51432,7 +51443,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     if flags & 1 != 0 {
                         platform::write_u32(ccb + L2CAP_CH_STATE, 6);
                         platform::call1(TIMER_CANCEL, (ccb + L2CAP_CH_TIMER) as u32);
-                        fn_80214578(ccb, 0);
+                        platform::in_frame(0x8021_4578, || fn_80214578(ccb, 0));
                     }
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
@@ -51487,8 +51498,8 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     platform::call2(callback, local_cid, payload as u32);
                 }
                 0x17 => {
-                    fn_80218280(ccb, payload);
-                    fn_80216ff0(ccb, payload);
+                    platform::in_frame(0x8021_8280, || fn_80218280(ccb, payload));
+                    platform::in_frame(0x8021_6FF0, || fn_80216ff0(ccb, payload));
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x18 => {
@@ -51498,16 +51509,16 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     if flags & 2 != 0 {
                         platform::write_u32(ccb + L2CAP_CH_STATE, 6);
                         platform::call1(TIMER_CANCEL, (ccb + L2CAP_CH_TIMER) as u32);
-                        fn_80214578(ccb, 0);
+                        platform::in_frame(0x8021_4578, || fn_80214578(ccb, 0));
                     }
-                    fn_802172e8(ccb, payload);
+                    platform::in_frame(0x8021_72E8, || fn_802172e8(ccb, payload));
                 }
                 0x19 => {
-                    fn_802172e8(ccb, payload);
+                    platform::in_frame(0x8021_72E8, || fn_802172e8(ccb, payload));
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1A => {
-                    fn_80217794(ccb);
+                    platform::in_frame(0x8021_7794, || fn_80217794(ccb));
                     platform::write_u32(ccb + L2CAP_CH_STATE, 7);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
@@ -51523,7 +51534,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     }
                 }
                 0x1E => {
-                    fn_80217794(ccb);
+                    platform::in_frame(0x8021_7794, || fn_80217794(ccb));
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
                             LOG_2,
@@ -51532,15 +51543,15 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 _ => {}
             }
-        }
-        6 => {
+        }),
+        6 => platform::in_frame(0x8021_3FDC, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(LOG_2, 0x0008_0003, S_L2CAP_ST_OPEN, event);
             }
@@ -51554,7 +51565,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
@@ -51576,7 +51587,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                         platform::call1(TIMER_CANCEL, (ccb + L2CAP_CH_TIMER) as u32);
                         platform::write_u32(ccb + L2CAP_CH_STATE, saved_state);
                         platform::write_u8(ccb + L2CAP_CH_FLAGS, saved_flags);
-                        fn_802172e8(ccb, payload);
+                        platform::in_frame(0x8021_72E8, || fn_802172e8(ccb, payload));
                     } else {
                         let callback =
                             platform::read_u32(service + L2CAP_CB_CONFIG_IND) as usize;
@@ -51603,25 +51614,25 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     platform::call2(callback, local_cid, payload as u32);
                 }
                 0x17 => {
-                    fn_80218280(ccb, payload);
-                    fn_80216ff0(ccb, payload);
+                    platform::in_frame(0x8021_8280, || fn_80218280(ccb, payload));
+                    platform::in_frame(0x8021_6FF0, || fn_80216ff0(ccb, payload));
                     platform::write_u32(ccb + L2CAP_CH_STATE, 5);
                     platform::write_u8(ccb + L2CAP_CH_FLAGS, 0);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1A => {
-                    fn_80217794(ccb);
+                    platform::in_frame(0x8021_7794, || fn_80217794(ccb));
                     platform::write_u32(ccb + L2CAP_CH_STATE, 7);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1D => {
                     platform::write_u16(payload, local_cid as u16);
-                    fn_80214578(ccb, payload as u32);
+                    platform::in_frame(0x8021_4578, || fn_80214578(ccb, payload as u32));
                 }
                 _ => {}
             }
-        }
-        7 => {
+        }),
+        7 => platform::in_frame(0x8021_4238, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(
                     LOG_2,
@@ -51640,19 +51651,19 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 0x11 => {
-                    fn_80217868(
+                    platform::in_frame(0x8021_7868, || fn_80217868(
                         connection,
                         platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
                         local_cid,
                         remote_cid,
-                    );
-                    fn_80217de4(ccb);
+                    ));
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_CFM) as usize;
                     if callback != 0 {
@@ -51668,7 +51679,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     }
                 }
                 0x12 => {
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_CFM) as usize;
                     if callback != 0 {
@@ -51687,7 +51698,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     platform::call1(HEAP_FREE, payload as u32);
                 }
                 0x1E => {
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_CFM) as usize;
                     if callback != 0 {
@@ -51704,8 +51715,8 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                 }
                 _ => {}
             }
-        }
-        8 => {
+        }),
+        8 => platform::in_frame(0x8021_441C, || {
             if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 3 {
                 platform::call3(
                     LOG_2,
@@ -51724,7 +51735,7 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
@@ -51733,21 +51744,21 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                     platform::call1(HEAP_FREE, payload as u32);
                 }
                 0x1B => {
-                    fn_80217868(
+                    platform::in_frame(0x8021_7868, || fn_80217868(
                         connection,
                         platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
                         local_cid,
                         remote_cid,
-                    );
-                    fn_80217de4(ccb);
+                    ));
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                 }
                 0x1E => {
-                    fn_80217868(
+                    platform::in_frame(0x8021_7868, || fn_80217868(
                         connection,
                         platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
                         local_cid,
                         remote_cid,
-                    );
+                    ));
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
                             LOG_2,
@@ -51756,14 +51767,14 @@ pub unsafe fn fn_80213240(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    fn_80217de4(ccb);
+                    platform::in_frame(0x8021_7DE4, || fn_80217de4(ccb));
                     let callback =
                         platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 _ => {}
             }
-        }
+        }),
         _ => {}
     }
 }
@@ -51897,7 +51908,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                             psm as u32,
                         );
                     }
-                    fn_80216f30(conn, source_cid as u32, ident as u32, 2);
+                    platform::in_frame(0x8021_6F30, || fn_80216f30(conn, source_cid as u32, ident as u32, 2));
                 } else {
                     let ccb = fn_80217cd8(conn);
                     if ccb == 0 {
@@ -51908,7 +51919,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                                 S_L2CAP_CANT_ALLOC_CCB,
                             );
                         }
-                        fn_80216f30(conn, source_cid as u32, ident as u32, 4);
+                        platform::in_frame(0x8021_6F30, || fn_80216f30(conn, source_cid as u32, ident as u32, 4));
                     } else {
                         platform::write_u8(ccb + L2CAP_CH_IDENT2, ident);
                         platform::write_u32(ccb + L2CAP_CCB_SERVICE, psm_block as u32);
@@ -52027,16 +52038,16 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
 
                 let ccb = fn_80217f88(conn as u32, platform::read_u16(cur + 4) as u32);
                 if ccb == 0 {
-                    fn_80216c98(conn, 2, ident, 0, 0);
+                    platform::in_frame(0x8021_6C98, || fn_80216c98(conn, 2, ident, 0, 0));
                 } else {
                     platform::write_u8(ccb + L2CAP_CH_IDENT2, ident);
                     if reject {
-                        fn_802175e0(
+                        platform::in_frame(0x8021_75E0, || fn_802175e0(
                             ccb,
                             cur + 8,
                             (cmd_len - 4) & 0xFFFF,
                             reject_len,
-                        );
+                        ));
                     } else {
                         fn_80213240(ccb, 0x0E, s + 0x10);
                     }
@@ -52125,7 +52136,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 let source_cid = platform::read_u16(cur + 6);
                 let ccb = fn_80217f88(conn as u32, destination_cid as u32);
                 if ccb == 0 {
-                    fn_80217868(conn, ident as u32, destination_cid as u32, source_cid as u32);
+                    platform::in_frame(0x8021_7868, || fn_80217868(conn, ident as u32, destination_cid as u32, source_cid as u32));
                 } else if platform::read_u16(ccb + L2CAP_CH_REMOTE_CID) == source_cid {
                     platform::write_u8(ccb + L2CAP_CH_IDENT2, ident);
                     fn_80213240(ccb, 0x11, s);
@@ -52146,9 +52157,9 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 // echo limit minus the twelve-byte header.
                 let limit = platform::read_u16(L2CAP_ECHO_LIMIT_B) as i32;
                 if (cmd_len as i32) < limit - 0x0C {
-                    fn_80217a98(conn, ident as u32, cur + 4, cmd_len);
+                    platform::in_frame(0x8021_7A98, || fn_80217a98(conn, ident as u32, cur + 4, cmd_len));
                 } else {
-                    fn_80217a98(conn, ident as u32, 0, 0);
+                    platform::in_frame(0x8021_7A98, || fn_80217a98(conn, ident as u32, 0, 0));
                 }
             }
             9 => {
@@ -52159,7 +52170,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                 }
             }
             0x0A => {
-                fn_80217c34(conn, ident as u32, platform::read_u16(cur + 4) as u32);
+                platform::in_frame(0x8021_7C34, || fn_80217c34(conn, ident as u32, platform::read_u16(cur + 4) as u32));
             }
             0x0B => {}
             _ => {
@@ -52171,7 +52182,7 @@ pub unsafe fn fn_80215cec(conn: usize, data: usize, length: u32) {
                         platform::read_u8(cur) as u32,
                     );
                 }
-                fn_80216c98(conn, 0, ident, 0, 0);
+                platform::in_frame(0x8021_6C98, || fn_80216c98(conn, 0, ident, 0, 0));
                 return;
             }
         }
@@ -52342,10 +52353,10 @@ pub unsafe fn fn_8022fa70(object: usize, buffer: u32, length: u32, newline: u32)
                 if wide && platform::read_f32(object + 0x4C) < moved {
                     code = 10;
                     record[0] = saved;
-                    fn_8022c980(base, 0);
+                    platform::in_frame(0x8022_C980, || fn_8022c980(base, 0));
                     continue;
                 }
-                fn_8022c980(base, 0);
+                platform::in_frame(0x8022_C980, || fn_8022c980(base, 0));
             }
 
             let font = platform::read_u32(object + 0x60) as usize;
@@ -52371,9 +52382,9 @@ pub unsafe fn fn_8022fa70(object: usize, buffer: u32, length: u32, newline: u32)
                 let rect_ptr = rect.as_mut_ptr() as usize;
                 let mut cursor = pair[1];
                 let remaining = length.wrapping_sub(cursor.wrapping_sub(start));
-                fn_8022f350(base, rect_ptr, &mut cursor, remaining);
+                platform::in_frame(0x8022_F350, || fn_8022f350(base, rect_ptr, &mut cursor, remaining));
                 let width = (platform::read_f32(rect_ptr + 8) - platform::read_f32(rect_ptr)) as f64;
-                fn_8022c980(base, 0);
+                platform::in_frame(0x8022_C980, || fn_8022c980(base, 0));
 
                 if mode & 3 == 1 {
                     let delta = ((measured - width) as f32) as f64 * centre;
@@ -52466,7 +52477,7 @@ pub unsafe fn fn_8022fa70(object: usize, buffer: u32, length: u32, newline: u32)
             // product is rounded to f32 before the f32 add.
             let delta = ((-(count as f32)) as f64 * line) as f32;
             platform::write_f32(object + 0x30, current + delta);
-            fn_8022d5f0(object, code as u32);
+            platform::in_frame(0x8022_D5F0, || fn_8022d5f0(object, code as u32));
             platform::write_f32(object + 0x30, saved_y as f32);
 
             record[0] = pair[1];
@@ -52494,7 +52505,7 @@ pub unsafe fn fn_8022fa70(object: usize, buffer: u32, length: u32, newline: u32)
         platform::write_f32(object + 0x30, (current + y_delta) as f32);
     } else if anchor == 0 {
         let current = platform::read_f32(object + 0x30) as f64;
-        let delta = fn_8022d500(object);
+        let delta = platform::in_frame(0x8022_D500, || fn_8022d500(object));
         platform::write_f32(object + 0x30, (current - delta) as f32);
     }
 
@@ -53062,7 +53073,7 @@ pub unsafe fn fn_8022a9a0() -> usize {
 /// # Confidence
 /// high - both calls and the store are literal; the unused return is explicit.
 pub unsafe fn fn_8022a710(object: usize) {
-    fn_8022a1a0(object);
+    platform::in_frame(0x8022_A1A0, || fn_8022a1a0(object));
     platform::write_u8(object + 0x6F, 0);
 }
 
@@ -53118,7 +53129,7 @@ pub unsafe fn fn_8022a750(object: usize, source: u32, len: u32) -> i32 {
         }
     }
 
-    let written = fn_8022a1f0(object, source, len);
+    let written = platform::in_frame(0x8022_A1F0, || fn_8022a1f0(object, source, len));
     let irq = call0_ret(OS_DEBUG_ENTER);
     platform::call1(GUARD_LEAVE_801B2F40, TABLE_803DA0C0 as u32);
     platform::call1(EVENT_SIGNAL_801B5D80, SDA_CTOR_TABLE_OBJECT as u32);

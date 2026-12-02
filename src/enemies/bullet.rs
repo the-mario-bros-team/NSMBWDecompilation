@@ -387,7 +387,7 @@ pub unsafe fn fn_8001db30(this: usize) {
         FN_800690C0,
         p32(this + 0x3D0),
         0xFFFF_FFFF,
-        DAT_80377C48,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -490,7 +490,7 @@ pub unsafe fn fn_8001f4c0(this: usize) -> usize {
         object = child;
         probes -= 1;
     }
-    fn_8001f4c0(platform::read_u32(object + 0x30) as usize)
+    platform::in_frame(0x8001_F4C0u32, || fn_8001f4c0(platform::read_u32(object + 0x30) as usize))
 }
 
 /// Second name/animation comparison.

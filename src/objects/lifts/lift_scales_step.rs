@@ -634,7 +634,7 @@ pub unsafe fn fn_806db300(this: usize, count: u32) -> usize {
 pub unsafe fn fn_806db0b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x608) as usize;
     if actor != 0 {
-        fn_806db0e0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x806D_B0E0u32), || fn_806db0e0(actor));
     }
     actor
 }

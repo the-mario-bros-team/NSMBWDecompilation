@@ -20,12 +20,21 @@
 //   re-exports they lack, and MOVED.tsv grows. `--dry` says what would go
 //   where. Each file keeps its line endings.
 // - NSMBW_ROOT=<folder> runs it on a copy of the repo (tools/layout-map.mjs).
+// - `--between-classes [--dry]` moves functions that are already in class files instead (see
+//   `rehome` at the end): a REL function phase1-rel-owners.tsv now gives class X but that sits in
+//   another class's file moves to X's file (new classes get their file, `mod` line and
+//   layout-map.tsv row); a REL function that has no owner any more (not even by the neighbour rule)
+//   goes back to the game file it first came from (MOVED.tsv). Each function carries its doc
+//   comment and attributes; constants and helpers stay in the game files, as above. MOVED.tsv
+//   and the name table follow. src/player/, src/actors/base/, layouts/ and src/game/layouts.rs
+//   (and `--not-into` folders) are left alone.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { GAME_FILES, baseClass, relOwners, addrKey, ROOT } from './layout-map.mjs';
+import { GAME_FILES, baseClass, relOwners, addrKey, destOf, ROOT } from './layout-map.mjs';
 
 const DRY = process.argv.includes('--dry');
+const REHOME = process.argv.includes('--between-classes');
 const TABLE = path.join(ROOT, 'docs', 'rust-plan', 'phase1-name-table.tsv');
 const MOVED = path.join(ROOT, 'docs', 'rust-plan', 'MOVED.tsv');
 const KEYWORDS = new Set('as break const continue crate else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while async await dyn abstract become box do final macro override priv typeof unsized virtual yield try gen'.split(' '));
@@ -50,7 +59,12 @@ for (const l of lf(movedText).split('\n').slice(1)) {
   const [, fn, from, to] = l.split('\t');
   if (fn) movedFrom.set(`${to}\0${fn}`, from);
 }
-const homeOf = (r) => movedFrom.get(`${r[COL.rustFile]}\0${r[COL.currentName]}`) || r[COL.rustFile];
+// (a function moved again, between class files or back, is followed to its first file)
+const homeOf = (r) => {
+  let f = r[COL.rustFile];
+  for (let k = 0; k < 8 && !GAME_FILES.has(f) && movedFrom.has(`${f}\0${r[COL.currentName]}`); k++) f = movedFrom.get(`${f}\0${r[COL.currentName]}`);
+  return GAME_FILES.has(f) ? f : (movedFrom.get(`${r[COL.rustFile]}\0${r[COL.currentName]}`) || r[COL.rustFile]);
+};
 
 // Owner class per row (name table, else the REL owners table), with REL
 // neighbours filled in.
@@ -237,6 +251,13 @@ const newSources = {};
 const reexports = {}; // old file -> re-export lines added
 const eolOfSource = {};
 let movedCount = 0;
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const usesAtTop = (parts, src) => parts.some((p) => new RegExp(`^use\\s+${escRe(modPath(src))}::\\*;`).test(stripTrivia(p)));
+
+if (REHOME) {
+  rehome();
+  process.exit(0);
+}
 
 for (const file of GAME_FILES) {
   const full = path.join(ROOT, file);
@@ -302,9 +323,6 @@ const describe = (d) => {
 };
 const files = {};
 const report = []; // [dest file, functions, what happens]
-const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-const usesAtTop = (parts, src) => parts.some((p) => new RegExp(`^use\\s+${escRe(modPath(src))}::\\*;`).test(stripTrivia(p)));
 
 // Adds one old file's functions to an existing class file's text (LF).
 // `ours`: a file this tool wrote; in one made by hand the functions always go
@@ -387,9 +405,12 @@ for (const [d, bySrc] of out) {
   report.push([f, count, 'new file']);
 }
 
+const { decls, top, lib, libFile } = declarations(out.keys());
+
 // Module declarations: every folder gets a mod.rs, the top ones go in lib.rs.
+function declarations(dests) {
 const tree = new Map(); // dir -> Set(child)
-for (const d of out.keys()) {
+for (const d of dests) {
   const parts = d.split('/');
   for (let k = 0; k < parts.length; k++) {
     const dir = parts.slice(0, k).join('/');
@@ -437,6 +458,8 @@ for (const [dir, children] of tree) {
 const libFile = path.join(ROOT, 'src', 'lib.rs');
 const lib = fs.readFileSync(libFile, 'utf8');
 const top = [...(tree.get('') || [])].sort().filter((c) => !new RegExp(`\\bmod ${c};`).test(lib));
+return { decls, top, lib, libFile };
+}
 
 console.log(`${movedCount} functions moved (${inferred} placed by neighbours, ${[...dest.values()].filter(([i]) => fromRel.has(i)).length} by rel-owners) into ${out.size} files; ${top.length} new top-level modules: ${top.join(' ')}`);
 if (rel.size) {
@@ -463,3 +486,246 @@ fs.writeFileSync(TABLE, [header.join('\t'), ...rows.map((r) => r.join('\t'))].jo
 const movedEol = movedText ? eolOf(movedText) : '\n';
 const movedHead = movedText ? movedText.replace(/(\r?\n)+$/, '') : 'address\tfunction\tfrom\tto';
 if (moved.length) fs.writeFileSync(MOVED, movedHead + movedEol + moved.map((m) => m.join('\t')).join(movedEol) + movedEol);
+
+// ---------------------------------------------------------------------------
+// --between-classes: REL functions already in class files (an earlier run) whose owner in
+// phase1-rel-owners.tsv changed, or that lost it.
+
+function rehome() {
+  const PROTECTED = ['src/player/', 'src/actors/base/', 'layouts/', 'src/game/layouts.rs'];
+  const guarded = (f) => PROTECTED.some((p) => f.startsWith(p)) || NOT_INTO.some((n) => f === `src/${n}.rs` || f.startsWith(`src/${n}/`));
+  const kw = (d) => d.split('/').map((p) => (KEYWORDS.has(p) ? p + '_' : p)).join('/');
+  const atHome = (f, d) => f === `src/${d}.rs` || f === `src/${d}/mod.rs`;
+  const rel2 = (f) => path.relative(ROOT, f).replace(/\\/g, '/');
+  // Classes not in layout-map.tsv yet get tools/layout-map.mjs's path (a clash is left out).
+  const newMap = new Map();
+  const usedPaths = new Set([...map.values()]);
+  const modFor = (c) => {
+    if (modOf(c)) return modOf(c);
+    if (newMap.has(c)) return kw(newMap.get(c));
+    const d = destOf(c);
+    if (!d || usedPaths.has(d)) return null;
+    newMap.set(c, d);
+    usedPaths.add(d);
+    return kw(d);
+  };
+
+  const plan = [];
+  const skipped = [];
+  rows.forEach((r, i) => {
+    if (r[COL.module] === 'main' || r[COL.owner]) return;
+    const f = r[COL.rustFile];
+    if (!f || GAME_FILES.has(f) || !f.startsWith('src/')) return;
+    const at = `${r[COL.address]} ${r[COL.currentName]}`;
+    const o = rel.get(`${r[COL.module]}\0${addrKey(r[COL.address])}`);
+    const home = homeOf(r);
+    if (o) {
+      const c = baseClass(o);
+      const d = modFor(c);
+      if (!d) { skipped.push(`${at}: in ${f}, rel-owners says ${c}, which has no path (a clash in layout-map.tsv)`); return; }
+      if (atHome(f, d)) return;
+      if (guarded(f) || guarded(`src/${d}.rs`)) { skipped.push(`${at}: ${f} -> src/${d}.rs touches a folder left alone`); return; }
+      if (!GAME_FILES.has(home)) { skipped.push(`${at}: in ${f}, no game file it came from in MOVED.tsv`); return; }
+      plan.push({ i, at, name: r[COL.currentName], from: f, back: false, d, cls: c, home });
+    } else if (!cls[i]) {
+      if (!GAME_FILES.has(home) || home === f) { skipped.push(`${at}: in ${f} with no owner, and MOVED.tsv has no game file for it`); return; }
+      if (guarded(f) || guarded(home)) { skipped.push(`${at}: ${f} -> ${home} touches a file left alone`); return; }
+      plan.push({ i, at, name: r[COL.currentName], from: f, back: true, g: home, home });
+    } else if (!atHome(f, modOf(cls[i]) || '')) {
+      skipped.push(`${at}: in ${f}; only the neighbour rule gives it a class (${cls[i]}), left where it is`);
+    }
+  });
+
+  // Text of each file touched, LF, with its line ending.
+  const texts = new Map();
+  const text = (f) => {
+    if (!texts.has(f)) {
+      const full = path.join(ROOT, f);
+      const raw = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
+      texts.set(f, { raw, s: raw === null ? null : lf(raw), eol: raw ? eolOf(raw) : null });
+    }
+    return texts.get(f);
+  };
+  // Takes the named functions (with their comments and attributes) out of a file's text,
+  // looking inside `mod { }` blocks too.
+  function take(s, names, block) {
+    const parts = splitItems(s);
+    if (parts.join('') !== s) throw new Error('split lost text');
+    const got = new Map();
+    for (let k = 0; k < parts.length; k++) {
+      const body = stripTrivia(parts[k]);
+      const name = fnName(body);
+      if (name && names.has(name)) {
+        got.set(name, { item: parts[k], block });
+        parts[k] = '';
+        continue;
+      }
+      const m = body.match(/^(pub(\([^)]*\))?\s+)?mod\s+([A-Za-z0-9_]+)\s*\{/);
+      if (m) {
+        const p = parts[k];
+        const open = p.indexOf('{', p.length - body.length);
+        const close = p.lastIndexOf('}');
+        const inner = take(p.slice(open + 1, close), names, m[3]);
+        if (inner.got.size) {
+          parts[k] = p.slice(0, open + 1) + inner.s + p.slice(close);
+          for (const [n, v] of inner.got) got.set(n, v);
+        }
+      }
+    }
+    return { s: parts.join(''), got };
+  }
+  const withNl = (item) => (item.endsWith('\n') ? item : item + '\n');
+
+  const done = [];
+  const bySource = new Map();
+  for (const p of plan) bySource.set(p.from, [...(bySource.get(p.from) || []), p]);
+  const emptied = [];
+  for (const [f, ps] of bySource) {
+    const t = text(f);
+    if (t.s === null) { for (const p of ps) skipped.push(`${p.at}: ${f} isn't there`); continue; }
+    const { s, got } = take(t.s, new Set(ps.map((p) => p.name)), null);
+    for (const p of ps) {
+      if (!got.has(p.name)) { skipped.push(`${p.at}: not found in ${f}`); continue; }
+      p.item = withNl(got.get(p.name).item);
+      done.push(p);
+    }
+    const n = ps.filter((p) => p.item).length;
+    t.s = isOurs(s) ? bumpHeader(s, -n, []) : s;
+    const left = (t.s.match(/^\/\/! [^\n]*?: (\d+) functions?\./) || [])[1];
+    if (left === '0') emptied.push(f);
+  }
+
+  // Into class files.
+  const toClass = new Map(); // d -> Map(home -> [items])
+  for (const p of done.filter((q) => !q.back)) {
+    if (!toClass.has(p.d)) toClass.set(p.d, new Map());
+    const bySrc = toClass.get(p.d);
+    bySrc.set(p.home, [...(bySrc.get(p.home) || []), p.item]);
+  }
+  const how = [];
+  const created = [];
+  const allMap = new Map([...map, ...newMap]);
+  for (const [d, bySrc] of toClass) {
+    const f = rel2(destFile(d));
+    const t = text(f);
+    const count = [...bySrc.values()].reduce((a, b) => a + b.length, 0);
+    if (t.s !== null) {
+      const ours = isOurs(t.s);
+      const top = splitItems(t.s);
+      let s = t.s;
+      const hs = [];
+      for (const [src, items] of [...bySrc].sort((a, b) => usesAtTop(top, b[0]) - usesAtTop(top, a[0]))) {
+        const [s2, h] = addTo(f, s, src, items, ours);
+        s = s2;
+        hs.push(bySrc.size > 1 ? `${h} (${items.length} from ${src})` : h);
+      }
+      t.s = ours ? bumpHeader(s, count, [...bySrc.keys()]) : s;
+      how.push([f, count, hs.join('; ')]);
+    } else {
+      const owners = [...allMap].filter(([, v]) => kw(v) === d).map(([c]) => `\`${c}\``);
+      let s = `//! ${owners.join(', ') || d}: ${count} function${count === 1 ? '' : 's'}.\n//!\n` +
+        `//! Moved from ${[...bySrc.keys()].map((g) => `\`${g}\``).join(', ')} (docs/LAYOUT.md); constants\n` +
+        `//! and helpers they share are still there, \`use\`d below.\n\n#![allow(unused_imports)]\n\n`;
+      if (bySrc.size === 1) {
+        const [[src, items]] = [...bySrc];
+        s += `use ${modPath(src)}::*;\n\n` + items.join('');
+      } else {
+        for (const [src, items] of bySrc) {
+          const m = 'from_' + path.basename(src, '.rs');
+          s += `pub use ${m}::*;\n\n/// The functions that came from \`${src}\`.\nmod ${m} {\n    use ${modPath(src)}::*;\n\n${items.join('')}}\n\n`;
+        }
+      }
+      t.s = s;
+      t.eol = text([...bySrc.keys()][0]).eol;
+      created.push(d);
+      how.push([f, count, 'new file']);
+    }
+  }
+
+  // Back into the game files, before their block of re-exports.
+  const toGame = new Map();
+  for (const p of done.filter((q) => q.back)) toGame.set(p.g, [...(toGame.get(p.g) || []), p.item]);
+  for (const [g, items] of toGame) {
+    const t = text(g);
+    const mark = t.s.indexOf('\n// Functions moved to one file per class');
+    t.s = mark >= 0 ? t.s.slice(0, mark + 1) + items.join('') + t.s.slice(mark + 1) : t.s.replace(/\s*$/, '\n') + '\n' + items.join('');
+    how.push([g, items.length, 'back into its game file']);
+  }
+
+  // Re-exports: each game file re-exports the class files its functions are in now.
+  const reAdded = {};
+  const need = new Map();
+  for (const p of done.filter((q) => !q.back)) need.set(p.home, new Set([...(need.get(p.home) || []), p.d]));
+  for (const [g, ds] of need) {
+    const t = text(g);
+    const re = [...ds].sort().map((d) => `pub use ${created.includes(d) ? `crate::${d.replace(/\//g, '::')}` : reexportOf(d, g)}::*;`).filter((l) => !t.s.includes(l));
+    if (!re.length) continue;
+    reAdded[g] = re;
+    const lines = re.map((l) => '#[allow(unused_imports)]\n' + l).join('\n') + '\n';
+    if (/^mod moved \{\}$/m.test(t.s)) t.s = t.s.replace(/\n*$/, '\n') + lines;
+    else t.s += `\n// Functions moved to one file per class (docs/LAYOUT.md), re-exported so\n// their old paths keep working.\n#[allow(unused_imports)]\nmod moved {}\n${lines}`;
+  }
+
+  // Paths that name a moved function through a module that won't have it.
+  const names = new Map(done.map((p) => [p.name, p]));
+  const badRefs = [];
+  const scan = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) { if (e.name !== 'target' && e.name !== 'node_modules' && !e.name.startsWith('.')) scan(full); continue; }
+      if (!e.name.endsWith('.rs')) continue;
+      const s = fs.readFileSync(full, 'utf8');
+      for (const m of s.matchAll(/((?:[A-Za-z_][A-Za-z0-9_]*::)+)(fn_8[0-9a-f]{7})\b/g)) {
+        const p = names.get(m[2]);
+        if (!p) continue;
+        const pre = m[1].replace(/::$/, '');
+        const g = pre.match(/(?:^|::)game::([a-z_]+)$/);
+        const dest = p.back ? p.g : `src/${p.d}.rs`;
+        const ok = (g && `src/game/${g[1]}.rs` === p.home) || pre.endsWith(dest.replace(/^src\//, '').replace(/\.rs$/, '').replace(/\//g, '::'));
+        if (!ok) badRefs.push(`${p.at}: ${rel2(full)} names it as ${pre}::${m[2]}`);
+      }
+    }
+  };
+  scan(path.join(ROOT, 'src'));
+  if (fs.existsSync(path.join(ROOT, 'crates'))) scan(path.join(ROOT, 'crates'));
+
+  const { decls, top, lib, libFile } = declarations(created);
+  const nBack = done.filter((p) => p.back).length;
+  console.log(`between classes: ${done.length - nBack} functions to another class's file (${created.length} new files: ${created.join(' ')}), ${nBack} back into their game files; ${newMap.size} classes added to layout-map.tsv`);
+  if (skipped.length) console.log(`! ${skipped.length} left where they are:\n  ${skipped.join('\n  ')}`);
+  if (badRefs.length) console.log(`! ${badRefs.length} paths name a moved function through a module that won't have it (fix by hand):\n  ${badRefs.join('\n  ')}`);
+  if (emptied.length) console.log(`! files left with no functions: ${emptied.join(' ')}`);
+  if (DRY) {
+    for (const [f, n, h] of how.sort((a, b) => a[0].localeCompare(b[0]))) console.log(`  ${String(n).padStart(4)}  ${f}  ${h}`);
+    for (const [f, ps] of [...bySource].sort()) console.log(`  -${String(ps.filter((p) => p.item).length).padStart(3)}  ${f}`);
+    for (const [g, re] of Object.entries(reAdded)) console.log(`  ${g}: ${re.length} re-export${re.length === 1 ? '' : 's'} added (${re.join(' ')})`);
+    for (const f of Object.keys(decls)) console.log(`  ${rel2(f)}: module declarations added`);
+    for (const [c, d] of newMap) console.log(`  layout-map.tsv: ${c}\t${d}`);
+    for (const p of done) console.log(`  ${p.at}  ${p.from} -> ${p.back ? p.g : `src/${p.d}.rs`}`);
+    return;
+  }
+  for (const [f, t] of texts) {
+    if (t.s === null || t.s === lf(t.raw || '')) continue;
+    fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, f), withEol(t.s, t.eol || '\n'));
+  }
+  for (const [f, s] of Object.entries(decls)) fs.writeFileSync(f, s);
+  const libEol = lib.includes('\r\n') ? '\r\n' : '\n';
+  if (top.length) fs.writeFileSync(libFile, lib.replace(/\s*$/, libEol) + top.map((c) => `pub mod ${c};`).join(libEol) + libEol);
+  if (newMap.size) {
+    const mf = path.join(ROOT, 'docs', 'rust-plan', 'layout-map.tsv');
+    const raw = fs.readFileSync(mf, 'utf8');
+    const all = new Map([...map, ...newMap]);
+    const lines = [...all].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0])).map(([c, d]) => `${c}\t${d}`);
+    fs.writeFileSync(mf, ['class\tmodule', ...lines].join(eolOf(raw)) + eolOf(raw));
+  }
+  for (const p of done) {
+    const to = p.back ? p.g : `src/${p.d}.rs`;
+    rows[p.i][COL.rustFile] = to;
+    moved.push([rows[p.i][COL.address], p.name, p.from, to]);
+  }
+  fs.writeFileSync(TABLE, [header.join('\t'), ...rows.map((r) => r.join('\t'))].join(tableEol) + tableEol);
+  const movedEol = movedText ? eolOf(movedText) : '\n';
+  const movedHead = movedText ? movedText.replace(/(\r?\n)+$/, '') : 'address\tfunction\tfrom\tto';
+  if (moved.length) fs.writeFileSync(MOVED, movedHead + movedEol + moved.map((m) => m.join('\t')).join(movedEol) + movedEol);
+}

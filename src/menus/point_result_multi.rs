@@ -645,7 +645,7 @@ pub unsafe fn fn_8063c440(screen: usize) {
 /// medium - both event pointers are literal; the `countLeadingZeros` idiom is
 /// written as `value == 1` and the manager slot is `// inferred:`.
 pub unsafe fn fn_8063c520(screen: usize) {
-    if platform::read_u32(0x8042_8732) == 9 && platform::read_u32(0x8042_9F80) & 0x10 != 0 {
+    if platform::read_u16(0x8042_8732) as u32 == 9 && platform::read_u32(0x8042_9F80) & 0x10 != 0 {
         vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_6FE0));
         return;
     }
@@ -949,7 +949,7 @@ pub unsafe fn fn_8063ca00(screen: usize) {
 /// literal; the two placement writers stay address-only calls because their
 /// paired-single bodies are not reconstructable.
 pub unsafe fn fn_8063ca70(screen: usize) {
-    fn_8063bbd0(screen);
+    crate::platform::in_frame(crate::platform::rel(0x8063_BBD0u32), || fn_8063bbd0(screen));
     abi_call3!(0x800C_92F0, screen + 0x70, 5, 0);
     if platform::read_i32(screen + 0x93C) == 0 {
         abi_call3!(0x800C_92F0, screen + 0x70, 4, 0);
@@ -1767,7 +1767,7 @@ pub unsafe fn fn_8063c090(base: usize) {
                     if *best != 0 {
                         // observed: `r4` still holds the reloaded best word at
                         // the call, so the threshold argument is real.
-                        fn_8063bf30(base, *best);
+                        crate::platform::in_frame(crate::platform::rel(0x8063_BF30u32), || fn_8063bf30(base, *best));
                         break 'scan;
                     }
                 }

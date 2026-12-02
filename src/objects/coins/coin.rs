@@ -121,7 +121,8 @@ pub unsafe fn fn_80a40390(actor: usize) {
     let y = read_f32(actor + 0x6EC)
         + read_f32(crate::platform::rel(W77_DAT_80B2C61C) + count as usize * 4);
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     position[0] = x.to_bits();
     position[1] = y.to_bits();
     position[2] = platform::read_u32(actor + 0x6F0);
@@ -201,7 +202,8 @@ pub unsafe fn fn_80a40530(actor: usize) {
         // argument.
         call1(FN_8006CD40, actor as u32);
         if platform::read_u16(actor + 0xA86) == 0 {
-            call1(FN_8007F950, (actor + 0x534) as u32);
+            // observed: `bl 0x8007F900` (not its neighbour 0x8007F950).
+            call1(0x8007_F900, (actor + 0x534) as u32);
             call3_f64(
                 W77_FN_80097170,
                 read_f32(crate::platform::rel(W77_DAT_80B2C54C)) as f64,
@@ -269,7 +271,7 @@ pub unsafe fn fn_80a40630(actor: usize) {
     }
 
     if platform::read_u32(actor + 0xA7C) == 9 {
-        platform::write_u16(actor + 0x102, platform::read_u16(actor + 0x102) + 0x800);
+        platform::write_u16(actor + 0x102, platform::read_u16(actor + 0x102).wrapping_add(0x800));
     }
 
     if platform::read_u16(actor + 0xA8A) == 0 {
@@ -349,11 +351,11 @@ pub unsafe fn fn_80a40740(actor: usize) {
 /// medium - every guard and call is literal; the `+0x9002C`/`+0x8FEC4` reads
 /// follow the stage-object convention of [`fn_80a98ea0`].
 pub unsafe fn fn_80a3fb80(this: usize) {
-    if fn_80a3f450(this) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || fn_80a3f450(this)) != 0 {
         return;
     }
     if platform::read_u8(this + 0x45D) != 0 {
-        fn_80a3f660(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A3_F660u32), || fn_80a3f660(this));
     }
 
     let stage = platform::read_u32(W117_DAT_80429DD0) as usize;
@@ -429,7 +431,7 @@ pub unsafe fn fn_80a3fc20(this: usize) {
 /// # Confidence
 /// high - the guard, the random call, the sign test and the tail are literal.
 pub unsafe fn fn_80a3fcc0(this: usize) {
-    if fn_80a3fac0(this) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || fn_80a3fac0(this)) != 0 {
         return;
     }
     call1(W117_FN_8006CDE0, this as u32);
@@ -532,7 +534,7 @@ pub unsafe fn fn_80a3fd70(this: usize) {
 /// # Confidence
 /// high - the guard and the four calls are literal.
 pub unsafe fn fn_80a3fec0(this: usize) {
-    if fn_80a3fac0(this) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || fn_80a3fac0(this)) != 0 {
         return;
     }
     call1(W117_FN_8006CDE0, this as u32);
@@ -613,7 +615,7 @@ pub unsafe fn fn_80a3ff30(this: usize) {
 /// medium - every branch, table and store is literal; the phase meanings are
 /// inferred from the `0x802EE4E0` ladder.
 pub unsafe fn fn_80a3fff0(this: usize) {
-    if fn_80a3f450(this) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || fn_80a3f450(this)) != 0 {
         return;
     }
 
@@ -994,7 +996,7 @@ pub unsafe fn fn_80a40ba0(actor: usize) {
             );
         }
     }
-    fn_80a409d0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A4_09D0u32), || fn_80a409d0(actor));
 }
 
 /// Re-binds the actor to the scene object `0x80429DD0` when its class list is
@@ -1189,7 +1191,7 @@ pub unsafe fn fn_80a40290(this: usize) {
 /// amplitude from one word, and the `1/256` `qr3` widening are literal.
 pub unsafe fn fn_80a40ca0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(0x400) as u16) as i16);
-    let _ = fn_80a3f450(this);
+    let _ = crate::platform::in_frame(crate::platform::rel(0x80A3_F450u32), || fn_80a3f450(this));
 
     let water = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_C4);
     if water >= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
@@ -1473,7 +1475,7 @@ pub unsafe fn fn_80a41f80(actor: usize) -> usize {
         }
         current = owner;
     }
-    fn_80a41f80(platform::read_u32(current + 0x30) as usize)
+    crate::platform::in_frame(crate::platform::rel(0x80A4_1F80u32), || fn_80a41f80(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the part of an actor name after the last `:` with a supplied name.

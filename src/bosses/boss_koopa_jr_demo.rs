@@ -726,7 +726,7 @@ pub unsafe fn fn_80664580(actor: usize) {
     platform::write_u8(camera + 0x452, 0);
     abi_call2!(0x800E_3910, platform::read_u32(0x8042_A070), 400);
 
-    fn_80662d30(actor);
+    platform::in_frame(crate::platform::rel(0x8066_2D30u32), || fn_80662d30(actor));
 
     platform::write_u32(actor + 0x3D0, 0);
     platform::write_u32(actor + 0x360, 1);
@@ -887,7 +887,12 @@ pub unsafe fn fn_80664610(this: usize) {
             let dz = platform::read_f32(second + 0xB4) - platform::read_f32(first + 0xB4);
             // observed: the three paired-single words reduce the low lane to
             // `dx*dx + dy*dy + dz*dz`; `0x807C8BCC` is `500.0`.
-            if dx * dx + dy * dy + dz * dz < platform::read_f32(crate::platform::rel(0x807C_8BCC)) {
+            // `ps_mul f2=(dx,dy)^2`, `ps_madd f1=dz*dz+f2` (fused, then single),
+            // `ps_sum0`: (dz*dz + dx*dx) + dy*dy, in that order.
+            let dx2 = dx * dx;
+            let dy2 = dy * dy;
+            let lane = ((dz as f64) * (dz as f64) + dx2 as f64) as f32;
+            if lane + dy2 < platform::read_f32(crate::platform::rel(0x807C_8BCC)) {
                 // r3 = +0x424, r4 = +0x420 (0x8066493C/0x80664944).
                 platform::call2(crate::platform::rel(0x8072_1270), first as u32, second as u32);
                 platform::write_i32(this + 0x3D0, 0x14);
@@ -1041,7 +1046,9 @@ pub unsafe fn fn_806639a0(this: usize) {
             };
             if low < y && y < high {
                 platform::write_f32(this + 0x480, platform::read_f32(this + 0x47C) - (high - y));
-                abi_call1!(0x800E_80C0, this + 0x43C);
+                // observed: f1 is the value just stored to `+0x480`.
+                let f = crate::platform::guest_fn!(0x800E_80C0, fn(u32, f32) -> u32);
+                f((this + 0x43C) as u32, platform::read_f32(this + 0x480));
                 platform::write_f32(this + 0x460, platform::read_f32(this + 0x480));
             }
 
@@ -1231,19 +1238,21 @@ pub unsafe fn fn_80663df0(value: f32, this: usize) {
         (this + 0x484) as u32,
     );
 
-    fn_8065c210(platform::read_f32(this + 0x484), this + 0x448, this + 0x44C);
-    abi_call1!(0x800E_7DE0, this + 0x43C);
+    // observed: each 0x8065C210 result is left in f1, which the following
+    // setter stores.
+    let value = fn_8065c210(platform::read_f32(this + 0x484), this + 0x448, this + 0x44C);
+    call_f32_u32(0x800E_7DE0, value, (this + 0x43C) as u32);
 
-    fn_8065c210(platform::read_f32(this + 0x484), this + 0x460, this + 0x464);
-    abi_call1!(0x800E_80C0, this + 0x43C);
+    let value = fn_8065c210(platform::read_f32(this + 0x484), this + 0x460, this + 0x464);
+    call_f32_u32(0x800E_80C0, value, (this + 0x43C) as u32);
 
     if platform::read_u32(this + 0x3E0) == 2 && fn_80663290() == 0 {
         platform::write_f32(
             this + 0x454,
             platform::read_f32(this + 0x474) - platform::read_f32(crate::platform::rel(0x807C_8C08)),
         );
-        fn_8065c210(platform::read_f32(this + 0x484), this + 0x450, this + 0x454);
-        abi_call1!(0x800E_7ED0, this + 0x43C);
+        let value = fn_8065c210(platform::read_f32(this + 0x484), this + 0x450, this + 0x454);
+        call_f32_u32(0x800E_7ED0, value, (this + 0x43C) as u32);
     }
 }
 
@@ -1316,7 +1325,7 @@ pub unsafe fn fn_80665240(node: usize) -> usize {
         }
         current = child;
     }
-    fn_80665240(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x8066_5240u32), || fn_80665240(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Forwards both register arguments to the interface embedded at

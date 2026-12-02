@@ -89,7 +89,7 @@ pub unsafe fn fn_80a95d90(object: usize) -> usize {
 /// from their later use.
 pub unsafe fn fn_80a95e70(actor: usize) -> u32 {
     platform::write_u32(actor + 0x600, crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits());
-    fn_80a968d0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A9_68D0u32), || fn_80a968d0(actor));
 
     let flags = platform::read_u32(actor + 4);
     crate::game::layouts::DActor::at(actor as usize).set_unk_364(8);
@@ -726,7 +726,7 @@ pub unsafe fn fn_80a97530(actor: usize) {
 pub unsafe fn fn_80a97650(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
-    fn_80a97110(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A9_7110u32), || fn_80a97110(actor));
     call1(FN_80096F60, actor as u32);
     call2(
         FN_8006EF40,
@@ -1185,7 +1185,7 @@ pub unsafe fn fn_80a97180(this: usize) {
         for i in 0..4usize {
             let slot = read_i16(this + 0x61C + i * 2);
             if slot != 0 {
-                fn_80a96dc0(this, slot as i32 as u32, i as i32);
+                crate::platform::in_frame(crate::platform::rel(0x80A9_6DC0u32), || fn_80a96dc0(this, slot as i32 as u32, i as i32));
             }
         }
     }
@@ -1459,14 +1459,14 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
     let pair_offset = (slot * 2) as u32 as usize;
     let word_offset = (slot * 4) as u32 as usize;
 
-    if fn_80a966f0(this) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A9_66F0u32), || fn_80a966f0(this)) == 0 {
         return;
     }
     let flags = this.wrapping_add(pair_offset);
     if platform::read_u16(flags + 0x61C) != 0 || platform::read_u16(flags + 0x612) != 0 {
         return;
     }
-    if fn_80a96500(this, rec_a, player) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A9_6500u32), || fn_80a96500(this, rec_a, player)) == 0 {
         return;
     }
 
@@ -1510,7 +1510,7 @@ pub unsafe fn fn_80a95d60() {
     let object = call1(FN_801628C0, 0x670) as usize;
     if object != 0 {
         // inferred: `FUN_80a95d90` reads `param_1`, which Ghidra dropped.
-        fn_80a95d90(object);
+        crate::platform::in_frame(crate::platform::rel(0x80A9_5D90u32), || fn_80a95d90(object));
     }
 }
 
@@ -1643,7 +1643,7 @@ pub unsafe fn fn_80a98050(node: usize) -> usize {
         }
         current = owner;
     }
-    fn_80a98050(platform::read_u32(current + 0x30) as usize)
+    crate::platform::in_frame(crate::platform::rel(0x80A9_8050u32), || fn_80a98050(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied

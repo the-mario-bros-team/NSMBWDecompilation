@@ -35,7 +35,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806f5250() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x768) as usize;
     if object != 0 {
-        fn_806f52b0(object);
+        crate::platform::in_frame(crate::platform::rel(0x806F_52B0u32), || fn_806f52b0(object));
         platform::write_u32(object + 0x60, crate::platform::rel(0x8080_1598));
     }
     object
@@ -277,7 +277,7 @@ pub unsafe fn fn_806f6040(this: usize) -> usize {
         current = next;
         step += 1;
     }
-    fn_806f6040(current)
+    crate::platform::in_frame(crate::platform::rel(0x806F_6040u32), || fn_806f6040(current))
 }
 
 /// Binds the `W7_shiroboss_bg_M` background pane and pushes the burst flag.

@@ -419,13 +419,19 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
 /// calls are literal; `0x800F2A00` itself is unclaimed and is described only by
 /// its argument shape `(id, owner, flags, position, 0) -> child`.
 pub unsafe fn fn_8077a4b0(this: usize) {
-    let mut block = crate::platform::GuestLocal::new( [0u8; 16]);
-    let name = if (platform::read_u32(this + 4) >> 12) & 0xF == 0 {
+    // `addi r5,r1,0x10` (filled by 0x80168230), later `addi r6,r1,0x10`:
+    // 0x800F2A00 keeps this slot's address in `0x80429D98`.
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 16]);
+    // observed: `rlwinm. r0,r0,16,28,31`, i.e. bits 16..19 of `+4`.
+    let first = (platform::read_u32(this + 4) >> 16) & 0xF == 0;
+    let name = if first {
         crate::platform::rel(0x8081_8094u32) // "s0"
     } else {
         crate::platform::rel(0x8081_8090u32) // "s1"
     };
-    let key = crate::platform::GuestLocal::new( abi_call1!(0x8016_8400, this + 0x1AC));
+    // observed: the key is `stw`'d to `r1 + 8` ("s0" arm) or `r1 + 0xC`
+    // ("s1" arm) and that slot's address goes to 0x80164F00.
+    let key = crate::platform::GuestLocal::at_frame(if first { 8 } else { 0xC }, abi_call1!(0x8016_8400, this + 0x1AC));
     let id = abi_call2!(0x8016_4F00, ((key.as_ptr() as *const u32)) as u32, name);
     abi_call3!(0x8016_8230, this + 0x1AC, id, block.as_mut_ptr() as u32);
 

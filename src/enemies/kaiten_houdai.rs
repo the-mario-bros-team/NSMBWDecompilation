@@ -113,8 +113,8 @@ pub unsafe fn fn_80a9ab50(actor: usize) -> u32 {
     let count = platform::read_u8(actor + 0xC81) as i32;
     let mut index = 0i32;
     while index < count {
-        fn_80a9aff0(actor, index as usize, 0);
-        fn_80a9aff0(actor, index as usize, 1);
+        platform::in_frame(crate::platform::rel(0x80A9_AFF0u32), || fn_80a9aff0(actor, index as usize, 0));
+        platform::in_frame(crate::platform::rel(0x80A9_AFF0u32), || fn_80a9aff0(actor, index as usize, 1));
         call2(crate::platform::rel(FN_80A9B280), actor as u32, index as u32);
         index += 1;
     }

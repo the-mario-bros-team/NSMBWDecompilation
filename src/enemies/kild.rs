@@ -30,10 +30,10 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the call order, return test and store are literal.
 pub unsafe fn fn_80aad770(actor: usize) {
-    if fn_80aad010(actor) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AA_D010u32), || fn_80aad010(actor)) != 0 {
         platform::write_u16(actor + 0x500, 0x20);
     }
-    fn_80aad6d0(actor);
+    platform::in_frame(crate::platform::rel(0x80AA_D6D0u32), || fn_80aad6d0(actor));
 }
 
 /// Snapshots the position and the `+0xDC` vector into `+0xDC8..+0xDDC`.
@@ -160,7 +160,7 @@ pub unsafe fn fn_80aad840(actor: usize) {
     );
     fn_80aacd20(actor);
     platform::write_u32(actor + 0xE30, 0);
-    fn_80aad6d0(actor);
+    platform::in_frame(crate::platform::rel(0x80AA_D6D0u32), || fn_80aad6d0(actor));
 }
 
 // --- 128c.6 `0x80AAD9B0` `daEnKild_c` segment fan ----------------------------

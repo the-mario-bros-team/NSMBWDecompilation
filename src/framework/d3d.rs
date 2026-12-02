@@ -813,14 +813,14 @@ pub unsafe fn fn_8000d7e0(
     // observed 0x8000D81C..0x8000D830: copy one word, then `bl 0x8000DE70`
     // with f1 = 8.0f and r3/r4 as below.
     let mut local = crate::platform::GuestLocal::new( [platform::read_u32(point)]);
-    fn_8000de70(
+    crate::platform::in_frame(0x8000_DE70, || fn_8000de70(
         this,
         local.as_mut_ptr() as usize,
         read_f32(F32_SPEED_8042B0E8),
         pose,
         arg_a,
         arg_b,
-    );
+    ));
 }
 }
 

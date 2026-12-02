@@ -88,7 +88,7 @@ pub unsafe fn fn_806c2e10(this: usize) -> usize {
         node = object;
         probe += 1;
     }
-    fn_806c2e10(node)
+    platform::in_frame(crate::platform::rel(0x806C_2E10u32), || fn_806c2e10(node))
 }
 
 /// Compares the actor's name with `name` after the last `:` in both.

@@ -98,7 +98,7 @@ pub unsafe fn fn_80adca00(this: usize) {
         (this + 0x764) as u32,
     );
 
-    fn_80adc5f0(this);
+    platform::in_frame(crate::platform::rel(0x80AD_C5F0u32), || fn_80adc5f0(this));
     fn_80adc790(this, crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
 
     let roll = f64::from(crate::game::layouts::DBaseActor::at(this as usize).angle().z());
@@ -378,7 +378,8 @@ pub unsafe fn fn_80adc440(this: usize) {
     // observed: the original's slots: position `r1+0x14`, matrix `r1+0x20`,
     // the three angle halves `r1+0x10`, `+0xC` and `+0x8`.
     let position = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
-    platform::in_frame(crate::platform::rel(0x80AD_C570u32), || fn_80adc570(position.as_mut_ptr() as usize, this));
+    let position_ptr = position.as_mut_ptr() as usize;
+    platform::in_frame(crate::platform::rel(0x80AD_C570u32), || fn_80adc570(position_ptr, this));
 
     let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x30]);
     call4_f64x3(
@@ -485,7 +486,8 @@ pub unsafe fn fn_80adc500(out: usize, actor: usize) {
 pub unsafe fn fn_80adc570(out: usize, actor: usize) {
     // observed: `addi r3,r1,8`: the 0x34-byte scratch is the original's slot.
     let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u8; 52]);
-    platform::in_frame(crate::platform::rel(0x80AD_C500u32), || fn_80adc500(scratch.as_mut_ptr() as usize, actor));
+    let scratch_ptr = scratch.as_mut_ptr() as usize;
+    platform::in_frame(crate::platform::rel(0x80AD_C500u32), || fn_80adc500(scratch_ptr, actor));
     call2(FN_8016F130, scratch.as_mut_ptr() as u32, out as u32);
 }
 
@@ -517,10 +519,11 @@ pub unsafe fn fn_80adc570(out: usize, actor: usize) {
 pub unsafe fn fn_80adc5f0(this: usize) {
     // observed: the export reads the direction as a signed byte; it only ever
     // holds 0 or 1.
-    let side = (platform::read_u8(this + 0x7E0) as i32) * 2;
-    let limit = read_i16(crate::platform::rel(W111_PARA_ROLL_LIMIT) + side as usize);
+    // observed: `lbz` / `extsb` / `slwi 1`: the index is sign-extended.
+    let side = (platform::read_u8(this + 0x7E0) as i8 as i32) * 2;
+    let limit = read_i16(crate::platform::rel(W111_PARA_ROLL_LIMIT).wrapping_add(side as usize));
     let mut delta = read_i16(this + 0x7E2)
-        .wrapping_add(read_i16(crate::platform::rel(W111_PARA_ROLL_STEP) + side as usize));
+        .wrapping_add(read_i16(crate::platform::rel(W111_PARA_ROLL_STEP).wrapping_add(side as usize)));
     if call1(FN_802DE514, limit as i32 as u32) <= call1(FN_802DE514, delta as i32 as u32) {
         delta = limit;
     }

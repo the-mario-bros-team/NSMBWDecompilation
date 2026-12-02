@@ -319,21 +319,26 @@ pub unsafe fn fn_80a72500(actor: usize) {
 
     if platform::read_i32(actor + 0x428) >= 0 {
         let kind = platform::read_u8(actor + 0x431);
+        // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set for
+        // the callees; `0x800E20A0` reads both, `0x800E23C0` passes r5 on.
         if kind < 4 {
-            call4_f64x2(
+            call6_f64x2(
                 FN_800E20A0,
                 read_f32(DAT_8042CC88) as f64,
                 read_f32(DAT_8042CC8C) as f64,
                 platform::read_u32(DAT_8042A050),
                 actor as u32,
+                platform::read_u32(actor + 0x428),
+                kind as i8 as i32 as u32,
             );
         } else if kind == 0x32 {
-            call4_f64x2(
+            call5_f64x2(
                 FN_800E23C0,
                 read_f32(crate::platform::rel(DAT_80B2DAD8)) as f64,
                 read_f32(crate::platform::rel(DAT_80B2DBB4)) as f64,
                 platform::read_u32(DAT_8042A050),
                 actor as u32,
+                platform::read_u32(actor + 0x428),
             );
         }
     }
@@ -382,15 +387,15 @@ pub unsafe fn fn_80a72500(actor: usize) {
 /// point test is `// inferred:` from the sibling probe, and the `+0x28` slot's
 /// role is inferred as the segment frame step.
 pub unsafe fn fn_80a71aa0(actor: usize) {
-    let reached = fn_80a70eb0(actor);
-    fn_80a70f40(actor);
+    let reached = platform::in_frame(crate::platform::rel(0x80A7_0EB0u32), || fn_80a70eb0(actor));
+    platform::in_frame(crate::platform::rel(0x80A7_0F40u32), || fn_80a70f40(actor));
     call1(FN_8006CDE0, actor as u32);
     call1(FN_8006CD40, actor as u32);
 
     let mut contact = false;
     if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
         write_f32(actor + 0xEC, read_f32(crate::platform::rel(DAT_80B2DAD8)));
-        if fn_80a70fe0(actor) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80A7_0FE0u32), || fn_80a70fe0(actor)) != 0 {
             contact = true;
         }
     }
@@ -530,15 +535,15 @@ pub unsafe fn fn_80a71c60(actor: usize) {
 /// medium - the countdown and both flips are literal; the `+0x28` slot role is
 /// `// inferred:` from the sibling handler.
 pub unsafe fn fn_80a71f40(actor: usize) {
-    let reached = fn_80a70eb0(actor);
-    fn_80a70f40(actor);
+    let reached = platform::in_frame(crate::platform::rel(0x80A7_0EB0u32), || fn_80a70eb0(actor));
+    platform::in_frame(crate::platform::rel(0x80A7_0F40u32), || fn_80a70f40(actor));
     call1(FN_8006CDE0, actor as u32);
     call1(FN_8006CD40, actor as u32);
 
     let mut contact = false;
     if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
         write_f32(actor + 0xEC, read_f32(crate::platform::rel(DAT_80B2DAD8)));
-        if fn_80a70fe0(actor) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80A7_0FE0u32), || fn_80a70fe0(actor)) != 0 {
             contact = true;
         }
     }
@@ -744,7 +749,7 @@ pub unsafe fn fn_80a70500() -> usize {
         // observed: attach the first segment body to the root transform.
         call4_f64(
             FN_800B6830,
-            read_f64(DAT_8042C5C8),
+            read_f32(DAT_8042C5C8) as f64,
             (base + 0x544) as u32,
             (base + 0x5C4) as u32,
             (base + 0x5D0) as u32,
@@ -813,8 +818,8 @@ pub unsafe fn fn_80a70770(actor: usize) {
     // unknown: 0x80A707E0 allocates one 0x278-byte object per missing segment,
     // but its export has removed unreachable blocks and GQR artefacts.
     call1(crate::platform::rel(FN_80A707E0), actor as u32);
-    fn_80a70a70(actor);
-    fn_80a70b00(actor);
+    platform::in_frame(crate::platform::rel(0x80A7_0A70u32), || fn_80a70a70(actor));
+    platform::in_frame(crate::platform::rel(0x80A7_0B00u32), || fn_80a70b00(actor));
     call1(FN_8016A9B0, (actor + 0x524) as u32);
 }
 
@@ -1119,7 +1124,9 @@ pub unsafe fn fn_80a71290(actor: usize, info: usize, collision: usize) {
             );
         }
     } else {
-        call1(FN_80095C80, actor as u32);
+        // observed: the branch reaches the call with r4/r5 still this body's
+        // `info`/`collision`; 0x80095C80 reads `collision + 4`.
+        call3(FN_80095C80, actor as u32, info as u32, collision as u32);
     }
 }
 
@@ -1189,7 +1196,7 @@ pub unsafe fn fn_80a713b0(actor: usize, _unused: u32, collision: usize) -> u32 {
         let other_vtable = platform::read_u32(other + 0x60) as usize;
         call6_f64x2(
             platform::read_u32(other_vtable + 0x3FC) as usize,
-            read_f64(crate::platform::rel(DAT_80B2DBA0)),
+            read_f32(crate::platform::rel(DAT_80B2DBA0)) as f64,
             read_f32(other + 0x10C) as f64,
             other as u32,
             1,
@@ -1519,7 +1526,7 @@ pub unsafe fn fn_80a73060(actor: usize) -> usize {
         current = child;
         level += 1;
     }
-    fn_80a73060(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A7_3060u32), || fn_80a73060(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the object's `:`-suffix name with a caller-supplied name.
@@ -1665,8 +1672,9 @@ pub unsafe fn fn_80a70e20(point: usize) -> bool {
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(FN_8006CED0, scratch.as_mut_ptr() as u32, point as u32);
 
-    let origin = read_f32(DAT_80429E00 + 0x38);
-    let extent = read_f32(DAT_80429E00 + 0x40);
+    let scene = platform::read_u32(DAT_80429E00) as usize;
+    let origin = read_f32(scene + 0x38);
+    let extent = read_f32(scene + 0x40);
     if x < origin {
         return false;
     }
@@ -1704,7 +1712,9 @@ pub unsafe fn fn_80a70e20(point: usize) -> bool {
 pub unsafe fn fn_80a70f40(actor: usize) {
     // observed: the export multiplies in double precision, rounds the argument
     // to `f32` before the call, and widens both results again.
-    let scaled = read_f32(crate::platform::rel(W121_DAT_80B2DB80)) as f64 * read_i16(actor + 0x102) as i32 as f64;
+    // observed: `lha` / `sth` to r1+0xA / `psq_l f1,0(r4),1,qr3`; GQR3 is
+    // 0x00050005 (u16), so the halfword converts unsigned.
+    let scaled = read_f32(crate::platform::rel(W121_DAT_80B2DB80)) as f64 * platform::read_u16(actor + 0x102) as f64;
     let angle = scaled as f32 as f64;
     let speed = f64::from(read_f32(actor + 0x10C));
 
@@ -1720,8 +1730,8 @@ pub unsafe fn fn_80a70f40(actor: usize) {
 /// The actor is the incoming `r3` (`mr r26,r3` right after the `0x802DCD70`
 /// `_savegpr_26` prologue); the matching `0x802DCDC0` exit is `_restgpr_26`.
 /// Each segment receives one
-/// of the five frame values `0.0, 0.0, 4.0, 8.0, 12.0` through the binder
-/// `0x800B69F0` and the same value on its `+0x48` animation.
+/// of the five frame values `0.0, 0.0, 4.0, 8.0, 12.0` on its `+0x48`
+/// animation; the binder `0x800B69F0` gets the `0x80B2DAD8` constant (0.0).
 ///
 /// `// observed:` the export prints those five values as
 /// `4503601774854144.0 - 0x80B2DB78`, `...148.0 - ...`, `...152.0 - ...` and
@@ -1752,14 +1762,26 @@ pub unsafe fn fn_80a715e0(actor: usize) {
     // observed: the five stack words the export encodes with the 2^52 bias.
     const FRAMES: [f32; 5] = [0.0, 0.0, 4.0, 8.0, 12.0];
 
+    // observed: the array sits at `r1+8` and the last two bias doubles at
+    // `r1+0x20`/`r1+0x28` of the original's frame (as in [`fn_80a71700`]),
+    // so they are written to the same slots.
+    let frames = crate::platform::GuestLocal::at_frame(8, FRAMES);
+    let bias = crate::platform::GuestLocal::at_frame(
+        0x20,
+        [0x4330_0000u32, 0x8000_000C, 0x4330_0000, 0x8000_0008],
+    );
+    let _ = (frames.as_ptr(), bias.as_ptr());
+
     let count = platform::read_i32(actor + 0x540) + 1;
     let mut segment = actor + 0x544;
     let mut index = 0i32;
     while index < count {
         let frame = FRAMES[index as usize] as f64;
+        // observed: `lfs f1,-0x2528(r31)`: the clip call gets the 0x80B2DAD8
+        // constant; only `0x80168FE0` gets the frame.
         call3_f64(
             W121_FN_800B69F0,
-            frame,
+            read_f32(crate::platform::rel(DAT_80B2DAD8)) as f64,
             segment as u32,
             crate::platform::rel(W121_STR_WALK_NORMAL) as u32,
         );

@@ -52,7 +52,7 @@ pub unsafe fn fn_80734170(this: usize) {
                 // Rust body yet, so it is called by address.
                 abi_call1!(crate::platform::rel(0x8073_3B00), this);
             } else {
-                fn_80733c30(this);
+                crate::platform::in_frame(crate::platform::rel(0x8073_3C30u32), || fn_80733c30(this));
             }
         }
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0EA0));
@@ -509,7 +509,7 @@ pub unsafe fn fn_80733490(actor: usize) -> u32 {
     abi_call2!(0x8007_FD80, actor + 0x51C, actor + 0x646);
     abi_call1!(0x8007_F900, actor + 0x51C);
 
-    fn_80733a40(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8073_3A40u32), || fn_80733a40(actor));
 
     if selector == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0E20));
@@ -638,7 +638,7 @@ pub unsafe fn fn_80733c30(this: usize) {
         .wrapping_mul(2)
         .wrapping_add(platform::read_u8(this + 0x348) as u32) as usize;
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [0f32; 3]);
     position[0] = platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_D820) + index * 4);
     position[1] = platform::read_f32(this + 0xB0)
         + (platform::read_f32(crate::platform::rel(0x807C_D830) + index * 4) - platform::read_f32(crate::platform::rel(0x807C_D7FC)));
@@ -979,7 +979,7 @@ pub unsafe fn fn_80733b00(this: usize) {
     let index = ((platform::read_u32(this + 0x634) << 1) & 0xFFFF_FFFE) as usize
         + platform::read_u8(this + 0x348) as usize;
 
-    let position = crate::platform::GuestLocal::new( [
+    let position = crate::platform::GuestLocal::at_frame(0x1C, [
         platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_D820) + index * 4),
         platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_D830) + index * 4),
         platform::read_f32(crate::platform::rel(0x807C_D80C)),

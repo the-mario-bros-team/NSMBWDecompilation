@@ -575,7 +575,7 @@ pub unsafe fn fn_806df4b0(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x6AC);
 
-    fn_806df570(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806D_F570u32), || fn_806df570(actor));
     abi_call1!(0x8006_90E0, actor + 0x3D4);
 }
 
@@ -669,7 +669,7 @@ pub unsafe fn fn_806df770(actor: usize) {
     while slot < 4 {
         let mut reset = false;
         if platform::read_u32(actor + slot * 4 + 0x698) != 0 {
-            let record = 0x8042_A320 + slot * 0x23C;
+            let record = platform::read_u32(0x8042_A320) as usize + slot * 0x23C;
             if platform::read_u8(record + 0x381) == 0 {
                 reset = true;
             } else if platform::read_u32(record + 0x368) == 9 {
@@ -1098,7 +1098,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
         platform::write_u32(actor + 0x678 + i * 4, flags[i]);
     }
 
-    fn_806df770(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806D_F770u32), || fn_806df770(actor));
     platform::write_u16(actor + 0x6AA, best as i16 as u16);
     platform::write_u32(actor + 0x65C, mode);
     mode
@@ -1233,7 +1233,7 @@ pub unsafe fn fn_806dfa60(this: usize) {
 /// `fsubs` pairs and the four tail calls are literal in the raw words.
 pub unsafe fn fn_806defd0(this: usize) -> u32 {
     vmethod0(this + 0x394, 0x10);
-    fn_806dfa60(this);
+    crate::platform::in_frame(crate::platform::rel(0x806D_FA60u32), || fn_806dfa60(this));
     vmethod0(this + 0x474, 0xC);
     vmethod0(this + 0x4D4, 0xC);
     vmethod0(this + 0x534, 0xC);
@@ -1260,9 +1260,9 @@ pub unsafe fn fn_806defd0(this: usize) -> u32 {
     );
 
     abi_call2!(0x8006_4F50, this, 0);
-    fn_806df1c0(this);
-    fn_806df2c0(this);
-    fn_806df3b0(this);
+    crate::platform::in_frame(crate::platform::rel(0x806D_F1C0u32), || fn_806df1c0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_F2C0u32), || fn_806df2c0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_F3B0u32), || fn_806df3b0(this));
     1
 }
 

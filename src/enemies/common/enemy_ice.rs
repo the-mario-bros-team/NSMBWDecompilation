@@ -211,7 +211,7 @@ pub unsafe fn fn_80115250(object: usize) {
     platform::call0(FUN_801151F0);
     let sub = object + 0x434;
     vcall1(sub, 0x14, sub as u32);
-    fn_80114fc0(object);
+    platform::in_frame(0x8011_4FC0u32, || fn_80114fc0(object));
     platform::call1(FUN_8007FDA0, (object + 0x460) as u32);
 }
 
@@ -559,7 +559,7 @@ pub unsafe fn fn_80114c40(object: usize) {
         W94_FUN_800690C0,
         (object + 0x3D0) as u32,
         0xFFFF_FFFF,
-        W89_DATA_80377C48 as u32,
+        platform::read_u32(W89_DATA_80377C48 as usize),
         0,
         0x20,
     );
@@ -665,7 +665,8 @@ pub unsafe fn fn_80115100(object: usize) {
     );
     let near = read_f32(record.as_ptr() as usize + 0xC);
     let far = read_f32(record.as_ptr() as usize + 0x1C);
-    let row = read_f32(W94_R2_5C38_TEN) + read_f32(object + 0xB4) + read_f32(object + 0x54C);
+    // `fadds f3,+0xB4,+0x54C` first, then `fadds f4,10.0,f3`.
+    let row = read_f32(W94_R2_5C38_TEN) + (read_f32(object + 0xB4) + read_f32(object + 0x54C));
     let spread = read_f32(W89_R2_5C4C_HALF) * read_f32(object + 0x548);
     platform::write_u32(object + 0x55C, near.to_bits());
     write_f32(object + 0x560, far);

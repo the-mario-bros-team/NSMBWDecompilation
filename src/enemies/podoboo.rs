@@ -52,7 +52,9 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
         call1(W123_FN_8006CD40, actor as u32);
 
         if call2_f64(crate::platform::rel(W123_FN_80A2EB40), read_f32(crate::platform::rel(W123_FLOAT_80B2BCF4)) as f64, actor as u32) != 0 {
-            let delta = (read_f32(actor + 0xB5C) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y()).abs() as u32;
+            // `fctiwz` + `lwz`: a signed 32-bit conversion (NaN and >= 2^31 differ
+            // from a direct `as u32`).
+            let delta = (read_f32(actor + 0xB5C) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y()).abs() as i32 as u32;
             let index = ((((delta >> 4) & 0xFFF) + 1) * 4) & 0x7C;
             let speed = read_f32(crate::platform::rel(W123_TBL_80B2BC90) + index as usize);
             // observed: the table stores f32 values; sub-8.0 entries are
@@ -107,7 +109,7 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
         }
     }
     fn_80a2ee70(actor);
-    fn_80a2ede0(actor);
+    platform::in_frame(crate::platform::rel(0x80A2_EDE0u32), || fn_80a2ede0(actor));
     call1(crate::platform::rel(W123_FN_80A2EC00), actor as u32);
 }
 
@@ -515,7 +517,7 @@ pub unsafe fn fn_80a2fd40(this: usize) -> u32 {
     }
 
     call1(W132_FN_800690E0, (this + 0x524) as u32);
-    w131_vt(this, 0x20);
+    let _ = w144_actor_vcall(this as u32, 0x20);
     1
 }
 
@@ -565,7 +567,7 @@ pub unsafe fn fn_80a2f830(this: usize) -> usize {
         return node;
     }
     node = platform::read_u32(node + 0x30) as usize;
-    fn_80a2f830(platform::read_u32(node + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A2_F830u32), || fn_80a2f830(platform::read_u32(node + 0x30) as usize))
 }
 
 /// Compares a node name with the actor's own node name after the last `:`.

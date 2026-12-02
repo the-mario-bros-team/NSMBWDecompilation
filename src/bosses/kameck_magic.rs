@@ -380,7 +380,7 @@ pub unsafe fn fn_806aefb0(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_806aefb0(object)
+    platform::in_frame(crate::platform::rel(0x806A_EFB0u32), || fn_806aefb0(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

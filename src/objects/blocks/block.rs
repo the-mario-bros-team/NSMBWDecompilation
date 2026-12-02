@@ -34,7 +34,8 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the mask, the shift and the three position words are literal.
 pub unsafe fn fn_80a1cb70(this: usize, slot: i32) -> u32 {
-    let mut position = crate::platform::GuestLocal::new( [
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
@@ -97,13 +98,14 @@ pub unsafe fn fn_80a1cbd0(this: usize) {
         0,
     );
 
-    let mut position = crate::platform::GuestLocal::new( [
+    // observed: `r1 + 0x1C`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
         (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN116_DAT_80B2B658) + index)).to_bits(),
         platform::read_u32(crate::platform::rel(EN116_DAT_80B2B664)),
     ]);
     let mut packed = crate::platform::GuestLocal::new( [0u32; 4]);
-    call2(FN_8006A4B0, packed.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(FN_8006A4B0, packed.as_mut_ptr() as u32, position.as_mut_ptr() as u32);
     call4(
         FN_80198C30,
         platform::read_u32(DAT_80429D60),
@@ -144,7 +146,8 @@ pub unsafe fn fn_80a1cbd0(this: usize) {
 pub unsafe fn fn_80a1cce0(this: usize) {
     let count = platform::read_u16(this + 0x80C);
     if count != 0 {
-        let mut position = crate::platform::GuestLocal::new( [
+        // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+        let mut position = crate::platform::GuestLocal::at_frame(8, [
             platform::read_u32(this + 0x7E0),
             platform::read_u32(this + 0x7E4),
             platform::read_u32(this + 0x7E8),
@@ -221,7 +224,8 @@ pub unsafe fn fn_80a1cd70(this: usize) {
 pub unsafe fn fn_80a1cdf0(this: usize) {
     let raw = platform::read_u8(this + 0x824).wrapping_sub(2);
     let index = if (raw as i8) < 0 { 1 } else { raw as u32 };
-    let mut position = crate::platform::GuestLocal::new( [
+    // observed: `r1 + 0x14`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x14, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
         (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN116_DAT_80B2B670) + index as usize * 4)).to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
@@ -251,7 +255,8 @@ pub unsafe fn fn_80a1cdf0(this: usize) {
 /// high - the two table reads, the mask and the flag word are literal.
 pub unsafe fn fn_80a1cea0(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let mut position = crate::platform::GuestLocal::new( [
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(EN116_DAT_80B2B678) + side * 4)).to_bits(),
         (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN116_DAT_80B2B680))).to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
@@ -288,7 +293,8 @@ pub unsafe fn fn_80a1cea0(this: usize) {
 /// high - the table read, the shift and the constant `10` are literal.
 pub unsafe fn fn_80a1cf30(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let mut position = crate::platform::GuestLocal::new( [
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(EN116_DAT_80B2B688) + side * 4)).to_bits(),
         (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN116_DAT_80B2B680))).to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
@@ -432,7 +438,9 @@ pub unsafe fn fn_80a1d130(this: usize) {
         2 | 3 => handled = true,
         5 => {
             handled = true;
-            let mut position = crate::platform::GuestLocal::new( [
+            // observed: `r1 + 0x10`, which 0x800667B0/0x80066740 hand to
+            // 0x80064610; it keeps the address in `0x80429D98`.
+            let mut position = crate::platform::GuestLocal::at_frame(0x10, [
                 crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
                 crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
                 crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
@@ -536,7 +544,7 @@ pub unsafe fn fn_80a1d130(this: usize) {
 pub unsafe fn fn_80a1d330(this: usize) {
     // inferred: the export drops the argument of FUN_80a1cfe0; r3 holds `this`.
     call1(crate::platform::rel(EN116_FN_80A1CFE0), this as u32);
-    fn_80a1d130(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A1_D130u32), || fn_80a1d130(this));
 }
 
 /// Per-frame wrapper: sends the stage message, then runs the shared base step.
@@ -632,9 +640,9 @@ pub unsafe fn fn_80a1d690(this: usize) {
         if angle > 0xFFF && platform::read_u16(this + 0x814) == 0 {
             platform::write_u16(this + 0x814, 1);
             if platform::read_u32(this + 0x800) == 0 {
-                fn_80a1cea0(this);
+                crate::platform::in_frame(crate::platform::rel(0x80A1_CEA0u32), || fn_80a1cea0(this));
             } else {
-                fn_80a1cf30(this);
+                crate::platform::in_frame(crate::platform::rel(0x80A1_CF30u32), || fn_80a1cf30(this));
             }
         }
         if read_i16(this + 0x81A) as i32 > 0x17FF {
@@ -739,7 +747,8 @@ pub unsafe fn fn_80a1c8f0(this: usize, arg: u32) -> u32 {
     }
 
     let word = platform::read_u32(this + 4);
-    let mut pos = crate::platform::GuestLocal::new( [
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut pos = crate::platform::GuestLocal::at_frame(8, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
@@ -942,7 +951,7 @@ pub unsafe fn fn_80a1c7a0(this: usize) -> u32 {
             }
         }
         // observed: 0x80A1CB70 takes the 16-bit sign-extended player slot.
-        if fn_80a1cb70(this, player as i32) == 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x80A1_CB70u32), || fn_80a1cb70(this, player as i32)) == 0 {
             let colour = call1(EN116_FN_80069530, player as u32);
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);

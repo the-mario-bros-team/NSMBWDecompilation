@@ -326,7 +326,7 @@ pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
         step += 1;
         if step == 5 {
             // observed: the export re-enters on the fifth owner itself.
-            return fn_80a2d0d0(owner);
+            return platform::in_frame(crate::platform::rel(0x80A2_D0D0u32), || fn_80a2d0d0(owner));
         }
         current = owner;
     }

@@ -152,7 +152,7 @@ pub unsafe fn alloc_tile_buffers(scene: usize) {
     for group in 0..3usize {
         let mut slot = scene + group * 4;
         for _unit in 0..4usize {
-            let buffer = platform::call3(NEW_ARRAY, 0x10000, TILE_HEAP as u32, 4) as usize;
+            let buffer = platform::call3(NEW_ARRAY, 0x10000, platform::read_u32(TILE_HEAP), 4) as usize;
             // observed: 0x400 iterations of 0x20 u16 stores (0x10000 bytes).
             let mut cursor = buffer;
             for _block in 0..0x400usize {

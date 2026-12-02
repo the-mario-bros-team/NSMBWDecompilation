@@ -359,7 +359,7 @@ pub unsafe fn fn_80a53e70(actor: usize) {
             call1(FN_8006D000, (actor + 0x1EC) as u32);
         }
 
-        fn_80a539c0(actor);
+        platform::in_frame(crate::platform::rel(0x80A5_39C0u32), || fn_80a539c0(actor));
 
         let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
         call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
@@ -753,7 +753,7 @@ pub unsafe fn fn_80a54dc0(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    fn_80a54dc0(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A5_4DC0u32), || fn_80a54dc0(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the `jugem` skeleton object's `:`-suffixed name with a candidate.

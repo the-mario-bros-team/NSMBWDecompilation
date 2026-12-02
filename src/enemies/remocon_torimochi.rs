@@ -141,12 +141,13 @@ pub unsafe fn fn_80af5040(this: usize, target: usize, controller_index: i32) {
     position[0] = platform::read_u32(this + 0xAC);
     position[1] = (read_f32(this + 0xB0) - read_f32(crate::platform::rel(0x80B3_1404))).to_bits();
     position[2] = platform::read_u32(target + 0xB4);
-    call2(0x801C_1650, (target + 0xAC) as u32, position.as_mut_ptr() as u32);
+    // observed: 0x801C1650 returns the squared distance in f1, and
+    // 0x802BE470 (a square root) takes it straight from f1.
+    let square_distance = crate::platform::guest_fn!(0x801C_1650usize, fn(u32, u32) -> f32);
+    let squared = square_distance((target + 0xAC) as u32, position.as_mut_ptr() as u32);
 
-    // observed: the helper returns a single-precision word that the export
-    // promotes to `double` before the compare.
-    let read_timer = crate::platform::guest_fn!(0x802B_E470usize, fn() -> f32);
-    if (read_timer() as f64) < (read_f32(crate::platform::rel(0x80B3_1408)) as f64) {
+    let sqrt = crate::platform::guest_fn!(0x802B_E470usize, fn(f32) -> f32);
+    if (sqrt(squared) as f64) < (read_f32(crate::platform::rel(0x80B3_1408)) as f64) {
         let open = platform::read_u8(target + 0x38F);
         platform::write_u8(target + 0x38F, if open == 0 { 1 } else { 0 });
     }

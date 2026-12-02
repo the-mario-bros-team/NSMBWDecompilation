@@ -23,6 +23,78 @@ const rnames = ['r0','r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r
 const sprnames = {1:'xer',8:'lr',9:'ctr',18:'dsisr',19:'dar',22:'dec',25:'sdr1',26:'srr0',27:'srr1',272:'sprg0',273:'sprg1',274:'sprg2',275:'sprg3',282:'ear',284:'tb',285:'tbu',287:'pvr',512:'gqr0',513:'gqr1',514:'gqr2',515:'gqr3',516:'gqr4',517:'gqr5',518:'gqr6',519:'gqr7',912:'hid0',913:'hid1',914:'iabr',915:'dabr',920:'dabr',921:'dabrx',936:'mmcr0',937:'pmc1',938:'pmc2',939:'sia',940:'mmcr1',941:'pmc3',942:'pmc4',943:'sda',952:'mmcr2',956:'sprg4',957:'sprg5',958:'sprg6',959:'sprg7'};
 const cond = {12:'ge',4:'lt',2:'gt',8:'le',0:'ne',1:'beq',2:'bne',3:'blt',4:'bge',5:'bgt',6:'ble',7:'bso',8:'bns',9:'bun',10:'bnu',11:'bs',12:'bns?',13:'bso?',14:'bnl',15:'bnl?',16:'bdnz',17:'bdz',18:'bdnzt',19:'bdnzf',20:'bdz',21:'bdzt',22:'bdzf'};
 function sx(v, bits) { const m = 1 << (bits - 1); return (v & m) ? v - (1 << bits) : v; }
+// Opcode-31 forms `dec`'s own table leaves out. `.` marks Rc (sets cr0), `o`
+// marks OE (XO-form arithmetic, sets XER[OV]).
+function dec31(w, xo) {
+  const rt = (w >>> 21) & 31, ra = (w >>> 16) & 31, rb = (w >>> 11) & 31;
+  const D = rnames[rt], A = rnames[ra], B = rnames[rb];
+  const rc = w & 1 ? '.' : '';
+  // X-form, rA is the result: `op rA,rS,rB` / `op rA,rS`.
+  const logic = { 412: 'orc', 476: 'nand' };
+  if (logic[xo]) return `${logic[xo]}${rc} ${A},${D},${B}`;
+  if (xo === 922) return `extsh${rc} ${A},${D}`;
+  if (xo === 954) return `extsb${rc} ${A},${D}`;
+  // Loads and stores, indexed: `op rD,rA,rB` (FPR for the float ones).
+  const lx = { 20: 'lwarx', 55: 'lwzux', 119: 'lbzux', 183: 'stwux', 247: 'stbux', 311: 'lhzux',
+    343: 'lhax', 375: 'lhaux', 439: 'sthux', 533: 'lswx', 534: 'lwbrx', 661: 'stswx', 662: 'stwbrx',
+    790: 'lhbrx', 918: 'sthbrx', 310: 'eciwx', 438: 'ecowx' };
+  if (lx[xo]) return `${lx[xo]} ${D},${A},${B}`;
+  if (xo === 150) return `stwcx. ${D},${A},${B}`;
+  const fx = { 567: 'lfsux', 631: 'lfdux', 695: 'stfsux', 759: 'stfdux', 983: 'stfiwx' };
+  if (fx[xo]) return `${fx[xo]} f${rt},${A},${B}`;
+  if (xo === 597) return `lswi ${D},${A},${rb || 32}`;
+  if (xo === 725) return `stswi ${D},${A},${rb || 32}`;
+  // Cache ops: `op rA,rB`.
+  const cache = { 54: 'dcbst', 86: 'dcbf', 246: 'dcbtst', 278: 'dcbt', 470: 'dcbi', 982: 'icbi', 1014: 'dcbz' };
+  if (cache[xo]) return `${cache[xo]} ${A},${B}`;
+  if (xo === 4) return `tw ${rt},${A},${B}`;
+  if (xo === 83) return `mfmsr ${D}`;
+  if (xo === 146) return `mtmsr ${D}`;
+  if (xo === 210) return `mtsr ${ra & 15},${D}`;
+  if (xo === 242) return `mtsrin ${D},${B}`;
+  if (xo === 595) return `mfsr ${D},${ra & 15}`;
+  if (xo === 659) return `mfsrin ${D},${B}`;
+  if (xo === 371) {
+    const tbr = (((w >>> 16) & 31) | (((w >>> 11) & 31) << 5)) >>> 0;
+    return `mftb ${D},${tbr === 269 ? 'tbu' : 'tbl'}`;
+  }
+  if (xo === 512) return `mcrxr cr${(w >>> 23) & 7}`;
+  if (xo === 566) return 'tlbsync';
+  // XO-form arithmetic, `op rD,rA[,rB]`; bit 21 is OE.
+  const xo9 = xo & 0x1ff, oe = xo & 0x200 ? 'o' : '';
+  const arith3 = { 8: 'subfc', 10: 'addc', 11: 'mulhwu', 40: 'subf', 75: 'mulhw', 136: 'subfe', 138: 'adde',
+    235: 'mullw', 266: 'add', 459: 'divwu', 491: 'divw' };
+  const arith2 = { 104: 'neg', 200: 'subfze', 202: 'addze', 232: 'subfme', 234: 'addme' };
+  if (arith3[xo9]) return `${arith3[xo9]}${oe}${rc} ${D},${A},${B}`;
+  if (arith2[xo9]) return `${arith2[xo9]}${oe}${rc} ${D},${A}`;
+  return `X31_${xo}`;
+}
+// Paired singles (opcode 4). A-form ops use a five-bit XO, the indexed
+// quantized loads/stores a six-bit one, the rest a ten-bit one.
+function dec4(w) {
+  const fd = (w >>> 21) & 31, fa = (w >>> 16) & 31, fb = (w >>> 11) & 31, fc = (w >>> 6) & 31;
+  const rc = w & 1 ? '.' : '';
+  const xo5 = (w >>> 1) & 31, xo6 = (w >>> 1) & 63, xo10 = (w >>> 1) & 0x3ff;
+  const two = { 18: 'ps_div', 20: 'ps_sub', 21: 'ps_add' };
+  const mul = { 12: 'ps_muls0', 13: 'ps_muls1', 25: 'ps_mul' };
+  const four = { 10: 'ps_sum0', 11: 'ps_sum1', 14: 'ps_madds0', 15: 'ps_madds1', 23: 'ps_sel',
+    28: 'ps_msub', 29: 'ps_madd', 30: 'ps_nmsub', 31: 'ps_nmadd' };
+  if (two[xo5]) return `${two[xo5]}${rc} f${fd},f${fa},f${fb}`;
+  if (mul[xo5]) return `${mul[xo5]}${rc} f${fd},f${fa},f${fc}`;
+  if (four[xo5]) return `${four[xo5]}${rc} f${fd},f${fa},f${fc},f${fb}`;
+  if (xo5 === 24) return `ps_res${rc} f${fd},f${fb}`;
+  if (xo5 === 26) return `ps_rsqrte${rc} f${fd},f${fb}`;
+  const idx = { 6: 'psq_lx', 7: 'psq_stx', 38: 'psq_lux', 39: 'psq_stux' };
+  if (idx[xo6]) return `${idx[xo6]} f${fd},${rnames[fa]},${rnames[fb]},${(w >>> 10) & 1},${(w >>> 7) & 7}`;
+  const cmp = { 0: 'ps_cmpu0', 32: 'ps_cmpo0', 64: 'ps_cmpu1', 96: 'ps_cmpo1' };
+  if (cmp[xo10] !== undefined) return `${cmp[xo10]} cr${(w >>> 23) & 7},f${fa},f${fb}`;
+  const one = { 40: 'ps_neg', 72: 'ps_mr', 136: 'ps_nabs', 264: 'ps_abs' };
+  if (one[xo10]) return `${one[xo10]}${rc} f${fd},f${fb}`;
+  const merge = { 528: 'ps_merge00', 560: 'ps_merge01', 592: 'ps_merge10', 624: 'ps_merge11' };
+  if (merge[xo10]) return `${merge[xo10]}${rc} f${fd},f${fa},f${fb}`;
+  if (xo10 === 1014) return `dcbz_l ${rnames[fa]},${rnames[fb]}`;
+  return `X4_${xo10}`;
+}
 function dec(w, addr) {
   const op = w >>> 26;
   const rt = (w >>> 21) & 31, ra = (w >>> 16) & 31, rb = (w >>> 11) & 31;
@@ -53,6 +125,8 @@ function dec(w, addr) {
       if (xo === 16) return `bclr ${(w>>>21)&31},${(w>>>16)&31}`;
       if (xo === 528) return `bcctr ${(w>>>21)&31},${(w>>>16)&31}`;
       if (xo === 50) return 'rfi';
+      if (xo === 0) return `mcrf cr${(w>>>23)&7},cr${(w>>>18)&7}`;
+      if (xo === 150) return 'isync';
       // XL-form condition-register ops: BT,BA,BB are bits 21-25, 16-20,
       // 11-15 - same field slots as bclr's BO/BI.  No Rc bit in this form.
       {
@@ -83,8 +157,10 @@ function dec(w, addr) {
         case 28: return `and ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
         case 60: return `andc ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
         case 124: return `nor ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
-        case 284: return `xor ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
-        case 316: return `xnor ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
+        // 284 is eqv (~(rS ^ rB)) and 316 is xor; they used to print as
+        // `xor` and `xnor`.
+        case 284: return `eqv ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
+        case 316: return `xor ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
         case 235: return `mullw ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
         case 491: return `divw ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
         case 459: return `divwu ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
@@ -116,9 +192,10 @@ function dec(w, addr) {
         case 598: return 'sync';
         case 854: return 'eieio';
         case 306: return 'tlbie';
-        default: return `X31_${xo}`;
+        default: return dec31(w, xo);
       }
     }
+    case 4: return dec4(w);
     case 32: return `lwz ${rnames[rt]},${mem}`;
     case 33: return `lwzu ${rnames[rt]},${mem}`;
     case 34: return `lbz ${rnames[rt]},${mem}`;
@@ -152,9 +229,11 @@ function dec(w, addr) {
       // fD,fA,fC,fB.
       const xo = (w >>> 1) & 0x1f;
       const fd = (w >>> 21) & 31, fa = (w >>> 16) & 31, fb = (w >>> 11) & 31, fc = (w >>> 6) & 31;
-      const two = { 18: 'fdivs', 20: 'fsubs', 21: 'fadds', 22: 'fsqrts', 24: 'fres', 26: 'frsqrts' };
+      const two = { 18: 'fdivs', 20: 'fsubs', 21: 'fadds', 22: 'fsqrts' };
       const four = { 28: 'fmsubs', 29: 'fmadds', 30: 'fnmsubs', 31: 'fnmadds' };
       if (two[xo]) return `${two[xo]} f${fd},f${fa},f${fb}`;
+      if (xo === 24) return `fres f${fd},f${fb}`;
+      if (xo === 26) return `frsqrtes f${fd},f${fb}`;
       if (xo === 25) return `fmuls f${fd},f${fa},f${fc}`;
       if (four[xo]) return `${four[xo]} f${fd},f${fa},f${fc},f${fb}`;
       return `F59_${xo} f${fd},f${fa},f${fb}`;
@@ -173,11 +252,21 @@ function dec(w, addr) {
       }
       const xform = { 12: 'frsp', 14: 'fctiw', 15: 'fctiwz', 40: 'fneg', 72: 'fmr', 136: 'fnabs', 264: 'fabs' };
       if (xform[xo10]) return `${xform[xo10]} f${fd},f${fb}`;
-      const two = { 18: 'fdiv', 20: 'fsub', 21: 'fadd', 22: 'fsqrt', 26: 'frsqrts' };
-      const four = { 28: 'fmsub', 29: 'fmadd', 30: 'fnmsub', 31: 'fnmadd' };
-      if (two[xo10]) return `${two[xo10]} f${fd},f${fa},f${fb}`;
-      if (xo10 === 25) return `fmul f${fd},f${fa},f${fc}`;
-      if (four[xo10]) return `${four[xo10]} f${fd},f${fa},f${fc},f${fb}`;
+      // A-form ops carry FRC in bits 21-25, so only the low five bits of the
+      // X-form field are their XO (no X-form XO has low bits 18-31).
+      const xo5 = xo10 & 31;
+      const two = { 18: 'fdiv', 20: 'fsub', 21: 'fadd', 22: 'fsqrt' };
+      const four = { 23: 'fsel', 28: 'fmsub', 29: 'fmadd', 30: 'fnmsub', 31: 'fnmadd' };
+      if (two[xo5]) return `${two[xo5]} f${fd},f${fa},f${fb}`;
+      if (xo5 === 25) return `fmul f${fd},f${fa},f${fc}`;
+      if (xo5 === 26) return `frsqrte f${fd},f${fb}`;
+      if (four[xo5]) return `${four[xo5]} f${fd},f${fa},f${fc},f${fb}`;
+      const rc = w & 1 ? '.' : '';
+      if (xo10 === 38 || xo10 === 70) return `${xo10 === 38 ? 'mtfsb1' : 'mtfsb0'}${rc} ${fd}`;
+      if (xo10 === 64) return `mcrfs cr${(w >>> 23) & 7},cr${(w >>> 18) & 7}`;
+      if (xo10 === 134) return `mtfsfi${rc} cr${(w >>> 23) & 7},0x${((w >>> 12) & 15).toString(16)}`;
+      if (xo10 === 583) return `mffs${rc} f${fd}`;
+      if (xo10 === 711) return `mtfsf${rc} 0x${((w >>> 17) & 0xff).toString(16)},f${fb}`;
       return `F63_${xo10} f${fd},f${fa},f${fb}`;
     }
     default: return `OP_${op}`;

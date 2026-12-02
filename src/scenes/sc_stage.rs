@@ -591,73 +591,77 @@ pub unsafe fn fn_807b7b40(this: usize) {
         return;
     }
 
-    // observed: `_savegpr` returns the incoming r3 unchanged, so `this` is only
-    // needed for the tail calls above.
-    let world = platform::read_u32(0x8042_A1C8) as usize;
-    let x = platform::read_u8(world + 0x120C);
-    let y = platform::read_u8(world + 0x120D);
-    if x >= 10 || y >= 0x2A {
-        return;
-    }
-
-    if platform::read_u32(0x8042_A220) != 0 {
-        platform::write_u32(0x8035_4E80, platform::read_u32(0x8035_8DE0));
-        platform::write_u32(0x8035_4E84, platform::read_u32(0x8035_8DE4));
-        platform::write_u32(0x8035_4E88, platform::read_u32(0x8035_8DE8));
-        platform::write_u32(0x8035_4E8C, platform::read_u32(0x8035_8DEC));
-    }
-
-    let handle = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
-
-    if platform::read_u32(0x8031_5B98) == 0 {
-        if !(0x19..=0x1F).contains(&y) && y != 0x28 {
-            abi_call1!(
-                0x8008_EDB0,
-                platform::read_u32(0x8042_9F7C) as usize + 8
-            );
+    // observed 0x807B7B5C: `b 0x807B7B70`, whose `stwu r1,-0x30(r1)` frame
+    // holds mode 0's body; its callees run below that frame.
+    platform::in_frame(crate::platform::rel(0x807B_7B70u32), || {
+        // observed: `_savegpr` returns the incoming r3 unchanged, so `this` is only
+        // needed for the tail calls above.
+        let world = platform::read_u32(0x8042_A1C8) as usize;
+        let x = platform::read_u8(world + 0x120C);
+        let y = platform::read_u8(world + 0x120D);
+        if x >= 10 || y >= 0x2A {
+            return;
         }
 
-        let count = call0_ret(0x8005_FFB0);
-        let one_lane = count.wrapping_sub(1).leading_zeros() >> 5 != 0;
-        if one_lane {
-            abi_call5!(
-                0x800C_E260,
-                handle,
-                x,
-                y,
-                platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380),
-                0
-            );
+        if platform::read_u32(0x8042_A220) != 0 {
+            platform::write_u32(0x8035_4E80, platform::read_u32(0x8035_8DE0));
+            platform::write_u32(0x8035_4E84, platform::read_u32(0x8035_8DE4));
+            platform::write_u32(0x8035_4E88, platform::read_u32(0x8035_8DE8));
+            platform::write_u32(0x8035_4E8C, platform::read_u32(0x8035_8DEC));
         }
 
-        let mut index = 0usize;
-        while index < 3 {
-            if platform::read_u32(0x8037_41B0 + index * 4) != 4 {
-                abi_call4!(
-                    0x800C_E180,
+        let handle = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
+
+        if platform::read_u32(0x8031_5B98) == 0 {
+            if !(0x19..=0x1F).contains(&y) && y != 0x28 {
+                abi_call1!(
+                    0x8008_EDB0,
+                    platform::read_u32(0x8042_9F7C) as usize + 8
+                );
+            }
+
+            let count = call0_ret(0x8005_FFB0);
+            let one_lane = count.wrapping_sub(1).leading_zeros() >> 5 != 0;
+            if one_lane {
+                abi_call5!(
+                    0x800C_E260,
                     handle,
                     x,
                     y,
-                    platform::read_u8(crate::platform::rel(0x807D_0810) + index)
+                    platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380),
+                    0
                 );
             }
-            index += 1;
+
+            let mut index = 0usize;
+            while index < 3 {
+                if platform::read_u32(0x8037_41B0 + index * 4) != 4 {
+                    abi_call4!(
+                        0x800C_E180,
+                        handle,
+                        x,
+                        y,
+                        platform::read_u8(crate::platform::rel(0x807D_0810) + index)
+                    );
+                }
+                index += 1;
+            }
+
+            platform::write_u8(0x8042_A178, 0);
+            platform::write_u8(0x8042_A180, 0);
         }
 
-        platform::write_u8(0x8042_A178, 0);
-        platform::write_u8(0x8042_A180, 0);
-    }
+        let mut gate = platform::read_u32(0x8042_A1FC).wrapping_sub(1).leading_zeros() >> 5;
+        if platform::read_u32(0x8031_5B98) != 0 && !(x == 2 && y == 3) {
+            gate = 0;
+        }
+        let first = platform::read_u32(0x8031_5B98).wrapping_sub(1).leading_zeros() >> 5;
+        abi_call4!(0x800F_B9E0, gate, first, x, y);
 
-    let mut gate = platform::read_u32(0x8042_A1FC).wrapping_sub(1).leading_zeros() >> 5;
-    if platform::read_u32(0x8031_5B98) != 0 && !(x == 2 && y == 3) {
-        gate = 0;
-    }
-    let first = platform::read_u32(0x8031_5B98).wrapping_sub(1).leading_zeros() >> 5;
-    abi_call4!(0x800F_B9E0, gate, first, x, y);
-
-    if platform::read_u32(0x8031_5B98) != 0 {
-        fn_807b7d60();
-    }
+        if platform::read_u32(0x8031_5B98) != 0 {
+            platform::in_frame(crate::platform::rel(0x807B_7D60u32), || fn_807b7d60());
+        }
+    });
 }
 
 /// Submits the second world-select material record and runs `0x807B8CB0`.

@@ -33,12 +33,14 @@ use crate::ui::hud::*;
 ///
 /// # Confidence
 /// medium - same two-operand base-constructor call as [`fn_8001b3a0`].
-pub unsafe fn fn_8001c690(this: usize, colour: usize) -> usize {
+pub unsafe fn fn_8001c690(this: usize, colour: usize, status: u32) -> usize {
     let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
-    platform::call2(
+    // observed: `r5` (the `EStatus`) passes through to `0x8016DC00` untouched.
+    platform::call3(
         FN_8016DC00,
         p32(this),
         p32(copied.as_mut_ptr() as usize),
+        status,
     );
     platform::write_u32(this, VT_WIPE_MARIO);
     platform::call1(FN_800C8950, p32(this + 0x14));

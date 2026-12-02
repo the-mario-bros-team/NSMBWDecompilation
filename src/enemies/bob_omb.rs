@@ -479,7 +479,7 @@ pub unsafe fn fn_80a28f20(this: usize) {
     let carry_slot = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i64;
     platform::write_u16((this as i64 + 0x504 + carry_slot * 2) as usize, 10);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
-    fn_80a28170(this);
+    platform::in_frame(crate::platform::rel(0x80A2_8170u32), || fn_80a28170(this));
 }
 
 /// `Carry` release: zero the two speed words and clear the clip index.
@@ -1467,7 +1467,7 @@ pub unsafe fn fn_80a2a020(actor: usize) {
     platform::write_u32(actor + 0x5EC, 0);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((yaw) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(raised);
-    fn_80a282c0(actor);
+    platform::in_frame(crate::platform::rel(0x80A2_82C0u32), || fn_80a282c0(actor));
 }
 
 /// `daEnBomhei_c` spawn initialiser: three random halfword angles over
@@ -1811,7 +1811,7 @@ pub unsafe fn fn_80a2afd0(object: usize) -> usize {
         step += 1;
         if step == 5 {
             // observed: the export re-enters on the fifth owner itself.
-            return fn_80a2afd0(owner);
+            return platform::in_frame(crate::platform::rel(0x80A2_AFD0u32), || fn_80a2afd0(owner));
         }
         current = owner;
     }

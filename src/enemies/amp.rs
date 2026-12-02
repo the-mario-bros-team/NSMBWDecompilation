@@ -39,13 +39,13 @@ pub unsafe fn fn_80a1a200(this: usize) {
     );
     call3_f64(
         FN_80169F80,
-        read_f64(crate::platform::rel(EN116_DAT_80B2B4F8)),
+        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
         (this + 0x544) as u32,
         (this + 0x584) as u32,
     );
     call2_f64(
         FN_801680E0,
-        read_f64(crate::platform::rel(EN116_DAT_80B2B4F8)),
+        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
         (this + 0x584) as u32,
     );
 }
@@ -117,13 +117,13 @@ pub unsafe fn fn_80a1a300(this: usize) {
     );
     call3_f64(
         FN_80169F80,
-        read_f64(crate::platform::rel(EN116_DAT_80B2B4F8)),
+        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
         (this + 0x544) as u32,
         (this + 0x584) as u32,
     );
     call2_f64(
         FN_801680E0,
-        read_f64(crate::platform::rel(EN116_DAT_80B2B4F8)),
+        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
         (this + 0x584) as u32,
     );
     crate::game::layouts::DaEnBirikyu::at(this as usize).set_unk_71c(0x78);
@@ -542,7 +542,7 @@ pub unsafe fn fn_80a19a70(this: usize) {
     );
     call3_f64(
         FN_80166310,
-        read_f64(crate::platform::rel(EN116_DAT_80B2B4F8)),
+        read_f32(crate::platform::rel(EN116_DAT_80B2B4F8)) as f64,
         (this + 0x5BC) as u32,
         0,
     );
@@ -582,7 +582,7 @@ pub unsafe fn fn_80a19bd0(this: usize) -> u32 {
     let node_offset = this + 0x394;
     let vtable = platform::read_u32(node_offset) as usize;
     call1(platform::read_u32(vtable + 0x10) as usize, node_offset as u32);
-    fn_80a19df0(this);
+    platform::in_frame(crate::platform::rel(0x80A1_9DF0u32), || fn_80a19df0(this));
     let mut released = false;
     if platform::read_u8(this + 0x390) == 0 {
         let node = call1(platform::read_u32(vtable + 0x28) as usize, node_offset as u32);
@@ -615,7 +615,7 @@ pub unsafe fn fn_80a19bd0(this: usize) -> u32 {
     if !released {
         call3_f64(
             FN_801662F0,
-            read_f64(crate::platform::rel(EN116_DAT_80B2B4C0)),
+            read_f32(crate::platform::rel(EN116_DAT_80B2B4C0)) as f64,
             (this + 0x5BC) as u32,
             0,
         );
@@ -701,7 +701,7 @@ pub unsafe fn fn_80a19df0(this: usize) {
     call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
     call2(FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
     call2(FN_8016A1A0, (this + 0x544) as u32, 0);
-    fn_80a19f30(this);
+    platform::in_frame(crate::platform::rel(0x80A1_9F30u32), || fn_80a19f30(this));
 }
 
 /// Steps the `+0x724` bob offset up or down from the `+0x720` frame counter.

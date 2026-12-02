@@ -321,7 +321,7 @@ pub unsafe fn fn_8070a570(owner: usize) {
         platform::read_f32(crate::platform::rel(0x807C_C898)),
         (owner + 0x584) as u32,
     );
-    fn_8070a610(owner);
+    platform::in_frame(crate::platform::rel(0x8070_A610u32), || fn_8070a610(owner));
 }
 
 /// Plays the `Wm_ig_liftbrake` brake sound at the sled's current frame.
@@ -613,7 +613,7 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
         platform::read_u8(owner + 0x6FC) == 0 && engaged != 0 && switched;
     platform::write_u8(owner + 0x6F8, just_engaged as u8);
     if just_engaged {
-        fn_8070a570(owner);
+        platform::in_frame(crate::platform::rel(0x8070_A570u32), || fn_8070a570(owner));
     }
 
     let signed_limit = platform::read_f32(crate::platform::rel(0x807C_C88C));

@@ -69,13 +69,13 @@ pub unsafe fn fn_80768800(actor: usize) -> usize {
 /// medium - the three branches are literal; the `0x80832720` record and the
 /// `0x80816088` stride table have inferred roles.
 pub unsafe fn fn_80768a80(actor: usize) {
-    fn_80768f50(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || fn_80768f50(actor));
 
     match platform::read_u32(actor + 4) >> 16 {
         0 => {
-            let projectile = fn_807694b0(actor);
+            let projectile = crate::platform::in_frame(crate::platform::rel(0x8076_94B0u32), || fn_807694b0(actor));
             platform::write_u32(actor + 0x1B4, projectile);
-            fn_80769590(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || fn_80769590(actor));
         }
         1 => {
             abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
@@ -105,7 +105,7 @@ pub unsafe fn fn_80768a80(actor: usize) {
             platform::write_u32(actor + 0x1EC, platform::read_u32(crate::platform::rel(0x8083_272C)));
             platform::write_u32(actor + 0x1F0, platform::read_u32(crate::platform::rel(0x8083_2730)));
             platform::write_u32(actor + 0x1F4, platform::read_u32(crate::platform::rel(0x8083_2734)));
-            fn_80769170(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8076_9170u32), || fn_80769170(actor));
         }
         _ => {}
     }
@@ -289,7 +289,7 @@ pub unsafe fn fn_80768e40(actor: usize) {
 /// high - the guard, the call and both stores are literal.
 pub unsafe fn fn_80768f50(actor: usize) {
     if platform::read_i32(actor + 0x1E4) >= 0 {
-        abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+        abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(actor + 0x1E4));
         platform::write_i32(actor + 0x1E4, -1);
     }
     platform::write_u32(actor + 0x1B0, 0);
@@ -319,7 +319,7 @@ pub unsafe fn fn_80768f50(actor: usize) {
 /// high - the variant guard and the two calls are literal.
 pub unsafe fn fn_80768fa0(actor: usize) {
     if platform::read_u32(actor + 4) >> 16 == 0 && fn_807695f0(actor) != 0 {
-        fn_80769040(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8076_9040u32), || fn_80769040(actor));
     }
 }
 
@@ -382,15 +382,15 @@ pub unsafe fn fn_80768ff0(actor: usize) {
 pub unsafe fn fn_80769040(actor: usize) {
     if fn_807695f0(actor) == 0 {
         platform::write_u8(actor + 0x204, 0);
-        fn_80768f50(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || fn_80768f50(actor));
     } else {
-        fn_80769590(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || fn_80769590(actor));
         let entry = fn_80769600(actor);
         let countdown = platform::read_f32(entry + 0x14);
         platform::write_u32(actor + 0x1B0, 1);
         platform::write_i32(actor + 0x1B8, countdown as i32);
         if platform::read_i32(actor + 0x1E4) >= 0 {
-            abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+            abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(actor + 0x1E4));
             platform::write_i32(actor + 0x1E4, -1);
         }
         abi_call1!(0x800F_6CB0, actor);
@@ -543,7 +543,7 @@ pub unsafe fn fn_80769290(actor: usize) {
     ]);
     abi_call2!(0x800F_6410, actor, delta.as_ptr() as u32);
 
-    fn_807683e0(projectile);
+    crate::platform::in_frame(crate::platform::rel(0x8076_83E0u32), || fn_807683e0(projectile));
     platform::write_u32(actor + 0x1E8, 10);
     platform::write_u8(actor + 0x1F9, 1);
 }
@@ -647,7 +647,7 @@ pub unsafe fn fn_80769590(actor: usize) {
     platform::write_u32(actor + 0xDC, colour);
     platform::write_u32(actor + 0xE0, colour);
     platform::write_u32(actor + 0xE4, colour);
-    fn_80769520(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_9520u32), || fn_80769520(actor));
 }
 
 /// Returns whether the launcher's projectile may arm.
@@ -807,7 +807,7 @@ pub unsafe fn fn_807696d0(actor: usize) {
     }
 
     let in_zone =
-        fn_807698a0(actor, crate::platform::rel(0x8083_2740)) != 0 && fn_80769e90(actor) != 0;
+        fn_807698a0(actor, crate::platform::rel(0x8083_2740)) != 0 && crate::platform::in_frame(crate::platform::rel(0x8076_9E90u32), || fn_80769e90(actor)) != 0;
     if !in_zone || call0_ret(0x8010_12F0) == 0 {
         return;
     }
@@ -1136,7 +1136,7 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
             }
         } else if button == 0x59 {
             if platform::read_u32(actor + 4) >> 16 == 1 {
-                fn_80769f00(actor);
+                crate::platform::in_frame(crate::platform::rel(0x8076_9F00u32), || fn_80769f00(actor));
             } else {
                 abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
             }
@@ -1166,7 +1166,7 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
             }
         }
     } else if button == 0x59 {
-        if platform::read_u32(actor + 4) >> 16 == 1 && fn_80769ff0(actor) != 0 {
+        if platform::read_u32(actor + 4) >> 16 == 1 && crate::platform::in_frame(crate::platform::rel(0x8076_9FF0u32), || fn_80769ff0(actor)) != 0 {
             platform::write_u8(actor + 0x124, 0);
             abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
         }
@@ -1193,23 +1193,21 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
 /// Calls `0x801C1650` with the two position pointers.
 ///
 /// # Safety
-/// Both position blocks must be readable. `0x802BE470` is called without a
-/// recoverable argument list.
+/// Both position blocks must be readable. `0x802BE470` takes the squared
+/// distance `0x801C1650` leaves in `f1`.
 ///
 /// # Confidence
-/// medium - the null guard and the compare are literal; Ghidra emitted
-/// paired-single `GQR` noise around the call, so the exact argument passing to
-/// `0x802BE470` is `// unknown:`.
+/// high - the null guard, the `f1` hand-off and the compare are literal.
 pub unsafe fn fn_80769e90(actor: usize) -> u32 {
     let projectile = platform::read_u32(actor + 0x1B4) as usize;
     if projectile == 0 {
         return 0;
     }
-    abi_call2!(0x801C_1650, actor + 0xAC, projectile + 0xAC);
-    // unknown: the export shows `func_0x802be470()` with no recoverable
-    // arguments; the paired-single GQR lines are decompiler artefacts.
-    let length = crate::platform::guest_fn!(0x802B_E470usize, fn() -> f32);
-    (length() < platform::read_f32(crate::platform::rel(0x807C_EFCC))) as u32
+    // observed: 0x801C1650 returns the squared distance in f1, and
+    // 0x802BE470 (a square root) takes it straight from f1.
+    let squared = call_u32x2_f32(0x801C_1650, (actor + 0xAC) as u32, (projectile + 0xAC) as u32);
+    let length = call_f32_f32(0x802B_E470, squared);
+    (length < platform::read_f32(crate::platform::rel(0x807C_EFCC))) as u32
 }
 
 /// Spawns the pickup effect and resets the launcher's effect handle.
@@ -1267,7 +1265,7 @@ pub unsafe fn fn_80769f00(actor: usize) {
     platform::write_u16(actor + 0x10A, z);
 
     if platform::read_i32(actor + 0x1E4) >= 0 {
-        abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+        abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(actor + 0x1E4));
         platform::write_u32(actor + 0x1E4, 0xFFFF_FFFF);
     }
 }

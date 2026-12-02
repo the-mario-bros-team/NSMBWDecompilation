@@ -438,7 +438,7 @@ pub unsafe fn fn_80743af0(this: usize) {
 /// are corrected here. The four `stfs` into the parameter-save area are never
 /// reloaded and are dead scratch.
 pub unsafe fn fn_807436c0(this: usize) -> u32 {
-    fn_80743790(this);
+    crate::platform::in_frame(crate::platform::rel(0x8074_3790u32), || fn_80743790(this));
     fn_80743920(this, (this + 0x48C) as u32);
 
     let extent_a = 96.0f32 + platform::read_f32(0x8043_BB0C); // 0x807CE2FC

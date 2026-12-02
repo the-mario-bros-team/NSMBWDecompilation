@@ -116,7 +116,7 @@ pub unsafe fn fn_80107460(this: usize) {
     }
     let format = fn_801079b0(this + 8, column);
 
-    fn_80106ee0(text_ptr);
+    crate::platform::in_frame(0x8010_6EE0, || fn_80106ee0(text_ptr));
     fn_80106f80(text_ptr, platform::read_u32(this));
     wm_transform_scene_apply(text_ptr);
     // White text colour at `+0x00..+0x03`.
@@ -134,13 +134,13 @@ pub unsafe fn fn_80107460(this: usize) {
     // First measurement: the export prints no variadic words for this call, so
     // the model supplies empty arrays.
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
-    fn_80107170(
+    crate::platform::in_frame(0x8010_7170, || fn_80107170(
         rect.as_mut_ptr() as usize,
         text_ptr,
         format,
         [0u32; 5],
         [0f64; 8],
-    );
+    ));
     let width = rect[2] - rect[0];
     let half_width = read_f32(R2_5E18_HALF) * width;
 
@@ -149,13 +149,13 @@ pub unsafe fn fn_80107460(this: usize) {
     let mut inner = crate::platform::GuestLocal::new( [0f32; 4]);
     let mut fpr = [0f64; 8];
     fpr[0] = width as f64;
-    fn_80107170(
+    crate::platform::in_frame(0x8010_7170, || fn_80107170(
         inner.as_mut_ptr() as usize,
         text_ptr,
         format,
         [0u32; 5],
         fpr,
-    );
+    ));
     let height = read_f32(R2_5E18_HALF) * (inner[3] - inner[1]);
 
     // observed: the record's `+0x18` word is the `0x80321BD8` vtable written by
@@ -165,7 +165,7 @@ pub unsafe fn fn_80107460(this: usize) {
     let setter = platform::read_u32(vtable + 0x18) as usize;
     call_f64_f64_u32(setter, -(half_width as f64), height as f64, text_ptr as u32);
 
-    fn_80107050(text_ptr, format, [0u32; 6], [0f64; 8]);
+    crate::platform::in_frame(0x8010_7050, || fn_80107050(text_ptr, format, [0u32; 6], [0f64; 8]));
     wm_render_light_reset();
     platform::call2(FUN_8022DE40, (text_ptr + 0x1C) as u32, 0xFFFF_FFFF);
 }

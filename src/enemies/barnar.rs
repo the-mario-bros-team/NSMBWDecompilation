@@ -119,8 +119,8 @@ pub unsafe fn fn_80a07580(actor: usize) {
     );
     platform::write_u32(actor + 0x540, model);
 
-    fn_80a07600(actor);
-    fn_80a076e0(actor);
+    platform::in_frame(crate::platform::rel(0x80A0_7600u32), || fn_80a07600(actor));
+    platform::in_frame(crate::platform::rel(0x80A0_76E0u32), || fn_80a076e0(actor));
     call1(FN_800690E0, (actor + 0x524) as u32);
 }
 
@@ -655,7 +655,7 @@ pub unsafe fn fn_80a08260(mut object: usize) -> usize {
         }
         object = child;
     }
-    fn_80a08260(platform::read_u32(object + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A0_8260u32), || fn_80a08260(platform::read_u32(object + 0x30) as usize))
 }
 
 /// `:`-suffix name predicate of the `lift_taru` family.

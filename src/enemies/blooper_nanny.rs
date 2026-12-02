@@ -30,13 +30,13 @@ use crate::game::enemies::*;
 /// high - the `fctiwz` + `slwi 8` conversion, the `0xFFFF` store and the four
 /// constants are literal.
 pub unsafe fn fn_80a06b00(this: usize) {
-    fn_80a61a80(
+    platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(W132_DAT_80B2D384)) as f64,
         read_f32(crate::platform::rel(W132_DAT_80B2D380)) as f64,
         this,
         3,
         1,
-    );
+    ));
 
     platform::write_u16(this + 0x115C, 0xFFFF);
     platform::write_u8(this + 0x1162, 0);
@@ -430,7 +430,7 @@ pub unsafe fn fn_80a06190(slots: usize) -> u32 {
         }
         // unknown: no arguments are printed at this call site; the callee is
         // treated as a parameterless query returning an object pointer.
-        let object = call0_ret_u32(0x8016_2D00) as usize;
+        let object = call1(0x8016_2D00, platform::read_u32(cursor)) as usize;
         if object == 0 {
             return count;
         }
@@ -909,7 +909,7 @@ pub unsafe fn fn_80a06560(this: usize) {
 /// `0x14`-byte record at `*(this+0x10) + 0x74C + 0x14*index` (three words and
 /// three halfwords). Only its first three words are used: the position becomes
 /// `(x, y, z - 10.0 * (index + 1))`. The five-argument spawn wrapper
-/// `0x80064610` is called with `(0x98, index, position, scratch, 0)` and, when
+/// `0x80064610` is called with `(0x98, index, position, &record.angles, 0)` and, when
 /// it returns a live object, its first word is stored into `this + 4*index`.
 ///
 /// # Original
@@ -935,12 +935,15 @@ pub unsafe fn fn_80a06560(this: usize) {
 /// fold and the `stwx` are literal; the spawn wrapper is documented in the
 /// specification.
 pub unsafe fn fn_80a06220(this: usize) -> usize {
-    let index = fn_80a06190(this) as i32;
+    let index = platform::in_frame(crate::platform::rel(0x80A0_6190u32), || fn_80a06190(this)) as i32;
     if index < 0 {
         return 0;
     }
 
-    let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
+    // observed: the record is the original's `r1 + 0x14` (18 bytes written) and
+    // the angles are its halfwords at `+0xC` (`addi r6,r1,0x20`): 0x80064610
+    // keeps both addresses in globals (`0x80429D98`/`0x80429D9C`).
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0u32; 5]);
     let table = platform::read_u32(this + 0x10) as usize + 0x74C;
     fn_80a06130(record.as_mut_ptr() as usize, table, index as usize);
 
@@ -950,14 +953,13 @@ pub unsafe fn fn_80a06220(this: usize) -> usize {
     let z = read_f32(base + 8);
     let drop = read_f32(crate::platform::rel(W154_F32_80B2AA84)) * (index + 1) as f32;
 
-    let mut position = crate::platform::GuestLocal::new( [x.to_bits(), y.to_bits(), (z - drop).to_bits()]);
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [x.to_bits(), y.to_bits(), (z - drop).to_bits()]);
     let spawned = call5(
         FN_80064610,
         0x98,
         index as u32,
         position.as_mut_ptr() as u32,
-        scratch.as_mut_ptr() as u32,
+        record.as_mut_ptr() as u32 + 0xC,
         0,
     ) as usize;
 

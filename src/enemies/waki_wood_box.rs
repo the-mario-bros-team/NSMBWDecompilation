@@ -41,7 +41,7 @@ pub unsafe fn fn_8074ea10(actor: usize) {
             actor + 0x51C,
             platform::read_f32(crate::platform::rel(0x807C_E6B0)) as i32 as u16,
         );
-        fn_8074e980(actor);
+        platform::in_frame(crate::platform::rel(0x8074_E980u32), || fn_8074e980(actor));
     }
 }
 

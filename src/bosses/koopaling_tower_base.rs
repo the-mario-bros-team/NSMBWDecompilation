@@ -94,7 +94,7 @@ pub unsafe fn fn_800b05b0(this: usize) -> usize {
         node = next;
         link += 1;
     }
-    fn_800b05b0(read_u32(node + 0x30) as usize)
+    platform::in_frame(0x800B_05B0u32, || fn_800b05b0(read_u32(node + 0x30) as usize))
 }
 
 // ---------------------------------------------------------------------------
@@ -576,20 +576,24 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
     platform::call1(COLLISION_AREA_UNREGISTER, (this + 0x79C) as u32);
     let vtable = read_u32(other + 0x60) as usize;
     let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
-    if (read_u8(kind_ptr) as i8) <= 3 {
-        w108_call_2f64_3u(
-            0x800E_20A0,
-            read_f32(W92_F_SAMPLE_X) as f64,
-            read_f32(W69_F_SAMPLE_Y) as f64,
+    // observed: `extsb r6` then an unsigned `cmpli r6,3`, and r6 (the kind)
+    // is left as the fourth argument of 0x800E20A0.
+    let kind = read_u8(kind_ptr) as i8 as i32 as u32;
+    if kind <= 3 {
+        let notice = crate::platform::guest_fn!(0x800E_20A0, fn(u32, u32, u32, u32, f64, f64));
+        notice(
             read_u32(W69_G_NOTICE_OWNER),
             this as u32,
             5,
+            kind,
+            read_f32(W92_F_SAMPLE_X) as f64,
+            read_f32(W69_F_SAMPLE_Y) as f64,
         );
     }
     let active = if read_u32(this + 0x770) == 0 {
         0
     } else {
-        call0_ret(0x8016_2D00)
+        platform::call1(0x8016_2D00, read_u32(this + 0x770))
     };
     if active != 0 {
         // observed: `r3` still holds the `0x80162D00` result.
@@ -1666,7 +1670,7 @@ pub unsafe fn fn_800ab590(this: usize) -> u32 {
 /// are literal in the listing; `medium` only for the *role* of the `f1` scalar
 /// and the two opaque descriptors, whose meaning lives in the callees.
 pub unsafe fn fn_800ab650(this: usize) -> u32 {
-    let interface = read_u32(this + 0x394) as usize;
+    let interface = this + 0x394;
     let interface_vtable = read_u32(interface) as usize;
     let state = platform::call1(
         read_u32(interface_vtable + 0x28) as usize,
@@ -1682,7 +1686,8 @@ pub unsafe fn fn_800ab650(this: usize) -> u32 {
         return 0;
     }
     // The callback's `f1` result is the value the range test receives.
-    let value = call_vtable_slot1_f32_C(this, 0x510);
+    let vtable = read_u32(this + 0x60) as usize;
+    let value = call1_f32(read_u32(vtable + 0x510) as usize, this as u32);
     if call_f32_u32_C(FN_801690E0_C, value, (this + 0x644) as u32) != 0 {
         return 1;
     }
@@ -1749,7 +1754,7 @@ pub unsafe fn fn_800ab650(this: usize) -> u32 {
 /// `min` clamp are literal; `medium` only for the *role* of the clamped scalar
 /// and the `+0x66C` bound, which the surrounding band does not name.
 pub unsafe fn fn_800ab700(this: usize) -> u32 {
-    let interface = read_u32(this + 0x394) as usize;
+    let interface = this + 0x394;
     let interface_vtable = read_u32(interface) as usize;
     let state = platform::call1(
         read_u32(interface_vtable + 0x28) as usize,
@@ -1764,7 +1769,8 @@ pub unsafe fn fn_800ab700(this: usize) -> u32 {
     if supported == 0 {
         return 0;
     }
-    let callback = call_vtable_slot1_f32_C(this, 0x514);
+    let vtable = read_u32(this + 0x60) as usize;
+    let callback = call1_f32(read_u32(vtable + 0x514) as usize, this as u32);
     let bound = read_f32(this + 0x66C);
     // observed: only a strictly smaller bound replaces the callback's value.
     let value = if bound < callback { bound } else { callback };
@@ -1883,7 +1889,7 @@ pub unsafe fn fn_800abc30(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    crate::game::layouts::DActor::at(this as usize).set_facing(u8::from(fn_80096240(this as u32, this + 0xAC)));
+    crate::game::layouts::DActor::at(this as usize).set_facing(u8::from(platform::in_frame(0x8009_6240u32, || fn_80096240(this as u32, this + 0xAC))));
 }
 
 // ---------------------------------------------------------------------------
@@ -2359,7 +2365,7 @@ pub unsafe fn fn_800adb00(this: usize) {
     let _ = platform::call1(FN_8006CD90_F, this as u32);
     let _ = platform::call1(FN_8006CDE0_A223, this as u32);
     let previous = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    fn_800955f0(this);
+    platform::in_frame(0x8009_55F0u32, || fn_800955f0(this));
     if platform::call1(0x8007_2BC0, (this + 0x1EC) as u32) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(W224D_F_ZERO));
     }
@@ -2368,7 +2374,8 @@ pub unsafe fn fn_800adb00(this: usize) {
     let count = read_u32(this + 0xAC8);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(read_u16(this + 0xAC0))) as i16);
     let mut step = 0u32;
-    if count > 1 {
+    // observed: `cmpwi r0,1` / `ble` (signed).
+    if count as i32 > 1 {
         let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
         let signed = read_u16(W225F_SIGN_STEP_F + index * 2) as i16 as i32;
         step = (signed.wrapping_neg() as i16 as i32) as u32;

@@ -816,7 +816,7 @@ pub unsafe fn fn_800269b0(this: usize) -> usize {
         object = child;
         probes -= 1;
     }
-    fn_800269b0(platform::read_u32(object + 0x30) as usize)
+    platform::in_frame(0x8002_69B0u32, || fn_800269b0(platform::read_u32(object + 0x30) as usize))
 }
 
 /// Compares the part of a name that follows the first `':'`.

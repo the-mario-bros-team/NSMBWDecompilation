@@ -88,7 +88,7 @@ pub unsafe fn fn_8075ea40(actor: usize) -> u32 {
         platform::read_u32(actor + 0x184),
         actor + 0xAC
     );
-    fn_8075ebf0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_EBF0u32), || fn_8075ebf0(actor));
     1
 }
 

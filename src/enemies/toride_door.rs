@@ -95,13 +95,13 @@ pub unsafe fn fn_80b15490(this: usize) {
     );
     call3_f64(
         EN66_FN_80169F80,
-        read_f64(crate::platform::rel(EN66_DAT_80B321DC)),
+        read_f32(crate::platform::rel(EN66_DAT_80B321DC)) as f64,
         (this + 0x544) as u32,
         (this + 0x584) as u32,
     );
     call2_f64(
         EN66_FN_801680E0,
-        read_f64(crate::platform::rel(EN66_DAT_80B321DC)),
+        read_f32(crate::platform::rel(EN66_DAT_80B321DC)) as f64,
         (this + 0x584) as u32,
     );
 }
@@ -128,7 +128,7 @@ pub unsafe fn fn_80b15490(this: usize) {
 pub unsafe fn fn_80b155f0(this: usize) {
     call2_f64(
         EN66_FN_801680E0,
-        read_f64(crate::platform::rel(EN66_DAT_80B321E4)),
+        read_f32(crate::platform::rel(EN66_DAT_80B321E4)) as f64,
         (this + 0x584) as u32,
     );
     platform::write_u8(this + 0x5B8, 3);
@@ -157,12 +157,12 @@ pub unsafe fn fn_80b155f0(this: usize) {
 pub unsafe fn fn_80b15630(this: usize) {
     call2_f64(
         EN66_FN_801680E0,
-        read_f64(crate::platform::rel(EN66_DAT_80B321DC)),
+        read_f32(crate::platform::rel(EN66_DAT_80B321DC)) as f64,
         (this + 0x584) as u32,
     );
     call2_f64(
         EN66_FN_80168FE0,
-        read_f64(crate::platform::rel(EN66_DAT_80B321DC)),
+        read_f32(crate::platform::rel(EN66_DAT_80B321DC)) as f64,
         (this + 0x584) as u32,
     );
 }
@@ -262,10 +262,10 @@ pub unsafe fn fn_80b15730(this: usize) {
 /// medium - the call sequence is literal; the two vtable slot roles are
 /// inferred from the sibling predicate.
 pub unsafe fn fn_80b15780(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x394) as usize;
+    let owner = this + 0x394;
     let owner_vtable = platform::read_u32(owner) as usize;
     let get_name = platform::read_u32(owner_vtable + 0x28) as usize;
-    let name_object = call0_ret_u32(get_name) as usize;
+    let name_object = call1(get_name, owner as u32) as usize;
     let name_vtable = platform::read_u32(name_object) as usize;
     let compare = call2(
         platform::read_u32(name_vtable + 0x14) as usize,
@@ -341,7 +341,7 @@ pub unsafe fn fn_80b159a0(this: usize) {
         EN66_FN_800690C0,
         (this + 0x524) as u32,
         0xFFFF_FFFF,
-        EN66_DAT_80377C48 as u32,
+        platform::read_u32(EN66_DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -395,9 +395,9 @@ pub unsafe fn fn_80b159a0(this: usize) {
 /// printed as `(double)` casts and their width is inferred.
 pub unsafe fn fn_80b15a50(rate: f64, this: usize) {
     en66_install_animator(
-        read_f64(crate::platform::rel(EN66_DAT_80B32220)),
-        read_f64(crate::platform::rel(EN66_DAT_80B32224)),
-        read_f64(crate::platform::rel(EN66_DAT_80B32228)),
+        read_f32(crate::platform::rel(EN66_DAT_80B32220)) as f64,
+        read_f32(crate::platform::rel(EN66_DAT_80B32224)) as f64,
+        read_f32(crate::platform::rel(EN66_DAT_80B32228)) as f64,
         -rate,
         (this + 0x558) as u32,
         this as u32,

@@ -38,26 +38,26 @@ pub unsafe fn fn_80b01db0(actor: usize) {
         if read_f32(crate::platform::rel(0x80B3_19DC)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
             <= read_f32(reference + 0x38)
         {
-            fn_80b003c0(
+            platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
                 read_f32(crate::platform::rel(0x80B3_1928)) as f64,
                 read_f32(crate::platform::rel(0x80B3_1924)) as f64,
                 actor,
                 0,
                 0,
-            );
-            fn_80b01290(actor);
+            ));
+            platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
         }
     } else if read_f32(reference + 0x38) + read_f32(reference + 0x40)
         <= crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(0x80B3_19DC))
     {
-        fn_80b003c0(
+        platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
             read_f32(crate::platform::rel(0x80B3_1928)) as f64,
             read_f32(crate::platform::rel(0x80B3_1924)) as f64,
             actor,
             0,
             0,
-        );
-        fn_80b01290(actor);
+        ));
+        platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
     }
 }
 
@@ -87,16 +87,16 @@ pub unsafe fn fn_80b01db0(actor: usize) {
 /// high - every constant, table index and store is explicit.
 pub unsafe fn fn_80b01e70(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(read_f32(crate::platform::rel(0x80B3_19F8)));
-    fn_80b003c0(
+    platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
         read_f32(crate::platform::rel(0x80B3_1928)) as f64,
         read_f32(crate::platform::rel(0x80B3_1924)) as f64,
         actor,
         0,
         0,
-    );
+    ));
     // observed: the facing byte is latched before the effect call.
     let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    fn_80b009e0(actor);
+    platform::in_frame(crate::platform::rel(0x80B0_09E0u32), || fn_80b009e0(actor));
 
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(0x80B3_1908) + facing * 4));
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((platform::read_u16(crate::platform::rel(0x80B3_18F0) + facing * 2)) as i16);
@@ -138,7 +138,7 @@ pub unsafe fn fn_80b01f20(actor: usize) {
     let timer = (platform::read_u16(actor + 0x10B4) as i16).wrapping_sub(1);
     platform::write_u16(actor + 0x10B4, timer as u16);
     if timer == 0 {
-        fn_80b01290(actor);
+        platform::in_frame(crate::platform::rel(0x80B0_1290u32), || fn_80b01290(actor));
     }
 }
 
@@ -170,7 +170,7 @@ pub unsafe fn fn_80b01f20(actor: usize) {
 pub unsafe fn fn_80b01f80(actor: usize) {
     let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
 
-    fn_80b009e0(actor);
+    platform::in_frame(crate::platform::rel(0x80B0_09E0u32), || fn_80b009e0(actor));
     if platform::read_u8(actor + 0x10B8) == 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(0x80B3_1908) + facing * 4));
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((platform::read_u16(crate::platform::rel(0x80B3_18F0) + facing * 2)) as i16);
@@ -240,13 +240,13 @@ pub unsafe fn fn_80b02040(actor: usize) {
     if platform::read_u8(actor + 0x10BA) != 0
         && call1(0x8016_9020, (actor + 0x588) as u32) != 0
     {
-        fn_80b003c0(
+        platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
             read_f32(crate::platform::rel(0x80B3_1928)) as f64,
             read_f32(crate::platform::rel(0x80B3_1924)) as f64,
             actor,
             0,
             0,
-        );
+        ));
         platform::write_u8(actor + 0x10BA, 0);
     }
 
@@ -280,7 +280,7 @@ pub unsafe fn fn_80b02040(actor: usize) {
     // observed: 0x80072BC0 returns the "airborne/grounded" word for +0x1EC.
     let grounded = call1(0x8007_2BC0, (actor + 0x1EC) as u32);
     let moving = (grounded != 0) as u32;
-    fn_80b00d70(actor, moving as i32);
+    platform::in_frame(crate::platform::rel(0x80B0_0D70u32), || fn_80b00d70(actor, moving as i32));
 
     if moving == 0 {
         if platform::read_u8(actor + 0x10BB) == 0 {
@@ -291,17 +291,17 @@ pub unsafe fn fn_80b02040(actor: usize) {
         } else {
             let mut dive = platform::read_u8(actor + 0x10B8);
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_18C0)));
-            if dive == 0 && fn_80b00be0(actor) != 0 {
+            if dive == 0 && platform::in_frame(crate::platform::rel(0x80B0_0BE0u32), || fn_80b00be0(actor)) != 0 {
                 dive = 1;
             }
             if dive != 0 {
-                fn_80b003c0(
+                platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
                     read_f32(crate::platform::rel(0x80B3_1928)) as f64,
                     read_f32(crate::platform::rel(0x80B3_1924)) as f64,
                     actor,
                     4,
                     0,
-                );
+                ));
                 platform::write_u8(actor + 0x10B7, 1);
                 platform::write_u8(actor + 0x10BA, 0);
             }
@@ -329,13 +329,13 @@ pub unsafe fn fn_80b02040(actor: usize) {
             if platform::read_u8(actor + 0x10B7) != 0
                 || platform::read_u8(actor + 0x10BA) != 0
             {
-                fn_80b003c0(
+                platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
                     read_f32(crate::platform::rel(0x80B3_1928)) as f64,
                     read_f32(crate::platform::rel(0x80B3_1924)) as f64,
                     actor,
                     0,
                     0,
-                );
+                ));
             }
             platform::write_u8(actor + 0x10B7, 0);
             platform::write_u8(actor + 0x10BA, 0);
@@ -347,18 +347,18 @@ pub unsafe fn fn_80b02040(actor: usize) {
 
     if platform::read_u8(actor + 0x10B8) == 0 {
         let mut turn = (contact != 0) as u32;
-        if moving != 0 && fn_80b00c70(actor) != 0 {
+        if moving != 0 && platform::in_frame(crate::platform::rel(0x80B0_0C70u32), || fn_80b00c70(actor)) != 0 {
             turn = 1;
         }
         if turn != 0 {
             if platform::read_u8(actor + 0x10B7) == 0 {
-                fn_80b003c0(
+                platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
                     read_f32(crate::platform::rel(0x80B3_1928)) as f64,
                     read_f32(crate::platform::rel(0x80B3_1924)) as f64,
                     actor,
                     6,
                     1,
-                );
+                ));
                 platform::write_u8(actor + 0x10BA, 1);
             }
             let facing = crate::game::layouts::DActor::at(actor as usize).facing() ^ 1;
@@ -408,13 +408,13 @@ pub unsafe fn fn_80b02040(actor: usize) {
 /// # Confidence
 /// high - every store and the release call are explicit.
 pub unsafe fn fn_80b023a0(actor: usize) {
-    fn_80b003c0(
+    platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
         read_f32(crate::platform::rel(0x80B3_1928)) as f64,
         read_f32(crate::platform::rel(0x80B3_1924)) as f64,
         actor,
         2,
         1,
-    );
+    ));
 
     if platform::read_u8(actor + 0x10B8) == 0 {
         let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
@@ -423,7 +423,7 @@ pub unsafe fn fn_80b023a0(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(0x80B3_18C0)));
     }
 
-    fn_80b00b10(actor);
+    platform::in_frame(crate::platform::rel(0x80B0_0B10u32), || fn_80b00b10(actor));
 }
 
 /// Per-frame handler for the sliding/approach state.
@@ -479,7 +479,7 @@ pub unsafe fn fn_80b02430(actor: usize) {
 
     let grounded = call1(0x8007_2BC0, (actor + 0x1EC) as u32);
     let moving = (grounded != 0) as i32;
-    fn_80b00d70(actor, moving);
+    platform::in_frame(crate::platform::rel(0x80B0_0D70u32), || fn_80b00d70(actor, moving));
     if moving != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_18C0)));
     }
@@ -531,13 +531,13 @@ pub unsafe fn fn_80b02430(actor: usize) {
 /// # Confidence
 /// high - both calls and the clip index are explicit.
 pub unsafe fn fn_80b025c0(actor: usize) {
-    fn_80b003c0(
+    platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
         read_f32(crate::platform::rel(0x80B3_1928)) as f64,
         read_f32(crate::platform::rel(0x80B3_1924)) as f64,
         actor,
         1,
         0,
-    );
+    ));
     fn_80b010b0(actor);
 }
 
@@ -561,13 +561,13 @@ pub unsafe fn fn_80b025c0(actor: usize) {
 /// # Confidence
 /// high - the table bases and the three stores are explicit.
 pub unsafe fn fn_80b02630(actor: usize) {
-    fn_80b003c0(
+    platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
         read_f32(crate::platform::rel(0x80B3_1928)) as f64,
         read_f32(crate::platform::rel(0x80B3_1924)) as f64,
         actor,
         5,
         0,
-    );
+    ));
 
     let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let speed = platform::read_u32(crate::platform::rel(0x80B3_1A10) + facing * 4);
@@ -611,7 +611,7 @@ pub unsafe fn fn_80b026c0(actor: usize) {
     let grounded = call1(0x8007_2BC0, (actor + 0x1EC) as u32);
     if grounded != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_18C0)));
-        fn_80b00fc0(actor);
+        platform::in_frame(crate::platform::rel(0x80B0_0FC0u32), || fn_80b00fc0(actor));
     }
 
     let contact = call2(0x8006_FA40, (actor + 0x1EC) as u32, 0);
@@ -632,7 +632,7 @@ pub unsafe fn fn_80b026c0(actor: usize) {
             );
         }
     } else {
-        fn_80b00730(actor);
+        platform::in_frame(crate::platform::rel(0x80B0_0730u32), || fn_80b00730(actor));
     }
 
     platform::write_u8(actor + 0x10BB, (grounded != 0) as u8);
@@ -658,13 +658,13 @@ pub unsafe fn fn_80b026c0(actor: usize) {
 /// # Confidence
 /// high - all four stores and the clip index are explicit.
 pub unsafe fn fn_80b027d0(actor: usize) {
-    fn_80b003c0(
+    platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
         read_f32(crate::platform::rel(0x80B3_1928)) as f64,
         read_f32(crate::platform::rel(0x80B3_1924)) as f64,
         actor,
         5,
         0,
-    );
+    ));
 
     let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B3_1908) + facing * 4)));
@@ -726,7 +726,7 @@ pub unsafe fn fn_80b02860(actor: usize) {
     let contact = call2(0x8006_FA40, (actor + 0x1EC) as u32, 0);
     if contact == 0 {
         if grounded != 0 {
-            fn_80b00fc0(actor);
+            platform::in_frame(crate::platform::rel(0x80B0_0FC0u32), || fn_80b00fc0(actor));
         }
         if platform::read_u8(actor + 0xEA7) == 0 {
             call3(
@@ -736,13 +736,13 @@ pub unsafe fn fn_80b02860(actor: usize) {
                 crate::platform::rel(0x80B3_192C),
             );
             call1(0x8007_F950, (actor + 0xEA8) as u32);
-            fn_80b003c0(
+            platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
                 read_f32(crate::platform::rel(0x80B3_1928)) as f64,
                 read_f32(crate::platform::rel(0x80B3_1924)) as f64,
                 actor,
                 0,
                 0,
-            );
+            ));
             let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
@@ -751,7 +751,7 @@ pub unsafe fn fn_80b02860(actor: usize) {
             );
         }
     } else {
-        fn_80b00730(actor);
+        platform::in_frame(crate::platform::rel(0x80B0_0730u32), || fn_80b00730(actor));
     }
 
     platform::write_u8(actor + 0x10BB, (grounded != 0) as u8);

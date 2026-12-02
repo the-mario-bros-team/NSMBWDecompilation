@@ -472,7 +472,7 @@ pub unsafe fn fn_807ab100(screen: usize) {
 /// # Confidence
 /// high - the global store and both calls are literal.
 pub unsafe fn fn_807ab290() {
-    platform::write_u32(0x8042_873C, 0);
+    platform::write_u8(0x8042_873C, 0);
     abi_call1!(0x800B_0DB0, 0);
     abi_call1!(0x800B_0A90, 0x1E);
 }
@@ -604,7 +604,7 @@ pub unsafe fn fn_807ab900(_this: usize) {
         platform::write_u32(screen + 0x3E4, 0);
         platform::write_u32(screen + 0x3E8, 0);
         abi_call1!(0x800B_0DB0, 0);
-        fn_807aae80();
+        crate::platform::in_frame(crate::platform::rel(0x807A_AE80u32), || fn_807aae80());
         abi_call3!(0x800E_1E60, 0xB, 0, 0);
     }
 }
@@ -1474,7 +1474,7 @@ pub unsafe fn fn_807abe20(_unused: u32, course: u32) {
         3,
     );
     if course == 1 {
-        fn_807abd60(_unused, course);
+        crate::platform::in_frame(crate::platform::rel(0x807A_BD60u32), || fn_807abd60(_unused, course));
     }
 }
 

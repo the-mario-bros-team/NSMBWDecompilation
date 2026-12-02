@@ -63,7 +63,7 @@ pub unsafe fn fn_80b194b0(this: usize) {
 /// medium - the state descriptors are literal; which name each descriptor
 /// carries is inferred from the slot role.
 pub unsafe fn fn_80b19510(this: usize) {
-    if fn_80b19250(this, 0) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) != 0 {
         if platform::read_u32(this + 0x524) == 0 {
             switch_state(this, crate::platform::rel(DAT_80B79078));
         } else {

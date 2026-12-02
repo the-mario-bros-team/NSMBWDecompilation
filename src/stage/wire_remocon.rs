@@ -303,7 +303,7 @@ pub unsafe fn fn_80756830(actor: usize) -> u32 {
     platform::write_u32(actor + 0x618, table_scale);
     platform::write_i32(actor + 0x61C, table_word.wrapping_neg());
 
-    fn_80756c70(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_6C70u32), || fn_80756c70(actor));
     platform::write_u8(actor + 0x63D, 0xFF);
 
     // observed: the ten-word block is two overlapping views: the first pointer
@@ -371,7 +371,7 @@ pub unsafe fn fn_80756970(actor: usize) -> u32 {
     let state = platform::read_u32(actor + 0x394);
     let slot = platform::read_u32(state as usize + 0x10);
     abi_call1!(slot as usize, actor + 0x394);
-    fn_80756e90(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_6E90u32), || fn_80756e90(actor));
     abi_call1!(0x8007_FDA0, actor + 0x524);
     abi_call2!(0x8006_4F50, actor, 0);
     1
@@ -587,11 +587,11 @@ pub unsafe fn fn_80756e90(actor: usize) {
         if platform::read_u8(actor + 0x638) == 0 {
             platform::write_u8(actor + 0x4F0, 1);
             platform::write_u32(actor + 0x634, 1);
-            fn_80756e30(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8075_6E30u32), || fn_80756e30(actor));
         } else if count == 0 {
             platform::write_u8(actor + 0x4F0, 3);
             platform::write_u32(actor + 0x634, 2);
-            fn_80756e30(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8075_6E30u32), || fn_80756e30(actor));
         }
     }
 
@@ -937,7 +937,7 @@ pub unsafe fn fn_80757280(this: usize) {
 /// # Confidence
 /// high - the `extsb`, the `or`+`rlwinm` mask and the `stb` to `r28` are
 /// literal; the bit table was read from the REL.
-pub unsafe fn fn_80756fd0(this: usize, out: usize) {
+pub unsafe fn fn_80756fd0(this: usize, out: usize) -> u32 {
     let mut flags = 0u8;
     for slot in 0..4u32 {
         if abi_call2!(0x8008_0490, this + 0x524, slot) != 0 {
@@ -947,6 +947,9 @@ pub unsafe fn fn_80756fd0(this: usize, out: usize) {
 
     // unknown: 0x800440C0 folds the mask into the byte the caller stores.
     platform::write_u8(out, abi_call2!(0x8004_40C0, this, flags as u32) as u8);
+    // observed: `mr r3,r30` (the gathered flags) before the epilogue; the
+    // caller reads `r3`.
+    flags as u32
 }
 
 /// Forwards both register arguments to the interface embedded at

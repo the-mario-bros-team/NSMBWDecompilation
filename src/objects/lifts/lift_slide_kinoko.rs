@@ -60,7 +60,7 @@ pub unsafe fn fn_806ddf50(actor: usize) {
     }
     let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, platform::read_u16(actor + 0x720) as u32);
     platform::write_f32(actor + 0x710, height);
-    fn_806ddaf0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || fn_806ddaf0(actor));
 }
 
 /// Steps the second bite/gear countdown and re-applies the plane heights.
@@ -114,7 +114,7 @@ pub unsafe fn fn_806de1c0(actor: usize) {
     }
     let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, platform::read_u16(actor + 0x720) as u32);
     platform::write_f32(actor + 0x710, height);
-    fn_806ddaf0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || fn_806ddaf0(actor));
 }
 
 /// Counts down the effect timer; on expiry resets the `+0x394` interface,
@@ -423,7 +423,7 @@ pub unsafe fn fn_806dda70(owner: usize, node: usize) -> u32 {
 /// arithmetic to `double` because `0x800DB2D0` has no prototype, so the ratio is
 /// rebuilt in `f32`.
 pub unsafe fn fn_806ddaf0(actor: usize) {
-    fn_806ddba0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806D_DBA0u32), || fn_806ddba0(actor));
 
     let span = platform::read_f32(crate::platform::rel(0x807C_B98C));
     let rate = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * platform::read_f32(actor + 0x710);
@@ -483,7 +483,7 @@ pub unsafe fn fn_806ddba0(actor: usize) {
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
             let child = platform::read_u32(node + 4) as usize;
-            if fn_806dda70(actor, node) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) != 0 {
                 platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
             }
             let kind = platform::read_u8(child + 0x38C) as i8;
@@ -507,7 +507,7 @@ pub unsafe fn fn_806ddba0(actor: usize) {
     let mut node = platform::read_u32(actor + 0x5CC) as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
-        if fn_806dda70(actor, node) == 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) == 0 {
             let mut rescale = true;
             let kind = platform::read_u8(child + 0x38C) as i8;
             if kind == 3 || kind == 0 {
@@ -783,7 +783,8 @@ pub unsafe fn fn_806dd730(this: usize) {
         platform::write_u16(this + 0x722, half);
         // observed: the qr3 conversion and the sine call whose result no later
         // word reads - only the halfword store above survives.
-        let radians = (half as i16) as f32 * platform::read_f32(crate::platform::rel(0x807C_B9E0));
+        // `sth` then `psq_l ..,1,3`: widened unsigned.
+        let radians = half as f32 * platform::read_f32(crate::platform::rel(0x807C_B9E0));
         let _discarded_sine = f32_of_f32(0x8023_7BD0, radians);
     }
     platform::write_u8(this + 0x724, (boundary - step) as u8);

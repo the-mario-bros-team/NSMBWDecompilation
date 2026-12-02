@@ -42,7 +42,7 @@ pub unsafe fn fn_80b19fa0(this: usize) {
     }
 
     if found {
-        fn_80b19ee0(this, class as i32);
+        platform::in_frame(crate::platform::rel(0x80B1_9EE0u32), || fn_80b19ee0(this, class as i32));
     } else {
         fn_80b19f50(this, class as usize);
     }
@@ -103,7 +103,7 @@ pub unsafe fn fn_80b19c60(this: usize) -> u32 {
     let holder = this + 0x394;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x10) as usize, holder as u32);
-    fn_80b19da0(this);
+    platform::in_frame(crate::platform::rel(0x80B1_9DA0u32), || fn_80b19da0(this));
     1
 }
 
@@ -236,7 +236,7 @@ pub unsafe fn fn_80b19e30(this: usize) {
     );
     let scene = platform::read_u32(EN81_DAT_80429E00) as usize;
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     position[0] = (read_f32(crate::platform::rel(EN81_DAT_80B3243C))
         + read_f32(scene + 0x38)
         + read_f32(scene + 0x40))

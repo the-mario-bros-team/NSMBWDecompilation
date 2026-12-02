@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - all eight stores and the three constants are literal.
 pub unsafe fn fn_80a019c0(actor: usize) {
-    fn_80a01600(actor, 1);
+    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 1));
     call2_f64(FN_80168FE0, read_f32(actor + 0x5EC) as f64, (actor + 0x5C4) as u32);
 
     // observed: the three `DAT_80b2a8xx` words are copied verbatim.
@@ -94,14 +94,14 @@ pub unsafe fn fn_80a019c0(actor: usize) {
 pub unsafe fn fn_80a01a90(actor: usize) {
     // observed: the export prints `FUN_80a01690()` without arguments, but the
     // actor is live in `r3` at the call.
-    if fn_80a01690(actor) != 0 || platform::read_u32(actor + 0x90C) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_1690u32), || fn_80a01690(actor)) != 0 || platform::read_u32(actor + 0x90C) != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_A85C))));
     }
 
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
-    let mut status = fn_80a01040(actor) as u8;
+    let mut status = platform::in_frame(crate::platform::rel(0x80A0_1040u32), || fn_80a01040(actor)) as u8;
     let input = call1(FN_80096E60, actor as u32);
 
     if input & 4 != 0 {
@@ -143,7 +143,7 @@ pub unsafe fn fn_80a01a90(actor: usize) {
     }
 
     if platform::read_u32(actor + 0x908) != 0 {
-        fn_80a01900(actor);
+        platform::in_frame(crate::platform::rel(0x80A0_1900u32), || fn_80a01900(actor));
         return;
     }
 
@@ -152,9 +152,9 @@ pub unsafe fn fn_80a01a90(actor: usize) {
         platform::write_u16(actor + 0x926, spun);
         let hit = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
 
-        // observed: Ghidra converts the signed halfword to float through GQR
-        // moves; `angle` is the signed 16-bit value as a float.
-        let angle = (spun as i16) as f32 as f64;
+        // observed: `sth` to r1+8, then `psq_l f1,0(r4),1,qr3`; GQR3 is
+        // 0x00050005 (u16), so the halfword converts unsigned.
+        let angle = spun as f32 as f64;
         // observed: the product is rounded back to `f32` before the call.
         let argument = (read_f32(crate::platform::rel(0x80B2_A8BC)) as f64 * angle) as f32;
         let wave = call1_f64_ret_f32(FN_80237BD0, argument as f64) as f64;
@@ -201,7 +201,7 @@ pub unsafe fn fn_80a01a90(actor: usize) {
 /// medium - the guard and switch are literal; Ghidra prints no argument for
 /// `0x80A01900`, but the actor is live in `r3` at the call.
 pub unsafe fn fn_80a01d50(actor: usize) {
-    if fn_80a01900(actor) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A0_1900u32), || fn_80a01900(actor)) != 0 {
         switch_state(actor, crate::platform::rel(W71_STATE_80B6E698));
     }
 }
@@ -293,7 +293,7 @@ pub unsafe fn fn_80a01e40(actor: usize) {
 /// # Confidence
 /// high - the binder, the two byte stores and the sound id are literal.
 pub unsafe fn fn_80a01eb0(actor: usize) {
-    fn_80a01600(actor, 1);
+    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 1));
     platform::write_u8(actor + 0x932, 0);
     platform::write_u8(actor + 0x934, 0);
     fn_80a00ab0(actor);
@@ -353,7 +353,7 @@ pub unsafe fn fn_80a01f40(actor: usize) {
     let window = late_bound as f32 as f64;
     if frame < read_f32(crate::platform::rel(0x80B3_2DDC)) as f64 || window <= frame {
         if late_bound <= frame && platform::read_u8(actor + 0x932) != 0 {
-            fn_80a00af0(actor);
+            platform::in_frame(crate::platform::rel(0x80A0_0AF0u32), || fn_80a00af0(actor));
             platform::write_u8(actor + 0x932, 0);
             call1(FN_8008C380, (actor + 0x148) as u32);
             call2_f64(W71_FN_8007FD10, read_f32(crate::platform::rel(0x80B2_A858)) as f64, (actor + 0x628) as u32);
@@ -363,18 +363,18 @@ pub unsafe fn fn_80a01f40(actor: usize) {
             platform::write_u8(actor + 0x932, 1);
             call1(FN_8008C330, (actor + 0x148) as u32);
         }
-        fn_80a00af0(actor);
+        platform::in_frame(crate::platform::rel(0x80A0_0AF0u32), || fn_80a00af0(actor));
     }
 
     if read_f32(crate::platform::rel(0x80B2_A8C8)) as f64 <= frame && platform::read_u8(actor + 0x934) == 0 {
-        fn_80a012f0(actor);
+        platform::in_frame(crate::platform::rel(0x80A0_12F0u32), || fn_80a012f0(actor));
         platform::write_u8(actor + 0x934, 1);
     }
 
     if call1(FN_80169020, (actor + 0x5C4) as u32) != 0 {
         // observed: the image passes `actor` in `r3` (`mr r3,r30` right before
         // the call); the callee declares no parameter in the export.
-        fn_80a00b80(actor);
+        platform::in_frame(crate::platform::rel(0x80A0_0B80u32), || fn_80a00b80(actor));
         switch_state(actor, crate::platform::rel(W71_STATE_80B6E698));
     }
     let vtable = platform::read_u32(actor + 0x544) as usize;
@@ -490,7 +490,7 @@ pub unsafe fn fn_80a02150(actor: usize) {
 /// # Confidence
 /// high - every store and the effect name pointer are literal.
 pub unsafe fn fn_80a02210(actor: usize) {
-    fn_80a01600(actor, 0);
+    platform::in_frame(crate::platform::rel(0x80A0_1600u32), || fn_80a01600(actor, 0));
     // "Wm_shellopen" effect at `+0x8EC`.
     call5(FN_8016C890, crate::platform::rel(0x80B3_2E50), 0, (actor + 0x8EC) as u32, 0, 0);
 
@@ -596,7 +596,7 @@ pub unsafe fn fn_80a022d0(actor: usize) {
     call1(crate::platform::rel(W71_FN_80A00D00), actor as u32);
 
     if read_f32(crate::platform::rel(0x80B3_2DE0)) as f64 <= frame && platform::read_u8(actor + 0x935) == 0 {
-        fn_80a00c10(actor);
+        platform::in_frame(crate::platform::rel(0x80A0_0C10u32), || fn_80a00c10(actor));
         fn_80a00ab0(actor);
         fn_80a00a90(actor);
         fn_80a00ad0(actor);
@@ -604,7 +604,7 @@ pub unsafe fn fn_80a022d0(actor: usize) {
     }
 
     if read_f32(crate::platform::rel(0x80B2_A8F4)) as f64 <= frame && platform::read_u8(actor + 0x934) == 0 {
-        fn_80a01450(actor);
+        platform::in_frame(crate::platform::rel(0x80A0_1450u32), || fn_80a01450(actor));
         platform::write_u8(actor + 0x934, 1);
     }
 
@@ -644,7 +644,7 @@ pub unsafe fn fn_80a022d0(actor: usize) {
 pub unsafe fn fn_80a02530(actor: usize) {
     call1(FN_8007F950, (actor + 0x628) as u32);
     call1(FN_8008C380, (actor + 0x824) as u32);
-    fn_80a015b0();
+    platform::in_frame(crate::platform::rel(0x80A0_15B0u32), || fn_80a015b0(actor));
 
     let rest = platform::read_u32(crate::platform::rel(0x80B2_A854));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(rest));
@@ -934,7 +934,7 @@ pub unsafe fn fn_80a00690(actor: usize) -> u32 {
 pub unsafe fn fn_80a006c0(actor: usize) -> u32 {
     call1(FN_8007F950, (actor + 0x628) as u32);
     call1(FN_8008C380, (actor + 0x824) as u32);
-    fn_80a00c90(actor);
+    platform::in_frame(crate::platform::rel(0x80A0_0C90u32), || fn_80a00c90(actor));
     1
 }
 
@@ -1521,17 +1521,18 @@ pub unsafe fn fn_80a03150(state: usize, mode: i32) -> usize {
 pub unsafe fn fn_80a01040(actor: usize) -> u32 {
     // observed: `0x80B2A874` is subtracted from x once, `0x80B2A878` is the
     // per-step x increment.
-    let step = read_f32(crate::platform::rel(0x80B2_A878)) as f64;
-    let mut x = read_f32(actor + 0xAC) as f64 - read_f32(crate::platform::rel(0x80B2_A874)) as f64;
+    // observed: `fsubs` and `fadds`: x stays a single.
+    let step = read_f32(crate::platform::rel(0x80B2_A878));
+    let mut x = read_f32(actor + 0xAC) - read_f32(crate::platform::rel(0x80B2_A874));
     let y = read_f32(actor + 0xB0) as f64;
 
     let mut mask = 0u32;
     let mut bit = 1u32;
     let mut index = 0;
     while index < 2 {
-        if call3_f64_f64(FN_80070BA0, x, y, 0) != 0 {
+        if call3_f64_f64(FN_80070BA0, x as f64, y, 0) != 0 {
             mask |= bit;
-        } else if call3_f64_f64(FN_80070BF0, x, y, 0) != 0 {
+        } else if call3_f64_f64(FN_80070BF0, x as f64, y, 0) != 0 {
             mask |= bit;
         }
         index += 1;
@@ -1587,7 +1588,7 @@ pub unsafe fn fn_80a01120(actor: usize) {
 
     // observed: the three floats at +0x8E0 are copied to the stack and used as
     // the spawn position; `mode` selects the per-mode nudges below.
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(owner + 0x8E0),
         platform::read_u32(owner + 0x8E4),
         platform::read_u32(owner + 0x8E8),
@@ -1629,9 +1630,13 @@ pub unsafe fn fn_80a01120(actor: usize) {
         if platform::read_u8(owner + 0x38F) == 1 {
             // observed: the three position words are copied back unchanged
             // except for z, which is raised by `0x80B2A858`.
+            // observed: the copy goes through the stack position (`r1 + 8`).
             let x = platform::read_u32(spawned + 0xAC);
             let y = platform::read_u32(spawned + 0xB0);
             let z = f32::from_bits(platform::read_u32(spawned + 0xB4)) + read_f32(crate::platform::rel(0x80B2_A858));
+            position[0] = x;
+            position[1] = y;
+            position[2] = z.to_bits();
             platform::write_u32(spawned + 0xAC, x);
             platform::write_u32(spawned + 0xB0, y);
             write_f32(spawned + 0xB4, z);
@@ -1737,7 +1742,7 @@ pub unsafe fn fn_80a012f0(actor: usize) {
     }
     if platform::read_u32(actor + 0x8DC) != 0 {
         // observed: Ghidra prints no argument, but the live handle is `+0x8DC`.
-        let child = call0_ret_u32(FN_80162D00) as usize;
+        let child = call1(FN_80162D00, platform::read_u32(actor + 0x8DC)) as usize;
         if child == 0 {
             platform::write_u32(actor + 0x8DC, 0);
         } else {
@@ -1818,7 +1823,7 @@ pub unsafe fn fn_80a01450(actor: usize) {
     }
     if platform::read_u32(actor + 0x8DC) != 0 {
         // observed: Ghidra prints no argument, but the live handle is `+0x8DC`.
-        let child = call0_ret_u32(FN_80162D00) as usize;
+        let child = call1(FN_80162D00, platform::read_u32(actor + 0x8DC)) as usize;
         if child == 0 {
             platform::write_u32(actor + 0x8DC, 0);
         } else {
@@ -1853,8 +1858,9 @@ pub unsafe fn fn_80a01450(actor: usize) {
 /// # Confidence
 /// medium - the traversal and free are literal; the three `0x801625xx`
 /// helpers are untranslated and their roles are inferred from the call shape.
-pub unsafe fn fn_80a015b0() {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+pub unsafe fn fn_80a015b0(this: usize) {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, this as u32) as usize;
     while node != 0 {
         // observed: the export frees the node before reading its successor.
         call1(FN_80162510, node as u32);
@@ -1994,13 +2000,14 @@ pub unsafe fn fn_80a01760(actor: usize, side: u32, limit: i32, step: i16) {
     if clamp_back {
         step = (platform::read_u16(actor + 0x928) as i16 as i32) - step;
         platform::write_u16(actor + 0x928, step as u16);
-        if step < 1 {
+        // observed: `extsh.` of the stored halfword before each test.
+        if (step as i16 as i32) < 1 {
             platform::write_u16(actor + 0x928, 0);
         }
     } else {
         step = (platform::read_u16(actor + 0x928) as i16 as i32) + step;
         platform::write_u16(actor + 0x928, step as u16);
-        if limit <= step {
+        if limit <= step as i16 as i32 {
             platform::write_u16(actor + 0x928, limit as u16);
         }
     }
@@ -2063,13 +2070,14 @@ pub unsafe fn fn_80a01830(actor: usize, side: u32, limit: i32, step: i16) {
     if clamp_back {
         step = (platform::read_u16(actor + 0x92A) as i16 as i32) - step;
         platform::write_u16(actor + 0x92A, step as u16);
-        if step < 1 {
+        // observed: `extsh.` of the stored halfword before each test.
+        if (step as i16 as i32) < 1 {
             platform::write_u16(actor + 0x92A, 0);
         }
     } else {
         step = (platform::read_u16(actor + 0x92A) as i16 as i32) + step;
         platform::write_u16(actor + 0x92A, step as u16);
-        if limit <= step {
+        if limit <= step as i16 as i32 {
             platform::write_u16(actor + 0x92A, limit as u16);
         }
     }

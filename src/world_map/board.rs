@@ -380,9 +380,11 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
         node
     );
     if platform::read_u8(node + 0xC) != 0 {
-        abi_call2!(0x8016_7B80, this + 0x1B8, 0);
-        abi_call1!(0x8010_2DB0, node);
-        abi_call2!(0x8016_7B40, this + 0x1B8, 0);
+        // observed: each call's f1 result is the next call's f1 (frame count,
+        // then the scaled frame the holder is set to).
+        let count = crate::platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32)((this + 0x1B8) as u32, 0);
+        let frame = crate::platform::guest_fn!(0x8010_2DB0usize, fn(u32, f32) -> f32)(node as u32, count);
+        crate::platform::guest_fn!(0x8016_7B40usize, fn(u32, u32, f32))((this + 0x1B8) as u32, 0, frame);
     }
 
     let players = platform::read_u32(0x8042_A1AC) as usize;
@@ -439,7 +441,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
     let effect = platform::read_u32(this + 0x1B8) as usize;
     abi_call1!(platform::read_u32(effect + 0x14) as usize, this + 0x1B8);
 
-    fn_8075c930(this);
+    crate::platform::in_frame(crate::platform::rel(0x8075_C930u32), || fn_8075c930(this));
     1
 }
 

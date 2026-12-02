@@ -134,7 +134,7 @@ pub unsafe fn fn_80c44570(actor: usize) {
         0,
         0,
     );
-    fn_80c43860(actor);
+    platform::in_frame(crate::platform::rel(0x80C4_3860u32), || fn_80c43860(actor));
     vcall3(actor + 0x544, 0x24, (actor + 0x544) as u32, 0x4B5, 0);
     platform::write_u16(actor + 0x500, 0x3C);
 }
@@ -290,7 +290,7 @@ pub unsafe fn fn_80c44110(this: usize) {
     if probe != 0 {
         elevation = platform::read_f32(crate::platform::rel(0x80C5_8B3C)); // observed: 45.0
     }
-    fn_80c43b20(elevation, this);
+    platform::in_frame(crate::platform::rel(0x80C4_3B20u32), || fn_80c43b20(elevation, this));
 }
 
 
@@ -316,14 +316,14 @@ pub unsafe fn fn_80c44110(this: usize) {
 /// high - fourteen complete blocks plus exact table data.
 pub unsafe fn fn_80c45810() {
     // observed: eight static table words written before registration; role unknown.
-    platform::write_u32(crate::platform::rel(0x80C68554), crate::platform::rel(0x80C58AFC));
-    platform::write_u32(crate::platform::rel(0x80C68558), crate::platform::rel(0x80C58BBC));
-    platform::write_u32(crate::platform::rel(0x80C6855C), crate::platform::rel(0x80C58AFC));
-    platform::write_u32(crate::platform::rel(0x80C68560), crate::platform::rel(0x80C58BC0));
-    platform::write_u32(crate::platform::rel(0x80C68564), crate::platform::rel(0x80C58AFC));
-    platform::write_u32(crate::platform::rel(0x80C68568), crate::platform::rel(0x80C58BC4));
-    platform::write_u32(crate::platform::rel(0x80C6856C), crate::platform::rel(0x80C58AFC));
-    platform::write_u32(crate::platform::rel(0x80C68570), crate::platform::rel(0x80C58BC8));
+    platform::write_u32(crate::platform::rel(0x80C68554), platform::read_u32(crate::platform::rel(0x80C58AFCusize)));
+    platform::write_u32(crate::platform::rel(0x80C68558), platform::read_u32(crate::platform::rel(0x80C58BBCusize)));
+    platform::write_u32(crate::platform::rel(0x80C6855C), platform::read_u32(crate::platform::rel(0x80C58AFCusize)));
+    platform::write_u32(crate::platform::rel(0x80C68560), platform::read_u32(crate::platform::rel(0x80C58BC0usize)));
+    platform::write_u32(crate::platform::rel(0x80C68564), platform::read_u32(crate::platform::rel(0x80C58AFCusize)));
+    platform::write_u32(crate::platform::rel(0x80C68568), platform::read_u32(crate::platform::rel(0x80C58BC4usize)));
+    platform::write_u32(crate::platform::rel(0x80C6856C), platform::read_u32(crate::platform::rel(0x80C58AFCusize)));
+    platform::write_u32(crate::platform::rel(0x80C68570), platform::read_u32(crate::platform::rel(0x80C58BC8usize)));
 
     // observed: fifteen state-id words; 0x449 repeats as a separator value.
     platform::write_u32(crate::platform::rel(0x80C68828), 0x4BB);
@@ -429,7 +429,8 @@ pub unsafe fn fn_80c43d10(actor: usize, flag: i32) {
     let threshold = platform::read_f32(crate::platform::rel(0x80C5_8B00));
     let speed = platform::read_f32(actor + 0xE8);
 
-    if speed <= threshold {
+    // `fcmpo` / `ble`: an unordered speed takes this arm too.
+    if !(speed > threshold) {
         if speed < threshold && platform::read_i32(table + 0x28) != 0 {
             vcall6(
                 actor + 0xC1C,
@@ -460,7 +461,8 @@ pub unsafe fn fn_80c43d10(actor: usize, flag: i32) {
 
     if flag != 0 {
         let sound = platform::read_i32(table + 0x30);
-        if platform::read_f32(actor + 0xF4) < threshold {
+        // `cror eq,gt,eq` / `bne`: anything not `>=` (unordered too) takes `+0x34`.
+        if !(platform::read_f32(actor + 0xF4) >= threshold) {
             if sound != 0 {
                 platform::call5(
                     0x8016_C890,
@@ -968,7 +970,7 @@ pub unsafe fn fn_80c46640(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c46640(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C4_6640u32), || fn_80c46640(platform::read_u32(current + 0x30) as usize))
     }
 }
 

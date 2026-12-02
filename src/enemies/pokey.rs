@@ -136,14 +136,14 @@ pub unsafe fn fn_80afbd00(actor: usize) {
             }
             platform::write_u8(actor + 0x534, 1);
             // observed: the export prints the live r3 as an argument.
-            fn_80afb940();
+            platform::in_frame(crate::platform::rel(0x80AF_B940u32), || fn_80afb940(actor));
             platform::write_u8(actor + 0x36D, 3);
         }
     } else {
         platform::write_u8(actor + 0x36D, 3);
     }
 
-    fn_80afbae0(actor);
+    platform::in_frame(crate::platform::rel(0x80AF_BAE0u32), || fn_80afbae0(actor));
 
     if !turned && call2(FN_8006FA40, (actor + 0x1EC) as u32, 0) != 0 {
         let side = platform::read_u8(actor + 0x348) ^ 1;
@@ -186,9 +186,9 @@ pub unsafe fn fn_80afbeb0(actor: usize) {
         write_f32(actor + 0xEC, read_f32(crate::platform::rel(W103_DAT_80B3163C)));
     }
 
-    fn_80afbae0(actor);
+    platform::in_frame(crate::platform::rel(0x80AF_BAE0u32), || fn_80afbae0(actor));
 
-    if fn_80afb7f0() != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AF_B7F0u32), || fn_80afb7f0(actor)) != 0 {
         let vtable = platform::read_u32(actor + 0x60) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -242,21 +242,26 @@ pub unsafe fn fn_80afbff0(actor: usize) {
     if platform::read_i32(actor + 0x428) >= 0 {
         let kind = platform::read_u8(actor + 0x431);
         let manager = platform::read_u32(W103_DAT_8042A050);
+        // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set for
+        // the callees; `0x800E20A0` reads both, `0x800E23C0` passes r5 on.
         if kind < 4 {
-            call4_f64x2(
+            call6_f64x2(
                 FN_800E20A0,
                 read_f32(W103_DAT_8042CC88) as f64,
                 read_f32(W103_DAT_8042CC8C) as f64,
                 manager,
                 actor as u32,
+                platform::read_u32(actor + 0x428),
+                kind as i8 as i32 as u32,
             );
         } else if kind == 0x32 {
-            call4_f64x2(
+            call5_f64x2(
                 FN_800E23C0,
                 read_f32(crate::platform::rel(W103_DAT_80B3163C)) as f64,
                 read_f32(crate::platform::rel(W103_DAT_80B31708)) as f64,
                 manager,
                 actor as u32,
+                platform::read_u32(actor + 0x428),
             );
         }
     }
@@ -304,7 +309,7 @@ pub unsafe fn fn_80afbff0(actor: usize) {
 /// medium - the guard and the retire call are literal; the call's role is
 /// inferred from its use in [`fn_80afc190`].
 pub unsafe fn fn_80afc110(actor: usize) {
-    if fn_80afb8a0() != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AF_B8A0u32), || fn_80afb8a0(actor)) != 0 {
         call2(FN_80064D10, actor as u32, 1);
     }
 }
@@ -331,7 +336,8 @@ pub unsafe fn fn_80afc110(actor: usize) {
 /// medium - the copy, the slot test and the retire call are literal; the
 /// position role of `+0xAC..+0xB4` is the file-wide convention.
 pub unsafe fn fn_80afc190(actor: usize) {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, actor as u32) as usize;
     while node != 0 {
         if platform::read_u16(node + 8) == 0x93 && platform::read_i32(node + 0x604) == 0 {
             platform::write_u32(actor + 0xAC, platform::read_u32(node + 0xAC));
@@ -340,7 +346,7 @@ pub unsafe fn fn_80afc190(actor: usize) {
         }
         node = call1(W103_FN_801625D0, node as u32) as usize;
     }
-    if fn_80afb8a0() != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AF_B8A0u32), || fn_80afb8a0(actor)) != 0 {
         call2(FN_80064D10, actor as u32, 1);
     }
 }
@@ -434,7 +440,7 @@ pub unsafe fn fn_80af9ef0() -> usize {
 pub unsafe fn fn_80afa2e0(actor: usize) -> u32 {
     let step = read_f32(crate::platform::rel(W103_DAT_80B31634));
     let count = platform::read_i32(actor + 0x524);
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         read_f32(actor + 0xAC),
         read_f32(actor + 0xB0) + (step * count as f32 - step),
         read_f32(actor + 0xB4) + step * count as f32,
@@ -488,7 +494,8 @@ pub unsafe fn fn_80afa2e0(actor: usize) -> u32 {
 /// medium - the walk and the bit update are literal; `0x93` is `// inferred:`
 /// to be the `daEnSanboEl_c` kind.
 pub unsafe fn fn_80afa3f0(actor: usize) {
-    let mut child = call0_ret_u32(FN_801625B0) as usize;
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut child = call1(FN_801625B0, actor as u32) as usize;
     while child != 0 {
         if platform::read_u16(child + 8) == 0x93 {
             let bit = 1u32.wrapping_shl(platform::read_i32(child + 0x604) as u32);
@@ -562,7 +569,8 @@ pub unsafe fn fn_80afa480(actor: usize) -> u32 {
 pub unsafe fn fn_80afa4c0(actor: usize) {
     let count = platform::read_i32(actor + 0x524);
     let mask = platform::read_u32(actor + 0x528);
-    let mut child = call0_ret_u32(FN_801625B0) as usize;
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut child = call1(FN_801625B0, actor as u32) as usize;
     while child != 0 {
         if platform::read_u16(child + 8) == 0x93
             && platform::read_u32(child + 0x5D0) != 0
@@ -652,7 +660,7 @@ pub unsafe fn fn_80afa680(actor: usize, other: usize, contact: usize) -> u32 {
     let code = call1(platform::read_u32(vtable + 0x3E8) as usize, child as u32) as u8;
     call3(W103_FN_80065B80, child as u32, code as i8 as u32, 0);
     let handle = call1(W103_FN_8009F630, child as u32);
-    fn_80afb560(actor, child, handle);
+    platform::in_frame(crate::platform::rel(0x80AF_B560u32), || fn_80afb560(actor, child, handle));
     1
 }
 
@@ -729,11 +737,12 @@ pub unsafe fn fn_80afa720(actor: usize, other: usize, contact: usize) {
     let manager = platform::read_u32(W103_DAT_8042A050);
     if count == 0 {
         let handle = call1(W103_FN_8009F6D0, (actor + 0x510) as u32);
-        fn_80afb560(actor, child, handle);
+        platform::in_frame(crate::platform::rel(0x80AF_B560u32), || fn_80afb560(actor, child, handle));
     } else {
         let child_vtable = platform::read_u32(child + 0x60) as usize;
         let name = call1(platform::read_u32(child_vtable + 0x6C) as usize, child as u32) as usize;
-        let kind = platform::read_u8(name) as u32;
+        // `extsb r31,r0`, then `mr r6,r31`: the byte goes sign-extended.
+        let kind = platform::read_u8(name) as i8 as i32 as u32;
         let handle = call1(W103_FN_8009F6D0, (actor + 0x510) as u32);
         call6_f64x2(
             FN_800E20A0,
@@ -744,7 +753,7 @@ pub unsafe fn fn_80afa720(actor: usize, other: usize, contact: usize) {
             handle,
             kind,
         );
-        fn_80afb670(actor, child, count);
+        platform::in_frame(crate::platform::rel(0x80AF_B670u32), || fn_80afb670(actor, child, count));
         let vtable = platform::read_u32(actor + 0x60) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -1106,8 +1115,9 @@ pub unsafe fn fn_80afb670(actor: usize, child: usize, count: i32) {
 /// # Confidence
 /// medium - the walk and both virtual calls are literal; the identity of the
 /// `0x80B78048` BSS object is `// unknown:`.
-pub unsafe fn fn_80afb7f0() -> u32 {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+pub unsafe fn fn_80afb7f0(this: usize) -> u32 {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, this as u32) as usize;
     while node != 0 {
         if platform::read_u16(node + 8) == 0x93
             && platform::read_u32(node + 0x5D0) != 0
@@ -1146,8 +1156,9 @@ pub unsafe fn fn_80afb7f0() -> u32 {
 /// # Confidence
 /// medium - the walk and the kind test are literal; the kind is `// inferred:`
 /// to be `daEnSanboEl_c`.
-pub unsafe fn fn_80afb8a0() -> u32 {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+pub unsafe fn fn_80afb8a0(this: usize) -> u32 {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, this as u32) as usize;
     while node != 0 {
         if platform::read_u16(node + 8) == 0x93 {
             return 0;
@@ -1173,8 +1184,9 @@ pub unsafe fn fn_80afb8a0() -> u32 {
 /// # Confidence
 /// medium - the walk and the store are literal; the flag role is
 /// `// unknown:`.
-pub unsafe fn fn_80afb8f0() {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+pub unsafe fn fn_80afb8f0(this: usize) {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, this as u32) as usize;
     while node != 0 {
         if platform::read_u16(node + 8) == 0x93 {
             platform::write_u32(node + 0x5C4, 1);
@@ -1201,8 +1213,9 @@ pub unsafe fn fn_80afb8f0() {
 /// # Confidence
 /// medium - the three literals are explicit; the timer role is `// inferred:`
 /// from the matching update in [`fn_80afbff0`].
-pub unsafe fn fn_80afb940() {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+pub unsafe fn fn_80afb940(this: usize) {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, this as u32) as usize;
     while node != 0 {
         if platform::read_u16(node + 8) == 0x93 {
             platform::write_u32(node + 0x60C, 0x18);
@@ -1228,8 +1241,9 @@ pub unsafe fn fn_80afb940() {
 ///
 /// # Confidence
 /// medium - identical to [`fn_80afb940`]; the duplicate exists in the export.
-pub unsafe fn fn_80afb9a0() {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+pub unsafe fn fn_80afb9a0(this: usize) {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, this as u32) as usize;
     while node != 0 {
         if platform::read_u16(node + 8) == 0x93 {
             platform::write_u32(node + 0x60C, 0x18);
@@ -1256,8 +1270,9 @@ pub unsafe fn fn_80afb9a0() {
 /// # Confidence
 /// medium - the walk and the slot offset are literal; the slot role is
 /// `// unknown:`.
-pub unsafe fn fn_80afba00() {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+pub unsafe fn fn_80afba00(this: usize) {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, this as u32) as usize;
     while node != 0 {
         if platform::read_u16(node + 8) == 0x93
             && platform::read_u32(node + 0x5D0) != 0
@@ -1285,8 +1300,9 @@ pub unsafe fn fn_80afba00() {
 /// # Confidence
 /// medium - the walk and the slot offset are literal; the slot role is
 /// `// unknown:`.
-pub unsafe fn fn_80afba70() {
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+pub unsafe fn fn_80afba70(this: usize) {
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, this as u32) as usize;
     while node != 0 {
         if platform::read_u16(node + 8) == 0x93
             && platform::read_u32(node + 0x5D0) != 0

@@ -938,9 +938,9 @@ pub unsafe fn fn_80616bd0(screen: usize) {
 /// high - the mode choice and the stop call are explicit.
 pub unsafe fn fn_80616c40(screen: usize) {
     if platform::read_i32(screen + 0x25C) == 0 {
-        fn_80615bd0(screen, 0);
+        crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 0));
     } else {
-        fn_80615bd0(screen, 3);
+        crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 3));
     }
     abi_call3!(0x800C_92F0, screen + 0x74, 0xF, 0);
 }
@@ -1180,7 +1180,7 @@ pub unsafe fn fn_806171c0(screen: usize) {
 /// # Confidence
 /// high - the index and the stop call are explicit.
 pub unsafe fn fn_80617230(screen: usize) {
-    fn_80615bd0(screen, 1);
+    crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 1));
     abi_call3!(0x800C_92F0, screen + 0x74, 0xF, 0);
 }
 
@@ -1395,7 +1395,7 @@ pub unsafe fn fn_80617650(screen: usize) {
 /// # Confidence
 /// high - the index and the stop call are explicit.
 pub unsafe fn fn_806176c0(screen: usize) {
-    fn_80615bd0(screen, 0);
+    crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 0));
     abi_call3!(0x800C_92F0, screen + 0x74, 0xF, 0);
 }
 
@@ -1667,9 +1667,9 @@ pub unsafe fn fn_80617a90(screen: usize) {
 /// `// inferred:` to select the copy versus delete button pane.
 pub unsafe fn fn_80617b00(screen: usize) {
     if platform::read_i32(screen + 0x25C) == 0 {
-        fn_80615bd0(screen, 2);
+        crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 2));
     } else {
-        fn_80615bd0(screen, 4);
+        crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 4));
     }
     abi_call2!(0x800C_9380, screen + 0x74, 0x17);
     abi_call3!(0x800C_92F0, screen + 0x74, 0xF, 0);
@@ -2237,25 +2237,25 @@ pub unsafe fn fn_80618330(screen: usize) {
         abi_call3!(
             0x800E_03E0,
             manager,
-            platform::read_u8(screen + 0x2B8) as u32,
-            platform::read_u8(screen + 0x2B4) as u32
+            platform::read_u32(screen + 0x2B8) as i8 as u32,
+            platform::read_u32(screen + 0x2B4) as i8 as u32
         );
-        fn_80615bd0(screen, 5);
+        crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 5));
     } else {
         let first = abi_call2!(
             0x800E_0380,
             manager,
-            platform::read_u8(screen + 0x2C8) as u32
+            platform::read_u32(screen + 0x2C8) as i8 as u32
         );
         // 0x800CDED0 clears the save record each lookup returns.
         platform::call1(0x800C_DED0, first);
         let second = abi_call2!(
             0x800E_03B0,
             manager,
-            platform::read_u8(screen + 0x2C8) as u32
+            platform::read_u32(screen + 0x2C8) as i8 as u32
         );
         platform::call1(0x800C_DED0, second);
-        fn_80615bd0(screen, 7);
+        crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 7));
     }
     abi_call1!(0x800E_04B0, manager);
     abi_call1!(0x800E_0540, manager);
@@ -2352,12 +2352,12 @@ pub unsafe fn fn_80618420(screen: usize) {
 /// high - both branches, the table index scaling and the stores are literal.
 pub unsafe fn fn_80618560(screen: usize) {
     if platform::read_i32(screen + 0x25C) == 1 {
-        fn_80615bd0(screen, 8);
+        crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 8));
         let index = platform::read_i32(screen + 0x2C8) as usize;
         let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
         platform::write_u8(player + 0xE4C, 1);
     } else {
-        fn_80615bd0(screen, 6);
+        crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || fn_80615bd0(screen, 6));
         let index = platform::read_i32(screen + 0x2B8) as usize;
         let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
         platform::write_u8(player + 0xE4C, 1);

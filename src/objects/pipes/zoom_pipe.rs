@@ -36,7 +36,7 @@ pub unsafe fn fn_807a67d0() {
     let object = abi_call1!(0x8016_28C0, 0x384) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
-        let _ = fn_807a6800(object);
+        let _ = crate::platform::in_frame(crate::platform::rel(0x807A_6800u32), || fn_807a6800(object));
     }
 }
 

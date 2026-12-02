@@ -401,7 +401,7 @@ pub unsafe fn fn_80794480(this: usize, iface: usize) {
 /// object, so it is re-supplied here.
 pub unsafe fn fn_80794540(this: usize) {
     // observed: the call prints no arguments; 0x80794630's export takes `this`.
-    fn_80794630(this);
+    crate::platform::in_frame(crate::platform::rel(0x8079_4630u32), || fn_80794630(this));
     // unknown: 0x807946D0 rebuilds the panes from the class tables.
     abi_call1!(crate::platform::rel(0x8079_46D0), this);
     let colour = platform::read_u32(crate::platform::rel(0x8081_B4EC));
@@ -716,8 +716,10 @@ pub unsafe fn fn_80794980(this: usize) {
     }
 
     // Common tail, states 1-4 only.
-    abi_call1!(0x8016_8080, this + 0x22C);
-    abi_call1!(0x8016_8FE0, this + 0x264);
+    // observed: 0x80168080's f1 (the `+0x22C` frame) is still in f1 for
+    // 0x80168FE0 on `+0x264`.
+    let frame = crate::platform::guest_fn!(0x8016_8080usize, fn(u32) -> f32)((this + 0x22C) as u32);
+    crate::platform::guest_fn!(0x8016_8FE0usize, fn(u32, f32))((this + 0x264) as u32, frame);
     // observed: 0x807D0058 (0.0f), not 0x807D005C; the spec prose had 1.0 here.
     call_f32_u32(0x8016_80E0, 0.0, (this + 0x264) as u32);
     let element = this + 0x1EC;
@@ -807,14 +809,14 @@ pub unsafe fn fn_807946d0(this: usize) {
         if abi_call2!(0x800F_AD60, player, name) != 0
             && abi_call3!(0x800F_AE80, player, name, platform::read_u32(board + 0x44)) == 0
         {
-            ramp = fn_80794c00(this);
+            ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
             growth = fn_80794bf0(this);
         }
     } else if kind == 0
         && abi_call2!(0x800F_ADB0, player, name) != 0
         && abi_call3!(0x800F_AF70, player, name, platform::read_u32(board + 0x44)) == 0
     {
-        ramp = fn_80794c00(this);
+        ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
         growth = fn_80794bf0(this);
     }
 
@@ -827,7 +829,7 @@ pub unsafe fn fn_807946d0(this: usize) {
     // observed: the C calls the vtable word at `+0x1EC` with `this + 0x1EC`.
     vmethod0(this + 0x1EC, 0x1C);
     platform::write_u8(this + 0x340, 0);
-    fn_80794480(this, this + 0x1EC);
+    crate::platform::in_frame(crate::platform::rel(0x8079_4480u32), || fn_80794480(this, this + 0x1EC));
     platform::write_u8(this + 0x340, 1);
     call_f32_u32(0x8016_8FE0, ramp, (this + 0x22C) as u32);
     call_f32_u32(

@@ -198,7 +198,7 @@ pub unsafe fn fn_80c07a80(actor: usize) {
                 vcall2(actor + 0x60, 0xD4, actor as u32, crate::platform::rel(0x80C6_FAF4));
             }
         } else {
-            fn_80c07870(actor);
+            platform::in_frame(crate::platform::rel(0x80C0_7870u32), || fn_80c07870(actor));
         }
     }
 }
@@ -583,17 +583,19 @@ pub unsafe fn fn_80c06eb0(actor: usize) {
     let side = platform::read_f32(crate::platform::rel(0x80C5_738C)) * scale;
     let zero = platform::read_f32(crate::platform::rel(0x80C5_7390));
 
-    let mut first = crate::platform::GuestLocal::new( [
+    // observed: `addi r5,r1,0x18`, `0x24` and `8` for the three calls;
+    // 0x80064610 keeps each slot's address in `0x80429D98`.
+    let mut first = crate::platform::GuestLocal::at_frame(0x18, [
         platform::read_f32(crate::platform::rel(0x80C5_739C)) * scale + x,
         -side + y,
         zero + z,
     ]);
-    let mut second = crate::platform::GuestLocal::new( [
+    let mut second = crate::platform::GuestLocal::at_frame(0x24, [
         platform::read_f32(crate::platform::rel(0x80C5_73A0)) * scale + x,
         first[1],
         first[2],
     ]);
-    let mut third = crate::platform::GuestLocal::new( [zero + x, -side + y, zero + z]);
+    let mut third = crate::platform::GuestLocal::at_frame(8, [zero + x, -side + y, zero + z]);
 
     let effect = platform::call5(0x8006_4610, 0x1F, 0, first.as_mut_ptr() as u32, 0, 0);
     platform::write_u32(actor + 0xFF0, effect);
@@ -638,7 +640,8 @@ pub unsafe fn fn_80c077c0(rate: f64, _actor: usize, heading: usize, target: i32)
     let delta = u32_to_f64(((target - current) as u32) ^ 0x8000_0000, crate::platform::rel(0x80C5_73B0));
     let magnitude = delta as f32;
     let within = magnitude <= platform::read_f32(crate::platform::rel(0x80C5_7390));
-    let step = (magnitude as f64 * rate) as i32 as i16;
+    // observed: `fmuls` (rounded to single) before `fctiwz`.
+    let step = ((magnitude as f64 * rate) as f32) as i32 as i16;
     platform::write_u16(heading, current.wrapping_add(step as i32) as u16);
     let signed = if within { -magnitude } else { magnitude };
     signed < platform::read_f32(crate::platform::rel(0x80C5_73BC))
@@ -753,7 +756,7 @@ pub unsafe fn fn_80c09ed0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c09ed0(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C0_9ED0u32), || fn_80c09ed0(platform::read_u32(current + 0x30) as usize))
     }
 }
 

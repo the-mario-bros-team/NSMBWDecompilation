@@ -132,7 +132,14 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
         read_f32(vector + 8),
         cell as u32,
     );
-    platform::call1(W85_CELL_APPLY, cell as u32);
+    // observed: f1..f3 = the vector scaled by the r2-0x684C float.
+    let k = read_f32(W85_F_6854 + 8);
+    crate::platform::guest_fn!(W85_CELL_APPLY, fn(u32, f32, f32, f32))(
+        cell as u32,
+        read_f32(vector) * k,
+        read_f32(vector + 4) * k,
+        read_f32(vector + 8) * k,
+    );
     let one = read_f32(W85_F_6854);
     let zero = read_f32(W85_F_6858);
     let scale_a = crate::platform::guest_fn!(W85_CELL_SCALE_A, fn(f32, f32, f32, u32));

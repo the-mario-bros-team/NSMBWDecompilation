@@ -61,7 +61,8 @@ pub unsafe fn fn_800bfe90(this: usize) {
         } else {
             let angle = (read_u16(this + 8) as i16).wrapping_add(0x1000);
             write_u16(this + 8, angle as u16);
-            let radians = read_f32(W100_F_68A8) as f64 * angle as f64;
+            // `sth`, `psq_l ..,1,3` (unsigned), then the single `fmuls`.
+            let radians = (read_f32(W100_F_68A8) * angle as u16 as f32) as f64;
             let cosine = call1_f64(W100_TRIG_COS, radians) as f32;
             value = read_f32(W100_F_68B4) - level * cosine;
         }

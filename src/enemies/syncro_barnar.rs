@@ -31,7 +31,7 @@ use crate::game::enemies::*;
 /// a leftover register fill: the callee is the one-argument recursive search
 /// [`fn_80b0ac50`], so the port passes one argument.
 pub unsafe fn fn_80b0af60(this: usize) {
-    let found = fn_80b0ac50(this);
+    let found = platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || fn_80b0ac50(this, 0));
     if found != 0 {
         platform::write_u32(this + 0x9B4, platform::read_u32(found));
         fn_80b0abf0(this, found);
@@ -184,7 +184,7 @@ pub unsafe fn fn_80b0b610(mut object: usize) -> usize {
         }
         object = child;
     }
-    fn_80b0b610(platform::read_u32(object + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || fn_80b0b610(platform::read_u32(object + 0x30) as usize))
 }
 
 /// `:`-suffix name predicate of the `0x528` family.

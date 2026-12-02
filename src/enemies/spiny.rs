@@ -381,12 +381,12 @@ pub unsafe fn fn_80b147d0(this: usize) {
             this + 0xE8,
             read_f32(W145_TABLE_8042B6B0 + ((side as usize) << 2 & 0x3FC)),
         );
-        w141_vcall(this as u32, 0xD4, W145_CLIP_80353CA8);
+        let _ = w144_actor_vcall1(this as u32, 0xD4, W145_CLIP_80353CA8);
     } else if variant == 1 {
         w145_copy_anim_block(this, W145_DAT_802EE7E0);
         platform::write_u8(this + 0x7C4, 0);
         platform::write_u32(this + 0x77C, 2);
-        w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B78E78));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B78E78));
     } else if variant == 2 {
         w145_copy_collision_descriptor(this);
         call3(
@@ -402,7 +402,7 @@ pub unsafe fn fn_80b147d0(this: usize) {
         write_f32(this + 0xEC, read_f32(crate::platform::rel(W145_F32_80B321A8)));
         platform::write_u8(this + 0x7C4, 0);
         platform::write_u32(this + 0x77C, 0);
-        w141_vcall(this as u32, 0xD4, W145_CLIP_803539E4);
+        let _ = w144_actor_vcall1(this as u32, 0xD4, W145_CLIP_803539E4);
     } else {
         w145_copy_collision_descriptor(this);
         call3(
@@ -419,7 +419,7 @@ pub unsafe fn fn_80b147d0(this: usize) {
         write_f32(this + 0xEC, read_f32(crate::platform::rel(W145_F32_80B321A8)));
         platform::write_u8(this + 0x7C4, 1);
         platform::write_u32(this + 0x77C, 0);
-        w141_vcall(this as u32, 0xD4, W145_CLIP_803539E4);
+        let _ = w144_actor_vcall1(this as u32, 0xD4, W145_CLIP_803539E4);
     }
 
     call5(

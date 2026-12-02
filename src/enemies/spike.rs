@@ -38,7 +38,7 @@ pub unsafe fn fn_80a5e360(actor: usize) {
         crate::platform::rel(STR_WAIT_80B47890) as u32,
         0,
     );
-    fn_80a5e230(actor, crate::platform::rel(STR_WAIT_80B47890), 0);
+    platform::in_frame(crate::platform::rel(0x80A5_E230u32), || fn_80a5e230(actor, crate::platform::rel(STR_WAIT_80B47890), 0));
     let zero = platform::read_f32(crate::platform::rel(DAT_80B2D19C));
     write_f32(actor + 0xE8, zero);
     write_f32(actor + 0xEC, zero);
@@ -109,18 +109,18 @@ pub unsafe fn fn_80a5e3e0(actor: usize) {
                 (actor + 0x584) as u32,
             ) != 0
             {
-                fn_80a5e2c0(
+                platform::in_frame(crate::platform::rel(0x80A5_E2C0u32), || fn_80a5e2c0(
                     platform::read_f32(crate::platform::rel(DAT_80B2D1E8)) as f64,
                     actor,
                     actor + 0x648,
-                );
+                ));
             }
         } else {
-            fn_80a5e2c0(
+            platform::in_frame(crate::platform::rel(0x80A5_E2C0u32), || fn_80a5e2c0(
                 platform::read_f32(crate::platform::rel(DAT_80B2D1E8)) as f64,
                 actor,
                 actor + 0x654,
-            );
+            ));
         }
     }
 
@@ -383,18 +383,18 @@ pub unsafe fn fn_80a5e8c0(actor: usize) {
                 (actor + 0x584) as u32,
             ) != 0
             {
-                fn_80a5e2c0(
+                platform::in_frame(crate::platform::rel(0x80A5_E2C0u32), || fn_80a5e2c0(
                     platform::read_f32(crate::platform::rel(DAT_80B2D1E8)) as f64,
                     actor,
                     actor + 0x648,
-                );
+                ));
             }
         } else {
-            fn_80a5e2c0(
+            platform::in_frame(crate::platform::rel(0x80A5_E2C0u32), || fn_80a5e2c0(
                 platform::read_f32(crate::platform::rel(DAT_80B2D1E8)) as f64,
                 actor,
                 actor + 0x654,
-            );
+            ));
         }
     }
 
@@ -444,8 +444,8 @@ pub unsafe fn fn_80a5ea90(actor: usize) {
         crate::platform::rel(STR_THROW_80B478C0) as u32,
         1,
     );
-    fn_80a5e230(actor, crate::platform::rel(STR_THROW_80B478C0), 1);
-    fn_80a5dca0(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_E230u32), || fn_80a5e230(actor, crate::platform::rel(STR_THROW_80B478C0), 1));
+    platform::in_frame(crate::platform::rel(0x80A5_DCA0u32), || fn_80a5dca0(actor));
 }
 
 /// Enters the `dead` animation and retires the object.
@@ -532,10 +532,10 @@ pub unsafe fn fn_80a5eb00(this: usize) {
             platform::write_u32(base, crate::game::layouts::DaEnGabon::at(this as usize).unk_63c());
             platform::write_u32(base + 4, crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits());
             platform::write_u32(base + 8, crate::game::layouts::DaEnGabon::at(this as usize).unk_644());
-            fn_80a5e2c0(read_f32(crate::platform::rel(0x80B2_D198)) as f64, this, base);
+            platform::in_frame(crate::platform::rel(0x80A5_E2C0u32), || fn_80a5e2c0(read_f32(crate::platform::rel(0x80B2_D198)) as f64, this, base));
         } else if call2_f64(0x8016_90E0, read_f32(crate::platform::rel(0x80B2_D208)) as f64, (this + 0x584) as u32) != 0
         {
-            fn_80a5e2c0(read_f32(crate::platform::rel(0x80B2_D1E8)) as f64, this, this + 0x648);
+            platform::in_frame(crate::platform::rel(0x80A5_E2C0u32), || fn_80a5e2c0(read_f32(crate::platform::rel(0x80B2_D1E8)) as f64, this, this + 0x648));
         }
     }
 
@@ -543,7 +543,7 @@ pub unsafe fn fn_80a5eb00(this: usize) {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, crate::platform::rel(0x80B7_1B60));
     } else if call2_f64(0x8016_90E0, read_f32(crate::platform::rel(0x80B2_D20C)) as f64, (this + 0x584) as u32) != 0 {
-        fn_80a5dd20(this);
+        platform::in_frame(crate::platform::rel(0x80A5_DD20u32), || fn_80a5dd20(this));
     } else if call2_f64(0x8016_90E0, read_f32(crate::platform::rel(0x80B2_D210)) as f64, (this + 0x584) as u32) != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
@@ -615,8 +615,8 @@ pub unsafe fn fn_80a5e590(this: usize) {
         speed = read_f32(crate::platform::rel(W153_F32_80B2D1F4));
     }
 
-    fn_80a5e1a0(this, crate::platform::rel(STR_WAIT_80B47890), 0, speed);
-    fn_80a5e230(this, crate::platform::rel(STR_WAIT_80B47890), 1);
+    platform::in_frame(crate::platform::rel(0x80A5_E1A0u32), || fn_80a5e1a0(this, crate::platform::rel(STR_WAIT_80B47890), 0, speed));
+    platform::in_frame(crate::platform::rel(0x80A5_E230u32), || fn_80a5e230(this, crate::platform::rel(STR_WAIT_80B47890), 1));
     call3_f64(
         FN_80166F10,
         read_f32(crate::platform::rel(DAT_80B2D19C)) as f64,
@@ -891,7 +891,7 @@ pub unsafe fn fn_80a5d770(actor: usize) {
     ]);
 
     // inferred: Ghidra prints no operand, but the actor is still live in r3.
-    if fn_80a5daf0(actor) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A5_DAF0u32), || fn_80a5daf0(actor)) != 0 {
         let delta = call1(crate::platform::rel(FN_80A5DBC0), actor as u32) as u16 as i16;
         angles[1] = (angles[1] as i16).wrapping_add(delta) as u16;
     }
@@ -1160,7 +1160,7 @@ pub unsafe fn fn_80a5daf0(actor: usize) -> u32 {
 /// medium - every operand is explicit; the meaning of effect id `0x176` is
 /// not established in this lane.
 pub unsafe fn fn_80a5dca0(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(actor + 0xAC),
         platform::read_u32(actor + 0xB0),
         platform::read_u32(actor + 0xB4),
@@ -1344,8 +1344,8 @@ pub unsafe fn fn_80a5e2c0(scale: f64, actor: usize, point: usize) {
 /// high - both calls are explicit; the export drops the receiver operand of
 /// [`fn_80a5d770`], which is still in `r3`.
 pub unsafe fn fn_80a5ee80(actor: usize) {
-    fn_80a5d770(actor);
-    fn_80a5d8d0(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_D770u32), || fn_80a5d770(actor));
+    platform::in_frame(crate::platform::rel(0x80A5_D8D0u32), || fn_80a5d8d0(actor));
 }
 
 /// Returns the constant word `0x80357BF4`.
@@ -1510,7 +1510,7 @@ pub unsafe fn fn_80a5f610(node: usize) -> usize {
     if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
         return current;
     }
-    fn_80a5f610(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A5_F610u32), || fn_80a5f610(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the state-name suffix after the last `:` with a supplied name.

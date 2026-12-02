@@ -84,8 +84,9 @@ pub unsafe fn fn_806ce4b0(actor: usize) {
     }
     platform::write_u32(actor + 0xEC, platform::read_u32(actor + 0x9A0C));
     if platform::read_u32(actor + 0x9B08) != 0 {
-        let input_a = platform::read_u32(0x8042_A078 + 4);
-        let input_b = platform::read_u32(0x8042_A078);
+        let masks = platform::read_u32(0x8042_A078) as usize;
+        let input_a = platform::read_u32(masks + 4);
+        let input_b = platform::read_u32(masks);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
             && (input_b & platform::read_u32(actor + 0x358)) == 0
         {

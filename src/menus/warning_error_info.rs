@@ -1009,8 +1009,9 @@ pub unsafe fn fn_80017de0(this: usize) {
         let notify = vtable_method(this, 0x1A0, 0x18);
         platform::call2(notify, p32(this + 0x1A0), p32(DAT_80352278));
     } else {
-        platform::call0(FN_80107F10);
-        platform::call0(FN_801083C0);
+        // observed: the instance 0x80107F10 returns is still in r3 for the setter.
+        let hbm = crate::platform::guest_fn!(FN_80107F10, fn() -> u32)();
+        platform::call1(FN_801083C0, hbm);
         let notify = vtable_method(this, 0x1A0, 0x18);
         platform::call2(notify, p32(this + 0x1A0), p32(DAT_803522B8));
     }

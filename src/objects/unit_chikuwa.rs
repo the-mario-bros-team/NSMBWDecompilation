@@ -115,7 +115,7 @@ pub unsafe fn fn_80744c50(actor: usize) -> u32 {
 /// has no prototype, and the receiver is restored from [`fn_80744dc0`]'s own
 /// export.
 pub unsafe fn fn_80744cc0(actor: usize) -> u32 {
-    fn_80744dc0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8074_4DC0u32), || fn_80744dc0(actor));
     1
 }
 
@@ -261,7 +261,7 @@ pub unsafe fn fn_80744dc0(actor: usize) -> u32 {
     platform::write_f32(actor + 0xBC, y);
     platform::write_u32(actor + 0xC0, platform::read_u32(actor + 0xB4));
 
-    fn_80744cf0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8074_4CF0u32), || fn_80744cf0(actor));
     1
 }
 
@@ -288,7 +288,7 @@ pub unsafe fn fn_80744dc0(actor: usize) -> u32 {
 /// medium - the call is literal; the receiver is restored from
 /// [`fn_80745550`]'s own export.
 pub unsafe fn fn_80745270(actor: usize) -> u32 {
-    fn_80745550(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8074_5550u32), || fn_80745550(actor));
     1
 }
 
@@ -371,9 +371,9 @@ pub unsafe fn fn_80745380(actor: usize) {
     // word `+0x40`.
     let variant = platform::read_u32(platform::read_u32(0x8042_9DD8) as usize + 0x40) as usize;
     let mut first = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x8081_07C8) + variant * 4)]);
-    fn_80745490(actor, 1, first.as_mut_ptr() as usize);
+    crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || fn_80745490(actor, 1, first.as_mut_ptr() as usize));
     let mut second = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x8081_07DC) + variant * 4)]);
-    fn_80745490(actor, 2, second.as_mut_ptr() as usize);
+    crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || fn_80745490(actor, 2, second.as_mut_ptr() as usize));
 }
 
 /// Binds the `rail_mat` material and applies two per-variant words.
@@ -520,9 +520,9 @@ pub unsafe fn fn_80745550(actor: usize) -> u32 {
     );
     abi_call2!(0x8000_F030, actor + 0x144, 0);
 
-    fn_80745380(actor);
-    fn_80745410(actor);
-    fn_807452a0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8074_5380u32), || fn_80745380(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8074_5410u32), || fn_80745410(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8074_52A0u32), || fn_807452a0(actor));
     1
 }
 

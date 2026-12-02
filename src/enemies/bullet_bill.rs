@@ -65,8 +65,8 @@ pub unsafe fn fn_80aa9790(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     }
 
-    fn_80aa8d30(this);
-    fn_80aa95e0(this);
+    platform::in_frame(crate::platform::rel(0x80AA_8D30u32), || fn_80aa8d30(this));
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
     fn_80aa9720(this);
     call1(crate::platform::rel(W107_FN_80AA8470), this as u32);
     invoke_slot(this + 0x868, 0x0C);
@@ -160,8 +160,8 @@ pub unsafe fn fn_80aa9900(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     }
 
-    fn_80aa8c60(this);
-    fn_80aa95e0(this);
+    platform::in_frame(crate::platform::rel(0x80AA_8C60u32), || fn_80aa8c60(this));
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
     fn_80aa9720(this);
 }
 
@@ -307,8 +307,8 @@ pub unsafe fn fn_80aa9c70(this: usize) {
         call1(FN_8006CD40, this as u32);
     }
 
-    fn_80aa8d30(this);
-    fn_80aa95e0(this);
+    platform::in_frame(crate::platform::rel(0x80AA_8D30u32), || fn_80aa8d30(this));
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
     fn_80aa9720(this);
     call1(crate::platform::rel(W107_FN_80AA8470), this as u32);
     invoke_slot(this + 0x868, 0x0C);
@@ -367,7 +367,8 @@ pub unsafe fn fn_80aa9e40(this: usize) {
         if crate::game::layouts::DaEnKiller::at(this as usize).unk_9f4() == 1 {
             call3_f64(FN_80166EF0, frame, (this + 0x5C0) as u32, 0);
         } else {
-            call3_f64(FN_80166EF0, frame, (this + 0x5EC) as u32, 0);
+            // observed: this arm calls `bl 0x801662F0`, not 0x80166EF0.
+            call3_f64(0x8016_62F0, frame, (this + 0x5EC) as u32, 0);
         }
     }
 }
@@ -954,7 +955,7 @@ pub unsafe fn fn_80aab010(this: usize) -> usize {
         node = owner;
         level += 1;
     }
-    fn_80aab010(node)
+    platform::in_frame(crate::platform::rel(0x80AA_B010u32), || fn_80aab010(node))
 }
 
 /// `:`-suffix name predicate of the descriptor state vtables.

@@ -662,7 +662,7 @@ pub unsafe fn fn_80029600(this: usize) {
     let packed = platform::read_u32(this + 0x6A8)
         | ((crate::game::layouts::DActor::at(this as usize).facing() as u32) << 8)
         | (platform::read_u32(this + 0x748) << 4);
-    let mut position = crate::platform::GuestLocal::new([
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_f32(this + 0x5DC),
         platform::read_f32(this + 0x5E0),
         platform::read_f32(this + 0x5E4),

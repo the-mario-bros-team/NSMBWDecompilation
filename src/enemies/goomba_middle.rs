@@ -271,8 +271,10 @@ pub unsafe fn fn_80ac6f80() -> usize {
 /// # Confidence
 /// high - the position copy, the id and the call are literal.
 pub unsafe fn fn_80ac7b70(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    call2(W102_FN_8006CED0, position.as_mut_ptr() as u32, this as u32);
+    // observed: `bl 0x8006A4B0` with `r1 + 8` and `this + 0xAC`: the effect
+    // gets the 8-byte projected record, not the actor's 3-float position.
+    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    call2(0x8006_A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
     call4(
         W102_FN_80197F00,
         platform::read_u32(W102_DAT_80429D5C),
@@ -301,8 +303,10 @@ pub unsafe fn fn_80ac7b70(this: usize) {
 /// # Confidence
 /// high - byte for byte identical to [`fn_80ac7b70`] except for the id.
 pub unsafe fn fn_80ac7bc0(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    call2(W102_FN_8006CED0, position.as_mut_ptr() as u32, this as u32);
+    // observed: `bl 0x8006A4B0` with `r1 + 8` and `this + 0xAC`: the effect
+    // gets the 8-byte projected record, not the actor's 3-float position.
+    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    call2(0x8006_A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
     call4(
         W102_FN_80197F00,
         platform::read_u32(W102_DAT_80429D5C),

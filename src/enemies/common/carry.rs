@@ -181,7 +181,7 @@ pub unsafe fn fn_800270f0(this: usize) -> usize {
     if platform::call1(test, p32(child)) != 0 {
         return object;
     }
-    fn_800270f0(child)
+    platform::in_frame(0x8002_70F0u32, || fn_800270f0(child))
 }
 
 /// Compares a name against the current name of an object.

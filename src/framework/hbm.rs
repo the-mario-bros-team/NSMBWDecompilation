@@ -52,10 +52,10 @@ pub unsafe fn fn_80109350(object: usize, arg: u32) -> usize {
     platform::write_u32(object + 0x1E8, 0);
     platform::write_u32(object + 0x1EC, 0);
     platform::write_u32(object + 0x1F0, 0);
-    fn_80109950(object);
+    crate::platform::in_frame(0x8010_9950, || fn_80109950(object));
     fn_80109a40(object);
     platform::call3(FUN_800046B4, (object + 0x120) as u32, 0, 0xB0);
-    fn_80109a50(object);
+    crate::platform::in_frame(0x8010_9A50, || fn_80109a50(object));
     fn_80109ad0(object);
     fn_80109ae0(object);
     fn_80109af0(object);
@@ -231,27 +231,27 @@ pub unsafe fn fn_80109480(object: usize) -> u32 {
 /// without the actor argument they still receive in `r3`.
 pub unsafe fn fn_80109660(object: usize) {
     if platform::read_i32(object + 0x1D0) == 3 {
-        fn_80109c80(object);
+        crate::platform::in_frame(0x8010_9C80, || fn_80109c80(object));
     }
     if platform::read_i32(object + 0x1D0) == 1 {
-        fn_8010a0f0(object);
-        if fn_80109c00() != 0 {
+        crate::platform::in_frame(0x8010_A0F0, || fn_8010a0f0(object));
+        if crate::platform::in_frame(0x8010_9C00, || fn_80109c00()) != 0 {
             let flags = platform::read_u32(object + 0x1D8);
             if flags == 0 {
                 fn_8010a010(object);
                 platform::write_u32(object + 0x1D0, 3);
             } else if flags & 0xD == 0 {
-                fn_80109e70(object);
+                crate::platform::in_frame(0x8010_9E70, || fn_80109e70(object));
             }
         }
     }
     if platform::read_i32(object + 0x1D0) == 2
         && platform::call1(FUN_80107850, platform::read_u32(SDA_53E8_LOAD_STATE)) == 0
     {
-        fn_80109b20(object as u32);
-        fn_80109d10(object);
+        crate::platform::in_frame(0x8010_9B20, || fn_80109b20(object as u32));
+        crate::platform::in_frame(0x8010_9D10, || fn_80109d10(object));
     }
-    fn_80109ec0(object);
+    crate::platform::in_frame(0x8010_9EC0, || fn_80109ec0(object));
 }
 
 /// Submits one layout command block while the machine waits in state `2`.
@@ -592,7 +592,7 @@ pub unsafe fn fn_80109c00() -> u32 {
 /// and every argument are literal.
 pub unsafe fn fn_80109c80(object: usize) {
     platform::call0(FUN_80174F30);
-    fn_8010a030();
+    crate::platform::in_frame(0x8010_A030, || fn_8010a030());
     let callback = platform::read_u32(object + 0x1E4);
     if callback != 0 {
         platform::call0(callback as usize);
@@ -650,16 +650,18 @@ pub unsafe fn fn_80109d10(object: usize) {
                 platform::call0(callback as usize);
             }
         } else if progress == 1 {
-            platform::call0(FUN_80107F10);
-            platform::call0(FUN_80108380);
+            // observed: the instance 0x80107F10 returns is still in r3 for the setter.
+            let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
+            platform::call1(FUN_80108380, hbm);
             completed = true;
             let callback = platform::read_u32(object + 0x1EC);
             if callback != 0 {
                 platform::call0(callback as usize);
             }
         } else if progress == 2 {
-            platform::call0(FUN_80107F10);
-            platform::call0(FUN_80108390);
+            // observed: the instance 0x80107F10 returns is still in r3 for the setter.
+            let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
+            platform::call1(FUN_80108390, hbm);
             completed = true;
             let callback = platform::read_u32(object + 0x1EC);
             if callback != 0 {
@@ -675,11 +677,13 @@ pub unsafe fn fn_80109d10(object: usize) {
         }
     } else {
         if platform::read_i32(object + 0x1D4) == 1 {
-            platform::call0(FUN_80107F10);
-            platform::call0(FUN_801083A0);
+            // observed: the instance 0x80107F10 returns is still in r3 for the setter.
+            let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
+            platform::call1(FUN_801083A0, hbm);
         } else {
-            platform::call0(FUN_80107F10);
-            platform::call0(FUN_801083B0);
+            // observed: the instance 0x80107F10 returns is still in r3 for the setter.
+            let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
+            platform::call1(FUN_801083B0, hbm);
         }
         platform::write_u32(object + 0x1D4, 0);
         completed = true;

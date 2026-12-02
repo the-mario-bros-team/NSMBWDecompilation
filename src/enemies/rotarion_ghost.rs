@@ -54,7 +54,7 @@ pub unsafe fn fn_80af7330(this: usize) {
         0,
         0,
     );
-    fn_80af7240(this);
+    platform::in_frame(crate::platform::rel(0x80AF_7240u32), || fn_80af7240(this));
     release_via_slot(this + 0x544, 0x1C);
 }
 

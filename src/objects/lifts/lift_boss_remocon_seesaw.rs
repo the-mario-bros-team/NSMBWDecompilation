@@ -35,6 +35,6 @@ use crate::game::bases::*;
 pub unsafe fn fn_806d1570() {
     let object = abi_call1!(0x8016_28C0, 0x560) as usize;
     if object != 0 {
-        fn_806d15a0(object);
+        crate::platform::in_frame(crate::platform::rel(0x806D_15A0u32), || fn_806d15a0(object));
     }
 }

@@ -47,7 +47,9 @@ pub unsafe fn fn_80a16410(this: usize) {
         return;
     }
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+    // observed: three floats at `r1 + 8`, whose address 0x80064610 keeps in
+    // `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     position[1] = (crate::game::layouts::DBaseActor::at(this as usize).pos().y()
         + read_f32(crate::platform::rel(W68_TABLE_80B2B1B8) + brick as usize * 4))
@@ -120,8 +122,8 @@ pub unsafe fn fn_80a16410(this: usize) {
 /// high - both gates, the mask operands and the two calls are literal.
 pub unsafe fn fn_80a16760(this: usize) {
     if platform::read_u8(this + 0x81A) != 0
-        && (platform::read_u32(DAT_8042A07C) & platform::read_u32(this + 0x35C) == 0
-            && platform::read_u32(DAT_8042A078) & platform::read_u32(this + 0x358) == 0)
+        && (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(this + 0x35C) == 0
+            && platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + 0x358) == 0)
     {
         call1(FN_8007F950, (this + 0x534) as u32);
         switch_state(this, crate::platform::rel(W68_STATE_80B6F318));
@@ -129,7 +131,7 @@ pub unsafe fn fn_80a16760(this: usize) {
     }
 
     if platform::read_u32(this + 0x810) != 0 {
-        fn_80a161b0(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A1_61B0u32), || fn_80a161b0(this));
     }
 }
 
@@ -159,8 +161,8 @@ pub unsafe fn fn_80a16760(this: usize) {
 /// # Confidence
 /// high - the masks, the two stores and the three calls are literal.
 pub unsafe fn fn_80a16820(this: usize) {
-    if platform::read_u32(DAT_8042A07C) & platform::read_u32(this + 0x35C) != 0
-        || platform::read_u32(DAT_8042A078) & platform::read_u32(this + 0x358) != 0
+    if platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(this + 0x35C) != 0
+        || platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + 0x358) != 0
     {
         platform::write_u32(this + 0x810, 1);
         call1(FN_8007F900, (this + 0x534) as u32);
@@ -168,8 +170,8 @@ pub unsafe fn fn_80a16820(this: usize) {
             W68_FN_800B0FD0,
             read_f32(this + 0x804) as f64,
             read_f32(this + 0x808) as f64,
-            DAT_80429F30 as u32,
-            platform::read_u8(DAT_8042A1C8 + 0x120E) as u32,
+            platform::read_u32(DAT_80429F30),
+            platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
         ) as u16 as i16;
         if hit == 0 {
             switch_state(this, crate::platform::rel(W68_STATE_80B6F2D8));
@@ -290,7 +292,7 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
     platform::write_u32(this + 0x80C, platform::read_u32(this + 0xB4));
     platform::write_u8(this + 0x817, 0);
 
-    fn_80a160d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A1_60D0u32), || fn_80a160d0(this));
 
     let one = platform::read_u32(crate::platform::rel(W68_DAT_80B2B164));
     for offset in [0xDCusize, 0xE0, 0xE4, 0x7F8, 0x7FC, 0x800] {
@@ -320,8 +322,8 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
     platform::write_u8(this + 0x81A, scene);
 
     let gate_open = scene == 0
-        || (platform::read_u32(DAT_8042A07C) & platform::read_u32(DAT_80429D24) != 0
-            || platform::read_u32(DAT_8042A078) & platform::read_u32(DAT_80429D20) != 0);
+        || (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(DAT_80429D24) != 0
+            || platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(DAT_80429D20) != 0);
 
     if gate_open {
         platform::write_u32(this + 0x810, 1);
@@ -330,8 +332,8 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
             W68_FN_800B0FD0,
             read_f32(this + 0x804) as f64,
             read_f32(this + 0x808) as f64,
-            DAT_80429F30 as u32,
-            platform::read_u8(DAT_8042A1C8 + 0x120E) as u32,
+            platform::read_u32(DAT_80429F30),
+            platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
         ) as u16 as i16;
         if hit == 0 {
             switch_state(this, crate::platform::rel(W68_STATE_80B6F2D8));
@@ -472,8 +474,8 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
             FN_800B1100,
             read_f32(this + 0x804) as f64,
             read_f32(this + 0x808) as f64,
-            DAT_80429F30 as u32,
-            platform::read_u8(DAT_8042A1C8 + 0x120E) as u32,
+            platform::read_u32(DAT_80429F30),
+            platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
             1,
         );
         call1(FN_80162510, this as u32);
@@ -481,9 +483,9 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
     }
 
     // inferred: `+0x394` is the controller object and `+0x28` its active slot.
-    let controller = platform::read_u32(this + 0x394) as usize;
+    let controller = this + 0x394;
     let controller_vtable = platform::read_u32(controller) as usize;
-    let slot = call0_ret_u32(platform::read_u32(controller_vtable + 0x28) as usize) as usize;
+    let slot = call1(platform::read_u32(controller_vtable + 0x28) as usize, controller as u32) as usize;
     let slot_vtable = platform::read_u32(slot) as usize;
     let applies = call2(
         platform::read_u32(slot_vtable + 0x14) as usize,
@@ -531,13 +533,13 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
             0,
             0xFFFF_FFFF,
         );
-        fn_80a16410(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A1_6410u32), || fn_80a16410(this));
         call5_f64x2(
             FN_800B1100,
             read_f32(this + 0x804) as f64,
             read_f32(this + 0x808) as f64,
-            DAT_80429F30 as u32,
-            platform::read_u8(DAT_8042A1C8 + 0x120E) as u32,
+            platform::read_u32(DAT_80429F30),
+            platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as u32,
             1,
         );
         call1(FN_80162510, this as u32);

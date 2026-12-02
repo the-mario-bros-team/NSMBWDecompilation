@@ -310,7 +310,7 @@ pub unsafe fn fn_80a9e090(actor: usize, other: usize) {
 /// medium - the export prints the callee without arguments; the actor is passed
 /// in `r3` (`// inferred:`).
 pub unsafe fn fn_80a9e2f0(actor: usize) -> u32 {
-    fn_80a9df40(actor);
+    platform::in_frame(crate::platform::rel(0x80A9_DF40u32), || fn_80a9df40(actor));
     1
 }
 

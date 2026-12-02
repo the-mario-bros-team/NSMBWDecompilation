@@ -444,8 +444,9 @@ pub unsafe fn scene_set_aux_id_b(id: u16) {
 /// with no arguments, so their receiver is `// unknown:`.
 pub unsafe fn scene_teardown(this: usize, free: i32) {
     if free != 0 {
-        platform::call0(0x8010_7F10); // fade manager accessor (result unused)
-        platform::call0(0x8010_8260);
+        // observed: the accessor's result is still in r3 for 0x80108260.
+        let manager = crate::platform::guest_fn!(0x8010_7F10usize, fn() -> u32)();
+        platform::call1(0x8010_8260, manager);
     }
     platform::call2(0x8016_2110, this as u32, free as u32);
 }
@@ -473,8 +474,9 @@ pub unsafe fn scene_teardown(this: usize, free: i32) {
 ///
 /// # Confidence
 /// high - the bit trick is fully visible; the query's role is `// unknown:`.
-pub unsafe fn scene_is_transition_pending() -> u32 {
-    let value = call0_ret(0x8006_C610);
+pub unsafe fn scene_is_transition_pending(this: u32) -> u32 {
+    // observed: `r3` passes straight through to 0x8006C610.
+    let value = crate::platform::call1(0x8006_C610, this);
     (value.wrapping_neg() | value) >> 31
 }
 

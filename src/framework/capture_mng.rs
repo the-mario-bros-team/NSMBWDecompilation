@@ -247,7 +247,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
         0x8016_A960,
         (this + 4) as u32,
         0xC000,
-        TILE_HEAP as u32,
+        platform::read_u32(TILE_HEAP + 8),
         W31_CAPTURE_ALLOCATOR_NAME as u32,
         0x20,
         0,

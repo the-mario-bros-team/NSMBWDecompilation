@@ -54,7 +54,7 @@ pub unsafe fn fn_80a14e80(this: usize) {
     if platform::read_u8(this + 0x564) != 0 {
         let _ = call4_f64_f64_f64(
             FN_800957B0,
-            read_f64(crate::platform::rel(DAT_80B2B104)),
+            read_f32(crate::platform::rel(DAT_80B2B104)) as f64,
             read_f32(crate::platform::rel(DAT_80B2B0E4)) as f64,
             read_f32(crate::platform::rel(DAT_80B2B108)) as f64,
             this as u32,
@@ -86,14 +86,14 @@ pub unsafe fn fn_80a14e80(this: usize) {
                 volume as u32,
                 0,
             );
-            fn_80a15260(this);
+            platform::in_frame(crate::platform::rel(0x80A1_5260u32), || fn_80a15260(this));
             platform::write_u8(this + 0x564, 1);
         }
         if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
-            fn_80a151f0(this);
+            platform::in_frame(crate::platform::rel(0x80A1_51F0u32), || fn_80a151f0(this));
         }
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2B0EC)));
-        fn_80a15490(this);
+        platform::in_frame(crate::platform::rel(0x80A1_5490u32), || fn_80a15490(this));
     }
 
     if call2(
@@ -113,10 +113,10 @@ pub unsafe fn fn_80a14e80(this: usize) {
             platform::write_u8(this + 0x564, 1);
         }
         fn_80a151e0();
-        fn_80a15310(this);
+        platform::in_frame(crate::platform::rel(0x80A1_5310u32), || fn_80a15310(this));
     }
 
-    fn_80a153e0(this);
+    platform::in_frame(crate::platform::rel(0x80A1_53E0u32), || fn_80a153e0(this));
 
     if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
         let volume = fn_80a14de0(this);
@@ -226,14 +226,14 @@ pub unsafe fn fn_80a14700() -> usize {
 pub unsafe fn fn_80a147c0(this: usize) -> u32 {
     // observed: the export prints `FUN_80a149f0()` with no argument because
     // r3 still holds `this`; the Rust call passes it explicitly.
-    fn_80a149f0(this);
+    platform::in_frame(crate::platform::rel(0x80A1_49F0u32), || fn_80a149f0(this));
 
-    if fn_80a14a60(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A1_4A60u32), || fn_80a14a60(this)) == 0 {
         call1(FN_80162510, this as u32);
         return 0;
     }
 
-    fn_80a14940(this);
+    platform::in_frame(crate::platform::rel(0x80A1_4940u32), || fn_80a14940(this));
 
     // observed: these are single data words loaded once and fanned out. The
     // `0xE4` and `0xEC` words are also compared as floats elsewhere.
@@ -321,7 +321,7 @@ pub unsafe fn fn_80a14940(this: usize) {
         FN_800690C0,
         (this + 0x524) as u32,
         0xFFFF_FFFF,
-        DAT_80377C48 as u32,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -409,8 +409,8 @@ pub unsafe fn fn_80a149f0(this: usize) {
 /// words at `0x8042A078` mean is not established.
 pub unsafe fn fn_80a14a60(this: usize) -> u32 {
     let allowed = platform::read_u8(DAT_80429D19) == 0
-        || (platform::read_u32(DAT_8042A07C) & platform::read_u32(DAT_80429D24) == 0
-            && platform::read_u32(DAT_8042A078) & platform::read_u32(DAT_80429D20) == 0);
+        || (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & platform::read_u32(DAT_80429D24) == 0
+            && platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(DAT_80429D20) == 0);
     if !allowed {
         return 0;
     }
@@ -751,11 +751,14 @@ pub unsafe fn fn_80a15310(this: usize) {
 /// medium - the arithmetic and both data words are literal; the identity of
 /// `0x802BE470` is inferred from the absolute-value use.
 pub unsafe fn fn_80a153e0(this: usize) {
-    call2(FN_801C1650, (this + 0xAC) as u32, (this + 0xB8) as u32);
+    // observed: 0x801C1650 returns the squared distance in f1, and
+    // 0x802BE470 (a square root) takes it straight from f1.
+    let squared = call2_ret_f32(FN_801C1650, (this + 0xAC) as u32, (this + 0xB8) as u32);
+    let sqrt = crate::platform::guest_fn!(FN_802BE470, fn(f32) -> f32);
 
+    // observed: `fmuls f2,|root|,[0x80B2B108]` then `fmuls f0,[0x80B2B138],f2`.
     let wobble = (read_f32(crate::platform::rel(DAT_80B2B138))
-        * call0_ret_f32(FN_802BE470).abs()
-        * read_f32(crate::platform::rel(DAT_80B2B108))) as i32 as i16;
+        * (sqrt(squared).abs() * read_f32(crate::platform::rel(DAT_80B2B108)))) as i32 as i16;
     let current = platform::read_u16(this + 0x104);
     if read_f32(this + 0xAC) - read_f32(this + 0xB8) < read_f32(crate::platform::rel(DAT_80B2B0EC)) {
         platform::write_u16(this + 0x104, current.wrapping_add(wobble as u16));

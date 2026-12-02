@@ -50,7 +50,8 @@ pub unsafe fn fn_80713690(probe: usize, start: usize, target: usize) -> f64 {
     if b < c {
         if b < a {
             if a < c {
-                return (a - b) as f64 / (c - b) as f64;
+                // observed: `fdivs`: the quotient is rounded to single.
+                return ((a - b) as f64 / (c - b) as f64) as f32 as f64;
             }
             return one;
         }
@@ -58,7 +59,8 @@ pub unsafe fn fn_80713690(probe: usize, start: usize, target: usize) -> f64 {
     }
     if a < b {
         if c < a {
-            return (a - b) as f64 / (c - b) as f64;
+            // observed: `fdivs`: the quotient is rounded to single.
+            return ((a - b) as f64 / (c - b) as f64) as f32 as f64;
         }
         return one;
     }
@@ -104,7 +106,8 @@ pub unsafe fn fn_807137a0(probe: usize, start: usize, target: usize) -> f64 {
     if b < c {
         if b < a {
             if a < c {
-                return (a - b) as f64 / (c - b) as f64;
+                // observed: `fdivs`: the quotient is rounded to single.
+                return ((a - b) as f64 / (c - b) as f64) as f32 as f64;
             }
             return one;
         }
@@ -112,7 +115,8 @@ pub unsafe fn fn_807137a0(probe: usize, start: usize, target: usize) -> f64 {
     }
     if a < b {
         if c < a {
-            return (a - b) as f64 / (c - b) as f64;
+            // observed: `fdivs`: the quotient is rounded to single.
+            return ((a - b) as f64 / (c - b) as f64) as f32 as f64;
         }
         return one;
     }
@@ -167,7 +171,8 @@ pub unsafe fn fn_80713b00(this: usize) {
     platform::write_u16(this + 0x6D6, new_angle);
 
     let mut crossed = false;
-    if new_angle.wrapping_add(0x4000) <= 0x7FFF {
+    // observed: the first test is on the old `+0x6D4` value (`addi r0,r6,0x4000`).
+    if old_angle.wrapping_add(0x4000) <= 0x7FFF {
         let _ = fn_807137a0(this + 0x6D6, crate::platform::rel(0x8080_6D3E), this + 0x6D4);
         if platform::read_u16(this + 0x6D6).wrapping_add(0x4000) > 0x7FFF {
             crossed = true;
@@ -331,7 +336,7 @@ pub unsafe fn fn_80714290(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    fn_80714290(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x8071_4290u32), || fn_80714290(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Forwards an object destructor through the interface at `param_1 + 0x18`.

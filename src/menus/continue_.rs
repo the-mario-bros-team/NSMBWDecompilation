@@ -318,7 +318,7 @@ pub unsafe fn fn_8060aae0(screen: usize) {
     }
     platform::write_u8(screen + 0x2D6, 0);
     platform::write_u8(screen + 0x2D7, 0);
-    fn_8060a840(screen);
+    crate::platform::in_frame(crate::platform::rel(0x8060_A840u32), || fn_8060a840(screen));
 
     let pane = ptr_at(screen + 0x248);
     let flags = platform::read_u8(pane + 0xBB);
@@ -383,8 +383,8 @@ pub unsafe fn fn_8060abc0(screen: usize) {
 /// medium - the calls are literal; the first call's argument is dropped by the
 /// export and `// inferred:` to be `screen`, which is still in `r3`.
 pub unsafe fn fn_8060ac30(screen: usize) {
-    fn_8060a720(screen);
-    fn_8060a7b0(screen);
+    crate::platform::in_frame(crate::platform::rel(0x8060_A720u32), || fn_8060a720(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8060_A7B0u32), || fn_8060a7b0(screen));
     abi_call3!(0x800C_92F0, screen + 0x70, 0, 0);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7F, 1);
 }
@@ -462,7 +462,7 @@ pub unsafe fn fn_8060ad60(screen: usize) {
             abi_call3!(crate::platform::rel(0x8060_A950), screen, index, digits);
         }
     }
-    fn_8060a720(screen);
+    crate::platform::in_frame(crate::platform::rel(0x8060_A720u32), || fn_8060a720(screen));
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA5, 1);
     abi_call3!(0x800C_92F0, screen + 0x70, 1, 0);
 }
@@ -540,7 +540,7 @@ pub unsafe fn fn_8060af20(screen: usize) {
             let value = platform::read_i32(screen + 0x2C4);
             platform::write_u32(screen + 0x2C4, (value + 1) as u32);
         }
-        fn_8060a7b0(screen);
+        crate::platform::in_frame(crate::platform::rel(0x8060_A7B0u32), || fn_8060a7b0(screen));
         let progress = platform::read_i32(screen + 0x2C8);
         platform::write_u32(screen + 0x2C8, (progress + 1) as u32);
         abi_call3!(0x800C_92F0, screen + 0x70, 2, 0);

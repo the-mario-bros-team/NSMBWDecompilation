@@ -31,7 +31,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the delegated base call and the final vtable are explicit.
 pub unsafe fn fn_806a15f0(actor: usize) -> usize {
-    fn_806992e0(actor);
+    platform::in_frame(crate::platform::rel(0x8069_92E0u32), || fn_806992e0(actor));
     platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_22E0));
     actor
 }
@@ -62,7 +62,7 @@ pub unsafe fn fn_806a15f0(actor: usize) -> usize {
 pub unsafe fn fn_806a15c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xDE8) as usize;
     if actor != 0 {
-        fn_806a15f0(actor);
+        platform::in_frame(crate::platform::rel(0x806A_15F0u32), || fn_806a15f0(actor));
     }
     actor
 }
@@ -221,7 +221,7 @@ pub unsafe fn fn_806a2090(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    fn_806a2090(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x806A_2090u32), || fn_806a2090(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the object's name with `name` after trimming both at the first `:`.

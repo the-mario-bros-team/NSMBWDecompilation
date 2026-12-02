@@ -293,7 +293,7 @@ pub unsafe fn fn_80783400(actor: usize) {
 
     match platform::read_u32(actor + 4) & 0xF {
         0 => {
-            fn_80783540(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8078_3540u32), || fn_80783540(actor));
             platform::write_u32(actor + 0x428, 0);
         }
         1 => {
@@ -685,7 +685,7 @@ pub unsafe fn fn_80783ce0(actor: usize) {
             }
         }
         0x10 => {
-            fn_80783540(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8078_3540u32), || fn_80783540(actor));
             vmethod0(actor + 0x60, 0x68);
         }
         _ => {}
@@ -858,7 +858,7 @@ pub unsafe fn fn_80782f60(this: usize) {
     );
     call_f32_u32(0x8016_80E0, 0.0, (this + 0x2E0) as u32);
 
-    let frame = call_f32_1(0x8016_6F60, (this + 0x3F4) as u32);
+    let frame = crate::platform::guest_fn!(0x8016_6F60, fn(u32, u32) -> f32)((this + 0x3F4) as u32, 0);
     call_f32_u32x2(0x8016_6EF0, frame - 1.0, (this + 0x3F4) as u32, 0);
     call_f32_u32x2(0x8016_6F10, 0.0, (this + 0x3F4) as u32, 0);
 

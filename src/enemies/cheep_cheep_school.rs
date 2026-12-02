@@ -219,14 +219,15 @@ pub unsafe fn fn_80aeab90(actor: usize, point: usize, index: u32) {
 /// quantisation noise in the prologue and epilogue, which is decompiler
 /// artefact only and is omitted.
 pub unsafe fn fn_80aeac20(step: f64, actor: usize, point: usize, count: u32, index: u32) {
-    let mut sample = crate::platform::GuestLocal::new( [
+    let mut sample = crate::platform::GuestLocal::at_frame(8, [
         read_f32(point),
         read_f32(point + 4),
         read_f32(point + 8),
     ]);
     let mut n = 0u32;
     while n < count + 1 {
-        fn_80aeab90(actor, sample.as_mut_ptr() as usize, index);
+        let sample_ptr = sample.as_mut_ptr() as usize;
+        platform::in_frame(crate::platform::rel(0x80AE_AB90u32), || fn_80aeab90(actor, sample_ptr, index));
         let shifted = (sample[0] as f64 - step) as f32;
         let sum = (sample[0] as f64 + step) as f32;
         sample[0] = if platform::read_u32(actor + 0x81C) == 0 {
@@ -266,7 +267,7 @@ pub unsafe fn fn_80aeac20(step: f64, actor: usize, point: usize, count: u32, ind
 /// medium - the parity test and the shift are literal; the paired-single
 /// prologue is decompiler artefact and is omitted.
 pub unsafe fn fn_80aeace0(step: f64, actor: usize, point: usize, count: u32, index: u32) {
-    let mut sample = crate::platform::GuestLocal::new( [
+    let mut sample = crate::platform::GuestLocal::at_frame(8, [
         read_f32(point),
         read_f32(point + 4),
         read_f32(point + 8),
@@ -274,7 +275,8 @@ pub unsafe fn fn_80aeace0(step: f64, actor: usize, point: usize, count: u32, ind
     let mut n = 0u32;
     while n < count + 1 {
         if (n & 1) == 0 {
-            fn_80aeab90(actor, sample.as_mut_ptr() as usize, index);
+            let sample_ptr = sample.as_mut_ptr() as usize;
+            platform::in_frame(crate::platform::rel(0x80AE_AB90u32), || fn_80aeab90(actor, sample_ptr, index));
         }
         let shifted = (sample[0] as f64 - step) as f32;
         let sum = (sample[0] as f64 + step) as f32;
@@ -549,8 +551,12 @@ pub unsafe fn fn_80aeb3d0(actor: usize) -> bool {
 /// # Confidence
 /// high - the guard, the free call and the returned pointer are literal.
 pub unsafe fn fn_80aeb880(actor: usize, free: u32) -> usize {
-    if actor != 0 && (free as i32) > 0 {
-        call1(0x802B_9280, actor as u32);
+    if actor != 0 {
+        // observed: `li r4,0` / `bl 0x8015F800` runs for every non-null actor.
+        call2(0x8015_F800, actor as u32, 0);
+        if (free as i32) > 0 {
+            call1(0x802B_9280, actor as u32);
+        }
     }
     actor
 }
@@ -712,13 +718,13 @@ pub unsafe fn fn_80aeaed0(actor: usize) {
         };
         point[1] = read_f32(actor + 0xB0) + spread;
 
-        fn_80aeace0(
+        platform::in_frame(crate::platform::rel(0x80AE_ACE0u32), || fn_80aeace0(
             read_f32(crate::platform::rel(W152_F32_80B311A4)) as f64,
             actor,
             point.as_ptr() as usize,
             id as u32,
             index,
-        );
+        ));
         table += 1;
         index += 1;
     }

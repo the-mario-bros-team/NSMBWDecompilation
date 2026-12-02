@@ -218,7 +218,7 @@ pub unsafe fn fn_807a5830(actor: usize, position: usize) {
     let spawn_word = platform::read_u32(spawn_record);
 
     if spawn_word >> 28 == 2 {
-        let mut local_position = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut local_position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
         local_position[0] = platform::read_u32(position);
         local_position[1] = (platform::read_f32(position + 4)
             - platform::read_f32(crate::platform::rel(0x807D_0550)))
@@ -432,7 +432,7 @@ pub unsafe fn fn_807a58e0(this: usize) {
         return;
     }
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     let angle = platform::read_f32(this + 0x3F0);
     let scene = platform::read_u32(0x8042_9E00) as usize;
     position[0] = 8.0
@@ -448,7 +448,8 @@ pub unsafe fn fn_807a58e0(this: usize) {
 
     let mut index = 0i32;
     while index < count {
-        fn_807a5830(this, position.as_mut_ptr() as usize);
+        let position_ptr = position.as_mut_ptr() as usize;
+        platform::in_frame(crate::platform::rel(0x807A_5830u32), || fn_807a5830(this, position_ptr));
         position[0] += platform::read_f32(crate::platform::rel(0x807D_0540));
         let cursor = platform::read_u32(this + 0x3E8);
         platform::write_u32(this + 0x3E8, cursor + 4);

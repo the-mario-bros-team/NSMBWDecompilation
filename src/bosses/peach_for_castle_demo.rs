@@ -278,7 +278,7 @@ pub unsafe fn fn_80722900() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5D0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of the local constructor.
-        fn_80722970(actor);
+        platform::in_frame(crate::platform::rel(0x8072_2970u32), || fn_80722970(actor));
     }
     actor
 }
@@ -468,7 +468,7 @@ pub unsafe fn fn_80723a30(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_80723a30(object)
+    platform::in_frame(crate::platform::rel(0x8072_3A30u32), || fn_80723a30(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

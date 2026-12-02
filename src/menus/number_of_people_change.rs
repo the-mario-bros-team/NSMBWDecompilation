@@ -710,7 +710,7 @@ pub unsafe fn fn_80633570(screen: usize) {
 /// medium - both branches and the `0x900` mask are literal; the mask's button
 /// meaning is not exported.
 pub unsafe fn fn_806336a0() -> u32 {
-    if platform::read_i32(0x8042_8732) == 3 {
+    if platform::read_u16(0x8042_8732) as i32 == 3 {
         if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900) != 0 {
             return 1;
         }
@@ -769,7 +769,7 @@ pub unsafe fn fn_80633730(screen: usize) {
             platform::write_u32(screen + 0x6A0, platform::read_u32(screen + 0x6A0) + 1);
         }
     }
-    fn_80633350(screen);
+    crate::platform::in_frame(crate::platform::rel(0x8063_3350u32), || fn_80633350(screen));
 
     let lift = platform::read_f32(crate::platform::rel(0x807C_7CF0));
     let word = platform::read_u32(crate::platform::rel(0x807C_7CAC));
@@ -817,7 +817,7 @@ pub unsafe fn fn_80633730(screen: usize) {
     }
     platform::write_u32(screen + 0x6D0, 0);
 
-    if platform::read_i32(0x8042_8732) == 3 {
+    if platform::read_u16(0x8042_8732) as i32 == 3 {
         for offset in [0x61Cusize, 0x620, 0x624, 0x604, 0x608] {
             let pane = platform::read_u32(screen + offset) as usize;
             let flags = platform::read_u8(pane + 0xBB);
@@ -906,7 +906,7 @@ pub unsafe fn fn_80633b20(screen: usize) {
         vmethod0(animation, 0xAC);
         record += 4;
     }
-    if platform::read_i32(0x8042_8732) == 3 {
+    if platform::read_u16(0x8042_8732) as i32 == 3 {
         platform::write_u8(ptr_at(screen + 0x64C) + 0x26A, 1);
     }
 }
@@ -971,7 +971,7 @@ pub unsafe fn fn_80633c50(screen: usize) {
 /// medium - every branch and state id is literal; the player query chain is
 /// reconstructed through [`player_actor`] and the GQR body stays an address.
 pub unsafe fn fn_80633d00(screen: usize) {
-    if platform::read_i32(0x8042_8732) == 3 {
+    if platform::read_u16(0x8042_8732) as i32 == 3 {
         for slot in 0..4 {
             let actor = player_actor(slot);
             if vmethod1(actor, 0x10, 0x8037_1870) == 0
@@ -988,7 +988,7 @@ pub unsafe fn fn_80633d00(screen: usize) {
     }
     if platform::read_i32(screen + 0x6A0) < platform::read_i32(screen + 0x6C4) {
         vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6688));
-    } else if platform::read_i32(0x8042_8732) == 3 {
+    } else if platform::read_u16(0x8042_8732) as i32 == 3 {
         // unknown: 0x806333D0 is the paired-single pane placement body; only
         // its address and single receiver argument are claimed here.
         abi_call1!(crate::platform::rel(0x8063_33D0), screen);
@@ -1037,8 +1037,8 @@ pub unsafe fn fn_80633e90(screen: usize) {
             }
         }
     }
-    if fn_806336a0() == 0 {
-        if platform::read_i32(0x8042_8732) != 3 {
+    if crate::platform::in_frame(crate::platform::rel(0x8063_36A0u32), || fn_806336a0()) == 0 {
+        if platform::read_u16(0x8042_8732) as i32 != 3 {
             let mut left = count - 1;
             let mut record = screen;
             if count > 1 {
@@ -1063,12 +1063,12 @@ pub unsafe fn fn_80633e90(screen: usize) {
             vmethod1(screen + 0x59C, 0x18, crate::platform::rel(0x8082_6708));
         }
     } else {
-        if platform::read_i32(0x8042_8732) == 3 {
+        if platform::read_u16(0x8042_8732) as i32 == 3 {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
         } else {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
         }
-        if platform::read_i32(0x8042_8732) == 3 {
+        if platform::read_u16(0x8042_8732) as i32 == 3 {
             platform::write_u32(screen + 0x6C8, 0);
         } else {
             platform::write_u32(screen + 0x6C8, 1);
@@ -1123,8 +1123,8 @@ pub unsafe fn fn_80634090(screen: usize) {
             }
         }
     }
-    if fn_806336a0() != 0 {
-        if platform::read_i32(0x8042_8732) == 3 {
+    if crate::platform::in_frame(crate::platform::rel(0x8063_36A0u32), || fn_806336a0()) != 0 {
+        if platform::read_u16(0x8042_8732) as i32 == 3 {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
         } else {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
@@ -1318,7 +1318,7 @@ pub unsafe fn fn_806344e0(screen: usize) {
     let current = platform::read_i32(screen + 0x6C8);
     let mut next = current;
     let pad = platform::read_u32(
-        0x8042_9F50 + platform::read_i32(0x8042_A464) as usize * 4 + 4,
+        platform::read_u32(0x8042_9F50) as usize + platform::read_i32(0x8042_A464) as usize * 4 + 4,
     ) as usize;
     if current == 0 {
         if platform::read_u32(pad + 0x1C) & 8 != 0 {
@@ -1402,7 +1402,7 @@ pub unsafe fn fn_806346b0(screen: usize) {
 /// high - the three mode branches and all six clip ids are literal.
 pub unsafe fn fn_80634720(screen: usize) {
     platform::write_u8(screen + 0x680, 0);
-    if platform::read_i32(0x8042_8732) == 3 {
+    if platform::read_u16(0x8042_8732) as i32 == 3 {
         if platform::read_u8(screen + 0x688) == 0 {
             abi_call3!(0x800C_92F0, screen + 0x404, 0x11, 0);
         }
@@ -1465,7 +1465,7 @@ pub unsafe fn fn_80634800(screen: usize) {
     let mut record = screen;
     for slot in 0..4 {
         if platform::read_i32(screen + 0x6C8) == 1
-            && platform::read_i32(0x8042_8732) == 10
+            && platform::read_u16(0x8042_8732) as i32 == 10
         {
             let value = platform::read_i32(permutation + slot * 4);
             platform::write_i32(record + 0x6E0, value);

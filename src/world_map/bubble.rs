@@ -182,11 +182,11 @@ pub unsafe fn fn_8075cd20(slot: usize, free_flag: i32) -> usize {
 /// medium - the allocation, the record fields and the loop are literal;
 /// `FUN_8075D5C0` is a GQR-damaged export and is called by address only.
 pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
-    fn_8075d300(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_D300u32), || fn_8075d300(actor));
     platform::write_u32(actor + 0x3A0, platform::read_u32(actor + 0xAC));
     platform::write_u32(actor + 0x3A4, platform::read_u32(actor + 0xB0));
     platform::write_u32(actor + 0x3A8, platform::read_u32(actor + 0xB4));
-    fn_8075cff0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_CFF0u32), || fn_8075cff0(actor));
     platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
     platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
     platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
@@ -264,7 +264,7 @@ pub unsafe fn fn_8075cff0(actor: usize) {
                 platform::write_f32(actor + 0xAC, x + side);
             }
         }
-        fn_8075da30(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8075_DA30u32), || fn_8075da30(actor));
     }
 }
 
@@ -334,7 +334,7 @@ pub unsafe fn fn_8075d300(actor: usize) {
         );
         abi_call1!(0x800F_2A30, surface);
         if platform::read_u32(crate::platform::rel(0x8081_49C8) + index * 4) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( abi_call1!(0x8023_A270, archive.as_mut_ptr() as u32));
+            let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(0x8081_49C8) + index * 4)));
             let mut pair = crate::platform::GuestLocal::new( [*pane, *clip]);
             abi_call6!(
                 0x8016_7420,
@@ -362,7 +362,7 @@ pub unsafe fn fn_8075d300(actor: usize) {
             vmethod1(surface, 0x18, animation as u32);
         }
         if platform::read_u32(crate::platform::rel(0x8081_49D4) + index * 4) != 0 {
-            let mut second = crate::platform::GuestLocal::new( abi_call1!(0x8023_A0B0, archive.as_mut_ptr() as u32));
+            let mut second = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, archive.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(0x8081_49D4) + index * 4)));
             let mut pair = crate::platform::GuestLocal::new( [*pane, *second]);
             abi_call5!(
                 0x8016_50D0,
@@ -629,7 +629,7 @@ pub unsafe fn fn_8075dd60(actor: usize) {
         // observed: the C stores `countLeadingZeros(byte) >> 5`, which is 1 for
         // a zero byte and 0 otherwise.
         platform::write_u8(actor + 0x3AD, if attached == 0 { 1 } else { 0 });
-        fn_8075dc40(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8075_DC40u32), || fn_8075dc40(actor));
     }
     let rise = platform::read_f32(crate::platform::rel(0x8081_4798));
     if platform::read_f32(crate::platform::rel(0x807C_EC4C)) <= platform::read_f32(actor + 0xEC) {
@@ -674,12 +674,12 @@ pub unsafe fn fn_8075dd60(actor: usize) {
         }
     }
     if platform::read_i32(actor + 0x39C) < 1 {
-        fn_8075e430(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8075_E430u32), || fn_8075e430(actor));
         platform::write_i32(actor + 0x39C, platform::read_i32(crate::platform::rel(0x8081_47BE)));
     } else {
         platform::write_i32(actor + 0x39C, platform::read_i32(actor + 0x39C) - 1);
     }
-    fn_8075e010(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_E010u32), || fn_8075e010(actor));
 }
 
 /// Enters the bubble actor's "popped" state and emits both pop effects.
@@ -812,7 +812,7 @@ pub unsafe fn fn_8075e010(actor: usize) {
         return;
     }
     let mut inside = false;
-    if fn_8075e170(actor, crate::platform::rel(0x8083_2618)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8075_E170u32), || fn_8075e170(actor, crate::platform::rel(0x8083_2618))) != 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
         if platform::read_u8(player + 0x18C) != 0
             && platform::read_f32(crate::platform::rel(0x807C_EC50)) + platform::read_f32(player + 0xB0)
@@ -851,7 +851,7 @@ pub unsafe fn fn_8075e010(actor: usize) {
         );
     } else {
         abi_call2!(0x8010_1230, platform::read_u32(0x8042_A1A0), 1);
-        fn_8075def0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8075_DEF0u32), || fn_8075def0(actor));
     }
 }
 

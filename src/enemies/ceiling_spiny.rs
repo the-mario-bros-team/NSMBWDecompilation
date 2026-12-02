@@ -156,7 +156,7 @@ pub unsafe fn fn_80af93c0(this: usize) {
             switch_state(this, crate::platform::rel(EN88_WORD_80B77CF0));
         }
     } else {
-        fn_80af8cd0(this, probe);
+        platform::in_frame(crate::platform::rel(0x80AF_8CD0u32), || fn_80af8cd0(this, probe));
     }
 }
 
@@ -418,8 +418,10 @@ pub unsafe fn fn_80af8cd0(this: usize, target: usize) {
 /// high - the phase test, every record value and the `0x3C` lifetime are
 /// literal.
 pub unsafe fn fn_80af9170(this: usize) -> u32 {
-    if platform::read_u32(this + 0x77C) < 3 {
-        return call0_ret_u32(EN88_FN_8003E6E0);
+    // observed: `cmpwi r0,3` (signed); r3 is still `this` at the `bl`, and
+    // `0x8003E6E0` reads it.
+    if platform::read_i32(this + 0x77C) < 3 {
+        return call1(EN88_FN_8003E6E0, this as u32);
     }
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[0] = 0;
@@ -572,7 +574,7 @@ pub unsafe fn fn_80af9cf0(this: usize) -> usize {
         }
         current = node;
     }
-    fn_80af9cf0(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80AF_9CF0u32), || fn_80af9cf0(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Second `:`-suffix name predicate, identical in shape to

@@ -337,7 +337,7 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
     }
 }
 
-/// Returns the negated 16-bit truncation of `x * (x - 176.0f)` for `x = +0xE8`.
+/// Returns the negated 16-bit truncation of `x * 2304.0f` for `x = +0xE8`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80673600` at `0x80673600` (76 bytes)
@@ -348,7 +348,7 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
 /// * `this` - object whose float field `+0xE8` is the multiplier.
 ///
 /// # Returns
-/// `(i16)(-(i32)(x * (x - 176.0f)))`, sign-extended to `i32` by `extsh`.
+/// `(i16)(-(i32)(x * 2304.0f))`, sign-extended to `i32` by `extsh`.
 ///
 /// # Side effects
 /// None; the function writes only its frame.
@@ -357,20 +357,18 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
 /// `this + 0xE8` must be readable.
 ///
 /// # Confidence
-/// medium - the raw words build a stack scratch double whose *high* word is the
-/// `lfs f0,0xE8(r3)` bit pattern, so the following `lfd f1,8(r1)` +
-/// `fsubs f1,f1,f2` sees `x` and `176.0f`. `176.0f` is the single-precision
-/// reading of the high word of the double at `0x807C_91C8`
-/// (`0x43300000_80000000`), which is what `fsubs` consumes; the `li 2304` /
-/// `xoris` low word (`0x00008900`) and the dead `lis r0,0x4330` never reach the
-/// arithmetic. `fmuls f0,f0,f1`, `fctiwz`, the `lwz` low word, `neg r0,r0` and
-/// `extsh r3,r0` (RS=0/RA=3 in the X-form word `0x7C030734`) give the negation
-/// and the 16-bit truncation. Ghidra's `4503601774856448.0` is its own
-/// double-typed rendering of the same two constants, not an operand.
+/// high - the scratch double at `r1+8` is `0x43300000_80000900` (the GPR r0 from
+/// `lis r0,0x4330`, and `li 2304` / `xoris`), so `lfd` / `fsubs` against the
+/// double `2^52 + 2^31` at `0x807C_91C8` is the signed int-to-float idiom for
+/// 2304. `fmuls f0,f0,f1`, `fctiwz`, the `lwz` low word, `neg r0,r0` and
+/// `extsh r3,r0` give the negation and the 16-bit truncation.
 pub unsafe fn fn_80673600(this: usize) -> i32 {
     let value = platform::read_f32(this + 0xE8);
-    // observed: `lfs`/`lfd`/`fsubs`/`fmuls`/`fctiwz`/`neg`/`extsh`.
-    let product = value * (value - platform::read_f32(crate::platform::rel(0x807C_91C8))); // 176.0
+    // observed: `stw r0,8(r1)` stores the GPR r0 = 0x4330_0000 (`lis r0,0x4330`;
+    // the `lfs` before it loads f0), and `li r4,2304` / `xoris` the low word, so
+    // `lfd` / `fsubs` against the double 2^52 + 2^31 at 0x807C_91C8 is 2304.0.
+    // Then `fmuls`/`fctiwz`/`neg`/`extsh`.
+    let product = value * 2304.0f32;
     (product as i32).wrapping_neg() as i16 as i32
 }
 
@@ -444,7 +442,7 @@ pub unsafe fn fn_80673ba0(node: usize) -> usize {
         }
         current = child;
     }
-    fn_80673ba0(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x8067_3BA0u32), || fn_80673ba0(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Forwards both register arguments to the interface embedded at

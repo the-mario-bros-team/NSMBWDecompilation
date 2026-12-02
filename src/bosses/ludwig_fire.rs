@@ -140,7 +140,7 @@ pub unsafe fn fn_806ef4a0(this: usize) -> usize {
             return current;
         }
         if descents == 4 {
-            return fn_806ef4a0(platform::read_u32(current + 0x30) as usize);
+            return platform::in_frame(crate::platform::rel(0x806E_F4A0u32), || fn_806ef4a0(platform::read_u32(current + 0x30) as usize));
         }
         current = platform::read_u32(current + 0x30) as usize;
         descents += 1;
@@ -286,7 +286,7 @@ pub unsafe fn fn_806eeca0(this: usize) -> u32 {
     // folds to an arithmetic `>> 1`.
     let half = span >> 1;
 
-    let object = abi_call6!(0x8006_4680, 0x116, this + 0x28, 0, 0, 0, 0) as usize;
+    let object = abi_call6!(0x8006_4680, 0x116, platform::read_u32(this + 0x28), 0, 0, 0, 0) as usize;
     platform::write_u32(object + 0x394, count as u32);
     platform::write_f32(object + 0xAC, platform::read_f32(this));
     platform::write_f32(object + 0xB0, platform::read_f32(this + 4));
@@ -296,7 +296,7 @@ pub unsafe fn fn_806eeca0(this: usize) -> u32 {
     let mut index = 0i32;
     // observed: the bound is re-read from `+0x394` each iteration.
     while index < platform::read_i32(object + 0x394) {
-        let child = abi_call6!(0x8006_4680, 0x115, this + 0x28, 0x400, this, 0, 0) as usize;
+        let child = abi_call6!(0x8006_4680, 0x115, platform::read_u32(this + 0x28), 0x400, this, 0, 0) as usize;
         // observed: `[u8; 0x20]` written with the big-endian helpers so the
         // reader `0x806ee8f0` sees the same byte order on any host.
         let mut record = crate::platform::GuestLocal::new( [0u8; 0x20]);

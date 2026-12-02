@@ -679,10 +679,10 @@ pub unsafe fn fn_80792570(this: usize) -> u32 {
             target.as_ptr() as u32,
             0xFFFF_FFFF,
         );
-        // 0x801C1650 leaves the squared distance in f1; the sqrt must follow
-        // immediately.
-        abi_call2!(0x801C_1650, target.as_ptr() as u32, this + 0xAC);
-        if call_f32_0(0x802B_E470) < 150.0 {
+        // 0x801C1650 leaves the squared distance in f1, and 0x802BE470 (a
+        // square root) takes it straight from f1.
+        let squared = call_u32x2_f32(0x801C_1650, target.as_ptr() as u32, (this + 0xAC) as u32);
+        if f32_of_f32(0x802B_E470, squared) < 150.0 {
             abi_call1!(0x800F_6CB0, this);
             platform::write_u32(this + 0x6CC, 5);
         }

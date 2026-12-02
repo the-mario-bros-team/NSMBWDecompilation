@@ -119,8 +119,9 @@ pub unsafe fn fn_806d89d0(actor: usize) {
 /// literal; the return value of `0x806D86E0` is inferred to be a platform-load
 /// flag from the call site only.
 pub unsafe fn fn_806d8a40(actor: usize) {
-    let input_a = platform::read_u32(0x8042_A078 + 4);
-    let input_b = platform::read_u32(0x8042_A078);
+    let masks = platform::read_u32(0x8042_A078) as usize;
+    let input_a = platform::read_u32(masks + 4);
+    let input_b = platform::read_u32(masks);
     if platform::read_u32(actor + 0x588) != 0
         && (input_a & platform::read_u32(actor + 0x35C)) == 0
         && (input_b & platform::read_u32(actor + 0x358)) == 0
@@ -222,13 +223,13 @@ pub unsafe fn fn_806d8b90(this: usize) {
         }
     }
 
-    fn_806d8860(this);
+    crate::platform::in_frame(crate::platform::rel(0x806D_8860u32), || fn_806d8860(this));
 
     if crate::game::layouts::DaLiftRideMove::at(this as usize).unk_588() != 0 {
         // observed: 0x8042A078 holds two mask words tested against
         // `+0x358`/`+0x35C`.
         let masks = platform::read_u32(0x8042_A078) as usize;
-        if (platform::read_u32(0x8042_A078) & platform::read_u32(this + 0x358)) == 0
+        if (platform::read_u32(masks) & platform::read_u32(this + 0x358)) == 0
             && (platform::read_u32(masks + 4) & platform::read_u32(this + 0x35C)) == 0
         {
             // unknown: 0x800DAED0 unlinks the intrusive-list node at `+0x508`.

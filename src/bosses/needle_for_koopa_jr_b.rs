@@ -654,7 +654,7 @@ pub unsafe fn fn_80700df0(owner: usize) -> usize {
         }
         node = ptr_at(node + 0x30);
     }
-    fn_80700df0(node)
+    platform::in_frame(crate::platform::rel(0x8070_0DF0u32), || fn_80700df0(node))
 }
 
 /// Compares the part after `:` of an object's name with a wanted suffix.

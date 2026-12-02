@@ -126,7 +126,7 @@ pub unsafe fn fn_8007e1d0(this: usize, flag: i32) -> usize {
             let entry = base + index * 0xc;
             if read_u16(entry) != 0xffff {
                 if read_u32(entry + 8) != 0 {
-                    fn_8007eb70(entry);
+                    crate::platform::in_frame(0x8007_EB70, || fn_8007eb70(entry));
                 }
                 fn_8007ea30(entry);
             }
@@ -242,7 +242,7 @@ pub unsafe fn fn_8007e3d0(this: usize) {
         0x20,
         0,
     );
-    fn_8007e430(this);
+    crate::platform::in_frame(0x8007_E430, || fn_8007e430(this));
     platform::call1(STAGE_TEX_FINISH, (this + 4) as u32);
 }
 
@@ -684,13 +684,14 @@ pub unsafe fn fn_8007e860(param_1: u32, report: u32) -> u32 {
         W91_CALL_802DCC4C,
         (-read_f32(scene + 0x8fe6c) * pitch) as f64,
     );
-    let mut width = (read_f32(scene + 0x8fe68) - read_f32(scene + 0x8fe64)) as u32;
+    // `fctiwz` + `lwz`: signed 32-bit conversions.
+    let mut width = (read_f32(scene + 0x8fe68) - read_f32(scene + 0x8fe64)) as i32 as u32;
     if width & 0xf == 0 {
         width = (width >> 4) & 0xfff;
     } else {
         width = ((width >> 4) & 0xfff) + 1;
     }
-    let mut height = (read_f32(scene + 0x8fe6c) - read_f32(scene + 0x8fe70)) as u32;
+    let mut height = (read_f32(scene + 0x8fe6c) - read_f32(scene + 0x8fe70)) as i32 as u32;
     if height & 0xf == 0 {
         height = (height >> 4) & 0xfff;
     } else {

@@ -50,7 +50,7 @@ pub unsafe fn fn_800bbd30(this: usize) {
         W88_INSTANCE_OPEN,
         (this + 8) as u32,
         0xffff_ffff,
-        W88_DAT_80377C48 as u32,
+        platform::read_u32(W88_DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -147,7 +147,8 @@ pub unsafe fn fn_800bbf00() {}
 pub unsafe fn fn_800bbe10(this: usize) {
     let mut radius = read_f32(W104_F_696C);
     let angle = read_u16(this + 0x11c) as i16;
-    let radians = (read_f32(W104_F_6968) * angle as f32) as f64;
+    // `sth r31` then `psq_l ..,1,3`: the angle is widened unsigned.
+    let radians = (read_f32(W104_F_6968) * angle as u16 as f32) as f64;
     let cosine = call1_f64(W100_TRIG_COS, radians);
     let sine = call1_f64(W104_TRIG_SIN, radians);
     let one = read_f32(W104_F_6970);

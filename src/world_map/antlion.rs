@@ -267,7 +267,7 @@ pub unsafe fn fn_8075b040(this: usize) {
 /// `+0x60`/`+0xC8` dispatch are literal; the vtable lives at `+0x60`, so
 /// [`actor_method0`] is the right helper.
 pub unsafe fn fn_8075aef0(this: usize) -> u32 {
-    fn_8075b040(this);
+    crate::platform::in_frame(crate::platform::rel(0x8075_B040u32), || fn_8075b040(this));
     platform::write_f32(this + 0x128, platform::read_f32(this + 0xAC));
     platform::write_f32(this + 0x12C, platform::read_f32(this + 0xB0));
     platform::write_f32(this + 0x130, platform::read_f32(this + 0xB4));

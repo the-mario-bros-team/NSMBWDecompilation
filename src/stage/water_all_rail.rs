@@ -31,10 +31,10 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the three local calls and the event address are literal.
 pub unsafe fn fn_80754740(actor: usize) {
-    let owner = fn_80754670();
+    let owner = crate::platform::in_frame(crate::platform::rel(0x8075_4670u32), || fn_80754670());
     if owner != 0 {
         fn_807546b0(actor, owner);
-        fn_807546c0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || fn_807546c0(actor));
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2090));
     }
 }
@@ -64,7 +64,7 @@ pub unsafe fn fn_80754740(actor: usize) {
 /// medium - the sequence is literal; `0x80754620` is a paired-single body that
 /// is only called here by address, so its internals are not reconstructed.
 pub unsafe fn fn_807547d0(actor: usize) {
-    if !fn_807546c0(actor) {
+    if !crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || fn_807546c0(actor)) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_20D0));
     }
     // unknown: 0x80754620 is the GQR-damaged height-delta body.
@@ -647,12 +647,14 @@ pub unsafe fn fn_80754430(this: usize) {
     platform::write_f32(this + 0x1A4A8, platform::read_f32(this + 0x1A4A8) - bias);
     point[2] = platform::read_f32(crate::platform::rel(0x807C_E8B4)); // observed: 6000.0
 
-    abi_call4!(
-        0x800E_AA00,
-        this + 0x3D0,
-        point.as_ptr(),
+    // observed: f1/f2 = the `+0x1A4A4`/`+0x1A4A8` values just stored.
+    crate::platform::guest_fn!(0x800E_AA00usize, fn(u32, u32, u32, u32, f32, f32) -> u32)(
+        (this + 0x3D0) as u32,
+        point.as_ptr() as u32,
         0x5A,
-        platform::read_u8(this + 0x1A4B1)
+        platform::read_u8(this + 0x1A4B1) as u32,
+        platform::read_f32(this + 0x1A4A4),
+        platform::read_f32(this + 0x1A4A8),
     );
     call_f32_u32x4(
         0x800E_BBE0,

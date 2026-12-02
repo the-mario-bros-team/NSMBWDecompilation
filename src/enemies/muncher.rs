@@ -39,7 +39,8 @@ use crate::game::enemies::*;
 /// rather than "fixed".
 pub unsafe fn fn_80a1bbd0(actor: usize) {
     let mut classification = 0u32;
-    let mut node = call0_ret_u32(FN_801625B0) as usize;
+    // observed: `r3` (this) passes straight through to 0x801625B0.
+    let mut node = call1(FN_801625B0, actor as u32) as usize;
     while node != 0 {
         let flag = platform::read_u32(node + 0x554);
         let sign = ((flag.wrapping_neg() | flag) as i32) >> 31;
@@ -70,8 +71,8 @@ pub unsafe fn fn_80a1bbd0(actor: usize) {
             ((-read_f32(actor + 0x5EC)) as i32 as u32) & 0xFFFF,
             crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         );
-        fn_80a1bb30(actor);
-        fn_80a1b910(actor);
+        platform::in_frame(crate::platform::rel(0x80A1_BB30u32), || fn_80a1bb30(actor));
+        platform::in_frame(crate::platform::rel(0x80A1_B910u32), || fn_80a1b910(actor));
 
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let switch = platform::read_u32(vtable + 0xD4) as usize;

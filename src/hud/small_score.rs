@@ -359,7 +359,7 @@ pub unsafe fn fn_80015160(this: usize) {
         let descriptor = DAT_802EDDA0.wrapping_add(state as usize * 12);
         interface_call_desc(Descriptor::new(descriptor), p32(this));
 
-        crate::game::actor::fn_80015c10(this);
+        crate::platform::in_frame(0x8001_5C10, || crate::game::actor::fn_80015c10(this));
 
         let close = vtable_method(this, 0x0C, 0x10);
         platform::call1(close, p32(this + 4));

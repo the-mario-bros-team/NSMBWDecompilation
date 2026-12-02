@@ -575,7 +575,7 @@ pub unsafe fn fn_800b8c30(this: usize) {
 /// medium - the branch table and every store are literal; `FUN_800b8620` is
 /// printed without arguments, so the record is restored as its receiver.
 pub unsafe fn fn_800b8550(this: usize) {
-    let state = fn_800b8620(this);
+    let state = platform::in_frame(0x800B_8620u32, || fn_800b8620(this));
     let mirror = read_u32(this + 0x20);
     write_u32(this + 0x10, state as u32);
     write_u32(this + 0x1c, mirror);
@@ -711,7 +711,7 @@ pub unsafe fn fn_800b8850(record: usize) {
     while index < 0xc {
         let slot = record + index * 4;
         if read_u32(slot + 0x34) != 0 {
-            let handle = call0_ret(0x8016_2D00);
+            let handle = platform::call1(0x8016_2D00, read_u32(slot + 0x34));
             if handle != 0 {
                 // observed: `r3` still holds the `0x80162D00` result.
                 platform::call1(0x8016_2510, handle);
@@ -765,11 +765,11 @@ pub unsafe fn fn_800b8ee0(this: usize) -> u32 {
             write_u32(this + 4, read_i32(this + 4).wrapping_sub(1) as u32);
         }
         if read_i32(this + 4) < 1 {
-            fn_800b8c30(this);
+            platform::in_frame(0x800B_8C30u32, || fn_800b8c30(this));
             write_u32(this + 0x14, 2);
             result = 1;
         } else if fn_800b89b0(this) != 0 {
-            fn_800b8ab0(this);
+            platform::in_frame(0x800B_8AB0u32, || fn_800b8ab0(this));
         }
     } else if read_i32(this + 0x14) == 2 {
         write_u32(this + 0x14, 3);
@@ -837,13 +837,16 @@ pub unsafe fn fn_800b8700(handles: usize, items: usize, count: i32) -> u32 {
         if kind == 5 || kind == 4 || read_i32(handles + 0x1c) == 5 {
             packed |= 0x100;
         }
-        // observed: the fourth argument is `&local_4c`, i.e. item words 1..=3.
+        // observed: the fourth argument is `&local_4c`, a copy of item words
+        // 1..=3 at `r1 + 0x14` (`addi r6,r1,20`), not the item itself:
+        // 0x80064680 keeps that address in `0x80429D98`.
+        let position = crate::platform::GuestLocal::at_frame(0x14, [words[1], words[2], words[3]]);
         let handle = call6(
             W100_ITEM_CREATE,
             0x19b,
             read_u32(handles + 0x64),
             packed,
-            (item + 4) as u32,
+            position.as_ptr() as u32,
             0,
             0,
         ) as usize;

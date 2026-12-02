@@ -55,21 +55,28 @@ pub unsafe fn fn_80a58a30(actor: usize) {
 
     if (crate::game::layouts::DEn::at(actor as usize).death_unk_428() as i32) >= 0 {
         let kind = crate::game::layouts::DEn::at(actor as usize).death_killer_slot();
+        // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set for
+        // both callees; `0x800E20A0` reads both, `0x800E23C0` passes r5 on.
+        let killer = crate::game::layouts::DEn::at(actor as usize).death_unk_428();
         if kind < 4 {
-            call4_f64x2(
+            call6_f64x2(
                 FN_800E20A0,
                 read_f32(DAT_8042CC88) as f64,
                 read_f32(DAT_8042CC8C) as f64,
                 platform::read_u32(DAT_8042A050),
                 actor as u32,
+                killer,
+                kind as i8 as i32 as u32,
             );
         } else if kind == 0x32 {
-            call4_f64x2(
+            call6_f64x2(
                 FN_800E23C0,
                 zero as f64,
                 read_f32(crate::platform::rel(W127_DAT_80B2D004)) as f64,
                 platform::read_u32(DAT_8042A050),
                 actor as u32,
+                killer,
+                kind as i8 as i32 as u32,
             );
         }
     }
@@ -312,7 +319,7 @@ pub unsafe fn fn_80a590c0(actor: usize) {
 /// # Confidence
 /// high - the call and the constant store are literal.
 pub unsafe fn fn_80a59190(actor: usize) {
-    fn_80a58800(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_8800u32), || fn_80a58800(actor));
     crate::game::layouts::DEn::at(actor as usize).set_timer_0(0x1E);
 }
 
@@ -546,7 +553,7 @@ pub unsafe fn fn_80a594f0(actor: usize) {
 
     if call1(FN_80169020, (actor + 0x5A0) as u32) != 0 {
         if platform::read_i32(actor + 0x1154) < 1 {
-            fn_80a58960(actor);
+            platform::in_frame(crate::platform::rel(0x80A5_8960u32), || fn_80a58960(actor));
             let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
@@ -629,7 +636,7 @@ pub unsafe fn fn_80a59680(actor: usize) {
     platform::write_u32(actor + 0x798, crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits());
     call1(FN_80072BC0, (actor + 0x1EC) as u32);
     if (crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & 0x20_0000) != 0 {
-        platform::write_u32(actor + 0x794, fn_80a585d0(actor) as u32);
+        platform::write_u32(actor + 0x794, platform::in_frame(crate::platform::rel(0x80A5_85D0u32), || fn_80a585d0(actor)) as u32);
     }
 
     let speed = platform::read_u32(crate::platform::rel(W127_DAT_80B2D030) + facing * 4);
@@ -805,7 +812,7 @@ pub unsafe fn fn_80a59940(actor: usize) {
 /// high - the three clip-time calls, the double constants and the stores are
 /// literal.
 pub unsafe fn fn_80a599e0(actor: usize) {
-    fn_80a59680(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_9680u32), || fn_80a59680(actor));
 
     w91_call_f64_1(
         FN_801680E0,
@@ -937,7 +944,7 @@ pub unsafe fn fn_80a59ae0(actor: usize) {
 /// # Confidence
 /// high - the double constant, the two divisions and the stores are literal.
 pub unsafe fn fn_80a59c60(actor: usize) {
-    fn_80a59680(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_9680u32), || fn_80a59680(actor));
     crate::game::layouts::DEn::at(actor as usize).set_timer_0(0x2D);
 
     let divisor = (4503601774854189.0f64 - read_f64(crate::platform::rel(W127_DAT_80B2CFC0))) as f32;
@@ -1483,7 +1490,7 @@ pub unsafe fn fn_80a5afe0(node: usize) -> usize {
     if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
         return current;
     }
-    fn_80a5afe0(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A5_AFE0u32), || fn_80a5afe0(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Allocates and constructs the `0x14E0`-byte `daEnFireSnake_c` actor.
@@ -1739,7 +1746,7 @@ pub unsafe fn fn_80a574c0(element: usize, mode: i32) -> usize {
 pub unsafe fn fn_80a575c0(element: usize, holder: usize) {
     let resource = call3(
         FN_800DF180,
-        (W106_DAT_8042A038 + 4) as u32,
+        (platform::read_u32(W106_DAT_8042A038) as usize + 4) as u32,
         crate::platform::rel(W106_STR_FIRE_SNAKE) as u32,
         (crate::platform::rel(W106_STR_FIRE_SNAKE_BRRES) + 2) as u32,
     );
@@ -2011,7 +2018,7 @@ pub unsafe fn fn_80a578b0(element: usize) {
 /// medium - every store is literal; the receiver of `0x80A57B50` is the
 /// incoming `r3`.
 pub unsafe fn fn_80a578c0(actor: usize) -> u32 {
-    fn_80a57b50(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_7B50u32), || fn_80a57b50(actor));
     call2(
         FN_8016A000,
         (actor + 0x560) as u32,
@@ -2083,7 +2090,7 @@ pub unsafe fn fn_80a578c0(actor: usize) -> u32 {
 
     let mut index = 0;
     while index < 4 {
-        fn_80a576a0(actor + 0x7B8 + index * 0x260, actor, index as i32);
+        platform::in_frame(crate::platform::rel(0x80A5_76A0u32), || fn_80a576a0(actor + 0x7B8 + index * 0x260, actor, index as i32));
         index += 1;
     }
 
@@ -2099,7 +2106,7 @@ pub unsafe fn fn_80a578c0(actor: usize) -> u32 {
     platform::write_u32(actor + 0x113C, 0xFFFF_FFFF);
     platform::write_u32(actor + 0x1140, 0xFFFF_FFFF);
 
-    fn_80a58960(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_8960u32), || fn_80a58960(actor));
 
     let vtable = platform::read_u32(actor + 0x60) as usize;
     let state = if (platform::read_u32(actor + 4) & 1) == 1 {
@@ -2147,14 +2154,14 @@ pub unsafe fn fn_80a57b50(actor: usize) {
         FN_800690C0,
         (actor + 0x524) as u32,
         0xFFFF_FFFF,
-        W106_DAT_80377C48 as u32,
+        platform::read_u32(W106_DAT_80377C48 as usize),
         0,
         0x20,
     );
 
     let resource = call3(
         FN_800DF180,
-        (W106_DAT_8042A038 + 4) as u32,
+        (platform::read_u32(W106_DAT_8042A038) as usize + 4) as u32,
         crate::platform::rel(W106_STR_FIRE_SNAKE) as u32,
         (crate::platform::rel(W106_STR_FIRE_SNAKE_BRRES) + 2) as u32,
     );
@@ -2243,7 +2250,7 @@ pub unsafe fn fn_80a57b50(actor: usize) {
 
     let mut index = 0;
     while index < 4 {
-        fn_80a575c0(actor + 0x7B8 + index * 0x260, actor + 0x524);
+        platform::in_frame(crate::platform::rel(0x80A5_75C0u32), || fn_80a575c0(actor + 0x7B8 + index * 0x260, actor + 0x524));
         index += 1;
     }
 
@@ -2300,8 +2307,8 @@ pub unsafe fn fn_80a57d30(actor: usize, arg: usize) {
 /// medium - both calls are literal; the export drops the argument on the
 /// first one, which is restored from `r3`.
 pub unsafe fn fn_80a57f60(actor: usize) {
-    fn_80a57fa0(actor);
-    fn_80a580b0(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_7FA0u32), || fn_80a57fa0(actor));
+    platform::in_frame(crate::platform::rel(0x80A5_80B0u32), || fn_80a580b0(actor));
 }
 
 /// Builds the actor matrix and rebuilds the four element matrices.
@@ -2376,7 +2383,7 @@ pub unsafe fn fn_80a57fa0(actor: usize) {
 
     let mut index = 0;
     while index < 4 {
-        fn_80a57780(actor + 0x7B8 + index * 0x260);
+        platform::in_frame(crate::platform::rel(0x80A5_7780u32), || fn_80a57780(actor + 0x7B8 + index * 0x260));
         index += 1;
     }
 }
@@ -2468,7 +2475,7 @@ pub unsafe fn fn_80a580b0(actor: usize) {
 
     let mut index = 0;
     while index < 4 {
-        fn_80a57810(actor + 0x7B8 + index * 0x260);
+        platform::in_frame(crate::platform::rel(0x80A5_7810u32), || fn_80a57810(actor + 0x7B8 + index * 0x260));
         index += 1;
     }
 }
@@ -2788,7 +2795,7 @@ pub unsafe fn fn_80a58610(actor: usize) {
 /// # Confidence
 /// high - the effect binder call, the sound id and both stores are literal.
 pub unsafe fn fn_80a58800(actor: usize) {
-    fn_80a58870(actor);
+    platform::in_frame(crate::platform::rel(0x80A5_8870u32), || fn_80a58870(actor));
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     call2(

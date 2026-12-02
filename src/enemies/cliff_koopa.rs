@@ -134,7 +134,7 @@ pub unsafe fn fn_80a60250(actor: usize) {
     position[0] = platform::read_u32(crate::platform::rel(DAT_80B71EB0) + index * 8);
     position[1] = platform::read_u32(crate::platform::rel(DAT_80B71EB4) + index * 8);
 
-    if fn_80a5fe90(actor, position.as_mut_ptr() as usize) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, position.as_mut_ptr() as usize, position.as_mut_ptr() as usize + 4)) == 0 {
         let vtable = platform::read_u32(actor + 0x60) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71DA0) as u32);
@@ -335,7 +335,7 @@ pub unsafe fn fn_80a60590(actor: usize) {
         0,
     );
 
-    if fn_80a5fe90(actor, crate::platform::rel(DAT_80B47D98)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, crate::platform::rel(DAT_80B47D98), crate::platform::rel(DAT_80B47D98) + 4)) != 0 {
         let vtable = platform::read_u32(actor + 0x60) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71E20) as u32);
@@ -434,7 +434,7 @@ pub unsafe fn fn_80a606e0(actor: usize) {
         platform::write_u32(actor + 0x5F0, timer as u32);
     }
 
-    if fn_80a5fe90(actor, crate::platform::rel(DAT_80B47DB4)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || fn_80a5fe90(actor, crate::platform::rel(DAT_80B47DB4), crate::platform::rel(DAT_80B47DB4) + 4)) != 0 {
         let vtable = platform::read_u32(actor + 0x60) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
         call2(switch_state, actor as u32, crate::platform::rel(DAT_80B71E20) as u32);
@@ -644,11 +644,13 @@ pub unsafe fn fn_80a5fdf0(actor: usize, slot: u8) {
 ///
 /// # Confidence
 /// high - the arithmetic is explicit.
-pub unsafe fn fn_80a5fe90(actor: usize, position: usize) -> u32 {
+pub unsafe fn fn_80a5fe90(actor: usize, offset_x: usize, offset_y: usize) -> u32 {
+    // observed: `lfs f1,0(r4)` and `lfs f0,0(r5)`: two separate pointers
+    // (every caller passes `p` and `p + 4`).
     let probe = call3_f64_f64(
         FN_80070BF0,
-        (read_f32(actor + 0xAC) + read_f32(position)) as f64,
-        (read_f32(actor + 0xB0) + read_f32(position + 4)) as f64,
+        (read_f32(actor + 0xAC) + read_f32(offset_x)) as f64,
+        (read_f32(actor + 0xB0) + read_f32(offset_y)) as f64,
         platform::read_u8(actor + 0x38F) as u32,
     );
     ((probe >> 16) & 0xFF).wrapping_sub(8).leading_zeros() >> 5
@@ -813,7 +815,7 @@ pub unsafe fn fn_80a61270(node: usize) -> usize {
     if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
         return current;
     }
-    fn_80a61270(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A6_1270u32), || fn_80a61270(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the state-name suffix after the last `:` with a supplied name.

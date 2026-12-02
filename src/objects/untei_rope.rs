@@ -419,9 +419,9 @@ pub unsafe fn fn_80745c40(this: usize, point: *const f32) {
     let mut offset = crate::platform::GuestLocal::new( abi_call2!(0x8025_C470, scratch.as_mut_ptr() as u32, 0));
     call_f32x3_u32(
         0x801C_0C60,
-        core::ptr::read(point),
-        core::ptr::read(point.add(1)),
-        core::ptr::read(point.add(2)),
+        platform::read_f32(point as usize),
+        platform::read_f32(point as usize + 4),
+        platform::read_f32(point as usize + 8),
         matrix.as_mut_ptr() as u32,
     );
     abi_call3!(

@@ -994,7 +994,7 @@ pub unsafe fn fn_800df570(table: usize, name: usize) -> u32 {
 /// medium - control flow is exact; the argument pass-through is inferred from
 /// the caller because Ghidra dropped the parameters.
 pub unsafe fn fn_800df640(table: usize, name: usize) -> u32 {
-    let slot = fn_800df570(table, name);
+    let slot = platform::in_frame(0x800D_F570, || fn_800df570(table, name));
     if slot == 0 {
         return 0;
     }
@@ -1036,11 +1036,11 @@ pub unsafe fn fn_800df640(table: usize, name: usize) -> u32 {
 /// # Confidence
 /// high - flow is explicit and the slot-to-archive hand-off is visible.
 pub unsafe fn fn_800df180(table: usize, name: usize, path: usize) -> u32 {
-    let slot = fn_800df640(table, name);
+    let slot = platform::in_frame(0x800D_F640, || fn_800df640(table, name));
     if slot != 0 {
         let archive = platform::read_u32(slot as usize + RES_SLOT_ARCHIVE);
         if archive != 0 {
-            return fn_802b76c0(archive as usize, path, 0);
+            return platform::in_frame(0x802B_76C0, || fn_802b76c0(archive as usize, path, 0));
         }
     }
     0
@@ -1793,7 +1793,7 @@ pub unsafe fn fn_802b7380(object: usize) -> u32 {
         0,
         ARC_HANDLE_SIZE as u32,
     );
-    fn_802b7540(object);
+    platform::in_frame(0x802B_7540, || fn_802b7540(object));
     object as u32
 }
 
@@ -2018,7 +2018,7 @@ pub unsafe fn fn_802b75a0(object: usize) {
 /// medium - the normal path is exact; the allocator argument order and the
 /// null-allocation guard are inferred.
 pub unsafe fn fn_802b75b0(data: usize, heap: u32, flags: u32) -> u32 {
-    let mut object = fn_802b74c0(data);
+    let mut object = platform::in_frame(0x802B_74C0, || fn_802b74c0(data));
     if object == 0 {
         let memory = platform::call3(
             RES_ARCHIVE_ALLOC,
@@ -2029,11 +2029,11 @@ pub unsafe fn fn_802b75b0(data: usize, heap: u32, flags: u32) -> u32 {
 
         let mut fresh = 0u32;
         if memory != 0 {
-            fresh = fn_802b7380(memory as usize);
+            fresh = platform::in_frame(0x802B_7380, || fn_802b7380(memory as usize));
         }
 
         let mounted = if fresh != 0 {
-            fn_802b7460(fresh as usize, data, 1)
+            platform::in_frame(0x802B_7460, || fn_802b7460(fresh as usize, data, 1))
         } else {
             0
         };
@@ -2314,7 +2314,7 @@ pub unsafe fn fn_802b78f0(
         if !is_dir {
             // observed: the C computes strlen(name) here but never uses it.
             platform::call2(STRCAT, path as u32, name as u32);
-            let data = fn_802b76c0(archive, path, 0);
+            let data = platform::in_frame(0x802B_76C0, || fn_802b76c0(archive, path, 0));
             platform::call4(
                 callback,
                 user,
@@ -2333,14 +2333,14 @@ pub unsafe fn fn_802b78f0(
                 path as u32,
             );
             platform::call2(STRCAT, path as u32, ROOT_PATH as u32);
-            fn_802b78f0(
+            platform::in_frame(0x802B_78F0, || fn_802b78f0(
                 archive,
                 handle,
                 callback,
                 user,
                 path,
                 remaining - (name_len as i32 + 1),
-            );
+            ));
         }
 
         platform::write_u8(path + old_len as usize, 0);
@@ -2377,14 +2377,14 @@ pub unsafe fn fn_802b7a40(object: usize, callback: usize, user: u32) {
     let base = path.as_mut_ptr() as usize;
     platform::call2(STRCPY, base as u32, ROOT_PATH as u32);
     let len = platform::call1(STRLEN, base as u32) as i32;
-    fn_802b78f0(
+    platform::in_frame(0x802B_78F0, || fn_802b78f0(
         object,
         object + RES_ARCHIVE_HANDLE,
         callback,
         user,
         base,
         0x100 - (len + 1),
-    );
+    ));
 }
 
 // ===========================================================================
@@ -4307,11 +4307,13 @@ unsafe fn resource_table(base: usize, offset: usize) -> usize {
 /// medium - the `mode == 0` path is explicit; the other path's arguments are
 /// unresolved in the Ghidra output.
 pub unsafe fn res_palette_bind(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize + 4);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize + 4);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -6777,11 +6779,13 @@ pub unsafe fn res_block_copy_200(this: usize, dst: usize) -> u32 {
 /// medium - the two branches are literal; the synchronising branch's arguments
 /// are unresolved in the Ghidra output, as in [`res_palette_bind`].
 pub unsafe fn res_cache_publish(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -6927,11 +6931,13 @@ pub unsafe fn res_cache_publish_a0(this: usize, mode: u32) {
 /// medium - the plain branch is explicit; the synchronising branch's arguments
 /// are unresolved in the Ghidra output.
 pub unsafe fn res_cache_publish_alt(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -7518,11 +7524,13 @@ pub unsafe fn res_cache_publish_counted(this: usize, count: u32, mode: u32) {
 /// medium - the body is literal; the six thunks' individual roles are not
 /// distinguishable from the Ghidra output.
 pub unsafe fn res_entry_cache_sync_0(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -7549,11 +7557,13 @@ pub unsafe fn res_entry_cache_sync_0(this: usize, mode: u32) {
 /// # Confidence
 /// medium - the body is literal; the thunk's role is inferred.
 pub unsafe fn res_entry_cache_sync_1(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -7580,11 +7590,13 @@ pub unsafe fn res_entry_cache_sync_1(this: usize, mode: u32) {
 /// # Confidence
 /// medium - the body is literal; the thunk's role is inferred.
 pub unsafe fn res_entry_cache_sync_2(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -7611,11 +7623,13 @@ pub unsafe fn res_entry_cache_sync_2(this: usize, mode: u32) {
 /// # Confidence
 /// medium - the body is literal; the thunk's role is inferred.
 pub unsafe fn res_entry_cache_sync_3(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -7642,11 +7656,13 @@ pub unsafe fn res_entry_cache_sync_3(this: usize, mode: u32) {
 /// # Confidence
 /// medium - the body is literal; the thunk's role is inferred.
 pub unsafe fn res_entry_cache_sync_4(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -7674,11 +7690,13 @@ pub unsafe fn res_entry_cache_sync_4(this: usize, mode: u32) {
 /// # Confidence
 /// medium - the body is literal; the thunk's role is inferred.
 pub unsafe fn res_entry_cache_sync_5(this: usize, mode: u32) {
+    // observed: r3/r4 are loaded (block, size) before the branch, so both
+    // tails get them.
+    let data = platform::read_u32(this);
+    let size = platform::read_u32(data as usize);
     if mode != 0 {
-        platform::call0(DC_STORE_SYNC);
+        platform::call2(DC_STORE_SYNC, data, size);
     } else {
-        let data = platform::read_u32(this);
-        let size = platform::read_u32(data as usize);
         platform::call2(DC_STORE, data, size);
     }
 }
@@ -8390,7 +8408,7 @@ pub unsafe fn fn_8023dea0(
     let scale_byte = platform::read_u8(record + 0x11);
 
     if out_flag != 0 {
-        platform::write_u32(out_flag, (platform::read_u8(record + 0x10) & 1) as u32);
+        platform::write_u8(out_flag, platform::read_u8(record + 0x10) & 1);
     }
     if out_value != 0 {
         platform::write_u32(out_value, scale_byte as u32 + 0x40);
@@ -9461,8 +9479,10 @@ pub unsafe fn fn_802307e0(object: usize, count: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the tail call is exact, but the argument list is invisible.
-pub unsafe fn fn_80231b70() {
-    platform::call0(SCRIPT_EXECUTE);
+pub unsafe fn fn_80231b70(r3: u32, r4: u32, r5: u32) {
+    // observed: the body is `li r6,1` / `b 0x802323E0`; r3-r5 pass through and
+    // 0x802323E0 reads r3-r6.
+    platform::call4(SCRIPT_EXECUTE, r3, r4, r5, 1);
 }
 
 /// Installs the default console framebuffer geometry once.
@@ -9701,7 +9721,7 @@ pub unsafe fn fn_80233570(x: i32, y: i32, text: usize, wrap: u32, erase: u32) {
         // `// observed:` `((width / (2 - (width < 400))) - x) / 6`
         let divisor = if width < 400 { 2 } else { 1 };
         let limit = (width / divisor - pen_x) / 6;
-        src = fn_802336d0(pen_x, pen_y, src, limit) as usize;
+        src = platform::in_frame(0x8023_36D0, || fn_802336d0(pen_x, pen_y, src, limit)) as usize;
 
         pen_y += 10;
         if platform::read_u8(src) == b'\n' {
@@ -9860,7 +9880,7 @@ pub unsafe fn fn_80233c60(record: usize) {
 /// high - the call and the returned word are literal; the pass-through of
 /// `record` is the only inference and matches `0x80233C60`'s signature.
 pub unsafe fn fn_80233ec0(record: usize) -> u32 {
-    fn_80233c60(record);
+    platform::in_frame(0x8023_3C60, || fn_80233c60(record));
     record as u32
 }
 
@@ -10664,7 +10684,7 @@ pub unsafe fn fn_80236c10() -> u32 {
         platform::call2(HEAP_FREE, heap, record);
     }
     heap = platform::read_u32(SCRIPT_HEAP_A);
-    let _ = crate::runtime::dvd::fn_801d4430(heap as usize);
+    let _ = platform::in_frame(0x801D_4430, || crate::runtime::dvd::fn_801d4430(heap as usize));
     platform::write_u32(SCRIPT_HEAP_A, 0);
     platform::write_u32(SCRIPT_RECORD_A, 0);
     heap
@@ -11684,7 +11704,7 @@ pub unsafe fn fn_80233a70(mode: usize) -> u32 {
         // observed: four separate 0xFF byte stores in the export.
         platform::write_u16(CONSOLE_PALETTE_BYTES, 0xFFFF);
         platform::write_u16(CONSOLE_PALETTE_BYTES + 2, 0xFFFF);
-        platform::write_u32(CONSOLE_PIXEL_BASE, 0xEB00);
+        platform::write_u16(CONSOLE_PIXEL_BASE, 0xEB00);
         platform::write_u16(CONSOLE_COMPONENTS, 0x7F);
         platform::write_u16(CONSOLE_COMPONENTS + 2, 0x3F);
         platform::write_u16(CONSOLE_COMPONENTS + 4, 0x1F);
@@ -11823,13 +11843,14 @@ pub unsafe fn fn_80233d10(
         true
     };
     if contended {
-        platform::call0(INTERRUPT_DISABLE);
+        // observed: the disable's result is still in r3 at the restore.
+        let irq_mask = crate::platform::guest_fn!(INTERRUPT_DISABLE, fn() -> u32)();
         platform::write_u16(record + 0x0C, 0);
         platform::write_u16(record + 0x0E, 0);
         platform::write_u16(record + 0x10, 0);
         platform::write_u32(record + 0x14, 0);
         platform::write_u32(record + 0x18, 0);
-        platform::call0(INTERRUPT_RESTORE);
+        platform::call1(INTERRUPT_RESTORE, irq_mask);
         if call0_word(THREADS_RUNNING) != 0 {
             platform::call1(MUTEX_UNLOCK, CONSOLE_MUTEX as u32);
         }
@@ -11949,7 +11970,7 @@ pub unsafe fn fn_80234b60(kind: u32, context: usize, dsisr: u32, dar: u32) {
 
     if (mask & 1) != 0 {
         platform::call1(REPORT, EXC_FMT_MAIN);
-        fn_80234f40(kind, context, dsisr, dar);
+        platform::in_frame(0x8023_4F40, || fn_80234f40(kind, context, dsisr, dar));
     }
 
     if (mask & 2) != 0 {
@@ -12000,12 +12021,12 @@ pub unsafe fn fn_80234b60(kind: u32, context: usize, dsisr: u32, dar: u32) {
 
     if (mask & 4) != 0 {
         platform::call1(REPORT, EXC_FMT_GPR_MAP);
-        fn_80235180(context);
+        platform::in_frame(0x8023_5180, || fn_80235180(context));
     }
 
     if (mask & 0x10) != 0 {
         platform::call1(REPORT, EXC_FMT_FPR);
-        fn_802352a0(context);
+        platform::in_frame(0x8023_52A0, || fn_802352a0(context));
         // observed: the same two words the frame path saves; during a dump
         // they hold MSR and FPSCR.
         platform::call3(
@@ -12640,9 +12661,9 @@ pub unsafe fn fn_80237490(
 pub unsafe fn fn_80237610(queue: usize) {
     let mut stream = crate::platform::GuestLocal::new( [0_u32; 0x19]);
     let base = stream.as_mut_ptr() as usize;
-    fn_80230780(base);
+    platform::in_frame(0x8023_0780, || fn_80230780(base));
     if platform::read_u32(queue) == 0 {
-        fn_802307e0(base, -1);
+        platform::in_frame(0x8023_07E0, || fn_802307e0(base, -1));
         return;
     }
 
@@ -12660,11 +12681,11 @@ pub unsafe fn fn_80237610(queue: usize) {
         if platform::read_u8(queue + 0x18) != 0 {
             platform::write_f32(base + 0x2C, platform::read_u32(item) as f32);
             platform::write_f32(base + 0x30, platform::read_u32(item + 4) as f32);
-            fn_80231870(
+            platform::in_frame(0x8023_1870, || fn_80231870(
                 base,
                 item + QUEUE_RECORD_PAYLOAD,
                 platform::read_u32(item + QUEUE_RECORD_LENGTH),
-            );
+            ));
         }
         let remaining = platform::read_u32(item + QUEUE_RECORD_FLAG).wrapping_sub(1);
         platform::write_u32(item + QUEUE_RECORD_FLAG, remaining);
@@ -12674,7 +12695,7 @@ pub unsafe fn fn_80237610(queue: usize) {
         }
         item = next;
     }
-    fn_802307e0(base, -1);
+    platform::in_frame(0x8023_07E0, || fn_802307e0(base, -1));
 }
 
 /// Scales a double by a small-data factor, hands it to a G3D sink and returns
@@ -12765,18 +12786,21 @@ const CONSOLE_SINK: usize = 0x8015_F730;
 ///
 /// # Derivation
 /// `// observed:` written as `ldexpf(n)` in the export. `n` is the six-bit
-/// exponent field of the live GQR word, so only `0..=63` occurs; the shift
-/// writes `127 + n` into the biased-exponent field and cannot overflow.
+/// exponent field of the live GQR word, a *signed* field (`-32..=31`, as the
+/// hardware and `guest_cpu`'s `sext6` read it); `127 + n` stays a normal
+/// biased exponent.
 fn gqr_exp2(exp: u32) -> f32 {
-    f32::from_bits((exp + 127) << 23)
+    let n = ((exp << 26) as i32) >> 26;
+    f32::from_bits(((127 + n) as u32) << 23)
 }
 
 /// `2^-n` as an `f32`, the load-direction quantisation constant.
 ///
 /// # Derivation
-/// `// observed:` written as `ldexpf(-n)` in the export; same six-bit field.
+/// `// observed:` written as `ldexpf(-n)` in the export; same signed field.
 fn gqr_exp2_recip(exp: u32) -> f32 {
-    f32::from_bits((127 - exp) << 23)
+    let n = ((exp << 26) as i32) >> 26;
+    f32::from_bits(((127 - n) as u32) << 23)
 }
 
 /// Stores one lane of a vector through the GQR store format.
@@ -12803,11 +12827,14 @@ unsafe fn psq_store(dst: usize, value: f32, gqr: u32) {
     } else {
         gqr_exp2((gqr >> 8) & 0x3F) * value
     };
+    // Types 4/5 are `u8`/`u16`, 6/7 are `s8`/`s16`; the hardware (and
+    // `guest_cpu::interp::quantized_store_int`) truncates toward zero and
+    // saturates to the type, which Rust's float-to-int `as` also does.
     match format {
-        // observed: `(char)(scale * value)` - truncate toward zero, keep a byte.
-        4 | 6 => platform::write_u8(dst, (scaled as i32 as i8) as u8),
-        // observed: `(short)(scale * value)` - truncate toward zero, keep a half.
-        5 | 7 => platform::write_u16(dst, (scaled as i32 as i16) as u16),
+        4 => platform::write_u8(dst, scaled as u8),
+        6 => platform::write_u8(dst, scaled as i8 as u8),
+        5 => platform::write_u16(dst, scaled as u16),
+        7 => platform::write_u16(dst, scaled as i16 as u16),
         // observed: the raw single goes out unchanged, unscaled.
         _ => platform::write_f32(dst, value),
     }
@@ -12836,9 +12863,12 @@ unsafe fn psq_load(src: usize, gqr: u32) -> f32 {
     } else {
         gqr_exp2_recip((gqr >> 24) & 0x3F)
     };
+    // Types 4/5 widen unsigned (`u8`/`u16`), 6/7 signed (`s8`/`s16`).
     match format {
-        4 | 6 => (platform::read_u8(src) as i8) as f32 * scale,
-        5 | 7 => (platform::read_u16(src) as i16) as f32 * scale,
+        4 => platform::read_u8(src) as f32 * scale,
+        6 => (platform::read_u8(src) as i8) as f32 * scale,
+        5 => platform::read_u16(src) as f32 * scale,
+        7 => (platform::read_u16(src) as i16) as f32 * scale,
         _ => platform::read_f32(src),
     }
 }
@@ -12917,7 +12947,7 @@ pub unsafe fn fn_80230f50(stream: usize, rect: usize, fmt: u32, args: u32) {
     for offset in 0..0x64 {
         platform::write_u8(base + offset, platform::read_u8(stream + offset));
     }
-    fn_802322c0(base, rect, buffer, length);
+    platform::in_frame(0x8023_22C0, || fn_802322c0(base, rect, buffer, length));
     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
 }
 
@@ -12964,7 +12994,7 @@ pub unsafe fn fn_802310d0(stream: usize, start: u32, count: u32) -> f64 {
     for offset in 0..0x64 {
         platform::write_u8(base + offset, platform::read_u8(stream + offset));
     }
-    fn_802322c0(base, rect.as_mut_ptr() as usize, start, count as i32);
+    platform::in_frame(0x8023_22C0, || fn_802322c0(base, rect.as_mut_ptr() as usize, start, count as i32));
     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
     (rect[2] - rect[0]) as f64
 }
@@ -13017,13 +13047,13 @@ pub unsafe fn fn_80233480(x: u32, y: u32, wrap: u32, fmt: u32, args: u32) {
             args,
         );
         if (written as i32) > 0 {
-            fn_80233570(
+            platform::in_frame(0x8023_3570, || fn_80233570(
                 x as i32,
                 y as i32,
                 buffer.as_ptr() as usize,
                 wrap,
                 0,
-            );
+            ));
         }
     }
 }
@@ -13082,7 +13112,7 @@ pub unsafe fn fn_802344e0(mask: u32, console: usize, fmt: u32, args: u32) {
             );
         }
         if mask & 0x1 != 0 {
-            fn_80234120(console, CONSOLE_FORMAT_BUFFER);
+            platform::in_frame(0x8023_4120, || fn_80234120(console, CONSOLE_FORMAT_BUFFER));
         }
         if call0_word(THREADS_RUNNING) != 0 {
             platform::call1(MUTEX_UNLOCK, CONSOLE_MUTEX as u32);
@@ -13534,34 +13564,14 @@ fn psq_lane(bits: u32, gqr: u32) -> u32 {
 /// medium - matches the export's `local_8._0_2_` reads; the 8-bit branch uses
 /// the high byte, exactly like Ghidra's `cStack_16`.
 fn psq_load_i16(value: i16, gqr: u32) -> f32 {
+    // Types 4/5 widen unsigned, 6/7 signed.
     match (gqr >> 16) & 7 {
-        4 | 6 => ((value >> 8) as i8) as f32 * gqr_load_scale(gqr),
-        5 | 7 => value as f32 * gqr_load_scale(gqr),
+        4 => ((value as u16 >> 8) as u8) as f32 * gqr_load_scale(gqr),
+        6 => ((value >> 8) as i8) as f32 * gqr_load_scale(gqr),
+        5 => value as u16 as f32 * gqr_load_scale(gqr),
+        7 => value as f32 * gqr_load_scale(gqr),
         _ => f32::from_bits((value as u16 as u32) << 16),
     }
-}
-
-/// Square root of a positive double, built from exponent halving and Newton
-/// refinement.
-///
-/// # Why it is not `sqrt`
-/// The crate is `#![no_std]` and has no libm. The original emits the PowerPC
-/// `fsqrt` instruction; this helper converges to the same value from a
-/// half-exponent seed. Five Newton steps are enough to take a ~1% seed to full
-/// double precision, but the last bit is not rounded exactly like `fsqrt`.
-///
-/// # Confidence
-/// low - a one-unit difference from the hardware result is possible.
-fn sqrt64(x: f64) -> f64 {
-    if !(x > 0.0) {
-        return 0.0;
-    }
-    // observed: exponent halving is the standard seed `sqrt(x) ~ 2^(e/2)`.
-    let mut y = f64::from_bits((x.to_bits() >> 1) + 0x1FF8_0000_0000_0000);
-    for _ in 0..5 {
-        y = 0.5 * (y + x / y);
-    }
-    y
 }
 
 /// Refines an approximate reciprocal square root.
@@ -13589,13 +13599,16 @@ fn sqrt64(x: f64) -> f64 {
 /// Pure computation.
 ///
 /// # Confidence
-/// low - every step is literal, but [`sqrt64`] replaces the hardware `fsqrt`
-/// and can differ in the last bit.
+/// high - every step is literal and follows the emulator's `frsqrte`,
+/// `force25` and fused-op arithmetic through the platform helpers.
 pub unsafe fn fn_80237ba0(x: f64) -> f64 {
-    let inv = 1.0 / sqrt64(x);
-    let residual = ((inv * inv) as f32 as f64 * x - platform::read_f32(SDA2_BASE - 0x4BE8) as f64) as f32;
-    let scale = (inv * platform::read_f32(SDA2_BASE - 0x4BEC) as f64) as f32;
-    -(residual * scale) as f64
+    // observed: `frsqrte f0,f1`, `fmuls f4,f0,f0`, `fmuls f0,f0,f2`, fused
+    // `fnmsubs f4,f4,f1,f3` (frC is the input), then `fmuls f0,f4,f0`.
+    let inv = platform::frsqrte(x);
+    let square = platform::fmuls(inv, inv) as f64;
+    let scale = platform::fmuls(inv, platform::read_f32(SDA2_BASE - 0x4BEC) as f64) as f64;
+    let residual = platform::fnmsubs(square, x, platform::read_f32(SDA2_BASE - 0x4BE8) as f64) as f64;
+    platform::fmuls(residual, scale) as f64
 }
 
 /// Reduces `|x|` by the period, then interpolates the low-byte angle table.
@@ -14041,16 +14054,23 @@ pub unsafe fn fn_80238200(dst: usize, src: usize, vec: usize, gqr: u32) {
 
     psq_store(dst + 0x08, s2, gqr);
     psq_store(dst + 0x0C, s3, gqr);
-    let row0 = s2 * v2 + s0 * v0 + s3 + s1 * v1;
+    // observed: [s2*v2 + s0*v0, s3*1 + s1*v1] as fused `ps_madd`s over the
+    // rounded `ps_mul` products, then `ps_sum0`.
+    let row = |a: f32, b: f32, c: f32, d: f32| {
+        let first = platform::fmadds(a as f64, v2 as f64, platform::fmuls(b as f64, v0 as f64) as f64);
+        let second = platform::fmadds(c as f64, 1.0, platform::fmuls(d as f64, v1 as f64) as f64);
+        platform::fadds(first as f64, second as f64)
+    };
+    let row0 = row(s2, s0, s3, s1);
     psq_store(dst + 0x18, s6, gqr);
     psq_store(dst + 0x1C, s7, gqr);
     // observed: the second store of the lane overwrites the pair copy.
     psq_store(dst + 0x0C, row0, gqr);
-    let row1 = s6 * v2 + s4 * v0 + s7 + s5 * v1;
+    let row1 = row(s6, s4, s7, s5);
     psq_store(dst + 0x28, s10, gqr);
     psq_store(dst + 0x2C, s11, gqr);
     psq_store(dst + 0x1C, row1, gqr);
-    let row2 = s10 * v2 + s8 * v0 + s11 + s9 * v1;
+    let row2 = row(s10, s8, s11, s9);
     psq_store(dst + 0x00, s0, gqr);
     psq_store(dst + 0x04, s1, gqr);
     psq_store(dst + 0x10, s4, gqr);
@@ -14118,7 +14138,11 @@ pub unsafe fn fn_802385d0(out: usize, a: usize, b: usize, c: usize, gqr: u32) {
     let nx = psq_load(out, gqr);
     let ny = psq_load(out + 4, gqr);
     let nz = psq_load(out + 8, gqr);
-    let distance = -(nx * ax + ny * ay + nz * az);
+    // observed: `ps_mul` [ny*ay, nz*az] (rounded), fused `ps_madd` nx*ax + ny*ay,
+    // `ps_sum0` adds nz*az, then `fneg`.
+    let yy = platform::fmuls(ny as f64, ay as f64) as f64;
+    let zz = platform::fmuls(nz as f64, az as f64) as f64;
+    let distance = -platform::fadds(platform::fmadds(nx as f64, ax as f64, yy) as f64, zz);
     // observed: the plane offset is a plain f32 store, not a quantised one.
     platform::write_f32(out + 12, distance);
 }
@@ -14182,20 +14206,30 @@ pub unsafe fn fn_80239780(bounds: usize, points: usize) -> u32 {
         let nz = platform::read_f32(plane + 8);
         let offset = platform::read_f32(plane + 12);
 
-        // observed: x is selected by the normal sign and reused by both tests.
-        let corner_x = if nx < zero { x0 } else { x1 };
-        // observed: y and z of the first test come from the opposite side.
-        let first_y = if ny < zero { y1 } else { y0 };
-        let first_z = if nz < zero { z1 } else { z0 };
-        // observed: the second test flips y and z back.
-        let second_y = if ny < zero { y0 } else { y1 };
-        let second_z = if nz < zero { z0 } else { z1 };
+        // observed 0x80239820..0x802398B8: for each axis `fcmpo n,0` + `cror
+        // eq,gt,eq` + `bc 4,2`: a normal >= 0 puts the min corner in the first
+        // point (`r1+0x14`) and the max corner in the second (`r1+0x8`), a
+        // negative normal the reverse; x follows the same rule as y and z.
+        let first_x = if !(nx >= zero) { x1 } else { x0 };
+        let first_y = if !(ny >= zero) { y1 } else { y0 };
+        let first_z = if !(nz >= zero) { z1 } else { z0 };
+        let second_x = if !(nx >= zero) { x0 } else { x1 };
+        let second_y = if !(ny >= zero) { y0 } else { y1 };
+        let second_z = if !(nz >= zero) { z0 } else { z1 };
 
-        let first = offset + nx * corner_x + ny * first_y + nz * first_z;
+        // observed: `ps_mul` [ny*y, nz*z] (rounded), fused `ps_madd` nx*x + ny*y,
+        // `ps_sum0` adds nz*z, then `fadds` with the offset.
+        let side = |x: f32, y: f32, z: f32| {
+            let yy = platform::fmuls(ny as f64, y as f64) as f64;
+            let zz = platform::fmuls(nz as f64, z as f64) as f64;
+            let dot = platform::fadds(platform::fmadds(nx as f64, x as f64, yy) as f64, zz);
+            platform::fadds(offset as f64, dot as f64)
+        };
+        let first = side(first_x, first_y, first_z);
         if zero < first {
             return 0;
         }
-        let second = offset + nx * corner_x + ny * second_y + nz * second_z;
+        let second = side(second_x, second_y, second_z);
         if zero < second {
             result = 2;
         }
@@ -14272,7 +14306,11 @@ pub unsafe fn fn_8023f000(time: f64, track: usize, gqr: u32) -> f64 {
             }
             let span = platform::read_f32(key + 12) - platform::read_f32(key);
             let inv = 1.0_f32 / span;
-            let u = (time - key_time) as f32 * -(span * inv * inv - (inv + inv));
+            // observed 0x8023F07C..: `fres`, `ps_add`, `ps_mul`, then the fused
+            // `ps_nmsub` (one rounding) for 1/span; the rest are single ops and
+            // the curve term is u*(u*((2u-3)*(value-next))).
+            let refined = platform::fnmsubs(span as f64, (inv * inv) as f64, (inv + inv) as f64);
+            let u = (time - key_time) as f32 * refined;
             let v = u - platform::read_f32(SDA2_SPLINE_ONE);
             let value = platform::read_f32(key + 4);
             let tangent = platform::read_f32(key + 8);
@@ -14281,7 +14319,7 @@ pub unsafe fn fn_8023f000(time: f64, track: usize, gqr: u32) -> f64 {
             let two = platform::read_f32(SDA2_SPLINE_TWO);
             let three = platform::read_f32(SDA2_SPLINE_THREE);
             let result = value
-                + u * u * (two * u - three) * (value - next_value)
+                + u * (u * ((two * u - three) * (value - next_value)))
                 + (time - key_time) as f32 * v * (v * tangent + u * next_tangent);
             return result as f64;
         }
@@ -14400,7 +14438,8 @@ pub unsafe fn fn_8023f140(table: usize, gqr: u32) -> u32 {
     let to = platform::read_u32(table + (index + 1) as usize * 4);
     let scaled = platform::read_f32(SDA2_ANM_BYTE_SCALE) * (fraction as f32);
     let (stored, _) = psq_round(scaled, gqr);
-    let lane = psq_lane(stored, gqr) as i32;
+    // `lha r6,0x8(r1)`: the 16-bit lane is read back sign-extended.
+    let lane = psq_lane(stored, gqr) as u16 as i16 as i32;
     let mix = |a: u8, b: u8| -> u8 {
         let delta = b as i32 - a as i32;
         a.wrapping_add(((lane * delta) >> 15) as i8 as u8)
@@ -14599,14 +14638,15 @@ pub unsafe fn fn_802337b0(x: i32, y: i32, code: i32) {
     if !(y_scale * (y + 6) < vertical_limit && x_scale * (x + 7) < horizontal_limit) {
         return;
     }
-    let stride = platform::read_u32(CONSOLE_STRIDE) as i32;
+    // observed: the stride and the four colours are `lhz` (zero-extended halfwords).
+    let stride = platform::read_u16(CONSOLE_STRIDE) as i32;
     let base = platform::read_u32(CONSOLE_PIXELS) as i32;
     let mut ptr = (y * y_scale * 2 + base + x * x_scale * stride * 2) as usize;
     let background = platform::read_u16(CONSOLE_COLOUR_BG) as i32;
-    let colour_0 = platform::read_u16(CONSOLE_COLOUR_0) as i16 as i32;
-    let colour_1 = platform::read_u16(CONSOLE_COLOUR_1) as i16 as i32;
-    let colour_2 = platform::read_u16(CONSOLE_COLOUR_2) as i16 as i32;
-    let colour_3 = platform::read_u16(CONSOLE_COLOUR_3) as i16 as i32;
+    let colour_0 = platform::read_u16(CONSOLE_COLOUR_0) as i32;
+    let colour_1 = platform::read_u16(CONSOLE_COLOUR_1) as i32;
+    let colour_2 = platform::read_u16(CONSOLE_COLOUR_2) as i32;
+    let colour_3 = platform::read_u16(CONSOLE_COLOUR_3) as i32;
     let shift = (glyph - cell as i32 * 5) * 6;
     for _ in 0..7 {
         let mut word = platform::read_u32(record).wrapping_shl(shift as u32);
@@ -14686,7 +14726,7 @@ pub unsafe fn fn_80234a80(fmt: u32, args: u32) {
         let line = platform::read_u16(record as usize + 4) as u32;
         let column = platform::read_u16(record as usize + 8) as u32;
         platform::call3(CONSOLE_LINE_COUNTER, stamp, line, column);
-        fn_802344e0(1, console as usize, fmt, args);
+        platform::in_frame(0x8023_44E0, || fn_802344e0(1, console as usize, fmt, args));
     }
 }
 
@@ -14741,9 +14781,16 @@ pub unsafe fn fn_80239380(
     let ny = psq_load(point + 16, gqr);
     let nz = psq_load(point + 20, gqr);
     let radius = psq_load(shape + 12, gqr);
-    let b = platform::read_f32(SDA2_MATH_TWO) * (nx * dx + ny * dy + nz * dz);
+    // observed 0x802393B8..0x80239420: `ps_mul` products (rounded), fused
+    // `ps_madd` for the first two terms of each dot, `ps_sum0` for the third.
+    let dot = |ax: f32, ay: f32, az: f32, bx: f32, by: f32, bz: f32| {
+        let yy = platform::fmuls(ay as f64, by as f64) as f64;
+        let zz = platform::fmuls(az as f64, bz as f64) as f64;
+        platform::fadds(platform::fmadds(ax as f64, bx as f64, yy) as f64, zz)
+    };
+    let b = platform::read_f32(SDA2_MATH_TWO) * dot(nx, ny, nz, dx, dy, dz);
     let discriminant = b * b
-        - platform::read_f32(SDA2_MATH_FOUR) * (dx * dx + dy * dy + dz * dz - radius * radius);
+        - platform::read_f32(SDA2_MATH_FOUR) * (dot(dz, dx, dy, dz, dx, dy) - radius * radius);
     if discriminant < zero {
         return 0;
     }
@@ -14753,7 +14800,9 @@ pub unsafe fn fn_80239380(
         }
         return 1;
     }
-    let root = sqrt64(discriminant as f64) as f32;
+    // observed 0x80239440: `bl 0x80237BA0` (reciprocal square root), then
+    // `fmuls` with the discriminant.
+    let root = platform::fmuls(discriminant as f64, fn_80237ba0(discriminant as f64));
     let scale = platform::read_f32(SDA2_MATH_HALF);
     if out_near != 0 {
         platform::write_f32(out_near, scale * (-b - root));
@@ -14832,13 +14881,13 @@ pub unsafe fn fn_802394e0(
     ]);
     let mut near = crate::platform::GuestLocal::<f32>::new( 0.0_f32);
     let mut far = crate::platform::GuestLocal::<f32>::new( 0.0_f32);
-    let mut result = fn_80239380(
+    let mut result = platform::in_frame(0x8023_9380, || fn_80239380(
         point.as_ptr() as usize,
         shape,
         (near.as_mut_ptr() as *mut f32) as usize,
         (far.as_mut_ptr() as *mut f32) as usize,
         gqr,
-    ) as i32;
+    )) as i32;
     if result != 0 {
         if result == 1 {
             let t = *near as f64;
@@ -15155,10 +15204,11 @@ pub unsafe fn fn_80237a60(x: f64, gqr5: u32, gqr3: u32) -> f64 {
     let index = psq_lane(bits3, gqr3) as usize * 8;
     let table = platform::read_f32(SINE_OFFSET_TABLE + index)
         + (second - back3) * platform::read_f32(SINE_OFFSET_TABLE + 4 + index);
-    let combined = lane5
-        .wrapping_mul(0x0080_0000)
-        .wrapping_add(table as i32);
-    (combined as f32).abs() as f64
+    // observed: `stfs`/`lwz` take the table value's *bits*, `rlwinm 23,0,8`
+    // shifts the exponent lane into place, `add`, `rlwinm 0,1,31` clears the
+    // sign and `stw`/`lfs` reads the word back as a float.
+    let combined = ((lane5 as u32) << 23).wrapping_add(table.to_bits()) & 0x7FFF_FFFF;
+    f32::from_bits(combined) as f64
 }
 
 /// Applies one animation key set to the output block.
@@ -15703,7 +15753,7 @@ pub unsafe fn fn_80232c10(stream: usize, x: usize, y: usize, start: u32, count: 
         copy_text_stream_without_pen(base, stream);
         let mut rect = crate::platform::GuestLocal::new( [zero as f32; 4]);
         let rect_ptr = rect.as_mut_ptr() as usize;
-        fn_802322c0(base, rect_ptr, start, count as i32);
+        platform::in_frame(0x8023_22C0, || fn_802322c0(base, rect_ptr, start, count as i32));
         platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
         width = (rect[0] + rect[2]) as f64;
         height = (rect[1] + rect[3]) as f64;
@@ -15730,7 +15780,7 @@ pub unsafe fn fn_80232c10(stream: usize, x: usize, y: usize, start: u32, count: 
         let mut rect = crate::platform::GuestLocal::new( [zero as f32; 4]);
         let rect_ptr = rect.as_mut_ptr() as usize;
         let mut cursor = crate::platform::GuestLocal::new( start);
-        fn_80231cf0(base, rect_ptr, (cursor.as_mut_ptr() as *mut u32) as usize, count as i32);
+        platform::in_frame(0x8023_1CF0, || fn_80231cf0(base, rect_ptr, (cursor.as_mut_ptr() as *mut u32) as usize, count as i32));
         let measured = (rect[2] - rect[0]) as f64;
         platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
         let delta = ((width - measured) as f32) * centre as f32;
@@ -15742,7 +15792,7 @@ pub unsafe fn fn_80232c10(stream: usize, x: usize, y: usize, start: u32, count: 
         let mut rect = crate::platform::GuestLocal::new( [zero as f32; 4]);
         let rect_ptr = rect.as_mut_ptr() as usize;
         let mut cursor = crate::platform::GuestLocal::new( start);
-        fn_80231cf0(base, rect_ptr, (cursor.as_mut_ptr() as *mut u32) as usize, count as i32);
+        platform::in_frame(0x8023_1CF0, || fn_80231cf0(base, rect_ptr, (cursor.as_mut_ptr() as *mut u32) as usize, count as i32));
         let measured = (rect[2] - rect[0]) as f64;
         platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
         platform::write_f32(
@@ -15812,11 +15862,11 @@ pub unsafe fn fn_802348f0(record: usize) {
     }
     if platform::read_u32(CONSOLE_ACTIVE) != 0 {
         let mode = platform::read_u32(CONSOLE_SCREEN) as usize;
-        platform::write_u32(CONSOLE_ORIGIN, fn_80233a70(mode));
+        platform::write_u32(CONSOLE_ORIGIN, platform::in_frame(0x8023_3A70, || fn_80233a70(mode)));
     }
 
     loop {
-        fn_80234b60(kind, screen as usize, arg3, arg4);
+        platform::in_frame(0x8023_4B60, || fn_80234b60(kind, screen as usize, arg3, arg4));
         let mut active = platform::read_u32(CONSOLE_ACTIVE);
         if active != 0 && fn_80233260() != 0 {
             platform::call1(CONSOLE_PAINT_PASS, active);
@@ -16165,13 +16215,13 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
     let mut anchor_x = crate::platform::GuestLocal::new( platform::read_f32(stream + TEXT_STREAM_PEN_X));
     let mut anchor_y = crate::platform::GuestLocal::new( platform::read_f32(stream + TEXT_STREAM_PEN_Y));
     let mut pen_y_before = *anchor_y as f64;
-    let mut extent = fn_80232c10(
+    let mut extent = platform::in_frame(0x8023_2C10, || fn_80232c10(
         stream,
         (anchor_x.as_mut_ptr() as *mut f32) as usize,
         (anchor_y.as_mut_ptr() as *mut f32) as usize,
         text as u32,
         length as u32,
-    ) as f64;
+    )) as f64;
     let mut y_shift =
         (pen_y_before - platform::read_f32(stream + TEXT_STREAM_PEN_Y) as f64) as f32 as f64;
 
@@ -16268,12 +16318,12 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
                     let rect_ptr = rect.as_mut_ptr() as usize;
                     let remaining = length
                         - (block[1].wrapping_sub(text as u32) as i32) / 2;
-                    fn_80231cf0(
+                    platform::in_frame(0x8023_1CF0, || fn_80231cf0(
                         base,
                         rect_ptr,
                         (cursor.as_mut_ptr() as *mut u32) as usize,
                         remaining,
-                    );
+                    ));
                     let measured = (rect[2] - rect[0]) as f64;
                     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
                     let delta = (((extent - measured) as f32) as f64 * centre) as f32;
@@ -16290,12 +16340,12 @@ pub unsafe fn fn_802323e0(stream: usize, text: usize, length: i32, mode: i32) ->
                     let rect_ptr = rect.as_mut_ptr() as usize;
                     let remaining = length
                         - (block[1].wrapping_sub(text as u32) as i32) / 2;
-                    fn_80231cf0(
+                    platform::in_frame(0x8023_1CF0, || fn_80231cf0(
                         base,
                         rect_ptr,
                         (cursor.as_mut_ptr() as *mut u32) as usize,
                         remaining,
-                    );
+                    ));
                     let measured = (rect[2] - rect[0]) as f64;
                     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
                     platform::write_f32(
@@ -16639,22 +16689,22 @@ pub unsafe fn fn_80235ae0(
                 if cursor == 0 {
                     return 0;
                 }
-                let first = fn_80235940(cursor, 1, SCRIPT_TOKEN_SEPARATOR);
+                let first = platform::in_frame(0x8023_5940, || fn_80235940(cursor, 1, SCRIPT_TOKEN_SEPARATOR));
                 if first == 0 {
                     // No first token: the entry list of this block is over.
                     break;
                 }
-                let length = fn_80235a10(first);
-                let second = fn_80235940(cursor, 2, SCRIPT_TOKEN_SEPARATOR);
+                let length = platform::in_frame(0x8023_5A10, || fn_80235a10(first));
+                let second = platform::in_frame(0x8023_5940, || fn_80235940(cursor, 2, SCRIPT_TOKEN_SEPARATOR));
                 if second == 0 {
                     break;
                 }
-                let offset = fn_80235a10(second);
+                let offset = platform::in_frame(0x8023_5A10, || fn_80235a10(second));
                 if offset != 0
                     && offset.wrapping_add(base) <= address
                     && address < offset.wrapping_add(base).wrapping_add(length)
                 {
-                    let text = fn_80235940(cursor, 5, SCRIPT_TOKEN_SEPARATOR);
+                    let text = platform::in_frame(0x8023_5940, || fn_80235940(cursor, 5, SCRIPT_TOKEN_SEPARATOR));
                     if text == 0 {
                         platform::write_u8(out, 0);
                         return 1;
@@ -16894,14 +16944,20 @@ pub unsafe fn fn_802382b0(
     let cz = *cos_z as f64;
 
     // observed: row-major XYZ product; the fourth column is zero.
+    // observed 0x802383CC..0x802383F4: the pair products are `ps_muls0`/
+    // `ps_muls1` (rounded to single), then one fused `ps_madds0` by `sy`.
+    let sx_cz = platform::fmuls(sx, cz) as f64;
+    let cx_sz = platform::fmuls(cx, sz) as f64;
+    let cx_cz = platform::fmuls(cx, cz) as f64;
+    let sx_sz = platform::fmuls(sx, sz) as f64;
     psq_store(matrix, (cy * cz) as f32, gqr0);
-    psq_store(matrix + 0x04, (sx * cz * sy - cx * sz) as f32, gqr0);
-    psq_store(matrix + 0x08, (cx * cz * sy + sx * sz) as f32, gqr0);
+    psq_store(matrix + 0x04, (sx_cz * sy - cx_sz) as f32, gqr0);
+    psq_store(matrix + 0x08, (cx_cz * sy + sx_sz) as f32, gqr0);
     psq_store(matrix + 0x0C, 0.0, gqr0);
 
     psq_store(matrix + 0x10, (sz * cy) as f32, gqr0);
-    psq_store(matrix + 0x14, (sx * sz * sy + cx * cz) as f32, gqr0);
-    psq_store(matrix + 0x18, (cx * sz * sy - sx * cz) as f32, gqr0);
+    psq_store(matrix + 0x14, (sx_sz * sy + cx_cz) as f32, gqr0);
+    psq_store(matrix + 0x18, (cx_sz * sy - sx_cz) as f32, gqr0);
     psq_store(matrix + 0x1C, 0.0, gqr0);
 
     psq_store(matrix + 0x20, (-sy) as f32, gqr0);
@@ -17034,12 +17090,18 @@ pub unsafe fn fn_802390d0(
     let rz = p1z - p2z;
 
     // observed: the element order is the `ps_madd`/`ps_sum0` order, whose
-    // first product is z*z + x*x.
-    let len1 = (d1z * d1z + d1x * d1x) + d1y * d1y;
-    let len2 = (d2z * d2z + d2x * d2x) + d2y * d2y;
-    let dot12 = (d1x * d2x + d1y * d2y) + d1z * d2z;
-    let dot1r = (d1x * rx + d1y * ry) + d1z * rz;
-    let dot2r = (d2x * rx + d2y * ry) + d2z * rz;
+    // first product is z*z + x*x. Each `ps_mul` rounds, the `ps_madd` is fused
+    // (one rounding) and `ps_sum0` rounds the last sum.
+    let sum3 = |a0: f32, b0: f32, a1: f32, b1: f32, a2: f32, b2: f32| {
+        let p1 = platform::fmuls(a1 as f64, b1 as f64) as f64;
+        let p2 = platform::fmuls(a2 as f64, b2 as f64) as f64;
+        platform::fadds(platform::fmadds(a0 as f64, b0 as f64, p1) as f64, p2)
+    };
+    let len1 = sum3(d1z, d1z, d1x, d1x, d1y, d1y);
+    let len2 = sum3(d2z, d2z, d2x, d2x, d2y, d2y);
+    let dot12 = sum3(d1x, d2x, d1y, d2y, d1z, d2z);
+    let dot1r = sum3(d1x, rx, d1y, ry, d1z, rz);
+    let dot2r = sum3(d2x, rx, d2y, ry, d2z, rz);
 
     let denom = len1 * len2 - dot12 * dot12;
 
@@ -17131,7 +17193,7 @@ pub unsafe fn fn_802390d0(
     let dx = (rx + s * d1x) - t * d2x;
     let dy = (ry + s * d1y) - t * d2y;
     let dz = (rz + s * d1z) - t * d2z;
-    (dz * dz + dx * dx) + dy * dy
+    sum3(dz, dz, dx, dx, dy, dy)
 }
 
 // ===========================================================================
@@ -17214,8 +17276,11 @@ unsafe fn build_plane(out: usize, base: usize, first: usize, second: usize) {
     let nx = platform::read_f32(out);
     let ny = platform::read_f32(out + 0x04);
     let nz = platform::read_f32(out + 0x08);
-    // observed: `ps_mul`/`ps_madd`/`ps_sum0`, then `fneg` and a plain `stfs`.
-    platform::write_f32(out + 0x0C, -((nx * bx + ny * by) + nz * bz));
+    // observed: `ps_mul`/`ps_madd`/`ps_sum0`, then `fneg` and a plain `stfs`;
+    // the `ps_madd` is fused (one rounding).
+    let yy = platform::fmuls(ny as f64, by as f64) as f64;
+    let zz = platform::fmuls(nz as f64, bz as f64) as f64;
+    platform::write_f32(out + 0x0C, -platform::fadds(platform::fmadds(nx as f64, bx as f64, yy) as f64, zz));
 }
 
 /// Fills the beam / shadow-volume record from a matrix and six parameters.
@@ -17659,7 +17724,7 @@ pub unsafe fn fn_802379a0() -> u32 {
         platform::call2(HEAP_FREE, heap, record);
     }
     heap = platform::read_u32(SCRIPT_HEAP_B);
-    let _ = crate::runtime::dvd::fn_801d4430(heap as usize);
+    let _ = platform::in_frame(0x801D_4430, || crate::runtime::dvd::fn_801d4430(heap as usize));
     platform::write_u32(SCRIPT_HEAP_B, 0);
     platform::write_u32(SCRIPT_RECORD_B, 0);
     heap

@@ -524,7 +524,7 @@ pub unsafe fn fn_8062d8f0(screen: usize) {
 
     // inferred: 0x8062BE20 maps the cursor through the available slots and
     // returns the slot it actually lands on.
-    let moved = abi_call2!(crate::platform::rel(0x8062_BE20), screen, cursor as u32) as i32;
+    let moved = abi_call3!(crate::platform::rel(0x8062_BE20), screen, cursor as u32, platform::read_u32(screen + 0x508)) as i32;
     if moved == cursor {
         let scene = platform::read_u32(0x8042_A468) as usize;
         let hit = vmethod1(scene, 0x20, 0x900);
@@ -590,7 +590,14 @@ pub unsafe fn fn_8062db40(screen: usize) {
             if platform::read_i32(screen + 0x4FC) == 0 {
                 let page = platform::read_i32(screen + 0x500);
                 let cursor = platform::read_i32(screen + 0x4F4);
-                let moved = abi_call2!(crate::platform::rel(0x8062_BE20), screen, cursor as u32) as i32;
+                // observed: r5 still holds the `+0x14 & 0xF` direction from the
+                // compare, and 0x8062BE20 reads it.
+                let moved = abi_call3!(
+                    crate::platform::rel(0x8062_BE20),
+                    screen,
+                    cursor as u32,
+                    platform::read_u32(pad0 + 0x14) & 0xF
+                ) as i32;
                 if moved == cursor {
                     vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_60C8)); // StateID_keyWait
                 } else {
@@ -1121,7 +1128,7 @@ pub unsafe fn fn_8062e6a0(screen: usize) {
         abi_call2!(crate::platform::rel(0x8062_C4B0), screen, 0);
     }
     // unknown: 0x8062C800 runs a timed pane action (two counts plus a limit).
-    fn_8062c800(screen, 0xA, 0x14);
+    crate::platform::in_frame(crate::platform::rel(0x8062_C800u32), || fn_8062c800(screen, 0xA, 0x14));
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7D, 1);
 }
 
@@ -1892,16 +1899,16 @@ pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
     match mode {
         10 => {
             abi_call5!(0x800C_9A60, renderer, sound, 0x32, 0x1B, 0);
-            fn_8062c360(this, selector, 2);
+            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || fn_8062c360(this, selector, 2));
         }
         0 => {
             abi_call5!(0x800C_9A60, renderer, sound, 0x32, 0x1C, 0);
-            fn_8062c360(this, selector, 1);
+            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || fn_8062c360(this, selector, 1));
         }
         other => {
             platform::write_u32(context + 0x3B4, other);
             abi_call5!(0x800C_9A60, renderer, sound, 0x32, 0x1D, 0);
-            fn_8062c360(this, selector, 0);
+            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || fn_8062c360(this, selector, 0));
         }
     }
 }
@@ -2244,7 +2251,7 @@ pub unsafe fn fn_8062d120(screen: usize) {
         let mut value = crate::platform::GuestLocal::new( platform::read_u32(save + selector * 4 + 0x3EC));
         let field = platform::read_u32(screen + pane * 4 + 0x40C);
         // unknown: 0x800B3BE0 binds the progress word to the entry field.
-        crate::game::stage::fn_800b3be0((value.as_mut_ptr() as *mut u32) as usize, field, 0);
+        crate::platform::in_frame(0x800B_3BE0, || crate::game::stage::fn_800b3be0((value.as_mut_ptr() as *mut u32) as usize, field, 0));
         index += 1;
     }
     // unknown: 0x8062C800 re-reads the four entries; it has no Rust body yet.
@@ -2341,12 +2348,12 @@ pub unsafe fn fn_8062c800(this: usize, start: i32, end: i32) {
 
         let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);
         let mut column = crate::platform::GuestLocal::<u8>::new( 0u8);
-        fn_8062ed90(
+        crate::platform::in_frame(crate::platform::rel(0x8062_ED90u32), || fn_8062ed90(
             this,
             (page.as_mut_ptr() as *mut u8) as usize,
             (column.as_mut_ptr() as *mut u8) as usize,
             slot,
-        );
+        ));
         if *page != 10 {
             let mut candidate = 0i32;
             while candidate < 10 {
@@ -2405,12 +2412,12 @@ pub unsafe fn fn_8062ea90(this: usize) {
     if platform::read_i32(this + 0x500) == 10 {
         let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);
         let mut column = crate::platform::GuestLocal::<u8>::new( 0u8);
-        fn_8062ed90(
+        crate::platform::in_frame(crate::platform::rel(0x8062_ED90u32), || fn_8062ed90(
             this,
             (page.as_mut_ptr() as *mut u8) as usize,
             (column.as_mut_ptr() as *mut u8) as usize,
             platform::read_u32(this + 0x4F4),
-        );
+        ));
         let index = platform::read_i32(this + 0x4F4) + platform::read_i32(this + 0x500) * 10;
         let offset = (index as u32).wrapping_mul(8) as usize;
         if platform::read_u32(0x8042_9F80) & 0x40 == 0 {

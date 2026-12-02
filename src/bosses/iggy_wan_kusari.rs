@@ -57,7 +57,7 @@ pub unsafe fn fn_800b90c0(this: usize) {
     // inferred: `FUN_800b9300(param_1)` prints no argument, but it is the
     // owner every other member of this cluster receives.
     platform::call1(0x800B_9300, this as u32);
-    fn_800b94c0(this);
+    platform::in_frame(0x800B_94C0u32, || fn_800b94c0(this));
     platform::call1(W71_ALLOC_FINISH, this as u32);
 }
 
@@ -401,7 +401,7 @@ pub unsafe fn fn_800ba3b0(this: usize) {
     let count = read_i32(this + 0x1c);
     let mut index = 0;
     while index < count {
-        fn_800bb010(node, side as u32);
+        platform::in_frame(0x800B_B010u32, || fn_800bb010(node, side as u32));
         node = read_u32(node + 0x88) as usize;
         side = !side;
         index += 1;
@@ -778,7 +778,7 @@ pub unsafe fn fn_800b9fc0(this: usize) {
         write_f32(node + 0x74, source_x + delta[0] * scale);
         write_f32(node + 0x78, source_y + delta[1] * scale);
         write_f32(node + 0x7c, source_z + delta[2] * scale);
-        fn_800bae60(node);
+        platform::in_frame(0x800B_AE60u32, || fn_800bae60(node));
         node = read_u32(node + 0x88) as usize;
         index += 1;
     }
@@ -833,7 +833,7 @@ pub unsafe fn fn_800b9a90(this: usize) {
     let source = read_u32(this + 0x24) as usize;
     let count = read_i32(this + 0x1c);
     let clamp_y = (read_f32(W110_F_69D4) + read_f32(source + 0x78c)) as f64;
-    let ratio = fn_800b95e0(this) as f64;
+    let ratio = platform::in_frame(0x800B_95E0u32, || fn_800b95e0(this)) as f64;
     let ceiling = read_f32(W100_F_69E8);
     // observed: the `CONCAT44(0x43300000,count^0x80000000) - [r2-0x69f0]`
     // chain is the unsigned-int-to-double idiom; the product is truncated.
@@ -889,7 +889,7 @@ pub unsafe fn fn_800b9a90(this: usize) {
         write_f32(node + 0x74, start_x + delta[0] * scale);
         write_f32(node + 0x78, start_y + delta[1] * scale);
         write_f32(node + 0x7c, start_z + delta[2] * scale);
-        fn_800bae60(node);
+        platform::in_frame(0x800B_AE60u32, || fn_800bae60(node));
         start_x += delta[0] * scale;
         start_y += delta[1] * scale;
         start_z += delta[2] * scale;
@@ -1125,7 +1125,7 @@ pub unsafe fn fn_800b96a0(this: usize) {
         write_f32(node + 0x74, next_x);
         write_f32(node + 0x78, next_y);
         write_f32(node + 0x7c, plane_z);
-        fn_800bae60(node);
+        platform::in_frame(0x800B_AE60u32, || fn_800bae60(node));
         point_x = next_x;
         point_y = next_y;
         node = read_u32(node + 0x88) as usize;

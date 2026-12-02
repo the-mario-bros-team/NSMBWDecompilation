@@ -45,7 +45,7 @@ pub unsafe fn fn_80a439a0(actor: usize) {
         call1(0x8016_2510, actor as u32);
     } else {
         call1(crate::platform::rel(0x80A4_3810), actor as u32);
-        fn_80a43910(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A4_3910u32), || fn_80a43910(actor));
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -95,7 +95,7 @@ pub unsafe fn fn_80a43a40(actor: usize) {
     }
 
     call1(0x8007_FDA0, (actor + 0x534) as u32);
-    fn_80a43910(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A4_3910u32), || fn_80a43910(actor));
 }
 
 
@@ -380,7 +380,8 @@ pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
     // observed: `subfic r0,r0,0x4000` then `extsh`.
     let angle = 0x4000u16.wrapping_sub(read_i16(this + 0x910) as u16);
     platform::write_u32(this + 0x900, platform::read_u32(other));
-    let radius = 8.0 + read_f32(this + 0x8FC) + read_f32(other + 0x4D4);
+    // observed: `fadds f1,+0x8FC,other+0x4D4` first, then `8.0 +`.
+    let radius = 8.0 + (read_f32(this + 0x8FC) + read_f32(other + 0x4D4));
     write_f32(this + 0x904, radius);
 
     let cos = w141_cos16(angle as f32 * (1.0 / 256.0));
@@ -401,8 +402,8 @@ pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
     );
     if hit != 0 {
         platform::write_u8(
-            W141_DAT_80429D14,
-            platform::read_u8(W141_DAT_80429D14) | 1,
+            platform::read_u32(W141_DAT_80429D14) as usize,
+            platform::read_u8(platform::read_u32(W141_DAT_80429D14) as usize) | 1,
         );
         return 0;
     }

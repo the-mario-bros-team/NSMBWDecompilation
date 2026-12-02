@@ -89,12 +89,12 @@ pub unsafe fn fn_80767a60(actor: usize) -> usize {
 /// Ghidra call to `fn_807680a0` lost its argument list, which is restored from
 /// the body of that function.
 pub unsafe fn fn_80767d60(actor: usize) {
-    fn_807680a0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_80A0u32), || fn_807680a0(actor));
 
     let mut spawn = crate::platform::GuestLocal::new( [0f32; 3]);
-    fn_807681e0(spawn.as_mut_ptr() as usize, actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_81E0u32), || fn_807681e0(spawn.as_mut_ptr() as usize, actor));
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
-    fn_807682b0(anchor.as_mut_ptr() as usize, actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_82B0u32), || fn_807682b0(anchor.as_mut_ptr() as usize, actor));
 
     platform::write_u32(actor + 0x20C, 0);
     platform::write_u8(actor + 0x210, 0);
@@ -170,7 +170,7 @@ pub unsafe fn fn_80767e20(actor: usize) {
             1,
             0
         );
-        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_5E8Cu32))]);
+        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, holder.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(0x8081_5E8Cusize)))]);
         let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
         abi_call5!(
             0x8016_50D0,
@@ -211,7 +211,7 @@ pub unsafe fn fn_80767e20(actor: usize) {
             1,
             0
         );
-        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, holder.as_mut_ptr() as u32, crate::platform::rel(0x8081_5EA0u32))]);
+        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, holder.as_mut_ptr() as u32, platform::read_u32(crate::platform::rel(0x8081_5EA0usize)))]);
         let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
         abi_call5!(
             0x8016_50D0,
@@ -264,7 +264,8 @@ pub unsafe fn fn_80767e20(actor: usize) {
 pub unsafe fn fn_80768010(actor: usize) {
     let actor_type = platform::read_u32(actor + 4) & 0xFF;
     for index in 0..10u32 {
-        let mut position = crate::platform::GuestLocal::new( [
+        // `addi r6,r1,8`: 0x800F2A00 keeps this slot's address in `0x80429D98`.
+        let mut position = crate::platform::GuestLocal::at_frame(8, [
             platform::read_f32(actor + 0x1EC),
             platform::read_f32(actor + 0x1F0),
             platform::read_f32(actor + 0x1F4),
@@ -375,7 +376,7 @@ pub unsafe fn fn_80768150(actor: usize, button: i32, pressed: i32) {
         && abi_call3!(ptr_at(ptr_at(actor + 0x60) + 0x64), actor, button, pressed) == 0
     {
         if pressed != 0 && button == 0x38 {
-            platform::write_u8(actor + 0x208, fn_80768590(actor, 1) as u8);
+            platform::write_u8(actor + 0x208, crate::platform::in_frame(crate::platform::rel(0x8076_8590u32), || fn_80768590(actor, 1)) as u8);
         }
         platform::write_u8(actor + 0x139, 1);
     }
@@ -685,7 +686,7 @@ pub unsafe fn fn_80768590(actor: usize, immediate: i32) -> u32 {
         carrying = true;
     }
 
-    if !carrying && fn_80768680() != 0 {
+    if !carrying && crate::platform::in_frame(crate::platform::rel(0x8076_8680u32), || fn_80768680()) != 0 {
         1
     } else {
         0

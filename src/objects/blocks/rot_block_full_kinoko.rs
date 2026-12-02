@@ -352,7 +352,7 @@ pub unsafe fn fn_8072d3b0(actor: usize) -> u32 {
     if variant > 1 {
         variant = 1;
     }
-    fn_8072d270(actor, variant as usize);
+    crate::platform::in_frame(crate::platform::rel(0x8072_D270u32), || fn_8072d270(actor, variant as usize));
     call_f32x2_u32(
         0x8006_20F0,
         platform::read_f32(crate::platform::rel(0x807C_D558) + variant as usize * 8),

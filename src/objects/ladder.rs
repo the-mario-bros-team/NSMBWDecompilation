@@ -468,7 +468,7 @@ pub unsafe fn fn_806c13b0(this: usize) -> u32 {
         variant = 2;
     }
 
-    fn_806c0e10(this, variant);
+    crate::platform::in_frame(crate::platform::rel(0x806C_0E10u32), || fn_806c0e10(this, variant));
 
     let one = platform::read_f32(crate::platform::rel(0x807C_AF84)); // 1.0
     platform::write_f32(this + 0xDC, one);

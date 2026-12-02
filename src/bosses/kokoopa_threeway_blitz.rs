@@ -34,7 +34,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806ba660(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     fn_806ba630(actor);
-    if fn_806ba5e0(actor) != 0 {
+    if platform::in_frame(crate::platform::rel(0x806B_A5E0u32), || fn_806ba5e0(actor)) != 0 {
         abi_call1!(0x8016_2510, actor);
     }
 }
@@ -109,7 +109,7 @@ pub unsafe fn fn_806ba530(record: usize, entry: usize) {
         abi_call3!(function, other, owner, 0);
         // observed: the owner travels in `r3` and `0x80162590` reads its
         // `+0x10` payload to find the local player.
-        fn_806ba5a0(owner as usize);
+        platform::in_frame(crate::platform::rel(0x806B_A5A0u32), || fn_806ba5a0(owner as usize));
     }
 }
 

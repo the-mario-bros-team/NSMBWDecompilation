@@ -40,7 +40,8 @@ pub unsafe fn fn_800cd770(object: usize, size: i32) -> usize {
     if object != 0 {
         let _ = platform::call2(W71_UNLINK, object as u32, 0);
         if size > 0 {
-            let _ = platform::call2(W71_DELETE_ONE, object as u32, size as u32);
+            // observed: `bl 0x80162920` (`fBase_c::operator delete`), not 0x802B9280.
+            let _ = platform::call1(0x8016_2920, object as u32);
         }
     }
     object

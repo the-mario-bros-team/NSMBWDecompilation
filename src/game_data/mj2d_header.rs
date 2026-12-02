@@ -105,7 +105,7 @@ pub unsafe fn fn_800ce680(this: usize, bit: u32) {
 pub unsafe fn fn_800ce6c0(this: usize) {
     if read_u8(this + 4) != 0x0e {
         // inferred: the export prints `FUN_800ce580()` with no operand.
-        fn_800ce580(this);
+        crate::platform::in_frame(0x800C_E580, || fn_800ce580(this));
     }
     write_u8(this + 4, 0x0e);
 }

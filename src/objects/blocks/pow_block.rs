@@ -355,11 +355,13 @@ pub unsafe fn fn_80725270(actor: usize) {
                 probe[0],
                 platform::read_f32(crate::platform::rel(0x807C_D21C)),
             ]);
-            let variation = abi_call3!(
-                0x8007_6530,
+            // observed: f1 = x, f2 = the probed height at r1+8.
+            let variation = crate::platform::guest_fn!(0x8007_6530usize, fn(u32, u32, u32, f32, f32) -> u32)(
                 player,
                 platform::read_u8(actor + 0x2D1) as u32,
-                0
+                0,
+                platform::read_f32(actor + 0xAC),
+                probe[0],
             );
             let mut extra = crate::platform::GuestLocal::new( [one; 3]);
             abi_call5!(
@@ -1320,7 +1322,7 @@ pub unsafe fn fn_807245f0(owner: usize, event: usize) {
     }
 
     if !matched && (platform::read_u32(owner + 0x5A4) & 0xE) != 0 {
-        fn_807243f0(owner, event);
+        crate::platform::in_frame(crate::platform::rel(0x8072_43F0u32), || fn_807243f0(owner, event));
     }
 }
 
@@ -1373,7 +1375,7 @@ pub unsafe fn fn_807246d0(owner: usize, event: usize) {
             platform::write_u32(owner + 0x5A4, 0);
             abi_call1!(crate::platform::rel(0x806B_1B10), event);
         } else if (platform::read_u32(owner + 0x5A4) & 0xE) != 0 {
-            fn_807243f0(owner, event);
+            crate::platform::in_frame(crate::platform::rel(0x8072_43F0u32), || fn_807243f0(owner, event));
         }
     }
 }

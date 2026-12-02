@@ -293,7 +293,7 @@ pub unsafe fn fn_806c87e0(actor: usize) {
 /// # Confidence
 /// high - the tail call and the constant return are explicit.
 pub unsafe fn fn_806c8a20(actor: usize) -> u32 {
-    fn_806c86b0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806C_86B0u32), || fn_806c86b0(actor));
     1
 }
 
@@ -480,7 +480,7 @@ pub unsafe fn fn_806c8880(this: usize) -> u32 {
     platform::write_f32(this + 0x324, -312.0 + 8.0 * kind as f32);
     platform::write_f32(this + 0x318, 48.0);
     platform::write_f32(this + 0x31C, 624.0 + 16.0 * kind as f32);
-    fn_806c85d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x806C_85D0u32), || fn_806c85d0(this));
     call_f32x4_u32x8(
         0x8007_FA40,
         0.0,
@@ -498,7 +498,7 @@ pub unsafe fn fn_806c8880(this: usize) -> u32 {
     );
     platform::write_u32(this + 0x550, 1);
     abi_call1!(0x8007_F900, (this + 0x480) as u32);
-    fn_806c8810(this, word);
+    crate::platform::in_frame(crate::platform::rel(0x806C_8810u32), || fn_806c8810(this, word));
     fn_806c87e0(this);
     1
 }

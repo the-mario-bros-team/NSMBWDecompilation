@@ -219,10 +219,11 @@ pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
             let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
             // observed: the export shows only two arguments; the index that
             // every other caller passes is not recoverable here.
-            abi_call2!(
+            abi_call3!(
                 0x8010_0200,
                 (point.as_mut_ptr() as *mut f32) as u32,
-                platform::read_u32(0x8042_A18C)
+                platform::read_u32(0x8042_A18C),
+                platform::read_u32(target + 0x1B4)
             );
             platform::write_u32(actor + 0x1B8, point[0].to_bits());
             platform::write_u32(actor + 0x1BC, point[1].to_bits());
@@ -243,7 +244,7 @@ pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
         } else if event == 0x22 {
             fn_80786170(actor);
         } else if event == 4 && platform::read_u8(actor + 0x1AD) != 0 {
-            fn_80786290(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8078_6290u32), || fn_80786290(actor));
         }
     }
     if event == 0x22 {

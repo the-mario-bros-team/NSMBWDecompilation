@@ -272,7 +272,7 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
 pub unsafe fn fn_80689ce0(actor: usize) -> usize {
     let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x3FC)) as usize;
     if target != 0 {
-        fn_80689c10(actor, target);
+        crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || fn_80689c10(actor, target));
     }
     target
 }
@@ -303,10 +303,10 @@ pub unsafe fn fn_80689ce0(actor: usize) -> usize {
 /// high - the lookup, the two helper calls and the single virtual dispatch are
 /// explicit.
 pub unsafe fn fn_80689d40(actor: usize, variant: u32) -> usize {
-    let target = fn_80689b60(variant);
+    let target = crate::platform::in_frame(crate::platform::rel(0x8068_9B60u32), || fn_80689b60(variant));
     if target != 0 {
         fn_80689bc0(actor, target);
-        fn_80689c10(actor, target);
+        crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || fn_80689c10(actor, target));
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AB70));
     }
     target

@@ -27,12 +27,12 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the name word, the rate and the timer value are literal.
 pub unsafe fn fn_80ac9380(this: usize) {
-    fn_80ac9020(
+    platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B305F4)) as f64,
         this,
         crate::platform::rel(W102_STR_80B59C94) as u32,
         0,
-    );
+    ));
     crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5ec(0xB4);
 }
 
@@ -148,7 +148,7 @@ pub unsafe fn fn_80ac93e0(this: usize) {
 /// high - every call and store is literal; only the wrapper's `f64` rate is
 /// restored from the `0.0` constant the sibling entries use.
 pub unsafe fn fn_80ac9540(this: usize) {
-    fn_80ac9230(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this);
+    platform::in_frame(crate::platform::rel(0x80AC_9230u32), || fn_80ac9230(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this));
     let zero = read_f32(crate::platform::rel(W102_DAT_80B30544));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
@@ -190,7 +190,7 @@ pub unsafe fn fn_80ac9540(this: usize) {
 /// high - every store is literal; only the wrapper's `f64` rate is restored
 /// from the `0.0` constant.
 pub unsafe fn fn_80ac97f0(this: usize) {
-    fn_80ac92a0(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this);
+    platform::in_frame(crate::platform::rel(0x80AC_92A0u32), || fn_80ac92a0(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this));
     let zero = read_f32(crate::platform::rel(W102_DAT_80B30544));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
@@ -220,7 +220,7 @@ pub unsafe fn fn_80ac97f0(this: usize) {
 /// high - every store is literal; only the wrapper's `f64` rate is restored
 /// from the `0.0` constant.
 pub unsafe fn fn_80ac9a40(this: usize) {
-    fn_80ac9310(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this);
+    platform::in_frame(crate::platform::rel(0x80AC_9310u32), || fn_80ac9310(read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64, this));
     let zero = read_f32(crate::platform::rel(W102_DAT_80B30544));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
@@ -251,12 +251,12 @@ pub unsafe fn fn_80ac9a40(this: usize) {
 /// # Confidence
 /// high - every call, store and the two constants are literal.
 pub unsafe fn fn_80ac9c20(this: usize) {
-    fn_80ac9020(
+    platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64,
         this,
         crate::platform::rel(EN114_STR_80B59D58) as u32,
         1,
-    );
+    ));
     crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f4(1);
     let point = crate::platform::GuestLocal::new( [
         crate::game::layouts::DaEnMistMan::at(this as usize).unk_604().to_bits(),
@@ -351,13 +351,13 @@ pub unsafe fn fn_80ac9d00(this: usize) {
 /// of `0x800E20A0` are read as `f32` globals cast to `f64`, which is what the
 /// export's `(double)` casts show.
 pub unsafe fn fn_80ac9d60(this: usize) {
-    fn_80ac9020(
+    platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64,
         this,
         crate::platform::rel(W102_STR_80B59CA0) as u32,
         1,
-    );
-    fn_80ac90b0(this, crate::platform::rel(W102_STR_80B59CA0) as u32, 1);
+    ));
+    platform::in_frame(crate::platform::rel(0x80AC_90B0u32), || fn_80ac90b0(this, crate::platform::rel(W102_STR_80B59CA0) as u32, 1));
     crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f4(1);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -383,12 +383,16 @@ pub unsafe fn fn_80ac9d60(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(W102_SIDE_ANGLE_LARGE + side * 2)) as i16);
 
     if (crate::game::layouts::DEn::at(this as usize).death_unk_428() as i32) != -1 && crate::game::layouts::DEn::at(this as usize).death_killer_slot() < 4 {
-        call4_f64x2(
+        // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set; the
+        // callee reads both.
+        call6_f64x2(
             EN114_FN_800E20A0,
             read_f32(EN114_DAT_8042CC88) as f64,
             read_f32(EN114_DAT_8042CC8C) as f64,
             platform::read_u32(EN114_DAT_8042A050),
             this as u32,
+            crate::game::layouts::DEn::at(this as usize).death_unk_428(),
+            crate::game::layouts::DEn::at(this as usize).death_killer_slot() as i8 as i32 as u32,
         );
     }
 
@@ -511,13 +515,13 @@ pub unsafe fn fn_80ac9f10(this: usize) {
 pub unsafe fn fn_80ac9ff0(this: usize) {
     // observed: (double)(float)(0x4330000000000000 - DAT_80b30608)
     let rate = platform::read_u32(crate::platform::rel(EN114_DAT_80B30608)) as f32 as f64;
-    fn_80ac9020(
+    platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64,
         this,
         crate::platform::rel(W102_STR_80B59CA0) as u32,
         1,
-    );
-    fn_80ac90b0(this, crate::platform::rel(W102_STR_80B59CA0) as u32, 1);
+    ));
+    platform::in_frame(crate::platform::rel(0x80AC_90B0u32), || fn_80ac90b0(this, crate::platform::rel(W102_STR_80B59CA0) as u32, 1));
     call2_f64(W102_FN_80168FE0, rate, (this + 0x584) as u32);
     call3_f64(EN114_FN_801662F0, rate, (this + 0x5BC) as u32, 0);
 
@@ -538,12 +542,16 @@ pub unsafe fn fn_80ac9ff0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(W102_SIDE_ANGLE_LARGE + side * 2)) as i16);
 
     if (crate::game::layouts::DEn::at(this as usize).death_unk_428() as i32) != -1 && crate::game::layouts::DEn::at(this as usize).death_killer_slot() < 4 {
-        call4_f64x2(
+        // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set; the
+        // callee reads both.
+        call6_f64x2(
             EN114_FN_800E20A0,
             read_f32(EN114_DAT_8042CC88) as f64,
             read_f32(EN114_DAT_8042CC8C) as f64,
             platform::read_u32(EN114_DAT_8042A050),
             this as u32,
+            crate::game::layouts::DEn::at(this as usize).death_unk_428(),
+            crate::game::layouts::DEn::at(this as usize).death_killer_slot() as i8 as i32 as u32,
         );
     }
 
@@ -734,8 +742,9 @@ pub unsafe fn fn_80ac95d0(this: usize) {
     );
 
     if ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) <= 0 {
-        call1(W130_FN_80168080, (this + 0x584) as u32);
-        call1(crate::platform::rel(W130_FN_80AC9230), this as u32);
+        // observed: the frame 0x80168080 returns is still in f1 for 0x80AC9230.
+        let frame = call1_ret_f32(W130_FN_80168080, (this + 0x584) as u32);
+        platform::in_frame(crate::platform::rel(0x80AC_9230u32), || fn_80ac9230(frame as f64, this));
     }
     if call1(W130_FN_80169020, (this + 0x584) as u32) != 0 {
         w130_state_call(this, crate::platform::rel(W130_TOKEN_80B75EB0));
@@ -805,8 +814,9 @@ pub unsafe fn fn_80ac9aa0(this: usize) {
     // 0x80AC9BB4 `mullw.` - the product of the old and new yaw.
     let product = (previous_yaw as i32).wrapping_mul(crate::game::layouts::DBaseActor::at(this as usize).angle().y() as i32);
     if product <= 0 {
-        call1(W131_FN_80168080, (this + 0x584) as u32);
-        call1(crate::platform::rel(W131_FN_80AC9310), this as u32);
+        // observed: the frame is still in f1 for 0x80AC9310.
+        let frame = call1_ret_f32(W131_FN_80168080, (this + 0x584) as u32);
+        platform::in_frame(crate::platform::rel(0x80AC_9310u32), || fn_80ac9310(frame as f64, this));
     }
 
     if call1(W131_FN_80169020, (this + 0x584) as u32) != 0 {
@@ -869,8 +879,9 @@ pub unsafe fn fn_80ac9870(this: usize) {
 
     let angle = crate::game::layouts::DBaseActor::at(this as usize).angle().y();
     if (previous as i32).wrapping_mul(angle as i32) <= 0 {
-        let _ = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
-        call1(crate::platform::rel(W145_FN_80AC92A0), this as u32);
+        // observed: the frame is still in f1 for 0x80AC92A0.
+        let frame = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
+        platform::in_frame(crate::platform::rel(0x80AC_92A0u32), || fn_80ac92a0(frame as f64, this));
     }
 
     // The original's stack slots: `r1 + 8`, `r1 + 0x1C` and `r1 + 0x10`.
@@ -1090,7 +1101,7 @@ pub unsafe fn fn_80ac82b0(this: usize) {
         W102_FN_800690C0,
         (this + 0x524) as u32,
         0xFFFF_FFFF,
-        W102_WORD_80377C48 as u32,
+        platform::read_u32(W102_WORD_80377C48 as usize),
         0,
         0x20,
     );
@@ -1585,12 +1596,12 @@ pub unsafe fn fn_80ac90b0(this: usize, node_name: u32, flags: u32) {
 /// medium - the table, the index expression and both calls are literal; the
 /// `f64` rate is dropped from the Ghidra call site and restored by the caller.
 pub unsafe fn fn_80ac9230(rate: f64, this: usize) {
-    fn_80ac9020(
+    platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B305F0)) as f64,
         this,
         platform::read_u32(crate::platform::rel(W102_ATTACK_ST) + w102_attack_index(this)),
         1,
-    );
+    ));
     call2_f64(W102_FN_80168FE0, rate, (this + 0x584) as u32);
 }
 
@@ -1615,12 +1626,12 @@ pub unsafe fn fn_80ac9230(rate: f64, this: usize) {
 /// medium - identical to [`fn_80ac9230`] except for the table and the `0`
 /// flag.
 pub unsafe fn fn_80ac92a0(rate: f64, this: usize) {
-    fn_80ac9020(
+    platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B305F0)) as f64,
         this,
         platform::read_u32(crate::platform::rel(W102_ATTACK_MD) + w102_attack_index(this)),
         0,
-    );
+    ));
     call2_f64(W102_FN_80168FE0, rate, (this + 0x584) as u32);
 }
 
@@ -1644,12 +1655,12 @@ pub unsafe fn fn_80ac92a0(rate: f64, this: usize) {
 /// # Confidence
 /// medium - identical to [`fn_80ac9230`] except for the table.
 pub unsafe fn fn_80ac9310(rate: f64, this: usize) {
-    fn_80ac9020(
+    platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B305F0)) as f64,
         this,
         platform::read_u32(crate::platform::rel(W102_ATTACK_ED) + w102_attack_index(this)),
         1,
-    );
+    ));
     call2_f64(W102_FN_80168FE0, rate, (this + 0x584) as u32);
 }
 

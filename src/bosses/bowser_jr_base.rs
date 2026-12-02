@@ -446,7 +446,7 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
     let active = if read_u32(this + 0x7B0) == 0 {
         0
     } else {
-        call0_ret(0x8016_2D00)
+        platform::call1(0x8016_2D00, read_u32(this + 0x7B0))
     };
     if active != 0 {
         // observed: `r3` still holds the `0x80162D00` result.
@@ -511,7 +511,7 @@ pub unsafe fn fn_8009c530(this: usize, other: usize) {
     let active = if read_u32(this + 0x7B0) == 0 {
         0
     } else {
-        call0_ret(0x8016_2D00)
+        platform::call1(0x8016_2D00, read_u32(this + 0x7B0))
     };
     if active != 0 {
         // observed: `r3` still holds the `0x80162D00` result.
@@ -1062,7 +1062,7 @@ pub unsafe fn fn_8009e830(this: usize) -> usize {
         }
         node = parent;
     }
-    fn_8009e830(read_u32(node + 0x30) as usize)
+    platform::in_frame(0x8009_E830u32, || fn_8009e830(read_u32(node + 0x30) as usize))
 }
 
 // ---------------------------------------------------------------------------
@@ -1459,7 +1459,7 @@ pub unsafe fn fn_8009b070(this: usize) {
         platform::call1(0x8006_4BE0, (this + 0x6C0) as u32);
         if read_u32(this + 0x6B4) != 0 {
             // unknown: the name word of this call is absent from the export.
-            let anim = platform::call1(0x8023_A190, (this + 0x6B8) as u32);
+            let anim = platform::call2(0x8023_A190, (this + 0x6B8) as u32, read_u32(this + 0x6B4));
             let mut pair = crate::platform::GuestLocal::new( [anim, texture]);
             platform::call6(
                 0x8016_5C30,
@@ -1498,7 +1498,7 @@ pub unsafe fn fn_8009b070(this: usize) {
         }
         if read_u32(this + 0x6B0) != 0 {
             // unknown: the record word of this call is absent from the export.
-            let anim = platform::call1(0x8023_A270, (this + 0x6B8) as u32);
+            let anim = platform::call2(0x8023_A270, (this + 0x6B8) as u32, read_u32(this + 0x6B0));
             write_u32(this + 0x6BC, anim);
             let mut pair = crate::platform::GuestLocal::new( [anim, texture]);
             platform::call6(
@@ -1602,10 +1602,13 @@ pub unsafe fn fn_8009bad0(this: usize) {
     let dz = second[1] - read_f32(this + 0x768);
     let length = call1_f64(0x802B_E470, (dx * dx + constant * constant) as f64);
     let partner = read_u32(this + 0x7A8) as usize;
-    let mut pitch =
-        call2_f64_i16(0x8016_11C0, dz as f64, length) as i32
-            - ((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32
-                + read_u16(partner + 0x104) as i16 as i32);
+    // `add r4,r5,r4; extsh r4,r4`, then `subf` and `extsh r30,r0`: the sum and
+    // the difference both wrap to 16 bits before the clamps compare them.
+    let mut pitch = call2_f64_i16(0x8016_11C0, dz as f64, length)
+        .wrapping_sub(
+            ((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16)
+                .wrapping_add(read_u16(partner + 0x104) as i16),
+        ) as i32;
     write_u16(this + 0x762, pitch as u16);
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let lowest = platform::call1(read_u32(vtable + 0x400) as usize, this as u32) as i16 as i32;
@@ -1621,12 +1624,18 @@ pub unsafe fn fn_8009bad0(this: usize) {
     write_u16(this + 0x760, yaw as u16);
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let table = [
-        read_u8(W69_SIDE_TABLE + 1) as i16,
+        // `extsb` of both bytes.
+        read_u8(W69_SIDE_TABLE + 1) as i8 as i16,
         0x3000i16,
         -0x3000i16,
-        read_u8(W69_SIDE_TABLE) as i16,
+        read_u8(W69_SIDE_TABLE) as i8 as i16,
     ];
-    yaw -= (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32 + read_u16(partner + 0x102) as i16 as i32;
+    // `add r7,r9,r8; extsh r5,r7`, `subf`, `extsh r6,r5`: 16-bit wraps as above.
+    yaw = (yaw as i16)
+        .wrapping_sub(
+            ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16)
+                .wrapping_add(read_u16(partner + 0x102) as i16),
+        ) as i32;
     write_u16(this + 0x760, yaw as u16);
     let low = table[(side + 2) & 3] as i32;
     if yaw < low {

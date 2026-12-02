@@ -139,7 +139,7 @@ pub unsafe fn fn_800435d0(this: usize) -> usize {
     if platform::call1(method, child as u32) != 0 {
         return node;
     }
-    fn_800435d0(child)
+    crate::platform::in_frame(0x8004_35D0, || fn_800435d0(child))
 }
 
 // ---------------------------------------------------------------------------

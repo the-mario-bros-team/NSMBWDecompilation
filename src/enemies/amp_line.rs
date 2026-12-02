@@ -396,7 +396,7 @@ pub unsafe fn fn_80abc7e0(actor: usize) -> u32 {
     );
 
     if platform::read_u8(actor + 0x390) == 0 && (platform::read_u8(DAT_80429CFA) & 8) == 0 {
-        fn_80abc940(actor);
+        platform::in_frame(crate::platform::rel(0x80AB_C940u32), || fn_80abc940(actor));
     }
     call1(crate::platform::rel(W101_FN_80A19DF0), actor as u32);
 

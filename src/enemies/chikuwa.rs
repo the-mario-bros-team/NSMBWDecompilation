@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 /// high - every branch, constant and call is literal; the two empty argument
 /// lists of the export are the original `r3` receiver.
 pub unsafe fn fn_80a327c0(this: usize) {
-    fn_80a324e0(this);
+    platform::in_frame(crate::platform::rel(0x80A3_24E0u32), || fn_80a324e0(this));
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
     if platform::read_i32(this + 0x6AC) != 0 {
@@ -151,7 +151,7 @@ pub unsafe fn fn_80a329b0(this: usize) {
             0,
             7,
         );
-        fn_80a326f0(this, 1);
+        platform::in_frame(crate::platform::rel(0x80A3_26F0u32), || fn_80a326f0(this, 1));
         call1(FN_80162510, this as u32);
     }
     let value = platform::read_u32(this + 0x6B8);

@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 /// medium - the flow is explicit, but the owner state check and the fade
 /// timer roles are inferred from their guards.
 pub unsafe fn fn_80a95150(actor: usize) {
-    fn_80a947f0(actor);
+    platform::in_frame(crate::platform::rel(0x80A9_47F0u32), || fn_80a947f0(actor));
     fn_80a950c0(actor);
 
     if platform::read_i32(actor + 0x81C) == 1 {
@@ -77,7 +77,7 @@ pub unsafe fn fn_80a95150(actor: usize) {
         call1(FN_8008C330, (actor + 0x148) as u32);
     }
 
-    if fn_80a94bf0(actor) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80A9_4BF0u32), || fn_80a94bf0(actor)) != 0 {
         let holder_vtable = platform::read_u32(actor + 0x74C) as usize;
         call1(
             platform::read_u32(holder_vtable + 0x1C) as usize,
@@ -105,7 +105,7 @@ pub unsafe fn fn_80a95150(actor: usize) {
 /// # Confidence
 /// high - the clip index and the clear are explicit.
 pub unsafe fn fn_80a95280(actor: usize) {
-    fn_80a94ad0(actor, 1);
+    platform::in_frame(crate::platform::rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 1));
     platform::write_u32(actor + 0x824, 0);
 }
 
@@ -129,8 +129,8 @@ pub unsafe fn fn_80a95280(actor: usize) {
 /// # Confidence
 /// high - the three calls are explicit.
 pub unsafe fn fn_80a952d0(actor: usize) {
-    fn_80a947f0(actor);
-    fn_80a94eb0(actor);
+    platform::in_frame(crate::platform::rel(0x80A9_47F0u32), || fn_80a947f0(actor));
+    platform::in_frame(crate::platform::rel(0x80A9_4EB0u32), || fn_80a94eb0(actor));
     let holder_vtable = platform::read_u32(actor + 0x74C) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
@@ -230,7 +230,7 @@ pub unsafe fn fn_80a93b10() -> usize {
 /// medium - the constant return is explicit; the receiver is recovered from
 /// the callee signature.
 pub unsafe fn fn_80a93e20(actor: usize) -> u32 {
-    fn_80a94b70(actor);
+    platform::in_frame(crate::platform::rel(0x80A9_4B70u32), || fn_80a94b70(actor));
     1
 }
 
@@ -261,13 +261,15 @@ pub unsafe fn fn_80a93e20(actor: usize) -> u32 {
 /// high - both calls, their argument order and the state switch are explicit.
 pub unsafe fn fn_80a93fb0(actor: usize) {
     if platform::read_u8(actor + 0x38D) != 0xFF {
-        call5_f64x2(
+        // observed: r6 (`+0x38D`, `extsb`) is left set; the callee reads it.
+        call6_f64x2(
             FN_800E20A0,
             read_f32(DAT_8042CC88) as f64,
             read_f32(DAT_8042CC8C) as f64,
             platform::read_u32(DAT_8042A050),
             actor as u32,
             4,
+            platform::read_u8(actor + 0x38D) as i8 as i32 as u32,
         );
         call2(
             FN_800CEA20,
@@ -300,7 +302,7 @@ pub unsafe fn fn_80a93fb0(actor: usize) {
 /// high - the clip index, the unlink and the forwarded arguments are
 /// explicit.
 pub unsafe fn fn_80a940a0(actor: usize, first: u32, second: u32) {
-    fn_80a94ad0(actor, 4);
+    platform::in_frame(crate::platform::rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 4));
     call1(FN_8008C380, (actor + 0x148) as u32);
     call3(FN_800A02D0, actor as u32, first, second);
 }
@@ -668,7 +670,7 @@ pub unsafe fn fn_80a94eb0(actor: usize) -> u32 {
 
         if call1(FN_80169020, (actor + 0x78C) as u32) != 0 {
             platform::write_u32(actor + 0x828, 0xF);
-            fn_80a94ad0(actor, 2);
+            platform::in_frame(crate::platform::rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 2));
             return 0;
         }
     } else if state == 2 {
@@ -678,7 +680,7 @@ pub unsafe fn fn_80a94eb0(actor: usize) -> u32 {
         }
         if platform::read_i32(actor + 0x828) == 0 {
             platform::write_u32(actor + 0x824, 0);
-            fn_80a94ad0(actor, 3);
+            platform::in_frame(crate::platform::rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 3));
         }
     } else if state == 3 {
         let frame = call1_ret_f32(FN_80168080, (actor + 0x78C) as u32) as f64;
@@ -924,7 +926,7 @@ pub unsafe fn fn_80a95b60(node: usize) -> usize {
         }
         current = owner;
     }
-    fn_80a95b60(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A9_5B60u32), || fn_80a95b60(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied
@@ -1058,11 +1060,11 @@ pub unsafe fn fn_80a94d10(this: usize, target: usize) {
     write_f32(first.as_mut_ptr() as usize, zero);
     write_f32(second.as_mut_ptr() as usize, zero);
 
-    let contact = fn_80a92320(
+    let contact = platform::in_frame(crate::platform::rel(0x80A9_2320u32), || fn_80a92320(
         this,
         first.as_mut_ptr() as usize,
         second.as_mut_ptr() as usize,
-    );
+    ));
     if contact == 0 {
         return;
     }

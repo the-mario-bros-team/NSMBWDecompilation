@@ -106,7 +106,7 @@ pub unsafe fn fn_80648cb0(this: usize) {
             let total = platform::read_f32(this + 0x1A4B8) + offset;
             platform::write_f32(this + 0x1A4B8, total);
             platform::write_f32(this + 0x1A49C, platform::read_f32(this + 0xB0) + total);
-            abi_call1!(crate::platform::rel(0x8064_8470), this);
+            call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
 
             let next = counter.wrapping_sub(1);
             platform::write_u16(this + 0x1A4EC, next);
@@ -131,7 +131,7 @@ pub unsafe fn fn_80648cb0(this: usize) {
                 this + 0x1A49C,
                 platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8),
             );
-            abi_call1!(crate::platform::rel(0x8064_8470), this);
+            call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
         }
         2 => {
             // observed: `(counter & 0x7F) << 9` halfword, then `* 1/256`.
@@ -144,7 +144,7 @@ pub unsafe fn fn_80648cb0(this: usize) {
                     + platform::read_f32(this + 0xB0)
                     + platform::read_f32(this + 0x1A4B8),
             );
-            abi_call1!(crate::platform::rel(0x8064_8470), this);
+            call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
             self::bob_update_counter(this);
 
             let decay = if platform::read_u16(this + 0x1A4F4) != 0 {
@@ -178,7 +178,7 @@ pub unsafe fn fn_80648cb0(this: usize) {
                     + platform::read_f32(this + 0xB0)
                     + platform::read_f32(this + 0x1A4B8),
             );
-            abi_call1!(crate::platform::rel(0x8064_8470), this);
+            call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
             self::bob_update_counter(this);
         }
         _ => {
@@ -352,7 +352,7 @@ pub unsafe fn fn_80648aa0(this: usize) {
         this + 0x1A49C,
         platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8),
     );
-    abi_call1!(crate::platform::rel(0x8064_8470), this);
+    call_f32_u32(crate::platform::rel(0x8064_8470), platform::read_f32(this + 0x1A49C), this as u32); // f1 = the +0x1A49C just stored
     call_f32x2_u32x6(
         0x800E_4550,
         platform::read_f32(this + 0xB0),
@@ -410,7 +410,7 @@ pub unsafe fn fn_80649190(this: usize) {
         platform::write_f32(this + 0x1A4B8, offset);
         clamped = true;
     }
-    let height = fn_80648710(this)
+    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
         + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
     if clamped {
@@ -449,7 +449,7 @@ pub unsafe fn fn_80649190(this: usize) {
 /// guarded by its own non-zero test, and both message addresses are literal;
 /// Ghidra's `(short)` cast on that counter is wrong and was not copied.
 pub unsafe fn fn_80649380(this: usize) {
-    let height = fn_80648710(this)
+    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
         + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
 
@@ -497,7 +497,7 @@ pub unsafe fn fn_80649380(this: usize) {
 /// raw `bl` order at `0x8064957C`/`0x80649588`/`0x806495A4`.
 pub unsafe fn fn_80649560(this: usize) {
     let latch = abi_call2!(crate::platform::rel(0x8064_85C0), this, 1u32);
-    let height = fn_80648710(this)
+    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
         + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
     if latch == 2 {
@@ -539,11 +539,11 @@ pub unsafe fn fn_80649560(this: usize) {
 /// `0x80827E50` call), and the final store are literal. The `+0x394` dispatch
 /// matches the `vmethod1` shape already used by `fn_8063d260`.
 pub unsafe fn fn_80649090(this: usize) {
-    let phase = fn_80648710(this);
+    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
     let value = phase + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
-    fn_80648470(value, this);
+    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
 
-    if fn_80648550(this) == 2 {
+    if crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this)) == 2 {
         let countdown = platform::read_u16(this + 0x1A4EE);
         if countdown != 0 {
             platform::write_u16(this + 0x1A4EE, countdown - 1);
@@ -555,7 +555,7 @@ pub unsafe fn fn_80649090(this: usize) {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7E50));
         }
     }
-    let mode = fn_80648550(this);
+    let mode = crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this));
     platform::write_u32(this + 0x1A4E0, mode);
 }
 
@@ -591,12 +591,12 @@ pub unsafe fn fn_80649090(this: usize) {
 /// the two descriptors `0x80827ED0`/`0x80827F50`, and the folded
 /// `fcmpo`+`cror` test `0.0 <= [+0x1A4B8]` are literal.
 pub unsafe fn fn_80649280(this: usize) {
-    let stepped = fn_806485c0(this, 1);
-    let phase = fn_80648710(this);
+    let stepped = crate::platform::in_frame(crate::platform::rel(0x8064_85C0u32), || fn_806485c0(this, 1));
+    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
     let value = phase + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
-    fn_80648470(value, this);
+    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
 
-    if fn_80648550(this) == 2 {
+    if crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this)) == 2 {
         if stepped == 1 {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7ED0));
         }
@@ -648,9 +648,9 @@ pub unsafe fn fn_80649460(this: usize) {
         clamped = true;
     }
 
-    let phase = fn_80648710(this);
+    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
     let value = phase + (platform::read_f32(this + 0xB0) + platform::read_f32(this + 0x1A4B8));
-    fn_80648470(value, this);
+    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
 
     if clamped {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_7F50));

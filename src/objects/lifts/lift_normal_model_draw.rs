@@ -263,17 +263,19 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
         read_f32(W106_F_6874)
     };
     let distance = (base + (raw - read_f32(W106_F_6870))) as f64;
-    let radians = (read_f32(W106_F_686C) * angle as f32) as f64;
+    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
+    let radians = (read_f32(W106_F_686C) * angle as u16 as f32) as f64;
     if flag == 0 {
+        // observed: `fmuls f1,f31,f1` then `fsubs`/`fadds`: two single roundings.
         let cosine = call1_f64(W100_TRIG_COS, radians);
-        write_f32(point, (x as f64 - distance * cosine) as f32);
+        write_f32(point, crate::platform::fsubs(x as f64, crate::platform::fmuls(distance, cosine) as f64));
         let sine = call1_f64(W102_TRIG_SIN, radians);
-        write_f32(point + 4, (y as f64 - distance * sine) as f32);
+        write_f32(point + 4, crate::platform::fsubs(y as f64, crate::platform::fmuls(distance, sine) as f64));
     } else {
         let cosine = call1_f64(W100_TRIG_COS, radians);
-        write_f32(point, (x as f64 + distance * cosine) as f32);
+        write_f32(point, crate::platform::fadds(x as f64, crate::platform::fmuls(distance, cosine) as f64));
         let sine = call1_f64(W102_TRIG_SIN, radians);
-        write_f32(point + 4, (y as f64 + distance * sine) as f32);
+        write_f32(point + 4, crate::platform::fadds(y as f64, crate::platform::fmuls(distance, sine) as f64));
     }
 }
 
@@ -336,7 +338,7 @@ pub unsafe fn fn_800c07b0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
         crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + 0x100),
     ]);
-    fn_800c0570(this, point.as_mut_ptr() as usize, 0, heading);
+    crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, point.as_mut_ptr() as usize, 0, heading));
     let translate = [zero, zero, zero];
     w106_bind_model(this, 0x20, &mut point, angles, &translate);
 
@@ -356,7 +358,7 @@ pub unsafe fn fn_800c07b0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
         crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + 0x100),
     ]);
-    fn_800c0570(this, third.as_mut_ptr() as usize, 1, heading);
+    crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, third.as_mut_ptr() as usize, 1, heading));
     if read_i32(this + 300) == 1 {
         third[2] -= read_f32(W106_F_6878);
     }

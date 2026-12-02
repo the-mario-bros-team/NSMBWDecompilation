@@ -65,7 +65,7 @@ pub unsafe fn fn_806d6e90(actor: usize) {
 /// read.
 pub unsafe fn fn_806d6f20(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
-    let count = fn_806d6b70(actor);
+    let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
     let previous = platform::read_u8(actor + 0xF0A);
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);
     if (previous as u32) < count {
@@ -101,7 +101,7 @@ pub unsafe fn fn_806d6f20(actor: usize) {
 /// comparison and the target state; both are literal.
 pub unsafe fn fn_806d6fd0(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
-    let count = fn_806d6b70(actor);
+    let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
     let previous = platform::read_u8(actor + 0xF0A);
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);
     if count <= previous as u32 {
@@ -712,7 +712,7 @@ pub unsafe fn fn_806d5bb0(actor: usize) {
 pub unsafe fn fn_806d5c00(actor: usize) {
     let mut record = actor + 0x784;
     loop {
-        fn_806d5450(record, actor + 0x4C4);
+        crate::platform::in_frame(crate::platform::rel(0x806D_5450u32), || fn_806d5450(record, actor + 0x4C4));
         record += 3;
         if record >= actor + 0x7B4 {
             break;
@@ -1373,7 +1373,7 @@ pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
         }
     }
 
-    weight[0] + fn_806d5eb0(actor) as u32
+    weight[0] + crate::platform::in_frame(crate::platform::rel(0x806D_5EB0u32), || fn_806d5eb0(actor)) as u32
 }
 
 /// Full destructor of the `0xF10`-byte number-panel lift actor.
@@ -1703,21 +1703,21 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
     let previous = platform::read_u8(this + 0xF0B) as u32;
     if index != previous {
         if index < 5 {
-            fn_806d5810(
+            crate::platform::in_frame(crate::platform::rel(0x806D_5810u32), || fn_806d5810(
                 platform::read_f32(crate::platform::rel(0x807C_B6B4)),
                 platform::read_f32(crate::platform::rel(0x807C_B6B0)),
                 this,
                 0,
                 1,
-            );
+            ));
         } else {
-            fn_806d5810(
+            crate::platform::in_frame(crate::platform::rel(0x806D_5810u32), || fn_806d5810(
                 platform::read_f32(crate::platform::rel(0x807C_B6B4)),
                 platform::read_f32(crate::platform::rel(0x807C_B6B0)),
                 this,
                 1,
                 1,
-            );
+            ));
         }
         platform::write_u8(this + 0xF04, 1);
         if index < 5 {
@@ -1839,8 +1839,8 @@ pub unsafe fn fn_806d6950(
             count += 1;
             // unknown: 0x8011_F3F0 maps the node to the id used by the ring.
             let handle = abi_call1!(0x8011_F3F0, node);
-            if fn_806d5da0(root, handle) == 0 {
-                fn_806d5e30(root, handle);
+            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || fn_806d5da0(root, handle)) == 0 {
+                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || fn_806d5e30(root, handle));
             }
         }
     } else if kind == 0x1A1 {
@@ -1849,8 +1849,8 @@ pub unsafe fn fn_806d6950(
             platform::write_u32(ids as usize + count as usize * 4, id);
             chain = node + 0x4CC;
             count += 1;
-            if fn_806d5da0(root, id) == 0 {
-                fn_806d5e30(root, id);
+            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || fn_806d5da0(root, id)) == 0 {
+                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || fn_806d5e30(root, id));
             }
         }
     }
@@ -1876,25 +1876,25 @@ pub unsafe fn fn_806d6950(
                         0x8016_2D00,
                         platform::read_u32(node + 0x2A78)
                     ) as usize;
-                    count = fn_806d6950(root, child, weight, ids, count + 1);
+                    count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || fn_806d6950(root, child, weight, ids, count + 1));
                 }
             }
         } else if state == 3 {
             let id = platform::read_u32(node);
-            if fn_806d5da0(root, id) == 0 {
-                fn_806d5e30(root, id);
+            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || fn_806d5da0(root, id)) == 0 {
+                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || fn_806d5e30(root, id));
             }
         }
     } else {
         let mut item = platform::read_u32(chain + 0xC) as usize;
         while item != 0 {
-            count = fn_806d6950(
+            count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || fn_806d6950(
                 root,
                 platform::read_u32(item + 4) as usize,
                 weight,
                 ids,
                 count,
-            );
+            ));
             item = platform::read_u32(item + 0x6C) as usize;
         }
     }
@@ -2079,7 +2079,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
                         if platform::read_u8(flag) == 0
                             && abi_call2!(0x8005_6CF0, target, 0x1C) != 0
                         {
-                            fn_806d5c60(this, band as u8);
+                            crate::platform::in_frame(crate::platform::rel(0x806D_5C60u32), || fn_806d5c60(this, band as u8));
                             platform::write_u8(flag, 4);
                         }
                     }

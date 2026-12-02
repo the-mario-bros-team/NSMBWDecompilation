@@ -329,7 +329,7 @@ pub unsafe fn fn_806306c0(this: usize) {
     if platform::read_i32(crate::platform::rel(0x807C_7BF0) + index as usize * 4) < 0x14 {
         pane_selected(platform::read_u32(this + 0x274) as usize, true);
         pane_selected(platform::read_u32(this + 0x268) as usize, false);
-        fn_80630560(this, index + 1, 0x2A, platform::read_u32(this + 0x274));
+        crate::platform::in_frame(crate::platform::rel(0x8063_0560u32), || fn_80630560(this, index + 1, 0x2A, platform::read_u32(this + 0x274)));
     } else {
         pane_selected(platform::read_u32(this + 0x274) as usize, false);
         pane_selected(platform::read_u32(this + 0x268) as usize, true);
@@ -815,7 +815,7 @@ pub unsafe fn fn_80631410(this: usize) {
             pane_selected(platform::read_u32(this + 0x280) as usize, true);
             pane_selected(platform::read_u32(this + 0x258) as usize, true);
         }
-        fn_80630e60(this);
+        crate::platform::in_frame(crate::platform::rel(0x8063_0E60u32), || fn_80630e60(this));
     }
     abi_call3!(0x800C_92F0, this + 0x70, 5, 0);
     platform::write_u8(this + 0x293, 1);

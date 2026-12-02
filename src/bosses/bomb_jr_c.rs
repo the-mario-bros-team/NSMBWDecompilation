@@ -591,7 +591,7 @@ pub unsafe fn fn_80658280(actor: usize) {
 
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
-    fn_80657b30(actor);
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
 
     if platform::read_u16(actor + 0x500) == 0 {
         let class_vtable = platform::read_u32(actor + 0x60) as usize;
@@ -611,7 +611,7 @@ pub unsafe fn fn_80658280(actor: usize) {
             platform::write_u8(actor + 0x348, (hit as u8) ^ 1);
             platform::write_u8(actor + 0x5F9, 0);
         }
-        fn_80657bb0(actor);
+        platform::in_frame(crate::platform::rel(0x8065_7BB0u32), || fn_80657bb0(actor));
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
         abi_call4!(
@@ -697,14 +697,14 @@ pub unsafe fn fn_806584b0(actor: usize) {
         position.as_ptr() as u32,
         0
     );
-    fn_80657b30(actor);
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
 
     let contact = abi_call1!(0x8007_2BC0, actor + 0x1EC);
     if contact != 0 && platform::read_f32(actor + 0xEC) < platform::read_f32(crate::platform::rel(0x807C_89C0)) {
         platform::write_f32(actor + 0xEC, platform::read_f32(crate::platform::rel(0x807C_8988)));
     }
     abi_call2!(0x8006_EF40, actor + 0x1EC, 0);
-    fn_80657ea0(actor);
+    platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || fn_80657ea0(actor));
 
     if platform::read_u16(actor + 0x500) == 0 {
         let class_vtable = platform::read_u32(actor + 0x60) as usize;
@@ -1066,7 +1066,7 @@ pub unsafe fn fn_80658140(this: usize) {
     abi_call1!(update, this + 0x544);
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    fn_80657b30(this);
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(this));
 
     let player = abi_call1!(0x8016_2590, this) as usize;
     let delta = crate::platform::GuestLocal::new( [
@@ -1136,8 +1136,8 @@ pub unsafe fn fn_80658690(this: usize) {
 
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    fn_80657b30(this);
-    fn_80657ea0(this);
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(this));
+    platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || fn_80657ea0(this));
 
     if (crate::game::layouts::DBaseActor::at(this as usize).speed().y() as f64) < 0.0 {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_89E0));
@@ -1277,7 +1277,7 @@ pub unsafe fn fn_80659260(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_80659260(object)
+    platform::in_frame(crate::platform::rel(0x8065_9260u32), || fn_80659260(object))
 }
 
 /// Compares the object's name after the first `:` with the given suffix.

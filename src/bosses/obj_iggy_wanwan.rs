@@ -117,7 +117,7 @@ pub unsafe fn fn_8070ceb0(owner: usize) {
         0x200
     );
     if crate::game::layouts::DBaseActor::at(owner as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
-        && fn_8070c340(owner)
+        && platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner))
     {
         platform::write_u32(owner + 0x628, platform::read_u32(owner + 0x628) ^ 1);
         crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
@@ -148,7 +148,7 @@ pub unsafe fn fn_8070ceb0(owner: usize) {
 /// medium - `FUN_8070c7a0()` prints no argument; the sibling binds all read the
 /// actor's own archive, so the actor is forwarded here.
 pub unsafe fn fn_8070cf90(owner: usize) {
-    fn_8070c7a0(owner);
+    platform::in_frame(crate::platform::rel(0x8070_C7A0u32), || fn_8070c7a0(owner));
     let zero = platform::read_f32(crate::platform::rel(0x807C_C900));
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(zero);
@@ -183,8 +183,8 @@ pub unsafe fn fn_8070cf90(owner: usize) {
 pub unsafe fn fn_8070d000(owner: usize) {
     vmethod0(owner + 0x544, 0x1C);
     vmethod0(owner + 0x5C0, 0x14);
-    fn_8070c410(owner);
-    fn_8070c4f0(owner);
+    platform::in_frame(crate::platform::rel(0x8070_C410u32), || fn_8070c410(owner));
+    platform::in_frame(crate::platform::rel(0x8070_C4F0u32), || fn_8070c4f0(owner));
     abi_call1!(0x8006_CDE0, owner);
     abi_call1!(0x8009_55F0, owner);
     abi_call3!(
@@ -195,7 +195,7 @@ pub unsafe fn fn_8070d000(owner: usize) {
         0x200
     );
     if crate::game::layouts::DBaseActor::at(owner as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
-        && fn_8070c340(owner)
+        && platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner))
     {
         platform::write_u32(owner + 0x628, platform::read_u32(owner + 0x628) ^ 1);
         crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
@@ -227,7 +227,7 @@ pub unsafe fn fn_8070d000(owner: usize) {
 /// medium - `FUN_8070c880()` prints no argument and is forwarded the actor; all
 /// offsets and constants are literal.
 pub unsafe fn fn_8070d0d0(owner: usize) {
-    fn_8070c880(owner);
+    platform::in_frame(crate::platform::rel(0x8070_C880u32), || fn_8070c880(owner));
     if platform::read_u8(owner + 0x6ED) == 0 {
         platform::write_u16(
             owner + 0x794,
@@ -284,7 +284,7 @@ pub unsafe fn fn_8070d0d0(owner: usize) {
 /// # Confidence
 /// medium - `FUN_8070c970()` prints no argument and is forwarded the actor.
 pub unsafe fn fn_8070d6a0(owner: usize) {
-    fn_8070c970(owner);
+    platform::in_frame(crate::platform::rel(0x8070_C970u32), || fn_8070c970(owner));
     let zero = platform::read_u32(crate::platform::rel(0x807C_C900));
     platform::write_u32(owner + 0x628, 0);
     crate::game::layouts::DBaseActor::at(owner as usize).set_gravity(f32::from_bits(zero));
@@ -332,7 +332,7 @@ pub unsafe fn fn_8070d6a0(owner: usize) {
 /// # Confidence
 /// medium - `FUN_8070cb50()` prints no argument and is forwarded the actor.
 pub unsafe fn fn_8070d9e0(owner: usize) {
-    fn_8070cb50(owner);
+    platform::in_frame(crate::platform::rel(0x8070_CB50u32), || fn_8070cb50(owner));
     platform::write_u32(owner + 0x6E4, platform::read_u32(crate::platform::rel(0x807C_C900)));
     fn_8070cd30(owner);
     platform::write_u16(owner + 0x794, 0);
@@ -366,14 +366,14 @@ pub unsafe fn fn_8070d9e0(owner: usize) {
 pub unsafe fn fn_8070da40(owner: usize) {
     vmethod0(owner + 0x544, 0x1C);
     vmethod0(owner + 0x5C0, 0x14);
-    fn_8070c410(owner);
-    fn_8070c4f0(owner);
+    platform::in_frame(crate::platform::rel(0x8070_C410u32), || fn_8070c410(owner));
+    platform::in_frame(crate::platform::rel(0x8070_C4F0u32), || fn_8070c4f0(owner));
     fn_8070c6d0(owner);
 
     let state = crate::game::layouts::DActor::at(owner as usize).action_state() as i32;
     if state == 1 {
         if platform::read_u16(owner + 0x794) == 0 {
-            fn_8070cc40(owner);
+            platform::in_frame(crate::platform::rel(0x8070_CC40u32), || fn_8070cc40(owner));
             platform::write_u16(owner + 0x794, 0);
             crate::game::layouts::DActor::at(owner as usize).set_action_state(2);
         }
@@ -394,7 +394,7 @@ pub unsafe fn fn_8070da40(owner: usize) {
     } else if state == 3 {
         abi_call1!(0x8006_CDE0, owner);
         abi_call1!(0x8009_55F0, owner);
-        if fn_8070c340(owner) {
+        if platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner)) {
             if platform::read_u8(owner + 0x6EC) == 0 {
                 vmethod1(owner + 0x60, 0xD4, crate::platform::rel(0x8082_F5F0));
             } else {
@@ -428,7 +428,7 @@ pub unsafe fn fn_8070da40(owner: usize) {
 /// # Confidence
 /// medium - `FUN_8070ca60()` prints no argument and is forwarded the actor.
 pub unsafe fn fn_8070dbd0(owner: usize) {
-    fn_8070ca60(owner);
+    platform::in_frame(crate::platform::rel(0x8070_CA60u32), || fn_8070ca60(owner));
     crate::game::layouts::DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     platform::write_u16(
         owner + 0x794,
@@ -515,7 +515,7 @@ pub unsafe fn fn_8070e1b0(owner: usize) {
     vmethod0(owner + 0x5F0, 0x14);
     abi_call1!(0x8006_CDE0, owner);
     abi_call1!(0x8009_55F0, owner);
-    fn_8070c600(owner);
+    platform::in_frame(crate::platform::rel(0x8070_C600u32), || fn_8070c600(owner));
 
     let mut radius = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(owner as usize).scale().x()]);
     let scaled = call_f32x2_u32(
@@ -535,7 +535,7 @@ pub unsafe fn fn_8070e1b0(owner: usize) {
     platform::write_f32(crate::platform::rel(0x8080_5664), spread);
     platform::write_f32(crate::platform::rel(0x8080_5668), spread);
 
-    abi_call2!(0x8008_C3E0, owner + 0x148, owner);
+    abi_call3!(0x8008_C3E0, owner + 0x148, owner, crate::platform::rel(0x8080_565Cu32));
     abi_call3!(
         0x8015_F4F0,
         owner + 0x104,
@@ -544,7 +544,7 @@ pub unsafe fn fn_8070e1b0(owner: usize) {
         0x200
     );
     if crate::game::layouts::DBaseActor::at(owner as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_C900))
-        && fn_8070c340(owner)
+        && platform::in_frame(crate::platform::rel(0x8070_C340u32), || fn_8070c340(owner))
     {
         platform::write_u32(owner + 0x628, platform::read_u32(owner + 0x628) ^ 1);
         crate::game::layouts::DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C9E4))));
@@ -1641,7 +1641,7 @@ pub unsafe fn fn_8070bde0(owner: usize) {
 /// medium - the guard and the clear are literal; the export prints
 /// `FUN_8070beb0()` without its argument, which is supplied here.
 pub unsafe fn fn_8070be60(owner: usize) {
-    if platform::read_u32(owner + 0x620) != 0 && fn_8070beb0(owner) {
+    if platform::read_u32(owner + 0x620) != 0 && platform::in_frame(crate::platform::rel(0x8070_BEB0u32), || fn_8070beb0(owner)) {
         platform::write_u32(owner + 0x620, 0);
     }
 }
@@ -1847,7 +1847,7 @@ pub unsafe fn fn_8070c340(owner: usize) -> bool {
 /// medium - the matrix walk, the three normalize calls and the six-argument
 /// dispatch are literal; the export declares the function `void`.
 pub unsafe fn fn_8070c410(actor: usize) {
-    fn_8070bce0(actor);
+    platform::in_frame(crate::platform::rel(0x8070_BCE0u32), || fn_8070bce0(actor));
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     abi_call3!(

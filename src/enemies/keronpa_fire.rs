@@ -62,7 +62,7 @@ pub unsafe fn fn_806b2df0(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
     ]);
     if abi_call1!(0x8006_DB30, actor + 0x1EC) != 0 {
-        fn_806b2930(actor, position.as_ptr() as usize);
+        platform::in_frame(crate::platform::rel(0x806B_2930u32), || fn_806b2930(actor, position.as_ptr() as usize));
     }
 }
 
@@ -411,7 +411,7 @@ pub unsafe fn fn_806b2ab0(actor: usize) -> u32 {
     let result = vmethod1(view, 0x14, crate::platform::rel(0x8082_C1D8));
 
     // observed: `(int)(-u | u) < 0` is the sign bit of the result.
-    if (result as i32) < 0 && fn_806b2890(actor) != 0 {
+    if (result as i32) < 0 && platform::in_frame(crate::platform::rel(0x806B_2890u32), || fn_806b2890(actor)) != 0 {
         abi_call1!(0x8016_2510, actor);
     }
 

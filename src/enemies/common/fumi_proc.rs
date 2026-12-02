@@ -47,7 +47,7 @@ use crate::game::stage::*;
 /// arguments are read off the register file because the export prints none.
 pub unsafe fn fn_800a2b20(context: u32, actor: usize, mode: u32) -> u32 {
     let owner = read_u32(read_u32(actor + 8) as usize + 4) as usize;
-    if read_u32(owner + 0x1524) != 0 && fn_800a2870(context as usize, actor, mode) != 0 {
+    if read_u32(owner + 0x1524) != 0 && platform::in_frame(0x800A_2870u32, || fn_800a2870(context as usize, actor, mode)) != 0 {
         1
     } else {
         0

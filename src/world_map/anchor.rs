@@ -255,8 +255,8 @@ pub unsafe fn fn_8075aa50(actor: usize) {
 /// scene offsets `+0x338C` and `0xBF8` stride is inferred.
 pub unsafe fn fn_8075ab00(actor: usize) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    // observed: 0x808142A8 is the "cobKoopaShip" C string.
-    let found = abi_call3!(0x8010_0530, scene as u32, crate::platform::rel(0x8081_42A8u32), 0);
+    // observed 0x8075AB28: `lwz r4,0x42A8(0x8081)` - 0x808142A8 holds the pointer to the "cobKoopaShip" C string.
+    let found = abi_call3!(0x8010_0530, scene as u32, platform::read_u32(crate::platform::rel(0x8081_42A8usize)), 0);
 
     if found == 0 {
         let fallback = platform::read_f32(crate::platform::rel(0x807C_EB80));

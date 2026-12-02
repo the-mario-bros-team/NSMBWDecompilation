@@ -504,7 +504,7 @@ pub unsafe fn fn_8064db70(this: usize, out: usize) -> i32 {
                 platform::read_u32(crate::platform::rel(0x807C_86C0) + ((kind & 1) * 4) as usize),
             );
             let source = crate::platform::GuestLocal::new( [x, y]);
-            fn_8064dcc0(this, out + 8, out + 0x10, source.as_ptr() as usize);
+            crate::platform::in_frame(crate::platform::rel(0x8064_DCC0u32), || fn_8064dcc0(this, out + 8, out + 0x10, source.as_ptr() as usize));
             return i as i32;
         }
     }
@@ -613,14 +613,14 @@ pub unsafe fn fn_8064d650(this: usize) -> bool {
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 8]);
     let out = record.as_mut_ptr() as usize;
-    let index = fn_8064db70(this, out);
+    let index = crate::platform::in_frame(crate::platform::rel(0x8064_DB70u32), || fn_8064db70(this, out));
     if index < 0 {
         abi_call1!(0x8016_2510, this);
         return false;
     }
 
     fn_8064de60(this, out);
-    fn_8064def0(this, out);
+    crate::platform::in_frame(crate::platform::rel(0x8064_DEF0u32), || fn_8064def0(this, out));
     fn_8064e060(this, out, index);
 
     // observed: the `lwz r0,0x8(r1)`/`stb r0,0x348(r29)` pair keeps the least

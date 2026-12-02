@@ -358,7 +358,7 @@ pub unsafe fn fn_8061f500(this: usize) {
 /// medium - the calls are literal but `0x800B4730`'s second argument (the object
 /// id) and `0x800C92F0`'s frame id `id + 3` are inferred from the table shape.
 pub unsafe fn fn_8061f620(this: usize) {
-    fn_8061ec00(this);
+    crate::platform::in_frame(crate::platform::rel(0x8061_EC00u32), || fn_8061ec00(this));
     abi_call1!(crate::platform::rel(0x8061_ED70), this);
     let mut slot = 0u32;
     while slot < 4 {
@@ -544,7 +544,7 @@ pub unsafe fn fn_8061f880(this: usize) {
 /// # Confidence
 /// high - the call order, guard, byte clear and string are literal.
 pub unsafe fn fn_8061f8c0(this: usize) {
-    fn_8061ec00(this);
+    crate::platform::in_frame(crate::platform::rel(0x8061_EC00u32), || fn_8061ec00(this));
     if abi_call2!(0x800C_9610, this + 0x70, 0xFFFF_FFFF) == 0 {
         platform::write_u8(this + 0x2D9, 0);
         vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_4FC0));

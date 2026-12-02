@@ -108,7 +108,7 @@ pub unsafe fn fn_80a50580(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    fn_80a50580(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A5_0580u32), || fn_80a50580(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.

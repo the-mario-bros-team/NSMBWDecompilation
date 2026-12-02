@@ -53,12 +53,34 @@ names are in it; it writes `docs/rust-plan/layout-map.tsv`).
   functions there and move the edits over.
 
 REL functions the symbols give no class (2026-12-01): `tools/rel-owners.py`
-places them from the REL vtables, source-file neighbours and the constructor
-or `classInit` that opens each class's file (every rule is scored against the
-functions the symbols do name, and kept only at 0 wrong), into
-`docs/rust-plan/phase1-rel-owners.tsv`; `tools/layout-map.mjs` and
-`tools/reorganize.mjs` read that table too. A second run of the tools adds to
-existing class files. The run that moved 5,499 of them:
+places them into `docs/rust-plan/phase1-rel-owners.tsv`, which
+`tools/layout-map.mjs` and `tools/reorganize.mjs` read too. It works out each
+source file from the binaries. Each profile in `d_profileNP`'s profile list
+points to its `classInit`, which opens its class's file. Each `__sinit` in
+a REL's `.ctors` comes after its file's code: it loads the names of the states
+it builds (`daEnBuku_c::StateID_Swim`) and their state functions. Then come
+the file's `sFStateID_c<T>` template functions.
+
+The rules, scored against the functions the symbols do name (each function
+left out of its own evidence):
+
+| Rule | Right, wrong | Places |
+|---|---|---|
+| State functions of the class the `__sinit` names | 1,829, 0 | 22 |
+| The `__sinit` itself and the template code after it | - | 142 + 1,360 |
+| The class's own vtable slots in its file | 109, 0 | 1,012 |
+| Anything before the `__sinit` in a file where every owner is one class and an owned function follows | 1,832, 0 | 2,855 |
+| `classInit` (named) | - | 402 |
+| Vtable slots | 71, 0 | 15 |
+| `between` neighbours (never across a `classInit`) | 1,573, 0 | 1,071 |
+| `tail` up to the next file-opening `classInit` or named constructor | 305, 1 | 445 |
+
+That makes 7,324 of 7,649. Until 2026-12-01 `tail` crossed `classInit`s the
+symbols don't name, so 191 functions went into the class before an unnamed
+file (for example 41 of `WORLD_CAMERA`'s into `dWorldSelectGuide_c`). No class
+the symbols name has code on both sides of a `classInit` (738 of 738).
+`docs/rust-plan/phase1-rel-profiles.tsv` lists every profile, its `classInit`
+and the class it builds. The run that moved 5,499 of them:
 
 ```
 python -I tools/rel-owners.py <d_profileNP.elf> <d_basesNP.elf> <d_enemiesNP.elf> <d_en_bossNP.elf>
@@ -71,8 +93,34 @@ of, `--not-into` leaves functions bound for another worker's folders where
 they are, here 15 for `src/player/`). Never delete `layout-map.tsv` to rebuild
 it: classes that already moved can't be worked out again from the name table.
 
-Still to do: about 1,000 REL functions in those files have no owner (the tail
-of one class's file before a class whose constructor has no name; see the
-tool's header for the rules tried and why they were left out). The shared
-constants move next to their only user, and the old files shrink to what is
-really shared.
+With the new table (not run yet), in this order:
+
+```
+python -I tools/rel-owners.py <d_profileNP.elf> <d_basesNP.elf> <d_enemiesNP.elf> <d_en_bossNP.elf> work/main.elf
+node tools/reorganize.mjs --between-classes --not-into player,actors/base
+node tools/reorganize.mjs --from src/game/bases.rs,src/game/enemies.rs,src/game/bosses.rs,src/game/profile.rs --not-into player,actors/base
+```
+
+`--between-classes` moves the functions an earlier run put in a class file.
+- 101 whose owner changed go to the right class's file. Eight classes get a
+  new file and a `layout-map.tsv` row: `daBigShell_c`, `daBlockLight_c`,
+  `daChoropooShadow_c`, `daEnCannonBullet_c`, `daHandLight_c`,
+  `daHouseLight_c`, `daPeachCastleBlock_c` and `daStand_c`.
+- 128 that have no owner any more go back to the game file they came from
+  (MOVED.tsv).
+
+The second command then moves 840 functions out of the game files into 99
+class files. Both accept `--dry`.
+
+Still to do: 325 REL functions have no owner (`bases.rs`, `enemies.rs`,
+`bosses.rs`, `profile.rs`):
+- the code of profiles whose class nothing names (`WORLD_CAMERA`, `CAMERA`,
+  `RIVER_*`, `TAG_*`, the `WM_BOSS_*` subclasses...);
+- what sits between a class's last owned function and its `__sinit`, where
+  the compiler also puts other classes' out-of-line inlines;
+- files holding several classes;
+- `dPreGame_c` after `daEnBossWendy_c`;
+- module glue.
+
+The shared constants move next to their only user, and the old files shrink to
+what is really shared.

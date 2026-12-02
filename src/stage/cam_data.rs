@@ -25,7 +25,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - three unconditional calls with literal offsets.
 pub unsafe fn stage_camera_submit(this: usize) {
-    platform::call0(0x801C_9900);
+    platform::call1(0x801C_9900, this as u32); // r3 is still `this`
     platform::call1(0x801C_9C40, (this + 0x1c) as u32);
     platform::call4(
         0x801C_9CD0,
@@ -53,7 +53,8 @@ pub unsafe fn stage_camera_submit(this: usize) {
 /// # Confidence
 /// high - the six float loads and four word loads are explicit.
 pub unsafe fn stage_camera_apply(this: usize) {
-    platform::call0(0x801C_98B0);
+    // observed: r3 is still `this`, and 0x801C98B0 reads `[this]`.
+    platform::call1(0x801C_98B0, this as u32);
     call6_f32(
         0x801C_9C10,
         read_f32(this + 0x1c),

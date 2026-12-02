@@ -111,7 +111,7 @@ pub unsafe fn fn_800cce00(this: usize, archive: u32) -> u32 {
     );
     let mut record = platform::call1(0x802B_9210, 0x34) as usize;
     if record != 0 {
-        record = fn_800cafd0(record, 0x8035_9C50);
+        record = crate::platform::in_frame(0x800C_AFD0, || fn_800cafd0(record, 0x8035_9C50));
     } else {
         record = 0;
     }

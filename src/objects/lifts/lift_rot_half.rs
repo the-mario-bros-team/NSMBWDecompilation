@@ -164,12 +164,13 @@ pub unsafe fn fn_80aba630(actor: usize) -> u32 {
     let count = ((platform::read_u32(actor + 4) >> 8) & 0x1F) + 1;
 
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W101_DAT_80B2FF8C))));
-    platform::write_u8(actor + 0x600, platform::read_u8(actor + 4));
-    write_f32(actor + 0x5F4, scale * (count as f64 - bias) as f32);
-    fn_80aba8a0(actor);
+    platform::write_u8(actor + 0x600, platform::read_u32(actor + 4) as u8);
+    // observed: `0x43300000` above `count` (`lfd`) minus the 2^52 double.
+    write_f32(actor + 0x5F4, scale * (f64::from_bits(0x4330_0000_0000_0000 | count as u64) - bias) as f32);
+    crate::platform::in_frame(crate::platform::rel(0x80AB_A8A0u32), || fn_80aba8a0(actor));
 
     let height = read_f32(crate::platform::rel(W101_DAT_80B2FF90));
-    let steps = count as f64 - read_f64(crate::platform::rel(W101_DAT_80B2FF98));
+    let steps = f64::from_bits(0x4330_0000_0000_0000 | count as u64) - read_f64(crate::platform::rel(W101_DAT_80B2FF98));
     let grown = read_f32(crate::platform::rel(W101_DAT_80B2FF88)) + read_f32(actor + 0x5F4);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(height);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(height);
@@ -215,7 +216,7 @@ pub unsafe fn fn_80aba8a0(actor: usize) {
         FN_800690C0,
         (actor + 0x524) as u32,
         0xFFFF_FFFF,
-        DAT_80377C48 as u32,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -314,8 +315,8 @@ pub unsafe fn fn_80aba9f0(actor: usize) -> usize {
 /// # Confidence
 /// high - both calls are literal.
 pub unsafe fn fn_80abaa80(actor: usize) {
-    let record = fn_80aba9f0(actor);
-    fn_80abac40(actor, record);
+    let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || fn_80aba9f0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || fn_80abac40(actor, record));
 }
 
 /// Same re-snapshot as [`fn_80abaa80`], plus a release switch.
@@ -340,8 +341,8 @@ pub unsafe fn fn_80abaa80(actor: usize) {
 /// # Confidence
 /// high - the guard and both arguments of the state switch are literal.
 pub unsafe fn fn_80abaad0(actor: usize) {
-    let record = fn_80aba9f0(actor);
-    fn_80abac40(actor, record);
+    let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || fn_80aba9f0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || fn_80abac40(actor, record));
     if platform::read_u32(actor + 0x5F0) != 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(

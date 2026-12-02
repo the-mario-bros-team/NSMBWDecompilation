@@ -36,7 +36,7 @@ pub unsafe fn fn_80a107b0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
 
-    fn_80a10730(this);
+    platform::in_frame(crate::platform::rel(0x80A1_0730u32), || fn_80a10730(this));
 
     let angles = [
         read_f32(crate::platform::rel(EN85_FLOAT_80B2ADA0)),
@@ -1215,6 +1215,14 @@ pub unsafe fn fn_80a10220(this: usize) {
     write_f32(this + 0xE8, zero);
     write_f32(this + 0xEC, zero);
 
+    // observed: `lha` of `+0x5D0/+0x5D2/+0x5D4` into `sp+0x20..0x24` before
+    // `0x800757B0`; the loop stores those copies (`lha r29..r31,0x20(r1)`).
+    let angles = [
+        platform::read_u16(this + 0x5D0),
+        platform::read_u16(this + 0x5D2),
+        platform::read_u16(this + 0x5D4),
+    ];
+
     let mut ground = crate::platform::GuestLocal::new( [zero.to_bits(), 0u32]);
     let hit = call5(
         FN_800757B0,
@@ -1250,9 +1258,9 @@ pub unsafe fn fn_80a10220(this: usize) {
         let y = read_f32(this + 0xB0);
         write_f32(record, x);
         write_f32(record + 4, y);
-        platform::write_u16(record + 8, platform::read_u16(this + 0x5D0));
-        platform::write_u16(record + 10, platform::read_u16(this + 0x5D2));
-        platform::write_u16(record + 12, platform::read_u16(this + 0x5D4));
+        platform::write_u16(record + 8, angles[0]);
+        platform::write_u16(record + 10, angles[1]);
+        platform::write_u16(record + 12, angles[2]);
 
         let dx = previous_x - x;
         let dy = previous_y - y;

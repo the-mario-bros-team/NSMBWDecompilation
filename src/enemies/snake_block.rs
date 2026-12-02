@@ -30,13 +30,13 @@ use crate::game::enemies::*;
 /// are explicit.
 pub unsafe fn fn_80b05df0(actor: usize) {
     let rail = platform::read_u32(actor + 0x2B1C) as usize;
-    fn_80b043f0(actor + 0x540, rail);
-    fn_80b043f0(actor + 0x6FC, rail);
+    platform::in_frame(crate::platform::rel(0x80B0_43F0u32), || fn_80b043f0(actor + 0x540, rail));
+    platform::in_frame(crate::platform::rel(0x80B0_43F0u32), || fn_80b043f0(actor + 0x6FC, rail));
     let count = platform::read_i32(actor + 0x2B18);
     let mut element = actor + 0x8B8;
     let mut index = 0;
     while index < count {
-        fn_80b043f0(element, rail);
+        platform::in_frame(crate::platform::rel(0x80B0_43F0u32), || fn_80b043f0(element, rail));
         element += 0x1B8;
         index += 1;
     }
@@ -317,9 +317,8 @@ pub unsafe fn fn_80b058a0(this: usize) {
         let mut time = 0u32;
         for i in 0..count {
             let segment = this + 0x8B8 + i as usize * 0x1B8;
-            // observed: the `"create"` name at `0x80B66490` is dropped by the
-            // translated callee, which resolves the clip from `+4`.
-            fn_80b04120(segment);
+            // observed: `addi r4,r27,0x6490`: the `"create"` clip name.
+            platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(segment, crate::platform::rel(0x80B6_6490u32)));
             call3_f64(
                 0x8016_62F0,
                 time as f32 as f64,
@@ -383,18 +382,18 @@ pub unsafe fn fn_80b058a0(this: usize) {
 /// high - every name, table index, copy and the `fctiwz` step are literal; the
 /// loop starts at 1 because `+0xA70 = +0x8B8 + 0x1B8`.
 pub unsafe fn fn_80b05740(this: usize) {
-    // observed: `fn_80b04120` resolves the clip from `+4`; the two name literals
-    // ("create"/"ridden") are dropped by that translated callee.
-    fn_80b04120(this + 0x540);
+    // observed: the clip names in `r4`: "create" (`0x80B66490`) for `+0x540`
+    // and `+0x8B8`, "ridden" (`0x80B66478`) for `+0x6FC` and the later segments.
+    platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(this + 0x540, crate::platform::rel(0x80B6_6490u32)));
     call3_f64(FN_80166310, read_f32(crate::platform::rel(0x80B3_1A58)) as f64, (this + 0x588) as u32, 0);
     call3_f64(FN_801662F0, read_f32(crate::platform::rel(0x80B3_1AAC)) as f64, (this + 0x588) as u32, 0);
-    fn_80b04120(this + 0x6FC);
-    fn_80b04120(this + 0x8B8);
+    platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(this + 0x6FC, crate::platform::rel(0x80B6_6478u32)));
+    platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(this + 0x8B8, crate::platform::rel(0x80B6_6490u32)));
 
     let segments = crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() as i32;
     let mut i = 1;
     while i < segments {
-        fn_80b04120(this + 0xA70 + (i as usize - 1) * 0x1B8);
+        platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(this + 0xA70 + (i as usize - 1) * 0x1B8, crate::platform::rel(0x80B6_6478u32)));
         i += 1;
     }
 
@@ -445,15 +444,16 @@ pub unsafe fn fn_80b05740(this: usize) {
 /// timer are literal. The Ghidra export prints `0x3c` at `0x80B05B14`; the
 /// instruction is `addi r0,r0,60` and `r0` still holds the segment count.
 pub unsafe fn fn_80b05a80(this: usize) {
-    fn_80b04120(this + 0x540);
+    // observed: `addi r4,r30,0x6478` ("ridden") before every 0x80B04120 call.
+    platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(this + 0x540, crate::platform::rel(0x80B6_6478u32)));
     call3_f64(FN_80166310, read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64, (this + 0x588) as u32, 0);
-    fn_80b04120(this + 0x6FC);
+    platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(this + 0x6FC, crate::platform::rel(0x80B6_6478u32)));
     call3_f64(FN_80166310, read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64, (this + 0x744) as u32, 0);
 
     let mut k = 0u32;
     while k < crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() {
         let segment = this + 0x8B8 + k as usize * 0x1B8;
-        fn_80b04120(segment);
+        platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(segment, crate::platform::rel(0x80B6_6478u32)));
         call3_f64(
             FN_80166310,
             read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64,
@@ -494,15 +494,16 @@ pub unsafe fn fn_80b05a80(this: usize) {
 /// high - the two bodies are identical over `0x80B05B80..0x80B05C10` and only
 /// the timer store differs.
 pub unsafe fn fn_80b05b80(this: usize) {
-    fn_80b04120(this + 0x540);
+    // observed: `addi r4,r30,0x6478` ("ridden") before every 0x80B04120 call.
+    platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(this + 0x540, crate::platform::rel(0x80B6_6478u32)));
     call3_f64(FN_80166310, read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64, (this + 0x588) as u32, 0);
-    fn_80b04120(this + 0x6FC);
+    platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(this + 0x6FC, crate::platform::rel(0x80B6_6478u32)));
     call3_f64(FN_80166310, read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64, (this + 0x744) as u32, 0);
 
     let mut k = 0u32;
     while k < crate::game::layouts::DaEnSnakeBlock::at(this as usize).unk_2b18() {
         let segment = this + 0x8B8 + k as usize * 0x1B8;
-        fn_80b04120(segment);
+        platform::in_frame(crate::platform::rel(0x80B0_4120u32), || fn_80b04120(segment, crate::platform::rel(0x80B6_6478u32)));
         call3_f64(
             FN_80166310,
             read_f32(crate::platform::rel(W154_F32_80B31A58)) as f64,
@@ -551,15 +552,8 @@ pub unsafe fn fn_80b05b80(this: usize) {
 /// high - the two asset strings, the holder offsets and the binder call shapes
 /// are explicit.
 pub unsafe fn fn_80b03ed0(owner: usize, animation: usize) {
-    call5(
-        0x8006_90C0,
-        (owner + 0x524) as u32,
-        0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
-        0,
-        0x20,
-    );
-
+    // observed: no heap setup here (the first call is 0x800DF180); the caller's
+    // caller 0x80B04A30 opens it once through 0x8016A960.
     let model = call3(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
@@ -757,11 +751,9 @@ pub unsafe fn fn_80b040d0(owner: usize) {
 /// # Confidence
 /// medium - the clip lookup shows only one argument in the export; the missing
 /// name pointer is marked in the body.
-pub unsafe fn fn_80b04120(owner: usize) {
-    // unknown: Ghidra prints a single argument for 0x8023A190 here, while the
-    // same helper receives a clip-name pointer in fn_80b03ed0. The name is not
-    // recoverable from this call site.
-    let clip = call1(0x8023_A190, (owner + 4) as u32);
+pub unsafe fn fn_80b04120(owner: usize, name: u32) {
+    // observed: `r4` (the clip name) passes straight through to 0x8023A190.
+    let clip = call2(0x8023_A190, (owner + 4) as u32, name);
 
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call5(
@@ -1542,7 +1534,7 @@ pub unsafe fn fn_80b04a30(actor: usize) {
         0x20,
         0,
     );
-    fn_80b04d00(actor);
+    platform::in_frame(crate::platform::rel(0x80B0_4D00u32), || fn_80b04d00(actor));
     // untranslated: 0x80B04E90 fills the rail direction buffer; kept by
     // address so the call order stays literal.
     call1(crate::platform::rel(0x80B0_4E90), actor as u32);
@@ -1569,13 +1561,13 @@ pub unsafe fn fn_80b04a30(actor: usize) {
 /// high - the two fixed receivers, the loop bound and the `0x1B8` stride are
 /// explicit.
 pub unsafe fn fn_80b04c90(actor: usize) {
-    fn_80b040d0(actor + 0x540);
-    fn_80b040d0(actor + 0x6FC);
+    platform::in_frame(crate::platform::rel(0x80B0_40D0u32), || fn_80b040d0(actor + 0x540));
+    platform::in_frame(crate::platform::rel(0x80B0_40D0u32), || fn_80b040d0(actor + 0x6FC));
     let count = platform::read_i32(actor + 0x2B18);
     let mut element = actor + 0x8B8;
     let mut index = 0;
     while index < count {
-        fn_80b040d0(element);
+        platform::in_frame(crate::platform::rel(0x80B0_40D0u32), || fn_80b040d0(element));
         element += 0x1B8;
         index += 1;
     }
@@ -1601,13 +1593,13 @@ pub unsafe fn fn_80b04c90(actor: usize) {
 /// high - the three receivers, the loop bound and the `0x1B8` stride are
 /// explicit.
 pub unsafe fn fn_80b04d00(actor: usize) {
-    fn_80b03ed0(actor + 0x540, actor + 0x524);
-    fn_80b03ed0(actor + 0x6FC, actor + 0x524);
+    platform::in_frame(crate::platform::rel(0x80B0_3ED0u32), || fn_80b03ed0(actor + 0x540, actor + 0x524));
+    platform::in_frame(crate::platform::rel(0x80B0_3ED0u32), || fn_80b03ed0(actor + 0x6FC, actor + 0x524));
     let count = platform::read_i32(actor + 0x2B18);
     let mut element = actor + 0x8B8;
     let mut index = 0;
     while index < count {
-        fn_80b03ed0(element, actor + 0x524);
+        platform::in_frame(crate::platform::rel(0x80B0_3ED0u32), || fn_80b03ed0(element, actor + 0x524));
         element += 0x1B8;
         index += 1;
     }
@@ -1632,13 +1624,13 @@ pub unsafe fn fn_80b04d00(actor: usize) {
 /// # Confidence
 /// high - the receivers, the loop bound and the stride are explicit.
 pub unsafe fn fn_80b04d80(actor: usize) {
-    fn_80b04060(actor + 0x540);
-    fn_80b04060(actor + 0x6FC);
+    platform::in_frame(crate::platform::rel(0x80B0_4060u32), || fn_80b04060(actor + 0x540));
+    platform::in_frame(crate::platform::rel(0x80B0_4060u32), || fn_80b04060(actor + 0x6FC));
     let count = platform::read_i32(actor + 0x2B18);
     let mut element = actor + 0x8B8;
     let mut index = 0;
     while index < count {
-        fn_80b04060(element);
+        platform::in_frame(crate::platform::rel(0x80B0_4060u32), || fn_80b04060(element));
         element += 0x1B8;
         index += 1;
     }
@@ -1698,8 +1690,8 @@ pub unsafe fn fn_80b04df0(actor: usize) {
 /// high - the two fixed receivers, the flag store and the loop are literal;
 /// the flag/offset identity (`0x894 = 0x6FC + 0x198`) is arithmetic.
 pub unsafe fn fn_80b04e10(actor: usize) {
-    fn_80b04340(actor + 0x540);
-    fn_80b04340(actor + 0x6FC);
+    platform::in_frame(crate::platform::rel(0x80B0_4340u32), || fn_80b04340(actor + 0x540));
+    platform::in_frame(crate::platform::rel(0x80B0_4340u32), || fn_80b04340(actor + 0x6FC));
     platform::write_u32(
         actor + 0x894,
         platform::read_u32(actor + 0x894) | 1,
@@ -1708,7 +1700,7 @@ pub unsafe fn fn_80b04e10(actor: usize) {
     let mut element = actor + 0x8B8;
     let mut index = 0;
     while index < count {
-        fn_80b04340(element);
+        platform::in_frame(crate::platform::rel(0x80B0_4340u32), || fn_80b04340(element));
         element += 0x1B8;
         index += 1;
     }
@@ -2009,18 +2001,18 @@ pub unsafe fn fn_80b04a90(this: usize) {
     write_f32(base, x);
     write_f32(base + 4, y);
     write_f32(base + 8, read_f32(crate::platform::rel(0x80B3_1A98)));
-    fn_80b04270(this + 0x540, this, base);
+    platform::in_frame(crate::platform::rel(0x80B0_4270u32), || fn_80b04270(this + 0x540, this, base));
 
     for i in 0..count {
         write_f32(base, x);
         write_f32(base + 8, read_f32(crate::platform::rel(0x80B3_1A9C)));
-        fn_80b04270(this + 0x8B8 + i as usize * 0x1B8, this, base);
+        platform::in_frame(crate::platform::rel(0x80B0_4270u32), || fn_80b04270(this + 0x8B8 + i as usize * 0x1B8, this, base));
         x -= read_f32(crate::platform::rel(0x80B3_1A74));
     }
 
     write_f32(base, x);
     write_f32(base + 8, read_f32(crate::platform::rel(0x80B3_1A98)));
-    fn_80b04270(this + 0x6FC, this, base);
+    platform::in_frame(crate::platform::rel(0x80B0_4270u32), || fn_80b04270(this + 0x6FC, this, base));
 
     platform::write_u32(this + 0x6EC, (count + 1) as u32);
     platform::write_u32(this + 0x8A8, 1);

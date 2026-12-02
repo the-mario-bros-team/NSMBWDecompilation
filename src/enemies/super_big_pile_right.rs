@@ -143,11 +143,15 @@ pub unsafe fn fn_80b097d0(this: usize) {
     let class = platform::read_u32(this + 0x60) as usize;
     let angle =
         call1_ret_f32(platform::read_u32(class + 0x2B0) as usize, this as u32) as i32 as i16 as i32;
+    // observed: `bl 0x8006A4B0` projects the point into the 8-byte record at
+    // `r1 + 8`; the sound call receives that record, not the point.
+    let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
+    call2(0x8006_A4B0, projected.as_mut_ptr() as u32, point.as_ptr() as u32);
     call5(
         FN_80198FC0,
         platform::read_u32(EN82_DAT_80429D60),
         0x2E9,
-        point.as_ptr() as u32,
+        projected.as_ptr() as u32,
         angle as u32,
         0,
     );
@@ -181,12 +185,16 @@ pub unsafe fn fn_80b09870(this: usize) {
     let class = platform::read_u32(this + 0x60) as usize;
     let angle =
         call1_ret_f32(platform::read_u32(class + 0x2B0) as usize, this as u32) as i32 as i16 as i32;
+    // observed: `bl 0x8006A4B0` projects the point into the 8-byte record at
+    // `r1 + 8`; the sound call receives that record, not the point.
+    let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
+    call2(0x8006_A4B0, projected.as_mut_ptr() as u32, point.as_ptr() as u32);
     call6(
         FN_801995A0,
         platform::read_u32(EN82_DAT_80429D60),
         0x2EA,
         platform::read_u32(this),
-        point.as_ptr() as u32,
+        projected.as_ptr() as u32,
         angle as u32,
         0,
     );
@@ -218,12 +226,16 @@ pub unsafe fn fn_80b099c0(this: usize) {
     let class = platform::read_u32(this + 0x60) as usize;
     let angle =
         call1_ret_f32(platform::read_u32(class + 0x2B0) as usize, this as u32) as i32 as i16 as i32;
+    // observed: `bl 0x8006A4B0` projects the point into the 8-byte record at
+    // `r1 + 8`; the sound call receives that record, not the point.
+    let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
+    call2(0x8006_A4B0, projected.as_mut_ptr() as u32, point.as_ptr() as u32);
     call6(
         FN_801995A0,
         platform::read_u32(EN82_DAT_80429D60),
         0x2EC,
         platform::read_u32(this),
-        point.as_ptr() as u32,
+        projected.as_ptr() as u32,
         angle as u32,
         0,
     );
@@ -413,7 +425,7 @@ pub unsafe fn fn_80b0a210(mut object: usize) -> usize {
         }
         object = child;
     }
-    fn_80b0a210(platform::read_u32(object + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80B0_A210u32), || fn_80b0a210(platform::read_u32(object + 0x30) as usize))
 }
 
 /// `:`-suffix name predicate of the `0x5E0` family.

@@ -102,7 +102,7 @@ pub unsafe fn fn_80760a80(door: usize) -> u32 {
             (door + 0xAC) as u32
         );
     }
-    fn_80760f40(door);
+    crate::platform::in_frame(crate::platform::rel(0x8076_0F40u32), || fn_80760f40(door));
     // observed: 0x80761880 is a paired-single body; it is called by address.
     abi_call1!(crate::platform::rel(0x8076_1880), door);
 
@@ -244,19 +244,19 @@ pub unsafe fn fn_80760b90(door: usize) {
 
     if platform::read_u32(crate::platform::rel(0x8083_267C)) == platform::read_u32(door + 4) {
         if abi_call1!(0x800F_D8A0, door) == 0 {
-            fn_80761260(
+            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                 platform::read_f32(crate::platform::rel(0x807C_EDB4)),
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 door,
                 2,
-            );
+            ));
         } else {
-            fn_80761260(
+            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 door,
                 0,
-            );
+            ));
         }
     } else {
         // unknown: 0x800FD7E0 reports the current game-mode state; the body
@@ -266,47 +266,47 @@ pub unsafe fn fn_80760b90(door: usize) {
             let step = abi_call1!(0x800F_D800, door);
             if step.wrapping_sub(1) < 3 {
                 if character_class == 4 {
-                    fn_80761260(
+                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         door,
                         0,
-                    );
+                    ));
                 } else {
-                    fn_80761260(
+                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         platform::read_f32(crate::platform::rel(0x807C_EDD4)),
                         door,
                         0,
-                    );
+                    ));
                 }
             } else if step == 0 {
-                fn_80761260(
+                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                     platform::read_f32(crate::platform::rel(0x807C_EDB4)),
                     platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                     door,
                     2,
-                );
+                ));
                 let same = abi_call2!(
                     0x800F_B1A0,
                     platform::read_u8(0x8042_A24D) as u32,
                     platform::read_u32(door + 4) & 0xFF
                 );
                 if same != 0 {
-                    fn_80761260(
+                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                         platform::read_f32(crate::platform::rel(0x807C_EDD4)),
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         door,
                         1,
-                    );
+                    ));
                 }
             } else if step == 4 {
-                fn_80761260(
+                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                     platform::read_f32(crate::platform::rel(0x807C_EDD4)),
                     platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                     door,
                     1,
-                );
+                ));
             } else {
                 let same = abi_call2!(
                     0x800F_B1A0,
@@ -314,46 +314,46 @@ pub unsafe fn fn_80760b90(door: usize) {
                     platform::read_u32(door + 4) & 0xFF
                 );
                 if same != 0 {
-                    fn_80761260(
+                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                         platform::read_f32(crate::platform::rel(0x807C_EDD4)),
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         door,
                         1,
-                    );
+                    ));
                 }
             }
         } else {
             // observed: the three terminal branches of the export (mode 0,
             // mode 1 and any other value) all select slot 0 with the same pair
             // of rates, so the decompiled duplicates are collapsed here.
-            fn_80761260(
+            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 door,
                 0,
-            );
+            ));
         }
     }
 
     if call0_ret(0x800F_D2E0) != 0 && character_class == 4 {
-        fn_80761260(
+        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD4)),
             door,
             0,
-        );
+        ));
     }
     if platform::read_u8(0x8042_A24D) == 0 && (platform::read_u32(door + 4) & 0xFF) == 0x28 {
-        fn_80761260(
+        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD4)),
             door,
             0,
-        );
+        ));
     }
 
     if call0_ret(0x800F_C370) != 0 {
-        fn_80761680(door);
+        crate::platform::in_frame(crate::platform::rel(0x8076_1680u32), || fn_80761680(door));
     }
     // observed: 0x807616E0 is a paired-single body; it is called by address.
     abi_call2!(crate::platform::rel(0x8076_16E0), door, 0);
@@ -482,7 +482,7 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
         if event == 0x5E {
             platform::write_u32(door + 0x248, 0);
             if fn_80761930(door)
-                && (platform::read_u8(0x8042_9F7C + 0x380) == 0
+                && (platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) == 0
                     || abi_call1!(0x800F_D840, door) != 0)
             {
                 platform::write_u32(door + 0x248, 10);
@@ -492,7 +492,7 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
             if fn_80761930(door) {
                 platform::write_u32(door + 0x248, 0x1F);
             }
-            if platform::read_u8(0x8042_9F7C + 0x380) == 0 {
+            if platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) == 0 {
                 platform::write_u32(door + 0x248, 0);
             }
             if abi_call1!(0x800F_D840, door) != 0 {
@@ -502,7 +502,7 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
     }
 
     if event == 3 {
-        if fn_80761310(door) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || fn_80761310(door)) != 0 {
             let dispatch = ptr_at(ptr_at(door + 0x60) + 0x68);
             abi_call1!(dispatch, door as u32);
         }
@@ -523,7 +523,7 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
             abi_call1!(dispatch, door as u32);
         } else {
             if platform::read_i32(door + 0x248) == 1
-                && platform::read_u8(0x8042_9F7C + 0x380) != 0
+                && platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) != 0
             {
                 abi_call2!(crate::platform::rel(0x8076_16E0), door, 1);
                 // observed: 0x80103310 spawns effect 0x21 against the part and
@@ -646,12 +646,12 @@ pub unsafe fn fn_80761310(door: usize) -> u32 {
                     (door + 0xAC) as u32,
                     1
                 );
-                fn_80761260(
+                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                     platform::read_f32(crate::platform::rel(0x807C_EDB4)),
                     platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                     door,
                     2,
-                );
+                ));
                 platform::write_u32(door + 0x244, 3);
             }
             3 => {
@@ -749,12 +749,12 @@ pub unsafe fn fn_80761680(door: usize) {
     if (platform::read_u32(door + 4) & 0xFF) < 10
         && platform::call1(0x800F_C470, platform::read_u32(door + 4) & 0xFF) == 0
     {
-        fn_80761260(
+        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             door,
             0,
-        );
+        ));
     }
 }
 
@@ -948,7 +948,7 @@ pub unsafe fn fn_80761880(this: usize) {
         return;
     }
 
-    let peer = fn_80761480();
+    let peer = crate::platform::in_frame(crate::platform::rel(0x8076_1480u32), || fn_80761480());
     if peer == 0 {
         // observed: f1 = 1.0 (0x807CEDB4), r3 = this+0x20C, r4 = 0.
         call_f32_u32x2(0x8016_6310, 1.0, (this + 0x20C) as u32, 0);
@@ -1016,7 +1016,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
         let world = platform::read_u8(0x8042_A24D);
         if call0_ret(0x800F_BFB0) == 0 {
             // observed: no-special arm - spawn 0x29F, cue 0x25 on the predicate.
-            door_spawn_800f2a00(0x29F, this, 0);
+            door_spawn_800f2a00(0x29F, this, 0, 8);
             if abi_call1!(0x800F_D920, this) != 0 {
                 cue_801016b0(0x25);
             }
@@ -1034,7 +1034,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
                 } else {
                     3
                 };
-                let child = door_spawn_800f2a00(0x284, this, variant);
+                let child = door_spawn_800f2a00(0x284, this, variant, 0x2C);
                 if world == 7 {
                     // observed: the world byte selects through the nine-entry
                     // table at 0x807CFA78; on this arm it is 7.
@@ -1050,7 +1050,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
                 }
             } else if abi_call1!(0x800F_D8A0, this) != 0 {
                 if world == 7 {
-                    door_spawn_800f2a00(0x284, this, 3);
+                    door_spawn_800f2a00(0x284, this, 3, 0x20);
                     let save = platform::read_u32(0x8042_9F7C) as usize;
                     if (platform::read_u32(this + 4) & 0xFF) == 0x25
                         && platform::read_u32(save + 0x54) == 0x25
@@ -1059,7 +1059,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
                         cue_801016b0(0x30);
                     }
                 } else {
-                    door_spawn_800f2a00(0x29F, this, 0);
+                    door_spawn_800f2a00(0x29F, this, 0, 0x14);
                 }
             }
             // observed: the closing cue belongs to this arm only; the

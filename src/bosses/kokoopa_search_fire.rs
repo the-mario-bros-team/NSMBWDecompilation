@@ -36,7 +36,7 @@ pub unsafe fn fn_806b98c0(actor: usize) {
     fn_806b96f0(actor);
     if platform::read_u32(actor + 0x460) != 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_C680));
-        fn_806b92c0(actor);
+        platform::in_frame(crate::platform::rel(0x806B_92C0u32), || fn_806b92c0(actor));
         vmethod0(actor + 0x394, 0x1C);
     }
 }
@@ -74,7 +74,7 @@ pub unsafe fn fn_806b9930(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
     platform::write_u32(actor + 0x470, 0x10);
 
-    platform::write_u32(actor + 0x484, fn_806b9740(actor));
+    platform::write_u32(actor + 0x484, platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(actor)));
 
     // unknown: 0x806B9800 is GQR-rejected; it returns a `s16` angle in r3.
     let angle = abi_call1!(crate::platform::rel(0x806B_9800), actor) as u16 as i16;
@@ -201,7 +201,7 @@ pub unsafe fn fn_806b9a30(this: usize) {
     }
     fn_806b96c0(this);
 
-    if fn_806b94e0(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x806B_94E0u32), || fn_806b94e0(this)) == 0 {
         let remaining = (crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_480() as i32) - 1;
         crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_480(remaining as u32);
         if remaining < 1 {
@@ -216,7 +216,7 @@ pub unsafe fn fn_806b9a30(this: usize) {
                 if abi_call1!(0x8005_F900, selector) == 0
                     || (mask & (1u32 << (selector & 0xFF))) == 0
                 {
-                    crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_484(fn_806b9740(this));
+                    crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(this)));
                 }
                 if crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_484() < 4 {
                     // unknown: 0x806B9800 is the untranslated next-angle picker;
@@ -225,7 +225,7 @@ pub unsafe fn fn_806b9a30(this: usize) {
                 }
             }
         }
-        fn_806b92c0(this);
+        platform::in_frame(crate::platform::rel(0x806B_92C0u32), || fn_806b92c0(this));
     } else {
         vmethod0(this, 0xE0);
         abi_call1!(0x8016_2510, this);
@@ -527,7 +527,7 @@ pub unsafe fn fn_806b92c0(actor: usize) {
     abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
     abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
     abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
-    fn_806b93b0(actor);
+    platform::in_frame(crate::platform::rel(0x806B_93B0u32), || fn_806b93b0(actor));
 }
 
 /// Snapshots the current model transform into `+0x464`.
@@ -612,7 +612,7 @@ pub unsafe fn fn_806b9420(record: usize, entry: usize) {
         platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
     } else if platform::read_u8(other + 0x38C) != 3 && platform::read_u8(entry + 0x2D) == 2 {
         platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
-        fn_806b9580(owner);
+        platform::in_frame(crate::platform::rel(0x806B_9580u32), || fn_806b9580(owner));
     }
 }
 
@@ -640,13 +640,13 @@ pub unsafe fn fn_806b9420(record: usize, entry: usize) {
 /// high - the three probes and their index mapping are explicit.
 pub unsafe fn fn_806b94e0(actor: usize) -> u32 {
     if abi_call1!(0x8006_DB30, actor + 0x1EC) != 0 {
-        fn_806b9620(actor, 0);
+        platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 0));
         1
     } else if abi_call2!(0x8006_EF40, actor + 0x1EC, 0) != 0 {
-        fn_806b9620(actor, 1);
+        platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 1));
         1
     } else if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
-        fn_806b9620(actor, 2);
+        platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 2));
         1
     } else {
         0

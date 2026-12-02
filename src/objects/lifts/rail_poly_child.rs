@@ -512,7 +512,7 @@ pub unsafe fn register_rail_poly_child_states() {
 pub unsafe fn fn_80aeba00() {
     let actor = call1(FN_801628C0, 0x730) as usize;
     if actor != 0 {
-        fn_80aeba30(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80AE_BA30u32), || fn_80aeba30(actor));
     }
 }
 

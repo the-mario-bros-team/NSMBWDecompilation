@@ -103,7 +103,7 @@ pub unsafe fn fn_806a8560() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5F0) as usize;
     if actor != 0 {
         // observed: the C drops the `this` argument of 0x806A8640.
-        fn_806a8640(actor);
+        crate::platform::in_frame(crate::platform::rel(0x806A_8640u32), || fn_806a8640(actor));
     }
     actor
 }
@@ -210,7 +210,9 @@ pub unsafe fn fn_806a8980(owner: usize, source: usize, slot: u32) -> u32 {
         let current = platform::read_u32(entry);
         let existing = abi_call1!(0x8016_2D00, current) as usize;
         if existing == 0 {
-            let mut record = crate::platform::GuestLocal::new( [0u8; 40]);
+            // observed: `r1 + 8`, filled by 0x806A8AA0 (three floats);
+            // 0x80064610 keeps its address in `0x80429D98`.
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 40]);
             abi_call3!(
                 crate::platform::rel(0x806A_8AA0),
                 record.as_mut_ptr() as u32,
@@ -325,7 +327,7 @@ pub unsafe fn fn_806a8b90(record: usize, event: usize) {
         );
     } else if platform::read_u8(event + 0x2D) == 2 {
         platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
-        fn_806a8dd0(owner);
+        crate::platform::in_frame(crate::platform::rel(0x806A_8DD0u32), || fn_806a8dd0(owner));
     }
 }
 

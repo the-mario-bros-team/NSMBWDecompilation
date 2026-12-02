@@ -249,7 +249,7 @@ pub unsafe fn fn_80787ae0(object: usize, free: i32) -> usize {
 /// high - the null guard and both calls are literal.
 pub unsafe fn fn_8078b620(object: usize, free: i32) -> usize {
     if object != 0 {
-        fn_80787ae0(object, 0);
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }
@@ -283,7 +283,7 @@ pub unsafe fn fn_8078b620(object: usize, free: i32) -> usize {
 /// high - the body is byte-identical to [`fn_8078b620`].
 pub unsafe fn fn_8078b840(object: usize, free: i32) -> usize {
     if object != 0 {
-        fn_80787ae0(object, 0);
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }
@@ -317,7 +317,7 @@ pub unsafe fn fn_8078b840(object: usize, free: i32) -> usize {
 /// high - the body is byte-identical to [`fn_8078b620`].
 pub unsafe fn fn_8078ba60(object: usize, free: i32) -> usize {
     if object != 0 {
-        fn_80787ae0(object, 0);
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }
@@ -351,7 +351,7 @@ pub unsafe fn fn_8078ba60(object: usize, free: i32) -> usize {
 /// high - the body is byte-identical to [`fn_8078b620`].
 pub unsafe fn fn_8078bc80(object: usize, free: i32) -> usize {
     if object != 0 {
-        fn_80787ae0(object, 0);
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }
@@ -385,7 +385,7 @@ pub unsafe fn fn_8078bc80(object: usize, free: i32) -> usize {
 /// high - the body is byte-identical to [`fn_8078b620`].
 pub unsafe fn fn_8078beb0(object: usize, free: i32) -> usize {
     if object != 0 {
-        fn_80787ae0(object, 0);
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }
@@ -419,7 +419,7 @@ pub unsafe fn fn_8078beb0(object: usize, free: i32) -> usize {
 /// high - the body is byte-identical to [`fn_8078b620`].
 pub unsafe fn fn_8078c0d0(object: usize, free: i32) -> usize {
     if object != 0 {
-        fn_80787ae0(object, 0);
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }
@@ -895,7 +895,7 @@ pub unsafe fn fn_8078a170(actor: usize) {
 /// high - both guards and both calls are literal.
 pub unsafe fn fn_8078a410(object: usize, free: i32) -> usize {
     if object != 0 {
-        fn_80787ae0(object, 0);
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }
@@ -1014,7 +1014,7 @@ pub unsafe fn fn_8078b120(this: usize, flag: u32) {
     let index = ((flag.wrapping_neg() | flag) >> 31) as usize;
 
     // observed: f1 = 5.0 (0x807CFB64), r3 = this, r4 = index.
-    fn_80789b80(5.0, this, index as i32);
+    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || fn_80789b80(5.0, this, index as i32));
 
     // observed: `lwzx` over the pointer table at 0x80819658.
     let name = platform::read_u32(crate::platform::rel(0x8081_9658) + 4 * index);
@@ -1260,8 +1260,10 @@ pub unsafe fn fn_80788cb0(this: usize) -> u32 {
                 let do_lerp = if platform::read_i32(this + 0x33C) == 0 {
                     true
                 } else {
-                    abi_call2!(0x801C_1650, this + 0x40C, this + 0xAC);
-                    call0_f32(0x802B_E470) < platform::read_f32(crate::platform::rel(0x8081_4C10))
+                    // observed: 0x801C1650 returns the squared distance in f1, and
+                    // 0x802BE470 (a square root) takes it straight from f1.
+                    let squared = call_u32x2_f32(0x801C_1650, (this + 0x40C) as u32, (this + 0xAC) as u32);
+                    f32_of_f32(0x802B_E470, squared) < platform::read_f32(crate::platform::rel(0x8081_4C10))
                 };
                 if do_lerp {
                     let value = platform::read_f32(crate::platform::rel(0x807C_FA64))
@@ -1284,8 +1286,10 @@ pub unsafe fn fn_80788cb0(this: usize) -> u32 {
                 let do_lerp = if platform::read_i32(this + 0x33C) == 0 {
                     true
                 } else {
-                    abi_call2!(0x801C_1650, this + 0x40C, this + 0xAC);
-                    call0_f32(0x802B_E470) < platform::read_f32(crate::platform::rel(0x8081_4C10))
+                    // observed: 0x801C1650 returns the squared distance in f1, and
+                    // 0x802BE470 (a square root) takes it straight from f1.
+                    let squared = call_u32x2_f32(0x801C_1650, (this + 0x40C) as u32, (this + 0xAC) as u32);
+                    f32_of_f32(0x802B_E470, squared) < platform::read_f32(crate::platform::rel(0x8081_4C10))
                 };
                 if do_lerp {
                     let value = platform::read_f32(crate::platform::rel(0x807C_FA64))
@@ -1300,8 +1304,10 @@ pub unsafe fn fn_80788cb0(this: usize) -> u32 {
                 }
             }
             if platform::read_i32(this + 0x33C) != 0 && platform::read_i32(this + 0x35C) == 9 {
-                abi_call2!(0x801C_1650, this + 0x40C, this + 0xAC);
-                if call0_f32(0x802B_E470) < platform::read_f32(crate::platform::rel(0x8081_4C24)) {
+                // observed: 0x801C1650 returns the squared distance in f1, and
+                // 0x802BE470 (a square root) takes it straight from f1.
+                let squared = call_u32x2_f32(0x801C_1650, (this + 0x40C) as u32, (this + 0xAC) as u32);
+                if f32_of_f32(0x802B_E470, squared) < platform::read_f32(crate::platform::rel(0x8081_4C24)) {
                     // observed: two single-precision arguments in f1/f2.
                     call_f32x2(
                         crate::platform::rel(0x8075_F9E0),
@@ -1769,9 +1775,9 @@ pub unsafe fn fn_80788090(actor: usize) {
         0
     );
 
-    fn_80789b80(1.0, actor, 3);
-    fn_80789b80(1.0, actor, 0);
-    fn_80789c60(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || fn_80789b80(1.0, actor, 3));
+    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || fn_80789b80(1.0, actor, 0));
+    crate::platform::in_frame(crate::platform::rel(0x8078_9C60u32), || fn_80789c60(actor));
     abi_call2!(0x8016_A000, actor + 0x1A4, actor + 0x404);
     // observed: the class vtable is at `+0x60`, but `this` is `actor`.
     let class_vtable = platform::read_u32(actor + 0x60) as usize;
@@ -2245,7 +2251,7 @@ pub unsafe fn fn_80788b50(
 /// are literal in the raw words; the helpers are address-only and the doc names
 /// them by band rather than by behaviour.
 pub unsafe fn fn_8078af50(this: usize, command: i32, run_first: i32) {
-    fn_807886e0(this, command, run_first);
+    crate::platform::in_frame(crate::platform::rel(0x8078_86E0u32), || fn_807886e0(this, command, run_first));
 
     if actor_method0(this, 0x64) == 0 || command == -1 {
         return;
@@ -2358,7 +2364,7 @@ pub unsafe fn fn_8078af50(this: usize, command: i32, run_first: i32) {
 pub unsafe fn fn_80789790(this: usize) {
     match platform::read_i32(this + 0x35C) {
         0 => {
-            fn_80789b80(platform::read_f32(crate::platform::rel(0x807C_FA5C)), this, 2); // observed: 5.0
+            crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || fn_80789b80(platform::read_f32(crate::platform::rel(0x807C_FA5C)), this, 2)); // observed: 5.0
             platform::write_u32(this + 0x35C, 1);
         }
         1 => {

@@ -222,7 +222,7 @@ pub unsafe fn fn_806420b0(this: usize) -> u32 {
         return 1;
     }
 
-    let loaded = fn_80642250(this);
+    let loaded = crate::platform::in_frame(crate::platform::rel(0x8064_2250u32), || fn_80642250(this));
     if !loaded {
         return 0;
     }
@@ -426,7 +426,7 @@ pub unsafe fn fn_80642380(this: usize) -> u32 {
         vmethod0(this + 0x20C, 0x10);
         // unknown: 0x800C9560 recalculates the NW4R layout.
         abi_call1!(0x800C_9560, this + 0x74);
-        fn_80642470(this);
+        crate::platform::in_frame(crate::platform::rel(0x8064_2470u32), || fn_80642470(this));
         let layout_vtable = platform::read_u32(this + 0x7C) as usize;
         let draw = platform::read_u32(layout_vtable + 0x10) as usize;
         abi_call1!(draw, this + 0x74);
@@ -475,7 +475,7 @@ pub unsafe fn fn_80642470(this: usize) {
     }
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation" and a zero result means it has finished.
-    if abi_call1!(0x800C_9610, this + 0x74) != 0 {
+    if abi_call2!(0x800C_9610, this + 0x74, platform::read_u32(this + 0x8D4)) != 0 {
         return;
     }
 
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80643880(this: usize) {
     let paused = abi_call1!(0x800B_53A0, 0);
     if paused == 0 {
         if cursor[0] < 0 {
-            if vmethod1(0x8042_A468, 0x20, 0x900) != 0 {
+            if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900) != 0 {
                 abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
             }
         } else {
@@ -1082,8 +1082,8 @@ pub unsafe fn fn_80643880(this: usize) {
                 abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
             }
             if cursor[0] == platform::read_i32(this + 0x8A0) {
-                if vmethod1(0x8042_A468, 0x20, 0x900) != 0 {
-                    if fn_80643040(this) == 0 {
+                if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900) != 0 {
+                    if crate::platform::in_frame(crate::platform::rel(0x8064_3040u32), || fn_80643040(this)) == 0 {
                         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
                     } else {
                         abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_80643c90(this: usize) {
 pub unsafe fn fn_80643cd0(this: usize) {
     if abi_call2!(0x800C_9610, this + 0x74, 0xFFFF_FFFF) == 0 {
         // observed: the C adds the offset to the symbol address directly.
-        platform::write_u8(0x8042_9F7C + 0xAFC, 0);
+        platform::write_u8(platform::read_u32(0x8042_9F7C) as usize + 0xAFC, 0);
         platform::write_u8(this + 0x8DD, 0);
         vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8082_78E8));
     }
@@ -1254,7 +1254,7 @@ pub unsafe fn fn_80643cd0(this: usize) {
 pub unsafe fn fn_80643e50(this: usize) {
     // unknown: 0x80642A20 rebuilds the screen's column table.
     platform::call1(crate::platform::rel(0x8064_2A20), this as u32);
-    fn_80642df0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8064_2DF0u32), || fn_80642df0(this));
     abi_call3!(0x800C_92F0, this + 0x74, platform::read_i32(this + 0x8A0) + 0xF, 0);
 }
 
@@ -1311,12 +1311,12 @@ pub unsafe fn fn_80643ea0(this: usize) {
 /// medium - the button masks, the counter and the dispatch are literal; the
 /// `+0x8A8` role as a cooldown is `// inferred:` from its decrement.
 pub unsafe fn fn_80643f30(this: usize) {
-    let first = platform::read_u32(0x8042_A028 + 4) as usize;
+    let first = platform::read_u32(platform::read_u32(0x8042_A028) as usize + 4) as usize;
     if platform::read_i32(first + 0x10) == 0 {
-        if vmethod1(0x8042_A468, 0x20, 0x100) != 0 {
+        if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x100) != 0 {
             platform::write_u32(this + 0x8A8, 0);
         }
-    } else if vmethod1(0x8042_A468, 0x20, 0x800) != 0 {
+    } else if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x800) != 0 {
         platform::write_u32(this + 0x8A8, 0);
     }
     if platform::read_i32(this + 0x8A8) == 0 {
@@ -1656,7 +1656,7 @@ pub unsafe fn fn_80642a20(this: usize) {
         let mode = platform::read_u32(this + 0x8A0) as usize;
         let counter = platform::read_i32(this + mode * 4 + 0x8B4) - 1;
         platform::write_i32(this + mode * 4 + 0x8B4, counter);
-        abi_call2!(crate::platform::rel(0x8064_2CC0), this, counter as u32);
+        abi_call3!(crate::platform::rel(0x8064_2CC0), this, counter as u32, mode as u32);
         if platform::read_i32(this + mode * 4 + 0x8B4) == 0 {
             let latch = platform::read_u32(this + mode * 4 + 0x2F4) as usize;
             platform::write_u32(latch + 0x204, 1);
@@ -1770,7 +1770,7 @@ pub unsafe fn fn_80643470(this: usize) {
         let record = platform::read_u32(this + 0x2F4 + 4 * i) as usize;
         platform::write_u8(record + 0x209, 1);
         // unknown: 0x807678C0 resets the actor behind one record.
-        fn_807678c0(record);
+        crate::platform::in_frame(crate::platform::rel(0x8076_78C0u32), || fn_807678c0(record));
         platform::write_u32(
             record + 0x204,
             (platform::read_u32(this + 0x8B4 + 4 * i) == 0) as u32,
@@ -1979,17 +1979,17 @@ pub unsafe fn fn_80643260(this: usize, cursor: usize) {
 /// explicit; only the class callback's body is unavailable.
 pub unsafe fn fn_806441e0() {
     // observed: class-name/configuration prelude.
-    platform::write_u32(crate::platform::rel(0x807E_20EC), 0x8042_CF6C);
-    platform::write_u32(crate::platform::rel(0x807E_20F8), crate::platform::rel(0x807C_83C4));
-    platform::write_u32(crate::platform::rel(0x807E_20FC), crate::platform::rel(0x807C_83C8));
-    platform::write_u32(crate::platform::rel(0x807E_2100), crate::platform::rel(0x807C_83CC));
+    platform::write_u32(crate::platform::rel(0x807E_20EC), platform::read_u32(0x8042_CF6C));
+    platform::write_u32(crate::platform::rel(0x807E_20F8), platform::read_u32(crate::platform::rel(0x807C_83C4usize)));
+    platform::write_u32(crate::platform::rel(0x807E_20FC), platform::read_u32(crate::platform::rel(0x807C_83C8usize)));
+    platform::write_u32(crate::platform::rel(0x807E_2100), platform::read_u32(crate::platform::rel(0x807C_83CCusize)));
     // unknown: 0x806448A0 is the class-name callback; it has no exported body.
     fn_80600160(0, crate::platform::rel(0x8064_48A0), crate::platform::rel(0x8082_78B0));
-    platform::write_u32(crate::platform::rel(0x8082_78BC), 0x8042_CF84);
+    platform::write_u32(crate::platform::rel(0x8082_78BC), platform::read_u32(0x8042_CF84));
     // observed: one-time guard around the stock-item configuration words.
     if platform::read_u8(crate::platform::rel(0x8082_7AD8)) == 0 {
-        platform::write_u32(crate::platform::rel(0x8082_78C0), crate::platform::rel(0x807C_8250));
-        platform::write_u32(crate::platform::rel(0x8082_78C4), crate::platform::rel(0x807C_8254));
+        platform::write_u32(crate::platform::rel(0x8082_78C0), platform::read_u32(crate::platform::rel(0x807C_8250usize)));
+        platform::write_u32(crate::platform::rel(0x8082_78C4), platform::read_u32(crate::platform::rel(0x807C_8254usize)));
         platform::write_u8(crate::platform::rel(0x8082_78D6), 0x78);
         platform::write_u8(crate::platform::rel(0x8082_7AD8), 1);
     }

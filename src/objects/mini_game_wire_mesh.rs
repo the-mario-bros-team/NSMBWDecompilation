@@ -206,15 +206,16 @@ pub unsafe fn fn_806fb880(actor: usize) {
             continue;
         }
         let player = abi_call1!(0x8005_F900, index as u32);
-        let _ = scale_angle(
+        let scaled = scale_angle(
             platform::read_f32(actor + index * 4 + 0x744),
             actor as u32,
-            platform::read_u16(actor + 0x102) as u32,
+            platform::read_u16(actor + 0x102) as i16 as i32 as u32,
         );
-        abi_call2!(
-            0x8013_3860,
+        // observed: 0x806FB540's f1 result is still in f1 for 0x80133860.
+        crate::platform::guest_fn!(0x8013_3860usize, fn(u32, u32, f32) -> u32)(
             player,
-            platform::read_u16(actor + 0x8B4) as i16 as i32 as u32
+            platform::read_u16(actor + 0x8B4) as i16 as i32 as u32,
+            scaled,
         );
     }
 }
@@ -301,7 +302,7 @@ pub unsafe fn fn_806fb9d0(actor: usize) {
         platform::write_u8(actor + 0x8FC, 1);
         let slot = manager + (platform::read_u32(actor + 4) & 0xFF) as usize * 0x10;
         platform::write_u8(slot + 0x7D, 1);
-        fn_806fd440(manager, 0);
+        crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || fn_806fd440(manager, 0));
     }
 }
 
@@ -371,7 +372,7 @@ pub unsafe fn fn_806fba90(actor: usize) {
 
     if 0x3FFF < timer && platform::read_u8(actor + 0x8FD) == 0 {
         platform::write_u8(actor + 0x8FD, 1);
-        fn_806fbcc0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || fn_806fbcc0(actor));
     }
 
     if stage != 0 {
@@ -392,22 +393,22 @@ pub unsafe fn fn_806fba90(actor: usize) {
         }
     }
 
-    fn_806fb880(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806F_B880u32), || fn_806fb880(actor));
     // unknown: 0x806FB740 (120 bytes) walks the 0x11 slot pointers and calls
     // 0x806FB610 per slot; it is not reconstructed in this pass, so the two
     // arguments of the call site are passed by address.
-    abi_call2!(crate::platform::rel(0x806F_B740), actor as u32, platform::read_u16(actor + 0x8B4) as u32);
+    abi_call2!(crate::platform::rel(0x806F_B740), actor as u32, platform::read_u16(actor + 0x8B4) as i16 as i32 as u32);
 
     if 0xFFFE < platform::read_u32(actor + 0x8B0) {
         platform::write_u16(actor + 0x8B4, 0);
         platform::write_u32(actor + 0x8B0, 0);
-        fn_806fb910(actor);
+        crate::platform::in_frame(crate::platform::rel(0x806F_B910u32), || fn_806fb910(actor));
         // unknown: 0x806FB7C0 (272 bytes) also opens with the register-save
         // helper and its receiver cannot be recovered; call it by address.
         abi_call2!(
             crate::platform::rel(0x806F_B7C0),
             actor as u32,
-            platform::read_u16(actor + 0x8B4) as u32
+            platform::read_u16(actor + 0x8B4) as i16 as i32 as u32
         );
         platform::write_u8(actor + 0x8BC, 0);
         platform::write_u8(actor + 0x8BD, 0);
@@ -420,10 +421,10 @@ pub unsafe fn fn_806fba90(actor: usize) {
         let mut resolved = 0u32;
         let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
         if manager != 0 {
-            resolved = fn_806fcff0(manager, (platform::read_u32(actor + 4) & 0xFF) as usize);
+            resolved = crate::platform::in_frame(crate::platform::rel(0x806F_CFF0u32), || fn_806fcff0(manager, (platform::read_u32(actor + 4) & 0xFF) as usize));
             // unknown: 0x806FE170 resets the manager's round records.
             abi_call1!(crate::platform::rel(0x806F_E170), manager);
-            fn_806fd440(manager, 1);
+            crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || fn_806fd440(manager, 1));
         }
 
         if resolved == 0 {
@@ -475,7 +476,7 @@ pub unsafe fn fn_806fba90(actor: usize) {
 /// high - the nine-way mapping and both calls are literal. Ghidra prints the
 /// frame conversion as the `0x43300000` double trick, which is a u32→f32 cast.
 pub unsafe fn fn_806fbcc0(actor: usize) {
-    let variant = fn_806fc2a0(actor);
+    let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
     let frame = match variant {
         0 => 1,
         1 => 2,
@@ -553,7 +554,7 @@ pub unsafe fn fn_806fbda0(actor: usize) {
 /// high - the nine-way mapping, the two animation calls and the tail call are
 /// literal.
 pub unsafe fn fn_806fbdc0(actor: usize) {
-    let variant = fn_806fc2a0(actor);
+    let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
     let frame = match variant {
         0 => 10,
         1 => 11,
@@ -574,7 +575,7 @@ pub unsafe fn fn_806fbdc0(actor: usize) {
         (actor + 0x8D0) as u32,
         0,
     );
-    fn_806fbeb0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806F_BEB0u32), || fn_806fbeb0(actor));
 }
 
 /// Spawns the `Wm_mg_itemget_*` / `Wm_mg_panelmiss*` effect for a player.
@@ -605,7 +606,7 @@ pub unsafe fn fn_806fbdc0(actor: usize) {
 /// high - all nine names, the string table addresses and the spawn call are
 /// literal.
 pub unsafe fn fn_806fbeb0(actor: usize) {
-    let name = match fn_806fc2a0(actor) {
+    let name = match crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor)) {
         0 => crate::platform::rel(0x8080_2D78u32),
         1 => crate::platform::rel(0x8080_2D8C),
         2 => crate::platform::rel(0x8080_2DA0),
@@ -709,24 +710,24 @@ pub unsafe fn fn_806fc020(actor: usize) {
 
     if 0x3FFF < timer && platform::read_u8(actor + 0x8FD) == 0 {
         platform::write_u8(actor + 0x8FD, 1);
-        fn_806fbcc0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || fn_806fbcc0(actor));
     }
 
-    fn_806fb880(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806F_B880u32), || fn_806fb880(actor));
     // unknown: 0x806FB740 (120 bytes) walks the 0x11 slot pointers and calls
     // 0x806FB610 per slot; it is not reconstructed in this pass, so the two
     // arguments of the call site are passed by address.
-    abi_call2!(crate::platform::rel(0x806F_B740), actor as u32, platform::read_u16(actor + 0x8B4) as u32);
+    abi_call2!(crate::platform::rel(0x806F_B740), actor as u32, platform::read_u16(actor + 0x8B4) as i16 as i32 as u32);
 
     if 0xFFFE < platform::read_u32(actor + 0x8B0) {
         platform::write_u16(actor + 0x8B4, 0);
         platform::write_u32(actor + 0x8B0, 0);
-        fn_806fb910(actor);
+        crate::platform::in_frame(crate::platform::rel(0x806F_B910u32), || fn_806fb910(actor));
         // unknown: 0x806FB7C0 keeps its address call; see fn_806fba90.
         abi_call2!(
             crate::platform::rel(0x806F_B7C0),
             actor as u32,
-            platform::read_u16(actor + 0x8B4) as u32
+            platform::read_u16(actor + 0x8B4) as i16 as i32 as u32
         );
         platform::write_u8(actor + 0x8BC, 0);
         platform::write_u8(actor + 0x8BD, 0);
@@ -781,7 +782,7 @@ pub unsafe fn fn_806fc1a0(actor: usize) {
     if platform::read_u32(actor + 0x360) == 1 {
         if manager != 0 {
             let player = platform::read_u32(actor + 4) & 0xFF;
-            let variant = fn_806fc2a0(actor);
+            let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
             abi_call4!(crate::platform::rel(0x806F_CF90), manager, actor, player, variant);
             platform::write_u32(actor + 0x360, 2);
         }
@@ -913,7 +914,7 @@ pub unsafe fn fn_806fb610(this: usize, angle: i16, index: i32) {
     // observed: the lean helper is given `this`, not `target`, and the angle it
     // receives is `this[0x102]`.
     let code = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32;
-    let value = fn_806fb540(this, code, a);
+    let value = crate::platform::in_frame(crate::platform::rel(0x806F_B540u32), || fn_806fb540(this, code, a));
     platform::write_f32(target + 0xDC, value);
     platform::write_f32(target + 0xE0, value);
     platform::write_f32(target + 0xE4, value);
@@ -953,7 +954,7 @@ pub unsafe fn fn_806fb740(this: usize, angle: i16) {
         if platform::read_u32(this + 0x6E8 + index as usize * 4) == 0 {
             return;
         }
-        fn_806fb610(this, angle, index as i32);
+        crate::platform::in_frame(crate::platform::rel(0x806F_B610u32), || fn_806fb610(this, angle, index as i32));
         index += 1;
     }
 }

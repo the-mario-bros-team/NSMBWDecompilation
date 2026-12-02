@@ -34,8 +34,9 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the call, the store and the return are literal.
-pub unsafe fn fn_800ce700(this: usize) -> usize {
-    platform::call0(0x802D_7680);
+pub unsafe fn fn_800ce700(this: usize, data: u32) -> usize {
+    // observed: `r3`/`r4` pass straight through to 0x802D7680.
+    platform::call2(0x802D_7680, this as u32, data);
     write_u32(this + 0x1c, 0x8031_79A0);
     this
 }
@@ -65,8 +66,9 @@ pub unsafe fn fn_800ce700(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - two literal operations.
-pub unsafe fn fn_800ce7a0() -> u16 {
-    let object = call0_ret(0x802D_79A0) as usize;
+pub unsafe fn fn_800ce7a0(this: u32, group: u32, index: u32) -> u16 {
+    // observed: `r3..r5` pass straight through to 0x802D79A0.
+    let object = platform::call3(0x802D_79A0, this, group, index) as usize;
     read_u16(object + 4)
 }
 
@@ -95,7 +97,8 @@ pub unsafe fn fn_800ce7a0() -> u16 {
 ///
 /// # Confidence
 /// high - two literal operations.
-pub unsafe fn fn_800ce7d0() -> u8 {
-    let object = call0_ret(0x802D_79A0) as usize;
+pub unsafe fn fn_800ce7d0(this: u32, group: u32, index: u32) -> u8 {
+    // observed: `r3..r5` pass straight through to 0x802D79A0.
+    let object = platform::call3(0x802D_79A0, this, group, index) as usize;
     read_u8(object + 6)
 }

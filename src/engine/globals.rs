@@ -618,7 +618,7 @@ pub unsafe fn fn_80101ff0(heap: u32, index: i32) {
     let raw = platform::call1(W289_FN_802B9210, 0xF0) as usize;
     let mut object = raw;
     if raw != 0 {
-        object = crate::engine::display::fn_800dd950(raw, index as u32);
+        object = platform::in_frame(0x800D_D950, || crate::engine::display::fn_800dd950(raw, index as u32));
     }
     let slot = (OBJECT_SLOTS_803741D0 as isize + (index as isize) * 4) as usize;
     platform::write_u32(slot, object as u32);
@@ -709,7 +709,7 @@ pub unsafe fn fn_80102060(index: i32) -> u32 {
 pub unsafe fn fn_801020f0() -> u32 {
     let mut index: i32 = 0;
     loop {
-        let result = fn_80102060(index);
+        let result = platform::in_frame(0x8010_2060, || fn_80102060(index));
         if result == 0 {
             return 0;
         }
@@ -752,7 +752,7 @@ pub unsafe fn fn_80102140() {
     loop {
         let addr = (OBJECT_SLOTS_803741D0 as isize + (index as isize) * 4) as usize;
         if platform::read_u32(addr) != 0 {
-            platform::call0(FUN_800DDC50);
+            platform::call1(FUN_800DDC50, platform::read_u32(addr));
         }
         index += 1;
         if index >= OBJECT_SLOT_COUNT {
@@ -865,7 +865,7 @@ pub unsafe fn fn_801021d0(param_1: u32, param_2: u32, param_3: u32) {
 /// high - three-step body is fully explicit.
 pub unsafe fn fn_80102220() {
     if fn_801021b0() != 0 {
-        fn_801020f0();
+        platform::in_frame(0x8010_20F0, || fn_801020f0());
         platform::write_u8(SDA_545A_FLAG, 1);
     }
 }
@@ -1352,12 +1352,12 @@ pub unsafe fn fn_80102260(param_1: u32, param_2: u32, param_3: i32, param_4: u32
         if param_1 == 10 || param_1 == 8 {
             platform::call3(FUN_800E1E60, param_1, param_2, 0);
         } else {
-            fn_801017d0(0, 0);
+            platform::in_frame(0x8010_17D0, || fn_801017d0(0, 0));
         }
     } else if (platform::read_u32(SDA_5700_FLAGS) & 0x10) == 0 {
         if platform::read_u32(OBJECT_80315B90 + 8) == 4 {
             platform::write_u32(SDA_6674_MODE, 2);
-            fn_801018c0();
+            platform::in_frame(0x8010_18C0, || fn_801018c0());
         } else {
             platform::write_u32(SDA_6674_MODE, param_3 as u32);
 
@@ -1761,7 +1761,7 @@ pub unsafe fn fn_80100200(dst: u32, scene: u32, key: u32) {
         .wrapping_add((index as u32).wrapping_mul(0x3F08))
         .wrapping_add(0x5C7F4);
     let record = crate::engine::dsys::fn_800f32f0(table, key);
-    fn_80100270(dst, scene, record.wrapping_add(4));
+    platform::in_frame(0x8010_0270, || fn_80100270(dst, scene, record.wrapping_add(4)));
 }
 
 /// Writes the three-word record produced by `0x801006E0` into `dst`.
@@ -1829,10 +1829,12 @@ pub unsafe fn fn_80100270(dst: u32, a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - direct transcription; only the callee's role is unknown.
-pub unsafe fn fn_801002c0(scene: u32) {
+pub unsafe fn fn_801002c0(scene: u32, name: u32) -> u32 {
     let index = platform::read_i32(scene as usize + 0x338C);
     let table = (scene as isize + (index as isize) * 0x16518 + 0x3394) as u32;
-    platform::call1(FUN_800F53A0, table);
+    // observed: tail calls (`b`): `r4` (the name) passes through and the
+    // callee's `r3` is the result.
+    platform::call2(FUN_800F53A0, table, name)
 }
 
 /// Returns the first course string with `'W'` at byte 0 and `'S'` at byte 2.
@@ -1912,7 +1914,7 @@ pub unsafe fn fn_80100530(scene: u32, a: u32, b: u32) -> u32 {
     let count = platform::read_i32(scene as usize + 0x3390);
     let mut i: i32 = 0;
     while i < count {
-        let found = fn_801005c0(scene, a, i, b);
+        let found = platform::in_frame(0x8010_05C0, || fn_801005c0(scene, a, i, b));
         if found != 0 {
             return found;
         }

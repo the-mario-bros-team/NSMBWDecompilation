@@ -190,7 +190,8 @@ pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
             platform::write_u16(this + 0x3E0, angle as u16);
 
             let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAA0_C);
-            let theta = angle as f32 * unit;
+            // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
+            let theta = angle as u16 as f32 * unit;
             let cosine = w103_sin_cos(W103_COS_80237C40, theta);
             let sine = w103_sin_cos(W103_SIN_80237BD0, theta);
 
@@ -326,7 +327,7 @@ pub unsafe fn fn_80061950(object: usize) -> u32 {
 /// the `0x80355D0C` argument are literal. Prologue 16 bytes, `blr` at
 /// `0x80061ACC` (real body 76 bytes; 80 in `functions.tsv` with the pad).
 pub unsafe fn fn_80061a80(object: usize) {
-    if fn_80061950(object) != 0 {
+    if crate::platform::in_frame(0x8006_1950, || fn_80061950(object)) != 0 {
         let receiver = object + 0x394;
         let vtable = platform::read_u32(receiver) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
@@ -454,7 +455,7 @@ pub unsafe fn fn_80061ef0(object: usize) -> usize {
         stage += 1;
     }
     let next = platform::read_u32(parent + 0x30) as usize;
-    fn_80061ef0(next)
+    crate::platform::in_frame(0x8006_1EF0, || fn_80061ef0(next))
 }
 
 // ---------------------------------------------------------------------------

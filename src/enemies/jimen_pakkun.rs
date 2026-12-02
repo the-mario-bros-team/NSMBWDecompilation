@@ -245,7 +245,7 @@ pub unsafe fn fn_80a91440(node: usize) -> usize {
         }
         current = parent;
     }
-    fn_80a91440(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A9_1440u32), || fn_80a91440(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the class name after the last `:` with the requested suffix.

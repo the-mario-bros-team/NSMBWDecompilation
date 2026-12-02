@@ -78,7 +78,7 @@ pub unsafe fn fn_80688a40(actor: usize) {
 
     fn_806888c0(actor);
     abi_call1!(0x8009_55F0, actor);
-    fn_80688920(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(actor));
 
     let base = platform::read_f32(actor + 0x578);
     let level = platform::read_f32(actor + 0xB0);
@@ -126,7 +126,7 @@ pub unsafe fn fn_80688a40(actor: usize) {
 pub unsafe fn fn_80688d50(actor: usize) {
     fn_806888c0(actor);
     abi_call1!(0x8009_55F0, actor);
-    fn_80688920(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(actor));
 
     platform::write_u16(actor + 0x102, platform::read_u16(actor + 0x102).wrapping_add(0x400));
     platform::write_u16(actor + 0x104, platform::read_u16(actor + 0x104).wrapping_add(0x400));
@@ -219,9 +219,11 @@ pub unsafe fn fn_80689000(actor: usize) {
     let surface = platform::read_f32(ground + 0x3C) - platform::read_f32(ground + 0x44);
     if surface - platform::read_f32(crate::platform::rel(0x807C_9A0C)) <= platform::read_f32(actor + 0xB0) {
         if platform::read_u32(actor + 0x56C) == 0 {
-            let player = call_f32_u32x2(
-                0x8007_5270,
+            // observed: f2 still holds `+0xB0` (y) from the compare, and
+            // 0x80075270 reads it.
+            let player = crate::platform::guest_fn!(0x8007_5270usize, fn(f32, f32, u32, u32) -> u32)(
                 platform::read_f32(actor + 0xAC),
+                platform::read_f32(actor + 0xB0),
                 platform::read_u8(actor + 0x38F) as u32,
                 0,
             );
@@ -323,7 +325,7 @@ pub unsafe fn fn_80688ba0(this: usize) {
     let vertical = platform::read_f32(this + 0x55C) + eight * vertical_sine;
     platform::write_f32(this + 0xB0, vertical);
     platform::write_f32(this + 0xEC, vertical - old_vertical);
-    fn_80688920(this);
+    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(this));
 
     let lateral_angle = platform::read_u16(this + 0x566).wrapping_add(0x1800);
     platform::write_u16(this + 0x566, lateral_angle);
@@ -390,7 +392,7 @@ pub unsafe fn fn_80688e10(this: usize) {
     let vertical = platform::read_f32(this + 0x55C) + eight * vertical_sine;
     platform::write_f32(this + 0xB0, vertical);
     platform::write_f32(this + 0xEC, vertical - old_vertical);
-    fn_80688920(this);
+    crate::platform::in_frame(crate::platform::rel(0x8068_8920u32), || fn_80688920(this));
 
     let lateral_angle = platform::read_u16(this + 0x566).wrapping_add(0x1800);
     platform::write_u16(this + 0x566, lateral_angle);

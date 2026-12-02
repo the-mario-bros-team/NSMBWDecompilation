@@ -938,7 +938,7 @@ pub unsafe fn fn_80a372a0(this: usize) {
     call1(FN_8006CD90, this as u32);
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
-    fn_80a38050(this);
+    platform::in_frame(crate::platform::rel(0x80A3_8050u32), || fn_80a38050(this));
 
     let clip = call1_ret_f32(W146_FN_801680C0, (this + 0x584) as u32);
     let mut frame = clip + read_f32(crate::platform::rel(W146_F32_80B2C1BC));
@@ -993,7 +993,7 @@ pub unsafe fn fn_80a372a0(this: usize) {
         if crate::game::layouts::DaEnChoropu::at(this as usize).unk_878() != 0
             && call1(FN_80072BC0, (this + 0x1EC) as u32) != 0
         {
-            fn_80a36a70(this);
+            platform::in_frame(crate::platform::rel(0x80A3_6A70u32), || fn_80a36a70(this));
         }
     } else {
         switch_state(this, crate::platform::rel(W146_STATE_80B704D8));
@@ -1648,7 +1648,7 @@ pub unsafe fn fn_80a35ed0() -> usize {
 /// call shapes.
 pub unsafe fn fn_80a365b0(a: u32, b: u32, record: usize) {
     let owner = platform::read_u32(record + 4);
-    let mode = call0_ret_u32(W146_FN_800964A0);
+    let mode = crate::platform::call4(W146_FN_800964A0, a, b, record as u32, 0);
     if mode == 0 {
         call3(W146_FN_80095C20, a, b, record as u32);
     } else if mode == 1 {
@@ -1695,7 +1695,7 @@ pub unsafe fn fn_80a365b0(a: u32, b: u32, record: usize) {
 /// [`fn_80a365b0`].
 pub unsafe fn fn_80a36670(a: u32, b: u32, record: usize) {
     let owner = platform::read_u32(record + 4);
-    let mode = call0_ret_u32(W146_FN_800964A0);
+    let mode = crate::platform::call4(W146_FN_800964A0, a, b, record as u32, 0);
     if mode == 0 {
         call3(FN_80095C80, a, b, record as u32);
     } else if mode == 1 {

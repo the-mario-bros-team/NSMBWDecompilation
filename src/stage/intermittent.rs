@@ -938,7 +938,7 @@ pub unsafe fn fn_80694dc0(actor: usize) {
     abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
     abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
     abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
-    fn_80694eb0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8069_4EB0u32), || fn_80694eb0(actor));
 }
 
 /// Snapshots the model transform into the sand-burst alias and derives the
@@ -1577,7 +1577,7 @@ pub unsafe fn fn_806952d0(this: usize) {
                 let dx = platform::read_f32(record + 0x04) - axis_x;
                 let dy = platform::read_f32(record + 0x08) - platform::read_f32(this + 0xB0);
                 if dy >= platform::read_f32(this + 0x530) - 2.0 {
-                    fn_806955d0(this, target);
+                    crate::platform::in_frame(crate::platform::rel(0x8069_55D0u32), || fn_806955d0(this, target));
                     retire = true;
                 } else if dx.abs() >= 30.72 {
                     let probe_x = if dx < 0.0 {

@@ -640,7 +640,7 @@ pub unsafe fn fn_8010e0a0(this: usize) {
         return;
     }
     crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(0);
-    if !fn_8010dad0(this) {
+    if !crate::platform::in_frame(0x8010_DAD0, || fn_8010dad0(this)) {
         return;
     }
     platform::call1(W92_FUN_8010DB30, this as u32);
@@ -679,7 +679,7 @@ pub unsafe fn fn_8010e130(this: usize) {
         return;
     }
     crate::game::layouts::DWarningManager::at(this as usize).set_unk_b8c(0);
-    if !fn_8010dad0(this) {
+    if !crate::platform::in_frame(0x8010_DAD0, || fn_8010dad0(this)) {
         return;
     }
     platform::call1(W92_FUN_8010DB30, this as u32);

@@ -503,7 +503,7 @@ pub unsafe fn fn_806b3bb0(actor: usize, record: usize) {
 /// # Confidence
 /// high - the lookup, the null guard and the follow-up call are literal.
 pub unsafe fn fn_806b3be0(actor: usize) -> usize {
-    let record = fn_806b3b50(platform::read_u8(actor + 0x135C) as u32);
+    let record = crate::platform::in_frame(crate::platform::rel(0x806B_3B50u32), || fn_806b3b50(platform::read_u8(actor + 0x135C) as u32));
     if record != 0 {
         fn_806b3bb0(actor, record);
     }

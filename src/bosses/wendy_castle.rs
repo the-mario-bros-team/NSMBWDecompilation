@@ -232,7 +232,7 @@ pub unsafe fn fn_80c16d00(actor: usize) {
 /// medium - the stores are literal; the export prints the first call without
 /// its receiver, reconstructed as `actor`.
 pub unsafe fn fn_80c17550(actor: usize) {
-    fn_80c4d1c0(actor);
+    platform::in_frame(crate::platform::rel(0x80C4_D1C0u32), || fn_80c4d1c0(actor));
 
     let vertical = platform::read_u32(crate::platform::rel(0x80C5_786C));
     platform::write_u32(actor + 0xFA4, crate::game::layouts::DBaseActor::at(actor as usize).speed().x().to_bits());
@@ -370,7 +370,7 @@ pub unsafe fn fn_80c15d60(actor: usize) -> u32 {
     platform::write_f32(actor + 0xB0, y);
     platform::write_f32(actor + 0xB4, z);
 
-    fn_80c4a940(actor);
+    platform::in_frame(crate::platform::rel(0x80C4_A940u32), || fn_80c4a940(actor));
 
     platform::write_u32(crate::platform::rel(0x8082_FFE8), platform::read_u32(actor + 0xF9C));
     platform::write_u32(crate::platform::rel(0x8082_FFE4), platform::read_u32(actor + 0xF98));
@@ -692,7 +692,7 @@ pub unsafe fn fn_80c18390(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c18390(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C1_8390u32), || fn_80c18390(platform::read_u32(current + 0x30) as usize))
     }
 }
 

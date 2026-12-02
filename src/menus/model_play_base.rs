@@ -553,7 +553,7 @@ pub unsafe fn fn_80625ed0(screen: usize) {
     // `halt_baddata()`, so only the call address is recoverable.
     platform::call1(crate::platform::rel(0x8062_5970), screen as u32);
     abi_call3!(0x800C_92F0, screen + 0xAC, 3, 0);
-    fn_80625ac0(screen);
+    crate::platform::in_frame(crate::platform::rel(0x8062_5AC0u32), || fn_80625ac0(screen));
     platform::write_u8(screen + 0x27F, 1);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA8, 1);
 }

@@ -199,7 +199,7 @@ pub unsafe fn fn_806023c0(screen: usize) {
     }
 
     // observed: game mode 3 keeps the selection index for the caller.
-    if platform::read_u32(0x8042_8732) == 3 {
+    if platform::read_u16(0x8042_8732) as u32 == 3 {
         return;
     }
     platform::write_u32(screen + 0x2D8, 0xFFFF_FFFF);
@@ -521,7 +521,7 @@ pub unsafe fn fn_80602860(screen: usize) {
     platform::write_u8(left + 0xBB, platform::read_u8(left + 0xBB) & 0xFE | 1);
     platform::write_u8(right + 0xBB, platform::read_u8(right + 0xBB) & 0xFE);
 
-    fn_806026f0(screen, 0, preview as i32);
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 0, preview as i32));
 
     let owner = platform::read_u32(screen + 0x74) as usize;
     platform::write_u8(owner + 0x29D, 1);
@@ -614,7 +614,7 @@ pub unsafe fn fn_80602a10(screen: usize) {
     platform::write_u8(left + 0xBB, platform::read_u8(left + 0xBB) & 0xFE);
     platform::write_u8(right + 0xBB, platform::read_u8(right + 0xBB) & 0xFE | 1);
 
-    if platform::read_u32(0x8042_8732) == 3 {
+    if platform::read_u16(0x8042_8732) as u32 == 3 {
         let slot = platform::read_i32(screen + 0x2D8) as usize;
         let states = platform::read_u32(screen + 0x280) as usize;
         if platform::read_i32(states + slot * 4) == 3 {
@@ -634,7 +634,7 @@ pub unsafe fn fn_80602a10(screen: usize) {
     }
 
     platform::write_u32(screen + 0x2D8, 0xFFFF_FFFF);
-    if fn_80602460(screen) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) != 0 {
         let manager = platform::read_u32(screen + 0x7C) as usize;
         let slot = platform::read_u32(screen + 0x2D8);
         platform::write_u32(manager + 0x23C, slot);
@@ -651,7 +651,7 @@ pub unsafe fn fn_80602a10(screen: usize) {
         let states = platform::read_u32(screen + 0x280) as usize;
         platform::write_u32(states + slot as usize * 4, 1);
 
-        fn_80602860(screen);
+        crate::platform::in_frame(crate::platform::rel(0x8060_2860u32), || fn_80602860(screen));
 
         let owner = platform::read_u32(screen + 0x78) as usize;
         platform::write_u32(owner + 0x264, platform::read_u32(screen + 0x2E0));
@@ -693,7 +693,7 @@ pub unsafe fn fn_80602b70(screen: usize) {
 
     let slot = platform::read_i32(screen + 0x2D8) as usize;
     let states = platform::read_u32(screen + 0x280) as usize;
-    if platform::read_u32(0x8042_8732) == 3
+    if platform::read_u16(0x8042_8732) as u32 == 3
         && platform::read_i32(states + slot * 4) == 3
     {
         abi_call3!(0x800C_93D0, screen + 0x90, 0, 0);
@@ -736,7 +736,7 @@ pub unsafe fn fn_80602b70(screen: usize) {
 pub unsafe fn fn_80602db0(screen: usize) {
     let mut accepted = false;
 
-    if platform::read_u32(0x8042_8732) == 3 {
+    if platform::read_u16(0x8042_8732) as u32 == 3 {
         let slot = platform::read_i32(screen + 0x2D8) as usize;
         let player = player_actor(slot);
         if vmethod1(player, 0x10, 0x8037_1870) == 0 {
@@ -745,7 +745,7 @@ pub unsafe fn fn_80602db0(screen: usize) {
         // unknown: 0x80195380 queues a sound effect; 0x79 is a UI id.
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
         accepted = true;
-    } else if fn_80602460(screen) != 0 {
+    } else if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) != 0 {
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7F, 1);
         accepted = true;
     }
@@ -806,7 +806,7 @@ pub unsafe fn fn_80603060(screen: usize) {
         platform::write_u8(platform::read_u32(screen + 0x78) as usize + 0x26B, 1);
     } else {
         // observed: Ghidra lost the argument of FUN_80602860; it is `screen`.
-        fn_80602860(screen);
+        crate::platform::in_frame(crate::platform::rel(0x8060_2860u32), || fn_80602860(screen));
     }
 
     abi_call3!(0x800C_92F0, screen + 0x90, 0, 0);
@@ -883,7 +883,7 @@ pub unsafe fn fn_80603570(screen: usize) {
         abi_call3!(0x800C_92F0, screen + 0x90, 2, 0);
     }
 
-    fn_806026f0(screen, 1, platform::read_u32(screen + 0x2E0) as i32);
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 1, platform::read_u32(screen + 0x2E0) as i32));
 
     let owner = platform::read_u32(screen + 0x78) as usize;
     platform::write_u32(owner + 0x264, platform::read_u32(screen + 0x2E0));
@@ -956,7 +956,7 @@ pub unsafe fn fn_80603680(screen: usize) {
         abi_call3!(0x800C_93D0, screen + 0x90, 2, 0);
     }
 
-    fn_806026f0(screen, 0, platform::read_u32(screen + 0x2E0) as i32);
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 0, platform::read_u32(screen + 0x2E0) as i32));
     platform::write_u8(screen + 0x296, 0);
 }
 
@@ -984,11 +984,11 @@ pub unsafe fn fn_80603680(screen: usize) {
 /// # Confidence
 /// high - the branch and both state addresses are explicit.
 pub unsafe fn fn_80603110(screen: usize) {
-    fn_806026f0(
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(
         screen,
         0,
         platform::read_u32(screen + 0x2E0) as i32,
-    );
+    ));
 
     if abi_call2!(0x800C_9610, screen + 0x90, 0xFFFF_FFFF) == 0 {
         if platform::read_i32(screen + 0x2D8) < 0 {
@@ -1022,11 +1022,11 @@ pub unsafe fn fn_80603110(screen: usize) {
 /// # Confidence
 /// high - the two operations are explicit.
 pub unsafe fn fn_806031d0(screen: usize) {
-    fn_806026f0(
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(
         screen,
         0,
         platform::read_u32(screen + 0x2E0) as i32,
-    );
+    ));
 
     let owner = platform::read_u32(screen + 0x78) as usize;
     if platform::read_u8(owner + 0x26A) == 0 {
@@ -1073,14 +1073,14 @@ pub unsafe fn fn_806031d0(screen: usize) {
 /// medium - the flow is explicit; the exact meaning of the input bits and the
 /// `0x900` virtual argument is inferred.
 pub unsafe fn fn_80603260(screen: usize) {
-    if fn_80602460(screen) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) != 0 {
         platform::write_u32(screen + 0x2D8, 0xFFFF_FFFF);
         vmethod1(screen + 0x228, 0x18, crate::platform::rel(0x8082_2B98));
         return;
     }
 
     let preview = platform::read_i32(screen + 0x2E0);
-    fn_806026f0(screen, 0, preview);
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 0, preview));
 
     let selected = platform::read_i32(screen + 0x2D8);
     let player =
@@ -1136,7 +1136,7 @@ pub unsafe fn fn_80603260(screen: usize) {
     platform::write_u32(counter, platform::read_u32(counter).wrapping_add(1));
     if platform::read_i32(screen + 0x2E8) <= platform::read_i32(counter) {
         platform::write_u32(counter, platform::read_u32(screen + 0x2E8));
-        if platform::read_u32(0x8042_8732) != 3 {
+        if platform::read_u16(0x8042_8732) as u32 != 3 {
             // unknown: 0x8019BA20 is not present in the main.dol export; the
             // first argument is the pointer stored at 0x8042A4A8.
             abi_call2!(0x8019_BA20, platform::read_u32(0x8042_A4A8), 3);
@@ -1413,7 +1413,7 @@ pub unsafe fn fn_80603a10(screen: usize) {
 /// medium - the calls and stores are literal; the counter's unit and the two
 /// state objects' meaning are inferred from the surrounding handlers.
 pub unsafe fn fn_80603c60(screen: usize) {
-    if fn_80602460(screen) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) == 0 {
         let slot = platform::read_u32(screen + 0x2D8);
         if abi_call1!(0x800B_53A0, slot) != 0 {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
@@ -1743,7 +1743,7 @@ pub unsafe fn fn_80601f50(this: usize, free: i32) -> usize {
 pub unsafe fn fn_80601d50() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x2F4) as usize;
     if object != 0 {
-        fn_80601d80(object)
+        crate::platform::in_frame(crate::platform::rel(0x8060_1D80u32), || fn_80601d80(object))
     } else {
         0
     }
@@ -2149,7 +2149,7 @@ pub unsafe fn fn_80602c20(screen: usize) {
         return;
     }
 
-    let mode = platform::read_i32(0x8042_8732);
+    let mode = platform::read_u16(0x8042_8732) as i32;
     let slot = platform::read_i32(screen + 0x2D8);
     let states = platform::read_u32(screen + 0x280) as isize;
     // observed: the slot index is a signed int (-1 means "none"), so the
@@ -2222,7 +2222,7 @@ pub unsafe fn fn_80602c20(screen: usize) {
 /// medium - the call sequence is explicit; the vtable slot `+0x20` and sound
 /// id `0x79` are observed but their semantic roles are inferred.
 pub unsafe fn fn_80602ee0(screen: usize) {
-    if crate::game::bases::fn_80602460(screen) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || crate::game::bases::fn_80602460(screen)) == 0 {
         let slot = platform::read_i32(screen + 0x2D8) as isize;
         let player_entry = (0x8037_7C88usize as isize)
             .wrapping_add(slot.wrapping_mul(4)) as usize;

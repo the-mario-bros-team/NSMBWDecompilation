@@ -83,7 +83,7 @@ pub unsafe fn fn_80adab80(this: usize) -> usize {
 /// medium - every store and call is literal; the two virtual slots' argument
 /// lists are lost in the export, and `0x80ADA6E0` cannot be decompiled.
 pub unsafe fn fn_80adac20(this: usize) {
-    let record = fn_80ada570(this);
+    let record = platform::in_frame(crate::platform::rel(0x80AD_A570u32), || fn_80ada570(this));
     if record == 0 {
         return;
     }
@@ -150,7 +150,7 @@ pub unsafe fn fn_80adac20(this: usize) {
 /// `+0x284` slot's argument list is inferred from the two printed doubles and
 /// the actor.
 pub unsafe fn fn_80adad80(this: usize) {
-    fn_80ada640(this);
+    platform::in_frame(crate::platform::rel(0x80AD_A640u32), || fn_80ada640(this));
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call3_f64_f64(

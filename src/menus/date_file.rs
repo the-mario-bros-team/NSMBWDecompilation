@@ -467,8 +467,8 @@ pub unsafe fn fn_8060f8b0(actor: usize) -> bool {
 /// the wave-16 screen writer.
 pub unsafe fn fn_8060fce0(actor: usize) {
     let animation = platform::read_u32(actor + 0xDDC) as usize;
-    platform::write_u32(animation + 0x44, crate::platform::rel(0x807C_6A18));
-    platform::write_u32(animation + 0x48, crate::platform::rel(0x807C_6A1C));
+    platform::write_u32(animation + 0x44, platform::read_u32(crate::platform::rel(0x807C_6A18usize)));
+    platform::write_u32(animation + 0x48, platform::read_u32(crate::platform::rel(0x807C_6A1Cusize)));
     platform::write_u8(actor + 0xE4E, 0);
     abi_call1!(0x800C_9500, actor + 0x74);
     if platform::read_u8(actor + 0xE4B) != 0 {
@@ -1086,12 +1086,12 @@ pub unsafe fn fn_80610510(screen: usize) {
         let pane = platform::read_u32(screen + 0xDE8) as usize;
         platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
         if flag_b {
-            fn_80610320(screen, record_b);
+            crate::platform::in_frame(crate::platform::rel(0x8061_0320u32), || fn_80610320(screen, record_b));
         } else {
             if platform::read_u8(record_a + 2) & 0x40 == 0 {
                 platform::write_u8(screen + 0xE4F, 1);
             }
-            fn_80610320(screen, record_a);
+            crate::platform::in_frame(crate::platform::rel(0x8061_0320u32), || fn_80610320(screen, record_a));
         }
     }
 }

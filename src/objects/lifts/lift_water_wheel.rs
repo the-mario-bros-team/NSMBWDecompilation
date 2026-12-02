@@ -63,7 +63,7 @@ pub unsafe fn fn_806e2fd0(actor: usize) {
         abi_call1!(0x800C_1580, actor + 0x7BC);
     }
 
-    fn_806e2ca0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806E_2CA0u32), || fn_806e2ca0(actor));
 
     // unknown: the three words installed at +0x7B0..+0x7B8 form the animation
     // handle record; the export only names the source addresses.

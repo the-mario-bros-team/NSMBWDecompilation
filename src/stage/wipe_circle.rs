@@ -38,14 +38,16 @@ use crate::ui::hud::*;
 /// medium - the Ghidra call prints two operands although the callee also reads a
 /// third (`param_3`); that operand is not recovered, and the call stays
 /// two-operand exactly as exported.
-pub unsafe fn fn_8001b3a0(this: usize, colour: usize) -> usize {
+pub unsafe fn fn_8001b3a0(this: usize, colour: usize, status: u32) -> usize {
     // observed: `local_18[0] = *param_2` then the address of `local_18` is
     // passed, so the callee reads a stack copy of the first source word.
     let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
-    platform::call2(
+    // observed: `r5` (the `EStatus`) passes through to `0x8016DC00` untouched.
+    platform::call3(
         FN_8016DC00,
         p32(this),
         p32(copied.as_mut_ptr() as usize),
+        status,
     );
     platform::write_u32(this, VT_WIPE_CIRCLE);
     platform::call1(FN_800C8950, p32(this + 0x14));

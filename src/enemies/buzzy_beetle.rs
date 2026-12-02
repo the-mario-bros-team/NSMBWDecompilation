@@ -143,7 +143,7 @@ pub unsafe fn fn_80ac57e0(this: usize) {
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 || fn_80ac5220(this) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 || platform::in_frame(crate::platform::rel(0x80AC_5220u32), || fn_80ac5220(this)) != 0 {
         switch_state(this, crate::platform::rel(EN84_DAT_80B75C30));
     }
 }
@@ -235,7 +235,7 @@ pub unsafe fn fn_80ac5a30(this: usize) {
     if (mask & 0x3C00_0000) == 0 {
         if platform::read_u32(this + 0x874) == 0 {
             if other != 0 {
-                fn_80ac4c40(this, other);
+                platform::in_frame(crate::platform::rel(0x80AC_4C40u32), || fn_80ac4c40(this, other));
             }
         } else {
             platform::write_u32(this + 0x874, 0);
@@ -250,7 +250,7 @@ pub unsafe fn fn_80ac5a30(this: usize) {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
         if (mask & (0x15u32 << side)) == 0 {
             if other != 0 && probe[0].abs() < read_f32(crate::platform::rel(EN84_FLOAT_80B3043C)) {
-                fn_80ac4c40(this, other);
+                platform::in_frame(crate::platform::rel(0x80AC_4C40u32), || fn_80ac4c40(this, other));
             }
         } else {
             switch_state(this, crate::platform::rel(EN84_DAT_80B75C70));

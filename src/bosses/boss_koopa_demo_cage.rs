@@ -38,15 +38,15 @@ pub unsafe fn fn_80c29cc0() {
 
     // observed: one-time table initialization guarded by 0x80C6F088.
     if platform::read_u8(crate::platform::rel(0x80C6F088)) == 0 {
-        platform::write_u32(crate::platform::rel(0x80C628DC), crate::platform::rel(0x80C57E4C));
-        platform::write_u32(crate::platform::rel(0x80C628E0), crate::platform::rel(0x80C57E4C));
-        platform::write_u32(crate::platform::rel(0x80C628E4), crate::platform::rel(0x80C57E4C));
-        platform::write_u32(crate::platform::rel(0x80C628E8), crate::platform::rel(0x80C57E58));
-        platform::write_u32(crate::platform::rel(0x80C628EC), crate::platform::rel(0x80C57E5C));
-        platform::write_u32(crate::platform::rel(0x80C628F0), crate::platform::rel(0x80C57E4C));
-        platform::write_u32(crate::platform::rel(0x80C628F4), crate::platform::rel(0x80C57E60));
-        platform::write_u32(crate::platform::rel(0x80C628F8), crate::platform::rel(0x80C57E64));
-        platform::write_u32(crate::platform::rel(0x80C628FC), crate::platform::rel(0x80C57E68));
+        platform::write_u32(crate::platform::rel(0x80C628DC), platform::read_u32(crate::platform::rel(0x80C57E4Cusize)));
+        platform::write_u32(crate::platform::rel(0x80C628E0), platform::read_u32(crate::platform::rel(0x80C57E4Cusize)));
+        platform::write_u32(crate::platform::rel(0x80C628E4), platform::read_u32(crate::platform::rel(0x80C57E4Cusize)));
+        platform::write_u32(crate::platform::rel(0x80C628E8), platform::read_u32(crate::platform::rel(0x80C57E58usize)));
+        platform::write_u32(crate::platform::rel(0x80C628EC), platform::read_u32(crate::platform::rel(0x80C57E5Cusize)));
+        platform::write_u32(crate::platform::rel(0x80C628F0), platform::read_u32(crate::platform::rel(0x80C57E4Cusize)));
+        platform::write_u32(crate::platform::rel(0x80C628F4), platform::read_u32(crate::platform::rel(0x80C57E60usize)));
+        platform::write_u32(crate::platform::rel(0x80C628F8), platform::read_u32(crate::platform::rel(0x80C57E64usize)));
+        platform::write_u32(crate::platform::rel(0x80C628FC), platform::read_u32(crate::platform::rel(0x80C57E68usize)));
         platform::write_u8(crate::platform::rel(0x80C6F088), 1);
     }
 }
@@ -295,7 +295,7 @@ pub unsafe fn fn_80c2a190(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c2a190(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C2_A190u32), || fn_80c2a190(platform::read_u32(current + 0x30) as usize))
     }
 }
 

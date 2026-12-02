@@ -320,7 +320,8 @@ pub unsafe fn fn_800b5040() {
 /// high - the call order and the forwarded value are literal.
 pub unsafe fn fn_800b2e70() {
     let value = platform::call1(0x800D_9760, 0);
-    platform::call0(0x800B_2EB0);
+    // observed: 0x800B2EB0 stores r3, which still holds 0x800D9760's result.
+    platform::call1(0x800B_2EB0, value);
     platform::call1(0x8016_1380, value);
 }
 
@@ -1835,7 +1836,7 @@ pub unsafe fn fn_800b5400() {
     }
     let mut index = 0u32;
     while index < 8 {
-        if fn_800b4e80(index, -1) != 0 {
+        if crate::platform::in_frame(0x800B_4E80, || fn_800b4e80(index, -1)) != 0 {
             platform::call2(W88_FLAG_SET, flags as u32, index);
         }
         index += 1;
@@ -2320,7 +2321,8 @@ pub unsafe fn fn_800b53a0(index: i32) {
 /// reproduced as a plain `i16` to `f32` cast (the same reading as
 /// [`stage_circle_wrap`]).
 pub unsafe fn fn_800b3000(first: f64, second: f64, out: usize, angle: i16) {
-    let radians = (read_f32(W104_F_6B0C) * angle as f32) as f64;
+    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
+    let radians = (read_f32(W104_F_6B0C) * angle as u16 as f32) as f64;
     let sine = call1_f64(W104_TRIG_SIN, radians);
     let cosine = call1_f64(W100_TRIG_COS, radians);
     write_f32(out + 4, (first * sine) as f32 + (second * cosine) as f32);

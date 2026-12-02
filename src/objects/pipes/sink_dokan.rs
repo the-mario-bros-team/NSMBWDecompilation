@@ -65,7 +65,7 @@ pub unsafe fn fn_80062f00(this: usize) -> u32 {
     platform::write_u32(this + 0x640, mode);
     platform::write_u32(this + 0x63C, (params >> 8) & 3);
 
-    fn_800630b0(this);
+    crate::platform::in_frame(0x8006_30B0, || fn_800630b0(this));
 
     // observed: 0x8042BAC4 = 1.0f, written to the scale triple.
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(1.0);
@@ -370,7 +370,8 @@ pub unsafe fn fn_80063270(this: usize) -> u32 {
     let length = 16.0f32 * count as f32;
 
     let heading = ((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16).wrapping_add(0x4000);
-    let angle = heading as f32 * platform::read_f32(F32_ANGLE_UNIT_8042BAD8_A);
+    // `sth` then `psq_l ..,1,3`: the heading is widened unsigned.
+    let angle = heading as u16 as f32 * platform::read_f32(F32_ANGLE_UNIT_8042BAD8_A);
     let cos = call_f64_E(FN_COS_80237C40_E, angle as f64) as f32;
     let sin = call_f64_E(FN_SIN_80237BD0_E, angle as f64) as f32;
 

@@ -1,0 +1,751 @@
+id	profile	module	profileAddress	classInit	class	how
+0	BOOT	main	0x804293f0	0x8015b930	dScBoot_c	symbols (classInit)
+1	AUTO_SELECT	d_basesNP	0x8081ebc0	0x807b14e0		
+2	SELECT	d_basesNP	0x8081fdc8	0x807b64e0		
+3	WORLD_MAP	d_basesNP	0x80820690	0x807b90c0	dScWMap_c	symbols (classInit or constructor)
+4	WORLD_9_DEMO	d_basesNP	0x8081e658	0x807af4f0	dScWorld9DeMo_c	symbols (classInit or constructor)
+5	STAGE	d_basesNP	0x8081fe58	0x807b6590	dScStage_c	symbols (classInit or constructor)
+6	RESTART_CRSIN	d_basesNP	0x8081fd70	0x807b62f0	dScRestartCrsin_c	symbols (classInit or constructor)
+7	CRSIN	d_basesNP	0x8081ec18	0x807b1590	dScCrsin_c	its file's __sinit builds its states
+8	MOVIE	d_basesNP	0x8081f6b8	0x807b49e0	dScMovie_c	symbols (classInit or constructor)
+9	GAMEOVER	d_basesNP	0x8081f330	0x807b39e0	dScGameOver_c	symbols (classInit or constructor)
+10	GAME_SETUP	d_basesNP	0x8081da70	0x807aa2e0	dScGameSetup_c	symbols (classInit or constructor)
+11	MULTI_PLAY_COURSE_SELECT	d_basesNP	0x8081e000	0x807acc70	dScMulti_c	symbols (classInit or constructor)
+12	CURSOR	main	0x80322e20	0x8010f3f0	dAcCursor_c	symbols (classInit)
+13	PLAYER	main	0x80325334	0x80144280	dAcPy_c	symbols (classInit)
+14	YOSHI	main	0x80326708	0x8014b2c0	daYoshi_c	symbols (classInit)
+15	WM_TEST	d_basesNP	0x80822840	0x807c5da0		
+16	WM_TEST2	d_basesNP	0x8082284c	0x807c5e00	daWmTest2_c	symbols (classInit or constructor)
+17	BG_GM	main	0x804293a8	0x801546c0	dBgGm_c	symbols (classInit)
+18	CAMERA	d_basesNP	0x8081d288	0x807a67d0		
+19	YOSHI_FIRE	d_basesNP	0x8081cbb0	0x807a4f60	daYoshiFire_c	symbols (classInit or constructor)
+20	SLOW_QUICK_TAG	d_basesNP	0x8080e640	0x8073ab90	daSlowQuickTag_c	symbols (classInit or constructor)
+21	TORIDE_KOKOOPA_DEMO	d_basesNP	0x80810480	0x80743f50	daTorideKokoopaDemo_c	symbols (classInit or constructor)
+22	BOSS_KAMECK_DEMO	d_basesNP	0x807e6990	0x8065a870	daBossKameckDemo_c	symbols (classInit or constructor)
+23	BOSS_KOOPA_DEMO	d_basesNP	0x807e6e28	0x8065be80	daBossKoopaDemo_c	symbols (classInit or constructor)
+24	CASTLE_KOKOOPA_DEMO_1ST	d_basesNP	0x807e97cc	0x8066d590	daCastleKokoopaDemo1st_c	symbols (classInit or constructor)
+25	CASTLE_KOKOOPA_DEMO_2ND	d_basesNP	0x807e9bb0	0x8066f700	daCastleKokoopaDemo2nd_c	symbols (classInit or constructor)
+26	BOSS_KOOPA_JR_DEMO	d_basesNP	0x807e78dc	0x806629f0	daBossKoopaJrDemo_c	symbols (classInit or constructor)
+27	KOOPA_SHIP_FOR_CASTLE_DEMO	d_basesNP	0x807f7460	0x806bf630	daKoopaShipForCastleDemo_c	symbols (classInit or constructor)
+28	KOOPA_JR_FOR_CASTLE_DEMO	d_basesNP	0x807f69a8	0x806bc610	daKoopaJrForCastleDemo_c	symbols (classInit or constructor)
+29	PEACH_FOR_CASTLE_DEMO	d_basesNP	0x8080a6b8	0x80722900	daPeachForCastleDemo_c	symbols (classInit or constructor)
+30	KAMECK_FOR_CASTLE_DEMO	d_basesNP	0x807f3f38	0x806ab680	daKameckForCastleDemo_c	symbols (classInit or constructor)
+31	LEMMY_FOOTHOLD	d_basesNP	0x807f89b0	0x806c5d80	daLemmyFoothold_c	symbols (classInit or constructor)
+32	LEMMY_FOOTHOLD_MAIN	d_basesNP	0x807f89bc	0x806c5db0	daLemmyFootholdMain_c	symbols (classInit or constructor)
+33	CASTLE_BOSS_DOOR	d_basesNP	0x807e8de8	0x8066afb0	daCastleBossDoor_c	symbols (classInit or constructor)
+34	CASTLE_BOSS_KEY	d_basesNP	0x807e9258	0x8066be70	daCastleBossKey_c	symbols (classInit or constructor)
+35	AC_BATTLE_GAME	d_basesNP	0x807e3f90	0x8064bb30	daBattleGame_c	its file's __sinit builds its states
+36	AC_BATTLE_KINOPIO	d_basesNP	0x807e41f8	0x8064c3a0	daBattleKinopio_c	symbols (classInit or constructor)
+37	AC_BATTLE_ITEM	d_basesNP	0x807e4358	0x8064ca90	daBattleItem_c	its file's __sinit builds its states
+38	AC_ENDING_MAIN	d_basesNP	0x8081cce0	0x807a55e0	daEndingMain_c	symbols (classInit or constructor)
+39	AC_BLOCK_WIND_TAG	d_basesNP	0x807e5e80	0x80655f20	daBlockWindTag_c	symbols (classInit or constructor)
+40	AC_GROUPID	d_basesNP	0x807ef658	0x8068f0d0	daGroupID_c	symbols (classInit or constructor)
+41	KAWANAGARE	d_basesNP	0x807f4c78	0x806b0270	daKawangare_c	symbols (classInit or constructor)
+42	RIVER_PAIPO	d_basesNP	0x8080bfc8	0x8072b230		
+43	RIVER_ITEM	d_basesNP	0x8080bcf8	0x8072afb0		
+44	RIVER_COIN	d_basesNP	0x8080bc08	0x8072af00		
+45	RIVER_STARCOIN	d_basesNP	0x8080c298	0x8072b440		
+46	RIVER_LIFT	d_basesNP	0x8080bde8	0x8072b060		
+47	RIVER_BARREL	d_basesNP	0x8080bb18	0x8072ae50	daRiverBarrel_c	symbols (classInit or constructor)
+48	RIVER_PUKU	d_basesNP	0x8080c1a8	0x8072b390		
+49	RIVER_PAKKUN	d_basesNP	0x8080c0b8	0x8072b2e0		
+50	RIVER_MGR	d_basesNP	0x8080bed8	0x8072b110		
+51	EN_KURIBO	d_enemiesNP	0x80b55130	0x80ab3280	daEnKuribo_c	symbols (classInit or constructor)
+52	EN_PATA_KURIBO	d_enemiesNP	0x80b5f678	0x80adeaf0	daEnPataKuribo_c	symbols (classInit or constructor)
+53	EN_MAME_KURIBO	d_enemiesNP	0x80b57d28	0x80abd120		
+54	EN_NOKONOKO	d_enemiesNP	0x80b5b010	0x80acf800	daEnNoko_c	symbols (classInit or constructor)
+55	EN_PATAPATA	d_enemiesNP	0x80b5fe58	0x80ae15b0	daEnPata_c	symbols (classInit or constructor)
+56	EN_MET	d_enemiesNP	0x80b59260	0x80ac47d0	daEnMet_c	symbols (classInit or constructor)
+57	EN_TOGEZO	d_enemiesNP	0x80b694b0	0x80b146e0	daEnTogezo_c	symbols (classInit or constructor)
+58	EN_SAKASA_TOGEZO	d_enemiesNP	0x80b647e8	0x80af8a00	daEnSakasaTogezo_c	symbols (classInit or constructor)
+59	EN_BLOCK	d_enemiesNP	0x80b38328	0x80a1c0e0	daEnBlock_c	symbols (classInit or constructor)
+60	EN_ITEM	d_enemiesNP	0x80b4e168	0x80a83de0	daEnItem_c	symbols (classInit or constructor)
+61	EN_STAR_COIN	d_enemiesNP	0x80b66950	0x80b06a50	daEnStarCoin_c	symbols (classInit or constructor)
+62	EN_STAR_COIN_LINE	d_enemiesNP	0x80b6695c	0x80b06ac0	daEnStarCoin_c	same code as the classInit at 0x80b06b30, whose file is daEnStarCoin_c
+63	EN_STAR_COIN_VOLT	d_enemiesNP	0x80b66968	0x80b06b30	daEnStarCoin_c	its file's __sinit builds its states
+64	AC_FLAGON	d_basesNP	0x807ec7d8	0x8067d4f0	daFlagOn_c	symbols (classInit or constructor)
+65	AC_4SWICHAND	d_basesNP	0x807ec7e4	0x8067d540	daFlagObj_c	same code as the classInit at 0x8067d6d0, whose file is daFlagObj_c
+66	AC_4SWICHOR	d_basesNP	0x807ec7f0	0x8067d590	daFlagObj_c	same code as the classInit at 0x8067d6d0, whose file is daFlagObj_c
+67	AC_RANDSWICH	d_basesNP	0x807ec7fc	0x8067d5e0	daFlagObj_c	same code as the classInit at 0x8067d6d0, whose file is daFlagObj_c
+68	AC_CHNGESWICH	d_basesNP	0x807ec808	0x8067d630	daFlagObj_c	same code as the classInit at 0x8067d6d0, whose file is daFlagObj_c
+69	AC_IFSWICH	d_basesNP	0x807ec814	0x8067d680	daFlagObj_c	same code as the classInit at 0x8067d6d0, whose file is daFlagObj_c
+70	AC_RNSWICH	d_basesNP	0x807ec820	0x8067d6d0	daFlagObj_c	its file's __sinit builds its states
+71	EN_BKBLOCK	d_enemiesNP	0x80b3bff0	0x80a2d3f0		
+72	EN_HNSWICH	d_enemiesNP	0x80b4be88	0x80a76450	daEnHnswich_c	symbols (classInit or constructor)
+73	EN_PSWICH	d_enemiesNP	0x80b4be94	0x80a765c0	daEnHnswich_c	same code as the classInit at 0x80a76a00, whose file is daEnHnswich_c
+74	EN_QSWICH	d_enemiesNP	0x80b4bea0	0x80a766d0	daEnHnswich_c	same code as the classInit at 0x80a76a00, whose file is daEnHnswich_c
+75	EN_BOSS_KOOPA_SWITCH	d_enemiesNP	0x80b4beb8	0x80a768f0	daEnHnswich_c	same code as the classInit at 0x80a76a00, whose file is daEnHnswich_c
+76	EN_BOSS_KOOPA_BIG_SWITCH	d_enemiesNP	0x80b4bec4	0x80a76a00	daEnHnswich_c	its file's __sinit builds its states
+77	EN_BLSWICH	d_enemiesNP	0x80b39d68	0x80a23300	daEnBlockSwich_c	symbols (classInit or constructor)
+78	EN_BLPSWICH	d_enemiesNP	0x80b39d74	0x80a23380	daEnBlockSwich_c	same code as the classInit at 0x80a23400, whose file is daEnBlockSwich_c
+79	EN_BLQSWICH	d_enemiesNP	0x80b39d80	0x80a23400	daEnBlockSwich_c	its file's __sinit builds its states
+80	EN_BUBBLE	d_enemiesNP	0x80b3c2e8	0x80a2d7b0	daEnBubble_c	its file's __sinit builds its states
+81	EN_DOSUN	d_enemiesNP	0x80b454b8	0x80a52df0	daEnDosun_c	same code as the classInit at 0x80a52e80, whose file is daEnDosun_c
+82	EN_BIGDOSUN	d_enemiesNP	0x80b454c4	0x80a52e80	daEnDosun_c	its file's __sinit builds its states
+83	EN_JUGEM	d_enemiesNP	0x80b508d0	0x80a91640	daEnJugem_c	symbols (classInit or constructor)
+84	EN_JUGEM_COIN	d_enemiesNP	0x80b508dc	0x80a91710	daEnJugem_c	its file's __sinit builds its states
+85	EN_EATJUGEM	d_enemiesNP	0x80b45af0	0x80a54fc0	daEnEatJugem_c	symbols (classInit or constructor)
+86	EN_JUGEM_BODY	d_enemiesNP	0x80b50d98	0x80a93b10	daEnJugemBody_c	symbols (classInit or constructor)
+87	EN_TOGEMET	d_enemiesNP	0x80b68bb0	0x80b0fd70	daEnTogeMet_c	symbols (classInit or constructor)
+88	EN_FIREBAR	d_enemiesNP	0x80b46438	0x80a55f00	daEnFireBar_c	its file's __sinit builds its states
+89	EN_TOGETEKKYU	d_enemiesNP	0x80b69088	0x80b12f80	daEnTogeTekkyu_c	symbols (classInit or constructor)
+90	EN_BIG_TOGETEKKYU	d_enemiesNP	0x80b35fd0	0x80a14700	daEnBigTogetekkyu_c	symbols (classInit or constructor)
+91	EN_UP_DOKAN_PAKKUN	d_enemiesNP	0x80b44de0	0x80a51d80	daEnDokanPakkunUp_c	symbols (classInit or constructor)
+92	EN_DOWN_DOKAN_PAKKUN	d_enemiesNP	0x80b44258	0x80a4fc30	daEnDokanPakkunDown_c	symbols (classInit or constructor)
+93	EN_RIGHT_DOKAN_PAKKUN	d_enemiesNP	0x80b44a08	0x80a51280	daEnDokanPakkunRight_c	symbols (classInit or constructor)
+94	EN_LEFT_DOKAN_PAKKUN	d_enemiesNP	0x80b44630	0x80a50780	daEnDokanPakkunLeft_c	symbols (classInit or constructor)
+95	EN_UP_DOKAN_FPAKKUN	d_enemiesNP	0x80b43ea8	0x80a4ef80	daEnDokanFPakkunUp_c	symbols (classInit or constructor)
+96	EN_DOWN_DOKAN_FPAKKUN	d_enemiesNP	0x80b43380	0x80a4cba0	daEnDokanFPakkunDown_c	symbols (classInit or constructor)
+97	EN_RIGHT_DOKAN_FPAKKUN	d_enemiesNP	0x80b43af0	0x80a4e400	daEnDokanFPakkunRight_c	symbols (classInit or constructor)
+98	EN_LEFT_DOKAN_FPAKKUN	d_enemiesNP	0x80b43738	0x80a4d8e0	daEnDokanFPakkunLeft_c	symbols (classInit or constructor)
+99	EN_JIMEN_PAKKUN	d_enemiesNP	0x80b504e0	0x80a90b40	daEnJimenPakkun_c	symbols (classInit or constructor)
+100	EN_JIMEN_BIG_PAKKUN	d_enemiesNP	0x80b4fde0	0x80a8f590	daEnJimenBigPakkun_c	symbols (classInit or constructor)
+101	EN_JIMEN_FPAKKUN	d_enemiesNP	0x80b500b0	0x80a8fcd0	daEnJimenFPakkun_c	symbols (classInit or constructor)
+102	EN_JIMEN_BIG_FPAKKUN	d_enemiesNP	0x80b4fb08	0x80a8ebd0	daEnJimenBigFpakkun_c	symbols (classInit or constructor)
+103	EN_WALK_PAKKUN	d_enemiesNP	0x80b6adb8	0x80b1a340	daEnWalkPakkun_c	symbols (classInit or constructor)
+104	ICEBALL	main	0x80324760	0x801232b0	daIceBall_c	symbols (classInit)
+105	PL_FIREBALL	main	0x80323d18	0x8011a470	daFireBall_Player_c	symbols (classInit)
+106	PAKKUN_FIREBALL	d_basesNP	0x807ec5b0	0x8067c690	daFireBall_Pakkun_c	symbols (classInit or constructor)
+107	BROS_FIREBALL	d_basesNP	0x807ec390	0x8067ba70	daFireBall_Bros_c	symbols (classInit or constructor)
+108	BOOMERANG	d_basesNP	0x807e6660	0x80659460	daBoomerang_c	symbols (classInit or constructor)
+109	EN_HELPOS	d_enemiesNP	0x80b4b4d8	0x80a73260	daEnHelpos_c	symbols (classInit or constructor)
+110	EN_FIREBROS	d_enemiesNP	0x80b46108	0x80a55a10		
+111	EN_BOOMERANGBROS	d_enemiesNP	0x80b3b5f8	0x80a2b1d0	daEnBoomerangbros_c	symbols (classInit or constructor)
+112	EN_HAMMERBROS	d_enemiesNP	0x80b4ab80	0x80a6ee90	daEnHammerBros_c	symbols (classInit or constructor)
+113	EN_ICEBROS	d_enemiesNP	0x80b4cd50	0x80a7d330	daEnIceBros_c	symbols (classInit or constructor)
+114	EN_LIFT_HAMMERBROS	d_enemiesNP	0x80b56458	0x80ab8940	daEnLiftHammerBros_c	its file's __sinit builds its states
+115	HAMMER	d_basesNP	0x807ef738	0x8068f520	daHammer_c	its file's __sinit builds its states
+116	EN_HIMANBROS	d_enemiesNP	0x80b4b768	0x80a733a0	daEnHimanBros_c	its file's __sinit builds its states
+117	MEGA_HAMMER	d_basesNP	0x80801288	0x806f4550	daMegaHammer_c	its file's __sinit builds its states
+118	BROS_ICEBALL	d_basesNP	0x807e83d8	0x806678a0	daBrosIceball_c	its file's __sinit builds its states
+119	EN_BOYON	d_enemiesNP	0x80b3bd60	0x80a2d2d0	daEnBoyon_c	symbols (classInit or constructor)
+120	EN_REMOCON_TORIMOCHI	d_enemiesNP	0x80b63170	0x80af4d70	daEnRemoconTorimochi_c	symbols (classInit or constructor)
+121	TAG_WIND	d_basesNP	0x8080f868	0x8073f320		
+122	TAG_THUNDER	d_basesNP	0x8080f6a8	0x8073f0f0		
+123	TAG_WATER	d_basesNP	0x8080f788	0x8073f1f0		
+124	EN_AUTOSCR	d_enemiesNP	0x80b333d8	0x80a032d0	daEnAutoscr_c	symbols (classInit or constructor)
+125	OBJ_GRASS	d_basesNP	0x80804fe0	0x80708a60		
+126	EN_ENV	d_enemiesNP	0x80b45e68	0x80a558a0	daEnEnv_c	symbols (classInit or constructor)
+127	EN_KILLER	d_enemiesNP	0x80b53930	0x80aa62a0	daEnKiller_c	symbols (classInit or constructor)
+128	EN_SEARCH_KILLER	d_enemiesNP	0x80b5393c	0x80aa63e0	daEnKiller_c	same code as the classInit at 0x80aa6660, whose file is daEnKiller_c
+129	EN_MAGNUM_KILLER	d_enemiesNP	0x80b53948	0x80aa6520	daEnKiller_c	same code as the classInit at 0x80aa6660, whose file is daEnKiller_c
+130	EN_SEARCH_MAGNUM_KILLER	d_enemiesNP	0x80b53954	0x80aa6660	daEnKiller_c	its file's __sinit builds its states
+131	EN_BASABASA	d_enemiesNP	0x80b34858	0x80a0a3c0	daEnBasa_c	symbols (classInit or constructor)
+132	WAKI_PARABOM	d_basesNP	0x808116b0	0x8074b590	daWakiParabom_c	symbols (classInit or constructor)
+133	EN_BOMHEI	d_enemiesNP	0x80b3ae80	0x80a26090	daEnBomhei_c	its file's __sinit builds its states
+134	EN_PARA_BOMHEI	d_enemiesNP	0x80b5eda0	0x80adc0f0	daEnParaBomhei_c	symbols (classInit or constructor)
+135	EN_MECHA_KOOPA	d_enemiesNP	0x80b58c50	0x80ac1470	daEnMechaKoopa_c	its file's __sinit builds its states
+136	EN_MOUSE	d_enemiesNP	0x80b5a2e8	0x80acab20	daEnMouse_c	symbols (classInit or constructor)
+137	EN_GHOST_JUGEM	d_enemiesNP	0x80b49100	0x80a66980	daEnGhostJugem_c	symbols (classInit or constructor)
+138	DOKAN_WAKIDASHI	d_enemiesNP	0x80b6a630	0x80b18940	daDokanWakidashi_c	symbols (classInit or constructor)
+139	EN_CRASHER	d_enemiesNP	0x80b427f8	0x80a47450	daEnCrasher_c	symbols (classInit or constructor)
+140	AC_WAKILIFT	d_basesNP	0x807fc9b0	0x806e1780	daWakiLift_c	symbols (classInit or constructor)
+141	EN_BIRIKYU	d_enemiesNP	0x80b378d8	0x80a19850	daEnBirikyu_c	symbols (classInit or constructor)
+142	EN_LINE_BIRIKYU	d_enemiesNP	0x80b57760	0x80abc4f0	daEnLineBirikyu_c	symbols (classInit or constructor)
+143	EN_BIRIKYU_MAKER	d_enemiesNP	0x80b37cf8	0x80a1ada0	daEnBirikyuMaker_c	symbols (classInit or constructor)
+144	EN_CHOROBON	d_enemiesNP	0x80b3d968	0x80a34a40	daEnChorobon_c	symbols (classInit or constructor)
+145	EN_SANBO	d_enemiesNP	0x80b64c80	0x80af9ef0	daEnSanbo_c	symbols (classInit or constructor)
+146	EN_SANBO_PARTS	d_enemiesNP	0x80b65650	0x80afefd0	daEnSanboParts_c	symbols (classInit or constructor)
+147	EN_SANBO_EL	d_enemiesNP	0x80b650b8	0x80afc990	daEnSanboEl_c	symbols (classInit or constructor)
+148	EN_GURUGURU	d_enemiesNP	0x80b4a840	0x80a6e4d0	daEnGuru_c	symbols (classInit or constructor)
+149	EN_GESSO	d_enemiesNP	0x80b482e0	0x80a61470	daEnGesso_c	symbols (classInit or constructor)
+150	EN_BARAMAKI_GESSO	d_enemiesNP	0x80b33b08	0x80a05cc0	daEnBaramakiGesso_c	symbols (classInit or constructor)
+151	EN_GOALPOLE	d_enemiesNP	0x80b49390	0x80a66a40	daEnGlpole_c	symbols (classInit or constructor)
+152	EN_GESSO_CHILD	d_enemiesNP	0x80b48c48	0x80a65700	daEnGessoChild_c	symbols (classInit or constructor)
+153	BARNAR_MGR	d_basesNP	0x807e3eb0	0x8064b820		
+154	EN_SYNCRO_BARNAR	d_enemiesNP	0x80b67860	0x80b0a6a0	daEnSyncroBarnar_c	its file's __sinit builds its states
+155	EN_BARNAR	d_enemiesNP	0x80b33e98	0x80a07280	daEnBarnar_c	symbols (classInit or constructor)
+156	EN_LARGE_BARNAR	d_enemiesNP	0x80b55a78	0x80ab6bd0	daEnLargeBarnar_c	symbols (classInit or constructor)
+157	EN_PUKUPUKU_PARENT	d_enemiesNP	0x80b610d0	0x80aea910	daEnPukuPukuParent_c	symbols (classInit or constructor)
+158	AC_TEAM_PUKUPUKU	d_basesNP	0x8080fdd0	0x807421b0	daTeamPukuPuku_c	its file's __sinit builds its states
+159	EN_PUKUPUKU	d_enemiesNP	0x80b60960	0x80ae5980	daEnPuku_c	symbols (classInit or constructor)
+160	EN_TOGEPUKU	d_enemiesNP	0x80b60984	0x80ae5bc0	daEnPuku_c	its file's __sinit builds its states
+161	EN_MIDDLE_PUKU	d_enemiesNP	0x80b6096c	0x80ae5a40	daEnPuku_c	same code as the classInit at 0x80ae5bc0, whose file is daEnPuku_c
+162	EN_PUKUCOIN	d_enemiesNP	0x80b60978	0x80ae5b00	daEnPuku_c	same code as the classInit at 0x80ae5bc0, whose file is daEnPuku_c
+163	EN_KARON	d_enemiesNP	0x80b52800	0x80a9e470		
+164	EN_BIGKARON	d_enemiesNP	0x80b5280c	0x80a9e5b0	daEnBigKanon_c	symbols (classInit or constructor)
+165	EN_KARON_HEAD	d_enemiesNP	0x80b52e98	0x80aa1fb0	daEnKanonHead_c	symbols (classInit or constructor)
+166	EN_REVERSE	d_enemiesNP	0x80b63400	0x80af4e90		
+167	EN_WAKI_JUGEM	d_enemiesNP	0x80b6aaa8	0x80b19ba0	daEnWakiJugem_c	symbols (classInit or constructor)
+168	EN_WIRE_TURN	d_enemiesNP	0x80b6d6a0	0x80b27290	daEnWrturn_c	symbols (classInit or constructor)
+169	EN_BIG_WIRE_TURN	d_enemiesNP	0x80b6d6ac	0x80b27370	daEnWrturn_c	its file's __sinit builds its states
+170	EN_NET_NOKONOKO_LR	d_enemiesNP	0x80b5a7f0	0x80acd9a0	daEnNetNokoLR_c	symbols (classInit or constructor)
+171	EN_NET_NOKONOKO_UD	d_enemiesNP	0x80b5ab90	0x80ace540	daEnNetNokoUD_c	symbols (classInit or constructor)
+172	BIGHANA_MGR	d_basesNP	0x807e5318	0x80651390	daBigHanaMgr_c	symbols (classInit or constructor)
+173	HANA_MOUNTAIN	d_basesNP	0x807ef998	0x806901b0	daHanaMountain_c	symbols (classInit or constructor)
+174	EN_HANACHAN	d_enemiesNP	0x80b4aff0	0x80a70500	daEnHanachan_c	symbols (classInit or constructor)
+175	EN_BIG_HANACHAN	d_enemiesNP	0x80b35220	0x80a0f220	daEnBigHanachan_c	symbols (classInit or constructor)
+176	EN_TERESA	d_enemiesNP	0x80b67f30	0x80b0b8d0	daEnTeresa_c	same code as the classInit at 0x80b0ba60, whose file is daEnTeresa_c
+177	EN_BIG_TERESA	d_enemiesNP	0x80b67f3c	0x80b0ba60	daEnTeresa_c	its file's __sinit builds its states
+178	EN_CROW	d_enemiesNP	0x80b42dd0	0x80a4a730	daEnCrow_c	symbols (classInit or constructor)
+179	EN_BIGPILE_UNDER	d_enemiesNP	0x80b36e48	0x80a179f0		
+180	EN_BIGPILE_UPPER	d_enemiesNP	0x80b370f8	0x80a17d40		
+181	EN_BIGPILE_RIGHT	d_enemiesNP	0x80b36b98	0x80a175f0		
+182	EN_BIGPILE_LEFT	d_enemiesNP	0x80b368e8	0x80a17150	daEnBigPileLeft_c	symbols (classInit or constructor)
+183	EN_SUPER_BIGPILE_RIGHT	d_enemiesNP	0x80b671a0	0x80b095b0	daEnSuperBigPileRight_c	symbols (classInit or constructor)
+184	EN_SUPER_BIGPILE_LEFT	d_enemiesNP	0x80b66da8	0x80b08730	daEnSuperBigPileLeft_c	symbols (classInit or constructor)
+185	EN_GOKUBUTO_BIGPILE_UNDER	d_enemiesNP	0x80b49848	0x80a69190	daEnGokubutoBigPileUnder_c	symbols (classInit or constructor)
+186	EN_GOKUBUTO_BIGPILE_UPPER	d_enemiesNP	0x80b49c78	0x80a6a650	daEnGokubutoBigPileUpper_c	symbols (classInit or constructor)
+187	EN_MORTON_BIGPILE	d_enemiesNP	0x80b373a8	0x80a18090	daEnMortonBigPile_c	its file's __sinit builds its states
+188	EN_YAJIRUSHI	d_enemiesNP	0x80b6df00	0x80b29dd0	daEnYajirushi_c	symbols (classInit or constructor)
+189	EN_WANWAN	d_enemiesNP	0x80b6b590	0x80b1c810	daEnWanWan_c	its file's __sinit builds its states
+190	EN_WANWAN_PILE	d_enemiesNP	0x80b6bc10	0x80b1fd30	daEnWanPile_c	symbols (classInit or constructor)
+191	EN_JUMPPUKU	d_enemiesNP	0x80b516d8	0x80a98250	daEnJumpPuku_c	symbols (classInit or constructor)
+192	EN_IGAPUKU	d_enemiesNP	0x80b4dcb0	0x80a81d90	daEnIgaPuku_c	symbols (classInit or constructor)
+193	EN_WAKI_IGAPUKU	d_enemiesNP	0x80b6a710	0x80b19070	daEnWakiIgaPuku_c	its file's __sinit builds its states
+194	EN_FIRESNAKE	d_enemiesNP	0x80b467d8	0x80a57220	daEnFireSnake_c	symbols (classInit or constructor)
+195	EN_BOSS_KAMECK	d_en_bossNP	0x80c5fe70	0x80c1c690	daEnBossKameck_c	symbols (classInit or constructor)
+196	EN_SLIP_PENGUIN	d_enemiesNP	0x80b65990	0x80aff670	daEnSlipPenguin_c	symbols (classInit or constructor)
+197	WAKI_SLIP_PENGUIN2	d_basesNP	0x80811bd0	0x8074d6a0	daWakiSlipPenguin2_c	symbols (classInit or constructor)
+198	EN_SLIP_PENGUIN2	d_enemiesNP	0x80b65c20	0x80aff790	daEnSlipPenguin2_c	its file's __sinit builds its states
+199	SLIP_PENGUIN2_GLASSES	d_basesNP	0x8080e450	0x8073a2f0	daSlipPenguin2Glasses_c	symbols (classInit or constructor)
+200	EN_IGA_KURIBO	d_enemiesNP	0x80b4d730	0x80a7f6f0	daEnIgaKuribo_c	symbols (classInit or constructor)
+201	EN_WATERSTREAM	d_enemiesNP	0x80b6cf20	0x80b24b60	daEnWaterStream_c	symbols (classInit or constructor)
+202	AWA	d_basesNP	0x807e3d90	0x8064b1c0	daAwa_c	symbols (classInit or constructor)
+203	DUMMY_DOOR_PARENT	d_basesNP	0x807eb6e8	0x80677c90		
+204	DUMMY_DOOR_CHILD	d_basesNP	0x807eb608	0x80677be0		
+205	DUMMY_DOOR	d_basesNP	0x807eb4d8	0x80677800		
+206	NOBORIBOU_OBAKE	d_basesNP	0x80804530	0x80705540	daNoboribouObake_c	symbols (classInit or constructor)
+207	UNTEI_ROPE	d_basesNP	0x80810ab8	0x80745a80	daUnteiRope_c	symbols (classInit or constructor)
+208	REMO_DOOR	d_basesNP	0x8080b348	0x80728260	daRemoDoor_c	symbols (classInit or constructor)
+209	REMO_SLIDE_DOOR	d_basesNP	0x8080b810	0x80729fb0	daRemoSlideDoor_c	symbols (classInit or constructor)
+210	BRANCH	d_basesNP	0x807e82f8	0x806677e0	daBranch_c	symbols (classInit or constructor)
+211	BG_CENTER	d_basesNP	0x807e4830	0x8064e5f0	daBgCenter_c	symbols (classInit or constructor)
+212	KAMECK_MAGIC	d_basesNP	0x807f4580	0x806ae130	daKameckMagic_c	symbols (classInit or constructor)
+213	SINKDOKAN_UP	d_basesNP	0x8080de58	0x80737190		
+214	SINKDOKAN_DOWN	d_basesNP	0x8080db40	0x807353e0		
+215	SINKDOKAN_LEFT	d_basesNP	0x8080dc48	0x80735de0		
+216	SINKDOKAN_RIGHT	d_basesNP	0x8080dd50	0x807367b0		
+217	FLYDOKAN_UP	d_basesNP	0x807ee4a8	0x80687f30		
+218	FLYDOKAN_DOWN	d_basesNP	0x807ee1d8	0x80687850	daFlyDokan_Down_c	symbols (classInit or constructor)
+219	FLYDOKAN_LEFT	d_basesNP	0x807ee2c8	0x80687a50		
+220	FLYDOKAN_RIGHT	d_basesNP	0x807ee3b8	0x80687d20		
+221	EN_HATENA_BALLOON	main	0x803232d8	0x80110170	daEnHatenaBalloon_c	symbols (classInit)
+222	EN_ONEWAY_GATE	d_enemiesNP	0x80b5ddf8	0x80ad9010	daEnOnewayGate_c	symbols (classInit or constructor)
+223	EN_PATABLOCK	d_enemiesNP	0x80b5f1c8	0x80add260	daEnPataBlock_c	symbols (classInit or constructor)
+224	EN_KERONPA	d_enemiesNP	0x80b53320	0x80aa3310	daEnKeronpa_c	symbols (classInit or constructor)
+225	KERONPA_FIRE	d_basesNP	0x807f5280	0x806b2730	daKeronpaFire_c	symbols (classInit or constructor)
+226	AC_NEXTGOTO_BLOCK	d_basesNP	0x80803ef8	0x80700ff0	daNextGotoBlock_c	symbols (classInit or constructor)
+227	EN_BAKUBAKU	d_enemiesNP	0x80b33668	0x80a03540	daEnBuku_c	its file's __sinit builds its states
+228	EN_DOOR	d_enemiesNP	0x80b451b0	0x80a52980	daEnDoorObj_c	symbols (classInit or constructor)
+229	EN_SWITCHDOOR	d_enemiesNP	0x80b675a0	0x80b0a410	daEnSwitchDoor_c	symbols (classInit or constructor)
+230	EN_OBAKEDOOR	d_enemiesNP	0x80b5b790	0x80ad2a20	daEnObakeDoor_c	symbols (classInit or constructor)
+231	EN_TORIDEDOOR	d_enemiesNP	0x80b69870	0x80b15330	daEnTorideDoor_c	symbols (classInit or constructor)
+232	EN_CASTLEDOOR	d_enemiesNP	0x80b3ce48	0x80a31980	daEnCastleDoor_c	symbols (classInit or constructor)
+233	EN_KOOPADOOR	d_enemiesNP	0x80b54888	0x80aafd10	daEnKoopaDoor_c	symbols (classInit or constructor)
+234	AC_REVERSEBLOCK	d_basesNP	0x8080ba38	0x8072a8e0	daReverseBlock_c	symbols (classInit or constructor)
+235	CHUKAN_POINT	d_basesNP	0x807eae38	0x806749c0	daChukanPoint_c	symbols (classInit or constructor)
+236	EN_MAX_UE_LEFT	d_enemiesNP	0x80b589a0	0x80ac0fc0		
+237	EN_MAX_UE_RIGHT	d_enemiesNP	0x80b589ac	0x80ac1010		
+238	EN_MAX_UE2_LEFT	d_enemiesNP	0x80b589b8	0x80ac1060		
+239	EN_MAX_UE2_RIGHT	d_enemiesNP	0x80b589c4	0x80ac10b0		
+240	EN_ZOOM	d_enemiesNP	0x80b6e1a8	0x80b2a1d0		
+241	EN_BOSS_LARRY	d_en_bossNP	0x80c65060	0x80c34cd0	daEnBossLarry_c	symbols (classInit or constructor)
+242	EN_BOSS_WENDY	d_en_bossNP	0x80c6a700	0x80c4a870	daEnBossWendy_c	symbols (classInit or constructor)
+243	EN_BOSS_IGGY	d_en_bossNP	0x80c5edc8	0x80c18590	daEnBossIggy_c	symbols (classInit or constructor)
+244	EN_BOSS_LEMMY	d_en_bossNP	0x80c65f20	0x80c37cb0	daEnBossLemmy_c	symbols (classInit or constructor)
+245	EN_BOSS_MORTON	d_en_bossNP	0x80c684f0	0x80c42c80	daEnBossMorton_c	symbols (classInit or constructor)
+246	EN_BOSS_ROY	d_en_bossNP	0x80c69508	0x80c46840	daEnBossRoy_c	symbols (classInit or constructor)
+247	EN_BOSS_LUDWIG	d_en_bossNP	0x80c671b8	0x80c3d5a0	daEnBossLudwig_c	symbols (classInit or constructor)
+248	EN_BOSS_CASTLE_LARRY	d_en_bossNP	0x80c5a238	0x80c04b30	daEnBossCastleLarry_c	symbols (classInit or constructor)
+249	EN_BOSS_CASTLE_ROY	d_en_bossNP	0x80c5d240	0x80c11c70	daEnBossCastleRoy_c	symbols (classInit or constructor)
+250	EN_BOSS_CASTLE_WENDY	d_en_bossNP	0x80c5e218	0x80c15c20	daEnBossCastleWendy_c	symbols (classInit or constructor)
+251	EN_BOSS_CASTLE_IGGY	d_en_bossNP	0x80c59388	0x80c00240	daEnBossCastleIggy_c	symbols (classInit or constructor)
+252	CASTLE_LEMMY_BALL	d_basesNP	0x807e9dc0	0x80670640	daCastleLemmyBall_c	symbols (classInit or constructor)
+253	EN_BOSS_CASTLE_LEMMY	d_en_bossNP	0x80c5ace0	0x80c06b80	daEnBossCastleLemmy_c	symbols (classInit or constructor)
+254	EN_BOSS_CASTLE_MORTON	d_en_bossNP	0x80c5c5a8	0x80c0e350	daEnBossCastleMorton_c	symbols (classInit or constructor)
+255	OBJ_LUDWIG	d_basesNP	0x80807178	0x80714490	daObjLudwig_c	symbols (classInit or constructor)
+256	EN_BOSS_CASTLE_LUDWIG	d_en_bossNP	0x80c5b828	0x80c0a0d0	daEnBossCastleLudwig_c	symbols (classInit or constructor)
+257	EN_BOSS_KOOPA	d_en_bossNP	0x80c610e8	0x80c215c0	daEnBossKoopa_c	symbols (classInit or constructor)
+258	EN_BOSS_KOOPA_DEMO_KAMECK	d_en_bossNP	0x80c62d10	0x80c2a390	daEnBossKoopaDemoKameck_c	symbols (classInit or constructor)
+259	EN_BOSS_KOOPA_DEMO_PEACH	d_en_bossNP	0x80c633e0	0x80c2c350	daEnBossKoopaDemoPeach_c	symbols (classInit or constructor)
+260	AC_WAKI_KOOPA_FIRE	d_basesNP	0x808114b8	0x8074a330	daWakiKoopaFire_c	symbols (classInit or constructor)
+261	KOOPA_FIRE	d_basesNP	0x807f65a0	0x806ba9a0	daKoopaFire_c	symbols (classInit or constructor)
+262	LARRY_FIRE	d_basesNP	0x807f7a90	0x806c16e0	daLarryFire_c	its file's __sinit builds its states
+263	KOKOOPA_RING	d_basesNP	0x807f5d88	0x806b6de0	daKokoopaRing_c	symbols (classInit or constructor)
+264	KOKOOPA_BALL	d_basesNP	0x807f5818	0x806b4960	daKokoopaBall_c	its file's __sinit builds its states
+265	KOKOOPA_THREEWAY_BLITZ	d_basesNP	0x807f6430	0x806ba300	daKokoopaThreewayBlitz_c	symbols (classInit or constructor)
+266	LEMMY_BALL	d_basesNP	0x807f80b8	0x806c35c0	daLemmyBall_c	its file's __sinit builds its states
+267	CASTLE_LEMMY_THROW_BALL	d_basesNP	0x807ea600	0x80673020	daCastleLemmyThrowBall_c	symbols (classInit or constructor)
+268	OBJ_IGGY_SLED	d_basesNP	0x808051a0	0x80709e90	daObjIggySled_c	symbols (classInit or constructor)
+269	OBJ_IGGY_WANWAN	d_basesNP	0x80805650	0x8070b0a0	daObjIggyWanwan_c	symbols (classInit or constructor)
+270	OBJ_MORTON	d_basesNP	0x808075e0	0x80715810	daObjMorton_c	symbols (classInit or constructor)
+271	OBJ_ROY	d_basesNP	0x80808348	0x80718c10	daObjRoy_c	its file's __sinit builds its states
+272	OBJ_LARRY	d_basesNP	0x80806c70	0x80712790	daObjLarry_c	its file's __sinit builds its states
+273	OBJ_WENDY	d_basesNP	0x80809538	0x8071c770	daObjWendy_c	its file's __sinit builds its states
+274	AC_BOSS_KOOPA_SCAFFOLD	d_basesNP	0x807e8040	0x80666a60	daBossKoopaScaffold_c	symbols (classInit or constructor)
+275	AC_BOSS_KOOPA_RUBBLE	d_basesNP	0x807e7cd0	0x80665440	daBossKoopaRubble_c	symbols (classInit or constructor)
+276	AC_BOSS_KOOPA_BG_EFFECT	d_basesNP	0x807e6c08	0x8065b520	daBossKoopaBGEffect_c	symbols (classInit or constructor)
+277	CASTLE_LUDWIG_BLITZ	d_basesNP	0x807fe7c8	0x806ee630	daCastleLudwigBlitz_c	symbols (classInit or constructor)
+278	CASTLE_LUDWIG_BLITZ_MGR	d_basesNP	0x807fe7d4	0x806ee740	daLudwigFire_c	symbols (classInit or constructor)
+279	WAKI_KOKOOPA_FIRE	d_basesNP	0x80811328	0x80749180	daWakiKokoopaFire_c	symbols (classInit or constructor)
+280	FALL_FIRE	d_basesNP	0x807ebd88	0x8067a000	daFallFire_c	symbols (classInit or constructor)
+281	WAKI_FIRE	d_basesNP	0x80810db8	0x80747830	daWakiFire_c	symbols (classInit or constructor)
+282	FIRE_BLITZ	d_basesNP	0x807ec120	0x8067ae50	daFireBlitz_c	symbols (classInit or constructor)
+283	KOKOOPA_SEARCH_FIRE	d_basesNP	0x807f6120	0x806b8e70	daKokoopaSearchFire_c	symbols (classInit or constructor)
+284	EN_UNIZOO	d_enemiesNP	0x80b69e18	0x80b15de0	daEnUnizoo_c	symbols (classInit or constructor)
+285	EN_UNIRA	d_enemiesNP	0x80b69e24	0x80b15ef0	daEnUnira_c	symbols (classInit or constructor)
+286	EN_KANIBO	d_enemiesNP	0x80b51fa8	0x80a9ba60	daEnKanibo_c	its file's __sinit builds its states
+287	EN_KANITAMA	d_enemiesNP	0x80b52510	0x80a9d990	daEnKanitama_c	symbols (classInit or constructor)
+288	EN_KOPONE	d_enemiesNP	0x80b54b90	0x80ab0410	daEnKopone_c	its file's __sinit builds its states
+289	EN_AKOYA	d_enemiesNP	0x80b32dc0	0x80a00280	daEnAkoya_c	symbols (classInit or constructor)
+290	EN_MIDDLE_KURIBO	d_enemiesNP	0x80b59848	0x80ac6f80	daEnMiddleKuribo_c	symbols (classInit or constructor)
+291	EN_LARGE_KURIBO	d_enemiesNP	0x80b55e50	0x80ab7930	daEnLargeKuribo_c	symbols (classInit or constructor)
+292	EN_BEANS_KURIBO	d_enemiesNP	0x80b34db0	0x80a0d350	daEnBeansKuribo_c	symbols (classInit or constructor)
+293	AC_STRONGBOX	d_basesNP	0x8080edf8	0x8073cc40	daStrongBox_c	symbols (classInit or constructor)
+294	EN_REMOCON_CANNON	d_enemiesNP	0x80b62b68	0x80af20f0	daEnRemoconCannon_c	symbols (classInit or constructor)
+295	WAKI_TOGETEKKYU	d_basesNP	0x80811e38	0x8074e120	daWakiTogetekkyu_c	symbols (classInit or constructor)
+296	JR_CLOWN_A	d_basesNP	0x807f0dd0	0x806977f0	daJrClownA_c	symbols (classInit or constructor)
+297	JR_CLOWN_B	d_basesNP	0x807f1334	0x806992b0	daJrClownB_c	symbols (classInit or constructor)
+298	JR_CLOWN_C	d_basesNP	0x807f1a98	0x8069db90	daJrClownC_c	symbols (classInit or constructor)
+299	JR_CLOWN_FOR_PLAYER	d_basesNP	0x807f2750	0x806a2290	daJrClownForPlayer_c	symbols (classInit or constructor)
+300	FLOOR_JR_A	d_basesNP	0x807ed380	0x80683720	daFloorJrA_c	symbols (classInit or constructor)
+301	FLOOR_JR_B	d_basesNP	0x807ed830	0x806842d0	daFloorJrB_c	symbols (classInit or constructor)
+302	FLOOR_JR_C	d_basesNP	0x807edac8	0x80684380	daFloorJrC_c	symbols (classInit or constructor)
+303	FLOOR_JR_C_MGR	d_basesNP	0x807ede58	0x806856b0	daFloorJrCMgr_c	symbols (classInit or constructor)
+304	BOMB_JR_C	d_basesNP	0x807e6080	0x80656cf0	daBombJrC_c	symbols (classInit or constructor)
+305	EN_BOSS_KOOPA_JR_A	d_en_bossNP	0x80c63a08	0x80c2e490	daEnBossKoopaJrA_c	symbols (classInit or constructor)
+306	EN_BOSS_KOOPA_JR_B	d_en_bossNP	0x80c64118	0x80c300b0	daEnBossKoopaJrB_c	symbols (classInit or constructor)
+307	EN_BOSS_KOOPA_JR_C	d_en_bossNP	0x80c64958	0x80c32350	daEnBossKoopaJrC_c	symbols (classInit or constructor)
+308	JR_FIRE	d_basesNP	0x807f2ee8	0x806a60e0	daJrFire_c	symbols (classInit or constructor)
+309	JR_FLOOR_FIRE	d_basesNP	0x807f3224	0x806a8590		
+310	JR_FLOOR_FIRE_MGR	d_basesNP	0x807f3218	0x806a8560	daJrFloorFireMgr_c	symbols (classInit or constructor)
+311	JR_CLOWN_FOR_JR_C_DEMO	d_basesNP	0x807f22a4	0x806a15c0	daJrClownForJrCDemo_c	symbols (classInit or constructor)
+312	KAMECK_FOR_AIRSHIP_DEMO	d_basesNP	0x807f38b8	0x806a96d0	daKameckForAirshipDemo_c	symbols (classInit or constructor)
+313	PEACH_FOR_AIRSHIP_DEMO	d_basesNP	0x8080a1f8	0x80720ff0	daPeachForAirshipDemo_c	symbols (classInit or constructor)
+314	KOOPA_SHIP_FOR_AIRSHIP_DEMO	d_basesNP	0x807f70e8	0x806beb30	daKoopaShipForAirshipDemo_c	symbols (classInit or constructor)
+315	EN_EATCOIN	main	0x80322f40	0x8010f860	daEnEatCoin_c	symbols (classInit)
+316	AC_WAKI_KILLER	d_basesNP	0x808111c0	0x807488a0	daWakiKiller_c	its file's __sinit builds its states
+317	WAKI_KERONPA	d_basesNP	0x808110e0	0x807483a0		
+318	AC_WAKI_PUKUPUKU	d_basesNP	0x808118a0	0x8074c0b0	daWakiPukuPuku_c	symbols (classInit or constructor)
+319	BELT_NEEDLE	d_basesNP	0x807e4698	0x8064d5e0	daBeltNeedle_c	symbols (classInit or constructor)
+320	INTERMITTENT	d_basesNP	0x807f0740	0x80694640	daIntermittent_c	symbols (classInit or constructor)
+321	MIST_INTERMITTENT	d_basesNP	0x80803738	0x806ff270		
+322	YOGAN_INTERMITTENT	d_basesNP	0x8081c280	0x807a1d00	daYoganIntermittent_c	its file's __sinit builds its states
+323	EN_IBARAMUSHI	d_enemiesNP	0x80b4c630	0x80a79460	daEnIbaramushi_c	symbols (classInit or constructor)
+324	WAKI_ANKOH	d_basesNP	0x80810bd0	0x80746200	daWakiAnkoh_c	its file's __sinit builds its states
+325	EN_CHOCHIN_ANKOH	d_enemiesNP	0x80b3d500	0x80a32f10	daEnChochinAnkoh_c	symbols (classInit or constructor)
+326	EN_MISTMAN	d_enemiesNP	0x80b59c70	0x80ac7fd0	daEnMistMan_c	symbols (classInit or constructor)
+327	EN_TESTMAN	d_enemiesNP	0x80b683f0	0x80b0e490	daEnTestman_c	symbols (classInit or constructor)
+328	EN_CLOUD	d_enemiesNP	0x80b3e7b8	0x80a39de0	daEnCloud_c	symbols (classInit or constructor)
+329	AC_ITEM_KEY	d_basesNP	0x807f0a88	0x806969b0	daItemKey_c	symbols (classInit or constructor)
+330	AC_YOSHI_EGG	d_basesNP	0x8081c688	0x807a3880	daYoshiEgg_c	symbols (classInit or constructor)
+331	EN_WATERPAIPO	d_enemiesNP	0x80b6c680	0x80b221d0	daEnWaterPaipo_c	symbols (classInit or constructor)
+332	EN_WATERPAKKUN	d_enemiesNP	0x80b6c9e8	0x80b22ba0	daEnWaterPakkun_c	symbols (classInit or constructor)
+333	FOO_BALL	d_basesNP	0x807ee598	0x80688110	daFooBall_c	its file's __sinit builds its states
+334	MT_HANACHAN	d_basesNP	0x80803920	0x806ff7b0	daMtHanachan_c	symbols (classInit or constructor)
+335	EN_LR_STOP_UP	d_enemiesNP	0x80b636c0	0x80af5390		
+336	EN_LR_STOP_DW	d_enemiesNP	0x80b636cc	0x80af53e0		
+337	EN_ROT_PAKKUN	d_enemiesNP	0x80b63cc8	0x80af6310	daEnRotPakkun_c	symbols (classInit or constructor)
+338	EN_POLTER	d_enemiesNP	0x80b603b0	0x80ae3540	daEnPolter_c	symbols (classInit or constructor)
+339	EN_ICICLE	d_enemiesNP	0x80b4d138	0x80a7dcf0	daEnIcicle_c	symbols (classInit or constructor)
+340	WALLINSECT_MGR	d_basesNP	0x808120b0	0x8074edb0	daWallInsectMgr_c	symbols (classInit or constructor)
+341	EN_WALLINSECT	d_enemiesNP	0x80b6b300	0x80b1c6f0	daEnWallInsect_c	symbols (classInit or constructor)
+342	EN_LANDBARREL	d_enemiesNP	0x80b55678	0x80ab5140	daEnLandBarrel_c	symbols (classInit or constructor)
+343	EN_IWAO	d_enemiesNP	0x80b4f2e0	0x80a8ba50	daEnIwao_c	symbols (classInit or constructor)
+344	IWAO_ROCK	d_basesNP	0x807f0ce0	0x806976d0	daIwaoRock_c	symbols (classInit or constructor)
+345	KAZAN_MGR	d_basesNP	0x807f4d58	0x806b0390	daKazanMgr_c	its file's __sinit builds its states
+346	KAZAN_ROCK	d_basesNP	0x807f5058	0x806b1500	daKazanRock_c	symbols (classInit or constructor)
+347	EN_CANNON_BULLET	d_enemiesNP	0x80b3cb18	0x80a30ea0	daEnCannonBullet_c	its file's __sinit builds its states
+348	EN_CHOROPU	d_enemiesNP	0x80b3dd68	0x80a35ed0	daEnChoropu_c	symbols (classInit or constructor)
+349	EN_MANHOLE_CHOROPU	d_enemiesNP	0x80b58028	0x80abd750	daEnManholeChoropu_c	symbols (classInit or constructor)
+350	CHOROPOO_SHADOW	d_basesNP	0x807eaaf8	0x80674380	daChoropooShadow_c	its file's __sinit builds its states
+351	MINI_GAME_BALLOON	d_basesNP	0x80801ba0	0x806f6240	daMiniGameBalloon_c	symbols (classInit or constructor)
+352	MINI_GAME_BALLOON_STICK	d_basesNP	0x80802010	0x806f7400	daMiniGameBalloonStick_c	symbols (classInit or constructor)
+353	EN_JELLY_FISH	d_enemiesNP	0x80b4f570	0x80a8bb70	daEnJellyFish_c	its file's __sinit builds its states
+354	MINI_GAME_WIRE_MESH	d_basesNP	0x80802ce8	0x806fab30	daMiniGameWireMesh_c	symbols (classInit or constructor)
+355	MINI_GAME_GUN_BATTERY_MGR	d_basesNP	0x80802518	0x806f8a70	daMiniGameGunBatteryMgr_c	symbols (classInit or constructor)
+356	MINI_GAME_GUN_BATTERY_MGR_OBJ	d_basesNP	0x80802528	0x806f8aa0	daMiniGameGunBatteryMgrObj_c	symbols (classInit or constructor)
+357	MINI_GAME_WIRE_MESH_MGR	d_basesNP	0x808032d0	0x806fc9c0	daMiniGameWireMeshMgr_c	symbols (classInit or constructor)
+358	MINI_GAME_WIRE_MESH_MGR_OBJ	d_basesNP	0x808032e0	0x806fc9f0	daMiniGameWireMeshMgrObj_c	symbols (classInit or constructor)
+359	PEACH_CASTLE_SEQUENCE_MGR	d_basesNP	0x80809f20	0x807205d0	daPeachCastleSequenceMgr_c	symbols (classInit or constructor)
+360	PEACH_CASTLE_SEQUENCE_MGR_OBJ	d_basesNP	0x80809f30	0x80720600	daPeachCastleSequenceMgrObj_c	symbols (classInit or constructor)
+361	PEACH_CASTLE_BLOCK	d_basesNP	0x80809af0	0x8071f880	daPeachCastleBlock_c	its file's __sinit builds its states
+362	MINI_GAME_KINOPIO	d_basesNP	0x808028cc	0x806f9c30	daMiniGameKinopio_c	its file's __sinit builds its states
+363	AC_KANBAN_ARROW	d_basesNP	0x807f48c0	0x806af1b0	daKanbanArrow_c	symbols (classInit or constructor)
+364	AC_WATER_BUBBLE	d_basesNP	0x807e85d0	0x80668480	daBubble_c	symbols (classInit or constructor)
+365	EN_BUBBLE_CONTROL	d_enemiesNP	0x80b3c788	0x80a2fa30		
+366	AC_WAKI_WOODBOX	d_basesNP	0x80811f18	0x8074e5f0	daWakiWoodBox_c	its file's __sinit builds its states
+367	AC_AUTOSCROOL_SWICH	d_basesNP	0x807e3970	0x8064a150	daAutoScroolSwich_c	symbols (classInit or constructor)
+368	AC_ROTATION_GHOST_PARENT	d_basesNP	0x8080d330	0x807327d0	daRotarionGhostParent_c	symbols (classInit or constructor)
+369	EN_ROTATION_GHOST	d_enemiesNP	0x80b63f58	0x80af64c0	daEnRotarionGhost_c	its file's __sinit builds its states
+370	SHIP_WINDOW	d_basesNP	0x8080da50	0x807352c0	daShipWindow_c	symbols (classInit or constructor)
+371	EN_MADOPU	d_enemiesNP	0x80b57a98	0x80abd000	daEnMadopu_c	symbols (classInit or constructor)
+372	SPANA	d_basesNP	0x8080e8c8	0x8073b5c0	daSpana_c	symbols (classInit or constructor)
+373	EN_GABON	d_enemiesNP	0x80b47830	0x80a5d330	daEnGabon_c	symbols (classInit or constructor)
+374	GABON_ROCK	d_basesNP	0x807eefe0	0x8068b3e0	daGabonRock_c	symbols (classInit or constructor)
+375	MANHOLE	d_basesNP	0x807fead0	0x806ef6a0	daManhole_c	symbols (classInit or constructor)
+376	BGM_INTERLOCKING_DUMMY_BLOCK	d_basesNP	0x807e4910	0x8064e720	daBgmInterlockingDummyBlock_c	its file's __sinit builds its states
+377	BGM_INTERLOCKING_DUMMY_BLOCK_MGR	d_basesNP	0x807e4ed0	0x806501a0	daBgmInterlockingDummyBlockMgr_c	symbols (classInit or constructor)
+378	EN_KING_KILLER	d_enemiesNP	0x80b544a8	0x80aae3c0	daEnKingKiller_c	symbols (classInit or constructor)
+379	EN_WATER_BUBBLE_BULLET	d_enemiesNP	0x80b6c338	0x80b21660	daEnWaterBubbleBullet_c	symbols (classInit or constructor)
+380	EN_FRUIT	d_enemiesNP	0x80b47418	0x80a5bb90	daEnFruit_c	symbols (classInit or constructor)
+381	OBJ_SPARKS	d_basesNP	0x80808eb8	0x8071aeb0		
+382	OBJ_SNOW	d_basesNP	0x80808b48	0x8071a2c0		
+383	TAG_SCROLL	d_basesNP	0x8080f5c8	0x8073efa0		
+384	AC_BLOCK_GROUP	d_basesNP	0x807e5790	0x80652a20		
+385	AC_BLOCK_ONEUP	d_basesNP	0x807e5a70	0x806537e0	daBlockOneUp_c	symbols (classInit or constructor)
+386	AC_BLOCK_COIN	d_basesNP	0x807e56b0	0x80652760	daBlockCoin_c	symbols (classInit or constructor)
+387	AC_WAKI_SEARCH_MAGKILLER	d_basesNP	0x80811a60	0x8074d1c0	daWakiSearchMagKiller_c	symbols (classInit or constructor)
+388	EN_TOBIPUKU	d_enemiesNP	0x80b687a0	0x80b0eef0	daEnTobiPuku_c	symbols (classInit or constructor)
+389	AC_WAKI_TOBIPUKU	d_basesNP	0x80811cc8	0x8074d850	daWakiTobiPuku_c	its file's __sinit builds its states
+390	NEEDLE_FOR_KOOPA_JR_B	d_basesNP	0x80803a10	0x806ff8d0	daNeedleForKoopaJrB_c	symbols (classInit or constructor)
+391	TOP_BG_FOR_CASTLE_LUDWIG	d_basesNP	0x8080ff40	0x80742980	daTopBGForCastleLudwig_c	symbols (classInit or constructor)
+392	MIDDLE_BG_FOR_CASTLE_LUDWIG	d_basesNP	0x808014f8	0x806f5220	daMiddleBGForCastleLudwig_c	symbols (classInit or constructor)
+393	BOTTOM_BG_FOR_CASTLE_LUDWIG	d_basesNP	0x80801504	0x806f5250	daBottomBGForCastleLudwig_c	symbols (classInit or constructor)
+394	MD_ACTOR	d_basesNP	0x807ff348	0x806f2e50	daMdActor_c	symbols (classInit or constructor)
+395	MD_CAMERA	d_basesNP	0x8081d3c0	0x807a8110		
+396	EN_CLOUDLT	d_enemiesNP	0x80b3eb58	0x80a3cbc0		
+397	UNIT_RAIL	d_basesNP	0x808107b8	0x80744ff0		
+398	UNIT_CHIKUWA	d_basesNP	0x808106f8	0x80744b10	daUnitChikuwa_c	symbols (classInit or constructor)
+399	OBJ_SEAWEED	d_basesNP	0x80808870	0x80719d00	daObjSeaweed_c	symbols (classInit or constructor)
+400	TAG_ENVSOUND	d_basesNP	0x8080f338	0x8073ed10	daTagEnvSound_c	symbols (classInit or constructor)
+401	EN_COIN	d_enemiesNP	0x80b3ee88	0x80a3dd20	daEnCoin_c	its file's __sinit builds its states
+402	EN_COIN_JUGEM	d_enemiesNP	0x80b406f0	0x80a43f40	daEnCoinJugem_c	symbols (classInit or constructor)
+403	EN_COIN_JUMP	d_enemiesNP	0x80b40dc0	0x80a44830	daEnCoinJump_c	symbols (classInit or constructor)
+404	EN_COIN_FLOOR	d_enemiesNP	0x80b40028	0x80a432d0	daEnCoinFloor_c	symbols (classInit or constructor)
+405	EN_COIN_VOLT	d_enemiesNP	0x80b41438	0x80a45100	daEnCoinVolt_c	symbols (classInit or constructor)
+406	EN_COIN_WIND	d_enemiesNP	0x80b42130	0x80a46870	daEnCoinWind_c	symbols (classInit or constructor)
+407	EN_BLUE_COIN	d_enemiesNP	0x80b3a500	0x80a250a0	daEnBlueCoin_c	symbols (classInit or constructor)
+408	EN_COIN_WATER	d_enemiesNP	0x80b41ab8	0x80a45c30	daEnCoinWater_c	symbols (classInit or constructor)
+409	EN_REDCOIN	d_enemiesNP	0x80b62738	0x80af0cf0	daEnRedcoin_c	symbols (classInit or constructor)
+410	EN_GREENCOIN	d_enemiesNP	0x80b4a0a8	0x80a6ba60	daEnGreenCoin_c	symbols (classInit or constructor)
+411	ICE_ACTOR	main	0x80323f40	0x8011b500	daIce_c	symbols (classInit)
+412	AC_LIGHT_BLOCK	d_basesNP	0x807fdbd0	0x806e7c60	daLightBlock_c	its file's __sinit builds its states
+413	AC_PROP_BLOCK	d_basesNP	0x8080aef0	0x807262c0	daPropBlock_c	symbols (classInit or constructor)
+414	ENEMY_ICE	main	0x80323818	0x80114ac0	daEnemyIce_c	symbols (classInit)
+415	PLAYER_ICE	main	0x80326618	0x8014a6f0	daPlyIce_c	symbols (classInit)
+416	SLIDE_BLOCK	d_basesNP	0x8080df60	0x80737b70	daSlideBlock_c	its file's __sinit builds its states
+417	POW_BLOCK	d_basesNP	0x8080aba8	0x80723c30	daPowBlock_c	symbols (classInit or constructor)
+418	BLOCK_TARU	d_basesNP	0x807e5b50	0x80653a80	daBlockTaru_c	its file's __sinit builds its states
+419	OBJ_CENTER	d_basesNP	0x80804810	0x80706d50	daObjCenter_c	symbols (classInit or constructor)
+420	OBJ_CENTER2	d_basesNP	0x808048f0	0x80706ff0	daObjCenter2_c	its file's __sinit builds its states
+421	EN_LIFT_ROTATION_FULL	d_enemiesNP	0x80b63958	0x80af5770	daEnRotBlock_c	symbols (classInit or constructor)
+422	LIFT_ROTATION_FULL_CHIKA	d_basesNP	0x8080c5f8	0x8072c9b0	daRotBlockFullChika_c	symbols (classInit or constructor)
+423	LIFT_ROTATION_FULL_KINOKO	d_basesNP	0x8080c898	0x8072d1c0	daRotBlockFullKinoko_c	symbols (classInit or constructor)
+424	LIFT_ROTATION_FULL_COLOR	d_basesNP	0x8080c788	0x8072cdb0	daRotBlockFullColor_c	symbols (classInit or constructor)
+425	CAGE_BLOCK	d_basesNP	0x807e86c0	0x806685e0		
+426	LIFT_ZEN_HAMMER	d_basesNP	0x807fcf50	0x806e44b0	daLiftZenHammer_c	symbols (classInit or constructor)
+427	LIFT_ZEN_SUISYA	d_basesNP	0x807fda90	0x806e7870	daLiftZenSuisya_c	symbols (classInit or constructor)
+428	LIFT_ZEN_KAITEN_KANAAMI	d_basesNP	0x807fd090	0x806e4840		
+429	MOUSE_HOLE	d_basesNP	0x80803818	0x806ff450		
+430	KATAMUKIYUKA	d_basesNP	0x807f4a70	0x806af8c0	daKatamukiyuka_c	symbols (classInit or constructor)
+431	LIFT_TORIDE_ROLL	d_basesNP	0x807fc7f8	0x806e1240	daLiftTorideRoll_c	symbols (classInit or constructor)
+432	AC_LIFT_RIDE_HMOVE	d_basesNP	0x807fae78	0x806d44b0	daLiftRideHMove_c	symbols (classInit or constructor)
+433	AC_LIFT_OBJBG_VMOVE	d_basesNP	0x807fa3b8	0x806cde60	daLiftObjbgVMove_c	symbols (classInit or constructor)
+434	AC_LIFT_OBJBG_HMOVE	d_basesNP	0x807fa190	0x806cd050	daLiftObjbgHMove_c	symbols (classInit or constructor)
+435	AC_LIFT_OBJBG_HMOVE_BIG	d_basesNP	0x807fa19c	0x806cd210	daLiftObjbgHMoveBig_c	symbols (classInit or constructor)
+436	EN_OBJ_POL	d_enemiesNP	0x80b5c220	0x80ad4f40	daEnOP_c	symbols (classInit or constructor)
+437	EN_OBJ_POL_TORIDE	d_enemiesNP	0x80b5d740	0x80ad7ea0	daEnObjPolToride_c	symbols (classInit or constructor)
+438	EN_OBJ_POL_NEEDLE_L	d_enemiesNP	0x80b5c6f0	0x80ad6380	daEnOPNeedleL_c	symbols (classInit or constructor)
+439	EN_OBJ_POL_NEEDLE_R	d_enemiesNP	0x80b5c6fc	0x80ad64b0		
+440	EN_OBJ_POL_NEEDLE_LR	d_enemiesNP	0x80b5c708	0x80ad65e0		
+441	EN_OBJ_POL_NEEDLE_U	d_enemiesNP	0x80b5c714	0x80ad6760		
+442	EN_OBJ_POL_NEEDLE_D	d_enemiesNP	0x80b5c720	0x80ad6880	daEnOPNeedleD_c	symbols (classInit or constructor)
+443	EN_OBJ_POL_NEEDLE_UD	d_enemiesNP	0x80b5c72c	0x80ad69a0	daEnOPNeedleUD_c	symbols (classInit or constructor)
+444	LIFT_ZEN_TOGE	d_enemiesNP	0x80b56f60	0x80abb4c0	daEnLiftZenToge_c	its file's __sinit builds its states
+445	LIFT_ZEN_SHIRO_YOGAN	d_basesNP	0x807fd788	0x806e6c10	daLiftZenShiroYogan_c	symbols (classInit or constructor)
+446	LIFT_ZEN_KAIHEI	d_basesNP	0x807fd1e0	0x806e4bb0	daLiftZenKaihei_c	its file's __sinit builds its states
+447	LIFT_DOKAN	d_basesNP	0x807f9368	0x806c8380	daLiftDokan_c	symbols (classInit or constructor)
+448	EN_PAIR_OBJ_PARENT	d_enemiesNP	0x80b5e898	0x80adb650	daEnPairObjParent_c	symbols (classInit or constructor)
+449	EN_PAIR_OBJ_CHILD	d_enemiesNP	0x80b5e210	0x80ada320	daEnPairObjChild_c	symbols (classInit or constructor)
+450	LIFT_ZEN_SHIRO	d_basesNP	0x807fd4d0	0x806e5ac0	daLiftZenShiro_c	symbols (classInit or constructor)
+451	EN_PAIR_OBJ_CHILD_TORIDE	d_enemiesNP	0x80b5e5f0	0x80adb550	daEnPairObjChildToride_c	symbols (classInit or constructor)
+452	WAKI_ICE_ASHIBA	d_basesNP	0x80810f20	0x80747fa0	daWakiIceAshiba_c	symbols (classInit or constructor)
+453	WAKI_ICE_ASHIBA_WATER	d_basesNP	0x80811000	0x80748160		
+454	ICE_ASHIBA	d_basesNP	0x807efcf0	0x80691450	daIceAshiba_c	symbols (classInit or constructor)
+455	ICE_ASHIBA_WATER	d_basesNP	0x807efee0	0x80691bb0	daIceAshibaWater_c	its file's __sinit builds its states
+456	ICE_ASHIBA_RAIL	d_basesNP	0x807efde8	0x806917c0		
+457	AC_LIFT_RIDE_VMOVE	d_basesNP	0x807fb310	0x806d7570	daLiftRideVMove_c	symbols (classInit or constructor)
+458	AC_LIFT_SEESAW	d_basesNP	0x807fbdb8	0x806dc300	daLiftSeesaw_c	its file's __sinit builds its states
+459	AC_LIFT_FALL	d_basesNP	0x807f9960	0x806c9cf0	daLiftFall_c	its file's __sinit builds its states
+460	AC_LIFT_REMOCON_SEESAW	d_basesNP	0x807fa9b0	0x806d1540	daLiftRemoconSeesaw_c	symbols (classInit or constructor)
+461	EN_LIFT_WHEEL	d_basesNP	0x807fcdc0	0x806e3970	daEnLw_c	symbols (classInit or constructor)
+462	AC_LIFT_BALANCE	d_basesNP	0x807f9158	0x806c7360	daLiftBalance_c	symbols (classInit or constructor)
+463	AC_LIFT_REMOCON_BALANCE_CLINCH	d_basesNP	0x807fa8c0	0x806d1470	daRemoconBalanceClinch_c	symbols (classInit or constructor)
+464	AC_LIFT_REMOCON_BALANCE	d_basesNP	0x807fa5d0	0x806ce9a0	daRemoconBalance_c	symbols (classInit or constructor)
+465	AC_LIFT_REMOCON_XLINE	d_basesNP	0x807fabc0	0x806d2840	daLiftRemoconXline_c	symbols (classInit or constructor)
+466	EN_LIFT_REMOCON_TRPLN	d_enemiesNP	0x80b56908	0x80ab9a30	daEnLiftRemoconTrpln_c	symbols (classInit or constructor)
+467	EN_TRPLN_WALL	d_enemiesNP	0x80b69b68	0x80b15860		
+468	EN_CHIKUWA_BLOCK	d_enemiesNP	0x80b3d140	0x80a31ee0	daEnChikuwa_c	its file's __sinit builds its states
+469	EN_CLIFF_CHIKUWA_BLOCK	d_enemiesNP	0x80b3e3e8	0x80a39050	daEnCliffChikuwa_c	symbols (classInit or constructor)
+470	EN_KILLER_HOUDAI	d_enemiesNP	0x80b5403c	0x80aab3c0	daEnKild_c	same code as the classInit at 0x80aab570, whose file is daEnKild_c
+471	EN_MAGNUM_KILLER_HOUDAI	d_enemiesNP	0x80b54030	0x80aab210	daEnMagnumKild_c	symbols (classInit or constructor)
+472	AC_WAKILIFT_STEP	d_basesNP	0x807fcab8	0x806e1b20		
+473	AC_LINE_LIFT	d_basesNP	0x807f9fa8	0x806cc000	daLiftLine_c	its file's __sinit builds its states
+474	LINE_SPIN_LIFT	d_basesNP	0x807fe2a8	0x806eab20	daLineSpinLift_c	symbols (classInit or constructor)
+475	PALM_TREE	d_basesNP	0x80809988	0x8071ec20	daPalmTree_c	symbols (classInit or constructor)
+476	NICE_BOAT	d_basesNP	0x80804068	0x80701820	daNiceBoat_c	symbols (classInit or constructor)
+477	LINE_KINOKO_BLOCK	d_basesNP	0x807fe078	0x806e9e10	daLineKinokoBlock_c	symbols (classInit or constructor)
+478	LADDER	d_basesNP	0x807f78b0	0x806c0b70	daLadder_c	symbols (classInit or constructor)
+479	TARZAN_TSUTA	d_basesNP	0x8080fa28	0x8073f710		
+480	TARZAN_IVY	d_basesNP	0x8080fbc8	0x80740940	daTarzanIvy_c	the symbols in its file
+481	EN_LIFT_ROTATION_HALF	d_enemiesNP	0x80b56a58	0x80aba260	daEnLiftRotHalf_c	symbols (classInit or constructor)
+482	LIFT_HURIKO_CENTER	d_basesNP	0x807f9db0	0x806cbc70	daLiftHurikoCenter_c	symbols (classInit or constructor)
+483	LIFT_HURIKO	d_basesNP	0x807f9b60	0x806ca9a0	daLiftHuriko_c	symbols (classInit or constructor)
+484	AC_LIFT_RIDEMOVE	d_basesNP	0x807fb518	0x806d82c0	daLiftRideMove_c	symbols (classInit or constructor)
+485	EN_LIFT_BURANKO	d_enemiesNP	0x80b561a0	0x80ab83c0		
+486	AC_LIFT_WATERWHEEL	d_basesNP	0x807fcba8	0x806e2020	daLiftWaterWheel_c	its file's __sinit builds its states
+487	EN_RAIL_POLYGON	d_enemiesNP	0x80b61df0	0x80aee850	daEnRailPoly_c	symbols (classInit or constructor)
+488	EN_RAIL_POLY_ICE	d_enemiesNP	0x80b61750	0x80aecff0		
+489	EN_RAIL_POLY_PARENT	d_enemiesNP	0x80b61b98	0x80aedb90	daEnRailPolyParent_c	symbols (classInit or constructor)
+490	EN_RAIL_POLY_CHILD	d_enemiesNP	0x80b61240	0x80aeba00	daEnRailPolyChild_c	symbols (classInit or constructor)
+491	FREEFALL	d_basesNP	0x807eea78	0x80689a40	daFreefall_c	symbols (classInit or constructor)
+492	EN_GURA_ROCK	d_enemiesNP	0x80b4a468	0x80a6c840	daEnGuraRock_c	symbols (classInit or constructor)
+493	EN_GURA_YUKA	d_enemiesNP	0x80b4a690	0x80a6d580	daEnGuraYuka_c	symbols (classInit or constructor)
+494	EN_KAITEN_HOUDAI	d_enemiesNP	0x80b51c50	0x80a9a800	daEnKaitenHoudai_c	symbols (classInit or constructor)
+495	EN_REDRING	d_enemiesNP	0x80b62340	0x80aefa00	daEnRedRing_c	its file's __sinit builds its states
+496	EN_BARREL	d_enemiesNP	0x80b342f0	0x80a08460	daEnBarrel_c	symbols (classInit or constructor)
+497	EN_JUMPDAI	d_enemiesNP	0x80b51230	0x80a95d60	daEnJumpdai_c	symbols (classInit or constructor)
+498	EN_BIG_HNSWICH	d_enemiesNP	0x80b4beac	0x80a767e0	daEnHnswich_c	same code as the classInit at 0x80a76a00, whose file is daEnHnswich_c
+499	EN_BIGBLOCK	d_enemiesNP	0x80b363c0	0x80a15c20	daEnBigBlock_c	symbols (classInit or constructor)
+500	EN_SNAKEBLOCK	d_enemiesNP	0x80b66440	0x80b03b40	daEnSnakeBlock_c	symbols (classInit or constructor)
+501	EN_MARUTA	d_enemiesNP	0x80b586f0	0x80ac0660	daEnMaruta_c	symbols (classInit or constructor)
+502	OBJ_KAMECK	d_basesNP	0x80805d38	0x8070f270	daObjKameck_c	symbols (classInit or constructor)
+503	AC_LIFT_SPINROTATION	d_basesNP	0x807fc3a8	0x806dec80	daLiftSpinRotation_c	symbols (classInit or constructor)
+504	AC_LIFT_SPINROTATION_SYNC	d_basesNP	0x807fc678	0x806e08a0	daLiftSpinRotationSync_c	symbols (classInit or constructor)
+505	EN_RULETBLOCK	d_enemiesNP	0x80b64390	0x80af77b0	daEnRouletBlock_c	symbols (classInit or constructor)
+506	AC_LIFT_SCALES	d_basesNP	0x807fb728	0x806d9260	daLiftScales_c	symbols (classInit or constructor)
+507	AC_LIFT_SCALES_STEP	d_basesNP	0x807fba70	0x806db0b0	daLiftScalesStep_c	symbols (classInit or constructor)
+508	EN_TARZANROPE	d_enemiesNP	0x80b67ca0	0x80b0b810	daEnTarzanrope_c	symbols (classInit or constructor)
+509	AC_LIFT_BOSS_REMOCON_SEESAW	d_basesNP	0x807fa9bc	0x806d1570	daLiftRemoconSeesaw_c	its file's __sinit builds its states
+510	AC_CHENGE_BLOCK	d_basesNP	0x807eaa08	0x80673da0	daChengeBlock_c	symbols (classInit or constructor)
+511	EN_FIXATION_ICICLE	d_enemiesNP	0x80b470a0	0x80a5b1e0	daEnFixationIcicle_c	symbols (classInit or constructor)
+512	EN_OBJ_HATENA_BLOCK	d_enemiesNP	0x80b5baa8	0x80ad2ea0	daEnObjBlock_c	same code as the classInit at 0x80ad3170, whose file is daEnObjBlock_c
+513	EN_OBJ_HATENAB_BLOCK	d_enemiesNP	0x80b5bab4	0x80ad2f30	daEnObjBlock_c	same code as the classInit at 0x80ad3170, whose file is daEnObjBlock_c
+514	EN_OBJ_RENGA_BLOCK	d_enemiesNP	0x80b5bac0	0x80ad2fc0	daEnObjBlock_c	same code as the classInit at 0x80ad3170, whose file is daEnObjBlock_c
+515	EN_OBJ_CLEAR_BLOCK	d_enemiesNP	0x80b5bacc	0x80ad3050	daEnObjBlock_c	same code as the classInit at 0x80ad3170, whose file is daEnObjBlock_c
+516	AC_OBJ_CLEAR_BLOCK	d_basesNP	0x80804ae8	0x80707d40	daObjClearBlock_c	symbols (classInit or constructor)
+517	EN_HATENA_BLOCK_LINE	d_enemiesNP	0x80b5bad8	0x80ad30e0	daEnObjBlock_c	same code as the classInit at 0x80ad3170, whose file is daEnObjBlock_c
+518	EN_RENGA_BLOCK_LINE	d_enemiesNP	0x80b5bae4	0x80ad3170	daEnObjBlock_c	its file's __sinit builds its states
+519	EN_BLOCK_HATENA_WATER	d_enemiesNP	0x80b3a148	0x80a24040	daEnBlockWater_c	symbols (classInit or constructor)
+520	EN_BLOCK_SOROBAN	d_enemiesNP	0x80b39410	0x80a213a0	daEnBlockSoroban_c	symbols (classInit or constructor)
+521	EN_BLOCK_STAFFROLL	d_enemiesNP	0x80b39800	0x80a22110	daEnBlockStaffRoll_c	symbols (classInit or constructor)
+522	ELASTIC_KINOKO_PARENT	d_basesNP	0x807ebbc8	0x80679a70	daElasticKinokoParent_c	symbols (classInit or constructor)
+523	ELASTIC_KINOKO	d_basesNP	0x807eb7c8	0x80677d40	daElasticKinoko_c	its file's __sinit builds its states
+524	EN_WHITE_BLOCK	d_enemiesNP	0x80b6d1c0	0x80b255d0	daEnWhiteBlock_c	its file's __sinit builds its states
+525	MANTA_MGR	d_basesNP	0x807ff0c0	0x806f1cb0	daMantaMgr_c	symbols (classInit or constructor)
+526	MANTA_MGR2	d_basesNP	0x807ff1a0	0x806f2390	daMantaMgr2_c	its file's __sinit builds its states
+527	MANTA	d_basesNP	0x807fed38	0x806efef0	daManta_c	symbols (classInit or constructor)
+528	AC_LIFT_SLIDE_KINOKO	d_basesNP	0x807fbfa0	0x806dce40	daLiftSlideKinoko_c	symbols (classInit or constructor)
+529	EN_ROTATION_BLOCK	d_enemiesNP	0x80b5d9e0	0x80ad80b0	daEnObjRotationBlock_c	its file's __sinit builds its states
+530	EN_COIN_ANGLE	d_enemiesNP	0x80b3f960	0x80a42180	daEnCoinAngle_c	symbols (classInit or constructor)
+531	ROT_DOKAN	d_basesNP	0x8080ce18	0x8072f250	daRotDokan_c	symbols (classInit or constructor)
+532	EN_BLOCK_HATENA_ANGLE	d_enemiesNP	0x80b387a0	0x80a1dad0	daEnBlockHatenaAngle_c	symbols (classInit or constructor)
+533	EN_BLOCK_RENGA_ANGLE	d_enemiesNP	0x80b387ac	0x80a1db50	daEnBlockAngle_c	its file's __sinit builds its states
+534	AC_WIRE_CIRCLE	d_basesNP	0x808134b8	0x80754e30	daWireCircle_c	symbols (classInit or constructor)
+535	AC_WIRE_REMOCON	d_basesNP	0x808139b8	0x80756700	daWireRemocon_c	symbols (classInit or constructor)
+536	AC_LIFT_ICE_SPRING	d_basesNP	0x807f9ec8	0x806cbf40		
+537	ICELUMP	d_basesNP	0x807f0540	0x806936b0	daIceLump_c	symbols (classInit or constructor)
+538	ICECUBE	d_basesNP	0x807f01a8	0x80692920	daIceCube_c	symbols (classInit or constructor)
+539	EN_WOODBOX	d_enemiesNP	0x80b6da38	0x80b28b20	daEnWoodBox_c	symbols (classInit or constructor)
+540	EN_PATAMET	d_enemiesNP	0x80b5fa90	0x80adfdd0	daEnPataMet_c	same code as the classInit at 0x80adfeb0, whose file is daEnPataMet_c
+541	EN_BIG_PATAMET	d_enemiesNP	0x80b5fa9c	0x80adfeb0	daEnPataMet_c	its file's __sinit builds its states
+542	NUT	d_basesNP	0x80804658	0x80705b80	daNut_c	its file's __sinit builds its states
+543	EN_BIG_MET	d_enemiesNP	0x80b35c58	0x80a13950	daEnBigMet_c	symbols (classInit or constructor)
+544	EN_GAKE_NOKO	d_enemiesNP	0x80b47d58	0x80a5f810	daEnGakeNoko_c	symbols (classInit or constructor)
+545	AC_DOKAN_CANNON	d_basesNP	0x807eb1e8	0x806764d0	daDokanCannon_c	its file's __sinit builds its states
+546	AC_SHIP_CANNON	d_basesNP	0x8080d5b8	0x807333c0	daShipCannon_c	symbols (classInit or constructor)
+547	AC_ROT_CANNON	d_basesNP	0x8080cb70	0x8072dc00	daRotCannon_c	symbols (classInit or constructor)
+548	AC_ROT_DOKAN_CANNON	d_basesNP	0x8080d038	0x80730af0	daRotDokanCannon_c	symbols (classInit or constructor)
+549	ROT_BARNAR	d_basesNP	0x8080c388	0x8072b4f0	daRotBarnar_c	its file's __sinit builds its states
+550	CIRCLE_RIGHT	d_basesNP	0x807eb0e8	0x80676220	daCircleRight_c	symbols (classInit or constructor)
+551	BLOCK_LIGHT	d_basesNP	0x807e5870	0x80652b00	daBlockLight_c	its file's __sinit builds its states
+552	HAND_RIGHT	d_basesNP	0x807efa78	0x806902b0	daHandLight_c	its file's __sinit builds its states
+553	EN_BIG_ICICLE	d_enemiesNP	0x80b35610	0x80a11560	daEnBigIcicle_c	symbols (classInit or constructor)
+554	AC_WATER_BUBBLE_PARENT	d_basesNP	0x80812a10	0x80751460	daWaterBubbleParent_c	symbols (classInit or constructor)
+555	AC_WATER_BUBBLE_CANNON	d_basesNP	0x80812800	0x80750bf0	daWaterBubbleCannon_c	symbols (classInit or constructor)
+556	EN_KILLER_HOUDAI_SLIDE	d_enemiesNP	0x80b54048	0x80aab570	daEnKild_c	its file's __sinit builds its states
+557	EN_BLACK_PAKKUN	d_enemiesNP	0x80b37f88	0x80a1b560	daEnBlackPakkun_c	symbols (classInit or constructor)
+558	TORCHILIGHT	d_basesNP	0x808102d0	0x807435a0	daTorchiLight_c	symbols (classInit or constructor)
+559	EN_BLOCK_CLOUD	d_enemiesNP	0x80b38bf8	0x80a1f510	daEnBlockCloud_c	symbols (classInit or constructor)
+560	AC_WIRE_MOVE	d_basesNP	0x80813758	0x80755950	daWireMove_c	symbols (classInit or constructor)
+561	OBJ_FRUITTREE	d_basesNP	0x80804c58	0x80708450	daObjFruitTree_c	symbols (classInit or constructor)
+562	EN_BOUNCE_BALL	d_enemiesNP	0x80b3b928	0x80a2ba30	daEnBounceBall_c	its file's __sinit builds its states
+563	EN_BLOCK_HATENA_PLAYER	d_enemiesNP	0x80b3903c	0x80a20130	daEnBlockHatenaPlayer_c	symbols (classInit or constructor)
+564	EN_BLOCK_RENGA_PLAYER	d_enemiesNP	0x80b39048	0x80a201b0	daEnBlockHatenaPlayer_c	its file's __sinit builds its states
+565	AC_FREEZER	d_basesNP	0x807eec48	0x8068a410	daFreezer_c	symbols (classInit or constructor)
+566	AC_WIRE_FOOTHOLD	d_basesNP	0x80813648	0x80755520	daWireFoothold_c	symbols (classInit or constructor)
+567	EN_ITEM_IVY	d_enemiesNP	0x80b4eec8	0x80a8a970	daEnItemIvy_c	symbols (classInit or constructor)
+568	TARZAN_ROPE	d_basesNP	0x8080f948	0x8073f650		
+569	CANNON_PIPE	d_basesNP	0x807e8868	0x80668d60	daCannonPipe_c	its file's __sinit builds its states
+570	KINOKO_LIFT_PARENT	d_basesNP	0x807f5738	0x806b4870	daKinokoLiftParent_c	symbols (classInit or constructor)
+571	KINOKO_LIFT	d_basesNP	0x807f54a0	0x806b33c0	daKinokoLift_c	symbols (classInit or constructor)
+572	OBJ_SPIN_PARENT	d_basesNP	0x80809440	0x8071beb0		
+573	OBJ_SPIN_CHILD	d_basesNP	0x80809348	0x8071bbb0	daObjSpinChild_c	symbols (classInit or constructor)
+574	OBJ_SPIN_ASHIBA	d_basesNP	0x808091e0	0x8071b850		
+575	SPIN_WIRE	d_basesNP	0x8080eb28	0x8073c2a0	daSpinWire_c	symbols (classInit or constructor)
+576	WARP_CANNON	d_basesNP	0x80812340	0x8074eed0	daWarpCannon_c	its file's __sinit builds its states
+577	OBJ_KINOKO	d_basesNP	0x80806ae8	0x80711e90	daObjKinoko_c	symbols (classInit or constructor)
+578	ZOOM_PIPE	d_basesNP	0x8081d0c8	0x807a6360	daZoomPipe_c	symbols (classInit or constructor)
+579	ZOOM_PIPE_DOWN	d_basesNP	0x8081d1a8	0x807a6570		
+580	OBJ_PIPE_UP	d_basesNP	0x80808188	0x80718680		
+581	OBJ_PIPE_UP_NG	d_basesNP	0x80808268	0x80718890		
+582	OBJ_PIPE_DOWN	d_basesNP	0x80807ee8	0x80718050		
+583	OBJ_PIPE_RIGHT	d_basesNP	0x808080a8	0x80718470		
+584	OBJ_PIPE_LEFT	d_basesNP	0x80807fc8	0x80718260		
+585	LIFT_DOWN_ON	d_basesNP	0x807f9678	0x806c9080	daLiftDownOn_c	symbols (classInit or constructor)
+586	OBJ_MOVE_ON_GHOST	d_basesNP	0x80807db0	0x80717ae0	daObjMoveOnGhost_c	symbols (classInit or constructor)
+587	LIFT_DOWN_ON_NORMAL	d_basesNP	0x807f9828	0x806c94a0	daLiftDownOnNormal_c	symbols (classInit or constructor)
+588	LIFT_RIDE_OFF	d_basesNP	0x807fb080	0x806d5290	daLiftRideOff_c	symbols (classInit or constructor)
+589	LINE_TRAIN	d_basesNP	0x807fe4b0	0x806ebdc0	daLineTrain_c	symbols (classInit or constructor)
+590	REMO_LINE_LIFT	d_basesNP	0x8080b560	0x80728bf0	daRemoLineLift_c	symbols (classInit or constructor)
+591	WATER_LIFT	d_basesNP	0x80812b80	0x807518c0	daWaterLift_c	symbols (classInit or constructor)
+592	AC_NICE_COIN	d_basesNP	0x80804378	0x80704e60	daNiceCoin_c	symbols (classInit or constructor)
+593	AC_NICE_COIN_REGULAR	d_basesNP	0x80804384	0x80704eb0	daNiceCoin_c	its file's __sinit builds its states
+594	EN_BLOCK_HELP	d_enemiesNP	0x80b6bf90	0x80b209e0	daEnBlockHelp_c	symbols (classInit or constructor)
+595	FAR_BG	main	0x80323ab0	0x80115c20	daFarBG_c	symbols (classInit)
+596	AC_BG_WATER	d_basesNP	0x807e3480	0x80646a20		
+597	AC_BG_LAVA	d_basesNP	0x807e348c	0x80646e20	daBGpolygon_c	same code as the classInit at 0x806474e0, whose file is daBGpolygon_c
+598	AC_BG_POISON	d_basesNP	0x807e3498	0x80646fd0	daBGpolygon_c	same code as the classInit at 0x806474e0, whose file is daBGpolygon_c
+599	AC_BG_SAND	d_basesNP	0x807e34a4	0x80647180	daBGpolygon_c	same code as the classInit at 0x806474e0, whose file is daBGpolygon_c
+600	AC_BG_CLOUD	d_basesNP	0x807e34b0	0x80647330	daBGpolygon_c	same code as the classInit at 0x806474e0, whose file is daBGpolygon_c
+601	AC_BG_MOYA	d_basesNP	0x807e34bc	0x806474e0	daBGpolygon_c	its file's __sinit builds its states
+602	AC_WATERALL_RAIL	d_basesNP	0x80813230	0x807540e0	daWaterAllRail_c	symbols (classInit or constructor)
+603	EN_BLUR	d_enemiesNP	0x80b3abf0	0x80a25f30	daEnBlur_c	symbols (classInit or constructor)
+604	MASK	main	0x80324a30	0x80124d70	daMask_c	symbols (classInit)
+605	DTEST	d_basesNP	0x80822748	0x807c58e0		
+606	AC_WATER_MOVE	d_basesNP	0x80812d28	0x80752100	daWaterMove_c	symbols (classInit or constructor)
+607	AC_WATER_MOVE_REGULAR	d_basesNP	0x80812d34	0x807521a0	daWaterMove_c	its file's __sinit builds its states
+608	AC_WATER_XINFINITE_MOVE	d_basesNP	0x80812fa0	0x807531d0	daWaterXinfinitMove_c	symbols (classInit or constructor)
+609	AC_FLOOR_GYRATION	d_basesNP	0x807ece38	0x80681600	daFloorGyration_c	symbols (classInit or constructor)
+610	AC_FLOOR_HOLE_DOKAN	d_basesNP	0x807ed128	0x80682120	daFloorHoleDokan_c	symbols (classInit or constructor)
+611	AC_FLOOR_DOKAN_EIGHT	d_basesNP	0x807ecb38	0x8067f4d0	daFloorDokanEight_c	symbols (classInit or constructor)
+612	AC_GEAR_GYRATION	d_basesNP	0x807ef400	0x8068de20	daGearGyration_c	symbols (classInit or constructor)
+613	AC_SHIP_GEAR	d_basesNP	0x8080d898	0x80734950	daShipGear_c	symbols (classInit or constructor)
+614	AC_BIGSHELL	d_basesNP	0x807e5148	0x80650a70	daBigShell_c	its file's __sinit builds its states
+615	EN_BOSS_KOOPA_DEMO_CAGE	d_en_bossNP	0x80c62888	0x80c295c0	daEnBossKoopaDemoCage_c	symbols (classInit or constructor)
+616	AC_STAND	d_basesNP	0x8080ec60	0x8073c530	daStand_c	its file's __sinit builds its states
+617	AC_HOUSE_LIGHT	d_basesNP	0x8080c9f0	0x8072d510	daHouseLight_c	its file's __sinit builds its states
+618	AC_LIGHT_WATER	d_basesNP	0x8080e720	0x8073acb0	daLightWater_c	its file's __sinit builds its states
+619	AC_COPYRIGHT	d_basesNP	0x807e5518	0x806520e0	daCopyRight_c	symbols (classInit or constructor)
+620	WII_STRAP	main	0x80429230	0x8010ef70	dLogoScreen_c	symbols (classInit)
+621	WM_CS_SEQ_MNG	d_basesNP	0x8081d32c	0x807a7000	dCsSeqMng_c	symbols (classInit or constructor)
+622	WORLD_CAMERA	d_basesNP	0x80821868	0x807be490		
+623	WM_MAP	d_basesNP	0x80817090	0x80771500	daWmMap_c	symbols (classInit or constructor)
+624	WM_IBARA	d_basesNP	0x8081a8dc	0x8078f4d0	daWmIbara_c	symbols (classInit or constructor)
+625	WM_ANTLION_MNG	d_basesNP	0x80814554	0x8075b680	daWmAntlionMng_c	symbols (classInit or constructor)
+626	WM_CASTLE	d_basesNP	0x80814c04	0x8075edb0	daWmCastle_c	symbols (classInit or constructor)
+627	WM_TOWER	d_basesNP	0x80818cb4	0x80785800	daWmTower_c	symbols (classInit or constructor)
+628	WM_PEACH_CASTLE	d_basesNP	0x80817574	0x80776dc0	daWmPeachCastle_c	symbols (classInit or constructor)
+629	WM_KILLER	d_basesNP	0x80815e70	0x80767a30	daWmKiller_c	symbols (classInit or constructor)
+630	WM_KILLERBULLET	d_basesNP	0x8081601c	0x807687d0	daWmKillerBullet_c	symbols (classInit or constructor)
+631	WM_SINKSHIP	d_basesNP	0x80817db4	0x80779470	daWmSinkShip_c	symbols (classInit or constructor)
+632	WM_SWITCH	d_basesNP	0x8081860c	0x80782250	daWmSwitch_c	symbols (classInit or constructor)
+633	WM_START	d_basesNP	0x80818084	0x8077a0e0	daWmStart_c	symbols (classInit or constructor)
+634	WM_KINOKO_BASE	d_basesNP	0x808164e4	0x8076b3c0	daWmKinokoBase_c	symbols (classInit or constructor)
+635	WM_KINOKO_RED	d_basesNP	0x808166b4	0x8076be90	daWmKinokoRed_c	symbols (classInit or constructor)
+636	WM_KINOKO_1UP	d_basesNP	0x808163ec	0x8076b1e0	daWmKinoko1up_c	symbols (classInit or constructor)
+637	WM_KINOKO_STAR	d_basesNP	0x808167bc	0x8076c060	daWmKinokoStar_c	symbols (classInit or constructor)
+638	WM_COURSE	d_basesNP	0x80815034	0x80760590	daWmCourse_c	symbols (classInit or constructor)
+639	WM_STOP	d_basesNP	0x80818130	0x8077b0e0	daWmStop_c	symbols (classInit or constructor)
+640	WM_TORIDE	d_basesNP	0x80818ac4	0x80784890	daWmToride_c	symbols (classInit or constructor)
+641	WM_GHOST	d_basesNP	0x8081569c	0x80763710	daWmGhost_c	symbols (classInit or constructor)
+642	WM_DOKAN	d_basesNP	0x8081539c	0x807623a0	daWmDokan_c	symbols (classInit or constructor)
+643	WM_CANNON	d_basesNP	0x80814b2c	0x8075e8d0	daWmCannon_c	symbols (classInit or constructor)
+644	WM_KOOPASHIP	d_basesNP	0x80816bd8	0x8076e630	daWmKoopaShip_c	symbols (classInit or constructor)
+645	WM_BOSS_BASE	d_basesNP	0x808191fc	0x80787960	daWmBossBase_c	symbols (classInit or constructor)
+646	WM_BOSS_LARRY	d_basesNP	0x808198d8	0x8078b560		
+647	WM_BOSS_ROY	d_basesNP	0x80819ec4	0x8078bde0		
+648	WM_BOSS_WENDY	d_basesNP	0x8081a040	0x8078c010		
+649	WM_BOSS_IGGY	d_basesNP	0x808194c8	0x8078a350		
+650	WM_BOSS_LEMMY	d_basesNP	0x80819a58	0x8078b780		
+651	WM_BOSS_MORTON	d_basesNP	0x80819d50	0x8078bbc0		
+652	WM_BOSS_LUDWIG	d_basesNP	0x80819bd8	0x8078b9a0		
+653	WM_BOSS_KAMECK	d_basesNP	0x808196e4	0x8078a570		
+654	WM_ANTLION	d_basesNP	0x808143bc	0x8075ad70	daWmAntlion_c	symbols (classInit or constructor)
+655	WM_KURIBO	d_basesNP	0x8081b0ac	0x80791e30	daWmKuribo_c	symbols (classInit or constructor)
+656	WM_PUKU	d_basesNP	0x8081be34	0x8079fba0	daWmPuku_c	symbols (classInit or constructor)
+657	WM_PAKKUN	d_basesNP	0x8081b2b4	0x80793000	daWmPakkun_c	symbols (classInit or constructor)
+658	WM_BROS	d_basesNP	0x8081a240	0x8078c230	daWmBros_c	symbols (classInit or constructor)
+659	WM_JUGEM	d_basesNP	0x8081ad34	0x80790440	daWmJugem_c	symbols (classInit or constructor)
+660	WM_PLAYER	d_basesNP	0x8081b75c	0x80795110	daWmPlayer_c	symbols (classInit or constructor)
+661	WM_SUBPLAYER	d_basesNP	0x808181ec	0x8077b420	daWmSubPlayer_c	the symbols in its file
+662	WM_NOTE	d_basesNP	0x808173a4	0x80776080	daWmNote_c	symbols (classInit or constructor)
+663	WM_TREASURESHIP	d_basesNP	0x80818d8c	0x80785c60	daWmTreasureShip_c	symbols (classInit or constructor)
+664	WM_DIRECTOR	d_basesNP	0x8081a558	0x8078d8c0	daWmDirector_c	symbols (classInit or constructor)
+665	WM_GRID	d_basesNP	0x808158b4	0x80764320	daWmGrid_c	symbols (classInit or constructor)
+666	WM_ISLAND	d_basesNP	0x80815b10	0x80765d60	daWmIsland_c	symbols (classInit or constructor)
+667	WM_ITEM	d_basesNP	0x80815c30	0x80767210	daWmItem_c	symbols (classInit or constructor)
+668	WM_CS_W3_PALM	d_basesNP	0x8081a3e4	0x8078d260	daWmCsW3Palm_c	symbols (classInit or constructor)
+669	WM_SURRENDER	d_basesNP	0x8081c114	0x807a1380	daWmSurrender_c	symbols (classInit or constructor)
+670	WM_KOOPA_CASTLE	d_basesNP	0x8081aef4	0x807911c0	daWmKoopaCastle_c	symbols (classInit or constructor)
+671	WM_ANCHOR	d_basesNP	0x808142e0	0x8075a690	daWmAnchor_c	symbols (classInit or constructor)
+672	WM_PAKKUNHEAD	d_basesNP	0x8081b4e0	0x80793d30	daWmPakkunHead_c	symbols (classInit or constructor)
+673	WM_CLOUD	d_basesNP	0x80814eb0	0x8075fcd0	daWmCloud_c	symbols (classInit or constructor)
+674	WM_SMALLCLOUD	d_basesNP	0x80817e8c	0x807798d0	daWmSmallCloud_c	symbols (classInit or constructor)
+675	WM_KOOPAJR	d_basesNP	0x80816a0c	0x8076d380	daWmKoopaJr_c	symbols (classInit or constructor)
+676	WM_PEACH	d_basesNP	0x80817490	0x80776720	daWmPeach_c	symbols (classInit or constructor)
+677	WM_BOARD	d_basesNP	0x80814620	0x8075c2f0	daWmBoard_c	symbols (classInit or constructor)
+678	WM_BUBBLE	d_basesNP	0x8081478c	0x8075cb60	daWmBubble_c	symbols (classInit or constructor)
+679	WM_KINOBALLOON	d_basesNP	0x80816264	0x8076a240	daWmKinoBalloon_c	symbols (classInit or constructor)
+680	WM_SANDPILLAR	d_basesNP	0x80817814	0x80777780	daWmSandPillar_c	symbols (classInit or constructor)
+681	WM_YOGANPILLAR	d_basesNP	0x80818e5c	0x80786510	daWmYoganPillar_c	symbols (classInit or constructor)
+682	WM_KINOPIO	d_basesNP	0x808168c0	0x8076c240	daWmKinopio_c	symbols (classInit or constructor)
+683	WM_DANCE_PAKKUN	d_basesNP	0x808151c4	0x80761a30	daWmDancePakkun_c	symbols (classInit or constructor)
+684	WM_DOKANROUTE	d_basesNP	0x80815488	0x80762670	daWmDokanRoute_c	symbols (classInit or constructor)
+685	WM_HANACHAN	d_basesNP	0x80815954	0x80764520	daWmHanachan_c	symbols (classInit or constructor)
+686	WM_TOGEZO	d_basesNP	0x808189f4	0x807840c0	daWmTogezo_c	symbols (classInit or constructor)
+687	WM_MANTA	d_basesNP	0x80816f78	0x80770fa0	daWmManta_c	symbols (classInit or constructor)
+688	WM_TERESA	d_basesNP	0x8081879c	0x80782af0	daWmTeresa_c	symbols (classInit or constructor)
+689	WORLD_SELECT	d_basesNP	0x80820c18	0x807bb190	dWorldSelect_c	symbols (classInit or constructor)
+690	WORLD_SELECT_GUIDE	d_basesNP	0x808212e8	0x807bdd60	dWorldSelectGuide_c	symbols (classInit or constructor)
+691	COLLECTION_COIN_BASE	d_basesNP	0x807d27a8	0x80608ad0	dCollectionCoinBase_c	symbols (classInit or constructor)
+692	COLLECTION_COIN	d_basesNP	0x807d2190	0x806068b0	dCollectionCoin_c	symbols (classInit or constructor)
+693	COURSE_SELECT_MENU	d_basesNP	0x807d3c40	0x8060d0d0	dCourseSelectMenu_c	symbols (classInit or constructor)
+694	NUMBER_OF_PEOPLE_CHANGE	d_basesNP	0x807dda60	0x80631fb0	dNumberOfPeopleChange_c	symbols (classInit or constructor)
+695	STOCK_ITEM	d_basesNP	0x807e2108	0x80641cf0	dStockItem_c	symbols (classInit or constructor)
+696	STOCK_ITEM_SHADOW	d_basesNP	0x807e2b30	0x806449b0	dStockItemShadow_c	symbols (classInit or constructor)
+697	EASY_PAIRING	d_basesNP	0x807d54b8	0x80612b70	dEasyPairing_c	symbols (classInit or constructor)
+698	WM_2D_PLAYER	d_basesNP	0x80813c10	0x80757a80	da2DPlayer_c	symbols (classInit or constructor)
+699	EVENT_OPENING_TITLE	d_basesNP	0x807d5ae0	0x80614300	dEventOpeningTitle_c	symbols (classInit or constructor)
+700	SELECT_PLAYER	d_basesNP	0x807e0d98	0x8063e790	dSelectPlayer_c	symbols (classInit or constructor)
+701	MULTI_COURSE_SELECT	d_basesNP	0x807dbdd0	0x8062b2a0	dMultiCourseSelect_c	symbols (classInit or constructor)
+702	TIME_UP	d_basesNP	0x807e30e8	0x80645c50	dTimeUp_c	symbols (classInit or constructor)
+703	COURSE_TIME_UP	d_basesNP	0x807d42e0	0x8060e480	dCourseTimeUp_c	symbols (classInit or constructor)
+704	YES_NO_WINDOW	d_profileNP	0x80502fb0	0x805005c0	dYesNoWindow_c	symbols (classInit or constructor)
+705	COURSE_SELECT_MANAGER	d_basesNP	0x8082197c	0x807c19a0	dCourseSelectManager_c	symbols (classInit or constructor)
+706	FUKIDASHI_MANAGER	main	0x80327298	0x80156ea0	dfukidashiManager_c	symbols (classInit)
+707	SMALL_SCORE_MANAGER	main	0x80322800	0x8010c9d0	dSmallScoreManager_c	symbols (classInit)
+708	GAMEDISPLAY	main	0x80327320	0x801576e0	dGameDisplay_c	symbols (classInit)
+709	OTASUKE_INFO	d_basesNP	0x8081d428	0x807a8a60	dOtasukeInfo_c	symbols (classInit or constructor)
+710	PAUSEWINDOW	main	0x803279dc	0x8015a340	Pausewindow_c	symbols (classInit)
+711	RESULT	d_basesNP	0x8081e398	0x807ae3d0	dScResult_c	symbols (classInit or constructor)
+712	POINT_RESULT_MULTI	d_basesNP	0x807e0258	0x8063b340	dPointResultMulti_c	symbols (classInit or constructor)
+713	POINT_RESULT_DATE_FILE	d_basesNP	0x807de9d0	0x806368d0	dPointResultDateFile_c	symbols (classInit or constructor)
+714	POINT_RESULT_DATE_FILE_FREE	d_basesNP	0x807dfb68	0x8063a0f0	dPointResultDateFileFree_c	symbols (classInit or constructor)
+715	GOAL_MANAGER	main	0x803222e4	0x8010af40	dGoalManager_c	symbols (classInit)
+716	COURSE_CLEAR	d_basesNP	0x807d35c0	0x8060bfd0	dCourseClear_c	symbols (classInit or constructor)
+717	OTEHON_CLEAR	d_basesNP	0x807de57c	0x80635670	dOtehonClear_c	symbols (classInit or constructor)
+718	INFO_WINDOW	d_basesNP	0x807d7d98	0x8061c190	dInfoWindow_c	symbols (classInit or constructor)
+719	SELECT_CURSOR	main	0x803226d0	0x8010c020	dSelectCursor_c	symbols (classInit)
+720	WARNING_MANAGER	main	0x80429228	0x8010d160	dWarningManager_c	symbols (classInit)
+721	SEQUENCE_BG	d_basesNP	0x807e15c0	0x8063ff70	dSequenceBG_c	symbols (classInit or constructor)
+722	GAME_OVER	d_basesNP	0x807d77f0	0x8061ae90	dGameOver_c	symbols (classInit or constructor)
+723	MODE_SELECT	d_basesNP	0x807d9fb0	0x80622dd0	dModeSelect_c	symbols (classInit or constructor)
+724	DATE_FILE	d_basesNP	0x807d4698	0x8060f460	dDateFile_c	symbols (classInit or constructor)
+725	FILE_SELECT	d_basesNP	0x807d5f90	0x80615430	dFileSelect_c	symbols (classInit or constructor)
+726	CONTINUE	d_basesNP	0x807d2d08	0x80609f60	dContinue_c	symbols (classInit or constructor)
+727	MINI_GAME_CANNON	d_basesNP	0x807d8778	0x8061e5e0	dMiniGameCannon_c	symbols (classInit or constructor)
+728	MINI_GAME_WIRE	d_basesNP	0x807d90a8	0x806203a0	dMiniGameWire_c	symbols (classInit or constructor)
+729	MODEL_PLAY_MANAGER	d_basesNP	0x807db578	0x80627c10	dModelPlayManager_c	symbols (classInit or constructor)
+730	MODEL_PLAY_BASE	d_basesNP	0x807da9b0	0x80625480	dModelPlayBase_c	symbols (classInit or constructor)
+731	MODEL_PLAY_DATE	d_basesNP	0x807dafc0	0x806267e0	dModelPlayDate_c	symbols (classInit or constructor)
+732	MODEL_PLAY_ARROW	d_basesNP	0x807da4e0	0x80624070	dModelPlayArrow_c	symbols (classInit or constructor)
+733	MODEL_PLAY_GUIDE	d_basesNP	0x807db490	0x80627910	dModelPlayGuide_c	symbols (classInit or constructor)
+734	MESSAGE_WINDOW	d_basesNP	0x807d83a0	0x8061d6b0	dMessageWindow_c	symbols (classInit or constructor)
+735	CHARACTER_CHANGE_SELECT_BASE	d_basesNP	0x807d1268	0x80601d50	dCharacterChangeSelectBase_c	symbols (classInit or constructor)
+736	CHARACTER_CHANGE_SELECT_CONTENTS	d_basesNP	0x807d1d30	0x806053d0	dCharacterChangeSelectContents_c	symbols (classInit or constructor)
+737	CHARACTER_CHANGE_SELECT_ARROW	d_basesNP	0x807d0dc8	0x80600860	dCharacterChangeSelectArrow_c	its file's __sinit builds its states
+738	CHARACTER_CHANGE_INDICATOR	d_basesNP	0x807d0c00	0x80600200	dCharacterChangeIndicator_c	symbols (classInit or constructor)
+739	MULTI_COURSE_SELECT_CONTENTS	d_basesNP	0x807dccf8	0x8062fec0	dMultiCourseSelectContents_c	symbols (classInit or constructor)
+740	COLLECTION_COIN_DATE	d_basesNP	0x807d2968	0x80608ef0	dCollectionCoinDate_c	symbols (classInit or constructor)
+741	CONTROLLER_INFORMATION	d_profileNP	0x80502e40	0x80500210	dControllerInformation_c	symbols (classInit or constructor)
+742	DRAW_GAME	d_basesNP	0x807d5130	0x80611dd0	dDrawGame_c	symbols (classInit or constructor)
+743	STAFF_CREDIT_SCORE	d_basesNP	0x807e1a58	0x80640450	dStaffCreditScore_c	symbols (classInit or constructor)
+744	THE_END	d_basesNP	0x807e2da8	0x80644ec0	dTheEnd_c	symbols (classInit or constructor)
+745	DEMO_MESSAGE	d_basesNP	0x807d4d80	0x80610f10	dDemoMessage_c	symbols (classInit or constructor)
+746	LETTER_WINDOW	d_basesNP	0x807d7ee0	0x8061c530	dLetterWindow_c	symbols (classInit or constructor)
+747	DUMMY_ACTOR	d_basesNP	0x807eb3f8	0x80677730	daDummyActor_c	symbols (classInit or constructor)
+748	LASTACTOR_STAGE	d_basesNP	0x807f8060	0x806c3010	daLastActorStage_c	symbols (classInit or constructor)
+749	LASTACTOR	main	0x80429360	0x80124c00	dLastActor_c	symbols (classInit)

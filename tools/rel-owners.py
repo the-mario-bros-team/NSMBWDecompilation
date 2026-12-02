@@ -1,32 +1,61 @@
 """Owner classes for the REL functions the name table leaves without one.
 
-    python -I tools/rel-owners.py <d_profileNP.elf> <d_basesNP.elf> <d_enemiesNP.elf> <d_en_bossNP.elf>
+    python -I tools/rel-owners.py <d_profileNP.elf> <d_basesNP.elf> <d_enemiesNP.elf> <d_en_bossNP.elf> [main.elf]
 
 The ELFs come from `node tools/rel2elf.mjs` (analysis addresses, relocations applied; docs/REL.md).
 Writes docs/rust-plan/phase1-rel-owners.tsv: one row per REL function the name table has no owner
-for and that a rule below places, with the rule (`how`) and its evidence.
+for and that a rule below places, with the rule (`how`) and its evidence. Also writes
+docs/rust-plan/phase1-rel-profiles.tsv: every profile, its classInit and the class it builds. The
+profile names come from main.elf (the game's own name table); without it that column is empty.
+
+What the binaries give:
+  - profiles: d_profileNP's profile list (one pointer per profile id) points to each profile, whose
+    first word is its classInit. A classInit opens its class's source file. A run of classInits
+    with nothing between them is one file with several profiles: byte-identical ones build one
+    class; different ones mean the file holds several classes (no file rule places there).
+  - __sinit: each REL's .ctors lists its static initialisers; the compiler puts one after a file's
+    code (then the file's sFStateID_c<T> template code). Followed by constant propagation, it loads
+    the names of the states it builds ("daEnBuku_c::StateID_Swim") and their member-function
+    pointers ({0, -1, function} in .data): the state functions.
+  - a classInit closes the previous class: no class the symbols name has code on both sides of one.
+A file below is the code from one file-opening classInit to the next.
 
 Rules, in order (each only for functions still unplaced):
-  classInit- `<Class>_classInit` (the profile's create function, from the class table's evidence).
-  vtable   - the function is a slot of the vtable(s) a class's constructor stores at +0x60
-             (docs/rust-plan/phase1-class-bases.tsv); its owner is the most basic of those classes,
-             when one of them is a base (or the same) of all the others, and that class is also
-             the class of a placed neighbour by address (an inherited slot of a base whose vtable
-             is not known would otherwise land in the derived class).
-  between  - by address, the nearest placed functions on both sides belong to one class: the
-             compiler emits one source file's functions together.
-  tail     - it sits after class A's functions and before class B's constructor or
-             `<B>_classInit`, which open B's source file (by the symbols, every class whose
-             constructor or classInit is named starts with it): the tail of A's file.
+  classInit      - `<Class>_classInit` (the profile's create function, from the class table's evidence).
+  state-function - a target of a state's member-function pointer, built by a __sinit whose state
+                   names all name one class.
+  sinit-states   - the __sinit itself goes to the class whose states it builds.
+  sinit-vtable   - after a __sinit, inside its file: a slot of a vtable the __sinit stores
+                   (sFStateID_c<T> template code).
+  file-vtable    - in a file, a slot of the vtable its classInit (or the constructor it calls)
+                   stores; inherited slots point into other files.
+  file-inner     - in a file, before its __sinit, where every owner the symbols, state functions,
+                   __sinit state names and the classInit give is one class, and a function that
+                   class owns (symbols or states) follows before the __sinit.
+  vtable         - the function is a slot of the vtable(s) a class's constructor stores at +0x60
+                   (docs/rust-plan/phase1-class-bases.tsv); its owner is the most basic of those classes,
+                   when one of them is a base (or the same) of all the others, and that class is also
+                   the class of a placed neighbour by address (an inherited slot of a base whose vtable
+                   is not known would otherwise land in the derived class).
+  between        - by address, the nearest placed functions on both sides belong to one class and no
+                   file-opening classInit lies between them: the compiler emits one file together.
+  tail           - it sits after class A's functions with no file-opening classInit between, and
+                   before the next placed function (of another class) comes a file-opening classInit,
+                   named or not, or that function is B's named constructor or classInit: the tail of
+                   A's file, or of A's code (until 2026-12-01 it also crossed classInits the symbols
+                   don't name, into other files: 191 rows were wrong).
 `between` repeats until nothing changes. Tried and left out, as checked against the symbols:
   - by callers: 8 of 102 wrong (constructors of member objects, called by the class holding them);
   - by the data a function references (a source file's constants sit together): 125 of 299 wrong
     at class boundaries;
   - a constructor found by the vtable it stores, as the start of its class's file: 15 of 92 wrong
-    (inherited slots), and only 46 of the leftovers store a vtable at all.
-What is left (about 1,000 functions) sits between the end of one class's file and a class whose
-first function (its constructor) has no name, so the split point is unknown. Every rule is also scored against the
-functions whose owner the name table gives (the symbols): the counts are printed.
+    (inherited slots);
+  - file-inner past the class's last owned function (up to its __sinit): 1 wrong,
+    `dInfo_c::clearGameFlag` (an out-of-line inline of another class sits there);
+  - a classInit's own symbol as its file's class when it is one of several identical classInits:
+    4 wrong (alias profiles such as EN_SEARCH_MAGNUM_KILLER build daEnKiller_c).
+Every rule is scored against the functions whose owner the name table gives (the symbols), leaving
+the function out of its own evidence: the counts are printed.
 """
 import collections
 import os
@@ -38,7 +67,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLE = os.path.join(ROOT, 'docs', 'rust-plan', 'phase1-name-table.tsv')
 CLASSES = os.path.join(ROOT, 'docs', 'rust-plan', 'phase1-class-bases.tsv')
 OUT = os.path.join(ROOT, 'docs', 'rust-plan', 'phase1-rel-owners.tsv')
+PROFILES_OUT = os.path.join(ROOT, 'docs', 'rust-plan', 'phase1-rel-profiles.tsv')
 MODULES = ['d_profileNP', 'd_basesNP', 'd_enemiesNP', 'd_en_bossNP']
+PROFILE_LIST = 0x80502288   # d_profileNP: one profile pointer per profile id
+PROFILE_NAMES = 0x80320840  # main: one name pointer per profile id
+PROFILES = 750
+STATE = re.compile(r'^([A-Za-z_]\w*)::StateID_\w+$')
 
 
 def base_class(owner):
@@ -55,9 +89,12 @@ class Elf:
         b = open(path, 'rb').read()
         phoff = struct.unpack('>I', b[0x1c:0x20])[0]
         size, count = struct.unpack('>HH', b[0x2a:0x2e])
-        self.b, self.segs, self.text = b, [], []
+        self.b, self.segs, self.text, self.loads = b, [], [], []
         for i in range(count):
-            _, off, va, _, fsz, _, flags, _ = struct.unpack('>8I', b[phoff + i * size:phoff + i * size + 32])
+            t, off, va, _, fsz, msz, flags, _ = struct.unpack('>8I', b[phoff + i * size:phoff + i * size + 32])
+            if t != 1:
+                continue
+            self.loads.append((va, fsz, msz, flags))
             if fsz:
                 self.segs.append((va, off, fsz, flags))
                 if flags & 1:
@@ -69,12 +106,115 @@ class Elf:
                 return struct.unpack('>I', self.b[off + a - va:off + a - va + 4])[0]
         return None
 
+    def cstr(self, a, n=200):
+        for va, off, fsz, _ in self.segs:
+            if va <= a < va + fsz:
+                o = off + a - va
+                e = self.b.find(b'\0', o, o + n)
+                try:
+                    return self.b[o:e].decode('ascii') if e >= 0 else None
+                except UnicodeDecodeError:
+                    return None
+        return None
+
     def is_code(self, a):
         return any(s <= a < e for s, e in self.text)
+
+    def is_data(self, a):
+        return not self.is_code(a) and any(va <= a < va + max(f, m) for va, f, m, _ in self.loads)
+
+    def ctors(self):
+        """The .ctors entries: the second loadable segment of a tools/rel2elf.mjs image."""
+        va, fsz, _, flags = self.loads[1]
+        out = [self.word(va + 4 * i) for i in range(fsz // 4)]
+        out = [w for w in out if w]
+        assert all(self.is_code(w) for w in out), '.ctors is not where tools/rel2elf.mjs puts it'
+        return out
+
+
+def sext16(x):
+    return x - 0x10000 if x & 0x8000 else x
+
+
+def refs_of(elf, start, limit=4000):
+    """Constant propagation (lis/addi/ori/li/mr) from `start` to its first blr. Returns the addresses
+    it computes or loads from/stores to, its calls [(target, known registers)] and its end."""
+    reg, refs, calls, pc = {}, [], [], start
+    for _ in range(limit):
+        w = elf.word(pc)
+        if w is None:
+            break
+        if w == 0x4e800020:
+            return refs, calls, pc + 4
+        op, d, a, imm = w >> 26, (w >> 21) & 31, (w >> 16) & 31, w & 0xffff
+        if op == 15:
+            if a == 0 or a in reg:
+                reg[d] = ((imm << 16) + (reg[a] if a else 0)) & 0xffffffff
+            else:
+                reg.pop(d, None)
+        elif op == 14:
+            if a == 0:
+                reg[d] = sext16(imm) & 0xffffffff
+            elif a in reg:
+                reg[d] = (reg[a] + sext16(imm)) & 0xffffffff
+                refs.append(reg[d])
+            else:
+                reg.pop(d, None)
+        elif op == 24:
+            if d in reg:
+                reg[a] = reg[d] | imm
+                refs.append(reg[a])
+            else:
+                reg.pop(a, None)
+        elif 32 <= op <= 55:
+            if a in reg:
+                refs.append((reg[a] + sext16(imm)) & 0xffffffff)
+                if op & 1 and a:
+                    reg[a] = (reg[a] + sext16(imm)) & 0xffffffff
+            if op in (32, 33, 34, 35, 40, 41, 42, 43, 46):  # integer loads write rD
+                reg.pop(d, None)
+        elif op == 18:
+            li = w & 0x03fffffc
+            if li & 0x02000000:
+                li -= 0x04000000
+            if w & 1:
+                calls.append(((pc + li) & 0xffffffff, dict(reg)))
+                for r in [0] + list(range(3, 13)):
+                    reg.pop(r, None)
+        elif op == 31:
+            xo, b = (w >> 1) & 0x3ff, (w >> 11) & 31
+            if xo == 444 and d == b:
+                if d in reg:
+                    reg[a] = reg[d]
+                else:
+                    reg.pop(a, None)
+            elif xo not in (151, 215, 407, 183, 247, 439, 663, 695, 727, 759, 983, 662, 918):
+                reg.pop(d, None)
+                reg.pop(a, None)
+        elif op not in (16, 19, 11, 10, 46, 47, 62, 58):
+            reg.pop(d, None)
+            reg.pop(a, None)
+        pc += 4
+    return refs, calls, pc
+
+
+def vtable_slots(elf, r, other=None):
+    """Code words of the vtable at `r` ({0, 0, slots...}), stopping at the first word that is not code."""
+    if elf.word(r) != 0 or elf.word(r + 4) != 0:
+        return []
+    out, k = [], 2
+    while k < 400:
+        w = elf.word(r + 4 * k)
+        if w is None or not (elf.is_code(w) or (other and other.is_code(w))):
+            break
+        out.append(w)
+        k += 1
+    return out
 
 
 def main():
     elfs = {m: Elf(p) for m, p in zip(MODULES, sys.argv[1:5])}
+    main_elf = Elf(sys.argv[5]) if len(sys.argv) > 5 else None
 
     # REL functions: module -> sorted [(address, row)]
     funcs = collections.defaultdict(list)
@@ -147,20 +287,184 @@ def main():
                     in_vtable[w].add(cls)
                 k += 1
 
-    owner, how, evidence = {}, {}, {}
+    # ---- file markers: classInits (from the profiles) and __sinits (from .ctors)
+    pe = elfs['d_profileNP']
+    pnames = [main_elf.cstr(main_elf.word(PROFILE_NAMES + 4 * i) or 0) if main_elf else '' for i in range(PROFILES)]
+    cinit = {}       # classInit -> {'m', 'profiles', 'ctor', 'sig', 'len'}
+    profiles = []    # (id, name, module, profile address, classInit)
+    for i in range(PROFILES):
+        p = pe.word(PROFILE_LIST + 4 * i)
+        m = next((mm for mm, e in elfs.items() if e.is_data(p or 0)), None)
+        e = elfs[m] if m else main_elf
+        ci = e.word(p) if e and p else None
+        profiles.append((i, pnames[i] or '', m or 'main', p, ci))
+        if not m or not ci or not e.is_code(ci):
+            continue
+        if ci not in cinit:
+            refs, calls, end = refs_of(e, ci, 400)
+            size = next((r[3] for t, r in calls if not e.is_code(t) and 3 in r), None)
+            ctors = tuple(t for t, r in calls if e.is_code(t))
+            data = tuple(sorted({x for x in refs if e.is_data(x)}))
+            cinit[ci] = {'m': m, 'profiles': [], 'ctor': ctors[0] if ctors else None,
+                         'sig': (size, ctors, data), 'len': end - ci}
+        cinit[ci]['profiles'].append(pnames[i] or f'#{i}')
+    sinit_names, ptmf = {}, {}   # __sinit -> classes of its states; state function -> (class, __sinit)
+    sinits = collections.defaultdict(list)
+    for m, e in elfs.items():
+        for s in e.ctors():
+            refs, calls, end = refs_of(e, s)
+            names, targets = set(), set()
+            for r in set(refs):
+                st = e.cstr(r)
+                if st and STATE.match(st):
+                    names.add(STATE.match(st).group(1))
+                for b in (r, r - 4, r - 8):
+                    w2 = e.word(b + 8)
+                    if e.word(b) == 0 and e.word(b + 4) == 0xffffffff and w2 is not None and e.is_code(w2):
+                        targets.add(w2)
+            sinit_names[s] = names
+            sinits[m].append(s)
+            if len(names) == 1:
+                for f in targets:
+                    ptmf[f] = (next(iter(names)), s)
+
+    # Files: pieces from one classInit to the next.
+    pieces = []
+    for m, e in elfs.items():
+        lo, hi = e.text[0]
+        cuts = sorted({lo, hi} | {a for a, d in cinit.items() if d['m'] == m})
+        for k in range(len(cuts) - 1):
+            a, b = cuts[k], cuts[k + 1]
+            pieces.append({'m': m, 'lo': a, 'hi': b, 'start': a if a in cinit else None,
+                           'fs': [x for x in funcs[m] if a <= x < b],
+                           'ends': [s for s in sinits[m] if a <= s < b]})
+    for p in pieces:
+        p['cls'] = None
+        if p['start']:
+            d = cinit[p['start']]
+            # the constructor it calls names the class only when the classInit is just `new` and
+            # that call: a classInit with the constructor inlined calls the base constructor first
+            stub = d['len'] <= 0x40 and len(d['sig'][1]) == 1
+            p['cls'] = class_init.get(p['start']) or known.get(p['start']) or (known.get(d['ctor']) if stub else None)
+
+    def only_classinit(i):
+        p = pieces[i]
+        if not p['start'] or p['ends'] or any(a != p['start'] for a in p['fs']):
+            return False
+        return p['hi'] - p['lo'] <= (cinit[p['start']]['len'] + 15) & ~15
+
+    def run_before(i):
+        """Indexes of the classInit-only pieces right before piece i, and i."""
+        out, j = [i], i - 1
+        while j >= 0 and pieces[j]['m'] == pieces[i]['m'] and only_classinit(j):
+            out.append(j)
+            j -= 1
+        return out
+
+    for i, p in enumerate(pieces):
+        run = run_before(i)
+        sigs = {cinit[pieces[j]['start']]['sig'] for j in run if pieces[j]['start']}
+        p['multi'] = len(sigs) > 1                 # several classes in one file
+        p['alias'] = len(run) > 1 and len(sigs) == 1  # several profiles, one class
+        p['leader'] = bool(p['start']) and not (i > 0 and pieces[i - 1]['m'] == p['m'] and only_classinit(i - 1))
+    leaders = collections.defaultdict(list)
+    for p in pieces:
+        if p['leader']:
+            leaders[p['m']].append(p['start'])
+
+    def evidence(p, skip=None):
+        ev = set()
+        for a in p['fs']:
+            if a == skip:
+                continue
+            if a in known:
+                ev.add(known[a])
+            if a in ptmf:
+                ev.add(ptmf[a][0])
+        for s in p['ends']:
+            ev |= sinit_names[s]
+        if p['cls'] and not p['alias']:
+            ev.add(p['cls'])
+        return ev
+
+    def own_vtable_slots(p):
+        e = elfs[p['m']]
+        refs, calls, end = refs_of(e, p['start'], 400)
+        allrefs = set(refs)
+        for t, r in calls:
+            if e.is_code(t):
+                allrefs |= set(refs_of(e, t, 2000)[0])
+        out = set()
+        for r in allrefs:
+            if e.is_data(r):
+                out.update(w for w in vtable_slots(e, r, main_elf) if p['lo'] <= w < p['hi'])
+        return out
+
+    def sinit_vtable_slots(p, s):
+        e = elfs[p['m']]
+        out = set()
+        for r in set(refs_of(e, s)[0]):
+            if e.is_data(r):
+                out.update(w for w in vtable_slots(e, r, main_elf) if s < w < p['hi'])
+        return out
+
+    owner, how, evidence_of = {}, {}, {}
     score = collections.defaultdict(lambda: [0, 0])  # rule -> [agrees, disagrees] on known owners
 
     def place(a, c, rule, ev):
         if a in known:
             score[rule][0 if known[a] == c else 1] += 1
             return
-        if a not in owner:
-            owner[a], how[a], evidence[a] = c, rule, ev
+        if a in module_of and a not in owner:
+            owner[a], how[a], evidence_of[a] = c, rule, ev
 
     for a, c in class_init.items():
         if a in module_of:
             place(a, c, 'classInit', f'{c}_classInit (phase1-class-bases.tsv)')
     known_or_init = lambda x: known.get(x) or (owner.get(x) if how.get(x) == 'classInit' else None)
+    cur = lambda a: known.get(a) or owner.get(a)
+
+    def cinit_words(a):
+        d = cinit[a]
+        return 'classInit of ' + '/'.join(d['profiles'])
+
+    # State functions, the __sinit, its template code.
+    for f, (c, s) in ptmf.items():
+        place(f, c, 'state-function', f'a state function of {c}: the __sinit at 0x{s:08x} builds its member-function pointer with {c}::StateID_*')
+    for p in pieces:
+        for s in p['ends']:
+            if len(sinit_names[s]) == 1:
+                c = next(iter(sinit_names[s]))
+                place(s, c, 'sinit-states', f'the __sinit that builds {c}::StateID_*')
+        if len(p['ends']) == 1 and len(sinit_names[p['ends'][0]]) == 1:
+            s = p['ends'][0]
+            c = next(iter(sinit_names[s]))
+            for f in sinit_vtable_slots(p, s):
+                place(f, c, 'sinit-vtable', f'after the __sinit at 0x{s:08x} ({c} states), a slot of a vtable it stores')
+    # Inside a file.
+    for p in pieces:
+        if p['multi'] or len(p['ends']) > 1:
+            continue
+        where = f'file from 0x{p["start"]:08x} ({cinit_words(p["start"])})' if p['start'] else f'code before 0x{p["hi"]:08x}'
+        if p['start']:
+            for x in own_vtable_slots(p):
+                ev = evidence(p, x)
+                if len(ev) == 1:
+                    c = next(iter(ev))
+                    place(x, c, 'file-vtable', f'{where}: a slot of the vtable its classInit stores; every owner there is {c}')
+        sin = min(p['ends'] or [p['hi']])
+        for x in p['fs']:
+            if x >= sin:
+                continue
+            ev = evidence(p, x)
+            if len(ev) != 1:
+                continue
+            c = next(iter(ev))
+            after = next((a for a in p['fs'] if x < a < sin and (known.get(a) == c or ptmf.get(a, (None,))[0] == c)), None)
+            if after:
+                place(x, c, 'file-inner', f'{where}: every owner there is {c}; 0x{after:08x} ({c}) follows before its __sinit')
+            elif x in known:
+                score['file past the last owned function (not used)'][0 if known[x] == c else 1] += 1
 
     pending_vtable = []
     for a, cs in in_vtable.items():
@@ -168,8 +472,6 @@ def main():
         roots = [c for c in cs if all(c in ancestors(d) for d in cs)]
         if len(roots) == 1:
             pending_vtable.append((a, roots[0], 'slot of ' + ', '.join(sorted(cs))))
-
-    cur = lambda a: known.get(a) or owner.get(a)
 
     # Callers: bl targets by calling function.
     callers = collections.defaultdict(set)
@@ -205,29 +507,27 @@ def main():
                 out.add(have(l[j]))
         return out
 
+    def opens_between(m, lo, hi):
+        return any(lo < s < hi for s in leaders[m])
+
     def fill():
         changed = 0
         for m, l in funcs.items():
             for i, a in enumerate(l):
-                if cur(a) and a not in known:
+                if cur(a):
                     continue
-                if a in known and a not in owner:
-                    pass
                 p = i - 1
                 while p >= 0 and not cur(l[p]):
                     p -= 1
                 n = i + 1
                 while n < len(l) and not cur(l[n]):
                     n += 1
-                if p >= 0 and n < len(l) and cur(l[p]) == cur(l[n]):
-                    if a in known:
-                        continue
-                    if a not in owner:
-                        place(a, cur(l[p]), 'between', f'0x{l[p]:08x} and 0x{l[n]:08x}')
-                        changed += 1
+                if p >= 0 and n < len(l) and cur(l[p]) == cur(l[n]) and not opens_between(m, l[p], l[n]):
+                    place(a, cur(l[p]), 'between', f'0x{l[p]:08x} and 0x{l[n]:08x}')
+                    changed += 1
         return changed
 
-    # Score `between` and `callers` against known owners (leave-one-out on the symbols).
+    # Score `between`, `callers` and `tail` against known owners (leave-one-out on the symbols).
     for m, l in funcs.items():
         for i, a in enumerate(l):
             if a not in known:
@@ -237,8 +537,13 @@ def main():
                 p -= 1
             while n < len(l) and l[n] not in known:
                 n += 1
-            if p >= 0 and n < len(l) and known[l[p]] == known[l[n]]:
+            if p >= 0 and n < len(l) and known[l[p]] == known[l[n]] and not opens_between(m, l[p], l[n]):
                 score['between (symbols only)'][0 if known[a] == known[l[p]] else 1] += 1
+            if p >= 0 and not opens_between(m, l[p], a + 1) and (n == len(l) or known[l[n]] != known[l[p]]) \
+                    and (opens_between(m, a, l[n] + 1 if n < len(l) else 0xffffffff) or (n < len(l) and l[n] in starts_of)):
+                score['tail (symbols only)'][0 if known[a] == known[l[p]] else 1] += 1
+            if p >= 0 and n < len(l) and opens_between(m, l[p], l[n]):
+                score['a classInit closes a class (symbols)'][0 if known[l[p]] != known[l[n]] else 1] += 1
     for a, cs in callers.items():
         if a in known:
             owners = {known.get(c) for c in cs}
@@ -246,6 +551,19 @@ def main():
                 c = next(iter(owners))
                 if c in neighbours(a, lambda x: known.get(x) if x != a else None):
                     score['callers (symbols only)'][0 if known[a] == c else 1] += 1
+    for p in pieces:
+        if p['cls'] and not p['multi'] and len(p['ends']) <= 1:
+            ev = set()
+            for a in p['fs']:
+                if a in known and a != p['start']:
+                    ev.add(known[a])
+                if a in ptmf:
+                    ev.add(ptmf[a][0])
+            for s in p['ends']:
+                ev |= sinit_names[s]
+            if len(ev) == 1:
+                key = 'classInit named by its file (symbols; alias profiles)' if p['alias'] else 'classInit named by its file (symbols)'
+                score[key][0 if next(iter(ev)) == p['cls'] else 1] += 1
 
     for a, c, ev in pending_vtable:
         if c in neighbours(a, lambda x: known_or_init(x) if x != a else None):
@@ -254,8 +572,7 @@ def main():
     while fill():
         pass
 
-    # Tail rule: B's constructor or classInit opens B's source file. Scored on the symbols: a
-    # class's first named function is its start marker.
+    # Tail rule: A's file runs until the next file-opening classInit.
     for c in set(starts_of.values()):
         mine = [x for x in known if known[x] == c] + [x for x in starts_of if starts_of[x] == c]
         if len(mine) > 1:
@@ -270,22 +587,69 @@ def main():
             n = i + 1
             while n < len(l) and not cur(l[n]):
                 n += 1
-            if p >= 0 and n < len(l) and l[n] in starts_of and starts_of[l[n]] != cur(l[p]):
-                place(a, cur(l[p]), 'tail', f'after 0x{l[p]:08x}, before {starts_of[l[n]]} opens its file at 0x{l[n]:08x}')
+            nxt = l[n] if n < len(l) else 0xffffffff
+            if p >= 0 and not opens_between(m, l[p], a + 1) and (n == len(l) or cur(l[n]) != cur(l[p])):
+                s = next((s for s in leaders[m] if a < s <= nxt), None)
+                if s is not None:
+                    place(a, cur(l[p]), 'tail', f'after 0x{l[p]:08x}, before the file opened at 0x{s:08x}' + (f' ({cinit_words(s)})' if s in cinit else ''))
+                elif n < len(l) and l[n] in starts_of:
+                    place(a, cur(l[p]), 'tail', f'after 0x{l[p]:08x}, before {starts_of[l[n]]} opens its code at 0x{l[n]:08x}')
     while fill():
         pass
 
     with open(OUT, 'w', encoding='utf-8', newline='\n') as o:
         o.write('module\taddress\towner\thow\tevidence\n')
         for a in sorted(owner):
-            o.write(f'{module_of[a]}\t0x{a:08x}\t{owner[a]}\t{how[a]}\t{evidence[a]}\n')
+            o.write(f'{module_of[a]}\t0x{a:08x}\t{owner[a]}\t{how[a]}\t{evidence_of[a]}\n')
+
+    # Profiles: the class each classInit builds.
+    piece_of = {p['start']: i for i, p in enumerate(pieces) if p['start']}
+
+    def built(ci):
+        i = piece_of.get(ci)
+        if i is None:
+            return '', ''
+        p = pieces[i]
+        if p['cls'] and not p['alias']:
+            return p['cls'], 'symbols (classInit or constructor)'
+        # identical classInits run on to the piece that holds the code
+        j = i
+        while only_classinit(j) and j + 1 < len(pieces) and pieces[j + 1]['m'] == p['m'] and pieces[j + 1]['start'] \
+                and cinit[pieces[j + 1]['start']]['sig'] == cinit[ci]['sig']:
+            j += 1
+        q = pieces[j]
+        if (j == i or cinit[q['start']]['sig'] == cinit[ci]['sig']) and not q['multi'] and len(q['ends']) <= 1:
+            ev = evidence(q)
+            if len(ev) == 1:
+                c = next(iter(ev))
+                if j != i:
+                    return c, f'same code as the classInit at 0x{q["start"]:08x}, whose file is {c}'
+                return c, ('its file\'s __sinit builds its states' if any(c in sinit_names[s] for s in q['ends']) else 'the symbols in its file')
+        return (p['cls'] or ''), ('symbols (classInit or constructor)' if p['cls'] else '')
+
+    named_new = 0
+    with open(PROFILES_OUT, 'w', encoding='utf-8', newline='\n') as o:
+        o.write('id\tprofile\tmodule\tprofileAddress\tclassInit\tclass\thow\n')
+        for i, name, m, p, ci in profiles:
+            c, w = ('', '')
+            if m == 'main':
+                c = class_init.get(ci, '') if ci else ''
+                w = 'symbols (classInit)' if c else ''
+            else:
+                c, w = built(ci)
+                if c and not w.startswith('symbols'):
+                    named_new += 1
+            o.write(f'{i}\t{name}\t{m}\t' + (f'0x{p:08x}' if p else '') + '\t' + (f'0x{ci:08x}' if ci else '') + f'\t{c}\t{w}\n')
 
     total = {m: sum(1 for a in l if a not in known) for m, l in funcs.items()}
-    print('rules against the symbols (agree, disagree):', {k: tuple(v) for k, v in score.items()})
+    print('rules against the symbols (agree, disagree):')
+    for k, v in sorted(score.items()):
+        print(f'  {k}: {v[0]}, {v[1]}')
     by = collections.Counter((module_of[a], how[a]) for a in owner)
     for m in MODULES:
         placed = sum(v for (mm, _), v in by.items() if mm == m)
         print(f'{m}: {placed} of {total.get(m, 0)} unowned placed', {h: v for (mm, h), v in by.items() if mm == m})
+    print(f'profiles: {len(profiles)}, {len(cinit)} REL classInits, {sum(1 for p in pieces if p["start"] and not p["cls"])} without a name in the symbols, {named_new} of those given a class here')
 
 
 main()

@@ -29,13 +29,13 @@ use crate::game::enemies::*;
 /// medium - all calls and stores are literal; the `+0x694` state descriptor
 /// role is inferred.
 pub unsafe fn fn_80b1ddb0(actor: usize) {
-    fn_80b1dc00(
+    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(EN113_DAT_80B32558)) as f64,
         actor,
         crate::platform::rel(EN113_CLIP_DEFAULT),
         0,
-    );
-    fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0);
+    ));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0));
     call1(EN113_FN_800A16A0, actor as u32);
 
     let vtable = platform::read_u32(actor + 0x694) as usize;
@@ -90,8 +90,8 @@ pub unsafe fn fn_80b1ded0(actor: usize) {
         crate::platform::rel(EN113_NAME_80B79378) as u32,
     );
     if same == 0 {
-        fn_80b1dc00(zero as f64, actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0);
-        fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0);
+        platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(zero as f64, actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0));
+        platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0));
         platform::write_i32(actor + 0x60C, 0x14);
     } else {
         let value = call1(EN113_FN_800B2EE0, 0x3C) as i32;
@@ -145,7 +145,7 @@ pub unsafe fn fn_80b1e200(actor: usize) {
 
     let ring = platform::read_u32(actor + 0x65C) as usize;
     if platform::read_u32(crate::platform::rel(EN113_DAT_80B32598) + ring * 4) == 0 {
-        platform::write_i32(actor + 0x658, fn_80b1dcf0(actor));
+        platform::write_i32(actor + 0x658, platform::in_frame(crate::platform::rel(0x80B1_DCF0u32), || fn_80b1dcf0(actor)));
     } else {
         let index = call1(EN113_FN_800B2EE0, 0x10) as usize;
         platform::write_u32(
@@ -237,7 +237,7 @@ pub unsafe fn fn_80b1e320(actor: usize) {
     call1(EN113_FN_8006CDE0, actor as u32);
     call1(EN113_FN_8006CD40, actor as u32);
 
-    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(EN113_DAT_80B32558)) && fn_80b1d440(actor) {
+    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(EN113_DAT_80B32558)) && platform::in_frame(crate::platform::rel(0x80B1_D440u32), || fn_80b1d440(actor)) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN113_DAT_80B3268C))));
         platform::write_u32(actor + 0x5F4, platform::read_u32(actor + 0x5F4) ^ 1);
     }
@@ -270,13 +270,13 @@ pub unsafe fn fn_80b1e320(actor: usize) {
 /// # Confidence
 /// high - the clip name, the event id and every store are literal.
 pub unsafe fn fn_80b1e480(actor: usize) {
-    fn_80b1dc00(
+    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(EN113_DAT_80B32558)) as f64,
         actor,
         crate::platform::rel(EN113_CLIP_ATTACK),
         0,
-    );
-    fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_ATTACK), 0);
+    ));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_ATTACK), 0));
 
     let mut sound = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(
@@ -326,13 +326,13 @@ pub unsafe fn fn_80b1e6c0(actor: usize) {
     steps[2] = platform::read_u32(crate::platform::rel(EN113_DAT_80B32634));
     steps[3] = platform::read_u32(crate::platform::rel(EN113_DAT_80B32634));
 
-    fn_80b1dc00(
+    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(EN113_DAT_80B32558)) as f64,
         actor,
         crate::platform::rel(EN113_CLIP_DEFAULT),
         0,
-    );
-    fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0);
+    ));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0));
 
     let side = platform::read_u8(actor + 0x348) as usize;
     let signed = platform::read_u8(EN113_DAT_8042C1A0 + (side ^ 1)) as i8 as i32;
@@ -413,7 +413,7 @@ pub unsafe fn fn_80b1e820(actor: usize) {
     call1(EN113_FN_8006CD40, actor as u32);
     call3(EN113_FN_8015F4F0, (actor + 0x100) as u32, 0x800, 0x180);
 
-    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(EN113_DAT_80B32558)) && fn_80b1d440(actor) {
+    if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(EN113_DAT_80B32558)) && platform::in_frame(crate::platform::rel(0x80B1_D440u32), || fn_80b1d440(actor)) {
         let count = platform::read_i32(actor + 0x664) - 1;
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(EN113_DAT_80B32558)));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN113_DAT_80B326A0))));
@@ -463,13 +463,13 @@ pub unsafe fn fn_80b1e900(actor: usize) {
         return;
     }
 
-    fn_80b1dc00(
+    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(EN113_DAT_80B32558)) as f64,
         actor,
         crate::platform::rel(EN113_CLIP_ATTACK),
         0,
-    );
-    fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_ATTACK), 0);
+    ));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_ATTACK), 0));
 
     let side = if ((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16) < 0 {
         1u8

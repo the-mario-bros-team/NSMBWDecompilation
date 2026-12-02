@@ -223,7 +223,11 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
 
     let selector = ((read_u32(this + 0x64).wrapping_add(1) * 4) & 4) as usize;
     let descriptor = read_u32(W94_T_IGGY_ANIM + selector);
-    let mut model = crate::platform::GuestLocal::new( [descriptor]);
+    // observed: `bl 0x80239E30` looks the model up by that name in the
+    // archive (`this`); its result, not the name, is handed on (`r1 + 0x14`,
+    // and again at `r1 + 0x10` for the animation).
+    let resource = platform::call2(0x8023_9E30, this as u32, descriptor);
+    let mut model = crate::platform::GuestLocal::new( [resource]);
     platform::call6(
         0x8016_A3A0,
         (this + 4) as u32,
@@ -236,7 +240,7 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
 
     let name = platform::call2(0x8023_A270, this as u32, W94_S_MAGIC_CHAIN_AB as u32);
     write_u32(this + 0x10, name);
-    let mut animation_id = crate::platform::GuestLocal::new( [descriptor]);
+    let mut animation_id = crate::platform::GuestLocal::new( [resource]);
     let mut animation_name = crate::platform::GuestLocal::new( [name]);
     platform::call6(
         0x8016_7420,
@@ -419,7 +423,9 @@ pub unsafe fn fn_800bae60(this: usize) {
     let end_y = read_f32(this + 0x78);
     let dx = read_f32(this + 0x74) - read_f32(this + 0x68);
     let start_y = read_f32(this + 0x6c);
-    let heading = call0_ret(W100_ANGLE_CONV) as u16;
+    // observed: f1 = dx (`+0x74 - +0x68`), f2 = dz (`+0x7C - +0x70`).
+    let angle = crate::platform::guest_fn!(W100_ANGLE_CONV, fn(f32, f32) -> u32);
+    let heading = angle(dx, dz) as u16;
     write_u16(this + 0x5e, heading);
     let square = dz * dz + dx * dx;
     let mut length = read_f32(W88_W_69B0);

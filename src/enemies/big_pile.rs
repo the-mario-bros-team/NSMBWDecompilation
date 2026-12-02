@@ -87,7 +87,7 @@ pub unsafe fn fn_8001fa70(this: usize) {
         FN_800690C0,
         p32(this + 0x524),
         0xFFFF_FFFF,
-        DAT_80377C48,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -381,9 +381,9 @@ pub unsafe fn fn_80020070() {
         let table = TABLE_SCENE_REGISTRY + index * 0x3C;
         if platform::read_i32(table + 4) > 0 {
             if platform::read_u8(table) == 0 {
-                fn_8001f800(table);
+                platform::in_frame(0x8001_F800u32, || fn_8001f800(table));
             } else {
-                fn_8001f8a0(table);
+                platform::in_frame(0x8001_F8A0u32, || fn_8001f8a0(table));
             }
         }
     }

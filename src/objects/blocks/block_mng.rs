@@ -100,7 +100,8 @@ pub unsafe fn bg_unit_effect_spawn_a(_this: usize, record: usize) {
     let raw = read_u8(record + 0x0b) as i8 as i32;
     let minus_one = raw == -1;
     let clamped = if minus_one { 0u32 } else { raw as u32 };
-    let mut position = crate::platform::GuestLocal::new( [0u32;
+    // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, [0u32;
  3]);
     position[0] = read_u32(record);
     position[1] = read_u32(record + 4);
@@ -120,9 +121,9 @@ pub unsafe fn bg_unit_effect_spawn_a(_this: usize, record: usize) {
         0,
     );
     if raw >= 0 {
-        // observed: only `10` is passed; the second argument of 0x80060690 is
-        // left untouched by this call site.
-        platform::call1(0x8006_0690, 10);
+        // observed: r4 is the sign-extended `+0x0B` byte (`extsb. r4,r0`, the
+        // same value as the test), which 0x80060690 reads.
+        platform::call2(0x8006_0690, 10, raw as u32);
     }
     let mut effect = crate::platform::GuestLocal::new( [0u32;
  4]);

@@ -836,7 +836,7 @@ pub unsafe fn fn_807adad0(_unused: u32, course: u32) {
         3,
     );
     if course == 1 {
-        fn_807ada10(_unused, course);
+        crate::platform::in_frame(crate::platform::rel(0x807A_DA10u32), || fn_807ada10(_unused, course));
     }
 }
 

@@ -91,7 +91,8 @@ pub unsafe fn fn_800a7890(_first: usize, index: u32) -> u32 {
 /// high - the branch split, the two selector shifts, the fixed `8000.0f` and the
 /// five call arguments are all literal.
 pub unsafe fn fn_800a74c0(_context: u32, point: usize, kind: u32, mode: u32) {
-    let mut local = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut local = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
     if kind == 0 {
         local[0] = read_f32(W224B_F_ZERO_6CC0);
         local[1] = read_f32(W224B_F_ZERO_6CC4);
@@ -246,7 +247,7 @@ pub unsafe fn fn_800a7540(
     mirror: u32,
     route: i32,
 ) {
-    fn_800a7560(owner, position, player, mirror, (route as i8) as i32, 0);
+    crate::platform::in_frame(0x800A_7560, || fn_800a7560(owner, position, player, mirror, (route as i8) as i32, 0));
 }
 
 // ---------------------------------------------------------------------------
@@ -323,7 +324,8 @@ pub unsafe fn fn_800a7560(
     let category = if signed_route == -1 { 15 } else { signed_route };
 
     let mut mapped = W224Pair8_C([0u8; 8]);
-    let mut vector = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut vector = crate::platform::GuestLocal::at_frame(0x10, [0.0f32; 3]);
     // observed: `rlwinm r0,r6,2,29,29` / `lfsx f0,r5,r0` / `fadds f0,f3,f0`
     // (`0x800A7594..0x800A75B0`).
     vector[0] = platform::read_f32(position as usize) + read_f32(W224_F_MIRROR_OFFSET_C + ((mirror & 1) as usize) * 4);
@@ -404,7 +406,8 @@ pub unsafe fn fn_800a7560(
 /// high - the stack layout, the three stores and all five arguments are
 /// literal.
 pub unsafe fn fn_800a7690(_this: u32, position: usize) {
-    let mut block = crate::platform::GuestLocal::<[f32; 3]>::new( [
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut block = crate::platform::GuestLocal::<[f32; 3]>::at_frame(8, [
         read_f32(position),
         read_f32(position + 4),
         read_f32(W224D_F_480),

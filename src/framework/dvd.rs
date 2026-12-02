@@ -23,8 +23,9 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - three unconditional calls; only the callee roles are inferred.
-pub unsafe fn ddyl_global_init() {
-    platform::call0(DDYL_INIT_A);
+pub unsafe fn ddyl_global_init(priority: u32, heap_a: u32, heap_b: u32) {
+    // observed: `r3..r5` pass straight through, with `li r6,0`.
+    platform::call4(DDYL_INIT_A, priority, heap_a, heap_b, 0);
     platform::call0(DDYL_INIT_B);
     platform::call1(DDYL_INIT_C, 1);
 }

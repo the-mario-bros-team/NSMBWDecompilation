@@ -44,7 +44,7 @@ pub unsafe fn fn_80748d50(actor: usize) {
     let mut inside = false;
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if player != 0 && fn_80748a50(actor, player) != 0 {
+        if player != 0 && platform::in_frame(crate::platform::rel(0x8074_8A50u32), || fn_80748a50(actor, player)) != 0 {
             inside = true;
             break;
         }

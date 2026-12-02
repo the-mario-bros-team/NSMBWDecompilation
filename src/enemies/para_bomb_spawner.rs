@@ -51,13 +51,16 @@ pub unsafe fn fn_8074bb00(this: usize) {
         return;
     }
 
-    let x = fn_8074b8d0(this);
-    let mut point = crate::platform::GuestLocal::new( [
+    let x = platform::in_frame(crate::platform::rel(0x8074_B8D0u32), || fn_8074b8d0(this));
+    // observed: the point is `r1 + 8` and goes to `bl 0x8074B880`, which
+    // copies it to its own `r1 + 8` and spawns from there.
+    let point = crate::platform::GuestLocal::at_frame(8, [
         x,
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_E618)),
     ]);
-    let played = abi_call5!(0x8006_4610, 0x86, 0, point.as_mut_ptr() as u32, 0, 0);
+    let point_ptr = point.as_ptr() as usize;
+    let played = platform::in_frame(crate::platform::rel(0x8074_B880u32), || fn_8074b880(this, point_ptr));
     if played == 0 {
         return;
     }
@@ -199,13 +202,14 @@ pub unsafe fn fn_8074b770(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the copy and the five call arguments are literal.
-pub unsafe fn fn_8074b880(_actor: usize, position: usize) {
-    let point = crate::platform::GuestLocal::new( [
+pub unsafe fn fn_8074b880(_actor: usize, position: usize) -> u32 {
+    let point = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(position),
         platform::read_u32(position + 4),
         platform::read_u32(position + 8),
     ]);
-    abi_call5!(0x8006_4610, 0x86, 0, point.as_ptr() as u32, 0, 0);
+    // observed: the spawn's `r3` is left as this function's result.
+    abi_call5!(0x8006_4610, 0x86, 0, point.as_ptr() as u32, 0, 0)
 }
 
 /// Reports whether a position is clear of the three recorded slot distances.

@@ -460,7 +460,7 @@ pub unsafe fn fn_806bc410(object: usize) -> usize {
         current = child;
         depth += 1;
     }
-    fn_806bc410(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x806B_C410u32), || fn_806bc410(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the part of two names after the first `:` separator.

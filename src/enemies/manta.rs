@@ -1029,7 +1029,7 @@ pub unsafe fn fn_806f0060(this: usize) -> usize {
 /// high - both decrement loops, the two list walks, the `+0x38C != 1` gate, the
 /// `< 4` index test, the `8`/`4` stores, the `0x1C` argument and the `stw` to
 /// `r4` are literal in the raw words.
-pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) {
+pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) -> u32 {
     // observed: the two `do { if (*p) --*p; } while (p < end)` loops over the
     // four-byte arrays at +0x95C and +0x960.
     for offset in 0..4usize {
@@ -1071,6 +1071,15 @@ pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) {
         }
         record += 0x5C;
     }
+
+    // observed: a last scan of the `+0x95C` bytes: `li r3,1` on the first
+    // non-zero one, else `li r3,0`; the caller reads `r3`.
+    for offset in 0..4usize {
+        if platform::read_u8(this + 0x95C + offset) != 0 {
+            return 1;
+        }
+    }
+    0
 }
 
 /// Projects five UI panes to screen space and stores their camera-relative

@@ -47,7 +47,7 @@ pub unsafe fn fn_8064d0a0(this: usize) {
         vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_8150));
     }
     vmethod0(this + 0x3F0, 0x1C);
-    fn_8064cf50(this, 0);
+    crate::platform::in_frame(crate::platform::rel(0x8064_CF50u32), || fn_8064cf50(this, 0));
 }
 
 /// Tears down one attachment slot and advances the treasure-box state.
@@ -73,7 +73,7 @@ pub unsafe fn fn_8064d0a0(this: usize) {
 /// high - both calls and the slot are literal.
 pub unsafe fn fn_8064d150(this: usize) {
     vmethod0(this + 0x3F0, 0x1C);
-    fn_8064cf50(this, 1);
+    crate::platform::in_frame(crate::platform::rel(0x8064_CF50u32), || fn_8064cf50(this, 1));
 }
 
 

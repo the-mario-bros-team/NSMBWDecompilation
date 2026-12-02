@@ -37,7 +37,7 @@ use crate::game::bases::*;
 /// and `0x806E8990` is a body Ghidra could not decode.
 pub unsafe fn fn_806e8c40(this: usize) {
     if platform::read_u32(this + 0x6A8) == 0 {
-        fn_806e89a0(this, 0);
+        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, 0));
     }
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
@@ -86,7 +86,7 @@ pub unsafe fn fn_806e8c40(this: usize) {
         ]);
         abi_call3!(0x8006_51C0, this, 4, vector.as_mut_ptr());
     }
-    fn_806e8840(this);
+    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || fn_806e8840(this));
     // unknown: 0x806E8990 is a body Ghidra could not decode (bad instruction
     // data); the call is kept by address.
     abi_call1!(crate::platform::rel(0x806E_8990), this);
@@ -191,7 +191,7 @@ pub unsafe fn fn_806e8e80(this: usize) {
     if riding == 0 {
         crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(0);
     } else {
-        fn_806e89a0(this, player as u32);
+        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, player as u32));
     }
 
     riding = abi_call2!(0x8005_6CF0, player, 4);
@@ -261,7 +261,7 @@ pub unsafe fn fn_806e8fd0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed_x);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE1C))));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_BDBC)));
-    fn_806e8a30(this);
+    crate::platform::in_frame(crate::platform::rel(0x806E_8A30u32), || fn_806e8a30(this));
     platform::write_u32(this + 0x690, 0x12);
     platform::write_u32(this + 0x694, 0);
     platform::write_u32(this + 0x698, 1);
@@ -303,12 +303,12 @@ pub unsafe fn fn_806e90e0(this: usize) {
         platform::write_u32(this + 0x690, platform::read_u32(this + 0x690) - 1);
     }
     if platform::read_u32(this + 0x690) == 0 && platform::read_u32(this + 0x6A8) == 0 {
-        fn_806e89a0(this, 0);
+        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, 0));
         platform::write_u32(this + 0x67C, 0x1000);
     }
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    fn_806e8840(this);
+    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || fn_806e8840(this));
 
     if abi_call1!(0x8007_2BC0, this + 0x1EC) != 0 {
         if platform::read_i32(this + 0x694) == 0 {
@@ -553,7 +553,7 @@ pub unsafe fn fn_806e9c10(this: usize) -> usize {
         current = next;
         step += 1;
     }
-    fn_806e9c10(current)
+    crate::platform::in_frame(crate::platform::rel(0x806E_9C10u32), || fn_806e9c10(current))
 }
 
 /// Forwards both register arguments to the interface embedded at

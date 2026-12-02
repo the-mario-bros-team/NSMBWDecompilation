@@ -116,7 +116,7 @@ pub unsafe fn fn_80b209e0() -> usize {
 pub unsafe fn fn_80b20de0(actor: usize) -> bool {
     let player = call0_ret_u32(W94_FN_80064540);
     if player != 0 {
-        fn_80b20e90(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80B2_0E90u32), || fn_80b20e90(actor));
     }
     player != 0
 }

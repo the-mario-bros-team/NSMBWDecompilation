@@ -187,8 +187,10 @@ pub unsafe fn fn_80020aa0(this: usize, child: usize) -> usize {
         let owner_slot = vtable_method(child, 0x60, 0xE0);
         if platform::call1(owner_slot, p32(child)) != 0 {
             // observed: the digit is sign-extended into `r3` (`extsb`).
-            if platform::call1(FN_8005F900, digit as i32 as u32) != 0 {
-                let controller = call0_r(FN_8013AAA0) as usize;
+            let player = platform::call1(FN_8005F900, digit as i32 as u32);
+            if player != 0 {
+                // observed: the player is still in r3 for 0x8013AAA0.
+                let controller = platform::call1(FN_8013AAA0, player) as usize;
                 if controller != 0 {
                     let controller_slot = vtable_method(controller, 0x60, 0x6C);
                     digit =
@@ -287,7 +289,7 @@ pub unsafe fn fn_80020bf0(this: usize, child: usize) {
         }
     }
 
-    fn_80020910(this, child);
+    crate::platform::in_frame(0x8002_0910, || fn_80020910(this, child));
 }
 
 /// Sets the manager's notification gate when [`fn_80020aa0`] succeeds.
@@ -443,7 +445,7 @@ pub unsafe fn fn_80020f40(this: usize, child: usize, mode: u8) -> u32 {
     let owner = platform::call1(owner_slot, p32(child + 0x394)) as usize;
     let test_slot = vtable_method(owner, 0, 0x14);
     if platform::call2(test_slot, p32(owner), p32(DAT_80353A64)) != 0 {
-        fn_80020ed0(this, child, mode);
+        crate::platform::in_frame(0x8002_0ED0, || fn_80020ed0(this, child, mode));
         return 1;
     }
 
@@ -615,7 +617,7 @@ pub unsafe fn fn_800214f0(this: usize) {
             if platform::read_u8(this + index + 0x675) == 0 {
                 let player = platform::read_u8(this + index + 0x668);
                 if player != 0xFF {
-                    fn_80021470(this, player);
+                    crate::platform::in_frame(0x8002_1470, || fn_80021470(this, player));
                 }
             }
         }
@@ -653,7 +655,7 @@ pub unsafe fn fn_80021600(this: usize) {
             if platform::read_u8(this + index + 0x675) == 0 {
                 let player = platform::read_u8(this + index + 0x668);
                 if player != 0xFF {
-                    fn_80021580(this, player);
+                    crate::platform::in_frame(0x8002_1580, || fn_80021580(this, player));
                 }
             }
         }
@@ -805,7 +807,9 @@ pub unsafe fn fn_800217f0(this: usize) {
         0,
     );
 
-    let mut position = crate::platform::GuestLocal::new([
+    // observed: the position is `r1 + 0x1C`; 0x80064610 keeps its address in
+    // a global (`0x80429D98`), so it must be the same slot.
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         x,
         y + platform::read_f32(TABLE_BURST_RECORD_LIFT + row * 4),
         z,
@@ -864,7 +868,8 @@ pub unsafe fn fn_800217f0(this: usize) {
 /// conditional third components are literal, and the call passes the scene's
 /// `+0x38F` byte as the selector.
 pub unsafe fn fn_80021a20(this: usize, first: u32, second: u32) {
-    let mut position = crate::platform::GuestLocal::new([
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
@@ -970,7 +975,7 @@ pub unsafe fn fn_80021b30(this: usize) -> u32 {
     let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
     let mut slot = platform::read_u16(owner + 0xBC8) as u32;
     loop {
-        if !fn_80021ab0(this, slot) {
+        if !crate::platform::in_frame(0x8002_1AB0, || fn_80021ab0(this, slot)) {
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
             platform::write_u16(owner + 0xBC8, slot as u16);
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
@@ -1014,8 +1019,9 @@ pub unsafe fn fn_80021b30(this: usize) -> u32 {
 /// high - the call order, the projection operand and both `rlwinm` masks are
 /// literal.
 pub unsafe fn fn_80021bd0(this: usize, mode: u32) {
-    let slot = fn_80021b30(this);
-    let mut position = crate::platform::GuestLocal::new([
+    let slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
+    // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
@@ -1095,11 +1101,12 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
     let mut last = 0usize;
     let mut slot = 0u32;
     while (index as i32) < missing {
-        slot = fn_80021b30(this);
+        slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
         if slot & 0xFFFF == 0xFFFF {
             return;
         }
-        let mut position = crate::platform::GuestLocal::new([
+        // observed: `r1 + 0x24`, whose address 0x80064610 keeps in `0x80429D98`.
+        let mut position = crate::platform::GuestLocal::at_frame(0x24, [
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
@@ -1141,7 +1148,8 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
     let mut index = 0usize;
     while (index as i32) < live {
         slot = (slot + 1) & 3;
-        let mut position = crate::platform::GuestLocal::new([
+        // observed: `r1 + 0x18`, whose address 0x80064610 keeps in `0x80429D98`.
+        let mut position = crate::platform::GuestLocal::at_frame(0x18, [
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
@@ -1199,8 +1207,9 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
 /// inserted and the two `rlwinm` masks exchanged; the operand order is
 /// unchanged.
 pub unsafe fn fn_80021ea0(this: usize, mode: u32) {
-    let slot = fn_80021b30(this);
-    let mut position = crate::platform::GuestLocal::new([
+    let slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
+    // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
@@ -1261,7 +1270,7 @@ pub unsafe fn fn_80021ea0(this: usize, mode: u32) {
 /// `stfd f31` / `psq_st f31` register save. The bit tables' roles are inferred.
 pub unsafe fn fn_80021f50(this: usize, mode: u32) {
     let players = platform::call1(FN_80022390, p32(this)) as i32 + 1;
-    let mut slot = fn_80021b30(this);
+    let mut slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
     if players <= 0 {
         return;
     }
@@ -1269,7 +1278,8 @@ pub unsafe fn fn_80021f50(this: usize, mode: u32) {
     let mut index = 0usize;
     while (index as i32) < players {
         slot = (slot + 1) & 3;
-        let mut position = crate::platform::GuestLocal::new([
+        // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
+        let mut position = crate::platform::GuestLocal::at_frame(0x10, [
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
@@ -1389,7 +1399,7 @@ pub unsafe fn fn_800221e0(this: usize, mode: i32) {
     let mut ready = 0usize;
     let mut index = 0i32;
     while index < players {
-        if fn_80022180(this, index as i8) {
+        if crate::platform::in_frame(0x8002_2180, || fn_80022180(this, index as i8)) {
             ready += 1;
         }
         index += 1;
@@ -1690,7 +1700,7 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
         if platform::read_u8(info + 0xC) == 0xFF {
             return;
         }
-        let players = fn_80022390();
+        let players = crate::platform::in_frame(0x8002_2390, || fn_80022390());
         if players == 0 {
             if flag == 0 {
                 if platform::call2(
@@ -1951,7 +1961,7 @@ pub unsafe fn fn_80023a60(this: usize) -> usize {
         }
         node = child;
     }
-    fn_80023a60(platform::read_u32(node + 0x30) as usize)
+    crate::platform::in_frame(0x8002_3A60, || fn_80023a60(platform::read_u32(node + 0x30) as usize))
 }
 
 /// Compares a name against the current animation name.

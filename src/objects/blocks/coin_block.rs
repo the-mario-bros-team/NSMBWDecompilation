@@ -133,7 +133,7 @@ pub unsafe fn fn_800369d0(this: usize) {
             crate::game::layouts::DActor::at(this as usize).layer() as u32,
         );
         if platform::read_u32(this + 0x718) == 8 {
-            fn_80036930(this);
+            crate::platform::in_frame(0x8003_6930, || fn_80036930(this));
         }
     }
 }
@@ -259,7 +259,7 @@ pub unsafe fn fn_80036ab0(this: usize) {
     ) as usize;
     let mut commit = mode == 3;
     if !commit {
-        let variant = platform::read_u8(record + 0x1090) as i8 as i32;
+        let variant = platform::read_u32(record + 0x1090) as i8 as i32;
         let window = (variant.wrapping_sub(4) as u32) & 0xFF;
         if variant == 1 || variant == 2 || window <= 2 {
             commit = true;
@@ -296,7 +296,7 @@ pub unsafe fn fn_80036ab0(this: usize) {
             platform::read_u32(W203_PLAYER_STATE),
             p32(base),
         );
-        fn_800369d0(this);
+        crate::platform::in_frame(0x8003_69D0, || fn_800369d0(this));
         platform::call1(FN_8007F950_B, p32(this + 0x534));
         platform::call2(FN_80064D10_B, p32(this), 1);
     } else if mode == 1 {
@@ -496,11 +496,11 @@ pub unsafe fn fn_80036e20(this: usize) {
                 return;
             }
             platform::write_u32(this + 0x714, 1);
-            fn_80036c90(
+            crate::platform::in_frame(0x8003_6C90, || fn_80036c90(
                 this,
                 platform::read_u32(this + 0x690),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
-            );
+            ));
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -517,11 +517,11 @@ pub unsafe fn fn_80036e20(this: usize) {
                 return;
             }
             platform::write_u32(this + 0x714, 1);
-            fn_80036d40(
+            crate::platform::in_frame(0x8003_6D40, || fn_80036d40(
                 this,
                 platform::read_u32(this + 0x690),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
-            );
+            ));
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -540,11 +540,11 @@ pub unsafe fn fn_80036e20(this: usize) {
                 return;
             }
             platform::write_u32(this + 0x714, 0);
-            fn_80036d40(
+            crate::platform::in_frame(0x8003_6D40, || fn_80036d40(
                 this,
                 platform::read_u32(this + 0x690),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
-            );
+            ));
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -561,11 +561,11 @@ pub unsafe fn fn_80036e20(this: usize) {
                 return;
             }
             platform::write_u32(this + 0x714, 0);
-            fn_80036c90(
+            crate::platform::in_frame(0x8003_6C90, || fn_80036c90(
                 this,
                 platform::read_u32(this + 0x690),
                 crate::game::layouts::DActor::at(this as usize).layer() as u32,
-            );
+            ));
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -974,7 +974,7 @@ pub unsafe fn fn_800374a0(this: usize) {
 /// high - identical to [`fn_80037360`] with `bl 0x80037220`; `r3` still holds
 /// `this` at that `bl`, so the probe receives it.
 pub unsafe fn fn_80037540(this: usize) {
-    if fn_80037220(this) != 0 {
+    if crate::platform::in_frame(0x8003_7220, || fn_80037220(this)) != 0 {
         if platform::read_u32(this + 0x710) == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(
@@ -1012,7 +1012,7 @@ pub unsafe fn fn_80037540(this: usize) {
 /// # Confidence
 /// high - identical to [`fn_80037360`] with `bl 0x800372b0`.
 pub unsafe fn fn_800375e0(this: usize) {
-    if fn_800372b0(this) != 0 {
+    if crate::platform::in_frame(0x8003_72B0, || fn_800372b0(this)) != 0 {
         if platform::read_u32(this + 0x710) == 1 {
             let dispatch = vtable_method(this, 0x60, 0xD4);
             platform::call2(

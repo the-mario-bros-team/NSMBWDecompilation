@@ -61,7 +61,7 @@ pub unsafe fn fn_80728550(actor: usize) {
     // 0x80429F50.
     let index = platform::read_u32(0x8042_9CA4) as usize;
     if index < 4 {
-        let pad = platform::read_u32(0x8042_9F50 + index * 4 + 4);
+        let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
         // unknown: 0x800B5C50 returns a halfword that the guard compares; the
         // export loses the result register (`extraout_var`).
         let value = abi_call1!(0x800B_5C50, pad) as i16;
@@ -141,7 +141,7 @@ pub unsafe fn fn_80728630(actor: usize) {
     if angle == -0x8000 {
         let index = platform::read_u32(0x8042_9CA4) as usize;
         if index < 4 {
-            let pad = platform::read_u32(0x8042_9F50 + index * 4 + 4);
+            let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
             // unknown: same halfword result as in fn_80728550.
             let value = abi_call1!(0x800B_5C50, pad) as i16;
             if value < 0x1001 {

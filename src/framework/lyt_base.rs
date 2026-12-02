@@ -208,7 +208,7 @@ pub unsafe fn fn_800c8aa0(_this: usize, node: usize) {
     let head = node + 0x14;
     let mut link = read_u32(head) as usize;
     while link != head {
-        fn_800c8aa0(_this, link.wrapping_sub(4));
+        crate::platform::in_frame(0x800C_8AA0, || fn_800c8aa0(_this, link.wrapping_sub(4)));
         link = read_u32(link) as usize;
     }
 }
@@ -742,7 +742,7 @@ pub unsafe fn fn_800c9270(this: usize, index: i32) {
 /// channel argument of the second `0x801637D0` call, which is taken from the
 /// record's first word as in the sibling branch.
 pub unsafe fn fn_800c92f0(this: usize, index: i32, offset: i32) {
-    fn_800c9270(this, index);
+    crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
     let table = read_u32(this + 0x184) as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
     let channel = read_u32(record) as usize;
@@ -782,7 +782,7 @@ pub unsafe fn fn_800c92f0(this: usize, index: i32, offset: i32) {
 /// # Confidence
 /// high - one call and one store.
 pub unsafe fn fn_800c9380(this: usize, index: i32) {
-    fn_800c9270(this, index);
+    crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
     let table = read_u32(this + 0x184) as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
     let channel = read_u32(record) as usize;
@@ -828,7 +828,7 @@ pub unsafe fn fn_800c9380(this: usize, index: i32) {
 /// channel argument of the second `0x801637D0` call, which is taken from the
 /// record's first word.
 pub unsafe fn fn_800c93d0(this: usize, index: i32, offset: i32) {
-    fn_800c9270(this, index);
+    crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
     let table = read_u32(this + 0x184) as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
     let channel = read_u32(record) as usize;
@@ -914,7 +914,7 @@ pub unsafe fn fn_800c9500(this: usize) {
     let count = read_i32(this + 0x190);
     let mut index = 0i32;
     while index < count {
-        fn_800c9490(this, index);
+        crate::platform::in_frame(0x800C_9490, || fn_800c9490(this, index));
         index += 1;
     }
     write_u32(this + 0x194, read_u32(this + 0x190));
@@ -970,7 +970,7 @@ pub unsafe fn fn_800c9560(this: usize) {
                 platform::call1(W59_CHANNEL_STEP, channel as u32);
                 platform::call1(W59_DESCRIPTOR_APPLY, record as u32);
             } else {
-                fn_800c9490(this, index);
+                crate::platform::in_frame(0x800C_9490, || fn_800c9490(this, index));
             }
         }
         offset += 0x28;

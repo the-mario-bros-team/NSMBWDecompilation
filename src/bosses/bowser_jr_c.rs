@@ -979,7 +979,8 @@ pub unsafe fn fn_80c33880(point: usize, actor: usize) {
 /// medium - the `0x80663290` thunk's meaning is unknown, and the export drops
 /// the receiver argument of slot `+0x314`.
 pub unsafe fn fn_80c32680(actor: usize) {
-    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+    // `addi r5,r1,0x14`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut point = crate::platform::GuestLocal::at_frame(0x14, [0u32; 3]);
     point[0] = platform::read_u32(actor + 0x788);
     point[1] = platform::read_u32(actor + 0x78C);
     point[2] = platform::read_u32(crate::platform::rel(0x80C5_81E4)); // 3064.0
@@ -1000,7 +1001,14 @@ pub unsafe fn fn_80c32680(actor: usize) {
         );
     }
 
-    let partner = platform::call5(0x8006_4610, 0x12A, 0, point.as_ptr() as u32, 0, 0) as usize;
+    // observed: the second spawn reloads the three words into its own slot,
+    // `addi r5,r1,8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let second = crate::platform::GuestLocal::at_frame(8, [
+        platform::read_u32(actor + 0x788),
+        platform::read_u32(actor + 0x78C),
+        platform::read_u32(crate::platform::rel(0x80C5_81E4)),
+    ]);
+    let partner = platform::call5(0x8006_4610, 0x12A, 0, second.as_ptr() as u32, 0, 0) as usize;
     platform::write_u32(actor + 0x7A8, partner as u32);
     platform::write_u32(partner + 0x738, actor as u32);
     platform::write_f32(
@@ -1075,9 +1083,9 @@ pub unsafe fn fn_80c34280(actor: usize) {
 pub unsafe fn fn_80c34220(actor: usize) {
     vcall1(actor + 0x604, 0x1C, (actor + 0x604) as u32);
     if platform::call1(crate::platform::rel(0x8066_3290), actor as u32) == 0 {
-        fn_80c32800(actor);
+        platform::in_frame(crate::platform::rel(0x80C3_2800u32), || fn_80c32800(actor));
     } else {
-        fn_80c331c0(actor);
+        platform::in_frame(crate::platform::rel(0x80C3_31C0u32), || fn_80c331c0(actor));
     }
 }
 
@@ -1283,7 +1291,7 @@ pub unsafe fn fn_80c336f0() -> u32 {
 pub unsafe fn fn_80c32350() {
     let this = platform::call1(0x8016_28C0, 0xCB8) as usize;
     if this != 0 {
-        fn_80c32380(this);
+        platform::in_frame(crate::platform::rel(0x80C3_2380u32), || fn_80c32380(this));
     }
 }
 
@@ -1323,7 +1331,7 @@ pub unsafe fn fn_80c34ad0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c34ad0(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C3_4AD0u32), || fn_80c34ad0(platform::read_u32(current + 0x30) as usize))
     }
 }
 

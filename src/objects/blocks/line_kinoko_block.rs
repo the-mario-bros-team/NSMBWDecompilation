@@ -70,7 +70,7 @@ pub unsafe fn fn_806ea410(actor: usize) {
 /// `observed:` the C prints the two helpers without arguments; both take the
 /// owner mask and count from this reconstruction.
 pub unsafe fn fn_806ea4e0(actor: usize) {
-    let mask = fn_806ea030(actor);
+    let mask = crate::platform::in_frame(crate::platform::rel(0x806E_A030u32), || fn_806ea030(actor));
     let count = fn_806ea0f0(mask);
     let limit = platform::read_u32(0x8042_9CA0);
     if limit != 0 && limit <= count {
@@ -106,7 +106,7 @@ pub unsafe fn fn_806ea550(actor: usize) {
     platform::call7(
         0x800E_41C0,
         platform::read_u32(0x8042_A078),
-        (platform::read_u8(actor + 0x355) as i8 as i32 - 1) as u32,
+        platform::read_u8(actor + 0x355).wrapping_sub(1) as u32,
         0,
         1,
         0,
@@ -288,19 +288,19 @@ pub unsafe fn fn_806ea030(actor: usize) -> u32 {
 
     let mut entry = platform::read_u32(actor + 0x408) as usize;
     while entry != 0 {
-        mask |= fn_806e9f40(actor, entry);
+        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
         entry = platform::read_u32(entry + 0x6C) as usize;
     }
 
     let mut entry = platform::read_u32(actor + 0x40C) as usize;
     while entry != 0 {
-        mask |= fn_806e9f40(actor, entry);
+        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
         entry = platform::read_u32(entry + 0x70) as usize;
     }
 
     let mut entry = platform::read_u32(actor + 0x410) as usize;
     while entry != 0 {
-        mask |= fn_806e9f40(actor, entry);
+        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
         entry = abi_call2!(0x8007_5230, entry, actor + 0x3FC) as usize;
     }
 
@@ -370,7 +370,7 @@ pub unsafe fn fn_806ea110(actor: usize) -> u32 {
     platform::write_u32(actor + 0xE0, zero);
     platform::write_u32(actor + 0xE4, zero);
 
-    fn_806e9e90(actor);
+    crate::platform::in_frame(crate::platform::rel(0x806E_9E90u32), || fn_806e9e90(actor));
 
     platform::write_u32(actor + 0x320, platform::read_u32(crate::platform::rel(0x807C_BE5C)));
     platform::write_u32(actor + 0x324, platform::read_u32(crate::platform::rel(0x807C_BE60)));

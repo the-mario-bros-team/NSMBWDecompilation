@@ -34,7 +34,7 @@ use crate::game::enemies::*;
 pub unsafe fn fn_80adb550() -> usize {
     let actor = call1(W95_FN_801628C0, 0x4BA0) as usize;
     if actor != 0 {
-        fn_80adab80(actor);
+        platform::in_frame(crate::platform::rel(0x80AD_AB80u32), || fn_80adab80(actor));
         platform::write_u32(actor + 0x60, crate::platform::rel(W95_VT_80B5E600));
     }
     actor

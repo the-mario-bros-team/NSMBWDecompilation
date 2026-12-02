@@ -4377,9 +4377,10 @@ pub unsafe fn fn_80045590(this: usize, a: u32, c: u32, d: u32) {
     let bias = w92_read_f64(W92_UNSIGNED_BIAS_8042B818);
     let scale = read_f32(W92_NIBBLE_SCALE_8042B810);
     // observed: `(double)(n & 0xF) * scale + scale`.
-    let value = ((((bits & 0xF) as f64) - bias) as f32) * scale + scale;
+    // observed: `0x43300000` above the field (`lfd`) minus the 2^52 double.
+    let value = (((f64::from_bits(0x4330_0000_0000_0000 | (bits & 0xF) as u64)) - bias) as f32) * scale + scale;
     // observed: `(double)((n >> 4) & 3)`.
-    let index = (((bits >> 4) & 3) as f64) - bias;
+    let index = f64::from_bits(0x4330_0000_0000_0000 | ((bits >> 4) & 3) as u64) - bias;
     w92_call_fireball_build(value as f64, (index as f32) as f64, this, a, c, d);
 }
 
@@ -9826,7 +9827,8 @@ pub unsafe fn fn_80068de0(
         call_f32_1_F(FN_80068BC0_F, record as u32)
     };
 
-    let mut block = crate::platform::GuestLocal::new( [0f32; 3]);
+    // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+    let mut block = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     block[0] = (platform::read_u16(record + 2) as u32)
         .wrapping_add(platform::read_u32(frame + 0x04)) as i32 as f32;
     block[1] = (platform::read_u16(record + 4) as u32)

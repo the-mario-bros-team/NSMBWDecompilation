@@ -472,7 +472,7 @@ pub unsafe fn fn_800e4e40() {
     let mode_before_is_not_2 = platform::read_i32(display as usize + 0x1D0) != 2;
 
     // Step 3 - 0x800E4E58: dSys begin-of-frame step.
-    dsys::fn_800e46e0();
+    platform::in_frame(0x800E_46E0, || dsys::fn_800e46e0());
 
     // Step 4 - 0x800E4E60: audio step.
     platform::call0(FN_80164D50);
@@ -585,7 +585,7 @@ pub unsafe fn fn_800e4e40() {
     platform::call0(FN_8016F410);
 
     // Step 28 - 0x800E4FC4: dSys end-of-frame step.
-    dsys::fn_800e4740();
+    platform::in_frame(0x800E_4740, || dsys::fn_800e4740());
 
     // Step 29 - 0x800E4FCC: the global frame counter, always last.
     bump_u32(G_FRAME_COUNTER);
@@ -767,7 +767,8 @@ pub unsafe fn fn_800d08a0() {
     let holder = platform::read_u32(G_RENDERER_5220) as usize;
     let target = platform::read_u32(holder + 0x10) as usize;
     let entry = platform::read_u32(target + 0x0C) as usize;
-    let _ = platform::call1(entry, target as u32);
+    // observed 0x8016F410: `r3` keeps the holder; `+0x10` holds the vtable.
+    let _ = platform::call1(entry, holder as u32);
 }
 
 /// Registers the static heap object with its destructor.
@@ -1021,12 +1022,20 @@ unsafe fn call_f64_u32x5(
 ///
 /// # Confidence
 /// high - both additions, the constant word and the call order are literal.
-pub unsafe fn scene_transition_position_a(x: f64, y: f64, sink: u32, object: usize) {
+pub unsafe fn scene_transition_position_a(
+    x: f64,
+    y: f64,
+    sink: u32,
+    object: usize,
+    score: u32,
+    player: u32,
+) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = ((x + read_float(object, 0xAC) as f64) as f32).to_bits();
     position[1] = ((y + read_float(object, 0xB0) as f64) as f32).to_bits();
     position[2] = read_global_word(F32_SDA2_63F0);
-    let _ = platform::call2(FN_800E2220, sink, position.as_mut_ptr() as u32);
+    // observed: `r5`/`r6` pass straight through to 0x800E2220.
+    let _ = platform::call4(FN_800E2220, sink, position.as_mut_ptr() as u32, score, player);
 }
 
 /// Adds the object's position to a 2-D point and sends it to the second sink.
@@ -1054,12 +1063,13 @@ pub unsafe fn scene_transition_position_a(x: f64, y: f64, sink: u32, object: usi
 ///
 /// # Confidence
 /// high - the body differs from the first wrapper only in its sink address.
-pub unsafe fn scene_transition_position_b(x: f64, y: f64, sink: u32, object: usize) {
+pub unsafe fn scene_transition_position_b(x: f64, y: f64, sink: u32, object: usize, score: u32) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = ((x + read_float(object, 0xAC) as f64) as f32).to_bits();
     position[1] = ((y + read_float(object, 0xB0) as f64) as f32).to_bits();
     position[2] = read_global_word(F32_SDA2_63F0);
-    let _ = platform::call2(FN_800E2340, sink, position.as_mut_ptr() as u32);
+    // observed: `r5` passes straight through to 0x800E2340.
+    let _ = platform::call3(FN_800E2340, sink, position.as_mut_ptr() as u32, score);
 }
 
 /// Fills the vertex builder's second array and copies its position word.

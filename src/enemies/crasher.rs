@@ -29,7 +29,7 @@ use crate::game::enemies::*;
 /// high - the guard, the per-side speed and the random timer are literal.
 pub unsafe fn fn_80a48b20(actor: usize) {
     if platform::read_u32(actor + 0x658) != 0 {
-        fn_80a48520(actor, 0);
+        platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 0));
     }
 
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_SPEED_SIDES) + w109_side(actor) * 4));
@@ -70,11 +70,11 @@ pub unsafe fn fn_80a48b20(actor: usize) {
 pub unsafe fn fn_80a48ba0(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
-    fn_80a48a20(
+    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
         actor,
         read_i16(W109_MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
         0x400,
-    );
+    ));
 
     if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
@@ -168,11 +168,11 @@ pub unsafe fn fn_80a48e40(actor: usize) {
             w109_set_state(actor, crate::platform::rel(W109_STATE_WALK));
         }
     } else {
-        fn_80a48a20(
+        platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
             actor,
             read_i16(W109_MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
             0x800,
-        );
+        ));
     }
 
     invoke_slot(actor + 0x544, 0x1C);
@@ -200,7 +200,7 @@ pub unsafe fn fn_80a48f20(actor: usize) {
     platform::write_u16(actor + 0x696, 0);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_ZERO)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
-    fn_80a48520(actor, 1);
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 1));
     platform::write_u16(actor + 0x68C, 0);
     platform::write_u16(actor + 0x68A, 0);
 }
@@ -350,7 +350,7 @@ pub unsafe fn fn_80a49230(actor: usize) {
     platform::write_u16(actor + 0x696, 1);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_ZERO)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_TWO)));
-    fn_80a48520(actor, 2);
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 2));
     platform::write_u32(actor + 0x670, 0);
     platform::write_u32(actor + 0x638, 4);
     platform::write_u32(actor + 0x644, 5);
@@ -409,14 +409,14 @@ pub unsafe fn fn_80a492d0(actor: usize) {
     }
     call2(FN_8006FA40, (actor + 0x1EC) as u32, 0);
 
-    fn_80a48a20(
+    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
         actor,
         read_i16(crate::platform::rel(W109_ANGLE_SIDES) + w109_side(actor) * 2) as i32,
         0x400,
-    );
-    fn_80a48970(actor, 1);
+    ));
+    platform::in_frame(crate::platform::rel(0x80A4_8970u32), || fn_80a48970(actor, 1));
     invoke_slot(actor + 0x544, 0x1C);
-    fn_80a48730(actor);
+    platform::in_frame(crate::platform::rel(0x80A4_8730u32), || fn_80a48730(actor));
 }
 
 /// `AttackWalk` entry: bind the `run` clip and seed the attack timers.
@@ -445,7 +445,7 @@ pub unsafe fn fn_80a493f0(actor: usize) {
     platform::write_u16(actor + 0x690, 0);
     platform::write_u16(actor + 0x69A, 0x60);
     crate::game::layouts::DBaseActor::at(actor as usize).set_accel(read_f32(crate::platform::rel(W109_ATTACK_RATE)));
-    fn_80a48520(actor, 2);
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 2));
     platform::write_u32(actor + 0x670, 0);
     call2_f64(
         FN_801680E0,
@@ -493,7 +493,7 @@ pub unsafe fn fn_80a49490(actor: usize) {
 
     let side = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
     if side != platform::read_u8(actor + 0x348) && platform::read_u16(actor + 0x69C) == 0 {
-        if fn_80a488b0(actor) == 0 {
+        if platform::in_frame(crate::platform::rel(0x80A4_88B0u32), || fn_80a488b0(actor)) == 0 {
             platform::write_u16(actor + 0x69C, 0x20);
         } else {
             platform::write_u16(actor + 0x69C, 1);
@@ -577,17 +577,17 @@ pub unsafe fn fn_80a49490(actor: usize) {
     }
 
     if !switched {
-        fn_80a48a20(
+        platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
             actor,
             read_i16(crate::platform::rel(W109_ANGLE_SIDES) + w109_side(actor) * 2) as i32,
             0x400,
-        );
-        fn_80a48970(actor, 1);
+        ));
+        platform::in_frame(crate::platform::rel(0x80A4_8970u32), || fn_80a48970(actor, 1));
     }
 
     invoke_slot(actor + 0x544, 0x1C);
     if !switched {
-        fn_80a48730(actor);
+        platform::in_frame(crate::platform::rel(0x80A4_8730u32), || fn_80a48730(actor));
     }
 }
 
@@ -610,7 +610,7 @@ pub unsafe fn fn_80a49490(actor: usize) {
 /// # Confidence
 /// high - the binder call and the timer store are literal.
 pub unsafe fn fn_80a49750(actor: usize) {
-    fn_80a48520(actor, 0);
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 0));
     platform::write_u32(actor + 0x660, 4);
 }
 
@@ -640,11 +640,11 @@ pub unsafe fn fn_80a497a0(actor: usize) {
         platform::write_u32(actor + 0x660, left);
     }
 
-    fn_80a48a20(
+    platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
         actor,
         read_i16(W109_MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
         0x400,
-    );
+    ));
     if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
     }
@@ -674,7 +674,7 @@ pub unsafe fn fn_80a497a0(actor: usize) {
 /// # Confidence
 /// high - the binder, the angle reset and the two speeds are literal.
 pub unsafe fn fn_80a49860(actor: usize) {
-    fn_80a48520(actor, 3);
+    platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 3));
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     platform::write_u16(actor + 0x69E, 8);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_ZERO)));
@@ -923,7 +923,7 @@ pub unsafe fn fn_80a48390(actor: usize) {
     );
     call3_f64(
         FN_80169F80,
-        read_f64(crate::platform::rel(DAT_80B2C8A4)),
+        read_f32(crate::platform::rel(DAT_80B2C8A4)) as f64,
         (actor + 0x544) as u32,
         (actor + 0x584) as u32,
     );
@@ -949,7 +949,7 @@ pub unsafe fn fn_80a48390(actor: usize) {
     call3(FN_80166340, (actor + 0x5BC) as u32, 1, 0);
     call3_f64(
         FN_801662F0,
-        read_f64(crate::platform::rel(DAT_80B2C8C4)),
+        read_f32(crate::platform::rel(DAT_80B2C8C4)) as f64,
         (actor + 0x5BC) as u32,
         0,
     );
@@ -1143,7 +1143,7 @@ pub unsafe fn fn_80a4a530(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    fn_80a4a530(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80A4_A530u32), || fn_80a4a530(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.
@@ -1278,7 +1278,7 @@ pub unsafe fn fn_80a47b90(actor: usize, other: usize, event: u32) {
             read_f32(holder + 0xAC) + read_f32(crate::platform::rel(W109_HALF)) * value,
         );
 
-        if fn_80a487e0(actor) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80A4_87E0u32), || fn_80a487e0(actor)) != 0 {
             let accepted = call2(
                 crate::platform::rel(W109_FN_806550B0),
                 owner as u32,
@@ -1410,7 +1410,7 @@ pub unsafe fn fn_80a47d90(actor: usize) {
     platform::write_u16(actor + 0x68E, count);
 
     if count < 3 {
-        fn_80a48620(actor, platform::read_u32(actor + 0x654) as usize);
+        platform::in_frame(crate::platform::rel(0x80A4_8620u32), || fn_80a48620(actor, platform::read_u32(actor + 0x654) as usize));
         w109_set_state(actor, crate::platform::rel(W109_STATE_DAMAGE));
         platform::write_u16(actor + 0x692, 0x11);
     } else {
@@ -1419,7 +1419,7 @@ pub unsafe fn fn_80a47d90(actor: usize) {
             actor as u32,
             platform::read_u32(actor + 0x654),
         );
-        fn_80a47cc0(actor);
+        platform::in_frame(crate::platform::rel(0x80A4_7CC0u32), || fn_80a47cc0(actor));
         call1(FN_8008C380, (actor + 0x148) as u32);
         fn_80a47cb0(actor);
     }

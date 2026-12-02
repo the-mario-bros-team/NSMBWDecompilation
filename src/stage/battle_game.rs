@@ -71,7 +71,7 @@ pub unsafe fn fn_8064bd80(this: usize) {
         platform::write_i32(this + 0x3D8, platform::read_i32(this + 0x3D8) - 1);
     }
     if platform::read_i32(this + 0x3D8) == 1 {
-        fn_8064bc60(this);
+        crate::platform::in_frame(crate::platform::rel(0x8064_BC60u32), || fn_8064bc60(this));
     }
     if platform::read_i32(this + 0x3D4) != 0 {
         platform::write_i32(this + 0x3D4, platform::read_i32(this + 0x3D4) - 1);

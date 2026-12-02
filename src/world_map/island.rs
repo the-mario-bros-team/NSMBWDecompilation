@@ -422,23 +422,23 @@ pub unsafe fn fn_807665a0(actor: usize) {
     );
 
     match variant {
-        0 => fn_80766430(actor),
+        0 => crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor)),
         1 => {
-            fn_80766250(actor);
-            fn_80766430(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || fn_80766250(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
         }
-        2 | 3 | 4 => fn_80766430(actor),
+        2 | 3 | 4 => crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor)),
         5 | 6 => {
-            fn_80766250(actor);
-            fn_80766430(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || fn_80766250(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
         }
         7 => {
-            fn_80766340(actor);
-            fn_80766430(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8076_6340u32), || fn_80766340(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
         }
         8 => {
-            fn_80766250(actor);
-            fn_80766430(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || fn_80766250(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
         }
         _ => {}
     }
@@ -612,7 +612,8 @@ pub unsafe fn fn_807668b0(actor: usize) {
 /// medium - the stores and the degree constant are literal; which of
 /// `0x80237BD0`/`0x80237C40` is sine is `// inferred:` from the axis they feed.
 pub unsafe fn fn_807669b0(scale: f32, _actor: usize, out: usize, angle: i16) {
-    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as f32;
+    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
+    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as u16 as f32;
     // inferred: 0x80237BD0 is the sine helper (it feeds the x axis here).
     let a = f32_of_f32(0x8023_7BD0, radians);
     // inferred: 0x80237C40 is the cosine helper (it feeds the z axis here).
@@ -649,7 +650,8 @@ pub unsafe fn fn_807669b0(scale: f32, _actor: usize, out: usize, angle: i16) {
 /// # Confidence
 /// medium - as [`fn_807669b0`]; the vertical weight `0x807CEF78` is literal.
 pub unsafe fn fn_80766a70(scale: f32, _actor: usize, out: usize, angle: i16) {
-    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as f32;
+    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
+    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as u16 as f32;
     let a = f32_of_f32(0x8023_7BD0, radians);
     let b = f32_of_f32(0x8023_7C40, radians);
     platform::write_f32(out, platform::read_f32(crate::platform::rel(0x807C_EF50)));
@@ -712,7 +714,8 @@ pub unsafe fn fn_80766b30(actor: usize) -> f32 {
 /// the `+0x29C` role as the travelled distance are `// inferred:`.
 pub unsafe fn fn_80766b70(scale: f32, actor: usize) -> f32 {
     let angle = platform::read_u16(actor + 0x2C8) as i16;
-    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as f32;
+    // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
+    let radians = platform::read_f32(crate::platform::rel(0x807C_EF74)) * angle as u16 as f32;
     let lift = f32_of_f32(0x8023_7BD0, radians);
     let height = platform::read_f32(actor + 0x29C);
     (height - scale * lift) / height
@@ -863,7 +866,7 @@ pub unsafe fn fn_80766df0(actor: usize) {
     if call0_ret(crate::platform::rel(0x8060_0510)) == 0 {
         if platform::read_u8(actor + 0x278) != 0 {
             platform::write_u8(actor + 0x278, 0);
-            fn_80766d20(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8076_6D20u32), || fn_80766d20(actor));
         }
         let state = platform::read_i32(actor + 0x270);
         if state != 0 {
@@ -903,7 +906,7 @@ pub unsafe fn fn_80766df0(actor: usize) {
         }
     } else if platform::read_u8(actor + 0x278) == 0 {
         platform::write_u8(actor + 0x278, 1);
-        fn_80766be0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x8076_6BE0u32), || fn_80766be0(actor));
     }
 }
 
@@ -943,21 +946,21 @@ pub unsafe fn fn_80766f20(actor: usize) {
     let angle_z = platform::read_u16(actor + 0x104);
 
     let mut offset_a = crate::platform::GuestLocal::new( [0f32; 3]);
-    fn_807669b0(
+    crate::platform::in_frame(crate::platform::rel(0x8076_69B0u32), || fn_807669b0(
         platform::read_f32(actor + 0x288),
         actor,
         offset_a.as_mut_ptr() as usize,
         ((platform::read_u16(actor + 0x2C4) as i16 as i32)
             + (platform::read_u16(actor + 0x2C6) as i16 as i32)) as i16,
-    );
+    ));
 
     let mut offset_b = crate::platform::GuestLocal::new( [0f32; 3]);
-    fn_80766a70(
+    crate::platform::in_frame(crate::platform::rel(0x8076_6A70u32), || fn_80766a70(
         offset_a[2],
         actor,
         offset_b.as_mut_ptr() as usize,
         platform::read_u16(actor + 0x2C8) as i16,
-    );
+    ));
 
     let base_y = platform::read_f32(actor + 0x248) + platform::read_f32(actor + 0xB0);
     let base_z = platform::read_f32(actor + 0x24C) + platform::read_f32(actor + 0xB4);
@@ -986,10 +989,10 @@ pub unsafe fn fn_80766f20(actor: usize) {
     platform::write_f32(actor + 0x260, scale[1]);
     platform::write_f32(actor + 0x264, scale[2]);
 
-    let ratio = fn_80766b70(
+    let ratio = crate::platform::in_frame(crate::platform::rel(0x8076_6B70u32), || fn_80766b70(
         offset_a[1] + platform::read_f32(actor + 0x248) + offset_b[1],
         actor,
-    );
+    ));
     if platform::read_i32(actor + 0x27C) == 8 {
         x = platform::read_f32(actor + 0x244) + platform::read_f32(actor + 0xAC);
         z = platform::read_f32(actor + 0x24C) + platform::read_f32(actor + 0xB4);

@@ -123,7 +123,7 @@ pub unsafe fn fn_80767390(actor: usize) -> u32 {
     platform::write_u32(actor + 0x1F4, platform::read_u32(crate::platform::rel(0x807C_EFA0)));
     platform::write_u32(actor + 0x1F8, platform::read_u32(crate::platform::rel(0x807C_EFA0)));
     platform::write_u32(actor + 0x1FC, platform::read_u32(crate::platform::rel(0x807C_EFA0)));
-    fn_807675a0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8076_75A0u32), || fn_807675a0(actor));
     if platform::read_i32(actor + 0x20C) == 5 {
         let tint = platform::read_u32(crate::platform::rel(0x807C_EFA4));
         platform::write_u32(actor + 0xDC, tint);
@@ -436,6 +436,6 @@ pub unsafe fn fn_807678c0(actor: usize) {
 pub unsafe fn fn_80767210() {
     let object = abi_call1!(0x8016_28C0, 0x210) as usize;
     if object != 0 {
-        fn_80767240(object);
+        crate::platform::in_frame(crate::platform::rel(0x8076_7240u32), || fn_80767240(object));
     }
 }

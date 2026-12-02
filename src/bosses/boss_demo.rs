@@ -112,7 +112,7 @@ pub unsafe fn fn_8001d850(this: usize) -> usize {
     if child != 0 {
         return parent;
     }
-    fn_8001d850(child)
+    platform::in_frame(0x8001_D850u32, || fn_8001d850(child))
 }
 
 /// Compares a name against the object's own name after the first `':'`.

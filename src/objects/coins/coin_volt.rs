@@ -30,10 +30,10 @@ use crate::game::enemies::*;
 /// medium - the guard and all three calls are literal; the export prints
 /// [`fn_80a45650`] with no argument, so `this` is passed by inference.
 pub unsafe fn fn_80a45780(this: usize) {
-    let found = fn_80a45650(this);
+    let found = crate::platform::in_frame(crate::platform::rel(0x80A4_5650u32), || fn_80a45650(this));
     if found != 0 {
         fn_80a456b0(this, found);
-        fn_80a456c0(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A4_56C0u32), || fn_80a456c0(this));
         let set_state =
             platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
         call2(set_state, this as u32, EN59_STATE_80353930);
@@ -249,7 +249,7 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
     } else {
         platform::read_u8(above as usize + EN59_DAT_8042BB18) as u32
     };
-    let _ = crate::ui::hud::fn_80027310(this, mode);
+    let _ = crate::platform::in_frame(0x8002_7310, || crate::ui::hud::fn_80027310(this, mode));
 
     platform::write_u32(this + 0x6D0, 0);
     platform::write_u32(this + 0x6D4, crate::platform::rel(EN59_FN_80A3F360) as u32);
@@ -262,14 +262,14 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
     platform::write_u32(this + 0x318, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794)));
     platform::write_u32(this + 0x31C, platform::read_u32(crate::platform::rel(EN59_DAT_80B2C794)));
 
-    let found = fn_80a45650(this);
+    let found = crate::platform::in_frame(crate::platform::rel(0x80A4_5650u32), || fn_80a45650(this));
     let set_state =
         platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
     if found == 0 {
         call2(set_state, this as u32, crate::platform::rel(EN59_STATE_80B70CA8));
     } else {
         fn_80a456b0(this, found);
-        fn_80a456c0(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A4_56C0u32), || fn_80a456c0(this));
         call2(set_state, this as u32, EN59_STATE_80353930);
     }
     1

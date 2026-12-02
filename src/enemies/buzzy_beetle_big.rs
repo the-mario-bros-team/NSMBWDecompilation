@@ -154,6 +154,9 @@ pub unsafe fn fn_80a13950() -> usize {
         call1(FN_800DB450, (base + 0x5BC) as u32);
         call1(FN_800DB450, (base + 0x618) as u32);
         call1(FN_800DB450, (base + 0x674) as u32);
+        // observed: a fourth holder at `+0x6D0` (`addi r3,r31,0x6D0`) before
+        // the `+0x72C` one.
+        call1(FN_800DB450, (base + 0x6D0) as u32);
         call1(FN_800DB450, (base + 0x72C) as u32);
     }
     base
@@ -278,7 +281,7 @@ pub unsafe fn fn_80a13e60(this: usize) {
         FN_800690C0,
         (this + 0x524) as u32,
         0xFFFF_FFFF,
-        DAT_80377C48 as u32,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );

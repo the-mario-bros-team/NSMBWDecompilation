@@ -288,7 +288,7 @@ pub unsafe fn fn_80b260d0(actor: usize) {
                 if (platform::read_u8(actor + 0x72F) & bit) != 0 {
                     player = call1(FN_8005F900, index as u32) as usize;
                     kind = 1;
-                    if player != 0 && call0_ret_u32(FN_80056BD0) != 0 {
+                    if player != 0 && call1(FN_80056BD0, player as u32) != 0 {
                         kind = 2;
                     }
                 }
@@ -363,7 +363,7 @@ pub unsafe fn fn_80b26280(actor: usize) {
         if (platform::read_u8(actor + 0x72D) & bit) != 0 {
             player = call1(FN_8005F900, index as u32) as usize;
             kind = 1;
-            if player != 0 && call0_ret_u32(FN_80056BD0) != 0 {
+            if player != 0 && call1(FN_80056BD0, player as u32) != 0 {
                 kind = 2;
             }
         }
@@ -380,14 +380,14 @@ pub unsafe fn fn_80b26280(actor: usize) {
             let bounce = mode < 2 && (platform::read_u8(actor + 0x736) & bit) != 0;
 
             if bounce {
-                fn_80b25fe0(actor, player, mode as u32, index as u32);
+                crate::platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || fn_80b25fe0(actor, player, mode as u32, index as u32));
                 platform::write_u8(slot + 0x748, 2);
             } else if (platform::read_u8(actor + 0x732) & bit) == 0 {
-                fn_80b26030(actor, player, mode as u32);
+                crate::platform::in_frame(crate::platform::rel(0x80B2_6030u32), || fn_80b26030(actor, player, mode as u32));
                 platform::write_u8(slot + 0x744, kind);
                 platform::write_u8(slot + 0x748, 1);
             } else {
-                fn_80b25f40(actor, player, mode as u32, index as u32);
+                crate::platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || fn_80b25f40(actor, player, mode as u32, index as u32));
                 platform::write_u8(slot + 0x748, 2);
             }
         }
@@ -491,7 +491,7 @@ pub unsafe fn fn_80b264c0(actor: usize) {
         if (platform::read_u8(actor + 0x72D) & bit) != 0 {
             player = call1(FN_8005F900, index as u32);
             kind = 1;
-            if player != 0 && call0_ret_u32(FN_80056BD0) != 0 {
+            if player != 0 && call1(FN_80056BD0, player as u32) != 0 {
                 kind = 2;
             }
         }
@@ -501,7 +501,7 @@ pub unsafe fn fn_80b264c0(actor: usize) {
             && call1(W110_FN_8005E780, player + 0xEA4) != 0
             && platform::read_u8(actor + index + 0x748) != 2
         {
-            fn_80b25fe0(actor, player as usize, kind, index as u32);
+            crate::platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || fn_80b25fe0(actor, player as usize, kind, index as u32));
             platform::write_u8(actor + index + 0x748, 2);
         }
         index += 1;
@@ -887,7 +887,7 @@ pub unsafe fn fn_80b27090(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    fn_80b27090(platform::read_u32(current + 0x30) as usize)
+    crate::platform::in_frame(crate::platform::rel(0x80B2_7090u32), || fn_80b27090(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.

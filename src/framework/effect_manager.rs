@@ -38,7 +38,11 @@ use crate::game::stage::*;
 /// medium - the allocation/count are literal; the two words of `0x800E28A0`
 /// and the `r10` argument are unresolved.
 pub unsafe fn stage_effect_pool_init(heap: usize, r10: u32) {
-    if stage_effect_entry_pool(heap, 1) != 0 {
+    // observed: `li r4,150` .. `li r9,15` before `bl 0x80093320`.
+    if crate::platform::in_frame(0x8009_3320, || {
+        stage_effect_entry_pool(heap, [150, 250, 300, 1500], 1, 15)
+    }) != 0
+    {
         let mut index = 0usize;
         while index < 0x0E {
             let entry = platform::call3(0x802B_9240, 0x20, heap as u32, 4) as usize;
@@ -101,8 +105,9 @@ pub unsafe fn stage_effect_pool_init(heap: usize, r10: u32) {
 ///
 /// # Confidence
 /// high - three field writes and one call.
-pub unsafe fn stage_effect_grid_reset() {
-    platform::call0(0x8016_C5A0);
+pub unsafe fn stage_effect_grid_reset(first: u32, second: u32) {
+    // observed: `r3`/`r4` pass straight through to 0x8016C5A0.
+    platform::call2(0x8016_C5A0, first, second);
     let screen = read_u32(read_u32(W31_G_SCREEN_INFO) as usize) as usize;
     let mut descriptor = crate::platform::GuestLocal::new( [0u8;
  8]);

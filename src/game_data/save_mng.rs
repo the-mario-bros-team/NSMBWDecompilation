@@ -48,7 +48,8 @@ pub unsafe fn save_manager_init(manager: usize, arg: i32) {
     let record = platform::call2(0x800E_0380, manager as u32, 0xFFFF_FFFF);
 
     // 0x800E1860: shared value published in BSS.
-    let shared = call0_ret(0x800C_E110);
+    // observed: the record array is still in r3; 0x800CE110 reads its `+0x68`.
+    let shared = platform::call1(0x800C_E110, record);
     platform::write_u32(G_SAVE_MANAGER_STATE, shared);
 
     let mut i: u32 = 0;

@@ -81,13 +81,13 @@ pub unsafe fn fn_807911f0(object: usize) -> usize {
 /// high - the position copy, the constant and the three calls are literal.
 pub unsafe fn fn_80791330(this: usize) -> u32 {
     // observed: the loader's `this` argument is dropped; it is re-supplied.
-    fn_807914d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8079_14D0u32), || fn_807914d0(this));
     platform::write_u32(this + 0x128, platform::read_u32(this + 0xAC));
     platform::write_u32(this + 0x12C, platform::read_u32(this + 0xB0));
     platform::write_u32(this + 0x130, platform::read_u32(this + 0xB4));
     platform::write_u32(this + 0x134, platform::read_u32(crate::platform::rel(0x807C_FE60)));
-    fn_80791610(this);
-    fn_807916c0(this);
+    crate::platform::in_frame(crate::platform::rel(0x8079_1610u32), || fn_80791610(this));
+    crate::platform::in_frame(crate::platform::rel(0x8079_16C0u32), || fn_807916c0(this));
     1
 }
 
@@ -296,14 +296,14 @@ pub unsafe fn fn_807916c0(this: usize) {
                 (this + 0x1B8) as u32,
             );
             platform::write_u32(this + 0x260, 9);
-            fn_80791c60(this);
+            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || fn_80791c60(this));
         } else if mode == 6 {
             if platform::call1(0x800F_D880, this as u32) == 0 {
                 platform::write_u32(this + 0x260, 0xB);
             } else {
                 platform::write_u32(this + 0x260, 10);
             }
-            fn_80791c60(this);
+            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || fn_80791c60(this));
         } else if mode == 5 || mode == 7 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
@@ -312,7 +312,7 @@ pub unsafe fn fn_807916c0(this: usize) {
                 (this + 0x1B8) as u32,
             );
             platform::write_u32(this + 0x260, 9);
-            fn_80791c60(this);
+            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || fn_80791c60(this));
         } else if (mode == 0 || mode == 8) && platform::call1(0x800F_D880, this as u32) == 0 {
             platform::write_u8(this + 0x268, 1);
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
@@ -321,7 +321,7 @@ pub unsafe fn fn_807916c0(this: usize) {
                 platform::read_f32(this + 0x1E0) - platform::read_f32(crate::platform::rel(0x807C_FE80)),
                 (this + 0x1B8) as u32,
             );
-            fn_80791c60(this);
+            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || fn_80791c60(this));
         }
     }
     if platform::read_i32(this + 0x260) >= 0 {
@@ -393,7 +393,8 @@ pub unsafe fn fn_807918b0(this: usize) {
 pub unsafe fn fn_80791c60(this: usize) {
     if platform::read_u8(this + 0x269) == 0 {
         platform::write_u8(this + 0x269, 1);
-        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        // observed: `addi r3,r1,8`, filled by 0x800FC4F0.
+        let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
         abi_call3!(
             0x800F_C4F0,
             position.as_mut_ptr() as u32,
@@ -401,13 +402,15 @@ pub unsafe fn fn_80791c60(this: usize) {
             crate::platform::rel(0x8081_AF68u32) // observed: "Koopa0"
         );
         // observed: the C copies the three words into a second stack slot
-        // before passing the pointer; the values are identical.
+        // (`addi r6,r1,0x14`) before passing the pointer; 0x800F2A00 keeps
+        // that slot's address in `0x80429D98`.
+        let copy = crate::platform::GuestLocal::at_frame(0x14, [position[0], position[1], position[2]]);
         abi_call5!(
             0x800F_2A00,
             0x29D,
             this,
             platform::read_u32(this + 4),
-            position.as_ptr() as u32,
+            copy.as_ptr() as u32,
             0
         );
     }

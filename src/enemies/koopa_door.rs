@@ -148,7 +148,7 @@ pub unsafe fn fn_80ab02c0(actor: usize) {
 /// medium - the condition is literal, but the two object layers are only
 /// identified from their method offsets.
 pub unsafe fn fn_80ab0310(actor: usize) -> u32 {
-    let owner = platform::read_u32(actor + 0x394) as usize;
+    let owner = actor + 0x394;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;
     let target = call1(getter, owner as u32) as usize;
     let test = platform::read_u32(platform::read_u32(target) as usize + 0x14) as usize;

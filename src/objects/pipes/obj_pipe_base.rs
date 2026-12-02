@@ -48,7 +48,7 @@ pub unsafe fn fn_80045710(angle: f64, model: usize) {
         W92_SCRATCH_INIT_800690C0,
         (model + 0x394) as u32,
         0xFFFF_FFFF,
-        W92_GAME_HEAP_80377C48 as u32,
+        platform::read_u32(W92_GAME_HEAP_80377C48 as usize),
         0,
         0x20,
     );

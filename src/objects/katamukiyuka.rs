@@ -205,9 +205,9 @@ pub unsafe fn fn_806afa50(tag: u32) -> usize {
 /// medium - the two calls and the short-circuit are literal; the `void`
 /// prototype is Ghidra losing the r3 result, as the caller shows.
 pub unsafe fn fn_806afab0(tag: u32) -> usize {
-    let found = fn_806af9f0(tag);
+    let found = crate::platform::in_frame(crate::platform::rel(0x806A_F9F0u32), || fn_806af9f0(tag));
     if found == 0 {
-        fn_806afa50(tag)
+        crate::platform::in_frame(crate::platform::rel(0x806A_FA50u32), || fn_806afa50(tag))
     } else {
         found
     }
@@ -321,7 +321,7 @@ pub unsafe fn fn_806afb10(this: usize) -> usize {
 /// # Confidence
 /// high - the three calls and the state descriptor are literal.
 pub unsafe fn fn_806afb70(this: usize, tag: u32) -> usize {
-    let target = fn_806afab0(tag);
+    let target = crate::platform::in_frame(crate::platform::rel(0x806A_FAB0u32), || fn_806afab0(tag));
     if target != 0 {
         fn_806afaf0(this, target);
         fn_806afb00(this, target);
@@ -357,7 +357,7 @@ pub unsafe fn fn_806afb70(this: usize, tag: u32) -> usize {
 /// `0x80064D10` are `// inferred:` release/advance hooks.
 pub unsafe fn fn_806afd00(this: usize) -> u32 {
     let target = platform::read_u32(this + 0x430);
-    if target == 0 || fn_806afb10(this) != 0 {
+    if target == 0 || crate::platform::in_frame(crate::platform::rel(0x806A_FB10u32), || fn_806afb10(this)) != 0 {
         vmethod0(this + 0x394, 0x10);
         platform::write_u16(this + 0x474, platform::read_u16(this + 0x104));
         vmethod0(this + 0x434, 0xC);

@@ -264,7 +264,7 @@ pub unsafe fn fn_8002f3f0(actor: usize) {
     );
     platform::call2(FN_8016A1A0_F, (actor + 0x544) as u32, 0);
 
-    fn_8002f730(actor);
+    platform::in_frame(0x8002_F730u32, || fn_8002f730(actor));
 }
 
 /// Derives the actor's hit-box window at `+0x6A8..+0x6B4` from the current
@@ -321,7 +321,8 @@ pub unsafe fn fn_8002f540(actor: usize) {
     write_f32(actor + 0x6A8, scale * (read_f32(actor + 0x73C) + x) - x);
     write_f32(
         actor + 0x6AC,
-        scale * (direction + read_f32(actor + 0x740) + y) - y,
+        // observed: `fadds f2,+0x740,y` first, then `direction +`.
+        scale * (direction + (read_f32(actor + 0x740) + y)) - y,
     );
     write_f32(actor + 0x6B0, half_height);
     write_f32(actor + 0x6B4, (scale * (read_f32(actor + 0x740) - y)).abs());
@@ -511,7 +512,7 @@ pub unsafe fn fn_8002f730(actor: usize) {
 /// unprototyped, so the meaning of the three words stays `unknown:`; the
 /// body is byte-identical to `0x80688860` in `crate::game::bases`.
 pub unsafe fn fn_8002f910(a: u32, b: u32, c: u32) {
-    if call0_r(FN_800964A0_F) == 0 {
+    if crate::platform::call4(FN_800964A0_F, a, b, c, 1) == 0 {
         platform::call3(FN_80095C80_F, a, b, c);
     }
 }
@@ -803,7 +804,7 @@ pub unsafe fn fn_80030140(blend: f64, actor: usize, clip: u32, loop_flag: u32) {
 ///
 /// Ghidra: 800301b0 800301b0_FUN_800301b0.c
 pub unsafe fn fn_800301b0(this: usize) {
-    fn_80030140(read_f32(F32_SDA2_7C14_F) as f64, this, S_FREEZE_A as u32, 1);
+    platform::in_frame(0x8003_0140u32, || fn_80030140(read_f32(F32_SDA2_7C14_F) as f64, this, S_FREEZE_A as u32, 1));
     call_f32_u32(FN_801680E0, read_f32(F32_SDA2_7C14_F), p32(this + 0x584));
 
     let limit = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) < 0;
@@ -946,7 +947,7 @@ pub unsafe fn fn_80030310(this: usize, mode: u32) {
 ///
 /// Ghidra: 80030440 80030440_FUN_80030440.c
 pub unsafe fn fn_80030440(this: usize) {
-    fn_80030140(read_f32(F32_SDA2_7C18_F) as f64, this, S_DEAD_A as u32, 1);
+    platform::in_frame(0x8003_0140u32, || fn_80030140(read_f32(F32_SDA2_7C18_F) as f64, this, S_DEAD_A as u32, 1));
 
     let slot_98 = vtable_method(this, 0x60, 0x98);
     platform::call1(slot_98, p32(this));
@@ -969,12 +970,15 @@ pub unsafe fn fn_80030440(this: usize) {
                 controller as u32,
             );
         } else if controller == 0x32 {
-            w206a_call_f64x2_u32x2(
+            // observed: r5 (kind) and r6 (controller) are still set here.
+            w205f_call_f64x2_u32x4(
                 FN_800E23C0_A,
                 read_f32(F32_SDA2_7C14_F) as f64,
                 read_f32(F32_SDA2_7BC8_A) as f64,
                 platform::read_u32(G_SDA_A9D0_A),
                 this as u32,
+                kind as u32,
+                controller as u32,
             );
         }
     }
@@ -1071,12 +1075,12 @@ pub unsafe fn fn_80030540(this: usize) {
 ///
 /// Ghidra: 80030680 80030680_FUN_80030680.c
 pub unsafe fn fn_80030680(this: usize) {
-    fn_80030140(
+    platform::in_frame(0x8003_0140u32, || fn_80030140(
         read_f32(F32_SDA2_7C14_F) as f64,
         this,
         S_DEAD_ICE_A as u32,
         0,
-    );
+    ));
 
     let slot_98 = vtable_method(this, 0x60, 0x98);
     platform::call1(slot_98, p32(this));
@@ -1151,7 +1155,7 @@ pub unsafe fn fn_80030680(this: usize) {
 ///
 /// Ghidra: 80030910 80030910_FUN_80030910.c
 pub unsafe fn fn_80030910(this: usize) {
-    fn_8002f3f0(this);
+    platform::in_frame(0x8002_F3F0u32, || fn_8002f3f0(this));
     fn_8002f540(this);
 }
 
@@ -1246,7 +1250,7 @@ pub unsafe fn fn_80030fe0(this: usize) -> usize {
         if level == 4 {
             // observed: the fifth successful test recurses on the child it
             // just accepted rather than advancing the parent again.
-            return fn_80030fe0(child);
+            return platform::in_frame(0x8003_0FE0u32, || fn_80030fe0(child));
         }
         node = child;
         level += 1;

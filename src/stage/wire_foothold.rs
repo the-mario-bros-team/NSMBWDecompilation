@@ -76,7 +76,7 @@ pub unsafe fn fn_80755520() -> usize {
 /// high - the release, transform and actor-release calls are explicit.
 pub unsafe fn fn_80755690(actor: usize) -> u32 {
     abi_call1!(0x8007_FDA0, actor + 0x3F4);
-    fn_80755740(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8075_5740u32), || fn_80755740(actor));
     abi_call2!(0x8006_4F50, actor, 0);
     1
 }

@@ -222,7 +222,7 @@ pub unsafe fn fn_80606ff0(screen: usize) -> u32 {
         vmethod0(screen + 0x420, 0x10);
         abi_call1!(0x800C_9560, screen + 0xE0);
         abi_call1!(ptr_at(ptr_at(screen + 0xE8) + 0x10), (screen + 0xE0) as u32);
-        fn_80607120(screen);
+        crate::platform::in_frame(crate::platform::rel(0x8060_7120u32), || fn_80607120(screen));
     }
     1
 }
@@ -746,8 +746,8 @@ pub unsafe fn fn_80607740(screen: usize) {
 /// # Confidence
 /// high - the loop, the two helper calls and every store are literal.
 pub unsafe fn fn_80607a50(screen: usize) {
-    fn_806072e0(screen);
-    fn_806074e0(screen);
+    crate::platform::in_frame(crate::platform::rel(0x8060_72E0u32), || fn_806072e0(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8060_74E0u32), || fn_806074e0(screen));
 
     let pane = ptr_at(screen + 0x45C);
     platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
@@ -880,9 +880,9 @@ pub unsafe fn fn_80607c50(screen: usize) {
     let flags = platform::read_u32(record + 0x1C);
 
     if flags & 8 != 0 {
-        fn_80607380(screen);
+        crate::platform::in_frame(crate::platform::rel(0x8060_7380u32), || fn_80607380(screen));
     } else if flags & 4 != 0 {
-        fn_80607430(screen);
+        crate::platform::in_frame(crate::platform::rel(0x8060_7430u32), || fn_80607430(screen));
     } else if abi_call1!(0x800B_53A0, 0) != 0 {
         vmethod1(screen + 0x420, 0x18, crate::platform::rel(0x8082_31B0));
     }
@@ -959,10 +959,10 @@ pub unsafe fn fn_80607db0(screen: usize) {
     if platform::read_u32(screen + 0xB3C) != 0 {
         let transition = platform::read_i32(screen + 0xB3C);
         if transition == 1 {
-            fn_80607590(screen, 1);
+            crate::platform::in_frame(crate::platform::rel(0x8060_7590u32), || fn_80607590(screen, 1));
         }
         if transition == 2 {
-            fn_80607590(screen, 0);
+            crate::platform::in_frame(crate::platform::rel(0x8060_7590u32), || fn_80607590(screen, 0));
         }
         platform::write_u32(screen + 0xB3C, 0);
     }
@@ -1014,7 +1014,7 @@ pub unsafe fn fn_80607e50(screen: usize) {
         platform::write_u8(slot + 0x28A, 1);
     }
 
-    fn_806074e0(screen);
+    crate::platform::in_frame(crate::platform::rel(0x8060_74E0u32), || fn_806074e0(screen));
 
     let cursor = platform::read_i32(screen + 0xB44);
     platform::write_u32(screen + 0xB40, 0);

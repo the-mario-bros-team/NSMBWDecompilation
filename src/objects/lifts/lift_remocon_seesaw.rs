@@ -321,11 +321,11 @@ pub unsafe fn fn_806d1d30(actor: usize) {
         if previous == 0 {
             platform::write_u8(actor + 0x4F4, 1);
             platform::write_u32(actor + 0x538, 1);
-            fn_806d1cd0(actor);
+            crate::platform::in_frame(crate::platform::rel(0x806D_1CD0u32), || fn_806d1cd0(actor));
         } else if count == 0 {
             platform::write_u8(actor + 0x4F4, 3);
             platform::write_u32(actor + 0x538, 2);
-            fn_806d1cd0(actor);
+            crate::platform::in_frame(crate::platform::rel(0x806D_1CD0u32), || fn_806d1cd0(actor));
         }
     }
 
@@ -501,7 +501,7 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
     // observed: the variant flag is latched before the two setup calls.
     let tall = platform::read_u16(this + 8) == 0x1FD;
 
-    fn_806d1b10(this);
+    crate::platform::in_frame(crate::platform::rel(0x806D_1B10u32), || fn_806d1b10(this));
     abi_call1!(0x8004_3CA0, this);
 
     let colour = platform::read_f32(crate::platform::rel(0x807C_B510));
@@ -716,7 +716,7 @@ pub unsafe fn fn_806d1ef0(this: usize, players: u32) {
 
     // Clamped target angle (-0x1A2B..0x1A2C) and its quantum index.
     let target_index = if rider_present {
-        (fn_806d1e70(this) as u16 as i16 as i32) / 1536
+        (crate::platform::in_frame(crate::platform::rel(0x806D_1E70u32), || fn_806d1e70(this)) as u16 as i16 as i32) / 1536
     } else {
         0
     } as i16;
@@ -896,7 +896,7 @@ pub unsafe fn fn_806d2390(this: usize) {
     let rider = platform::read_u8(this + 0x430) as i8;
 
     if presence == 0 {
-        if fn_806d21d0(this, rider) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x806D_21D0u32), || fn_806d21d0(this, rider)) != 0 {
             platform::write_u8(this + 0x430, 0xFF);
         }
     } else {
@@ -904,7 +904,7 @@ pub unsafe fn fn_806d2390(this: usize) {
         // is used as-is; `-1` is guarded by the second half of the condition.
         let slot_bit = platform::read_u8(crate::platform::rel(0x807C_B540usize).wrapping_add(rider as i32 as usize));
         if presence & slot_bit == 0 && rider != -1 {
-            if fn_806d21d0(this, rider) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x806D_21D0u32), || fn_806d21d0(this, rider)) != 0 {
                 platform::write_u8(this + 0x430, 0xFF);
             }
         }
@@ -939,7 +939,7 @@ pub unsafe fn fn_806d2390(this: usize) {
     abi_call1!(crate::platform::rel(0x806D_22B0), this);
 
     if platform::read_u8(platform::read_u32(0x8042_9D48) as usize + 0xBCB) == 0 {
-        fn_806d1ef0(this, presence as u32);
+        crate::platform::in_frame(crate::platform::rel(0x806D_1EF0u32), || fn_806d1ef0(this, presence as u32));
     }
 }
 

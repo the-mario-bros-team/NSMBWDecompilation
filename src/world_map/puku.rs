@@ -289,10 +289,10 @@ pub unsafe fn fn_8079fe20(actor: usize) {
 pub unsafe fn fn_807a06b0(actor: usize, code: i32, flag: i32) {
     if platform::call3(0x800F_8230, actor as u32, code as u32, flag as u32) == 0 && code != -1 {
         if flag != 0 && code == 0x5B {
-            fn_807a0bd0(actor, 0);
+            crate::platform::in_frame(crate::platform::rel(0x807A_0BD0u32), || fn_807a0bd0(actor, 0));
         }
         if code == 0x5B {
-            if fn_807a0d30(actor) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x807A_0D30u32), || fn_807a0d30(actor)) != 0 {
                 vmethod1(actor + 0x60, 0x68, actor as u32);
             }
         } else {

@@ -660,7 +660,7 @@ pub unsafe fn fn_807bcaf0(screen: usize) {
         platform::write_u8(sub + 0x229, 0);
         let pane = platform::read_u32(screen + 0x270) as usize;
         platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-        fn_807bbc30(screen, 0);
+        crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || fn_807bbc30(screen, 0));
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_40F8));
     }
 }
@@ -737,7 +737,7 @@ pub unsafe fn fn_807bce00(screen: usize) {
         (world + 0x184) as u32,
     );
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x662, 1);
-    fn_807bbd20(screen);
+    crate::platform::in_frame(crate::platform::rel(0x807B_BD20u32), || fn_807bbd20(screen));
 }
 
 /// Waits for the world-select fade to finish.
@@ -1001,25 +1001,25 @@ pub unsafe fn fn_807bbe20(screen: usize) {
 
     // 3. pane row spacing; the clamped index is only used for the product.
     let spacing = call_f32_1(crate::platform::rel(0x807B_B870), screen as u32);
-    let mut sel = platform::read_u32(screen + 0x27C);
+    let mut sel = platform::read_u32(screen + 0x27C) as i32;
     if sel > 7 {
         sel = 0;
     }
     fn_807bb9f0(spacing * sel as f32, screen);
-    fn_807bbc30(screen, 1);
+    crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || fn_807bbc30(screen, 1));
     platform::write_u32(screen + 0x298, 0);
 
     // 4. the selected pane object.
     let pane0 = platform::read_u32(screen + 0x268) as usize;
     if platform::read_u8(screen + 0x2B7) == 0 {
         platform::write_u8(pane0 + 0x275, platform::read_u8(screen + 0x2B0));
-        fn_80766f20(pane0);
+        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || fn_80766f20(pane0));
     } else {
         let mode_obj = platform::read_u32(screen + 0x274) as usize;
         platform::write_u8(mode_obj + 0xB8, 0);
         platform::write_u32(pane0 + 0x26C, 4);
         platform::write_u8(pane0 + 0x275, 1);
-        fn_80766f20(pane0);
+        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || fn_80766f20(pane0));
         platform::write_f32(pane0 + 0x2A4, platform::read_f32(crate::platform::rel(0x807D_0A0C)));
     }
 
@@ -1281,7 +1281,7 @@ pub unsafe fn fn_807bc7e0(this: usize) {
             pad_word & 4 != 0
         };
         if confirmed {
-            fn_807bbca0(this);
+            crate::platform::in_frame(crate::platform::rel(0x807B_BCA0u32), || fn_807bbca0(this));
             return;
         }
     }

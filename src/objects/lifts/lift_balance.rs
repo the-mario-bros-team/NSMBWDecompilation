@@ -223,7 +223,7 @@ pub unsafe fn fn_806c76a0(actor: usize) -> u32 {
     let state = platform::read_u8(actor + 0x49A);
     let timer = platform::read_u16(actor + 0x496);
     if state == 0
-        || timer > 0x7F
+        || timer as i16 > 0x7F
         || ((timer as i16 as i32 as u32) >> 2) & 1 == 0
     {
         let matrix = actor + 0x7C;
@@ -470,9 +470,11 @@ pub unsafe fn fn_806c7890(
     flags: *mut u32,
 ) -> u32 {
     let mut count = 0u32;
-    core::ptr::write(adopted, 0);
-    core::ptr::write(total, platform::read_f32(crate::platform::rel(0x807C_B104))); // 0.0
-    core::ptr::write(flags, 0);
+    // observed: `stw`/`stfs` through r4..r6: the three out-parameters are guest
+    // addresses, written through guest memory, not host pointers.
+    platform::write_u32(adopted as usize, 0);
+    platform::write_f32(total as usize, platform::read_f32(crate::platform::rel(0x807C_B104))); // 0.0
+    platform::write_u32(flags as usize, 0);
 
     let mut timer = platform::read_u8(this + 0x49C);
     let bias = platform::read_f32(crate::platform::rel(0x807C_B100)); // -60.0
@@ -485,18 +487,18 @@ pub unsafe fn fn_806c7890(
         if kind == 1 || kind == 2 {
             count += 1;
             let distance = platform::read_f32(node + 0x24) + bias;
-            core::ptr::write(total, core::ptr::read(total) + distance);
+            platform::write_f32(total as usize, platform::read_f32(total as usize) + distance);
 
             let state = platform::read_u32(object + 0x10D4);
             if (platform::read_u8(this + 0x49F) as i8) >= 0 && (state & 2) != 0 {
                 timer = 30;
-                core::ptr::write(flags, core::ptr::read(flags) | 1);
+                platform::write_u32(flags as usize, platform::read_u32(flags as usize) | 1);
             }
             if (state & 0x60) != 0 {
-                core::ptr::write(flags, core::ptr::read(flags) | 2);
+                platform::write_u32(flags as usize, platform::read_u32(flags as usize) | 2);
             }
             if timer == 0 && platform::call2(0x8005_6CF0, object as u32, 0x1C) != 0 {
-                core::ptr::write(adopted, 1);
+                platform::write_u32(adopted as usize, 1);
                 timer = 30;
             }
         } else if kind == 3
@@ -507,7 +509,7 @@ pub unsafe fn fn_806c7890(
                 object + 0x459,
                 (distance < platform::read_f32(crate::platform::rel(0x807C_B104))) as u8,
             );
-            fn_806c7a70(this, object);
+            crate::platform::in_frame(crate::platform::rel(0x806C_7A70u32), || fn_806c7a70(this, object));
         }
 
         node = platform::read_u32(node + 0xC) as usize;

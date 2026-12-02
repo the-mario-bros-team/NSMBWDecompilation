@@ -35,7 +35,7 @@ pub unsafe fn fn_80750f20(actor: usize) {
     if handle != 0 {
         let target = abi_call1!(0x8016_2D00, handle) as usize;
         if target != 0 && platform::read_u8(target + 0x3DC) == 1 {
-            fn_80750db0(actor);
+            crate::platform::in_frame(crate::platform::rel(0x8075_0DB0u32), || fn_80750db0(actor));
         }
     }
 }
@@ -65,7 +65,7 @@ pub unsafe fn fn_80750f20(actor: usize) {
 /// `// observed:` the export drops the `this` argument of `FUN_80750E20`, which
 /// is restored here from the still-live register.
 pub unsafe fn fn_80750ea0(actor: usize) {
-    let partner = fn_80750e20(actor);
+    let partner = crate::platform::in_frame(crate::platform::rel(0x8075_0E20u32), || fn_80750e20(actor));
     if partner != 0 {
         fn_80750e10(actor, partner);
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1D90));

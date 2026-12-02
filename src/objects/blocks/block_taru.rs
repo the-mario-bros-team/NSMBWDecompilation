@@ -225,7 +225,7 @@ pub unsafe fn fn_80655360(actor: usize) {
     }
 
     let mut status = crate::platform::GuestLocal::<u32>::new( 0u32);
-    if fn_80654a50(actor, direction, (status.as_mut_ptr() as *mut u32) as usize) != 0 && *status != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8065_4A50u32), || fn_80654a50(actor, direction, (status.as_mut_ptr() as *mut u32) as usize)) != 0 && *status != 0 {
         let value = platform::read_u32(crate::platform::rel(0x807C_8818) + ((direction ^ 1) as usize) * 4);
         platform::write_u8(actor + 0x348, (direction ^ 1) as u8);
         platform::write_u32(actor + 0x114, platform::read_u32(crate::platform::rel(0x807C_88B0)));
@@ -340,7 +340,7 @@ pub unsafe fn fn_806556b0(actor: usize) {
     // observed: the export drops the `this` argument of 0x8006CDE0.
     platform::call1(0x8006_CDE0, actor as u32);
     abi_call1!(0x8006_CD40, actor);
-    fn_80654b90(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8065_4B90u32), || fn_80654b90(actor));
     abi_call2!(0x8006_EF40, actor + 0x1EC, 0);
 
     let moved = abi_call2!(0x8006_FA40, actor + 0x1EC, 0);

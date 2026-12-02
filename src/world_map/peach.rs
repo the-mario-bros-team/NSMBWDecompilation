@@ -138,7 +138,7 @@ pub unsafe fn fn_807769f0(this: usize) {
         );
     }
     vmethod1(this + 0x1A4, 0x18, (this + 0x1E4) as u32);
-    fn_80776b50(this);
+    crate::platform::in_frame(crate::platform::rel(0x8077_6B50u32), || fn_80776b50(this));
     abi_call1!(0x800F_2A30, this + 0x1A4);
     abi_call1!(0x8006_90E0, this + 0x184);
 }

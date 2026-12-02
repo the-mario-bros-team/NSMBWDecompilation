@@ -342,7 +342,7 @@ pub unsafe fn fn_806aab90(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((platform::read_u8(0x8042_C1A1) as i8 as i32) as u16) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).set_draw_enabled(true);
 
-    fn_806a9f50(this);
+    platform::in_frame(crate::platform::rel(0x806A_9F50u32), || fn_806a9f50(this));
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_A514));
     let one = platform::read_f32(crate::platform::rel(0x807C_A52C));
@@ -535,7 +535,7 @@ pub unsafe fn fn_806aa040(this: usize) {
 pub unsafe fn fn_806a96d0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x860) as usize;
     if actor != 0 {
-        fn_806a9740(actor);
+        platform::in_frame(crate::platform::rel(0x806A_9740u32), || fn_806a9740(actor));
     }
     actor
 }
@@ -722,7 +722,7 @@ pub unsafe fn fn_806ab480(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    fn_806ab480(object)
+    platform::in_frame(crate::platform::rel(0x806A_B480u32), || fn_806ab480(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

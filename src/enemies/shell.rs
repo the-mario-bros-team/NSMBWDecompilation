@@ -614,7 +614,7 @@ pub unsafe fn fn_80039880(this: usize, other: usize) -> u32 {
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing();
-    let widened = read_f32(TABLE_SIDE_8042C1B0_D + side as usize * 4);
+    let widened = (platform::read_u8(0x8042_C1A0 + side as usize) as i8 as f32);
     let mut probe = crate::platform::GuestLocal::new( [
         read_f32(other + 0xAC) + read_f32(F32_SDA2_7A84_E) * widened,
         read_f32(other + 0xB0),
@@ -642,7 +642,7 @@ pub unsafe fn fn_80039880(this: usize, other: usize) -> u32 {
     );
 
     // observed: this triple is assembled but no visible callee consumes it.
-    let flank_sign = read_f32(TABLE_SIDE_8042C1B0_D + (side ^ 1) as usize * 4);
+    let flank_sign = (platform::read_u8(0x8042_C1A0 + (side ^ 1) as usize) as i8 as f32);
     let mut unused_flank = crate::platform::GuestLocal::new( [
         base[0] + read_f32(F32_SDA2_7AC8_E) * flank_sign,
         base[1] - read_f32(F32_SDA2_7AC8_E),
@@ -650,17 +650,20 @@ pub unsafe fn fn_80039880(this: usize, other: usize) -> u32 {
     ]);
     let _ = unused_flank.as_mut_ptr();
 
-    if platform::call3(
-        FN_800709C0_E,
+    // observed: f1/f2 carry the flank point's x and y to 0x800709C0.
+    let probe = crate::platform::guest_fn!(FN_800709C0_E, fn(u32, u32, u32, f32, f32) -> u32);
+    if probe(
         crate::game::layouts::DActor::at(this as usize).layer() as u32,
         3,
         0x819,
+        unused_flank[0],
+        unused_flank[1],
     ) == 0
     {
         return 0;
     }
 
-    let own_sign = read_f32(TABLE_SIDE_8042C1B0_D + side as usize * 4);
+    let own_sign = (platform::read_u8(0x8042_C1A0 + side as usize) as i8 as f32);
     let start = crate::platform::GuestLocal::new( *base);
     let mut end = crate::platform::GuestLocal::new( [
         base[0] + read_f32(F32_SDA2_7AC8_E) * own_sign,
@@ -682,7 +685,8 @@ pub unsafe fn fn_80039880(this: usize, other: usize) -> u32 {
     }
 
     let delta = (*out - start[0]).abs();
-    let limit = if platform::read_u8(other + 0x1080) < 2 {
+    // observed: `lbz` / `extsb` / `cmpwi 2`: a signed byte.
+    let limit = if (platform::read_u8(other + 0x1080) as i8) < 2 {
         read_f32(F32_SDA2_7A7C_E)
     } else {
         read_f32(F32_SDA2_7A80_E)
@@ -848,7 +852,7 @@ pub unsafe fn fn_80039e50(this: usize) -> u32 {
     let test_slot = vtable_method(owner, 0, 0x14);
     let named = platform::call2(test_slot, p32(owner), p32(DAT_80353A64));
 
-    if named != 0 && fn_80039ef0(this) {
+    if named != 0 && platform::in_frame(0x8003_9EF0u32, || fn_80039ef0(this)) {
         platform::call2(
             FN_80064D10_E,
             p32(this),
@@ -2107,7 +2111,7 @@ pub unsafe fn fn_8003c7f0(this: usize) -> usize {
         }
         node = child;
     }
-    fn_8003c7f0(platform::read_u32(node + 0x30) as usize)
+    platform::in_frame(0x8003_C7F0u32, || fn_8003c7f0(platform::read_u32(node + 0x30) as usize))
 }
 
 // ---------------------------------------------------------------------------

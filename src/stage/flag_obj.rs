@@ -509,7 +509,7 @@ pub unsafe fn fn_8067e640(this: usize) {
         abi_call3!(
             0x8008_E890,
             entry,
-            platform::read_u8(this + 0x3ED) as i8 as i32,
+            platform::read_u8(this + 0x3ED) as i32,
             heights.as_mut_ptr()
         );
         for slot in 0..4u32 {
@@ -859,7 +859,7 @@ pub unsafe fn fn_8067f350(actor: usize, free: i32) -> usize {
 pub unsafe fn fn_8067ecc0(this: usize) {
     let variant = platform::read_u8(this + 0x349);
     if platform::read_u32(0x8042_9CA0) == 1 {
-        let player = fn_8067dc50();
+        let player = crate::platform::in_frame(crate::platform::rel(0x8067_DC50u32), || fn_8067dc50());
         if variant != platform::read_u8(player + 0x349) {
             abi_call2!(0x8006_4D10, this, 0);
         }

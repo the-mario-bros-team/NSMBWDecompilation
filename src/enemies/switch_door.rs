@@ -79,8 +79,8 @@ pub unsafe fn fn_80b0a4b0(this: usize) {
     let mut commit = true;
     if platform::read_u8(W97_DAT_80429D19) != 0 {
         // unknown: the role of the word at 0x80429D18; it is only tested here.
-        let mask = platform::read_u32(W97_DAT_80429D18);
-        let high_half = platform::read_u32(EN82_DAT_8042A078 + 4);
+        let mask = platform::read_u16(W97_DAT_80429D18) as u32;
+        let high_half = platform::read_u32(platform::read_u32(EN82_DAT_8042A078) as usize + 4);
         if (high_half & mask) == 0 {
             platform::write_u32(this + 0x5DC, 0);
             commit = false;

@@ -99,7 +99,7 @@ pub unsafe fn fn_80af15b0(owner: usize) {
 /// # Confidence
 /// high - both mask tests, the two stores and the state record are literal.
 pub unsafe fn fn_80af18b0(actor: usize) {
-    if fn_80af1200(actor) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80AF_1200u32), || fn_80af1200(actor)) == 0 {
         let mask_table = platform::read_u32(DAT_8042A078) as usize;
         if (platform::read_u32(mask_table + 4) & platform::read_u32(actor + 0x35C)) == 0
             && (platform::read_u32(mask_table) & platform::read_u32(actor + 0x358)) == 0
@@ -170,9 +170,17 @@ pub unsafe fn fn_80af19b0(actor: usize) {
                 if (platform::read_u32(mask_table + 4) & platform::read_u32(actor + 0x35C)) != 0
                     || (platform::read_u32(mask_table) & platform::read_u32(actor + 0x358)) != 0
                 {
-                    let slot = call1(W73_FN_800E4470, mask_table as u32);
+                    // observed: r4 = mask[0], r5 = mask[0] & +0x358, r6 = mask[1] & +0x35C.
+                    let slot = call4(
+                        W73_FN_800E4470,
+                        mask_table as u32,
+                        platform::read_u32(mask_table),
+                        platform::read_u32(mask_table) & platform::read_u32(actor + 0x358),
+                        platform::read_u32(mask_table + 4) & platform::read_u32(actor + 0x35C),
+                    );
                     if slot != 0xFF {
-                        let mask = call2_ret_u64(W73_FN_802DD1EC, 0, 1);
+                        // observed: `1 << (slot & 0xFF)` through the 64-bit shift helper (r5 = count).
+                        let mask = crate::platform::guest_fn!(W73_FN_802DD1EC, fn(u32, u32, u32) -> u64)(0, 1, slot & 0xFF);
                         let low = mask as u32;
                         let high = (mask >> 32) as u32;
                         platform::write_u32(
@@ -263,9 +271,11 @@ pub unsafe fn fn_80af16a0(this: usize) {
         }
 
         let scene = platform::read_u32(0x8042_9E00) as usize;
-        let mut record = crate::platform::GuestLocal::new( [0f32; 6]);
+        // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
+        let mut record = crate::platform::GuestLocal::at_frame(8, [0f32; 6]);
         record[0] = read_f32(player + 0xAC);
-        record[1] = (read_f32(scene + 0x3C) as f64 + lift as f64) as f32;
+        // observed: `fadds f3,f30,f3` - a single-precision add.
+        record[1] = lift + read_f32(scene + 0x3C);
         record[2] = zero;
         record[3] = read_f32(player + 0xAC);
         record[4] = read_f32(player + 0xB0);
@@ -566,7 +576,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
         };
         // r3 = the object the lookup above returned
         call1(W73_FN_80058170, found);
-        fn_80af15b0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80AF_15B0u32), || fn_80af15b0(actor));
     } else {
         if platform::read_u8(crate::platform::rel(0x80B7_79DC)) == 0 {
             for (index, id) in [0x23Cu32, 0x23D, 0x23E, 0x23F, 0x240, 0x241, 0x242]

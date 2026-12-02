@@ -165,7 +165,7 @@ pub unsafe fn fn_800148b0(list: usize) {
 pub unsafe fn fn_80014910(this: usize, release: i32) -> usize {
     if this != 0 {
         if platform::read_u32(this) != 0 {
-            fn_800148b0(this);
+            crate::platform::in_frame(0x8001_48B0, || fn_800148b0(this));
         }
         if release > 0 {
             let _ = call1(FN_802B9280, this as u32);

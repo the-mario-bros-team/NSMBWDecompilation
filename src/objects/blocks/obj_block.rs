@@ -99,9 +99,9 @@ pub unsafe fn fn_80ad4850(this: usize) {
 /// high - the `== 4` select, both call targets and the shared tail are literal.
 pub unsafe fn fn_80ad48c0(this: usize) {
     if platform::read_u32(this + 0x84C) == 4 {
-        fn_80ad4000(this);
+        crate::platform::in_frame(crate::platform::rel(0x80AD_4000u32), || fn_80ad4000(this));
     } else {
-        fn_80ad3d50(this);
+        crate::platform::in_frame(crate::platform::rel(0x80AD_3D50u32), || fn_80ad3d50(this));
     }
     call1(W133_FN_80021780, this as u32);
 }

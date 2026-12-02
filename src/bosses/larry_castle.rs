@@ -581,7 +581,7 @@ pub unsafe fn fn_80c06980(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c06980(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C0_6980u32), || fn_80c06980(platform::read_u32(current + 0x30) as usize))
     }
 }
 

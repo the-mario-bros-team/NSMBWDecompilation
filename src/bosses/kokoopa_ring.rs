@@ -33,7 +33,7 @@ use crate::game::bases::*;
 /// high - the gate and both calls are explicit.
 pub unsafe fn fn_806b7a60(actor: usize) {
     // observed: the C drops the `this` argument of 0x806B79E0; it stays in r3.
-    fn_806b79e0(actor);
+    platform::in_frame(crate::platform::rel(0x806B_79E0u32), || fn_806b79e0(actor));
     if platform::read_u32(actor + 0x530) != 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_C5C0));
     }
@@ -256,7 +256,9 @@ pub unsafe fn fn_806b7cd0(this: usize) {
     // observed: `rlwinm r0,r0,13,0,18` is `slwi r0,r0,13`, so only the low three
     // bits of `+0x1048` survive in the halfword that `sth`/`extsh` handle.
     let half = (crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1048() << 13) as u16;
-    let radians = (half as i16) as f32 * platform::read_f32(crate::platform::rel(0x807C_AB68));
+    // observed: `sth` to r1+0xA, then `psq_l f1,0(r5),1,qr3`; GQR3 is
+    // 0x00050005 (u16), so the halfword converts unsigned.
+    let radians = half as f32 * platform::read_f32(crate::platform::rel(0x807C_AB68));
     // inferred: 0x80237C40 is the cosine helper and 0x80237BD0 the sine helper
     // (they feed the x/z pair here and the z/x pair in fn_807669b0).
     let cosine = f32_of_f32(0x8023_7C40, radians);
@@ -331,7 +333,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
         0,
     );
     crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1040((hit == 1) as u8);
-    fn_806b7340(this);
+    platform::in_frame(crate::platform::rel(0x806B_7340u32), || fn_806b7340(this));
 
     // Block X - the two ring effects. Each is a `+0xA0` virtual of a distinct
     // NW4R handle (`+0x1274` and `+0x1388`) receiving `f1 = +0xE0`,
@@ -384,7 +386,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
         || abi_call2!(0x8006_EF40, this + 0x1EC, 0) != 0
         || abi_call1!(0x8006_DB30, this + 0x1EC) != 0
     {
-        fn_806b7690(this);
+        platform::in_frame(crate::platform::rel(0x806B_7690u32), || fn_806b7690(this));
     }
 
     // Block Z.
@@ -594,7 +596,7 @@ pub unsafe fn fn_806b8380(this: usize) {
 
     if crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() == 0 && probe == 1 {
         crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1040(1);
-        fn_806b7b70(this, *height);
+        platform::in_frame(crate::platform::rel(0x806B_7B70u32), || fn_806b7b70(this, *height));
     } else if crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1040() != 0 && probe == 0 {
         crate::game::layouts::DaKokoopaRing::at(this as usize).set_unk_1040(0);
         let surface = call_f32x2_u32x2(
@@ -605,7 +607,7 @@ pub unsafe fn fn_806b8380(this: usize) {
             (height.as_mut_ptr() as *mut f32) as u32,
         );
         if surface == 1 {
-            fn_806b7b70(this, *height);
+            platform::in_frame(crate::platform::rel(0x806B_7B70u32), || fn_806b7b70(this, *height));
         }
     }
 
@@ -631,7 +633,7 @@ pub unsafe fn fn_806b8380(this: usize) {
     if crate::game::layouts::DBaseActor::at(this as usize).pos().x() < platform::read_f32(crate::platform::rel(0x807C_AB78))
         || (fn_806b7860(this) == 0 && (crate::game::layouts::DaKokoopaRing::at(this as usize).unk_1044() as i32) > 999)
     {
-        fn_806b7690(this);
+        platform::in_frame(crate::platform::rel(0x806B_7690u32), || fn_806b7690(this));
     }
 }
 
@@ -840,7 +842,7 @@ pub unsafe fn fn_806b6f10(actor: usize) -> u32 {
         actor + 0x53C,
         platform::read_u32(crate::platform::rel(0x807C_ABAC) + variant as usize * 4),
     );
-    fn_806b7170(actor);
+    platform::in_frame(crate::platform::rel(0x806B_7170u32), || fn_806b7170(actor));
 
     let shared_scale = platform::read_u32(crate::platform::rel(0x807C_AB84));
     let speed_a = platform::read_u32(crate::platform::rel(0x807C_AB4C));

@@ -152,7 +152,7 @@ pub unsafe fn fn_80729490(actor: usize) {
 /// high - the shared-change guard, the decrement and the dispatch are literal.
 pub unsafe fn fn_807295c0(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let changed = fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize);
+    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed == 0 {
         let next = (platform::read_u8(actor + 0x5F1) as i8).wrapping_sub(1);
         platform::write_u8(actor + 0x5F1, next as u8);
@@ -193,7 +193,7 @@ pub unsafe fn fn_807295c0(actor: usize) {
 /// per-player byte array are inferred.
 pub unsafe fn fn_80729650(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let changed = fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize);
+    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed != 0 || *player >= 4 {
         return;
     }
@@ -295,7 +295,7 @@ pub unsafe fn fn_80729770(actor: usize) {
 /// player-hint call and of `+0x5F2` are inferred.
 pub unsafe fn fn_80729820(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let changed = fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize);
+    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed != 0 {
         return;
     }
@@ -326,7 +326,7 @@ pub unsafe fn fn_80729820(actor: usize) {
     }
     platform::write_f32(actor + 0x5E8, height);
 
-    abi_call1!(0x800C_1510, actor + 0x4F4);
+    crate::platform::guest_fn!(0x800C_1510usize, fn(u32, f32) -> u32)((actor + 0x4F4) as u32, height);
     abi_call1!(0x800C_1230, actor + 0x4F4);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x800C_12B0, scratch.as_mut_ptr() as u32, actor + 0x4F4);
@@ -638,14 +638,14 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
                 let bit = 1u32 << (player as u32);
                 if mask & bit == 0 {
                     let owner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x2A78));
-                    return fn_80728fe0(owner as usize, mask | bit);
+                    return crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(owner as usize, mask | bit));
                 }
             }
         }
     } else {
         let mut link = platform::read_u32(children + 0xC) as usize;
         while link != 0 {
-            mask = fn_80728fe0(platform::read_u32(link + 4) as usize, mask);
+            mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(platform::read_u32(link + 4) as usize, mask));
             link = platform::read_u32(link + 0x6C) as usize;
         }
     }
@@ -680,7 +680,7 @@ pub unsafe fn fn_807290d0(actor: usize) -> u32 {
     let mut mask = 0u32;
     let mut link = platform::read_u32(actor + 0x4A4) as usize;
     while link != 0 {
-        mask = fn_80728fe0(platform::read_u32(link + 4) as usize, mask);
+        mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(platform::read_u32(link + 4) as usize, mask));
         link = platform::read_u32(link + 0xC) as usize;
     }
     mask

@@ -83,8 +83,8 @@ pub unsafe fn fn_806b2010(actor: usize) {
             }
         }
     } else {
-        fn_806b1b10(actor);
-        fn_806b1eb0(actor);
+        platform::in_frame(crate::platform::rel(0x806B_1B10u32), || fn_806b1b10(actor));
+        platform::in_frame(crate::platform::rel(0x806B_1EB0u32), || fn_806b1eb0(actor));
     }
 }
 
@@ -163,8 +163,8 @@ pub unsafe fn fn_806b2230(actor: usize) {
             }
         }
     } else if (platform::read_u32(actor + 0x274) & 0x40_0000) == 0 {
-        fn_806b1b10(actor);
-        fn_806b1eb0(actor);
+        platform::in_frame(crate::platform::rel(0x806B_1B10u32), || fn_806b1b10(actor));
+        platform::in_frame(crate::platform::rel(0x806B_1EB0u32), || fn_806b1eb0(actor));
     }
 }
 
@@ -475,7 +475,7 @@ pub unsafe fn fn_806b1970(actor: usize) {
     abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
     abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
     abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
-    fn_806b1a60(actor);
+    platform::in_frame(crate::platform::rel(0x806B_1A60u32), || fn_806b1a60(actor));
 }
 
 /// Snapshots the current model transform into the effect position at `+0x470`.
@@ -587,8 +587,8 @@ pub unsafe fn fn_806b1b10(actor: usize) {
             sample.as_ptr() as u32,
             0
         );
-        fn_806b1be0(actor);
-        fn_806b1c90(actor);
+        platform::in_frame(crate::platform::rel(0x806B_1BE0u32), || fn_806b1be0(actor));
+        platform::in_frame(crate::platform::rel(0x806B_1C90u32), || fn_806b1c90(actor));
         abi_call1!(0x8016_2510, actor);
     }
 }
@@ -779,7 +779,7 @@ pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
             let respond = platform::read_u32(vtable + 0x3F4) as usize;
             abi_call3!(respond, other, owner, 0);
         } else {
-            fn_806b1b10(owner as usize);
+            platform::in_frame(crate::platform::rel(0x806B_1B10u32), || fn_806b1b10(owner as usize));
         }
     } else if state != 3 {
         let kind = platform::read_u8(collision + 0x2D);

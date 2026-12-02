@@ -106,10 +106,11 @@ pub unsafe fn fn_8065f910(this: usize) {
                         if platform::read_f32(p + 0xAC) == *x {
                             // observed: the facing bit follows the sign of the
                             // rail offset, not of the final position.
-                            if (0.0f32 <= offset)
-                                != (platform::read_u8(p + 0x348) != 0)
-                            {
-                                abi_call1!(0x8005_1F30, p);
+                            // observed: the facing (`li r4,0`/`li r4,1`) is
+                            // left in r4, which 0x80051F30 stores at `+0x348`.
+                            let facing = if offset < 0.0f32 { 0u32 } else { 1u32 };
+                            if facing != platform::read_u8(p + 0x348) as u32 {
+                                abi_call2!(0x8005_1F30, p, facing);
                             }
                         } else {
                             let scale = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x807E_7314)));
@@ -628,7 +629,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
     // observed: entry `lbz 0x3F4(r28)` + `neg`/`or`/`rlwinm` at 0x8065DD94
     let flag = platform::read_u8(crate::platform::rel(0x807E_72B4)) != 0;
 
-    fn_8065c100(this);
+    platform::in_frame(crate::platform::rel(0x8065_C100u32), || fn_8065c100(this));
 
     let height = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     // unknown: 0x800E7E30(moving) returns one scalar of the moving anchor
@@ -931,8 +932,8 @@ pub unsafe fn fn_8065f090(this: usize) {
         abi_call2!(slot, actor, id);
     }
 
-    fn_8065c100(this);
-    fn_8065c260(this);
+    platform::in_frame(crate::platform::rel(0x8065_C100u32), || fn_8065c100(this));
+    platform::in_frame(crate::platform::rel(0x8065_C260u32), || fn_8065c260(this));
 
     let mut index = 0u32;
     while index < 4 {
@@ -1122,10 +1123,10 @@ pub unsafe fn fn_8065f090(this: usize) {
 /// case set (state `1` and `6`..`9` are absent, `0x11` falls through to the
 /// epilogue); every threshold (`0`, `90`, `475`, `660`, `30`, `200`) and float
 /// (`6208.0`, `-144.0`, `224.0`, `1.8225`, `24.0`, `-24/24/-48/48`, `0.5`,
-/// `-0.5`, `425`) was read from the REL. Two `rlwinm`/`xnor`/`subf.` parity
-/// tricks inside state `2` are inverted relative to the export and are emitted
-/// from the raw words: the player count's `-0.5` bias is taken on the *odd*
-/// count, and the zig-zag offset is `k+1` for even `k` and `-k` for odd `k`.
+/// `-0.5`, `425`) was read from the REL. Two `rlwinm`/`xor`/`subf.` parity
+/// tricks inside state `2` (signed `% 2`; the decoder once misprinted `xor` as
+/// `xnor`): the player count's `-0.5` bias is taken on an *even* count, and the
+/// zig-zag offset is `-k` for even `k` and `k+1` for odd `k`.
 /// Ghidra also drops the float argument on the three `+0x9C2C`..`+0x9C48`
 /// [`fn_8065c210`] calls and the `r4` flag on `0x80051F30`; both are restored
 /// from the register state. The accessor contracts stay `// unknown:`.
@@ -1228,7 +1229,7 @@ pub unsafe fn fn_80661070(this: usize) {
                 platform::write_u32(platform::read_u32(0x8042_9F10) as usize + 0x15C, 2);
             }
 
-            fn_8065c100(this);
+            platform::in_frame(crate::platform::rel(0x8065_C100u32), || fn_8065c100(this));
 
             let actor = abi_call2!(0x8016_2D50, 0x101, 0) as usize;
             let half_a = f32_of_obj(0x800E_7E20, moving) * 0.5;
@@ -1295,9 +1296,10 @@ pub unsafe fn fn_80661070(this: usize) {
             let count = active_players();
             // observed: `DAT_807e73b8 = 0`
             if platform::read_i32(this + 0x3D0) >= 0 {
-                // observed: parity trick at 0x80661540; the `-0.5` bias
-                // (`0x807C8B38`) is taken on an odd count, `0.0` on an even one.
-                let bias = if count & 1 != 0 { -0.5f32 } else { 0.0f32 };
+                // observed: parity trick at 0x80661540 (`xor`/`subf.` is the
+                // signed `count % 2`, `bne` = odd): the `-0.5` bias
+                // (`0x807C8B38`) is taken on an even count, `0.0` on an odd one.
+                let bias = if count & 1 == 0 { -0.5f32 } else { 0.0f32 };
                 let target = abi_call2!(0x8016_2D50, 0x103, 0) as usize;
                 let target_height = platform::read_f32(target + 0xAC);
 
@@ -1307,11 +1309,12 @@ pub unsafe fn fn_80661070(this: usize) {
                 while slot < 4 {
                     if platform::read_u8(0x8042_9CA8) & (1 << (slot & 0xFF)) != 0 {
                         let actor = platform::call1(0x8005_F900, slot) as usize;
-                        // observed: zig-zag, `k+1` for even `k`, `-k` for odd.
+                        // observed: zig-zag (`xor`/`subf.` at 0x806615B8, `bne` =
+                        // odd): `-k` for even `k` (`neg`), `k+1` for odd.
                         let step = if active & 1 == 0 {
-                            (active + 1) as f32
-                        } else {
                             -(active as f32)
+                        } else {
+                            (active + 1) as f32
                         };
                         let offset =
                             24.0 * (0.5 * step + bias); // observed: 0x807E73C4, 0x807C8AEC
@@ -1680,8 +1683,8 @@ pub unsafe fn fn_8065bf50(element: usize) -> usize {
 /// `from` and `to` must point to readable `f32` values.
 ///
 /// # Confidence
-/// medium - the two bounds and the lerp are literal; the arithmetic runs in
-/// `f64` exactly as the C's `(double)` casts, and the role of the two bound
+/// medium - the two bounds and the lerp are literal; the lerp is single
+/// precision (`fsubs`/`fmuls`/`fadds`), and the role of the two bound
 /// constants is `// inferred:` as `0`/`1`.
 pub unsafe fn fn_8065c210(t: f32, from: usize, to: usize) -> f32 {
     let low = platform::read_f32(from);
@@ -1694,8 +1697,8 @@ pub unsafe fn fn_8065c210(t: f32, from: usize, to: usize) -> f32 {
     if t > platform::read_f32(crate::platform::rel(0x807C_8AF4)) as f64 {
         return high;
     }
-    // observed: the C subtracts in single precision then widens for the product.
-    (low as f64 + (t * ((high - low) as f64))) as f32
+    // observed: `fsubs`, `fmuls`, `fadds`: each step rounds to single.
+    low + t as f32 * (high - low)
 }
 
 /// Submits one three-float record through the object embedded at `+0x99E4`.
@@ -2218,14 +2221,14 @@ pub unsafe fn fn_8065c9a0(
         out as u32,
         0,
     ) as i32;
-    let copied = fn_8065da00(
+    let copied = platform::in_frame(crate::platform::rel(0x8065_DA00u32), || fn_8065da00(
         x,
         y,
         radius,
         owner,
         max_out - taken,
         out + taken as usize * 0xC,
-    );
+    ));
     let total = taken + copied;
 
     let manager = platform::read_u32(0x8042_A008);
@@ -2368,7 +2371,7 @@ pub unsafe fn fn_806627f0(node: usize) -> usize {
         }
         current = child;
     }
-    fn_806627f0(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x8066_27F0u32), || fn_806627f0(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Writes the manager's cached `+0x9C54` words and `+0x9C74` floats back into
@@ -2972,23 +2975,25 @@ pub unsafe fn fn_8065cb20(
             if platform::read_u16(cell + 0x1CE4) != 0
                 && platform::read_u16(cell + 0x35E4) < 0x296
             {
-                abi_call4!(
+                abi_call5!(
                     0x8007_7860,
                     lookup,
                     platform::read_u16(coord + 0x3E4) as u32,
                     platform::read_u16(coord + 0x3E6) as u32,
-                    0
+                    0,
+                    platform::read_u16(cell + 0x35E4) as u32
                 );
             }
             if platform::read_u16(cell + 0x2964) != 0
                 && platform::read_u16(cell + 0x4264) < 0x296
             {
-                abi_call4!(
+                abi_call5!(
                     0x8007_7860,
                     lookup,
                     platform::read_u16(coord + 0x3E4) as u32,
                     platform::read_u16(coord + 0x3E6) as u32,
-                    1
+                    1,
+                    platform::read_u16(cell + 0x4264) as u32
                 );
             }
 

@@ -471,7 +471,7 @@ pub unsafe fn fn_8071ba20(this: usize) -> u32 {
     let low = id & 0xF;
 
     platform::write_f32(this + 0xB4, platform::read_f32(crate::platform::rel(0x807C_CF78))); // 420.0
-    fn_8071b8e0(this, (low * 8) as f32);
+    crate::platform::in_frame(crate::platform::rel(0x8071_B8E0u32), || fn_8071b8e0(this, (low * 8) as f32));
     fn_8071b990(this);
 
     platform::write_f32(this + 0xD0, ((low + 2) * 8) as f32);

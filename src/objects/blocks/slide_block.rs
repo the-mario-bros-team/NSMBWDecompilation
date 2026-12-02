@@ -91,7 +91,7 @@ pub unsafe fn fn_80738f00(actor: usize) {
 /// [`fn_80738690`] call without an operand, so the receiver is `// observed:`
 /// from the fact that `actor` stays live in a callee-saved register.
 pub unsafe fn fn_80738ff0(actor: usize) {
-    fn_80738690(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8073_8690u32), || fn_80738690(actor));
 
     let half_y = 0.5f32 * platform::read_f32(actor + 0x468);
     let half_x = 0.5f32 * platform::read_f32(actor + 0x464);
@@ -130,7 +130,7 @@ pub unsafe fn fn_80739080(actor: usize) {
     let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as u32);
     abi_call2!(0x8012_E510, character, actor);
     crate::game::layouts::DActor::at(actor as usize).set_unk_12c(crate::game::layouts::DActor::at(actor as usize).unk_12c() & 0xFFFF_FFFC);
-    fn_80738580(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || fn_80738580(actor));
 }
 
 /// Resets the actor to its "mounted" pose and forces the three masks.

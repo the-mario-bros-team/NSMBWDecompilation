@@ -192,7 +192,7 @@ pub unsafe fn fn_8065b590() -> u32 {
 /// high - the call order and the constant return are literal.
 pub unsafe fn fn_8065b7d0(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
-    fn_8065b820(actor);
+    platform::in_frame(crate::platform::rel(0x8065_B820u32), || fn_8065b820(actor));
     1
 }
 

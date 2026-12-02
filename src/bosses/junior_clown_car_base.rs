@@ -158,9 +158,10 @@ pub unsafe fn fn_800a3100(this: usize) {
         (this + 0x584) as u32,
     );
     let _ = call1_f64_ptr(FN_801680E0_A223, zero as f64, (this + 0x584) as u32);
-    // "face"
+    // "face"; observed: this first lookup is `bl 0x8023A200` (the `+0x618` one
+    // below is 0x8023A120).
     let face = platform::call2(
-        FN_8023A120_A223,
+        0x8023_A200,
         (this + 0x540) as u32,
         S_FACE_A223 as u32,
     );
@@ -490,7 +491,7 @@ pub unsafe fn fn_800a7250(node: usize) -> usize {
     let child = read_u32(parent + 0x30) as usize;
     let vtable = read_u32(child) as usize;
     if platform::call1(read_u32(vtable + 0x0C) as usize, child as u32) == 0 {
-        return fn_800a7250(child);
+        return platform::in_frame(0x800A_7250u32, || fn_800a7250(child));
     }
     parent
 }
@@ -626,7 +627,7 @@ pub unsafe fn fn_800a2f40(this: usize, free_self: i32) -> usize {
         }
         platform::call4(0x802D_CA98, (this + 0x9C0) as u32, 0x8004_6410, 0x114, 2);
         platform::call4(0x802D_CA98, (this + 0x798) as u32, 0x8004_6410, 0x114, 2);
-        fn_8007f810(this + 0x654, -1);
+        platform::in_frame(0x8007_F810u32, || fn_8007f810(this + 0x654, -1));
         if this + 0x61C != 0 {
             platform::call2(0x8016_8D80, (this + 0x61C) as u32, 0);
         }
@@ -637,7 +638,7 @@ pub unsafe fn fn_800a2f40(this: usize, free_self: i32) -> usize {
         }
         platform::call2(0x8016_9D20, (this + 0x544) as u32, 0xFFFF_FFFF);
         platform::call2(0x8006_9060, (this + 0x524) as u32, 0xFFFF_FFFF);
-        fn_80095130(this, 0);
+        platform::in_frame(0x8009_5130u32, || fn_80095130(this, 0));
         if free_self > 0 {
             platform::call1(0x8016_2920, this as u32);
         }
@@ -1059,10 +1060,12 @@ pub unsafe fn fn_800a4990(this: usize) {
     let scale = scale_of(this as u32) as f32;
     let mut scales = crate::platform::GuestLocal::new( [scale; 3]);
 
-    let mut meta = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed: an s16 triple at r1+8 (`sth 0,8`, `sth 0,0xA`, `lha 0x104` /
+    // `sth 0xC`).
+    let mut meta = crate::platform::GuestLocal::new( [0u16; 3]);
     meta[0] = 0;
     meta[1] = 0;
-    meta[2] = read_u32(this + 0x104) & 0xFFFF;
+    meta[2] = platform::read_u16(this + 0x104);
 
     let refresh = crate::platform::guest_fn!(W223C_SPIN_REFRESH, fn(u32));
     refresh(this as u32);
@@ -1241,9 +1244,10 @@ pub unsafe fn fn_800a65e0(this: usize) {
 ///
 /// # Confidence
 /// high - both calls, their arguments and the `52`-byte block are literal.
-pub unsafe fn fn_800a4270(out: u32) {
+pub unsafe fn fn_800a4270(out: u32, this: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u32; 13]);
-    platform::call2(0x800A_42B0, block.as_mut_ptr() as u32, out);
+    // observed: `addi r3,r1,8` with `r4` (this) passed straight through.
+    platform::call2(0x800A_42B0, block.as_mut_ptr() as u32, this);
     platform::call2(0x8016_F130, block.as_mut_ptr() as u32, out);
 }
 

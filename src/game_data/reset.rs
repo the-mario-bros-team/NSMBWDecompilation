@@ -287,7 +287,7 @@ pub unsafe fn fn_80108260(this: usize) {
     if platform::read_u32(this + 0x28) != 0 {
         return;
     }
-    if fn_80108180(this) == 0 {
+    if crate::platform::in_frame(0x8010_8180, || fn_80108180(this)) == 0 {
         return;
     }
     if platform::read_u8(this + 0x3C) != 0 {
@@ -589,10 +589,10 @@ pub unsafe fn fn_80108470(this: usize) {
     let arg = platform::read_u32(SDA_53E8_OBJECT);
     if platform::call1(FUN_80107860, arg) == 0 {
         if platform::read_u8(this + 0x2C) != 0 {
-            fn_801086b0(this);
+            crate::platform::in_frame(0x8010_86B0, || fn_801086b0(this));
         }
     } else {
-        fn_80108670(this, 2);
+        crate::platform::in_frame(0x8010_8670, || fn_80108670(this, 2));
     }
 }
 
@@ -667,7 +667,7 @@ pub unsafe fn fn_80108660(this: usize, value: u32) {
 pub unsafe fn fn_80108670(this: usize, mode: u32) {
     platform::write_u32(this + 0x14, mode);
     fn_80108660(this, 5);
-    fn_80108d00(this);
+    crate::platform::in_frame(0x8010_8D00, || fn_80108d00(this));
 }
 
 /// Arms the controller: sets `+0x2E` and state `1`, then refreshes.
@@ -694,7 +694,7 @@ pub unsafe fn fn_80108670(this: usize, mode: u32) {
 pub unsafe fn fn_801086b0(this: usize) {
     platform::write_u8(this + 0x2E, 1);
     fn_80108660(this, 1);
-    fn_80108d00(this);
+    crate::platform::in_frame(0x8010_8D00, || fn_80108d00(this));
 }
 
 /// Resets the controller to state `5` through the empty hook.
@@ -885,7 +885,7 @@ pub unsafe fn fn_80107f20(this: usize, owner: u32) -> usize {
     platform::write_u8(this + 0x3C, 0);
     platform::write_u8(this + 0x3D, 0);
     platform::write_u8(this + 0x3E, 0);
-    fn_80107fc0(this);
+    crate::platform::in_frame(0x8010_7FC0, || fn_80107fc0(this));
     this
 }
 
@@ -1005,7 +1005,7 @@ pub unsafe fn fn_801084e0(this: usize) {
             DATA_802F4A38 as u32,
         );
     }
-    fn_80108d80(this);
+    crate::platform::in_frame(0x8010_8D80, || fn_80108d80(this));
     let _ = interface_call2::<u32>(
         DATA_802F4A80,
         this as u32,

@@ -42,7 +42,7 @@ pub unsafe fn fn_80667f60(actor: usize) {
     if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_8D14))
         && crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < platform::read_f32(actor + 0x3D4)
     {
-        let kind = fn_80667d00(actor);
+        let kind = platform::in_frame(crate::platform::rel(0x8066_7D00u32), || fn_80667d00(actor));
         if kind != 0 {
             // observed: the C calls the 0x80667DD0 thunk with the contact
             // result as a second argument.

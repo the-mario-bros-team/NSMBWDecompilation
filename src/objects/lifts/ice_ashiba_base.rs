@@ -43,7 +43,7 @@ pub unsafe fn fn_80042480(sub: usize, actor: usize) {
     if platform::read_u8(actor + 0x38C) != 1 {
         return;
     }
-    fn_80056980(actor, read_f32(sub + 0xC4));
+    crate::platform::in_frame(0x8005_6980, || fn_80056980(actor, read_f32(sub + 0xC4)));
     // `fcmpo; ble`: anything not greater (NaN included) raises event 9.
     if !(read_f32(sub + 0xC8) > read_f32(W92_REACHED_BOUND_8042B780)) {
         fn_80056370(actor, sub, 9);

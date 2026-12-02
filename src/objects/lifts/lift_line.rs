@@ -95,8 +95,9 @@ pub unsafe fn fn_806cc8b0(actor: usize) {
 /// explicit.
 pub unsafe fn fn_806cc990(actor: usize) {
     if platform::read_u32(actor + 0x674) != 0 {
-        let input_a = platform::read_u32(0x8042_A078 + 4);
-        let input_b = platform::read_u32(0x8042_A078);
+        let masks = platform::read_u32(0x8042_A078) as usize;
+        let input_a = platform::read_u32(masks + 4);
+        let input_b = platform::read_u32(masks);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
             && (input_b & platform::read_u32(actor + 0x358)) == 0
         {
@@ -104,7 +105,7 @@ pub unsafe fn fn_806cc990(actor: usize) {
             return;
         }
     }
-    if fn_806cc480(actor) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x806C_C480u32), || fn_806cc480(actor)) != 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D390));
     }
     vmethod0(actor + 0x508, 0x0C);

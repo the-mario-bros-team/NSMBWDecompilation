@@ -313,7 +313,7 @@ pub unsafe fn fn_8003d9d0(this: usize) -> usize {
         }
         node = child;
     }
-    fn_8003d9d0(platform::read_u32(node + 0x30) as usize)
+    platform::in_frame(0x8003_D9D0u32, || fn_8003d9d0(platform::read_u32(node + 0x30) as usize))
 }
 
 /// Compares the `':'`-tail of a name with the `':'`-tail of the object's own

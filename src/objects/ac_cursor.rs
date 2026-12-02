@@ -95,7 +95,7 @@ pub unsafe fn fn_8010f600(object: usize) -> u32 {
         platform::write_u8(W103_SDA_5394, 0xFF);
     }
     if previous != platform::read_u8(W103_SDA_5394) as i8 {
-        platform::call1(W103_FUN_80006870, (object + 0x144) as u32);
+        platform::call2(W103_FUN_80006870, (object + 0x144) as u32, platform::read_u8(W103_SDA_5394) as u32);
         platform::call2(
             W103_FUN_80006870,
             (object + 0x1DC) as u32,

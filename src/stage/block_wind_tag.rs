@@ -134,7 +134,7 @@ pub unsafe fn fn_806566f0(actor: usize) {
 /// are literal; the two tags are `// unknown:` beyond being interface
 /// descriptors.
 pub unsafe fn fn_80656570(this: usize) {
-    if !fn_80656500(this) {
+    if !crate::platform::in_frame(crate::platform::rel(0x8065_6500u32), || fn_80656500(this)) {
         return;
     }
 
@@ -181,7 +181,7 @@ pub unsafe fn fn_80656570(this: usize) {
 /// `[0x80429DD0] + 0x8FEA8` (same base as `fn_806488e0`), `0x807C8910` is
 /// `0.0`, and the `8`/`0x20` arms are the two `li` at `0x8065668C`/`0x80656680`.
 pub unsafe fn fn_80656610(this: usize) {
-    if fn_80656080(this) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8065_6080u32), || fn_80656080(this)) == 0 {
         return;
     }
     let timer = crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e0();
@@ -200,7 +200,7 @@ pub unsafe fn fn_80656610(this: usize) {
         } else {
             8
         });
-    fn_80656310(this, 1);
+    crate::platform::in_frame(crate::platform::rel(0x8065_6310u32), || fn_80656310(this, 1));
 }
 
 
@@ -332,7 +332,9 @@ pub unsafe fn fn_806561b0(actor: usize, sample: u32) -> i32 {
 /// written by `0x8008E890` is not visible in this REL (only `+4` and `+0xC` are
 /// read), so the buffer stays a raw word array.
 pub unsafe fn fn_80656310(this: usize, kind: u32) {
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 6]); // unknown: 0x8008E890 sample layout
+    // observed: `addi r5,r1,8`, filled by 0x8008E890; the vector at `r1 + 0x18`
+    // is built in its tail once the sample has been read.
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]); // unknown: 0x8008E890 sample layout
     let mut fallback = false;
     let sel = platform::read_u32(this + 0x3D8) & 0xFF;
     if sel == 0 {
@@ -366,7 +368,7 @@ pub unsafe fn fn_80656310(this: usize, kind: u32) {
         value = v - 16.0 * resolved as f32;
     }
     let cue = call_u32x2_f32(crate::platform::rel(0x8065_6210), this as u32, kind);
-    let vector = crate::platform::GuestLocal::new( [cue, value, 0.0]);
+    let vector = crate::platform::GuestLocal::at_frame(0x18, [cue, value, 0.0]);
     let player = platform::read_u8(this + 0x38F) as u32;
     if platform::read_u32(this + 0x3DC) == 0 {
         abi_call5!(
@@ -433,7 +435,7 @@ pub unsafe fn fn_80656260(this: usize) -> f32 {
 
     // observed: `fctiwz` - round toward zero into the 32-bit GPR.
     let sample = sample as i32;
-    let count = fn_806561b0(this, sample as u32);
+    let count = crate::platform::in_frame(crate::platform::rel(0x8065_61B0u32), || fn_806561b0(this, sample as u32));
 
     // observed: 0x43300000 ladder over the returned integer.
     let converted = f64::from_bits(0x4330_0000_0000_0000 | (count as u32 as u64 ^ 0x8000_0000))
@@ -465,7 +467,7 @@ pub unsafe fn fn_80656260(this: usize) -> f32 {
 /// high - the mask shift, the four inclusive window comparisons and the
 /// `0x3B0` record stride are literal.
 pub unsafe fn fn_80656080(this: usize) -> u32 {
-    let mask = platform::read_u8(this + 0x3D4);
+    let mask = platform::read_u32(this + 0x3D4) as u8;
     if mask == 0 {
         return 0;
     }
@@ -576,7 +578,7 @@ pub unsafe fn fn_806564a0(this: usize, flag: u32) {
     // global, so the payload is the frame's own slot.
     let mut payload = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
     payload[0] = fn_80656210(this, flag);
-    payload[1] = fn_80656260(this);
+    payload[1] = crate::platform::in_frame(crate::platform::rel(0x8065_6260u32), || fn_80656260(this));
     payload[2] = platform::read_f32(crate::platform::rel(0x807C_8914));
 
     let variant = abi_call1!(0x800B_2EE0, 2);

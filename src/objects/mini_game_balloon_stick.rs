@@ -143,14 +143,14 @@ pub unsafe fn fn_806f7a40(actor: usize) {
     ]);
     let variant = (platform::read_u32(actor + 4) & 1) as usize;
     platform::write_u32(actor + 0x58C, platform::read_u32(crate::platform::rel(0x807C_C294) + variant * 0x20));
-    // observed: the four integer arguments are r3..r6; the f1 argument that
-    // 0x806EC420 also supplies is not set at this call site.
-    abi_call4!(
-        0x800C_10F0,
-        actor + 0x628,
+    // observed: the four integer arguments are r3..r6; f1 is the `+0x58C`
+    // value just stored (`lfs f1` / `stfs f1,0x58C`).
+    crate::platform::guest_fn!(0x800C_10F0usize, fn(u32, u32, u32, u32, f32) -> u32)(
+        (actor + 0x628) as u32,
         position.as_mut_ptr() as u32,
         0,
-        1
+        1,
+        platform::read_f32(actor + 0x58C),
     );
     abi_call1!(0x800C_1580, actor + 0x628);
 }
@@ -964,5 +964,5 @@ pub unsafe fn fn_806f8870(this: usize) -> usize {
         }
         current = child;
     }
-    fn_806f8870(platform::read_u32(current + 0x30) as usize)
+    crate::platform::in_frame(crate::platform::rel(0x806F_8870u32), || fn_806f8870(platform::read_u32(current + 0x30) as usize))
 }

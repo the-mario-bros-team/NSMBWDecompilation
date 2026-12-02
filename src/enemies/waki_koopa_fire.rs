@@ -138,7 +138,7 @@ pub unsafe fn fn_8074b390(object: usize) -> usize {
         node = child;
     }
 
-    fn_8074b390(ptr_at(node + 0x30))
+    platform::in_frame(crate::platform::rel(0x8074_B390u32), || fn_8074b390(ptr_at(node + 0x30)))
 }
 
 /// Compares a class name after the last colon of both strings.

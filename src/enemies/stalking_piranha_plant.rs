@@ -129,7 +129,7 @@ pub unsafe fn fn_80b1b230(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN81_DAT_80B324B4))));
     }
 
-    if fn_80b1a760(this) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80B1_A760u32), || fn_80b1a760(this)) == 0 {
         let state = crate::game::layouts::DActor::at(this as usize).action_state();
         if state == 1 {
             let next = (crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5dc() as i32) - 1;
@@ -869,7 +869,7 @@ pub unsafe fn fn_80b1a340() -> usize {
 pub unsafe fn fn_80b1a420(this: usize) -> u32 {
     // inferred: the export prints `FUN_80b1a580()` with no argument, but r3
     // still holds `this`; the rest of the module is translated that way.
-    fn_80b1a580(this);
+    platform::in_frame(crate::platform::rel(0x80B1_A580u32), || fn_80b1a580(this));
 
     let zero = platform::read_u32(crate::platform::rel(EN81_DAT_80B32498));
     platform::write_u32(this + 0xDC, zero);
@@ -881,8 +881,10 @@ pub unsafe fn fn_80b1a420(this: usize) -> u32 {
     if variant == 0 {
         write_f32(this + 0x5BC, base);
     } else {
-        let factor = (variant as f64 + 1.0) - read_f32(crate::platform::rel(EN81_DAT_80B324A8)) as f64;
-        write_f32(this + 0x5BC, base * factor as f32);
+        // observed: `addi r3,r3,1` then the `0x4330` idiom against the double
+        // 2^52 at 0x80B324A8 (`lfd`) / `fsubs`: the unsigned `variant + 1` as f32.
+        let factor = (variant + 1) as f32;
+        write_f32(this + 0x5BC, base * factor);
     }
 
     let flags = platform::read_u32(this + 4);
@@ -1181,7 +1183,7 @@ pub unsafe fn fn_80b1a860(this: usize) {
     call2(EN81_FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
     call2(EN81_FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
     call2(EN81_FN_8016A1A0, (this + 0x544) as u32, 0);
-    fn_80b1a9a0(this);
+    platform::in_frame(crate::platform::rel(0x80B1_A9A0u32), || fn_80b1a9a0(this));
 }
 
 /// Reads the `check` node of the model and stores its height above the actor
@@ -1333,7 +1335,7 @@ pub unsafe fn fn_80b1aa20(this: usize, _source: u32, contact: usize) -> u32 {
 /// # Confidence
 /// high - the single guard and the forwarded arguments are literal.
 pub unsafe fn fn_80b1acd0(a: u32, b: u32, c: u32) {
-    if call0_ret_u32(EN81_FN_800964A0) == 0 {
+    if crate::platform::call4(EN81_FN_800964A0, a, b, c, 1) == 0 {
         call3(EN81_FN_80095C80, a, b, c);
     }
 }
@@ -1485,7 +1487,7 @@ pub unsafe fn fn_80b1b0e0(this: usize) -> u32 {
 /// high - the probe, the two compares, the bit clear and the three argument
 /// registers are literal.
 pub unsafe fn fn_80b1ad30(this: usize, a1: u32, a2: u32) {
-    platform::write_u32(this + 0x5E4, fn_80b1ae40(this));
+    platform::write_u32(this + 0x5E4, platform::in_frame(crate::platform::rel(0x80B1_AE40u32), || fn_80b1ae40(this)));
     platform::write_u32(
         this + 0x4FC,
         platform::read_u32(this + 0x4FC) | 0x0001_0000,

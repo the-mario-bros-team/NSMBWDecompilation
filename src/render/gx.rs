@@ -238,7 +238,7 @@ pub unsafe fn fn_8000eeb0(
         a.as_mut_ptr() as u32,
         b.as_mut_ptr() as u32,
     );
-    fn_8000ebf0(flip, uv);
+    platform::in_frame(0x8000_EBF0, || fn_8000ebf0(flip, uv));
     platform::call0(FN_8000EDD0);
 }
 
@@ -296,6 +296,6 @@ pub unsafe fn fn_8000ef20(
     );
     call6(FN_801C47D0, 0, 0, 0, 0x1E, 0, 0x7D);
     call3(FN_801C9A80, param_2, 0x1E, 0);
-    fn_8000ebf0(flip, 1);
+    platform::in_frame(0x8000_EBF0, || fn_8000ebf0(flip, 1));
     platform::call0(FN_8000EDD0);
 }

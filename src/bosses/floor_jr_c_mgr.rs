@@ -394,13 +394,13 @@ pub unsafe fn fn_80686550(this: usize) {
                     let weight = platform::read_u8(0x8042_C1A0 + weight_index) as i8 as f32;
                     if 0.0 <= weight * (anchor - platform::read_f32(element + 4)) {
                         let delta = weight * (platform::read_f32(element) - anchor);
-                        // observed: the callee returns a float in f1; the
-                        // wrapper hands back its bit pattern.
-                        let gain = f32::from_bits(call_f32_u32(
+                        // observed: the callee returns a float in f1
+                        // (`fadds f25,f25,f1`), not in r3.
+                        let gain = call_f32_ret_u32(
                             0x800E_85A0,
                             delta,
                             (this + 0x458) as u32,
-                        ));
+                        );
                         height += gain;
                         if (close - band) < delta && delta < (close + band) {
                             let hit = platform::read_u8(element + 0x0C);

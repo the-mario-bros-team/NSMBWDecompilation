@@ -33,7 +33,7 @@ use crate::game::worldmap::*;
 /// the same actor that the first call receives.
 pub unsafe fn fn_80125cc0(object: usize) -> u32 {
     if call0_u32(FUN_800CD250) != 0 {
-        let _ = fn_80125f10(object);
+        let _ = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
         if platform::call1(FUN_80057CD0, object as u32) != 0 {
             return 1;
         }
@@ -242,7 +242,7 @@ pub unsafe fn fn_80125450(object: usize) {
     let mode = platform::read_u8(input + 0x20);
     let pad = call0_u32(W91_FUN_800CD240) as u8;
     if pad != 1 && (pad != 0 || mode != 0) {
-        let target = fn_80125f10(object) as usize;
+        let target = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object)) as usize;
         if target != 0 {
             platform::write_u32(object + 0x394, platform::read_u32(target + 0xAC));
             platform::write_u32(object + 0x398, platform::read_u32(target + 0xB0));
@@ -293,13 +293,13 @@ pub unsafe fn fn_80125450(object: usize) {
             }
             platform::call1(W91_FUN_80125670, object as u32);
             if read_f32(W91_R2_599C_EPS) < read_f32(object + 0x3AC).abs() {
-                fn_80125a30(object);
+                crate::platform::in_frame(0x8012_5A30, || fn_80125a30(object));
             }
             platform::call1(W91_FUN_80125830, object as u32);
             if read_f32(W91_R2_599C_EPS) < read_f32(object + 0x3B4).abs()
                 || read_f32(W91_R2_599C_EPS) < read_f32(object + 0x3B8).abs()
             {
-                fn_80125a90(object);
+                crate::platform::in_frame(0x8012_5A90, || fn_80125a90(object));
             }
         }
     }
@@ -366,7 +366,7 @@ pub unsafe fn fn_80125a90(object: usize) {
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = platform::read_u8(input + 0x20);
     let pad = call0_u32(W91_FUN_800CD240) as u8;
-    let _ = fn_80125f10(object);
+    let _ = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
     if pad == 0 {
         match mode {
             0x20 => call_f64_f64_u32(
@@ -438,13 +438,13 @@ pub unsafe fn fn_80125b80(object: usize) -> u32 {
     if count != 0 {
         let mut probe = crate::platform::GuestLocal::new( [0f32; 4]);
         for index in 0..3u32 {
-            fn_80125d90(object, index, probe.as_mut_ptr() as usize);
+            crate::platform::in_frame(0x8012_5D90, || fn_80125d90(object, index, probe.as_mut_ptr() as usize));
             if index < 2 {
-                if fn_80125ff0(
+                if crate::platform::in_frame(0x8012_5FF0, || fn_80125ff0(
                     object,
                     point.as_ptr() as u32,
                     probe.as_ptr() as u32,
-                ) != 0
+                )) != 0
                 {
                     found = true;
                 }
@@ -459,7 +459,7 @@ pub unsafe fn fn_80125b80(object: usize) -> u32 {
             }
         }
     }
-    let player = fn_80125f10(object);
+    let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
     let pad = platform::call1(FUN_80057CD0, object as u32);
     let active = platform::call1(FUN_800CD2C0, 0);
     if active != 0 {
@@ -973,7 +973,8 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
     let world = platform::read_u32(W103_SDA_58B0);
     let x = read_f32(point);
     let y = read_f32(point + 4);
-    let x_cell = (x as u32) & 0xFFFF;
+    // `fctiwz` + `lwz`: a signed 32-bit conversion, then the low half.
+    let x_cell = (x as i32 as u32) & 0xFFFF;
     let y_cell = (-(y as i32)) as u32 & 0xFFFF;
     let first = platform::call4(W108_FUN_80077650, world, x_cell, y_cell, 2);
     let kind = platform::call4(W108_FUN_80077700, world, x_cell, y_cell, 2);
@@ -1144,7 +1145,7 @@ pub unsafe fn fn_80126310(actor: usize, pose: usize, out_x: usize, out_z: usize)
 /// the parameter is recovered from that pass-through and from the sibling
 /// [`fn_80125cc0`], which calls the same callee with its own `object`.
 pub unsafe fn fn_80125d20(object: usize) -> u32 {
-    let player = fn_80125f10(object);
+    let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
     let mode = call0_u32(W91_FUN_800CD240) as u8;
     if mode == 1
         || (mode == 0
@@ -1191,7 +1192,7 @@ pub unsafe fn fn_80125d20(object: usize) -> u32 {
 /// its own incoming `r3`; `0x80125670` calls it with an explicit actor, which
 /// confirms the parameter.
 pub unsafe fn fn_80125fa0(object: usize) -> u32 {
-    let player = fn_80125f10(object) as usize;
+    let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object)) as usize;
     if player == 0 {
         return 0;
     }

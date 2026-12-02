@@ -476,6 +476,6 @@ pub unsafe fn fn_80a24ad0(this: usize) {
     }
 
     write_f32(this + 0xB0, bob + (rise + read_f32(this + 0x61C)));
-    fn_80a24580(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || fn_80a24580(this));
     platform::write_u32(this + 0x718, platform::read_u32(manager as usize + 0x2C));
 }

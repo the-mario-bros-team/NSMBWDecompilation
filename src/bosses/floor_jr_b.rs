@@ -531,7 +531,7 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
     if platform::read_u16(actor + 8) != 0x130 {
         return;
     }
-    if fn_806573b0(actor) == 0 {
+    if platform::in_frame(crate::platform::rel(0x8065_73B0u32), || fn_806573b0(actor)) == 0 {
         return;
     }
     platform::write_u8(actor + 0x5F8, 1);
@@ -540,7 +540,7 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
     let mut count = 0u32;
     for lane in 0..2usize {
         // observed: `FUN_806843B0(actor, mover, lane) == 0` is the hit test.
-        if !fn_806843b0(actor, mover, lane as i32) {
+        if !platform::in_frame(crate::platform::rel(0x8068_43B0u32), || fn_806843b0(actor, mover, lane as i32)) {
             let candidate = platform::read_u32(mover + lane * 4 + 0x69C) as usize;
             let delta = platform::read_f32(mover + 0xB0) - platform::read_f32(candidate + 0xB0);
             if 0.0 <= delta && delta <= platform::read_f32(crate::platform::rel(0x807C_9820)) {
@@ -593,7 +593,7 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
 pub unsafe fn fn_806842d0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x8A8) as usize;
     if object != 0 {
-        fn_80683750(object);
+        platform::in_frame(crate::platform::rel(0x8068_3750u32), || fn_80683750(object));
         platform::write_u32(object + 0x60, crate::platform::rel(0x807E_D83C));
     }
     object

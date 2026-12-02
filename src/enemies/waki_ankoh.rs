@@ -36,8 +36,8 @@ use crate::game::bases::*;
 /// literal; Ghidra prints [`fn_80746510`] without arguments, and the receiver
 /// is restored from that function's own export.
 pub unsafe fn fn_80747260(actor: usize) {
-    let camera_y = platform::read_f32(0x8042_9E00 + 0x38);
-    let reference = platform::read_f32(0x8042_9DD0 + 0x8FEA8);
+    let camera_y = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38);
+    let reference = platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEA8);
     if platform::read_f32(crate::platform::rel(0x807C_E47C)) <= camera_y - reference && fn_80746510(actor) {
         abi_call1!(crate::platform::rel(0x8074_6640), actor);
         let interface = platform::read_u32(actor + 0x394) as usize;
@@ -89,8 +89,9 @@ pub unsafe fn fn_80747310(actor: usize) {
         abi_call2!(signal, actor + 0x394, crate::platform::rel(0x8083_1660u32));
         return;
     }
-    let camera_y = platform::read_f32(0x8042_9E00 + 0x38);
-    let camera_scale = platform::read_f32(0x8042_9E00 + 0x40);
+    let camera = platform::read_u32(0x8042_9E00) as usize;
+    let camera_y = platform::read_f32(camera + 0x38);
+    let camera_scale = platform::read_f32(camera + 0x40);
     if platform::read_f32(target + 0xAC) < camera_y + camera_scale {
         abi_call2!(signal, actor + 0x394, crate::platform::rel(0x8083_1660u32));
     }

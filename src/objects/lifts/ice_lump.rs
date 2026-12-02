@@ -457,7 +457,9 @@ pub unsafe fn fn_80693f00(param_1: usize, kind: u32) -> u32 {
     }
 
     // the three floats of the owner position; only x/y are read afterwards.
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    // observed: `r1 + 8`, filled by 0x8006CED0; 0x80064610 keeps its address
+    // in `0x80429D98`.
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
     abi_call2!(
         0x8006_CED0,
         position.as_mut_ptr() as u32,

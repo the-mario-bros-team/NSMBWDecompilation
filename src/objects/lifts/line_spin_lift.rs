@@ -71,13 +71,13 @@ pub unsafe fn fn_806eb600(actor: usize) {
     let mut slot = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut mask = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut held = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let result = fn_806eae50(
+    let result = crate::platform::in_frame(crate::platform::rel(0x806E_AE50u32), || fn_806eae50(
         actor,
         slot.as_mut_ptr() as u32,
         (mask.as_mut_ptr() as *mut u32) as u32,
         (held.as_mut_ptr() as *mut u32) as u32,
-    );
-    fn_806eb060(actor, *mask, *held);
+    ));
+    crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || fn_806eb060(actor, *mask, *held));
     if result == 2 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E688));
     }
@@ -120,13 +120,13 @@ pub unsafe fn fn_806eb6b0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
     let mut out = crate::platform::GuestLocal::new( [0f32; 2]);
 
-    let result = fn_806eae50(
+    let result = crate::platform::in_frame(crate::platform::rel(0x806E_AE50u32), || fn_806eae50(
         actor,
         slot.as_mut_ptr() as u32,
         (mask.as_mut_ptr() as *mut u32) as u32,
         (held.as_mut_ptr() as *mut u32) as u32,
-    );
-    fn_806eb060(actor, *mask, *held);
+    ));
+    crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || fn_806eb060(actor, *mask, *held));
 
     if result == 2 {
         let speed = platform::read_f32(actor + 0x6F4);
@@ -276,6 +276,8 @@ pub unsafe fn fn_806eabf0(state: usize, pad: usize) {
 /// # Arguments
 /// * `state` - four-byte latch word.
 /// * `pad` - pad handle passed to `0x800B3750`.
+/// * `frames` - the incoming `r5`, which reaches `0x800B3750` untouched (its
+///   third argument, forwarded on to `0x80157220`).
 ///
 /// # Returns
 /// Nothing.
@@ -289,9 +291,9 @@ pub unsafe fn fn_806eabf0(state: usize, pad: usize) {
 ///
 /// # Confidence
 /// high - the guard, the call and the store are literal.
-pub unsafe fn fn_806eac40(state: usize, pad: usize) {
+pub unsafe fn fn_806eac40(state: usize, pad: usize, frames: u32) {
     if platform::read_u8(state + 2) != 0 {
-        abi_call2!(0x800B_3750, pad, 0x10);
+        abi_call3!(0x800B_3750, pad, 0x10, frames);
         platform::write_u8(state + 2, 0);
     }
 }
@@ -351,8 +353,8 @@ pub unsafe fn fn_806eac90(state: usize) {
 ///
 /// # Confidence
 /// high - the counter guard, both edges and the two refresh stores are
-/// explicit; `observed:` the C passes a third word `0x3C` to `0x806EAC40`
-/// that the callee does not read.
+/// explicit; `observed:` `li r5,60` before the `0x806EAC40` call, which
+/// hands it on to `0x800B3750`.
 pub unsafe fn fn_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
     if platform::read_u8(state + 3) < 2 {
         let mut proceed = true;
@@ -365,10 +367,10 @@ pub unsafe fn fn_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
         if proceed {
             if pressed == 0 {
                 if platform::read_u8(state) != 0 {
-                    fn_806eac40(state, pad);
+                    crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || fn_806eac40(state, pad, 60));
                 }
             } else if platform::read_u8(state) == 0 {
-                fn_806eabf0(state, pad);
+                crate::platform::in_frame(crate::platform::rel(0x806E_ABF0u32), || fn_806eabf0(state, pad));
             }
             platform::write_u8(state, (pressed != 0) as u8);
             platform::write_u8(state + 1, (held != 0) as u8);
@@ -611,7 +613,7 @@ pub unsafe fn fn_806eb060(actor: usize, pressed: u32, held: u32) {
     let mut state = actor + 0x5F4;
     let mut index = 0usize;
     while index < 4 {
-        fn_806eacb0(state, index, pressed & 1, held & 1);
+        crate::platform::in_frame(crate::platform::rel(0x806E_ACB0u32), || fn_806eacb0(state, index, pressed & 1, held & 1));
         index += 1;
         pressed >>= 1;
         held >>= 1;
@@ -639,13 +641,13 @@ pub unsafe fn fn_806eb060(actor: usize, pressed: u32, held: u32) {
 /// `actor` must be writable.
 ///
 /// # Confidence
-/// high - the four-step loop is explicit; `observed:` the C passes a third
-/// word `0x3C` that the callee ignores.
+/// high - the four-step loop is explicit; `observed:` `li r5,60` is passed as
+/// the third word, which `0x806EAC40` hands on to `0x800B3750`.
 pub unsafe fn fn_806eb0e0(actor: usize) {
     let mut state = actor + 0x5F4;
     let mut index = 0usize;
     while index < 4 {
-        fn_806eac40(state, index);
+        crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || fn_806eac40(state, index, 60));
         index += 1;
         state += 4;
     }

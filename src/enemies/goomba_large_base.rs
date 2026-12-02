@@ -66,7 +66,7 @@ pub unsafe fn fn_80033310(this: usize) {
         FN_800690C0,
         p32(this + 0x524),
         0xFFFF_FFFF,
-        DAT_80377C48,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -739,8 +739,8 @@ pub unsafe fn fn_80034060(this: usize, record: usize) {
 ///   `136` is a prologue-artefact value).
 /// - observed: Ghidra's `ldexpf`/GQR jungle at `0x800341A8` is the
 ///   `extsh` + `psq_l ... ,1,3` integer-to-float conversion: the stacked
-///   `s16` is `extsh(old + 0x2000) - 0x2000`, which truncates to the *old*
-///   angle, so the sine argument is `old_angle / 256`.
+///   halfword is `extsh(old + 0x2000) - 0x4000` (`addi r0,r3,-0x4000`),
+///   widened unsigned, so the sine argument is `(u16)(old - 0x2000) / 256`.
 ///
 /// # Arguments
 /// - `this`: actor carrying the record.
@@ -776,7 +776,10 @@ pub unsafe fn fn_80034140(this: usize) {
         let angle = crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_76c() as i16;
         crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_76c(angle.wrapping_add(0x2000) as u16);
 
-        let wave = call_f32_f32_a(FN_80237BD0_A, read_f32(F32_SDA2_7B6C_E) * angle as f32);
+        // `extsh r3,r0; addi r0,r3,-0x4000; sth; psq_l ..,1,3`: the new angle
+        // minus a quarter turn, widened unsigned.
+        let turn = angle.wrapping_add(0x2000).wrapping_sub(0x4000) as u16;
+        let wave = call_f32_f32_a(FN_80237BD0_A, read_f32(F32_SDA2_7B6C_E) * turn as f32);
 
         let mut weight = read_f32(F32_SDA2_7B64_E);
         if (crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_768() as i32) < 2 {
@@ -797,7 +800,7 @@ pub unsafe fn fn_80034140(this: usize) {
                     platform::read_u32(DAT_80304DF8_E + 0x04),
                     platform::read_u32(DAT_80304DF8_E + 0x08),
                 ]);
-                fn_80034060(this, record.as_mut_ptr() as usize);
+                platform::in_frame(0x8003_4060u32, || fn_80034060(this, record.as_mut_ptr() as usize));
             }
         }
     }
@@ -1070,13 +1073,13 @@ pub unsafe fn fn_800344c0(this: usize) {
 /// high - both calls, the string operand, the `0.0f` and the five stores are
 /// literal. [`fn_80034a90`] is the byte-identical twin.
 pub unsafe fn fn_80034840(this: usize) {
-    fn_80034260(
+    platform::in_frame(0x8003_4260u32, || fn_80034260(
         read_f32(F32_SDA2_7B74_E) as f64,
         this,
         S_DAMAGE_E as u32,
         1,
-    );
-    fn_800342f0(this, S_DAMAGE_E as u32, 1);
+    ));
+    platform::in_frame(0x8003_42F0u32, || fn_800342f0(this, S_DAMAGE_E as u32, 1));
 
     let zero = read_f32(F32_SDA2_7B74_E);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
@@ -1110,13 +1113,13 @@ pub unsafe fn fn_80034840(this: usize) {
 /// # Confidence
 /// high - identical instruction sequence to [`fn_80034840`].
 pub unsafe fn fn_80034a90(this: usize) {
-    fn_80034260(
+    platform::in_frame(0x8003_4260u32, || fn_80034260(
         read_f32(F32_SDA2_7B74_E) as f64,
         this,
         S_DAMAGE_E as u32,
         1,
-    );
-    fn_800342f0(this, S_DAMAGE_E as u32, 1);
+    ));
+    platform::in_frame(0x8003_42F0u32, || fn_800342f0(this, S_DAMAGE_E as u32, 1));
 
     let zero = read_f32(F32_SDA2_7B74_E);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);

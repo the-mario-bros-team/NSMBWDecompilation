@@ -91,8 +91,8 @@ pub unsafe fn fn_806a75b0(this: usize) {
             let two = platform::read_f32(crate::platform::rel(0x807C_A44C)); // 2.0
             let mut lane = 0usize;
             while lane < 2 {
-                // observed: the export is `lbz` + `extsh`, i.e. an unsigned byte.
-                let sample = platform::read_u8(0x8042_C1A0 + lane) as i32;
+                // observed: `lbz` + `extsb r0,r0` (0x806A7628), a signed byte.
+                let sample = platform::read_u8(0x8042_C1A0 + lane) as i8 as i32;
                 let lift = sample as f32 * two;
                 let address = this + 0x6E0 + lane * 12;
                 platform::write_f32(address, platform::read_f32(address) + lift);
@@ -665,7 +665,7 @@ pub unsafe fn fn_806a8360(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    fn_806a8360(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x806A_8360u32), || fn_806a8360(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the object's name with `name` after trimming both at the first `:`.

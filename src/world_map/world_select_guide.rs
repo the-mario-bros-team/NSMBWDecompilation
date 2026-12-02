@@ -554,7 +554,7 @@ pub unsafe fn fn_807bec10(this: usize, weight: *const f32) {
         platform::write_f32(this + 0x4E4, platform::read_f32(this + 0x4F0));
         platform::write_f32(this + 0x4E8, platform::read_f32(this + 0x4F4));
         if may_trail && platform::read_i32(this + 0x740) >= 0 {
-            abi_call1!(0x8010_55D0, platform::read_u32(0x8042_A27C));
+            abi_call2!(0x8010_55D0, platform::read_u32(0x8042_A27C), platform::read_u32(this + 0x740));
             platform::write_i32(this + 0x740, -1);
         }
     } else if may_trail && platform::read_i32(this + 0x740) < 0 {
@@ -669,7 +669,7 @@ pub unsafe fn fn_807be750(screen: usize) -> u32 {
     // observed: `0x807BEAF0` is the ten-way state dispatch; it takes `screen`
     // in `r3` even though Ghidra types the call as `void f(void)`.
     abi_call1!(crate::platform::rel(0x807B_EAF0), screen);
-    fn_807bef60(screen);
+    crate::platform::in_frame(crate::platform::rel(0x807B_EF60u32), || fn_807bef60(screen));
     abi_call3!(
         0x8010_2660,
         platform::read_u32(0x8042_A234),
@@ -932,7 +932,7 @@ pub unsafe fn fn_807bfe20(this: usize) {
             let frames = platform::read_f32(crate::platform::rel(0x8082_156C)) as i32;
             let value = platform::read_f32(this + 0x620) + 1.0f32 / frames as f32;
             platform::write_f32(this + 0x620, value);
-            let eased = call_f64_u32(crate::platform::rel(0x807B_E3D0), value as f64, 0) as f32;
+            let eased = crate::platform::guest_fn!(crate::platform::rel(0x807B_E3D0usize), fn(f64, f64, u32) -> f64)(value as f64, platform::read_f32(crate::platform::rel(0x807D_0B20usize)) as f64, 0) as f32;
             platform::write_f32(this + 0x60C, eased);
         }
 
@@ -1021,12 +1021,14 @@ pub unsafe fn fn_807c0d30(this: usize) {
 
     platform::write_f32(this + 0x6B8, call_f32_1(crate::platform::rel(0x807C_0C10), this as u32));
     if platform::read_u8(crate::platform::rel(0x8082_15E4)) == 0 {
-        abi_call2!(0x801C_1650, this + 0x710, this + 0x4BC);
-        let first = call0_f32(0x802B_E470);
-        abi_call2!(0x801C_1650, this + 0x4B0, this + 0x4BC);
-        let second = call0_f32(0x802B_E470);
-        abi_call2!(0x801C_1650, this + 0x710, this + 0x4B0);
-        let distance = call0_f32(0x802B_E470);
+        // observed: each 0x801C1650 returns a squared distance in f1, and
+        // 0x802BE470 (a square root) takes it straight from f1.
+        let squared = call_u32x2_f32(0x801C_1650, (this + 0x710) as u32, (this + 0x4BC) as u32);
+        let first = f32_of_f32(0x802B_E470, squared);
+        let squared = call_u32x2_f32(0x801C_1650, (this + 0x4B0) as u32, (this + 0x4BC) as u32);
+        let second = f32_of_f32(0x802B_E470, squared);
+        let squared = call_u32x2_f32(0x801C_1650, (this + 0x710) as u32, (this + 0x4B0) as u32);
+        let distance = f32_of_f32(0x802B_E470, squared);
         let factor = if first > second {
             platform::read_f32(crate::platform::rel(0x807D_0AC8)) // 1.0
         } else {
@@ -1379,7 +1381,7 @@ pub unsafe fn fn_807bf930(this: usize) {
             let frames = platform::read_f32(crate::platform::rel(0x8082_156C)) as i32;
             let value = platform::read_f32(this + 0x620) + 1.0 / frames as f32;
             platform::write_f32(this + 0x620, value);
-            let eased = call_f64_u32(crate::platform::rel(0x807B_E3D0), value as f64, 0) as f32;
+            let eased = crate::platform::guest_fn!(crate::platform::rel(0x807B_E3D0usize), fn(f64, f64, u32) -> f64)(value as f64, platform::read_f32(crate::platform::rel(0x807D_0B20usize)) as f64, 0) as f32;
             platform::write_f32(this + 0x60C, eased);
         }
 
@@ -1470,7 +1472,7 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
             platform::write_f32(this + 0x6B0, platform::read_f32(0x8037_7DC8));
             platform::write_f32(this + 0x6B4, platform::read_f32(0x8037_7DCC));
             platform::write_f32(this + 0x6B8, platform::read_f32(0x8037_7DD0));
-            fn_807c0d30(this);
+            crate::platform::in_frame(crate::platform::rel(0x807C_0D30u32), || fn_807c0d30(this));
             platform::write_u32(this + 0x6A0, 1);
             0
         }
@@ -1496,7 +1498,7 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
         }
         3 => {
             platform::write_u32(this + 0x604, 0);
-            if fn_807c0600(this) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x807C_0600u32), || fn_807c0600(this)) != 0 {
                 platform::write_u32(this + 0x6A0, 4);
                 abi_call1!(crate::platform::rel(0x807C_0FD0), this);
             }
@@ -1812,11 +1814,11 @@ pub unsafe fn fn_807be3d0(t: f32, q: f32) -> f32 {
 
     let (scaled, blend) = if half <= t {
         let scaled = two * (one - t);
-        let eased = fn_807be230(scaled as f64, q as f64) as f32;
+        let eased = crate::platform::in_frame(crate::platform::rel(0x807B_E230u32), || fn_807be230(scaled as f64, q as f64)) as f32;
         (scaled, half + half * (one - eased))
     } else {
         let scaled = two * t;
-        let eased = fn_807be230(scaled as f64, q as f64) as f32;
+        let eased = crate::platform::in_frame(crate::platform::rel(0x807B_E230u32), || fn_807be230(scaled as f64, q as f64)) as f32;
         (scaled, half * eased)
     };
     blend * (one - scaled) + t * scaled
@@ -2084,7 +2086,7 @@ pub unsafe fn fn_807c0a80(this: usize) -> u32 {
 
     let mut index = 0i32;
     while index < count {
-        if fn_807c09b0(this as u32, index as u32) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x807C_09B0u32), || fn_807c09b0(this as u32, index as u32)) != 0 {
             return 1;
         }
         index += 1;
@@ -2244,7 +2246,7 @@ pub unsafe fn fn_807bdf20(this: usize) -> bool {
 /// three trail weights are literal; `0x80821870`/`0x80821874` read `1.0`.
 pub unsafe fn fn_807beaf0(this: usize) {
     match platform::read_i32(this + 0x604) {
-        0 => fn_807bf6b0(this),
+        0 => crate::platform::in_frame(crate::platform::rel(0x807B_F6B0u32), || fn_807bf6b0(this)),
         1 => {
             abi_call1!(crate::platform::rel(0x807B_F760), this);
         }
@@ -2252,37 +2254,37 @@ pub unsafe fn fn_807beaf0(this: usize) {
             abi_call1!(crate::platform::rel(0x807B_F860), this);
         }
         // observed: jump table 0x80821888 -> 0x807BEB54 -> 0x807BFB20.
-        3 => fn_807bfb20(this),
+        3 => crate::platform::in_frame(crate::platform::rel(0x807B_FB20u32), || fn_807bfb20(this)),
         // observed: jump table 0x8082188C -> 0x807BEB4C -> 0x807BF930.
-        4 => fn_807bf930(this),
-        5 => fn_807bfbe0(this),
+        4 => crate::platform::in_frame(crate::platform::rel(0x807B_F930u32), || fn_807bf930(this)),
+        5 => crate::platform::in_frame(crate::platform::rel(0x807B_FBE0u32), || fn_807bfbe0(this)),
         6 => {
-            fn_807bfc20(this);
+            crate::platform::in_frame(crate::platform::rel(0x807B_FC20u32), || fn_807bfc20(this));
         }
-        7 => fn_807bfd00(this),
-        8 => fn_807bfe20(this),
+        7 => crate::platform::in_frame(crate::platform::rel(0x807B_FD00u32), || fn_807bfd00(this)),
+        8 => crate::platform::in_frame(crate::platform::rel(0x807B_FE20u32), || fn_807bfe20(this)),
         9 => {
-            fn_807bf6b0(this);
+            crate::platform::in_frame(crate::platform::rel(0x807B_F6B0u32), || fn_807bf6b0(this));
             // observed: 0x80821870 holds 1.0.
-            fn_807bec10(this, crate::platform::rel(0x8082_1870u32) as *const f32);
+            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || fn_807bec10(this, crate::platform::rel(0x8082_1870u32) as *const f32));
         }
         _ => {}
     }
 
-    fn_807c1220(this);
+    crate::platform::in_frame(crate::platform::rel(0x807C_1220u32), || fn_807c1220(this));
 
     if platform::read_u8(this + 0x6C0) == 0 {
         // observed: 0x80821874 holds 1.0.
-        fn_807bec10(this, crate::platform::rel(0x8082_1874u32) as *const f32);
+        crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || fn_807bec10(this, crate::platform::rel(0x8082_1874u32) as *const f32));
         platform::write_u8(this + 0x6C0, 1);
     }
     if platform::read_u8(this + 0x6C0) != 0 {
         if fn_807c1380(this) == 0 {
             // observed: 0x80821878 holds 1.0.
-            fn_807bec10(this, crate::platform::rel(0x8082_1878u32) as *const f32);
+            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || fn_807bec10(this, crate::platform::rel(0x8082_1878u32) as *const f32));
         } else {
             // observed: 0x80821558 holds 0.3.
-            fn_807bec10(this, crate::platform::rel(0x8082_1558u32) as *const f32);
+            crate::platform::in_frame(crate::platform::rel(0x807B_EC10u32), || fn_807bec10(this, crate::platform::rel(0x8082_1558u32) as *const f32));
         }
     }
 }
@@ -2384,7 +2386,7 @@ pub unsafe fn fn_807bfd00(this: usize) {
     if state == 0 {
         platform::write_u32(this + 0x608, 1);
     } else if state != 1 {
-        fn_807bf5a0(this);
+        crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
         return;
     }
 
@@ -2425,7 +2427,7 @@ pub unsafe fn fn_807bfd00(this: usize) {
         }
     }
 
-    fn_807bf5a0(this);
+    crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
 }
 
 /// Decays the aim offset and reports when the aim has settled.
@@ -2623,10 +2625,10 @@ pub unsafe fn fn_807c0eb0(this: usize) -> u32 {
             return 1;
         }
 
-        abi_call2!(0x801C_1650, this + 0x710, this + 0x4B0);
-        // unknown: 0x802BE470 takes no recoverable argument and returns its
-        // length in f1.
-        let step = call0_f32(0x802B_E470);
+        // observed: 0x801C1650 returns the squared distance in f1, and
+        // 0x802BE470 (a square root) takes it straight from f1.
+        let squared = call_u32x2_f32(0x801C_1650, (this + 0x710) as u32, (this + 0x4B0) as u32);
+        let step = f32_of_f32(0x802B_E470, squared);
         platform::write_u8(this + 0x700, 1);
         platform::write_f32(this + 0x6F8, platform::read_f32(this + 0x6F8) + step);
         fn_807c3b10(ptr_at(crate::platform::rel(0x8083_4470)));
@@ -2760,7 +2762,7 @@ pub unsafe fn fn_807bf760(this: usize) {
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
-        fn_807bf5a0(this);
+        crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
         return;
     }
 
@@ -2794,7 +2796,7 @@ pub unsafe fn fn_807bf760(this: usize) {
         }
     }
 
-    fn_807bf5a0(this);
+    crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
 }
 
 /// Measures the pending ride target and releases it on arrival.
@@ -2841,7 +2843,7 @@ pub unsafe fn fn_807bf860(this: usize) {
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
-        fn_807bf5a0(this);
+        crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
         return;
     }
 
@@ -2873,7 +2875,7 @@ pub unsafe fn fn_807bf860(this: usize) {
         }
     }
 
-    fn_807bf5a0(this);
+    crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
 }
 
 /// Eases the ride along the actor's `+0x10C` value and releases on arrival.
@@ -2924,7 +2926,7 @@ pub unsafe fn fn_807bfc20(this: usize) {
     if state == 0 {
         fn_807bf560(this);
     } else if state != 1 {
-        fn_807bf5a0(this);
+        crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
         return;
     }
 
@@ -2953,7 +2955,7 @@ pub unsafe fn fn_807bfc20(this: usize) {
         }
     }
 
-    fn_807bf5a0(this);
+    crate::platform::in_frame(crate::platform::rel(0x807B_F5A0u32), || fn_807bf5a0(this));
 }
 
 /// Grows the world-map aim window from one transformed probe point.
@@ -3200,7 +3202,7 @@ pub unsafe fn fn_807c0b20(unused: u32, id: u32) -> u32 {
     let course = scene + index * 0x16518 + 0x3394;
     let element = abi_call2!(0x800F_56B0, course, id);
 
-    if fn_807c09b0(unused, id) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x807C_09B0u32), || fn_807c09b0(unused, id)) != 0 {
         return 0;
     }
     let kind = abi_call1!(0x800F_9970, element);
@@ -3264,7 +3266,7 @@ pub unsafe fn fn_807c0fd0(this: usize) {
     }
 
     if platform::read_i32(this + 0x740) >= 0 {
-        abi_call1!(0x8010_55D0, platform::read_u32(0x8042_A27C));
+        abi_call2!(0x8010_55D0, platform::read_u32(0x8042_A27C), platform::read_u32(this + 0x740));
         platform::write_i32(this + 0x740, -1);
     }
 

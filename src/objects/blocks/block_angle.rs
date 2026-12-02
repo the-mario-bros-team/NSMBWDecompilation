@@ -31,11 +31,11 @@ use crate::game::enemies::*;
 /// medium - the gate, the call order and the state token are literal; the
 /// argument of the zero-argument `0x80A1E990` call is the still-live `r3`.
 pub unsafe fn fn_80a1edf0(this: usize) {
-    let target = fn_80a1e7e0(this);
+    let target = crate::platform::in_frame(crate::platform::rel(0x80A1_E7E0u32), || fn_80a1e7e0(this));
     if target == 0 {
         return;
     }
-    fn_80a1e880(this, target as usize);
+    crate::platform::in_frame(crate::platform::rel(0x80A1_E880u32), || fn_80a1e880(this, target as usize));
     // unknown: `0x80A1E990` (560 bytes) consumes a GQR3 quantiser and stays
     // untranslated; only its receiver is provable.
     call1(crate::platform::rel(W133_FN_80A1E990), this as u32);
@@ -67,17 +67,17 @@ pub unsafe fn fn_80a1edf0(this: usize) {
 /// `0xC000`, `0x8000`) and the early return are literal.
 pub unsafe fn fn_80a1ee80(this: usize) {
     if platform::read_u32(this + 0x71C) == 0 {
-        fn_80a1e2a0(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
     } else if platform::read_u8(this + 0x714) == 1 {
         let captured = platform::read_u16(this + 0x712);
         if platform::read_u16(this + 0x710) != captured {
             return;
         }
         if captured == 0 || captured == 0x4000 || captured == 0xC000 || captured == 0x8000 {
-            fn_80a1e2a0(this);
+            crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
         }
     } else {
-        fn_80a1e2a0(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
     }
     call1(W133_FN_80021780, this as u32);
 }
@@ -102,7 +102,7 @@ pub unsafe fn fn_80a1ee80(this: usize) {
 /// # Confidence
 /// high - the two calls and the unchanged `r3` are literal.
 pub unsafe fn fn_80a1ef30(this: usize) {
-    fn_80a1e2a0(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
     call1(W133_FN_80021780, this as u32);
 }
 

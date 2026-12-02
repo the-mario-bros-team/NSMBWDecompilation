@@ -329,7 +329,7 @@ pub unsafe fn fn_80690570(actor: usize) {
     let vtable = ptr_at(actor + 0x1C);
     let reset = platform::read_u32(vtable + 8) as usize;
     abi_call3!(reset, actor + 0x1C, actor, 7);
-    fn_80690430(actor);
+    crate::platform::in_frame(crate::platform::rel(0x8069_0430u32), || fn_80690430(actor));
 }
 
 /// Stores a spawn record and rebuilds the effect transform from it.
@@ -504,11 +504,11 @@ pub unsafe fn fn_806909e0(actor: usize) {
     platform::write_f32(actor + 0x5BC, 0.0);
     platform::write_f32(actor + 0x5C0, 163.0);
     platform::write_u8(actor + 0x5C4, 0x28);
-    fn_806905c0(
+    crate::platform::in_frame(crate::platform::rel(0x8069_05C0u32), || fn_806905c0(
         actor + 0x4DC,
         actor + 0xAC,
         platform::read_u16(actor + 0x104) as i16,
-    );
+    ));
 }
 
 // ---------------------------------------------------------------------------
@@ -693,7 +693,7 @@ pub unsafe fn fn_80691250(actor: usize) -> usize {
         }
         current = child;
     }
-    fn_80691250(platform::read_u32(current + 0x30) as usize)
+    crate::platform::in_frame(crate::platform::rel(0x8069_1250u32), || fn_80691250(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the type suffix of the actor's name with a query string.

@@ -47,7 +47,7 @@ pub unsafe fn fn_80ae1080(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
 
     call1(FN_8006CD40, actor as u32);
-    fn_80ae0d30(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80AE_0D30u32), || fn_80ae0d30(actor));
     invoke_slot(actor + 0x548, 0x1C);
 }
 

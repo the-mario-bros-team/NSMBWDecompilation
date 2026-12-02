@@ -59,12 +59,12 @@ pub unsafe fn fn_80b23960(actor: usize) {
     call1(FN_8006CD90, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(W110_FN_80B23480), actor as u32);
-    fn_80b23650(actor, target);
+    platform::in_frame(crate::platform::rel(0x80B2_3650u32), || fn_80b23650(actor, target));
 
     let left = platform::read_i32(actor + 0x5C4) - 1;
     platform::write_i32(actor + 0x5C4, left);
     if left < 1 {
-        fn_80b23610(actor);
+        platform::in_frame(crate::platform::rel(0x80B2_3610u32), || fn_80b23610(actor));
         w110_switch_state(actor, crate::platform::rel(W110_PAKKUN_STATE_B));
         invoke_slot(actor + 0x394, 0x1C);
     }
@@ -114,7 +114,7 @@ pub unsafe fn fn_80b23ab0(actor: usize) {
     call1(FN_8006CD90, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(W110_FN_80B23480), actor as u32);
-    fn_80b23650(actor, target);
+    platform::in_frame(crate::platform::rel(0x80B2_3650u32), || fn_80b23650(actor, target));
 
     if !w110_name_is(w110_name_object(target), crate::platform::rel(0x8082_AA30)) {
         w110_switch_state(actor, crate::platform::rel(W110_PAKKUN_STATE_C));
@@ -167,12 +167,12 @@ pub unsafe fn fn_80b23be0(actor: usize) {
     call1(FN_8006CD90, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(W110_FN_80B23480), actor as u32);
-    fn_80b23650(actor, target);
+    platform::in_frame(crate::platform::rel(0x80B2_3650u32), || fn_80b23650(actor, target));
 
     let left = platform::read_i32(actor + 0x5C8) - 1;
     platform::write_i32(actor + 0x5C8, left);
     if left < 1 {
-        fn_80b235d0(actor);
+        platform::in_frame(crate::platform::rel(0x80B2_35D0u32), || fn_80b235d0(actor));
         w110_switch_state(actor, crate::platform::rel(W110_PAKKUN_STATE_D));
         invoke_slot(actor + 0x394, 0x1C);
     }
@@ -218,7 +218,7 @@ pub unsafe fn fn_80b23d30(actor: usize) {
     call1(FN_8006CD90, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(W110_FN_80B23480), actor as u32);
-    fn_80b23650(actor, target);
+    platform::in_frame(crate::platform::rel(0x80B2_3650u32), || fn_80b23650(actor, target));
 
     if !w110_name_is(w110_name_object(target), crate::platform::rel(0x8082_A9B0)) {
         w110_switch_state(actor, crate::platform::rel(W110_PAKKUN_STATE_A));
@@ -357,12 +357,16 @@ pub unsafe fn fn_80b23f00(actor: usize) {
     if platform::read_u32(actor + 0x428) != 0xFFFF_FFFF
         && platform::read_u8(actor + 0x431) < 4
     {
-        call4_f64x2(
+        // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set; the
+        // callee reads both.
+        call6_f64x2(
             FN_800E20A0,
             read_f32(DAT_8042CC88) as f64,
             read_f32(DAT_8042CC8C) as f64,
             platform::read_u32(DAT_8042A050),
             actor as u32,
+            platform::read_u32(actor + 0x428),
+            platform::read_u8(actor + 0x431) as i8 as i32 as u32,
         );
     }
 
@@ -377,10 +381,12 @@ pub unsafe fn fn_80b23f00(actor: usize) {
     );
     platform::write_u16(actor + 0x500, 0x2D0);
 
-    let sound = platform::read_u32(DAT_80429D60);
+    // observed: `lwz r31,-0x62A4(r4)` (`0x80429D5C`, the effect manager) and
+    // `bl 0x80197F00`, not the sound manager and 0x80198C30.
+    let manager = platform::read_u32(DAT_80429D5C);
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
-    call4(FN_80198C30, sound, 0x1B1, point.as_ptr() as u32, 0);
+    call4(FN_80197F00, manager, 0x1B1, point.as_ptr() as u32, 0);
 }
 
 
@@ -512,7 +518,7 @@ pub unsafe fn fn_80b24960(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    fn_80b24960(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x80B2_4960u32), || fn_80b24960(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.
@@ -892,7 +898,7 @@ pub unsafe fn fn_80b22e00(actor: usize) {
 /// # Confidence
 /// high - the position copy, `48.0` lift and the two stores are literal.
 pub unsafe fn fn_80b23540(actor: usize) -> u32 {
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(actor + 0xAC),
         platform::read_u32(actor + 0xB0),
         platform::read_u32(actor + 0xB4),
@@ -1107,7 +1113,7 @@ pub unsafe fn fn_80b23890(this: usize, index: i32, scale: f32) {
 
     let name = platform::read_u32(crate::platform::rel(0x80B3_28B0usize).wrapping_add((index as isize * 8) as usize));
     let extra = platform::read_u32(crate::platform::rel(0x80B3_28B4usize).wrapping_add((index as isize * 8) as usize));
-    let clip = call1(FN_8023A0B0, (this + 0x540) as u32);
+    let clip = call2(FN_8023A0B0, (this + 0x540) as u32, name);
 
     let mut record = crate::platform::GuestLocal::new( [clip, name, extra]);
     call4(

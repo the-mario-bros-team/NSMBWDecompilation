@@ -48,7 +48,7 @@ pub unsafe fn fn_806b5ce0(actor: usize) {
 
     platform::write_u16(actor + 0x6D4, actor_method0(actor, 0x2A4) as u16);
     platform::write_u32(actor + 0x360, 1);
-    fn_806b5a80(actor);
+    platform::in_frame(crate::platform::rel(0x806B_5A80u32), || fn_806b5a80(actor));
     platform::write_u32(actor + 0x6C8, platform::read_u32(crate::platform::rel(0x807C_AA64)));
     platform::write_f32(actor + 0x6D8, actor_method0_f32(actor, 0x28C));
 
@@ -111,7 +111,9 @@ pub unsafe fn fn_806b5e00(this: usize) {
             abi_call1!(0x8006_CDE0, this);
             abi_call1!(0x8009_55F0, this);
             let current = actor_method0(this, 0x2A4) as u16 as i16;
-            let delta = current.wrapping_sub(platform::read_u16(this + 0x6D4) as i16);
+            // observed: `extsh r3` / `lha r4,0x6D4` / `subf`: a 32-bit difference,
+            // not cut back to 16 bits before the int-to-float conversion.
+            let delta = current as i32 - platform::read_u16(this + 0x6D4) as i16 as i32;
             let mut direction = back;
             if zero < delta as f32 {
                 direction = one;
@@ -263,7 +265,7 @@ pub unsafe fn fn_806b6be0(object: usize) -> usize {
         current = child;
         depth += 1;
     }
-    fn_806b6be0(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x806B_6BE0u32), || fn_806b6be0(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the part of two names after the first `:` separator.

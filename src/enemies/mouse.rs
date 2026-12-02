@@ -28,13 +28,13 @@ use crate::game::enemies::*;
 /// high - the clip index, both blend constants and the per-side table are
 /// literal.
 pub unsafe fn fn_80acc4b0(this: usize) {
-    fn_80acadd0(
+    platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
         read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
         read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
         this,
         0,
         0,
-    );
+    ));
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN114_DAT_80B30720) + side * 4)));
 }
@@ -59,13 +59,13 @@ pub unsafe fn fn_80acc4b0(this: usize) {
 /// # Confidence
 /// high - the clip index and the sign flip are literal.
 pub unsafe fn fn_80accb80(this: usize) {
-    fn_80acadd0(
+    platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
         read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
         read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
         this,
         1,
         0,
-    );
+    ));
     let speed = read_f32(crate::platform::rel(EN114_DAT_80B30698));
     if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
@@ -93,13 +93,13 @@ pub unsafe fn fn_80accb80(this: usize) {
 /// # Confidence
 /// high - every store is literal.
 pub unsafe fn fn_80accdb0(this: usize) {
-    fn_80acadd0(
+    platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
         read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
         read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
         this,
         1,
         0,
-    );
+    ));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(EN114_DAT_80B306B0))));
     crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
 }
@@ -345,13 +345,13 @@ pub unsafe fn fn_80acce20(this: usize) {
     if call2(crate::platform::rel(0x80AC_B280), this as u32, record.as_mut_ptr() as u32) != 0
         && crate::game::layouts::DActor::at(this as usize).facing() as u32 == record[0]
     {
-        w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
     }
 
     let facing = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let limit = read_i16(this + (facing << 1) + 0x5D0) as u32;
     if call3(0x8015_F4F0, (this + 0x102) as u32, limit, 0x400) != 0 {
-        w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76138));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76138));
     }
 }
 
@@ -439,10 +439,10 @@ pub unsafe fn fn_80accc00(this: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     if call2(crate::platform::rel(0x80AC_B280), this as u32, record.as_mut_ptr() as u32) == 0 {
         if call2(crate::platform::rel(W145_FN_80ACB430), this as u32, facing as u32) != 0 {
-            w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
+            let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
         }
     } else if facing as u32 == record[0] {
-        w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
     }
 }
 
@@ -481,15 +481,15 @@ pub unsafe fn fn_80accc00(this: usize) {
 /// `0x80B76078` token and the partner `+0x5D7` clip semantics are external.
 pub unsafe fn fn_80acc8f0(this: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
-    if fn_80acb280(this, record.as_mut_ptr() as usize) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AC_B280u32), || fn_80acb280(this, record.as_mut_ptr() as usize)) != 0 {
         if crate::game::layouts::DActor::at(this as usize).facing() as u32 != record[0] {
             crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
         }
-        w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B76178));
         return;
     }
 
-    let other = fn_80acb000(crate::game::layouts::DaEnMouse::at(this as usize).unk_5c0() as usize) as usize;
+    let other = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(crate::game::layouts::DaEnMouse::at(this as usize).unk_5c0() as usize)) as usize;
     if other == 0 {
         return;
     }
@@ -931,11 +931,15 @@ pub unsafe fn fn_80acace0(this: usize) {
         (this + 0x544) as u32,
         platform::read_u32(crate::platform::rel(EN114_PTR_80B30628)),
     );
-    let pair = crate::platform::GuestLocal::new( [node, clip]);
-    call4(
+    // observed: clip at r1+8, node at r1+0xC; r4 = &node, r5 = &clip,
+    // r6 = this+0x528, r7 = 0.
+    let pair = crate::platform::GuestLocal::at_frame(8, [clip, node]);
+    let at = pair.as_ptr() as u32;
+    call5(
         EN114_FN_801650D0,
         (this + 0x588) as u32,
-        pair.as_ptr() as u32,
+        at + 4,
+        at,
         (this + 0x528) as u32,
         0,
     );
@@ -1235,7 +1239,7 @@ pub unsafe fn fn_80acb690(this: usize) {
 /// so their argument handling is only as good as the export's print.
 pub unsafe fn fn_80acb990(this: usize) -> u32 {
     if !en114_has_name(this, crate::platform::rel(EN114_STR_80B760F8)) {
-        let alive = if fn_80acaed0(this) == 0 {
+        let alive = if platform::in_frame(crate::platform::rel(0x80AC_AED0u32), || fn_80acaed0(this)) == 0 {
             call2(EN114_FN_80064F50, this as u32, 0)
         } else {
             call1(crate::platform::rel(EN114_FN_80ACB5D0), this as u32)
@@ -1259,7 +1263,7 @@ pub unsafe fn fn_80acb990(this: usize) -> u32 {
     if call1(EN114_FN_80065110, this as u32) == 0 {
         platform::write_u32(this + 0x5CC, 0);
     } else {
-        fn_80acb690(this);
+        platform::in_frame(crate::platform::rel(0x80AC_B690u32), || fn_80acb690(this));
     }
     1
 }
@@ -1292,7 +1296,7 @@ pub unsafe fn fn_80acb990(this: usize) -> u32 {
 /// contact classes is inferred from the `0x800964A0` return values.
 pub unsafe fn fn_80acc150(this: usize, arg: u32, record: usize) {
     let hit = platform::read_u32(record + 4);
-    let kind = call0_ret_u32(EN114_FN_800964A0);
+    let kind = crate::platform::call4(EN114_FN_800964A0, this as u32, arg, record as u32, 0);
     if kind == 0 {
         call3(EN114_FN_80095C20, this as u32, arg, record as u32);
     } else if kind == 1 || kind == 3 {
@@ -1561,7 +1565,7 @@ pub unsafe fn fn_80acb130(this: usize, object: u32, slot: u32) {
     let mut prev = this;
     let mut inserted = 0u32;
     loop {
-        let hit = fn_80acb000(node as usize);
+        let hit = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(node as usize));
         if hit != 0 {
             let hit = hit as usize;
             platform::write_u32(hit + 0x5C0, head);
@@ -1614,7 +1618,7 @@ pub unsafe fn fn_80acb330(this: usize) {
         let step = steps[slot];
         let mut anchor = read_f32(this + 0xAC);
         loop {
-            let hit = fn_80acb000(node as usize);
+            let hit = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(node as usize));
             if hit == 0 {
                 break;
             }
@@ -1680,7 +1684,7 @@ pub unsafe fn fn_80acb4b0(this: usize, count: u32) {
             0,
         );
         if obj != 0 {
-            fn_80acb130(obj as usize, head, other);
+            platform::in_frame(crate::platform::rel(0x80AC_B130u32), || fn_80acb130(obj as usize, head, other));
             head = platform::read_u32(obj as usize + 0x5C0);
         }
         i += 1;
@@ -1725,7 +1729,7 @@ pub unsafe fn fn_80acb5d0(this: usize) -> u32 {
     for slot in 0..2usize {
         let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
         loop {
-            let hit = fn_80acb000(node as usize);
+            let hit = platform::in_frame(crate::platform::rel(0x80AC_B000u32), || fn_80acb000(node as usize));
             if hit == 0 {
                 break;
             }

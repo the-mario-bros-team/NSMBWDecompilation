@@ -33,7 +33,7 @@ use crate::game::enemies::*;
 /// high - the two branches, the timer and the named descriptor are explicit.
 pub unsafe fn fn_80a7e8e0(actor: usize) {
     if platform::read_u32(actor + 0x5EC) == 0 {
-        fn_80a7e720(actor, platform::read_u32(actor + 0x618) as i32);
+        platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, platform::read_u32(actor + 0x618) as i32));
     } else if platform::read_u16(actor + 0x500) == 0
         && call1(crate::platform::rel(FN_80A7E640), actor as u32) != 0
     {
@@ -133,7 +133,7 @@ pub unsafe fn fn_80a7e9b0(actor: usize) {
 pub unsafe fn fn_80a7ea40(actor: usize) {
     if platform::read_u16(actor + 0x500) == 0 {
         platform::write_u32(actor + 0x618, 1);
-        fn_80a7e720(actor, 1);
+        platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, 1));
         platform::write_u16(actor + 0x500, 0xF0);
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
@@ -290,7 +290,7 @@ pub unsafe fn fn_80a7ee20(this: usize) {
     let _ = call1(W136_FN_8006CDE0, this as u32);
     let _ = call1(W136_FN_800955F0, this as u32);
     if call1(W136_FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-        fn_80a7e780(this);
+        platform::in_frame(crate::platform::rel(0x80A7_E780u32), || fn_80a7e780(this));
     }
     let _ = call3_f64(
         W136_FN_80097170,

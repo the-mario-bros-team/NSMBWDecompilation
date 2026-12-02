@@ -1369,7 +1369,7 @@ pub unsafe fn fn_80006a20(this: usize, a: u32, b: u32) -> u32 {
 /// high - `or r31,r3,r3` before the call proves the receiver, and the field
 /// offsets are `0`/`0xBC`/`0xC0` in the instruction stream.
 pub unsafe fn fn_80006aa0(this: usize) -> usize {
-    fn_800068b0(this);
+    platform::in_frame(0x8000_68B0, || fn_800068b0(this));
     platform::write_u32(this, 0x802F_E3F0);
     platform::write_u32(this + 0xBC, 0);
     platform::call1(FN_8008F140, (this + 0xC0) as u32);
@@ -1402,7 +1402,7 @@ pub unsafe fn fn_80006aa0(this: usize) -> usize {
 pub unsafe fn fn_80006af0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8008F170, (this + 0xC0) as u32, 0xFFFF_FFFF);
-        fn_800069a0(this, 0);
+        platform::in_frame(0x8000_69A0, || fn_800069a0(this, 0));
         if free_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
         }
@@ -2588,15 +2588,15 @@ pub unsafe fn fn_8000d740(scale: f32, this: usize, angle: u16) {
 /// Ghidra drops `f1`/`r4` from its prototype because the callee has no
 /// recovered signature, not because they are unused.
 pub unsafe fn fn_8000d820(this: usize, angle: u16, scale: f32) {
-    fn_8000d740(scale, this, angle);
-    fn_8000fba0(
+    platform::in_frame(0x8000_D740, || fn_8000d740(scale, this, angle));
+    platform::in_frame(0x8000_FBA0, || fn_8000fba0(
         this,
         this + 0xD0C,
         this + 0xD24,
         this + 0xD24,
         this + 0xCA0,
         read_f32(F32_ZERO_B0E4),
-    );
+    ));
 }
 
 /// Builds and submits one quad's transform matrix from the global render
@@ -2818,14 +2818,14 @@ pub unsafe fn fn_8000edf0(a: usize, b: usize, translate: f32) {
     pair_b[0] = platform::read_u32(sda1(SDA_EDF0_PAIR));
     pair_b[1] = platform::read_u32(sda1(SDA_EDF0_PAIR) + 4);
 
-    fn_8000e910(
+    platform::in_frame(0x8000_E910, || fn_8000e910(
         translate,
         a as u32,
         b as u32,
         pair_a.as_mut_ptr() as usize,
         pair_b.as_mut_ptr() as usize,
-    );
-    crate::render::gx::fn_8000ebf0(a as u32, b as u32);
+    ));
+    platform::in_frame(0x8000_EBF0, || crate::render::gx::fn_8000ebf0(a as u32, b as u32));
     fn_8000edd0();
 }
 
@@ -3033,8 +3033,8 @@ pub unsafe fn fn_8000fba0(
     e: usize,
     scale: f32,
 ) {
-    let end = fn_8000f950(scale, a, b, c, d, e);
-    crate::game::path::fn_8000df60(a, e, end);
+    let end = platform::in_frame(0x8000_F950, || fn_8000f950(scale, a, b, c, d, e));
+    platform::in_frame(0x8000_DF60, || crate::game::path::fn_8000df60(a, e, end));
 }
 
 // ===========================================================================
@@ -4085,7 +4085,9 @@ pub unsafe fn fn_8000e060(this: usize) {
     let mut remaining = crate::game::path::fn_8000e030(this) + sixteen;
     let records = platform::read_u32(this + 0x30) as usize;
     let end = records + count as usize * 8;
-    let angle = platform::read_u16(this + 0xCE98);
+    // observed: `lwz r31,0x30(r28)` / `lha r0,0x4(r31)`: the first record's
+    // angle, not an object field.
+    let angle = platform::read_u16(records + 4);
     let mut length = read_f32(records);
     let mut cursor = records + 8;
     let mut center_x = zero;
@@ -4112,15 +4114,19 @@ pub unsafe fn fn_8000e060(this: usize) {
         let sin_a = call_f32(FN_80237BD0, edge_angle as f32 * phase_scale);
         let mid_x = center_x + length * cos_a;
         let mid_y = center_y + length * sin_a;
+        // observed: `subf r0,r30,r29` / `extsh` / `rlwinm 31,16,31`: half the
+        // signed difference `next - edge`; the cross-section turns a quarter
+        // from that midpoint, and `mr r30,r29` makes `next` the next edge.
         let midpoint = edge_angle.wrapping_add(
-            edge_angle.wrapping_sub(next_angle) >> 1,
+            (next_angle.wrapping_sub(edge_angle) as i16 >> 1) as u16,
         );
-        edge_angle = midpoint.wrapping_add(0x4000);
+        let across_angle = midpoint.wrapping_add(0x4000);
+        edge_angle = next_angle;
         center_x = mid_x;
         center_y = mid_y;
 
-        let cos_b = call_f32(FN_80237C40, edge_angle as f32 * phase_scale);
-        let sin_b = call_f32(FN_80237BD0, edge_angle as f32 * phase_scale);
+        let cos_b = call_f32(FN_80237C40, across_angle as f32 * phase_scale);
+        let sin_b = call_f32(FN_80237BD0, across_angle as f32 * phase_scale);
         let across_x = sixteen * cos_b;
         let across_y = sixteen * sin_b;
         t = call_f64_to_i32(FN_802DCC4C, (remaining * tex_scale) as f64) as u16;
@@ -4137,6 +4143,9 @@ pub unsafe fn fn_8000e060(this: usize) {
     let cap_radius = (length - width) * read_f32(F32_HALF_B098);
     let tie_angle = last_angle.wrapping_add(0x4000);
     let mut ring_angle = 0x7000u16;
+    // observed: the ring points use the centre held in f29/f30 from before the
+    // loop; the per-ring `stfs` to the stack centre is only read after it.
+    let (base_x, base_y) = (center_x, center_y);
     for _ in 0..8 {
         let cos_ring = call_f32(FN_80237C40, ring_angle as f32 * phase_scale);
         let ring = cap_radius * cos_ring + cap_radius;
@@ -4144,8 +4153,8 @@ pub unsafe fn fn_8000e060(this: usize) {
 
         let cos_last = call_f32(FN_80237C40, last_angle as f32 * phase_scale);
         let sin_last = call_f32(FN_80237BD0, last_angle as f32 * phase_scale);
-        let point_x = ring * cos_last + center_x;
-        let point_y = ring * sin_last + center_y;
+        let point_x = ring * cos_last + base_x;
+        let point_y = ring * sin_last + base_y;
 
         let sin_ring = call_f32(FN_80237BD0, ring_angle as f32 * phase_scale);
         let ring2 = width * sin_ring + sixteen;

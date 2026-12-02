@@ -81,9 +81,9 @@ pub unsafe fn fn_80a6e080(actor: usize) {
 
     fn_80a6d6e0(actor);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((platform::read_u16(actor + 0x490)) as i16);
-    fn_80a6db60(actor);
+    platform::in_frame(crate::platform::rel(0x80A6_DB60u32), || fn_80a6db60(actor));
 
-    let flags = fn_80a6d950(actor);
+    let flags = platform::in_frame(crate::platform::rel(0x80A6_D950u32), || fn_80a6d950(actor));
     if flags != platform::read_u8(actor + 0x498) as u32 {
         platform::write_u16(actor + 0x46C, platform::read_u16(actor + 0x47A));
     }
@@ -410,7 +410,7 @@ pub unsafe fn fn_80a6d780(
                         );
 
                         let linked = call1(FN_80162D00, platform::read_u32(node + 0x2A78)) as usize;
-                        count = fn_80a6d780(
+                        count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
                             actor,
                             linked,
                             yaw_offset,
@@ -418,7 +418,7 @@ pub unsafe fn fn_80a6d780(
                             seen,
                             ids,
                             count,
-                        );
+                        ));
                     }
                 }
             }
@@ -426,7 +426,7 @@ pub unsafe fn fn_80a6d780(
             let mut link = platform::read_u32(rider_list + 0xC) as usize;
             while link != 0 {
                 let child = platform::read_u32(link + 4) as usize;
-                count = fn_80a6d780(
+                count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
                     actor,
                     child,
                     yaw_offset,
@@ -434,7 +434,7 @@ pub unsafe fn fn_80a6d780(
                     seen,
                     ids,
                     count,
-                );
+                ));
                 link = platform::read_u32(link + 0x6C) as usize;
             }
         }
@@ -485,7 +485,7 @@ pub unsafe fn fn_80a6d950(actor: usize) -> u32 {
         let ignored = platform::read_u8(other + 0x38C) == 1
             && call1(FN_8013AAA0, other as u32) != 0;
         if !ignored {
-            count = fn_80a6d780(
+            count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
                 actor,
                 other,
                 (yaw_offset.as_mut_ptr() as *mut i32) as usize,
@@ -493,7 +493,7 @@ pub unsafe fn fn_80a6d950(actor: usize) -> u32 {
                 (seen.as_mut_ptr() as *mut u32) as usize,
                 ids.as_mut_ptr() as usize,
                 count,
-            );
+            ));
         }
         link = platform::read_u32(link + 0xC) as usize;
     }

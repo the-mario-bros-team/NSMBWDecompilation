@@ -46,11 +46,11 @@ pub unsafe fn fn_80a6e930(actor: usize) {
     );
     call3_f64(
         FN_80169F80,
-        read_f64(crate::platform::rel(DAT_80B2DA1C)),
+        read_f32(crate::platform::rel(DAT_80B2DA1C)) as f64,
         (actor + 0x544) as u32,
         (actor + 0x584) as u32,
     );
-    call2_f64(FN_801680E0, read_f64(crate::platform::rel(DAT_80B2DA0C)), (actor + 0x584) as u32);
+    call2_f64(FN_801680E0, read_f32(crate::platform::rel(DAT_80B2DA0C)) as f64, (actor + 0x584) as u32);
 }
 
 /// `daEnGuru_c` per-frame step: advance the rotate animation and the angle.

@@ -675,7 +675,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
     platform::write_f32(actor + 0x3EC, center + step * depth);
     platform::write_u32(actor + 0x3FC, three);
 
-    let ceiling = platform::read_f32(0x8042_9E00 + 0x40);
+    let ceiling = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x40);
     platform::write_f32(actor + 0x400, above + center);
     platform::write_u8(actor + 0x404, 0);
     platform::write_u32(actor + 0x43C, three);
@@ -690,7 +690,9 @@ pub unsafe fn fn_8066d800(actor: usize) {
     let left_x = center - half_gap;
     let right_x = center + half_gap;
 
-    let mut left = crate::platform::GuestLocal::new( [left_x.to_bits(), lane_a.to_bits(), plane]);
+    // observed: the four spawns pass `r1 + 0x20`, `0x2C`, `0x14` and `8`;
+    // 0x80064680 keeps each slot's address in `0x80429D98`.
+    let mut left = crate::platform::GuestLocal::at_frame(0x20, [left_x.to_bits(), lane_a.to_bits(), plane]);
     let first = abi_call6!(
         0x8006_4680,
         0x21,
@@ -702,7 +704,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
     ) as usize;
     platform::write_u32(actor + 0x448, first as u32);
 
-    let mut right = crate::platform::GuestLocal::new( [right_x.to_bits(), lane_a.to_bits(), plane]);
+    let mut right = crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_a.to_bits(), plane]);
     let second = abi_call6!(
         0x8006_4680,
         0x21,
@@ -721,7 +723,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
     }
 
     let offset = fn_8066e350(actor);
-    let mut middle = crate::platform::GuestLocal::new( [
+    let mut middle = crate::platform::GuestLocal::at_frame(0x14, [
         platform::read_u32(actor + 0x3E8),
         (base_y + step * (extra + offset)).to_bits(),
         three,
@@ -743,7 +745,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
         publish(third as u32, crate::platform::rel(0x8082_9888));
     }
 
-    let mut low = crate::platform::GuestLocal::new( [
+    let mut low = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(actor + 0x3E8),
         (base_y + step * platform::read_f32(table + 0x10)).to_bits(),
         pad,
@@ -917,7 +919,7 @@ pub unsafe fn fn_8066f500(node: usize) -> usize {
         }
         current = child;
     }
-    fn_8066f500(platform::read_u32(current + 0x30) as usize)
+    platform::in_frame(crate::platform::rel(0x8066_F500u32), || fn_8066f500(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Forwards both register arguments to the interface embedded at

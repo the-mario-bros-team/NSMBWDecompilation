@@ -114,7 +114,9 @@ pub unsafe fn fn_80a85ad0(actor: usize) {
     write_f32(base + 4, crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + crate::game::layouts::DBaseActor::at(actor as usize).center_offset().y());
     write_f32(base + 8, crate::game::layouts::DBaseActor::at(actor as usize).pos().z() + crate::game::layouts::DBaseActor::at(actor as usize).center_offset().z());
 
-    if call1(FN_80070B10, crate::game::layouts::DActor::at(actor as usize).layer() as u32) != 0 {
+    // observed: f1/f2 are the x and y just stored to the triple.
+    let probe = crate::platform::guest_fn!(FN_80070B10, fn(u32, f32, f32) -> u32);
+    if probe(crate::game::layouts::DActor::at(actor as usize).layer() as u32, read_f32(base), read_f32(base + 4)) != 0 {
         call1(FN_8008C380, (actor + 0x148) as u32);
         crate::game::layouts::DActor::at(actor as usize).set_unk_390(true);
 
@@ -447,7 +449,14 @@ pub unsafe fn fn_80a86070(actor: usize) {
     if surface == 3 || surface == 0xC || surface == 0xF {
         kind = 1;
     }
-    if call2(FN_80075270, crate::game::layouts::DActor::at(actor as usize).layer() as u32, 0) != 0 {
+    // observed: f1 = x + centre x, f2 = y + centre y (also stored at r1+8/+0xC).
+    let probe = crate::platform::guest_fn!(FN_80075270, fn(u32, u32, f32, f32) -> u32);
+    if probe(
+        crate::game::layouts::DActor::at(actor as usize).layer() as u32,
+        0,
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(actor + 0xD0),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + read_f32(actor + 0xD4),
+    ) != 0 {
         kind = 2;
     }
     call5(
@@ -999,7 +1008,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
             platform::write_u32(actor + 0xD7C, count);
         }
         if platform::read_u32(actor + 0xD7C) == 0 {
-            fn_80a86680(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6680u32), || fn_80a86680(actor));
         }
     } else {
         if fn_80a86610(actor) != 0 {
@@ -1066,7 +1075,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
 /// # Confidence
 /// high - the clip index, the three stores and the copy are explicit.
 pub unsafe fn fn_80a869f0(actor: usize) {
-    fn_80a86540(actor, 0);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || fn_80a86540(actor, 0));
     platform::write_u8(actor + 0xE02, 0x1A);
     platform::write_u32(actor + 0xD78, 0);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(actor + 0xD50)));
@@ -1098,9 +1107,9 @@ pub unsafe fn fn_80a869f0(actor: usize) {
 /// high - the thresholds, the two modes and the four calls are explicit.
 pub unsafe fn fn_80a86a50(actor: usize) {
     if platform::read_u32(actor + 0xDA4) == 1 {
-        fn_80a85c70(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || fn_80a85c70(actor));
     } else if platform::read_u32(actor + 0xDA4) == 2 {
-        fn_80a85cd0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || fn_80a85cd0(actor));
     }
 
     let holder = platform::read_u32(actor + 0x544) as usize;
@@ -1108,7 +1117,7 @@ pub unsafe fn fn_80a86a50(actor: usize) {
         platform::read_u32(holder + 0x1C) as usize,
         (actor + 0x544) as u32,
     );
-    fn_80a85f10(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
 
     let frame = call1_ret_f32(FN_80168080, (actor + 0x804) as u32);
     if read_f32(crate::platform::rel(DAT_80B2E690)) <= frame {
@@ -1117,7 +1126,7 @@ pub unsafe fn fn_80a86a50(actor: usize) {
     }
     if call1(FN_80169020, (actor + 0x804) as u32) != 0 {
         fn_80a865e0(actor);
-        fn_80a85e10(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
     }
 }
 
@@ -1145,16 +1154,16 @@ pub unsafe fn fn_80a86a50(actor: usize) {
 /// high - the two modes, the state guard and the call order are explicit.
 pub unsafe fn fn_80a86b60(actor: usize) {
     if platform::read_u32(actor + 0xDA4) == 1 {
-        fn_80a85c70(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || fn_80a85c70(actor));
     } else if platform::read_u32(actor + 0xDA4) == 2 {
-        fn_80a85cd0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || fn_80a85cd0(actor));
     }
 
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
-    fn_80a85f10(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
 
     if call1(FN_80169020, (actor + 0x804) as u32) != 0 {
-        fn_80a85e10(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
         if platform::read_u32(actor + 0xD94) != 3 {
             call1(crate::platform::rel(0x80A8_5EF0), actor as u32);
         }
@@ -1206,7 +1215,7 @@ pub unsafe fn fn_80a86bf0(actor: usize) {
             platform::write_u8(actor + 0xDF2, 0);
         }
 
-        fn_80a86680(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6680u32), || fn_80a86680(actor));
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5C8))));
         if platform::read_u32(actor + 0xDB0) == 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E698))));
@@ -1232,7 +1241,7 @@ pub unsafe fn fn_80a86bf0(actor: usize) {
         call2(crate::platform::rel(0x80A8_5200), actor as u32, 1);
         crate::game::layouts::DActor::at(actor as usize).bc().set_unk_4c(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits()));
         call1(crate::platform::rel(0x80A8_6600), actor as u32);
-        fn_80a86420(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
     }
 }
 
@@ -1260,10 +1269,10 @@ pub unsafe fn fn_80a86bf0(actor: usize) {
 pub unsafe fn fn_80a86d70(actor: usize) {
     if platform::read_u16(actor + 0xDCA) == 0xB {
         call1(crate::platform::rel(0x80A8_5650), actor as u32);
-        fn_80a86330(actor);
-        fn_80a86750(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6330u32), || fn_80a86330(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
     } else {
-        fn_80a86330(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6330u32), || fn_80a86330(actor));
         if platform::read_u16(actor + 0xDC8) == 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E590))));
             crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E590))));
@@ -1278,7 +1287,7 @@ pub unsafe fn fn_80a86d70(actor: usize) {
             call2(crate::platform::rel(0x80A8_5260), actor as u32, 1);
             call1(crate::platform::rel(0x80A8_5470), actor as u32);
             call1(crate::platform::rel(0x80A8_5590), actor as u32);
-            fn_80a86470(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
         }
     }
 }
@@ -1306,7 +1315,7 @@ pub unsafe fn fn_80a86e40(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
-    fn_80a86540(actor, 4);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || fn_80a86540(actor, 4));
     platform::write_u32(actor + 0xE08, 0xE);
 
     let player = call1(FN_8005F900, platform::read_u32(actor + 0xD90)) as usize;
@@ -1411,7 +1420,7 @@ pub unsafe fn fn_80a87310(actor: usize) {
     platform::write_u8(actor + 0xDF4, 1);
     platform::write_u32(actor + 0xE04, 1);
 
-    if fn_80a86420(actor) {
+    if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor)) {
         let half = read_f32(crate::platform::rel(DAT_80B2E59C));
         let scaled = half * read_f32(DAT_8042C1B8);
         crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y() * half);
@@ -1451,7 +1460,7 @@ pub unsafe fn fn_80a873c0(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
-    fn_80a85f10(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
 
     let mut latch = 0u8;
     if platform::read_u16(actor + 0xDD6) == 0 {
@@ -1470,7 +1479,7 @@ pub unsafe fn fn_80a873c0(actor: usize) {
                 platform::write_u8(actor + 0xDFB, 2);
             }
             if platform::read_u32(actor + 0xE04) != 0 || platform::read_u8(actor + 0xDF4) == 0 {
-                fn_80a86070(actor);
+                crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(actor));
                 fn_80a865e0(actor);
             }
             platform::write_u8(actor + 0xE10, 1);
@@ -1486,10 +1495,10 @@ pub unsafe fn fn_80a873c0(actor: usize) {
         if flags & 2 != 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5E8))));
         }
-        fn_80a86470(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
 
         if call1(FN_80065110, actor as u32) != 0 {
-            fn_80a85a20(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || fn_80a85a20(actor));
             return;
         }
     }
@@ -1502,7 +1511,7 @@ pub unsafe fn fn_80a873c0(actor: usize) {
         platform::write_u32(actor + 0xD94, 1);
     }
     if call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0 {
-        fn_80a85ad0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(actor));
     }
     call1(crate::platform::rel(0x80A8_5520), actor as u32);
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
@@ -1547,7 +1556,7 @@ pub unsafe fn fn_80a875b0(actor: usize) {
         actor as u32,
         (actor + 0xAC) as u32,
     );
-    fn_80a86420(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
 }
 
 /// Per-frame update of the held-item state that plays the `0x264` sound.
@@ -1583,7 +1592,7 @@ pub unsafe fn fn_80a87640(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
-    fn_80a85f10(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
 
     if platform::read_u16(actor + 0xDD6) == 0 {
         let flags = call1(FN_80096E60, actor as u32);
@@ -1596,7 +1605,7 @@ pub unsafe fn fn_80a87640(actor: usize) {
                 } else {
                     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5E0))));
                 }
-                fn_80a86070(actor);
+                crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(actor));
                 fn_80a865e0(actor);
 
                 let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -1627,17 +1636,17 @@ pub unsafe fn fn_80a87640(actor: usize) {
             crate::game::layouts::DActor::at(actor as usize).set_facing(side);
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
         }
-        fn_80a86470(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
 
         if call1(FN_80065110, actor as u32) != 0 {
-            fn_80a85a20(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || fn_80a85a20(actor));
             return;
         }
     }
 
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(fn_80a85d20(actor));
     if call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0 {
-        fn_80a85ad0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(actor));
     }
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
 }
@@ -1669,7 +1678,7 @@ pub unsafe fn fn_80a87640(actor: usize) {
 pub unsafe fn fn_80a877e0(actor: usize) {
     if platform::read_u32(actor + 0xDC0) == 0 {
         platform::write_u16(actor + 0xDC8, 0);
-        fn_80a86750(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
         if platform::read_u32(actor + 0xDAC) == 3 {
             crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() - read_f32(crate::platform::rel(DAT_80B2E5AC)));
         } else {
@@ -1691,7 +1700,7 @@ pub unsafe fn fn_80a877e0(actor: usize) {
         platform::write_u32(actor + 0xDBC, 1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
-        fn_80a86750(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
     }
 }
 
@@ -1732,8 +1741,8 @@ pub unsafe fn fn_80a878e0(actor: usize) {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
     }
-    fn_80a86750(actor);
-    fn_80a85f10(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
 }
 
 /// Enters the drop state, with a special path for item type `0xB`.
@@ -1765,7 +1774,7 @@ pub unsafe fn fn_80a87980(actor: usize) {
     if platform::read_u16(actor + 0xDCA) == 0xB {
         platform::write_u32(actor + 0xDAC, 2);
         platform::write_u16(actor + 0xDC8, 0);
-        fn_80a86750(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(read_f32(crate::platform::rel(DAT_80B2E5C8)));
     } else {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(fn_80a85d20(actor));
@@ -1783,7 +1792,7 @@ pub unsafe fn fn_80a87980(actor: usize) {
 
     if platform::read_u16(actor + 0xDCA) != 0xB {
         call1(crate::platform::rel(0x80A8_6600), actor as u32);
-        if fn_80a86420(actor) {
+        if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor)) {
             let half = read_f32(crate::platform::rel(DAT_80B2E59C));
             let scaled = half * read_f32(DAT_8042C1B8);
             let speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * half;
@@ -1825,12 +1834,12 @@ pub unsafe fn fn_80a87a90(actor: usize) {
         call1(FN_800955F0, actor as u32);
     }
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
-    fn_80a85f10(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
 
     if platform::read_u16(actor + 0xDCA) == 0xB {
         if platform::read_u16(actor + 0xDD6) == 0 {
             call1(crate::platform::rel(0x80A8_5650), actor as u32);
-            fn_80a86750(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
         }
     } else {
         let flags = call1(FN_80096E60, actor as u32);
@@ -1838,21 +1847,21 @@ pub unsafe fn fn_80a87a90(actor: usize) {
 
         if flags & 1 != 0 {
             platform::write_u8(actor + 0xDF4, 1);
-            fn_80a86070(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(actor));
             fn_80a865e0(actor);
-            fn_80a85e10(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
         }
-        fn_80a86470(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
 
         if call1(FN_80065110, actor as u32) == 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(fn_80a85d20(actor));
             if platform::read_u16(actor + 0xDD6) == 0
                 && call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0
             {
-                fn_80a85ad0(actor);
+                crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(actor));
             }
         } else {
-            fn_80a85a20(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || fn_80a85a20(actor));
         }
     }
 }
@@ -1890,7 +1899,7 @@ pub unsafe fn fn_80a87bb0(actor: usize) {
     }
     platform::write_u16(actor + 0xDD8, 8);
     call1(crate::platform::rel(0x80A8_6600), actor as u32);
-    fn_80a86420(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
 }
 
 /// Per-frame update of the ground-move state.
@@ -1917,7 +1926,7 @@ pub unsafe fn fn_80a87bb0(actor: usize) {
 pub unsafe fn fn_80a87c40(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
-    fn_80a86470(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
 
     if platform::read_u16(actor + 0xDD8) != 0 {
@@ -1925,7 +1934,7 @@ pub unsafe fn fn_80a87c40(actor: usize) {
         platform::write_u16(actor + 0xDD8, timer);
     }
     if platform::read_u16(actor + 0xDD8) == 0 {
-        fn_80a85e10(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
         fn_80a865e0(actor);
         call1(crate::platform::rel(0x80A8_5EF0), actor as u32);
     }
@@ -2002,7 +2011,7 @@ pub unsafe fn fn_80a87d50(actor: usize) {
             platform::write_u16(actor + 0xDD8, 1);
         }
         call2(crate::platform::rel(0x80A8_5260), actor as u32, 1);
-        fn_80a86470(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
     }
 }
 
@@ -2052,7 +2061,7 @@ pub unsafe fn fn_80a87de0(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     }
 
-    fn_80a86420(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(fn_80a85d20(actor));
     platform::write_u8(actor + 0x45D, 0);
 
@@ -2154,7 +2163,7 @@ pub unsafe fn fn_80a87f20(actor: usize) {
 pub unsafe fn fn_80a88040(actor: usize) {
     if platform::read_u8(actor + 0xDFE) != 0 {
         fn_80a865e0(actor);
-        fn_80a85e10(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
         call1(crate::platform::rel(0x80A8_5EF0), actor as u32);
     }
 }
@@ -2239,7 +2248,7 @@ pub unsafe fn fn_80a88150(actor: usize) {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
         call2(crate::platform::rel(0x80A8_5260), actor as u32, 0);
-        fn_80a86470(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
     }
 }
 
@@ -2356,10 +2365,10 @@ pub unsafe fn fn_80a88300(actor: usize) {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
     }
-    fn_80a85f10(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
 
     if platform::read_u16(actor + 0xDCA) == 0xB {
-        fn_80a86750(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
     } else {
         let mut flags = 0u32;
         let mut carry = 0u32;
@@ -2380,9 +2389,9 @@ pub unsafe fn fn_80a88300(actor: usize) {
         }
         if flags == 1 {
             fn_80a865e0(actor);
-            fn_80a85d60(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || fn_80a85d60(actor));
         }
-        fn_80a86470(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
         call1(crate::platform::rel(0x80A8_5590), actor as u32);
     }
 }
@@ -2429,7 +2438,7 @@ pub unsafe fn fn_80a88480(actor: usize) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(x as f32);
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y((read_f32(crate::platform::rel(DAT_80B2E5C4)) as f64 + jitter2) as f32 - read_f32(crate::platform::rel(DAT_80B2E590)));
-            fn_80a881d0(actor);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || fn_80a881d0(actor));
             platform::write_u32(actor + 0xD7C, 0x40);
             return;
         }
@@ -2453,7 +2462,7 @@ pub unsafe fn fn_80a88480(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E6DC))));
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     }
-    fn_80a881d0(actor);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || fn_80a881d0(actor));
 }
 
 /// Enters the bounce state, with a special path for item type `0xB`.
@@ -2535,8 +2544,8 @@ pub unsafe fn fn_80a88610(actor: usize) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E670))));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
         }
-        fn_80a881d0(actor);
-        if fn_80a86420(actor) {
+        crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || fn_80a881d0(actor));
+        if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor)) {
             let half = read_f32(crate::platform::rel(DAT_80B2E59C));
             let scaled = half * read_f32(DAT_8042C1B8);
             let speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * half;
@@ -2586,10 +2595,10 @@ pub unsafe fn fn_80a88810(actor: usize) {
             call1(FN_8006CDE0, actor as u32);
             call1(FN_800955F0, actor as u32);
         }
-        fn_80a85f10(actor);
-        fn_80a86750(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
     } else {
-        fn_80a88300(actor);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_8300u32), || fn_80a88300(actor));
     }
 }
 
@@ -2814,7 +2823,7 @@ pub unsafe fn fn_80a86600(actor: usize) {
 /// # Confidence
 /// high - the call, the two constants and the copied height are explicit.
 pub unsafe fn fn_80a86b00(actor: usize) {
-    fn_80a86540(actor, 2);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || fn_80a86540(actor, 2));
     platform::write_u8(actor + 0xE02, 0x1A);
     platform::write_u32(actor + 0xD78, 0);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(actor + 0xD50));
@@ -3052,7 +3061,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
     let state = crate::game::layouts::DaEnItem::at(this as usize).unk_dca();
     if state == 6 {
         fn_80a863d0(this);
-        w141_vcall0(player as u32, 0x418);
+        w144_actor_vcall(player as u32, 0x418);
         call4(
             W145_FN_800E24B0,
             platform::read_u32(DAT_8042A050),
@@ -3060,12 +3069,12 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
             slot as u32,
             1,
         );
-        fn_80a855a0(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || fn_80a855a0(this));
         call1(FN_80162510, this as u32);
         return 1;
     }
 
-    if w141_vcall0(player as u32, 0xE0) != 0 {
+    if w144_actor_vcall(player as u32, 0xE0) != 0 {
         crate::game::layouts::DaEnItem::at(this as usize).set_unk_bec(0);
         crate::game::layouts::DaEnItem::at(this as usize).set_unk_dff(0xFF);
         return 0;
@@ -3091,7 +3100,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
             platform::read_u32(DAT_80429F10),
             slot as u32,
         );
-        fn_80a855a0(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || fn_80a855a0(this));
         call1(FN_80162510, this as u32);
         return 1;
     }
@@ -3183,7 +3192,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
         slot as u32,
         1,
     );
-    fn_80a855a0(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || fn_80a855a0(this));
     call1(FN_80162510, this as u32);
     1
 }
@@ -3230,7 +3239,7 @@ pub unsafe fn fn_80a87030(this: usize) {
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
     fn_80a85c30(this);
-    fn_80a85f10(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(this));
 
     let zero = read_f32(crate::platform::rel(W146_F32_80B2E4B4));
     let mut armed = false;
@@ -3255,7 +3264,7 @@ pub unsafe fn fn_80a87030(this: usize) {
             }
         } else {
             let flags = call1(FN_80096E60, this as u32);
-            fn_80a86160(this);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6160u32), || fn_80a86160(this));
             if flags & 1 != 0 {
                 armed = true;
                 crate::game::layouts::DaEnItem::at(this as usize).set_unk_df3(1);
@@ -3264,7 +3273,7 @@ pub unsafe fn fn_80a87030(this: usize) {
                 if crate::game::layouts::DaEnItem::at(this as usize).unk_e04() != 0
                     || crate::game::layouts::DaEnItem::at(this as usize).unk_df4() == 0
                 {
-                    fn_80a86070(this);
+                    crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(this));
                     fn_80a865e0(this);
                 }
             }
@@ -3280,14 +3289,14 @@ pub unsafe fn fn_80a87030(this: usize) {
                     switch_state(this, crate::platform::rel(W146_STATE_80B737B8));
                 }
             }
-            fn_80a86470(this);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(this));
             if crate::game::layouts::DaEnItem::at(this as usize).unk_df3() == 0 && crate::game::layouts::DaEnItem::at(this as usize).unk_da4() == 2 {
-                fn_80a85cd0(this);
+                crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || fn_80a85cd0(this));
             }
         }
 
         if call1(FN_80065110, this as u32) != 0 {
-            fn_80a85a20(this);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || fn_80a85a20(this));
             return;
         }
     }
@@ -3314,9 +3323,9 @@ pub unsafe fn fn_80a87030(this: usize) {
     }
 
     fn_80a85590(this);
-    fn_80a85520(this);
-    if fn_80a85650(this) == 0 {
-        fn_80a85ad0(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5520u32), || fn_80a85520(this));
+    if crate::platform::in_frame(crate::platform::rel(0x80A8_5650u32), || fn_80a85650(this)) == 0 {
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(this));
     }
     crate::game::layouts::DaEnItem::at(this as usize).set_unk_df4(armed as u8);
 }
@@ -3474,7 +3483,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
     platform::write_u16(actor + 0xDCA, 0);
     match platform::read_u32(actor + 0xD8C) {
         0 => {
-            if fn_80a891c0(actor) == 1 {
+            if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || fn_80a891c0(actor)) == 1 {
                 platform::write_u16(actor + 0xDCA, 1);
             }
         }
@@ -3484,7 +3493,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
         9 => platform::write_u16(actor + 0xDCA, 1),
         0xE => {
             if flag == 0 && platform::read_i32(actor + 0xD68) == 0 {
-                if fn_80a891c0(actor) == 1 {
+                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || fn_80a891c0(actor)) == 1 {
                     platform::write_u16(actor + 0xDCA, 4);
                 }
             } else {
@@ -3493,7 +3502,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
         }
         0x11 => {
             if flag == 0 && platform::read_i32(actor + 0xD68) == 0 {
-                if fn_80a891c0(actor) == 1 {
+                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || fn_80a891c0(actor)) == 1 {
                     platform::write_u16(actor + 0xDCA, 0xE);
                 }
             } else {
@@ -3502,7 +3511,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
         }
         0x15 => {
             if flag == 0 && platform::read_i32(actor + 0xD68) == 0 {
-                if fn_80a891c0(actor) == 1 {
+                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || fn_80a891c0(actor)) == 1 {
                     platform::write_u16(actor + 0xDCA, 0xB);
                 }
             } else {
@@ -3760,7 +3769,7 @@ pub unsafe fn fn_80a8a770(actor: usize) -> usize {
         }
         current = owner;
     }
-    fn_80a8a770(platform::read_u32(current + 0x30) as usize)
+    crate::platform::in_frame(crate::platform::rel(0x80A8_A770u32), || fn_80a8a770(platform::read_u32(current + 0x30) as usize))
 }
 
 /// Compares the part of an actor name after the last `:` with a supplied name.
@@ -4112,13 +4121,15 @@ pub unsafe fn fn_80a85470(this: usize) {
     }
 
     let record = (this + 0x1EC) as u32;
-    let first = call1(W139_FN_80072CB0, record);
-    let second = call1(W139_FN_80072CB0, record);
-    // observed: `rlwinm. r0,r0,0,30,31` keeps the low two bits of `+0x34A`. The
-    // third result *replaces* the second (`mr r30,r3`), so the stored value is
-    // `first | second` or `first | third`, never all three.
+    // observed: r4 = r1+8, a float slot set to `0x80B2E5E8` for the first
+    // probe and `0x80B2E590` for the second (and kept for the third); the third
+    // result is OR'd into the second (`or r30,r30,r3`).
+    let mut probe = crate::platform::GuestLocal::at_frame(8, [platform::read_u32(crate::platform::rel(0x80B2_E5E8usize))]);
+    let first = call2(W139_FN_80072CB0, record, probe.as_mut_ptr() as u32);
+    probe[0] = platform::read_u32(crate::platform::rel(0x80B2_E590usize));
+    let second = call2(W139_FN_80072CB0, record, probe.as_mut_ptr() as u32);
     let last = if platform::read_u8(this + 0x34A) & 3 != 0 {
-        call1(W139_FN_80072CB0, record)
+        second | call2(W139_FN_80072CB0, record, probe.as_mut_ptr() as u32)
     } else {
         second
     };
@@ -4535,11 +4546,11 @@ pub unsafe fn fn_80a85260(this: usize, param_2: u32) {
     } else if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
         if platform::read_u8(this + 0xDF4) == 0 {
             platform::write_u8(this + 0xDF4, 1);
-            fn_80a86070(this);
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(this));
         }
         // observed: `lfs f0,0x94(r29)` with r29 = 0x80B2E420.
         write_f32(this + 0xEC, read_f32(crate::platform::rel(W155_F32_80B2E4B4)));
         fn_80a865e0(this);
-        fn_80a85d60(this);
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || fn_80a85d60(this));
     }
 }

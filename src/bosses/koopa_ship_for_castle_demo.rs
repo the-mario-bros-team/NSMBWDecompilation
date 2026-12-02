@@ -308,7 +308,7 @@ pub unsafe fn fn_806bfd50(actor: usize) {
 pub unsafe fn fn_806bfdf0(actor: usize) {
     // observed: 0x806BFE04 passes r31 (the receiver) in r3; the C prints no
     // argument for this call.
-    fn_806bfd50(actor);
+    platform::in_frame(crate::platform::rel(0x806B_FD50u32), || fn_806bfd50(actor));
 
     let mut name = crate::platform::GuestLocal::new( [0u32; 5]);
     name[0] = abi_call1!(0x8016_8400, actor + 0x544);
@@ -755,7 +755,7 @@ pub unsafe fn fn_806bf630() {
 pub unsafe fn fn_806bfe60(actor: usize) {
     // observed: 0x806BFE74 passes r31 (the receiver) in r3; the C prints no
     // argument for this call, exactly as in fn_806bfdf0.
-    fn_806bfd50(actor);
+    platform::in_frame(crate::platform::rel(0x806B_FD50u32), || fn_806bfd50(actor));
 
     let mut name = crate::platform::GuestLocal::new( [0u32; 5]);
     name[0] = abi_call1!(0x8016_8400, actor + 0x544);

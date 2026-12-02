@@ -533,7 +533,8 @@ pub unsafe fn fn_80c2edc0(point: usize, actor: usize) {
 /// medium - the export drops the receiver argument of slot `+0x314`; the
 /// translation passes the object returned by slot `+0x3F4`, by convention.
 pub unsafe fn fn_80c2e8d0(actor: usize) {
-    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+    // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
+    let mut point = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     point[0] = platform::read_u32(actor + 0x788);
     point[1] = platform::read_u32(actor + 0x78C);
     point[2] = platform::read_u32(crate::platform::rel(0x80C5_7F88));
@@ -662,7 +663,8 @@ pub unsafe fn fn_80c2eac0(actor: usize) {
     let y = platform::read_f32(actor + 0x78C) - platform::read_f32(crate::platform::rel(0x80C5_7F78));
     let z = platform::read_f32(crate::platform::rel(0x80C5_7F74)); // 0
 
-    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+    // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
+    let mut point = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     point[1] = y.to_bits();
     point[2] = z.to_bits();
 
@@ -886,7 +888,7 @@ pub unsafe fn fn_80c2ebe0(manager: usize) {
 pub unsafe fn fn_80c2e490() {
     let this = platform::call1(0x8016_28C0, 0xD98) as usize;
     if this != 0 {
-        fn_80c2e4d0(this);
+        platform::in_frame(crate::platform::rel(0x80C2_E4D0u32), || fn_80c2e4d0(this));
     }
 }
 
@@ -926,7 +928,7 @@ pub unsafe fn fn_80c2feb0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        fn_80c2feb0(platform::read_u32(current + 0x30) as usize)
+        platform::in_frame(crate::platform::rel(0x80C2_FEB0u32), || fn_80c2feb0(platform::read_u32(current + 0x30) as usize))
     }
 }
 

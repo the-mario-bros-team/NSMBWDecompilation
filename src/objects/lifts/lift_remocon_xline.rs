@@ -310,11 +310,11 @@ pub unsafe fn fn_806d3540(actor: usize) {
         if previous == 0 {
             platform::write_u8(actor + 0x4F4, 1);
             platform::write_u32(actor + 0x754, 1);
-            fn_806d34b0(actor);
+            crate::platform::in_frame(crate::platform::rel(0x806D_34B0u32), || fn_806d34b0(actor));
         } else if count == 0 {
             platform::write_u8(actor + 0x4F4, 3);
             platform::write_u32(actor + 0x754, 2);
-            fn_806d34b0(actor);
+            crate::platform::in_frame(crate::platform::rel(0x806D_34B0u32), || fn_806d34b0(actor));
         }
     }
 
@@ -489,7 +489,7 @@ pub unsafe fn fn_806d3b60(actor: usize) {
         platform::write_u8(actor + 0x430, slot as u8);
     }
     if platform::read_u8(actor + 0x76A) as i32 <= count {
-        fn_806d39e0(actor);
+        crate::platform::in_frame(crate::platform::rel(0x806D_39E0u32), || fn_806d39e0(actor));
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D610));
     }
     abi_call1!(crate::platform::rel(0x806D_3AC0), actor);
@@ -818,7 +818,7 @@ pub unsafe fn fn_806d3c20(this: usize) {
         let bit = platform::read_u8((crate::platform::rel(0x807C_B608u32) as isize + slot as isize) as usize);
         if (mask & bit) == 0
             && slot != -1
-            && abi_call1!(crate::platform::rel(0x806D_3900), this) != 0
+            && abi_call2!(crate::platform::rel(0x806D_3900), this, slot as i32 as u32) != 0
         {
             crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(0xFF);
         }
@@ -930,8 +930,10 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
     let count = (packed & 0xF) as f32;
     let span = platform::read_f32(crate::platform::rel(0x807C_B5AC))
         * (platform::read_f32(crate::platform::rel(0x807C_B5A8)) + count);
-    let scale = (platform::read_f32(crate::platform::rel(0x807C_B5B0)) as f64) * -(span as f64)
-        - platform::read_f32(crate::platform::rel(0x807C_B5B8)) as f64;
+    // observed: `lfd` of the doubles 0.5 (0x807C_B5B0) and 4.0 (0x807C_B5B8),
+    // `fneg`/`fmul`/`fsub` in double, then `frsp`.
+    let scale = read_f64(crate::platform::rel(0x807C_B5B0)) * -(span as f64)
+        - read_f64(crate::platform::rel(0x807C_B5B8));
     crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_774(scale as f32);
 
     crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_41a(platform::read_u8(0x8042_9D28));
@@ -974,7 +976,7 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
     if variant_a == 0 {
         crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76a(1);
     } else if variant_a == 1 {
-        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76a(platform::read_u8(0x8042_9CA0));
+        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76a(platform::read_u32(0x8042_9CA0) as u8);
     }
     crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_748((packed >> 8) & 1);
     crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76e(0);
@@ -984,7 +986,7 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
     if variant_b == 2 {
         crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76c(1);
     } else if variant_b == 3 {
-        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76c(platform::read_u8(0x8042_9CA0));
+        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76c(platform::read_u32(0x8042_9CA0) as u8);
     }
 
     let mut nibble = (packed >> 16) & 0xF;
