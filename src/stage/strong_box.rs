@@ -1334,7 +1334,7 @@ pub unsafe fn fn_8073da50(actor: usize) {
 /// * `this` - treasure-box actor with the `+0x8E0` variant and `+0x8F4` timer.
 ///
 /// # Returns
-/// The `0x8019C150` result, or `0`.
+/// The `0x8019C150` result, or `this` (the untouched `r3`).
 ///
 /// # Side effects
 /// The decrement and the conditional sound call.
@@ -1346,8 +1346,9 @@ pub unsafe fn fn_8073da50(actor: usize) {
 /// high - the variant test, the two counter reads, the `-1` and the `0x8042A4A8`
 /// sound handle are literal.
 pub unsafe fn fn_8073da10(this: usize) -> u32 {
+    // observed 0x8073DA18/0x8073DA38: the early `bclr`s leave `r3 = this`.
     if platform::read_i32(this + 0x8E0) != 1 {
-        return 0;
+        return this as u32;
     }
     let mut counter = platform::read_i32(this + 0x8F4);
     if counter != 0 {
@@ -1355,7 +1356,7 @@ pub unsafe fn fn_8073da10(this: usize) -> u32 {
         platform::write_i32(this + 0x8F4, counter);
     }
     if platform::read_i32(this + 0x8F4) != 1 {
-        return 0;
+        return this as u32;
     }
     platform::call2(0x8019_C150, platform::read_u32(0x8042_A4A8), 2)
 }

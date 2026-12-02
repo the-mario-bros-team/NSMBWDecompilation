@@ -202,13 +202,13 @@ pub unsafe fn fn_80043eb0(object: usize, id: u8) {
 /// - Evidence: `work/ghidra/main-gb/export/800440c0_FUN_800440c0.c`
 ///
 /// # Arguments
-/// - `mask`: presence bits requested this frame; only the low four bits are
-///   meaningful.
-/// - `owner`: object holding the cached byte at `+0x440` and the table at
-///   `+0x442` (the `r4` word the `0x802DCD70` prologue preserves).
+/// - `owner`: `this` (`r3`), holding the cached byte at `+0x440` and the
+///   table at `+0x442`.
+/// - `mask`: presence bits requested this frame (`r4`); only the low four bits
+///   are meaningful.
 ///
 /// # Returns
-/// Nothing.
+/// The byte at `+0x442`.
 ///
 /// # Side effects
 /// Calls the slot resolver `0x8005FB90` once per slot, actor slot `+0xE0` on
@@ -223,9 +223,12 @@ pub unsafe fn fn_80043eb0(object: usize, id: u8) {
 /// medium - the loop, the bit rotation and every branch are literal; the two
 /// `+0xE0` receivers are inferred because the export prints them with no
 /// argument list.
-pub unsafe fn fn_800440c0(mask: u32, owner: usize) {
-    // observed: `uVar9 = FUN_802dcd70()` is the save-register prologue, so its
-    // low word is `mask` (`r3`) and its high word is `owner` (`r4`).
+pub unsafe fn fn_800440c0(owner: u32, mask: usize) -> u32 {
+    // `mr r26,r3` / `mr r27,r4`: a method, so the owner (`this`) is `r3` and
+    // the mask `r4`. The parameter types stay as the native-hooks adapter
+    // reads them (`gprs[3] as u32`, `gprs[4] as usize`).
+    let owner = owner as usize;
+    let mask = mask as u32;
     let cached = platform::read_u8(owner + W72_SLOT_MASK);
     let mut carry = 0u32;
     if cached as u32 != mask {
@@ -259,6 +262,8 @@ pub unsafe fn fn_800440c0(mask: u32, owner: usize) {
         }
     }
     platform::write_u8(owner + W72_SLOT_MASK, mask as u8 | carry as u8);
+    // `lbz r3,0x442(r26)` before the epilogue: the byte at `+0x442` is returned.
+    platform::read_u8(owner + 0x442) as u32
 }
 
 // ---------------------------------------------------------------------------

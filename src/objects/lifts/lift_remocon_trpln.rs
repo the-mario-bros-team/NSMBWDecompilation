@@ -211,8 +211,9 @@ pub unsafe fn fn_80ab9f10(actor: usize) -> u32 {
     call2(FN_8016A170, (actor + 0x3B4) as u32, (actor + 0x7C) as u32);
     call2(FN_8016A150, (actor + 0x3B4) as u32, (actor + 0xDC) as u32);
 
-    let holder = platform::read_u32(actor + 0x3B4) as usize;
-    let vtable = platform::read_u32(holder) as usize;
+    // `lwz r12,0x3B4(r31)`: the holder is embedded; its first word is the
+    // vtable.
+    let vtable = platform::read_u32(actor + 0x3B4) as usize;
     call1(
         platform::read_u32(vtable + 0x14) as usize,
         (actor + 0x3B4) as u32,

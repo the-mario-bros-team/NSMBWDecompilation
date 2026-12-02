@@ -245,7 +245,8 @@ pub unsafe fn fn_80a7d330() -> usize {
 /// high - the matrix extraction, packed argument and guarded store are
 /// explicit.
 pub unsafe fn fn_80a7d5a0(record: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed: a global keeps this local's address; it is the original's `r1 + 8`.
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     call2(
         FN_8016F130,
         (record + 0x5EC) as u32,

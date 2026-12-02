@@ -988,8 +988,8 @@ pub unsafe fn fn_8075e530(actor: usize) {
 /// The two ten-element walks use different bases: `+0x408` for the update loop
 /// and `+0x3C8` for the transform loop, while pane `i`'s data lives at `+0x3B8`
 /// and its scale at `+0x3C4`. That asymmetry is in the shipped code and is
-/// reproduced verbatim. Two staged triples (the `+0x70` f6 copy and the
-/// `+0xA0` "z - 24.0" adjustment) are written but never consumed.
+/// reproduced verbatim. Every `0x801C0BD0` call takes its translation in
+/// `f1..f3` (`r3` = the matrix); the `+0x70` f6 copy is staged but unused.
 ///
 /// # Original
 /// - Ghidra: `FUN_8075d5c0` at `0x8075D5C0` (1,080 bytes)
@@ -1049,7 +1049,15 @@ pub unsafe fn fn_8075d5c0(this: usize) {
     }
 
     // Group 1: +0x1AC, bound to the offset triple, then a 0x30-byte read-back.
-    abi_call1!(0x801C_0BD0, matrix);
+    // observed: 0x801C0BD0 takes f1..f3 (the translation) with r3 = matrix;
+    // here they are this+0xAC..+0xB4.
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(this + 0xAC),
+        platform::read_f32(this + 0xB0),
+        platform::read_f32(this + 0xB4),
+        matrix as u32,
+    );
     abi_call4!(
         0x8016_EF50,
         matrix,
@@ -1070,8 +1078,10 @@ pub unsafe fn fn_8075d5c0(this: usize) {
         platform::read_f32(base + 0x2C),
     ];
 
-    // Group 2: +0x1EC, offset triple then a 1.2x bind from the same matrix.
-    abi_call1!(0x801C_0BD0, matrix);
+    // Group 2: +0x1EC, bound to 1.2x the offset triple (the stack copy at
+    // r1+0xAC, not the read-back) from the same matrix, translated by the
+    // read-back.
+    call_f32x3_u32(0x801C_0BD0, translation[0], translation[1], translation[2], matrix as u32);
     abi_call4!(
         0x8016_EF50,
         matrix,
@@ -1081,17 +1091,17 @@ pub unsafe fn fn_8075d5c0(this: usize) {
     );
     abi_call2!(0x8016_A170, this + 0x1EC, matrix);
     let scaled = crate::platform::GuestLocal::new( [
-        translation[0] * platform::read_f32(crate::platform::rel(0x807C_EC8C)), // 1.2
-        translation[1] * platform::read_f32(crate::platform::rel(0x807C_EC8C)),
-        translation[2] * platform::read_f32(crate::platform::rel(0x807C_EC8C)),
+        offset[0] * platform::read_f32(crate::platform::rel(0x807C_EC8C)), // 1.2
+        offset[1] * platform::read_f32(crate::platform::rel(0x807C_EC8C)),
+        offset[2] * platform::read_f32(crate::platform::rel(0x807C_EC8C)),
     ]);
     abi_call2!(0x8016_A150, this + 0x1EC, scaled.as_ptr());
     abi_call2!(0x8016_A1A0, this + 0x1EC, 0u32);
 
-    // Group 3: +0x22C. The staged (x, y, z - 24.0) triple is dead; the bind
-    // still receives the plain offset triple.
-    let _dead_z = translation[2] - platform::read_f32(crate::platform::rel(0x807C_EC90)); // 24.0
-    abi_call1!(0x801C_0BD0, matrix);
+    // Group 3: +0x22C. The matrix is translated by (x, y, z - 24.0) of the
+    // read-back; the bind still receives the plain offset triple.
+    let lowered_z = translation[2] - platform::read_f32(crate::platform::rel(0x807C_EC90)); // 24.0
+    call_f32x3_u32(0x801C_0BD0, translation[0], translation[1], lowered_z, matrix as u32);
     abi_call4!(
         0x8016_EF50,
         matrix,
@@ -1106,14 +1116,21 @@ pub unsafe fn fn_8075d5c0(this: usize) {
     // Ten-pane transform loop.
     let divisor = platform::read_u16(crate::platform::rel(0x8081_47C0)) as i16 as f32; // 20
     for index in 0..10usize {
-        // observed: pane data +0x3B8+i*0x7C is staged at +0xA0 but never passed.
+        // observed: pane data +0x3B8+i*0x7C is the matrix translation (f1..f3).
         let scale = platform::read_f32(this + 0x3C4 + index * 0x7C) / divisor;
         let position = crate::platform::GuestLocal::new( [
             (platform::read_f32(this + 0xDC) + f6) * scale,
             (platform::read_f32(this + 0xE0) + f6) * scale,
             (platform::read_f32(this + 0xE4) + f6) * scale,
         ]);
-        abi_call1!(0x801C_0BD0, matrix);
+        let data = this + 0x3B8 + index * 0x7C;
+        call_f32x3_u32(
+            0x801C_0BD0,
+            platform::read_f32(data),
+            platform::read_f32(data + 4),
+            platform::read_f32(data + 8),
+            matrix as u32,
+        );
         abi_call4!(
             0x8016_EF50,
             matrix,

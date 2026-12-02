@@ -235,21 +235,24 @@ pub unsafe fn fn_806e9e90(actor: usize) {
 /// high - the state test, both mask tests and both virtual calls are literal;
 /// the rider lookup `0x8012DBE0` is `// inferred:` from the paired bit test.
 pub unsafe fn fn_806e9f40(actor: usize, entry: usize) -> u32 {
+    let _ = actor;
     let other = platform::read_u32(entry + 4) as usize;
-    let active = platform::read_u32(0x8042_9CA8);
     let mut mask = 0u32;
 
+    // Actors: the vtable is at `+0x60`. The active-player mask at `0x80429CA8`
+    // is a byte (`lbz`), read again after the rider lookup. `cmplwi r4,4` on the
+    // sign-extended id is unsigned, so a negative id fails.
     if other != 0 && platform::read_u8(other + 0x38C) == 1 {
-        let character = platform::read_u8(vmethod0(other, 0x6C) as usize);
-        let bit = 1u32 << (character as u32 & 0x1F);
-        if (character as i8 as i32) < 4 && (active & bit) != 0 {
-            mask = bit;
+        let character = platform::read_u8(actor_method0(other, 0x6C) as usize) as i8 as i32 as u32;
+        if character < 4 && (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << character)) != 0 {
+            mask = 1u32 << character;
             let rider = abi_call1!(0x8012_DBE0, other) as usize;
             if rider != 0 {
-                let rider_character = platform::read_u8(vmethod0(rider, 0x6C) as usize);
-                let rider_bit = 1u32 << (rider_character as u32 & 0x1F);
-                if (rider_character as i8 as i32) < 4 && (active & rider_bit) != 0 {
-                    mask |= rider_bit;
+                let rider_character = platform::read_u8(actor_method0(rider, 0x6C) as usize) as i8 as i32 as u32;
+                if rider_character < 4
+                    && (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << rider_character)) != 0
+                {
+                    mask |= 1u32 << rider_character;
                 }
             }
         }

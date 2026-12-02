@@ -45,7 +45,7 @@ pub unsafe fn fn_80023f80(this: usize) {
         FN_800690C0,
         p32(this + 0x524),
         0xFFFF_FFFF,
-        DAT_80377C48,
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );

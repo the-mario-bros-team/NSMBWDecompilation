@@ -122,7 +122,7 @@ pub unsafe fn fn_80a091b0(actor: usize) {
                 switch_state(actor, crate::platform::rel(EN112_STATE_80B6EAD8));
             } else {
                 crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(floor);
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(crate::platform::rel(EN112_DAT_80B2AB4C) as u32));
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B2AB4C)));
                 switch_state(actor, crate::platform::rel(EN112_STATE_80B6EB18));
             }
         }

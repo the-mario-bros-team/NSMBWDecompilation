@@ -271,6 +271,8 @@ pub unsafe fn fn_80b26030(actor: usize, player: usize, mode: u32) {
 /// fragment; the actor is the incoming `r3`, as its sole caller
 /// (`0x80B26A10`) passes it.
 pub unsafe fn fn_80b260d0(actor: usize) {
+    // The helpers are Rust bodies whose player calls keep stack addresses:
+    // `in_frame` runs their guest calls one original frame lower.
     let mut index = 0usize;
 
     while index < 4 {
@@ -309,16 +311,16 @@ pub unsafe fn fn_80b260d0(actor: usize) {
                     let bounce = mode < 2 && (platform::read_u8(actor + 0x736) & bit) != 0;
 
                     if bounce {
-                        fn_80b25fe0(actor, player, mode as u32, index as u32);
+                        platform::in_frame(crate::platform::rel(0x80B2_5FE0u32), || fn_80b25fe0(actor, player, mode as u32, index as u32));
                         platform::write_u8(slot + 0x748, 2);
                     } else if (platform::read_u8(actor + 0x732) & bit) == 0 {
-                        fn_80b26030(actor, player, mode as u32);
+                        platform::in_frame(crate::platform::rel(0x80B2_6030u32), || fn_80b26030(actor, player, mode as u32));
                         platform::write_u8(slot + 0x744, kind);
                         platform::write_u8(slot + 0x748, 1);
                         platform::write_u8(slot + 0x74C, 1);
                         platform::write_u32(actor + 0x73C, 9);
                     } else {
-                        fn_80b25f40(actor, player, mode as u32, index as u32);
+                        platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || fn_80b25f40(actor, player, mode as u32, index as u32));
                         platform::write_u8(slot + 0x748, 2);
                     }
                 }
@@ -420,6 +422,8 @@ pub unsafe fn fn_80b26280(actor: usize) {
 /// export is the compiler's `r26..r31` save fragment; its apparent 64-bit
 /// result is the incoming `r3` (actor) and `r4` (`allow`) arguments.
 pub unsafe fn fn_80b263e0(actor: usize, allow: u32) {
+    // The helpers are Rust bodies whose player calls keep stack addresses:
+    // `in_frame` runs their guest calls one original frame lower.
     let mut index = 0usize;
 
     while index < 4 {
@@ -439,7 +443,7 @@ pub unsafe fn fn_80b263e0(actor: usize, allow: u32) {
                 let held = allow != 0 && platform::read_u8(slot + 0x74C) != 0;
                 if !held {
                     let mode = platform::read_u8(slot + 0x744).wrapping_sub(1);
-                    fn_80b25f40(actor, player, mode as u32, index as u32);
+                    platform::in_frame(crate::platform::rel(0x80B2_5F40u32), || fn_80b25f40(actor, player, mode as u32, index as u32));
                     platform::write_u8(slot + 0x748, 2);
                 }
             }

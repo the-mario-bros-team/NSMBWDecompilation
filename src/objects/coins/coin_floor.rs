@@ -260,10 +260,11 @@ pub unsafe fn fn_80a43910(actor: usize) {
 /// medium - the slot and the constant return are literal; the slot's argument
 /// is implicit in the live `r3`.
 pub unsafe fn fn_80a435c0(object: usize) -> u32 {
-    let holder = platform::read_u32(object + 0x394) as usize;
-    // inferred: the +0x10 slot receives the holder in r3 with no printed
-    // argument.
-    call1(platform::read_u32(holder + 0x10) as usize, holder as u32);
+    // `lwzu r12,0x394(r3)`: the holder is embedded at `+0x394` (vtable at its
+    // first word) and is the receiver.
+    let holder = object + 0x394;
+    let vtable = platform::read_u32(holder) as usize;
+    call1(platform::read_u32(vtable + 0x10) as usize, holder as u32);
     1
 }
 

@@ -115869,7 +115869,7 @@ unsafe fn n_80a9efe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::fn_80a9efe0(gprs[3] as usize) as u32
+        nsmbw::game::enemies::fn_80a9efe0(gprs[3] as usize, gprs[4], gprs[5]) as u32
     })
 }
 
@@ -138033,8 +138033,7 @@ unsafe fn n_800440c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::lifts::lift_remocon_main::fn_800440c0(gprs[3] as u32, gprs[4] as usize);
-        0
+        nsmbw::objects::lifts::lift_remocon_main::fn_800440c0(gprs[3] as u32, gprs[4] as usize)
     })
 }
 
@@ -189979,7 +189978,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8004_3DA0, n_80043da0, Kind::Void),
     (0x8004_3E60, n_80043e60, Kind::Void),
     (0x8004_3EB0, n_80043eb0, Kind::Void),
-    (0x8004_40C0, n_800440c0, Kind::Void),
+    (0x8004_40C0, n_800440c0, Kind::Word),
     (0x8004_41E0, n_800441e0, Kind::Word),
     (0x8004_4390, n_80044390, Kind::Word),
     (0x8004_4460, n_80044460, Kind::Void),

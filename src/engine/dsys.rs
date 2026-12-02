@@ -7149,7 +7149,11 @@ pub unsafe fn fn_800ea7d0(param_1: usize) {
     let dx = read_f32(param_1 + 0x40) - read_f32(param_1 + 0x34);
     let y1 = read_f32(param_1 + 0x38);
 
-    platform::write_u16(param_1 + 0x2A, call0_ret(FN_801611C0) as u16);
+    // `0x801611C0` (atan2) takes the two differences in f1/f2.
+    platform::write_u16(
+        param_1 + 0x2A,
+        call_f64x2_ret(FN_801611C0, dx as f64, dz as f64) as u16,
+    );
 
     let mut length = read_f32(F_CONST_62C0) as f64;
     let squared = (dz * dz + dx * dx) as f64;
@@ -7220,6 +7224,10 @@ pub unsafe fn fn_800ead90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
 
     let mut handle = crate::platform::GuestLocal::new( [0u32; 10]);
     handle[0] = platform::call1(FN_80168400, (base + 0x20) as u32);
+    // One colour slot at the original's `r1 + 0x10`, shared by both gets:
+    // a get that finds no colour leaves it as it was (the last colour, or the
+    // stack's leftover bytes).
+    let mut value = crate::platform::GuestLocal::at_frame_unwritten(0x10, 0u32);
     let mut index = 0u32;
     loop {
         if index >= platform::call1(FN_8023B8C0, handle.as_ptr() as u32) {
@@ -7230,15 +7238,14 @@ pub unsafe fn fn_800ead90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
         *entry = if link == 0 { 0 } else { *entry + link };
         *entry += 0x20;
 
-        let mut value = crate::platform::GuestLocal::new(0u32);
         platform::call3(
             FN_8023D300,
             entry.as_mut_ptr() as u32,
             key,
             value.as_mut_ptr() as u32,
         );
-        let stamped = (*value & 0xFFFF_FF00) | param_4 as u32;
-        let mut first = crate::platform::GuestLocal::new(stamped);
+        *value = (*value & 0xFFFF_FF00) | param_4 as u32;
+        let mut first = crate::platform::GuestLocal::new(*value);
         platform::call5(
             FN_801685E0,
             (base + 0x20) as u32,
@@ -7248,13 +7255,13 @@ pub unsafe fn fn_800ead90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
             0,
         );
 
-        let mut second = crate::platform::GuestLocal::new(0u32);
         platform::call3(
             FN_8023D460,
             entry.as_mut_ptr() as u32,
             param_3,
-            second.as_mut_ptr() as u32,
+            value.as_mut_ptr() as u32,
         );
+        let mut second = crate::platform::GuestLocal::new(*value);
         platform::call5(
             FN_80168880,
             (base + 0x20) as u32,
@@ -7298,6 +7305,10 @@ pub unsafe fn fn_800eae90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
 
     let mut handle = crate::platform::GuestLocal::new( [0u32; 10]);
     handle[0] = platform::call1(FN_80168400, (base + 0x60) as u32);
+    // One colour slot at the original's `r1 + 0x10`, shared by both gets:
+    // a get that finds no colour leaves it as it was (the last colour, or the
+    // stack's leftover bytes).
+    let mut value = crate::platform::GuestLocal::at_frame_unwritten(0x10, 0u32);
     let mut index = 0u32;
     loop {
         if index >= platform::call1(FN_8023B8C0, handle.as_ptr() as u32) {
@@ -7308,15 +7319,14 @@ pub unsafe fn fn_800eae90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
         *entry = if link == 0 { 0 } else { *entry + link };
         *entry += 0x20;
 
-        let mut value = crate::platform::GuestLocal::new(0u32);
         platform::call3(
             FN_8023D300,
             entry.as_mut_ptr() as u32,
             key,
             value.as_mut_ptr() as u32,
         );
-        let stamped = (*value & 0xFFFF_FF00) | param_4 as u32;
-        let mut first = crate::platform::GuestLocal::new(stamped);
+        *value = (*value & 0xFFFF_FF00) | param_4 as u32;
+        let mut first = crate::platform::GuestLocal::new(*value);
         platform::call5(
             FN_801685E0,
             (base + 0x60) as u32,
@@ -7326,13 +7336,13 @@ pub unsafe fn fn_800eae90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
             0,
         );
 
-        let mut second = crate::platform::GuestLocal::new(0u32);
         platform::call3(
             FN_8023D460,
             entry.as_mut_ptr() as u32,
             param_3,
-            second.as_mut_ptr() as u32,
+            value.as_mut_ptr() as u32,
         );
+        let mut second = crate::platform::GuestLocal::new(*value);
         platform::call5(
             FN_80168880,
             (base + 0x60) as u32,
@@ -10899,6 +10909,9 @@ const F_EMIT_START_Y_6230: usize = R2_BASE - 0x6230; // 0x8042CE50
 /// colour ramp.
 const F_EMIT_RAMP_6220: usize = R2_BASE - 0x6220; // 0x8042CE60
 
+/// `r2 - 0x621C` = `0x8042CE64`: `0.5`, where the colour ramp switches stops.
+const F_EMIT_HALF_621C: usize = R2_BASE - 0x621C; // 0x8042CE64
+
 /// `r2 - 0x6258` = `0x8042CE28`: `1.0`, the amplitude passed to the jitter
 /// helper `0x800B2F10`.
 const F_EMIT_ONE_6258: usize = R2_BASE - 0x6258; // 0x8042CE28
@@ -11332,10 +11345,11 @@ pub unsafe fn fn_800ec3b0(param_1: u32) {
                     let tick = platform::read_u8(tick_addr).wrapping_add(1);
                     platform::write_u8(tick_addr, tick);
                     if tick > 0xB {
-                        let noise =
-                            call_f32_arg_ret(FN_800B2F10, read_f32(F_EMIT_ONE_6258)) as f64;
-                        let base_x = ((head as f64 + spacing as f64) as f32) as f64;
-                        let nx = (base_x + (span_d - two_d) * noise) as f32;
+                        // observed: this reset is all singles (fmuls/fsubs/fadds),
+                        // unlike the double-precision first placement.
+                        let noise = call_f32_arg_ret(FN_800B2F10, read_f32(F_EMIT_ONE_6258));
+                        let nx = (head + spacing)
+                            + (spacing * length - two_spacing) * noise;
                         platform::write_f32(slot, nx);
                         platform::write_f32(slot + 4, read_f32(F_EMIT_MIN_Y_6224));
                         platform::write_f32(slot + 8, read_f32(F_EMIT_ZERO_6264));
@@ -11344,55 +11358,39 @@ pub unsafe fn fn_800ec3b0(param_1: u32) {
                 }
             }
 
-            // observed: ramp = (phase + tick * 4) / 48, folded into [0, 1).
-            let mut ramp =
-                ((phase + platform::read_u8(tick_addr) as u32 * 4) as f64)
-                    / read_f32(F_EMIT_RAMP_6220) as f64;
-            let first_half = ramp >= 0.5;
-            if first_half {
-                ramp -= 0.5;
+            // observed: ramp = (phase + tick * 4) / 48 in singles; under 0.5 it
+            // runs stop 0 -> 1, else stop 1 -> 2 with 0.5 taken off; s = 2 * ramp.
+            let n = (phase as i32).wrapping_add(platform::read_u8(tick_addr) as i32 * 4);
+            let mut ramp = n as f32 / read_f32(F_EMIT_RAMP_6220);
+            let half = read_f32(F_EMIT_HALF_621C);
+            let second_half = !(ramp < half);
+            if second_half {
+                ramp -= half;
             }
-            let scale = (2.0 * ramp) as f32;
+            let s = read_f32(F_EMIT_TWO_6228) * ramp;
 
-            // observed: default ramp endpoints (white/pink to purple), or the
-            // mode-2 green ramp when the manager byte at +0xD308 is 2. The
-            // export also loads +0xD1B8's neighbours as dead ramp inputs.
-            let mut b10 = 0xFFi32;
-            let mut b12 = 0xFFi32;
-            let mut b13 = 0x87i32;
-            let mut b15 = 0xFFi32;
-            let mut b18 = 200i32;
-            let mut b20 = 0xFFi32;
-            if mode_two {
-                b10 = 0;
-                b12 = 100;
-                b13 = 0;
-                b15 = 0;
-                b18 = 0x32;
-                b20 = 100;
-            }
-
-            let (c0, c1) = if first_half {
-                // observed:  [scale*(b12-255)-1, b10+scale*(b13-b10), ff, ff]
-                //            [b20+scale*(b18-b20), 0, ff, ff]
-                let d13 = (scale * (b13 - b10) as f32) as i32;
-                let d18 = (scale * (b18 - b20) as f32) as i32;
-                let d12 = (scale * (b12 - 0xFF) as f32) as i32;
+            // observed: three RGB stops per colour (the register sets before
+            // the `+0xD308 == 2` test, and the mode-2 ones after it).
+            let (c0_stops, c1_stops): ([[i32; 3]; 3], [[i32; 3]; 3]) = if mode_two {
                 (
-                    [(d12 - 1) as u8, (b10 + d13) as u8, 0xFF, 0xFF],
-                    [(b20 + d18) as u8, 0u8, 0xFF, 0xFF],
+                    [[255, 255, 255], [255, 0, 255], [100, 0, 100]],
+                    [[255, 0, 255], [100, 0, 100], [50, 0, 50]],
                 )
             } else {
-                // observed:  [ff, scale*(b10-255)-1, ff, ff]
-                //            [scale*(b20-255)-1, b15+scale*(-b15), ff, ff]
-                let d10 = (scale * (b10 - 0xFF) as f32) as i32;
-                let d20 = (scale * (b20 - 0xFF) as f32) as i32;
-                let d15 = (scale * (-(b15 as f32))) as i32;
                 (
-                    [0xFF, (d10 - 1) as u8, 0xFF, 0xFF],
-                    [(d20 - 1) as u8, (b15 + d15) as u8, 0xFF, 0xFF],
+                    [[255, 255, 255], [255, 255, 0], [255, 135, 0]],
+                    [[255, 255, 255], [255, 0, 0], [200, 0, 0]],
                 )
             };
+            let from = second_half as usize;
+            // `from + (int)(s * (float)(to - from))`, low byte kept (stb).
+            let lerp = |stops: &[[i32; 3]; 3], k: usize| -> u8 {
+                let a = stops[from][k];
+                let b = stops[from + 1][k];
+                a.wrapping_add((s * (b - a) as f32) as i32) as u8
+            };
+            let c0 = [lerp(&c0_stops, 0), lerp(&c0_stops, 1), lerp(&c0_stops, 2), 0xFF];
+            let c1 = [lerp(&c1_stops, 0), lerp(&c1_stops, 1), lerp(&c1_stops, 2), 0xFF];
 
             platform::write_u32(manager + 0xD1CC + i * 4, u32::from_be_bytes(c0));
             platform::write_u32(manager + 0xD21C + i * 4, u32::from_be_bytes(c1));
@@ -21124,10 +21122,13 @@ pub unsafe fn fn_800f7da0(param_1: u32) -> u32 {
                 let constant = platform::read_u32(F_ZERO_60A8_G);
                 platform::write_u32(this + 0x10C, constant);
                 platform::write_u8(this + 0x6B6, 1);
-                platform::call2(
+                // observed: r4 = cntlzw(+0x6B8 == 1) >> 5, i.e. `+0x6B8 != 1`;
+                // r5 = 1.
+                platform::call3(
                     FN_800F8980_G,
                     param_1,
-                    constant.rotate_left(27) & 0x07FF_FFFF,
+                    (platform::read_u32(this + 0x6B8) != 1) as u32,
+                    1,
                 );
             }
 

@@ -76,7 +76,7 @@ pub unsafe fn fn_80a285d0(this: usize) {
                 let clip = call2(
                     W105_FN_8023A0B0,
                     (this + 0x544) as u32,
-                    crate::platform::rel(W105_STR_STOP) as u32,
+                    crate::platform::rel(W105_STR_WALK) as u32,
                 );
                 let list = crate::platform::GuestLocal::new( [clip]);
                 call4(

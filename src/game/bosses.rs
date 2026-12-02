@@ -1759,14 +1759,17 @@ pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
         platform::read_f32(actor + 0xB0),
         platform::read_f32(actor + 0xB4),
     ]);
-    platform::call2(
+    // observed: 0x801C1650 returns the squared distance in f1, and
+    // 0x802BE470 (a square root) takes it straight from f1.
+    let squared = call_f32_2(
         0x801C_1650,
         previous.as_mut_ptr() as u32,
         current.as_mut_ptr() as u32,
     );
 
     let threshold = platform::read_f32(crate::platform::rel(0x80C5_92A0)) as f64;
-    let sample = call_f32_0(0x802B_E470) as f64;
+    let sqrt = crate::platform::guest_fn!(0x802B_E470usize, fn(f32) -> f32);
+    let sample = sqrt(squared) as f64;
     if threshold < sample {
         platform::write_f32(owner + 0x44, current[0] - previous[0]);
         platform::write_f32(owner + 0x48, current[1] - previous[1]);
@@ -2960,8 +2963,11 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
 
     let mut a = crate::platform::GuestLocal::new( [first[0], 0.0, first[2]]);
     let mut b = crate::platform::GuestLocal::new( [second[0], 0.0, second[2]]);
-    platform::call2(0x801C_1650, a.as_mut_ptr() as u32, b.as_mut_ptr() as u32);
-    let mut distance_a = call_f32_0(0x802B_E470) as f64;
+    // observed: 0x801C1650 returns the squared distance in f1, and
+    // 0x802BE470 (a square root) takes it straight from f1.
+    let squared_a = call_f32_2(0x801C_1650, a.as_mut_ptr() as u32, b.as_mut_ptr() as u32);
+    let sqrt = crate::platform::guest_fn!(0x802B_E470usize, fn(f32) -> f32);
+    let mut distance_a = sqrt(squared_a) as f64;
 
     let mut c = crate::platform::GuestLocal::new( [
         platform::read_f32(manager + 0xAC),
@@ -2973,8 +2979,8 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
         0.0,
         platform::read_f32(manager + 0xC0),
     ]);
-    platform::call2(0x801C_1650, c.as_mut_ptr() as u32, d.as_mut_ptr() as u32);
-    let distance_b = call_f32_0(0x802B_E470) as f64;
+    let squared_b = call_f32_2(0x801C_1650, c.as_mut_ptr() as u32, d.as_mut_ptr() as u32);
+    let distance_b = sqrt(squared_b) as f64;
 
     if platform::read_f32(crate::platform::rel(0x80C5_932C)) as f64 == distance_a {
         distance_a = (platform::read_f32(manager + 0xB0)

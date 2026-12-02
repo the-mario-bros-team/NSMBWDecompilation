@@ -533,10 +533,10 @@ pub unsafe fn fn_80a4b740(this: usize) {
     let window = read_f32(crate::platform::rel(W142_TABLE_80B2C9B0) + 0xF0);
     if side == 0 {
         if crate::game::layouts::DBaseActor::at(this as usize).pos().x() > px + window {
-            w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B710F0));
+            crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B710F0) as usize);
         }
     } else if side == 1 && crate::game::layouts::DBaseActor::at(this as usize).pos().x() < px - window {
-        w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B710F0));
+        crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B710F0) as usize);
     }
 }
 
@@ -629,9 +629,9 @@ pub unsafe fn fn_80a4b420(this: usize) {
             crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5d4(landing[0]);
             crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5d8(landing[1]);
             crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5dc(landing[2]);
-            w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B710B0));
+            crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B710B0) as usize);
         } else {
-            w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B71130));
+            crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B71130) as usize);
         }
     }
 }

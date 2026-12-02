@@ -1033,7 +1033,8 @@ pub unsafe fn fn_80a40ba0(actor: usize) {
 /// meaning and the `2`/`1` result codes are inferred from the two consumers.
 pub unsafe fn fn_80a40d90(actor: usize) {
     let mut result = 0i32;
-    let mut node = call0_ret_u32(FN_801625B0);
+    // Both walkers read `r3`: the actor (first child), then the node (next).
+    let mut node = call1(FN_801625B0, actor as u32);
 
     while node != 0 {
         let word = platform::read_u32(node as usize + 0x554);
@@ -1041,7 +1042,7 @@ pub unsafe fn fn_80a40d90(actor: usize) {
         // when it is zero.
         let negative = ((word.wrapping_neg() | word) as i32) >> 31;
         result = 1 - negative;
-        node = call0_ret_u32(W126_FN_801625D0);
+        node = call1(W126_FN_801625D0, node);
     }
 
     if result == 2 {

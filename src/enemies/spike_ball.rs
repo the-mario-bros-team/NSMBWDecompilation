@@ -637,7 +637,7 @@ pub unsafe fn fn_8068d060(actor: usize) {
                 platform::read_u32(0x8042_9D60),
                 0x2D8,
                 sample.as_ptr() as u32,
-                volume,
+                volume as i16,
                 0
             );
         }
@@ -657,7 +657,7 @@ pub unsafe fn fn_8068d060(actor: usize) {
                 0x2D7,
                 handle,
                 sample.as_ptr() as u32,
-                volume,
+                volume as i16,
                 0
             );
         }
@@ -667,7 +667,8 @@ pub unsafe fn fn_8068d060(actor: usize) {
         if band == 0 {
             platform::write_u32(actor + 0x494, 2);
         } else {
-            let mode = abi_call2!(0x8007_0820, actor + 0x1EC, side as u32);
+            // observed: `lwz r0,0x484` masked to its low byte, not the facing byte.
+            let mode = abi_call2!(0x8007_0820, actor + 0x1EC, platform::read_u32(actor + 0x484) & 0xFF);
             platform::write_u32(actor + 0x494, mode);
         }
 
@@ -1238,10 +1239,11 @@ pub unsafe fn fn_8068c450(actor: usize) {
         crate::platform::rel(0x807C_9B48) + platform::read_u32(actor + 0x490) as usize * 4,
     );
 
-    let mut slot = platform::read_u8(actor + 0x484) as i8 as i32;
+    // observed: `lwz r0,0x484` then `extsb`: the word's low byte.
+    let mut slot = platform::read_u32(actor + 0x484) as u8 as i8 as i32;
     let mode = platform::read_u32(actor + 0x494);
     if mode == 1 {
-        slot = (platform::read_u8(actor + 0x484) ^ 1) as i8 as i32;
+        slot = (platform::read_u32(actor + 0x484) ^ 1) as u8 as i8 as i32;
     } else if mode != 0
         && platform::read_f32(crate::platform::rel(0x807C_9B5C)) <= platform::read_f32(actor + 0xE8).abs()
     {
@@ -1257,7 +1259,8 @@ pub unsafe fn fn_8068c450(actor: usize) {
         f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - read_f64(crate::platform::rel(0x807C_9B38));
     platform::write_f32(
         actor + 0xF4,
-        platform::read_f32(crate::platform::rel(0x807C_9B08)) * converted as f32 * roll,
+        // `fmuls f1,f1,f3` then `fmuls f0,f0,f1`: `c * (converted * roll)`.
+        platform::read_f32(crate::platform::rel(0x807C_9B08)) * (converted as f32 * roll),
     );
 
     let ground = abi_call1!(0x8007_0720, actor + 0x1EC) as i16;

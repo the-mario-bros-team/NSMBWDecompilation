@@ -27058,25 +27058,25 @@ pub unsafe fn fn_801ed3c0(
                             let (buttons, extra, buttons2) = if kind == 0 {
                                 if report_type == 1 {
                                     (
-                                        platform::read_u32(sample) & 0x9F1F,
-                                        platform::read_u32(sample),
+                                        platform::read_u16(sample) as u32 & 0x9F1F,
+                                        platform::read_u16(sample) as u32,
                                         0,
                                     )
                                 } else if report_type == 2
                                     || report_type.wrapping_sub(0x10) < 2
                                 {
                                     (
-                                        platform::read_u32(sample) & 0x9F1F,
+                                        platform::read_u16(sample) as u32 & 0x9F1F,
                                         0,
                                         platform::read_u16(sample + 0x2A) as u32,
                                     )
                                 } else {
-                                    (platform::read_u32(sample) & 0x9F1F, 0, 0)
+                                    (platform::read_u16(sample) as u32 & 0x9F1F, 0, 0)
                                 }
                             } else if kind == -7 {
-                                (platform::read_u32(sample) & 0x9F1F, 0, 0)
+                                (platform::read_u16(sample) as u32 & 0x9F1F, 0, 0)
                             } else if kind == -2 {
-                                (platform::read_u32(sample) & 0x9F1F, 0xFFFF, 0xFFFF)
+                                (platform::read_u16(sample) as u32 & 0x9F1F, 0xFFFF, 0xFFFF)
                             } else {
                                 // inferred: the export reads these two words
                                 // uninitialised; 0xFFFF is the only value that
@@ -27102,8 +27102,11 @@ pub unsafe fn fn_801ed3c0(
                             fn_801ead30(block, report_type as i32, 1, buttons, extra, buttons2);
 
                             let sample_kind = platform::read_u8(sample + 0x29);
+                            // observed: 0 runs all three; 0xF9 (-7) skips the first.
                             if sample_kind == 0 || sample_kind == 0xF9 {
-                                fn_801ecad0(block, sample);
+                                if sample_kind == 0 {
+                                    fn_801ecad0(block, sample);
+                                }
                                 fn_801eb160(block, sample);
                                 fn_801ec2f0(block, sample);
                             } else if keep == 0 {
@@ -27134,7 +27137,7 @@ pub unsafe fn fn_801ed3c0(
                             report_type = platform::read_u8(sample + 0x28) as u32;
                             if kind == 0 {
                                 if report_type == 1 {
-                                    extra = platform::read_u32(sample);
+                                    extra = platform::read_u16(sample) as u32;
                                     buttons2 = 0;
                                 } else if report_type == 2
                                     || report_type.wrapping_sub(0x10) < 2
@@ -27145,9 +27148,9 @@ pub unsafe fn fn_801ed3c0(
                                     buttons2 = 0;
                                     extra = 0;
                                 }
-                                buttons = platform::read_u32(sample) & 0x9F1F;
+                                buttons = platform::read_u16(sample) as u32 & 0x9F1F;
                             } else if kind == -7 || kind == -2 {
-                                buttons = platform::read_u32(sample) & 0x9F1F;
+                                buttons = platform::read_u16(sample) as u32 & 0x9F1F;
                             }
                             end -= 0xB0;
                             left -= 1;
@@ -27184,8 +27187,11 @@ pub unsafe fn fn_801ed3c0(
                             let kind = platform::read_u8(sample + 0x29);
                             platform::write_u8(block + 0x5D, kind);
                             platform::write_u8(block + 0x5F, platform::read_u8(sample + 0x36));
+                            // observed: 0 runs all three; 0xF9 (-7) skips the first.
                             if kind == 0 || kind == 0xF9 {
-                                fn_801ecad0(block, sample);
+                                if kind == 0 {
+                                    fn_801ecad0(block, sample);
+                                }
                                 fn_801eb160(block, sample);
                                 fn_801ec2f0(block, sample);
                             } else if keep == 0 {

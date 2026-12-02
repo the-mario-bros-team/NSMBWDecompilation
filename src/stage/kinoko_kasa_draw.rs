@@ -170,12 +170,16 @@ pub unsafe fn fn_800bc6b0(offset_y: f32, this: usize, source: usize) {
     let yaw = read_f32(this + 0xc8);
     let scale = read_f32(this + 0xc0);
     let zero = read_f32(W104_F_6944);
-    let mut base = [0u32; 12];
-    for (index, word) in base.iter_mut().enumerate() {
-        *word = read_u32(source + index * 4);
-    }
-    let mut matrix = crate::platform::GuestLocal::new( base);
+    // observed 0x800BC6EC: word 0 is loaded once (`r27`); every group copies
+    // the source afresh (words 1..11 re-read) into its own stack matrix.
+    let first = read_u32(source);
     for (offset, x) in [(0x00usize, yaw), (0x40, zero), (0x80, -yaw)] {
+        let mut base = [0u32; 12];
+        base[0] = first;
+        for index in 1..12 {
+            base[index] = read_u32(source + index * 4);
+        }
+        let mut matrix = crate::platform::GuestLocal::new( base);
         let mut translation = crate::platform::GuestLocal::new( [0u32; 12]);
         call3_f32_ptr(
             W88_MATRIX_TRANSLATE,

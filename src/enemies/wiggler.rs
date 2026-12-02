@@ -466,9 +466,12 @@ pub unsafe fn fn_80a71aa0(actor: usize) {
 /// # Confidence
 /// high - every call, constant and store is explicit.
 pub unsafe fn fn_80a71c60(actor: usize) {
-    fn_80a71700(actor);
+    // The callee's guest calls run one original frame lower, as in the
+    // original, so `mEf::createEffect` below sees the same stack leftovers.
+    platform::in_frame(crate::platform::rel(0x80A7_1700u32), || fn_80a71700(actor));
 
-    let mut position = crate::platform::GuestLocal::new( [
+    // The original's slot `r1 + 8`.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(actor + 0x780),
         platform::read_u32(actor + 0x784),
         platform::read_u32(actor + 0x788),

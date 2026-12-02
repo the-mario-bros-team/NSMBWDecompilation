@@ -13,7 +13,7 @@ use crate::game::enemies::*;
 /// The horizontal speed `+0xEC` is advanced by the acceleration `+0x114` and
 /// clamped to the `+0xF8` limit in the direction the acceleration points.
 /// The base actor step `0x8006CD40` runs, [`fn_80ae0d30`] updates contacts and
-/// height, and the second matrix `+0x588` is stepped through its `+0x1C`
+/// height, and the second matrix `+0x548` is stepped through its `+0x1C`
 /// slot.
 ///
 /// # Original
@@ -23,14 +23,14 @@ use crate::game::enemies::*;
 ///
 /// # Arguments
 /// * `actor` - body actor; speed `+0xEC`, limit `+0xF8`, acceleration
-///   `+0x114`, holder `+0x588`.
+///   `+0x114`, holder `+0x548`.
 ///
 /// # Side effects
 /// Steps the speed, runs the base step and the contact handler, and commits the
 /// matrix.
 ///
 /// # Safety
-/// `actor` must be live and the `+0x588` holder's slot `+0x1C` callable.
+/// `actor` must be live and the `+0x548` holder's slot `+0x1C` callable.
 ///
 /// # Confidence
 /// high - the clamp, the three calls and the slot dispatch are literal.
@@ -48,7 +48,7 @@ pub unsafe fn fn_80ae1080(actor: usize) {
 
     call1(FN_8006CD40, actor as u32);
     fn_80ae0d30(actor);
-    invoke_slot(actor + 0x588, 0x1C);
+    invoke_slot(actor + 0x548, 0x1C);
 }
 
 

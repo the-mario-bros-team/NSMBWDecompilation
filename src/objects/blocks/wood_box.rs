@@ -222,8 +222,11 @@ pub unsafe fn fn_80b29100(this: usize, other: usize) {
 /// medium - the slot and the constant return are literal, but the receiver of
 /// the indirect call is inferred from the unchanged `r3`.
 pub unsafe fn fn_80b28f30(this: usize) -> u32 {
-    let node = platform::read_u32(this + 0x6B8) as usize;
-    let _ = call1(platform::read_u32(node + 0x14) as usize, this as u32);
+    // `lwzu r12,0x6B8(r3)`: the node is embedded at `+0x6B8` (its vtable is
+    // its first word) and `r3` becomes `this + 0x6B8`, the receiver.
+    let node = this + 0x6B8;
+    let vtable = platform::read_u32(node) as usize;
+    let _ = call1(platform::read_u32(vtable + 0x14) as usize, node as u32);
     1
 }
 

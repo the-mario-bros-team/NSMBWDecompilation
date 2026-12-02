@@ -33,7 +33,9 @@ use crate::game::stage::*;
 /// high - the add and the two conversions are explicit; only the callee's
 /// meaning is unknown.
 pub unsafe fn stage_timer_advance(this: usize) {
-    let delta = call0_f32(FRAME_DELTA);
+    // observed 0x80088DA0: `mr r31,r3` and r3 kept for `bl 0x800D80D0`,
+    // which reads and writes `this+0`/`+4`.
+    let delta = call1_f32(FRAME_DELTA, this as u32);
     let sum = read_f32(this + 0x2c) as f64 + delta as f64;
     write_f32(this + 0x2c, sum as f32);
 }
@@ -96,7 +98,9 @@ pub unsafe fn stage_aux_object_animate(delta: f64, state: usize) {
     );
     let phase = (read_u16(state + 0x36) as i16).wrapping_add(read_u16(state + 0x54) as i16);
     write_u16(state + 0x36, phase as u16);
-    let angle = (phase as f64 * read_f32(W31_F_TURN_SCALE) as f64) as f32;
+    // observed 0x80088F38: `psq_l` through GQR3 (u16) reads the stored phase
+    // back unsigned.
+    let angle = (phase as u16 as f64 * read_f32(W31_F_TURN_SCALE) as f64) as f32;
     let sine = call1_f64(0x8023_7BD0, angle as f64);
     write_f32(
         state + 0x2C,
@@ -105,11 +109,12 @@ pub unsafe fn stage_aux_object_animate(delta: f64, state: usize) {
     stage_timer_advance(state);
     let phase2 = (read_u16(state + 0x38) as i16).wrapping_add(read_u16(state + 0x56) as i16);
     write_u16(state + 0x38, phase2 as u16);
-    let angle2 = (phase2 as f64 * read_f32(W31_F_TURN_SCALE) as f64) as f32;
+    let angle2 = (phase2 as u16 as f64 * read_f32(W31_F_TURN_SCALE) as f64) as f32;
     let sine2 = call1_f64(0x8023_7BD0, angle2 as f64);
     write_u8(state + 0x3B, read_u8(state + 0x3A));
     write_u16(
         state + 0x34,
-        (sine2 * read_f32(state + 0x40) as f64) as i32 as u16,
+        // observed 0x80088F94: `fmuls` rounds to single before `fctiwz`.
+        ((sine2 * read_f32(state + 0x40) as f64) as f32) as i32 as u16,
     );
 }

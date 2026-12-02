@@ -207,7 +207,8 @@ pub unsafe fn camera_f32_bc() -> f32 {
 /// # Confidence
 /// high - one load.
 pub unsafe fn camera_word_c0() -> u32 {
-    read_u32(CAMERA_WORD_C0)
+    // observed 0x800CD388: `lha r3,0x30(r3)`, a sign-extended halfword.
+    read_u16(CAMERA_WORD_C0) as i16 as i32 as u32
 }
 
 /// Constructs the camera manager and installs it in `*(r13-0x56E0)`.

@@ -57,8 +57,8 @@ pub unsafe fn fn_8003ccc0(this: usize) -> u32 {
     let reset = vtable_method(this + 0x394, 0x00, 0x10);
     platform::call1(reset, p32(this + 0x394));
 
-    fn_8003cf40(this);
-    fn_8003ce20(this);
+    platform::in_frame(0x8003_CF40u32, || fn_8003cf40(this));
+    platform::in_frame(0x8003_CE20u32, || fn_8003ce20(this));
 
     let dispatch = vtable_method(this, 0x60, 0x2CC);
     platform::call1(dispatch, p32(this));

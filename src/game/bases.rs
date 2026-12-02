@@ -6771,9 +6771,11 @@ pub unsafe fn fn_8072c180(actor: usize) {
 /// # Confidence
 /// high - the record layout, branch and both virtual calls are explicit.
 pub unsafe fn fn_8072c200(actor: usize) {
-    // Record layout observed in the C: +0x00 words are zero, +0x04 is the
-    // 16-bit angle, +0x08..+0x10 hold actor +0x4B4, +0x4B8 and +0x4BC.
-    let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
+    // Record at the original's `r1+8`: the rotation is three halfwords
+    // (`sth` 0, 0, angle at +0x08/+0x0A/+0x0C of the frame), so the angle is the
+    // high half of word 1; words 2..4 (`r1+0x10`) hold actor +0x4B4, +0x4B8
+    // and +0x4BC.
+    let mut record = crate::platform::GuestLocal::at_frame(8, [0u32; 5]);
     let raw_angle = platform::read_u16(actor + 0x4A0);
     let angle = if platform::read_u32(actor + 0x4D0) == 0 {
         raw_angle
@@ -6781,7 +6783,7 @@ pub unsafe fn fn_8072c200(actor: usize) {
         // observed: the C subtracts 0x8000 in 16-bit arithmetic.
         raw_angle ^ 0x8000
     };
-    record[1] = angle as u32;
+    record[1] = (angle as u32) << 16;
     record[2] = platform::read_u32(actor + 0x4B4);
     record[3] = platform::read_u32(actor + 0x4B8);
     record[4] = platform::read_u32(actor + 0x4BC);
@@ -6951,7 +6953,7 @@ pub unsafe fn fn_8073b020(actor: usize) {
     platform::write_u32(actor + 0x3EC, resource);
 
     let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
-    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    let mut model_binding = crate::platform::GuestLocal::at_frame(0x18, [model]);
     abi_call6!(
         0x8016_9D90,
         actor + 0x3F0,
@@ -6965,8 +6967,8 @@ pub unsafe fn fn_8073b020(actor: usize) {
 
     // unknown: 0x8023A190 looks up a clip for the named pane.
     let torch = abi_call2!(0x8023_A190, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
-    let mut torch_model = crate::platform::GuestLocal::new( [model]);
-    let mut torch_value = crate::platform::GuestLocal::new( [torch]);
+    let mut torch_model = crate::platform::GuestLocal::at_frame(0x14, [model]);
+    let mut torch_value = crate::platform::GuestLocal::at_frame(0x10, [torch]);
     abi_call6!(
         0x8016_5C30,
         actor + 0x45C,
@@ -6986,9 +6988,10 @@ pub unsafe fn fn_8073b020(actor: usize) {
     );
 
     let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8080_E748u32));
-    platform::write_u32(actor + 0x430, clip);
-    let mut clip_model = crate::platform::GuestLocal::new( [model]);
-    let mut clip_value = crate::platform::GuestLocal::new( [clip]);
+    // The clip goes to the frame slot `r1+8` only (`stw r3,0x8(r1)`); `+0x430`
+    // is the object 0x80167420 builds.
+    let mut clip_model = crate::platform::GuestLocal::at_frame(0xC, [model]);
+    let mut clip_value = crate::platform::GuestLocal::at_frame(8, [clip]);
     abi_call6!(
         0x8016_7420,
         actor + 0x430,
@@ -6998,7 +7001,7 @@ pub unsafe fn fn_8073b020(actor: usize) {
         0,
         1
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x430)]);
+    let mut clip_slot = crate::platform::GuestLocal::at_frame(0x1C, [clip]);
     abi_call5!(
         0x8016_7800,
         actor + 0x430,
@@ -8688,14 +8691,16 @@ pub unsafe fn fn_8064baa0(this: usize) -> u32 {
 /// high - the class id, the walked field and the stored constant are literal.
 pub unsafe fn fn_8064bc60(this: usize) {
     let _ = this;
-    let mut index = 0u32;
+    // `0x80162D50(profile, prev)` searches after the previous actor found (r4),
+    // not by index.
+    let mut prev = 0u32;
     loop {
-        let actor = abi_call2!(0x8016_2D50, 0x19A, index);
+        let actor = abi_call2!(0x8016_2D50, 0x19A, prev);
         if actor == 0 {
             break;
         }
         platform::write_u32(actor as usize + 0x628, 1);
-        index += 1;
+        prev = actor;
     }
 }
 
@@ -11023,7 +11028,8 @@ pub unsafe fn fn_806e5300(actor: usize, flags: u32) {
 /// medium - the stores and both slots are literal; the dropped `this` argument
 /// of `+0xF0` and the meaning of the float are `// inferred:`.
 pub unsafe fn fn_806762a0(this: usize) {
-    let value = vmethod0_f32(this, 0xF0);
+    // An actor: its vtable is at `+0x60` (`lwz r12,0x60(r3)`).
+    let value = actor_method0_f32(this, 0xF0);
     platform::write_u32(this + 0x408, platform::read_u32(this + 0xAC));
     platform::write_u32(this + 0x40C, platform::read_u32(this + 0xB0));
     platform::write_u32(this + 0x410, platform::read_u32(this + 0xB4));
@@ -16486,15 +16492,17 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
     // integer index, so the index load is a word read at `+8`.
     let index = platform::read_i32(record + 8) as isize;
 
-    let packed = (platform::read_u32((0x807C_A66Cisize + index * 8) as usize) << 4)
-        | platform::read_u32((0x807C_A668isize + index * 8) as usize);
+    let table = crate::platform::rel(0x807C_A668u32) as isize;
+    let packed = (platform::read_u32((table + 4 + index * 8) as usize) << 4)
+        | platform::read_u32((table + index * 8) as usize);
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    // observed: the stage origin at `0x80429E00` contributes `+0x38` (y),
-    // `+0x3C` (a vertical offset) and `+0x40` (an x scale).
-    position[0] = platform::read_f32(0x8042_9E38)
-        + platform::read_f32(record) * platform::read_f32(0x8042_9E40);
-    position[1] = platform::read_f32(crate::platform::rel(0x807C_A8C8)) + platform::read_f32(0x8042_9E3C);
+    // observed: the stage origin is the object `0x80429E00` points to
+    // (`lwz r8,-0x6200(r5)`): `+0x38` (x), `+0x3C` (y) and `+0x40` (an x scale).
+    let origin = platform::read_u32(0x8042_9E00) as usize;
+    position[0] = platform::read_f32(origin + 0x38)
+        + platform::read_f32(record) * platform::read_f32(origin + 0x40);
+    position[1] = platform::read_f32(crate::platform::rel(0x807C_A8C8)) + platform::read_f32(origin + 0x3C);
     position[2] = platform::read_f32(crate::platform::rel(0x807C_A8CC));
 
     if fn_806b06b0(actor, position.as_mut_ptr() as usize) == 0 {
@@ -21376,12 +21384,14 @@ pub unsafe fn fn_8077dc80(this: usize) -> u32 {
             let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
             abi_call3!(0x8010_0270, probe.as_mut_ptr() as u32, scene, name);
             let mut flat = crate::platform::GuestLocal::new( [probe[0], 0.0f32, probe[2]]);
-            abi_call2!(
+            // 0x801C1650 returns the squared distance in `f1`, which the square
+            // root 0x802BE470 takes straight from `f1`.
+            let squared = call_u32x2_f32(
                 0x801C_1650,
                 flat.as_mut_ptr() as u32,
-                other.as_mut_ptr() as u32
+                other.as_mut_ptr() as u32,
             );
-            let distance = call0_f32(0x802B_E470);
+            let distance = f32_of_f32(0x802B_E470, squared);
             if distance < 20.0 && platform::read_i32(this + 0x1D0) != 7 {
                 platform::write_f32(this + 0xB0, 15.0);
             }
@@ -24632,7 +24642,8 @@ pub unsafe fn fn_807193e0(this: usize) -> u32 {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn fn_80646c90(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
@@ -24665,7 +24676,8 @@ pub unsafe fn fn_80646c90(this: usize, count: u32) -> usize {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn fn_80668ca0(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
@@ -24698,7 +24710,8 @@ pub unsafe fn fn_80668ca0(this: usize, count: u32) -> usize {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn fn_806f2420(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
@@ -24731,7 +24744,8 @@ pub unsafe fn fn_806f2420(this: usize, count: u32) -> usize {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn fn_80705c20(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
@@ -24982,7 +24996,8 @@ pub(crate) unsafe fn fn_807c2a_like(this: usize, descriptor: u32) {
             let handle = call0_ret(0x8010_7F10);
             abi_call2!(0x8010_8160, handle, 1);
         }
-    } else if call0_ret(0x800B_53A0) != 0 {
+    } else if abi_call1!(0x800B_53A0, 0u32) != 0 {
+        // observed: `li r3,0` before the call; 0x800B53A0 indexes by r3.
         platform::write_u8(sub + 0x299, 1);
         platform::write_u32(sub + 0x284, 1);
         vmethod1(this + 0x70, 0x18, descriptor);
@@ -29145,9 +29160,10 @@ pub unsafe fn fn_807382f0(this: usize) {
         0.0, // 0x807CDBE4
         (this + 0x4AC) as u32,
         this as u32,
-        crate::platform::rel(0x8074_8A40),
-        crate::platform::rel(0x8074_8950),
-        crate::platform::rel(0x8074_8B30),
+        // `lis 0x8074` + negative `addi`s: 0x8073_xxxx.
+        crate::platform::rel(0x8073_8A40),
+        crate::platform::rel(0x8073_8950),
+        crate::platform::rel(0x8073_8B30),
         1,
         0,
         0,

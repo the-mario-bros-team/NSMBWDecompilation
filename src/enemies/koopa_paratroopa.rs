@@ -660,11 +660,11 @@ pub unsafe fn fn_80ae1a00(this: usize) {
 /// # Confidence
 /// high - the vector, the three matrix calls and the state guard are literal.
 pub unsafe fn fn_80ae1a50(this: usize) {
-    fn_80ad0440(this);
+    platform::in_frame(crate::platform::rel(0x80AD_0440u32), || fn_80ad0440(this));
     if platform::read_i32(this + 0x77C) > 1 {
         let mut scratch = crate::platform::GuestLocal::new( [0u8; 52]);
         let scale = crate::platform::GuestLocal::new( [read_f32(crate::platform::rel(W89_F32_ONE)); 3]);
-        fn_80ae1cc0(this, scratch.as_mut_ptr() as usize);
+        platform::in_frame(crate::platform::rel(0x80AE_1CC0u32), || fn_80ae1cc0(this, scratch.as_mut_ptr() as usize));
         call2(
             FN_8016A170,
             (this + 0xA1C) as u32,
@@ -773,15 +773,15 @@ pub unsafe fn fn_80ae22c0(this: usize) {
     if platform::read_u8(this + 0xA94) != 0 {
         let value = read_f32(this + 0xE8) - step;
         write_f32(this + 0xE8, value);
-        if value < read_f32(crate::platform::rel(W89_SIDE_SPEED)) {
-            write_f32(this + 0xE8, read_f32(crate::platform::rel(W89_SIDE_SPEED))); // -1.0
+        if value < read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4) {
+            write_f32(this + 0xE8, read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4)); // -1.0
         }
         return;
     }
     let value = read_f32(this + 0xE8) + step;
     write_f32(this + 0xE8, value);
-    if value > read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4) {
-        write_f32(this + 0xE8, read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4)); // +1.0
+    if value > read_f32(crate::platform::rel(W89_SIDE_SPEED)) {
+        write_f32(this + 0xE8, read_f32(crate::platform::rel(W89_SIDE_SPEED))); // +1.0
     }
 }
 
@@ -848,15 +848,15 @@ pub unsafe fn fn_80ae23a0(this: usize) {
     if platform::read_u8(this + 0xA94) != 0 {
         let value = read_f32(this + 0xEC) - step;
         write_f32(this + 0xEC, value);
-        if value < read_f32(crate::platform::rel(W89_SIDE_SPEED)) {
-            write_f32(this + 0xEC, read_f32(crate::platform::rel(W89_SIDE_SPEED))); // -1.0
+        if value < read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4) {
+            write_f32(this + 0xEC, read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4)); // -1.0
         }
         return;
     }
     let value = read_f32(this + 0xEC) + step;
     write_f32(this + 0xEC, value);
-    if value > read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4) {
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4)); // +1.0
+    if value > read_f32(crate::platform::rel(W89_SIDE_SPEED)) {
+        write_f32(this + 0xEC, read_f32(crate::platform::rel(W89_SIDE_SPEED))); // +1.0
     }
 }
 

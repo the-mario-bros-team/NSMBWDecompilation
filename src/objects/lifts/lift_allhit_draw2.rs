@@ -66,7 +66,8 @@ pub unsafe fn fn_800bfd80(this: usize) {
             read_f32(this + 0x4540),
             read_f32(this + 0x4544),
         ]);
-        if read_f32(W100_F_68F0) <= position[0] {
+        // `fcmpo; bge`: anything not below the bound (NaN included) subtracts.
+        if !(position[0] < read_f32(W100_F_68F0)) {
             position[0] -= shift;
         } else {
             position[0] += shift;

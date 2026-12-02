@@ -42,9 +42,9 @@ pub unsafe fn fn_80aef130(this: usize) {
     let flags = platform::read_u32(this + 4);
     let obj = w141_object_by_index((flags >> 20) & 0xF);
 
-    let player_table = platform::read_u32(W141_PTR_8043A1C8);
+    let player_table = platform::read_u32(0x8042_A1C8);
     let pindex = platform::read_u8(player_table as usize + 0x120E) as u32;
-    let rec_tbl = platform::read_u32(W141_PTR_80439E98).wrapping_add(944u32.wrapping_mul(pindex));
+    let rec_tbl = platform::read_u32(0x8042_9E98).wrapping_add(944u32.wrapping_mul(pindex));
     let rec_tbl = if platform::read_u32(rec_tbl as usize + 0x2C) == 0 {
         0usize
     } else {
@@ -128,9 +128,9 @@ pub unsafe fn fn_80aef130(this: usize) {
             // observed: unlike rank 2 there is no `+0x3E0` latch and no
             // `rec + 0xC` test; the `0x80B77790` payload belongs to variant 0.
             match (flags >> 16) & 3 {
-                0 => w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W141_MSG_80B77790)),
+                0 => crate::game::enemies::switch_state(this, crate::platform::rel(W141_MSG_80B77790) as usize),
                 1 => next = (flags >> 8) & 0xF,
-                2 => w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W141_MSG_80B777D0)),
+                2 => crate::game::enemies::switch_state(this, crate::platform::rel(W141_MSG_80B777D0) as usize),
                 _ => {}
             }
         }

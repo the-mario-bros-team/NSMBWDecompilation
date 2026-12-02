@@ -6328,15 +6328,6 @@ pub(crate) const FN_80169F80_F: usize = 0x8016_9F80;
 // Host-side ABI wrappers for this lane
 // ---------------------------------------------------------------------------
 
-/// An 8-byte-aligned 0x30-byte matrix scratch block.
-#[repr(C, align(8))]
-pub(crate) struct W205fMatrix48(pub(crate) [u8; 0x30]);
-
-/// An 8-byte-aligned 0x34-byte matrix scratch block (the `0x80168180` /
-/// `0x8016F130` block needs the trailing word the C export reserves).
-#[repr(C, align(8))]
-pub(crate) struct W205fMatrix52(pub(crate) [u8; 0x34]);
-
 /// Calls `void(f32, u32, u32)`; the float goes in `f1`, the words in
 /// `r3`/`r4`.
 ///
@@ -26928,7 +26919,8 @@ pub unsafe fn fn_800312e0(this: usize) {
         FN_800690C0,
         p32(this + 0x524),
         0xFFFF_FFFF,
-        DAT_80377C48,
+        // `lwz r5,0x7C48(r4)`: the heap word stored there, not its address.
+        platform::read_u32(DAT_80377C48 as usize),
         0,
         0x20,
     );
@@ -26940,7 +26932,7 @@ pub unsafe fn fn_800312e0(this: usize) {
 /// Builds the `kuribo` model and its two `"dead"` clip records.
 ///
 /// Sequence (observed):
-/// 1. initialise the `+0x524` name buffer (`0x800690C0`);
+/// 1. (no buffer initialise: `+0x524` is used as already set up);
 /// 2. load `"g3d/kuribo.brres"` for the `"kuribo"` stem into `+0x540`;
 /// 3. resolve the `"kuribo"` model through `0x80239E30`, bind it with
 ///    `0x80169D90(+0x544, &model, +0x524, 0x23, 1, 0)`, then finalise the
@@ -26998,15 +26990,6 @@ pub unsafe fn fn_800312e0(this: usize) {
 /// sibling `fn_8001fa70` at `0x8001FA70` has the same shape with
 /// `"daikonbou"`/`"bros"` in place of `"kuribo"`/`"dead"`.
 pub unsafe fn fn_80031370(this: usize) {
-    platform::call5(
-        FN_800690C0,
-        p32(this + 0x524),
-        0xFFFF_FFFF,
-        DAT_80377C48,
-        0,
-        0x20,
-    );
-
     // observed: `lwz r6,-22088(r13)` then `addi r3,r6,4` - the archive root is
     // read from `SDA_BASE - 0x5648`, as in `fn_8001fa70`.
     let archive = platform::call3(

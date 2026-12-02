@@ -5082,7 +5082,8 @@ pub unsafe fn fn_8016e9b0(
 ) -> u32 {
     let created = fn_8016e630(base, heap as usize, name, size, flags);
     if created != 0 {
-        let previous = platform::call1(FN_EGG_HEAP_RESTORE, 0);
+        // `0x8016E4F0` (becomeCurrentHeap) gets the new heap, still in r3.
+        let previous = platform::call1(FN_EGG_HEAP_RESTORE, created);
         platform::write_u32(G_FRAME_HEAP_SAVE, previous);
     }
     created
@@ -5390,7 +5391,14 @@ pub unsafe fn fn_8016a5d0() -> u32 {
 /// [`archive::lz_stream_object_construct`].
 pub unsafe fn fn_8016a5e0(this: usize) -> usize {
     let singleton = fn_8016a5d0() as usize;
-    archive::lz_stream_object_construct(this, singleton, 4);
+    // `0x802B8A70` (EGG::Allocator::__ct) inlined: its tail call to the
+    // heap's `+0x10` slot also passes r5 (the alignment, 4), which
+    // `archive::lz_stream_object_construct` drops (call2).
+    platform::write_u32(this + 0x14, singleton as u32);
+    platform::write_u32(this + 0x10, 0x8034_FC80); // EGG::Allocator vtable
+    platform::write_u32(this + 0x18, 4);
+    let attach = platform::read_u32(platform::read_u32(singleton) as usize + 0x10);
+    platform::call3(attach as usize, singleton as u32, this as u32, 4);
     platform::write_u32(this + 0x10, HF_LZ_VIEW_VTABLE_A as u32);
     this
 }
@@ -5471,10 +5479,13 @@ pub unsafe fn fn_8016a690(this: usize, heap: usize, user_param: u32) -> u32 {
     platform::write_u32(this + HF_USER_PARAM, user_param);
     platform::write_u32(this + HF_HEAP, heap as u32);
     let vtable = platform::read_u32(heap) as usize;
-    platform::call2(
+    // Tail call: r5 (`user_param`, the alignment) is still set for the heap's
+    // `+0x10` slot, which stores it in the allocator.
+    platform::call3(
         platform::read_u32(vtable + 0x10) as usize,
         heap as u32,
         this as u32,
+        user_param,
     );
     1
 }
@@ -15839,7 +15850,8 @@ pub unsafe fn fn_801650d0(
         platform::call1(discard, this as u32);
         return 0;
     }
-    platform::call3(W93_FN_80165AE0, this as u32, spec as u32, 4);
+    // `bl 0x801654B0` (anmChr_c::setFrmCtrlDefault), not the anmMatClr one.
+    fn_801654b0(this, spec, 4);
     1
 }
 
@@ -16236,7 +16248,7 @@ pub unsafe fn fn_80166830(
     let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F85F0);
     let mut cursor = platform::read_u32(this + 0x28) as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let element = platform::call2(W93_FN_802B9220, 0x38, cursor as u32) as usize;
         if element != 0 {
             fn_80168d10(element);
@@ -16476,7 +16488,7 @@ pub unsafe fn fn_80167420(
     let group = w78_cast_to(platform::read_u32(this + 4) as usize, W93_TYPE_802F8658);
     let mut cursor = platform::read_u32(this + 0x28) as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let element = platform::call2(W93_FN_802B9220, 0x38, cursor as u32) as usize;
         if element != 0 {
             fn_80168d10(element);
@@ -19189,8 +19201,8 @@ pub unsafe fn fn_801645f0(
 ///   param_3,param_4); ... (**(*unaff_r29 + 0x48))(in_f31,unaff_r29,unaff_r28);`
 ///
 /// # Arguments
-/// - `param_1`: word passed to [`fn_80168400`] twice (the frame or mode key).
-/// - `owner`: object whose `+0x04` word is the scene node rebuilt here.
+/// - `param_1`: the `anmChr_c` (r3) whose `+0x04` word is the node rebuilt here.
+/// - `owner`: the `bmdl_c` (r4) passed to [`fn_80168400`] twice.
 /// - `source`: pointer to the source word (`local_38`).
 /// - `mode`: third argument for [`fn_801654b0`].
 ///
@@ -19210,6 +19222,9 @@ pub unsafe fn fn_801645f0(
 /// literal; the two slot calls Ghidra prints with an empty argument list pass
 /// the receiver in `r3`, which is `// inferred:` from the `bctrl` setup.
 pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) {
+    // r3 (`param_1`) is the anmChr_c, r4 (`owner`) the bmdl_c.
+    let model = owner;
+    let owner = param_1 as usize;
     let mut tag_a = crate::platform::GuestLocal::new(W103_TYPE_802F86A0 as u32);
     let mut tag_b = crate::platform::GuestLocal::new(W103_TYPE_802F86C8 as u32);
     let old = platform::read_u32(platform::read_u32(owner + 4) as usize + 4) as usize;
@@ -19254,7 +19269,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
     platform::call2(W103_FN_802B99C0, platform::read_u32(owner + 8), 3);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 52]);
     let mut first = crate::platform::GuestLocal::new( [platform::read_u32(source)]);
-    let mut word = crate::platform::GuestLocal::new( [fn_80168400(param_1 as usize)]);
+    let mut word = crate::platform::GuestLocal::new( [fn_80168400(model)]);
     let rebuilt = platform::call5(
         W103_FN_80248990,
         (owner + 0x0C) as u32,
@@ -19264,7 +19279,7 @@ pub unsafe fn fn_80165280(param_1: u32, owner: usize, source: usize, mode: u32) 
         0,
     );
     platform::write_u32(owner + 4, rebuilt);
-    let mut second = crate::platform::GuestLocal::new( [fn_80168400(param_1 as usize)]);
+    let mut second = crate::platform::GuestLocal::new( [fn_80168400(model)]);
     let new_node = platform::read_u32(owner + 4) as usize;
     let new_vtable = platform::read_u32(new_node) as usize;
     platform::call2(

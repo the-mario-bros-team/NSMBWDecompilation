@@ -1749,7 +1749,8 @@ pub unsafe fn fn_80702110(object: usize, position: usize, heading: i16) {
 
     let mut colour = crate::platform::GuestLocal::new( [0u32; 1]);
     abi_call4!(0x8000_D500, colour.as_mut_ptr() as u32, object + 0x74, 0, 2);
-    colour[0] = (colour[0] & 0x00FF_FFFF) | ((platform::read_u8(object + 0xE4) as u32) << 24);
+    // observed 0x80702290: `stb r0,0x13(r1)`, the word's last (low) byte.
+    colour[0] = (colour[0] & 0xFFFF_FF00) | platform::read_u8(object + 0xE4) as u32;
     abi_call5!(
         0x8016_85E0,
         object + 0x74,

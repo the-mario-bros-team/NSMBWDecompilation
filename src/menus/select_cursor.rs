@@ -26,13 +26,14 @@ use crate::game::worldmap::*;
 /// byte at `child + 0xBB`, where `child = record + 0x2DC`.
 ///
 /// # Safety
-/// `this + index * 0x224` must be a live record and `+0x2DC` a live child.
+/// `this + index * 0x264` must be a live record and `+0x2DC` a live child.
 ///
 /// # Confidence
 /// medium - the guard, call and bit clear are literal; the record/child roles
 /// are inferred from the active-byte layout.
 pub unsafe fn fn_8010c780(this: usize, index: u32) {
-    let record = this + index as usize * 0x224;
+    // `mulli r31,r4,612`: the stride is 0x264.
+    let record = this + index as usize * 0x264;
     if platform::read_u8(record + 0x304) != 0 {
         platform::write_u8(record + 0x304, 0);
         platform::call2(
@@ -71,7 +72,8 @@ pub unsafe fn fn_8010c780(this: usize, index: u32) {
 /// high - the four stores and their order are literal.
 pub unsafe fn fn_8010c9a0(this: usize, source: usize, index: u32) {
     let value = platform::read_u8(source + 0xB9);
-    let record = this + index as usize * 0x224;
+    // `mulli r0,r5,612`: the stride is 0x264.
+    let record = this + index as usize * 0x264;
     for offset in [0x2E0usize, 0x2E4, 0x2E8, 0x2EC] {
         let child = platform::read_u32(record + offset) as usize;
         platform::write_u8(child + 0xB8, value);

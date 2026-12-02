@@ -170,7 +170,7 @@ pub unsafe fn fn_80028780(this: usize, scale: f32) {
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
-    platform::call0(vtable_method(first, 0, 0x34));
+    platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
@@ -189,7 +189,7 @@ pub unsafe fn fn_80028780(this: usize, scale: f32) {
         1,
     );
     let second = platform::read_u32(this + 0x588) as usize;
-    platform::call0(vtable_method(second, 0, 0x34));
+    platform::call1(vtable_method(second, 0, 0x34), p32(second));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(second, 0, 0x50),
@@ -282,7 +282,7 @@ pub unsafe fn fn_80028930(this: usize, neck_scale: f32, model_scale: f32) {
         1,
     );
     let first = platform::read_u32(this + 0x6E4) as usize;
-    platform::call0(vtable_method(first, 0, 0x34));
+    platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(first, 0, 0x50),
@@ -327,7 +327,7 @@ pub unsafe fn fn_80028930(this: usize, neck_scale: f32, model_scale: f32) {
         0,
     );
     let second = platform::read_u32(this + 0x588) as usize;
-    platform::call0(vtable_method(second, 0, 0x34));
+    platform::call1(vtable_method(second, 0, 0x34), p32(second));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
         vtable_method(second, 0, 0x50),

@@ -264,10 +264,12 @@ pub unsafe fn fn_80b14c70(this: usize) {
 /// medium - the instruction sequence and the `clz` idiom are literal; the
 /// vtable slot roles are inferred.
 pub unsafe fn fn_80b14f70(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x394) as usize;
+    // `lwzu r12,0x394(r3)`: the state holder is embedded at `+0x394` and is
+    // the call's `this`.
+    let owner = this + 0x394;
     let owner_vtable = platform::read_u32(owner) as usize;
     let get_name = platform::read_u32(owner_vtable + 0x28) as usize;
-    let name_object = call0_ret_u32(get_name) as usize;
+    let name_object = call1(get_name, owner as u32) as usize;
     let name_vtable = platform::read_u32(name_object) as usize;
     let compare = call2(
         platform::read_u32(name_vtable + 0x14) as usize,

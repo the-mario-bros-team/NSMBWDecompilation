@@ -102,12 +102,13 @@ pub unsafe fn fn_80adca00(this: usize) {
     fn_80adc790(this, crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
 
     let roll = f64::from(crate::game::layouts::DBaseActor::at(this as usize).angle().z());
+    let ratio = (roll as f32) / read_f32(crate::platform::rel(W111_PARA_ROLL_SPAN));
     let x = read_f32(this + 0x824)
-        + read_f32(crate::platform::rel(W111_PARA_ROLL_SWING))
-            * ((roll as f32) / read_f32(crate::platform::rel(W111_PARA_ROLL_SPAN)));
+        + read_f32(crate::platform::rel(W111_PARA_ROLL_SWING)) * ratio;
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(x);
 
-    fn_80adc720(f64::from(x), this);
+    // observed: `f1` still holds the `fdivs` ratio, not the new x.
+    fn_80adc720(f64::from(ratio), this);
 
     call1(FN_800955F0, this as u32);
     platform::write_u16(this + 0x7E8, crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
@@ -369,13 +370,13 @@ pub unsafe fn fn_80adc0f0() -> usize {
 /// the only unnamed part is the callee [`fn_80a26770`], which is translated in
 /// this module.
 pub unsafe fn fn_80adc440(this: usize) {
-    fn_80a26770(this);
+    platform::in_frame(crate::platform::rel(0x80A2_6770u32), || fn_80a26770(this));
     if platform::read_u32(this + 0x7DC) == 0 {
         return;
     }
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    fn_80adc570(position.as_mut_ptr() as usize, this);
+    platform::in_frame(crate::platform::rel(0x80AD_C570u32), || fn_80adc570(position.as_mut_ptr() as usize, this));
 
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 60]);
     call4_f64x3(
@@ -578,7 +579,8 @@ pub unsafe fn fn_80adc720(angle: f64, this: usize) {
     let upper = read_f32(crate::platform::rel(W111_PARA_UP));
     let offset = read_f32(this + 0xEC);
 
-    if angle.abs() <= f64::from(read_f32(crate::platform::rel(W111_ONE))) {
+    // `bc 4,1` (not greater): NaN takes this branch too.
+    if !(angle.abs() > f64::from(read_f32(crate::platform::rel(W111_ONE)))) {
         let next = offset + read_f32(crate::platform::rel(W111_PARA_DROP));
         write_f32(this + 0xEC, if next < lower { lower } else { next });
     } else {

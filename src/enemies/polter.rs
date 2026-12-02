@@ -624,7 +624,7 @@ pub unsafe fn fn_80ae4a50(this: usize) {
         } else {
             crate::platform::rel(W142_MSG_80B77150)
         };
-        w141_vcall((this + 0x60) as u32, 0xD4, msg);
+        crate::game::enemies::switch_state(this, msg as usize);
     }
     let _ = w141_vcall0((this + 0x658) as u32, 0x14);
 }

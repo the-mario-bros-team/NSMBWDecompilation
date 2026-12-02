@@ -100,11 +100,13 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
         call3(EN58_FN_8016A0F0, (this + 0x6FC) as u32, 0xB, 1);
     }
 
-    let owner = platform::read_u32(this + 0x394) as usize;
+    // Both objects are embedded: `addi r3,r31,0x394` / `0x76C`, vtable at
+    // their first word.
+    let owner = this + 0x394;
     let owner_step = platform::read_u32(platform::read_u32(owner) as usize + 0x10) as usize;
     call1(owner_step, owner as u32);
 
-    let animation = platform::read_u32(this + 0x76C) as usize;
+    let animation = this + 0x76C;
     let animation_step = platform::read_u32(platform::read_u32(animation) as usize + 0x14) as usize;
     call1(animation_step, animation as u32);
 
@@ -545,10 +547,8 @@ pub unsafe fn fn_80a22b20(this: usize) {
 /// The `0x80167B20` frame argument comes from the compiler's `(f32)(s32)`
 /// conversion of a word built from the low nibble and bit 30 of `+0x7FC`
 /// (`rlwinm 28,0,3` / `rlwinm 1,31,31` / `subf` / `rlwinm 4,0,31` / `add` /
-/// `xoris 0x8000` / `lfd` / `fsubs`), i.e. `16 * (low nibble) - 15 * bit30`.
-/// For the only writer (`+0x7FC = (param >> 4) & 0xFFFFFF`) bit 30 is always
-/// clear, so the shipped value is `16 * (param & 0xF) >> 4` in practice; the
-/// body keeps the literal expression so a different writer still matches.
+/// `xoris 0x8000` / `lfd` / `fsubs`), i.e. the signed remainder
+/// `(s32)word % 16`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a22820` at `0x80A22820` (700 bytes)
@@ -596,9 +596,10 @@ pub unsafe fn fn_80a22820(this: usize) {
     // observed: `rlwinm r3,r6,28,0,3` / `rlwinm r5,r6,1,31,31` / `subf` /
     // `rlwinm r3,r3,4,0,31` / `add r0,r3,r5` / `xoris r0,r0,0x8000` /
     // `lfd f0,0x40` / `fsubs f31,f0,f1` with `f1 = 2^52 + 2^31`.
-    let low_nibble = (variant_word & 0xF) as i32;
-    let bit30 = ((variant_word >> 30) & 1) as i32;
-    let frame = (low_nibble * 16 - bit30 * 15) as f32;
+    // That sequence is the signed remainder `word % 16`: `rlwinm 28,0,3` puts
+    // the low nibble at the top, `rlwinm 1,31,31` is the sign bit, and the
+    // rotate back by 4 then `add` corrects negatives.
+    let frame = ((variant_word as i32) % 16) as f32;
 
     // observed: `addi r3,r30,0xB8` / `lwzx r4,r3,r29` (r29 = index*4) /
     // `bl 0x80239E30` with r3 = this+0x6B4.

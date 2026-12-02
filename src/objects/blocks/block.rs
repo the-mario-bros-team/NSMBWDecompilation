@@ -393,7 +393,8 @@ pub unsafe fn fn_80a1cfe0(this: usize) {
         x & 0xFFFF,
         y & 0xFFFF,
         0,
-        platform::read_u32(crate::platform::rel(EN116_DAT_80B2B690) + selector as usize * 4),
+        // `lhzx`: a table of halfwords.
+        platform::read_u16(crate::platform::rel(EN116_DAT_80B2B690) + selector as usize * 2) as u32,
     );
 }
 

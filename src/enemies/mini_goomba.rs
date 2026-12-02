@@ -74,7 +74,7 @@ pub unsafe fn fn_80a0e220(actor: usize) {
     call1(EN112_FN_800955F0, actor as u32);
 
     if call1(EN112_FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(crate::platform::rel(EN112_DAT_80B2AD18)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B2AD18) as usize));
         if platform::read_u32(actor + 0x60C) != 0 {
             let side = call2(EN112_FN_80096240, actor as u32, (actor + 0xAC) as u32);
             platform::write_u32(actor + 0x60C, 0);
@@ -87,9 +87,9 @@ pub unsafe fn fn_80a0e220(actor: usize) {
             let count = platform::read_i32(actor + 0x5F0) + 1;
             platform::write_i32(actor + 0x5F0, count);
             if count < 3 {
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(crate::platform::rel(EN112_DAT_80B34DC4)));
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B34DC4) as usize));
             } else {
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(crate::platform::rel(EN112_DAT_80B34DC8)));
+                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(EN112_DAT_80B34DC8) as usize));
                 platform::write_u32(actor + 0x5F0, 0);
                 platform::write_u16(actor + 0x500, 0x3C);
                 platform::write_u32(actor + 0x60C, 1);
@@ -296,7 +296,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
     let scratch = call1(W142_FN_80057CC0, player as u32);
     let mode = if scratch.wrapping_sub(4) < 5 {
         2
-    } else if scratch > 8 {
+    } else if (scratch as i32) > 8 {
         3
     } else {
         1
@@ -342,7 +342,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
         } else {
             let count = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5f4();
             crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5f4(count.wrapping_add(1));
-            if mode <= count.wrapping_add(1) {
+            if (count.wrapping_add(1) as i32) >= mode {
                 flags = 1;
             }
         }
@@ -363,7 +363,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
         let anim = call2(
             EN84_FN_8009F710,
             (this + 0x510) as u32,
-            call0_ret_u32(W103_FN_8009F630),
+            call1(W103_FN_8009F630, player as u32),
         );
         let _ = call6_f64x2(
             FN_800E20A0,
@@ -1361,7 +1361,8 @@ pub unsafe fn fn_80a0df00(actor: usize, player: usize) -> u32 {
 pub unsafe fn fn_80a0e0f0(actor: usize) -> u32 {
     let hit = call1(EN112_FN_80072BC0, (actor + 0x1EC) as u32);
     if hit != 0 {
-        platform::write_u32(actor + 0xEC, crate::platform::rel(EN112_DAT_80B2AD18));
+        // `lfs`/`stfs`: the float at `0x80B2AD18`, not its address.
+        platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(EN112_DAT_80B2AD18) as usize));
     }
     call2(EN112_FN_8006FA40, (actor + 0x1EC) as u32, 0);
     if hit != 0 {

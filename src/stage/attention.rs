@@ -146,19 +146,15 @@ pub unsafe fn fn_80069240(this: usize, value: u32) {
 /// * `bias = 0x802EF398[actor + 0x380]`;
 /// * two calls to the class slot `+0x70` fill two eight-byte result blocks; the
 ///   x of the first is used and the y of the second;
-/// * `dx = first.x - bias` and `dy = second.y - origin[1]`.
+/// * `dx = first.x - origin[0]` and `dy = second.y - origin[1]`.
 ///
 /// The winner is chosen with the original's two-level comparison: the first
 /// candidate is accepted when `bias < 0.0` (unconditionally) or when
 /// `bias > dxÂ² + dyÂ²`; from the second candidate on, the strictly smaller
 /// squared distance wins, so ties keep the earlier id.
 ///
-/// The `near` argument models a live-in register the original never writes:
-/// `f30` is saved and restored at `0x50(r1)`/`0x58(r1)` but no instruction in
-/// `0x80069270..0x800693D4` writes it, and neither caller (`0x8004AD90`,
-/// `0x800583A0`) touches it either. Both comparisons use it against `0.0`, so it
-/// is a caller-supplied threshold; leaving the body without it would have been
-/// a guess about a value the body really reads.
+/// `_near` is unused: the original's `f30` is the `bias` table value
+/// (`lfsx f30,r31,r0` at `0x800692F4`), kept only for the adapter's signature.
 ///
 /// # Original
 /// - Ghidra: `FUN_80069270` at `0x80069270` (360 bytes)
@@ -175,8 +171,8 @@ pub unsafe fn fn_80069240(this: usize, value: u32) {
 ///
 /// # Arguments
 /// - `this`: object whose `+0x30..+0x57` hold ten actor ids.
-/// - `origin`: three readable floats; only `[1]` is used.
-/// - `near`: live-in `f30` threshold, see above.
+/// - `origin`: three readable floats; `[0]` and `[1]` are used.
+/// - `_near`: unused (see above).
 ///
 /// # Returns
 /// The winning actor, or `0` when none qualified.
@@ -194,7 +190,7 @@ pub unsafe fn fn_80069240(this: usize, value: u32) {
 /// return are literal; the role of `f30` is observed (never written) rather than
 /// inferred from a reported signature, and the slot `+0x70` result is described
 /// only as the two singles the body consumes.
-pub unsafe fn fn_80069270(this: usize, origin: usize, near: f32) -> usize {
+pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
     let sentinel = platform::read_f32(F_8042BBE8_F);
     let pivot = platform::read_f32(F_8042BBEC_F);
     let mut best = 0usize;
@@ -213,13 +209,17 @@ pub unsafe fn fn_80069270(this: usize, origin: usize, near: f32) -> usize {
             call_actor_pos_F(actor, first.as_mut_ptr());
             call_actor_pos_F(actor, second.as_mut_ptr());
 
-            let dx = first[0] - bias;
+            // observed 0x80069318..0x80069330: x and y both subtract the
+            // origin (`lfs f0,0(r26)`, `lfs f2,4(r26)`); `f30` is the table
+            // value (`lfsx f30,r31,r0` at 0x800692F4), the first candidate's
+            // limit.
+            let dx = first[0] - platform::read_f32(origin);
             let dy = second[1] - platform::read_f32(origin + 0x04);
             let distance = dx * dx + dy * dy;
 
             if best_distance < pivot {
                 // observed: first candidate - the bias decides.
-                if near < pivot || near > distance {
+                if bias < pivot || bias > distance {
                     best = actor;
                     best_distance = distance;
                 }

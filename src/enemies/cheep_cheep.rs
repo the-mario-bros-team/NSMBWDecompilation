@@ -862,9 +862,15 @@ pub unsafe fn fn_80ae8e40(actor: usize) {
         switch_state(actor, crate::platform::rel(0x80B7_7390)); // StateID_LrSwim
     }
 
-    let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16 as f64;
-    let cosine = call1_f64_ret_f64(0x8023_7BD0, read_f32(crate::platform::rel(0x80B3_1124)) as f64 * angle);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x((read_f32(crate::platform::rel(0x80B3_1010)) as f64 * cosine) as f32);
+    // `psq_l` through GQR3 (u16), then two `fmuls`.
+    let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as f64;
+    let cosine = call1_f64_ret_f64(
+        0x8023_7BD0,
+        platform::fmuls(read_f32(crate::platform::rel(0x80B3_1124)) as f64, angle) as f64,
+    );
+    crate::game::layouts::DBaseActor::at(actor as usize)
+        .speed()
+        .set_x(platform::fmuls(read_f32(crate::platform::rel(0x80B3_1010)) as f64, cosine));
 
     call1(0x8009_55F0, actor as u32);
     fn_80ae76c0(actor);

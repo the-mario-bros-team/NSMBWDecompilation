@@ -6350,7 +6350,9 @@ pub unsafe fn stage_actor_mirror_effect(record: usize) {
             0,
         );
     }
-    let mut position = crate::platform::GuestLocal::new( [0u32;
+    // observed 0x80088C68..0x80088CA0: the position is the frame's `r1+8`
+    // slot (`addi r5,r1,8`); the effect keeps that address in a global.
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u32;
  3]);
     position[0] = (rounded as f32).to_bits();
     position[1] = ((y as i32).wrapping_neg() as f32).to_bits();
@@ -10662,14 +10664,14 @@ pub(crate) const W91_G_TILE_TABLE: usize = SDA_BASE - 0x58A4;
 /// 1.2142857 0.5 1.2142857 1.2142857`.
 pub(crate) const W91_TBL_A: usize = 0x802E_F658;
 
-/// Nine floats at `0x802EF688`: the mode `2` aspect-fit table read by
-/// [`fn_80078d00`].
+/// Ten floats at `0x802EF688`: the fallback table (modes other than
+/// `0/1/2/6/7`) of [`fn_80078d00`].
 ///
 /// observed values: `1.0 1.3571428 1.7142857 2.0 1.2142857 1.4285715
 /// 1.1428572 2.0 0.5`.
 pub(crate) const W91_TBL_A2: usize = 0x802E_F688;
 
-/// Eight floats at `0x802EF6B0`: the fallback table of [`fn_80078d00`].
+/// Eight floats at `0x802EF6B0`: the mode `2` table of [`fn_80078d00`].
 ///
 /// observed values: `1.0 1.0 1.0 1.3571428 1.3571428 1.3571428 1.2142857
 /// 1.2142857`.

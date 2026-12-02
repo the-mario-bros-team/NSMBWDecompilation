@@ -6150,8 +6150,10 @@ pub unsafe fn fn_8079ba00(this: usize) -> usize {
     other[1] = zero;
     other[2] = platform::read_u32(target + 0xB4);
 
-    abi_call2!(0x801C_1650, probe.as_mut_ptr() as u32, other.as_ptr() as u32);
-    let distance = call0_f32(0x802B_E470);
+    // observed: 0x801C1650 returns the squared distance in f1, and
+    // 0x802BE470 (a square root) takes it straight from f1.
+    let squared = call_u32x2_f32(0x801C_1650, probe.as_mut_ptr() as u32, other.as_ptr() as u32);
+    let distance = call_f32_f32(0x802B_E470, squared);
     let radius = actor_method0_f32(target, 0x78);
 
     if distance < radius {

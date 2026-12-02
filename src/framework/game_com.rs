@@ -987,7 +987,7 @@ pub unsafe fn fn_800b3f50(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, 0));
+    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BB8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BB0) as u32, owner, token);
     let mut index = 0u32;
@@ -1055,7 +1055,7 @@ pub unsafe fn fn_800b4050(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, 0));
+    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BA8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BA0) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B98) as u32, owner, token);
@@ -1125,7 +1125,7 @@ pub unsafe fn fn_800b4170(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, 0));
+    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B88) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B80) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B78) as u32, owner, token);
@@ -1197,7 +1197,7 @@ pub unsafe fn fn_800b42b0(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, 0));
+    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B58) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B50) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B48) as u32, owner, token);

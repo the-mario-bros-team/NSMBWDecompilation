@@ -803,74 +803,80 @@ pub unsafe fn fn_8007e4e0(this: usize) {
     write_f32(this + 0x30, read_f32(scene + 0x3c));
     write_f32(this + 0x34, zero);
     let manager = this;
-    let list = read_u32(manager + 0x38) as usize;
-    if list == 0 {
-        return;
-    }
-    let mut first = crate::platform::GuestLocal::new( [
-        read_u32(manager + 0x20),
-        read_u32(manager + 0x24),
-        read_u32(manager + 0x28),
-    ]);
-    let mut second = crate::platform::GuestLocal::new( [
-        read_u32(manager + 0x2c),
-        read_u32(manager + 0x30),
-        read_u32(manager + 0x34),
-    ]);
-    let grid = read_f32(W91_F_GRID_PITCH);
-    let camera = read_u32(G_CAMERA_OWNER) as usize;
-    let origin_x = (read_f32(camera + 0x8fe64) * grid) as i32;
-    let origin_y = (read_f32(camera + 0x8fe6c) * grid) as i32;
-    let pad = read_f32(W103_F_7228);
-    let frame_scale = read_f32(W103_F_7230);
-    let count = read_i32(manager + 0x3c);
-    let mut offset = 0usize;
-    let mut index = 0i32;
-    while index < count {
-        let entry = list + offset;
-        if read_u16(entry) != 0xffff {
-            let bits_x = origin_x.wrapping_add(read_u16(entry + 2) as i32) as u32 * 0x10;
-            let bits_y = origin_y.wrapping_sub(read_u16(entry + 4) as i32) as u32 * 0x10;
-            let px = w101_word(bits_x ^ 0x8000_0000, W103_D_7220) as f32;
-            let py = w101_word(bits_y ^ 0x8000_0000, W103_D_7220) as f32;
-            let mut scratch = crate::platform::GuestLocal::new( [0.0f32; 3]);
-            fn_8007ebc0(scratch.as_mut_ptr() as usize, entry);
-            let x = px + scratch[0];
-            fn_8007ebc0(scratch.as_mut_ptr() as usize, entry);
-            let y = py + scratch[1];
-            let mut low = crate::platform::GuestLocal::new( [x, y, frame_scale]);
-            let mut extent = crate::platform::GuestLocal::new( [0.0f32; 2]);
-            fn_8007ebf0(extent.as_mut_ptr() as usize, entry);
-            low[0] -= pad * extent[0];
-            fn_8007ebf0(extent.as_mut_ptr() as usize, entry);
-            low[1] -= pad * extent[1];
-            let mut high = crate::platform::GuestLocal::new( [x, y, frame_scale]);
-            fn_8007ebf0(extent.as_mut_ptr() as usize, entry);
-            high[0] += pad * extent[0];
-            fn_8007ebf0(extent.as_mut_ptr() as usize, entry);
-            high[1] += pad * extent[1];
-            let mut centre = crate::platform::GuestLocal::new( [x, y, frame_scale]);
-            if read_u32(entry + 8) == 0 {
-                if fn_800b3100(
+    // observed 0x8007E51C: `b 0x8007E520`, whose `stwu r1,-0xE0(r1)` frame
+    // holds the locals; its callees run below that frame.
+    crate::platform::in_frame(0x8007_E520, || {
+        let list = read_u32(manager + 0x38) as usize;
+        if list == 0 {
+            return;
+        }
+        let mut first = crate::platform::GuestLocal::new( [
+            read_u32(manager + 0x20),
+            read_u32(manager + 0x24),
+            read_u32(manager + 0x28),
+        ]);
+        let mut second = crate::platform::GuestLocal::new( [
+            read_u32(manager + 0x2c),
+            read_u32(manager + 0x30),
+            read_u32(manager + 0x34),
+        ]);
+        let grid = read_f32(W91_F_GRID_PITCH);
+        let camera = read_u32(G_CAMERA_OWNER) as usize;
+        let origin_x = (read_f32(camera + 0x8fe64) * grid) as i32;
+        let origin_y = (read_f32(camera + 0x8fe6c) * grid) as i32;
+        let pad = read_f32(W103_F_7228);
+        let frame_scale = read_f32(W103_F_7230);
+        let count = read_i32(manager + 0x3c);
+        let mut offset = 0usize;
+        let mut index = 0i32;
+        while index < count {
+            let entry = list + offset;
+            if read_u16(entry) != 0xffff {
+                let bits_x = origin_x.wrapping_add(read_u16(entry + 2) as i32) as u32 * 0x10;
+                let bits_y = origin_y.wrapping_sub(read_u16(entry + 4) as i32) as u32 * 0x10;
+                let px = w101_word(bits_x ^ 0x8000_0000, W103_D_7220) as f32;
+                let py = w101_word(bits_y ^ 0x8000_0000, W103_D_7220) as f32;
+                let mut scratch = crate::platform::GuestLocal::new( [0.0f32; 3]);
+                fn_8007ebc0(scratch.as_mut_ptr() as usize, entry);
+                let x = px + scratch[0];
+                fn_8007ebc0(scratch.as_mut_ptr() as usize, entry);
+                let y = py + scratch[1];
+                let mut low = crate::platform::GuestLocal::new( [x, y, frame_scale]);
+                let mut extent = crate::platform::GuestLocal::new( [0.0f32; 2]);
+                fn_8007ebf0(extent.as_mut_ptr() as usize, entry);
+                low[0] -= pad * extent[0];
+                fn_8007ebf0(extent.as_mut_ptr() as usize, entry);
+                low[1] -= pad * extent[1];
+                let mut high = crate::platform::GuestLocal::new( [x, y, frame_scale]);
+                fn_8007ebf0(extent.as_mut_ptr() as usize, entry);
+                high[0] += pad * extent[0];
+                fn_8007ebf0(extent.as_mut_ptr() as usize, entry);
+                high[1] += pad * extent[1];
+                // observed 0x8007E798: `addi r5,r1,0x70`; `0x8007EA80` keeps the
+                // address in a global, so the centre is the frame's own slot.
+                let mut centre = crate::platform::GuestLocal::at_frame(0x70, [x, y, frame_scale]);
+                if read_u32(entry + 8) == 0 {
+                    if fn_800b3100(
+                        low.as_mut_ptr() as usize,
+                        high.as_mut_ptr() as usize,
+                        first.as_mut_ptr() as usize,
+                        second.as_mut_ptr() as usize,
+                    ) != 0
+                    {
+                        fn_8007ea80(entry, 0, centre.as_mut_ptr() as usize);
+                    }
+                } else if fn_800b3100(
                     low.as_mut_ptr() as usize,
                     high.as_mut_ptr() as usize,
                     first.as_mut_ptr() as usize,
                     second.as_mut_ptr() as usize,
-                ) != 0
+                ) == 0
                 {
-                    fn_8007ea80(entry, 0, centre.as_mut_ptr() as usize);
+                    fn_8007eb70(entry);
                 }
-            } else if fn_800b3100(
-                low.as_mut_ptr() as usize,
-                high.as_mut_ptr() as usize,
-                first.as_mut_ptr() as usize,
-                second.as_mut_ptr() as usize,
-            ) == 0
-            {
-                fn_8007eb70(entry);
             }
+            index += 1;
+            offset += 0xc;
         }
-        index += 1;
-        offset += 0xc;
-    }
+    });
 }

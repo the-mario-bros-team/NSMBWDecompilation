@@ -270,8 +270,9 @@ pub unsafe fn fn_80a9ee00(actor: usize) {
 /// # Confidence
 /// medium - the three modes, the stores and the state switch are literal; the
 /// meaning of the `0x800964A0` result is inferred from the return values.
-pub unsafe fn fn_80a9efe0(actor: usize) -> u32 {
-    let mode = call0_ret_u32(W118_FN_800964A0);
+pub unsafe fn fn_80a9efe0(actor: usize, cc: u32, other: u32) -> u32 {
+    // `dEn_c::Enfumi_check(this, cc, other, 0)`.
+    let mode = call4(W118_FN_800964A0, actor as u32, cc, other, 0);
     if mode == 0 {
         return 1;
     }

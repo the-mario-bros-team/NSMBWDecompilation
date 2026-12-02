@@ -1585,7 +1585,7 @@ pub unsafe fn fn_80022490(
 
     if kind == 2 || kind == 4 {
         if owner != 0xFF {
-            let handle = call0_r(W203_FN_80069530);
+            let handle = platform::call1(W203_FN_80069530, owner as i8 as i32 as u32);
             let manager = platform::read_u32(W203_SOUND_MANAGER);
             platform::call2(W203_FN_8006A4B0, p32(vector_ptr), p32(info));
             call4(W203_FN_80198C30, manager, 0x237, p32(vector_ptr), handle);
@@ -1789,7 +1789,8 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
                 return;
             }
 
-            let owner_bits = (platform::read_u8(info + 0xC) as u32) << 16;
+            // `extsb` then `rlwinm 16,0,15`: the owner is sign-extended.
+            let owner_bits = (owner as i32 as u32) << 16;
             let mut mask = if role == 0 {
                 ((crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d() as u32) << 18)
                     | owner_bits

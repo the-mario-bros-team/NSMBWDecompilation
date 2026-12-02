@@ -157,7 +157,8 @@ pub unsafe fn fn_806f1e10(actor: usize) -> u32 {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn fn_806f1d30(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    // `cmpwi r4,0; ble`: a signed test.
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this

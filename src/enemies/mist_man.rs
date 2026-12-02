@@ -873,7 +873,8 @@ pub unsafe fn fn_80ac9870(this: usize) {
         call1(crate::platform::rel(W145_FN_80AC92A0), this as u32);
     }
 
-    let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    // The original's stack slots: `r1 + 8`, `r1 + 0x1C` and `r1 + 0x10`.
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
     call2(
         FN_8006A4B0,
         position.as_mut_ptr() as u32,
@@ -888,7 +889,7 @@ pub unsafe fn fn_80ac9870(this: usize) {
         0,
     );
 
-    let mut haze = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut haze = crate::platform::GuestLocal::at_frame(0x1C, [0f32; 3]);
     haze[0] = crate::game::layouts::DaEnMistMan::at(this as usize).unk_610();
     haze[1] = crate::game::layouts::DaEnMistMan::at(this as usize).unk_614();
     haze[2] = read_f32(crate::platform::rel(W145_F32_80B305F8));
@@ -905,7 +906,7 @@ pub unsafe fn fn_80ac9870(this: usize) {
         0,
     );
 
-    let mut float = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut float = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
     float[0] = crate::game::layouts::DaEnMistMan::at(this as usize).unk_604();
     float[1] = crate::game::layouts::DaEnMistMan::at(this as usize).unk_608();
     float[2] = read_f32(crate::platform::rel(W145_F32_80B305F8));

@@ -287,7 +287,7 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
 /// uses the `+0xE0..+0xE8` plus `+0xF8..+0x100` position after
 /// [`fn_800c0570`] with flag `0` and a zero translation; model `+0x60` (only
 /// when `+0x124` is set) uses the `+0xEC..+0xF4` position with the same sums
-/// and translates by `+0x124` on the third axis; model `+0xA0` reuses the first
+/// and passes `+0x124` as the first word of the `0x8016A150` vector; model `+0xA0` reuses the first
 /// position, pushes it forward with flag `1`, drops it by `r2-0x6878` when
 /// `+0x12C == 1`, and binds a zero translation.
 ///
@@ -346,7 +346,8 @@ pub unsafe fn fn_800c07b0(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
             crate::game::layouts::DBaseActor::at(this as usize).speed_target().x() + read_f32(this + 0x100),
         ]);
-        let offset = [zero, zero, read_f32(this + 0x124)];
+        // `stfs f4,0x58(r1)`: `+0x124` is the vector's first word (x).
+        let offset = [read_f32(this + 0x124), zero, zero];
         w106_bind_model(this, 0x60, &mut second, angles, &offset);
     }
 

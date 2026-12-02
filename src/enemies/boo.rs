@@ -208,7 +208,7 @@ pub unsafe fn fn_80b0daf0(this: usize) {
 /// # Confidence
 /// high - the two calls are the whole body.
 pub unsafe fn fn_80b0db50(this: usize) {
-    fn_80b0d9a0(this);
+    platform::in_frame(crate::platform::rel(0x80B0_D9A0u32), || fn_80b0d9a0(this));
     let _ = w141_vcall0((this + 0x588) as u32, 0x1C);
 }
 

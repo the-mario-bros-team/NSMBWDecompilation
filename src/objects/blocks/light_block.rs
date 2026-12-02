@@ -48,6 +48,9 @@ pub unsafe fn fn_806e8c40(this: usize) {
     let mut landed = false;
     if abi_call1!(0x8007_2BC0, this + 0x1EC) != 0 {
         let zero = platform::read_u32(crate::platform::rel(0x807C_BDBC));
+        // `stfs f0,0xEC(r29)` before the counter test: y speed is cleared on
+        // both paths.
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
         if platform::read_i32(this + 0x694) < 1 {
             let damped = crate::game::layouts::DBaseActor::at(this as usize).speed().x() * platform::read_f32(crate::platform::rel(0x807C_BDF4));
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_BDF8)));

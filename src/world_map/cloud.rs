@@ -353,10 +353,13 @@ pub unsafe fn fn_807603d0(lift: usize) {
         }
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(
+        // observed: r5 still holds the slot's clip id (the `lwz r5,0x1F8(r30)`
+        // of the loop test), and 0x800FC560 binds it.
+        abi_call3!(
             0x800F_C560,
             position.as_mut_ptr() as u32,
-            (lift + 0x1AC) as u32
+            (lift + 0x1AC) as u32,
+            clip_id as u32
         );
         platform::write_u32(lift + 0x248, position[0]);
         platform::write_u32(lift + 0x24C, position[1]);

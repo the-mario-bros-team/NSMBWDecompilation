@@ -1271,19 +1271,21 @@ pub unsafe fn fn_806d68e0(needle: usize, array: usize, count: u32) -> u32 {
 /// (`0x806D62C0`, `0x806D6530`, `0x806D65A0`, `0x806D5FB0`) decompile with
 /// unrecovered GQR state and are invoked by address without a body.
 pub unsafe fn fn_806d6d50(actor: usize) -> u32 {
-    fn_806d6610(actor);
+    // Rust helpers run inside their own original frame (`in_frame`), as the
+    // `bl`s did, so their guest callees see the same stack.
+    platform::in_frame(crate::platform::rel(0x806D_6610u32), || fn_806d6610(actor));
     abi_call1!(crate::platform::rel(0x806D_62C0), actor);
     vmethod0(actor + 0x394, 0x10);
 
-    if !fn_806d64d0(actor) {
+    if !platform::in_frame(crate::platform::rel(0x806D_64D0u32), || fn_806d64d0(actor)) {
         abi_call1!(crate::platform::rel(0x806D_6530), actor);
         abi_call1!(crate::platform::rel(0x806D_65A0), actor);
-        fn_806d5c00(actor);
+        platform::in_frame(crate::platform::rel(0x806D_5C00u32), || fn_806d5c00(actor));
         abi_call1!(crate::platform::rel(0x806D_5A90), actor);
-        fn_806d58b0(actor);
+        platform::in_frame(crate::platform::rel(0x806D_58B0u32), || fn_806d58b0(actor));
         abi_call1!(crate::platform::rel(0x806D_5FB0), actor);
-        fn_806d6210(actor);
-        fn_806d5d50(actor);
+        platform::in_frame(crate::platform::rel(0x806D_6210u32), || fn_806d6210(actor));
+        platform::in_frame(crate::platform::rel(0x806D_5D50u32), || fn_806d5d50(actor));
     } else {
         abi_call2!(0x8006_4D10, actor, 1);
     }
@@ -1348,17 +1350,20 @@ pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
     let mut ids = crate::platform::GuestLocal::new( [0u8; 512]);
     let end = actor + 0xEF0;
     let mut record = actor + 0xBB4;
+    // The id count travels in `r7` (`mr r7,r3` after each call); the weight
+    // word at `r1+8` is written only by the callee.
+    let mut count = 0u32;
 
     loop {
         let mut node = platform::read_u32(record + 0x10) as usize;
         while node != 0 {
-            weight[0] = abi_call5!(
+            count = abi_call5!(
                 crate::platform::rel(0x806D_6950),
                 actor,
                 platform::read_u32(node + 4),
                 weight.as_mut_ptr() as u32,
                 ids.as_mut_ptr() as u32,
-                weight[0]
+                count
             );
             node = platform::read_u32(node + 0x0C) as usize;
         }

@@ -39,11 +39,13 @@ use crate::game::player::*;
 /// medium - the state guard, the compare and both events are literal; the
 /// threshold word and the meaning of the two event ids are inferred.
 pub unsafe fn fn_80042480(sub: usize, actor: usize) {
-    if platform::read_u8(sub + 0x38C) != 1 {
+    // `lbz r0,0x38C(r4)`: the state byte is the actor's, not the sub-object's.
+    if platform::read_u8(actor + 0x38C) != 1 {
         return;
     }
     fn_80056980(actor, read_f32(sub + 0xC4));
-    if read_f32(sub + 0xC8) <= read_f32(W92_REACHED_BOUND_8042B780) {
+    // `fcmpo; ble`: anything not greater (NaN included) raises event 9.
+    if !(read_f32(sub + 0xC8) > read_f32(W92_REACHED_BOUND_8042B780)) {
         fn_80056370(actor, sub, 9);
     } else {
         fn_80056370(actor, sub, 1);
@@ -86,7 +88,8 @@ pub unsafe fn fn_80042650(this: usize, anim: usize) {
         W92_SCRATCH_INIT_800690C0,
         (this + 0x3D0) as u32,
         0xFFFF_FFFF,
-        W92_GAME_HEAP_80377C48 as u32,
+        // `lwz r5,0x7C48(r5)`: the heap pointer stored there, not its address.
+        platform::read_u32(W92_GAME_HEAP_80377C48),
         0,
         0x20,
     );
@@ -113,7 +116,7 @@ pub unsafe fn fn_80042650(this: usize, anim: usize) {
         1,
         0,
     );
-    // observed: the export calls `thunk_FUN_8016A8E0`, a six-byte tail thunk
-    // onto the same address.
-    platform::call1(W92_MODEL_FLUSH_8016A8E0, (this + 0x3D0) as u32);
+    // observed: the export calls `thunk_FUN_8016A8E0`; the `bl` goes to the
+    // thunk itself at `0x800690E0`.
+    platform::call1(0x8006_90E0, (this + 0x3D0) as u32);
 }

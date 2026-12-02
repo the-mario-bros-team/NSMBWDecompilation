@@ -217,36 +217,36 @@ pub unsafe fn fn_8002f3f0(actor: usize) {
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
     platform::call2(FN_8016EDD0_F, (actor + 0x7C) as u32, p32(angle_y.as_mut_ptr() as usize));
 
-    let mut offset = W205fMatrix48([0u8; 0x30]);
+    let mut offset = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u8; 0x30]);
     w205f_call_f64x3_u32(
         FN_801C0BD0_F,
         read_f32(F32_SDA2_7C14_F) as f64,
         read_f32(F32_SDA2_7C10_F) as f64,
         read_f32(F32_SDA2_7C14_F) as f64,
-        p32(offset.0.as_mut_ptr() as usize),
+        p32(offset.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540_F,
         (actor + 0x7C) as u32,
-        p32(offset.0.as_ptr() as usize),
+        p32(offset.as_ptr() as usize),
         (actor + 0x7C) as u32,
     );
 
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
     platform::call2(FN_8016ECB0_F, (actor + 0x7C) as u32, p32(angle_x.as_mut_ptr() as usize));
 
-    let mut back = W205fMatrix48([0u8; 0x30]);
+    let mut back = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u8; 0x30]);
     w205f_call_f64x3_u32(
         FN_801C0BD0_F,
         read_f32(F32_SDA2_7C14_F) as f64,
         read_f32(F32_SDA2_7C0C_F) as f64,
         read_f32(F32_SDA2_7C14_F) as f64,
-        p32(back.0.as_mut_ptr() as usize),
+        p32(back.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540_F,
         (actor + 0x7C) as u32,
-        p32(back.0.as_ptr() as usize),
+        p32(back.as_ptr() as usize),
         (actor + 0x7C) as u32,
     );
 
@@ -364,117 +364,119 @@ pub unsafe fn fn_8002f540(actor: usize) {
 /// high - the five offsets and their order are literal; the node indices and
 /// the 0x30-byte matrix block are the ones the export shows.
 pub unsafe fn fn_8002f730(actor: usize) {
-    let mut matrix = W205fMatrix52([0u8; 0x34]);
+    // The original's stack slots: the matrix at `r1 + 0xF8`, the offsets at
+    // `0xC8`, `0x98`, `0x68`, `0x38` and `0x08`.
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0xF8, [0u8; 0x30]);
 
     platform::call3(
         FN_80168180_F,
         (actor + 0x544) as u32,
         6,
-        p32(matrix.0.as_mut_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
     );
 
     // observed: the five offsets sit in five distinct stack slots of the
     // original, so they stay five distinct blocks here.
-    let mut offset_a = W205fMatrix48([0u8; 0x30]);
+    let mut offset_a = crate::platform::GuestLocal::at_frame_unwritten(0xC8, [0u8; 0x30]);
     w205f_call_f64x3_u32(
         FN_801C0BD0_F,
         read_f32(F32_SDA2_7C14_F) as f64,
         read_f32(F32_SDA2_7BF0_F) as f64,
         read_f32(F32_SDA2_7C14_F) as f64,
-        p32(offset_a.0.as_mut_ptr() as usize),
+        p32(offset_a.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540_F,
-        p32(matrix.0.as_mut_ptr() as usize),
-        p32(offset_a.0.as_ptr() as usize),
-        p32(matrix.0.as_mut_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
+        p32(offset_a.as_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
     );
     platform::call2(
         FN_8016F130_F,
-        p32(matrix.0.as_ptr() as usize),
+        p32(matrix.as_ptr() as usize),
         (actor + 0x730) as u32,
     );
 
-    let mut offset_b = W205fMatrix48([0u8; 0x30]);
+    let mut offset_b = crate::platform::GuestLocal::at_frame_unwritten(0x98, [0u8; 0x30]);
     w205f_call_f64x3_u32(
         FN_801C0BD0_F,
         read_f32(F32_SDA2_7C14_F) as f64,
         read_f32(F32_SDA2_7BEC_F) as f64,
         read_f32(F32_SDA2_7C14_F) as f64,
-        p32(offset_b.0.as_mut_ptr() as usize),
+        p32(offset_b.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540_F,
-        p32(matrix.0.as_mut_ptr() as usize),
-        p32(offset_b.0.as_ptr() as usize),
-        p32(matrix.0.as_mut_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
+        p32(offset_b.as_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
     );
 
-    let mut offset_c = W205fMatrix48([0u8; 0x30]);
+    let mut offset_c = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u8; 0x30]);
     w205f_call_f64x3_u32(
         FN_801C0BD0_F,
         read_f32(F32_SDA2_7C14_F) as f64,
         read_f32(F32_SDA2_7BF8_F) as f64,
         read_f32(F32_SDA2_7C14_F) as f64,
-        p32(offset_c.0.as_mut_ptr() as usize),
+        p32(offset_c.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540_F,
-        p32(matrix.0.as_mut_ptr() as usize),
-        p32(offset_c.0.as_ptr() as usize),
-        p32(matrix.0.as_mut_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
+        p32(offset_c.as_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
     );
     platform::call2(
         FN_8016F130_F,
-        p32(matrix.0.as_ptr() as usize),
+        p32(matrix.as_ptr() as usize),
         (actor + 0x73C) as u32,
     );
 
-    let mut offset_d = W205fMatrix48([0u8; 0x30]);
+    let mut offset_d = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u8; 0x30]);
     w205f_call_f64x3_u32(
         FN_801C0BD0_F,
         read_f32(F32_SDA2_7C14_F) as f64,
         read_f32(F32_SDA2_7BE8_F) as f64,
         read_f32(F32_SDA2_7C14_F) as f64,
-        p32(offset_d.0.as_mut_ptr() as usize),
+        p32(offset_d.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540_F,
-        p32(matrix.0.as_mut_ptr() as usize),
-        p32(offset_d.0.as_ptr() as usize),
-        p32(matrix.0.as_mut_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
+        p32(offset_d.as_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
     );
 
-    let mut offset_e = W205fMatrix48([0u8; 0x30]);
+    let mut offset_e = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u8; 0x30]);
     w205f_call_f64x3_u32(
         FN_801C0BD0_F,
         read_f32(F32_SDA2_7C14_F) as f64,
         read_f32(F32_SDA2_7BF0_F) as f64,
         read_f32(F32_SDA2_7C14_F) as f64,
-        p32(offset_e.0.as_mut_ptr() as usize),
+        p32(offset_e.as_mut_ptr() as usize),
     );
     platform::call3(
         FN_801C0540_F,
-        p32(matrix.0.as_mut_ptr() as usize),
-        p32(offset_e.0.as_ptr() as usize),
-        p32(matrix.0.as_mut_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
+        p32(offset_e.as_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
     );
     platform::call2(
         FN_8016F130_F,
-        p32(matrix.0.as_ptr() as usize),
+        p32(matrix.as_ptr() as usize),
         (actor + 0x748) as u32,
     );
-    platform::call1(FN_8016F150_F, p32(matrix.0.as_mut_ptr() as usize));
+    platform::call1(FN_8016F150_F, p32(matrix.as_mut_ptr() as usize));
 
     platform::call3(
         FN_80168180_F,
         (actor + 0x544) as u32,
         8,
-        p32(matrix.0.as_mut_ptr() as usize),
+        p32(matrix.as_mut_ptr() as usize),
     );
     platform::call2(
         FN_8016F130_F,
-        p32(matrix.0.as_ptr() as usize),
+        p32(matrix.as_ptr() as usize),
         (actor + 0x754) as u32,
     );
 }

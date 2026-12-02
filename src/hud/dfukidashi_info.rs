@@ -563,11 +563,11 @@ pub unsafe fn fn_800b1bd0(param_1: usize) {
         write_u32(W45_COLOR_TABLE_2 + 0xc, 0xFFF0_6EFF);
         write_u8(W45_G_COLOR_FLAG_2, 1);
     }
-    // observed: the export prints this getter without operands.
+    // observed: a virtual call on the `+0x20C` holder, which stays in r3.
     let holder = read_u32(balloon + 0x20c) as usize;
     let vtable = read_u32(holder) as usize;
     let getter = read_u32(vtable + 0x68) as usize;
-    let pane = call0_ret(getter) as usize;
+    let pane = platform::call1(getter, holder as u32) as usize;
     let colour = W45_COLOR_TABLE_2 + offset;
     write_u16(pane + 0x18, read_u8(colour) as u16);
     write_u16(pane + 0x1a, read_u8(colour + 1) as u16);

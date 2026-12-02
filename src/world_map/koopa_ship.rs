@@ -1307,13 +1307,17 @@ pub unsafe fn fn_8076ec00(this: usize) -> u32 {
 pub unsafe fn fn_8076fe70(this: usize) {
     platform::write_u32(this + 0x474, 0);
     platform::write_f32(this + 0x3CC, platform::read_f32(crate::platform::rel(0x8081_6C34)));
-    platform::write_f32(this + 0x3D0, platform::read_f32(crate::platform::rel(0x807C_F2A4)));
+    let start = platform::read_f32(crate::platform::rel(0x807C_F2A4));
+    platform::write_f32(this + 0x3D0, start);
 
+    // observed: f1 still holds the 0.0 just stored to +0x3D0, and 0x80106B40
+    // reads it as the distance along the route.
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    abi_call2!(
+    call_f32_u32x2(
         0x8010_6B40,
+        start,
         position.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(0x8083_27E0))
+        platform::read_u32(crate::platform::rel(0x8083_27E0)),
     );
     platform::write_f32(this + 0xAC, position[0]);
     platform::write_f32(this + 0xB0, position[1]);

@@ -911,18 +911,21 @@ pub unsafe fn fn_806ec4a0(this: usize) {
     let vtable = platform::read_u32(this) as usize;
     abi_call1!(platform::read_u32(vtable + 0x10) as usize, this);
 
+    // `lwz r12,0xEC(r31)`: the holder is embedded; its first word is the vtable.
     let holder = this + 0xEC;
-    let object = platform::read_u32(holder) as usize;
-    let holder_vtable = platform::read_u32(object) as usize;
+    let holder_vtable = platform::read_u32(holder) as usize;
     let target =
         abi_call1!(platform::read_u32(holder_vtable + 0x28) as usize, holder) as usize;
     let target_vtable = platform::read_u32(target) as usize;
-    let mut frame =
+    let found =
         abi_call2!(platform::read_u32(target_vtable + 0x10) as usize, target, 0x8035_8E50);
-    if frame == 0 {
-        // observed: 0x800C1530 returns a short, widened to int.
-        frame = abi_call1!(0x800C_1530, this + 0x80) as i16 as i32 as u32;
-    }
+    // A match sets the angle to 0 (`li r4,0`); otherwise it comes from
+    // 0x800C1530, a short widened to int (`extsh`).
+    let frame = if found != 0 {
+        0
+    } else {
+        abi_call1!(0x800C_1530, this + 0x80) as i16 as i32 as u32
+    };
     abi_call3!(0x8015_F4F0, this + 0x178, frame, 0x200);
     platform::write_u8(this + 0x17D, 0);
     platform::write_u8(this + 0x17E, 0);

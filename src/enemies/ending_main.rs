@@ -368,13 +368,16 @@ pub unsafe fn fn_807a61e0(state: usize, free: i32) -> usize {
 /// high - both guards, the `0x10` mask, the `8/3/2/1` literals and the tail
 /// branch are raw-byte verified.
 pub unsafe fn fn_807a57f0(this: usize) -> u32 {
+    // observed: the early `blr`s leave `r3` as it was (`this`, then the
+    // record's `+4` word).
     if platform::read_u32(this + 0x408) == 0 {
-        return 0;
+        return this as u32;
     }
     let record = platform::read_u32(0x8042_9F50) as usize;
-    let flags = platform::read_u32(platform::read_u32(record + 4) as usize + 0x1C);
+    let info = platform::read_u32(record + 4);
+    let flags = platform::read_u32(info as usize + 0x1C);
     if flags & 0x10 == 0 {
-        return 0;
+        return info;
     }
     platform::call4(0x8010_2260, 8, 3, 2, 1)
 }

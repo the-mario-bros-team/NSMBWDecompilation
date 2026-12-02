@@ -1701,12 +1701,14 @@ pub unsafe fn fn_80077b00(this: usize) {
 pub unsafe fn fn_80078d00(this: usize) -> f64 {
     let mode = crate::game::layouts::DBg::at(this as usize).unk_900fe();
     let index = crate::game::layouts::DBg::at(this as usize).unk_900ff() as usize;
+    // observed 0x80078D2C..0x80078E94: mode 2 reads the `r1+8` copy of
+    // `0x802EF6B0`, every other mode the `r1+0x28` copy of `0x802EF688`.
     let table = if mode < 2 || mode.wrapping_sub(6) < 2 {
         W91_TBL_A
     } else if mode == 2 {
-        W91_TBL_A2
-    } else {
         W91_TBL_A3
+    } else {
+        W91_TBL_A2
     };
     read_f32(table + index * 4) as f64
 }

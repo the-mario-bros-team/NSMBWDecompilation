@@ -7787,6 +7787,10 @@ const W63_TABLE_80370DA8: usize = 0x8037_0DA8;
 /// object built by [`fn_800d85d0`].
 const W63_G_SPINJUMP: usize = SDA_BASE - 0x5880;
 
+/// `r13 - 0x5680` -> `0x8042A000`: the dPSwManager_c instance, published by
+/// [`fn_800d85d0`] and cleared by [`fn_800d85f0`].
+const W63_G_PSW_MANAGER: usize = SDA_BASE - 0x5680;
+
 /// `r13 - 0x5670` -> `0x8042A010`: word saved by [`fn_800d9940`] before it
 /// overwrites the search result slot. `// unknown:` role.
 const W63_G_SEARCH_SAVED: usize = SDA_BASE - 0x5670;
@@ -8366,7 +8370,7 @@ pub unsafe fn fn_800d70c0(object: usize, mode: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the vtable word and [`W63_G_SPINJUMP`].
+/// Writes the vtable word and [`W63_G_PSW_MANAGER`].
 ///
 /// # Safety
 /// `object` must outlive the global publication and have four writable bytes.
@@ -8375,7 +8379,8 @@ pub unsafe fn fn_800d70c0(object: usize, mode: u32) {
 /// high - both stores are literal.
 pub unsafe fn fn_800d85d0(object: usize) {
     write_word(object, 0, W63_VTABLE_80318C30);
-    write_global_word(W63_G_SPINJUMP, object as u32);
+    // `stw r3,-0x5680(r13)`: the dPSwManager_c instance.
+    write_global_word(W63_G_PSW_MANAGER, object as u32);
 }
 
 /// Clears the spin-jump counter global and optionally frees the object.
@@ -8396,7 +8401,7 @@ pub unsafe fn fn_800d85d0(object: usize) {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// Clears [`W63_G_SPINJUMP`] and may free the storage.
+/// Clears [`W63_G_PSW_MANAGER`] and may free the storage.
 ///
 /// # Safety
 /// `object` must be the published instance when it is non-zero.
@@ -8405,7 +8410,8 @@ pub unsafe fn fn_800d85d0(object: usize) {
 /// high - the guard, the global clear and the release test are literal.
 pub unsafe fn fn_800d85f0(object: usize, free_flag: i32) -> usize {
     if object != 0 {
-        write_global_word(W63_G_SPINJUMP, 0);
+        // `stw r0,-0x5680(r13)`: the dPSwManager_c instance, not `-0x5880`.
+        write_global_word(W63_G_PSW_MANAGER, 0);
         if free_flag > 0 {
             let _ = platform::call1(FN_802B9280, object as u32);
         }

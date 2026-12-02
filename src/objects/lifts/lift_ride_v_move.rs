@@ -145,8 +145,10 @@ pub unsafe fn fn_806d7c40(actor: usize) {
     }
 
     if platform::read_u32(actor + 0x594) != 0 {
-        let input_a = platform::read_u32(0x8042_A078 + 4);
-        let input_b = platform::read_u32(0x8042_A078);
+        // `lwz r5,-0x5F88(r3)`: `0x8042A078` holds a pointer to the two words.
+        let input = platform::read_u32(0x8042_A078) as usize;
+        let input_a = platform::read_u32(input + 4);
+        let input_b = platform::read_u32(input);
         if (input_a & platform::read_u32(actor + 0x35C)) == 0
             && (input_b & platform::read_u32(actor + 0x358)) == 0
         {

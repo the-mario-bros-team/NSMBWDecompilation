@@ -1105,12 +1105,12 @@ pub unsafe fn fn_80a635d0(this: usize) {
         return;
     }
     if crate::game::layouts::DaEnGesso::at(this as usize).unk_72e() != 0 {
-        w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B72110));
+        crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B72110) as usize);
     } else {
         match crate::game::layouts::DaEnGesso::at(this as usize).unk_731() {
-            1 => w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B72110)),
-            2 => w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B72150)),
-            3 => w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B72190)),
+            1 => crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B72110) as usize),
+            2 => crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B72150) as usize),
+            3 => crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B72190) as usize),
             _ => {}
         }
     }
@@ -1174,7 +1174,7 @@ pub unsafe fn fn_80a63ff0(this: usize) {
     } else if state == 2 {
         crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(crate::game::layouts::DBaseActor::at(this as usize).forward_speed() - crate::game::layouts::DaEnGesso::at(this as usize).unk_70c());
         if call1(FN_80169020, (this + 0x584) as u32) != 0 {
-            w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B72350));
+            crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B72350) as usize);
         }
     }
 }
@@ -1234,7 +1234,7 @@ pub unsafe fn fn_80a641f0(this: usize) {
         && crate::game::layouts::DBaseActor::at(this as usize).forward_speed() <= floor
         && call1(FN_80169020, (this + 0x584) as u32) != 0
     {
-        w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W142_MSG_80B71F90));
+        crate::game::enemies::switch_state(this, crate::platform::rel(W142_MSG_80B71F90) as usize);
     }
 }
 

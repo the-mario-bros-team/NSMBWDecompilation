@@ -369,10 +369,10 @@ pub unsafe fn fn_806b1830(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
     vmethod0(actor + 0x430, 0x14);
 
-    fn_806b1970(actor);
+    platform::in_frame(crate::platform::rel(0x806B_1970u32), || fn_806b1970(actor));
 
     if platform::read_u32(actor + 0x46C) == 0 {
-        fn_806b1d40(actor);
+        platform::in_frame(crate::platform::rel(0x806B_1D40u32), || fn_806b1d40(actor));
     }
 
     if platform::read_u32(actor + 0x468) == 0 {
@@ -381,8 +381,9 @@ pub unsafe fn fn_806b1830(actor: usize) -> u32 {
         if landed {
             // observed: the C sizes this scratch block as 8 bytes; the callee
             // writes the converted position consumed by the sound call.
-            let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-            let position = crate::platform::GuestLocal::new( [
+            // The original's slots: `r1 + 8` and `r1 + 0x10`.
+            let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+            let position = crate::platform::GuestLocal::at_frame(0x10, [
                 platform::read_f32(actor + 0xAC),
                 platform::read_f32(actor + 0xB0) - platform::read_f32(actor + 0x31C),
                 platform::read_f32(actor + 0xB4),
@@ -535,7 +536,7 @@ pub unsafe fn fn_806b1a60(actor: usize) {
 /// high - the single comparison and both offsets are explicit.
 pub unsafe fn fn_806b1ab0(actor: usize) -> bool {
     platform::read_f32(actor + 0xB0)
-        <= platform::read_f32(0x8042_9E00 + 0x3C) + platform::read_f32(actor + 0x31C)
+        <= platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x3C) + platform::read_f32(actor + 0x31C)
 }
 
 /// Starts the actor when it is still inactive.

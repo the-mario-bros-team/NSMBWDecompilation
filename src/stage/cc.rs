@@ -450,9 +450,9 @@ pub unsafe fn collision_area_center_y(this: usize) -> f32 {
 /// - Ghidra: `FUN_8008c6e0` at `0x8008C6E0` (756 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8008c6e0_FUN_8008c6e0.c`
 /// - observed: the `0x80310DB0` table is indexed by
-///   `a.+0x9E * 4 + b.+0x9E`; callbacks at `+0x3C` are called
-///   `(b, a)` for the first and `(a, b)` for the second; the default result is
-///   `-(u16 b.+0x98) >> 31`.
+///   `b.+0x9E * 4 + a.+0x9E` and the handler gets `(a, b)`; callbacks at
+///   `+0x3C` are called `(a, b)` first and `(b, a)` second; the default result
+///   is `-(u16 a.+0x98) >> 31`.
 ///
 /// # Arguments
 /// - `a`: first collision area.
@@ -512,10 +512,13 @@ pub unsafe fn collision_area_overlap(a: usize, b: usize, resolve: i32) -> u32 {
             let a_16_bit = 1u32.wrapping_shl((read_u32(a + 0x2c) >> 16) & 0xff);
             if (a_in_b & 2) == 0 || (a_16_bit & b_34) != 0 {
                 if (b_in_a & 2) == 0 || (b_16_bit & a_34) != 0 {
+                    // observed 0x8008C884..0x8008C8B0: the row is `b.+0x9E`
+                    // (`<< 4`), the column `a.+0x9E` (`<< 2`), and the handler
+                    // gets `(r3 = a, r4 = b)`.
                     let index =
-                        read_u8(a + 0x9e) as usize * 4 + read_u8(b + 0x9e) as usize;
+                        read_u8(b + 0x9e) as usize * 4 + read_u8(a + 0x9e) as usize;
                     let handler = read_u32(COLLISION_DISPATCH_TABLE + index * 4) as usize;
-                    let hit = platform::call2(handler, b as u32, a as u32);
+                    let hit = platform::call2(handler, a as u32, b as u32);
                     if hit != 0 {
                         if resolve == 0 {
                             return 1;
@@ -538,11 +541,13 @@ pub unsafe fn collision_area_overlap(a: usize, b: usize, resolve: i32) -> u32 {
                                 write_u16(a + 0x9c, read_u16(a + 0x9c) | (b_16_bit & a_34) as u16);
                             }
                         }
-                        if (a_38 & 0x40000) == 0 && b_callback != 0 {
-                            platform::call2(b_callback as usize, b as u32, a as u32);
-                        }
+                        // observed 0x8008C964..0x8008C9A8: `a`'s callback runs
+                        // first.
                         if (b_38 & 0x40000) == 0 && a_callback != 0 {
                             platform::call2(a_callback as usize, a as u32, b as u32);
+                        }
+                        if (a_38 & 0x40000) == 0 && b_callback != 0 {
+                            platform::call2(b_callback as usize, b as u32, a as u32);
                         }
                     }
                 } else {
@@ -553,7 +558,8 @@ pub unsafe fn collision_area_overlap(a: usize, b: usize, resolve: i32) -> u32 {
             }
         }
     }
-    (0u32.wrapping_sub(read_u16(b + 0x98) as u32)) >> 31
+    // observed 0x8008C9AC: `lhz r3,0x98(r23)`, the first area's mask.
+    (0u32.wrapping_sub(read_u16(a + 0x98) as u32)) >> 31
 }
 
 /// Separates two overlapping collision areas along their centre difference.

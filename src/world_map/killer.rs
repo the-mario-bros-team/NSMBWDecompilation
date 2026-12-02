@@ -369,7 +369,11 @@ pub unsafe fn fn_807680a0(actor: usize) {
 /// # Confidence
 /// high - the guard, the `0x38` constant and the two stores are literal.
 pub unsafe fn fn_80768150(actor: usize, button: i32, pressed: i32) {
-    if button != -1 && vmethod0(actor, 100) == 0 {
+    // observed: the actor's vtable is at +0x60 (slot +0x64), and r4/r5 still
+    // hold `button`/`pressed` at the `bctrl`.
+    if button != -1
+        && abi_call3!(ptr_at(ptr_at(actor + 0x60) + 0x64), actor, button, pressed) == 0
+    {
         if pressed != 0 && button == 0x38 {
             platform::write_u8(actor + 0x208, fn_80768590(actor, 1) as u8);
         }
@@ -764,9 +768,8 @@ pub unsafe fn fn_80768680() -> u32 {
 ///
 /// # Confidence
 /// high - the walk, the vector call, the `300.0` threshold, the `0xFF` mask and
-/// both `+0x204` arms are literal; `0x801C1650` returns its destination in `r3`,
-/// which the following argument-less `0x802BE470` consumes (same shape as
-/// [`fn_807691e0`] and [`fn_8079ba00`]).
+/// both `+0x204` arms are literal; `0x801C1650` returns the squared distance
+/// in `f1`, which the following `0x802BE470` (square root) takes from `f1`.
 pub unsafe fn fn_80768470(this: usize) {
     let mut actor = abi_call2!(0x8006_C500, 0x275, 0) as usize;
     if actor == 0 {
@@ -786,13 +789,14 @@ pub unsafe fn fn_80768470(this: usize) {
             platform::read_f32(actor + 0x1FC),
             platform::read_f32(actor + 0x200),
         ]);
-        abi_call2!(
+        // observed: 0x801C1650 returns the squared distance in f1, and
+        // 0x802BE470 (a square root) takes it straight from f1.
+        let squared = call_u32x2_f32(
             0x801C_1650,
             offset.as_mut_ptr() as u32,
-            position.as_ptr() as u32
+            position.as_ptr() as u32,
         );
-        // observed: 0x802BE470 measures the vector 0x801C1650 returned in r3.
-        let distance = call0_f32(0x802B_E470).abs();
+        let distance = call_f32_f32(0x802B_E470, squared).abs();
         let id = platform::read_u32(actor + 4) & 0xFF;
         if platform::read_f32(crate::platform::rel(0x807C_EFBC)) <= distance {
             if platform::read_u32(this + 0x204) == id {

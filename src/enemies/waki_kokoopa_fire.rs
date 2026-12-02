@@ -151,7 +151,7 @@ pub unsafe fn fn_807495b0(actor: usize) -> u32 {
         // export loses the return type, the callers use r3.
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player != 0
-            && (platform::read_u32(0x8042_9CA8) & (1u32 << (index & 0xFF))) != 0
+            && ((platform::read_u8(0x8042_9CA8) as u32) & (1u32 << (index & 0xFF))) != 0
             && fn_80749650(actor, player + 0xAC) == 0
         {
             return 0;

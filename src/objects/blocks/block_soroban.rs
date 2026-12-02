@@ -410,9 +410,12 @@ pub unsafe fn fn_80a217b0(this: usize) {
 /// the `CONCAT44`/`ldexpf` guards are the signed-int-to-double idiom
 /// (`(count as f32) as f64`), and the effect is identified by its name string.
 pub unsafe fn fn_80a21960(this: usize) {
-    let players = platform::read_u8(EN58_DAT_80429D40 + 0xD) as i8 as i32;
+    // `0x80429D40` holds a pointer (`lwz r5,-0x62C0(r4)`); the count is its
+    // byte `+0xD`.
+    let players = platform::read_u8(platform::read_u32(EN58_DAT_80429D40) as usize + 0xD) as i8 as i32;
     let wanted = (players as f32) as f64;
-    let current = f32::from_bits(call2(EN58_FN_80166EE0, (this + 0x734) as u32, 0)) as f64;
+    // The frame comes back in `f1` (`fcmpu f31,f1`), not `r3`.
+    let current = call2_ret_f32(EN58_FN_80166EE0, (this + 0x734) as u32, 0) as f64;
     if wanted != current {
         let mut origin = crate::platform::GuestLocal::new( [
             platform::read_u32(this + 0x788),

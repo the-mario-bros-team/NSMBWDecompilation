@@ -205,15 +205,15 @@ pub unsafe fn fn_80aa9ae0(this: usize) {
     if crate::game::layouts::DaEnKiller::at(this as usize).unk_9cc() != 0 {
         armed = 1;
         if crate::game::layouts::DaEnKiller::at(this as usize).unk_9d0() == 0 {
-            fn_80aa8c30(this, 1);
+            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || fn_80aa8c30(this, 1));
         }
     }
 
     if (crate::game::layouts::DaEnKiller::at(this as usize).unk_a02() as i16) == 0 {
         if call2(crate::platform::rel(W107_FN_80AA93F0), this as u32, armed) != 0 {
-            fn_80aa8c30(this, 2);
+            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || fn_80aa8c30(this, 2));
         }
-        fn_80aa92e0(this);
+        platform::in_frame(crate::platform::rel(0x80AA_92E0u32), || fn_80aa92e0(this));
     } else {
         if (crate::game::layouts::DaEnKiller::at(this as usize).unk_a02() as i16) == 1 {
             let level = w90_u32_to_f32(crate::game::layouts::DaEnKiller::at(this as usize).unk_9f0());
@@ -225,9 +225,9 @@ pub unsafe fn fn_80aa9ae0(this: usize) {
         call1(FN_8006CD40, this as u32);
     }
 
-    fn_80aa8b00(this);
-    fn_80aa95e0(this);
-    fn_80aa9720(this);
+    platform::in_frame(crate::platform::rel(0x80AA_8B00u32), || fn_80aa8b00(this));
+    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
+    platform::in_frame(crate::platform::rel(0x80AA_9720u32), || fn_80aa9720(this));
     invoke_slot(this + 0x5C0, 0x14);
     invoke_slot(this + 0x544, 0x1C);
 }
@@ -589,7 +589,8 @@ pub unsafe fn fn_80aa62a0() -> usize {
 /// # Confidence
 /// high - the two comparisons and the `u16` load are literal.
 pub unsafe fn fn_80aaa330(slot: u32) -> u32 {
-    if slot != 0 && slot <= platform::read_u16(W107_PLAYER_COUNTERS + 0x148) as u32 {
+    // `0x80429F10` holds a pointer to the counter block.
+    if slot != 0 && slot <= platform::read_u16(platform::read_u32(W107_PLAYER_COUNTERS) as usize + 0x148) as u32 {
         return 1;
     }
     0

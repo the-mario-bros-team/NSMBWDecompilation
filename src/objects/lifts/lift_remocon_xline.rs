@@ -709,8 +709,10 @@ pub unsafe fn fn_806d3840(actor: usize, delta: i16) -> i32 {
 /// argument `double`, but the value arrives in `f1` from an `lfs`, so it is a
 /// single-precision height.
 pub unsafe fn fn_806d3890(value: f32) -> u32 {
-    let low = platform::read_f32(0x8042_9E00 + 0x38);
-    let high = low + platform::read_f32(0x8042_9E00 + 0x40);
+    // `lwz r3,-0x6200(r3)`: `0x80429E00` holds a pointer to the record.
+    let record = platform::read_u32(0x8042_9E00) as usize;
+    let low = platform::read_f32(record + 0x38);
+    let high = low + platform::read_f32(record + 0x40);
     (low <= value && value <= high) as u32
 }
 

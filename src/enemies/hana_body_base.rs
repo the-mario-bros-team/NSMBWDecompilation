@@ -70,7 +70,8 @@ pub unsafe fn fn_800b6be0(this: usize) -> u32 {
 /// medium - the slot and the sub-object base are literal, but the call prints
 /// no receiver; `r3` is the sub-object itself.
 pub unsafe fn fn_800b7a80(this: usize) -> u32 {
-    let node = read_u32(this + 8) as usize;
+    // `lwzu r12,0x8(r3)`: the object is embedded at `+8`.
+    let node = this + 8;
     let vtable = read_u32(node) as usize;
     platform::call1(read_u32(vtable + 0x1c) as usize, node as u32);
     0
@@ -104,7 +105,11 @@ pub unsafe fn fn_800b7a80(this: usize) -> u32 {
 /// # Confidence
 /// high - the call, the offset `-0x8000` and the three sums are literal.
 pub unsafe fn fn_800b6930(this: usize) {
-    let heading = call0_ret(0x8016_11C0) as u16;
+    // `cM::atan2s(+0xB8 - +0xAC, +0xC0 - +0xB4)` in `f1`/`f2`.
+    let dx = read_f32(this + 0xB8) - read_f32(this + 0xAC);
+    let dz = read_f32(this + 0xC0) - read_f32(this + 0xB4);
+    let atan2s = crate::platform::guest_fn!(0x8016_11C0usize, fn(f64, f64) -> u32);
+    let heading = atan2s(dx as f64, dz as f64) as u16;
     let scale = read_f32(W94_F_SPEED_SCALE);
     write_u16(this + 0x8e, heading.wrapping_sub(0x8000));
     write_u16(this + 0x8c, 0);

@@ -45,8 +45,9 @@ pub unsafe fn stage_effect_position(state: usize, position: usize) {
         let y = read_f32(position + 4);
         let wrapped = call1_f64(CAMERA_X_WRAP, x as f64);
         let wrapped_i = wrapped as i32;
-        let mut effect = crate::platform::GuestLocal::new( [0f32;
- 3]);
+        // The original's frame slot `r1+8`: the spawn keeps this address in a
+        // global, so it must be the same stack slot.
+        let mut effect = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
         effect[0] = wrapped as f32;
         effect[1] = -y;
         effect[2] = f32::from_bits(read_u32(F_EFFECT_WORD));
@@ -54,7 +55,8 @@ pub unsafe fn stage_effect_position(state: usize, position: usize) {
             BG_CAMERA_POSITION,
             read_u32(G_CAMERA_OWNER),
             (wrapped_i as u32) & 0xffff,
-            (y as u32) & 0xffff,
+            // `fctiwz`: a signed conversion (`as u32` would clamp negatives to 0).
+            (y as i32 as u32) & 0xffff,
             0,
             0,
         );

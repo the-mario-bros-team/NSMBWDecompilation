@@ -2553,8 +2553,8 @@ pub unsafe fn fn_8000d740(scale: f32, this: usize, angle: u16) {
     write_f32(this + 0xD0C, scale * first);
     write_f32(this + 0xD1C, read_f32(F32_ZERO_B0E4));
     write_f32(this + 0xD10, scale * second);
-    // observed 0x8000D7A8: `fneg f2,f1` where `f1 = scale * second`.
-    write_f32(this + 0xD20, -(scale * second));
+    // observed 0x8000D7A8: `fneg f2,f31`, f31 being `scale`.
+    write_f32(this + 0xD20, -scale);
     write_f32(this + 0xD24, scale);
     write_f32(this + 0xD28, scale);
 }
@@ -2847,9 +2847,10 @@ pub unsafe fn fn_8000edf0(a: usize, b: usize, translate: f32) {
 ///   [`fn_8000fba0`]).
 /// * `start` - `r3`, first curve point (the object base).
 /// * `begin` - `r4`, first 3-float control point.
-/// * `limit` - `r5`, pointer whose low two floats are the step vector; the
-///   outer loop runs while `begin + 8*i < limit - 0x10`.
-/// * `pivot` - `r6`, 2-float vector used for the initial half-height.
+/// * `limit` - `r5`, end of the control points; the outer loop runs while
+///   `begin + 8*i < limit - 0x10`.
+/// * `pivot` - `r6`, one float per segment: `0.5*(pivot[i] + pivot[i+1])` is
+///   the segment's span, and the phase advances along them.
 /// * `out` - `r7`, first output record.
 ///
 /// # Returns
@@ -2880,7 +2881,8 @@ pub unsafe fn fn_8000f950(
     let half = read_f32(F32_HALF_B138);
     let mut phase = scale;
     let mut base = scale - half * read_f32(pivot);
-    let span = half * (read_f32(limit) + read_f32(limit + 4));
+    // observed 0xFAF8..0xFB00: `pivot` (r25) steps one float per segment.
+    let mut pivot = pivot;
     let sample_step = read_f32(F32_EIGHTH_B13C);
     let height_scale = read_f32(F32_128_B148);
     let flat_threshold = read_f32(F32_TENTH_B144);
@@ -2902,6 +2904,9 @@ pub unsafe fn fn_8000f950(
             1,
             8,
         ) as usize;
+        // observed 0xF9F4..0xFA18: `0.5*pivot[0] + 0.5*pivot[1]` (two fmuls,
+        // one fadds), re-read for each segment.
+        let span = half * read_f32(pivot) + half * read_f32(pivot + 4);
 
         // observed 0xFA1C..0xFA44: the first pair is skipped (`b 0xFA3C`), so
         // the length array starts with the segment `[0]..[1]`.
@@ -2910,7 +2915,8 @@ pub unsafe fn fn_8000f950(
         let mut lengths = start + 0xC80;
         let mut total = 0.0f32;
         while cur < end {
-            total += vec2_length(prev, cur) as f32;
+            // `fadds f24,f24,f1` with the double result of the square root.
+            total = (total as f64 + vec2_length(prev, cur)) as f32;
             write_f32(lengths, total);
             prev += 8;
             cur += 8;
@@ -2967,10 +2973,11 @@ pub unsafe fn fn_8000f950(
         }
         last_point = point;
 
-        // observed 0xFAF8..0xFB14: `f30 += limit[0]`, `f28 += f30`, then the
-        // `blt` back-edge.
-        base += read_f32(limit);
-        phase += base;
+        // observed 0xFAF8..0xFB14: `f30 += pivot[0]`, `pivot += 4` (lfsu),
+        // `f28 = f30 + 0.5*pivot[0]`, then the `blt` back-edge.
+        base += read_f32(pivot);
+        pivot += 4;
+        phase = base + half * read_f32(pivot);
         cursor += 8;
         if cursor >= stop {
             break;
@@ -3440,7 +3447,10 @@ pub unsafe fn fn_80007de0(this: usize) {
     let mut model = crate::platform::GuestLocal::new( [0u32; 12]);
     let base_ptr = base.as_mut_ptr() as usize;
     let model_ptr = model.as_mut_ptr() as usize;
-    platform::call2(FN_802540B0, view, base_ptr as u32);
+    // `this` of Camera::GetCameraMtx is the address of a stack word holding
+    // the camera (`stw r3,..(r1)` then `addi r3,r1,..`).
+    let view_word = crate::platform::GuestLocal::new(view);
+    platform::call2(FN_802540B0, view_word.as_ptr() as u32, base_ptr as u32);
     platform::call2(FN_801C07A0, base_ptr as u32, base_ptr as u32);
     write_f32(base_ptr + 0x0C, zero);
     write_f32(base_ptr + 0x1C, zero);
@@ -3470,32 +3480,30 @@ pub unsafe fn fn_80007de0(this: usize) {
                 *color1 = (*color1 & 0xFFFF_FF00) | 0x1E;
                 platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
                 platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
-            } else if index >= 12 {
-                // observed 0x80008164..0x80008198: records 12.. reset +0x28.
+            } else if index == 11 {
+                // observed 0x80008164..0x80008198: record 11 switches to +0x28.
                 platform::call2(FN_801C74C0, (this + 0x28) as u32, 0);
                 platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
                 platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
+            } else if index >= 190 {
+                // observed 0x8000819C..0x800081B4: the last ten records grow 4x.
+                radius *= read_f32(F32_FOUR_B0B8);
+                platform::call2(FN_801C74C0, (this + 0x48) as u32, 0);
             }
         } else {
-            // observed 0x800081B8..0x80008210: the remainder selects the
-            // array; the raw compares 0 -> +0x28, 1 -> +0x48, 2 -> +0x08.
+            // observed 0x800081B8..0x80008210: `index % 3` selects the array:
+            // 0 -> +0x08, 1 -> +0x28, 2 -> +0x48.
             match index % 3 {
                 0 => {
-                    platform::call2(FN_801C74C0, (this + 0x28) as u32, 0);
-                }
-                1 => {
-                    platform::call2(FN_801C74C0, (this + 0x48) as u32, 0);
-                }
-                _ => {
                     platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
                 }
+                1 => {
+                    platform::call2(FN_801C74C0, (this + 0x28) as u32, 0);
+                }
+                _ => {
+                    platform::call2(FN_801C74C0, (this + 0x48) as u32, 0);
+                }
             }
-        }
-
-        // observed 0x8000819C..0x800081B4: the last ten records grow 4x.
-        if mode == 0 && index >= 190 {
-            radius *= read_f32(F32_FOUR_B0B8);
-            platform::call2(FN_801C74C0, (this + 0x48) as u32, 0);
         }
 
         // observed 0x80008214..0x80008238: the unrotated fallback corners are
@@ -3638,7 +3646,10 @@ pub unsafe fn fn_8000c5c0(this: usize) {
     let mut model = crate::platform::GuestLocal::new( [0u32; 12]);
     let base_ptr = base.as_mut_ptr() as usize;
     let model_ptr = model.as_mut_ptr() as usize;
-    platform::call2(FN_802540B0, view, base_ptr as u32);
+    // `this` of Camera::GetCameraMtx is the address of a stack word holding
+    // the camera (`stw r3,..(r1)` then `addi r3,r1,..`).
+    let view_word = crate::platform::GuestLocal::new(view);
+    platform::call2(FN_802540B0, view_word.as_ptr() as u32, base_ptr as u32);
     write_f32(base_ptr + 0x0C, zero);
     write_f32(base_ptr + 0x1C, zero);
     write_f32(base_ptr + 0x2C, zero);
@@ -3661,18 +3672,19 @@ pub unsafe fn fn_8000c5c0(this: usize) {
     let mut corner3 = this + 0x9AF8;
 
     for index in 0..count as u32 {
-        // observed 0x8000C91C..0x8000C938: the shift chain reduces to the
-        // zero texture coordinate and the constant (0x80, 4) for every index
-        // below 2^28; it is kept literal so the arithmetic stays visible.
-        let bit30 = (index >> 30) & 1;
-        let base = index.wrapping_shl(28).wrapping_sub(bit30);
-        let half = base.wrapping_shl(4);
-        let edge = half.wrapping_add(bit30).wrapping_shl(6) & 0x03FF_FFFF;
-        let primitive = base.wrapping_add(128);
-        let vertices = half.wrapping_add(bit30).wrapping_add(4);
+        // observed 0x8000C91C..0x8000C93C: the signed `index % 16` idiom
+        // (`rlwinm 28,0,3`, sign bit, `rotlwi 4`), times 64; GXBegin always
+        // gets `(0x80, 0, 4)`.
+        let sign = index >> 31;
+        let rem = index
+            .wrapping_shl(28)
+            .wrapping_sub(sign)
+            .rotate_left(4)
+            .wrapping_add(sign);
+        let edge = rem.wrapping_shl(6) & 0xFFFF_FFC0;
         let far = edge.wrapping_add(0x3F);
 
-        platform::call3(FN_801C5570, primitive, 0, vertices);
+        platform::call3(FN_801C5570, 0x80, 0, 4);
 
         // observed 0x8000C944..0x8000C9CC: near pair, texture 0 at v = 0.
         write_xyz_uv16_vertex(
@@ -3827,7 +3839,10 @@ pub unsafe fn fn_8000ca50(this: usize) {
     let mut model = crate::platform::GuestLocal::new( [0u32; 12]);
     let base_ptr = base.as_mut_ptr() as usize;
     let model_ptr = model.as_mut_ptr() as usize;
-    platform::call2(FN_802540B0, view, base_ptr as u32);
+    // `this` of Camera::GetCameraMtx is the address of a stack word holding
+    // the camera (`stw r3,..(r1)` then `addi r3,r1,..`).
+    let view_word = crate::platform::GuestLocal::new(view);
+    platform::call2(FN_802540B0, view_word.as_ptr() as u32, base_ptr as u32);
     write_f32(base_ptr + 0x0C, zero);
     write_f32(base_ptr + 0x1C, zero);
     write_f32(base_ptr + 0x2C, zero);
@@ -4054,7 +4069,10 @@ pub unsafe fn fn_8000e060(this: usize) {
     let mut model = crate::platform::GuestLocal::new( [0u32; 12]);
     let base_ptr = base.as_mut_ptr() as usize;
     let model_ptr = model.as_mut_ptr() as usize;
-    platform::call2(FN_802540B0, view, base_ptr as u32);
+    // `this` of Camera::GetCameraMtx is the address of a stack word holding
+    // the camera (`stw r3,0x34(r1)` then `addi r3,r1,0x34`).
+    let view_word = crate::platform::GuestLocal::new(view);
+    platform::call2(FN_802540B0, view_word.as_ptr() as u32, base_ptr as u32);
     write_f32(base_ptr + 0x0C, zero);
     write_f32(base_ptr + 0x1C, zero);
     write_f32(base_ptr + 0x2C, zero);

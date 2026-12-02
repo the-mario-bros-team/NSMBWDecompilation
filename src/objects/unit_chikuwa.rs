@@ -367,7 +367,9 @@ pub unsafe fn fn_807452a0(actor: usize) {
 /// medium - the tables and both calls are literal; the parameter meaning is
 /// `// unknown:`.
 pub unsafe fn fn_80745380(actor: usize) {
-    let variant = platform::read_u32(0x8042_9DD8 + 0x40) as usize;
+    // `lwz r4,-0x6228(r4)`: `0x80429DD8` holds a pointer; the variant is its
+    // word `+0x40`.
+    let variant = platform::read_u32(platform::read_u32(0x8042_9DD8) as usize + 0x40) as usize;
     let mut first = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x8081_07C8) + variant * 4)]);
     fn_80745490(actor, 1, first.as_mut_ptr() as usize);
     let mut second = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x8081_07DC) + variant * 4)]);
@@ -401,13 +403,14 @@ pub unsafe fn fn_80745380(actor: usize) {
 /// medium - the material name, the mask and both stores are literal; the
 /// variant table's role is inferred.
 pub unsafe fn fn_80745410(actor: usize) {
-    let model = abi_call1!(0x8016_8400, actor + 0x144);
-    let material = abi_call2!(0x8023_B760, model, crate::platform::rel(0x8081_0934u32)) as usize;
+    // `stw r3,0x8(r1)` / `addi r3,r1,8`: the model handle goes by address.
+    let model = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x144)]);
+    let material = abi_call2!(0x8023_B760, model.as_ptr() as u32, crate::platform::rel(0x8081_0934u32)) as usize;
     platform::write_u32(
         material + 0x1A8,
         platform::read_u32(material + 0x1A8) & 0xFFFF_7FFF,
     );
-    let variant = platform::read_u32(0x8042_9DD8 + 0x40) as usize;
+    let variant = platform::read_u32(platform::read_u32(0x8042_9DD8) as usize + 0x40) as usize;
     platform::write_u32(material + 0x1F8, platform::read_u32(crate::platform::rel(0x8081_07F0) + variant * 8));
     platform::write_u32(material + 0x1FC, platform::read_u32(crate::platform::rel(0x8081_07F4) + variant * 8));
 }
@@ -443,9 +446,10 @@ pub unsafe fn fn_80745410(actor: usize) {
 /// NW4R helper identities are inferred.
 pub unsafe fn fn_80745490(actor: usize, slot: u32, value: usize) {
     let mut list = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x144)]);
-    let count = abi_call1!(0x8023_B8C0, list.as_ptr() as u32);
     let mut index = 0u32;
-    while index < count {
+    // The length is asked again before every entry (`bl 0x8023B8C0` in the
+    // loop test).
+    while index < abi_call1!(0x8023_B8C0, list.as_ptr() as u32) {
         let entry = abi_call2!(0x8023_B860, list.as_ptr() as u32, index) as usize;
         let link = platform::read_u32(entry + 0x3C);
         let base = if link == 0 {

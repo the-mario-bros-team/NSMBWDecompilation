@@ -27,8 +27,8 @@ mod from_stage {
 ///   tail.
 ///
 /// # Arguments
-/// - `dst`: destination buffer, at least 0x1E bytes.
-/// - `src`: source path-name string.
+/// - `src`: source path-name string (`r3`).
+/// - `dst`: destination buffer, at least 0x1E bytes (`r4`).
 ///
 /// # Side effects
 /// Writes `dst`; no global state changes.
@@ -39,7 +39,9 @@ mod from_stage {
 /// # Confidence
 /// high - the copy sizes are explicit and the three prefixes are readable
 /// ASCII in the shipped image.
-pub unsafe fn ddyl_path_build(dst: usize, src: usize) {
+pub unsafe fn ddyl_path_build(src: usize, dst: usize) {
+    // observed 0x8008F93C..0x8008F94C: `r3` is the name (`r29`), `r4` the
+    // buffer (`r30`); `strncpy(r30, r29, 30)`.
     platform::call3(STRNCPY_PAD, dst as u32, src as u32, 0x1e);
     let mode = call0_ret(GAME_MODE_CODE);
     let mut prefixed = false;
@@ -83,7 +85,7 @@ pub unsafe fn ddyl_path_build(dst: usize, src: usize) {
 pub unsafe fn ddyl_path_invoke(name: u32, a2: u32, a3: u32, a4: u32, a5: u32) {
     let mut path = crate::platform::GuestLocal::new( [0u8;
  40]);
-    ddyl_path_build(path.as_mut_ptr() as usize, name as usize);
+    ddyl_path_build(name as usize, path.as_mut_ptr() as usize);
     platform::call5(
         DDYL_LOAD_PATH,
         path.as_ptr() as u32,
@@ -99,13 +101,13 @@ pub unsafe fn ddyl_path_invoke(name: u32, a2: u32, a3: u32, a4: u32, a5: u32) {
 /// # Original
 /// - Ghidra: `FUN_8008fa60` at `0x8008FA60` (116 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8008fa60_FUN_8008fa60.c`
-/// - observed: `__savegprlr_27` prologue; the saved `r3` is the path name
-///   (low word) and the saved `r4` is the owner (high word); the owner's
+/// - observed: `__savegprlr_27` prologue; `r3` is the owner (`mr r27,r3`)
+///   and `r4` the path name (`mr r3,r4` before `bl 0x8008F920`); the owner's
 ///   `[owner]+0xA0` is called as `(owner, path, a3, a4, a5, a6)`.
 ///
 /// # Arguments
-/// - `name`: source path name (`r3`).
-/// - `owner`: object receiving the call (`r4`).
+/// - `owner`: object receiving the call (`r3`).
+/// - `name`: source path name (`r4`).
 /// - `a3..a6`: forwarded arguments.
 ///
 /// # Safety
@@ -115,15 +117,15 @@ pub unsafe fn ddyl_path_invoke(name: u32, a2: u32, a3: u32, a4: u32, a5: u32) {
 /// medium - the register split is recovered from the unchanged `r3`/`r4`; the
 /// virtual slot's argument count is observed.
 pub unsafe fn ddyl_path_vtable_call(
-    name: u32,
     owner: u32,
+    name: u32,
     a3: u32,
     a4: u32,
     a5: u32,
     a6: u32,) {
     let mut path = crate::platform::GuestLocal::new( [0u8;
  56]);
-    ddyl_path_build(path.as_mut_ptr() as usize, name as usize);
+    ddyl_path_build(name as usize, path.as_mut_ptr() as usize);
     let vtable = read_u32(owner as usize) as usize;
     let function = read_u32(vtable + 0xa0) as usize;
     platform::call6(
@@ -145,7 +147,7 @@ pub unsafe fn ddyl_path_vtable_call(
 /// - observed: identical body to `0x8008FA60`.
 ///
 /// # Arguments
-/// - `name`, `owner`, `a3..a6`: see [`ddyl_path_vtable_call`].
+/// - `owner`, `name`, `a3..a6`: see [`ddyl_path_vtable_call`].
 ///
 /// # Safety
 /// Same requirements as [`ddyl_path_vtable_call`].
@@ -153,15 +155,15 @@ pub unsafe fn ddyl_path_vtable_call(
 /// # Confidence
 /// medium - same reasoning as the sibling.
 pub unsafe fn ddyl_path_vtable_call_b(
-    name: u32,
     owner: u32,
+    name: u32,
     a3: u32,
     a4: u32,
     a5: u32,
     a6: u32,) {
     let mut path = crate::platform::GuestLocal::new( [0u8;
  56]);
-    ddyl_path_build(path.as_mut_ptr() as usize, name as usize);
+    ddyl_path_build(name as usize, path.as_mut_ptr() as usize);
     let vtable = read_u32(owner as usize) as usize;
     let function = read_u32(vtable + 0xa0) as usize;
     platform::call6(

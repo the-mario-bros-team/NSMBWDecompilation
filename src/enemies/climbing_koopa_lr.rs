@@ -123,7 +123,7 @@ pub unsafe fn fn_80acde00(this: usize) {
         // observed: `addis r0,r3,0x1` / `cmpli r0,0xFFFF` is the `r3 == -1` test.
         if result == 0xFFFF_FFFF {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
-            w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W141_MSG_80B76220));
+            crate::game::enemies::switch_state(this, crate::platform::rel(W141_MSG_80B76220) as usize);
         }
     }
 }

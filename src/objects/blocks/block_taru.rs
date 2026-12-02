@@ -266,7 +266,9 @@ pub unsafe fn fn_80655360(actor: usize) {
 pub unsafe fn fn_806555a0(actor: usize) {
     // observed: 0x8023A0B0 returns the animation handle for the name pointer.
     let animation = abi_call2!(0x8023_A0B0, actor + 0x3EC, crate::platform::rel(0x807E_5BECu32));
-    abi_call4!(0x8016_51F0, actor + 0x430, actor + 0x3F0, animation, 0);
+    // `stw r3,0x8(r1)` / `addi r5,r1,8`: the handle goes by address.
+    let handle = crate::platform::GuestLocal::at_frame(8, [animation]);
+    abi_call4!(0x8016_51F0, actor + 0x430, actor + 0x3F0, handle.as_ptr() as usize, 0);
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_8850)),

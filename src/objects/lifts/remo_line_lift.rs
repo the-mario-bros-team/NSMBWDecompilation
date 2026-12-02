@@ -198,11 +198,14 @@ pub unsafe fn fn_80729650(actor: usize) {
         return;
     }
 
-    let pad = platform::read_u32(0x8042_9F50 + *player as usize * 4 + 4);
-    // unknown: 0x800B5C50 leaves a signed halfword that both thresholds test.
-    let value = abi_call1!(0x800B_5C50, pad) as i16;
+    // `lwz r3,-0x60B0(0x8043)`: `0x80429F50` holds a pointer to the pad table.
+    let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + *player as usize * 4 + 4);
+    // observed: 0x800B5C50 returns its halfword in the high half (`rlwinm r3,r0,16,0,15`);
+    // the caller takes it back with `rlwinm r0,r3,16,16,31; extsh`.
+    let value = (abi_call1!(0x800B_5C50, pad) >> 16) as i16;
     let mask = platform::read_u8(actor + 0x5F0);
-    let player_slot = 0x8042_9D40 + *player as usize * 3 + 1;
+    // `lwz r5,-0x62C0(0x8043)`: `0x80429D40` holds a pointer to the switch block.
+    let player_slot = platform::read_u32(0x8042_9D40) as usize + *player as usize * 3 + 1;
 
     if value < 0x2000 {
         if value < -0x1FFF && mask & 2 == 0 {
@@ -534,10 +537,12 @@ pub unsafe fn fn_80728ed0(actor: usize) -> u32 {
 /// medium - the reads and the store are literal; the block layout is inferred
 /// from the `+0xD`/`+0xE` pair.
 pub unsafe fn fn_80728f20(actor: usize) -> i32 {
-    let active = platform::read_u8(0x8042_9D40 + 0xD) as i8;
+    // `lwz r4,-0x62C0(r5)`: `0x80429D40` holds a pointer; the bytes are at
+    // `+0xD`/`+0xE` of what it points to (re-read for the second).
+    let active = platform::read_u8(platform::read_u32(0x8042_9D40) as usize + 0xD) as i8;
     platform::write_u8(actor + 0x5EE, active as u8);
     if active != 0 {
-        platform::read_u8(0x8042_9D40 + 0xE) as i8 as i32
+        platform::read_u8(platform::read_u32(0x8042_9D40) as usize + 0xE) as i8 as i32
     } else {
         -1
     }

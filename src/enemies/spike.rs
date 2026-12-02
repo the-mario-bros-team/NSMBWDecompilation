@@ -208,7 +208,7 @@ pub unsafe fn fn_80a5e6a0(actor: usize) {
         platform::write_u8(actor + 0x348, 0);
     }
 
-    if fn_80a5d950(actor) != 0
+    if platform::in_frame(crate::platform::rel(0x80A5_D950u32), || fn_80a5d950(actor)) != 0
         && (call2_f64(
             FN_801690E0,
             platform::read_f32(crate::platform::rel(DAT_80B2D19C)) as f64,
@@ -238,18 +238,22 @@ pub unsafe fn fn_80a5e6a0(actor: usize) {
                 (actor + 0x584) as u32,
             ) != 0
             {
+                platform::in_frame(crate::platform::rel(0x80A5_E2C0u32), || {
+                    fn_80a5e2c0(
+                        platform::read_f32(crate::platform::rel(DAT_80B2D1E8)) as f64,
+                        actor,
+                        actor + 0x648,
+                    )
+                });
+            }
+        } else {
+            platform::in_frame(crate::platform::rel(0x80A5_E2C0u32), || {
                 fn_80a5e2c0(
                     platform::read_f32(crate::platform::rel(DAT_80B2D1E8)) as f64,
                     actor,
-                    actor + 0x648,
-                );
-            }
-        } else {
-            fn_80a5e2c0(
-                platform::read_f32(crate::platform::rel(DAT_80B2D1E8)) as f64,
-                actor,
-                actor + 0x654,
-            );
+                    actor + 0x654,
+                )
+            });
         }
     }
 
@@ -1700,7 +1704,7 @@ pub unsafe fn fn_80a5e1a0(this: usize, name: usize, loop_flag: u32, rate: f32) {
         (this + 0x544) as u32,
         (this + 0x584) as u32,
     );
-    w142_set_anim_rate((this + 0x584) as u32, read_f32(crate::platform::rel(DAT_80B2D19C)));
+    w142_set_anim_rate((this + 0x584) as u32, read_f32(crate::platform::rel(DAT_80B2D198)));
 }
 
 // --- 136b.6 `0x80A5DBC0` `daEnGabon_c` angle step ----------------------------

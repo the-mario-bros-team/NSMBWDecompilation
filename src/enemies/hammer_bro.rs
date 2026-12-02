@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the clip name and the three identical stores are explicit.
 pub unsafe fn fn_80a6f8f0(actor: usize) {
-    call4_f64(FN_80024E80, read_f64(crate::platform::rel(DAT_80B2DAB0)), actor as u32, crate::platform::rel(STR_JUMP_ST) as u32, 1);
+    call4_f64(FN_80024E80, read_f32(crate::platform::rel(DAT_80B2DAB0)) as f64, actor as u32, crate::platform::rel(STR_JUMP_ST) as u32, 1);
     let neutral = platform::read_u32(crate::platform::rel(DAT_80B2DA80));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(neutral));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(neutral));
@@ -387,7 +387,8 @@ pub unsafe fn fn_80a6f450(actor: usize, _unused: u32, collision: usize) -> u32 {
 /// # Confidence
 /// high - the buffer, the id and the five call arguments are explicit.
 pub unsafe fn fn_80a6f720(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 5]);
+    // observed: a global keeps this local's address; it is the original's `r1 + 8`.
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     call2(
         FN_8016F130,
         (actor + 0x5EC) as u32,
@@ -426,13 +427,13 @@ pub unsafe fn fn_80a6f720(actor: usize) {
 /// # Confidence
 /// high - clip name, table lookup and both blend rates are explicit.
 pub unsafe fn fn_80a6f770(actor: usize) {
-    call4_f64(FN_80024E80, read_f64(crate::platform::rel(DAT_80B2DAB0)), actor as u32, crate::platform::rel(STR_THROW) as u32, 1);
+    call4_f64(FN_80024E80, read_f32(crate::platform::rel(DAT_80B2DAB0)) as f64, actor as u32, crate::platform::rel(STR_THROW) as u32, 1);
 
     let index = platform::read_i32(actor + 0x854) as usize;
     if platform::read_i32(crate::platform::rel(DAT_80B2DA38) + index * 4) == 1 {
-        call2_f64(FN_801680E0, read_f64(crate::platform::rel(DAT_80B2DAB4)), (actor + 0x584) as u32);
+        call2_f64(FN_801680E0, read_f32(crate::platform::rel(DAT_80B2DAB4)) as f64, (actor + 0x584) as u32);
     } else {
-        call2_f64(FN_801680E0, read_f64(crate::platform::rel(DAT_80B2DAB8)), (actor + 0x584) as u32);
+        call2_f64(FN_801680E0, read_f32(crate::platform::rel(DAT_80B2DAB8)) as f64, (actor + 0x584) as u32);
     }
 }
 
@@ -789,9 +790,8 @@ pub unsafe fn fn_80a6efb0(this: usize) -> i32 {
 /// registers from the literals `0x4330`, `0x8000` and `30`.
 ///
 /// # Returns
-/// `fsubs((f64)(2^52 + 2^31 + 30), *(f64*)0x80B2DAC0)`. Both operands are
-/// rounded to single precision first, so the shipped instruction stream returns
-/// `0.0`; the double difference would be `30.0`.
+/// `fsubs((f64)(2^52 + 2^31 + 30), *(f64*)0x80B2DAC0)`: the double
+/// difference rounded once to single, `30.0` (the lockstep checker's value).
 ///
 /// # Side effects
 /// None.
@@ -802,14 +802,13 @@ pub unsafe fn fn_80a6efb0(this: usize) -> i32 {
 /// # Confidence
 /// high - the twelve words are decoded from the ELF. The `2^52 + 2^31 + 30`
 /// stack double is why Ghidra prints `4503601774854174.0 - DAT_80b2dac0`, and
-/// `fsubs` (primary opcode 59) is why the `30` is lost.
+/// `fsubs` (primary opcode 59) rounds only the result.
 pub unsafe fn fn_80a6f8c0() -> f32 {
     // observed: `lis r0,0x4330` stores the high word, `xoris r3,r3,0x8000` with
     // `li r3,0x1E` the low word, i.e. 2^52 + 2^31 + 30.
     let biased = f64::from_bits(0x4330_0000_8000_001E);
     // observed: 0x80B2DAC0 = 0x4330000080000000 = 2^52 + 2^31.
     let bias = read_f64(crate::platform::rel(W138_DAT_80B2DAC0));
-    // observed: `fsubs f1,f0,f1` converts both operands to single precision, so
-    // both become 4503601774854144.0 and the shipped result is 0.0.
-    (biased as f32) - (bias as f32)
+    // `fsubs f1,f0,f1` subtracts the doubles and rounds once: 30.0.
+    platform::fsubs(biased, bias)
 }

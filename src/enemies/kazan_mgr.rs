@@ -163,7 +163,7 @@ pub unsafe fn fn_806b0a60(actor: usize) {
     platform::write_i32(actor + 0x3D4, row);
     platform::write_u32(
         actor + 0x3DC,
-        platform::read_u32((0x807C_A69Cisize + row as isize * 0x78) as usize),
+        platform::read_u32((crate::platform::rel(0x807C_A69Cusize) as isize + row as isize * 0x78) as usize),
     );
 }
 
@@ -206,17 +206,17 @@ pub unsafe fn fn_806b0ad0(actor: usize) {
     let column = platform::read_i32(actor + 0x3D8);
     // observed: `column * 0xc + row * 0x78 - 0x7F835968`, i.e. the base
     // 0x807CA698 plus the entry offset.
-    let record = (0x807C_A698isize
+    let record = (crate::platform::rel(0x807C_A698usize) as isize
         + column as isize * 0xC
         + row as isize * 0x78) as usize;
-    fn_806b04e0(actor, record);
+    platform::in_frame(crate::platform::rel(0x806B_04E0u32), || fn_806b04e0(actor, record));
 
     let next = platform::read_i32(actor + 0x3D8) + 1;
     platform::write_i32(actor + 0x3D8, next);
     if next < 10 {
         platform::write_u32(
             actor + 0x3DC,
-            platform::read_u32((0x807C_A69Cisize + row as isize * 0x78 + next as isize * 0xC) as usize),
+            platform::read_u32((crate::platform::rel(0x807C_A69Cusize) as isize + row as isize * 0x78 + next as isize * 0xC) as usize),
         );
     } else {
         set_actor_state(actor, crate::platform::rel(0x8082_BF48));
@@ -373,8 +373,8 @@ pub unsafe fn fn_806b0c90(actor: usize) {
         | ((sum.wrapping_mul(0x1000_0000).wrapping_add(sign) as u32) >> 0x1C) as i32)
         - sign) as isize;
 
-    let record = (0x807C_A800isize + row as isize * 0xC0 + index * 0xC) as usize;
-    fn_806b04e0(actor, record);
+    let record = (crate::platform::rel(0x807C_A800usize) as isize + row as isize * 0xC0 + index * 0xC) as usize;
+    platform::in_frame(crate::platform::rel(0x806B_04E0u32), || fn_806b04e0(actor, record));
 
     let next = platform::read_i32(actor + 0x3D8) + 1;
     platform::write_i32(actor + 0x3D8, next);
@@ -384,7 +384,7 @@ pub unsafe fn fn_806b0c90(actor: usize) {
         let index = ((sign.wrapping_mul(0x10)
             | ((sum.wrapping_mul(0x1000_0000).wrapping_add(sign) as u32) >> 0x1C) as i32)
             - sign) as isize;
-        let next_record = (0x807C_A800isize + row as isize * 0xC0 + index * 0xC) as usize;
+        let next_record = (crate::platform::rel(0x807C_A800usize) as isize + row as isize * 0xC0 + index * 0xC) as usize;
         platform::write_u32(actor + 0x3DC, platform::read_u32(next_record + 4));
     } else {
         set_actor_state(actor, crate::platform::rel(0x8082_C048));

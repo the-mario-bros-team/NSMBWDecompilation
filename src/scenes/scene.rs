@@ -158,7 +158,8 @@ pub unsafe fn scene_base_is_finished() -> bool {
 /// medium - every branch is visible, but two vtable helpers are shown by
 /// Ghidra as no-argument calls; their receiver is `// unknown:`.
 pub unsafe fn scene_base_update(this: usize) -> u32 {
-    if call0_ret(0x8006_C5C0) == 0 {
+    // `bl 0x8006C5C0` (fBase_c::preExecute) with `this` still in r3.
+    if platform::call1(0x8006_C5C0, this as u32) == 0 {
         return 0;
     }
 

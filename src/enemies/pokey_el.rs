@@ -343,13 +343,13 @@ pub unsafe fn fn_80afdac0(this: usize) {
     }
 
     if arrived != 0 && crate::game::layouts::DaEnSanboEl::at(this as usize).unk_5d8() != 0 {
-        w141_vcall((this + 0x60) as u32, 0xD4, crate::platform::rel(W141_MSG_80B78048));
+        crate::game::enemies::switch_state(this, crate::platform::rel(W141_MSG_80B78048) as usize);
     }
 }
 
 /// Falls onto the `+0x604` row table and banks the model.
 ///
-/// The x position is advanced by `0x80AFD170`'s delta; the y target is
+/// The x position is the player's x plus `0x80AFD170`'s delta; the y target is
 /// `player.y + 8 + 16 * +0x608` and is snapped to one-sidedly. The model angle
 /// `+0x5CC` is stepped by `256` toward a row of the `0x80B31750`/`0x80B31758`
 /// `i16` tables selected by `+0x604` and the per-side entry `player+0x52C`, and
@@ -379,7 +379,8 @@ pub unsafe fn fn_80afdac0(this: usize) {
 pub unsafe fn fn_80afd910(this: usize) {
     let player = w141_current_player();
     let delta = call1_ret_f32(crate::platform::rel(W141_FN_80AFD170), this as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + delta);
+    // observed: `lfs f0,0xAC(r29)`: the x follows the player's x.
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(delta + read_f32(player + 0xAC));
     let _ = call1(W141_FN_8006CDE0, this as u32);
     let _ = call1(W141_FN_800955F0, this as u32);
 

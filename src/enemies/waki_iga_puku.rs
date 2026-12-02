@@ -98,7 +98,7 @@ pub unsafe fn fn_80b19510(this: usize) {
 /// medium - the countdown and the reload formula are literal; the role of the
 /// `0x80429D40 + 0x24` gate and the despawn path is inferred.
 pub unsafe fn fn_80b195b0(this: usize) {
-    if fn_80b19250(this, 0) != 0
+    if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) != 0
         && platform::read_u32(platform::read_u32(DAT_80429D40) as usize + 0x24) == 0
     {
         let remaining = read_i16(this + 0x528) - 1;
@@ -106,7 +106,7 @@ pub unsafe fn fn_80b195b0(this: usize) {
         if remaining != 0 {
             return;
         }
-        let projectile = fn_80b193a0(this);
+        let projectile = platform::in_frame(crate::platform::rel(0x80B1_93A0u32), || fn_80b193a0(this));
         platform::write_u32(this + 0x524, projectile);
         let delay = ((platform::read_u32(this + 4) >> 8) & 0xFF) as u16;
         platform::write_u16(this + 0x528, delay.wrapping_add(1).wrapping_mul(0x1E));
@@ -144,7 +144,7 @@ pub unsafe fn fn_80b195b0(this: usize) {
 /// medium - the branches are literal; the state roles are inferred from the
 /// same descriptors used by [`fn_80b19510`].
 pub unsafe fn fn_80b196a0(this: usize) {
-    if fn_80b19250(this, 0) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) == 0 {
         let delay = ((platform::read_u32(this + 4) >> 8) & 0xFF) as u16;
         platform::write_u16(this + 0x528, delay.wrapping_add(1).wrapping_mul(0x1E));
         switch_state(this, crate::platform::rel(DAT_80B79038));

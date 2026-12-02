@@ -3430,7 +3430,7 @@ pub unsafe fn fn_800c1510(value: f32, actor: usize) {
 /// Seeds one dLineMng state with a `(8, -8)` corner offset.
 ///
 /// Builds the two-float delta from `r2-0x6800`/`r2-0x67A4` on the stack and
-/// forwards it, with the caller's `f1`, to `0x800C3A10`.
+/// forwards it, with `f1` = the `r2-0x6800` value, to `0x800C3A10`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c6e20` at `0x800C6E20` (52 bytes)
@@ -3440,8 +3440,7 @@ pub unsafe fn fn_800c1510(value: f32, actor: usize) {
 ///
 /// # Arguments
 /// - `obj`: line object.
-/// - `heading`: the `f1` value the export does not print; the original
-///   forwards its caller's `f1` unchanged.
+/// - `_heading`: unused; the original loads the `8.0f` at `r2-0x6800`.
 ///
 /// # Returns
 /// Nothing.
@@ -3454,11 +3453,13 @@ pub unsafe fn fn_800c1510(value: f32, actor: usize) {
 /// `obj` must be a live line object with `+0x50..+0x64` readable/writable.
 ///
 /// # Confidence
-/// medium - the pair and the call are literal; the heading is a live-in `f1`.
-pub unsafe fn fn_800c6e20(obj: usize, heading: f32) {
+/// high - the pair, the `f1` constant and the call are literal.
+pub unsafe fn fn_800c6e20(obj: usize, _heading: f32) {
+    // observed: `lfs f1,-0x6800(r2)` before the call; the incoming `f1` is
+    // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_6800), read_f32(W71_F_67A4)]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
-    seed(heading, obj as u32, delta.as_ptr() as u32);
+    seed(read_f32(W71_F_6800), obj as u32, delta.as_ptr() as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -3475,7 +3476,7 @@ pub unsafe fn fn_800c6e20(obj: usize, heading: f32) {
 ///
 /// # Arguments
 /// - `obj`: line object.
-/// - `heading`: live-in `f1`, forwarded unchanged.
+/// - `_heading`: unused; the original loads the `16.0f` at `r2-0x6818`.
 ///
 /// # Returns
 /// Nothing.
@@ -3488,10 +3489,12 @@ pub unsafe fn fn_800c6e20(obj: usize, heading: f32) {
 ///
 /// # Confidence
 /// medium - the pair and the call are literal; the heading is a live-in `f1`.
-pub unsafe fn fn_800c6f00(obj: usize, heading: f32) {
+pub unsafe fn fn_800c6f00(obj: usize, _heading: f32) {
+    // observed: `lfs f1,-0x6818(r2)` before the call; the incoming `f1` is
+    // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_6818), read_f32(W71_F_679C)]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
-    seed(heading, obj as u32, delta.as_ptr() as u32);
+    seed(read_f32(W71_F_6818), obj as u32, delta.as_ptr() as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -3542,7 +3545,7 @@ pub unsafe fn fn_800c6f60(obj: usize) {
 ///
 /// # Arguments
 /// - `obj`: line object.
-/// - `heading`: live-in `f1`, forwarded unchanged.
+/// - `_heading`: unused; the original loads the `16.0f` at `r2-0x6818`.
 ///
 /// # Returns
 /// Nothing.
@@ -3555,10 +3558,12 @@ pub unsafe fn fn_800c6f60(obj: usize) {
 ///
 /// # Confidence
 /// medium - the pair and the call are literal; the heading is a live-in `f1`.
-pub unsafe fn fn_800c6fc0(obj: usize, heading: f32) {
+pub unsafe fn fn_800c6fc0(obj: usize, _heading: f32) {
+    // observed: `lfs f1,-0x6818(r2)` before the call; the incoming `f1` is
+    // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_6818), read_f32(W71_F_6844)]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
-    seed(heading, obj as u32, delta.as_ptr() as u32);
+    seed(read_f32(W71_F_6818), obj as u32, delta.as_ptr() as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -3645,7 +3650,7 @@ pub unsafe fn fn_800c7080(obj: usize) {
 ///
 /// # Arguments
 /// - `obj`: line object.
-/// - `heading`: live-in `f1`, forwarded unchanged.
+/// - `_heading`: unused; the original loads the `32.0f` at `r2-0x67E8`.
 ///
 /// # Returns
 /// Nothing.
@@ -3657,11 +3662,13 @@ pub unsafe fn fn_800c7080(obj: usize) {
 /// As [`fn_800c6e20`].
 ///
 /// # Confidence
-/// medium - the pair and the call are literal; the heading is a live-in `f1`.
-pub unsafe fn fn_800c70e0(obj: usize, heading: f32) {
+/// high - the pair, the `f1` constant and the call are literal.
+pub unsafe fn fn_800c70e0(obj: usize, _heading: f32) {
+    // observed: `lfs f1,-0x67e8(r2)` before the call; the incoming `f1` is
+    // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_67E8), read_f32(W71_F_6794)]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
-    seed(heading, obj as u32, delta.as_ptr() as u32);
+    seed(read_f32(W71_F_67E8), obj as u32, delta.as_ptr() as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -3678,7 +3685,7 @@ pub unsafe fn fn_800c70e0(obj: usize, heading: f32) {
 ///
 /// # Arguments
 /// - `obj`: line object.
-/// - `heading`: live-in `f1`, forwarded unchanged.
+/// - `_heading`: unused; the original loads the `32.0f` at `r2-0x67E8`.
 ///
 /// # Returns
 /// Nothing.
@@ -3690,11 +3697,13 @@ pub unsafe fn fn_800c70e0(obj: usize, heading: f32) {
 /// As [`fn_800c6e20`].
 ///
 /// # Confidence
-/// medium - the pair and the call are literal; the heading is a live-in `f1`.
-pub unsafe fn fn_800c7140(obj: usize, heading: f32) {
+/// high - the pair, the `f1` constant and the call are literal.
+pub unsafe fn fn_800c7140(obj: usize, _heading: f32) {
+    // observed: `lfs f1,-0x67e8(r2)` before the call; the incoming `f1` is
+    // not used.
     let delta = crate::platform::GuestLocal::new( [read_f32(W71_F_67E8), read_f32(W71_F_6844)]);
     let seed = crate::platform::guest_fn!(W71_LINE_SEED, fn(f32, u32, u32));
-    seed(heading, obj as u32, delta.as_ptr() as u32);
+    seed(read_f32(W71_F_67E8), obj as u32, delta.as_ptr() as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -3915,8 +3924,10 @@ pub unsafe fn fn_800c10b0(this: usize, owned: i32) -> usize {
 /// virtual call without arguments, but the receiver is still live in `r3`.
 pub unsafe fn fn_800c1230(this: usize) {
     if read_u8(this + 0x67) == 0 {
+        // observed 0x800C1250: `lwzu r12,0x6c(r3)` leaves `r3 = this + 0x6C`,
+        // the embedded state object, as the receiver.
         let vtable = read_u32(this + 0x6c) as usize;
-        platform::call1(read_u32(vtable + 0x10) as usize, this as u32);
+        platform::call1(read_u32(vtable + 0x10) as usize, (this + 0x6c) as u32);
         write_u32(this + 0x48, read_u32(this + 0x40));
         write_u32(this + 0x4c, read_u32(this + 0x44));
     }
@@ -4538,8 +4549,11 @@ pub unsafe fn fn_800c1f20(
     let mut second = crate::platform::GuestLocal::new( [read_f32(b), read_f32(b + 4)]);
     let mut contact = crate::platform::GuestLocal::new( [0f32; 1]);
 
+    // observed 0x800C1F28: `f1` is the `r2-0x6818` half extent loaded at entry
+    // and still live at `bl 0x800C1C80`; the incoming `f1` is not used.
+    let _ = limit;
     let hit = fn_800c1c80(
-        limit,
+        half,
         query.as_mut_ptr() as usize,
         first.as_mut_ptr() as usize,
         second.as_mut_ptr() as usize,
@@ -4547,17 +4561,18 @@ pub unsafe fn fn_800c1f20(
     );
     if hit != 0 {
         write_f32(this + 0x40, query[0]);
-        contact[0] += query_y;
+        // observed 0x800C1FAC: the y is re-read from the query slot.
+        contact[0] += query[1];
         write_f32(this + 0x44, contact[0]);
         write_f32(this + 0x50, read_f32(point));
         write_f32(this + 0x54, read_f32(point + 4));
 
         let zero = read_f32(W38_F_6844);
-        if zero <= read_f32(this + 0x3c) {
-            if read_f32(this + 0x60) < zero {
+        if read_f32(this + 0x3c) < zero {
+            if read_f32(this + 0x60) > zero {
                 fn_800c1780(this);
             }
-        } else if zero < read_f32(this + 0x60) {
+        } else if read_f32(this + 0x60) < zero {
             fn_800c1780(this);
         }
     }
@@ -5170,20 +5185,24 @@ pub unsafe fn fn_800c3a10(step: f64, this: usize, offset: usize) {
 /// high - every store, constant and truncation is literal.
 pub unsafe fn fn_800c4f50(step: f64, rate: f64, this: usize) {
     let speed = read_f32(this + 0x60);
-    let turned = (read_u16(this + 100) as f64 as f32) + ((speed as f64 * rate) as f32);
+    // observed 0x800C4F8C: `fmuls f3,f3,f2` (Broadway's 25-bit frC).
+    let turned = (read_u16(this + 100) as f64 as f32) + platform::fmuls(speed as f64, rate);
     let angle = turned as i32 as i16;
     write_u16(this + 100, angle as u16);
-    let radians = (read_f32(W106_F_67E0) * angle as f32) as f64;
+    // observed 0x800C4FB0..: every angle is read back through `psq_l` with
+    // GQR3 (u16), so it is unsigned.
+    let radians = (read_f32(W106_F_67E0) * angle as u16 as f32) as f64;
     let sine = call1_f64(W102_TRIG_SIN, radians);
-    write_f32(this + 0x38, -((speed as f64 * sine) as f32));
+    // observed 0x800C4FC0: `fneg f1,f1` then `fmuls f0,f0,f1`.
+    write_f32(this + 0x38, platform::fmuls(speed as f64, -sine));
     let cosine = call1_f64(W100_TRIG_COS, radians);
     write_f32(this + 0x40, read_f32(this + 0x58));
-    write_f32(this + 0x3C, (speed as f64 * cosine) as f32);
+    write_f32(this + 0x3C, platform::fmuls(speed as f64, cosine));
     write_f32(this + 0x44, read_f32(this + 0x5C));
     let cosine = call1_f64(W100_TRIG_COS, radians);
-    write_f32(this + 0x40, read_f32(this + 0x40) + (step * cosine) as f32);
+    write_f32(this + 0x40, read_f32(this + 0x40) + platform::fmuls(step, cosine));
     let sine = call1_f64(W102_TRIG_SIN, radians);
-    write_f32(this + 0x44, read_f32(this + 0x44) + (step * sine) as f32);
+    write_f32(this + 0x44, read_f32(this + 0x44) + platform::fmuls(step, sine));
 }
 
 // ---------------------------------------------------------------------------

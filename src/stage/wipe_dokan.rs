@@ -147,11 +147,14 @@ pub unsafe fn fn_8001bc60(this: usize) -> u32 {
 /// meaning of `+0x80` and `+0xB0` is unknown.
 pub unsafe fn fn_8001bf20() -> bool {
     let global = platform::read_u32(G_SDA_59EC) as usize;
-    if platform::read_i32(global + 0x80) < 0 {
+    let index = platform::read_i32(global + 0x80);
+    if index < 0 {
         return false;
     }
 
-    let record = call0_r(FN_8005F900) as usize;
+    // observed 0x8001BF34..0x8001BF48: the `+0x80` word stays in `r3` for
+    // `0x8005F900`, which indexes its player table with it.
+    let record = platform::call1(FN_8005F900, index as u32) as usize;
     if record == 0 {
         return false;
     }

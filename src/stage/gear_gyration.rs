@@ -194,8 +194,12 @@ pub unsafe fn fn_8068de20() -> usize {
 pub unsafe fn fn_8068e6a0(actor: usize, other: usize) {
     let kind = platform::read_u8(other + 0x38C) as i8;
     if kind == 1 || kind == 2 {
-        let slot = platform::read_u8(vmethod0(other, 0x6C) as usize) as usize;
-        platform::write_u8(actor + slot + 0xC60, 1);
+        // observed 0x8068E6C8: the class vtable is `+0x60` (not `+0`), and
+        // 0x8068E6E4 sign-extends the slot byte (`extsb`).
+        let vtable = platform::read_u32(other + 0x60) as usize;
+        let function = platform::read_u32(vtable + 0x6C) as usize;
+        let slot = platform::read_u8(abi_call1!(function, other as u32) as usize) as i8 as isize;
+        platform::write_u8((actor as isize + slot) as usize + 0xC60, 1);
     }
 }
 

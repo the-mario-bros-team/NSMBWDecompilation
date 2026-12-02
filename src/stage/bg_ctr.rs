@@ -12,7 +12,7 @@ use crate::game::stage::*;
 ///
 /// The scene's first word points at the camera owner. The three floats at
 /// owner `+0xAC..+0xB4` are the camera x/y/z; the three words at scene
-/// `+0x94..+0x9C` are the layer origins (stored as integers) and `+0xB0`/
+/// `+0x94..+0x9C` are the layer origins (singles) and `+0xB0`/
 /// `+0xB4` are the horizontal/vertical accumulators. After the per-layer
 /// update the accumulators are cleared.
 ///
@@ -38,11 +38,13 @@ use crate::game::stage::*;
 /// inferred from the matching collision-area edge accessors.
 pub unsafe fn bg_scene_follow_layers(scene: usize) {
     let owner = read_u32(scene) as usize;
-    let origin_x = read_u32(scene + 0x94) as i32 as f32;
-    let origin_y = read_u32(scene + 0x98) as i32 as f32;
-    let origin_z = read_u32(scene + 0x9c) as i32 as f32;
-    let accum_x = read_u32(scene + 0xb0) as i32 as f32;
-    let accum_y = read_u32(scene + 0xb4) as i32 as f32;
+    // observed 0x80080190..0x800801CC: origins and accumulators are `lfs`
+    // singles, not integers.
+    let origin_x = read_f32(scene + 0x94);
+    let origin_y = read_f32(scene + 0x98);
+    let origin_z = read_f32(scene + 0x9c);
+    let accum_x = read_f32(scene + 0xb0);
+    let accum_y = read_f32(scene + 0xb4);
     let mut position = crate::platform::GuestLocal::new( [0f32;
  3]);
     position[0] = (read_f32(owner + 0xac) - origin_x) + accum_x;
@@ -995,7 +997,7 @@ pub unsafe fn fn_8007fda0(layer: usize) {
         write_f32(layer + 0xa0, (corner_x_a + corner_x_b) * half);
         write_f32(layer + 0xa4, (corner_z_a + corner_z_b) * half);
     }
-    bg_scene_follow_layers(layer);
+    platform::in_frame(0x8008_0170, || bg_scene_follow_layers(layer));
     let owner = read_u32(layer) as usize;
     write_u32(layer + 0x94, read_u32(owner + 0xac));
     write_u32(layer + 0x98, read_u32(owner + 0xb0));

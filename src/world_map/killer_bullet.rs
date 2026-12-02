@@ -468,12 +468,16 @@ pub unsafe fn fn_807691e0(actor: usize) {
     if platform::read_i32(actor + 0x1B8) < 1 {
         platform::call1(0x8006_CC00, actor as u32);
         abi_call1!(0x8006_CD40, actor);
-        abi_call2!(0x801C_1650, actor + 0xAC, actor + 0x1EC);
-
-        let speed = call0_f32(0x802B_E470);
+        // observed: 0x801C1650 returns the squared distance in f1, and
+        // 0x802BE470 (a square root) takes it straight from f1.
+        let squared = call_u32x2_f32(0x801C_1650, (actor + 0xAC) as u32, (actor + 0x1EC) as u32);
+        let speed = call_f32_f32(0x802B_E470, squared);
         if platform::read_f32(crate::platform::rel(0x8081_6028)) < speed.abs() {
-            if platform::read_i32(actor + 0x1E4) >= 0 {
-                abi_call1!(0x8010_34E0, platform::read_u32(0x8042_A26C));
+            let slot = platform::read_i32(actor + 0x1E4);
+            if slot >= 0 {
+                // observed: r4 still holds the +0x1E4 slot, which 0x801034E0
+                // indexes by.
+                abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), slot);
                 platform::write_i32(actor + 0x1E4, -1);
             }
             platform::write_u8(actor + 0x124, 0);

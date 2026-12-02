@@ -1496,8 +1496,9 @@ pub unsafe fn fn_80010690(param_1: usize) {
     let mut widget_cursor = root;
     for index in 0..4usize {
         let channel = platform::read_u32(TABLE_PANEL_CHANNELS + index * 4) as usize;
-        platform::call1(FN_80060110, p32(channel));
-        if call0_r(FN_800B4710) != 0 {
+        // observed: 0x800B4710 reads r3, the player index 0x80060110 returned.
+        let player = platform::call1(FN_80060110, p32(channel));
+        if platform::call1(FN_800B4710, player) != 0 {
             let widget = platform::read_u32(widget_cursor + 0x384) as usize;
             widget_cursor += 4;
             let x = platform::read_u32(widget + 0x2C);

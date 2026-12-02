@@ -23422,7 +23422,7 @@ pub unsafe fn fn_8019a6d0(param_1: f64, param_2: u32, param_3: u32) -> u32 {
         return 0;
     }
     platform::call4(FN_8027B160, param_2, row_ptr, id, 0);
-    let mut handle = read_u32(row_ptr as usize);
+    let handle = read_u32(row_ptr as usize);
     if handle == 0 {
         return 0;
     }
@@ -23473,8 +23473,8 @@ pub unsafe fn fn_8019a6d0(param_1: f64, param_2: u32, param_3: u32) -> u32 {
             which += 1;
         }
     }
-    handle = read_u32(row_ptr as usize);
-    handle
+    // The original returns the row (`mr r3,r29`), not its handle.
+    row_ptr
 }
 
 /// Rewrites the four pan channels of a stream record.

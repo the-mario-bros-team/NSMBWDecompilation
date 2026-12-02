@@ -314,26 +314,26 @@ pub unsafe fn fn_80778320(this: usize) {
 
     if platform::read_i32(this + 0x4EC) == 1 {
         let previous = platform::read_f32(this + 0xE0);
-        let step = platform::read_f32(this + 0x4F4);
+        let old_step = platform::read_f32(this + 0x4F4);
         platform::call1(crate::platform::rel(0x8077_7F60), this as u32);
+        // observed: +0xE0 and the step +0x4F4 are read again after 0x80777F60
+        // (which moves the step); the sign test uses the step from before it.
+        let step = platform::read_f32(this + 0x4F4);
         let zero = platform::read_f32(crate::platform::rel(0x807C_F584));
-        platform::write_f32(this + 0xE0, previous + step);
+        platform::write_f32(this + 0xE0, platform::read_f32(this + 0xE0) + step);
         if zero == step {
-            if previous <= zero {
-                if previous < zero {
-                    platform::write_u32(this + 0x4F8, platform::read_u32(crate::platform::rel(0x807C_F510) + index));
-                }
-            } else {
+            if old_step > zero {
                 platform::write_f32(this + 0x4F8, -platform::read_f32(crate::platform::rel(0x807C_F510) + index));
+            } else if old_step < zero {
+                platform::write_u32(this + 0x4F8, platform::read_u32(crate::platform::rel(0x807C_F510) + index));
             }
         }
-        if limit <= previous || platform::read_f32(this + 0xE0) < limit {
-            if upper < previous && platform::read_f32(this + 0xE0) <= upper {
-                platform::write_f32(this + 0x4F8, zero);
-            }
-        } else {
+        let current = platform::read_f32(this + 0xE0);
+        if previous < limit && current >= limit {
             platform::write_f32(this + 0x4F8, zero);
             platform::write_i32(this + 0x4FC, platform::read_i32(this + 0x4FC) - 1);
+        } else if previous > upper && current <= upper {
+            platform::write_f32(this + 0x4F8, zero);
         }
         if platform::read_i32(this + 0x4FC) < 1 {
             let message = this + 0x4B0;

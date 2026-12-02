@@ -326,7 +326,14 @@ pub unsafe fn fn_80786c00(actor: usize) {
     let mut x = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
     let mut y = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
     let mut z = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
-    abi_call1!(0x801C_0BD0, actor + 0x7C);
+    // observed: 0x801C0BD0 takes the translation in f1..f3 (+0xAC..+0xB4).
+    call_f32x3_u32(
+        0x801C_0BD0,
+        platform::read_f32(actor + 0xAC),
+        platform::read_f32(actor + 0xB0),
+        platform::read_f32(actor + 0xB4),
+        (actor + 0x7C) as u32,
+    );
     abi_call4!(
         0x8016_EF50,
         actor + 0x7C,

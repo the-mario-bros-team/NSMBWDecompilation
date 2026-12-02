@@ -616,7 +616,8 @@ pub unsafe fn fn_8071fb70(this: usize) {
     platform::write_u16(base + 0x10, platform::read_u16(this + 0x104));
     abi_call3!(0x8006_4AF0, base + 0x14, base + 0x0C, 1);
     let x = platform::read_f32(base + 0x14);
-    let y = platform::read_f32(base + 0x18) * platform::read_f32(crate::platform::rel(0x807C_D0CC));
+    // `fadds f2,f2,f0`: the constant is added, not multiplied.
+    let y = platform::read_f32(crate::platform::rel(0x807C_D0CC)) + platform::read_f32(base + 0x18);
     let z = platform::read_f32(base + 0x1C);
     call_f32x3_u32(0x801C_0BD0, x, y, z, (this + 0x7C) as u32);
     platform::write_u16(base + 0x08, platform::read_u16(base + 0x0E));
@@ -723,8 +724,8 @@ pub unsafe fn fn_8071f940() -> u32 {
 ///
 /// # Side effects
 /// Three `0x800DB180` builds, three byte stores and three word stores. The
-/// `cos(0x2000 * 1/256)` computed at `0x8071F174`/`0x8071F178` is discarded:
-/// `f1` is reloaded with `0.0` at `0x8071F198` before the first `bl`.
+/// `cos(0x2000 * 1/256)` computed at `0x8071F174`/`0x8071F178` gives
+/// `4.0 + 16.0 / cos` (f30), used by the second and third builds.
 ///
 /// # Safety
 /// `this` must be a live actor with `0x554 + 0x60` writable bytes.
@@ -732,10 +733,8 @@ pub unsafe fn fn_8071f940() -> u32 {
 /// # Confidence
 /// high - the prologue `psq_l` is a plain `GQR3` unsigned-16 sample of the
 /// stack word `0x2000` (so `8192.0`), every float operand (`0.0`, `-96.0`,
-/// `16.0`, `4.0`, the `fadds` doublings `-192.0`/`8.0` and the three `fneg`s)
-/// and all six field stores were read from the raw words; Ghidra's
-/// `4.0 + 16.0/cos` and its `f3 = cos` are artefacts of the `qr3` block it
-/// dropped.
+/// `16.0`, `4.0`, `-96.0 + value`, `4.0 + 16.0 / cos` and the three `fneg`s)
+/// and all six field stores were read from the raw words.
 pub unsafe fn fn_8071f120(this: usize, value: f32) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_D050)); // 0.0
     let sixteen = platform::read_f32(crate::platform::rel(0x807C_D084)); // 16.0
@@ -744,10 +743,10 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
     let minus_96 = platform::read_f32(crate::platform::rel(0x807C_D090)); // -96.0
 
     // observed: the fixed 0x2000 sample times 1/256 = 32.0 is fed to the
-    // 0x80237C40 cosine and the result is never copied out of f1 before the
-    // first build overwrites it. Kept so the call count matches the shipped
-    // words.
-    let _discarded_cos = f32_of_f32(0x8023_7C40, 8192.0f32 * inverse256);
+    // 0x80237C40 cosine; `fdivs f5,f2,f1` / `fadds f30,f0,f5` keep
+    // `4.0 + 16.0 / cos` in f30 for the other two builds.
+    let cos = f32_of_f32(0x8023_7C40, inverse256 * 8192.0f32);
+    let reach = four + sixteen / cos;
 
     let record = this + 0x434;
     call_f32x5_u32x5(
@@ -766,13 +765,14 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
     platform::write_u8(record + 0x47, 10);
     platform::write_u32(record + 0x3C, 0x20D80);
 
-    // observed: `fadds f2,f0,f0` / `fadds f30,f0,f0` double -96.0 and 4.0.
+    // observed: `fadds f2,f0,f29` is `-96.0 + value`; f3/f5 are `0.0` and f4
+    // is the `4.0 + 16.0 / cos` kept in f30.
     call_f32x5_u32x5(
         0x800D_B180,
         sixteen,
-        minus_96 + minus_96,
+        minus_96 + value,
         zero,
-        four + four,
+        reach,
         zero,
         (this + 0x494) as u32,
         this as u32,
@@ -786,10 +786,10 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
     call_f32x5_u32x5(
         0x800D_B180,
         -sixteen,
-        minus_96 + minus_96,
+        minus_96 + value,
         zero,
         zero,
-        -(four + four),
+        -reach,
         (this + 0x4F4) as u32,
         this as u32,
         0x2000,

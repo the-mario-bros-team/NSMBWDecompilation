@@ -572,7 +572,9 @@ pub unsafe fn fn_80656210(_this: usize, flag: u32) -> f32 {
 /// is outside this REL's text, so `// inferred:` it is the positional
 /// sound/effect dispatch that consumes the vector and variant index.
 pub unsafe fn fn_806564a0(this: usize, flag: u32) {
-    let mut payload = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    // observed 0x806564E0: `addi r3,r1,8`; the callee keeps the address in a
+    // global, so the payload is the frame's own slot.
+    let mut payload = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
     payload[0] = fn_80656210(this, flag);
     payload[1] = fn_80656260(this);
     payload[2] = platform::read_f32(crate::platform::rel(0x807C_8914));
