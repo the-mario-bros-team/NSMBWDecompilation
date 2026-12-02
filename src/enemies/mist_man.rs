@@ -824,10 +824,10 @@ pub unsafe fn fn_80ac9aa0(this: usize) {
 /// angle steps by `s16[0x80B30540 + facing*2]`; when the sign of the angle
 /// product flips, `0x80AC92A0` runs. SE `0x225` follows. Two six-argument
 /// vtable calls (`+0x878` and `+0x9A0`, slot `0xA0`) receive the
-/// `0x80B69D08`/`0x80B69D18` descriptor tables and the two three-float vectors
+/// `0x80B59D08`/`0x80B59D18` descriptor tables and the two three-float vectors
 /// built from `+0x604`/`+0x608`/`+0x610`/`+0x614` plus `5500.0`. The `+0x5F0`
 /// countdown then selects the breath-end token at or below zero, or the
-/// `0x80B69D28` descriptor through `+0x628` at 25 and above.
+/// `0x80B59D28` descriptor through `+0x628` at 25 and above.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac9870` at `0x80AC9870` (464 bytes)
@@ -847,7 +847,7 @@ pub unsafe fn fn_80ac9aa0(this: usize) {
 ///
 /// # Confidence
 /// medium - every offset, argument and table address is literal, but the three
-/// `0x80B69Dxx` objects are function-pointer tables, not name strings, and the
+/// `0x80B59Dxx` objects are effect name strings; the
 /// `+0xA0` slot contract is not established anywhere in the module.
 pub unsafe fn fn_80ac9870(this: usize) {
     let holder = this + 0x544;
@@ -899,7 +899,9 @@ pub unsafe fn fn_80ac9870(this: usize) {
     call6(
         haze_call,
         haze_holder as u32,
-        crate::platform::rel(W145_DAT_80B69D08),
+        // observed: `lis r30,0x80b6; addi r30,r30,-0x6390` is 0x80B59C70
+        // (+0x98, +0xA8, +0xB8), not 0x80B69C70.
+        crate::platform::rel(0x80B5_9D08u32),
         0,
         haze.as_ptr() as u32,
         0,
@@ -916,7 +918,7 @@ pub unsafe fn fn_80ac9870(this: usize) {
     call6(
         float_call,
         float_holder as u32,
-        crate::platform::rel(W145_DAT_80B69D18),
+        crate::platform::rel(0x80B5_9D18u32),
         0,
         float.as_ptr() as u32,
         0,
@@ -927,7 +929,8 @@ pub unsafe fn fn_80ac9870(this: usize) {
     crate::game::layouts::DaEnMistMan::at(this as usize).set_unk_5f0(remaining);
     let remaining = remaining as i32;
     if remaining <= 0 {
-        w141_vcall(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B75EF0));
+        // observed: `lwz r12,0x60(r27)`: the actor's vtable at `+0x60`.
+        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_TOKEN_80B75EF0));
     } else if remaining >= 0x19 {
         let holder = this + 0x628;
         let vtable = platform::read_u32(holder) as usize;
@@ -935,7 +938,7 @@ pub unsafe fn fn_80ac9870(this: usize) {
         call6(
             slot,
             holder as u32,
-            crate::platform::rel(W145_DAT_80B69D28),
+            crate::platform::rel(0x80B5_9D28u32),
             0,
             (this + 0x5F8) as u32,
             (this + 0x100) as u32,

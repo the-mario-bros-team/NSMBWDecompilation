@@ -309,7 +309,8 @@ pub unsafe fn fn_8068a790(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
     abi_call1!(0x8007_FDA0, actor + 0x460);
     abi_call1!(0x800B_8110, actor + 0x55C);
-    fn_8068a980(actor);
+    // Its callees run one original frame lower, as in the original.
+    platform::in_frame(crate::platform::rel(0x8068_A980u32), || fn_8068a980(actor));
     1
 }
 

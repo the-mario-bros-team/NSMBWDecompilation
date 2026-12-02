@@ -1798,14 +1798,27 @@ pub unsafe fn fn_80a71700(actor: usize) {
     // in steps of two.
     const FRAMES: [f32; 5] = [0.0, 0.0, 2.0, 4.0, 6.0];
 
+    // observed: the array sits at `r1+8` and the last two bias doubles at
+    // `r1+0x20`/`r1+0x28` of the original's frame. They stay there as stack
+    // leftovers that `mEf::createEffect` in [`fn_80a71c60`] builds its effect
+    // over, so they are written to the same slots.
+    let frames = crate::platform::GuestLocal::at_frame(8, FRAMES);
+    let bias = crate::platform::GuestLocal::at_frame(
+        0x20,
+        [0x4330_0000u32, 0x8000_0006, 0x4330_0000, 0x8000_0004],
+    );
+    let _ = (frames.as_ptr(), bias.as_ptr());
+
     let count = platform::read_i32(actor + 0x540) + 1;
     let mut segment = actor + 0x544;
     let mut index = 0i32;
     while index < count {
         let frame = FRAMES[index as usize] as f64;
+        // observed: `lfs f1,-0x2528(r31)`: the clip call gets the 0x80B2DAD8
+        // constant; only `0x80168FE0` gets the frame.
         call3_f64(
             W121_FN_800B69F0,
-            frame,
+            read_f32(crate::platform::rel(DAT_80B2DAD8)) as f64,
             segment as u32,
             crate::platform::rel(W121_STR_WALK_ANGLY) as u32,
         );

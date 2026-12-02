@@ -159,7 +159,9 @@ pub unsafe fn fn_80762890(actor: usize) -> u32 {
 
     abi_call1!(crate::platform::rel(0x8076_2CE0), actor);
     abi_call1!(crate::platform::rel(0x8076_2B20), actor);
-    fn_80762b30(actor, actor + 0x1AC);
+    platform::in_frame(crate::platform::rel(0x8076_2B30u32), || {
+        fn_80762b30(actor, actor + 0x1AC)
+    });
     1
 }
 

@@ -141,15 +141,19 @@ pub unsafe fn fn_806e3090(this: usize) {
     let angle = (platform::read_u16(this + 0x8C4) as i16).wrapping_add(delta);
     platform::write_u16(this + 0x8C4, angle as u16);
 
+    // observed: `fmuls f2,f2,f3` (0x807CBBD4 * -delta) first, then
+    // `fmuls f1,f1,f2` (0x807CBBF4 * that), then `fdivs`.
     let step = platform::read_f32(crate::platform::rel(0x807C_BBF4))
-        * platform::read_f32(crate::platform::rel(0x807C_BBD4))
-        * -(delta as f32)
+        * (platform::read_f32(crate::platform::rel(0x807C_BBD4)) * -(delta as f32))
         / platform::read_f32(crate::platform::rel(0x807C_BBF8));
 
     if geo != 0 {
-        abi_call1!(0x800C_1510, this + 0x7BC);
+        // observed: 0x800C1510 stores `f1` (the step, still live) at `+0x60`.
+        let set_rate = crate::platform::guest_fn!(0x800C_1510usize, fn(u32, f32));
+        set_rate((this + 0x7BC) as u32, step);
         abi_call1!(0x800C_1230, this + 0x7BC);
-        let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
+        // observed: the point is `r1 + 0x20`.
+        let mut point = crate::platform::GuestLocal::at_frame(0x20, [0.0f32; 2]);
         abi_call2!(0x800C_12B0, point.as_mut_ptr(), this + 0x7BC);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(point[0]);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(point[1]);
@@ -171,15 +175,16 @@ pub unsafe fn fn_806e3090(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(saved[2]);
         abi_call1!(crate::platform::rel(0x806E_26B0), this);
         if geo != 0 {
-            let back = crate::platform::GuestLocal::new( [saved[0], saved[1]]);
+            let back = crate::platform::GuestLocal::at_frame(0x18, [saved[0], saved[1]]);
             abi_call2!(0x800C_12D0, this + 0x7BC, back.as_ptr());
         }
         if platform::read_u32(this + 0x8C0) == 0
             && platform::read_u32(this + 0x8B8) == 0
-            && platform::read_f32(this + 0x8B4) != 0.0
+            && platform::read_f32(this + 0x8B4) != platform::read_f32(crate::platform::rel(0x807C_BBD0))
         {
             platform::write_u32(this + 0x8C0, 16);
-            let mut out = crate::platform::GuestLocal::new( [0u8; 12]);
+            // observed: `r1 + 0x10`, two floats written by 0x8006A4B0.
+            let mut out = crate::platform::GuestLocal::at_frame(0x10, [0u8; 8]);
             abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + 0xAC);
             abi_call4!(
                 0x8019_8C30,
@@ -197,7 +202,8 @@ pub unsafe fn fn_806e3090(this: usize) {
     let delta = platform::read_u16(this + 0x8C6) as i16;
     platform::write_f32(this + 0x8B4, delta as f32);
     if delta != 0 && platform::read_u32(this + 0x8B8) == 0 {
-        let mut out = crate::platform::GuestLocal::new( [0u8; 12]);
+        // observed: `r1 + 8`.
+        let mut out = crate::platform::GuestLocal::at_frame(8, [0u8; 8]);
         abi_call2!(0x8006_A4B0, out.as_mut_ptr(), this + 0xAC);
         abi_call6!(
             0x8019_95A0,

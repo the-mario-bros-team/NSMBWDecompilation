@@ -269,7 +269,8 @@ pub unsafe fn fn_80a0e580(this: usize) {
 
     // 1. hop integrator + target height.
     crate::game::layouts::DaEnBeansKuribo::at(this as usize).set_unk_5e8(crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5e8() + crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5ec());
-    let probe = w141_vcall0(player as u32, 0x3C0) as usize;
+    // observed: `lwz r12,0x60(r3)`: the actor's vtable at `+0x60`.
+    let probe = w144_actor_vcall(player as u32, 0x3C0) as usize;
     let qy = read_f32(probe + 4) - read_f32(crate::platform::rel(W142_F32_80B2AD10));
     let dy = (qy - py).abs();
     let hop = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_5e8();
@@ -302,7 +303,9 @@ pub unsafe fn fn_80a0e580(this: usize) {
         1
     };
     let _ = call1(W142_FN_80057C40, player as u32);
-    let mut pos = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(this as usize).pos().x(), crate::game::layouts::DBaseActor::at(this as usize).pos().y(), crate::game::layouts::DBaseActor::at(this as usize).pos().z()]);
+    // observed: `0x8006A4B0` fills two floats at `r1+0x18` (and later at
+    // `r1+0x10`), the original's own slots.
+    let pos = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 2]);
     call2(FN_8006A4B0, pos.as_mut_ptr() as u32, (this + 0xAC) as u32);
     let _ = call5(
         FN_80198660,
@@ -326,7 +329,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
         flags = 1;
     }
     if call1(W110_FN_8005E780, (player + 0xEA4) as u32) != 0
-        || fn_80a0df00(this, player) != 0
+        || platform::in_frame(crate::platform::rel(0x80A0_DF00u32), || fn_80a0df00(this, player)) != 0
     {
         let pad = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_610() as u32;
         if call5(
@@ -348,7 +351,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
         }
     }
 
-    if w141_vcall0(player as u32, 0x3D4) != 0 {
+    if w144_actor_vcall(player as u32, 0x3D4) != 0 {
         flags = 2;
     }
     if flags == 0 {
@@ -358,7 +361,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
 
     // 5. side byte, pose push and release.
     crate::game::layouts::DActor::at(this as usize).set_facing(if crate::game::layouts::DBaseActor::at(this as usize).pos().x() >= px { 0 } else { 1 });
-    fn_80a0dcc0(this, player);
+    platform::in_frame(crate::platform::rel(0x80A0_DCC0u32), || fn_80a0dcc0(this, player));
     if flags == 2 {
         let anim = call2(
             EN84_FN_8009F710,
@@ -375,6 +378,7 @@ pub unsafe fn fn_80a0e580(this: usize) {
             slot as i32 as u32,
         );
     }
+    let pos = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 2]);
     call2(FN_8006A4B0, pos.as_mut_ptr() as u32, (this + 0xAC) as u32);
     let _ = call4(FN_80197F00, platform::read_u32(DAT_80429D5C), 0x1FA, pos.as_mut_ptr() as u32, 0);
     let pad = crate::game::layouts::DaEnBeansKuribo::at(this as usize).unk_610();

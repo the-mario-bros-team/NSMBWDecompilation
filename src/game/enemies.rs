@@ -42589,12 +42589,6 @@ pub(crate) const W141_FN_80064610: usize = 0x8006_4610;
 
 // --- In-image and BSS data --------------------------------------------------
 
-/// `0x8043A1C8`: player-table base pointer (BSS); `+0x120E` is the active slot.
-pub(crate) const W141_PTR_8043A1C8: usize = 0x8043_A1C8;
-
-/// `0x80439E98`: base of the 944-byte (`0x3B0`) per-player record array (BSS).
-pub(crate) const W141_PTR_80439E98: usize = 0x8043_9E98;
-
 /// `0x80429DD0`: scene/player manager pointer (BSS).
 pub(crate) const W141_PTR_80429DD0: usize = 0x8042_9DD0;
 
@@ -44729,15 +44723,6 @@ pub(crate) const W145_F32_80B30544: usize = 0x80B3_0544;
 
 /// `0x80B305F8`: `5500.0`, the third component of both effect vectors.
 pub(crate) const W145_F32_80B305F8: usize = 0x80B3_05F8;
-
-/// `0x80B69D08`: sixteen-word descriptor table of the haze effect.
-pub(crate) const W145_DAT_80B69D08: u32 = 0x80B6_9D08;
-
-/// `0x80B69D18`: sixteen-word descriptor table of the float effect.
-pub(crate) const W145_DAT_80B69D18: u32 = 0x80B6_9D18;
-
-/// `0x80B69D28`: sixteen-word descriptor table of the breath effect.
-pub(crate) const W145_DAT_80B69D28: u32 = 0x80B6_9D28;
 
 /// `0x80B75EF0`: breath-end state token (**ext**, REL BSS).
 pub(crate) const W145_TOKEN_80B75EF0: u32 = 0x80B7_5EF0;
@@ -49283,8 +49268,6 @@ pub(crate) const W157_F32_80B2C384: usize = 0x80B2_C384;
 pub(crate) const W157_F32_80B2C388: usize = 0x80B2_C388;
 /// `0x80B2C38C`: 3.0 - offset of the tail attachment.
 pub(crate) const W157_F32_80B2C38C: usize = 0x80B2_C38C;
-/// `0x80B2C390`: 20.0 - length reset of the actor's `+0x7B00` band.
-pub(crate) const W157_F32_80B2C390: usize = 0x80B2_C390;
 /// `0x80B2C394`: 163.0 - alpha ramp of the segment colour.
 pub(crate) const W157_F32_80B2C394: usize = 0x80B2_C394;
 /// `0x80B2C398`: 0.001 - epsilon of the `+0x7B00` reset.
@@ -49838,13 +49821,14 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
         (actor + 0x7C) as u32,
     );
     call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
-    // observed: 1.0 / 0.25 / 0.1 / 20.0 into the `+0x7B00` band.
+    // observed: 1.0 / 0.25 / 0.1 / 0.001 into the `+0x7B00` band
+    // (`lfs f4,0xF0(r28)` is 0x80B2C398, not 0x80B2C390).
     call5_f64x4(
         FN_8015F140,
         read_f32(crate::platform::rel(W157_F32_80B2C330)) as f64,
         read_f32(crate::platform::rel(W157_F32_80B2C338)) as f64,
         read_f32(crate::platform::rel(W157_F32_80B2C344)) as f64,
-        read_f32(crate::platform::rel(W157_F32_80B2C390)) as f64,
+        read_f32(crate::platform::rel(W157_F32_80B2C398)) as f64,
         (actor + 0x7B00) as u32,
     );
 }

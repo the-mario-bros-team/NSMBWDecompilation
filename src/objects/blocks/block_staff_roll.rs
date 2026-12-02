@@ -116,7 +116,7 @@ pub unsafe fn fn_80a223f0(this: usize) -> u32 {
     write_f32(this + 0xB0, height + read_f32(this + 0x61C));
 
     call1(FN_8007FDA0, (this + 0x534) as u32);
-    fn_80a225a0(this);
+    platform::in_frame(crate::platform::rel(0x80A2_25A0u32), || fn_80a225a0(this));
     call1(EN58_FN_800217B0, this as u32);
     call1(crate::platform::rel(EN58_FN_80A22B20), this as u32);
     1
@@ -192,12 +192,14 @@ pub unsafe fn fn_80a224c0(this: usize) -> u32 {
 /// the `+0x7EC` index is bounded only by the table's four entries, which the
 /// export does not check.
 pub unsafe fn fn_80a225a0(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    // observed: position `r1 + 0x20`, angles `r1 + 0x18`, the three components
+    // `r1 + 0x10`/`0xC`/`8`, the colour word `r1 + 0x14`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x20, [
         read_f32(this + 0xAC),
         read_f32(this + 0xB0),
         read_f32(this + 0xB4),
     ]);
-    let mut rotation = crate::platform::GuestLocal::new( [
+    let mut rotation = crate::platform::GuestLocal::at_frame(0x18, [
         platform::read_u16(this + 0x100),
         platform::read_u16(this + 0x102),
         platform::read_u16(this + 0x104),
@@ -216,19 +218,19 @@ pub unsafe fn fn_80a225a0(this: usize) {
         (this + 0x7C) as u32,
     );
 
-    let mut component_a = crate::platform::GuestLocal::new( [rotation[1]]);
+    let mut component_a = crate::platform::GuestLocal::at_frame(0x10, [rotation[1]]);
     call2(
         FN_8016EDD0,
         (this + 0x7C) as u32,
         component_a.as_mut_ptr() as u32,
     );
-    let mut component_b = crate::platform::GuestLocal::new( [rotation[0]]);
+    let mut component_b = crate::platform::GuestLocal::at_frame(0xC, [rotation[0]]);
     call2(
         FN_8016ECB0,
         (this + 0x7C) as u32,
         component_b.as_mut_ptr() as u32,
     );
-    let mut component_c = crate::platform::GuestLocal::new( [rotation[2]]);
+    let mut component_c = crate::platform::GuestLocal::at_frame(8, [rotation[2]]);
     call2(
         FN_8016EEF0,
         (this + 0x7C) as u32,
@@ -248,8 +250,9 @@ pub unsafe fn fn_80a225a0(this: usize) {
         call2(FN_8016A150, (this + 0x6BC) as u32, (this + 0xDC) as u32);
         call2(FN_8016A1A0, (this + 0x6BC) as u32, 0);
         let index = platform::read_i32(this + 0x7EC) as usize;
-        let mut colour = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(EN58_DAT_80B2B7C0) + index * 4)]);
-        fn_80a22710(this, 1, colour.as_mut_ptr() as usize);
+        let mut colour = crate::platform::GuestLocal::at_frame(0x14, [platform::read_u32(crate::platform::rel(EN58_DAT_80B2B7C0) + index * 4)]);
+        let colour_addr = colour.as_mut_ptr() as usize;
+        platform::in_frame(crate::platform::rel(0x80A2_2710u32), || fn_80a22710(this, 1, colour_addr));
     }
 }
 
@@ -282,7 +285,9 @@ pub unsafe fn fn_80a225a0(this: usize) {
 /// shift; it is written here as a masked insert, the only reading consistent
 /// with the first two bytes (see the coverage doc).
 pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
-    let mut holder = crate::platform::GuestLocal::new( [call1(FN_80168400, (this + 0x6BC) as u32)]);
+    // observed: holder `r1 + 0x14`, node `r1 + 0x10`, colour `r1 + 0xC`, the
+    // copy handed on `r1 + 8`.
+    let mut holder = crate::platform::GuestLocal::at_frame(0x14, [call1(FN_80168400, (this + 0x6BC) as u32)]);
     let mut index = 0u32;
     // observed: the export re-reads the node count on every iteration.
     while index < call1(EN58_FN_8023B8C0, holder.as_mut_ptr() as u32) {
@@ -293,8 +298,10 @@ pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
             node + platform::read_u32(node + 0x3C) as usize
         } + 0x20;
 
-        let mut node_ref = crate::platform::GuestLocal::new( [payload as u32]);
-        let mut colour = crate::platform::GuestLocal::new( [0u32]);
+        let mut node_ref = crate::platform::GuestLocal::at_frame(0x10, [payload as u32]);
+        // observed: 0x8023D300 leaves the colour unwritten when the node's entry
+        // is empty, so the original goes on with what its slot already held.
+        let mut colour = crate::platform::GuestLocal::at_frame_unwritten(0xC, [0u32]);
         call3(
             EN58_FN_8023D300,
             node_ref.as_mut_ptr() as u32,
@@ -319,8 +326,10 @@ pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
             value = (value & 0xFFFF_00FF) | ((bytes[2] as u32) << 8);
         }
         value = (value & 0xFFFF_FF00) | bytes[3] as u32;
+        // observed: the bytes are patched in the slot itself (`stb` to `r1 + 0xC..`).
+        colour[0] = value;
 
-        let mut out = crate::platform::GuestLocal::new( [value]);
+        let mut out = crate::platform::GuestLocal::at_frame(8, [value]);
         call5(
             FN_801685E0,
             (this + 0x6BC) as u32,
@@ -610,8 +619,8 @@ pub unsafe fn fn_80a22820(this: usize) {
     // to 0x38(r1); then `stw r26(model),0x3C(r1)` and
     // `bl 0x8000F1B0(0x3C,3,0x38)`. The helper appends a suffix to the name
     // word on the stack.
-    let mut suffix_ii = crate::platform::GuestLocal::new( [0x5Fu8, 0x69, 0x69, 0x00]);
-    let mut name_ii = crate::platform::GuestLocal::new( named);
+    let mut suffix_ii = crate::platform::GuestLocal::at_frame(0x38, [0x5Fu8, 0x69, 0x69, 0x00]);
+    let mut name_ii = crate::platform::GuestLocal::at_frame(0x3C, named);
     let _ = call3(
         W156_FN_8000F1B0,
         ((name_ii.as_mut_ptr() as *mut u32)) as u32,
@@ -620,8 +629,8 @@ pub unsafe fn fn_80a22820(this: usize) {
     );
     // observed: `li r4,0x1E` / `li r3,0x2D` / `li r0,0x28` -> `"\x1E-(\0"`,
     // copied to 0x2C(r1); `stw r26(model),0x30(r1)`; `bl 0x8000F0F0(0x30,2,0x2C)`.
-    let mut suffix_dash = crate::platform::GuestLocal::new( [0x1Eu8, 0x2D, 0x28, 0x00]);
-    let mut name_dash = crate::platform::GuestLocal::new( named);
+    let mut suffix_dash = crate::platform::GuestLocal::at_frame(0x2C, [0x1Eu8, 0x2D, 0x28, 0x00]);
+    let mut name_dash = crate::platform::GuestLocal::at_frame(0x30, named);
     let _ = call3(
         W156_FN_8000F0F0,
         ((name_dash.as_mut_ptr() as *mut u32)) as u32,
@@ -630,7 +639,7 @@ pub unsafe fn fn_80a22820(this: usize) {
     );
 
     // observed: `stw r26,0x1C(r1)` / `bl 0x80169D90(this+0x6BC,&0x1C,this+0x698,0x327,1,0)`.
-    let mut chain_param = crate::platform::GuestLocal::new( named);
+    let mut chain_param = crate::platform::GuestLocal::at_frame(0x1C, named);
     let _ = call6(
         FN_80169D90,
         (this + 0x6BC) as u32,
@@ -646,8 +655,8 @@ pub unsafe fn fn_80a22820(this: usize) {
     // with r3 = this+0x6B4.
     let srt_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B398F0) as i32 + index * 4) as usize);
     let srt = call2(FN_8023A270, (this + 0x6B4) as u32, srt_name);
-    let mut srt_in = crate::platform::GuestLocal::new( named);
-    let mut srt_name_word = crate::platform::GuestLocal::new( srt);
+    let mut srt_in = crate::platform::GuestLocal::at_frame(0x18, named);
+    let mut srt_name_word = crate::platform::GuestLocal::at_frame(0x14, srt);
     let _ = call6(
         FN_80167420,
         (this + 0x740) as u32,
@@ -657,7 +666,7 @@ pub unsafe fn fn_80a22820(this: usize) {
         0,
         1,
     );
-    let mut srt_attach = crate::platform::GuestLocal::new( srt);
+    let mut srt_attach = crate::platform::GuestLocal::at_frame(0x24, srt);
     let _ = call5(
         FN_80167800,
         (this + 0x740) as u32,
@@ -675,8 +684,8 @@ pub unsafe fn fn_80a22820(this: usize) {
     // observed: `addi r4,r30,0x128` / `lwzx r4,r4,r29` / `bl 0x8023A200`.
     let pat_name = platform::read_u32((crate::platform::rel(W156_TABLE_80B39928) as i32 + index * 4) as usize);
     let pat = call2(FN_8023A200, (this + 0x6B4) as u32, pat_name);
-    let mut pat_in = crate::platform::GuestLocal::new( named);
-    let mut pat_name_word = crate::platform::GuestLocal::new( pat);
+    let mut pat_in = crate::platform::GuestLocal::at_frame(0x10, named);
+    let mut pat_name_word = crate::platform::GuestLocal::at_frame(0xC, pat);
     let _ = call6(
         FN_80166830,
         (this + 0x76C) as u32,
@@ -686,7 +695,7 @@ pub unsafe fn fn_80a22820(this: usize) {
         0,
         1,
     );
-    let mut pat_attach = crate::platform::GuestLocal::new( pat);
+    let mut pat_attach = crate::platform::GuestLocal::at_frame(0x20, pat);
     let _ = call5(
         FN_80166BD0,
         (this + 0x76C) as u32,
@@ -706,10 +715,12 @@ pub unsafe fn fn_80a22820(this: usize) {
 
     // observed: `addi r4,r30,0x1A4` / `addi r5,r30,0x18C` / `bl 0x800DF180`
     // with r3 = *(0x8042A038)+4.
+    // observed: `lwz r3,-0x5FC8(r31)` again: the archive pointer is re-read.
+    let archive = platform::read_u32(W156_PTR_8042A038).wrapping_add(4);
     let broken = call3(FN_800DF180, archive, crate::platform::rel(W156_STR_80B399A4) as u32, crate::platform::rel(W156_STR_80B3998C) as u32);
     platform::write_u32(this + 0x6B8, broken);
     let broken_name = call2(FN_80239E30, (this + 0x6B8) as u32, crate::platform::rel(W156_STR_80B399A4) as u32);
-    let mut broken_param = crate::platform::GuestLocal::new( broken_name);
+    let mut broken_param = crate::platform::GuestLocal::at_frame(8, broken_name);
     let _ = call6(
         FN_80169D90,
         (this + 0x6FC) as u32,

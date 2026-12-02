@@ -891,12 +891,16 @@ pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
     platform::write_u16(this + 0x594, 0);
     platform::write_f32(this + 0x598, scaled);
 
-    let mut seat = crate::platform::GuestLocal::new( [
+    // observed: the seat is `r1 + 0x10`.
+    let mut seat = crate::platform::GuestLocal::at_frame(0x10, [
         platform::read_f32(this + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_B9D8)) * raised,
         platform::read_f32(this + 0xB0),
         platform::read_f32(this + 0xB4),
     ]);
-    abi_call2!(0x800C_0750, this + 0x474, seat.as_mut_ptr() as u32);
+    // observed: 0x800C0750 also stores `f1` (still `raised`, from
+    // `fadds f1,f0,f3`) at `r3 + 0x128`.
+    let place = crate::platform::guest_fn!(0x800C_0750usize, fn(u32, u32, f32));
+    place((this + 0x474) as u32, seat.as_mut_ptr() as u32, raised);
     abi_call2!(0x8006_4F50, this, 0);
     1
 }

@@ -54,8 +54,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
     // observed: 944-byte (`0x3B0`) per-player record; a zero `+0x2C` word
     // zeroes the table pointer, after which the shipped code reads `0x3C`.
     // `lis 0x8043` + `lwz -0x5E38` / `-0x6168`: the globals are 0x8042A1C8 and
-    // 0x80429E98 (the W141_PTR_8043A1C8 / W141_PTR_80439E98 constants are
-    // 0x10000 too high).
+    // 0x80429E98.
     let player_table = platform::read_u32(0x8042_A1C8);
     let pindex = platform::read_u8(player_table as usize + 0x120E) as u32;
     let rec_tbl = platform::read_u32(0x8042_9E98).wrapping_add(944u32.wrapping_mul(pindex));

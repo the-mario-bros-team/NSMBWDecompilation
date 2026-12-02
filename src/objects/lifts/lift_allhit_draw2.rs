@@ -49,10 +49,16 @@ pub unsafe fn fn_800bfd80(this: usize) {
     let byte_a = read_u8(this + 0x454a);
     let byte_b = read_u8(this + 0x454b);
     let byte_c = read_u8(this + 0x454c);
-    let angle = read_u16(this + 0x4548);
-    fn_800bfb10(
-        this + 0x1c,
-        this + 0x453c,
+    // observed: `lha r28,0x4548(r3)`: the angle travels sign-extended in r8.
+    let angle = read_u16(this + 0x4548) as i16 as i32 as u32;
+    // observed: `bl 0x800BFB10`, called through the game as the original does:
+    // its callees (0x800BF7D0, 0x800BF970, 0x800BE880, 0x800BF6E0) each sit a
+    // frame lower, and the model's calc reached from 0x800BE880 must see the
+    // same stack.
+    platform::call6(
+        0x800B_FB10,
+        (this + 0x1c) as u32,
+        (this + 0x453c) as u32,
         byte_a as u32,
         byte_b as u32,
         byte_c as u32,
@@ -61,7 +67,8 @@ pub unsafe fn fn_800bfd80(this: usize) {
     if read_i32(G_GAME_MODE) == 1 {
         let camera = read_u32(G_CAMERA_OWNER) as usize;
         let shift = read_f32(camera + 0x8fea0);
-        let mut position = crate::platform::GuestLocal::new( [
+        // observed: the shifted position is `r1 + 8`.
+        let mut position = crate::platform::GuestLocal::at_frame(8, [
             read_f32(this + 0x453c),
             read_f32(this + 0x4540),
             read_f32(this + 0x4544),
@@ -72,9 +79,10 @@ pub unsafe fn fn_800bfd80(this: usize) {
         } else {
             position[0] += shift;
         }
-        fn_800bfb10(
-            this + 0x22ac,
-            position.as_mut_ptr() as usize,
+        platform::call6(
+            0x800B_FB10,
+            (this + 0x22ac) as u32,
+            position.as_mut_ptr() as u32,
             byte_a as u32,
             byte_b as u32,
             byte_c as u32,

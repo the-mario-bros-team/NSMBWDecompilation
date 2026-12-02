@@ -644,7 +644,8 @@ pub unsafe fn fn_80625ff0(screen: usize) {
     }
 }
 
-/// Starts the `0x807EAC30` animation on `+0x288`.
+/// Shows the number at `+0x288` in the text box at `+0x248`, three digits
+/// wide (the int at `0x807DAC30`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80625970` at `0x80625970` (24 bytes)
@@ -659,7 +660,8 @@ pub unsafe fn fn_80625ff0(screen: usize) {
 /// The callee's return value.
 ///
 /// # Side effects
-/// Tail-calls `0x800B3B60(this + 0x288, 0x807EAC30, *(this + 0x248), 1)`.
+/// Tail-calls `dGameCom::LayoutDispNumber(this + 0x288, 0x807DAC30,
+/// *(this + 0x248), 1)` (`lis r4,0x807E; addi r4,r4,-0x53D0`).
 ///
 /// # Safety
 /// The pane and the animation table must be live.
@@ -670,7 +672,7 @@ pub unsafe fn fn_80625970(this: usize) -> u32 {
     abi_call4!(
         0x800B_3B60,
         this + 0x288,
-        crate::platform::rel(0x807E_AC30u32),
+        crate::platform::rel(0x807D_AC30u32),
         platform::read_u32(this + 0x248),
         1
     )

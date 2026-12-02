@@ -7234,9 +7234,9 @@ pub unsafe fn fn_800ead90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
             break;
         }
         let mut entry = crate::platform::GuestLocal::new(platform::call2(FN_80168480, (base + 0x20) as u32, index) as i32);
-        let link = platform::read_i32(*entry as usize + 0x3C);
-        *entry = if link == 0 { 0 } else { *entry + link };
-        *entry += 0x20;
+        let link = platform::read_i32(*entry as u32 as usize + 0x3C);
+        *entry = if link == 0 { 0 } else { (*entry).wrapping_add(link) };
+        *entry = (*entry).wrapping_add(0x20);
 
         platform::call3(
             FN_8023D300,
@@ -7315,9 +7315,9 @@ pub unsafe fn fn_800eae90(param_1: u32, param_2: u32, param_3: u32, param_4: u8)
             break;
         }
         let mut entry = crate::platform::GuestLocal::new(platform::call2(FN_80168480, (base + 0x60) as u32, index) as i32);
-        let link = platform::read_i32(*entry as usize + 0x3C);
-        *entry = if link == 0 { 0 } else { *entry + link };
-        *entry += 0x20;
+        let link = platform::read_i32(*entry as u32 as usize + 0x3C);
+        *entry = if link == 0 { 0 } else { (*entry).wrapping_add(link) };
+        *entry = (*entry).wrapping_add(0x20);
 
         platform::call3(
             FN_8023D300,
@@ -21053,9 +21053,9 @@ pub unsafe fn fn_800f7ae0(param_1: u32) {
 ///
 /// `// observed:` the two vtable `+0xB8` call sites do not agree on their
 /// argument list: the first (`0x800F7E60`) sets only `r3`, the second
-/// (`0x800F7F3C`) sets `f1 = 1.0f` and `r3` as well. Both shapes are
-/// reproduced as they stand; slot `+0xB8` reads `r3` as its object and `f1` as
-/// its (optional) float.
+/// (`0x800F7F3C`) sets `f1 = 1.0f` and `r3` as well. Slot `+0xB8` reads `r3`
+/// as its object and `f1` as its float: at the first site that is the `f1` the
+/// `+0xB4` call just returned, so the body hands it on.
 ///
 /// # Original
 /// - Ghidra: `FUN_800f7da0` at `0x800F7DA0` (636 bytes)
@@ -21102,11 +21102,17 @@ pub unsafe fn fn_800f7da0(param_1: u32) -> u32 {
                 platform::write_u32(this + 0x6DC, handle);
             }
 
-            platform::call1(vt_slot_g(param_1, 0xB4), param_1);
-            platform::call1(vt_slot_g(param_1, 0xB8), param_1);
+            // observed: `+0xB8` gets only `r3` set; its float is the `f1`
+            // that `+0xB4` returns (`B8(B4())`), passed on unrounded.
+            let get = platform::guest_fn!(vt_slot_g(param_1, 0xB4), fn(u32) -> f64);
+            let turned = get(param_1);
+            let set = platform::guest_fn!(vt_slot_g(param_1, 0xB8), fn(u32, f64));
+            set(param_1, turned);
             platform::call1(FN_8006CC00_C, param_1);
             platform::call1(FN_8006CD40_C, param_1);
-            fn_800f6cd0(param_1, (this + 0x6A4) as u32, (this + 0x698) as u32, -1);
+            platform::in_frame(0x800F_6CD0, || {
+                fn_800f6cd0(param_1, (this + 0x6A4) as u32, (this + 0x698) as u32, -1)
+            });
 
             if platform::call1(FN_800F8F70_G, param_1) != 0 {
                 handled = 1;
@@ -21114,7 +21120,9 @@ pub unsafe fn fn_800f7da0(param_1: u32) -> u32 {
 
             // observed: `+0x6B6` is re-read here - `0x800F8F70` may have set it.
             if platform::read_u8(this + 0x6B6) == 0
-                && fn_800f6500(param_1, (this + 0x6A4) as u32, (this + 0x698) as u32) != 0
+                && platform::in_frame(0x800F_6500, || {
+                    fn_800f6500(param_1, (this + 0x6A4) as u32, (this + 0x698) as u32)
+                }) != 0
             {
                 platform::write_u32(this + 0xAC, platform::read_u32(this + 0x698));
                 platform::write_u32(this + 0xB0, platform::read_u32(this + 0x69C));

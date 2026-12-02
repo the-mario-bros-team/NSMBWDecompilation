@@ -1710,7 +1710,7 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
 
     match state {
         0xC => {
-            fn_800223c0(this, 0);
+            platform::in_frame(0x8002_23C0, || fn_800223c0(this, 0));
             crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
         }
         0xD => {
@@ -1718,13 +1718,14 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
             crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);
         }
         5 => {
-            let mut position = crate::platform::GuestLocal::new([
+            // observed: the position is `r1 + 0x1C`, the vector `r1 + 8`.
+            let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
                 crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
                 crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
                 crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
             ]);
             let position_ptr = position.as_mut_ptr() as usize;
-            let mut vector = crate::platform::GuestLocal::new([0u32; 2]);
+            let mut vector = crate::platform::GuestLocal::at_frame(8, [0u32; 2]);
             let vector_ptr = vector.as_mut_ptr() as usize;
 
             if crate::game::layouts::DaEnBlockMain::at(this as usize).unk_68d() == 2 {
@@ -1772,7 +1773,9 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
             if state == 2 || state == 4 {
                 role = 0;
             }
-            let mut position = crate::platform::GuestLocal::new([
+            // observed: the position is `r1 + 0x10`; 0x80064610 keeps its
+            // address in a global (`0x80429D98`), so it must be the same slot.
+            let mut position = crate::platform::GuestLocal::at_frame(0x10, [
                 platform::read_f32(info),
                 platform::read_f32(info + 4),
                 platform::read_f32(W203_F32_ZERO),
@@ -1817,14 +1820,10 @@ pub unsafe fn fn_80022810(this: usize, info: usize, flag: u32) {
                 platform::write_u32(created as usize + 0xBD0, platform::read_u32(this));
             }
 
-            fn_80022490(
-                this,
-                position_ptr,
-                state,
-                platform::read_u8(info + 0xC),
-                0,
-                0,
-            );
+            let owner_byte = platform::read_u8(info + 0xC);
+            platform::in_frame(0x8002_2490, || {
+                fn_80022490(this, position_ptr, state, owner_byte, 0, 0)
+            });
 
             if state != 4 {
                 crate::game::layouts::DaEnBlockMain::at(this as usize).set_unk_648(1);

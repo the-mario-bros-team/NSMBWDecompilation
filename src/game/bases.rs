@@ -16496,7 +16496,9 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
     let packed = (platform::read_u32((table + 4 + index * 8) as usize) << 4)
         | platform::read_u32((table + index * 8) as usize);
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    // observed: the position is the original's `r1 + 0x10`; 0x80064610 keeps
+    // its address in a global (`0x80429D98`), so it must be the same slot.
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
     // observed: the stage origin is the object `0x80429E00` points to
     // (`lwz r8,-0x6200(r5)`): `+0x38` (x), `+0x3C` (y) and `+0x40` (an x scale).
     let origin = platform::read_u32(0x8042_9E00) as usize;
@@ -16505,7 +16507,8 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
     position[1] = platform::read_f32(crate::platform::rel(0x807C_A8C8)) + platform::read_f32(origin + 0x3C);
     position[2] = platform::read_f32(crate::platform::rel(0x807C_A8CC));
 
-    if fn_806b06b0(actor, position.as_mut_ptr() as usize) == 0 {
+    let position_addr = position.as_mut_ptr() as usize;
+    if platform::in_frame(crate::platform::rel(0x806B_06B0u32), || fn_806b06b0(actor, position_addr)) == 0 {
         return 0;
     }
 
@@ -16630,7 +16633,8 @@ pub unsafe fn fn_806b06b0(actor: usize, position: usize) -> u32 {
         stage
     };
 
-    let mut extent = crate::platform::GuestLocal::new( [0f32; 3]);
+    // observed: `addi r5,r1,8` (the only caller runs this in its own frame).
+    let mut extent = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     // unknown: 0x8008E410 returns the horizontal extent of one character class.
     abi_call3!(
         0x8008_E410,
@@ -16648,7 +16652,7 @@ pub unsafe fn fn_806b06b0(actor: usize, position: usize) -> u32 {
     // unknown: 0x80162D50 walks the active-actor list by type id; type 0x97 is
     // the one actor that can veto the spawn.
     let other = abi_call2!(0x8016_2D50, 0x97, 0) as usize;
-    if other == 0 || x <= platform::read_f32(other + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_A8D0)) {
+    if other == 0 || !(x > platform::read_f32(other + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_A8D0))) {
         1
     } else {
         0

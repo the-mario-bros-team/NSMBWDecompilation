@@ -375,10 +375,12 @@ pub unsafe fn fn_80adc440(this: usize) {
         return;
     }
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    // observed: the original's slots: position `r1+0x14`, matrix `r1+0x20`,
+    // the three angle halves `r1+0x10`, `+0xC` and `+0x8`.
+    let position = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
     platform::in_frame(crate::platform::rel(0x80AD_C570u32), || fn_80adc570(position.as_mut_ptr() as usize, this));
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u8; 60]);
+    let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x30]);
     call4_f64x3(
         FN_801C0BD0,
         f64::from(position[0]),
@@ -387,19 +389,19 @@ pub unsafe fn fn_80adc440(this: usize) {
         matrix.as_mut_ptr() as u32,
     );
 
-    let roll = crate::platform::GuestLocal::new( platform::read_u16(this + 0x7EA));
+    let roll = crate::platform::GuestLocal::at_frame(0x10, platform::read_u16(this + 0x7EA));
     call2(
         FN_8016EEF0,
         matrix.as_mut_ptr() as u32,
         ((roll.as_ptr() as *const u16)) as u32,
     );
-    let pitch = crate::platform::GuestLocal::new( platform::read_u16(this + 0x7E8));
+    let pitch = crate::platform::GuestLocal::at_frame(0xC, platform::read_u16(this + 0x7E8));
     call2(
         FN_8016EDD0,
         matrix.as_mut_ptr() as u32,
         ((pitch.as_ptr() as *const u16)) as u32,
     );
-    let yaw = crate::platform::GuestLocal::new( platform::read_u16(this + 0x7E6));
+    let yaw = crate::platform::GuestLocal::at_frame(0x8, platform::read_u16(this + 0x7E6));
     call2(
         FN_8016ECB0,
         matrix.as_mut_ptr() as u32,
@@ -441,7 +443,8 @@ pub unsafe fn fn_80adc440(this: usize) {
 /// medium - the call shape is literal, but the role of the node's `+0x0C` word
 /// (node index) is inferred from `0x80168180`'s use.
 pub unsafe fn fn_80adc500(out: usize, actor: usize) {
-    let model = crate::platform::GuestLocal::new( call1(FN_80168400, (actor + 0x548) as u32));
+    // observed: `stw r3,0x8(r1)`: the model word sits in the original's slot.
+    let model = crate::platform::GuestLocal::at_frame(0x8, call1(FN_80168400, (actor + 0x548) as u32));
     let node = call2(
         BURST_FN_8023B200,
         ((model.as_ptr() as *const u32)) as u32,
@@ -480,8 +483,9 @@ pub unsafe fn fn_80adc500(out: usize, actor: usize) {
 /// medium - the `actor` argument is recovered from the single caller
 /// [`fn_80adc440`]; the export's prototype omits it.
 pub unsafe fn fn_80adc570(out: usize, actor: usize) {
-    let mut scratch = crate::platform::GuestLocal::new( [0u8; 52]);
-    fn_80adc500(scratch.as_mut_ptr() as usize, actor);
+    // observed: `addi r3,r1,8`: the 0x34-byte scratch is the original's slot.
+    let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u8; 52]);
+    platform::in_frame(crate::platform::rel(0x80AD_C500u32), || fn_80adc500(scratch.as_mut_ptr() as usize, actor));
     call2(FN_8016F130, scratch.as_mut_ptr() as u32, out as u32);
 }
 
