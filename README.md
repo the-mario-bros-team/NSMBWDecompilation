@@ -6,6 +6,40 @@ Source-level Rust reconstruction of **New SUPER MARIO BROS. Wii**
 This is not a playable game yet, and it is not Nintendo source. Every function
 is reconstructed from the binary, with its Ghidra evidence cited.
 
+## Progress
+
+```text
+Overall Decompilation & Native Rust Port (Phases 0-4)
+[█████░░░░░░░░░░░░░░░]  25%  (weighted by phase size in docs/RUST_PLAN.md)
+
+Key Milestones
+  Functions transcribed  [██████████████████░░]  90.3%  (20,509 / 22,709 incl. untabled; 99.99% of tabled)
+  Switched & lockstep    [███████████████░░░░░]  74.3%  (15,039 / 20,250 tabled bodies gated; 98/98 1-1 hashes)
+
+Per-Phase Progress
+  Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
+  Phase 1  Names, Types & Rust Bodies [████████████░░░░░░░░]  60%  15,039 switched, 124 layouts, typing ongoing
+  Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked (147 courses + scenes)
+  Phase 3  Replace Wii Engine Layers  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (PSMTX, OS, GX/NW4R, AX)
+  Phase 4  Native Data (No Emulator)  [░░░░░░░░░░░░░░░░░░░░]   0%  queued (native structs & file loaders)
+
+Work by AI (223 non-merge commits on rust-guest-memory)
+  Claude (Opus 5.5: 84.3%, Fable 5.2: 5.4%)  [██████████████████░░]  89.7%
+  Other / Unattributed AI                    [██░░░░░░░░░░░░░░░░░░]   8.1%
+  Gemini                                     [░░░░░░░░░░░░░░░░░░░░]   1.8%
+  Codex                                      [░░░░░░░░░░░░░░░░░░░░]   0.4%
+
+Work by Owner's AI (commits / lines added)
+  Jett's AI   [███████████████████░]  95.1%  (94.4% of lines)
+  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   4.9%  ( 5.6% of lines)
+```
+
+> Figures are measured from `rust-guest-memory` (`d922659`). See
+> [`docs/RUST_PLAN.md`](docs/RUST_PLAN.md) for phase definitions and
+> [`CONTEXT.md`](CONTEXT.md) for the live status and handoff log. Note that
+> Codex's Phase 0 runtime work landed as a single squashed commit, and
+> unattributed commits are ones without a `Co-Authored-By` trailer.
+
 ## New here?
 
 Read in this order:
