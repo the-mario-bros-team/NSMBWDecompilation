@@ -512,7 +512,9 @@ pub unsafe fn fn_80a36c10(this: usize) {
                 z as u32,
                 platform::read_u8(W129_PTR_80429D28) as u32,
             );
-            if (hit as i32) >= 0 {
+            // observed 0x80A36D74/0x80A36D78: `bc 4,2` leaves when the flag is set,
+            // so the arm runs only for `hit == 0`.
+            if (hit as i32) == 0 {
                 crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_858(crate::game::layouts::DBaseActor::at(this as usize).pos().x());
                 crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_85c(crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().y());
                 crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_860(0.0);

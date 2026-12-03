@@ -2944,7 +2944,9 @@ pub unsafe fn fn_80077eb0(
                         tilemap,
                         column as u32,
                         row as u32,
-                        id as i32 as u32,
+                        // observed 0x800781F8: `rlwinm r6,r6,0,16,31` zero-extends the
+                        // id to 16 bits; `id as i32` would sign-extend 0xFFFE.
+                        (id as u16) as u32,
                     );
                     column += 1;
                 }

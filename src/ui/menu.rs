@@ -9926,7 +9926,8 @@ pub unsafe fn fn_8017a120(menu: usize, button_table: usize, selection: usize) {
                             write_word(menu, 0x1C, first as u32);
                         }
                     } else if mode == 1 {
-                        let first = find_menu_pair(5, 0x14);
+                        // observed 0x8017A62C/0x8017A638: the mode==1 arm starts with (4, 0x13).
+        let first = find_menu_pair(4, 0x13);
                         let second = find_menu_pair(4, 2);
                         let third = find_menu_pair(5, 3);
                         let fourth = find_menu_pair(4, 0x13);
@@ -10140,7 +10141,8 @@ pub unsafe fn fn_8017af70(menu: usize) {
                             write_word(menu, 0x1C, first as u32);
                         }
                     } else if mode == 1 {
-                        let first = find_menu_pair(5, 0x14);
+                        // observed 0x8017A62C/0x8017A638: the mode==1 arm starts with (4, 0x13).
+        let first = find_menu_pair(4, 0x13);
                         let second = find_menu_pair(4, 2);
                         let third = find_menu_pair(5, 3);
                         let fourth = find_menu_pair(4, 0x13);

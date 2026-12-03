@@ -172,6 +172,40 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
 
 ### Second commit (same day): post-commit batch
 ### Third batch (same day): DVD inflate/allocator and ice
+### Batches 4-9 (same day): stage/worldmap/ui/audio/enemies/objects
+
+- `stage/bg.rs` `fn_80077eb0`: the tile id is zero-extended to 16 bits (`0x800781F8 rlwinm 6,0,16,31`).
+- `ui/menu.rs` `fn_8017a120`: mode 1's first search is `(4, 0x13)` (`0x8017A62C/0x8017A638`).
+- `ui/lyt.rs` `fn_80185870`: glyph advance is a signed int->float (`0x80185B60 xoris 0x8000` + the
+  `4330000080000000` bias).
+- `audio/seq.rs` `fn_80273560`: `FUN_80265F60` receives the `+0x97` byte/127, not the previous
+  iteration's result (`0x80273908..0x80273940`).
+- `audio/ax.rs` `fn_801a3880`/`fn_801a48f0`: 26 gains/delays/envelopes are `lfs`/`stfs` fields
+  (`0x108/0x134/0xF8/0x12C/0x140/0x144/0x20..0x28/0x8C..0x94/0xFC+4c`), not word conversions.
+- `enemies/cheep_cheep_spawner.rs` `fn_8074c540`: a set `draw` flag sets mode 0 and jumps to the
+  shared tail (`0x8074C7A4/0x8074C7A8`); it does not return.
+- `enemies/bullet_bill.rs` `fn_80aa67a0`: the `variant == 1` size pair is (128,300) at
+  `+0x318/+0x31C` and (0,0) at `+0x320/+0x324` (`0x80AA6AF4..0x80AA6B00`).
+- `enemies/monty_mole.rs` `fn_80a36c10`: the burst arm runs only when `hit == 0` (`0x80A36D78`).
+- `game/stage.rs` `fn_800909a0` (variant 2 Y is `0.8 + geo[0x1C]`), `fn_800a37f0` (divisor
+  `0x802F081C` = 30.0); `game/worldmap.rs` `fn_801108d0` (sentinel is 0.0) and `fn_80127600`
+  (the `0x79` pose vector); `game/bases.rs` `fn_807bec10` (`+0x6A0 == 3`).
+- `objects/lifts/lift_normal_model_draw.rs` `fn_800c07b0`: `scale.x()+speed_target.y()` and
+  `scale.y()+speed_target.z()` (`0x800C07E0/07E8/07EC`).
+- `objects/coins/coin_red.rs` `fn_80af1200`: the drop table is `0x80B31300` (`0x80AF1310`); the
+  sound path keeps `0x80B779C0`.
+- `objects/mini_game_wire_mesh_mgr_obj.rs` `fn_806fd820`: the draw block carries a three-word
+  colour triple (`0x806FDA38/58`), so it is six words.
+### Fourth batch (same day): stage/worldmap/block_taru
+
+- `game/stage.rs` `fn_800bef00`: `lower_y` is `-pitch` - `0x800BF0A8 fadds f1,f5,f0`
+  (pitch + pitch*cols) then `0x800BF0BC fsubs f1,f0,f1`; the body used `height - (...)`,
+  writing -48 instead of -8 for four columns.
+- `game/worldmap.rs` `fn_80143c30`: the `ride2 & 0x0800_0000` block requires `+0xEC < 0`
+  (`0x80143D58 fcmpo` + `0x80143D5C bc 4,0`); the body had `>= 0.0`.
+- `objects/blocks/block_taru.rs` `fn_80655360`: `r29 = 1` iff `x < 0` (`0x80655488 mfcr` /
+  `rlwinm 3,31,31` extracts CR0.EQ = `x >= 0`, then `cntlzw`/`rlwinm 27,5,31` inverts), and
+  `xori r5,r29,1` is the facing/table value; the body had `direction = (0.0 <= x)`.
 
 - `runtime/dvd.rs` `fn_801d6f60`: a drained refill skips the `__ashrdi3` (`0x801D6FC8 b 0x801D700C`)
   and the `0x801D7024` test takes the finish tail (`0x801D771C`, which stores `+0x89C = acc`,

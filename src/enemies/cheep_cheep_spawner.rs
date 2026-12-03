@@ -489,21 +489,22 @@ pub unsafe fn fn_8074c540(this: usize, player: usize) -> u32 {
     // observed: the nine-slot LCG is read before the draw check, so it advances
     // even when the frame is suppressed.
     let mut slot_c = abi_call1!(0x800B_2EE0, 9u32) as u8;
-    if draw {
-        return 0;
-    }
-
-    let mut mode = 1u32;
-    let state = platform::read_u16(this + 0x420);
-    if state == 1 {
-        mode = 0;
-    } else if state == 2 {
-        mode = abi_call1!(0x800B_2EE0, 2u32) as u8 as u32;
+    // observed 0x8074C7A0: a set flag leaves `r3 = 0` (mode 0) and takes the
+    // shared tail, it does not return.
+    let mut mode = 0u32;
+    if !draw {
+        mode = 1;
+        let state = platform::read_u16(this + 0x420);
+        if state == 1 {
+            mode = 0;
+        } else if state == 2 {
+            mode = abi_call1!(0x800B_2EE0, 2u32) as u8 as u32;
+        }
     }
 
     // Walk the nine-bit confirmed mask down from two below the random index.
     let confirmed = platform::read_u16(this + 0x422);
-    if (confirmed & (1u16 << slot_c)) != 0 {
+    if !draw && (confirmed & (1u16 << slot_c)) != 0 {
         slot_c = slot_c.wrapping_sub(2);
         if (slot_c as i8) < 0 {
             slot_c = 8;

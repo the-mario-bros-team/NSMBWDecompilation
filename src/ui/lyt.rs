@@ -9891,7 +9891,9 @@ pub unsafe fn fn_8018d540(writer: usize, rect: usize, text: usize, length: i32) 
                     p32(font),
                     character as u32,
                 );
-                x += glyph as f64 * letter_scale;
+                // observed 0x80185B60: `xoris 0x8000` + the 0x4330000080000000 bias,
+                // i.e. a signed int -> float conversion.
+                x += (glyph as i32) as f64 * letter_scale;
             } else {
                 x += fn_80189cb0(writer);
             }
@@ -10059,7 +10061,9 @@ pub unsafe fn fn_8018ff00(writer: usize, rect: usize, text: usize, length: i32) 
                     p32(font),
                     character as u32,
                 );
-                x += glyph as f64 * letter_scale;
+                // observed 0x80185B60: `xoris 0x8000` + the 0x4330000080000000 bias,
+                // i.e. a signed int -> float conversion.
+                x += (glyph as i32) as f64 * letter_scale;
             } else {
                 x += fn_80189cb0(writer);
             }
@@ -15285,7 +15289,9 @@ pub unsafe fn fn_80185870(
                     p32(font),
                     character as u32,
                 );
-                x += glyph as f64 * letter_scale;
+                // observed 0x80185B60: `xoris 0x8000` + the 0x4330000080000000 bias,
+                // i.e. a signed int -> float conversion.
+                x += (glyph as i32) as f64 * letter_scale;
             } else {
                 x += fn_80189cb0(writer);
             }

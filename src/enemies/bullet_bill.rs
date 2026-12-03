@@ -1279,10 +1279,13 @@ pub unsafe fn fn_80aa67a0(this: usize) -> u32 {
         }
         let side = platform::read_u8(this + 0x348) as usize;
         platform::write_u16(this + 0x102, platform::read_u16(crate::platform::rel(W90_SIDE_ANGLES) + side * 2));
-        write_f32(this + 0x318, read_f32(crate::platform::rel(0x80B2_F5F8))); // 0.0
-        write_f32(this + 0x31C, read_f32(crate::platform::rel(0x80B2_F5FC))); // 0.0
-        write_f32(this + 0x320, read_f32(crate::platform::rel(0x80B2_F600))); // 128.0
-        write_f32(this + 0x324, read_f32(crate::platform::rel(0x80B2_F604))); // 300.0
+        // observed 0x80AA6AF4..0x80AA6B00: f3 (0xF5F8 = 0.0) -> +0x320, f2
+        // (0xF5FC = 0.0) -> +0x324, f1 (0xF600 = 128.0) -> +0x318, f0
+        // (0xF604 = 300.0) -> +0x31C.
+        write_f32(this + 0x318, read_f32(crate::platform::rel(0x80B2_F600))); // 128.0
+        write_f32(this + 0x31C, read_f32(crate::platform::rel(0x80B2_F604))); // 300.0
+        write_f32(this + 0x320, read_f32(crate::platform::rel(0x80B2_F5F8))); // 0.0
+        write_f32(this + 0x324, read_f32(crate::platform::rel(0x80B2_F5FC))); // 0.0
     } else if variant < 0xB {
         if variant == 3 || variant == 4 {
             platform::write_u8(this + 0x348, (variant - 3) as u8);

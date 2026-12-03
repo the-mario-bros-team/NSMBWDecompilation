@@ -11654,7 +11654,9 @@ pub unsafe fn fn_80127600(object: usize, mode: u32, use_second: u32) {
                 w107_vcall_f64x3_ptr_u32(
                     platform::read_u32(object + 0x2A64) as usize,
                     0x5C,
-                    read_f32(W102_DAT_803710F0) as f64,
+                    // observed 0x8012765C: `lfs 0x5d8(r5)` with r5 = 0x80370DA0,
+                    // i.e. the 0x79 pose vector, not the 0x43 slot.
+                    read_f32(WM_VECTOR_TABLE + 0x79 * 12) as f64,
                     read_f32(R2_5928_ZERO) as f64,
                     read_f32(R2_5928_ZERO) as f64,
                     platform::read_u32(object + 0x2A64),
@@ -17000,7 +17002,9 @@ pub unsafe fn fn_80143c30(this: usize) {
     let ride2 = platform::read_u32(this + 0x10D4);
     if ride2 & 0x0800_0000 != 0
         && platform::call2(E235_FUN_80056CF0, this as u32, 60) != 0
-        && read_f32(this + 0xEC) >= 0.0
+        // observed 0x80143D58/0x80143D5C: `bc 4,0` skips when LT is false, so the
+        // block runs only for `+0xEC < 0`.
+        && read_f32(this + 0xEC) < 0.0
     {
         let mut next = ride2 | 0x1;
         write_f32(this + 0xB0, read_f32(this + 0x1144));
@@ -35934,7 +35938,8 @@ pub unsafe fn fn_801108d0(this: usize) -> u32 {
     angles[1] = platform::read_u16(this + 0x102);
     angles[2] = platform::read_u16(this + 0x104);
     let mut lift = read_f32(this + 0x7C4);
-    if lift == read_f32(R2_5CF0_EIGHT) {
+    // observed 0x80110910: the +0x7C4 sentinel is r2-0x5D10 = 0.0.
+    if lift == read_f32(R2_5D10_ZERO) {
         lift = read_f32(this + 0x7C8);
     }
     let mut pivot = crate::platform::GuestLocal::new( [0f32; 3]);

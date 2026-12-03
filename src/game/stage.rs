@@ -19565,7 +19565,9 @@ pub unsafe fn fn_800bef00(this: usize, rows: i32, columns: i32, variant: i32) {
     write_f32(this + 0x184, size_y);
     write_u32(this + 0x188, tail);
 
-    let lower_y = height - (pitch + pitch * columns_f);
+    // observed 0x800BF0A8/0x800BF0BC: `fadds f1,f5,f0` then `fsubs f1,f0,f1`, i.e.
+    // `pitch*cols - (pitch + pitch*cols)` = -pitch (cells 3-8).
+    let lower_y = pitch * columns_f - (pitch + pitch * columns_f);
     size_y = lower_y;
     size_x = pitch;
 
@@ -29440,7 +29442,8 @@ pub unsafe fn fn_800a37f0(this: usize) {
     descriptor[2] = read_u16(this + 0x104);
 
     let blend = read_f32(W257_TBL_F_0_2)
-        * (read_f32(this + 0x740).abs() / read_f32(W257_TBL_F_200));
+        // observed 0x800A3964: the divisor is 0x802F081C = 30.0, not the +0xC word.
+        * (read_f32(this + 0x740).abs() / read_f32(0x802F_081C));
     if blend > read_f32(W257_TBL_F_0_02) {
         let index = read_u32(this + 0x790) as usize;
         let hit =
@@ -37266,7 +37269,8 @@ pub unsafe fn fn_800909a0(this: usize) {
         let (mut offset_x, mut offset_y) = match variant {
             0 => (read_f32(geometry + 8), read_f32(geometry + 0xC)),
             1 => (read_f32(geometry + 0x10), read_f32(geometry + 0x14)),
-            2 => (read_f32(geometry + 0x18), mirrored - read_f32(geometry + 0x1C)),
+            // observed 0x80090B8C: `fadds f0,f29,f0` with f29 = 0.8, i.e. `0.8 + geo[0x1C]`.
+            2 => (read_f32(geometry + 0x18), mirrored + read_f32(geometry + 0x1C)),
             _ => (read_f32(geometry + 0x20), read_f32(geometry + 0x24)),
         };
         if platform::call1(0x800B_2EE0, 0x8000) & 1 != 0 {

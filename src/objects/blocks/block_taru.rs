@@ -204,7 +204,10 @@ pub unsafe fn fn_80655360(actor: usize) {
         return;
     }
 
-    let direction = (platform::read_f32(crate::platform::rel(0x807C_8850)) <= x) as u32;
+    // observed 0x806554A4..0x806554AC: r29 = 1 iff `x < 0` (`cntlzw` of the
+    // `x >= 0` bit), and `xori r5,r29,1` is the table/facing value. So this
+    // flag is the negative side.
+    let direction = (!(x >= platform::read_f32(crate::platform::rel(0x807C_8850)))) as u32;
     let mut position = crate::platform::GuestLocal::new( [x, y, f32::from_bits(z)]);
     let mover = abi_call2!(
         0x8006_FA40,

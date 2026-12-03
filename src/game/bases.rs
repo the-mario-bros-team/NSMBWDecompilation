@@ -14738,7 +14738,8 @@ pub unsafe fn fn_807bec10(this: usize, weight: *const f32) {
         call_u32x2_f64(0x801C_1650, (this + 0x4EC) as u32, (this + 0x4E0) as u32);
     let distance = call_f64_f64(0x802B_E470, distance_squared);
 
-    let may_trail = platform::read_u32(this + 0x6A0) < 3; // 0x807C1470
+    // observed 0x807C1470: `cntlzw(x - 3)` + `rlwinm 27,5,31` is `x == 3`.
+    let may_trail = platform::read_u32(this + 0x6A0) == 3; // 0x807C1470
     if distance < platform::read_f32(crate::platform::rel(0x807D_0AF0)) as f64 {
         // 0.1: snap back to the previous endpoint and release the effect.
         platform::write_f32(this + 0x4E0, platform::read_f32(this + 0x4EC));

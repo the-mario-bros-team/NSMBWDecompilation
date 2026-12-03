@@ -522,7 +522,8 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
         call4(
             FN_800B3540,
             drop.as_mut_ptr() as u32,
-            platform::read_u32(crate::platform::rel(0x80B7_79C0) + (count as usize - 1) * 4),
+            // observed 0x80AF1310: the shipped drop table is 0x80B31300.
+            platform::read_u32(crate::platform::rel(0x80B3_1300) + (count as usize - 1) * 4),
             player,
             0,
         );

@@ -334,8 +334,8 @@ pub unsafe fn fn_800c07b0(this: usize) {
     let heading = angles[2] as i16;
     let zero = read_f32(W106_F_6880);
     let mut point = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
-        crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().x() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
         crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + 0x100),
     ]);
     crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, point.as_mut_ptr() as usize, 0, heading));
@@ -354,8 +354,8 @@ pub unsafe fn fn_800c07b0(this: usize) {
     }
 
     let mut third = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
-        crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().x() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().y(),
+        crate::game::layouts::DBaseActor::at(this as usize).scale().y() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
         crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + 0x100),
     ]);
     crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, third.as_mut_ptr() as usize, 1, heading));

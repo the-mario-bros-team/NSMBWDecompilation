@@ -19386,16 +19386,15 @@ pub unsafe fn fn_80273560(this: usize) {
         - platform::read_f32(SDA2_TRACK_DEFAULT_A)
         + platform::read_f32(element + 0x28);
 
-    // Three running values: each starts at zero, gains the track byte and then
-    // the element's current value, which is also threaded back in `f1`.
-    let mut running = zero;
+    // observed 0x80273908..0x80273940: `f1` handed to FUN_80265F60 is the
+    // `+0x97` byte over 127, not the previous iteration's result.
     let mut values = [0f32; 3];
     let mut index = 0;
     while index < 3 {
-        running = call_f32_u32_u32(FUN_80265F60, running, element as u32, index as u32);
+        let level = seq_byte_level(platform::read_u8(this + 0x97 + index));
         values[index] = zero
-            + seq_byte_level(platform::read_u8(this + 0x97 + index))
-            + running;
+            + level
+            + call_f32_u32_u32(FUN_80265F60, level, element as u32, index as u32);
         index += 1;
     }
 

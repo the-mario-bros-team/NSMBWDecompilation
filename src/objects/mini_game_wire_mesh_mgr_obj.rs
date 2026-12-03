@@ -268,14 +268,16 @@ pub unsafe fn fn_806fd820(this: usize) {
         platform::read_f32(crate::platform::rel(0x807C_C424)) // 1.0
     };
 
-    // observed: the `+0xA0` call takes a five-word block at `&local_84` and the
-    // colour pair at `&local_78` (`block + 0xC`).
-    let mut block = crate::platform::GuestLocal::new( [0u32; 5]);
+    // observed 0x806FDA38/0x806FDA58: `stfs f1` writes 0x28, 0x2c and 0x30, and the
+    // `+0xA0` call takes `r8 = r1+0x28` - a three-word colour triple after the
+    // two-word position (`block + 0xC`).
+    let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
     block[0] = screen[0];
     block[1] = height_bias.to_bits();
     block[2] = platform::read_u32(crate::platform::rel(0x807C_C40C)); // 5500.0
     block[3] = colour.to_bits();
     block[4] = colour.to_bits();
+    block[5] = colour.to_bits();
 
     let draw = this + 0x224;
     let place = ptr_at(ptr_at(draw) + 0xA0);

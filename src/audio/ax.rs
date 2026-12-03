@@ -21299,15 +21299,15 @@ pub unsafe fn fn_801a3880(planes: u32, state: u32) {
     }
 
     let limit = read_f32(SDA2_FX3_LIMIT);
-    let blend = read_u32(s + 0x108) as f32;
+    let blend = read_f32(s + 0x108);
     let mix = read_f32(SDA2_FX3_MIX);
-    let direct_gain = read_u32(s + 0x134) as f32;
-    let feedback = read_u32(s + 0xF8) as f32;
-    let cross = read_f32(SDA2_FX3_FEED) * read_u32(s + 0x12C) as f32;
+    let direct_gain = read_f32(s + 0x134);
+    let feedback = read_f32(s + 0xF8);
+    let cross = read_f32(SDA2_FX3_FEED) * read_f32(s + 0x12C);
     let delay_bias = read_f32(SDA2_FX3_DELAY);
     let offset = wave90_read_f64(SDA2_FX3_BIAS);
-    let out_gain = read_u32(s + 0x140) as f32;
-    let aux_gain = read_u32(s + 0x144) as f32;
+    let out_gain = read_f32(s + 0x140);
+    let aux_gain = read_f32(s + 0x144);
 
     for _ in 0..0x60 {
         let mut acc = [0f32; 3];
@@ -21326,11 +21326,11 @@ pub unsafe fn fn_801a3880(planes: u32, state: u32) {
             let tap_index_0 = read_u32(s + 0x0C) as usize;
             let tap_index_1 = read_u32(s + 0x10) as usize;
             let tap_index_2 = read_u32(s + 0x14) as usize;
-            let gain_0 = read_u32(s + 0x20) as f32;
+            let gain_0 = read_f32(s + 0x20);
             let tap_0 = read_f32(base + tap_index_0 * 4);
-            let gain_1 = read_u32(s + 0x24) as f32;
+            let gain_1 = read_f32(s + 0x24);
             let tap_1 = read_f32(base + tap_index_1 * 4);
-            let gain_2 = read_u32(s + 0x28) as f32;
+            let gain_2 = read_f32(s + 0x28);
             let tap_2 = read_f32(base + tap_index_2 * 4);
             write_f32(base + tap_index_2 * 4, sample);
 
@@ -21348,7 +21348,7 @@ pub unsafe fn fn_801a3880(planes: u32, state: u32) {
             let delay_0 = read_f32(delay_plane_0 + delay_index_0 * 4);
             write_f32(
                 delay_plane_0 + delay_index_0 * 4,
-                value + delay_0 * read_u32(s + 0x8C) as f32,
+                value + delay_0 * read_f32(s + 0x8C),
             );
 
             let delay_plane_1 = read_u32(s + 0x48 + channel * 12) as usize;
@@ -21356,7 +21356,7 @@ pub unsafe fn fn_801a3880(planes: u32, state: u32) {
             let delay_1 = read_f32(delay_plane_1 + delay_index_1 * 4);
             write_f32(
                 delay_plane_1 + delay_index_1 * 4,
-                value + delay_1 * read_u32(s + 0x90) as f32,
+                value + delay_1 * read_f32(s + 0x90),
             );
 
             let delay_plane_2 = read_u32(s + 0x4C + channel * 12) as usize;
@@ -21364,7 +21364,7 @@ pub unsafe fn fn_801a3880(planes: u32, state: u32) {
             let delay_2 = read_f32(delay_plane_2 + delay_index_2 * 4);
             write_f32(
                 delay_plane_2 + delay_index_2 * 4,
-                value + delay_2 * read_u32(s + 0x94) as f32,
+                value + delay_2 * read_f32(s + 0x94),
             );
 
             let filter_plane_0 = read_u32(s + 0x98 + channel * 8) as usize;
@@ -21380,8 +21380,8 @@ pub unsafe fn fn_801a3880(planes: u32, state: u32) {
             write_f32(filter_plane_1 + filter_index_1 * 4, filtered);
 
             let envelope = (limit - blend) * (filter_1 - filtered * feedback)
-                + blend * read_u32(s + 0xFC + channel * 4) as f32;
-            write_u32(s + 0xFC + channel * 4, envelope as i32 as u32);
+                + blend * read_f32(s + 0xFC + channel * 4);
+            write_f32(s + 0xFC + channel * 4, envelope);
 
             let out_plane = read_u32(s + 0xC8 + channel * 4) as usize;
             let out_index = read_u32(s + 0xD4 + channel * 4) as usize;
@@ -21512,15 +21512,15 @@ pub unsafe fn fn_801a48f0(planes: u32, state: u32) {
     }
 
     let limit = read_f32(SDA2_FX4_LIMIT);
-    let blend = read_u32(s + 0x138) as f32;
+    let blend = read_f32(s + 0x138);
     let mix = read_f32(SDA2_FX4_MIX);
-    let direct_gain = read_u32(s + 0x164) as f32;
-    let feedback = read_u32(s + 0x124) as f32;
-    let cross = read_f32(SDA2_FX4_FEED) * read_u32(s + 0x15C) as f32;
+    let direct_gain = read_f32(s + 0x164);
+    let feedback = read_f32(s + 0x124);
+    let cross = read_f32(SDA2_FX4_FEED) * read_f32(s + 0x15C);
     let delay_bias = read_f32(SDA2_FX4_DELAY);
     let offset = wave90_read_f64(SDA2_FX4_BIAS);
-    let out_gain = read_u32(s + 0x170) as f32;
-    let aux_gain = read_u32(s + 0x174) as f32;
+    let out_gain = read_f32(s + 0x170);
+    let aux_gain = read_f32(s + 0x174);
 
     for _ in 0..0x60 {
         let mut acc = [0f32; 4];
@@ -21539,11 +21539,11 @@ pub unsafe fn fn_801a48f0(planes: u32, state: u32) {
             let tap_index_0 = read_u32(s + 0x10) as usize;
             let tap_index_1 = read_u32(s + 0x14) as usize;
             let tap_index_2 = read_u32(s + 0x18) as usize;
-            let gain_0 = read_u32(s + 0x24) as f32;
+            let gain_0 = read_f32(s + 0x24);
             let tap_0 = read_f32(base + tap_index_0 * 4);
-            let gain_1 = read_u32(s + 0x28) as f32;
+            let gain_1 = read_f32(s + 0x28);
             let tap_1 = read_f32(base + tap_index_1 * 4);
-            let gain_2 = read_u32(s + 0x2C) as f32;
+            let gain_2 = read_f32(s + 0x2C);
             let tap_2 = read_f32(base + tap_index_2 * 4);
             write_f32(base + tap_index_2 * 4, sample);
 
@@ -21561,7 +21561,7 @@ pub unsafe fn fn_801a48f0(planes: u32, state: u32) {
             let delay_0 = read_f32(delay_plane_0 + delay_index_0 * 4);
             write_f32(
                 delay_plane_0 + delay_index_0 * 4,
-                value + delay_0 * read_u32(s + 0xA0) as f32,
+                value + delay_0 * read_f32(s + 0xA0),
             );
 
             let delay_plane_1 = read_u32(s + 0x50 + channel * 12) as usize;
@@ -21569,7 +21569,7 @@ pub unsafe fn fn_801a48f0(planes: u32, state: u32) {
             let delay_1 = read_f32(delay_plane_1 + delay_index_1 * 4);
             write_f32(
                 delay_plane_1 + delay_index_1 * 4,
-                value + delay_1 * read_u32(s + 0xA4) as f32,
+                value + delay_1 * read_f32(s + 0xA4),
             );
 
             let delay_plane_2 = read_u32(s + 0x54 + channel * 12) as usize;
@@ -21577,7 +21577,7 @@ pub unsafe fn fn_801a48f0(planes: u32, state: u32) {
             let delay_2 = read_f32(delay_plane_2 + delay_index_2 * 4);
             write_f32(
                 delay_plane_2 + delay_index_2 * 4,
-                value + delay_2 * read_u32(s + 0xA8) as f32,
+                value + delay_2 * read_f32(s + 0xA8),
             );
 
             let filter_plane_0 = read_u32(s + 0xAC + channel * 8) as usize;
@@ -21593,8 +21593,8 @@ pub unsafe fn fn_801a48f0(planes: u32, state: u32) {
             write_f32(filter_plane_1 + filter_index_1 * 4, filtered);
 
             let envelope = (limit - blend) * (filter_1 - filtered * feedback)
-                + blend * read_u32(s + 0x128 + channel * 4) as f32;
-            write_u32(s + 0x128 + channel * 4, envelope as i32 as u32);
+                + blend * read_f32(s + 0x128 + channel * 4);
+            write_f32(s + 0x128 + channel * 4, envelope);
 
             let out_plane = read_u32(s + 0xE4 + channel * 4) as usize;
             let out_index = read_u32(s + 0xF4 + channel * 4) as usize;
