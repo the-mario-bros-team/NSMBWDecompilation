@@ -52,7 +52,7 @@ pub unsafe fn fn_80a6cf40(actor: usize) {
     // observed: the sum is stored through a 16-bit variable before the range
     // test, so the wrap is part of the original behaviour.
     let mut roll = crate::game::layouts::DBaseActor::at(actor as usize).angle().z().wrapping_add(turn as i16) as i32;
-    if roll < -0x2A00 {
+    if roll <= -0x2A00 {
         roll = -0x2A00;
         let vtable = platform::read_u32(actor + 0x394) as usize;
         call2(

@@ -58,6 +58,15 @@ otherwise.
   switches; they can't be lockstepped.
 - `0x801ACD30`, `0x80234720`: save or fill the FPU context (stores leftover float registers).
 
+- `runtime/dvd.rs` `fn_801d68c0` / `fn_801d6b60`: the post-refill exit test. At
+  `0x801D69DC bc 4,2` the CR0 belongs to whichever compare last ran - `addic. r10,r10,-1`
+  (`0x801D6998`, EQ = input drained), `cmpi r11,0` (`0x801D69BC`, EQ = `limit == 0`) or
+  `cmp r11,r0` (`0x801D69C8`, EQ = `limit == current`) - so the "return `+4` / `-1`" tail is
+  reached when the input is drained with bits pending (then `-1`), or when `bits == 0` and
+  `limit == 0 || limit == current`. The bodies' plain `remaining == 0` test is not that
+  condition; it needs its own read plus a lockstep check on a truncated stream before
+  changing.
+
 ## Reviewed only in part (scripts flagged them; most samples were fine)
 
 - Bodies whose comments say "partial", "not modelled", "simplified", "Confidence: low", ...: 623 found,
@@ -310,6 +319,108 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
   The shipped arms are `quarter && mode==0 -> skip 2..3`, `quarter && !mode -> skip 0..1`,
   `!quarter && mode==0 -> skip 3`, `!quarter && !mode -> skip 1`, which is what the body has.
 
+### Batches 30-37 (same day): dvd, player, world map, bosses, audio, registry, os, engine
+
+- `runtime/dvd.rs` `fn_801c6ff0`: the bias product is `lfs f4` + `fmuls f3,f4,f3`
+  (`0x801C701C/0x801C702C`) then `fctiwz` (`0x801C7040`), i.e. a **single**-precision
+  product; the body multiplied in `f64`.
+- `runtime/dvd.rs` `fn_801d5740`: `0x801D57A4 li r3,-169` (0xFF57) + `and` + `ori 0x800`
+  then `0x801D57C8..0x801D57D0` re-reads the half-word and writes `& 0xFF53`
+  (`li r5,-173`). The body did one write with `& 0xFF53 | 0x800` and missed the second.
+- `runtime/dvd.rs` `fn_801d62e0`: the ioctlv array's entry 0 is a pointer to the 8-byte
+  `{dst,src}` header built at `r1+0x20` (`0x801D6324/0x801D6334`, stored by
+  `0x801D6348 stw r9,0xF0` with `addi r9,r1,0x20`), so the array is
+  `{&header, 8, len, 0xD8}`; the body passed `{dst, src, len, 8, 0xD8}`.
+- `runtime/dvd.rs` `fn_801d68c0` and `fn_801d6b60`: the refill merge recomputes the cursor
+  and countdown from the entry values (`0x801D69D4 subf r5,r12,r5` /
+  `0x801D69D8 add r4,r4,r12`, and `0x801D6C84/0x801D6C88`); the bodies applied the
+  per-byte increments *and* the merge total, subtracting `taken` twice.
+- `player/player.rs` `fn_80137320`: `0x801373E8 extsh r30,r0` (XO 922) narrows the negated
+  resampled angle to 16 bits, not 8 (`0x801373EC sth r30,0x100`); the `as i8` fed the wrong
+  phase into `0x80237C40` whenever bits 8..15 of `-v` were non-zero.
+- `player/player.rs` `fn_80137320` (the `unk_1dec >= 2` arm): `0x8013746C neg r0,r3` /
+  `0x80137470 sth r0,0x104` stores the negated `0x800D2270` result, not the `+0x1DEC`
+  counter.
+- `player/player.rs` `fn_80130da0`: `0x80130DD8 lwzu r12,0x1464(r3)` makes `actor+0x1464`
+  the receiver and its first word the vtable (`lwz r12,0x2c(r12)`); the body passed the
+  vtable word as `this`.
+- `player/py_demo_mng.rs` `fn_8005c410`: `0x8005C53C neg r3,r5` / `0x8005C540 or r3,r3,r5` /
+  `0x8005C548 rlwinm r0,r3,1,31,31` is the MWCC `!= 0` idiom, not the sign bit; for
+  `+0x14 == 1` the listing stores 1 (the body stored 0), which flips the second-player branch
+  that gates on `== 1`.
+- `engine/main_loop.rs` `fn_802e9d3c`: `0x802E9DA8 addic. r4,r3,-64` then
+  `0x802E9DB4 bl 0x802E98B4` passes `header[0] - 0x40` as the payload read length; the body
+  passed `header[0]`. The following `0x802EACDC(*buffer, payload, header[0])` does use the
+  full length (that line was already right).
+# Deferred (Not held, not fixed)
+- `engine/main_loop.rs` `fn_802e9d3c` / `fn_802e9820`: the original enters the handler through
+  the wrapper `0x802E98A0`, which sets `r3 = 0x804256D0` before `lwz r12,0xC(r3)`/`bcctr`; the
+  bodies call the slot pointer with `call0`. Equivalent while the handler ignores `r3`; needs a
+  read of the handler to settle.
+- `engine/dsys.rs` `fn_800e69c0`: `0x800E6A78 addi r3,r30,2` returns `length+2` and the
+  wrappers (`0x800E6DAC`, ...) tail-forward it, while the Rust returns `()`.
+- `world_map/dokan_route.rs` `fn_807630c0`: the case-3 ramp is
+  `(1.0 - (fade-next)/fade) * amplitude` in **single** precision - `0x807631F4
+  lfs f1,-0x119C(r4)` with `r4 = 0x807D0000` is `0x807CEE64 = 3F800000`, and
+  `0x80763228 fdivs` is single. The body used `0.0` (`0x807CEE5C`) and an `f64` division.
+- `world_map/course.rs` `fn_807616e0`: the "huge" span is `fsubs` of the `2^52+2^31`
+  double built at `0x807617A4..0x807617C8` and `lfd 0x807CEDD8` =
+  `43300000_80000000`, i.e. exactly **0.0**, not `2^31`.
+- `world_map/bubble.rs` `fn_8075dc40`: `0x8075DCC8 lfs f1,0x4(r3)` with `r3 = 0x80814798`
+  is the 2.5 constant (`scale`), not `record+4`; `0x8075DCE0/0x8075DCE8` multiply
+  `[r8+0x54]` into f2 and `[r8+0x58]` into f3 (both arms cross the pair relative to the
+  body), and `0x8075DD44 lha r0,0x26(r3)` reloads the countdown from the halfword at
+  `0x808147BE` (`3`), not the word.
+- `world_map/bubble.rs` `fn_8075dd60`: `0x8075DDD4 lha r4,0x22(r4)` is `0x808147BA`
+  (`1200`), a sign-extended halfword; the rise step is not the word at `0x808147B8`.
+- `world_map/bubble.rs` `fn_8075e430`: `0x8075E4CC lha r4,0x28(r5)` is the halfword at
+  `0x808147C0` (`20`), not the word `0x00140000` (1310720.0).
+- `bosses/castle_boss_key.rs` `fn_8066cb40`: `0x8066CBF0 extsb r6,r0` sign-extends the
+  descriptor byte before `0x800E20A0`; the body passed the zero-extended byte (differs for
+  values >= 0x80 only).
+- `bosses/castle_lemmy_ball.rs` `fn_80670fa0` / `fn_80671060`: `0x80671008
+  lfs f0,-0x6EFC(r5)` with `r5 = 0x807D0000` is `0x807C9104` = 5500.0; `0x807D9104` is
+  inside the string blob ("loop"). Both bodies read the string address as a float.
+- `audio/ax.rs` `fn_801a1940` / `fn_801a1ba0` / `fn_801a1dd0`: the JAS mix-buffer block
+  stride is `0x180`, not `0x60` - `0x801A1A9C mulli r0,r0,384`,
+  `0x801A1AFC mulli r0,r0,384`, `0x801A1C04 mulli r0,r0,384`, `0x801A1F74/0x801A1F9C
+  mulli ...,384`, and `fn_801a1dd0` programmes blocks 1/2 at `+0x180`/`+0x300` and
+  zero-fills `0x480` bytes. A `0x60` stride aliases blocks 1/2 onto block 0.
+- `audio/seq.rs` `fn_80274ce0`: the `mask & 8` slot is a raw word - `0x80274D1C
+  lwz r0,0x1c(r4)` / `0x80274D20 neg` / `0x80274D24 stw r0,0x20(r8)` (no `stfs`) - and
+  `0x80274DB8..0x80274DCC` is a signed-integer max over the loaded words, so the body's
+  `f32` conversions changed the bits. Same body: the fields and the first argument of all
+  four callees come from **r4** (`context`), while `r6` of `FUN_80274320` is `r3+4`
+  (`0x80274DE4 addi r6,r28,4`), i.e. the two object parameters were used the other way
+  round (latent; no caller yet).
+- `resource/registry.rs` `fn_80163d40`: `0x80163D70 bc 12,2` jumps straight to the leaf
+  when `filter == 0`, and `0x80163D88 bc 4,2` descends **without** the leaf only when
+  `filter(node) != 1`; a filter result of 1 falls through into the leaf call
+  (`0x80163D8C`), which then descends only if it returns 0 (`0x80163DA8`). The body had the
+  leaf in the `else`, so every node the filter accepted was skipped entirely.
+- `runtime/os.rs` `fn_80258ce0`: `0x80258E44 addi r4,r1,48` is the `0x80254110` output word and
+  `0x80258EA4 addi r6,r1,48` passes that same slot as the 4th argument of `0x8025F390`
+  (`0x8025F390` forwards `r6` as the third argument of `0x801C8B50`); the body passed a null.
+- `runtime/os.rs` `fn_80253ed0`: `0x80253FD0 lis 0x4330` + `xoris 0x8000` against
+  `0x8042E718 = 43300000_80000000` (2^52 + 2^31) is the **signed** word conversion, so the
+  value is `(word as i32) as f32`, not `wave101_fixed_to_f32(word ^ 0x80000000)` (whose bias is
+  2^52 only, leaving a constant +2^31 and always failing the `== 1.0` arm).
+- `runtime/dvd.rs` `dvd_begin_transfer_801cf580`: `0x801CF674 addi r0,r3,1` /
+  `0x801CF67C cmpli 0xD` / `0x801CF680 bc 12,1` return `1` untouched for step codes above
+  `0xC`; the body's catch-all arm cleared `+0x0C` and ran `callback(0)` for those too.
+- `runtime/dvd.rs` `fn_801d39c0`: `0x801D3A2C addi r3,r27,32` initialises the block mutex at
+  `+0x20` (`fn_801d4460` locks `heap + 0x20`); the body used `block + 8`.
+- `runtime/dvd.rs` `dvd_low_claim_context`: `0x801D2F74 lbz r7,8(r8)` / `neg` / `or` /
+  `rlwinm 1,31,31` / `cmpli 1` / `bc 4,2` is the MWCC `!= 0` test on the whole busy byte, not
+  `& 0x80`. Every builder writes `1` there and the completions clear it with
+  `stb 0`/`stw 0`, so the `& 0x80` form made the "context busy" fatal arm dead code.
+- `engine/dsys.rs` `fn_800e7ba0`: the four metric loads are `r2-0x6350`, `r2-0x634C`,
+  `r2-0x6348`, `r2-0x6344` (`0x800E7BDC/0x800E7BE0/0x800E7C24/0x800E7C28`), i.e.
+  `0x8042CD30..0x8042CD3C` = 224/384/168/448; the constants were `R2_BASE - 0x633x`, so
+  the body read 0.0/-1.0/0.0/1.0 from `0x8042CD50..5C`.
+- `enemies/gura_rock.rs` `fn_80a6cf40`: `0x80A6CFB4 cmpi roll,-0x2A00` + `0x80A6CFB8
+  bc 12,1` leaves the clamp/Fall arm only when `roll > -0x2A00`, so the arm is
+  `roll <= -0x2A00` (the body's `<` dropped the equality case and stayed in Wait).
 ### Fourth batch (same day): stage/worldmap/block_taru
 
 - `game/stage.rs` `fn_800bef00`: `lower_y` is `-pitch` - `0x800BF0A8 fadds f1,f5,f0`

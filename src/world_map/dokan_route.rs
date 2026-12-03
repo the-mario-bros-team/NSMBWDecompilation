@@ -551,9 +551,8 @@ pub unsafe fn fn_80762970(actor: usize) {
 /// medium - the five-way dispatch, the `(hi - lo)` counter seed, the
 /// `counter - 1 <= fade` gate and the int-to-double magic pair at
 /// `0x807CEE68` were all re-read from the words. The case-`3` ramp is
-/// `(0.0 - ratio) * amplitude`: Ghidra prints `DAT_807cee64` (`1.0`), but the
-/// raw word `0xC024EE5C` loads `0x807CEE5C`, which is the `0.0f` that case `4`
-/// reuses, so Ghidra's symbol is off by one constant in the pool.
+/// `(1.0 - ratio) * amplitude`: `0x807631F4 lfs f1,-0x119C(r4)` with
+/// `r4 = 0x807D0000` loads `0x807CEE64`, which is `1.0` (`3F800000`).
 pub unsafe fn fn_807630c0(this: usize) {
     let index = (platform::read_u32(this + 4) & 0xFF) as usize;
     let record = crate::platform::rel(0x8081_5494) + index * 0x18;
@@ -595,12 +594,14 @@ pub unsafe fn fn_807630c0(this: usize) {
                 platform::write_u32(this + 0x258, next as u32);
                 let fade = platform::read_u16(record + 0x18) as i16 as i32;
                 if next <= fade {
-                    let ratio = (fade - next) as f64 / fade as f64;
-                    let zero = platform::read_f32(crate::platform::rel(0x807C_EE5C)); // 0.0
+                    // observed 0x807631F4: `lfs f1,-0x119C(r4)` with r4 = 0x807D0000
+                    // is 0x807CEE64 = 1.0, and 0x80763228 `fdivs` is single precision.
+                    let ratio = (fade - next) as f32 / fade as f32;
+                    let one = platform::read_f32(crate::platform::rel(0x807C_EE64)); // 1.0
                     let amplitude = platform::read_f32(record + 0x10);
                     call_f32_u32(
                         0x8016_80E0,
-                        (zero - ratio as f32) * amplitude,
+                        (one - ratio) * amplitude,
                         (this + 0x1EC) as u32,
                     );
                 }

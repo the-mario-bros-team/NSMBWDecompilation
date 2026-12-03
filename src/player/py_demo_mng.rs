@@ -1780,8 +1780,10 @@ pub unsafe fn fn_8005c410(this: usize) {
                 platform::write_u32(notice + 0x64, u32::from(platform::read_u8(this + 0x41)));
 
                 let mode = platform::read_u32(W98_BONUS_MODE_80315B98);
-                // observed: `(-x | x) >> 31` is just the sign bit of `+0x14`.
-                platform::write_u32(W98_SIGN_8042A1FC, platform::read_u32(this + 0x14) >> 31);
+                // observed 0x8005C53C..0x8005C54C: `neg r3,r5` / `or r3,r3,r5` /
+                // `rlwinm r0,r3,1,31,31` - the MWCC `!= 0` idiom, not a sign test.
+                let second = platform::read_u32(this + 0x14);
+                platform::write_u32(W98_SIGN_8042A1FC, (second.wrapping_neg() | second) >> 31);
 
                 let high = platform::read_u32(W98_BONUS_HIGH_80315B9C);
                 let low = u32::from(platform::read_u8(W98_BONUS_LOW_80315B9D));

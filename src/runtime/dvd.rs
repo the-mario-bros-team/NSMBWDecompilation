@@ -1690,7 +1690,9 @@ unsafe fn dvd_low_context_error(index: u32) -> ! {
 /// high - stores, magic and index wrap are transcribed exactly.
 unsafe fn dvd_low_claim_context(index: u32, callback: u32, report_index: bool) {
     let record = DVD_LOW_CONTEXT + index as usize * DVD_LOW_CONTEXT_STRIDE;
-    if (platform::read_u8(record + 8) & 0x80) != 0 {
+    // observed 0x801D2F74: `lbz r7,8(r8)` / `neg` / `or` / `rlwinm 1,31,31` /
+    // `cmpli 1` / `bc 4,2` - the MWCC `!= 0` test on the whole byte.
+    if platform::read_u8(record + 8) != 0 {
         if report_index {
             dvd_low_context_error(index);
         } else {
@@ -8180,13 +8182,17 @@ pub unsafe fn dvd_begin_transfer_801cf580(file_info: usize, callback: u32) -> u3
             }
             restore_interrupts(token);
         }
-        _ => {
+        // observed 0x801CF674..0x801CF680: index `step+1` is compared with 0xD and
+        // `bc 12,1` returns with `result = 1`; anything above step 0xC never
+        // touches the descriptor, the callback or the interrupt lock.
+        0xFFFF_FFFF | 3..=0x0C => {
             platform::write_u32(file_info + 0x0C, 0);
             if callback != 0 {
                 platform::call2(callback as usize, 0, file_info as u32);
             }
             restore_interrupts(token);
         }
+        _ => {}
     }
     result
 }
@@ -8942,7 +8948,9 @@ pub unsafe fn fn_801d39c0(block: usize, tag2: u32, p3: u32, p4: u32, p5: u32) {
         platform::call1(HEAP_MUTEX_INIT, HEAP_MUTEX as u32);
         platform::write_u32(SDA_HEAP_INITED, 1);
     }
-    platform::call1(HEAP_MUTEX_INIT, (block + 8) as u32);
+    // observed 0x801D3A2C: `addi r3,r27,32` before `bl 0x801B2E20` (the heap
+    // descriptor's mutex is at `+0x20`, as `fn_801d4460` locks it).
+    platform::call1(HEAP_MUTEX_INIT, (block + 0x20) as u32);
     platform::call1(HEAP_MUTEX_LOCK, HEAP_MUTEX as u32);
 
     let found = platform::in_frame(0x801D_3880, || fn_801d3880(HEAP_ROOT, block as u32));
@@ -10960,8 +10968,13 @@ pub unsafe fn fn_801d5740() {
         let token = disable_interrupts();
         platform::call2(DSP_IRQ_INSTALL, 7, DSP_IRQ_HANDLER);
         platform::call1(DSP_IRQ_SET_LEVEL, 0x100_0000);
+        // observed 0x801D57A4/0x801D57B8/0x801D57BC: `li r3,-169` (0xFF57) + `and`
+        // + `ori 0x800`; 0x801D57C8..0x801D57D0 then re-reads the half-word and
+        // writes `& 0xFF53` (`li r5,-173`).
         let ctrl = platform::read_u16(DSP_MAILBOX_CTRL);
-        platform::write_u16(DSP_MAILBOX_CTRL, (ctrl & 0xFF53) | 0x0800);
+        platform::write_u16(DSP_MAILBOX_CTRL, (ctrl & 0xFF57) | 0x0800);
+        let ctrl = platform::read_u16(DSP_MAILBOX_CTRL);
+        platform::write_u16(DSP_MAILBOX_CTRL, ctrl & 0xFF53);
         platform::write_u32(SDA_DSP_STATE_WORD, 0);
         platform::write_u32(SDA_DSP_CURRENT, 0);
         platform::write_u32(SDA_DSP_TAIL, 0);
@@ -11689,12 +11702,17 @@ pub unsafe fn fn_801d62e0(dst: u32, src: u32, len: u32) -> u32 {
     if (len & 0x1F) != 0 {
         return 0xFFFF_FC07;
     }
-    let mut vec = crate::platform::GuestLocal::new( [0u32; 5]);
-    vec[0] = dst;
-    vec[1] = src;
+    // observed 0x801D6324/0x801D6334: the `{dst, src}` pair is built at `r1+0x20`
+    // and 0x801D6348 stores `addi r9,r1,0x20` as entry 0, so the array is
+    // `{&header, 8, len, 0xD8}`.
+    let mut header = crate::platform::GuestLocal::new( [0u32; 2]);
+    header[0] = dst;
+    header[1] = src;
+    let mut vec = crate::platform::GuestLocal::new( [0u32; 4]);
+    vec[0] = header.as_ptr() as u32;
+    vec[1] = 8;
     vec[2] = len;
-    vec[3] = 8;
-    vec[4] = 0xD8;
+    vec[3] = 0xD8;
     let result = platform::call5(IOS_IOCTLV_CALL_B, platform::read_u32(SDA_DVD_PROBE_FD), 8, 2, 0, vec.as_ptr() as u32);
     platform::write_i32(SDA_DVD_PROBE_FD, -1);
     result
@@ -23547,7 +23565,9 @@ pub unsafe fn fn_801c6ff0(
     let aniso_clz = (aniso.wrapping_sub(1)).leading_zeros();
     let zero_clz = zero_flag.leading_zeros();
     let old = platform::read_u32(obj);
-    let bias_field = ((sda_f32(-0x4E6C) as f64 * clamped_bias as f64) as i32 as u32) & 0xFF;
+    // observed 0x801C701C/0x801C702C/0x801C7040: `lfs f4` + `fmuls f3,f4,f3` then
+    // `fctiwz`, i.e. the product is rounded to single before truncation.
+    let bias_field = ((sda_f32(-0x4E6C) * clamped_bias) as i32 as u32) & 0xFF;
     let bias_bits = bias_field << 9;
     let aniso_bits = (aniso_clz >> 1) & 0x10;
     platform::write_u32(obj, aniso_bits | bias_bits | (old & 0xFFFE_01EF));
@@ -28388,8 +28408,11 @@ pub unsafe fn fn_801d68c0(state: usize, input: usize, length: u32) -> i32 {
                 break;
             }
         }
-        remaining = remaining.wrapping_sub(taken);
-        cursor += taken as usize;
+        // observed 0x801D69D4/0x801D69D8 and 0x801D6C84/0x801D6C88: the merge
+        // recomputes both from the entry values (`subf r5,r12,r5`,
+        // `add r4,r4,r12`); the loop's own copies are discarded.
+        remaining = length.wrapping_sub(taken);
+        cursor = input + taken as usize;
         if remaining == 0 {
             if platform::read_u8(state + 0x0F) != 0 {
                 return -1;
@@ -28544,8 +28567,11 @@ pub unsafe fn fn_801d6b60(state: usize, input: usize, length: u32) -> i32 {
                 break;
             }
         }
-        remaining = remaining.wrapping_sub(taken);
-        cursor += taken as usize;
+        // observed 0x801D69D4/0x801D69D8 and 0x801D6C84/0x801D6C88: the merge
+        // recomputes both from the entry values (`subf r5,r12,r5`,
+        // `add r4,r4,r12`); the loop's own copies are discarded.
+        remaining = length.wrapping_sub(taken);
+        cursor = input + taken as usize;
         if remaining == 0 {
             if platform::read_u8(state + 0x13) == 0 {
                 return platform::read_u32(state + 0x04) as i32;

@@ -1833,7 +1833,7 @@ pub unsafe fn fn_801a1940() -> i32 {
     platform::call3(
         FN_801A0E90,
         JAS_MIX_CONFIG as u32,
-        (JAS_MIX_BUFFER as u32).wrapping_add(dma_index.wrapping_mul(0x60)),
+        (JAS_MIX_BUFFER as u32).wrapping_add(dma_index.wrapping_mul(0x180)),
         routes.as_ptr() as u32,
     );
     let advanced = dma_index.wrapping_add(1);
@@ -1845,7 +1845,7 @@ pub unsafe fn fn_801a1940() -> i32 {
         let index = advanced & 1;
         write_u32(SDA_JAS_DMA_INDEX, index);
         platform::in_frame(0x8019_F100, || fn_8019f100(
-            (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x60)),
+            (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
             0x180,
         ));
     }
@@ -1913,7 +1913,7 @@ pub unsafe fn fn_801a1ba0() {
         if read_u32(SDA_JAS_MODE) == 1 {
             let index = read_u32(SDA_JAS_DMA_INDEX_B);
             platform::in_frame(0x8019_F100, || fn_8019f100(
-                (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x60)),
+                (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
                 0x180,
             ));
             let next = index.wrapping_add(1) % 3;
@@ -2062,14 +2062,14 @@ pub unsafe fn fn_801a1dd0(mode: u32) {
     if mode == 1 {
         let index = read_u32(SDA_JAS_DMA_INDEX_B);
         platform::in_frame(0x8019_F100, || fn_8019f100(
-            (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x60)),
+            (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
             0x180,
         ));
         write_u32(SDA_JAS_DMA_INDEX_B, index.wrapping_add(1));
     } else {
         let index = read_u32(SDA_JAS_DMA_INDEX);
         platform::in_frame(0x8019_F100, || fn_8019f100(
-            (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x60)),
+            (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
             0x180,
         ));
     }

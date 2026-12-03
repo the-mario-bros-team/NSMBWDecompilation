@@ -6533,8 +6533,9 @@ pub unsafe fn fn_80130da0(actor: usize, flag: u32) {
     platform::write_u32(actor + 0x14A4, 2);
     platform::write_u8(actor + 0x2060, 0);
     if platform::read_u32(actor + 0x2058) == 0 {
-        let owner = platform::read_u32(actor + 0x1464) as usize;
-        let child = vcall0(owner, 0x2C) as usize;
+        // observed 0x80130DD8: `lwzu r12,0x1464(r3)` - the object is embedded at
+        // `actor+0x1464` (r3 becomes the receiver, r12 its vtable word).
+        let child = vcall0(actor + 0x1464, 0x2C) as usize;
         if vcall1(child, 0x14, DATA_80375E2C as u32) == 0 {
             let limit = read_f32(R2_5920_0_1);
             if read_f32(actor + 0x10C) > limit || read_f32(actor + 0xEC) > limit {
@@ -21837,10 +21838,9 @@ pub unsafe fn fn_80137320(this: usize) {
     let mut angle = platform::call1(FUN_800D2270, (this + 0x14FC) as u32) as i16;
     if crate::game::layouts::DAcPy::at(this as usize).unk_1dec() < 2 {
         if crate::game::layouts::DActor::at(this as usize).facing() == 1 {
-            // observed: `neg r3,r0` / `extsb r30,r0` negates and narrows the
-            // resampled angle to `i8` before it lands in `+0x100`.
-            angle = (-(platform::call1(FUN_800D2270, (this + 0x14FC) as u32) as i32)) as i8
-                as i16;
+            // observed 0x801373E4/0x801373E8: `neg r0,r3` / `extsh r30,r0` (XO 922),
+            // so the resampled angle is negated and narrowed to 16 bits.
+            angle = (-(platform::call1(FUN_800D2270, (this + 0x14FC) as u32) as i32)) as i16;
         }
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
         let mut gain = read_f32(W90_R2_5754_NEG2_5);
@@ -21857,9 +21857,12 @@ pub unsafe fn fn_80137320(this: usize) {
         let tilt = call_f64_f64(FUN_80237BD0, phase) as f32;
         crate::game::layouts::DAcPy::at(this as usize).set_unk_2a70(gain * tilt);
     } else {
-        // observed: the stream stores `+0x1DEC` here (`sth r0,0x104(r31)`);
-        // the export's `-sVar8` is the dead `neg` that precedes it.
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((crate::game::layouts::DAcPy::at(this as usize).unk_1dec() as u16) as i16);
+        // observed 0x8013746C/0x80137470: `neg r0,r3` / `sth r0,0x104(r31)` - the z
+        // angle is the negated `0x800D2270` result (the same value as `angle`),
+        // not the `+0x1DEC` counter.
+        crate::game::layouts::DBaseActor::at(this as usize)
+            .angle()
+            .set_z(((angle as i32).wrapping_neg() as u16) as i16);
     }
     if fn_801363c0(this) != 0 {
         return;

@@ -824,8 +824,9 @@ pub unsafe fn fn_807616e0(this: usize, mirrored: u32) {
         return;
     }
 
-    // observed: the ladder is `(2^52 + 2^31) - 2^52`, i.e. exactly 2^31.
-    let huge = 2147483648.0f32;
+    // observed 0x807617A4..0x807617CC: the stored double is `2^52 + 2^31` and
+    // `lfd 0x807CEDD8` is `43300000_80000000`, so `fsubs` yields exactly 0.0.
+    let huge = 0.0f32;
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     if platform::read_u8(manager + 0x380) == 0 {
         if abi_call1!(0x800F_D980, this) != 0 {

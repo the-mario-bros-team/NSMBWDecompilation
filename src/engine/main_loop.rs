@@ -7203,7 +7203,13 @@ pub unsafe fn fn_802e9d3c() -> u32 {
         if rc == 0 && header[0] > 0x40 {
             let mut payload = crate::platform::GuestLocal::new( [0_u8; 2188]);
             let handler = platform::read_u32(HANDLER_SLOT_804256E0) as usize;
-            rc = platform::call2(handler, payload.as_mut_ptr() as u32, header[0]) as i32;
+            // observed 0x802E9DA8/0x802E9DB4: `addic. r4,r3,-64` then
+            // `bl 0x802E98B4` - the transport read gets the payload size.
+            rc = platform::call2(
+                handler,
+                payload.as_mut_ptr() as u32,
+                header[0].wrapping_sub(0x40),
+            ) as i32;
             if rc == 0 {
                 let _ = fn_802eacdc(
                     *buffer as usize,

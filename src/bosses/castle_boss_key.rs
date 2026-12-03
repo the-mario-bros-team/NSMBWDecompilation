@@ -451,7 +451,7 @@ pub unsafe fn fn_8066cb40(actor: usize) {
         platform::read_u32(0x8042_A050),
         actor as u32,
         5,
-        descriptor as u32,
+        descriptor as i8 as u32,
     );
 
     platform::write_u32(actor + 0x360, 1);

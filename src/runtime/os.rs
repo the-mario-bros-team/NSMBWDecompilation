@@ -26505,8 +26505,10 @@ pub unsafe fn fn_80258ce0(context: usize) {
             }, );
         }
         if *slot != 0 && read_u8(*slot as usize + 0x18) == 1 {
+            // observed 0x80258E44/0x80258EA4: `addi r4,r1,48` feeds 0x80254110
+            // and the same `r1+48` is `r6` of 0x8025F390.
+            let mut out = crate::platform::GuestLocal::<u32>::new( 0u32);
             if !have_keys {
-                let mut out = crate::platform::GuestLocal::<u32>::new( 0u32);
                 call2(0x8025_4110, (record.as_mut_ptr() as *mut u32) as u32, (out.as_mut_ptr() as *mut u32) as u32, );
                 let mut a = crate::platform::GuestLocal::<f32>::new( 0.0f32);
                 let mut b = crate::platform::GuestLocal::<f32>::new( 0.0f32);
@@ -26519,7 +26521,13 @@ pub unsafe fn fn_80258ce0(context: usize) {
                 key1 = (*a + read_f32(sda2(-0x4900)) * *b) as u16;
                 have_keys = true;
             }
-            call4(0x8025_f390, (slot.as_mut_ptr() as *mut u32) as u32, key0 as u32, key1 as u32, 0, );
+            call4(
+                0x8025_f390,
+                (slot.as_mut_ptr() as *mut u32) as u32,
+                key0 as u32,
+                key1 as u32,
+                (out.as_mut_ptr() as *mut u32) as u32,
+            );
         }
         let mut staged = crate::platform::GuestLocal::new( *slot);
         call2(0x8024_d220, (staged.as_mut_ptr() as *mut u32) as u32, index);
@@ -26727,7 +26735,9 @@ pub unsafe fn fn_80253ed0(holder: usize, out: usize, direction: usize) {
         call2(0x8023_84f0, matrix.as_mut_ptr() as u32, object as u32 + 0x30);
     }
     let mut vector = crate::platform::GuestLocal::new( [0.0f32; 7]);
-    vector[0] = wave101_fixed_to_f32(read_u32(object + 0xa8) ^ 0x8000_0000);
+    // observed 0x80253FD0..0x80253FF8: `lis 0x4330` + `xoris 0x8000` and the
+    // 0x8042E718 bias `43300000_80000000` (2^52 + 2^31), i.e. a signed word.
+    vector[0] = (read_u32(object + 0xa8) as i32) as f32;
     vector[1] = matrix[0];
     vector[3] = matrix[5];
     vector[5] = matrix[10];

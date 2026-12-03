@@ -558,25 +558,15 @@ pub unsafe fn fn_8075dc40(actor: usize) {
     position[0] = platform::read_f32(actor + 0xAC) - platform::read_f32(record + 0x14);
     position[1] = platform::read_f32(actor + 0xB0) - platform::read_f32(record + 0x18);
     position[2] = platform::read_f32(actor + 0xB4) - platform::read_f32(record + 0x1C);
-    let first = platform::read_f32(record + 4);
+    // observed 0x8075DCC8: `lfs f1,0x4(r3)` with r3 = 0x80814798 is the 2.5
+    // constant (`scale`); 0x8075DCE0/0x8075DCE8 then multiply [r8+0x54] into
+    // f2 and [r8+0x58] into f3.
+    let first = scale;
     let horizontal = platform::read_f32(record + 0x10) * scale;
     let vertical = platform::read_f32(record + 0x0C) * scale;
     let low_count = platform::read_u16(record) as i16 as u32;
     let high_count = platform::read_u16(record + 8) as i16 as u32;
     if platform::read_f32(actor + 0xB4) <= position[2] {
-        call_f32x3_u32x5(
-            0x800F_69F0,
-            first,
-            platform::read_f32(record + 0x10) * scale,
-            vertical,
-            actor as u32,
-            position.as_mut_ptr() as u32,
-            low_count,
-            high_count,
-            0x8037_7DE0,
-        );
-    } else {
-        // observed: the two offsets are swapped relative to the branch above.
         call_f32x3_u32x5(
             0x800F_69F0,
             first,
@@ -588,9 +578,26 @@ pub unsafe fn fn_8075dc40(actor: usize) {
             high_count,
             0x8037_7DE0,
         );
+    } else {
+        // observed 0x8075DD08..0x8075DD20: this arm multiplies [r8+0x58] into
+        // f2 and [r8+0x54] into f3, i.e. `horizontal` then `vertical`.
+        call_f32x3_u32x5(
+            0x800F_69F0,
+            first,
+            horizontal,
+            vertical,
+            actor as u32,
+            position.as_mut_ptr() as u32,
+            low_count,
+            high_count,
+            0x8037_7DE0,
+        );
     }
     platform::write_u32(actor + 0x3B0, 0);
-    platform::write_i32(actor + 0x39C, platform::read_i32(crate::platform::rel(0x8081_47BE)));
+    platform::write_i32(
+        actor + 0x39C,
+        platform::read_u16(crate::platform::rel(0x8081_47BE)) as i16 as i32,
+    );
 }
 
 /// Per-frame update of the bubble actor: attach, respawn and rise.
@@ -653,7 +660,8 @@ pub unsafe fn fn_8075dd60(actor: usize) {
             );
         }
     } else {
-        let grown = platform::read_i32(actor + 0x3B0) + platform::read_i32(crate::platform::rel(0x8081_47BA));
+        let grown = platform::read_i32(actor + 0x3B0)
+            + platform::read_u16(crate::platform::rel(0x8081_47BA)) as i16 as i32;
         platform::write_i32(actor + 0x3B0, if grown < 0x8000 { grown } else { 0x8000 });
         if rise < platform::read_f32(actor + 0xBC) && platform::read_f32(actor + 0xB0) <= rise {
             abi_call5!(
@@ -675,7 +683,10 @@ pub unsafe fn fn_8075dd60(actor: usize) {
     }
     if platform::read_i32(actor + 0x39C) < 1 {
         crate::platform::in_frame(crate::platform::rel(0x8075_E430u32), || fn_8075e430(actor));
-        platform::write_i32(actor + 0x39C, platform::read_i32(crate::platform::rel(0x8081_47BE)));
+        platform::write_i32(
+        actor + 0x39C,
+        platform::read_u16(crate::platform::rel(0x8081_47BE)) as i16 as i32,
+    );
     } else {
         platform::write_i32(actor + 0x39C, platform::read_i32(actor + 0x39C) - 1);
     }
@@ -938,7 +949,10 @@ pub unsafe fn fn_8075e430(actor: usize) {
     );
     // observed: the second conversion uses the signed magic sequence, so the
     // stored lifetime is `(i32)0x808147C0 as f32`.
-    platform::write_f32(slot + 0x0C, platform::read_i32(crate::platform::rel(0x8081_47C0)) as f32);
+    platform::write_f32(
+        slot + 0x0C,
+        platform::read_u16(crate::platform::rel(0x8081_47C0)) as i16 as f32,
+    );
     let next = platform::read_i32(actor + 0x890) + 1;
     // observed: the C computes the signed remainder of `next / 10`; the index is
     // always non-negative here, so the plain remainder is equivalent.

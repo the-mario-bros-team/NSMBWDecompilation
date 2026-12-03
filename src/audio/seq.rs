@@ -14498,10 +14498,12 @@ pub unsafe fn fn_80274ce0(
         platform::write_f32(out, platform::read_f32(SDA2_ELEM_LEVEL));
     }
     if mask & 8 != 0 {
-        let counter = platform::read_i32(this + 0x1c);
-        platform::write_f32(out + 0x20, (-counter) as f32);
+// observed 0x80274D1C..0x80274D24: `lwz r0,0x1c(r4)` / `neg` / `stw`,
+// a raw word store, not a float.
+let counter = platform::read_i32(context as usize + 0x1c);
+platform::write_u32(out + 0x20, counter.wrapping_neg() as u32);
     }
-    if platform::read_u32(this + 0x0c) > 1 {
+if platform::read_u32(context as usize + 0x0c) > 1 {
         mask &= 0xffff_ffe9;
     }
 
@@ -14511,7 +14513,9 @@ pub unsafe fn fn_80274ce0(
     let mut mid_b = crate::platform::GuestLocal::<f32>::new( 0f32);
     let mut single = crate::platform::GuestLocal::<f32>::new( 0f32);
 
-    let head = this + 0x10;
+// observed 0x80274D40/0x80274D44: the walk starts at `r4+0x10`, i.e. the
+// second argument (`context`), while `r3+4` is the `FUN_80274320` operand.
+let head = context as usize + 0x10;
     let mut link = platform::read_u32(head) as usize;
     while link != head {
         let node = link - 0x64;
@@ -14519,7 +14523,7 @@ pub unsafe fn fn_80274ce0(
         if mask & 9 != 0 {
             platform::call5(
                 FUN_802741E0,
-                this as u32,
+context,
                 node as u32,
                 param_3,
                 values.as_mut_ptr() as u32,
@@ -14533,20 +14537,22 @@ pub unsafe fn fn_80274ce0(
                 }
             }
             if mask & 8 != 0 {
-                let value = *max_value as i32;
-                let current = platform::read_f32(out + 0x20) as i32;
+// observed 0x80274DB8..0x80274DCC: `lwz r3,0x18(r1)` / `lwz r0,0x20(r31)` /
+// signed `cmp` / `stw` - both sides are raw words, so this is an integer max.
+let value = platform::read_u32(max_value.as_mut_ptr() as usize) as i32;
+let current = platform::read_i32(out + 0x20);
                 let result = if current > value { current } else { value };
-                platform::write_f32(out + 0x20, result as f32);
+platform::write_u32(out + 0x20, result as u32);
             }
         }
 
         if mask & 6 != 0 {
             platform::call6(
                 FUN_80274320,
-                this as u32,
+context,
                 node as u32,
                 param_3,
-                context.wrapping_add(4),
+(this + 4) as u32,
                 ((mid_a.as_mut_ptr() as *mut f32)) as u32,
                 ((mid_b.as_mut_ptr() as *mut f32)) as u32,
             );
@@ -14561,7 +14567,7 @@ pub unsafe fn fn_80274ce0(
         if mask & 0x10 != 0 {
             platform::call4(
                 FUN_80274480,
-                this as u32,
+context,
                 node as u32,
                 param_3,
                 ((single.as_mut_ptr() as *mut f32)) as u32,
@@ -14572,12 +14578,12 @@ pub unsafe fn fn_80274ce0(
         if mask & 0x20 != 0 {
             platform::call4(
                 FUN_80274630,
-                this as u32,
+context,
                 node as u32,
                 param_3,
                 ((single.as_mut_ptr() as *mut f32)) as u32,
             );
-            platform::write_f32(out + 0x1c, platform::read_f32(this + 0x28));
+platform::write_f32(out + 0x1c, platform::read_f32(context as usize + 0x28));
             let value = *single;
             let current = platform::read_f32(out + 0x18);
             let result = if current < value { current } else { value };

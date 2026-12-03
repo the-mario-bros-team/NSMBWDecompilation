@@ -12587,12 +12587,11 @@ pub unsafe fn fn_80162220(context: u32) {
 
 /// Walks a nested element list depth-first until a predicate accepts a node.
 ///
-/// Two callback words drive it. When `filter` is non-zero it is asked about the
-/// node itself and a result of `1` prunes that subtree - the leaf predicate is
-/// then not even called. Otherwise `leaf` is called with `(node, mode)` and a
-/// non-zero result ends the walk. In both remaining cases the node's circular
-/// child list at `+0x14` is visited; each link's `+0x04` word minus `4` is the
-/// child payload.
+/// Two callback words drive it. When `filter` is zero - or when it accepts the
+/// node (`filter(node) == 1`) - `leaf` is called with `(node, mode)` and a
+/// non-zero result ends the walk; a rejected node (`filter(node) != 1`) descends
+/// without calling `leaf`. The node's circular child list at `+0x14` is then
+/// visited; each link's `+0x04` word minus `4` is the child payload.
 ///
 /// # Original
 /// - Ghidra: `FUN_80163d40` at `0x80163d40` (208 bytes)
@@ -12632,10 +12631,11 @@ pub unsafe fn fn_80163d40(
 ) -> u32 {
     let mut result = 0u32;
     let mut descend = false;
-    if filter != 0 {
-        if platform::call1(filter, node as u32) != 1 {
-            descend = true;
-        }
+    // observed 0x80163D70/0x80163D88: `filter == 0` jumps straight to the leaf,
+    // and `filter(node) != 1` (`bc 4,2`) descends without a leaf call; a filter
+    // result of 1 falls through into the leaf like the zero case.
+    if filter != 0 && platform::call1(filter, node as u32) != 1 {
+        descend = true;
     } else {
         result = platform::call2(leaf, node as u32, mode);
         if result == 0 {

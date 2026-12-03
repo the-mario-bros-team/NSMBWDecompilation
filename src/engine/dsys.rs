@@ -4530,16 +4530,16 @@ const F_THRESHOLD_62E4: usize = R2_BASE - 0x62E4; // 0x8042CD9C
 const F_SIGNED_BIAS_62F8: usize = R2_BASE - 0x62F8; // 0x8042CD88
 
 /// `r2 - 0x6330` = `0x8042CD30`: first metric of the default display mode.
-const F_METRIC_A_6330: usize = R2_BASE - 0x6330; // 0x8042CD30
+const F_METRIC_A_6330: usize = R2_BASE - 0x6350; // 0x8042CD30
 
 /// `r2 - 0x6334` = `0x8042CD34`: second metric of the default display mode.
-const F_METRIC_B_6334: usize = R2_BASE - 0x6334; // 0x8042CD34
+const F_METRIC_B_6334: usize = R2_BASE - 0x634C; // 0x8042CD34
 
 /// `r2 - 0x6338` = `0x8042CD38`: first metric of the alternate display mode.
-const F_METRIC_C_6338: usize = R2_BASE - 0x6338; // 0x8042CD38
+const F_METRIC_C_6338: usize = R2_BASE - 0x6348; // 0x8042CD38
 
 /// `r2 - 0x633C` = `0x8042CD3C`: second metric of the alternate display mode.
-const F_METRIC_D_633C: usize = R2_BASE - 0x633C; // 0x8042CD3C
+const F_METRIC_D_633C: usize = R2_BASE - 0x6344; // 0x8042CD3C
 
 /// `r2 - 0x6340` = `0x8042CD40`: metric scale, stored raw at `+0x90110`.
 const F_METRIC_SCALE_6340: usize = R2_BASE - 0x6340; // 0x8042CD40

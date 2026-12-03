@@ -1398,7 +1398,7 @@ pub unsafe fn fn_80670fa0(this: usize) {
         + platform::read_f32(this + 0xE0) * (current / total);
     // observed: the third word is the float at 0x807D9104 (Ghidra labels it
     // DAT_807c9104); it is stored, not read as a pointer.
-    point[2] = platform::read_f32(crate::platform::rel(0x807D_9104));
+    point[2] = platform::read_f32(crate::platform::rel(0x807C_9104));
 
     // unknown: slot 0xA0 of the effect vtable at `this+0x9E0` takes
     // (receiver, name, 0, &point3, 0, 0).
@@ -1448,7 +1448,7 @@ pub unsafe fn fn_80671060(this: usize) {
     point[0] = platform::read_f32(this + 0xAC);
     point[1] = platform::read_f32(this + 0xB0)
         + platform::read_f32(this + 0xE0) * (current / total);
-    point[2] = platform::read_f32(crate::platform::rel(0x807D_9104));
+    point[2] = platform::read_f32(crate::platform::rel(0x807C_9104));
 
     // unknown: slot 0xB0 of the effect vtable at `this+0x9E0` takes
     // (receiver, &point3, 0, 0).
