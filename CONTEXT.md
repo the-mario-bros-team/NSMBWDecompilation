@@ -33,6 +33,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
+- Claude on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/dsys.rs`, `src/audio/ax.rs`, `src/game/player.rs`): rerun their scenes and fix what still differs.
 
 
 ## Current state (keep this true)
