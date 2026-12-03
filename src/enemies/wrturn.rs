@@ -139,7 +139,8 @@ pub unsafe fn fn_80b27ce0(this: usize, variation: i32) {
     let cols = platform::read_u32(crate::platform::rel(W137_TABLE_80B32C50) + variant * 4) as i32;
     // observed: `rlwinm r22,r4,1,0,30` scales the variation into a byte offset.
     let tile_offset = (((variation as u32) << 1) & 0x7FFF_FFFE) as usize;
-    let tile = platform::read_u32(crate::platform::rel(W137_TABLE_80B32C58) + tile_offset);
+    // observed 0x80B27D58: `lhzx r7,r23,r22` - a zero-extended halfword tile id.
+    let tile = platform::read_u16(crate::platform::rel(W137_TABLE_80B32C58) + tile_offset) as u32;
     let scene = platform::read_u32(W137_PTR_80429DD0);
 
     let mut row = 0;
@@ -830,7 +831,7 @@ pub unsafe fn fn_80b27290() -> usize {
 /// medium - identical to [`fn_80b22b40`].
 pub unsafe fn fn_80b28ac0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Fourth argument-swapping `0x802DCBFC` forwarder.
@@ -853,7 +854,7 @@ pub unsafe fn fn_80b28ac0(first: u32, second: u32) {
 /// medium - identical to [`fn_80b22b40`].
 pub unsafe fn fn_80b28af0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Record-dispose forwarder used by the `0x80B28xxx` descriptor skeletons.

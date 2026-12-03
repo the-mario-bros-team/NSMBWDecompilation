@@ -17341,13 +17341,17 @@ pub unsafe fn fn_802dcbfc_target(this: usize, pmf: Descriptor) -> (usize, usize)
     let this_delta = platform::read_u32(pmf) as usize;
     let vtable_index = platform::read_i32(pmf + 4);
     let mut target = platform::read_u32(pmf + 8);
-    let adjusted = this.wrapping_add(this_delta);
+    // The original is a 32-bit `add r3,r3,r12`: a negative `this` adjustment
+    // (0xFFFFFFxx) must wrap, not widen into a 64-bit host address.
+    let adjusted = (this as u32).wrapping_add(this_delta as u32) as usize;
 
     if vtable_index >= 0 {
         // observed: `lwzx r12,r3,r12` -- the vtable word is addressed relative to
         // the *adjusted* object pointer, then `lwzx r12,r12,r11` picks the slot.
-        let table = platform::read_u32(adjusted.wrapping_add(target as usize)) as usize;
-        target = platform::read_u32(table.wrapping_add(vtable_index as usize));
+        let table = platform::read_u32((adjusted as u32).wrapping_add(target) as usize) as usize;
+        target = platform::read_u32(
+            (table as u32).wrapping_add(vtable_index as u32) as usize,
+        );
     }
 
     (target as usize, adjusted)

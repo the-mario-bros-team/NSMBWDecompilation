@@ -33,8 +33,10 @@ use crate::game::worldmap::*;
 /// the same actor that the first call receives.
 pub unsafe fn fn_80125cc0(object: usize) -> u32 {
     if call0_u32(FUN_800CD250) != 0 {
-        let _ = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
-        if platform::call1(FUN_80057CD0, object as u32) != 0 {
+        // observed 0x80125CE4/0x80125CE8: the query runs on the player that
+        // `0x80125F10` returns (0x80057CD0 is an actor-state query).
+        let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
+        if platform::call1(FUN_80057CD0, player) != 0 {
             return 1;
         }
     }

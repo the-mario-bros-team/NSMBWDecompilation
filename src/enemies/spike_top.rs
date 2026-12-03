@@ -119,7 +119,7 @@ pub unsafe fn fn_80b11cf0(this: usize) {
             platform::in_frame(crate::platform::rel(0x80B1_0940u32), || fn_80b10940(this));
         } else {
             let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-            platform::in_frame(crate::platform::rel(0x80B1_10F0u32), || fn_80b110f0(this, point.as_mut_ptr() as usize));
+            platform::in_frame(crate::platform::rel(0x80B1_10F0u32), || fn_80b110f0(point.as_mut_ptr() as usize, this));
             platform::in_frame(crate::platform::rel(0x80B1_1300u32), || fn_80b11300(this, point.as_ptr() as usize));
             let lane = crate::game::layouts::DaEnTogeMet::at(this as usize).unk_5ca() as usize;
             // observed: `lwzx` from the word table at `0x80B32070` (also
@@ -557,7 +557,7 @@ pub unsafe fn fn_80b12e60(name_object: usize, other: usize) -> bool {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80b12f20(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second copy of the deleting-destructor forwarder [`fn_80b12f20`].
@@ -583,7 +583,7 @@ pub unsafe fn fn_80b12f20(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80b12f50(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 /// Registers the two-slot `+0x544` holder step.
@@ -1186,12 +1186,15 @@ pub unsafe fn fn_80b11020(this: usize) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `_savegpr_25` prologue call (`0x802DCD6C`) and the
 ///   `_restgpr_25` epilogue call (`0x802DCDB8`). The image reads the pair from
-///   the incoming `r3`/`r4` (`mr r26,r3`, `mr r27,r4`), which are already the
-///   `this` and `out` parameters.
+///   the incoming `r3`/`r4` (`mr r26,r3`, `mr r27,r4`): **`r3` is the output
+///   buffer and `r4` the actor** (every field is read from `r27`, and the two
+///   results are stored through `r26`). The caller `0x80B11CF0` passes
+///   `addi r3,r1,16` and `mr r4,r30` at `0x80B11DFC`/`0x80B11E00` (call at
+///   `0x80B11E04`).
 ///
 /// # Arguments
-/// * `this` - the trail actor; `r3` at the entry.
-/// * `out` - two-float output; `r4` at the entry.
+/// * `out` - two-float output; `r3` at the entry.
+/// * `this` - the trail actor; `r4` at the entry.
 ///
 /// # Returns
 /// Nothing.
@@ -1205,7 +1208,7 @@ pub unsafe fn fn_80b11020(this: usize) {
 ///
 /// # Confidence
 /// medium - the probe sequence and every table index are literal.
-pub unsafe fn fn_80b110f0(this: usize, out: usize) {
+pub unsafe fn fn_80b110f0(out: usize, this: usize) {
     if platform::read_u8(crate::platform::rel(W96_FLAG_80B78D18)) == 0 {
         write_f32(crate::platform::rel(W96_TBL_80B78D20), 0.0);
         write_f32(crate::platform::rel(W96_TBL_80B78D20) + 0x04, -8.0);

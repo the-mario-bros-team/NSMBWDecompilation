@@ -322,7 +322,7 @@ pub unsafe fn fn_80a7db70(state: usize, mode: u32) -> usize {
 /// high - identical flow to [`fn_80a7d2d0`].
 pub unsafe fn fn_80a7dc90(state: u32, object: u32) {
     // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
-    interface_call(state as usize, object, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
 /// Fourth state-destructor forwarder of the block.
@@ -346,5 +346,5 @@ pub unsafe fn fn_80a7dc90(state: u32, object: u32) {
 /// high - identical flow to [`fn_80a7d2d0`].
 pub unsafe fn fn_80a7dcc0(state: u32, object: u32) {
     // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
-    interface_call(state as usize, object, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

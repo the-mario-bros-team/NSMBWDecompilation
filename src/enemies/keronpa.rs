@@ -1836,7 +1836,7 @@ pub unsafe fn fn_80aa6180(object: usize, name: usize) -> bool {
 /// outside the printed body.
 pub unsafe fn fn_80aa6240(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second `0x802DCBFC` state-destructor forwarder (`daEnKeronpa_c` copy).
@@ -1860,7 +1860,7 @@ pub unsafe fn fn_80aa6240(param_1: u32, param_2: u32) {
 /// medium - identical to [`fn_80aa6240`]; the call is literal.
 pub unsafe fn fn_80aa6270(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 /// Maps a four-entry slot table to the class object behind the selected slot.

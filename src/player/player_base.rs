@@ -13467,7 +13467,7 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
 /// from `first` and forwards `second` as the receiver.
 pub unsafe fn fn_80059260(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Second copy of the `0x802DCBFC` forwarder at `0x80059260`.
@@ -13494,7 +13494,7 @@ pub unsafe fn fn_80059260(first: u32, second: u32) {
 /// from `first` and forwards `second` as the receiver.
 pub unsafe fn fn_80059290(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc`, `bl 0x802DCBFC`.
-    interface_call(first as usize, second, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 // ---------------------------------------------------------------------------

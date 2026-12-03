@@ -743,7 +743,7 @@ pub unsafe fn fn_80abad60(object: usize, free: i32) -> usize {
 /// medium - the visible call and the `+0x18` adjust are literal; the hidden
 /// register is not passed by this translation.
 pub unsafe fn fn_80abb1b0(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 135c.6 `0x80ABB1E0` deleting-destructor forwarder -----------------------
@@ -773,5 +773,5 @@ pub unsafe fn fn_80abb1b0(param_1: u32, param_2: u32) {
 /// medium - the visible call and the `+0x0C` adjust are literal; the hidden
 /// register is not passed by this translation.
 pub unsafe fn fn_80abb1e0(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0xc);
 }

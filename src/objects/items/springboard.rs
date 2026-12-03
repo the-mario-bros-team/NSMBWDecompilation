@@ -1298,7 +1298,10 @@ pub unsafe fn fn_80a969c0(actor: usize, row: i32, extent: usize) -> u32 {
         let flags = platform::read_u32(W152_PTR_80429F7C) as usize;
         let cell = platform::read_u8(flags + state as usize * 0x16 + row as usize + 0xAFE);
         if cell != 0 {
-            platform::write_u32(actor + 0x128, cell.wrapping_sub(1) as u32);
+            // observed 0x80A96A7C: `li r0,-1` then `stw r0,0x128(r3)` — the
+            // stored word is -1, not the cell index minus one (the sibling arm
+            // below already writes `0xFFFF_FFFF`).
+            platform::write_u32(actor + 0x128, 0xFFFF_FFFF);
         }
     }
 
@@ -1709,7 +1712,7 @@ pub unsafe fn fn_80a98130(object: usize, name: usize) -> bool {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a981f0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Tenth `0x802DCBFC` state trampoline, `+0x24` adjustor.
@@ -1735,5 +1738,5 @@ pub unsafe fn fn_80a981f0(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a98220(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

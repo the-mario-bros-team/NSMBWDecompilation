@@ -370,7 +370,7 @@ pub unsafe fn fn_80a2f740() -> u32 {
 /// `interface_call` models the hidden `r12` operand.
 pub unsafe fn fn_80a2f9d0(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x18` at 0x80A2F9E4.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 137e.3 `0x80A2FA00` `daEnBubble_c` destructor thunk, `+0x24` ----------
@@ -399,7 +399,7 @@ pub unsafe fn fn_80a2f9d0(param_1: u32, param_2: u32) {
 /// medium - the offset is literal and `interface_call` models the hidden `r12` operand.
 pub unsafe fn fn_80a2fa00(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x24` at 0x80A2FA14.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 
@@ -1424,7 +1424,9 @@ pub unsafe fn fn_80a2ec00(this: usize) {
         // observed: the `bc <= cand < b0` arm is the higher sound id.
         let _ = w151_effect_xy(read_f32(this + 0xAC), read_f32(this + 0xB0), stage as u32, 17);
     } else {
-        let _ = w151_effect_xy(read_f32(this + 0xAC), *candidate, stage as u32, 16);
+        // observed 0x80A2ED88: `lfs f2,0xb0(r30)` - the sound sits at the
+        // actor's own height in both arms, not at the candidate.
+        let _ = w151_effect_xy(read_f32(this + 0xAC), read_f32(this + 0xB0), stage as u32, 16);
         let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + 0xAC) as u32);
         call4(

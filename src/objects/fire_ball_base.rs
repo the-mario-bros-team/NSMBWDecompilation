@@ -389,8 +389,6 @@ pub unsafe fn fn_80040f70(this: usize) {
 /// role and the two manager globals are inferred, and the two dead stack words
 /// (`0x8042B740` and the `value` conversion) are omitted with that noted.
 pub unsafe fn fn_800410f0(value: f64, this: usize) {
-    // observed: `(float)param_1` goes to a stack word that is never read again.
-    let _ = value;
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
     let position_addr = position.as_mut_ptr() as usize;
@@ -407,24 +405,25 @@ pub unsafe fn fn_800410f0(value: f64, this: usize) {
         0,
     );
 
-    // observed: `{x, B, B, B, B, B, B}`; the last word doubles as the out slot
-    // of the five-argument post below.
-    let mut record = crate::platform::GuestLocal::new( [0u32; 7]);
+    // observed 0x80041144..0x80041184: two stacked structures - six words of
+    // `0.6` at `r1 + 0x10` and `{x, (f32)value, 5500.0}` at `r1 + 0x28`.
+    // `0x800929F0` takes the three-word one in `r4` and the six-word one in `r7`.
+    let mut record = crate::platform::GuestLocal::new( [0u32; 9]);
     let record_addr = record.as_mut_ptr() as usize;
-    record[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     let shared = platform::read_u32(W97_EFFECT_SHARED_8042B748);
-    let mut slot = 1;
-    while slot < record.len() {
+    for slot in 0..6 {
         record[slot] = shared;
-        slot += 1;
     }
+    record[6] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
+    record[7] = (value as f32).to_bits();
+    record[8] = platform::read_u32(0x8042_B740);
     platform::call5(
         W97_EFFECT_POST_800929F0,
         platform::read_u32(W97_EFFECT_MANAGER_80429EE8),
-        record_addr as u32,
+        (record_addr + 0x18) as u32,
         ((crate::game::layouts::DActor::at(this as usize).layer() as u32) << 16) | 4,
         0xFFFF_FFFF,
-        (record_addr + 0x18) as u32,
+        record_addr as u32,
     );
 
     w97_call_f64_f64_u32_u32(
@@ -465,7 +464,7 @@ pub unsafe fn fn_800410f0(value: f64, this: usize) {
 /// from `first` and forwards `second` as the receiver.
 pub unsafe fn fn_80041ba0(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 // ---------------------------------------------------------------------------
@@ -496,5 +495,5 @@ pub unsafe fn fn_80041ba0(first: u32, second: u32) {
 /// from `first` and forwards `second` as the receiver.
 pub unsafe fn fn_80041bd0(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

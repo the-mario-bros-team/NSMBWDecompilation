@@ -101,7 +101,7 @@ pub unsafe fn fn_80ad8e90(this: usize, flags: i32) -> usize {
 /// modelled.
 pub unsafe fn fn_80ad8fb0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the ben forwarder.
@@ -125,7 +125,7 @@ pub unsafe fn fn_80ad8fb0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80ad8fb0`].
 pub unsafe fn fn_80ad8fe0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 

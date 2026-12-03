@@ -26,6 +26,13 @@ otherwise.
 
 ## Not held, not fixed
 
+- stage/light_water.rs `fn_8073b1b0` (`0x8073B1B0`): virtual slot `+0xC` on `this+0x4A4`
+  receives a 12-byte position **by value** (`0x8073B1F0..0x8073B1FC` store `(x, y, z)` to
+  `r1+8/+0xC/+0x10`, the outgoing parameter area). The Rust `vmethod0` passes the receiver only.
+  Modelling it needs a guest-visible outgoing-argument slot (`GuestLocal::at_frame(8, ...)` plus
+  a call path that runs the callee on the caller's frame); not done because `frame_base()` is 0
+  outside the checker and the callee of slot `+0xC` was not resolved here.
+
 - runtime/cpp.rs `0x802DF248`: `>> (32 - shift)` breaks when the source is aligned (unreachable in
   practice). `0x802DFCB4`: an unsupported printf conversion divides by the caller's r29:r28 (unreachable).
 - audio/ax.rs `0x801ACC00`, `0x801ACDB0`, `0x801ACF20`, `0x801ACF50`, `0x801AD3B0`: assembly context
@@ -55,7 +62,72 @@ build of `38acf57`, before the last audit fixes, and these bodies failed (scene 
 roy_castle, remocon_cannon, mini_game_wire_mesh_mgr_obj, spike_top, iggy_wan_kusari_piece, dsys,
 waki_fire, kopone): rerun the scene sweep to see which are left.
 
-- Held files:
+**Rerun 2026-12-02 (Claude on TRI-BEAST, build of the fixes below):** the 27 scene lines of
+`scripts/scenes/a.txt`/`b.txt` that carried a not-held failure were rerun with the old list's 31
+bodies in `-Set` at `-Budget 32`. Every one of those bodies that the scenes call now validates
+(`validated>0, failed=0`) except the three below. Two fixes are in gated callees rather than in the
+listed body (`0x80abdf80` behind `0x80abeeb0`, `0x806b9800` behind `0x806b9930`), so they had to be
+re-checked through their caller.
+
+- Fixed and re-checked (scene: body, cause):
+  - `0x80196190` audio/ax.rs (the six power-up scenes): its `record[1]` guard tested the word as an
+    `f32` (`< 0.0`); the original loads it as a signed word (`lwz 0xC(r1)` / `cmpi` / `bge`), so a
+    negative status word skipped the `0x80275780`/`0x80267390` pair.
+  - `0x80064030` objects/pipes/zoom_pipe_base.rs (e07): the two `fcmpo`+`cror` blocks each have their
+    own overshoot test — `target <= current` adds the step and flips at `value >= current`, `target >
+    current` subtracts and flips at `value <= current`. One shared `>=` test was wrong.
+  - `0x807479e0`/`0x80747c30` enemies/waki_fire.rs (e09): the player mask at `0x80429CA8` is an `lbz`,
+    not a word (see the class note below); `0x80747c30` then follows.
+  - `0x807103d0` bosses/obj_kameck.rs (e13): the three `record` words and `0x808063A8` are converted
+    with `xoris 0x8000` against the `0x43300000_80000000` bias at `0x807CCA90`, i.e. **signed**
+    int→float; `read_u32(..) as f32` made `0xFFFFFFFF` 4.29e9.
+  - `0x80b110f0` enemies/spike_top.rs (e17): the arguments are `(out, this)` — `mr r26,r3` is stored
+    through at the end and every field is read from `r27` (`mr r27,r4`); the caller `0x80B11CF0` passes
+    `addi r3,r1,16` / `mr r4,r30` at `0x80B11DFC`/`0x80B11E00`.
+  - `0x800925f0` stage/eff_actor_mng.rs (e40): `0x80092370` is called `(owner, set, key, id, mode)` in
+    `r3..r7` with `mode` sign-extended (`extsb r7,r30`), not `(key, set, owner, ...)`.
+  - `0x800e7de0` engine/dsys.rs (e38): it reads `r13 - 0x58B0` (`0x80429DD0`, the scene), not the
+    widget slot `r13 - 0x5880` (`0x80429E00`) the rest of the file uses.
+  - `0x80abdf80` enemies/monty_mole_manhole.rs (e02): the same `0x80429CA8` byte mask, plus `extsb` on
+    the virtual call's byte result (`read_u8(..) as i8 as i32`).
+  - `0x80676f30` objects/pipes/dokan_cannon.rs (e26): the tables at `0x807C92F8`, `0x807C9308` and
+    `0x807C9318` are `lfsx`/`lwzx` at `index * 4`, not `* 8`.
+  - `0x8074e460` enemies/waki_togetekkyu.rs (e30): `r4` is the spawned actor (`mr r4,r3` after the
+    callee), so `fn_8074e4b0`/`fn_8074e520` must return their `r3` and `fn_8074e460` must forward it.
+  - `0x806b9800` bosses/kokoopa_search_fire.rs (e20): `0x801611C0`'s `r3` (the angle) is stored by
+    both callers, so the body returns it instead of dropping it.
+  - `0x800709c0` stage/bc.rs (e15): the probe `0x80070BA0` receives the entry `r3` (`param_3`), not
+    `param_4`; passing the `+0x1035` byte as the layer word faulted at `0x30303031`.
+- Still failing (not fixed):
+  - `0x80a04a90` enemies/buku.rs (e06, 18/32 calls). Measured on one call: `pos=(3401.25,
+    -1408.5625)`, `vel=(0, 6, 0)`, `delta=(-111.25, 41.89, 1132)`, `scale=1.25`,
+    `norm=(-0.0977, 0.0368, 0.9945)` (so `0x80170A00` does normalise to length 1), speed
+    `(-0.122, 0.046)`. The difference is at `this+0xAC` and is about `(+2.05, -1.97)` — more than one
+    frame's normalised speed — so something besides the final `0x8006CD40` moves the actor. Next step:
+    log `pos` on the *failing* call (the first call of the scene is not the one that fails).
+  - `0x80aaeb30` enemies/banzai_bill.rs (e40, 15/32 calls). First difference at `0x8120694C`:
+    `0x3f800000` (1.0f) where the original leaves `0`. The body is register-faithful (all 20 calls
+    compared) and `node` is already pinned to its own frame slot `r1+0x158`
+    (`at_frame_unwritten`). Running the body alone with **every nested gated callee skipped**
+    (`0x8016A170/150/1A0`, `0x80168180`, `0x8016EDD0/ECB0/EEF0`, `0x80064AF0`) still fails 15/32, so
+    no nested Rust body is involved: the difference is produced by the body's own calls. The only
+    remaining difference from the original is that the temporaries (`position` `r1+0x28`, `rotation`
+    `r1+0x14`, `yaw/pitch/roll` `r1+0x10`/`0x0C`/`0x08`, the five `PSMTXTrans` destinations
+    `r1+0x38`/`0x68`/`0x98`/`0xC8`/`0xF8`, `saved` `r1+0x128`) live in the guest-local arena instead
+    of those frame slots, so a callee that caches or re-reads one of those addresses sees a different
+    pointer. Next step: pin all of them with `GuestLocal::at_frame`, one buffer per slot.
+  - `0x8004aac0` game/player.rs (8 scenes, 1 call each, panics). `fn_802dcbfc_target` now wraps its
+    object adjustment in 32 bits (it used a 64-bit `usize`, so a negative `this` delta became a host
+    address and the `usize` `GuestArg` impl panicked with "guest call argument is wider than 32
+    bits"). With that fixed the PMF resolves to `0x800128B0` and the dispatched method faults at
+    `pc=8`: `0x800128B0` is `lwzu r12,0x18(r3)` / `lwz r12,0x24(r12)` / `bctr`, so the receiver — or
+    the `+0x6F0` index that picks the `0x802FEA78` descriptor — is still wrong.
+
+
+## Held files (for their holder)
+
+These are the scene-sweep failures that were in a held file when the 2026-12-01 audit was written, so
+nobody on the non-held side touched them:
   - `0x80047c40` player/player_base.rs: e33-03-22-a0-e2
   - `0x800651c0` actors/base/actor.rs: e07-04-38-a0-e6,e31-05-01-a1-e0
   - `0x8006ca80` actors/base/base_actor.rs: e27-06-04-a0-e1,pu-penguin-4-1
@@ -64,38 +136,332 @@ waki_fire, kopone): rerun the scene sweep to see which are left.
   - `0x800d0e90` (dAcPy_c, worldmap.rs): pause-1-1
   - `0x80128b00` (dAcPy_c, worldmap.rs): e02-06-38-a0-e1,e03-03-03-a2-e0,e05-06-22-a1-e1,e07-04-38-a0-e6,e08-05
   - `0x80130f40` player/player.rs: pu-penguin-4-1
-- Not held:
-  - `0x8004aac0` game/player.rs: e05-06-22-a1-e1,e08-05-24-a1-e0,e13-08-22-a1-e1,e19-03-22-a1-e1,e20-07
-  - `0x80064030` objects/pipes/zoom_pipe_base.rs: e07-04-38-a0-e6
-  - `0x800709c0` stage/bc.rs: e15-03-24-a0-e5
-  - `0x800925f0` stage/eff_actor_mng.rs: e40-09-08-a0-e1
-  - `0x800bae50` bosses/iggy_wan_kusari_piece.rs: e08-05-24-a1-e0
-  - `0x800e4680` engine/dsys.rs: boot-to-map
-  - `0x800e7de0` engine/dsys.rs: e38-08-38-a0-e2
-  - `0x80196190` audio/ax.rs: pu-fire-1-1,pu-ice-1-1,pu-ice-3-1,pu-mini-1-1,pu-penguin-1-1,pu-pengui
-  - `0x80663180` bosses/boss_koopa_jr_demo.rs: e38-08-38-a0-e2
-  - `0x8066e0c0` bosses/castle_kokoopa_demo1st.rs: e08-05-24-a1-e0
-  - `0x8066e2a0` bosses/castle_kokoopa_demo1st.rs: e08-05-24-a1-e0,e23-02-24-a1-e1,e24-07-24-a1-e1,e25-06-24-a1-e1,e37-03
-  - `0x8066e2d0` bosses/castle_kokoopa_demo1st.rs: e08-05-24-a1-e0,e23-02-24-a1-e1,e24-07-24-a1-e1,e25-06-24-a1-e1,e37-03
-  - `0x80676f30` objects/pipes/dokan_cannon.rs: e26-08-38-a0-e3
-  - `0x806b9930` bosses/kokoopa_search_fire.rs: e20-07-22-a1-e1
-  - `0x806c2530` bosses/larry_fire.rs: e05-06-22-a1-e1,e22-05-22-a1-e1 (fixed `+0x60` vtable 2026-12-02; rerun those scenes to confirm)
-  - `0x806fe020` objects/mini_game_wire_mesh_mgr_obj.rs: e36-01-27-a1-e0
-  - `0x807103d0` bosses/obj_kameck.rs: e13-08-22-a1-e1
-  - `0x807479e0` enemies/waki_fire.rs: e09-02-03-a3-e3
-  - `0x80747c30` enemies/waki_fire.rs: e09-02-03-a3-e3
-  - `0x8074e460` enemies/waki_togetekkyu.rs: e30-08-02-a0-e6
-  - `0x80a04a90` enemies/buku.rs: e06-04-04-a1-e7
-  - `0x80aaeb30` enemies/banzai_bill.rs: e40-09-08-a0-e1
-  - `0x80ab1df0` enemies/kopone.rs: e14-04-24-a2-e4
-  - `0x80ab2050` enemies/kopone.rs: e14-04-24-a2-e4
-  - `0x80abeeb0` enemies/monty_mole_manhole.rs: e02-06-38-a0-e1
-  - `0x80af3950` enemies/remocon_cannon.rs: e11-01-26-a1-e0
-  - `0x80b10110` enemies/spike_top.rs: e17-02-03-a2-e0
-  - `0x80b110f0` enemies/spike_top.rs: e17-02-03-a2-e0
-  - `0x80c146b0` bosses/roy_castle.rs: boot-to-map
-  - `0x80c38230` bosses/lemmy_tower.rs: e19-03-22-a1-e1,e37-03-24-a1-e1
-  - `0x80c390b0` bosses/lemmy_tower.rs: e19-03-22-a1-e1
+
+## Byte-width globals read as words (found 2026-12-02)
+
+`0x80429CA8` is the active-player mask, and every reader in the image takes it with `lbz`; a
+`read_u32` there tests the wrong byte and the wrong bit. Fourteen sites in ten files became
+`read_u8(0x8042_9CA8) as u32`: `bomb_jr_c.rs`, `boss_koopa_jr_demo.rs`, `bowser.rs` (x3),
+`junior_clown_car_b.rs`, `kokoopa_search_fire.rs`, `obj_kameck.rs`, `polter.rs` (x2), `flag_obj.rs`,
+`strong_box.rs`, `cannon_pipe.rs` (x2), plus the `W120_DAT_80429CA8` constant in
+`monty_mole_manhole.rs`. Each was confirmed `lbz` in its own listing before the edit. Every other
+`read_u32` of a single-byte global deserves the same check.
+
+Follow-up (2026-12-02, via the byte-width reconnaissance agent): three more sites, all confirmed `lbz`:
+  - `src/objects/coins/coin_red.rs` `fn_80af15b0`: `DAT_80429CA8` (mask test).
+  - `src/player/player.rs` `fn_80147700`: `SDA_BASE - 0x59D8` (= `0x80429CA8`).
+  - `src/stage/battle_game.rs` `fn_8064bd80`: `0x80429CF8` — this one was worse than a read:
+    `write_u32(… & 0xF6)` overwrote four bytes; corrected to `write_u8(… & 0xF6)` (`lbz` / `andi.` /
+    `stb` in the listing).
+The total is **18 read sites in 14 files** (the 14 above including `monty_mole_manhole.rs`, plus
+`coin_red.rs`, `player/player.rs` and `battle_game.rs`; `waki_fire.rs` also keeps its already-correct
+`read_u8`).
+
+
+## 2026-12-03 batch (low/medium-confidence bodies, listing-only fixes)
+
+Crowd review of the `# Confidence: low` and `medium` bodies, one body at a time against its own
+listing. Applied (and, where the body is called by a sweep, verified by the scene sweep):
+
+- **The 48-byte `0x802DCBFC` forwarders dropped `r4`/`r5`.** The thunk is
+  `mr r5,r3` / `mr r3,r4` / `addi r12,r5,K` / `bl 0x802DCBFC`, and the dispatcher ends in `bctr`, so
+  the selected method receives `(r3, r4, r5) = (object, object, interface)`. `interface_call` can
+  only set `r3`. A new helper `game::bases::interface_call_thunk(interface, object, offset)` forwards
+  all three, and **783 call sites** were converted to it (`src/enemies/` 99, `src/objects/` 48,
+  `src/bosses/`, `src/stage/`, `src/scenes/`, `src/hud/`, `src/engine/` …). Every converted site's
+  thunk shape was checked programmatically against its own ELF (479 + 304 sites, 0 mismatches apart
+  from 3 exceptions that were left as plain `interface_call`: `goomba_large_base.rs`
+  `fn_80034060`, `lw.rs` `fn_806e3be0` use `addi r12,r3,K` with stale `r4`/`r5`; and
+  `kaiten_houdai.rs` `fn_80a9b280`, which passes `(r3,r4,r5) = (actor, slot, interface)` and now
+  uses `interface_call3` directly).
+- `runtime/dvd.rs` `fn_801d4e80`: missing `r4` payload word, the `+0x3C` advance wrongly gated on
+  `+0x38 & 1`, and the `0`/`1` return dropped.
+- `runtime/dvd.rs` `SDA_DSP_STATE_PTR`: `r2-0x4DB8` (`0x8042E2C8`), not `r13-0x4DB8`.
+- `resource/bres.rs` `fn_80238270`: sink is `(r3, r4, f1)`; both integer words are forwarded and the
+  scale is single precision.
+- `resource/archive.rs` `fn_8026dc40`: the table entry is a **signed** int→float conversion
+  (`xoris 0x8000` + `43300000_80000000`); `entry as u32 as f32` turned negative entries into ~4e7.
+- `runtime/os.rs`: `fn_80241c70`, `fn_80243000` (count holder vs table holder), `fn_802430c0`,
+  `fn_80243b30`, `fn_80244190`, `fn_80248e00`, `fn_80250230`/`fn_80250710` — argument halves swapped;
+  `fn_80250710` also ping-pongs `copy_base`/`prime_target` per chunk and starts `copy_base` at
+  `0xE0000000`.
+- `runtime/bt.rs` `fn_80226490`: both arena-error prints call `0x8015F730`, not the level-gated
+  `LOG_1`. `fn_8022f350`: the `+0x2C` step store is missing, `rect[0]` must be written before the
+  trial copy, and the main glyph context is five words with `first_pass` in word 4.
+- `game/stage.rs` `fn_800cb740`/`760`/`780`: the wrappers force the two size selectors
+  (`4,-1` / `8,-1` / `-1,0x89`) and forward their `r6` as the callee's texture word.
+- `engine/main_loop.rs` `fn_802e8e90`: the dequeue copies **12** bytes, so the event is `[u32; 3]` and
+  the "uninitialised" argument is event word 2. `fn_802e79c4`: the odd sine chain's base term is
+  `0x802FE258 + fourth*0x802FE268` (its own innermost term), not `0x802FE218` (which the routine never
+  loads).
+- `audio/seq.rs` `fn_8027f890` and `fn_8027f7b0`: the lerps are evaluated in **double**
+  (`fsub`/`fmul`/`fdiv`/`fadd`, Rc=0) and rounded once by the `stfs`; the transcription rounded at
+  every step in `f32`. Both integer sides use the signed `2^52+2^31` bias.
+- `enemies/bullet_bill.rs` `fn_80aab010`: the recursive frame gets `[current+0x30]`, not `current`.
+- `enemies/buku.rs` `fn_80a03f40`: the player lookup takes the stored slot byte `+0x6CC`
+  (`lbz`/`extsb`), not the loop index.
+- `enemies/chikuwa.rs` `fn_80a32470`: the index is sign-extended (`extsb`) before the `+0x6BC` store.
+- `enemies/mini_goomba.rs` `fn_80a0df00` and `enemies/piranha_plant_water.rs`
+  `fn_80b23960`/`fn_80b23ab0`/`fn_80b23be0`/`fn_80b23d30`: **an address was reinterpreted as a
+  value** — `rel(CONST) as i32` / `as f32 as f64` where the listing does `lfs` of the word at that
+  address (60.0 and 4.0 respectively).
+- `stage/bg.rs` `fn_80079e80`: five tile-stream halfwords are `lha`/`lhax` (**signed**); reading
+  them as `u16` dropped the sign the `w101_bias` conversion needs.
+- `objects/items/springboard.rs` `fn_80a969c0`: the cell arm stores `-1` (`li r0,-1`), not
+  `cell-1`.
+- `objects/coins/eat_coin.rs` `fn_8010ff70`: five unrolled probes, not six.
+- `resource/bres.rs` `fn_80236880`/`fn_80237610`: the two coordinate words are converted with
+  `lwz` + `xoris 0x8000` against the `0x43300000_80000000` bias (`0x8042E470`), i.e. **signed**
+  int→float, and the bodies also copy `queue[0]` into `stream+0x48` before `0x8022D9A0`.
+- `bosses/boss_koopa_demo.rs` `fn_8065c260`: the y ceiling uses `96.0` at `0x807E7368`
+  (`42C00000`); the transcription read the next word (`2624.0`).
+- `bosses/jr_clown_for_player.rs`: five `read_u8(actor_method0(rider,0x6C))` sites are sign-extended
+  in the original (`extsb`).
+- `stage/bg.rs` `fn_80079780`: the two halfwords are `lhz` + `xoris` (unsigned); `fn_8007e0e0` sums
+  right-to-left.
+- `game/bases.rs` `fn_807a6b20`: **both** `+0x378` terms start from `camera+0x38` - `0x807A6B9C`
+  reloads `f4 = camera[0x38]` before `0x807A6BAC fadds f0,f4,f0`. The earlier "adds the
+  `0x807D0580` base" reading was wrong and made the body fail its lockstep check (the first
+  differing word was `object+0x378`).
+- `game/stage.rs` `fn_800b7290`: the value argument is `(s16)record[0xA]`, not the record pointer.
+  `fn_800ca5c0`: the six per-node calls are `0x80166F10(node, 0)` (f1 = the `r2-0x6748` constant) and
+  `0x80166EF0(node, 0)` (f1 = the variant pitch), not `0x801680E0`/`0x80168FE0`; and the variant
+  mapping is `1→1.0`, `2→2.0`, default `0.0`.
+- `objects/coins/coin.rs` `fn_80a3f7a0`: `(0x6F8 + parent) + 0x61C`, not `(0x61C + 0x6F8) + parent`.
+- `runtime/init.rs` `os_init`: the date check compares a byte with the full `required>>16` halfword.
+
+### Late 2026-12-03 additions (second and third audit waves)
+
+- `objects/group_id.rs` `fn_8068f220`: the `0x802DD1EC` u64 result is stored
+  high-word-first (`0x9D20` gets `r3`, `0x9D24` gets `r4`, since `u64 = (r3<<32)|r4`); the body
+  had the two halves swapped in both arms.
+- `objects/block_light.rs` `fn_806535e0`, `objects/hand_light.rs` `fn_80691250`,
+  `objects/toride_kokoopa_demo.rs` `fn_80744910`: the tail recursion gets the node probed last
+  (`current`/`object` after the fifth step), not its `+0x30` child - the listing reloads
+  `lwz r3,0x30(r31)` where `r31` is that node (e.g. `0x80653694`).
+- `objects/mini_game_wire_mesh.rs` `fn_806fba90`/`fn_806fc020`: the `0x4000` test is on
+  `abs(heading)` (`bl 0x802DE514`, the branchless `srawi/xor/subf` at `0x802DE514`); headings in
+  `0x8000..0xBFFF` were mishandled.
+- `objects/mini_game_wire_mesh_mgr_obj.rs` `fn_806fd510`: the `+0x5C` pair takes the first
+  colour in `r4` (`addi r4,r1,12` = `0xFFFF44FF`-style word) and the second in `r5`; the body
+  passed them reversed.
+- `player/player.rs` `fn_8012ee20`: the first `0x801690E0` gate loads `r2-0x5848` = `0x8042D838` =
+  **12.0f**; only the later gate (`0x8012EF44`) uses `-0x5844` = 20.0.
+- `player/player.rs` `fn_80132df0`: `0x801396C0` is called with `r3` still `this`
+  (`0x801396EC addi r3,r3,0xEA4`), so it takes the object as a third argument; the old call
+  dropped `r3` entirely.
+- `player/player.rs` `fn_8012ae60`: the model's `0x8C`/`0x84` slots take one `f1` operand - `1.5`
+  at `0x8012AF68` (`r2-0x58A4`), `0.0` at `0x8012AFAC`, `0.5` at `0x8012B01C`; two `vcall0`s
+  dropped it.
+- `bosses/boss_koopa_demo.rs` `fn_80661070` state 4: `0x80661854 and r5,r21,r5` stores `90 & mask`,
+  not all-ones, so state 12 is armed to `90` and only fires once `+0x3D0 >= 90`.
+- `bosses/boss_koopa_jr_demo.rs` `fn_80663290`: `cntlzw` + `rlwinm 27,31,31` extracts bit 5 of
+  `clz(v)`, which is 1 only for `v == 0` - the existing `== 0` test was correct.
+- `bosses/bowser.rs` `fn_80c23680`/`fn_80c239c0`: the step argument is `lha` of
+  `0x80C613FC`/`0x80C61D98` (halfword `0x0400` = 1024); reading the full word gave 0x04000000.
+- `stage/b_gpolygon.rs` `fn_80649010`: `rlwinm 12,28,31` is `(flags >> 20) & 0xF` and
+  `rlwinm 8,28,31` is `(flags >> 24) & 0xF` (pinned by `fn_80648300`'s `8,28,31` ->
+  `>> 24`); the body read `>> 16`/`>> 20`.
+- `stage/mask_mng.rs` `stage_point_section_code`: `0x800CD4EC rlwinm r4,r0,0,24,31` masks the
+  section id to 8 bits before `0x8008E620`.
+- `stage/bg_actor_manager.rs` `fn_8007e860`: the cell index reaches `0x8007E7F0` as a
+  zero-extended 16-bit value (`rlwinm r4,r5,0,16,31`), not a sign-extended `i16`.
+- `enemies/mist_man.rs` `fn_80ac95d0`: the `0x80AC978C` gate is the `mullw.` product of the yaw
+  latched at `0x80AC96DC` and the new yaw (`bc 12,1` skips when it is positive), not the new
+  sign alone.
+- `enemies/manta.rs` `fn_806f0140`: `stfs f5` writes `0x807CC004` (1.0) to all of
+  `+0xDC/+0xE0/+0xE4`; `0x807CC000` (-0.002) only reaches `+0x114`.
+- `enemies/wiggler_big.rs` `fn_80a107b0`: the fifth seed is `lfs` of `0x80B2ADB0` (12.0), not the
+  word reinterpreted as an integer-valued float.
+- `game/worldmap.rs` `fn_80142f20`: `0x80142F44 bl 0x8012DBE0` runs with `r3` still the `player`
+  argument (the callee starts `lwz r3,0x2a78(r3)`); `fn_80146d00` likewise calls `0x8004DD00` with
+  `r3 = param_3` (`0x80146D20 mr r31,r3`). Both used `call0_u32`.
+- `objects/items/stock_item.rs` `fn_80642a20`: `+0x890` is a four-word per-player array
+  (`0x80642B34 addi r28,r28,4` and `0x80642BF4 stw r29,0x890(r27)`), so both arms store at
+  `this + 0x890 + 4 * player`.
+- `objects/lifts/remocon_balance.rs` `fn_806cfd00`: the cleared window is `slots[0..3]`
+  (`addi r4,r1,8` then `addi r4,r4,8`); the body read `[2..5]`.
+- `objects/pipes/dokan_cannon.rs` `fn_806765b0`: the `f1 == 1` / `f0 != 0` arm adds the **pitch**
+  (`0x80676730 fadds f1,f5,f1`, f5 = 16.0); only the `count*2+1` arm adds `eight`
+  (`0x8067681C`).
+- `stage.rs` `fn_800bea00`/`fn_800bf7d0`: rejected - `rlwinm 1,31,31` extracts LSB bit 31 (the
+  right-shift-by-31 form), so the existing `wrapping_shr(31)` is correct. Verified numerically:
+  `rlwinm(x,sh,mb,me)` selects input bits `(31-sh)..(32-sh-me+mb-1)` for low masks.
+- `hud/dfukidashi_info.rs` `fn_800b2070`: visible kinds are `3..8` and `0x11..0x12`
+  (`0x800B20C0..0x800B20F0`: `cmpi 3`, `cmpi 9`, `cmpi 17`, `cmpi 19`, `cmpi 22`), not `0x13..0x15`.
+- `scenes/sc_stage.rs` `fn_807b8c50`: the fifth selector is `1` (`0x807B8C68 li r7,1`).
+- `scenes/sc_stage.rs` `fn_807b8cb0`: the three name groups are `.blight` (`0x807D_0828` ->
+  `0x807AC270`), `.blmap` (`0x807D_0884` -> `0x807AC260`) and `.bfog` (`0x807D_08E0` ->
+  `0x807AC280`); the first and third table reads were cross-wired.
+- `scenes/sc_world9_de_mo.rs` `fn_807b08b0`: the second geometry call (`0x802BFFF0`) re-reads the
+  **raw** height/width from the screen (`0x807B09B8 lhz 0x4/0x6`); only `0x802BF420` gets the
+  scaled height.
+- `game/bases.rs` `fn_807a6b20` (again): the `+0x378` write is `camera[0x38] + scale*camera[0x40]`.
+- `engine/main_loop.rs` `fn_802e0bf0`: the four converters are handed `scratch_end` itself
+  (`0x802E0FE0 addi r3,r1,640`), not `scratch_end + 1`; the length is `(r1+0x27F) - produced`
+  (`0x802E1014`), so the `+1` produced a short field and a stray byte at `base+512`.
+- `engine/display.rs` `fn_800d6460`: `0x80168080` returns in `f1` (`0x800D64C8 fmr f2,f1`), so the
+  virtual call is `(f1,f2,f3,r3,r4)` = `w99_call_f64x3_u32x2`; the body passed the transform as a
+  `u64` in `r3:r4`, pushing `this`/`row` out of place.
+- `objects/fire_ball_base.rs` `fn_800410f0`: two stacked records - six `0.6` words at `r1+0x10`
+  (`r7`) and `{x, (f32)value, 5500.0}` at `r1+0x28` (`r4`); the body sent a 7-word record and a
+  one-word `r7`.
+- `objects/blocks/wood_box.rs` `fn_80b29450`: the effect vector lifts `y` by `+0x720`
+  (`0x80B29650 fadds f0,f2,f0`); the `16.0` drop belongs to the separate plain position handed to
+  `0x80092830`.
+- `enemies/wiggler.rs` `fn_80a70f40`: naming only - `0x80237C40` is the cosine and `0x80237BD0`
+  the sine (interleaved table `0x802F74A0`, entry 0 = 0.0); the emitted code was already correct.
+- `objects/lifts/lift_slide_kinoko.rs` `fn_806dd730`: the `+174` arm tests bit **4** of the
+  `+4` word (`0x806DD760 rlwinm 28,31,31`), not bit 3.
+- `objects/lifts/line_train.rs` `fn_806ed0f0`: `cror 2,1,2` + `bc 12,2` continues the walk while
+  `distance >= span`, so the flagged cart is the first with `distance < span`; the test was
+  inverted.
+- `stage/bg.rs` `fn_8007bef0`: the second `0x8005ED90` out-buffer is `r1+0x14` and `+0x90060`
+  receives its **second** word (`0x8007BFF0 lfs f3,0x18(r1)`, `0x8007C008 stfs f3,0x60(r4)`), so
+  the field is filled from slot 1; the body stored slot 0.
+- `stage/da_mask.rs` `fn_80125cc0`: `0x80057CD0` is called with the player returned by
+  `0x80125F10` (`0x80125CE4`/`0x80125CE8`, no reload of `r3`), not the raw object.
+- `stage/far_bg.rs` `fn_80116c00`: `rlwinm 1,31,31` + `add` + `srawi 1` is
+  `(count + (count & 1)) >> 1`, i.e. ceil(count/2), at both the step (`0x80116C28`) and the
+  `+0x5F8` cursor (`0x80116CE0`); the body used truncating `count / 2`.
+- `enemies/podoboo.rs` `fn_80a2ec00`: the lower band arm's sound `16` sits at the actor's own
+  height (`0x80A2ED88 lfs f2,0xb0(r30)`), not at the candidate value.
+- `game/stage.rs` `fn_800bfaa0`: the body takes five arguments - `0x800BFAB0 mr r31,r6` keeps
+  `a4` for the second callee while `0x800BFAB4 mr r6,r7` sends `a5` to `0x800BEF00`.
+- `game/stage.rs` `fn_8008a090`: the destination is `r3` (`0x8008A0BC mr r31,r3` then
+  `0x8008A1D8/F0` reuse it); the body wrote its second (i.e. `r4`) parameter.
+- `game/player.rs` `fn_800439b0`: the player mask arrives in `r4` (`0x800439D0 mr r29,r4`), not
+  `r3`.
+- `game/player.rs` `fn_80068de0`: the low byte's mask is built first (`0x80068EDC lbz r3,1`) and the
+  high byte's second (`0x80068EE8 lbz r26,0`), so the **high** byte wins; the body had the two
+  arms swapped.
+- `objects/blocks/pow_block.rs` `fn_80724c00`: `+0x170` (`cc().unk_28`) gets `1.0 + 0.5*[+0x478]`
+  and `+0x16C` (`cc().unk_24`) gets `1.0 + 0.5*[+0x474]` (`0x80724C44`/`0x80724C48`); the two
+  half-extents were crossed.
+- `enemies/crasher.rs` `fn_80a48ba0`: the three state queries are `r31+0x10` = `WALK`
+  (`0x80A48C6C`, `0x80A48D10`, `0x80A48D78`) and the first write is `r31+0xD0` = `ATTACK_JUMP`
+  (`0x80A48C94`); the body used `ATTACK_WALK` / `TURN`.
+- `enemies/mist_man.rs` `fn_80ac9ff0`: both conversions pass the `li r29,0` zero against the
+  `0x43300000_80000000` bias at `0x80B30608`, so the rate is `0.0`, not the bias word reinterpreted
+  (`0x80ACA03C..0x80ACA080`).
+- `game/stage.rs` `bg_tile_run_fill`: the scan pointer is `data + position`, not `data +
+  position - 1` - `0x800857AC add r6,r5,r30` re-derives it each iteration and the exit at
+  `0x800857E8` tests `data[position]` for `0xFF`; the old form read the discarded separator
+  (or `data-1` when `position == 0`).
+- `stage/chukan_point.rs` `fn_806752a0` and `fn_80675090`: the `+0x14D4 + 1` conversion is the
+  **signed** `2^52 + 2^31` idiom (`0x80675304 xoris 0x8000` + `lfd 0x807C9270`; `0x8067516C`
+  likewise), so the body needs `as i32 as f32` rather than `as f32` (latent for 0xFFFFFFFF).
+- `enemies/bullet_bill_spawner.rs` `fn_80748d50`: `0x80748DF0 lwz r4,-0x6200(r4)` loads the
+  camera pointer from `0x80429E00` and `0x80748E00/E08` read its `+0x40`/`+0x38`; the body read
+  the absolute words `0x80429E38/0x80429E40` and added them in the other order.
+- `enemies/large_kuribo.rs` `fn_80ab7e50`: the corner sub-effect index is `oris r4,r31,0x100`
+  (`0x80AB7ED8`) = `1 << 24`, not `1 << 20`.
+- `enemies/big_kanon.rs` `fn_80a9f460`: the effect name is `0x80B52818`
+  (`0x80A9F514 lis 0x80b5` + `addi 10264`), not `0x80B516E4` (same bytes, wrong address).
+- `enemies/wrturn.rs` `fn_80b27ce0`: the tile id is `lhzx` (`0x80B27D58`), a zero-extended
+  halfword; `read_u32` also swallowed the next table entry.
+- `enemies/rotarion_ghost.rs` `fn_80af6cd0`: `0x80168180` fills a 12-word matrix and the body
+  must read words 3/7/11 (`0x80AF6DBC lfs 0x64(r1)` from base `r1+0x38`), not 0/1/2; the
+  three-word buffer was also a 36-byte overflow of the callee's destination.
+- `scenes/sc_boot.rs` `dsc_boot_update_controller_info`: after clearing `+0x101` the original
+  re-opens the interface (`0x8015C970 addi r3,r30,0x74` / slot `0x28`) and re-queries the
+  `0x80377548` event (`0x8015C984..0x8015C9A8`); that fresh value gates `CONTROLLER_INFO_2` vs
+  `NAND_COMMAND_END`. The body tested the earlier `event`, making the NAND arm dead.
+- `stage/remo_door.rs` `fn_80728550`/`fn_80728630` and `stage/remo_slide_door.rs`
+  `fn_8072a270`/`fn_8072a310`: `0x800B5C50` returns the pad halfword in the **high** half
+  (`0x800B5C54 rlwinm r3,r0,16,0,15`) and callers extract it with `rlwinm 16,16,31`; `as i16`
+  truncated the always-zero low half, so the `> 0x1FFF` / `< 0x1001` doors never fired correctly.
+- `stage/rot_barnar.rs` `fn_8072ba10`: ends `0x8072BAB4 li r3,1`, so the body returns `1`.
+- `objects/pipes/floor_dokan_eight.rs` `fn_8067fc80`: `texture_b` third pair is `(16.0, -2.0)`
+  (`0x80680104 stfs f3,0x78`) and `uv_b` third pair is `(32.0, -80.0)` (`0x8068010C stfs f0,0x60`);
+  the two words were exchanged. The body also ends `li r3,1`.
+- `game/stage.rs` `fn_800b38d0`: `0x802DE514` is the branchless `abs` and gets `r3 = sign`
+  (`0x800B38F4 mr r30,r3` / `0x800B38F8 bl`), and the `0x800B3934 fmuls` is single, so the
+  product rounds to `f32` before `fctiwz`.
+- `game/stage.rs` `fn_80081960`: the status arms store `8` (`0x80081A30/70/84 li r3,8`), and the
+  body must return `new_status` (the caller at `0x800774D0` consumes `r3`).
+- `game/worldmap.rs` `fn_80111660`: the proximity test is `dx*dx + dz*dz >= 1.44`
+  (`0x801116E4 fmuls f2,f3,f3` / `0x801116E8 fmuls f1,f1,f1`), not a rescaled sum.
+- `enemies/bill_blaster.rs` `fn_80aa0bb0`: `0x80162510` gets the value `0x80AA0340` returns
+  (`0x80AA0BFC/0x80AA0C04`, no reload) - a linked child via `0x801625B0`, not the actor.
+- `objects/coins/coin_volt.rs` `fn_80a45280`: the flag update is a byte RMW
+  (`0x80A4530C lbz` / `0x80A45310 ori` / `0x80A45314 stb`), not a word store.
+- `objects/lifts/rail_poly_child.rs` `fn_80aec610`: the slot byte is sign-extended before the
+  add (`0x80AEC6A8 extsb`), so the `-1` sentinel writes `+0x721`.
+- `stage/intermittent.rs` `fn_806952d0`: `rlwinm rc` + `bc 4,2` at `0x8069541C/20` skips the
+  retire when bit 0 is **set**, so `fn_80695580` runs only when it is clear.
+- `game/stage.rs` `bg_unit_contains_point`: eleven fields are `lfs` floats, not integers widened
+  to `f32` (`0x800806AC lfs 0x58`, `0x800806B0 lfs 0x5C`, `0x800806F4 lfs 0x90`, `0x80080724/38/48/60`,
+  `0x8008077C/84`, `0x80080814/18/3C/40`); the body used `read_i32(..) as f32`.
+- `game/stage.rs` `collision_area_pair_ellipse_resolve`: the angle call is `(dx, |dy|)` -
+  `0x8008CE84 lfs f1,0x14(r1)` (dx) and `0x8008CE7C/88 fabs` of `[0x10]` (dy); the body passed
+  `(dy, |dx|)`.
+- `game/worldmap.rs` `fn_801430e0`: `0x8014311C bl 0x8012DBE0` keeps `r3 = owner`, so the player
+  query needs the owner argument (`call0_u32` left `r3` stale).
+- `game/worldmap.rs` `fn_80143410`: `0x80143434 bl 0x8012DCC0` keeps `r3 = object` (same class).
+- `game/bosses.rs` `fn_80c516e0`: descriptor word 4 is `fctiwz` of the float at `0x80C6C1A4`
+  (`0x80C51738 lfs` / `0x80C51740 fctiwz` / `0x80C51774 stw`), i.e. 50; the body stored the
+  float bit pattern.
+- `objects/items/item_ivy.rs` `fn_80a8b0c0`: both guards are inverted - `bclr 4,0`
+  (`0x80A8B0F0`) returns on `diff >= limit` and `bclr 4,1` (`0x80A8B118`) on `diff <= limit` -
+  and the side-3 arm negates the difference (`0x80A8B0F4 fneg f1,f1`) before the tail call.
+- `stage/torchi_light.rs` `fn_807436c0`: `+0x318/+0x31C` get `0x807CE2FC` (96.0), `+0x338`
+  gets `0x807CE304` (128.0) + `0x8042BB0C` (256.0), `+0x340` gets `0x807CE300` (160.0) +
+  `0x8042BB08` (80.0). The body swapped the two constants and read the unmapped `0x8043BB0x`
+  words instead of `0x8042BB0x`.
+- `stage/water_xinfinit_move.rs` `fn_807538e0`: the settled test is
+  `(table[0] & +0x358) | (table[1] & +0x35C)` with `table = [0x8042A078]`
+  (`0x807538F8..0x80753914 and r0,r5,r0 / and r4,r6,r4 / or.`); the mask words are live.
+- `scenes/sc_crsin.rs` `fn_807b29a0`: the `0x8042_9F80` write (`0x807B2A68`) is inside the
+  `[0x80315B98] == 0` arm - `0x807B2A24 bc 4,2` skips straight to `0x807B2A6C` otherwise; the
+  body stored a stale word unconditionally.
+- `stage/light.rs` `fn_800c0bf0` (the callee of the above): its second argument is also a
+  pointer - `0x800C0C3C lwz r0,0x0(r29)` copies the word into a stack slot before `0x8025F440`;
+  the body took the register as the colour word itself. Both ends now agree on `mColor&`.
+- `enemies/cloud.rs` `fn_80a3a000`: the squared-length sum is `(x*x + y*y) + z*z`
+  (`0x80A3A034 fadds f0,f1,f0`, `0x80A3A038 fadds f1,f2,f0`); the body grouped `z*z` first.
+- `enemies/hammer_bro.rs` `fn_80a6efb0`: the middle band tail-calls `0x800B2EE0`
+  (`0x80A6F000 b`), so it returns the callee value rather than the literal `2`.
+- `stage/light.rs` `fn_800c0ae0`: the second `0x800C0BF0` argument is a pointer to a `-1` word
+  (`0x800C0B94 li r0,-1`, `0x800C0BA4 stw r0,8(r1)`, `0x800C0BB8 addi r4,r1,8`), not the value
+  `0xFFFF_FFFF` (which made the callee read guest address `0xFFFFFFFF`).
+
+- `stage/cc.rs` `stage_area_overlap_x` / `stage_area_overlap_y`: the "a's span lies inside b's"
+  test is a **success fast path**, not a rejection. Listing: `cror 2,0,2` then
+  `bc 12,2,0x8008D74C` (`_x`) / `0x8008DB84` (`_y`), and those targets are the `li r3,1`
+  write-back tails.
+- `stage/ice.rs` `fn_8011dbb0`: the height compare loads `0x8042D5A4` = **-3.0f**, not
+  `R2_5AD8_0_7` (0.7f); two sites (`0x8011E0xx` band).
+- `enemies/banzai_bill.rs` `fn_80aaeb30`: full frame-slot reconstruction - `position r1+0x28`,
+  `rotation r1+0x14`, yaw/pitch/roll as **2-byte** `at_frame(0x10/0x0C/0x08, u16)` (the old 8-byte
+  pair overwrote `rotation`), the five `PSMTXTrans` destinations at `0xF8/0xC8/0x98/0x68/0x38`,
+  `node` as `at_frame_unwritten(0x158)`, `saved` at `0x128` with the two `*node = *saved`
+  restores, plus the dead `0x1C` translation triple. This was the last failing body in the
+  27-scene sweep (15/32 calls differed at `0x8120694C`); now 0 failed.
+- `game/worldmap.rs` `fn_8013ad30`: the drop scale is the `0x8042B840` pose-table entry
+  (`0x8013AF68 lfsx`), not `this+0xB0`; the `10.0f` argument is `r2-0x5900` (`0x8042D780`), not
+  `r2-0x7514`.
+- `game/worldmap.rs` `fn_801438a0`: the `row[0] != 0` guard is not in the listing (`0x801439D8`
+  `bc 12,2` skips only on a zero call result; the loaded word is stored unconditionally).
+- `game/worldmap.rs` `fn_8004ffa0`: one scalar `0x8042B874` (1.0f) scales all three words
+  (`0x800500D0`), the probe vector is `shift - raw` (`0x80050110..38`), the height offset is
+  **-32.0** (`0x8042B984`, not `-0.28`), the third `0x801C0BD0` argument is `0.0`
+  (`0x80050214 fmr f3,f1`), and the early exit is `+0x40C > height` (`cror 2,0,2` + `bc 4,2`).
+- `game/worldmap.rs` `fn_80154f60`: `x > limit` (`0x80155434 bc 4,1`), strict
+  `x < limit + 50` (`0x80155450 bc 4,0`), and the `+0x90098` timer test runs when `< 0`
+  (`0x80155608 bc 4,0`).
+- `framework/capture_mng.rs`: the `0x8008B2E0`/`0x8008B500` thunks load `r2-0x70D8` =
+  `0x8042BFA8` = **0.0f** (not `3600.0`) and set `li r8,1` (the body passed `0`).
+- `enemies/chain_chomp.rs` `fn_80b1e320`: the `0x80B32588` table index is the `+0x5F4` word
+  toggled at `0x80B1E42C`, not the actor's facing byte (`0x80B1E440`).
+- `enemies/kild.rs` `fn_80aad010`: missing re-arm `+0xE1C = +0xE0C` (`0x80AAD0F8`); without it the
+  retry delay is consumed once and never restored.
+- `stage/make_shadow_tex.rs` `fn_8008b2e0` / `stage/draw_shadow_proj_map.rs` `fn_8008b500`: the
+  `0x8008B2E0`/`0x8008B500` thunks **overwrite** `r8` with `1` (`li r8,1`) after loading
+  `0x8042BFA8` (0.0f); the wrappers forwarded their own `a6` instead.
+- Rejected (auditor misread `bc 4,1` as branch-if-GT): `enemies/bramball.rs` `fn_80a7ab90` and
+  `fn_80a7aca0` already match the listing - `bc 4,1` after `cmpli ...,0x2` branches on
+  **less-or-equal**, and the branch target is the success arm, so `verdict+1 <= 2` is right.
 
 ## Tools
 

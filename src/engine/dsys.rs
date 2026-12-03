@@ -2546,7 +2546,10 @@ pub unsafe fn fn_800e7d50(param_1: f64, param_2: usize, param_3: usize) -> f64 {
 pub unsafe fn fn_800e7de0(param_1: f64, param_2: usize) {
     let value = crate::platform::GuestLocal::new( param_1 as f32);
     let ratio = fn_800e7cb0((value.as_ptr() as *const f32) as usize, param_2 + 4, param_2 + 8);
-    platform::write_f32(widget() + 0x90110, ratio as f32);
+    // `lwz r3,0xffffa750(r13)` is `r13 - 0x58B0` (0x80429DD0, `G_WIDGET_MODE`),
+    // not the widget slot at `r13 - 0x5880` (0x80429E00) that the rest of this
+    // file uses.
+    platform::write_f32(platform::read_u32(G_WIDGET_MODE) as usize + 0x90110, ratio as f32);
 }
 
 /// Writes the widget field at `+0x58`.
@@ -5335,7 +5338,7 @@ pub unsafe fn fn_800e9d10(param_1: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802DCBFC` are
 /// literal, and `interface_call` models the `r12` descriptor.
 pub unsafe fn fn_800ea000(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second thunk onto the register-indirect dispatcher `0x802DCBFC`.
@@ -5365,7 +5368,7 @@ pub unsafe fn fn_800ea000(param_1: u32, param_2: u32) {
 /// high - identical reasoning to [`fn_800ea000`]; `interface_call` models the
 /// `+0x0C` descriptor offset.
 pub unsafe fn fn_800ea030(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0xc);
 }
 
 // ---------------------------------------------------------------------------

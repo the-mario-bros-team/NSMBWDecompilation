@@ -199,7 +199,7 @@ pub unsafe fn fn_80a51160(object: usize, name: usize) -> bool {
 /// low - only the argument reshuffle is certain.
 pub unsafe fn fn_80a51220(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second forwarder of the second skeleton, identical to [`fn_80a51220`].
@@ -220,5 +220,5 @@ pub unsafe fn fn_80a51220(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80a51220`].
 pub unsafe fn fn_80a51250(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

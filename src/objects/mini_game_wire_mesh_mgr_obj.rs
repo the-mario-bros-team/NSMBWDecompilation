@@ -73,11 +73,13 @@ pub unsafe fn fn_806fd510(manager: usize) {
     let set_pair = ptr_at(ptr_at(cursor) + 0x5C);
     let mut inner_colour = crate::platform::GuestLocal::new( [inner]);
     let mut outer_colour = crate::platform::GuestLocal::new( [outer]);
+    // observed 0x806FD678: `addi r4,r1,12` holds the pair's first colour
+    // (the `outer` word of every arm), `addi r5,r1,8` the second.
     abi_call5!(
         set_pair,
         cursor as u32,
-        inner_colour.as_mut_ptr() as u32,
         outer_colour.as_mut_ptr() as u32,
+        inner_colour.as_mut_ptr() as u32,
         0,
         3
     );
@@ -2153,7 +2155,7 @@ pub unsafe fn fn_806febb0(this: usize, object: usize) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806fed20(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -2206,5 +2208,5 @@ pub unsafe fn fn_806fed20(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806fed50(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0xC)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

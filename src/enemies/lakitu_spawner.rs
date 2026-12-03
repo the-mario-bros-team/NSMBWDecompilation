@@ -368,7 +368,7 @@ pub unsafe fn fn_80b1a1c0(this: usize, mode: i32) -> usize {
 /// this-adjust pointer is modelled by `interface_call`.
 pub unsafe fn fn_80b1a2e0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// First `0x802DCBFC` argument-swapping forwarder of the bucket tail.
@@ -394,7 +394,7 @@ pub unsafe fn fn_80b1a2e0(first: u32, second: u32) {
 /// exactly as recorded for the wave-130 forwarders.
 pub unsafe fn fn_80b1a310(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Advances the `+0x528` gate timer of the two-argument bucket callback.

@@ -401,7 +401,7 @@ pub unsafe fn fn_8003dab0(this: usize, name: usize) -> bool {
 /// `platform` has no helper that can load `r12`, so the descriptor is documented
 /// rather than expressed.
 pub unsafe fn fn_8003db70(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to `0x802DCBFC` with the descriptor `a + 0x24`.
@@ -432,5 +432,5 @@ pub unsafe fn fn_8003db70(a: u32, b: u32) {
 /// medium - literal operand shuffle and `+0x24` offset; `interface_call` models
 /// the `r12` descriptor.
 pub unsafe fn fn_8003dba0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

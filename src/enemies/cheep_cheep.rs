@@ -2359,7 +2359,7 @@ pub unsafe fn fn_80aea7f0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - the three-argument forward is the whole function.
 pub unsafe fn fn_80aea8b0(actor: usize, free: u32) {
-    interface_call(actor as usize, free, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
 /// Second 48-byte deleting-destructor forwarder, identical to
@@ -2383,7 +2383,7 @@ pub unsafe fn fn_80aea8b0(actor: usize, free: u32) {
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AEA8B0`.
 pub unsafe fn fn_80aea8e0(actor: usize, free: u32) {
-    interface_call(actor as usize, free, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 
 // ---------------------------------------------------------------------------

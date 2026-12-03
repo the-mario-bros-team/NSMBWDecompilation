@@ -451,7 +451,7 @@ pub unsafe fn fn_80720630(this: usize) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80720d90(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -504,5 +504,5 @@ pub unsafe fn fn_80720d90(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80720dc0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0xC)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

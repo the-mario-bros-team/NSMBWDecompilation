@@ -523,7 +523,7 @@ pub unsafe fn fn_80abce80(descriptor: usize, mode: i32) -> u32 {
 /// this-adjust pointer is modelled by `interface_call`.
 pub unsafe fn fn_80abcfa0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second, byte-identical copy of [`fn_80abcfa0`].
@@ -548,5 +548,5 @@ pub unsafe fn fn_80abcfa0(first: u32, second: u32) {
 /// modelled.
 pub unsafe fn fn_80abcfd0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

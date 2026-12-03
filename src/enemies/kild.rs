@@ -412,7 +412,7 @@ pub unsafe fn fn_80aae240(record: usize, count: i32) -> usize {
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80aae360(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 134c.4 `0x80AAE390` deleting-destructor forwarder -----------------------
@@ -437,7 +437,7 @@ pub unsafe fn fn_80aae360(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80aae390(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 
@@ -1100,6 +1100,10 @@ pub unsafe fn fn_80aad010(actor: usize) -> u32 {
     let mut y = read_f32(actor + 0xB0)
         + read_f32(crate::platform::rel(W125_F32_80B2F8E8) + mode as usize * 4)
         + (read_f32(actor + 0xE04) - read_f32(crate::platform::rel(W125_F32_80B2F89C)));
+    // observed 0x80AAD0F8: `lwz r5,0xe0c` / `stw r5,0xe1c` re-arms the delay
+    // after the shot position has been computed.
+    platform::write_u32(actor + 0xE1C, platform::read_u32(actor + 0xE0C));
+
     // observed: the `2^52` pair converts the unsigned slot index to a float.
     let slot_bias = f64::from_bits(0x4330_0000_0000_0000 | ((slot ^ 0x8000_0000) as u64));
     let mut z = -(read_f32(crate::platform::rel(W125_F32_80B2F8A4))

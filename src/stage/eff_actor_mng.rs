@@ -456,9 +456,9 @@ pub unsafe fn stage_block_spawn_six(
 ///   `FUN_80160fe0(r13 - 0x5790, puVar1 + 0x15)`, the two vtable stores, the
 ///   three `FUN_802dc9a0` array builds and
 ///   `FUN_80092370(high, puVar1, low, param_3, param_4)`.
-/// - the save helper returns the entry register pair, so `param_2` is the first
-///   argument of `0x80092370` and `param_1` is its third: the call is
-///   `(key, set, owner, id, mode)`.
+/// - the save helper returns the entry register pair, so `owner` is the first
+///   argument of `0x80092370` and `key` is its third: the call is
+///   `(owner, set, key, id, mode)`, with `mode` sign-extended (`extsb r7,r30`).
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the modelled
 ///   `_restgpr_27` epilogue call (`0x802DCDC0`).
 ///   `owner` is the incoming `r3` and `key` the incoming `r4`.
@@ -524,11 +524,11 @@ pub unsafe fn fn_800925f0(owner: usize, key: usize, id: u32, mode: u8) -> bool {
     }
     let result = platform::call5(
         0x8009_2370,
-        key as u32,
-        set as u32,
         owner as u32,
+        set as u32,
+        key as u32,
         id,
-        mode as u32,
+        (mode as i8 as i32) as u32,
     );
     result != 0
 }

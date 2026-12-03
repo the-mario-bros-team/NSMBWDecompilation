@@ -1620,7 +1620,7 @@ pub unsafe fn fn_80ad2900(object: usize, name: usize) -> bool {
 /// low - the `(second, second, first)` reshuffle is literal; neither the
 /// target's role nor the meaning of the two words is established.
 pub unsafe fn fn_80ad29c0(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the argument-swapping forwarder at `0x80AD29F0`.
@@ -1643,7 +1643,7 @@ pub unsafe fn fn_80ad29c0(first: u32, second: u32) {
 /// # Confidence
 /// low - identical literal reshuffle; target role unknown.
 pub unsafe fn fn_80ad29f0(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Probes the ground at `x +/- dz` and reduces the two hits to the side byte

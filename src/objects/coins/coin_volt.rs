@@ -170,9 +170,10 @@ pub unsafe fn fn_80a45280(this: usize) -> u32 {
         platform::read_u8(EN59_DAT_80429D28) as u32,
     );
     if grid != 0 {
-        // observed: the original ORs bit 0 into the word the global points at.
+        // observed 0x80A4530C..0x80A45314: `lbz` / `ori 1` / `stb` - a
+        // one-byte read-modify-write of the object the global points at.
         let flag = platform::read_u32(EN59_DAT_80429D14) as usize;
-        platform::write_u32(flag, platform::read_u32(flag) | 1);
+        platform::write_u8(flag, platform::read_u8(flag) | 1);
         return 2;
     }
 
@@ -424,7 +425,7 @@ pub unsafe fn fn_80a45ab0(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
 pub unsafe fn fn_80a45bd0(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping forwarder at `0x80A45C00`.
@@ -447,5 +448,5 @@ pub unsafe fn fn_80a45bd0(first: u32, second: u32) {
 /// # Confidence
 /// low - identical to [`fn_80a45bd0`]; only the address differs.
 pub unsafe fn fn_80a45c00(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

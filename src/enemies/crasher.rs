@@ -90,8 +90,10 @@ pub unsafe fn fn_80a48ba0(actor: usize) {
         actor as u32,
     ) != 0
     {
-        if w109_matches(actor, crate::platform::rel(W109_STATE_ATTACK_WALK)) != 0 {
-            w109_set_state(actor, crate::platform::rel(W109_STATE_TURN));
+        // observed 0x80A48C6C/0x80A48C94: the query is `r31+0x10` (Walk) and the
+        // write `r31+0xD0` (AttackJump).
+        if w109_matches(actor, crate::platform::rel(W109_STATE_WALK)) != 0 {
+            w109_set_state(actor, crate::platform::rel(W109_STATE_ATTACK_JUMP));
         }
     }
 
@@ -106,13 +108,13 @@ pub unsafe fn fn_80a48ba0(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(center + clamp);
     }
     if low || high {
-        if w109_matches(actor, crate::platform::rel(W109_STATE_ATTACK_WALK)) != 0 {
+        if w109_matches(actor, crate::platform::rel(W109_STATE_WALK)) != 0 {
             w109_set_state(actor, crate::platform::rel(W109_STATE_TURN));
         }
     }
 
     if platform::read_u16(actor + 0x688) == 0 {
-        if w109_matches(actor, crate::platform::rel(W109_STATE_ATTACK_WALK)) != 0 {
+        if w109_matches(actor, crate::platform::rel(W109_STATE_WALK)) != 0 {
             let random = call1(FN_800B2EE0, 0x40);
             platform::write_u16(actor + 0x688, ((random & 0x3F) + 0x20) as u16);
             w109_set_state(actor, crate::platform::rel(W109_STATE_WAIT));
@@ -1209,7 +1211,7 @@ pub unsafe fn fn_80a4a610(object: usize, name: usize) -> bool {
 /// established.
 pub unsafe fn fn_80a4a6d0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping forwarder, byte-identical to [`fn_80a4a6d0`].
@@ -1233,7 +1235,7 @@ pub unsafe fn fn_80a4a6d0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80a4a6d0`]; only the address differs.
 pub unsafe fn fn_80a4a700(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Event responder that re-arms the attack when the actor is struck.

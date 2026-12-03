@@ -399,7 +399,7 @@ pub unsafe fn fn_80a2d1b0(object: usize, name: usize) -> u32 {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a2d270(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second state destroying-destructor trampoline; byte-identical to
@@ -427,7 +427,7 @@ pub unsafe fn fn_80a2d270(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a2d2a0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 

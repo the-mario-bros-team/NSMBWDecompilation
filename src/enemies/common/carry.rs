@@ -251,7 +251,7 @@ pub unsafe fn fn_800271d0(this: usize, name: usize) -> bool {
 /// # Confidence
 /// high - byte-identical to [`fn_80026b50`].
 pub unsafe fn fn_80027290(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Second `+0x24` descriptor forward, immediately after [`fn_80027290`].
@@ -278,7 +278,7 @@ pub unsafe fn fn_80027290(a: u32, b: u32) {
 /// # Confidence
 /// high - byte-identical to [`fn_80026b80`].
 pub unsafe fn fn_800272c0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }
 
 /// Spawns the `"Wm_en_hit"` effect at the contact point, or latches the child.

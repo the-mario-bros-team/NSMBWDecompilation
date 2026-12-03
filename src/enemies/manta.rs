@@ -383,8 +383,11 @@ pub unsafe fn fn_806f0140(actor: usize) -> u32 {
         let angle = platform::read_u16(crate::platform::rel(0x807C_C064) + ((flags >> 7) & 2) as usize);
 
         platform::write_u32(actor + 0xDC, spawn);
-        platform::write_u32(actor + 0xE0, zero);
-        platform::write_u32(actor + 0xE4, zero);
+        // observed 0x806F0270..0x806F0278: stfs f5 (1.0, 0x807CC004)
+        // lands in all three of +0xDC/+0xE0/+0xE4; zero (-0.002) is only
+        // the +0x114 store.
+        platform::write_u32(actor + 0xE0, spawn);
+        platform::write_u32(actor + 0xE4, spawn);
         // observed: 800 decimal is the C's `+ 800`, i.e. `+0x320`.
         platform::write_f32(actor + 0x320, size);
         platform::write_f32(actor + 0x324, size);
@@ -1252,7 +1255,7 @@ pub unsafe fn fn_806f0f20(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806f1c50(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1305,5 +1308,5 @@ pub unsafe fn fn_806f1c50(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806f1c80(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

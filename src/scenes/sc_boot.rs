@@ -310,7 +310,12 @@ pub unsafe fn dsc_boot_update_controller_info(boot: usize) {
 
     write_byte(boot, 0x101, 0);
 
-    if event != 0 {
+    // observed 0x8015C970..0x8015C9A8: the interface is re-opened (+0x74 slot
+    // 0x28) and the 0x80377548 event re-queried; that fresh value is tested.
+    let iface2 = vcall0(boot + 0x74, 0x28) as usize;
+    let save_event = vcall1(iface2, 0x14, BOOT_STATE_WII_STRAP_DISP_END);
+
+    if save_event != 0 {
         let progress = read_global_word(G_SAVE_PROGRESS) as usize;
         let _ = platform::call2(FN_8010E490, progress as u32, 0);
         write_byte(read_word(boot, 0xFC) as usize, 0x209, 1);

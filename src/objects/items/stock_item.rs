@@ -1591,7 +1591,7 @@ pub unsafe fn fn_80642a20(this: usize) {
                 let sub = ptr_at(ptr_at(obj + 0x128) + 4);
                 vmethod1(sub, 0x40, obj as u32);
                 vmethod1(sub, 0x48, obj as u32);
-                platform::write_u32(this + 0x890, id as u32);
+                platform::write_u32(this + 0x890 + 4 * player, id as u32);
                 wrote_any = true;
                 abi_call4!(
                     crate::platform::rel(0x8064_2CE0),
@@ -1633,7 +1633,7 @@ pub unsafe fn fn_80642a20(this: usize) {
                     platform::read_f32(obj + 0xB0),
                     platform::read_f32(obj + 0xB4),
                 ]);
-                platform::write_u32(this + 0x890, id as u32);
+                platform::write_u32(this + 0x890 + 4 * player, id as u32);
                 wrote_any = true;
                 abi_call4!(
                     crate::platform::rel(0x8064_2CE0),
@@ -2142,7 +2142,7 @@ pub unsafe fn fn_806448c0(state: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80644180(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -2195,5 +2195,5 @@ pub unsafe fn fn_80644180(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806441b0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0xC)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

@@ -471,7 +471,9 @@ pub unsafe fn fn_80691250(actor: usize) -> usize {
         }
         current = child;
     }
-    crate::platform::in_frame(crate::platform::rel(0x8069_1250u32), || fn_80691250(platform::read_u32(current + 0x30) as usize))
+    // observed 0x80691304: `lwz r3,0x30(r31)` where `r31` is the node probed
+    // last, i.e. the loop's final `current` (not its child).
+    crate::platform::in_frame(crate::platform::rel(0x8069_1250u32), || fn_80691250(current))
 }
 
 /// Compares the type suffix of the actor's name with a query string.
@@ -559,7 +561,7 @@ pub unsafe fn fn_80691330(actor: usize, name: usize) -> bool {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806913f0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -612,5 +614,5 @@ pub unsafe fn fn_806913f0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80691420(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

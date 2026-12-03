@@ -118,18 +118,20 @@ pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
     let lo = platform::read_u8(0x8042_9D18);
     platform::write_u32(0x8042_9D20, 0);
     platform::write_u32(0x8042_9D24, 0);
-    // observed: 0x802DD1EC returns the low word in `r3` and the high word in
-    // `r4`; the second arm overwrites the first when both bytes are non-zero.
+    // observed: 0x802DD1EC returns the high word in `r3` and the low word in
+    // `r4` (`stw r4,0x4(r25)` / `stw r3,-0x6320(r24)`), and `u64` is
+    // `(r3 << 32) | r4`; the second arm overwrites the first when both bytes
+    // are non-zero.
     let query = crate::platform::guest_fn!(0x802D_D1ECusize, fn(u32, u32, u32) -> u64);
     if hi != 0 {
         let mask = query(0, 1, hi as u32 - 1);
-        platform::write_u32(0x8042_9D20, mask as u32);
-        platform::write_u32(0x8042_9D24, (mask >> 32) as u32);
+        platform::write_u32(0x8042_9D20, (mask >> 32) as u32);
+        platform::write_u32(0x8042_9D24, mask as u32);
     }
     if lo != 0 {
         let mask = query(0, 1, lo as u32 - 1);
-        platform::write_u32(0x8042_9D20, mask as u32);
-        platform::write_u32(0x8042_9D24, (mask >> 32) as u32);
+        platform::write_u32(0x8042_9D20, (mask >> 32) as u32);
+        platform::write_u32(0x8042_9D24, mask as u32);
     }
 
     let new = abi_call6!(

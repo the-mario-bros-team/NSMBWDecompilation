@@ -366,7 +366,7 @@ pub unsafe fn fn_80ace3c0(node: usize, count: i32) -> usize {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80ace4e0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second 48-byte state-destructor forwarder of the closing block.
@@ -392,7 +392,7 @@ pub unsafe fn fn_80ace4e0(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80ace510(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // --- 137d.1 `0x80ACDB00` `daEnNetNokoLR_c` `net_walk2` binder ---------------

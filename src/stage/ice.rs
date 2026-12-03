@@ -454,7 +454,7 @@ pub unsafe fn fn_8011dbb0(object: usize, other: usize) -> u32 {
                 platform::write_u32(object + 0x5C0, 1);
                 return 1;
             }
-            if read_f32(other + 0xEC) < read_f32(R2_5AD8_0_7) {
+            if read_f32(other + 0xEC) < read_f32(0x8042_D5A4) {
                 platform::write_u32(object + 0x5C0, 0);
                 return 1;
             }
@@ -467,7 +467,7 @@ pub unsafe fn fn_8011dbb0(object: usize, other: usize) -> u32 {
             platform::write_u32(object + 0x5C0, 1);
             return 1;
         }
-        if read_f32(other + 0xEC) < read_f32(R2_5AD8_0_7) {
+        if read_f32(other + 0xEC) < read_f32(0x8042_D5A4) {
             platform::write_u32(object + 0x5C0, 0);
             return 1;
         }

@@ -404,7 +404,7 @@ pub unsafe fn fn_8066aec0(state: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8066a7c0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -457,7 +457,7 @@ pub unsafe fn fn_8066a7c0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8066a7f0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0xC)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 
 
@@ -489,7 +489,7 @@ pub unsafe fn fn_80669230(actor: usize) -> usize {
     if slot >= 0 && slot < 4 {
         let player = platform::call1(0x8005_F900, slot as u32) as usize;
         if player != 0
-            && (platform::read_u32(0x8042_9CA8) & (1u32 << (slot as u32))) != 0
+            && (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << (slot as u32))) != 0
         {
             return player;
         }
@@ -750,7 +750,7 @@ pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
     let seat = slot as i8;
     if seat < 0
         || seat >= 4
-        || (platform::read_u32(0x8042_9CA8) & (1u32 << (seat as u32))) == 0
+        || (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << (seat as u32))) == 0
         || abi_call1!(0x8005_E500, other + 0xEA4) == 0
         || crate::platform::in_frame(crate::platform::rel(0x8066_92B0u32), || fn_806692b0(actor, other)) == 0
     {

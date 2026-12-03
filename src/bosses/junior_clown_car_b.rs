@@ -353,7 +353,7 @@ pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
 /// medium - the mask, the shift and the query tag are literal; the meaning of
 /// tag `0x4F` is `// unknown:`.
 pub unsafe fn fn_8069a680(_owner: usize, player: u32) -> u32 {
-    if (platform::read_u32(0x8042_9CA8) & ((1u64 << ((player & 0xFF) & 63)) as u32)) != 0 {
+    if (platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((player & 0xFF) & 63)) as u32)) != 0 {
         let object = abi_call1!(0x8005_F900, player);
         let answer = abi_call2!(0x8005_6CF0, object, 0x4F);
         if answer == 0 {
@@ -2618,7 +2618,7 @@ pub unsafe fn fn_8069da70(this: usize, mut name: u32) -> bool {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8069db30(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -2671,5 +2671,5 @@ pub unsafe fn fn_8069db30(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8069db60(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

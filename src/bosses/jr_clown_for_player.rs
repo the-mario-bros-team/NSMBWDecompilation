@@ -241,7 +241,7 @@ pub unsafe fn fn_806a33e0(this: usize, mode: u32) {
                 if abi_call2!(contains, rider, this) == 0 {
                     // observed: the character byte is read from the mounted
                     // actor's own name/type virtual.
-                    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize);
+                    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize) as i8 as i32 as u32;
                     let voice = abi_call1!(0x8006_9530, code as u32);
                     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
                     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + 0xAC);
@@ -392,7 +392,7 @@ pub unsafe fn fn_806a3700(this: usize, other: usize) -> u32 {
         0
     );
 
-    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize);
+    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize) as i8 as i32 as u32;
     let voice = abi_call1!(0x8006_9530, code as u32);
     let mut sample2 = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample2.as_mut_ptr() as u32, this + 0xAC);
@@ -463,7 +463,7 @@ pub unsafe fn fn_806a3960(this: usize, other: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A390))));
 
     let rider = platform::read_u32(this + 0x738) as usize;
-    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize);
+    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize) as i8 as i32 as u32;
     abi_call3!(0x800B_3750, code as u32, 2, 0x3C);
 
     let voice = abi_call1!(0x8006_9530, code as u32);
@@ -625,7 +625,7 @@ pub unsafe fn fn_806a3cd0(this: usize) {
     }
     let push = ptr_at(ptr_at(rider + 0x60) + 0x3FC);
     call_f32x2_u32x4(push, 6.0, 0.0, rider as u32, 0, 2, 0);
-    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize);
+    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize) as i8 as i32 as u32;
     abi_call3!(0x800B_3750, code as u32, 2, 0x3C);
 }
 
@@ -980,7 +980,7 @@ pub unsafe fn fn_806a4c20(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A390))));
 
     let rider = platform::read_u32(this + 0x738) as usize;
-    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize);
+    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize) as i8 as i32 as u32;
     abi_call3!(0x800B_3750, code as u32, 2, 0x3C);
 
     platform::write_u32(this + 0x738, 0);
@@ -2031,7 +2031,7 @@ pub unsafe fn fn_806a24f0(this: usize, other: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806a6080(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -2084,5 +2084,5 @@ pub unsafe fn fn_806a6080(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806a60b0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -976,7 +976,7 @@ pub unsafe fn fn_80b03a20(this: usize, other: usize) -> bool {
 /// low - the argument order is literal, but the callee's role is unnamed and
 /// the second argument is duplicated by the compiler.
 pub unsafe fn fn_80b03ae0(first: usize, second: usize) {
-    interface_call(first as usize, second as u32, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(first as usize, second as u32, 0x18);
 }
 
 /// Second copy of [`fn_80b03ae0`].
@@ -999,7 +999,7 @@ pub unsafe fn fn_80b03ae0(first: usize, second: usize) {
 /// # Confidence
 /// low - same reason as the sibling: the callee has no established name.
 pub unsafe fn fn_80b03b10(first: usize, second: usize) {
-    interface_call(first as usize, second as u32, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(first as usize, second as u32, 0x24);
 }
 
 

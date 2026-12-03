@@ -6114,7 +6114,10 @@ pub unsafe fn fn_80142f20(
     layout: usize,
     variant: i32,
 ) {
-    let actor = call0_u32(FUN_8012DBE0) as usize;
+    // observed 0x80142F44: `bl 0x8012DBE0` runs with `r3` still the player
+    // argument (saved at `0x80142F34`), and the callee starts
+    // `lwz r3,0x2a78(r3)`.
+    let actor = platform::call1(FUN_8012DBE0, player as u32) as usize;
     if actor != 0 {
         let entry = if variant == 0 {
             platform::call3(
@@ -6286,7 +6289,8 @@ pub(crate) const W90_FUN_80142660: usize = 0x8014_2660;
 /// medium - the stores are literal, but `0x8012DCC0` is printed with no
 /// argument and the `0x9C0001` word's role is unknown.
 pub unsafe fn fn_80143410(object: usize, shared: usize, layout: usize) {
-    if call0_u32(W90_FUN_8012DCC0) == 0 {
+    // observed 0x80143434: `bl 0x8012DCC0` keeps `r3 = object` (`mr r29,r3`).
+    if platform::call1(W90_FUN_8012DCC0, object as u32) == 0 {
         return;
     }
     let entry = platform::call3(
@@ -7457,7 +7461,9 @@ pub(crate) unsafe fn wm_actor_vcall2(object: usize, slot: usize, a: u32, b: u32)
 /// medium - every guard, store and call is literal; the two event records are
 /// named only by address and the slot arity is inferred from the export.
 pub unsafe fn fn_80146d00(param_1: f64, param_2: f64, param_3: usize) -> u32 {
-    if call0_u32(FUN_8004DD00) == 0
+    // observed 0x80146D24: `bl 0x8004DD00` runs with `r3 = param_3`
+    // (`mr r31,r3` at `0x80146D20`, never reloaded).
+    if platform::call1(FUN_8004DD00, param_3 as u32) == 0
         && platform::call2(FUN_80056CF0, param_3 as u32, 4) == 0
         && (platform::read_u32(param_3 + 0x10D4) & 0x4000) == 0
     {
@@ -11337,7 +11343,8 @@ pub(crate) unsafe fn w107_vcall_f64x3_ptr_u32(
 /// medium - the two probes and every bound are literal; the export's two
 /// `psq_l` locals (incoming `f30`/`f31`) are dead and are not reproduced.
 pub unsafe fn fn_801430e0(owner: usize, record: usize, patch: usize) -> u32 {
-    let partner = call0_u32(FUN_8012DBE0) as usize;
+    // observed 0x8014311C: `bl 0x8012DBE0` keeps `r3 = owner` (`mr r27,r3`).
+    let partner = platform::call1(FUN_8012DBE0, owner as u32) as usize;
     if partner == 0 {
         return 0;
     }
@@ -15836,7 +15843,7 @@ pub unsafe fn fn_8013ad30(this: usize, other: usize) -> u32 {
     let mut built = crate::platform::GuestLocal::new( [0f32; 12]);
     call_f64_f64_f64_u32(
         C233_FUN_801C0BD0,
-        read_f32(C233_R2_7514_TEN) as f64,
+        read_f32(R2_5900_TEN) as f64,
         read_f32(R2_5928_ZERO) as f64,
         read_f32(R2_5928_ZERO) as f64,
         built.as_mut_ptr() as u32,
@@ -15865,7 +15872,8 @@ pub unsafe fn fn_8013ad30(this: usize, other: usize) -> u32 {
     let descriptor = vcall60_1(this, 0xF0, near.as_mut_ptr() as u32) as usize;
     let drop = c233_result_float(platform::read_u32(descriptor + 0x0C))
         / read_f32(R2_58E8_4096);
-    let drop = read_f32(this + 0xB0) * drop.abs();
+    // observed 0x8013AF68: the scale is the `0x8042B840` pose table entry.
+    let drop = scale * drop.abs();
 
     let mut far = crate::platform::GuestLocal::new( [0f32; 3]);
     far[0] = read_f32(this + 0xAC) + drop;
@@ -16201,12 +16209,13 @@ pub unsafe fn fn_801438a0(this: usize) {
         && platform::call2(C233_FUN_80056CF0, this as u32, 151) == 0
     {
         let mut row = crate::platform::GuestLocal::new( [0u32; 1]);
+        // observed 0x801439D8: `bc 12,2` skips on a zero result; the loaded
+        // word is stored unconditionally.
         if platform::call2(
             C233_FUN_8005E7A0,
             (this + 0xEA4) as u32,
             row.as_mut_ptr() as u32,
         ) != 0
-            && row[0] != 0
         {
             platform::write_u8(this + 0x348, row[0] as u8);
         }
@@ -20026,19 +20035,30 @@ pub unsafe fn fn_8004ffa0(this: usize) {
             let px = read_f32(this + 0xAC);
             let py = read_f32(this + 0xB0);
             let pz = read_f32(this + 0xB4);
-            let mut delta = crate::platform::GuestLocal::new( [anchor[0] - px, anchor[1] - py, anchor[2] - pz]);
+            let raw = [anchor[0] - px, anchor[1] - py, anchor[2] - pz];
+            let mut delta = crate::platform::GuestLocal::new( raw);
             platform::call1(W106_FUN_80170980, delta.as_mut_ptr() as u32);
 
+            // observed 0x800500D0: one scalar (`0x8042B874` = 1.0f) scales all
+            // three words.
+            let k = read_f32(0x8042_B874);
             let shift = crate::platform::GuestLocal::new( [
-                delta[0] * delta[0],
-                delta[1] * delta[0],
-                delta[2] * delta[0],
+                delta[0] * k,
+                delta[1] * k,
+                delta[2] * k,
             ]);
             write_f32(this + 0xAC, px + shift[0]);
             write_f32(this + 0xB0, py + shift[1]);
             write_f32(this + 0xB4, pz + shift[2]);
 
-            let distance = call_u32_f32(W102_FUN_801C14C0, shift.as_ptr() as u32);
+            // observed 0x80050110..0x80050138: the vector handed to 0x801C14C0
+            // is `(this_new - anchor)`, i.e. `shift - raw`.
+            let probe = crate::platform::GuestLocal::new( [
+                shift[0] - raw[0],
+                shift[1] - raw[1],
+                shift[2] - raw[2],
+            ]);
+            let distance = call_u32_f32(W102_FUN_801C14C0, probe.as_ptr() as u32);
             if distance <= 1.0 || found != 1 {
                 return;
             }
@@ -20065,7 +20085,8 @@ pub unsafe fn fn_8004ffa0(this: usize) {
                 0x100,
             );
 
-            let height = -0.28 + read_f32(this + 0x424);
+            // observed 0x800501BC: lfs r1,0xffff8904(r2) = 0x8042B984 = -32.0f.
+            let height = -32.0 + read_f32(this + 0x424);
             call_f64_f64_u32_ret(FUN_8015F470, height as f64, 0.75, (this + 0x40C) as u32);
             let tilt = read_f32(this + 0x40C);
 
@@ -20088,7 +20109,8 @@ pub unsafe fn fn_8004ffa0(this: usize) {
                 FUN_801C0BD0,
                 0.0,
                 tilt as f64,
-                height as f64,
+                // observed 0x80050214: `fmr f3,f1` with f1 = 0x8042B878 = 0.0f.
+                0.0,
                 offset.as_mut_ptr() as u32,
             );
             platform::call3(
@@ -20103,7 +20125,9 @@ pub unsafe fn fn_8004ffa0(this: usize) {
                 (this + 0xAC) as u32,
             );
 
-            if read_f32(this + 0x40C) != height {
+            // observed 0x80050240: cror 2,0,2 (LE) + c 4,2 skips the body,
+            // so the early exit is on > height.`r
+            if read_f32(this + 0x40C) > height {
                 return;
             }
             vcall60_1(this, 0x124, 1);
@@ -36478,7 +36502,9 @@ pub unsafe fn fn_80111660(this: usize, event: usize, source: usize) -> u32 {
         let scale = read_f32(C270_R2_5CD8);
         let dx = read_f32(this + 0x828) - read_f32(other + 0xAC);
         let dz = read_f32(this + 0x82C) - read_f32(other + 0xB0);
-        if dx * scale + dz * scale >= scale {
+        // observed 0x801116E4/0x801116E8: `fmuls f2,f3,f3` / `fmuls f1,f1,f1` -
+        // the test is `dx^2 + dz^2 >= 1.44`, not a rescaled sum.
+        if dx * dx + dz * dz >= scale {
             let target = platform::read_u32(event + 4) as usize;
             if platform::read_u32(target + 0x800) == 0 {
                 let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -40350,10 +40376,12 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
         // enlarged by 50.
         let x = read_f32(camera + 0x38);
         let limit = w287_f32_1(W287_FUN_800789A0, this as u32);
-        if !(x < limit) {
+        // observed 0x80155434: `bc 4,1` skips when GT is false, so the body runs for x > limit.
+        if x > limit {
             let x = read_f32(camera + 0x38);
             let limit = w287_f32_1(W287_FUN_800789A0, this as u32);
-            if !(x > limit + read_f32(W287_F_50)) {
+            // observed 0x80155450: `bc 4,0` skips when LT is false -> strict `< limit+50`.
+            if x < limit + read_f32(W287_F_50) {
                 write_i16(this + 0x909C8, 0);
             }
         }
@@ -40378,7 +40406,8 @@ pub unsafe fn fn_80154f60(this: usize) -> u32 {
     // Phase 4: collection bookkeeping for the live player object.
     if player != 0 {
         let rider_kind = platform::read_u8(player + 0x349) as u32;
-        if read_f32(this + 0x90098) > read_f32(W287_F_ZERO) {
+        // observed 0x80155608: `bc 4,0` skips when LT is false -> runs when < 0.
+        if read_f32(this + 0x90098) < read_f32(W287_F_ZERO) {
             platform::write_u8(
                 this + 0x900FE,
                 platform::call2(W287_FUN_8008E530, record_base as u32, rider_kind) as u8,

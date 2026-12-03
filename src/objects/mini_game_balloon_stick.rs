@@ -634,7 +634,7 @@ pub unsafe fn fn_806f7400() -> usize {
 /// are both literal; the hidden `r12` this-adjust pointer is now modelled by
 /// [`interface_call`].
 pub unsafe fn fn_806f8a10(first: usize, second: usize) {
-    interface_call(first, second as u32, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(first, second as u32, 0x18);
 }
 
 /// Second copy of the `first + 0x24` interface-dispatch forwarder.
@@ -693,7 +693,7 @@ pub unsafe fn fn_806f8a10(first: usize, second: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,36` / `bl 0x802DCBFC` are the
 /// entire body; only the displacement differs from [`fn_806f8a10`].
 pub unsafe fn fn_806f8a40(first: usize, second: usize) {
-    interface_call(first, second as u32, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(first, second as u32, 0x24);
 }
 
 /// Returns the shared object at `0x8035_7BF4`.

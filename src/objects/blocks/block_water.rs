@@ -381,7 +381,7 @@ pub unsafe fn fn_80a24f20(state: usize, free_flag: i32) -> usize {
 /// printed body.
 pub unsafe fn fn_80a25040(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second `0x802DCBFC` this-adjusting forwarder of the blue coin.
@@ -405,7 +405,7 @@ pub unsafe fn fn_80a25040(param_1: u32, param_2: u32) {
 /// medium - identical to [`fn_80a25040`]; the call itself is literal.
 pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 /// Rises to `player.y - 8` with an `8.0 * sin` bob while `+0x71C` is set.

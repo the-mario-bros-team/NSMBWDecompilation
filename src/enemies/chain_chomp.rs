@@ -241,7 +241,9 @@ pub unsafe fn fn_80b1e320(actor: usize) {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN113_DAT_80B3268C))));
         platform::write_u32(actor + 0x5F4, platform::read_u32(actor + 0x5F4) ^ 1);
     }
-    let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
+    // observed 0x80B1E440: the index is the `+0x5F4` word that was just
+    // toggled at 0x80B1E42C, not the actor's facing byte.
+    let side = platform::read_u32(actor + 0x5F4) as usize;
     call3(
         EN113_FN_8015F4F0,
         (actor + 0x104) as u32,
@@ -1055,7 +1057,7 @@ pub unsafe fn fn_80b1fc10(object: usize, name: usize) -> bool {
 /// medium - same literal shuffle and same modelled `r12` convention as [`fn_80b1a310`].
 pub unsafe fn fn_80b1fcd0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Third `0x802DCBFC` forwarder, byte-identical to [`fn_80b1a310`].
@@ -1079,7 +1081,7 @@ pub unsafe fn fn_80b1fcd0(first: u32, second: u32) {
 /// medium - same literal shuffle and same modelled `r12` convention as [`fn_80b1a310`].
 pub unsafe fn fn_80b1fd00(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 

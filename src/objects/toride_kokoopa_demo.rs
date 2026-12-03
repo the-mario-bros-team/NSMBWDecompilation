@@ -229,7 +229,8 @@ pub unsafe fn fn_80744910(mut object: usize) -> usize {
         }
         object = probe;
     }
-    crate::platform::in_frame(crate::platform::rel(0x8074_4910u32), || fn_80744910(platform::read_u32(object + 0x30) as usize))
+    // observed 0x807449C4: the recursed pointer is the final `object` itself.
+    crate::platform::in_frame(crate::platform::rel(0x8074_4910u32), || fn_80744910(object))
 }
 
 /// Compares the part of `name` after the first `:` with the actor's own name.
@@ -294,7 +295,7 @@ pub unsafe fn fn_807449f0(object: usize, name: usize) -> bool {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole body;
 /// the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80744ab0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Dispatches the interface embedded at `interface + 0x24` for `object`.
@@ -324,5 +325,5 @@ pub unsafe fn fn_80744ab0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` / `bl 0x802DCBFC` is the
 /// whole body; the `ori r0,r0,0` after the call is a scheduling nop.
 pub unsafe fn fn_80744ae0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

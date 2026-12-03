@@ -1591,7 +1591,9 @@ pub unsafe fn fn_806952d0(this: usize) {
                         platform::read_f32(record + 0x08),
                         platform::read_u8(this + 0x38F) as u32,
                     );
-                    if ground & 1 != 0 {
+                    // observed 0x80695420: `rlwinm rc` + `bc 4,2` skips when bit 0
+                    // is SET, so the retire runs only when it is clear.
+                    if ground & 1 == 0 {
                         fn_80695580(this, target);
                         retire = true;
                     }
@@ -1742,7 +1744,7 @@ pub unsafe fn fn_806954c0(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80696950(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1795,5 +1797,5 @@ pub unsafe fn fn_80696950(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80696980(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

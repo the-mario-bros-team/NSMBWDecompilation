@@ -1646,7 +1646,7 @@ pub unsafe fn fn_80a41e90() -> u32 {
 /// modelled and neither word's role is established.
 pub unsafe fn fn_80a42120(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second `0x802DCBFC` forwarder, byte-identical to [`fn_80a42120`].
@@ -1670,7 +1670,7 @@ pub unsafe fn fn_80a42120(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80a42120`]; only the address differs.
 pub unsafe fn fn_80a42150(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Emits the `0x191` object message with the caller's shape byte.
@@ -2091,7 +2091,9 @@ pub unsafe fn fn_80a3f7a0(this: usize) {
     } else {
         write_f32(
             this + 0xB0,
-            read_f32(this + 0x61C) + read_f32(this + 0x6F8) + read_f32(parent + 0x524),
+            // observed 0x80A3F810..0x80A3F820: `(0x6F8 + parent) + 0x61C` —
+            // the parent term joins the 0x6F8 term first.
+            read_f32(this + 0x6F8) + read_f32(parent + 0x524) + read_f32(this + 0x61C),
         );
     }
 }

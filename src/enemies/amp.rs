@@ -421,7 +421,7 @@ pub unsafe fn fn_80a1ac80(name_object: usize, other: usize) -> bool {
 /// modelled, the same limitation recorded for the wave-99 forwarders.
 pub unsafe fn fn_80a1ad40(state: u32, object: u32) {
     // observed: interface_call models the r12 this-adjust operand.
-    interface_call(state as usize, object, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
 /// Second, byte-identical copy of [`fn_80a1ad40`].
@@ -446,7 +446,7 @@ pub unsafe fn fn_80a1ad40(state: u32, object: u32) {
 /// modelled.
 pub unsafe fn fn_80a1ad70(state: u32, object: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a1ad40.
-    interface_call(state as usize, object, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }
 
 /// Binds the `bilikyu` model, its node and its two animation holders, starts

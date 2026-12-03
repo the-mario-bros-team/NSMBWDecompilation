@@ -1345,7 +1345,7 @@ pub unsafe fn fn_800310c0(this: usize, key: u32) -> bool {
 /// high - five literal instructions; the `r12` selector is the one documented
 /// at `0x802DCBFC` (`lwz r0,0(r12)` / `lwz r11,4(r12)` / `lwz r12,8(r12)`).
 pub unsafe fn fn_80031180(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Twin of [`fn_80031180`] with the interface descriptor at `a + 0x24`.
@@ -1371,5 +1371,5 @@ pub unsafe fn fn_80031180(a: u32, b: u32) {
 /// # Confidence
 /// high - byte-identical to [`fn_80031180`] modulo the `r12` immediate.
 pub unsafe fn fn_800311b0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

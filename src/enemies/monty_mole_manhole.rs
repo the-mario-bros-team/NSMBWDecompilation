@@ -1087,7 +1087,7 @@ pub unsafe fn fn_80ac0540(name_object: usize, other: usize) -> bool {
 pub unsafe fn fn_80ac0600(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second copy of the deleting-destructor forwarder [`fn_80ac0600`].
@@ -1112,7 +1112,7 @@ pub unsafe fn fn_80ac0600(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80ac0630(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // ---------------------------------------------------------------------------
@@ -1542,7 +1542,7 @@ pub unsafe fn fn_80abdf80(actor: usize) -> i32 {
     while slot < 4 {
         let player = call1(W120_FN_8005F900, slot) as usize;
         if player != 0
-            && (platform::read_u32(W120_DAT_80429CA8) & ((1u64 << ((slot & 0xFF) & 63)) as u32)) != 0
+            && (platform::read_u8(W120_DAT_80429CA8) as u32 & ((1u64 << ((slot & 0xFF) & 63)) as u32)) != 0
         {
             let dx = read_f32(player + 0xAC) - read_f32(actor + 0xAC);
             let in_front = if platform::read_u8(actor + 0x348) == 0 {
@@ -1559,7 +1559,7 @@ pub unsafe fn fn_80abdf80(actor: usize) -> i32 {
                     platform::read_u32(vtable + 0x6C) as usize,
                     player as u32,
                 ) as usize;
-                found = platform::read_u8(number) as i32;
+                found = platform::read_u8(number) as i8 as i32;
                 best = distance;
             }
         }

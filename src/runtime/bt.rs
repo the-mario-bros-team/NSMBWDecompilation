@@ -26123,7 +26123,7 @@ pub unsafe fn fn_80226490() -> i32 {
     if platform::read_u32(SDA_IPC_ARENA_ACTIVE) == 0
         && platform::read_u32(SDA_IPC_ARENA_END) < base + 0x40
     {
-        platform::call1(LOG_1, S_APP_ERROR_NOT_ENOUGH_ARENA);
+        platform::call1(0x8015_F730, S_APP_ERROR_NOT_ENOUGH_ARENA);
         return -0x16;
     }
 
@@ -26140,7 +26140,7 @@ pub unsafe fn fn_80226490() -> i32 {
     if platform::read_u32(SDA_IPC_ARENA_ACTIVE) == 0
         && platform::read_u32(SDA_IPC_ARENA_END) < base + 0x1540
     {
-        platform::call1(LOG_1, S_APP_ERROR_NOT_ENOUGH_ARENA);
+        platform::call1(0x8015_F730, S_APP_ERROR_NOT_ENOUGH_ARENA);
         return -0x16;
     }
 
@@ -50747,6 +50747,12 @@ pub unsafe fn fn_8022f350(
             let first_pass = (wrapped == 0) as u32;
             let mut rect = crate::platform::GuestLocal::new( [sentinel; 4]);
             let rect_ptr = rect.as_mut_ptr() as usize;
+            // observed 0x8022F550 / 0x8022F554: `stfs r31,0x88(r1)` and
+            // `stfs r31,0x2c(r22)` run *before* the trial state copy, so the
+            // trial measures from this glyph's step and the object's own
+            // `+0x2C` is updated too.
+            rect[0] = step;
+            platform::write_f32(object + 0x2C, step);
 
             if limited && code != 10 && saved != 0 {
                 // observed: run the glyph once into a copy of the state to
@@ -50786,9 +50792,13 @@ pub unsafe fn fn_8022f350(
             rect[2] = sentinel;
             rect[3] = sentinel;
             let font = platform::read_u32(object + 0x60) as usize;
-            let mut context = crate::platform::GuestLocal::new( [0u32; 2]);
+            // observed 0x8022F6F8: the context is `r1+0xCC..0xDC`, five words —
+            // `[object, advance-out, 0, 0, first_pass]`; the callee writes the
+            // new offset back into word 1 (`lwz r0,0xd0(r1)`).
+            let mut context = crate::platform::GuestLocal::new( [0u32; 5]);
             context[0] = object as u32;
             context[1] = platform::read_u32(record.as_mut_ptr() as usize);
+            context[4] = first_pass;
             let result = platform::call4(
                 platform::read_u32(platform::read_u32(font) as usize + 0x10) as usize,
                 font as u32,

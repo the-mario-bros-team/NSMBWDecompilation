@@ -671,7 +671,7 @@ pub unsafe fn fn_80ab3100(this: usize, free_flag: i32) -> usize {
 /// medium - the visible call is exact, the hidden operand is not.
 pub unsafe fn fn_80ab3220(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
-    interface_call(object as usize, state, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
 
 /// Second `0x802DCBFC` deleting-destructor forwarder of the run.
@@ -695,7 +695,7 @@ pub unsafe fn fn_80ab3220(object: u32, state: u32) {
 /// medium - byte-for-byte identical to [`fn_80ab3220`].
 pub unsafe fn fn_80ab3250(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
-    interface_call(object as usize, state, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }
 
 

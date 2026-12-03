@@ -36,14 +36,14 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// medium - the two nibble extracts, the `* 0x3C` scale and the `0x80648550`
-/// call are literal (Ghidra prints the shifts one nibble late; the raw
-/// `rlwinm 16,28,31` / `rlwinm 12,28,31` at `0x8064902c..0x80649030` were used).
+/// call are literal (`rlwinm 12,28,31` = `(flags >> 20) & 0xF`,
+/// `rlwinm 8,28,31` = `(flags >> 24) & 0xF`, as in `fn_80648300`).
 pub unsafe fn fn_80649010(this: usize) {
     let flags = platform::read_u32(this + 4);
-    let low = (((flags >> 16) & 0xF) as u16).wrapping_mul(0x3C);
+    let low = (((flags >> 20) & 0xF) as u16).wrapping_mul(0x3C);
     platform::write_u16(this + 0x1A4F2, low);
     platform::write_u16(this + 0x1A4EE, low);
-    let high = (((flags >> 20) & 0xF) as u16).wrapping_mul(0x3C);
+    let high = (((flags >> 24) & 0xF) as u16).wrapping_mul(0x3C);
     platform::write_u16(this + 0x1A4F0, high);
 
     let state = abi_call1!(crate::platform::rel(0x8064_8550), this);
@@ -743,7 +743,7 @@ pub unsafe fn fn_80649fd0(this: usize, amount: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8064a0f0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -796,7 +796,7 @@ pub unsafe fn fn_8064a0f0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8064a120(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
 

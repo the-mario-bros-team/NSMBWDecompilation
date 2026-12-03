@@ -12514,6 +12514,8 @@ pub unsafe fn fn_80236880(queue: usize) {
     }
 
     platform::write_u32(base + 0x18, platform::read_u32(queue + 0x10));
+    // observed: `stw r0,0x54(r1)` with base = r1+0x0C -> base+0x48.
+    platform::write_u32(base + 0x48, platform::read_u32(queue));
     platform::call1(MSG_STREAM_BEGIN, base as u32);
     // `lfs f1,0x14(r28)`: the `+0x14` field is a float, and it stays in f1
     // for the call.
@@ -12528,8 +12530,8 @@ pub unsafe fn fn_80236880(queue: usize) {
     while item != 0 {
         let next = platform::call2(LIST_NEXT, list, item as u32) as usize;
         if platform::read_u8(queue + 0x18) != 0 {
-            platform::write_f32(base + 0x2C, platform::read_u32(item) as f32);
-            platform::write_f32(base + 0x30, platform::read_u32(item + 4) as f32);
+            platform::write_f32(base + 0x2C, platform::read_u32(item) as i32 as f32);
+            platform::write_f32(base + 0x30, platform::read_u32(item + 4) as i32 as f32);
             platform::call3(
                 MSG_STREAM_RUN,
                 base as u32,
@@ -12679,6 +12681,8 @@ pub unsafe fn fn_80237610(queue: usize) {
     }
 
     platform::write_u32(base + 0x18, platform::read_u32(queue + 0x10));
+    // observed: `stw r0,0x54(r1)` with base = r1+0x0C -> base+0x48.
+    platform::write_u32(base + 0x48, platform::read_u32(queue));
     platform::call1(MSG_STREAM_BEGIN, base as u32);
     // `lfs f1,0x14(r28)`: the `+0x14` field is a float, and it stays in f1
     // for the call.
@@ -12693,8 +12697,8 @@ pub unsafe fn fn_80237610(queue: usize) {
     while item != 0 {
         let next = platform::call2(LIST_NEXT, list, item as u32) as usize;
         if platform::read_u8(queue + 0x18) != 0 {
-            platform::write_f32(base + 0x2C, platform::read_u32(item) as f32);
-            platform::write_f32(base + 0x30, platform::read_u32(item + 4) as f32);
+            platform::write_f32(base + 0x2C, platform::read_u32(item) as i32 as f32);
+            platform::write_f32(base + 0x30, platform::read_u32(item + 4) as i32 as f32);
             platform::in_frame(0x8023_1870, || fn_80231870(
                 base,
                 item + QUEUE_RECORD_PAYLOAD,
@@ -12736,14 +12740,14 @@ pub unsafe fn fn_80237610(queue: usize) {
 /// None beyond a valid target call.
 ///
 /// # Confidence
-/// low - the scale, the narrowing to `f32` and the pass-through return are
-/// literal, but the sink takes three arguments and this caller sets only the
-/// first; its `r4`/`r5` are `// unknown:` and are passed as zero here. The
-/// factor's value is likewise only known by address.
-pub unsafe fn fn_80238270(value: f64, passthrough: u32) -> u32 {
-    let factor = platform::read_f32(SDA2_G3D_SCALE) as f64;
-    let sink = crate::platform::guest_fn!(G3D_DOUBLE_SINK, fn(f64, u32, u32));
-    sink((factor * value) as f32 as f64, 0, 0);
+/// high - `lfs f0,0xffffb450(r2)` / `fmuls f1,f0,f1` / `bl 0x801C0B50` with the
+/// caller's `r3`/`r4` untouched, then `mr r3,r31` (the incoming `r3`). The sink
+/// is `(r3, r4, f1)`, so both integer words are forwarded and the scale is
+/// applied in **single** precision.
+pub unsafe fn fn_80238270(value: f32, passthrough: u32, extra: u32) -> u32 {
+    let factor = platform::read_f32(SDA2_G3D_SCALE);
+    let sink = crate::platform::guest_fn!(G3D_DOUBLE_SINK, fn(u32, u32, f32));
+    sink(passthrough, extra, factor * value);
     passthrough
 }
 

@@ -2332,9 +2332,11 @@ pub unsafe fn fn_80079780(this: usize) {
     }
     if crate::game::layouts::DBg::at(this as usize).unk_90024() != 0 && crate::game::layouts::DBg::at(this as usize).unk_900c6() == 0 {
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
-        upper += read_u16(record + 0x14) as i16 as f32;
+        // observed 0x80079920: `lhz` + `xoris 0x8000` against the 2^52+2^31 bias
+        // is the UNSIGNED halfword-to-float conversion (a signed one would be `lha`).
+        upper += read_u16(record + 0x14) as f32;
         let record = platform::call2(0x8008_E310, stage_obj as u32, area) as usize;
-        lower -= read_u16(record + 0x16) as i16 as f32;
+        lower -= read_u16(record + 0x16) as f32;
     }
     lower -= crate::game::layouts::DBg::at(this as usize).unk_8fe60();
     let bias = crate::game::layouts::DBg::at(this as usize).unk_8fe60();
@@ -2554,7 +2556,7 @@ pub unsafe fn fn_8007bef0(this: usize) {
         stage,
         area,
     );
-    crate::game::layouts::DBg::at(this as usize).set_unk_90060(f32::from_bits(camera[0]));
+    crate::game::layouts::DBg::at(this as usize).set_unk_90060(f32::from_bits(camera[1]));
     crate::game::layouts::DBg::at(this as usize).set_unk_8fe54(f32::from_bits(read_u32(W96_F_SCENE_A)));
     crate::game::layouts::DBg::at(this as usize).set_unk_8fe58(f32::from_bits(read_u32(W96_F_SCENE_B)));
     crate::game::layouts::DBg::at(this as usize).set_unk_8fe60(f32::from_bits(zero));
@@ -2731,8 +2733,10 @@ pub unsafe fn fn_8007e0e0(this: usize) -> f32 {
     let scene = read_u32(G_BG_SCENE) as usize;
     let colour_b = read_f32(G_BG_COL_B);
     let height = call1_f32(0x8007_8EB0, camera);
-    crate::game::layouts::DBg::at(this as usize).unk_9001c() + (read_f32(scene + 0x3c) - read_f32(scene + 0x44))
-        + height * colour_b
+    // observed 0x8007E12C..0x8007E150: `fsubs` then `fmuls` then two `fadds`
+    // right-to-left -- the scene delta and the height term are added first.
+    crate::game::layouts::DBg::at(this as usize).unk_9001c()
+        + ((read_f32(scene + 0x3c) - read_f32(scene + 0x44)) + height * colour_b)
 }
 
 // ---------------------------------------------------------------------------
@@ -3957,7 +3961,7 @@ pub unsafe fn fn_80079e80(scene: usize) {
                 for _ in 0..3 {
                     if read_u8(scene + 0x90079) == 0 {
                         let index = read_u32(scene + 0x900ec) as usize;
-                        let raw = read_u16(tile + index * 0x10);
+                        let raw = read_u16(tile + index * 0x10) as i16 as i32 as u32;
                         if (read_f32(scene + 0x900ac) as f64) <= w101_bias(raw as u32) {
                             break 'advance;
                         }
@@ -3976,15 +3980,15 @@ pub unsafe fn fn_80079e80(scene: usize) {
         write_u8(scene + 0x900fd, 0);
         if read_u32(scene + 0x900f0) < 999 {
             let index = read_u32(scene + 0x900ec) as usize * 0x10;
-            let cell_x = w101_bias(read_u16(tile + index) as u32) as f32;
-            let cell_z = -(w101_bias(read_u16(tile + index + 2) as u32) as f32);
+            let cell_x = w101_bias(read_u16(tile + index) as i16 as i32 as u32) as f32;
+            let cell_z = -(w101_bias(read_u16(tile + index + 2) as i16 as i32 as u32) as f32);
             let mut previous_x = saved_x;
             let mut previous_z = saved_z;
             if read_u32(scene + 0x900ec) > 0 {
                 previous_x =
-                    w101_bias(read_u16(tile + index - 0x10) as u32) as f32;
+                    w101_bias(read_u16(tile + index - 0x10) as i16 as i32 as u32) as f32;
                 previous_z =
-                    -(w101_bias(read_u16(tile + index - 0x0e) as u32) as f32);
+                    -(w101_bias(read_u16(tile + index - 0x0e) as i16 as i32 as u32) as f32);
             }
             let mut segment = crate::platform::GuestLocal::new( [cell_x - previous_x, cell_z - previous_z, 0.0f32]);
             platform::call1(

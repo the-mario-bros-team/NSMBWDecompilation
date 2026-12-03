@@ -132,7 +132,7 @@ pub unsafe fn alloc_wrturn_actor() -> usize {
 /// medium - identical to [`fn_80b22b40`].
 pub unsafe fn fn_80b29d70(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second record-dispose forwarder, byte-identical to [`fn_80b289a0`].
@@ -477,7 +477,14 @@ pub unsafe fn fn_80b29450(this: usize) {
         }
     }
 
+    // observed 0x80B29640: the effect vector lifts y by `+0x720`; the plain
+    // position (with the 16.0 drop) is what `0x80092830` receives.
     let mut effect_position = crate::platform::GuestLocal::new( [
+        platform::read_u32(this + 0xAC),
+        (f32::from_bits(platform::read_u32(this + 0xB0)) + read_f32(this + 0x720)).to_bits(),
+        platform::read_u32(this + 0xB4),
+    ]);
+    let mut message_position = crate::platform::GuestLocal::new( [
         platform::read_u32(this + 0xAC),
         platform::read_u32(this + 0xB0),
         platform::read_u32(this + 0xB4),
@@ -487,8 +494,8 @@ pub unsafe fn fn_80b29450(this: usize) {
     // observed: `+0x730 == 0` uses the `16.0` drop and the `0.5` scale block;
     // the other variant uses the `0.7` block and no drop.
     let (scale, request) = if platform::read_u32(this + 0x730) == 0 {
-        effect_position[1] =
-            (f32::from_bits(effect_position[1]) - read_f32(crate::platform::rel(W137_DAT_80B32CF4))).to_bits();
+        message_position[1] =
+            (f32::from_bits(message_position[1]) - read_f32(crate::platform::rel(W137_DAT_80B32CF4))).to_bits();
         (
             [read_f32(crate::platform::rel(W137_DAT_80B32CDC)); 3],
             2,
@@ -543,7 +550,7 @@ pub unsafe fn fn_80b29450(this: usize) {
     let _ = call4(
         W137_FN_80092830,
         platform::read_u32(W137_PTR_80429EE8),
-        effect_position.as_mut_ptr() as u32,
+        message_position.as_mut_ptr() as u32,
         request,
         0xFFFF_FFFF,
     );
@@ -657,7 +664,7 @@ pub unsafe fn fn_80b297a0(this: usize) {
 /// from `first` and forwards `second` as the receiver.
 pub unsafe fn fn_80b29da0(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 // --- 132b.2 `0x80B28F90` three-axis pivot matrix build ----------------------

@@ -150,7 +150,7 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
             if platform::read_u8(crate::platform::rel(0x80C6_1CFC)) != 0 {
                 let mut port = 0u32;
                 while port < 4 {
-                    if platform::read_u32(0x8042_9CA8) & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
+                    if platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
                         let other = platform::call1(0x8005_F900, port) as usize;
                         let mut p0 = crate::platform::GuestLocal::new( [0f32; 2]);
                         let mut p1 = crate::platform::GuestLocal::new( [0f32; 2]);
@@ -782,7 +782,8 @@ pub unsafe fn fn_80c23680(actor: usize) {
     let limited = fn_80c12790(
         actor + 0x744,
         ((step.as_ptr() as *const i16)) as usize,
-        platform::read_i32(crate::platform::rel(0x80C6_13FC)),
+        // observed 0x80C238FC: `lha r5,0x24(r30)` - a signed halfword (0x0400).
+        read_i16(crate::platform::rel(0x80C6_13FC)) as i32,
     ) as i16;
     *step = limited;
 
@@ -932,7 +933,8 @@ pub unsafe fn fn_80c239c0(actor: usize) {
     let limited = fn_80c12790(
         actor + 0x754,
         ((step.as_ptr() as *const i16)) as usize,
-        platform::read_i32(crate::platform::rel(0x80C6_1D98)),
+        // observed 0x80C23B2C: `lha r5,0x9c0(r4)` - a signed halfword (0x0400).
+        read_i16(crate::platform::rel(0x80C6_1D98)) as i32,
     );
     platform::write_u16(actor + 0x754, limited as u16);
 }
@@ -975,7 +977,7 @@ pub unsafe fn fn_80c23b60(manager: usize) -> u32 {
 
     let mut port: u32 = 0;
     while (port as i32) < 4 {
-        if platform::read_u32(0x8042_9CA8) & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
+        if platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
             let other = platform::call1(0x8005_F900, port) as usize;
             let delta = (platform::read_f32(other + 0xAC)
                 - platform::read_f32(manager + 0xAC)) as f64;
@@ -1912,7 +1914,7 @@ pub unsafe fn fn_80c23cd0(actor: usize) -> u32 {
     let mut best_offset = threshold;
     let mut index = 0u32;
     loop {
-        if platform::read_u32(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u32) != 0 {
+        if platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((index & 0xFF) & 63)) as u32) != 0 {
             let player = platform::call1(0x8005_F900, index) as usize;
             let offset =
                 (platform::read_f32(player + 0xAC) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x()) as f64;
@@ -3018,7 +3020,7 @@ pub unsafe fn fn_80c29270(this: usize, free_it: i32) -> usize {
 /// `bl 0x802DCBFC` are the entire body.
 pub unsafe fn fn_80c29560(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
@@ -3050,7 +3052,7 @@ pub unsafe fn fn_80c29560(param_1: u32, param_2: u32) {
 /// `bl 0x802DCBFC` are the entire body.
 pub unsafe fn fn_80c29590(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 /// Returns the opaque state word `0x803576B4`.

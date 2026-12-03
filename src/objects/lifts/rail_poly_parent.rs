@@ -293,7 +293,7 @@ pub unsafe fn fn_80aedb90() -> usize {
 /// medium - the visible call and the `+0x18` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
 pub unsafe fn fn_80aee7f0(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 136c.13 `0x80AEE820` deleting-destructor forwarder, `+0x24` ------------
@@ -319,5 +319,5 @@ pub unsafe fn fn_80aee7f0(param_1: u32, param_2: u32) {
 /// medium - the visible call and the `+0x24` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
 pub unsafe fn fn_80aee820(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

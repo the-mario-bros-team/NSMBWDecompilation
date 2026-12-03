@@ -262,7 +262,7 @@ pub unsafe fn fn_80a466f0(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
 pub unsafe fn fn_80a46810(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping forwarder at `0x80A46840`.
@@ -285,7 +285,7 @@ pub unsafe fn fn_80a46810(first: u32, second: u32) {
 /// # Confidence
 /// low - identical to [`fn_80a46810`]; only the address differs.
 pub unsafe fn fn_80a46840(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// "Spawn under the water surface" entry.

@@ -367,7 +367,7 @@ pub unsafe fn fn_80714290(node: usize) -> usize {
 /// high - the four setup instructions before the dispatch are literal, and the
 /// displacement `0x18` matches the raw `addi r12,r5,24`.
 pub unsafe fn fn_80714430(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -395,7 +395,7 @@ pub unsafe fn fn_80714430(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole body;
 /// the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80714460(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
 /// Compares the `:`-suffix of the virtual object name with the given name.

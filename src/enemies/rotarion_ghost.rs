@@ -148,7 +148,7 @@ pub unsafe fn fn_80af7630(state: usize, mode: i32) -> usize {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80af7750(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second copy of the `daEnRotarionGhost_c` deleting-destructor forwarder.
@@ -174,7 +174,7 @@ pub unsafe fn fn_80af7750(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80af7780(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 
@@ -332,16 +332,18 @@ pub unsafe fn fn_80af6cd0(this: usize) {
     call2(EN88_FN_8016A1A0, (this + 0x544) as u32, 0);
     call1(EN88_FN_80168400, (this + 0x544) as u32);
 
-    let mut out = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed 0x80168180 fills a 12-word matrix; the translation words are
+    // 3/7/11 (`0x80AF6DBC lfs 0x64(r1)` from base `r1+0x38`).
+    let mut out = crate::platform::GuestLocal::new( [0u32; 12]);
     call3(
         EN88_FN_80168180,
         (this + 0x544) as u32,
         3,
         out.as_mut_ptr() as u32,
     );
-    platform::write_u32(this + 0x7CC, out[0]);
-    platform::write_u32(this + 0x7D0, out[1]);
-    platform::write_u32(this + 0x7D4, out[2]);
+    platform::write_u32(this + 0x7CC, out[3]);
+    platform::write_u32(this + 0x7D0, out[7]);
+    platform::write_u32(this + 0x7D4, out[11]);
 
     call3(
         EN88_FN_80168180,
@@ -349,9 +351,9 @@ pub unsafe fn fn_80af6cd0(this: usize) {
         0,
         out.as_mut_ptr() as u32,
     );
-    platform::write_u32(this + 0x7D8, out[0]);
-    platform::write_u32(this + 0x7DC, out[1]);
-    platform::write_u32(this + 0x7E0, out[2]);
+    platform::write_u32(this + 0x7D8, out[3]);
+    platform::write_u32(this + 0x7DC, out[7]);
+    platform::write_u32(this + 0x7E0, out[11]);
 
     let mut position = crate::platform::GuestLocal::new( [
         read_f32(this + 0x7CC),

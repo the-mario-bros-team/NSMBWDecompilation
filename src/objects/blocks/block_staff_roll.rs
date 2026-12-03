@@ -476,7 +476,7 @@ pub unsafe fn fn_80a23180(state: usize, free_flag: i32) -> usize {
 /// outside the printed body.
 pub unsafe fn fn_80a232a0(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second `0x802DCBFC` this-adjusting forwarder of block A.
@@ -500,7 +500,7 @@ pub unsafe fn fn_80a232a0(param_1: u32, param_2: u32) {
 /// medium - identical to [`fn_80a232a0`]; the call itself is literal.
 pub unsafe fn fn_80a232d0(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 /// Height gate: retires the actor once `+0xB0` clears the `8.0`-raised

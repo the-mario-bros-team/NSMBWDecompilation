@@ -608,7 +608,7 @@ pub unsafe fn fn_800330c0(this: usize, name: usize) -> bool {
 /// `interface_call` models the `r12` selector directly; the `+0x18` interface
 /// offset is the third argument.
 pub unsafe fn fn_80033180(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to `0x802DCBFC` with the interface at `a + 0x24`.
@@ -639,5 +639,5 @@ pub unsafe fn fn_80033180(a: u32, b: u32) {
 /// high - byte-identical to the translated [`fn_8002cb40`] apart from the `bl`
 /// displacement.
 pub unsafe fn fn_800331b0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

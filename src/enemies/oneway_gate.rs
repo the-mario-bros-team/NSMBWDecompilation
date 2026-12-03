@@ -689,7 +689,7 @@ pub unsafe fn fn_80ada1a0(object: usize, mode: i32) -> usize {
 /// `r12` this-adjust pointer is established.
 pub unsafe fn fn_80ada2c0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping forwarder, identical to [`fn_80ada2c0`].
@@ -713,7 +713,7 @@ pub unsafe fn fn_80ada2c0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80ada2c0`]; only the address differs.
 pub unsafe fn fn_80ada2f0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 // --- 129b.10 `0x80AD98B0` four-player overlap probe -------------------------

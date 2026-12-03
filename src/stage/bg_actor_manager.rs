@@ -729,7 +729,7 @@ pub unsafe fn fn_8007e860(param_1: u32, report: u32) -> u32 {
                             platform::call5(
                                 W91_CALL_8007E7F0,
                                 param_1,
-                                index as u32,
+                                (index as u16) as u32,
                                 column & 0xffff,
                                 row & 0xffff,
                                 layer,

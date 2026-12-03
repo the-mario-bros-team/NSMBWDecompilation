@@ -1038,7 +1038,7 @@ pub unsafe fn fn_80b13a60(actor: usize) {
 /// # Confidence
 /// low - the visible call is exact, but the callee's role is not established.
 pub unsafe fn fn_80b14680(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second copy of [`fn_80b14680`].
@@ -1061,5 +1061,5 @@ pub unsafe fn fn_80b14680(param_1: u32, param_2: u32) {
 /// # Confidence
 /// low - byte-identical to the sibling, same unresolved callee role.
 pub unsafe fn fn_80b146b0(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

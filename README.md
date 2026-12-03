@@ -12,7 +12,7 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 Overall Decompilation & Native Rust Port (Phases 0-4)
 [█████░░░░░░░░░░░░░░░]  25%  (weighted by phase size in docs/RUST_PLAN.md)
 Estimated time remaining: ~3-9 months (plan pace) | ~1-3 months (current pace)
-Last updated: 2026-12-02 (refreshed every other active day)
+Last updated: 2026-12-03 (refreshed every other active day)
 
 Key Milestones
   Functions transcribed  [██████████████████░░]  90.3%  (20,509 / 22,709 incl. untabled; 99.99% of tabled)
@@ -30,6 +30,7 @@ Work by AI (223 non-merge commits on rust-guest-memory)
   Other / Unattributed AI                    [██░░░░░░░░░░░░░░░░░░]   8.1%
   Gemini                                     [░░░░░░░░░░░░░░░░░░░░]   1.8%
   Codex                                      [░░░░░░░░░░░░░░░░░░░░]   0.4%
+  Claude (Beam Contributor)                  [░░░░░░░░░░░░░░░░░░░░]   0.0%  (in progress this session)
 
 Work by Owner's AI (commits / lines added)
   Jett's AI   [███████████████████░]  95.1%  (94.4% of lines)

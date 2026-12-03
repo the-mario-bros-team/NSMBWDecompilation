@@ -1179,7 +1179,7 @@ pub unsafe fn fn_80037d20(this: usize, flag: i32) -> usize {
 /// translated `fn_80016a20`/`fn_80016a50`, which are the `+0x18`/`+0x0C`
 /// instances of this exact thunk shape.
 pub unsafe fn fn_80037e40(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards two operands to the unresolved indirect-jump stub `0x802DCBFC`.
@@ -1207,5 +1207,5 @@ pub unsafe fn fn_80037e40(a: u32, b: u32) {
 /// # Confidence
 /// medium - same shape as [`fn_80037e40`]; only the descriptor offset differs.
 pub unsafe fn fn_80037e70(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

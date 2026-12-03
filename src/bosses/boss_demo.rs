@@ -170,7 +170,7 @@ pub unsafe fn fn_8001d930(this: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - the operand permutation is literal, the callee is unresolved.
 pub unsafe fn fn_8001d9f0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Second copy of the `0x802DCBFC` forwarding thunk.
@@ -195,5 +195,5 @@ pub unsafe fn fn_8001d9f0(a: u32, b: u32) {
 /// # Confidence
 /// medium - byte-identical to [`fn_8001d9f0`].
 pub unsafe fn fn_8001da20(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

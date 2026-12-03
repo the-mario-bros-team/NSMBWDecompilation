@@ -191,7 +191,9 @@ pub unsafe fn fn_8074e320(actor: usize) -> u32 {
 /// * `actor` - spawner object; mode word `+0x39C`.
 ///
 /// # Returns
-/// `0`; both callees are declared `void`.
+/// The spawned actor's address, or `0` for any other mode: the original keeps
+/// the callee's `r3` in `r4` and returns it (`mr r4,r3` / `mr r3,r4`), and only
+/// sets `r4 = 0` before the dispatch.
 ///
 /// # Side effects
 /// Mode `0` calls `0x8074E4B0`, mode `1` calls `0x8074E520`. Each spawns one
@@ -201,16 +203,17 @@ pub unsafe fn fn_8074e320(actor: usize) -> u32 {
 /// `actor` must be live and the actor manager initialised.
 ///
 /// # Confidence
-/// high - dispatch and the two addresses are explicit; the C assigns the void
-/// call result to a local, so the reconstruction returns a defined zero.
+/// high - dispatch and the two addresses are explicit; the callees' `r3` is
+/// forwarded as the result.
 pub unsafe fn fn_8074e460(actor: usize) -> u32 {
     let mode = platform::read_i32(actor + 0x39C);
     if mode == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8074_E4B0u32), || fn_8074e4b0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8074_E4B0u32), || fn_8074e4b0(actor))
     } else if mode == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x8074_E520u32), || fn_8074e520(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8074_E520u32), || fn_8074e520(actor))
+    } else {
+        0
     }
-    0
 }
 
 /// Spawns the `0x59`-family actor just above the spawner.
@@ -224,7 +227,8 @@ pub unsafe fn fn_8074e460(actor: usize) -> u32 {
 /// * `actor` - spawner object; flags `+0x04`, position `+0xAC..+0xB4`.
 ///
 /// # Returns
-/// Nothing.
+/// The spawned actor: the original returns the factory's `r3` unchanged (the
+/// export drops it).
 ///
 /// # Side effects
 /// Builds the position `(x + 0x807CE69C, y, z)`, derives the spawn flags from
@@ -237,7 +241,7 @@ pub unsafe fn fn_8074e460(actor: usize) -> u32 {
 /// # Confidence
 /// high - every argument, shift and constant is visible; the type `0x59` is
 /// kept as an address-only actor id.
-pub unsafe fn fn_8074e4b0(actor: usize) {
+pub unsafe fn fn_8074e4b0(actor: usize) -> u32 {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_f32(crate::platform::rel(0x807C_E69C)) + platform::read_f32(actor + 0xAC),
@@ -254,7 +258,7 @@ pub unsafe fn fn_8074e4b0(actor: usize) {
         position.as_mut_ptr() as u32,
         0,
         0
-    );
+    )
 }
 
 /// Spawns the `0x156`-family actor just above the spawner.
@@ -268,7 +272,7 @@ pub unsafe fn fn_8074e4b0(actor: usize) {
 /// * `actor` - spawner object; flags `+0x04`, position `+0xAC..+0xB4`.
 ///
 /// # Returns
-/// Nothing.
+/// The spawned actor: the original returns the factory's `r3` unchanged.
 ///
 /// # Side effects
 /// Reads the spawn flags from the table at `0x807CE6A0` using
@@ -279,7 +283,7 @@ pub unsafe fn fn_8074e4b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the table lookup, type and position are explicit.
-pub unsafe fn fn_8074e520(actor: usize) {
+pub unsafe fn fn_8074e520(actor: usize) -> u32 {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
         platform::read_f32(crate::platform::rel(0x807C_E69C)) + platform::read_f32(actor + 0xAC),
@@ -295,7 +299,7 @@ pub unsafe fn fn_8074e520(actor: usize) {
         position.as_mut_ptr() as u32,
         0,
         0
-    );
+    )
 }
 
 /// Counts the children of type `0x59` hanging off a chain head.

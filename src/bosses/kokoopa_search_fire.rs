@@ -856,7 +856,7 @@ pub unsafe fn fn_806b9740(_actor: usize) -> u32 {
     let mut index = 0u32;
     while (index as i32) < 4 {
         let player = abi_call1!(0x8005_F900, index);
-        if player != 0 && (platform::read_u32(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0 {
+        if player != 0 && (platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0 {
             candidates[count as usize] = index;
             count += 1;
         }
@@ -942,7 +942,8 @@ pub unsafe fn fn_806b9720(actor: usize) -> u32 {
 /// * `this` - actor; player selector `+0x484`, own X/Y at `+0xAC`/`+0xB0`.
 ///
 /// # Returns
-/// Nothing; the facing result is dropped.
+/// The angle `0x801611C0` returns in `r3` (`s16`, kept as the raw word): both
+/// callers store it (`sth r3,0x47C(r30)`), so the callee's result is live.
 ///
 /// # Side effects
 /// Two position reads and one `0x801611C0` call.
@@ -955,7 +956,7 @@ pub unsafe fn fn_806b9720(actor: usize) -> u32 {
 /// argument order (`f1` = second vector's `[1]`, `f2` = first vector's `[0]`)
 /// are literal; the position-vector roles follow the established
 /// `0x8006CED0` usage in [`fn_806c9b70`].
-pub unsafe fn fn_806b9800(this: usize) {
+pub unsafe fn fn_806b9800(this: usize) -> u32 {
     let target = abi_call1!(0x8005_F900, platform::read_u32(this + 0x484));
     let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -963,7 +964,7 @@ pub unsafe fn fn_806b9800(this: usize) {
     abi_call2!(0x8006_CED0, second.as_mut_ptr(), target);
     let dy = second[1] - platform::read_f32(this + 0xB0);
     let dx = first[0] - platform::read_f32(this + 0xAC);
-    call_f32x2(0x8016_11C0, dy, dx);
+    call_f32x2(0x8016_11C0, dy, dx)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1016,7 +1017,7 @@ pub unsafe fn fn_806b9800(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806ba2a0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1069,5 +1070,5 @@ pub unsafe fn fn_806ba2a0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806ba2d0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

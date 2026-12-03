@@ -1011,7 +1011,7 @@ pub unsafe fn fn_8002ee30(this: usize, key: u32) -> bool {
 /// `ori r0,r0,0` (padding) map one-to-one. This is a byte-identical duplicate of
 /// [`fn_8002aae0`], hence also of the `r12` selector convention used there.
 pub unsafe fn fn_8002eef0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
@@ -1038,7 +1038,7 @@ pub unsafe fn fn_8002eef0(a: u32, b: u32) {
 /// high - identical to [`fn_8002eef0`] with `addi r12,r5,0x24` instead of
 /// `0x18`; byte-identical duplicate of [`fn_8002ab10`].
 pub unsafe fn fn_8002ef20(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }
 
 /// Finishes the burst-sprite transform of the `+0x544` part object.

@@ -46486,7 +46486,7 @@ pub unsafe fn fn_80aed210(this: usize, free_count: i32) -> usize {
 /// medium - the visible call and the `+0x18` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
 pub unsafe fn fn_80aeda60(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 136c.10 `0x80AEDA90` deleting-destructor forwarder, `+0x0C` ------------
@@ -46512,7 +46512,7 @@ pub unsafe fn fn_80aeda60(param_1: u32, param_2: u32) {
 /// medium - the visible call and the `+0x0C` adjust are literal; the hidden
 /// `r12` operand is modelled by `interface_call`.
 pub unsafe fn fn_80aeda90(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0xc);
 }
 
 /// Deleting destructor of the two-member `+0x694` actor.

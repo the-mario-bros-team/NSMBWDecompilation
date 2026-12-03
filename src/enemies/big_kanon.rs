@@ -428,7 +428,8 @@ pub unsafe fn fn_80a9f460(actor: usize, contact: usize, record: usize, variant: 
     ]);
     call5(
         W118_FN_8008F9F0,
-        crate::platform::rel(W118_STR_80B516E4) as u32,
+        // observed 0x80A9F524: `lis r3,0x80b5` + `addi r3,r3,10264` = 0x80B52818.
+        crate::platform::rel(0x80B5_2818u32) as u32,
         0,
         point.as_mut_ptr() as u32,
         0,

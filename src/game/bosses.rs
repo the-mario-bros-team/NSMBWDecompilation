@@ -3433,7 +3433,9 @@ pub unsafe fn fn_80c516e0(this: usize, index: u32, value: u32) {
     descriptor[1] = platform::read_u32(crate::platform::rel(0x80C6_C194));
     descriptor[2] = platform::read_u32(crate::platform::rel(0x80C6_C198));
     descriptor[3] = platform::read_u32(crate::platform::rel(0x80C6_C19C));
-    descriptor[4] = platform::read_u32(crate::platform::rel(0x80C6_C1A4));
+    // observed 0x80C51738..0x80C51774: word 4 is `fctiwz` of the float at
+    // 0x80C6C1A4 (50.0), not its bit pattern.
+    descriptor[4] = platform::read_f32(crate::platform::rel(0x80C6_C1A4)) as i32 as u32;
     descriptor[5] = platform::read_u32(crate::platform::rel(0x80C6_C1A0));
     descriptor[6] = platform::read_u32(0x8037_7DC8);
     descriptor[7] = platform::read_u32(0x8037_7DCC);
@@ -4629,7 +4631,7 @@ pub unsafe fn fn_80c4f0b0() -> u32 {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80c4f340(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
@@ -4659,7 +4661,7 @@ pub unsafe fn fn_80c4f340(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80c4f370(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // ---------------------------------------------------------------------------

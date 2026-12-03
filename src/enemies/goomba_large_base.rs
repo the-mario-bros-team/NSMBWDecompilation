@@ -1325,7 +1325,7 @@ pub unsafe fn fn_800355b0(this: usize, key: u32) -> bool {
 /// trampoline body at `0x802DCBFC`. `platform::call3` cannot express the
 /// `r12` selector, so it is recorded here instead of in the call.
 pub unsafe fn fn_80035670(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Second `+0x18` interface forward, byte-identical to [`fn_80035670`].
@@ -1349,5 +1349,5 @@ pub unsafe fn fn_80035670(a: u32, b: u32) {
 /// # Confidence
 /// high - byte-identical to [`fn_80035670`] (same `addi r12,r5,0x18`).
 pub unsafe fn fn_800356a0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

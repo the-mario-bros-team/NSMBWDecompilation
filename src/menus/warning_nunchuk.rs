@@ -626,7 +626,7 @@ pub unsafe fn fn_800198a0(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// medium - byte-identical to [`fn_800182d0`].
 pub unsafe fn fn_80019500(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Fourth copy of the `0x802DCBFC` forwarding thunk, immediately before the
@@ -649,7 +649,7 @@ pub unsafe fn fn_80019500(a: u32, b: u32) {
 /// # Confidence
 /// medium - byte-identical to [`fn_800182d0`].
 pub unsafe fn fn_80019530(a: u32, b: u32) {
-    interface_call(a as usize, b, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }
 }
 

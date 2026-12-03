@@ -1239,7 +1239,7 @@ pub unsafe fn fn_80a76330(object: usize, name: usize) -> bool {
 /// from `state` and forwards `object` as the receiver.
 pub unsafe fn fn_80a763f0(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(state as usize, object, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
 /// Second `0x802DCBFC` state-destructor forwarder of the HimanBros block.
@@ -1265,7 +1265,7 @@ pub unsafe fn fn_80a763f0(state: u32, object: u32) {
 /// from `state` and forwards `object` as the receiver.
 pub unsafe fn fn_80a76420(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(state as usize, object, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }
 
 

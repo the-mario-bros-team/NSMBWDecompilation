@@ -513,8 +513,9 @@ pub unsafe fn fn_80ac9f10(this: usize) {
 /// medium - the conversion, both rate calls and the effect are literal; the
 /// integer source word's role is inferred from the conversion idiom.
 pub unsafe fn fn_80ac9ff0(this: usize) {
-    // observed: (double)(float)(0x4330000000000000 - DAT_80b30608)
-    let rate = platform::read_u32(crate::platform::rel(EN114_DAT_80B30608)) as f32 as f64;
+    // observed 0x80ACA03C..0x80ACA080: both conversions pass the `li r29,0` zero
+    // against the 0x43300000_80000000 bias at 0x80B30608, so the rate is 0.0.
+    let rate = 0.0f64;
     platform::in_frame(crate::platform::rel(0x80AC_9020u32), || fn_80ac9020(
         read_f32(crate::platform::rel(W102_DAT_80B30544)) as f64,
         this,
@@ -652,8 +653,8 @@ pub unsafe fn fn_80aca1d0(this: usize) {
 ///
 /// # Confidence
 /// high - all four strings, the `s16` pair and every call are literal. The
-/// branch at `0x80AC978C` tests the sign of the second `lha` (`+0x102`), not
-/// the dead `mullw` product that Ghidra reconstructed.
+/// branch at `0x80AC978C` tests the `mullw.` product of the yaw before and
+/// after the angle write (`r29` latched at `0x80AC96DC`), not the new sign.
 pub unsafe fn fn_80ac95d0(this: usize) {
     // 0x80AC9600: the model holder's per-frame slot.
     let vtable = crate::game::layouts::DaEnMistMan::at(this as usize).unk_544() as usize;
@@ -703,6 +704,8 @@ pub unsafe fn fn_80ac95d0(this: usize) {
     }
 
     // 0x80AC96E8: the contact byte selects the `+0x102` angle from the table.
+    // observed 0x80AC96DC: the previous yaw is latched into `r29` before the call.
+    let previous_yaw = crate::game::layouts::DBaseActor::at(this as usize).angle().y() as i16 as i32;
     let direction = call2(W130_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
     crate::game::layouts::DActor::at(this as usize).set_facing(direction);
     let index = ((direction as u32) << 1) & 0x1FE;
@@ -741,7 +744,11 @@ pub unsafe fn fn_80ac95d0(this: usize) {
         0,
     );
 
-    if ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) <= 0 {
+    // observed 0x80AC9788/0x80AC978C: `mullw. r0,r29,r0` then `bc 12,1`
+    // skips the block when the product is positive, so it runs for
+    // `prev_yaw * yaw <= 0`.
+    let yaw = crate::game::layouts::DBaseActor::at(this as usize).angle().y() as i16 as i32;
+    if previous_yaw.wrapping_mul(yaw) <= 0 {
         // observed: the frame 0x80168080 returns is still in f1 for 0x80AC9230.
         let frame = call1_ret_f32(W130_FN_80168080, (this + 0x584) as u32);
         platform::in_frame(crate::platform::rel(0x80AC_9230u32), || fn_80ac9230(frame as f64, this));
@@ -1798,7 +1805,7 @@ pub unsafe fn fn_80aca9a0(node: usize, count: i32) -> usize {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80acaac0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second of the two 48-byte state-destructor forwarders.
@@ -1826,7 +1833,7 @@ pub unsafe fn fn_80acaac0(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80acaaf0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // --- 132b.12 `0x80AC8850` side-based hit-record builder ---------------------

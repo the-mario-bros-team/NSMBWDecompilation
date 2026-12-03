@@ -394,7 +394,7 @@ pub unsafe fn fn_80a21220(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
 pub unsafe fn fn_80a21340(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping forwarder at `0x80A21370`.
@@ -417,7 +417,7 @@ pub unsafe fn fn_80a21340(first: u32, second: u32) {
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is unknown.
 pub unsafe fn fn_80a21370(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 // --- 125i. `0x80A20810` radius vs 2-vector length predicate ------------------

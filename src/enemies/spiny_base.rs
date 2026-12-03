@@ -44,7 +44,7 @@ mod from_player {
 /// from `first` and forwards `second` as the receiver.
 pub unsafe fn fn_800408f0(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 }
 

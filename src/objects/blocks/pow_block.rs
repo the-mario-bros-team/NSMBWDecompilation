@@ -169,8 +169,10 @@ pub unsafe fn fn_80724c00(actor: usize) {
     let half_x = platform::read_f32(crate::platform::rel(0x807C_D1B8)) * platform::read_f32(actor + 0x474);
     let half_z = platform::read_f32(crate::platform::rel(0x807C_D1B8)) * platform::read_f32(actor + 0x478);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_2d(9);
-    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(bias + half_x);
-    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(bias + half_z);
+    // observed 0x80724C44/0x80724C48: +0x170 (cc+0x28) gets 0.5*[+0x478] and
+    // +0x16C (cc+0x24) gets 0.5*[+0x474].
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_28(bias + half_z);
+    crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(bias + half_x);
 
     // observed: Ghidra prints `FUN_80724320()` without the `this` argument.
     abi_call1!(crate::platform::rel(0x8072_4320), actor);
@@ -1788,7 +1790,7 @@ pub unsafe fn fn_80724320(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80726260(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1841,5 +1843,5 @@ pub unsafe fn fn_80726260(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80726290(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

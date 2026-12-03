@@ -727,7 +727,9 @@ pub unsafe fn fn_800b2070(this: usize) {
     let root = read_u32(this + 0x1f4) as usize;
     write_u8(root + 0xbb, (read_u8(root + 0xbb) & 0xfe) | 1);
     let kind = read_i32(this + 0x220);
-    if (kind >= 3 && kind <= 8) || (kind >= 0x13 && kind <= 0x15) {
+    // observed 0x800B20B4..0x800B20F0: visible = kind 3..8, and kind 0x11..0x12
+    // (17..18); hidden = 0..2, 9..16, 19..21; the rest is left untouched.
+    if (kind >= 3 && kind <= 8) || (kind >= 0x11 && kind <= 0x12) {
         let pane = read_u32(this + 0x214) as usize;
         write_u8(pane + 0xbb, (read_u8(pane + 0xbb) & 0xfe) | 1);
         platform::call3(0x800C_92F0, (this + 4) as u32, 1, 0);

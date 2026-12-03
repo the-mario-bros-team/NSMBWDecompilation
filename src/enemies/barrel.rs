@@ -561,7 +561,7 @@ pub unsafe fn fn_80a0a240(this: usize, mode: i32) -> usize {
 /// hidden `r12` this-adjust pointer.
 pub unsafe fn fn_80a0a360(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of [`fn_80a0a360`].
@@ -586,7 +586,7 @@ pub unsafe fn fn_80a0a360(first: u32, second: u32) {
 /// modelled.
 pub unsafe fn fn_80a0a390(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Releases the `+0x578` sub-object and reports success.

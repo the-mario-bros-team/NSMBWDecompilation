@@ -1020,7 +1020,7 @@ pub unsafe fn fn_80ae5800(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the three-argument forward is the whole function.
 pub unsafe fn fn_80ae5920(actor: usize, free: u32) {
-    interface_call(actor as usize, free, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
 /// Second 48-byte deleting-destructor forwarder, identical to
@@ -1044,7 +1044,7 @@ pub unsafe fn fn_80ae5920(actor: usize, free: u32) {
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AE5920`.
 pub unsafe fn fn_80ae5950(actor: usize, free: u32) {
-    interface_call(actor as usize, free, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 
 /// Allocating constructor of the `0x6C8`-byte `daEnPata_c` actor.
@@ -1479,7 +1479,7 @@ pub unsafe fn fn_80ae3ed0(actor: usize) -> u32 {
     let mut slot = 0usize;
     let mut bit = 1u32;
     loop {
-        if (bit & platform::read_u32(0x8042_9CA8)) != 0 {
+        if (bit & platform::read_u8(0x8042_9CA8) as u32) != 0 {
             let player = call1(0x8005_F900, slot as u32) as usize;
             if player != 0
                 && platform::read_u8(player + 0x38F) == platform::read_u8(actor + 0x38F)
@@ -1542,7 +1542,7 @@ pub unsafe fn fn_80ae4080(actor: usize) -> u32 {
     let mut slot = 0usize;
     let mut bit = 1u32;
     loop {
-        if (bit & platform::read_u32(0x8042_9CA8)) != 0 {
+        if (bit & platform::read_u8(0x8042_9CA8) as u32) != 0 {
             let player = call1(0x8005_F900, slot as u32) as usize;
             if platform::read_u8(player + 0x38F) == platform::read_u8(actor + 0x38F) {
                 let x = read_f32(player + 0xAC) + read_f32(player + 0xD0);

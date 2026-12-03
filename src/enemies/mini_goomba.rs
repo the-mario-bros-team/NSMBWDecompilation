@@ -701,7 +701,7 @@ pub unsafe fn fn_80a0f100(object: usize, name: usize) -> bool {
 /// this-adjust pointer is modelled by `interface_call`.
 pub unsafe fn fn_80a0f1c0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the 48-byte argument-swapping forwarder.
@@ -725,7 +725,7 @@ pub unsafe fn fn_80a0f1c0(first: u32, second: u32) {
 /// low - identical to [`fn_80a0f1c0`]; only the address differs.
 pub unsafe fn fn_80a0f1f0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Rebuilds the actor matrix at `+0x7C` from its position and angle triple.
@@ -1315,7 +1315,7 @@ pub unsafe fn fn_80a0df00(actor: usize, player: usize) -> u32 {
 
     let mut fire = false;
     if platform::read_i32(actor + 0x600) == 0 {
-        platform::write_i32(actor + 0x608, crate::platform::rel(EN112_DAT_80B34DCC) as i32);
+        // observed 0x80A0E000: `lfs f0,0x1c(r30)` then `fctiwz` -- the word at the\n        // constant is a float VALUE (60.0), not an address.\n        platform::write_i32(actor + 0x608, read_f32(crate::platform::rel(EN112_DAT_80B34DCC)) as i32);
     }
     if (bits & 0x20) != 0 {
         platform::write_u32(actor + 0x5F8, bits);

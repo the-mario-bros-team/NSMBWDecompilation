@@ -9721,29 +9721,34 @@ pub unsafe fn fn_801d4860(heap: usize, size: u32) -> u32 {
 /// # Confidence
 /// low - the push sequence is literal; the `heap` argument is recovered
 /// only from the prologue and has no visible caller in the export.
-pub unsafe fn fn_801d4e80(heap: usize) {
+pub unsafe fn fn_801d4e80(heap: usize, data: u32) -> u32 {
     if platform::read_u32(heap + 0x38) & 4 != 0 {
         platform::call1(HEAP_MUTEX_LOCK, (heap + 0x20) as u32);
     }
     let front = platform::read_u32(heap + 0x3C) as usize;
     let mut slot = (front.wrapping_add(3) & 0xFFFF_FFFC) + 0x10;
-    // observed: `puVar4 + 4` is the `+12` slot the Ghidra body fills.
+    let mut ok = 0u32;
     if platform::read_u32(heap + 0x40) < slot as u32 {
         slot = 0;
-    } else if platform::read_u32(heap + 0x38) & 1 != 0 {
-        platform::call3(MEMSET, front as u32, 0, (slot - front) as u32);
+    } else {
+        // observed: the `memset` is gated on `+0x38 & 1` (`bc 12,2,0x801d4ef0`),
+        // the `+0x3C` advance is not (`stw r30,0x3c(r27)` is on both success arms).
+        if platform::read_u32(heap + 0x38) & 1 != 0 {
+            platform::call3(MEMSET, front as u32, 0, (slot - front) as u32);
+        }
         platform::write_u32(heap + 0x3C, slot as u32);
-    }
-    if slot != 0 {
-        platform::write_u32(slot, heap as u32);
+        // observed: `stw r28,0x0(r31)` -- the record's first word is the caller's r4.
+        platform::write_u32(slot, data);
         platform::write_u32(slot + 4, front as u32);
         platform::write_u32(slot + 8, platform::read_u32(heap + 0x40));
         platform::write_u32(slot + 0x0C, platform::read_u32(heap + 0x44));
         platform::write_u32(heap + 0x44, slot as u32);
+        ok = 1;
     }
     if platform::read_u32(heap + 0x38) & 4 != 0 {
         platform::call1(HEAP_MUTEX_UNLOCK, (heap + 0x20) as u32);
     }
+    ok
 }
 
 /// Swaps one bit in the heap flag word at `+0x4E` under the IRQ lock.
@@ -10491,8 +10496,10 @@ const SDA_DSP_PENDING: usize = SDA_BASE - 0x4C5C;
 const SDA_DSP_PENDING_FLAG: usize = SDA_BASE - 0x4C60;
 /// `r13-0x6028`: argument forwarded to `0x801AB1C0` by [`fn_801d5740`].
 const SDA_DSP_INIT_ARG: usize = SDA_BASE - 0x6028;
-/// `r13-0x4DB8`: pointer stored by [`fn_801d5560`]; role unknown.
-const SDA_DSP_STATE_PTR: usize = SDA_BASE - 0x4DB8;
+/// `r2-0x4DB8` (`0x8042E2C8`, SDA2): the class vtable stored by
+/// [`fn_801d5560`]; its slots run `0x801D54D0`, `0x801D54E0`, `0x801D54F0`,
+/// `0x801D5500`, `0x801D5510`, `0x801D5530`.
+const SDA_DSP_STATE_PTR: usize = 0x8042_E2C8;
 
 // --- auxiliary IOS call targets ---------------------------------------------
 

@@ -46,7 +46,7 @@ pub unsafe fn fn_80b23960(actor: usize) {
             if call2_f64(FN_801690E0, 0.0, (actor + 0x584) as u32) != 0 {
                 call3_f64(
                     crate::platform::rel(W110_FN_80B23890),
-                    crate::platform::rel(W110_STATE_HOLD) as f32 as f64,
+                    read_f32(crate::platform::rel(W110_STATE_HOLD)) as f64,
                     actor as u32,
                     1,
                 );
@@ -103,7 +103,7 @@ pub unsafe fn fn_80b23ab0(actor: usize) {
         if left == 0 {
             call3_f64(
                 crate::platform::rel(W110_FN_80B23890),
-                crate::platform::rel(W110_STATE_HOLD) as f32 as f64,
+                read_f32(crate::platform::rel(W110_STATE_HOLD)) as f64,
                 actor as u32,
                 2,
             );
@@ -154,7 +154,7 @@ pub unsafe fn fn_80b23be0(actor: usize) {
             if call2_f64(FN_801690E0, 0.0, (actor + 0x584) as u32) != 0 {
                 call3_f64(
                     crate::platform::rel(W110_FN_80B23890),
-                    crate::platform::rel(W110_STATE_HOLD) as f32 as f64,
+                    read_f32(crate::platform::rel(W110_STATE_HOLD)) as f64,
                     actor as u32,
                     0,
                 );
@@ -207,7 +207,7 @@ pub unsafe fn fn_80b23d30(actor: usize) {
         if left == 0 {
             call3_f64(
                 crate::platform::rel(W110_FN_80B23890),
-                crate::platform::rel(W110_STATE_HOLD) as f32 as f64,
+                read_f32(crate::platform::rel(W110_STATE_HOLD)) as f64,
                 actor as u32,
                 2,
             );
@@ -585,7 +585,7 @@ pub unsafe fn fn_80b24a40(object: usize, name: usize) -> bool {
 /// established.
 pub unsafe fn fn_80b24b00(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping forwarder, identical to [`fn_80b24b00`].
@@ -609,7 +609,7 @@ pub unsafe fn fn_80b24b00(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80b24b00`]; only the address differs.
 pub unsafe fn fn_80b24b30(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Copies the world point of the model's joint 2 into `+0x5F4`.

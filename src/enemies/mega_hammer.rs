@@ -231,7 +231,7 @@ pub unsafe fn fn_806f50a0(this: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802DCBFC` is the
 /// whole body.
 pub unsafe fn fn_806f51c0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Second copy of the `+0x24` interface forwarder.
@@ -286,7 +286,7 @@ pub unsafe fn fn_806f51c0(interface: usize, object: u32) -> u32 {
 /// high - `addi r12,r5,0x24` is the only difference from [`fn_806f51c0`], whose
 /// `+0x18` setup is likewise literal; both bodies end in `bl 0x802DCBFC`.
 pub unsafe fn fn_806f51f0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
 

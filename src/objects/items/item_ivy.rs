@@ -875,18 +875,23 @@ pub unsafe fn fn_80a8b0c0(this: usize) {
     let diff = read_f32(this + 0x6DC) - read_f32(this + 0xB0);
     let limit = read_f32(crate::platform::rel(W139_DAT_80B2E74C));
 
-    if platform::read_u32(this + 0x6EC) == 3 {
-        // observed: `bclr 4,0` returns on CR0[LT].
-        if diff < limit {
+    // observed: `bclr 4,0` (0x80A8B0F0) and `bclr 4,1` (0x80A8B118) branch when
+    // the CR bit is CLEAR, i.e. they return on `diff >= limit` / `diff <= limit`.
+    let delta = if platform::read_u32(this + 0x6EC) == 3 {
+        if diff >= limit {
             return;
         }
-    } else if diff > limit {
-        // observed: `bclr 4,1` returns on CR0[GT].
-        return;
-    }
+        // observed: `fneg f1,f1` at 0x80A8B0F4, before the tail branch.
+        -diff
+    } else {
+        if diff <= limit {
+            return;
+        }
+        diff
+    };
 
     // observed: the live f1 (the difference) is the callee's first argument.
-    let _ = w139_call_f_u32(W139_FN_8007FD10, diff, (this + 0x5F4) as u32);
+    let _ = w139_call_f_u32(W139_FN_8007FD10, delta, (this + 0x5F4) as u32);
 }
 
 /// Forwards to the `0x802DCBFC` state destructor with a `+0x18` adjustor.
@@ -912,7 +917,7 @@ pub unsafe fn fn_80a8b0c0(this: usize) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a8b9f0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards to the `0x802DCBFC` state destructor with a `+0x24` adjustor.
@@ -938,5 +943,5 @@ pub unsafe fn fn_80a8b9f0(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a8ba20(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

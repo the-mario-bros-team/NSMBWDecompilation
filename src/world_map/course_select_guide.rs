@@ -1912,7 +1912,7 @@ pub unsafe fn fn_80010dd0(param_1: usize) {
 /// medium - the call and the duplicated operand are literal, but the callee has
 /// no recovered control flow.
 pub unsafe fn fn_80012940(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Twin of [`fn_80012940`].
@@ -1934,7 +1934,7 @@ pub unsafe fn fn_80012940(a: u32, b: u32) {
 /// # Confidence
 /// medium - byte-identical to [`fn_80012940`].
 pub unsafe fn fn_80012970(a: u32, b: u32) {
-    interface_call(a as usize, b, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }
 }
 

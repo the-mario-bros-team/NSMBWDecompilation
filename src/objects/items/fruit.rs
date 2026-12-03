@@ -369,7 +369,7 @@ pub unsafe fn fn_80a5d1b0(state: usize, mode: i32) -> usize {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a5d2d0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards to the `0x802DCBFC` state destructor with a `+0x24` adjustor.
@@ -395,7 +395,7 @@ pub unsafe fn fn_80a5d2d0(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a5d300(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // --- 131b.5 `0x80A5C660` multi-slot attack dispatch -------------------------

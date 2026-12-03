@@ -632,7 +632,7 @@ pub unsafe fn fn_80af9dd0(this: usize, name: u32) -> bool {
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80af9e90(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second copy of the deleting-destructor forwarder [`fn_80af9e90`].
@@ -657,5 +657,5 @@ pub unsafe fn fn_80af9e90(param_1: u32, param_2: u32) {
 /// medium - byte-identical to [`fn_80af9e90`]; the hidden operand is not
 /// modelled.
 pub unsafe fn fn_80af9ec0(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

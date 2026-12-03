@@ -340,7 +340,7 @@ pub unsafe fn fn_80a472d0(state: usize, mode: i32) -> usize {
 /// and the two words' meaning are not established.
 pub unsafe fn fn_80a473f0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping forwarder, byte-identical to [`fn_80a473f0`].
@@ -364,7 +364,7 @@ pub unsafe fn fn_80a473f0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80a473f0`]; only the address differs.
 pub unsafe fn fn_80a47420(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Advances the spin step by `+0xAE0 * base[+0x398]` and ramps the angle.

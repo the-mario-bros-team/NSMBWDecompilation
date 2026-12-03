@@ -730,10 +730,10 @@ pub unsafe fn fn_806deb00(actor: usize, free: i32) -> usize {
 /// word, and the `% 348` magic multiplier (`0x2F159903`) is trusted as the
 /// unsigned remainder the spec lane verified numerically.
 pub unsafe fn fn_806dd730(this: usize) {
-    // observed: main.dol frame counter at 0x8042A200; bit 3 of the flags word
-    // at `+4` adds 174 before the `% 348` reduction (`mulhwu 0x2F159903 >> 6`).
+    // observed: main.dol frame counter at 0x8042A200; bit 4 of the flags word
+    // at `+4` (`0x806DD760 rlwinm 28,31,31`) adds 174 before the `% 348` reduction.
     let mut counter = platform::read_u32(0x8042_A200);
-    if (platform::read_u32(this + 4) >> 3) & 1 != 0 {
+    if (platform::read_u32(this + 4) >> 4) & 1 != 0 {
         counter = counter.wrapping_add(174);
     }
     let step = (counter % 348) as i32;
@@ -1017,7 +1017,7 @@ pub unsafe fn fn_806dd550(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806dec20(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1070,5 +1070,5 @@ pub unsafe fn fn_806dec20(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806dec50(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

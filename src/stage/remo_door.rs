@@ -64,7 +64,7 @@ pub unsafe fn fn_80728550(actor: usize) {
         let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
         // unknown: 0x800B5C50 returns a halfword that the guard compares; the
         // export loses the result register (`extraout_var`).
-        let value = abi_call1!(0x800B_5C50, pad) as i16;
+        let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
         if value > 0x1FFF {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_06D8));
         }
@@ -143,7 +143,7 @@ pub unsafe fn fn_80728630(actor: usize) {
         if index < 4 {
             let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
             // unknown: same halfword result as in fn_80728550.
-            let value = abi_call1!(0x800B_5C50, pad) as i16;
+            let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
             if value < 0x1001 {
                 vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0718));
             }
@@ -368,7 +368,7 @@ pub unsafe fn fn_80728a70(object: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80728b90(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -421,5 +421,5 @@ pub unsafe fn fn_80728b90(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80728bc0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

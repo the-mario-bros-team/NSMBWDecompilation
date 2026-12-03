@@ -17,7 +17,9 @@ use crate::game::stage::*;
 ///   call as `0x8008B2E0`.
 ///
 /// # Arguments
-/// - `this`, `resource`, `a3`, `a4`, `a5`, `a6`: forwarded unchanged.
+/// - `this`, `resource`, `a3`, `a4`, `a5`: forwarded unchanged.
+/// - `a6`: ignored; the original overwrites the register with `1`
+///   (`li r8,1` at `0x8008B504`).
 ///
 /// # Returns
 /// Whatever [`stage_block_spawn`] returns.
@@ -37,7 +39,7 @@ pub unsafe fn fn_8008b500(
     a3: u32,
     a4: i32,
     a5: i32,
-    a6: u8,
+    _a6: u8,
 ) -> u32 {
-    stage_block_spawn(this, resource, a3, read_f32(W108_F_ZERO_C), a4, a5, a6)
+    stage_block_spawn(this, resource, a3, read_f32(W108_F_ZERO_C), a4, a5, 1)
 }

@@ -115,7 +115,9 @@ pub unsafe fn fn_80ab7e50(actor: usize) {
         call5(
             FN_80064610,
             0x33,
-            group | 5 | ((index as u32) << 0x14),
+            // observed 0x80AB7ED8: `oris r4,r31,0x100` - the corner index lives
+            // in bits 24..31, not 20..23.
+            group | 5 | ((index as u32) << 0x18),
             corner.as_ptr() as u32,
             0,
             0,

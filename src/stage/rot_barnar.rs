@@ -169,7 +169,7 @@ pub unsafe fn fn_8072c830(this: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8072c950(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -222,7 +222,7 @@ pub unsafe fn fn_8072c950(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8072c980(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
 
@@ -463,7 +463,7 @@ pub unsafe fn fn_8072c200(actor: usize) {
 /// # Confidence
 /// medium - all calls and offsets are literal, but `0x8072C000` is
 /// GQR-rejected and `0x8072C1F0` is a bare `blr`.
-pub unsafe fn fn_8072ba10(actor: usize) {
+pub unsafe fn fn_8072ba10(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
     vmethod0(actor + 0x474, 0x14);
     // unknown: 0x8072C000 is the paired-single transform step.
@@ -484,6 +484,7 @@ pub unsafe fn fn_8072ba10(actor: usize) {
         0
     );
     abi_call2!(0x8006_4F50, actor, 0);
+    1
 }
 
 /// Releases every collision record of the fire cannon when the delete reason

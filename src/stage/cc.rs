@@ -676,12 +676,16 @@ pub unsafe fn stage_area_overlap_x(a: usize, b: usize) -> u32 {
     let edge3 = a_center_x + read_f32(a + 0x4c);
     let a_min_y = collision_area_min_y(a);
     let a_max_y = collision_area_max_y(a);
-    if !((b_min_x <= edge0 as f64 || b_min_x <= edge2 as f64)
-        && ((edge1 as f64) <= b_max_x || (edge3 as f64) <= b_max_x)
-        && ((a_min_y as f64) < b_min_y || b_max_y < a_max_y as f64))
+    if !(b_min_x <= edge0 as f64 || b_min_x <= edge2 as f64)
+        || !((edge1 as f64) <= b_max_x || (edge3 as f64) <= b_max_x)
     {
         return 0;
     }
+    // observed 0x8008D5F4..0x8008D610: when `a`'s y span lies inside `b`'s
+    // (`cror 2,0,2` then `bc 12,2,0x8008D74C`) the segment tests are skipped
+    // and the write-back tail is entered, i.e. this is a success fast path.
+    let a_span_inside_b = b_min_y <= a_min_y as f64 && (a_max_y as f64) <= b_max_y;
+    if !a_span_inside_b {
     let pair_a = crate::platform::GuestLocal::new( [a_min_y, edge0]);
     let pair_b = crate::platform::GuestLocal::new( [a_max_y, edge2]);
     if segment_side_x(b_min_y, b_min_x, pair_a.as_ptr() as usize, pair_b.as_ptr() as usize) != 3 {
@@ -711,6 +715,7 @@ pub unsafe fn stage_area_overlap_x(a: usize, b: usize) -> u32 {
         {
             return 0;
         }
+    }
     }
     let zero = read_u32(F_COLLISION_ZERO);
     write_u32(a + read_u8(b + 0x2c) as usize * 4 + 0x50, zero);
@@ -777,9 +782,11 @@ pub unsafe fn stage_area_overlap_y(a: usize, b: usize) -> u32 {
     if !(upper_overlap && lower_overlap) {
         return 0;
     }
-    if !((a_min_x as f64) < b_min_x || b_max_x < a_max_x as f64) {
-        return 0;
-    }
+    // observed 0x8008DA34..0x8008DA50: `cror 2,0,2` then
+    // `bc 12,2,0x8008DB84` — `a`'s x span inside `b`'s skips the segment
+    // tests and enters the write-back tail, i.e. a success fast path.
+    let a_span_inside_b = b_min_x <= a_min_x as f64 && (a_max_x as f64) <= b_max_x;
+    if !a_span_inside_b {
     let pair_a = crate::platform::GuestLocal::new( [edge0, a_max_x]);
     let pair_b = crate::platform::GuestLocal::new( [edge2, a_min_x]);
     if segment_side_y(b_max_y, b_max_x, pair_a.as_ptr() as usize, pair_b.as_ptr() as usize) != 0 {
@@ -809,6 +816,7 @@ pub unsafe fn stage_area_overlap_y(a: usize, b: usize) -> u32 {
         {
             return 0;
         }
+    }
     }
     let zero = read_u32(F_COLLISION_ZERO);
     write_u32(a + read_u8(b + 0x2c) as usize * 4 + 0x50, zero);

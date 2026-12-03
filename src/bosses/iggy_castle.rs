@@ -1652,7 +1652,7 @@ pub unsafe fn fn_80c00630(this: usize, free_it: i32) -> usize {
 /// `bl 0x802DCBFC` are the entire body.
 pub unsafe fn fn_80c04ad0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
@@ -1681,7 +1681,7 @@ pub unsafe fn fn_80c04ad0(param_1: u32, param_2: u32) {
 /// `bl 0x802DCBFC` are the entire body.
 pub unsafe fn fn_80c04b00(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // ---------------------------------------------------------------------------

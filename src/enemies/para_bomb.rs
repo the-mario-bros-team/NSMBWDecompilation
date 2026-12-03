@@ -687,7 +687,7 @@ pub unsafe fn fn_80adc830(this: usize) {
 /// models the hidden `r12` this-adjust pointer, exactly like [`fn_80b22b40`].
 pub unsafe fn fn_80add200(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second `0x802DCBFC` argument-swapping forwarder, byte-identical to
@@ -712,7 +712,7 @@ pub unsafe fn fn_80add200(first: u32, second: u32) {
 /// medium - same shape and same limitation as [`fn_80add200`].
 pub unsafe fn fn_80add230(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Holder release of this bucket.

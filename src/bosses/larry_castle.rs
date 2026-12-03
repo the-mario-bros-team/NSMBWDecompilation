@@ -697,7 +697,7 @@ pub unsafe fn fn_80c051b0(out: usize, manager: usize) {
 /// `bl 0x802DCBFC` are the entire body.
 pub unsafe fn fn_80c06b20(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Forwards a state-object destructor through `0x802DCBFC`.
@@ -726,7 +726,7 @@ pub unsafe fn fn_80c06b20(param_1: u32, param_2: u32) {
 /// `bl 0x802DCBFC` are the entire body.
 pub unsafe fn fn_80c06b50(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // --- Wave 34: the 0x80C00000 bucket factory runs (24 bodies, 0x80C06820..0x80C0E060) ---

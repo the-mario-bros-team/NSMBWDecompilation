@@ -788,7 +788,7 @@ pub unsafe fn fn_806cfd00(actor: usize) {
 
     let mut changed = false;
     for pair in 0..2usize {
-        let base = 2 + pair * 2;
+        let base = pair * 2;
         let slot_address = actor + 0x618 + pair * 8;
         let next_a = slots[base];
         let next_b = slots[base + 1];
@@ -2387,7 +2387,7 @@ pub unsafe fn fn_806cffd0(target: f32, this: usize, flags: u32) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806d1410(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -2440,5 +2440,5 @@ pub unsafe fn fn_806d1410(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806d1440(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

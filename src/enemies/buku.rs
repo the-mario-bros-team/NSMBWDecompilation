@@ -647,7 +647,7 @@ pub unsafe fn fn_80a059d0() -> u32 {
 /// this-adjust pointer is modelled by `interface_call`.
 pub unsafe fn fn_80a05c60(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the Buku block's 48-byte forwarder.
@@ -671,7 +671,7 @@ pub unsafe fn fn_80a05c60(first: u32, second: u32) {
 /// low - identical to [`fn_80a05c60`]; only the address differs.
 pub unsafe fn fn_80a05c90(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 
@@ -1123,9 +1123,13 @@ pub unsafe fn fn_80a03f40(actor: usize) -> u32 {
     while index < 4 {
         let slot = actor + index;
         if platform::read_u8(slot + 0x6D4) != 0 && platform::read_u8(slot + 0x6CC) != 0xFF {
-            // inferred: the lookup takes the loop index, as in every other
-            // per-player loop in this module.
-            let player = call1(FN_8005F900, index as u32) as usize;
+            // observed 0x80A03F80: `lbz r0,0x6CC(r27)` / `extsb r3,r0` / `cmpi
+            // r3,-1` / `bl 0x8005F900` -- the lookup takes the stored slot byte,
+            // never the loop index.
+            let player = call1(
+                FN_8005F900,
+                platform::read_u8(slot + 0x6CC) as i8 as i32 as u32,
+            ) as usize;
             if player != 0 {
                 call1(FN_8013E630, player as u32);
                 platform::write_u16(actor + index * 2 + 0x6B4, 0x3D);
@@ -1835,6 +1839,12 @@ pub unsafe fn fn_80a04a90(this: usize, scale: f32) {
     platform::write_u32(this + 0x670, delta[0].to_bits());
     platform::write_u32(this + 0x674, delta[1].to_bits());
     platform::write_u32(this + 0x678, delta[2].to_bits());
+    // observed 0x80A04B0C / 0x80A04B50: after `+0x678` has been published from
+    // the stack shadow at `r1+0x1C`, the shadow's third word is overwritten
+    // with the `0.0` constant (`lfs f0,0xffffa994(r5)` -> `stfs f0,0x24(r1)`).
+    // `0x80A04940` and `0x80170A00` therefore only ever see the planar pair,
+    // and the integrated `+0xE8`/`+0xEC` are planar too.
+    delta[2] = read_f32(crate::platform::rel(0x80B2_A994));
 
     let face = call2(FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
     if platform::read_u8(this + 0x348) == face {

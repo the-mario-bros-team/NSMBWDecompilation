@@ -530,11 +530,11 @@ pub unsafe fn fn_80a9b1b0(actor: usize, vector: usize, slot: usize) -> u32 {
 /// high - `mulli r0,r4,0xC` / `add r5,r3,r0` / `addi r12,r5,0xB04` are
 /// literal, and `interface_call` models the descriptor.
 pub unsafe fn fn_80a9b280(actor: u32, slot: u32) {
-    interface_call(
-        actor.wrapping_add(slot.wrapping_mul(0xC)) as usize,
-        actor,
-        0xB04,
-    );
+    // observed: `mulli r0,r4,12` / `add r5,r3,r0` / `addi r12,r5,0xB04`;
+    // `r3` stays the actor and `r4` stays the slot, so the method receives
+    // `(r3, r4, r5) = (actor, slot, interface)`.
+    let interface = actor.wrapping_add(slot.wrapping_mul(0xC)) as usize;
+    crate::game::bases::interface_call3::<u32>(interface, actor, 0xB04, slot, interface as u32);
 }
 
 /// Releases every armed `killer_rot_houdai` slot animation.

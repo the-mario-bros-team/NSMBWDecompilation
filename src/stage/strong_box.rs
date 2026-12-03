@@ -115,7 +115,7 @@ pub unsafe fn fn_8073dc50(actor: usize) {
         let player_slot = platform::read_u8(actor + 0x8FF);
         if platform::read_i32(actor + 0x8E0) == 1 {
             // `slw` takes a six-bit count: a slot of 0xFF (63) gives 0.
-            if (platform::read_u32(0x8042_9CA8) & ((1u64 << (player_slot & 63)) as u32)) == 0 {
+            if (platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << (player_slot & 63)) as u32)) == 0 {
                 return;
             }
             abi_call2!(
@@ -1413,7 +1413,7 @@ pub unsafe fn fn_8073da10(this: usize) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8073ecb0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1466,5 +1466,5 @@ pub unsafe fn fn_8073ecb0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8073ece0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

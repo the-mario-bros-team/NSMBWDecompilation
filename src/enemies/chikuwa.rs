@@ -212,7 +212,7 @@ pub unsafe fn fn_80a32d90(object: usize, mode: i32) -> usize {
 /// low - the reshuffle is literal; the target's role is not established.
 pub unsafe fn fn_80a32eb0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the forwarder above.
@@ -236,7 +236,7 @@ pub unsafe fn fn_80a32eb0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80a32eb0`].
 pub unsafe fn fn_80a32ee0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 
@@ -474,7 +474,9 @@ pub unsafe fn fn_80a32470(this: usize, actor: usize) {
         let get_slot = platform::read_u32(vtable + 0x6C) as usize;
         let index_ptr = call1(get_slot, actor as u32) as usize;
         let index = platform::read_u8(index_ptr);
-        platform::write_u8(this + index as usize + 0x6BC, index);
+        // observed 0x80A324B4: `extsb r3,r4` before `add r3,r31,r3` — the
+        // index is sign-extended.
+        platform::write_u8(this + (index as i8 as isize) as usize + 0x6BC, index);
         platform::write_u16(this + 0x6B4, 4);
     }
 }

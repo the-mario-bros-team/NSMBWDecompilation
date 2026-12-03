@@ -61,7 +61,7 @@ pub unsafe fn fn_80a1fce0(this: usize) {
 /// low - the argument reshuffle is literal, but neither the target's role nor
 /// the meaning of the two words is established.
 pub unsafe fn fn_80a200d0(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the argument-swapping forwarder at `0x80A200D0`.
@@ -85,7 +85,7 @@ pub unsafe fn fn_80a200d0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80a200d0`]; the two functions differ
 /// only in address.
 pub unsafe fn fn_80a20100(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Allocates and constructs the `0x7B0`-byte `block_cloud` actor.

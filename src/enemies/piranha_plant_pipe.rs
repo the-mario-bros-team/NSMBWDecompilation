@@ -302,7 +302,7 @@ pub unsafe fn fn_8002ca50(this: usize, name: usize) -> bool {
 /// `interface_call` models the `r12` selector directly; the `+0x18` interface
 /// offset is the third argument.
 pub unsafe fn fn_8002cb10(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to `0x802DCBFC` with the interface at `a + 0x24`.
@@ -329,5 +329,5 @@ pub unsafe fn fn_8002cb10(a: u32, b: u32) {
 /// # Confidence
 /// high - byte-identical to [`fn_8002ab10`] apart from the `bl` displacement.
 pub unsafe fn fn_8002cb40(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

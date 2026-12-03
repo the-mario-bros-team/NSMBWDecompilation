@@ -490,7 +490,7 @@ pub unsafe fn fn_80af0b70(this: usize, mode: u32) -> usize {
 /// high - the call and the argument order are literal; the role of the two
 /// words is not established by the export.
 pub unsafe fn fn_80af0c90(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second 48-byte argument-swapping forwarder of the same skeleton.
@@ -519,7 +519,7 @@ pub unsafe fn fn_80af0c90(first: u32, second: u32) {
 /// # Confidence
 /// high - the call and the argument order are literal.
 pub unsafe fn fn_80af0cc0(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 

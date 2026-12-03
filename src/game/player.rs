@@ -4288,7 +4288,7 @@ pub unsafe fn fn_800414e0() {
 /// medium - the mask loop, the six arguments and the bit extraction are
 /// literal; the row-7 record role is `// inferred:` from
 /// [`crate::engine::display::fn_800d8b00`].
-pub unsafe fn fn_800439b0(players: u32) {
+pub unsafe fn fn_800439b0(_unused: u32, players: u32) {
     let mut bit = 1u32;
     let mut slot = 0i32;
     while slot < 4 {
@@ -9844,21 +9844,22 @@ pub unsafe fn fn_80068de0(
     platform::write_u32(BURST_MASK_HI_80429D20_F, 0);
     platform::write_u32(BURST_MASK_LO_80429D24_F, 0);
 
-    // observed: `lbz r3,1(&bits)` first, then `lbz r26,0(&bits)`; both write the
-    // same `u64`, so the low byte wins when the two are both set.
+    // observed 0x80068EDC/0x80068EE8: the low byte (`lbz r3,1(&bits)`) is queried
+    // first, then the high byte (`lbz r26,0(&bits)`); both arms write the same
+    // globals, so the high byte's mask wins.
     let mut mask_hi = 0u32;
     let mut mask_lo = 0u32;
-    let high = (bits >> 8) as u32;
-    if high != 0 {
-        let mask = call_u64_3_F(FN_802DD1EC_F, 0, 1, high - 1);
+    let low = (bits & 0x00FF) as u32;
+    if low != 0 {
+        let mask = call_u64_3_F(FN_802DD1EC_F, 0, 1, low - 1);
         mask_hi = (mask >> 32) as u32;
         mask_lo = mask as u32;
         platform::write_u32(BURST_MASK_HI_80429D20_F, mask_hi);
         platform::write_u32(BURST_MASK_LO_80429D24_F, mask_lo);
     }
-    let low = (bits & 0x00FF) as u32;
-    if low != 0 {
-        let mask = call_u64_3_F(FN_802DD1EC_F, 0, 1, low - 1);
+    let high = (bits >> 8) as u32;
+    if high != 0 {
+        let mask = call_u64_3_F(FN_802DD1EC_F, 0, 1, high - 1);
         mask_hi = (mask >> 32) as u32;
         mask_lo = mask as u32;
         platform::write_u32(BURST_MASK_HI_80429D20_F, mask_hi);
@@ -15927,14 +15928,14 @@ pub unsafe fn fn_8004a670() {}
 // existing [`W18_EFFECT_TABLE_X_80370DCC`]/[`W18_EFFECT_TABLE_Y_80370DD0`], so
 // the only new constant is the dispatch-record table.
 
-/// Static 12-byte dispatch records at `0x802FEA78`, indexed by the pose id that
+/// Static 12-byte dispatch records at `0x802EEA78`, indexed by the pose id that
 /// [`fn_8004aa60`] mirrors into `player + 0x6F0`.
 ///
 /// `// inferred:` same shape as [`W22_POSE_TABLE_80307C54`] - the first two
 /// words are read by the member-pointer helper `0x802DCBFC` and the third is
 /// its jump base; here the index is `+0x6F0` (scaled by `mulli ...,12`), not the
 /// attack pose `+0x14A4`.
-pub(crate) const E243_STATE_TABLE_802FEA78: usize = 0x802F_EA78;
+pub(crate) const E243_STATE_TABLE_802EEA78: usize = 0x802E_EA78;
 
 // ---------------------------------------------------------------------------
 // 0x8004A690 - table slot 207 (vtable +0x344): empty virtual hook
@@ -16046,7 +16047,7 @@ pub unsafe fn fn_8004aa50() {}
 /// The two fields are the same selector at two stages of the state machine:
 /// `+0x14A0` is the word stored by [`fn_80047390`] (behind the same flag `3`)
 /// and tested by [`fn_80048fa0`], while `+0x6F0` is what [`fn_8004aac0`]
-/// multiplies by `12` to index [`E243_STATE_TABLE_802FEA78`]. With `+0x14A0`
+/// multiplies by `12` to index [`E243_STATE_TABLE_802EEA78`]. With `+0x14A0`
 /// zero the function returns before the flag store (`beqlr`), which is why
 /// [`fn_8004aa80`] can clear flag `3` unconditionally.
 ///
@@ -16104,7 +16105,7 @@ pub unsafe fn fn_8004aa60(player: usize) {
 /// virtual is probed; a non-zero answer returns immediately. On this class
 /// `+0x374` is slot 219 [`fn_8004ab80`], a constant `0`, so the probe only
 /// matters for subclasses. Unless that gate returned, `0x802DCBFC` is called
-/// with `r12 = 0x802FEA78 + 12 * (+0x6F0)`.
+/// with `r12 = 0x802EEA78 + 12 * (+0x6F0)`.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004AAC0`, 180 B (prologue `0x8004AAC0`; `bclr` at
@@ -16134,8 +16135,9 @@ pub unsafe fn fn_8004aa60(player: usize) {
 /// # Confidence
 /// high - the register setup, the three virtual slot ids, the flag id and the
 /// `mulli ...,12` index were read from the raw words; the `0x802DCBFC` call now
-/// builds `r12 = 0x802FEA78 + 12 * (+0x6F0)` and forwards the table base in
-/// `r4` through [`interface_call2`].
+/// builds `r12 = 0x802EEA78 + 12 * (+0x6F0)` and forwards the table base in
+/// `r4` through [`interface_call2`]. The base is `0x802EEA78`, not
+/// `0x802FEA78`: `addi r4,r4,-5512` is the signed immediate -0x1588.
 pub unsafe fn fn_8004aac0(player: usize) {
     let model = call_actor_slot1(player, 0x3C4) as usize;
     DBaseActor::at(player as usize).set_gravity(read_f32(model));
@@ -16148,13 +16150,17 @@ pub unsafe fn fn_8004aac0(player: usize) {
         return;
     }
 
-    // observed 0x8004AB40..0x8004AB58: `mulli r0,r0,12`, `add r12,r4,r0`,
-    // then `bl 0x802DCBFC` with r3 = player and r4 = the table base.
+    // observed 0x8004AB40..0x8004AB58: `lwz r0,0x6F0(r31)`, `lis r4,0x802F`,
+    // `addi r4,r4,-5512` (= 0x802EEA78: the signed 16-bit immediate is -0x1588,
+    // not 0xEA78 of 0x802F), `mulli r0,r0,12`, `add r12,r4,r0`, then
+    // `bl 0x802DCBFC` with r3 = player and r4 still holding the table base.
+    // Every record in the six-entry table is `{0, -1, handler}`, so the
+    // dispatcher takes the direct-call path and the receiver stays `player`.
     let _ = interface_call2::<u32>(
-        E243_STATE_TABLE_802FEA78,
+        E243_STATE_TABLE_802EEA78,
         player as u32,
         crate::game::layouts::DaPlBase::at(player as usize).unk_6f0().wrapping_mul(12),
-        E243_STATE_TABLE_802FEA78 as u32,
+        E243_STATE_TABLE_802EEA78 as u32,
     );
 }
 

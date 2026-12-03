@@ -122,7 +122,7 @@ pub unsafe fn fn_80663000(actor: usize) -> bool {
 /// high - the shift/negate pair is the standard "nonzero to 1" idiom and the
 /// mask global is explicit.
 pub unsafe fn fn_80663180(_actor: usize, slot: u32) -> u32 {
-    let mask = platform::read_u32(0x8042_9CA8);
+    let mask = platform::read_u8(0x8042_9CA8) as u32;
     let bit = 1u32 << (slot & 0x1F);
     ((mask & bit) != 0) as u32
 }
@@ -179,11 +179,11 @@ pub unsafe fn fn_80663210() -> bool {
 /// Both globals must be readable.
 ///
 /// # Confidence
-/// medium - `countLeadingZeros(v) >> 5 & 1` is exactly "`v == 0`"; the roles of
-/// the two globals are `// unknown:`.
+/// medium - `cntlzw` + `rlwinm 27,31,31` extracts bit 5 of `clz(v)`, which is 1
+/// exactly for `v == 0`; the roles of the two globals are `// unknown:`.
 pub unsafe fn fn_80663290() -> u32 {
-    // observed: countLeadingZeros(0) is 32, so the shifted mask is 1 only for
-    // a zero value.
+    // observed 0x806632A4..0x806632B0: `cntlzw`, `rlwinm 27,31,31`, `neg`,
+    // `and` - the byte is returned only when the word is zero.
     if platform::read_u32(0x8031_5B98) == 0 {
         // observed: `lbz r0,-0x5E80(r3)` - a byte, zero-extended.
         platform::read_u8(0x8042_A180) as u32
@@ -1379,7 +1379,7 @@ pub unsafe fn fn_80665240(node: usize) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806653e0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1432,5 +1432,5 @@ pub unsafe fn fn_806653e0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80665410(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

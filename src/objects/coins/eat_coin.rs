@@ -287,7 +287,9 @@ pub unsafe fn fn_8010fb50(object: usize) {
 /// inferred from every other vtable call in this module.
 pub unsafe fn fn_8010ff70(object: usize) -> usize {
     let mut current = object;
-    for _ in 0..6 {
+    // observed 0x8010FF94..0x80110014: exactly five indirect probe pairs, then
+    // the miss path recurses on the fifth child (`lwz r3,0x30(r31)`).
+    for _ in 0..5 {
         let child = platform::read_u32(current + 0x30) as usize;
         if vcall0(child, 0xC) != 0 {
             return current;

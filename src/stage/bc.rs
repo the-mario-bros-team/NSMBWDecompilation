@@ -3568,7 +3568,10 @@ pub unsafe fn fn_800709c0(
     param_4: u8,
     param_5: u32,
 ) -> u32 {
-    let mask = call_f64_f64_u32(W101_PROBE_CELL, param_1, param_2, param_4 as u32);
+    // The probe is called with the entry registers untouched: `r3 = param_3`
+    // and `r4 = param_4` (0x80070BA0 only reads `r3`, which it forwards as the
+    // layer word). The scan below is the one with the swapped pair.
+    let mask = call_f64_f64_u32(W101_PROBE_CELL, param_1, param_2, param_3);
     if param_5 & mask == 0 {
         call_f64_f64_u32_u32(W101_TILE_SCAN, param_1, param_2, param_4 as u32, param_3)
     } else {

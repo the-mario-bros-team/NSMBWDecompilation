@@ -502,18 +502,19 @@ pub unsafe fn stage_capture_setup(this: usize) {
             write_u32(object, W31_SUBOBJECT_VTABLE_CF4 as u32);
         }
         write_u32(this + 0x8C, object as u32);
-        // observed: the original calls the 0x8008B2E0 thunk, which only loads
-        // `3600.0f` into f1 and tail-calls 0x8008B030.
-        // unknown: the sixth (stack) argument of that thunk is never set, so
-        // the reconstruction passes 0.
+        // observed: the original calls the 0x8008B2E0 thunk, whose body is
+        // `lfs f1,0xffff8f28(r2)` (0x8042BFA8 = 0.0f), `li r8,1` and
+        // `b 0x8008B030`.
         stage_block_spawn(
             object,
             (this + 4) as u32,
             read_u32(this + 0x88),
-            read_f32(W31_F_3600),
+            // observed: the thunk loads `r2-0x70D8` = 0x8042BFA8 = 0.0f, and
+            // `li r8,1` supplies the last argument.
+            read_f32(0x8042_BFA8),
             0x0D,
             -1,
-            0,
+            1,
         );
         object = platform::call1(0x802B_9210, 0x18) as usize;
         if object != 0 {
@@ -522,16 +523,16 @@ pub unsafe fn stage_capture_setup(this: usize) {
             write_u32(object, W31_SUBOBJECT_VTABLE_CD0 as u32);
         }
         write_u32(this + 0x90, object as u32);
-        // observed: 0x8008B500 is the same `3600.0f` thunk as 0x8008B2E0.
-        // unknown: its sixth (stack) argument is likewise unset; 0 is used.
+        // observed: 0x8008B500 is the same thunk as 0x8008B2E0 - `lfs` of
+        // 0x8042BFA8 (0.0f), `li r8,1`, `b 0x8008B030`.
         stage_block_spawn(
             object,
             (this + 4) as u32,
             read_u32(this + 0x88),
-            read_f32(W31_F_3600),
+            read_f32(0x8042_BFA8),
             0x17,
             -1,
-            0,
+            1,
         );
         let capture_colour = read_u32(W31_CAPTURE_COLOUR);
         let last = read_u32(this + 0x90) as usize;

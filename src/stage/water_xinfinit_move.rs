@@ -75,7 +75,11 @@ pub unsafe fn fn_80753b20(this: usize) {
 /// the object code does. Everything else - the `+0x1A4A4`/`+0x348` settled
 /// pairs and the `0x80831FD0` slot argument - is literal.
 pub unsafe fn fn_807538e0(this: usize) {
-    let masks = platform::read_u32(this + 0x358) | platform::read_u32(this + 0x35C);
+    // observed 0x807538F8..0x80753914: both words are ANDed with the pair at
+    // `[0x8042A078]` before the OR - `and r0,r5,r0` / `and r4,r6,r4`.
+    let table = platform::read_u32(0x8042_A078) as usize;
+    let masks = (platform::read_u32(this + 0x358) & platform::read_u32(table))
+        | (platform::read_u32(this + 0x35C) & platform::read_u32(table + 4));
     if masks != 0 {
         let interface = platform::read_u32(this + 0x394) as usize;
         abi_call2!(
@@ -552,7 +556,7 @@ pub unsafe fn fn_807537d0(x: f32, this: usize) -> f32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80754080(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -605,5 +609,5 @@ pub unsafe fn fn_80754080(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807540b0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -418,7 +418,7 @@ pub unsafe fn fn_80ac7e50(this: usize, mode: i32) -> usize {
 /// `0x802DCBFC` forwarder in this file.
 pub unsafe fn fn_80ac7f70(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second 48-byte deleting-destructor forwarder; the twin of
@@ -444,5 +444,5 @@ pub unsafe fn fn_80ac7f70(first: u32, second: u32) {
 /// modelled.
 pub unsafe fn fn_80ac7fa0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

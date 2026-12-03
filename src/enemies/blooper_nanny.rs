@@ -728,7 +728,7 @@ pub unsafe fn fn_80a06800(this: usize) {
 /// medium - the instruction sequence is identical to [`fn_80a03270`].
 pub unsafe fn fn_80a07220(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Fourth `0x802DCBFC` forwarder, byte-identical to [`fn_80a03270`].
@@ -752,7 +752,7 @@ pub unsafe fn fn_80a07220(first: u32, second: u32) {
 /// medium - the instruction sequence is identical to [`fn_80a03270`].
 pub unsafe fn fn_80a07250(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 // --- 126a.3 `0x80A05F40` free-with-count helper -----------------------------

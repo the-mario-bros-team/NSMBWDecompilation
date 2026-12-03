@@ -493,7 +493,7 @@ pub unsafe fn fn_80a25db0(state: usize, free_flag: i32) -> usize {
 /// printed body.
 pub unsafe fn fn_80a25ed0(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 137e.1 `0x80A25F00` this-adjust destructor thunk, `+0x24` --------------
@@ -533,5 +533,5 @@ pub unsafe fn fn_80a25ed0(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a25f00(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x24` / `bl 0x802DCBFC`.
     // observed: interface_call models the hidden r12 descriptor pointer.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

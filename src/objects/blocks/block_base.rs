@@ -2026,7 +2026,7 @@ pub unsafe fn fn_80023b40(this: usize, name: usize) -> bool {
 /// high - the twelve instructions are identical to [`fn_80016a20`], including
 /// the `addi r12,r5,0x18` interface selector.
 pub unsafe fn fn_80023c00(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
@@ -2053,5 +2053,5 @@ pub unsafe fn fn_80023c00(a: u32, b: u32) {
 /// high - same shape as [`fn_80023c00`]; only the `addi r12,r5,0x24`
 /// interface selector differs, and the decompiled argument list is identical.
 pub unsafe fn fn_80023c30(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

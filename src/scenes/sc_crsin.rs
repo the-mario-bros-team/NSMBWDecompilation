@@ -539,7 +539,6 @@ pub unsafe fn fn_807b29a0(actor: usize) {
         }
     }
 
-    let mut flags = platform::read_u32(0x8042_9F80);
     if platform::read_u32(0x8031_5B98) == 0 {
         abi_call5!(
             0x8010_24A0,
@@ -550,12 +549,14 @@ pub unsafe fn fn_807b29a0(actor: usize) {
             0
         );
         let present = abi_call1!(0x8016_B410, path.as_ptr() as u32);
-        flags = platform::read_u32(0x8042_9F80) & !4u32;
+        let mut flags = platform::read_u32(0x8042_9F80) & !4u32;
         if present != 0 {
             flags = platform::read_u32(0x8042_9F80) | 4;
         }
+        // observed 0x807B2A24: the `0x807B2A68` store is inside the
+        // `0x80315B98 == 0` arm; the other path skips it entirely.
+        platform::write_u32(0x8042_9F80, flags);
     }
-    platform::write_u32(0x8042_9F80, flags);
 
     if platform::read_u8(0x8031_5B97) & 1 == 0 {
         vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3EA8));
@@ -1433,7 +1434,7 @@ pub unsafe fn fn_807b38f0(state: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807b30e0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1486,5 +1487,5 @@ pub unsafe fn fn_807b30e0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807b3110(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0xC)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

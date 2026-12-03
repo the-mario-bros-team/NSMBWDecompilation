@@ -402,7 +402,7 @@ pub unsafe fn fn_80b22050(actor: usize, mode: i32) -> usize {
 /// established.
 pub unsafe fn fn_80b22170(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping forwarder, identical to [`fn_80b22170`].
@@ -426,5 +426,5 @@ pub unsafe fn fn_80b22170(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80b22170`]; only the address differs.
 pub unsafe fn fn_80b221a0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

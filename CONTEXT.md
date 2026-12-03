@@ -33,7 +33,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Claude on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/dsys.rs`, `src/audio/ax.rs`, `src/game/player.rs`): rerun their scenes and fix what still differs.
+- Claude (Beam Contributor) on TRI-BEAST, since 2026-12-02: the not-held scene-sweep failures in `docs/rust-plan/audit-leftovers.md` (`src/enemies/`, `src/bosses/`, `src/objects/`, `src/stage/`, `src/engine/`, `src/audio/`, `src/runtime/`, `src/game/player.rs`), and the `# Confidence: low`/`medium` bodies in those folders.
 
 
 ## Current state (keep this true)
@@ -232,6 +232,81 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-03, Claude (Beam Contributor) on TRI-BEAST (scene sweep to zero failures, three audit
+  waves, dispatcher forwarders):**
+  - **Scene sweep:** all 27 scene lines now report **0 failed**. The last one, `0x80aaeb30`
+    (`banzai_bill`), was rebuilt with every temporary pinned to the original frame slot
+    (`position` r1+0x28, `rotation` r1+0x14, 2-byte yaw/pitch/roll 0x10/0x0C/0x08, the five
+    `PSMTXTrans` destinations 0xF8/0xC8/0x98/0x68/0x38, `node` `at_frame_unwritten` 0x158,
+    `saved` 0x128 with the two restores, and the dead 0x1C triple).
+  - **783 `interface_call` sites** (enemies 99, objects 48, plus bosses/stage/scenes/hud/engine)
+    dropped the `r4`/`r5` the 48-byte `0x802DCBFC` thunks set. They now go through
+    `game::bases::interface_call_thunk`, which forwards `(r3,r4,r5) = (object, object,
+    interface)`; every converted site's thunk shape was checked against its own ELF.
+  - **Three audit waves over the low/medium-confidence bodies**, each body decoded from its own
+    listing and re-checked by a second agent where a claim looked odd. Highlights: `stage/cc.rs`
+    `stage_area_overlap_x/_y` fast-path polarity, `stage/ice.rs`'s -3.0f constant,
+    `game/worldmap.rs` `fn_8013ad30`/`fn_801438a0`/`fn_8004ffa0`/`fn_80154f60`/
+    `fn_80142f20`/`fn_80146d00`/`fn_80111660`, `game/bases.rs` `fn_807a6b20` (the +0x378
+    term is `camera+0x38` again), `player.rs` `fn_8012ee20`/`fn_80132df0`/`fn_8012ae60`/
+    `fn_800439b0`/`fn_80068de0`, `boss_koopa_demo` state 4 (arm 90, not -1),
+    `boss_koopa_jr_demo` `fn_80663290`, `bowser.rs` `lha` step arguments,
+    `stage/b_gpolygon`/`mask_mng`/`bg_actor_manager`/`bg`/`da_mask`/`far_bg`/
+    `intermittent`/`torchi_light`/`water_xinfinit_move`/`chukan_point`,
+    `hud/dfukidashi_info`, `scenes/sc_stage`/`sc_world9_de_mo`/`sc_crsin`/`sc_boot`,
+    `engine/main_loop.rs` `fn_802e0bf0` (scratch pointer) and `engine/display.rs`
+    `fn_800d6460` (f2 argument), `stage/light.rs` `mColor&` at both ends,
+    `objects` group_id/walkers/wire-mesh/stock_item/remocon/dokan/fire_ball_base/wood_box/
+    lift_slide_kinoko/line_train/coin_volt/rail_poly_child/pow_block/floor_dokan_eight,
+    `enemies` chain_chomp/kild/mist_man/manta/wiggler_big/podoboo/cloud/hammer_bro/crasher/
+    large_kuribo/bullet_bill_spawner/big_kanon/wrturn/rotarion_ghost/bill_blaster,
+    `game/stage.rs` `bg_unit_contains_point`/`bg_tile_run_fill`/`fn_800bfaa0`/
+    `fn_8008a090`/`fn_800b38d0`/`fn_80081960`, `framework/capture_mng.rs` thunk values and
+    the `0x8008B2E0`/`0x8008B500` wrappers.
+  - **Rejected auditor patches** (kept in `audit-leftovers.md` with the reasoning):
+    `bramball` `fn_80a7ab90`/`fn_80a7aca0` (`bc 4,1` branches on less-or-equal),
+    `fn_800bea00`/`fn_800bf7d0` (`rlwinm 1,31,31` extracts LSB bit 31).
+  - **Known not fixed:** `stage/light_water.rs` `fn_8073b1b0` drops a 12-byte by-value
+    position for virtual slot +0xC (needs a guest-visible outgoing-argument slot; documented
+    under "Not held, not fixed").
+  - Gate: 98/98 hashes, 13,194,609,027 instructions, 15,039 bodies, 260,103 validated,
+    0 failed, 3,572 inconclusive. Scene sweep: 27/27 scenes, 0 failed.
+
+- **2026-12-03, Claude (Beam Contributor) on TRI-BEAST (all but one scene-sweep failure, 783
+  dispatcher forwarders, low/medium-confidence audit):**
+  - **Scene sweep:** the 27 scene lines of `scripts/scenes/a.txt`/`b.txt` that carried a not-held
+    failure were rerun. Every previously failing body now validates: `0x80196190`, `0x80064030`,
+    `0x807479e0`/`0x80747c30`, `0x807103d0`, `0x80b110f0`, `0x800925f0`, `0x800e7de0`, `0x80abdf80`,
+    `0x80676f30`, `0x8074e460`, `0x806b9800`, `0x800709c0`, `0x80a04a90`, `0x8004aac0`. The sweep
+    reports **0 failed** on 26 of the 27 scenes; the only remaining failure is `0x80aaeb30`
+    (banzai_bill, 15/32 calls in `e40`), documented in `docs/rust-plan/audit-leftovers.md`.
+  - **`0x8004aac0`:** the state table is at `0x802EEA78`, not `0x802FEA78` — `addi r4,r4,-5512` is
+    the signed immediate `-0x1588`. Its six records are `{0,-1,handler}`, so the dispatcher takes the
+    direct-call path with the receiver unchanged.
+  - **`0x80a04a90`:** the original overwrites the normalise buffer's third word with `0.0` after
+    publishing `+0x678`, so `0x80170A00` normalises the **planar** pair (`speed (-1.16981,+0.44045)`
+    reproduces the original's `3400.0801`).
+  - **783 `interface_call` sites** (99 enemies, 48 objects, plus bosses/stage/scenes/hud/engine)
+    dropped the `r4`/`r5` the `0x802DCBFC` thunks set. New
+    `game::bases::interface_call_thunk(interface, object, offset)` forwards
+    `(r3,r4,r5) = (object, object, interface)`; every converted site's thunk shape was checked
+    programmatically against its own ELF (0 mismatches; 3 exceptions left as plain `interface_call`).
+  - **Low/medium-confidence audit** (parallel readers, each body compared to its own listing):
+    `runtime/dvd.rs` `fn_801d4e80` (missing `r4` word, `+0x3C` gate, `0`/`1` return) and
+    `SDA_DSP_STATE_PTR` (`r2-0x4DB8`); `bres.rs` `fn_80238270` (sink is `(r3,r4,f1)`);
+    `archive.rs` `fn_8026dc40` (signed int→float); `os.rs` seven argument-half swaps and the
+    `fn_80250710` ring ping-pong; `bt.rs` `fn_80226490` (`0x8015F730` not `LOG_1`) and `fn_8022f350`
+    (`+0x2C` store, five-word context); `stage.rs` `fn_800cb740/760/780` (constant size selectors);
+    `main_loop.rs` `fn_802e8e90` (12-byte event) and `fn_802e79c4` (coefficient base `0x802FE258`);
+    `seq.rs` two double-precision lerps; `bullet_bill` `fn_80aab010`; `buku` `fn_80a03f40`; `chikuwa`
+    `fn_80a32470`; `mini_goomba` `fn_80a0df00`; `piranha_plant_water` ×4 (address→value);
+    `bg.rs` `fn_80079e80` (signed halfwords); `springboard` `fn_80a969c0`; `eat_coin` `fn_8010ff70`.
+  - **REL owners:** verified the documented second reorganisation is already applied (both
+    `reorganize.mjs` dry runs are 0 moves) and that the 325 unowned REL functions need new rules in
+    `rel-owners.py`, not a re-run. Also found the REL ELFs in `work/rels/elf` were rebuilt without
+    their sibling `.rel` files (725 unresolved imports each); the good set is
+    `work/rel-call0/*.elf`.
 
 - **2026-12-02, Ryan's AI (audit-leftovers.md unheld bugs & `disasm-ppc.js`):**
   Fixed all actionable unheld bugs in `docs/rust-plan/audit-leftovers.md`:

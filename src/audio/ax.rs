@@ -22778,8 +22778,9 @@ pub unsafe fn fn_80195a20(param_1: u32) {
 /// Publishes one cue/stream record with a status word.
 ///
 /// The body releases nothing; it fills a four-word float record from the two
-/// `sdata2` defaults at `r2 - 0x52E8`/`-0x52E4`, zeroes the record's third word,
-/// resolves the stream id twice through [`fn_80196660`], and calls
+/// `sdata2` defaults at `r2 - 0x52E8`/`-0x52E4`, zeroes the record's second
+/// word (which `fn_8019ece0` then writes a status word into), resolves the
+/// stream id twice through [`fn_80196660`], and calls
 /// [`fn_8019ece0`] with the record, the caller's `param_3` and the second id.
 /// It then pokes the stream's base pan through `0x80267420`, the first record
 /// word through `0x802674B0` and the second through `0x802674C0`. A negative
@@ -22835,7 +22836,12 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
     call_f32_1(FN_802674B0, record[2], stream);
     call_f32_1(FN_802674C0, record[3], stream);
 
-    if record[1] < 0.0 {
+    // The original tests the record's second word as a **signed int**
+    // (`lwz r0,0xC(r1)` / `cmpi cr0,0,r0,0` / `bge`), not as a float:
+    // `0x8019EDB0` writes a status word there, and a negative status must
+    // still take this branch.
+    let record_word = record[1].to_bits();
+    if (record_word as i32) < 0 {
         let mut status = crate::platform::GuestLocal::new( [0u32; 4]);
         platform::call3(
             FN_80275780,
@@ -22843,8 +22849,8 @@ pub unsafe fn fn_80196190(param_1: u32, param_2: *mut u32, param_3: u32) {
             id,
             status.as_mut_ptr() as u32,
         );
-        let delta = status[3] as i32 + record[1] as i32;
-        platform::call2(FN_80267390, stream, delta as u32);
+        let delta = status[3].wrapping_add(record_word);
+        platform::call2(FN_80267390, stream, delta);
     }
 }
 

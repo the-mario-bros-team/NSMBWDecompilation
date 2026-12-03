@@ -348,12 +348,21 @@ pub unsafe fn fn_80aaea50(actor: usize) -> u32 {
 /// high - every field, scale and matrix call is literal; the copy pattern of
 /// the saved node-0 matrix is reproduced exactly.
 pub unsafe fn fn_80aaeb30(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    // The original is `stwu r1,-0x1A0(r1)` and every temporary it builds is one
+    // of its own frame slots, handed to `0x80064AF0`, `0x801C0BD0`,
+    // `0x801C0540`, `0x8016EDD0/ECB0/EEF0` and `0x80168180` as a pointer, so
+    // each one is pinned with `at_frame`.
+    //
+    // `stfs 0x28/0x2C/0x30(r1)`: the `+0xAC..+0xB4` triple, rewritten in place
+    // by `0x80064AF0` and read back afterwards.
+    let mut position = crate::platform::GuestLocal::at_frame(0x28, [
         read_f32(actor + 0xAC),
         read_f32(actor + 0xB0),
         read_f32(actor + 0xB4),
     ]);
-    let mut rotation = crate::platform::GuestLocal::new( [
+    // `sth 0x14/0x16/0x18(r1)`: the raw `+0x100..+0x104` Euler halfwords, read
+    // back one at a time after `0x80064AF0` has run.
+    let mut rotation = crate::platform::GuestLocal::at_frame(0x14, [
         platform::read_u16(actor + 0x100),
         platform::read_u16(actor + 0x102),
         platform::read_u16(actor + 0x104),
@@ -361,7 +370,7 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
     call3(
         W125_FN_80064AF0,
         position.as_mut_ptr() as u32,
-        rotation.as_mut_ptr() as u32,
+        rotation.as_ptr() as u32,
         1,
     );
     call4_f64x3(
@@ -372,90 +381,126 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
         (actor + 0x7C) as u32,
     );
 
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 12]);
-    let yaw = crate::platform::GuestLocal::new( [rotation[1] as u32, 0]);
+    // `sth r0,0x10(r1)`: the yaw halfword. `0x8016EDD0` reads only the signed
+    // halfword at that address, so the slot stays halfword-sized (an 8-byte
+    // pair here would overwrite `rotation` at `0x14..0x19`).
+    let yaw = crate::platform::GuestLocal::at_frame(0x10, rotation[1]);
     call2(W125_FN_8016EDD0, (actor + 0x7C) as u32, yaw.as_ptr() as u32);
+    // `addi r3,r1,0xF8`: the yaw step's `0,0,40.0` translation matrix.
+    let mut yaw_matrix = crate::platform::GuestLocal::at_frame(0xF8, [0u32; 12]);
     call4_f64x3(
         W125_FN_801C0BD0,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9B8)) as f64,
-        scratch.as_mut_ptr() as u32,
+        yaw_matrix.as_mut_ptr() as u32,
     );
     call3(
         W125_FN_801C0540,
         (actor + 0x7C) as u32,
-        scratch.as_ptr() as u32,
+        yaw_matrix.as_ptr() as u32,
         (actor + 0x7C) as u32,
     );
 
-    let pitch = crate::platform::GuestLocal::new( [rotation[0] as u32, 0]);
+    // `sth r0,0x0C(r1)`: the pitch halfword.
+    let pitch = crate::platform::GuestLocal::at_frame(0x0C, rotation[0]);
     call2(W125_FN_8016ECB0, (actor + 0x7C) as u32, pitch.as_ptr() as u32);
+    // `addi r3,r1,0xC8`: the pitch step's `0,0,-40.0` translation matrix.
+    let mut pitch_matrix = crate::platform::GuestLocal::at_frame(0xC8, [0u32; 12]);
     call4_f64x3(
         W125_FN_801C0BD0,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9BC)) as f64,
-        scratch.as_mut_ptr() as u32,
+        pitch_matrix.as_mut_ptr() as u32,
     );
     call3(
         W125_FN_801C0540,
         (actor + 0x7C) as u32,
-        scratch.as_ptr() as u32,
+        pitch_matrix.as_ptr() as u32,
         (actor + 0x7C) as u32,
     );
 
-    let roll = crate::platform::GuestLocal::new( [rotation[2] as u32, 0]);
+    // `sth r0,0x08(r1)`: the roll halfword, which the holder applies.
+    let roll = crate::platform::GuestLocal::at_frame(0x08, rotation[2]);
     call2(W125_FN_8016EEF0, (actor + 0x7C) as u32, roll.as_ptr() as u32);
 
     call2(W125_FN_8016A170, (actor + 0x54C) as u32, (actor + 0x7C) as u32);
     call2(W125_FN_8016A150, (actor + 0x54C) as u32, (actor + 0xDC) as u32);
     call2(W125_FN_8016A1A0, (actor + 0x54C) as u32, 0);
 
-    let mut node = crate::platform::GuestLocal::new( [0u32; 12]);
+    // observed: the three `0x80168180` calls write the node matrix to the
+    // original's own frame slot `r1+0x158`, and when the query misses the
+    // callee leaves those bytes untouched, so the body must read back the
+    // leftovers that are already there (`at_frame_unwritten`), not zeros.
+    // The same slot is the in-place accumulator of the three `PSMTXConcat`
+    // steps below, restored from `r1+0x128` before the last two.
+    let mut node = crate::platform::GuestLocal::at_frame_unwritten(0x158, [0u32; 12]);
     call3(
         W125_FN_80168180,
         (actor + 0x54C) as u32,
         0,
         node.as_mut_ptr() as u32,
     );
-    let saved = *node;
+    // `0x80AAECA0..0x80AAECD0`: node 0's matrix copied to `r1+0x128`.
+    let saved = crate::platform::GuestLocal::at_frame(0x128, *node);
+    let _ = saved.as_ptr();
     let x = read_f32(actor + 0xAC);
     let y = read_f32(actor + 0xB0);
 
-    let mut scaled = crate::platform::GuestLocal::new( saved);
+    // `stfs 0x1C/0x20/0x24(r1)`: each step's node translation also lands in
+    // this triple, which nothing in the body reads back (dead in the original).
+    let mut translation = crate::platform::GuestLocal::at_frame(0x1C, [0f32; 3]);
+
+    // `addi r3,r1,0x98`: `0,0,18.0` under node 0, concatenated in place.
+    let mut depth_matrix = crate::platform::GuestLocal::at_frame(0x98, [0u32; 12]);
     call4_f64x3(
         W125_FN_801C0BD0,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9C0)) as f64,
-        scratch.as_mut_ptr() as u32,
+        depth_matrix.as_mut_ptr() as u32,
     );
     call3(
         W125_FN_801C0540,
-        scaled.as_mut_ptr() as u32,
-        scratch.as_ptr() as u32,
-        scaled.as_mut_ptr() as u32,
+        node.as_mut_ptr() as u32,
+        depth_matrix.as_ptr() as u32,
+        node.as_mut_ptr() as u32,
     );
-    write_f32(actor + 0x8CC, f32::from_bits(scaled[3]) - x);
-    write_f32(actor + 0x8D0, f32::from_bits(scaled[7]) - y);
+    write_f32(actor + 0x8CC, f32::from_bits(node[3]) - x);
+    write_f32(actor + 0x8D0, f32::from_bits(node[7]) - y);
+    *translation = [
+        f32::from_bits(node[3]),
+        f32::from_bits(node[7]),
+        f32::from_bits(node[11]),
+    ];
+    let _ = translation.as_ptr();
 
-    let mut lifted = crate::platform::GuestLocal::new( saved);
+    // `0x80AAED1C`: `r1+0x158` restored from `r1+0x128` before the next step.
+    *node = *saved;
+    // `addi r3,r1,0x68`: `0,0,-50.0` under the same node 0.
+    let mut lift_matrix = crate::platform::GuestLocal::at_frame(0x68, [0u32; 12]);
     call4_f64x3(
         W125_FN_801C0BD0,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9C4)) as f64,
-        scratch.as_mut_ptr() as u32,
+        lift_matrix.as_mut_ptr() as u32,
     );
     call3(
         W125_FN_801C0540,
-        lifted.as_mut_ptr() as u32,
-        scratch.as_ptr() as u32,
-        lifted.as_mut_ptr() as u32,
+        node.as_mut_ptr() as u32,
+        lift_matrix.as_ptr() as u32,
+        node.as_mut_ptr() as u32,
     );
-    write_f32(actor + 0x8DC, f32::from_bits(lifted[3]) - x);
-    write_f32(actor + 0x8E0, f32::from_bits(lifted[7]) - y);
+    write_f32(actor + 0x8DC, f32::from_bits(node[3]) - x);
+    write_f32(actor + 0x8E0, f32::from_bits(node[7]) - y);
+    *translation = [
+        f32::from_bits(node[3]),
+        f32::from_bits(node[7]),
+        f32::from_bits(node[11]),
+    ];
+    let _ = translation.as_ptr();
 
     call3(
         W125_FN_80168180,
@@ -477,23 +522,26 @@ pub unsafe fn fn_80aaeb30(actor: usize) {
     platform::write_u32(actor + 0x17EC, node[7]);
     platform::write_u32(actor + 0x17F0, node[11]);
 
-    let mut last = crate::platform::GuestLocal::new( saved);
+    // `0x80AAEE2C`: restored once more, then `0,0,-118.0` under node 0.
+    *node = *saved;
+    // `addi r3,r1,0x38`.
+    let mut tail_matrix = crate::platform::GuestLocal::at_frame(0x38, [0u32; 12]);
     call4_f64x3(
         W125_FN_801C0BD0,
         0.0,
         0.0,
         read_f32(crate::platform::rel(W125_F32_80B2F9C8)) as f64,
-        scratch.as_mut_ptr() as u32,
+        tail_matrix.as_mut_ptr() as u32,
     );
     call3(
         W125_FN_801C0540,
-        last.as_mut_ptr() as u32,
-        scratch.as_ptr() as u32,
-        last.as_mut_ptr() as u32,
+        node.as_mut_ptr() as u32,
+        tail_matrix.as_ptr() as u32,
+        node.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x17F4, last[3]);
-    platform::write_u32(actor + 0x17F8, last[7]);
-    platform::write_u32(actor + 0x17FC, last[11]);
+    platform::write_u32(actor + 0x17F4, node[3]);
+    platform::write_u32(actor + 0x17F8, node[7]);
+    platform::write_u32(actor + 0x17FC, node[11]);
 }
 
 /// Binds `g3d/killer_king.brres` and its `killer_king` node and clip.
@@ -1081,7 +1129,7 @@ pub unsafe fn fn_80aae520(this: usize) -> u32 {
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80aafcb0(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 134c.6 `0x80AAFCE0` deleting-destructor forwarder -----------------------
@@ -1106,7 +1154,7 @@ pub unsafe fn fn_80aafcb0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80aafce0(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // --- 134c.7 `0x80AAF2B0` squared-radius helper -------------------------------

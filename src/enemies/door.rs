@@ -844,7 +844,7 @@ pub unsafe fn fn_8002bcc0(this: usize, free: i32) -> usize {
 /// high - five literal instructions; the `r12` selector matches the trampoline
 /// documented at `0x802DCBFC`.
 pub unsafe fn fn_8002bde0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Twin of [`fn_8002bde0`] with the descriptor at `a + 0x24`.
@@ -869,5 +869,5 @@ pub unsafe fn fn_8002bde0(a: u32, b: u32) {
 /// # Confidence
 /// high - byte-identical to [`fn_8002bde0`] apart from `addi r12,r5,0x24`.
 pub unsafe fn fn_8002be10(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

@@ -147,17 +147,22 @@ pub unsafe fn fn_80064030(this: usize) -> u32 {
     let step = read_f32(this + 0x5D4);
     let current = read_f32(this + 0x5D8);
 
-    // observed 0x80064068/0x80064070: `fcmpo cr0,f0,f2` + `cror 2,0,2`
-    // (target <= current); the `bne` reaches the `fsubs` candidate only when
-    // that merge is false, i.e. for a strictly greater target (or unordered).
-    let mut value = if !(target <= current) {
-        target - step
+    // Two paths, each with its own overshoot test (0x80064068 and 0x800640b0):
+    // * target <= current: value = target + step, flip when `value >= current`
+    //   (`cror 2,1,2`);
+    // * target > current: value = target - step, flip when `value <= current`
+    //   (`cror 2,0,2`).
+    // `bc 4,2` is `bne` (BO=4 = branch when the bit is clear), so it jumps to
+    // the tail (`0x800640e0`) when the overshoot test is false.
+    let (mut value, flip) = if target <= current {
+        let next = target + step;
+        (next, next >= current)
     } else {
-        target + step
+        let next = target - step;
+        (next, next <= current)
     };
 
-    // observed 0x80064078/0x80064080: the same `>=` merge on (value, current).
-    if value >= current {
+    if flip {
         let next = platform::read_u8(this + 0x5DC).wrapping_add(1) & 1;
         platform::write_u8(this + 0x5DC, next);
         let endpoint = platform::read_u32(this + next as usize * 4 + 0x5CC);

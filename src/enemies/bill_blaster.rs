@@ -366,9 +366,11 @@ pub unsafe fn fn_80aa0bb0(actor: usize) {
         crate::game::layouts::DActor::at(actor as usize).cc().set_unk_34(flags);
     }
 
-    if platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(actor)) != 0 {
-        // inferred: the retire helper takes the actor in r3.
-        call1(FN_80162510, actor as u32);
+    // observed 0x80AA0BFC/0x80AA0C04: `0x80162510` receives the value
+    // `0x80AA0340` returned in r3 (a linked child via 0x801625B0), with no reload.
+    let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(actor));
+    if target != 0 {
+        call1(FN_80162510, target);
     }
 }
 
@@ -1017,7 +1019,7 @@ pub unsafe fn fn_80aa1e90(object: usize, name: usize) -> bool {
 /// stub performs through `r12` is outside the printed body.
 pub unsafe fn fn_80aa1f50(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second `0x802DCBFC` state-destructor forwarder (`daEnKanon_c` copy).
@@ -1041,5 +1043,5 @@ pub unsafe fn fn_80aa1f50(param_1: u32, param_2: u32) {
 /// medium - identical to [`fn_80aa1f50`]; the call is literal.
 pub unsafe fn fn_80aa1f80(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -48,7 +48,7 @@ pub unsafe fn fn_80af15b0(owner: usize) {
         if player == 0 {
             continue;
         }
-        if (platform::read_u32(DAT_80429CA8) & (1u32 << index)) == 0 {
+        if (platform::read_u8(DAT_80429CA8) as u32 & (1u32 << index)) == 0 {
             continue;
         }
         if call2(FN_80056CF0, player, 0x53) != 0 {
@@ -730,7 +730,7 @@ pub unsafe fn fn_80af1f70(this: usize, mode: u32) -> usize {
 /// # Confidence
 /// high - the call and the argument order are literal.
 pub unsafe fn fn_80af2090(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second 48-byte forwarder of the second node family.
@@ -758,5 +758,5 @@ pub unsafe fn fn_80af2090(first: u32, second: u32) {
 /// # Confidence
 /// high - the call and the argument order are literal.
 pub unsafe fn fn_80af20c0(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

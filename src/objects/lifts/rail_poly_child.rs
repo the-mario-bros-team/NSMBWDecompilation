@@ -241,8 +241,10 @@ pub unsafe fn fn_80aec610(actor: usize) {
             if kind == 1 || kind == 2 {
                 let vtable = platform::read_u32(slot + 0x60) as usize;
                 let index_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, slot as u32);
-                let index = platform::read_u8(index_ptr as usize) as usize;
-                platform::write_u8(actor + 0x722 + index, 1);
+                // observed 0x80AEC6A8/0x80AEC6AC: `extsb` then `add r3,r29,r0`,
+                // so the sentinel `-1` lands on `+0x721`.
+                let index = platform::read_u8(index_ptr as usize) as i8 as isize;
+                platform::write_u8((actor as isize + 0x722 + index) as usize, 1);
             }
         }
         child = platform::read_u32(child + 0x6C) as usize;
@@ -541,7 +543,7 @@ pub unsafe fn fn_80aeba00() -> usize {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80aecce0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Fourth state destroying-destructor trampoline; byte-identical to
@@ -568,7 +570,7 @@ pub unsafe fn fn_80aecce0(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80aecd10(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0xc);
 }
 
 /// Deleting destructor of the RailPolyChild `ice` class vtable.

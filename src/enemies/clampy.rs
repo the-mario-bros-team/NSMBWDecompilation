@@ -2175,7 +2175,7 @@ pub unsafe fn fn_80a01900(actor: usize) -> u32 {
 /// `r12` is modelled by `interface_call`, which reads the embedded descriptor.
 pub unsafe fn fn_80a03270(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second `0x802DCBFC` forwarder, byte-identical to [`fn_80a03270`].
@@ -2199,7 +2199,7 @@ pub unsafe fn fn_80a03270(first: u32, second: u32) {
 /// medium - the instruction sequence is identical to [`fn_80a03270`].
 pub unsafe fn fn_80a032a0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// 24-frame effect timer with a `24.0` x offset.

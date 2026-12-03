@@ -486,7 +486,7 @@ pub unsafe fn fn_80a1bf60(descriptor: usize, mode: i32) -> u32 {
 /// low - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80a1c080(state: u32, object: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a1ad40.
-    interface_call(state as usize, object, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
 /// Second, byte-identical copy of [`fn_80a1c080`].
@@ -510,5 +510,5 @@ pub unsafe fn fn_80a1c080(state: u32, object: u32) {
 /// low - body matches [`fn_80a1c080`] byte for byte.
 pub unsafe fn fn_80a1c0b0(state: u32, object: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a1c080.
-    interface_call(state as usize, object, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

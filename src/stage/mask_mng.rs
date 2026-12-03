@@ -322,7 +322,8 @@ pub unsafe fn stage_point_section_code(this: usize) {
         stage,
         point.as_mut_ptr() as usize,
     );
-    let code = section4b_byte_11(stage, id as u32);
+    // observed 0x800CD4EC: `rlwinm r4,r0,0,24,31` masks the section id to 8 bits.
+    let code = section4b_byte_11(stage, (id as u32) & 0xFF);
     write_u8(this + 0x20, code);
 }
 

@@ -850,11 +850,10 @@ pub unsafe fn fn_802e8e54() {
 pub unsafe fn fn_802e8e90() {
     let mut done = false;
     let mut idled = false;
-    // observed: `int local_18[2]` scratch event (8 bytes) on the stack.
-    let mut event = crate::platform::GuestLocal::new( [0_u32; 2]);
-    // unknown: the export passes an uninitialised `local_10` to 0x802EA940;
-    // modelled as a zero word so the call sequence is literal.
-    let local_10: u32 = 0;
+    // observed 0x802E9AA0..0x802E9AB4: the dequeue copies 12 bytes into
+    // `r1+8` (`li r5,12` + the byte-copy loop), so the export's `local_10`
+    // at `r1+0x10` is event word 2, not an uninitialised slot.
+    let mut event = crate::platform::GuestLocal::new( [0_u32; 3]);
     while !done {
         let dequeued = platform::call1(FN_802E9A74, event.as_mut_ptr() as u32);
         if dequeued == 0 {
@@ -880,7 +879,7 @@ pub unsafe fn fn_802e8e90() {
             } else if ev_type == 2 {
                 // observed: `FUN_802e91e0()` with no explicit argument, but
                 // 0x802EA940's result is still in r3 and 0x802E91E0 keeps it.
-                let handle = platform::call1(FN_802EA940, local_10);
+                let handle = platform::call1(FN_802EA940, event[2]);
                 platform::call1(FN_802E91E0, handle);
             } else if ev_type == 1 {
                 done = true;
@@ -8527,7 +8526,7 @@ pub unsafe fn fn_802e79c4(y: f64, x: f64, quadrant: u32) -> f64 {
                                                         * (read_f64(0x802F_E250)
                                                             + fourth * read_f64(0x802F_E260)))))
                             + sq
-                                * (read_f64(0x802F_E218)
+                                * ((read_f64(0x802F_E258) + fourth * read_f64(0x802F_E268))
                                     + fourth
                                         * (read_f64(0x802F_E228)
                                             + fourth
@@ -12310,7 +12309,7 @@ pub unsafe fn fn_802e0bf0(
                 let produced = call_f64_2(
                     FN_802DFF64,
                     value,
-                    (scratch_end + 1) as u32,
+                    scratch_end as u32,
                     copy.as_mut_ptr() as u32,
                 ) as usize;
                 if produced == 0 {
@@ -12331,7 +12330,7 @@ pub unsafe fn fn_802e0bf0(
                 let produced = call_f64_2(
                     0x802E_0454,
                     value,
-                    (scratch_end + 1) as u32,
+                    scratch_end as u32,
                     copy.as_mut_ptr() as u32,
                 ) as usize;
                 if produced == 0 {
@@ -12351,7 +12350,7 @@ pub unsafe fn fn_802e0bf0(
                 let (produced, _wide) = convert_integer(
                     value,
                     type_code,
-                    (scratch_end + 1) as u32,
+                    scratch_end as u32,
                     copy.as_mut_ptr() as u32,
                 );
                 if produced == 0 {
@@ -12371,7 +12370,7 @@ pub unsafe fn fn_802e0bf0(
                 let (produced, _wide) = convert_integer(
                     value,
                     type_code,
-                    (scratch_end + 1) as u32,
+                    scratch_end as u32,
                     copy.as_mut_ptr() as u32,
                 );
                 if produced == 0 {

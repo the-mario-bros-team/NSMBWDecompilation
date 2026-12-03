@@ -822,7 +822,7 @@ pub unsafe fn fn_806587b0(actor: usize) {
 
     // observed: `0x80429CA8` is the four-player present mask.
     for slot in 0..4u32 {
-        if platform::read_u32(0x8042_9CA8) & (1 << slot) != 0 {
+        if platform::read_u8(0x8042_9CA8) as u32 & (1 << slot) != 0 {
             abi_call6!(
                 0x800D_8B00,
                 platform::read_u32(0x8042_A008),
@@ -1558,7 +1558,7 @@ pub unsafe fn fn_80656eb0(record: usize, entry: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80659400(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1611,5 +1611,5 @@ pub unsafe fn fn_80659400(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80659430(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

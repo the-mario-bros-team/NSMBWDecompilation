@@ -865,7 +865,7 @@ pub unsafe fn fn_8002aa20(this: usize, name: usize) -> bool {
 /// `interface_call` models the `r12` interface selector directly, reading the
 /// descriptor at the object's embedded interface offset.
 pub unsafe fn fn_8002aae0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
@@ -892,5 +892,5 @@ pub unsafe fn fn_8002aae0(a: u32, b: u32) {
 /// high - identical to [`fn_8002aae0`] with `addi r12,r5,0x24` instead of
 /// `0x18`.
 pub unsafe fn fn_8002ab10(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

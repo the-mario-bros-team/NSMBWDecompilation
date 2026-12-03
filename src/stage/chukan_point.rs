@@ -100,7 +100,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 
     crate::game::layouts::DaChukanPoint::at(this as usize).set_unk_4d4(0x1E);
     let handle = abi_call1!(0x8005_F900, slot as u32) as usize;
-    let frame = platform::read_u32(handle + 0x14D4).wrapping_add(1) as f32;
+    let frame = platform::read_u32(handle + 0x14D4).wrapping_add(1) as i32 as f32;
     call_f32_u32x2(0x8016_6EF0, frame, (this + 0x46C) as u32, 0);
 
     let manager = platform::read_u32(0x8042_9F7C) as usize;
@@ -715,7 +715,7 @@ pub unsafe fn fn_80675090(this: usize) {
         let lane = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as u32;
         let player = abi_call1!(0x8005_F900, lane) as usize;
         let count = platform::read_u32(player + 0x14D4);
-        frame = count.wrapping_add(1) as f32;
+        frame = count.wrapping_add(1) as i32 as f32;
         call_f32x2_u32x3(
             0x800B_1100,
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
@@ -1280,7 +1280,7 @@ pub unsafe fn fn_80675040(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806761c0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1333,5 +1333,5 @@ pub unsafe fn fn_806761c0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806761f0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

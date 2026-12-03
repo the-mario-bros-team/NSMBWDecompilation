@@ -2201,7 +2201,7 @@ pub unsafe fn fn_80a7d040() -> u32 {
 /// high - the three-argument forward is literal.
 pub unsafe fn fn_80a7d2d0(state: u32, object: u32) {
     // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
-    interface_call(state as usize, object, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
 /// Second state-destructor forwarder of the `daEnIcicle_c` block.
@@ -2228,7 +2228,7 @@ pub unsafe fn fn_80a7d2d0(state: u32, object: u32) {
 /// high - identical flow to [`fn_80a7d2d0`].
 pub unsafe fn fn_80a7d300(state: u32, object: u32) {
     // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
-    interface_call(state as usize, object, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }
 
 /// Per-part model-matrix builder.

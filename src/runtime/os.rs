@@ -1,4 +1,4 @@
-﻿//! OS / runtime primitives used by the boot-time initialisation code.
+//! OS / runtime primitives used by the boot-time initialisation code.
 //!
 //! **What lives here.** The small leaf routines the Revolution OS and the
 //! CodeWarrior runtime expose to `OSInit`: interrupt masking, the time base,
@@ -23363,7 +23363,7 @@ const W100_LENGTH_FLOOR: isize = -0x49b8;
 /// no declared parameters in the export, so their roles are `// inferred:` from
 /// how the callees consume them.
 pub unsafe fn fn_80241c70(_arg0: u32, _arg1: u32) {
-    let (context, holder) = (_arg0, _arg1);
+    let (holder, context) = (_arg0, _arg1);
     let holder = holder as usize;
     let header = read_u32(holder) as usize;
     if read_u32(header + 0x14) != 0 && wave100_call1_ret(0x8024_22a0, context) != 0 {
@@ -23788,7 +23788,7 @@ pub unsafe fn fn_80243000(_arg0: u32, _arg1: u32) {
 /// object and the destination are the two undeclared halves of the handoff,
 /// marked `// inferred:` from how `0x8023B360` reads its argument.
 pub unsafe fn fn_802430c0(raw_0x0: u32, raw_0x4: u32, table: usize) {
-    let (count_object, destination) = (raw_0x0, raw_0x4);
+    let (destination, count_object) = (raw_0x0, raw_0x4);
     let mut out = destination as usize;
     let slots = read_u32(table + 0x14) as usize;
     let vtable = read_u32(table) as usize;
@@ -23855,7 +23855,7 @@ pub unsafe fn fn_802430c0(raw_0x0: u32, raw_0x4: u32, table: usize) {
 /// argument, so the allocation size is passed by convention and the two
 /// handoff halves are `// inferred:` (out-size pointer and block size).
 pub unsafe fn fn_80243b30(raw_0x0: u32, raw_0x4: u32, table: usize, extra: u32) {
-    let (size_out, size) = (raw_0x0, raw_0x4);
+    let (size, size_out) = (raw_0x0, raw_0x4);
     if read_u32(table) != 0 {
         let section ={
             let offset = read_u32(read_u32(table) as usize + 0x30);
@@ -23935,7 +23935,7 @@ pub unsafe fn fn_80243b30(raw_0x0: u32, raw_0x4: u32, table: usize, extra: u32) 
 /// low - the offsets, the relocation and the store are literal; `this` comes
 /// from the undeclared `r4` half of the handoff, marked `// inferred:`.
 pub unsafe fn fn_80244190(_arg0: u32, _arg1: u32) {
-    let (context, this) = (_arg0, _arg1);
+    let (this, context) = (_arg0, _arg1);
     let this = this as usize;
     let sub = read_u32(this + 0x2c) as usize;
     let count = read_u16(sub + 0x22);
@@ -24003,7 +24003,7 @@ pub unsafe fn fn_80244190(_arg0: u32, _arg1: u32) {
 /// low - the body is a byte-for-byte sibling of [`fn_80244190`] except for the
 /// callee, and inherits the same undeclared-`r4` caveat.
 pub unsafe fn fn_80248e00(_arg0: u32, _arg1: u32) {
-    let (context, this) = (_arg0, _arg1);
+    let (this, context) = (_arg0, _arg1);
     let this = this as usize;
     let sub = read_u32(this + 0x2c) as usize;
     let count = read_u16(sub + 0x22);
@@ -27019,7 +27019,7 @@ pub unsafe fn fn_8025f6d0(_param_1: u32, _param_2: u32, table: usize, count: u16
 /// inferred as the primary/secondary rings from the sizes allocated to them.
 pub unsafe fn fn_80250230(_param_1: u32, _param_2: u32, table: usize, list: usize, count: u32,
     vertex: usize, scene: usize, extra: usize,) {
-    let (secondary_base, primary_base) = (_param_1, _param_2);
+    let (primary_base, secondary_base) = (_param_1, _param_2);
     if count == 0 {
         return;
     }
@@ -27208,11 +27208,11 @@ pub unsafe fn fn_80250230(_param_1: u32, _param_2: u32, table: usize, list: usiz
 /// [`fn_80250230`].
 pub unsafe fn fn_80250710(_param_1: u32, _param_2: u32, table: usize, list: usize, count: u32,
     vertex: usize, scene: usize, extra: usize,) {
-    let (secondary_base, primary_base) = (_param_1, _param_2);
+    let (primary_base, secondary_base) = (_param_1, _param_2);
     if count == 0 {
         return;
     }
-    let mut copy_base = 0xe000_2000u32;
+    let mut copy_base = 0xe000_0000u32;
     let mut prime_target = 0xe000_2000u32;
     let mut ring_a = 0xe000_1000u32;
     let mut ring_b = 0xe000_1800u32;
@@ -27385,6 +27385,10 @@ pub unsafe fn fn_80250710(_param_1: u32, _param_2: u32, table: usize, list: usiz
         matrix_offset += 0x780;
         master = ring_extra;
         ring_extra = chunk_pointer;
+        // observed 0x80250C00..0x80250C1C: the write-combining buffer
+        // ping-pongs each chunk (`lwz r0,0x68` / `lwz r3,0x74` then the two
+        // swapped stores).
+        core::mem::swap(&mut copy_base, &mut prime_target);
     }
 }
 

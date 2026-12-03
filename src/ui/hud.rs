@@ -8463,7 +8463,10 @@ pub unsafe fn fn_800397b0(this: usize, other: usize) -> u32 {
         return 0;
     }
 
-    let right = (read_f32(other + 0xAC) < read_f32(this + 0xAC)) as usize;
+    // observed 0x80039828..0x80039840: `cntlzw` of the CR0[LT] bit maps
+    // `other.x < this.x` to table index 0 (+1.0) and everything else to 1
+    // (-1.0), so the flag is the negation of the comparison.
+    let right = (read_f32(other + 0xAC) >= read_f32(this + 0xAC)) as usize;
     let facing = read_f32(TABLE_FACING_7A90_E + right * 4);
     if read_f32(this + 0xE8) * facing < read_f32(F32_SDA2_7AD0_E) {
         0

@@ -12456,7 +12456,7 @@ pub unsafe fn fn_800d79b0(object: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,K` / `bl 0x802DCBFC`;
 /// `interface_call` models the descriptor offset.
 pub unsafe fn fn_800d7c20(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x18);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Twin of [`fn_800d7c20`] with the interface at `first + 0x0C`.
@@ -12484,7 +12484,7 @@ pub unsafe fn fn_800d7c20(first: u32, second: u32) {
 /// # Confidence
 /// high - identical thunk shape; `interface_call` models the `r12` descriptor.
 pub unsafe fn fn_800d7c50(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0xc);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 /// Releases a motion object through its own vtable and optionally frees it.
@@ -14090,7 +14090,7 @@ pub unsafe fn fn_8015daf0(boot: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,K` are literal; `interface_call`
 /// models the descriptor and the receiver.
 pub unsafe fn fn_8015dd70(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x18);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Enters the pending state through the state object's `+0x30` slot.
@@ -17881,7 +17881,7 @@ pub unsafe fn fn_80152b30(scene: usize, arg: u32) -> u32 {
 /// high - the same thunk shape as [`fn_8015dd70`]; `interface_call` models the
 /// `r12` descriptor.
 pub unsafe fn fn_801533a0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x18);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Releases a state object and optionally frees it.
@@ -19346,11 +19346,13 @@ pub unsafe fn fn_800d6460(payload: f64, this: usize) {
             read_global_word(W99_F32_65D0 + selector * 4),
         );
     } else {
-        let transform = call_u64_ret(W93_FN_80168080, (this + 0x28) as u32);
+        // observed 0x800D64BC/0x800D64C8: the callee returns in `f1` and the
+        // body copies it to `f2`; the virtual call is `(f1, f2, f3, r3, r4)`.
+        let transform = w99_call1_f32_u32(W93_FN_80168080, (this + 0x28) as u32) as f64;
         let row = read_global_word(
             W99_TABLE_802F2C38 + selector * 4 + ((flags & 0x4000 != 0) as usize) * 8,
         );
-        let _ = w99_call_f64_u64_f64_u32_u32(
+        let _ = w99_call_f64x3_u32x2(
             entry,
             read_const_f32(W99_F32_65C8) as f64,
             transform,
@@ -19838,7 +19840,7 @@ pub unsafe fn fn_800dd2b0() {
 /// high - the operand order is printed literally; the same shape is documented
 /// by [`fn_801533a0`].
 pub unsafe fn fn_800dd1c0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x18);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Second `dConnect_c` state thunk; see [`fn_800dd1c0`].
@@ -19863,7 +19865,7 @@ pub unsafe fn fn_800dd1c0(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_800dd1f0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0xc);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 /// Third `dConnect_c` state thunk; see [`fn_800dd1c0`].
@@ -19888,7 +19890,7 @@ pub unsafe fn fn_800dd1f0(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_800dd220(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x24);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x24);
 }
 
 /// Fourth `dConnect_c` state thunk; see [`fn_800dd1c0`].
@@ -19913,7 +19915,7 @@ pub unsafe fn fn_800dd220(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_800dd250(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x18);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Fifth `dConnect_c` state thunk; see [`fn_800dd1c0`].
@@ -19938,7 +19940,7 @@ pub unsafe fn fn_800dd250(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_800dd280(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0xc);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 /// Releases a `dConnect_c` extension object and optionally frees it.
@@ -20071,7 +20073,7 @@ pub unsafe fn fn_800de850(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_800de4b0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x18);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Seventh `dConnect_c` thunk; see [`fn_800dd1c0`].
@@ -20096,7 +20098,7 @@ pub unsafe fn fn_800de4b0(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_800de4e0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0xc);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 /// Tests one embedded object against a type tag and dispatches slot `+0x34`.
@@ -21125,7 +21127,7 @@ pub unsafe fn fn_80154460() -> usize {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_801533d0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0xc);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 /// Forwards `(second, second, first)` to `0x802DCBFC`.
@@ -21153,7 +21155,7 @@ pub unsafe fn fn_801533d0(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_80159eb0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x18);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Forwards `(second, second, first)` to `0x802DCBFC`.
@@ -21181,7 +21183,7 @@ pub unsafe fn fn_80159eb0(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_80159ee0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0xc);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 /// Forwards `(second, second, first)` to `0x802DCBFC`.
@@ -21209,7 +21211,7 @@ pub unsafe fn fn_80159ee0(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_8015b2c0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0x18);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
 
 /// Forwards `(second, second, first)` to `0x802DCBFC`.
@@ -21237,7 +21239,7 @@ pub unsafe fn fn_8015b2c0(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_8015b2f0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0xc);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 /// Forwards `(second, second, first)` to `0x802DCBFC`.
@@ -21265,7 +21267,7 @@ pub unsafe fn fn_8015b2f0(first: u32, second: u32) {
 /// # Confidence
 /// high - the body is byte-identical to [`fn_800dd1c0`].
 pub unsafe fn fn_8015dda0(first: u32, second: u32) {
-    let _ = interface_call(first as usize, second, 0xc);
+    let _ = crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
 
 /// Registers the nineteen `daYoshi_c` state descriptors.

@@ -870,7 +870,7 @@ pub unsafe fn fn_80016430(param_1: usize) {
 /// medium - the call and the duplicated second operand are literal, but the
 /// callee has no recovered control flow.
 pub unsafe fn fn_80016a20(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards the receiver to the interface method selected by the object's embedded descriptor.
@@ -889,5 +889,5 @@ pub unsafe fn fn_80016a20(a: u32, b: u32) {
 /// # Confidence
 /// medium - same shape as [`fn_80016a20`]; the callee is unresolved.
 pub unsafe fn fn_80016a50(a: u32, b: u32) {
-    interface_call(a as usize, b, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }

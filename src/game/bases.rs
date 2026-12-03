@@ -5902,6 +5902,8 @@ pub unsafe fn fn_80748510(actor: usize, player: usize) {
             }
         }
     } else if child == 0 {
+        // observed 0x80748544: `bc 4,1` branches to the spawn when NOT `r3 > 0`,
+        // i.e. spawn while the count is <= 0.
         if (platform::read_u16(actor + 0x39C) as i16) < 1 {
             let spawned = crate::platform::in_frame(crate::platform::rel(0x8074_8750u32), || fn_80748750(actor));
             platform::write_u32(actor + 0x398, spawned);
@@ -10066,6 +10068,26 @@ pub(crate) unsafe fn interface_call_desc3<R: crate::platform::GuestRet>(
     call(receiver, a, b)
 }
 
+/// Calls the 48-byte `0x802DCBFC` thunk shape `mr r5,r3` / `mr r3,r4` /
+/// `addi r12,r5,K` / `bl 0x802DCBFC`.
+///
+/// The dispatcher is a tail branch (`bctr`), so every register the thunk set
+/// survives into the selected method: it receives
+/// `(r3, r4, r5) = (object, object, interface)`. [`interface_call`] can only set
+/// `r3`, so a body that dropped `r4`/`r5` would call the method with the
+/// caller's stale words there. All 301 checked sites of this shape in `src/`
+/// were confirmed against their own listing.
+///
+/// # Safety
+/// Same as [`interface_call`].
+pub(crate) unsafe fn interface_call_thunk<R: crate::platform::GuestRet>(
+    interface: usize,
+    object: u32,
+    offset: u32,
+) -> R {
+    interface_call3(interface, object, offset, object, interface as u32)
+}
+
 /// Same dispatcher as [`interface_call`], with three extra register arguments.
 ///
 /// This is the `r3..r6` window of the one shipped site so far converted:
@@ -10272,7 +10294,7 @@ pub(crate) unsafe fn interface_call_f32_1<R: crate::platform::GuestRet>(
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80759c00(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -10325,7 +10347,7 @@ pub unsafe fn fn_80759c00(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80759c30(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0xC)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -10378,7 +10400,7 @@ pub unsafe fn fn_80759c30(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807a4f00(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -10431,7 +10453,7 @@ pub unsafe fn fn_807a4f00(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807a4f30(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
 // ===========================================================================
@@ -10642,7 +10664,7 @@ pub unsafe fn fn_802be7c0(this: usize, release: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80614ee0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -10695,7 +10717,7 @@ pub unsafe fn fn_80614ee0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80614f10(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0xC)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }
 
 /// Destroys one render-helper object and optionally frees it.
@@ -13560,6 +13582,8 @@ pub unsafe fn fn_807a6b20(offset: f32, object: usize) {
     platform::write_f32(object + 0x35C, lifted);
     platform::write_f32(
         object + 0x378,
+        // observed 0x807A6B9C..0x807A6BAC: f4 is reloaded as `camera+0x38`
+        // before `fadds f0,f4,f0`.
         platform::read_f32(camera + 0x38) + scale * platform::read_f32(camera + 0x40),
     );
     platform::write_f32(object + 0x380, lifted);

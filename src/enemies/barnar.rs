@@ -724,7 +724,7 @@ pub unsafe fn fn_80a08340(object: usize, name: usize) -> bool {
 /// this-adjust pointer is modelled by `interface_call`.
 pub unsafe fn fn_80a08400(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the 48-byte argument-swapping forwarder.
@@ -748,7 +748,7 @@ pub unsafe fn fn_80a08400(first: u32, second: u32) {
 /// low - identical to [`fn_80a08400`]; only the address differs.
 pub unsafe fn fn_80a08430(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 // --- 126a.4 `0x80A073B0` constant producer ----------------------------------

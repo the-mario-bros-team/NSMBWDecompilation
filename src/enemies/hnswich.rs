@@ -1529,7 +1529,7 @@ pub unsafe fn fn_80a792e0(state: usize, mode: u32) -> usize {
 /// from `state` and forwards `object` as the receiver.
 pub unsafe fn fn_80a79400(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(state as usize, object, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
 /// Second `0x802DCBFC` destructor forwarder of the `switch` block.
@@ -1555,7 +1555,7 @@ pub unsafe fn fn_80a79400(state: u32, object: u32) {
 /// from `state` and forwards `object` as the receiver.
 pub unsafe fn fn_80a79430(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(state as usize, object, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }
 
 /// Two-arm pad/button gate returning `1` or `2`.

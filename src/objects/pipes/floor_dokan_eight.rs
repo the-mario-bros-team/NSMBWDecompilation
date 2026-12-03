@@ -635,7 +635,7 @@ pub unsafe fn fn_80680e80(this: usize) {
 /// constant are literal. The `0x8007FAD0`/`0x8007FD80`/`0x8007F900` NW4R
 /// helpers and the `0x8082A728` `StateID` are named by slot only; the record
 /// height at `+0x3724` is `400.0 - 48.0` (the wave-141 prose said `d - 48`).
-pub unsafe fn fn_8067fc80(this: usize) {
+pub unsafe fn fn_8067fc80(this: usize) -> u32 {
     let word = platform::read_u32(this + 4);
     let vertical = ((word >> 4) & 0xF) as f32;
     // observed: (10.0 * (1.0 / 25.0)) * 32.0 * (1.0 + d), truncated to `s16`.
@@ -710,8 +710,10 @@ pub unsafe fn fn_8067fc80(this: usize) {
     // the `0x807C9670..0x807C9690` block.
     let texture_a = crate::platform::GuestLocal::<[[f32; 2]; 3]>::new([[-18.0, -48.0], [-30.0, -2.0], [16.0, -2.0]]);
     let uv_a = crate::platform::GuestLocal::<[[f32; 2]; 3]>::new([[18.0, -80.0], [-16.0, -80.0], [30.0, -80.0]]);
-    let texture_b = crate::platform::GuestLocal::<[[f32; 2]; 3]>::new([[-18.0, -48.0], [-32.0, -2.0], [32.0, -2.0]]);
-    let uv_b = crate::platform::GuestLocal::<[[f32; 2]; 3]>::new([[18.0, -80.0], [-16.0, -80.0], [16.0, -80.0]]);
+    // observed 0x80680104/0x8068010C: the third pair of the 0x68 block is
+    // (16.0, -2.0) and the third pair of the 0x50 block is (32.0, -80.0).
+    let texture_b = crate::platform::GuestLocal::<[[f32; 2]; 3]>::new([[-18.0, -48.0], [-32.0, -2.0], [16.0, -2.0]]);
+    let uv_b = crate::platform::GuestLocal::<[[f32; 2]; 3]>::new([[18.0, -80.0], [-16.0, -80.0], [32.0, -80.0]]);
     let scale = crate::platform::GuestLocal::new( [1.0f32, 1.0, 1.0]);
     let mut phase = platform::read_u16(this + 0x3730) as i16;
 
@@ -803,6 +805,7 @@ pub unsafe fn fn_8067fc80(this: usize) {
     );
     platform::write_u32(this + 0x3728, handle);
     vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_A728));
+    1
 }
 
 /// Initialises the two 0x40-byte sub-objects owned by this record.
@@ -1094,7 +1097,7 @@ pub unsafe fn fn_80680ab0(index: u32, table: usize, actor: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806815a0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1147,5 +1150,5 @@ pub unsafe fn fn_806815a0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806815d0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -138,7 +138,9 @@ pub unsafe fn fn_80a3a000(src: usize, out: usize) {
     let x = read_f32(src);
     let y = read_f32(src + 4);
     let z = read_f32(src + 8);
-    let len = call1_f64_ret_f64(0x802E_8868, (z * z + x * x + y * y) as f64) as f32;
+    // observed 0x80A3A034/0x80A3A038: `fadds f0,f1,f0` (x*x + y*y) then
+    // `fadds f1,f2,f0` (z*z + that).
+    let len = call1_f64_ret_f64(0x802E_8868, (x * x + y * y + z * z) as f64) as f32;
     let zero = read_f32(crate::platform::rel(0x80B2_C314));
     if zero == len {
         write_f32(out, zero);

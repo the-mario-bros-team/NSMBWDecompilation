@@ -23337,7 +23337,12 @@ pub unsafe fn fn_8026dc40(this: usize) -> f64 {
             -(platform::read_u8(SOUND_SINE_TABLE_802FA7E0.wrapping_sub(index as usize)) as i8
                 as i32)
         };
-        let normalized = (entry as u32 as f32) / platform::read_f32(SDA2_CLOCK_SCALE_46C0);
+        // observed: `xoris r0,r0,0x8000` against the `0x8042E9B0` bias
+        // (`43300000_80000000`) is the *signed* int->float idiom, so the entry
+        // keeps its sign. The amplitude below uses the unsigned form (no
+        // `xoris`, bias `43300000_00000000`), which is why only this cast is
+        // unsigned in the transcription.
+        let normalized = (entry as f32) / platform::read_f32(SDA2_CLOCK_SCALE_46C0);
         let amplitude = platform::read_u8(this + 0x0C) as f32;
         result = (normalized * platform::read_f32(this) * amplitude) as f64;
     }

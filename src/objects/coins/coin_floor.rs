@@ -491,7 +491,7 @@ pub unsafe fn fn_80a43810(this: usize) {
 /// models the hidden `r12` operand.
 pub unsafe fn fn_80a43ee0(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x18` at 0x80A43EF4.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 137e.5 `0x80A43F10` `Wm_ob_coin` destructor thunk, `+0x24` ------------
@@ -520,5 +520,5 @@ pub unsafe fn fn_80a43ee0(param_1: u32, param_2: u32) {
 /// models the hidden `r12` operand.
 pub unsafe fn fn_80a43f10(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x24` at 0x80A43F24.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -872,7 +872,7 @@ pub unsafe fn fn_80ab6a50(state: usize, mode: i32) -> usize {
 /// medium - visible call exact, and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80ab6b70(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
-    interface_call(object as usize, state, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
 
 /// Second `0x802DCBFC` deleting-destructor forwarder of the next actor.
@@ -896,7 +896,7 @@ pub unsafe fn fn_80ab6b70(object: u32, state: u32) {
 /// medium - byte-for-byte identical to [`fn_80ab6b70`].
 pub unsafe fn fn_80ab6ba0(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
-    interface_call(object as usize, state, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }
 
 /// Two-actor kind test and bounce exchange.

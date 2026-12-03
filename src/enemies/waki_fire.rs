@@ -160,8 +160,9 @@ pub unsafe fn fn_807479e0(actor: usize) -> u32 {
     let mut index = 0u32;
     loop {
         let player = abi_call1!(0x8005_F900, index) as usize;
+        // The original reads this mask with `lbz` (`0x80429CA8`), not a word.
         if player != 0
-            && (platform::read_u32(0x8042_9CA8) & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0
+            && (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << (index & 0x1F))) != 0
             && fn_80747a80(actor, player + 0xAC) == 0
         {
             return 0;
@@ -423,7 +424,7 @@ pub unsafe fn fn_80747b30(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80747f40(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -476,5 +477,5 @@ pub unsafe fn fn_80747f40(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80747f70(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

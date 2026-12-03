@@ -135,7 +135,7 @@ pub unsafe fn fn_806775b0(state: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806776d0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -188,7 +188,7 @@ pub unsafe fn fn_806776d0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80677700(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
 
@@ -342,13 +342,15 @@ pub unsafe fn fn_80676f30(actor: usize) {
     let count = platform::read_i32(actor + 0x62C);
     let index = (count as usize) * 2 + platform::read_i32(actor + 0x61C) as usize;
 
-    let x = platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_92F8) + index * 8);
-    let y = platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_9308) + index * 8);
+    // observed: the three tables are read with `lfsx`/`lwzx` at
+    // `index * 4` (0x807C92F8, 0x807C9308, 0x807C9318), not `index * 8`.
+    let x = platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_92F8) + index * 4);
+    let y = platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_9308) + index * 4);
     // observed: third position word is DAT_807C92E4, which decodes to 0.0.
     // `addi r5,r1,0x24`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x24, [x, y, 0.0f32]);
 
-    let variant = (platform::read_i32(crate::platform::rel(0x807C_9318) + index * 8) << 4) as u32;
+    let variant = (platform::read_i32(crate::platform::rel(0x807C_9318) + index * 4) << 4) as u32;
     let flags = (platform::read_u32(actor + 4) & 0x0030_0000) | 0x100 | count as u32;
     abi_call5!(
         0x8006_4610,
@@ -872,7 +874,9 @@ pub unsafe fn fn_806765b0(this: usize) -> u32 {
         } else {
             let shift = pitch * count as f32;
             platform::write_f32(this + 0x5F0, (x + shift * half) + eight);
-            platform::write_f32(this + 0x608, x + (eight + shift));
+            // observed 0x80676730: `fadds f1,f5,f1` with f5 = 16.0 (the pitch),
+            // unlike the `eight` arm at `0x8067681C`.
+            platform::write_f32(this + 0x608, x + (pitch + shift));
         }
     } else {
         count = count * 2 + 1;

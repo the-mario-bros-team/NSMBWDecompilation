@@ -851,7 +851,7 @@ pub unsafe fn fn_806f9b40(state: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,24` / `bl 0x802DCBFC` are the
 /// entire body, and the branch displacement resolves to the shipped dispatcher.
 pub unsafe fn fn_806f9860(first: usize, second: usize) {
-    interface_call(first, second as u32, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(first, second as u32, 0x18);
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -895,5 +895,5 @@ pub unsafe fn fn_806f9860(first: usize, second: usize) {
 /// the descriptor is `interface + 0xC` and the receiver is the `r4` argument;
 /// the callee is the shipped dispatcher.
 pub unsafe fn fn_806f9890(interface: usize, object: u32) {
-    interface_call(interface, object, 0xC);
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC);
 }

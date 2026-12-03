@@ -593,7 +593,9 @@ pub unsafe fn os_init() {
         // observed: compares the installed firmware date with 0x80003188; a
         // shorter/older date shows the "incompatible firmware" error screen.
         let required = read_u32(0x8000_3188);
-        if (date_word >> 16) & 0xff != (required >> 16) & 0xff
+        // observed: `rlwinm r8,r11,16,24,31` (a byte) is compared with
+        // `rlwinm r0,r3,16,16,31` (the full halfword).
+        if (date_word >> 16) & 0xff != (required >> 16) & 0xffff
             || (date_word & 0x00ff_ffff) < (required & 0x00ff_ffff)
         {
             sdk_printf(0x8033_2568, &[]); // "OS_ERROR : This firmware is an incompatible version"

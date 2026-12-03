@@ -262,7 +262,7 @@ pub unsafe fn fn_80a6ed10(state: usize, mode: i32) -> usize {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a6ee30(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Third copy of the `0x802DCBFC` state-destructor forwarder in this block.
@@ -288,7 +288,7 @@ pub unsafe fn fn_80a6ee30(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a6ee60(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 // --- 125k. `0x80A6EA20` 72/32 unit platform offsets --------------------------

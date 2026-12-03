@@ -189,7 +189,7 @@ pub unsafe fn fn_80a43f40() -> usize {
 /// low - the `(second, second, first)` reshuffle is literal; neither the
 /// target's role nor the meaning of the two words is established.
 pub unsafe fn fn_80a447d0(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the argument-swapping forwarder at `0x80A447D0`.
@@ -213,7 +213,7 @@ pub unsafe fn fn_80a447d0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80a447d0`]; the two functions differ
 /// only in address.
 pub unsafe fn fn_80a44800(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Copies the position and the `+0x102` angle of the actor behind the `+0x9F8`

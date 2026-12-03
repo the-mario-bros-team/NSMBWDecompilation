@@ -1275,7 +1275,7 @@ pub unsafe fn fn_806ed080(this: usize, kind: u32) -> usize {
 ///
 /// Walks the `+0x1024` pointer array, adding each cart's `+0x16C` value to its
 /// predecessor and scaling the sum by `0x807CBF7C`; the first cart whose scaled
-/// span is `<= distance` is flagged at `+0x17E`.
+/// span is **greater** than `distance` is flagged at `+0x17E`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806ed0f0` at `0x806ed0f0` (112 bytes)
@@ -1307,7 +1307,10 @@ pub unsafe fn fn_806ed0f0(distance: f64, manager: usize) {
         let next_entry = platform::read_u32(next) as usize;
         let span = platform::read_f32(crate::platform::rel(0x807C_BF7C))
             * (platform::read_f32(next_entry + 0x16C) + previous);
-        if (span as f64) <= distance {
+        // observed 0x806ED11C..0x806ED12C: `cror 2,1,2` (distance >= span) and a
+        // branch-on-true to the continue path, so the cart is flagged when
+        // `distance < span`.
+        if distance < span as f64 {
             platform::write_u8(platform::read_u32(cursor) as usize + 0x17E, 1);
             return;
         }
@@ -1728,7 +1731,7 @@ pub unsafe fn fn_806ed160(this: usize, record: usize) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806ee5d0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1781,5 +1784,5 @@ pub unsafe fn fn_806ee5d0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806ee600(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

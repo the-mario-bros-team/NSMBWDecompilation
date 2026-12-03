@@ -571,7 +571,7 @@ pub unsafe fn fn_80acf6e0(name_object: usize, other: usize) -> bool {
 /// this-adjust pointer is modelled by `interface_call`.
 pub unsafe fn fn_80acf7a0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the skeleton's 48-byte forwarder.
@@ -595,7 +595,7 @@ pub unsafe fn fn_80acf7a0(first: u32, second: u32) {
 /// low - identical to [`fn_80acf7a0`]; only the address differs.
 pub unsafe fn fn_80acf7d0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 // --- 136b.12 `0x80ACE690` net-Noko clip blend commit ------------------------

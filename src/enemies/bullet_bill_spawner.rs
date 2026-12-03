@@ -70,11 +70,15 @@ pub unsafe fn fn_80748d50(actor: usize) {
         // observed: the three words are contiguous at +0x3D8..+0x3E0.
         platform::write_u32(actor + 0x3D8, platform::read_u32(nearest + 0xB0));
         platform::write_f32(actor + 0x3DC, platform::read_f32(crate::platform::rel(0x807C_E4D0)));
+        // observed 0x80748DF0..0x80748E20: `lwz r4,-0x6200(r4)` loads the camera
+        // pointer from 0x80429E00 and the two terms are its +0x38/+0x40 floats,
+        // added together before the 64.0 constant.
+        let camera = platform::read_u32(0x8042_9E00) as usize;
         platform::write_f32(
             actor + 0x3D4,
             platform::read_f32(crate::platform::rel(0x807C_E4F8))
-                + platform::read_f32(0x8042_9E38)
-                + platform::read_f32(0x8042_9E40),
+                + (platform::read_f32(camera + 0x38)
+                    + platform::read_f32(camera + 0x40)),
         );
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -184,7 +188,7 @@ pub unsafe fn fn_80749000(state: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80749120(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -237,7 +241,7 @@ pub unsafe fn fn_80749120(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80749150(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
 

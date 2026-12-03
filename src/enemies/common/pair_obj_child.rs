@@ -610,7 +610,7 @@ pub unsafe fn fn_80adb3d0(object: usize, mode: i32) -> usize {
 /// low - the reshuffle is literal; the target's role is not established.
 pub unsafe fn fn_80adb4f0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the forwarder above.
@@ -634,7 +634,7 @@ pub unsafe fn fn_80adb4f0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80adb4f0`].
 pub unsafe fn fn_80adb520(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Updates the `+0x548` collision block.

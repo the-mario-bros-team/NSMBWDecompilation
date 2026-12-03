@@ -902,7 +902,8 @@ pub unsafe fn fn_807b08b0(this: usize) {
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
     let width = platform::read_u16(screen + 6) as f32;
-    let mut height = platform::read_u16(screen + 4) as f32;
+    let raw_height = platform::read_u16(screen + 4) as f32;
+    let mut height = raw_height;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
         // result is converted back through the `0x43300000` pair.
@@ -913,11 +914,13 @@ pub unsafe fn fn_807b08b0(this: usize) {
     }
 
     call_f32x4_u32(0x802B_F420, width, 0.0, 0.0, height, (this + 0xD4) as u32);
+    // observed 0x807B09B8: the second rect re-reads the raw height/width
+    // from the screen; the scaled value only feeds 0x802BF420.
     call_f32x4_u32(
         0x802B_FFF0,
         0.0,
         0.0,
-        height,
+        raw_height,
         width,
         (this + 0x1BC) as u32,
     );
@@ -1018,7 +1021,7 @@ pub unsafe fn fn_807b08a0(_this: usize, value: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807b0bf0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1071,5 +1074,5 @@ pub unsafe fn fn_807b0bf0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_807b0c20(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0xC)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

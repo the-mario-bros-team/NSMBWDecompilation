@@ -322,7 +322,7 @@ pub unsafe fn fn_80a35db0(name_object: usize, other: usize) -> bool {
 pub unsafe fn fn_80a35e70(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second copy of the deleting-destructor forwarder [`fn_80a35e70`].
@@ -347,7 +347,7 @@ pub unsafe fn fn_80a35e70(param_1: u32, param_2: u32) {
 pub unsafe fn fn_80a35ea0(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 /// Allocates and constructs one `chorobon` actor (`0x6C0` bytes).

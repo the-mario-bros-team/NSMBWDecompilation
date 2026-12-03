@@ -1427,7 +1427,7 @@ pub unsafe fn fn_80afc810(actor: usize, count: u32) -> usize {
 /// # Confidence
 /// medium - the three-argument call is literal and `interface_call` models the hidden `r12` value.
 pub unsafe fn fn_80afc930(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second copy of the 48-byte hidden-`r12` forwarder.
@@ -1450,5 +1450,5 @@ pub unsafe fn fn_80afc930(first: u32, second: u32) {
 /// # Confidence
 /// medium - identical to [`fn_80afc930`]; `interface_call` models the hidden `r12` value.
 pub unsafe fn fn_80afc960(first: u32, second: u32) {
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

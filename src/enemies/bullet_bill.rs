@@ -955,7 +955,12 @@ pub unsafe fn fn_80aab010(this: usize) -> usize {
         node = owner;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80AA_B010u32), || fn_80aab010(node))
+    platform::in_frame(crate::platform::rel(0x80AA_B010u32), || {
+        // observed 0x80AAB0C4: `lwz r3,0x30(r31)` — the recursive frame probes
+        // from the next link, not the one it already tested.
+        let next = platform::read_u32(node + 0x30) as usize;
+        fn_80aab010(next)
+    })
 }
 
 /// `:`-suffix name predicate of the descriptor state vtables.
@@ -1024,7 +1029,7 @@ pub unsafe fn fn_80aab0f0(this: usize, wanted: usize) -> bool {
 /// role is not established.
 pub unsafe fn fn_80aab1b0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping `0x802DCBFC` forwarder of the death-state vtable.
@@ -1052,7 +1057,7 @@ pub unsafe fn fn_80aab1b0(first: u32, second: u32) {
 /// low - same literal reshuffle as [`fn_80aab1b0`]; only the slot differs.
 pub unsafe fn fn_80aab1e0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
 /// Spawns object kind `0x81` with the caller's two words.

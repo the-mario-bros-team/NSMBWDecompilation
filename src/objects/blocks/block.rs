@@ -1034,7 +1034,7 @@ pub unsafe fn fn_80a1d950(this: u32, count: i32) -> u32 {
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80a1da70(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 // --- 133b.7 `0x80A1DAA0` deleting-destructor forwarder -----------------------
@@ -1059,5 +1059,5 @@ pub unsafe fn fn_80a1da70(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80a1daa0(param_1: u32, param_2: u32) {
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -689,7 +689,8 @@ pub unsafe fn fn_807b7b40(this: usize) {
 /// semantics are `// inferred:` from the material helper.
 pub unsafe fn fn_807b8c50(screen: usize) {
     // inferred: the sibling key of `fn_807b5bf0` with the last two words zero.
-    abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 0, 0);
+    // observed 0x807B8C68: the fifth selector is 1 (.blight), not 0.
+    abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 0);
     abi_call2!(crate::platform::rel(0x807B_8CB0), screen, 0);
 }
 
@@ -1267,12 +1268,14 @@ pub unsafe fn fn_807b8cb0(parent: usize) {
         abi_call2!(0x8008_E6E0, scene, variant) as u8,
     );
 
-    // observed: fog table 0x807D_08E0, map table 0x807D_0884, light table
-    // 0x807D_0828; each entry is a `char*` name in the "Env_course" group.
+    // observed 0x807B8E2C/0x807B8E4C/0x807B8E78: the first group indexes
+    // `.blight` (table 0x807D_0828), the second `.blmap` (0x807D_0884), the
+    // third `.bfog` (0x807D_08E0); each entry is a `char*` name in the
+    // "Env_course" group.
     let index = scene_id as usize;
-    let fog = platform::read_u32(crate::platform::rel(0x807D_08E0) + index * 4);
-    let fog_name = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_05ACu32), fog);
-    abi_call2!(crate::platform::rel(0x807A_C270), owner, fog_name);
+    let light = platform::read_u32(crate::platform::rel(0x807D_0828) + index * 4);
+    let light_name = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_05ACu32), light);
+    abi_call2!(crate::platform::rel(0x807A_C270), owner, light_name);
 
     let holder = platform::read_u32(owner as usize + 0x14);
     let map = platform::read_u32(crate::platform::rel(0x807D_0884) + index * 4);
@@ -1280,9 +1283,9 @@ pub unsafe fn fn_807b8cb0(parent: usize) {
     abi_call2!(crate::platform::rel(0x807A_C260), holder, map_name);
 
     let lights = abi_call1!(0x8016_4B80, parent);
-    let light = platform::read_u32(crate::platform::rel(0x807D_0828) + index * 4);
-    let light_name = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_05ACu32), light);
-    abi_call2!(crate::platform::rel(0x807A_C280), lights, light_name);
+    let fog = platform::read_u32(crate::platform::rel(0x807D_08E0) + index * 4);
+    let fog_name = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8082_05ACu32), fog);
+    abi_call2!(crate::platform::rel(0x807A_C280), lights, fog_name);
 }
 
 

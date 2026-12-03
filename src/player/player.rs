@@ -14237,7 +14237,8 @@ pub unsafe fn fn_8012ee20(object: usize) {
         if platform::read_u32(model + 0x154) == 0x25 {
             if call_f64_u32(
                 FUN_801690E0,
-                read_f32(W96_R2_5844_TWENTY) as f64,
+                // observed 0x8012EE84: `lfs f1,0xffffa7b8(r2)` = 0x8042D838 = 12.0.
+                read_f32(0x8042_D838) as f64,
                 (model + 0x28) as u32,
             ) != 0
             {
@@ -15081,10 +15082,13 @@ pub unsafe fn fn_80132d40(this: usize) {
 /// literal; the role of `+0x14AC` (a come-back latch) is inferred from the two
 /// stores.
 pub unsafe fn fn_80132df0(this: usize) {
-    if w98_call_f64_f64_u32(
+    // observed 0x80132E0C: `bl 0x801396C0` runs with `r3` still `this`
+    // (`0x801396EC addi r3,r3,0xEA4`), so the object is the third argument.
+    if call_f64_f64_u32_ret(
         W98_FUN_801396C0,
         read_f32(W98_R2_7838_3_628) as f64,
         read_f32(W98_R2_5928_ZERO) as f64,
+        this as u32,
     ) != 0
     {
         return;
@@ -17559,8 +17563,7 @@ pub unsafe fn fn_8012ab00(object: usize) {
 ///
 /// # Confidence
 /// medium - the ladder, the sign test and the clamps are literal; the model's
-/// `0x84` slot is called without the `f1` operand the export drops on the
-/// first path.
+/// `0x84`/`0x8C` slots take one `f1` operand, supplied at every site.
 pub unsafe fn fn_8012ae60(object: usize) {
     if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a8() as i32) == 0 {
         platform::call2(FUN_80056CB0, object as u32, 0x4D);
@@ -17580,7 +17583,9 @@ pub unsafe fn fn_8012ae60(object: usize) {
             if armed == 0 {
                 crate::game::layouts::DBaseActor::at(object as usize).set_accel(read_f32(R2_5928_ZERO));
                 crate::game::layouts::DAcPy::at(object as usize).set_unk_156c(f32::from_bits(platform::read_u32(W102_R2_58A4)));
-                vcall0(model, 0x8C);
+                // observed 0x8012AF68: `lfs f1,-0x58A4(r2)` (1.5) survives into
+                // the `0x8C` call, so the slot takes that operand.
+                vcall_f64(model, 0x8C, read_f32(W102_R2_58A4) as f64);
                 if (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 1) == 0 {
                     if (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 0x60) != 0 {
                         let turned = crate::game::layouts::DActor::at(object as usize).facing() ^ 1;
@@ -17588,7 +17593,8 @@ pub unsafe fn fn_8012ae60(object: usize) {
                         crate::game::layouts::DActor::at(object as usize).set_facing(turned);
                         crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(read_f32(G_SIDE_TABLE_8042B840 + turned as usize * 4));
                         crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(read_f32(R2_5928_ZERO));
-                        vcall0(model, 0x84);
+                        // observed 0x8012AFAC: `lfs f1,-0x5928(r2)` = 0.0.
+                        vcall_f64(model, 0x84, read_f32(R2_5928_ZERO) as f64);
                     }
                 } else {
                     crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed(read_f32(
@@ -20138,7 +20144,7 @@ pub unsafe fn fn_801472f0(actor: usize) {
 pub unsafe fn fn_80147700(actor: usize, out: usize) -> u32 {
     let limit = read_f32(W107_R2_56AC_1600) as f64;
     let mut best = limit;
-    let mask = platform::read_u32(SDA_BASE - 0x59D8);
+    let mask = platform::read_u8(SDA_BASE - 0x59D8) as u32;
     for index in 0..4u32 {
         if mask & (1 << index) == 0 {
             continue;

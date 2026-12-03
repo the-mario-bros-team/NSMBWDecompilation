@@ -449,8 +449,11 @@ pub unsafe fn fn_80116c00(speed: f64, object: usize, cell: i32, count: i32) -> f
     let mode = platform::read_u32(object + 0x5F0);
     let base = read_f32(object + 0x5EC);
     let mut result = read_f32(W89_R2_5C1C_ZERO) as f64;
+    // observed 0x80116C28..0x80116C38: `rlwinm r6,r5,1,31,31` / `add` /
+    // `srawi 1` is `(count + (count & 1)) >> 1`, i.e. ceil(count/2).
+    let half = (count + (count & 1)) >> 1;
     if mode == 0 {
-        let step = signed_to_double(cell - count / 2, W89_R2_5C08_BIAS) as f32;
+        let step = signed_to_double(cell - half, W89_R2_5C08_BIAS) as f32;
         result = (base + (speed * step as f64) as f32) as f64;
     } else if mode == 1 {
         let step = signed_to_double((count - 1) - cell, W89_R2_5C08_BIAS) as f32;
@@ -460,7 +463,7 @@ pub unsafe fn fn_80116c00(speed: f64, object: usize, cell: i32, count: i32) -> f
         result = (base + (step as f64 * speed) as f32) as f64;
     }
     if mode == 0 {
-        platform::write_u16(object + 0x5F8, (count / 2) as u16);
+        platform::write_u16(object + 0x5F8, half as u16);
     } else if mode == 1 {
         platform::write_u16(object + 0x5F8, (count - 1) as u16);
     } else if mode == 2 {

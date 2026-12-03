@@ -636,7 +636,7 @@ pub unsafe fn fn_8001a0b0(this: usize, object: usize) -> usize {
 /// # Confidence
 /// medium - the twin bodies `0x800182D0`/`0x80018300` use the same order.
 pub unsafe fn fn_8001a220(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Second factory trampoline before the `dWarningOther_c` state table.
@@ -661,7 +661,7 @@ pub unsafe fn fn_8001a220(a: u32, b: u32) {
 /// # Confidence
 /// medium - byte-identical twin of [`fn_8001a220`].
 pub unsafe fn fn_8001a250(a: u32, b: u32) {
-    interface_call(a as usize, b, 0xc);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }
 
 /// Releases one `dWarningOther_c` state record.

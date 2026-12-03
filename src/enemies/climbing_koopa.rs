@@ -654,7 +654,7 @@ pub unsafe fn fn_80036810(this: usize, key: u32) -> bool {
 ///
 /// Ghidra: 800368d0 800368d0_FUN_800368d0.c
 pub unsafe fn fn_800368d0(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Same forward as [`fn_800368d0`] with the embedded interface at `a + 0x24`.
@@ -684,5 +684,5 @@ pub unsafe fn fn_800368d0(a: u32, b: u32) {
 ///
 /// Ghidra: 80036900 80036900_FUN_80036900.c
 pub unsafe fn fn_80036900(a: u32, b: u32) {
-    interface_call(a as usize, b, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

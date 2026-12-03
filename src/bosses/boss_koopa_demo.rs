@@ -1394,12 +1394,13 @@ pub unsafe fn fn_80661070(this: usize) {
             }
         }
         4 => {
-            // observed: `DAT_807e73cc = 90`
+            // observed: `DAT_807e73cc = 90`, and `0x80661854 and r5,r21,r5`
+            // stores that 90 gated by the retired mask.
             if platform::read_i32(this + 0x3D0) >= 90 {
                 let retired = abi_call2!(0x8001_CE60, this, 1);
                 // observed: `neg`/`or`/`srawi 31` turns the result into a mask.
-                let mask = if retired != 0 { 0xFFFF_FFFF } else { 0 };
-                platform::write_u32(this + 0x9CCC, mask);
+                let arm = if retired != 0 { 90u32 } else { 0 };
+                platform::write_u32(this + 0x9CCC, arm);
                 platform::write_u32(this + 0x3D0, 0xFFFF_FFFF);
                 platform::write_u32(this + 0x3E0, 12);
             }
@@ -1766,7 +1767,7 @@ pub unsafe fn fn_8065c100(this: usize) {
 ///
 /// The body returns unless `*(f32*)(this+0xAC)+1088.0 <= 0x800E7E40+0x800E7E30`
 /// (the `cror 2,0,2` + `bne` pair branches when the left side is greater). It
-/// then builds `(0x800E80B0 - 0x800E7E20*0.5 - (*(f32*)(this+0xB0)+2624.0)) +
+/// then builds `(0x800E80B0 - 0x800E7E20*0.5 - (*(f32*)(this+0xB0)+96.0)) +
 /// 0x800E7E20`, truncates it with `fctiwz`, sign-extends the low halfword and
 /// passes it to virtual `+0x2C` of the `0x80439D64` singleton as message `796`.
 ///
@@ -1802,7 +1803,7 @@ pub unsafe fn fn_8065c260(this: usize) {
         return;
     }
 
-    let height = platform::read_f32(this + 0xB0) + 2624.0; // observed: 0x807E7368
+    let height = platform::read_f32(this + 0xB0) + 96.0; // observed: 0x807E7368 (`42C00000`)
     let shrink = f32_of_obj(0x800E_7E20, moving) * 0.5; // observed: 0x807C8AEC
     let offset = f32_of_obj(0x800E_80B0, moving) - shrink;
     // observed: the second 0x800E7E20 call is live; its result is not the first
@@ -3099,7 +3100,7 @@ pub unsafe fn fn_8065cb20(
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80662990(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -3152,5 +3153,5 @@ pub unsafe fn fn_80662990(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806629c0(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

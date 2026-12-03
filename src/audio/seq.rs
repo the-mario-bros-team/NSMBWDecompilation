@@ -16450,7 +16450,12 @@ pub unsafe fn fn_8027f7b0(this: usize) {
             let value = if (position as i32) < (length as i32) {
                 let start = platform::read_f32(record + 0xe30);
                 let end = platform::read_f32(record + 0xe34);
-                start + ((position as i32 as f32) * (end - start)) / (length as i32 as f32)
+                // observed: the original evaluates the lerp in **double**
+                // (`fsub`/`fmul`/`fdiv`/`fadd`, Rc=0) and rounds once at the
+                // `stfs`; the two integer sides use the signed `2^52+2^31` bias.
+                (start as f64
+                    + ((position as i32 as f64) * (end as f64 - start as f64))
+                        / (length as i32 as f64)) as f32
             } else {
                 platform::read_f32(record + 0xe34)
             };
@@ -16518,7 +16523,11 @@ pub unsafe fn fn_8027f890(this: usize, mask: u32, level: f32, duration: u32) {
             let start = platform::read_f32(record + 0xe30);
             let end = platform::read_f32(record + 0xe34);
             let current = if (position as i32) < (length as i32) {
-                start + ((position as i32 as f32) * (end - start)) / (length as i32 as f32)
+                // observed: double-precision lerp, rounded once by the `stfs`
+                // (`fsub`/`fmul`/`fdiv`/`fadd` at 0x8027F950..0x8027F96C).
+                (start as f64
+                    + ((position as i32 as f64) * (end as f64 - start as f64))
+                        / (length as i32 as f64)) as f32
             } else {
                 end
             };

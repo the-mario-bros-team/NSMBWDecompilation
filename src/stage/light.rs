@@ -68,10 +68,13 @@ pub unsafe fn fn_800c0ae0() -> u32 {
         read_f32(W85_F_6850),
     ]);
     platform::call1(W85_MTX_SET, vector.as_ptr() as u32);
+    // observed 0x800C0B94..0x800C0BC4: `li r0,-1` / `stw r0,8(r1)` /
+    // `addi r4,r1,8` - the second argument is the address of the -1 word.
+    let key = crate::platform::GuestLocal::new( [0xffff_ffffu32]);
     platform::call3(
         0x800C_0BF0,
         0,
-        0xffff_ffff,
+        key.as_ptr() as u32,
         vector.as_ptr() as u32,
     );
     write_u32(flags, read_u32(flags) | 4);
@@ -99,7 +102,7 @@ pub unsafe fn fn_800c0ae0() -> u32 {
 ///
 /// # Arguments
 /// - `index`: cell index inside the table.
-/// - `key`: word stored into the cell before the position.
+/// - `key`: address of the colour word copied into the cell before the position.
 /// - `vector`: three floats (x, y, z) applied as the cell position.
 ///
 /// # Returns
@@ -121,7 +124,9 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
     if index < 0 || read_u16(table) as i32 <= index {
         return 0;
     }
-    let mut word = crate::platform::GuestLocal::new( [key]);
+    // observed 0x800C0C3C: `lwz r0,0x0(r29)` - the second argument is the
+    // address of the colour word, copied to a stack slot before 0x8025F440.
+    let mut word = crate::platform::GuestLocal::new( [read_u32(key as usize)]);
     let cell = read_u32(table + 4) as usize + index as usize * 0x44;
     platform::call2(W85_CELL_WORD, cell as u32, word.as_mut_ptr() as u32);
     platform::call1(W85_MTX_SET, vector as u32);

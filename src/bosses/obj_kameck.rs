@@ -1205,7 +1205,7 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
                 // observed: four player slots, gated by the mask at 0x80429CA8.
                 let mut held = false;
                 for player in 0..4usize {
-                    if platform::read_u32(0x8042_9CA8) & (1u32 << player) == 0 {
+                    if platform::read_u8(0x8042_9CA8) as u32 & (1u32 << player) == 0 {
                         continue;
                     }
                     let actor = abi_call1!(0x8005_F900, player) as usize;
@@ -1728,11 +1728,14 @@ pub unsafe fn fn_807103d0(this: usize) {
     let record = platform::read_u32(this + 0x7B0) as usize;
     let scale = 16.0f32;
 
-    let step = scale * (platform::read_u32(crate::platform::rel(0x8080_63A8)) as f32);
-    let anchor = platform::read_f32(crate::platform::rel(0x8082_F760)) - scale * (platform::read_u32(record + 8) as f32);
+    // Every word below is converted with `xoris 0x8000` against the
+    // `0x43300000_80000000` bias (0x807CCA90), i.e. the **signed** int->float
+    // idiom: a word of 0xFFFFFFFF is -1, not 4294967295.
+    let step = scale * (platform::read_i32(crate::platform::rel(0x8080_63A8)) as f32);
+    let anchor = platform::read_f32(crate::platform::rel(0x8082_F760)) - scale * (platform::read_i32(record + 8) as f32);
     let phase = platform::read_f32(crate::platform::rel(0x8082_F760))
         + platform::read_f32(crate::platform::rel(0x8082_F774))
-        + scale * (platform::read_u32(record) as f32);
+        + scale * (platform::read_i32(record) as f32);
 
     let mut anchor_slot = crate::platform::GuestLocal::new( anchor);
     let mut step_slot = crate::platform::GuestLocal::new( step);
@@ -1744,7 +1747,7 @@ pub unsafe fn fn_807103d0(this: usize) {
     platform::write_f32(this + 0xAC, x);
     platform::write_f32(
         this + 0xB0,
-        platform::read_f32(crate::platform::rel(0x8082_F764)) + scale * (platform::read_u32(record + 4) as f32),
+        platform::read_f32(crate::platform::rel(0x8082_F764)) + scale * (platform::read_i32(record + 4) as f32),
     );
 }
 
@@ -1798,7 +1801,7 @@ pub unsafe fn fn_807103d0(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80711e30(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1851,5 +1854,5 @@ pub unsafe fn fn_80711e30(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80711e60(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -415,7 +415,9 @@ pub unsafe fn fn_806fba90(actor: usize) {
         platform::write_u8(actor + 0x8BE, 0);
         platform::write_u8(actor + 0x8BF, 0);
 
-        let heading = platform::read_u16(actor + 0x102) as i16 as i32;
+        // observed 0x806FBBF8: the heading passes through the branchless
+        // abs at 0x802DE514 before the 0x4000 test.
+        let heading = abi_call1!(0x802D_E514, platform::read_u16(actor + 0x102) as i16 as i32 as u32) as i32;
         platform::write_u16(actor + 0x102, if heading < 0x4000 { 0 } else { 0x8000 });
 
         let mut resolved = 0u32;
@@ -734,7 +736,9 @@ pub unsafe fn fn_806fc020(actor: usize) {
         platform::write_u8(actor + 0x8BE, 0);
         platform::write_u8(actor + 0x8BF, 0);
 
-        let heading = platform::read_u16(actor + 0x102) as i16 as i32;
+        // observed 0x806FBBF8: the heading passes through the branchless
+        // abs at 0x802DE514 before the 0x4000 test.
+        let heading = abi_call1!(0x802D_E514, platform::read_u16(actor + 0x102) as i16 as i32 as u32) as i32;
         platform::write_u16(actor + 0x102, if heading < 0x4000 { 0 } else { 0x8000 });
 
         let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
@@ -1352,7 +1356,7 @@ pub unsafe fn fn_806fc840(state: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806fc960(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x18)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1405,5 +1409,5 @@ pub unsafe fn fn_806fc960(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806fc990(interface: usize, object: u32) -> u32 {
-    interface_call(interface, object, 0x24)
+    crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

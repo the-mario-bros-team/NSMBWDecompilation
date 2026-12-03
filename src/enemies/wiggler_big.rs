@@ -43,7 +43,7 @@ pub unsafe fn fn_80a107b0(this: usize) {
         read_f32(crate::platform::rel(EN85_FLOAT_80B2ADA4)),
         read_f32(crate::platform::rel(EN85_FLOAT_80B2ADA8)),
         read_f32(crate::platform::rel(EN85_FLOAT_80B2ADAC)),
-        platform::read_u32(crate::platform::rel(EN85_WORD_80B2ADB0)) as f32,
+        read_f32(crate::platform::rel(EN85_WORD_80B2ADB0)),
     ];
     let count = (crate::game::layouts::DaEnBigHanachan::at(this as usize).unk_540() as i32) + 1;
     let mut segment = this + 0x544;
@@ -475,7 +475,7 @@ pub unsafe fn fn_80a11440(name_object: usize, other: usize) -> bool {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a11500(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x18);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second copy of the deleting-destructor forwarder [`fn_80a11500`].
@@ -501,7 +501,7 @@ pub unsafe fn fn_80a11500(param_1: u32, param_2: u32) {
 /// from `param_1` and forwards `param_2` as the receiver.
 pub unsafe fn fn_80a11530(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
-    interface_call(param_1 as usize, param_2, 0x24);
+    crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 /// Allocates and initialises the `0x938`-byte actor whose class vtable is

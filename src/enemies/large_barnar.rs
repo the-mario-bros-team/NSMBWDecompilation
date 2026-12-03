@@ -423,7 +423,7 @@ pub unsafe fn fn_80ab7810(this: usize, name: usize) -> bool {
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80ab78d0(first: u32, second: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
-    interface_call(first as usize, second, 0x18);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Byte-identical copy of [`fn_80ab78d0`]: the second 48-byte
@@ -448,5 +448,5 @@ pub unsafe fn fn_80ab78d0(first: u32, second: u32) {
 /// medium - the visible call is identical to [`fn_80ab78d0`].
 pub unsafe fn fn_80ab7900(first: u32, second: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
-    interface_call(first as usize, second, 0x24);
+    crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
