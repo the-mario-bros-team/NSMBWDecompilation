@@ -10609,10 +10609,10 @@ pub unsafe fn fn_801d54a0(a: u32, b: u32, c: u32) -> u32 {
 /// # Confidence
 /// low - Ghidra reports an unrecovered jump table; only the indirect-call
 /// shape is certain and the slot role is inferred.
-pub unsafe fn fn_801d5540(this: usize) {
+pub unsafe fn fn_801d5540(this: usize, arg: u32) -> u32 {
     let vtable = platform::read_u32(this) as usize;
-    // observed: `lwz r12,0x0(r5)` reads the entry from the vtable; r3 = this.
-    platform::call1(platform::read_u32(vtable) as usize, this as u32);
+    // observed: `lwz r12,0x0(r5)` reads the entry from the vtable; r3 = this, r4 = arg.
+    platform::call2(platform::read_u32(vtable) as usize, this as u32, arg)
 }
 
 /// Calls the second vtable slot of `this`.
@@ -10636,10 +10636,10 @@ pub unsafe fn fn_801d5540(this: usize) {
 /// # Confidence
 /// low - Ghidra reports an unrecovered jump table; only the indirect-call
 /// shape is certain and the slot role is inferred.
-pub unsafe fn fn_801d5550(this: usize) {
+pub unsafe fn fn_801d5550(this: usize, arg: u32) -> u32 {
     let vtable = platform::read_u32(this) as usize;
-    // observed: `lwz r12,0x4(r5)` reads the entry from the vtable; r3 = this.
-    platform::call1(platform::read_u32(vtable.wrapping_add(4)) as usize, this as u32);
+    // observed: `lwz r12,0x4(r5)` reads the entry from the vtable; r3 = this, r4 = arg.
+    platform::call2(platform::read_u32(vtable.wrapping_add(4)) as usize, this as u32, arg)
 }
 
 /// Initialises a four-word record with the DSP state pointer and two values.
@@ -23732,7 +23732,7 @@ pub unsafe fn fn_801c7350(obj: usize, other: usize, index: u32) {
 /// inferred from its use as a getter here and as a setter in `fn_801c7710`.
 pub unsafe fn fn_801c74c0(obj: usize, index: u32) {
     let state = gx_state_base();
-    let other = call0_ret(platform::read_u32(state + 0x518) as usize) as usize;
+    let other = platform::call2(platform::read_u32(state + 0x518) as usize, obj as u32, index) as usize;
     platform::in_frame(0x801C_7350, || fn_801c7350(obj, other, index));
 }
 

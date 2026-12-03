@@ -289,7 +289,7 @@ pub unsafe fn fn_806c6480(actor: usize) {
 /// high - all three calls are explicit.
 pub unsafe fn fn_806c6680(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
-    vmethod0(actor, 0x2AC);
+    actor_method0(actor, 0x2AC);
     abi_call1!(0x8007_FDA0, actor + 0x5C0);
     1
 }

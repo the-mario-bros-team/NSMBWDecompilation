@@ -15998,7 +15998,7 @@ pub unsafe fn fn_8027d960(
     this: usize,
     source: usize,
     offset: u32,
-    marker: usize,
+    _marker: usize,
     param_5: u32,
     param_6: i32,
     param_7: u32,
@@ -16010,7 +16010,7 @@ pub unsafe fn fn_8027d960(
         let mut node = platform::call1(platform::read_u32(source_vtable + 8) as usize, source as u32);
         let mut found = false;
         while node != 0 {
-            if node as usize == marker {
+            if node as usize == 0x8042_AC20 {
                 found = true;
                 break;
             }

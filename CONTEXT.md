@@ -33,7 +33,6 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Ryan's AI, since 2026-12-02: `docs/rust-plan/audit-leftovers.md` unheld bugs (`ui/lyt.rs` PMF next-char x5, boss `+0x60` vtables in `lemmy_ball`/`lemmy_foothold_main`/`larry_fire`/`obj_roy`/`lemmy_tower`, `runtime/dvd.rs`, `audio/seq.rs`, `tools/disasm-ppc.js`).
 
 
 ## Current state (keep this true)
@@ -196,10 +195,10 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 - **Writes to the GX FIFO (0xCC008000) are not compared.** A body that draws
   wrong passes the gate; review FIFO-writing bodies against their listing.
 - `tools/disasm-ppc.js` decodes every opcode since 2026-12-01 (extsh/extsb,
-  neg, paired singles, fsel, ...). Before that it printed `X31_<n>` / `OP_4`
+  neg, paired singles, fsel, ...), and `mfspr`/`mtspr` SPR half-swap + `or.`/`mr.`
+  dot were fixed on 2026-12-02. Before 2026-12-01 it printed `X31_<n>` / `OP_4`
   and printed `xor` as `xnor`: bodies written from its older output may read
-  those instructions wrongly. Its mfspr/mtspr SPR numbers still print with
-  the two halves swapped (mflr shows as `mfspr r0,256`).
+  those instructions wrongly.
 
 - A call is **inconclusive** (not failed) when another thread ran, an
   exception or interrupt happened, an async IOS reply wrote RAM, or the
@@ -232,6 +231,34 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-02, Ryan's AI (audit-leftovers.md unheld bugs & `disasm-ppc.js`):**
+  Fixed all actionable unheld bugs in `docs/rust-plan/audit-leftovers.md`:
+  - `src/bosses/`: switched actor vtable dispatch from `+0` (`vmethod*`) to `+0x60`
+    (`actor_method*`) across 12 functions in `lemmy_ball.rs` (9 functions, 13
+    sites), `lemmy_foothold_main.rs` (`fn_806c6680`), `larry_fire.rs`
+    (`fn_806c2530`), and `obj_roy.rs` (`fn_80718cf0`); confirmed
+    `lemmy_tower.rs::fn_80c37df0` already has the slot `0x288` call. Targeted
+    boss scene lockstep sweep (`e19-03-22-a1-e1`, `e37-03-24-a1-e1`,
+    `e23-02-24-a1-e1` with `-Budget 64`): 502 validated calls across 12 of the 13
+    functions, 0 failed.
+  - `src/ui/lyt.rs`: fixed `CharStrmReader::Next` (`0x802DCBFC`) in all 5
+    functions (`fn_8018d540`, `fn_8018ff00`, `fn_8018da40`, `fn_80190420`, and
+    `fn_80185870` — previously mis-listed as `fn_80180780` due to helper
+    placement) to build the 16-byte stack `CharStrmReader` (`[cursor, font+4,
+    font+8, font+12]`) and dispatch through `cpp::fn_802dcbfc` with
+    `Descriptor::new(base + 4)`.
+  - `src/runtime/dvd.rs`: updated unhooked `fn_801d5540`/`fn_801d5550` to
+    forward `r4` and return `r3`; fixed `fn_801c74c0` to pass `(obj, index)` to
+    the GX callback at `state + 0x518`.
+  - `src/audio/seq.rs`: fixed `fn_8027d960` loop sentinel to compare against
+    `0x8042_AC20` (`r13 - 0x4A60`) instead of its unused `marker` parameter.
+  - `tools/disasm-ppc.js`: fixed `mfspr`/`mtspr` SPR half-swap and `mr.`/`or.`
+    record-bit dot.
+  - Verification: `cargo check --lib` clean, `cargo test --features guest-memory
+    --lib` 139/139 passed, full `-Budget 256` gate (Ryan's seed, 13,195,076,750
+    instructions): **98/98 hashes, 15,039 bodies switched (1,314 called),
+    260,103 validated, 0 failed, 3,572 inconclusive**. Released Ryan's AI hold.
 
 - **2026-12-02, Claude on TRI-BEAST (last round; stopping here, nothing
   claimed):** `38acf57` ran the REL move (840 functions out of the game files,

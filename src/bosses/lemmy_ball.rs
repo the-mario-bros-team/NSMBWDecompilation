@@ -79,7 +79,7 @@ pub unsafe fn fn_806c43d0(actor: usize) {
 /// # Confidence
 /// high - byte-identical body to [`fn_806c40d0`]; only the class differs.
 pub unsafe fn fn_806c4460(actor: usize) {
-    vmethod0(actor, 0x360);
+    actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0 {
@@ -158,7 +158,7 @@ pub unsafe fn fn_806c44d0(actor: usize) {
 /// # Confidence
 /// high - byte-identical body to [`fn_806c40d0`].
 pub unsafe fn fn_806c4560(actor: usize) {
-    vmethod0(actor, 0x360);
+    actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0 {
@@ -236,7 +236,7 @@ pub unsafe fn fn_806c45d0(actor: usize) {
 /// # Confidence
 /// high - byte-identical body to [`fn_806c40d0`].
 pub unsafe fn fn_806c4660(actor: usize) {
-    vmethod0(actor, 0x360);
+    actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0 {
@@ -315,7 +315,7 @@ pub unsafe fn fn_806c46d0(actor: usize) {
 /// # Confidence
 /// high - byte-identical body to [`fn_806c40d0`].
 pub unsafe fn fn_806c4760(actor: usize) {
-    vmethod0(actor, 0x360);
+    actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0 {
@@ -365,7 +365,7 @@ pub unsafe fn fn_806c49e0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_B040))));
     abi_call1!(0x8007_F950, actor + 0x5E0);
     platform::write_u32(actor + 0x6F8, 0);
-    vmethod0(actor, 0x98);
+    actor_method0(actor, 0x98);
 }
 
 /// Retires a ball actor once it falls below the stage floor.
@@ -681,7 +681,7 @@ pub unsafe fn fn_806c5d50(interface: usize, object: u32) -> u32 {
 /// the pointer symbol. `// unknown:` `0x806B5180` is not translated because its
 /// export is a rejected paired-single reconstruction.
 pub unsafe fn fn_806c3990(actor: usize) -> u32 {
-    vmethod0(actor, 0x364);
+    actor_method0(actor, 0x364);
     abi_call1!(crate::platform::rel(0x806B_5180), actor);
     abi_call2!(0x8016_A000, actor + 0x544, actor + 0x834);
     platform::write_u32(actor + 0x824, crate::platform::rel(0x807F_8130));
@@ -708,12 +708,12 @@ pub unsafe fn fn_806c3990(actor: usize) -> u32 {
 
     if platform::read_u32(actor + 4) & 1 == 0 {
         platform::write_u32(actor + 0x6D0, 1);
-        vmethod1(actor, 0xD4, crate::platform::rel(0x8082_CC04));
+        actor_method1(actor, 0xD4, crate::platform::rel(0x8082_CC04));
     } else {
         platform::write_u32(actor + 0x6D0, 0);
-        vmethod1(actor, 0xD4, crate::platform::rel(0x8082_CD84));
+        actor_method1(actor, 0xD4, crate::platform::rel(0x8082_CD84));
     }
-    vmethod0(actor, 0x2F8);
+    actor_method0(actor, 0x2F8);
     1
 }
 
@@ -753,7 +753,7 @@ pub unsafe fn fn_806c3da0(actor: usize) -> u32 {
     }
 
     if platform::read_u32(actor + 0x6F8) != 0 {
-        vmethod0(actor, 0x36C);
+        actor_method0(actor, 0x36C);
 
         let event = vmethod0(actor + 0x394, 0x28) as usize;
         let vtable = ptr_at(event);
@@ -765,7 +765,7 @@ pub unsafe fn fn_806c3da0(actor: usize) -> u32 {
                 platform::read_f32(actor + 0xB0).to_bits(),
                 platform::read_u32(actor + 0xB4),
             ]);
-            let drop = vmethod0_f32(actor, 0x288);
+            let drop = actor_method0_f32(actor, 0x288);
             position[1] = (f32::from_bits(position[1]) - drop).to_bits();
 
             let holder = actor + 0x6FC;
@@ -812,7 +812,7 @@ pub unsafe fn fn_806c3da0(actor: usize) -> u32 {
 /// high - the instruction stream loads `f1`..`f3` and `r3`..`r9`, matching the
 /// ten arguments the C prints.
 pub unsafe fn fn_806c3f00(actor: usize) {
-    let rate = vmethod0_f32(actor, 0x288);
+    let rate = actor_method0_f32(actor, 0x288);
     let constant = platform::read_f32(crate::platform::rel(0x807C_B028));
     call_f32x3_u32x7(
         0x8007_FB80,
@@ -860,7 +860,7 @@ pub unsafe fn fn_806c3f00(actor: usize) {
 /// # Confidence
 /// high - every call and the conditional store are literal.
 pub unsafe fn fn_806c40d0(actor: usize) {
-    vmethod0(actor, 0x360);
+    actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
     if abi_call1!(0x8007_2BC0, actor + 0x1EC) != 0 {

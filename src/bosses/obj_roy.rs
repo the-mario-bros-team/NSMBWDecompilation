@@ -621,6 +621,6 @@ pub unsafe fn fn_80718cf0(this: usize) -> u32 {
     platform::write_f32(this + 0x320, zero);
     platform::write_f32(this + 0x324, basis * (quarter * -scale)); // -80.0
     platform::write_f32(this + 0xA08, zero);
-    vmethod1(this, 0xD4, crate::platform::rel(0x8082_FF28));
+    actor_method1(this, 0xD4, crate::platform::rel(0x8082_FF28));
     1
 }

@@ -32,7 +32,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every call and the two stores are explicit.
 pub unsafe fn fn_806c2530(actor: usize) {
-    vmethod0(actor, 0x148);
+    actor_method0(actor, 0x148);
     abi_call1!(0x8008_C330, actor + 0x148);
     platform::write_u32(actor + 0x480, 0x10);
 

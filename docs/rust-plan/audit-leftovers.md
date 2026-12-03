@@ -26,18 +26,6 @@ otherwise.
 
 ## Not held, not fixed
 
-- `src/ui/lyt.rs` `fn_8018d540`, `fn_8018da40`, `fn_8018ff00`, `fn_80190420`, `fn_80180780`: call
-  `0x802DCBFC` (next char) without r12 and pass the cursor's value where the original passes the address
-  of the cursor on the stack (r1+0x28/0x40). Each needs the descriptor at its stack slot and
-  `fn_802dcbfc_target`.
-- Boss files, actor vtable read at +0 instead of +0x60: lemmy_ball.rs `0x806C4460`, `0x806C4560`,
-  `0x806C4660`, `0x806C4760`, `0x806C49E0`, `0x806C3990`, `0x806C3DA0`, `0x806C3F00`, `0x806C40D0`;
-  lemmy_foothold_main `0x806C6680`; larry_fire `0x806C2530`; obj_roy `0x80718CF0`.
-  lemmy_tower `0x80C37DF0`: the slot 0x288 call is missing.
-- runtime/dvd.rs `0x801D5540`/`0x801D5550` (allocator/free wrappers): pass r4 through and return r3
-  (signature change; not hooked). `0x801C74C0`: the GX function pointer at +0x518 gets no r3/r4.
-- audio/seq.rs `0x8027D960`: compares against its r6 parameter; the original compares against
-  `r13-0x4A60` and never reads r6.
 - runtime/cpp.rs `0x802DF248`: `>> (32 - shift)` breaks when the source is aligned (unreachable in
   practice). `0x802DFCB4`: an unsupported printf conversion divides by the caller's r29:r28 (unreachable).
 - audio/ax.rs `0x801ACC00`, `0x801ACDB0`, `0x801ACF20`, `0x801ACF50`, `0x801AD3B0`: assembly context
@@ -91,15 +79,7 @@ waki_fire, kopone): rerun the scene sweep to see which are left.
   - `0x8066e2d0` bosses/castle_kokoopa_demo1st.rs: e08-05-24-a1-e0,e23-02-24-a1-e1,e24-07-24-a1-e1,e25-06-24-a1-e1,e37-03
   - `0x80676f30` objects/pipes/dokan_cannon.rs: e26-08-38-a0-e3
   - `0x806b9930` bosses/kokoopa_search_fire.rs: e20-07-22-a1-e1
-  - `0x806c2530` bosses/larry_fire.rs: e05-06-22-a1-e1,e22-05-22-a1-e1
-  - `0x806c3da0` bosses/lemmy_ball.rs: e19-03-22-a1-e1,e37-03-24-a1-e1
-  - `0x806c3f00` bosses/lemmy_ball.rs: e19-03-22-a1-e1
-  - `0x806c40d0` bosses/lemmy_ball.rs: e19-03-22-a1-e1
-  - `0x806c4460` bosses/lemmy_ball.rs: e19-03-22-a1-e1
-  - `0x806c4560` bosses/lemmy_ball.rs: e19-03-22-a1-e1
-  - `0x806c4660` bosses/lemmy_ball.rs: e19-03-22-a1-e1
-  - `0x806c4760` bosses/lemmy_ball.rs: e19-03-22-a1-e1
-  - `0x806c6680` bosses/lemmy_foothold_main.rs: e37-03-24-a1-e1
+  - `0x806c2530` bosses/larry_fire.rs: e05-06-22-a1-e1,e22-05-22-a1-e1 (fixed `+0x60` vtable 2026-12-02; rerun those scenes to confirm)
   - `0x806fe020` objects/mini_game_wire_mesh_mgr_obj.rs: e36-01-27-a1-e0
   - `0x807103d0` bosses/obj_kameck.rs: e13-08-22-a1-e1
   - `0x807479e0` enemies/waki_fire.rs: e09-02-03-a3-e3
@@ -119,7 +99,5 @@ waki_fire, kopone): rerun the scene sweep to see which are left.
 
 ## Tools
 
-- `tools/disasm-ppc.js` still prints mfspr/mtspr SPR numbers with the halves swapped (mflr shows as
-  `mfspr r0,256`) and prints `or.` without the dot.
 - The lockstep checker does not compare writes to the GX FIFO (0xCC008000); review FIFO-writing bodies
   against their listing.

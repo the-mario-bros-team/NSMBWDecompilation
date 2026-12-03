@@ -9038,22 +9038,6 @@ pub unsafe fn fn_8018f510(writer: usize, rect: usize, text: usize) {
 // `__restgprlr_*` twins only save/restore callee-saved registers; as in the
 // wave-7 section, the Rust bodies begin at the first observable operation.
 
-/// `0x802DCBFC`: parse the next character of a text string.
-///
-/// The argument is a pointer to the string cursor; the function returns the
-/// next character (a `u16` widened to `u32`) and advances the cursor.
-///
-/// # Original
-/// Called by [`fn_8018d540`], [`fn_8018da40`], [`fn_8018ff00`] and
-/// [`fn_80190420`]; the body is outside this pass
-/// (`802dcbfc_FUN_802dcbfc.c`). `// inferred:` the name comes from the
-/// pointer-to-pointer call shape and the character/stride loop that follows
-/// it.
-///
-/// # Confidence
-/// medium - call shape is explicit at every site; the body is not translated.
-const FN_802DCBFC_NEXT_CHAR: usize = 0x802D_CBFC;
-
 /// `0x801C8250`: GX texture-coordinate generation mode setter.
 ///
 /// # Original
@@ -9832,7 +9816,7 @@ pub unsafe fn fn_8018d540(writer: usize, rect: usize, text: usize, length: i32) 
     write_f32(rect + 0x0C, value);
 
     let mut cursor = text;
-    let mut character = platform::call1(FN_802DCBFC_NEXT_CHAR, p32(cursor)) as u16;
+    let mut character = next_text_char(font, &mut cursor);
     let mut x = 0.0f64;
     let mut wrap = 0i32;
 
@@ -9926,7 +9910,7 @@ pub unsafe fn fn_8018d540(writer: usize, rect: usize, text: usize, length: i32) 
             write_f32(rect + 0x08, right);
         }
 
-        character = platform::call1(FN_802DCBFC_NEXT_CHAR, p32(cursor)) as u16;
+        character = next_text_char(font, &mut cursor);
     }
 
     cursor.wrapping_sub(text) as i32
@@ -10000,7 +9984,7 @@ pub unsafe fn fn_8018ff00(writer: usize, rect: usize, text: usize, length: i32) 
     write_f32(rect + 0x0C, value);
 
     let mut cursor = text;
-    let mut character = platform::call1(FN_802DCBFC_NEXT_CHAR, p32(cursor)) as u16;
+    let mut character = next_text_char(font, &mut cursor);
     let mut x = 0.0f64;
     let mut wrap = 0i32;
 
@@ -10094,7 +10078,7 @@ pub unsafe fn fn_8018ff00(writer: usize, rect: usize, text: usize, length: i32) 
             write_f32(rect + 0x08, right);
         }
 
-        character = platform::call1(FN_802DCBFC_NEXT_CHAR, p32(cursor)) as u16;
+        character = next_text_char(font, &mut cursor);
     }
 
     cursor.wrapping_sub(text) as i32 / 2
@@ -10272,8 +10256,9 @@ pub unsafe fn fn_8018da40(writer: usize, text: usize, length: i32) -> f32 {
     let base_x = start_x;
 
     let mut tag_state = crate::platform::GuestLocal::new( [p32(writer), p32(text)]);
+    let font = fn_80188de0(writer) as usize;
     let mut cursor = text;
-    let mut character = platform::call1(FN_802DCBFC_NEXT_CHAR, p32(cursor)) as u16;
+    let mut character = next_text_char(font, &mut cursor);
     let mut wrap = 0i32;
 
     loop {
@@ -10358,7 +10343,7 @@ pub unsafe fn fn_8018da40(writer: usize, text: usize, length: i32) -> f32 {
             fn_80189e20(line_y, writer);
         }
 
-        character = platform::call1(FN_802DCBFC_NEXT_CHAR, p32(cursor)) as u16;
+        character = next_text_char(font, &mut cursor);
     }
 
     if (read_u32(writer + 0x58) & 0x300) == 0x100
@@ -10418,8 +10403,9 @@ pub unsafe fn fn_80190420(writer: usize, text: usize, length: i32) -> f32 {
     let base_x = start_x;
 
     let mut tag_state = crate::platform::GuestLocal::new( [p32(writer), p32(text)]);
+    let font = fn_80188de0(writer) as usize;
     let mut cursor = text;
-    let mut character = platform::call1(FN_802DCBFC_NEXT_CHAR, p32(cursor)) as u16;
+    let mut character = next_text_char(font, &mut cursor);
     let mut wrap = 0i32;
 
     loop {
@@ -10504,7 +10490,7 @@ pub unsafe fn fn_80190420(writer: usize, text: usize, length: i32) -> f32 {
             fn_80189e20(line_y, writer);
         }
 
-        character = platform::call1(FN_802DCBFC_NEXT_CHAR, p32(cursor)) as u16;
+        character = next_text_char(font, &mut cursor);
     }
 
     if (read_u32(writer + 0x58) & 0x300) == 0x100
@@ -15109,14 +15095,22 @@ pub unsafe fn fn_80180780(object: usize, resource: usize, block: usize) -> usize
 /// dispatches through must be installed for the string.
 ///
 /// # Confidence
-/// medium - the pointer-to-slot call shape is explicit in the export;
-/// `// inferred:` the encoding table is chosen by the caller in `r12` and is
-/// not modelled here.
-unsafe fn next_text_char(cursor: &mut u32) -> u16 {
-    // The thunk advances the cursor through its address: a guest copy.
-    let slot = crate::platform::GuestLocal::new(*cursor);
-    let ch = platform::call1(FN_802DCBFC_NEXT_CHAR, slot.as_mut_ptr() as usize as u32) as u16;
-    *cursor = *slot;
+/// high - builds the 16-byte `CharStrmReader` (`[cursor, font+4, font+8,
+/// font+12]`) on the guest stack and dispatches through `0x802DCBFC` with
+/// `r3 = &reader` and `r12 = &reader[1]`, matching PPC.
+unsafe fn next_text_char(font: usize, cursor: &mut usize) -> u16 {
+    let reader = crate::platform::GuestLocal::new([
+        p32(*cursor),
+        read_u32(font + 0x04),
+        read_u32(font + 0x08),
+        read_u32(font + 0x0C),
+    ]);
+    let base = reader.as_mut_ptr() as usize;
+    let ch = crate::runtime::cpp::fn_802dcbfc(
+        base,
+        crate::runtime::cpp::Descriptor::new(base + 4),
+    ) as u16;
+    *cursor = reader[0] as usize;
     ch
 }
 
@@ -15175,9 +15169,7 @@ pub unsafe fn fn_80185870(
     overflow: usize,
     width: f32,
 ) -> i32 {
-    // observed: the export loads the font pointer and copies its header words
-    // (+0x04, +0x08, +0x0C) into three stack slots that are never read again.
-    let _font = fn_80188de0(writer);
+    let font = fn_80188de0(writer) as usize;
 
     let mut tag_state = crate::platform::GuestLocal::new( [0u32; 5]);
     tag_state[0] = p32(writer);
@@ -15208,15 +15200,15 @@ pub unsafe fn fn_80185870(
     ];
 
     let base = p32(text);
-    let mut cursor = base;
-    let mut character = next_text_char(&mut cursor);
+    let mut cursor = text;
+    let mut character = next_text_char(font, &mut cursor);
     let mut x = 0.0f64;
     let mut last_good = 0i32;
     let mut wrap = 0i32;
     let mut finished = false;
 
     loop {
-        if length < (cursor.wrapping_sub(base) as i32) / 2 {
+        if length < (cursor.wrapping_sub(text) as i32) / 2 {
             break;
         }
 
@@ -15226,7 +15218,7 @@ pub unsafe fn fn_80185870(
             local[1] = 0.0;
             local[2] = 0.0;
             local[3] = 0.0;
-            tag_state[1] = cursor;
+            tag_state[1] = p32(cursor);
             tag_state[4] = if wrap == 0 { 1 } else { 0 };
             fn_80189e10(x, writer);
 
@@ -15238,7 +15230,7 @@ pub unsafe fn fn_80185870(
                 character as u32,
                 tag_state.as_mut_ptr() as usize as u32,
             ) as i32;
-            cursor = tag_state[1];
+            cursor = tag_state[1] as usize;
 
             let mut value = read_f32(rect);
             if local[0] < value {
@@ -15317,8 +15309,8 @@ pub unsafe fn fn_80185870(
             }
         }
 
-        last_good = cursor as i32;
-        character = next_text_char(&mut cursor);
+        last_good = p32(cursor) as i32;
+        character = next_text_char(font, &mut cursor);
         saved = [
             read_f32(rect),
             read_f32(rect + 0x04),
@@ -15331,7 +15323,7 @@ pub unsafe fn fn_80185870(
         return length;
     }
     if read_u8(overflow) == 0 || last_good == 0 {
-        (cursor.wrapping_sub(base) as i32) / 2
+        (cursor.wrapping_sub(text) as i32) / 2
     } else {
         write_f32(rect, saved[0]);
         write_f32(rect + 0x04, saved[1]);

@@ -153,7 +153,7 @@ function dec(w, addr) {
         case 32: return `cmpl cr${(w>>>23)&7},${rnames[ra]},${rnames[rb]}`;
         case 40: return `subf ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
         case 266: return `add${w&1?' rc':''} ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
-        case 444: return rt === rb ? `mr ${rnames[ra]},${rnames[rt]}` : `or ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
+        case 444: return rt === rb ? `mr${w&1?'.':''} ${rnames[ra]},${rnames[rt]}` : `or${w&1?'.':''} ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
         case 28: return `and ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
         case 60: return `andc ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
         case 124: return `nor ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
@@ -175,11 +175,11 @@ function dec(w, addr) {
         case 663: return `stfsx f${rt},${rnames[ra]},${rnames[rb]}`;
         case 727: return `stfdx f${rt},${rnames[ra]},${rnames[rb]}`;
         case 339: {
-          const spr = (((w >>> 16) & 31) << 5) | ((w >>> 11) & 31);
+          const spr = ((w >>> 16) & 31) | (((w >>> 11) & 31) << 5);
           return `mfspr ${rnames[rt]},${sprnames[spr] || spr}`;
         }
         case 467: {
-          const spr = (((w >>> 16) & 31) << 5) | ((w >>> 11) & 31);
+          const spr = ((w >>> 16) & 31) | (((w >>> 11) & 31) << 5);
           return `mtspr ${sprnames[spr] || spr},${rnames[rt]}`;
         }
         case 19: return `mfcr ${rnames[rt]}`;
