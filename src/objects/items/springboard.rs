@@ -1647,7 +1647,7 @@ pub unsafe fn fn_80a98050(node: usize) -> usize {
         }
         current = owner;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A9_8050u32), || fn_80a98050(platform::read_u32(current + 0x30) as usize))
+    crate::platform::in_frame(crate::platform::rel(0x80A9_8050u32), || fn_80a98050(current))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied

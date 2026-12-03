@@ -1008,13 +1008,15 @@ pub unsafe fn fn_8026f2d0(
         }
         4 => {
             let p = platform::read_u32(cursor) as usize;
-            let lo = ((platform::read_u8(p) as i32) << 8) | platform::read_u8(p + 1) as i32;
-            let hi = ((platform::read_u8(p + 2) as i32) << 8) | platform::read_u8(p + 3) as i32;
+            // observed 0x8026F3F4/0x8026F40C: `extsh` on both endpoints.
+            let lo = (((platform::read_u8(p) as i32) << 8) | platform::read_u8(p + 1) as i32) as i16 as i32;
+            let hi = (((platform::read_u8(p + 2) as i32) << 8) | platform::read_u8(p + 3) as i32) as i16 as i32;
             platform::write_u32(cursor, p.wrapping_add(4) as u32);
             // observed: `(random & 0xFFFF) * (hi - lo + 1) >> 16` then `+ lo`.
             let r = (call0_u32(RANDOM_16) & 0xFFFF) as i32;
             let span = hi.wrapping_sub(lo).wrapping_add(1);
-            value = r.wrapping_mul(span).wrapping_shr(16).wrapping_add(lo) as u32;
+            // observed 0x8026F420: `srawi r4,r4,16`, an arithmetic shift.
+            value = (r.wrapping_mul(span) >> 16).wrapping_add(lo) as u32;
         }
         5 => {
             let p = platform::read_u32(cursor) as usize;
@@ -19450,7 +19452,7 @@ pub unsafe fn fn_8026a880(this: usize, params: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/8026add0_FUN_8026add0.c`
 /// - observed: `+0x1c..+0x2c = p[0..4]; the same five clamps stored twice at
 ///   +0x164/+0xb0, +0x168/+0xb4, +0x16c/+0xb8, +0x170/+0xbc and
-///   +0x17c/+0xc0, with bounds r2-0x478c/-0x4790, -0x4794/-0x4798,
+///   +0x17c/+0xc8, with bounds r2-0x478c/-0x4790, -0x4794/-0x4798,
 ///   -0x478c/-0x4788, -0x4794/-0x4784 and -0x4794/-0x4798; +0xcc =
 ///   r2-0x4794; +0x174 = 0; +0x178 = 0; +0x180 = r2-0x4794; the ready test
 ///   compares the max of FUN_801a8400(+0x30) and FUN_801a8f20(+0xd0) sizes
@@ -19485,7 +19487,7 @@ pub unsafe fn fn_8026add0(this: usize, params: usize) -> u32 {
         (0x168, 0xB4, -0x4794, -0x4798),
         (0x16C, 0xB8, -0x478C, -0x4788),
         (0x170, 0xBC, -0x4794, -0x4784),
-        (0x17C, 0xC0, -0x4794, -0x4798),
+        (0x17C, 0xC8, -0x4794, -0x4798),
     ];
     let mut index = 0usize;
     while index < 5 {
@@ -19499,6 +19501,9 @@ pub unsafe fn fn_8026add0(this: usize, params: usize) -> u32 {
         platform::write_f32(this + low_offset, value);
         index += 1;
     }
+    // observed 0x8026AF0C/0x8026AF10: `stw r4,0xC0` / `stw r4,0xC4` with `r4 = 0`.
+    platform::write_u32(this + 0xC0, 0);
+    platform::write_u32(this + 0xC4, 0);
     platform::write_u32(this + 0xCC, platform::read_u32(SDA2_BASE - 0x4794));
     platform::write_u32(this + 0x174, 0);
     platform::write_u32(this + 0x178, 0);
@@ -26390,7 +26395,9 @@ pub unsafe fn fn_802654f0(this: usize, descriptor: usize) -> i32 {
     fn_80269990(target, platform::read_u8(block_ptr + 12) as i32);
     let divisor = platform::read_f32(SDA2_102_F32_4864);
     let first = (platform::read_u8(block_ptr + 0x16) as i32 - 0x40) as f32 / divisor;
-    let second = platform::read_u32(descriptor + 0x10) as f32 / divisor;
+    // observed 0x80265638/0x8026564C: `lwz r0,0x10(r30)` + `xoris 0x8000` + the
+    // 2^52 bias, i.e. a signed int -> float conversion.
+    let second = (platform::read_u32(descriptor + 0x10) as i32) as f32 / divisor;
     platform::write_f32(target + 0x94, first + second);
     platform::write_u32(target + 0x98, platform::read_u32(SDA2_102_F32_4860));
     platform::write_u32(target + 0xBC, platform::read_u8(block_ptr + 0x14) as u32);

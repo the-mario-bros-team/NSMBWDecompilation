@@ -248,8 +248,7 @@ pub unsafe fn fn_800b8930(this: usize) {
 /// - `this`: marker record.
 ///
 /// # Returns
-/// `1` when `+4` is within the variant limit, `0` when above it, `-1` when the
-/// limit itself is negative.
+/// `1` when signed `+4` is at or below the signed variant limit, else `0`.
 ///
 /// # Side effects
 /// None.
@@ -270,10 +269,13 @@ pub unsafe fn fn_800b89b0(this: usize) -> i32 {
     let index = read_i32(this + 0x1C);
     let limit = read_u32((table.as_ptr() as u32).wrapping_add((index as u32) << 2) as usize);
     let value = read_u32(this + 4);
+    // observed 0x800B89E8..0x800B8A08: `rlwinm 1,31,31` (bit 31 of value) +
+    // `srawi 31` (sign of limit) + `subfc/adde` carry (unsigned limit >= value),
+    // which is exactly the signed `(value as i32) <= (limit as i32)` as 0/1.
     let sign_limit = (limit as i32) >> 31;
     let within = u32::from(value <= limit) as i32;
     let sign_value = (value >> 31) as i32;
-    sign_limit.wrapping_add(within.wrapping_sub(sign_value))
+    sign_limit.wrapping_add(within).wrapping_add(sign_value)
 }
 
 // ---------------------------------------------------------------------------
@@ -646,7 +648,7 @@ pub unsafe fn fn_800b8550(this: usize) {
 /// that stays an address call.
 pub unsafe fn fn_800b8620(this: usize) -> i32 {
     let actor = read_u32(this + 0x64) as usize;
-    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     platform::call2(0x8006_CED0, position.as_mut_ptr() as u32, actor as u32);
 
     let mode = read_i32(this + 0x24);

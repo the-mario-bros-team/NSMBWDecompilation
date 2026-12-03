@@ -26,6 +26,15 @@ otherwise.
 
 ## Not held, not fixed
 
+- `bosses/wendy_tower.rs` `fn_80c4b230`: the call at `0x80C4B250` is a REL-to-REL import; the
+  `d_en_bossNP` stub `0x80C00150` is `b 0x80160A10` and `0x80160A10` in `main.elf` is a lone
+  `blr` (unresolved placeholder, GOT16 relocation to module 2 / `d_basesNP` at `0x80C4B250`).
+  `0x806B7690` (used by `kokoopa_ring.rs` for the same shape) is therefore inferred, not proven;
+  needs the linked image or a lockstep run to settle.
+- `bosses/wendy_tower.rs` `fn_80c4b870`: the original takes two arguments
+  (`0x80C4B884 mr r30,r3`, recursion `0x80C4B8B4 mr r3,r30` / `mr r4,r31`) while the body models
+  one reassigned cursor; equivalent only while the first argument stays unread, and it has no
+  Rust caller yet.
 - runtime/dvd.rs `fn_801d6f60`: the word loop always runs `__ashrdi3` and then a signed 64-bit
   test whose negative arm leaves through the function tail (`0x801D7004..0x801D7024` ->
   `0x801D771C`, which stores `acc`/`bits` and returns `[state+4]`); the body skips the test when
@@ -173,6 +182,26 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
 ### Second commit (same day): post-commit batch
 ### Third batch (same day): DVD inflate/allocator and ice
 ### Batches 4-9 (same day): stage/worldmap/ui/audio/enemies/objects
+### Batches 10-14 (same day): 38 child-chain walkers and follow-ups
+
+- **38 `+0x30` walkers** passed `read_u32(current + 0x30)` to their tail recursion. For the
+  five-step probe-then-advance shape the listing reloads `lwz r3,0x30(r31)` where `r31` is the
+  node probed last, i.e. the Rust `current` itself (same defect as `block_light::fn_806535e0`).
+  The 31 probe-current bodies (`while probes < 4` + separate fifth probe) and the five `for 0..4`
+  bodies were left alone - their child reload is correct.
+- `game/stage.rs` `fn_800a5bb0` and `game/worldmap.rs` `fn_801300e0`: signed `2^52+2^31`
+  conversions (`xoris 0x8000` at `0x800A5D30` / `0x8013021C`), not `u32 as f32`.
+- `objects/blocks/prop_block.rs` four `+0x38D` sites: `extsb` before `0x8005F900`
+  (`0x807272F0`), so the owner byte is signed.
+- `enemies/blooper.rs` `fn_80a61e10`: fade addend and scale are `this+0x710` / `this+0x714`
+  (`0x80A61E2C/44`). `enemies/cooligan.rs` `fn_80b00880`: `r3`/`r4` roles restored (arg1 owns
+  `+0x10BC`, `+0x510`, the `+0x414` block; arg2 the `0x8009F630` query and its vtable).
+- `ui/menu.rs` `fn_8017d520`: Hermite basis association (`A = inv*(t*t)`, `A2 = A*inv`).
+  `ui/hud.rs` `fn_80021470`: `extsb` on the player index before `+0x675` (`0x800214C8`).
+- `stage/gear_gyration.rs` `fn_8068e0b0`: the table nibble is bits 8..11 (`rlwinm 26,26,29`) and
+  the `0xE4`-stride loop is one record back (`base + stride*(step-1)`, flags at `this+0x4A0+0xE4*step`).
+- `objects/lifts/lift_ride_off.rs` `fn_806d5420`: `rlwinm 1,31,31` returns 1 for the negative
+  case (`0x806D543C`), not `0xFFFFFFFF`.
 
 - `stage/bg.rs` `fn_80077eb0`: the tile id is zero-extended to 16 bits (`0x800781F8 rlwinm 6,0,16,31`).
 - `ui/menu.rs` `fn_8017a120`: mode 1's first search is `(4, 0x13)` (`0x8017A62C/0x8017A638`).
@@ -196,6 +225,91 @@ The total is **18 read sites in 14 files** (the 14 above including `monty_mole_m
   sound path keeps `0x80B779C0`.
 - `objects/mini_game_wire_mesh_mgr_obj.rs` `fn_806fd820`: the draw block carries a three-word
   colour triple (`0x806FDA38/58`), so it is six words.
+### Batches 15-22 (same day): post-walker follow-ups
+
+- `resource/archive.rs` `fn_802654f0`: the `descriptor+0x10` word **is** loaded
+  (`0x80265638 lwz r0,0x10(r30)`) and feeds the signed `xoris 0x8000` + 2^52 bias idiom
+  (`0x8026564C`), so it is `as i32 as f32`, not `u32`.
+- `objects/blocks/slide_block.rs` `fn_80739300`: `0x80739360..0x8073937C` is `fcmpo` +
+  `bc 4,0`/`bc 4,1`, i.e. `pitch != yaw`; the old `pitch < yaw && yaw < pitch` was always
+  false (the value is dead after the store either way).
+- `objects/lifts/nut.rs` `fn_80705c60`: `0x80705DB8 lis r0,0x3` builds
+  `0x4330_0000_8003_0000`, so the addend is `0x30000`, not `0x38000`.
+- `enemies/pokey_el.rs` `fn_80afcdd0`: `total`/`elapsed`/`ramp` are the signed `xoris 0x8000`
+  idiom (`0x80AFCDE8`, `0x80AFCE20`) and `ramp` is a single-precision product truncated by
+  `fctiwz` (`0x80AFCE10/14`), so the else-arm divisor is `(total - ramp)`.
+- `enemies/wiggler_big.rs` `fn_80a0f8b0`: the five scale seeds live at `r1+8` and `r31` walks
+  that slot by 4 bytes per holder (`0x80A0F8F0..0x80A0F938`), so a chain longer than five reads
+  the guest stack; the body's Rust slice would panic. Now `GuestLocal::at_frame(8, scales)`.
+- `bosses/boss_koopa_demo.rs` `fn_8065cb20`: the effect id is the low two bits of `i + j` -
+  `0x8065D854 add` / `rlwinm 30,0,1` / `rlwinm 1,31,31` / `subf` / `rlwinm 2,0,31` (**rotate**,
+  full mask) / `add` / `rlwinm 0,30,31`; modelling the rotate as `* 4` collapsed the id to
+  `sign ? 1 : 0`, so three quarters of the grid spawned the wrong variant.
+- `stage/battle_item.rs` `fn_8064cd60`: the slot-`+0x18` call is `(model, clip, &anim)` -
+  `0x8064CEE4 addi r3,r30,0x3F0`, `0x8064CEE8 addi r4,r30,0x468`, `r5` the leftover
+  `addi r5,r1,0x1C`; the body passed the model as its own clip.
+- `bosses/junior_clown_car_b.rs` line 1715: `0x8069A060 xoris 0x8000` is the signed conversion
+  (the shipped word is `100`, so inert; fixed for consistency).
+- `enemies/crowber.rs` `fn_80a4ba20`: `0x80A4BB04 lha` + `0x80A4BB0C lhax` + signed `cmp`, so the
+  current yaw must not be widened through `u16`; the table's entry 1 is `0xD000`, which made the
+  `0x10`-rate blend re-issue every frame.
+- `enemies/mechakoopa.rs` `fn_80ac1e10`: `0x80AC1E34 addi r0,r29,-1` and `0x80AC1EA4` return the
+  full 32-bit value, so the countdown is `u32` (it returned `0x0000FFFF` instead of `0xFFFFFFFF`
+  for `+0x5F8 == 0`).
+- `enemies/common/ice_mng.rs` `fn_800b89b0`: the return is
+  `(limit>>31) + bit31(value) + (limit >= value)` - `0x800B89E8 rlwinm 1,31,31`,
+  `0x800B8A00 srawi 31`, `0x800B8A04 subfc` + `0x800B8A08 adde` - which is exactly the
+  *signed* `value <= limit` as 0/1. The body subtracted `bit31(value)`, so it returned `-1`
+  whenever `+4` was negative (the `-1 when the limit is negative` doc line was Ghidra's
+  inference; there is no 3-valued result).
+- `runtime/bt.rs` `fn_80229dd0` (high): `0x80229E04 stw r5,0x4(r3)` stores the **raw**
+  `cursor + delta`, `0x80229E14 stw r5,0x0` stores the clamped one, and `0x80229E18
+  lwz r3,0x4(r3)` returns the raw word; the body returned the clamped local.
+- `resource/archive.rs` `fn_8026f2d0` (width-4 arm): `0x8026F3F4 extsh r30,r7` and
+  `0x8026F40C extsh r0,r31` sign-extend both endpoints, and `0x8026F420 srawi r4,r4,16` is an
+  arithmetic shift; the body used unsigned 16-bit endpoints and `wrapping_shr`.
+- `resource/archive.rs` `fn_8026add0`: the fifth clamp's mirror is `+0xC8` (`0x8026AF04
+  stfs f2,0x17C` / `0x8026AF08 stfs f2,0xC8`), and `0x8026AF0C/0x8026AF10 stw r4,0xC0` /
+  `stw r4,0xC4` zero that pair (`r4 = 0` at `0x8026AEF8`); the body stored the clamp into
+  `+0xC0` and never wrote `+0xC4`/`+0xC8`.
+- `enemies/iga_puku.rs` `fn_80a825f0`: the state guard runs only when `+0x390 == 0`, then the
+  **DIVE** query is `0x80A82644 bc 4,2` (skips RISE when DIVE matched) and **RISE == 0** returns 0
+  (`0x80A82680 bc 12,2` -> `0x80A826D4 li r3,0`). The body required both to match, so it returned
+  2/1 from states it should have rejected and never ran the band test in Dive/Rise.
+- Resolved (was UNSURE): `bosses/iggy_castle.rs` `fn_80c02dc0` - the `lis r4,0x0` /
+  `addi r4,r4,0` pair at `0x80C02E28` carries R_PPC_ADDR16_HA/LO relocations at cursors
+  `0x2D3A`/`0x2D3E` for **module 2** (d_basesNP), section **6** (BSS, vaddr `0x80822900`),
+  addend `0xCDF0` -> exactly `0x8082F6F0`. `work/reloc-at.js <rel> <base> <addrs>` reproduces
+  this from the raw REL, so `rel(0x8082_F6F0)` in the body is right.
+- Four `GuestLocal::new([0f32; 2])` slots that receive a **12-byte** triple: `0x8006CED0`
+  stores `+0/+4/+8` (`lfs 0xB4/0xD8/0xB0/0xD4/0xAC/0xD0` then `stfs 0x8/0x4/0x0(r3)`) and every
+  call site puts the target triple 12 bytes later (`0x80A1E8B8` with `0x10..0x24`,
+  `0x80AD8858`, `0x80A428E8`, `0x80AF02F0/0x80AF02FC`). The third float wrote into the next
+  arena local: `objects/blocks/block_angle.rs`, `objects/blocks/obj_rotation_block.rs`,
+  `objects/coins/coin_angle.rs`, `objects/coins/red_ring.rs` (two slots) now use `[0f32; 3]`.
+- `work/scan-guestlocal-out2.js` found **ten more** `[0f32; 2]` slots handed to
+  `0x8006CED0` as `r3` (it stores `+0x8/+0x4/+0x0`): `bosses/bowser.rs` (four, both
+  `p0`/`p1` pairs), `enemies/cheep_cheep.rs` (three `world`), `enemies/spike_ball.rs`
+  (`point`, `pair`) and `engine/display.rs` (`position`). Each read of those variables is
+  `[0]`/`[1]` (the z word is never read), so the slot is now 12 bytes and the rescan
+  reports `sites 0`.
+- `work/scan-guestlocal-any.js` (same idea for every element type and also for
+  `platform::callN`) found three more: `objects/blocks/block_taru.rs` `fn_80654580`,
+  `enemies/common/ice_mng.rs` `fn_800b8620` and `objects/blocks/da_en_rot_block.rs`
+  (all `[0u32; 2]` receiving the 12-byte triple). The rescan reports `sites 0`.
+- `objects/pipes/rot_dokan.rs` `fn_8072fd20`/`fn_8072fd90`: the step tables at `0x807CD670` /
+  `0x807CD678` are read with `lwzx` and multiplied with `mullw` (`0x8072FD58/60`,
+  `0x8072FDD4/E4`), so the words are read as `i32`; the old `as u8 as i8` happened to agree
+  because the table is `{-1, 1}`.
+- Rejected (dead `fmr` clamps, both arms write the value back): `enemies/shell.rs`
+  `fn_8003a240` (`0x8003A2F0 fcmpo` / `bc 4,0` / `bc 4,1` / `fmr f0,f31` / `fmr f31,f0`) and
+  `stage/ice.rs` `fn_80121990` (`0x801219E4` same shape). The Rust keeps the never-true test
+  the exports print; behaviour is identical because the original swaps the registers twice.
+- Rejected: `stage/rot_cannon.rs` `fn_8072e520` - the proposed swap of the quarter arms inverted
+  `0x8072E600 cmpi r27,0` + `0x8072E614 bc 4,2` (branch when EQ **false**, i.e. `quarter != 0`).
+  The shipped arms are `quarter && mode==0 -> skip 2..3`, `quarter && !mode -> skip 0..1`,
+  `!quarter && mode==0 -> skip 3`, `!quarter && !mode -> skip 1`, which is what the body has.
+
 ### Fourth batch (same day): stage/worldmap/block_taru
 
 - `game/stage.rs` `fn_800bef00`: `lower_y` is `-pitch` - `0x800BF0A8 fadds f1,f5,f0`

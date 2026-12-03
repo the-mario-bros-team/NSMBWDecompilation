@@ -139,7 +139,7 @@ pub unsafe fn fn_80a4d6e0(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A4_D6E0u32), || fn_80a4d6e0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A4_D6E0u32), || fn_80a4d6e0(current))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.

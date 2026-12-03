@@ -783,11 +783,14 @@ pub unsafe fn fn_80afcc50(actor: usize) -> u32 {
 /// so it is written as `x as f64`.
 pub unsafe fn fn_80afcdd0(actor: usize) {
     let rest = read_f32(crate::platform::rel(W119_DAT_80B317B0));
-    let total = platform::read_u32(actor + 0x610);
-    let elapsed = total.wrapping_sub(platform::read_i32(actor + 0x60C) as u32);
-    let ramp = ((read_f32(crate::platform::rel(W119_DAT_80B317AC)) as f64) * (total as f64)) as f32 as u32;
+    // observed 0x80AFCDE8/0x80AFCE20: both conversions are the signed
+    // `xoris 0x8000` idiom, and `ramp` is a single-precision product truncated
+    // by `fctiwz` (`0x80AFCE10/14`).
+    let total = platform::read_i32(actor + 0x610);
+    let elapsed = total.wrapping_sub(platform::read_i32(actor + 0x60C));
+    let ramp = (read_f32(crate::platform::rel(W119_DAT_80B317AC)) * total as f32) as i32;
 
-    let value = if (elapsed as i32) < (ramp as i32) {
+    let value = if elapsed < ramp {
         (rest / ramp as f32) * elapsed as f32
     } else {
         if platform::read_i32(actor + 0x614) == 0 {
@@ -795,7 +798,7 @@ pub unsafe fn fn_80afcdd0(actor: usize) {
             let slot = platform::read_u32(actor + 0x5C4).wrapping_add(1) & 1;
             platform::write_u32(actor + 0x5C4, slot);
         }
-        rest - (rest / total.wrapping_sub(ramp) as f32) * elapsed.wrapping_sub(ramp) as f32
+        rest - (rest / (total - ramp) as f32) * (elapsed - ramp) as f32
     };
     write_f32(actor + 0x5E0, value);
     write_f32(actor + 0x5E4, value);

@@ -3635,7 +3635,8 @@ pub unsafe fn fn_80021470(this: usize, player: u8) {
         0,
     );
 
-    platform::write_u8(this + player as usize + 0x675, 1);
+    // observed 0x800214C8: `extsb r0,r31` before `add r3,r30,r0`.
+    platform::write_u8((this as isize + player as i8 as isize) as usize + 0x675, 1);
 }
 
 /// Byte-identical twin of [`fn_80021470`].

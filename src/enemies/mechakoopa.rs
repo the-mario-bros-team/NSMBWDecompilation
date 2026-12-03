@@ -1270,12 +1270,14 @@ pub unsafe fn fn_80ac1d50(this: usize) {
 /// medium - the arithmetic, the `0x61` boundary and the event id are literal;
 /// the binder body is untranslated.
 pub unsafe fn fn_80ac1e10(this: usize) -> u32 {
-    let old = platform::read_u16(this + 0x5F8);
+    // observed 0x80AC1E30/0x80AC1E34/0x80AC1EA4: `lhz`, `addi r0,r29,-1`,
+    // and the return is the full 32-bit `old - 1`, so keep it as `u32`.
+    let old = platform::read_u16(this + 0x5F8) as u32;
     let next = old.wrapping_sub(1);
-    platform::write_u16(this + 0x5F8, next);
+    platform::write_u16(this + 0x5F8, next as u16);
 
     let sound = platform::read_u32(DAT_80429D5C);
-    if (next as u32) < 0x61 {
+    if next < 0x61 {
         let actor_id = platform::read_u32(this);
         let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
         call2(
@@ -1303,7 +1305,7 @@ pub unsafe fn fn_80ac1e10(this: usize) -> u32 {
             0,
         );
     }
-    next as u32
+    next
 }
 
 /// Fills the attack record from the second template and the system constants.

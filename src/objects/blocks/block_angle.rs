@@ -501,7 +501,9 @@ pub unsafe fn fn_80a1e880(this: usize, target: usize) {
     // observed: the `+0xB4` word is copied into the dead local vector only.
     let _target_z = platform::read_u32(target + 0xB4);
 
-    let mut own = crate::platform::GuestLocal::new( [0f32; 2]);
+    // observed 0x8006CED0: it stores three floats at `+0/+4/+8`, and the call sites
+    // put the target triple 12 bytes past the destination.
+    let mut own = crate::platform::GuestLocal::new( [0f32; 3]);
     call2(W133_FN_8006CED0, own.as_mut_ptr() as u32, this as u32);
 
     if platform::read_u8(this + 0x714) == 1 {

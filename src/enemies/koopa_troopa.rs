@@ -1549,7 +1549,7 @@ pub unsafe fn fn_80ad2820(object: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x80AD_2820u32), || fn_80ad2820(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80AD_2820u32), || fn_80ad2820(current))
 }
 
 /// Compares the `:`-suffix of the object's name against `name`.

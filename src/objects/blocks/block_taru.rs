@@ -740,7 +740,7 @@ pub unsafe fn fn_80654240(actor: usize, event: usize) {
 /// `// unknown:`.
 pub unsafe fn fn_80654580(actor: usize) -> u32 {
     // observed: the C keeps only the first two floats of the 0x8006CED0 output.
-    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr(), actor);
 
     let mask = platform::read_u8(actor + 0x38F) as u32;

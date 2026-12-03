@@ -1560,7 +1560,7 @@ pub unsafe fn fn_8068bb00(actor: usize) {
 /// medium - the two probes and the bit tests are literal, but the callees are
 /// unprototyped, so the bit meanings stay `// unknown:`.
 pub unsafe fn fn_8068bb70(actor: usize) -> u32 {
-    let mut point = crate::platform::GuestLocal::new( [0f32; 2]);
+    let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call2!(0x8006_CED0, point.as_mut_ptr() as u32, actor);
 
     let surface = platform::read_u8(actor + 0x38F) as u32;
@@ -1599,7 +1599,7 @@ pub unsafe fn fn_8068bb70(actor: usize) -> u32 {
 /// medium - the stack copy, the constant and the call are literal; the meaning
 /// of the fixed height stays `// unknown:`.
 pub unsafe fn fn_8068bbf0(actor: usize) {
-    let mut pair = crate::platform::GuestLocal::new( [0f32; 2]);
+    let mut pair = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call2!(0x8006_CED0, pair.as_mut_ptr() as u32, actor);
 
     let mut point = crate::platform::GuestLocal::new( [pair[0], pair[1], platform::read_f32(crate::platform::rel(0x807C_9B10))]);

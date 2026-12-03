@@ -27682,7 +27682,9 @@ pub unsafe fn fn_800a5bb0(this: usize) {
                 0,
             ));
 
-            if read_u32(this + 0xD18) as f32 != read_f32(W255B_F_45_0) {
+            // observed 0x800A5D28..0x800A5D40: `lwz 0xD18` + `xoris 0x8000` + the
+    // 2^52+2^31 bias, i.e. a signed int -> float conversion.
+    if (read_u32(this + 0xD18) as i32 as f32) != read_f32(W255B_F_45_0) {
                 write_u32(this + 0xD18, read_u32(this + 0xD18).wrapping_sub(1));
             } else {
                 let angle = read_u16(this + 0x102) as i16 as i32;

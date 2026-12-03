@@ -1712,7 +1712,9 @@ pub unsafe fn fn_80699fe0(this: usize) -> u32 {
     let flag = vmethod0(holder, 0x14);
     let mut limit = platform::read_u32(crate::platform::rel(0x807F_13F8));
     if flag != 0 {
-        let scale = platform::read_u32(crate::platform::rel(0x807F_13FC)) as f32;
+        // observed 0x8069A060: `xoris 0x8000` + the 2^52+2^31 bias, i.e. a signed
+        // int -> float conversion (the shipped word is 100, so inert today).
+        let scale = (platform::read_u32(crate::platform::rel(0x807F_13FC)) as i32) as f32;
         let mut count = (platform::read_f32(this + 0xDDC) * scale) as i32;
         let minimum = platform::read_f32(crate::platform::rel(0x807C_A0A8));
         if (count as f32) < minimum {
@@ -2527,7 +2529,7 @@ pub unsafe fn fn_8069d990(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8069_D990u32), || fn_8069d990(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x8069_D990u32), || fn_8069d990(current))
 }
 
 /// Compares the actor's name with `name` after trimming both at the first `:`.

@@ -585,10 +585,12 @@ pub unsafe fn fn_80a825f0(this: usize) -> u32 {
     if platform::read_u8(this + 0x390) == 0 {
         let state = invoke_slot(this + 0x394, 0x28) as usize;
         let slot = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
-        if call2(slot, state as u32, crate::platform::rel(W108_STATE_DIVE) as u32) != 0 {
+        // observed 0x80A82644: `bc 4,2` skips the RISE query when DIVE matched;
+        // 0x80A82680 `bc 12,2` returns 0 only when RISE did not match either.
+        if call2(slot, state as u32, crate::platform::rel(W108_STATE_DIVE) as u32) == 0 {
             let other = invoke_slot(this + 0x394, 0x28) as usize;
             let slot = platform::read_u32(platform::read_u32(other) as usize + 0x14) as usize;
-            if call2(slot, other as u32, crate::platform::rel(W108_STATE_RISE) as u32) != 0 {
+            if call2(slot, other as u32, crate::platform::rel(W108_STATE_RISE) as u32) == 0 {
                 return 0;
             }
         }
@@ -1182,7 +1184,7 @@ pub unsafe fn fn_80a83be0(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A8_3BE0u32), || fn_80a83be0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A8_3BE0u32), || fn_80a83be0(current))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.

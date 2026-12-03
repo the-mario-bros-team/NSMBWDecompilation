@@ -2435,8 +2435,10 @@ pub unsafe fn fn_80a61e10(this: usize) {
     // observed: r3 is replaced by the global before the tail branch, so the
     // callee's first argument is the global, not `this`.
     let owner = platform::read_u32(W138_PTR_80429DD0) as usize;
-    let fade = read_f32(crate::platform::rel(W138_DAT_80B2D3E4)) + read_f32(crate::platform::rel(W138_DAT_80B30710));
-    let scale = read_f32(owner + 0x714);
+    // observed 0x80A61E2C/0x80A61E44: `lfs f0,0x710(r7)` / `lfs f2,0x714(r7)` with
+    // r7 = this, so the addend and the scale are the actor snapshot fields.
+    let fade = read_f32(crate::platform::rel(W138_DAT_80B2D3E4)) + read_f32(this + 0x710);
+    let scale = read_f32(this + 0x714);
     call5_f64x2(
         W138_FN_80078470,
         fade as f64,

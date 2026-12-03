@@ -1026,6 +1026,12 @@ pub unsafe fn fn_80a0f8b0(this: usize) {
         read_f32(crate::platform::rel(W132_DAT_80B2ADAC)),
         read_f32(crate::platform::rel(W132_DAT_80B2ADB0)),
     ];
+    // observed 0x80A0F8F0..0x80A0F938: the five seeds live at `r1+8` and `r31`
+    // walks that slot by four bytes per holder, so a longer chain reads the
+    // guest stack. Model the slot with `at_frame` and index guest memory rather
+    // than a Rust slice, which would panic past five.
+    let mut scales = crate::platform::GuestLocal::at_frame(8, scales);
+    let scales_base = scales.as_mut_ptr() as usize;
     let count = platform::read_u32(this + 0x540) as i32 + 1;
     let mut holder = this + 0x544;
     for index in 0..count {
@@ -1035,7 +1041,7 @@ pub unsafe fn fn_80a0f8b0(this: usize) {
             holder as u32,
             (this + 0x524) as u32,
         );
-        let scale = scales[index as usize];
+        let scale = read_f32(scales_base + index as usize * 4);
         w132_call_fu(W132_FN_800B6A70, scale, holder as u32);
         holder = platform::read_u32(holder + 0x238) as usize;
     }

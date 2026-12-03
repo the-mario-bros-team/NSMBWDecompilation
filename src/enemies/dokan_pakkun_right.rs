@@ -146,7 +146,7 @@ pub unsafe fn fn_80a51b80(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A5_1B80u32), || fn_80a51b80(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A5_1B80u32), || fn_80a51b80(current))
 }
 
 /// Compares the skeleton object's `:`-suffixed name with a candidate name.

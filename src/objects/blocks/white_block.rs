@@ -887,7 +887,7 @@ pub unsafe fn fn_80b27090(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80B2_7090u32), || fn_80b27090(platform::read_u32(current + 0x30) as usize))
+    crate::platform::in_frame(crate::platform::rel(0x80B2_7090u32), || fn_80b27090(current))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.

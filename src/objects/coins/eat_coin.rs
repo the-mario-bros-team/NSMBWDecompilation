@@ -296,5 +296,5 @@ pub unsafe fn fn_8010ff70(object: usize) -> usize {
         }
         current = child;
     }
-    crate::platform::in_frame(0x8010_FF70, || fn_8010ff70(platform::read_u32(current + 0x30) as usize))
+    crate::platform::in_frame(0x8010_FF70, || fn_8010ff70(current))
 }

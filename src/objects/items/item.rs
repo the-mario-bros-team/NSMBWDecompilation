@@ -3769,7 +3769,7 @@ pub unsafe fn fn_80a8a770(actor: usize) -> usize {
         }
         current = owner;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A8_A770u32), || fn_80a8a770(platform::read_u32(current + 0x30) as usize))
+    crate::platform::in_frame(crate::platform::rel(0x80A8_A770u32), || fn_80a8a770(current))
 }
 
 /// Compares the part of an actor name after the last `:` with a supplied name.

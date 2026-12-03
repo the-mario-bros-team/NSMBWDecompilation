@@ -574,7 +574,7 @@ pub unsafe fn fn_80af9cf0(this: usize) -> usize {
         }
         current = node;
     }
-    platform::in_frame(crate::platform::rel(0x80AF_9CF0u32), || fn_80af9cf0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80AF_9CF0u32), || fn_80af9cf0(current))
 }
 
 /// Second `:`-suffix name predicate, identical in shape to

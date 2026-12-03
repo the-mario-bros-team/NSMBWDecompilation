@@ -1864,7 +1864,7 @@ pub unsafe fn fn_80ae78a0(
         platform::write_u32(actor + 0xE5C, timer);
     }
 
-    let mut world = crate::platform::GuestLocal::new( [0f32; 2]);
+    let mut world = crate::platform::GuestLocal::new( [0f32; 3]);
     call2(0x8006_CED0, world.as_mut_ptr() as u32, actor as u32);
 
     let x = read_f32(actor + 0xAC);
@@ -1956,7 +1956,7 @@ pub unsafe fn fn_80ae7a50(actor: usize) -> u32 {
         return 0;
     }
 
-    let mut world = crate::platform::GuestLocal::new( [0f32; 2]);
+    let mut world = crate::platform::GuestLocal::new( [0f32; 3]);
     call2(0x8006_CED0, world.as_mut_ptr() as u32, contact as u32);
     let dx = world[0] - read_f32(actor + 0xAC);
     let dy = world[1] - read_f32(actor + 0xB0);
@@ -2296,7 +2296,7 @@ pub unsafe fn fn_80aea710(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x80AE_A710u32), || fn_80aea710(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80AE_A710u32), || fn_80aea710(current))
 }
 
 /// Compares the state-name suffix after the last `:` with a supplied name.
@@ -2706,7 +2706,7 @@ pub unsafe fn fn_80ae7ca0(scale: f64, actor: usize) -> usize {
 /// medium - the arithmetic and comparison are literal; the `unaff_GQR0`
 /// block only loads the two floats written by `0x8006CED0`, so it is omitted.
 pub unsafe fn fn_80ae7e00(radius: f64, actor: usize, target: usize) -> bool {
-    let mut world = crate::platform::GuestLocal::new( [0f32; 2]);
+    let mut world = crate::platform::GuestLocal::new( [0f32; 3]);
     // observed: `addi r3,r1,16` with `r4` (the target) passed straight
     // through; the distance is from that centre to this actor's position.
     call2(FN_8006CED0, world.as_mut_ptr() as u32, target as u32);

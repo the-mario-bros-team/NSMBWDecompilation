@@ -1019,7 +1019,7 @@ pub unsafe fn fn_80a9a600(node: usize) -> usize {
         }
         current = owner;
     }
-    platform::in_frame(crate::platform::rel(0x80A9_A600u32), || fn_80a9a600(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A9_A600u32), || fn_80a9a600(current))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied

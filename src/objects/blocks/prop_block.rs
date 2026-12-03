@@ -380,7 +380,7 @@ pub unsafe fn fn_80726640(this: usize) -> u32 {
 /// `0x80056E30` and the direction of `0x8016F130` are `// inferred:` from the
 /// argument shapes.
 pub unsafe fn fn_807266b0(this: usize) {
-    let player = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i32 as u32) as usize;
+    let player = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     if player != 0 && abi_call2!(0x8005_6CF0, player, 4) == 0 {
         // unknown: 0x8012DE80 fills three floats from the player object.
         let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -748,7 +748,7 @@ pub unsafe fn fn_807272c0(this: usize) {
     let mut x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     let mut y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
 
-    let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i32 as u32) as usize;
+    let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     if carrier != 0 {
         x = platform::read_u32(carrier + 0xAC);
         y = platform::read_f32(carrier + 0xB0);
@@ -953,7 +953,7 @@ pub unsafe fn fn_80727670(this: usize) {
 /// medium - every branch, store and call is literal; the `0x46` and `4` kinds
 /// are `// inferred:` from the guard structure.
 pub unsafe fn fn_80727720(this: usize) {
-    let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i32 as u32) as usize;
+    let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     let kind = abi_call2!(0x8005_6CF0, carrier, 0x46);
     if kind == 0 {
         crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(0);
@@ -1046,7 +1046,7 @@ pub unsafe fn fn_80727720(this: usize) {
 /// high - every constant, mask and store is literal; the carrier speed role is
 /// `// inferred:` from the `0x75` scaling.
 pub unsafe fn fn_807278f0(this: usize) {
-    let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i32 as u32) as usize;
+    let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     // 0x807CD2B8 = { 2.5f, -2.5f }, 0x807CD2C0 = 0.75f, 0x807CD2C4 = -1.5f.
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let launch = platform::read_f32(crate::platform::rel(0x807C_D2B8) + direction * 4)

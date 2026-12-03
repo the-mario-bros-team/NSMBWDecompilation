@@ -152,8 +152,8 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
                 while port < 4 {
                     if platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((port & 0xFF) & 63)) as u32) != 0 {
                         let other = platform::call1(0x8005_F900, port) as usize;
-                        let mut p0 = crate::platform::GuestLocal::new( [0f32; 2]);
-                        let mut p1 = crate::platform::GuestLocal::new( [0f32; 2]);
+                        let mut p0 = crate::platform::GuestLocal::new( [0f32; 3]);
+                        let mut p1 = crate::platform::GuestLocal::new( [0f32; 3]);
                         platform::call2(0x8006_CED0, p0.as_mut_ptr() as u32, other as u32);
                         platform::call2(0x8006_CED0, p1.as_mut_ptr() as u32, other as u32);
                         // observed: the export reads x from the first output and
@@ -178,8 +178,8 @@ pub unsafe fn fn_80c22ca0(manager: usize) {
 
             let mut other = platform::call2(0x8016_2DB0, 2, 0) as usize;
             while other != 0 {
-                let mut p0 = crate::platform::GuestLocal::new( [0f32; 2]);
-                let mut p1 = crate::platform::GuestLocal::new( [0f32; 2]);
+                let mut p0 = crate::platform::GuestLocal::new( [0f32; 3]);
+                let mut p1 = crate::platform::GuestLocal::new( [0f32; 3]);
                 platform::call2(0x8006_CED0, p0.as_mut_ptr() as u32, other as u32);
                 platform::call2(0x8006_CED0, p1.as_mut_ptr() as u32, other as u32);
                 let dx = origin[0] - p0[0];

@@ -484,7 +484,8 @@ pub unsafe fn fn_8072fd20(this: usize) {
     let flags = platform::read_u32(watched + 4);
     let step = ((flags >> 26) & 3) as i32;
     let index = platform::read_i32(this + 0x4F8) as usize;
-    let scale = platform::read_u32(crate::platform::rel(0x807C_D670) + index * 4) as u8 as i8 as i32;
+    // observed 0x8072FD58: `lwzx` + `mullw`, i.e. the whole table word.
+    let scale = platform::read_u32(crate::platform::rel(0x807C_D670) + index * 4) as i32;
     let current = platform::read_u8(this + 0x348) as i8 as i32;
     platform::write_u8(this + 0x348, ((current + step * scale) & 3) as u8);
 }
@@ -770,10 +771,11 @@ pub unsafe fn fn_8072fd90(this: usize) {
     let delta =
         (platform::read_u16(target + 0x104) as i16 as i32).wrapping_sub(reference as i32);
     let step = ((delta.wrapping_neg() as u32) >> 0xE) & 3;
+    // observed 0x8072FDD4/0x8072FDE4: `lwzx` + `mullw` on the whole table word.
     let sign =
-        platform::read_u32(crate::platform::rel(0x807C_D678) + platform::read_i32(this + 0x4F8) as usize * 4) as u8;
+        platform::read_u32(crate::platform::rel(0x807C_D678) + platform::read_i32(this + 0x4F8) as usize * 4) as i32;
     let direction =
-        platform::read_u8(this + 0x348).wrapping_add((step as u8).wrapping_mul(sign)) & 3;
+        platform::read_u8(this + 0x348).wrapping_add((step as i32).wrapping_mul(sign) as u8) & 3;
     platform::write_u8(this + 0x348, direction);
 }
 

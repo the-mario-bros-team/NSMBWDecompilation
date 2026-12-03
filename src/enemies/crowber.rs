@@ -311,7 +311,9 @@ pub unsafe fn fn_80a4ba20(actor: usize) {
     call4(FN_8015F2E0, (actor + 0x100) as u32, step, 8, 0x400);
 
     let target = platform::read_u16(crate::platform::rel(W126_DAT_80B2C9F0) + face * 2) as i16 as i32 as u32;
-    if target != (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i32 as u32 {
+    // observed 0x80A4BB04/0x80A4BB0C: `lha` and `lhax` both sign-extend, then a
+    // signed `cmp`, so the current yaw must not be widened as `u16`.
+    if target != crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as i32 as u32 {
         call4(FN_8015F2E0, (actor + 0x102) as u32, target, 0x10, 0x400);
     }
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) != 0 {
@@ -904,7 +906,7 @@ pub unsafe fn fn_80a4c9a0(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A4_C9A0u32), || fn_80a4c9a0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A4_C9A0u32), || fn_80a4c9a0(current))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.

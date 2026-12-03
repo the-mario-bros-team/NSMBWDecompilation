@@ -965,5 +965,5 @@ pub unsafe fn fn_806f8870(this: usize) -> usize {
         }
         current = child;
     }
-    crate::platform::in_frame(crate::platform::rel(0x806F_8870u32), || fn_806f8870(platform::read_u32(current + 0x30) as usize))
+    crate::platform::in_frame(crate::platform::rel(0x806F_8870u32), || fn_806f8870(current))
 }

@@ -374,7 +374,7 @@ pub unsafe fn fn_80af5e50(this: usize) -> usize {
 pub unsafe fn fn_80af5ee0(this: usize, target: usize) {
     platform::write_u32(this + 0x640, platform::read_u32(target));
 
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(FN_8006CED0, sample.as_mut_ptr() as u32, this as u32);
 
     let sample_x = read_f32(sample.as_ptr() as usize);

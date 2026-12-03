@@ -1613,31 +1613,35 @@ pub unsafe fn fn_80b00730(actor: usize) {
 /// medium - Ghidra splits the prologue-save return into two words; the
 /// attacker/victim order is inferred from the only call site at `0x80B000C0`.
 pub unsafe fn fn_80b00880(actor: usize, other: usize) {
-    platform::write_u8(other + 0x10BC, 1);
+    // observed 0x80B0089C/0x80B008A4/0x80B008B0: `stb r0,0x10bc(r3)` uses the entry
+    // r3, the query runs on r4, and the animation object is `arg1+0x510`.
+    platform::write_u8(actor + 0x10BC, 1);
 
-    let hit_source = call1(0x8009_F630, actor as u32);
-    let hit_id = call2(0x8009_F710, (other + 0x510) as u32, hit_source);
+    let hit_source = call1(0x8009_F630, other as u32);
+    let hit_id = call2(0x8009_F710, (actor + 0x510) as u32, hit_source);
     if hit_id > 7 {
         call1(0x800C_E8C0, platform::read_u32(0x8042_9FB0));
     }
 
     let facing = (read_f32(crate::platform::rel(0x80B3_18C0)) <= -read_f32(actor + 0xE8)) as u32;
     let leading = facing.leading_zeros();
-    let vtable = platform::read_u32(actor + 0x60) as usize;
-    let kind_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, actor as u32) as usize;
+    // observed 0x80B008EC/0x80B008F4: the vtable read is on r26 (arg2).
+    let vtable = platform::read_u32(other + 0x60) as usize;
+    let kind_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     let table_index = ((leading >> 5) * 4) as usize;
 
-    platform::write_u8(other + 0x432, 1);
-    platform::write_u32(other + 0x414, platform::read_u32(0x8042_C1B0 + table_index));
-    platform::write_u32(other + 0x418, platform::read_u32(0x8042_C2D4));
-    platform::write_u32(other + 0x41C, platform::read_u32(0x8042_C2D8));
-    platform::write_u32(other + 0x420, platform::read_u32(0x8042_C2D0));
-    platform::write_u32(other + 0x424, platform::read_u32(crate::platform::rel(0x80B3_19C8)));
-    platform::write_u32(other + 0x428, hit_id);
-    platform::write_u32(other + 0x42C, platform::read_u32(crate::platform::rel(0x80B3_19D0)));
-    platform::write_u8(other + 0x430, (leading >> 5) as u8);
-    platform::write_u8(other + 0x431, kind);
+    // observed 0x80B00974..0x80B00998: every store in this block is on r29 = arg1.
+    platform::write_u8(actor + 0x432, 1);
+    platform::write_u32(actor + 0x414, platform::read_u32(0x8042_C1B0 + table_index));
+    platform::write_u32(actor + 0x418, platform::read_u32(0x8042_C2D4));
+    platform::write_u32(actor + 0x41C, platform::read_u32(0x8042_C2D8));
+    platform::write_u32(actor + 0x420, platform::read_u32(0x8042_C2D0));
+    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(0x80B3_19C8)));
+    platform::write_u32(actor + 0x428, hit_id);
+    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(0x80B3_19D0)));
+    platform::write_u8(actor + 0x430, (leading >> 5) as u8);
+    platform::write_u8(actor + 0x431, kind);
 }
 
 /// Spawns the ice trail effect once and stores its handle at `+0x5C0`.

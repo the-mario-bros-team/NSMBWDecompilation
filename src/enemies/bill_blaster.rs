@@ -950,7 +950,7 @@ pub unsafe fn fn_80aa1db0(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x80AA_1DB0u32), || fn_80aa1db0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80AA_1DB0u32), || fn_80aa1db0(current))
 }
 
 /// Compares the object's virtual `+0x20` name with a supplied name, suffix only.

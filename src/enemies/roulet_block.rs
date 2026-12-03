@@ -789,7 +789,7 @@ pub unsafe fn fn_80af8800(this: usize) -> usize {
         }
         current = node;
     }
-    platform::in_frame(crate::platform::rel(0x80AF_8800u32), || fn_80af8800(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80AF_8800u32), || fn_80af8800(current))
 }
 
 /// `:`-suffix name predicate: compares the text after the last name prefix.

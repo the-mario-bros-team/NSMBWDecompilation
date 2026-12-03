@@ -387,7 +387,9 @@ pub unsafe fn fn_8064cd60(this: usize) {
             0,
             1,
         );
-        vmethod2(this + 0x3F0, 0x18, (this + 0x3F0) as u32, (this + 0x468) as u32);
+        // observed 0x8064CEE4/0x8064CEE8: `r3 = this+0x3F0`, `r4 = this+0x468`, and
+        // `r5` is the leftover `&switch_anim` stack slot from 0x80166BD0.
+        vmethod2(this + 0x3F0, 0x18, (this + 0x468) as u32, (switch_anim.as_mut_ptr() as *mut u32) as u32);
         let frame = if variant == 4 { 2.0 } else { 0.0 };
         call_f32_u32x2(0x8016_6EF0, frame, (this + 0x468) as u32, 0);
         call_f32_u32x2(0x8016_6F10, 0.0, (this + 0x468) as u32, 0);

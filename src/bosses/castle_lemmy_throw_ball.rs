@@ -442,7 +442,7 @@ pub unsafe fn fn_80673ba0(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8067_3BA0u32), || fn_80673ba0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x8067_3BA0u32), || fn_80673ba0(current))
 }
 
 /// Forwards both register arguments to the interface embedded at

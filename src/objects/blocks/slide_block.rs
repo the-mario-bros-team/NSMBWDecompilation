@@ -176,7 +176,9 @@ pub unsafe fn fn_80739300(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).set_accel(0.0625f32);
     pitch += lift;
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(yaw);
-    if pitch < yaw && yaw < pitch {
+    // observed 0x80739360..0x8073937C: `fcmpo` + `bc 4,0`/`bc 4,1` settle both
+    // arms, i.e. `pitch != yaw` (the value is dead afterwards either way).
+    if pitch != yaw {
         // observed: both comparisons cannot hold at once, so this branch is
         // unreachable; it is kept because the export prints it.
         pitch = yaw;

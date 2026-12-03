@@ -9691,7 +9691,9 @@ pub unsafe fn fn_80229dd0(range: usize, delta: u32) -> u32 {
         cursor = max;
     }
     platform::write_u32(range + RANGE_MAX, cursor);
-    cursor
+    // observed 0x80229E18: `lwz r3,0x4(r3)` returns the raw cursor stored at `+4`
+    // before the clamp, not the clamped value.
+    platform::read_u32(range + RANGE_CURSOR)
 }
 
 /// Rewinds, fast-forwards or advances the range cursor.

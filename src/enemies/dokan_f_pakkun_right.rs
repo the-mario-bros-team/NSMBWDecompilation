@@ -141,7 +141,7 @@ pub unsafe fn fn_80a4ed80(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A4_ED80u32), || fn_80a4ed80(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A4_ED80u32), || fn_80a4ed80(current))
 }
 
 /// Third copy of the `:`-suffix name predicate.

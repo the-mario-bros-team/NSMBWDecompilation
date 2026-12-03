@@ -127,8 +127,10 @@ pub unsafe fn fn_80af02c0(actor: usize, player_index: u32) {
         platform::write_u32(slot + 0x688, sentinel);
         platform::write_u32(slot + 0x68C, sentinel);
     } else {
-        let mut player_position = crate::platform::GuestLocal::new( [0f32; 2]);
-        let mut actor_position = crate::platform::GuestLocal::new( [0f32; 2]);
+        // observed 0x80AF02F0/0x80AF02FC: both slots are 12 bytes (`+0/+4/+8`
+        // stores by 0x8006CED0) with the y terms read at `0x18`/`0xC`.
+        let mut player_position = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut actor_position = crate::platform::GuestLocal::new( [0f32; 3]);
         call2(
             FN_8006CED0,
             player_position.as_mut_ptr() as u32,

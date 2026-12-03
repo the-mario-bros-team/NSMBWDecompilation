@@ -29871,7 +29871,8 @@ pub unsafe fn fn_801300e0(this: usize) {
                 let rise = read_f32(this + 0x1030);
                 let entry =
                     wm_anim_table_entry(this, platform::read_u32(this + 0x1090), 1);
-                let speed = platform::read_u32(entry + 0x1C) as f32;
+                // observed 0x8013021C: `xoris r3,r3,0x8000` + the 4330 bias = signed int -> float.
+    let speed = (platform::read_u32(entry + 0x1C) as i32) as f32;
                 let top = (read_f32(this + 0xB0) + rise)
                     + speed / read_f32(D242_R2_58D8_NEG0_75);
                 if top > *floor {

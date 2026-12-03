@@ -640,11 +640,13 @@ pub unsafe fn fn_80705c60(this: usize) -> u32 {
     );
     platform::write_f32(this + 0x170, 2.0);
 
-    // observed: the shipped sequence is `fsubs` of `(f32)(2^52 + 0x38000)` and
+    // observed: the shipped sequence is `fsubs` of `(f32)(2^52 + 0x30000)` and
     // `(f32)2^52`, then `fmuls` by `[+0xDC]` and `fctiwz`. Both operands round
     // to 2^52 in single precision, so the product is 0.0 in both arms. The
     // expression is kept so the provenance is visible.
-    let arm_value = (((1u64 << 52) + 0x38000) as f64 as f32
+    // observed 0x80705DB8: `lis r0,0x3` builds 0x4330_0000_8003_0000, so the
+    // addend is 0x30000 (the value rounds to 0 either way).
+    let arm_value = (((1u64 << 52) + 0x30000) as f64 as f32
         - ((1u64 << 52) as f64) as f32)
         * platform::read_f32(this + 0xDC);
 

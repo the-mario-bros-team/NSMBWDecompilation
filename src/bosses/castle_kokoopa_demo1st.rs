@@ -921,7 +921,7 @@ pub unsafe fn fn_8066f500(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_F500u32), || fn_8066f500(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x8066_F500u32), || fn_8066f500(current))
 }
 
 /// Forwards both register arguments to the interface embedded at

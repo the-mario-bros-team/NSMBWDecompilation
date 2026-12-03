@@ -3105,18 +3105,20 @@ pub unsafe fn fn_8017d520(value: f64, table: usize, count: i32) -> f64 {
     let t = (value - platform::read_f32(low_key) as f64) as f32;
     let inverse_span = platform::read_f32(DAT_802F5E18)
         / ((platform::read_f32(high_key) as f64 - platform::read_f32(low_key) as f64) as f32);
-    let t2 = inverse_span * t * t;
-    let t3 = t * t2 * inverse_span;
-    let t4 = platform::read_f32(DAT_802F5E20) * t2 * inverse_span;
+    // observed 0x8017D680/0x8017D684: A = inv*(t*t) and A2 = A*inv are formed
+    // first and reused, so the association below matches the listing.
+    let t2 = inverse_span * (t * t);
+    let t3 = t * (t2 * inverse_span);
+    let t4 = platform::read_f32(DAT_802F5E20) * (t2 * inverse_span);
 
     let result = platform::read_f32(high_key + 8) * (t3 - t2)
         + platform::read_f32(low_key + 8)
             * (t + (t3 - platform::read_f32(DAT_802F5E1C) * t2))
         + platform::read_f32(low_key + 4)
             * (platform::read_f32(DAT_802F5E18)
-                + (platform::read_f32(DAT_802F5E1C) * t3 * inverse_span - t4))
+                + (platform::read_f32(DAT_802F5E1C) * (t3 * inverse_span) - t4))
         + platform::read_f32(high_key + 4)
-            * (platform::read_f32(DAT_802F5E24) * t3 * inverse_span + t4);
+            * (platform::read_f32(DAT_802F5E24) * (t3 * inverse_span) + t4);
 
     result as f64
 }

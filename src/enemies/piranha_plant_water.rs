@@ -518,7 +518,7 @@ pub unsafe fn fn_80b24960(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80B2_4960u32), || fn_80b24960(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80B2_4960u32), || fn_80b24960(current))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.

@@ -926,7 +926,7 @@ pub unsafe fn fn_80a95b60(node: usize) -> usize {
         }
         current = owner;
     }
-    platform::in_frame(crate::platform::rel(0x80A9_5B60u32), || fn_80a95b60(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80A9_5B60u32), || fn_80a95b60(current))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied

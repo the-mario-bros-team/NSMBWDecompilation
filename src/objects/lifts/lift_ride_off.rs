@@ -375,7 +375,9 @@ pub unsafe fn fn_806d5420(record: usize) -> u32 {
     if platform::read_u8(record) < 8 {
         return 1;
     }
-    ((platform::read_u8(record + 1) as i32 - 8) >> 31) as u32
+    // observed 0x806D543C: `rlwinm r3,r0,1,31,31` returns 1 when record[1] < 8
+    // (sign bit rotated into bit 0), not 0xFFFF_FFFF.
+    (((platform::read_u8(record + 1) as i32 - 8) as u32) >> 31)
 }
 
 /// Advances one digit record by one frame.

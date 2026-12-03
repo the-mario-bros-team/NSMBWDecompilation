@@ -3373,7 +3373,7 @@ pub unsafe fn gamescene_hud_hit_test(hud: usize) {
         if (mask & ((1u64 << ((player & 0xFF) & 63)) as u8)) != 0 {
             let object = platform::call1(FN_8005F900, player);
             if object != 0 {
-                let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
+                let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
                 let _ = platform::call2(FN_8006CED0, position.as_mut_ptr() as u32, object);
                 let _ = platform::call1(FN_800B33D0, position.as_mut_ptr() as u32);
                 let x = position[0];

@@ -340,7 +340,9 @@ pub unsafe fn fn_80ad8820(this: usize, target: usize) {
     let target_x = read_f32(target + 0xAC);
     let target_z = read_f32(target + 0xB0);
 
-    let mut world = crate::platform::GuestLocal::new( [0f32; 2]);
+    // observed 0x8006CED0: it stores three floats at `+0/+4/+8`, and the call sites
+    // put the target triple 12 bytes past the destination.
+    let mut world = crate::platform::GuestLocal::new( [0f32; 3]);
     call2(EN80_FN_8006CED0, world.as_mut_ptr() as u32, this as u32);
 
     let dz = target_z - world[1];

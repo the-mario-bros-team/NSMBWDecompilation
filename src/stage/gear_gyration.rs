@@ -312,7 +312,8 @@ pub unsafe fn fn_8068e970(actor: usize, source: usize) {
 /// element type.
 pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
     let word = platform::read_u32(this + 4);
-    let index = ((word >> 6) & 0xF) as usize;
+    // observed 0x8068E0F4: `rlwinm 26,26,29` extracts bits 8..11, not 6..9.
+    let index = ((word >> 8) & 0xF) as usize;
     let table_word = platform::read_u32(crate::platform::rel(0x807C_9C08) + index * 4);
     let table_float = platform::read_f32(crate::platform::rel(0x807C_9C10) + index * 4);
 
@@ -411,32 +412,35 @@ pub unsafe fn fn_8068e0b0(this: usize) -> u32 {
                 platform::read_f32(crate::platform::rel(0x807C_9C38)),
                 spread - platform::read_f32(crate::platform::rel(0x807C_9C3C)),
             ]);
-            let pane = this + 0x4B4 + 0xE4 * step;
+            // observed 0x8068E350: the pointers start at the first record and the
+            // counter starts at 1, so the address is base + stride*(step-1).
+            let pane = this + 0x4B4 + 0xE4 * (step - 1);
             call_u32x10(
                 0x8007_FAD0,
                 pane as u32,
                 this as u32,
                 lower.as_ptr() as u32,
                 upper.as_ptr() as u32,
-                platform::read_u32(crate::platform::rel(0x807E_F418) + 12 * step),
-                platform::read_u32(crate::platform::rel(0x807E_F41C) + 12 * step),
-                platform::read_u32(crate::platform::rel(0x807E_F420) + 12 * step),
+                platform::read_u32(crate::platform::rel(0x807E_F418) + 12 * (step - 1)),
+                platform::read_u32(crate::platform::rel(0x807E_F41C) + 12 * (step - 1)),
+                platform::read_u32(crate::platform::rel(0x807E_F420) + 12 * (step - 1)),
                 1,
                 platform::read_u8(this + 0x38F) as u32,
                 scale_triple.as_mut_ptr() as u32,
             );
-            let link = this + 0xC6E + 2 * step;
+            let link = this + 0xC6E + 2 * (step - 1);
             // observed: `lha`/`add`/`sth` over the `0x807C9BF6` step table.
             platform::write_u16(
                 link,
                 (platform::read_u16(this + 0xC7E) as i16)
-                    .wrapping_add(platform::read_u16(crate::platform::rel(0x807C_9BF6) + 2 * step) as i16)
+                    .wrapping_add(platform::read_u16(crate::platform::rel(0x807C_9BF6) + 2 * (step - 1)) as i16)
                     as u16,
             );
             abi_call2!(0x8007_FD80, pane as u32, link as u32);
             // observed: the export's `iVar5 + 0x584` with `iVar5 = this + 0xE4*i`
             // (the pane's flag word at `pane - 0x14`).
-            let flags = this + 0x584 + 0xE4 * step;
+            // observed 0x8068E3C8: `lwz 0x4A0(r23)` with `r23 = this+0xE4+0xE4*(step-1)`.
+            let flags = this + 0x4A0 + 0xE4 * step;
             platform::write_u32(flags, platform::read_u32(flags) | 0x0080_0000);
             abi_call1!(0x8007_F900, pane as u32);
             step += 1;

@@ -2372,7 +2372,7 @@ pub unsafe fn fn_806627f0(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_27F0u32), || fn_806627f0(platform::read_u32(current + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x8066_27F0u32), || fn_806627f0(current))
 }
 
 /// Writes the manager's cached `+0x9C54` words and `+0x9C74` floats back into
@@ -3020,18 +3020,11 @@ pub unsafe fn fn_8065cb20(
                         if (top - margin) - left <= probe[1] {
                             let bottom = call_f32_1(0x800E_80B0, (this + 0x9C20) as u32);
                             if probe[1] <= margin + bottom {
-                                // `i + j` sign/parity folded through the
-                                // `rlwinm`/`subf`/`rlwinm` sequence; the flag
-                                // is always `0x800` for the non-negative grid
-                                // indices, but the machine form is kept.
-                                let sum = (i as u32).wrapping_add(j as u32);
-                                let top_bits = (sum << 30) & 0xC000_0000;
-                                let sign = sum >> 31;
-                                let quad = top_bits
-                                    .wrapping_sub(sign)
-                                    .wrapping_mul(4)
-                                    .wrapping_add(sign)
-                                    & 3;
+                                // observed 0x8065D854..0x8065D894: `add`, `rlwinm 30,0,1`,
+                                // `rlwinm 1,31,31`, `subf`, `rlwinm 2,0,31` (a rotate),
+                                // `add`, `rlwinm 0,30,31` - the whole chain is the low two
+                                // bits of `i + j`.
+                                let quad = (i as u32).wrapping_add(j as u32) & 3;
                                 abi_call4!(
                                     0x8009_25F0,
                                     platform::read_u32(0x8042_9EE8),
