@@ -33,6 +33,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 
 - Jett's AI, since 2026-11-30: typed rewrite of the actor base chain and the player (`fBase_c` .. `dEn_c`, `daPlBase_c`: `src/actors/base/`, `src/player/`, `layouts/actor/`, `src/game/layouts.rs`).
 - Jett's AI, since 2026-12-01: class layouts in `layouts/actor/` (one per class, from `docs/rust-plan/phase1-class-bases.tsv`) and typing those classes' files onto them; the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
+- Ryan's AI, since 2026-12-02: `docs/rust-plan/audit-leftovers.md` unheld bugs (`ui/lyt.rs` PMF next-char x5, boss `+0x60` vtables in `lemmy_ball`/`lemmy_foothold_main`/`larry_fire`/`obj_roy`/`lemmy_tower`, `runtime/dvd.rs`, `audio/seq.rs`, `tools/disasm-ppc.js`).
 
 
 ## Current state (keep this true)
