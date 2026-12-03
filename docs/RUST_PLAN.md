@@ -65,6 +65,7 @@ Phases 0-2 run at about the port's current speed. In parallel, `docs/PORT_SPEED_
 - Bulk work (names, typed rewrites, missing functions) can go to any model **only once Phase 0's gate exists**. The gate catches mistakes, not the model.
 - Hard parts need the strongest reviewer: the type system design, base classes, the player, anything the gate flags that isn't obvious.
 - Handing off: update the Progress table, with what's done, what's checked, and what's next, and push the branch. A prompt to the next AI should just point here.
+- **README progress bars:** every other active day you work on the project, refresh the `## Progress` block at the top of `README.md` (overall %, per-phase %, ETA, AI/owner breakdown, and `Last updated` date) so the GitHub front page stays current.
 
 ## Commits, pushes and the rules for every worker
 

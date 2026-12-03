@@ -16,6 +16,8 @@ This file is how each one learns what the other did.
 3. When you stop: update **Current state**, add a **Handoff log** entry
    (newest first), clear your **Holding** line, add the Progress row in
    `RUST_PLAN.md`, commit and push.
+4. Every other active day of work, also refresh the `## Progress` ASCII bars,
+   ETA, and AI/owner percentages at the top of `README.md`.
 
 The rules in `RUST_PLAN.md` ("Commits, pushes and the rules for every worker")
 apply to everyone: this branch only (never `main`, no tags or releases), push
